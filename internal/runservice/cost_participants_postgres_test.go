@@ -2,6 +2,7 @@ package runservice
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 	"sync"
 	"testing"
@@ -165,7 +166,7 @@ func TestSharedPostgresMissingCostReportSurvivesTerminalRunAndDeletion(t *testin
 	}
 }
 
-func (f costParticipantFixture) finishAndDeleteCostRun(t *testing.T, amount, unknown, coverage string) {
+func (f costParticipantFixture) finishCostRun(t *testing.T, amount, unknown, coverage string) *artifacts.Service {
 	t.Helper()
 	ctx := t.Context()
 	result := stageresult.StageContentResult{APIVersion: contracts.APIVersion, Outcome: stageresult.StageSucceeded, Summary: "done", Artifacts: map[string]contracts.ArtifactRef{}}
@@ -198,6 +199,13 @@ func (f costParticipantFixture) finishAndDeleteCostRun(t *testing.T, amount, unk
 	if _, err := f.reports.CleanupExpired(ctx, f.planner.ReceivedAt.Add(60*24*time.Hour), 100); err != nil {
 		t.Fatal(err)
 	}
+	return art
+}
+
+func (f costParticipantFixture) finishAndDeleteCostRun(t *testing.T, amount, unknown, coverage string) {
+	t.Helper()
+	ctx := t.Context()
+	art := f.finishCostRun(t, amount, unknown, coverage)
 	before, err := f.audits.Get(ctx, "owner", f.audit.AuditID)
 	if err != nil {
 		t.Fatal(err)
@@ -269,13 +277,13 @@ func TestSharedPostgresExpectedCostSlotsReplayRollbackAndLateDelivery(t *testing
 	}
 	f.requireCosts(t, "", "0", "0", "unavailable", false)
 	var wg sync.WaitGroup
-	errors := make(chan error, 8)
+	registrationErrors := make(chan error, 8)
 	for range 8 {
-		wg.Go(func() { errors <- f.registerWorker(t) })
+		wg.Go(func() { registrationErrors <- f.registerWorker(t) })
 	}
 	wg.Wait()
-	close(errors)
-	for err := range errors {
+	close(registrationErrors)
+	for err := range registrationErrors {
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -321,4 +329,56 @@ func TestSharedPostgresExpectedCostSlotsReplayRollbackAndLateDelivery(t *testing
 	}
 	// Active work with fully reported costs is pending, never final complete.
 	f.requireCosts(t, "0.3", "0", "2", "pending", false)
+}
+
+func TestSharedPostgresContradictoryCostLeavesParticipantSlotsUnknown(t *testing.T) {
+	f := newCostParticipantFixture(t)
+	ctx := t.Context()
+	if err := f.registerWorker(t); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.participants.StartPlanner(ctx, f.start); err != nil {
+		t.Fatal(err)
+	}
+	worker, planner := f.worker, f.planner
+	calls := int64(7)
+	worker.Report.Worker.Metrics.ModelCalls = &calls
+	worker.Report.Worker.Metrics.LLMCost = &reporting.LLMCost{Currency: "USD", Groups: []reporting.LLMCostGroup{}}
+	planner.Report.Metrics.ModelCalls = &calls
+	if err := f.reports.RecordAllocationReport(ctx, worker); !errors.Is(err, telemetry.ErrInvalid) {
+		t.Fatalf("Worker: %v", err)
+	}
+	if err := f.reports.RecordPlannerReport(ctx, planner); !errors.Is(err, telemetry.ErrInvalid) {
+		t.Fatalf("Planner: %v", err)
+	}
+	f.requireCosts(t, "", "2", "2", "unavailable", false)
+	// The same receipt identities must still be usable after rejection.
+	if err := f.reports.RecordAllocationReport(ctx, f.worker); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.reports.RecordPlannerReport(ctx, f.planner); err != nil {
+		t.Fatal(err)
+	}
+	f.requireCosts(t, "0.3", "0", "2", "pending", false)
+}
+
+func TestSharedPostgresSummarizerNeedsIndependentCostCoverage(t *testing.T) {
+	f := newCostParticipantFixture(t)
+	if err := f.registerWorker(t); err != nil {
+		t.Fatal(err)
+	}
+	m := &f.worker.Report.Worker.Metrics
+	m.Summarizer = &reporting.WorkerSummarizerMetrics{Attempts: 1, Succeeded: 1, ModelCalls: 1, FailureCodes: map[string]uint64{}}
+	if err := f.reports.RecordAllocationReport(t.Context(), f.worker); !errors.Is(err, telemetry.ErrInvalid) {
+		t.Fatalf("underreported: %v", err)
+	}
+	m.LLMCost.Calls = 2
+	if err := f.reports.RecordAllocationReport(t.Context(), f.worker); err != nil {
+		t.Fatal(err)
+	}
+	f.requireCosts(t, "0.1", "0", "1", "partial", false)
+	result, err := f.reports.GetLLMCost(t.Context(), "owner", "run", f.runID)
+	if err != nil || result.Calls != "2" || result.PricedCalls != "1" {
+		t.Fatalf("cost %+v: %v", result, err)
+	}
 }

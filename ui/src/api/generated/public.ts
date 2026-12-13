@@ -313,6 +313,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/eval-experiments/{id}/efficiency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** listEvalEfficiency */
+        get: operations["listEvalEfficiency"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/eval-experiments/{id}/llm-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** getEvalCost */
+        get: operations["getEvalCost"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/eval-experiments/{id}/report": {
         parameters: {
             query?: never;
@@ -599,6 +633,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workflows/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a Workflow draft against the installed catalog
+         * @description Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+         */
+        post: operations["validateWorkflowDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workflows": {
         parameters: {
             query?: never;
@@ -649,7 +703,7 @@ export interface paths {
         };
         /**
          * List Projects owned by the authenticated principal
-         * @description Excludes managed Eval Audit execution Projects by their registered experiment/member association before pagination. These Projects remain accessible by ID for experiment evidence navigation.
+         * @description Ordinary lists keep empty and mixed Projects and exclude managed execution Projects and Projects with exclusively evaluation activity. Evaluation workspaces remain discoverable by kind. The eval scope returns only regular Projects with managed or labelled evaluation activity, including mixed Projects. Combining that scope with kind=evaluation is invalid.
          */
         get: operations["listProjects"];
         put?: never;
@@ -1003,7 +1057,7 @@ export interface paths {
         };
         /**
          * List checks across the owner’s active Projects
-         * @description Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot.
+         * @description Live newest-first pages across the owner's active regular Projects. Managed execution Projects and checks labelled purpose=eval appear only in the eval scope. Cursors bind the owner, endpoint and filters.
          */
         get: operations["listOwnerAudits"];
         put?: never;
@@ -1023,7 +1077,7 @@ export interface paths {
         };
         /**
          * List findings across the owner’s active Projects
-         * @description Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot. A bounded candidate window may return fewer than limit matching items, including no items, with hasMore=true. Always follow nextCursor until hasMore=false.
+         * @description Live newest-first pages across the owner's active regular Projects. The default returns each finding with ordinary sources once. The eval scope returns one row per retained evaluation source ordered by observation time and receipt ID. A mixed finding appears in both lists. Exact nonempty evaluation filters (up to 256 UTF-8 bytes) and managedOnly require scope=eval. Cursors bind the owner, endpoint and filters. A bounded candidate window may return no matches with hasMore=true. Follow nextCursor until hasMore=false.
          */
         get: operations["listOwnerFindings"];
         put?: never;
@@ -1550,6 +1604,106 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/review-analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare latest Issue decisions, open backlog and severity changes
+         * @description Active owner Projects only, excluding evaluations. Count 7 or 30 UTC calendar days including today through asOf. The prior period ends at the same UTC time 7 or 30 days earlier. The cohort group follows the completed days in Check efficiency. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+         */
+        get: operations["getReviewAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/check-efficiency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare Check spend and current outcomes by original attribution
+         * @description Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+         */
+        get: operations["getCheckEfficiency"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/run-performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare Run timings over equal full UTC windows by finish time
+         * @description Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
+         */
+        get: operations["getRunPerformance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/run-spend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare known LLM spend for retained finished Runs
+         * @description Two adjacent windows of 7 or 30 full UTC days before today, by finish time. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
+         */
+        get: operations["getRunSpend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/run-failures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read retained terminal Run counts and known failed Run LLM spend
+         * @description Owner-scoped UTC finish days including today and the preceding comparison period. Ordinary discovery excludes evaluation Runs. Project narrows the selected discovery scope. Cause and cursor affect only the failure page. One primary reason per failure. Amounts are exact known USD decimals. Missing amounts are not zero.
+         */
+        get: operations["getRunFailures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/runs": {
         parameters: {
             query?: never;
@@ -1557,7 +1711,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Runs owned by the authenticated principal */
+        /**
+         * List Runs owned by the authenticated principal
+         * @description Omitting scope keeps the complete inventory, including evaluations. The project scope excludes evaluation workspace Runs, managed execution Projects and Runs labelled purpose=eval. The eval scope selects those Runs.
+         */
         get: operations["listRuns"];
         put?: never;
         /** Create an idempotent WorkflowRun */
@@ -2072,7 +2229,10 @@ export interface paths {
         /** List one safe published configuration resource kind */
         get: operations["listConfigurations"];
         put?: never;
-        /** Publish a create-only ModelPolicy or LLMGatewayConfig version */
+        /**
+         * Publish a create-only ModelPolicy or LLMGatewayConfig version
+         * @description The key is bound durably before YAML publication and survives Server restart. An identical retry finishes or replays publication; changed intent conflicts even if the earlier response was lost.
+         */
         post: operations["publishConfiguration"];
         delete?: never;
         options?: never;
@@ -2592,6 +2752,44 @@ export interface paths {
         get: operations["listProjectFindingComparisons"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/findings/duplicate-review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Review explained candidate groups in an explicit finding selection */
+        post: operations["reviewFindingDuplicates"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/projects/{projectId}/findings/duplicates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Atomically mark selected findings as duplicates of one retained target */
+        post: operations["confirmFindingDuplicates"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3381,6 +3579,22 @@ export interface components {
             /** @enum {string} */
             conclusion: "pass" | "regressions" | "inconclusive";
         };
+        EvalSpend: {
+            amount: string | null;
+            /** @enum {string} */
+            basis: "none" | "reported" | "mixed" | "estimated";
+            /** @enum {string} */
+            coverage: "complete" | "pending" | "unavailable" | "partial";
+            pending: boolean;
+            executions: number;
+            priced: number;
+        };
+        EvalExperimentCost: {
+            total: components["schemas"]["EvalSpend"];
+            variants: {
+                [key: string]: components["schemas"]["EvalSpend"];
+            };
+        };
         EvalExperiment: {
             experimentId: components["schemas"]["EvalOpaque"];
             portableExperimentId: components["schemas"]["EvalId"];
@@ -3705,6 +3919,56 @@ export interface components {
         /** @description Portable capability, evaluator or import-version identity; distinct from a published configuration selector. */
         EvalVersionedId: string;
         EvalMediaRange: "*/*" | components["schemas"]["EvalMedia"];
+        EvalEfficiencyArm: {
+            variantId: components["schemas"]["EvalId"];
+            passed: number;
+            amount: string | null;
+            medianMs: number | null;
+        };
+        EvalEfficiencyTotals: {
+            suiteId: string;
+            count: number;
+            priced: number;
+            timed: number;
+            reported: boolean;
+            estimated: boolean;
+            both: number;
+            lost: number;
+            gain: number;
+            miss: number;
+            unresolved: number;
+            gaps: number;
+            a: components["schemas"]["EvalEfficiencyArm"];
+            b: components["schemas"]["EvalEfficiencyArm"];
+        };
+        EvalEfficiencySide: {
+            pass: boolean | null;
+            amount: string | null;
+            priced: boolean;
+            durationMs: number | null;
+        };
+        EvalEfficiencyItem: {
+            ordinal: number;
+            pairId: components["schemas"]["EvalMemberID"];
+            caseId: components["schemas"]["EvalId"];
+            sample: number;
+            suiteId: components["schemas"]["EvalId"];
+            /** @enum {string} */
+            outcome: "lost" | "gain" | "miss" | "both" | "unresolved";
+            a: components["schemas"]["EvalEfficiencySide"];
+            b: components["schemas"]["EvalEfficiencySide"];
+        };
+        EvalEfficiency: {
+            viewSnapshot: components["schemas"]["EvalOpaque"];
+            /** @enum {string} */
+            freshness: "current" | "stale";
+            total: components["schemas"]["EvalEfficiencyTotals"];
+            suites: components["schemas"]["EvalEfficiencyTotals"][];
+            moreSuites: boolean;
+            filteredCount: number;
+            items: components["schemas"]["EvalEfficiencyItem"][];
+            page: components["schemas"]["EvalPage"];
+        };
         EvalErrorDetails: {
             /** @constant */
             kind: "eval";
@@ -5727,9 +5991,11 @@ export interface components {
             modelPolicy?: components["schemas"]["ModelPolicyRef"];
             model?: string;
             summarizerModelPolicy?: components["schemas"]["ModelPolicyRef"];
+            /** @description Summary model alias. Captured executions use the Worker model unless explicitly selected (TPL-R121); catalog views expose the declared policy alias. */
             summarizerModel?: string;
             /** @description Exact tool-free compactor policy of a compact@1 Planner or Worker (TPL-R117); absent for other context strategies. */
             compactorModelPolicy?: components["schemas"]["ModelPolicyRef"];
+            /** @description Compactor model alias. Captured executions use the owning Worker or Planner model unless explicitly selected (TPL-R121); catalog views expose the declared policy alias. */
             compactorModel?: string;
             llmGateway?: components["schemas"]["LLMGatewayConfigRef"];
             credential?: components["schemas"]["CredentialRef"];
@@ -5902,6 +6168,331 @@ export interface components {
             auditId?: components["schemas"]["ResourceId"];
             draft?: components["schemas"]["RunRepeatDraft"];
             notices: components["schemas"]["RunRepeatDraftNotice"][];
+        };
+        RunTimingTotals: {
+            /** Format: int64 */
+            count: number;
+            /** Format: int64 */
+            timed: number;
+            beforeMs: number | null;
+            afterMs: number | null;
+            elapsedMs: number | null;
+            p90Ms: number | null;
+        };
+        RunTimingDays: components["schemas"]["RunTimingDay"][];
+        RunTimingDay: {
+            /** Format: date */
+            day: string;
+            stats: components["schemas"]["RunTimingTotals"];
+        };
+        RunTimingDetail: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            startedAt?: string;
+            /** Format: date-time */
+            finishedAt: string;
+            /** @enum {string} */
+            state: "succeeded" | "failed" | "cancelled";
+            projectName: string;
+        };
+        RunTimingRow: {
+            key: string;
+            name: string;
+            current?: components["schemas"]["RunTimingTotals"];
+            previous?: components["schemas"]["RunTimingTotals"];
+            run?: components["schemas"]["RunTimingDetail"];
+        };
+        ReviewDays: components["schemas"]["ReviewDay"][];
+        ReviewPairs: components["schemas"]["ReviewPair"][];
+        ReviewAges: components["schemas"]["ReviewBucket"][];
+        ReviewBacklog: components["schemas"]["ReviewBucket"][];
+        EfficiencyLeaders: components["schemas"]["EfficiencyRow"][];
+        ReviewWindow: {
+            /** Format: int64 */
+            incoming: number;
+            /** Format: int64 */
+            confirmed: number;
+            /** Format: int64 */
+            rejected: number;
+            /** Format: int64 */
+            duplicate: number;
+            /** Format: int64 */
+            timed: number;
+            medianSeconds?: number;
+        };
+        ReviewDay: {
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            incoming: number;
+            /** Format: int64 */
+            reviewed: number;
+        };
+        ReviewPair: {
+            suggested: string;
+            analyst: string;
+            /** Format: int64 */
+            count: number;
+        };
+        ReviewBucket: {
+            key: string;
+            name: string;
+            /** Format: int64 */
+            review: number;
+            /** Format: int64 */
+            evidence: number;
+        };
+        ReviewIssue: {
+            id: components["schemas"]["ResourceId"];
+            title: string;
+            projectId: components["schemas"]["ResourceId"];
+            projectName: string;
+            state: string;
+            suggested: string;
+            analyst: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+        };
+        ReviewAnalytics: {
+            /** Format: date-time */
+            asOf: string;
+            current: components["schemas"]["ReviewWindow"];
+            previous: components["schemas"]["ReviewWindow"];
+            /** Format: int64 */
+            review: number;
+            /** Format: int64 */
+            evidence: number;
+            /** Format: int64 */
+            aged: number;
+            /** Format: int64 */
+            priority: number;
+            /** Format: int64 */
+            cohortOpen: number;
+            daily: components["schemas"]["ReviewDays"];
+            matrix: components["schemas"]["ReviewPairs"];
+            ages: components["schemas"]["ReviewAges"];
+            backlog: components["schemas"]["ReviewBacklog"];
+            projects: components["schemas"]["RunFailureProjects"];
+            moreProjects: boolean;
+            /** Format: int64 */
+            selected: number;
+            items: components["schemas"]["ReviewIssue"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        EfficiencyWindow: {
+            /** Format: int64 */
+            contributors: number;
+            /** Format: int64 */
+            checks: number;
+            amount: components["schemas"]["NullableUSDAmount"];
+            /** Format: int64 */
+            partial: number;
+            /** Format: int64 */
+            unavailable: number;
+            /** Format: int64 */
+            confirmed: number;
+            /** Format: int64 */
+            reviewed: number;
+            /** Format: int64 */
+            review: number;
+            /** Format: int64 */
+            evidence: number;
+            /** Format: int64 */
+            estimated: number;
+        };
+        EfficiencyRow: {
+            key: string;
+            name: string;
+            projectName: string;
+            state: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            totals: components["schemas"]["EfficiencyWindow"];
+        };
+        CheckEfficiency: {
+            /** Format: date-time */
+            asOf: string;
+            current: components["schemas"]["EfficiencyWindow"];
+            previous: components["schemas"]["EfficiencyWindow"];
+            /** Format: int64 */
+            unattributed: number;
+            types: components["schemas"]["EfficiencyLeaders"];
+            byProject: components["schemas"]["EfficiencyLeaders"];
+            projects: components["schemas"]["RunFailureProjects"];
+            moreProjects: boolean;
+            /** Format: int64 */
+            selected: number;
+            items: components["schemas"]["EfficiencyRow"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        RunPerformance: {
+            /** @description Current window by source when scope is all. Missing sources have no Runs. */
+            byScope?: {
+                project?: components["schemas"]["RunTimingTotals"];
+                eval?: components["schemas"]["RunTimingTotals"];
+            };
+            current: components["schemas"]["RunTimingTotals"];
+            previous: components["schemas"]["RunTimingTotals"];
+            /** Format: int64 */
+            selected: number;
+            daily: components["schemas"]["RunTimingDays"];
+            driver?: components["schemas"]["RunTimingRow"];
+            projects: components["schemas"]["RunFailureProjects"];
+            moreProjects: boolean;
+            items: components["schemas"]["RunTimingRow"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        RunSpendTotals: {
+            /** Format: int64 */
+            count: number;
+            amount: components["schemas"]["NullableUSDAmount"];
+            completeAmount: components["schemas"]["USDAmount"];
+            /** Format: int64 */
+            partial: number;
+            /** Format: int64 */
+            unavailable: number;
+            pricedCalls: components["schemas"]["CostCounter"];
+        };
+        RunSpendDays: components["schemas"]["RunSpendDay"][];
+        RunSpendDay: {
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            count: number;
+            amount: components["schemas"]["NullableUSDAmount"];
+            previous: components["schemas"]["NullableUSDAmount"];
+            succeeded: components["schemas"]["NullableUSDAmount"];
+            failed: components["schemas"]["NullableUSDAmount"];
+            cancelled: components["schemas"]["NullableUSDAmount"];
+        };
+        RunSpendDetail: {
+            workflow: components["schemas"]["Selector"];
+            projectName: string;
+            /** Format: date-time */
+            finishedAt: string;
+            /** @enum {string} */
+            state: "succeeded" | "failed" | "cancelled";
+            model: string;
+            /** @enum {string} */
+            basis: "reported" | "estimated" | "mixed" | "none";
+            inputTokens?: components["schemas"]["CostCounter"];
+            outputTokens?: components["schemas"]["CostCounter"];
+        };
+        /** @description Known logical token subtotals for the selected model or Run, independent of price coverage. */
+        RunSpendUsage: {
+            /** @enum {string} */
+            coverage: "complete" | "partial" | "unavailable";
+            inputTokens?: components["schemas"]["CostCounter"];
+            outputTokens?: components["schemas"]["CostCounter"];
+            totalTokens?: components["schemas"]["CostCounter"];
+        };
+        RunSpendRow: {
+            key: string;
+            name: string;
+            current: components["schemas"]["RunSpendTotals"];
+            previous: components["schemas"]["RunSpendTotals"];
+            run?: components["schemas"]["RunSpendDetail"];
+            usage?: components["schemas"]["RunSpendUsage"];
+        };
+        RunSpend: {
+            /** @description Current window by source when scope is all. Missing sources have no Runs. */
+            byScope?: {
+                project?: components["schemas"]["RunSpendTotals"];
+                eval?: components["schemas"]["RunSpendTotals"];
+            };
+            current: components["schemas"]["RunSpendTotals"];
+            previous: components["schemas"]["RunSpendTotals"];
+            failed: components["schemas"]["RunSpendTotals"];
+            selection: components["schemas"]["RunSpendTotals"];
+            reported: components["schemas"]["NullableUSDAmount"];
+            estimated: components["schemas"]["NullableUSDAmount"];
+            daily: components["schemas"]["RunSpendDays"];
+            driver?: components["schemas"]["RunSpendRow"];
+            projects: components["schemas"]["RunFailureProjects"];
+            moreProjects: boolean;
+            items: components["schemas"]["RunSpendRow"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        RunFailureKey: string;
+        RunFailureSpend: {
+            amount: components["schemas"]["NullableUSDAmount"];
+            /** @enum {string} */
+            basis: "reported" | "estimated" | "mixed" | "none";
+            /** Format: int64 */
+            partial: number;
+            /** Format: int64 */
+            unavailable: number;
+        };
+        RunFailureDay: {
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            failed: number;
+        };
+        RunFailureCause: {
+            key: components["schemas"]["RunFailureKey"];
+            topProject?: {
+                name: string;
+                /** Format: int64 */
+                failed: number;
+            };
+            /** Format: int64 */
+            failed: number;
+            spend: components["schemas"]["RunFailureSpend"];
+        };
+        RunFailureProject: {
+            projectId: components["schemas"]["ResourceId"];
+            name: string;
+        };
+        FailedRun: {
+            runId: components["schemas"]["ResourceId"];
+            workflow: components["schemas"]["Selector"];
+            projectName: string;
+            /** Format: date-time */
+            finishedAt: string;
+            code: components["schemas"]["RunFailureKey"];
+            stage: string;
+            amount: components["schemas"]["NullableUSDAmount"];
+            /** @enum {string} */
+            basis: "reported" | "estimated" | "mixed" | "none";
+            /** @enum {string} */
+            coverage: "complete" | "partial" | "unavailable";
+        };
+        RunFailureDays: components["schemas"]["RunFailureDay"][];
+        RunFailureCauses: components["schemas"]["RunFailureCause"][];
+        RunFailureProjects: components["schemas"]["RunFailureProject"][];
+        RunFailures: {
+            /** @description Current window by source when scope is all. Missing sources have no Runs. */
+            byScope?: {
+                /** Format: int64 */
+                project?: number;
+                /** Format: int64 */
+                eval?: number;
+            };
+            /** Format: int64 */
+            succeeded: number;
+            /** Format: int64 */
+            failed: number;
+            /** Format: int64 */
+            cancelled: number;
+            /** Format: int64 */
+            previousFailed: number;
+            /** Format: int64 */
+            previousSucceeded: number;
+            /** Format: int64 */
+            affectedProjects: number;
+            /** Format: int64 */
+            projectCount: number;
+            spend: components["schemas"]["RunFailureSpend"];
+            daily: components["schemas"]["RunFailureDays"];
+            causes: components["schemas"]["RunFailureCauses"];
+            projects: components["schemas"]["RunFailureProjects"];
+            moreProjects: boolean;
+            items: components["schemas"]["FailedRun"][];
+            page: components["schemas"]["PageInfo"];
         };
         RunSummary: {
             runId: components["schemas"]["ResourceId"];
@@ -6165,6 +6756,8 @@ export interface components {
             succeeded: components["schemas"]["WorkflowSucceededTransition"];
             failed: components["schemas"]["WorkflowFailureTransition"];
             interrupted: components["schemas"]["WorkflowFailureTransition"];
+            /** @description Optional branch for permanent document merge v2, rebase or apply conflicts. Other interruptions use interrupted. */
+            conflict?: components["schemas"]["WorkflowNextTransition"] | components["schemas"]["WorkflowFailTransition"];
             summarized?: components["schemas"]["WorkflowSummaryTransition"];
         };
         WorkflowStageContract: {
@@ -6202,10 +6795,22 @@ export interface components {
         });
         ServerOperationConfig: {
             /** @enum {string} */
-            ref: "artifact-copy@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "memory-snapshot@1";
+            ref: "artifact-copy@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "memory-snapshot@1" | "openapi-diff@1" | "source-diff@1" | "audit-report-diff@1" | "artifact-manifest@1" | "artifact-text-diff@1" | "document-compose@1" | "material-set-merge@1" | "artifact-archive@1" | "workspace-overlay-merge@1" | "analysis-provenance-check@1" | "document-merge@1" | "document-merge@2" | "document-rebase@1" | "document-apply@1";
             arguments: {
                 [key: string]: components["schemas"]["ArgumentBinding"] & unknown;
             };
+        };
+        /** @description An issue is present exactly when valid is false. */
+        WorkflowDraftValidation: {
+            valid: boolean;
+            issue?: components["schemas"]["WorkflowDraftIssue"];
+        };
+        WorkflowDraftIssue: {
+            /** @enum {string} */
+            code: "invalid_workflow";
+            message: string;
+            /** @description Authored field location when known */
+            path?: string;
         };
         PublishWorkflowRequest: {
             manifestYaml: string;
@@ -7082,7 +7687,21 @@ export interface components {
             locations?: components["schemas"]["FindingLocation"][];
             http_exchanges?: components["schemas"]["FindingHTTPExchange"][];
         };
+        EvaluationDimension: string;
+        EvaluationFilter: string;
+        /** @description Retained evaluation observation. Empty dimensions mean the producer supplied no value. */
+        FindingEvaluation: {
+            receiptId: components["schemas"]["ResourceId"];
+            /** Format: date-time */
+            observedAt: string;
+            managed: boolean;
+            evalId: components["schemas"]["EvaluationDimension"];
+            variant: components["schemas"]["EvaluationDimension"];
+            caseId: components["schemas"]["EvaluationDimension"];
+            sample: components["schemas"]["EvaluationDimension"];
+        };
         ProjectFindingSummary: {
+            evaluation?: components["schemas"]["FindingEvaluation"];
             findingId: components["schemas"]["ResourceId"];
             projectId: components["schemas"]["ResourceId"];
             title: string;
@@ -7125,6 +7744,48 @@ export interface components {
         };
         EditProjectFindingResult: {
             finding: components["schemas"]["ProjectFinding"];
+            replayed: boolean;
+        };
+        DuplicateFindingSelection: {
+            findingId: components["schemas"]["ResourceId"];
+            revision: number;
+        };
+        FindingDuplicateReviewRequest: {
+            findings: components["schemas"]["DuplicateFindingSelection"][];
+        };
+        FindingDuplicateReviewInput: {
+            findingId: components["schemas"]["ResourceId"];
+            revision: number;
+            title: string;
+            description: string;
+            truncated: boolean;
+            /** @description Complete source references within 32 entries and 4096 JSON bytes; null when omitted for size (truncated=true), empty when the source has none. */
+            standardRefs: components["schemas"]["FindingStandardReference"][] | null;
+            subject: components["schemas"]["FindingSubject"] | null;
+            locations: components["schemas"]["FindingLocation"][];
+        };
+        FindingDuplicateReviewPair: {
+            leftId: components["schemas"]["ResourceId"];
+            rightId: components["schemas"]["ResourceId"];
+            reasons: string[];
+        };
+        FindingDuplicateReviewGroup: {
+            members: components["schemas"]["FindingDuplicateReviewInput"][];
+            pairs: components["schemas"]["FindingDuplicateReviewPair"][];
+        };
+        FindingDuplicateReviewResult: {
+            projectRevision: number;
+            selectedCount: number;
+            groups: components["schemas"]["FindingDuplicateReviewGroup"][];
+        };
+        ConfirmFindingDuplicatesRequest: {
+            target: components["schemas"]["DuplicateFindingSelection"];
+            members: components["schemas"]["DuplicateFindingSelection"][];
+            rationale: components["schemas"]["DecisionRationale"];
+        };
+        ConfirmFindingDuplicatesResult: {
+            target: components["schemas"]["DuplicateFindingSelection"];
+            members: components["schemas"]["DuplicateFindingSelection"][];
             replayed: boolean;
         };
         ProjectFindingSourcePreview: {
@@ -7645,6 +8306,10 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Project Runs by default, evaluation Runs only, or both in one aggregate. */
+        RunAnalyticsScope: "project" | "eval" | "all";
+        /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+        DiscoveryScope: "project" | "eval";
         RunId: components["schemas"]["ResourceId"];
         ArtifactNamespace: components["schemas"]["ArtifactName"];
         ArtifactName: components["schemas"]["ArtifactName"];
@@ -9121,6 +9786,134 @@ export interface operations {
             };
         };
     };
+    listEvalEfficiency: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string;
+                viewSnapshot?: string;
+                suiteId?: string;
+                filter?: "all" | "both" | "lost" | "gain" | "miss" | "unresolved" | "gaps";
+            };
+            header?: never;
+            path: {
+                id: components["schemas"]["EvalOpaque"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owner-scoped evaluation response */
+            200: {
+                headers: {
+                    "X-Contractor-API-Version": components["headers"]["ContractorAPIVersion"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "Cache-Control": components["headers"]["NoStore"];
+                    "Idempotency-Replayed": components["headers"]["IdempotencyReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalEfficiency"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            /** @description Method is not allowed */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            409: components["responses"]["Error409"];
+            412: components["responses"]["Error412"];
+            422: components["responses"]["Error422"];
+            /** @description Evaluation revision precondition is required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["Error500"];
+            /** @description Evaluation service is unavailable or a database transaction conflict requires retry */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    getEvalCost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["EvalOpaque"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owner-scoped evaluation response */
+            200: {
+                headers: {
+                    "X-Contractor-API-Version": components["headers"]["ContractorAPIVersion"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "Cache-Control": components["headers"]["NoStore"];
+                    "Idempotency-Replayed": components["headers"]["IdempotencyReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EvalExperimentCost"];
+                };
+            };
+            400: components["responses"]["Error400"];
+            401: components["responses"]["Error401"];
+            403: components["responses"]["Error403"];
+            404: components["responses"]["Error404"];
+            /** @description Method is not allowed */
+            405: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            409: components["responses"]["Error409"];
+            412: components["responses"]["Error412"];
+            422: components["responses"]["Error422"];
+            /** @description Evaluation revision precondition is required */
+            428: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            500: components["responses"]["Error500"];
+            /** @description Evaluation service is unavailable or a database transaction conflict requires retry */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
     getEvalReport: {
         parameters: {
             query?: {
@@ -9626,6 +10419,41 @@ export interface operations {
             500: components["responses"]["InternalError"];
         };
     };
+    validateWorkflowDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required with exact allowlist match when sessionCookie authenticates an unsafe request. */
+                Origin?: components["parameters"]["OptionalOrigin"];
+                /** @description Required for sessionCookie authentication; omitted for bearerAuth. */
+                "X-CSRF-Token"?: components["parameters"]["OptionalCSRFToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishWorkflowRequest"];
+            };
+        };
+        responses: {
+            /** @description Verdict for this draft and the current snapshot only */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDraftValidation"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            413: components["responses"]["PayloadTooLarge"];
+            500: components["responses"]["InternalError"];
+        };
+    };
     listWorkflows: {
         parameters: {
             query?: {
@@ -9728,6 +10556,8 @@ export interface operations {
     listProjects: {
         parameters: {
             query?: {
+                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+                scope?: components["parameters"]["DiscoveryScope"];
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
                 kind?: components["schemas"]["ProjectKind"];
@@ -10495,6 +11325,8 @@ export interface operations {
     listOwnerAudits: {
         parameters: {
             query?: {
+                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+                scope?: components["parameters"]["DiscoveryScope"];
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Comma-separated Audit states; omitted means every state. */
@@ -10527,6 +11359,14 @@ export interface operations {
     listOwnerFindings: {
         parameters: {
             query?: {
+                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+                scope?: components["parameters"]["DiscoveryScope"];
+                evalId?: components["schemas"]["EvaluationFilter"];
+                variant?: components["schemas"]["EvaluationFilter"];
+                caseId?: components["schemas"]["EvaluationFilter"];
+                sample?: components["schemas"]["EvaluationFilter"];
+                /** @description Require registered evaluation membership. */
+                managedOnly?: boolean;
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
                 state?: components["schemas"]["FindingState"];
@@ -11617,9 +12457,195 @@ export interface operations {
             503: components["responses"]["StorageTransactionConflict"];
         };
     };
+    getReviewAnalytics: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+                days?: 7 | 30;
+                projectId?: components["schemas"]["ResourceId"];
+                group?: "open" | "incoming" | "decisions" | "all" | "binary" | "timed" | "confirmed" | "rejected" | "duplicate" | "changed" | "cell" | "day" | "age" | "project" | "priority" | "cohort" | "evidence" | "review";
+                order?: "oldest" | "newest" | "severity" | "delay" | "latest";
+                value?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owner summary and selected page of results */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewAnalytics"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    getCheckEfficiency: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+                days?: 7 | 30;
+                projectId?: components["schemas"]["ResourceId"];
+                group?: "type" | "project" | "check";
+                order?: "spend" | "count" | "confirmed" | "unit" | "coverage" | "latest" | "mean" | "pending";
+                facet?: "type" | "project" | "confirmed" | "open" | "incomplete";
+                value?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owner summary and selected page of results */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckEfficiency"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    getRunPerformance: {
+        parameters: {
+            query?: {
+                /** @description Project Runs by default, evaluation Runs only, or both in one aggregate. */
+                scope?: components["parameters"]["RunAnalyticsScope"];
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+                days?: 7 | 30;
+                projectId?: components["schemas"]["ResourceId"];
+                group?: "project" | "workflow" | "run";
+                /** @description Groups accept elapsed, count, p90 and change. Runs accept elapsed, before and after. */
+                order?: "elapsed" | "before" | "after" | "count" | "p90" | "change";
+                /** @description Only for group run. Supply a matching value. */
+                facet?: "project" | "workflow" | "timing" | "day";
+                /** @description Group key, UTC date, missing or p90. */
+                value?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Performance overview and selected breakdown page */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunPerformance"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    getRunSpend: {
+        parameters: {
+            query?: {
+                /** @description Project Runs by default, evaluation Runs only, or both in one aggregate. */
+                scope?: components["parameters"]["RunAnalyticsScope"];
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+                days?: 7 | 30;
+                projectId?: components["schemas"]["ResourceId"];
+                group?: "project" | "workflow" | "model" | "run";
+                /** @description Latest applies to Runs only. Change compares project or workflow totals. */
+                order?: "spend" | "count" | "average" | "change" | "latest";
+                /** @description Only for group run. Supply a matching value. */
+                facet?: "project" | "workflow" | "model" | "state" | "coverage" | "source" | "day";
+                /** @description Group key, terminal state, coverage, reported or estimated source, or UTC date. */
+                value?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Spend overview and selected breakdown page */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunSpend"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    getRunFailures: {
+        parameters: {
+            query?: {
+                /** @description Project Runs by default, evaluation Runs only, or both in one aggregate. */
+                scope?: components["parameters"]["RunAnalyticsScope"];
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+                days?: 7 | 30;
+                projectId?: components["schemas"]["ResourceId"];
+                /** @description A cause key from the overview, including the tail group ~other. */
+                cause?: components["schemas"]["RunFailureKey"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Failure overview and selected Run page */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunFailures"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
     listRuns: {
         parameters: {
             query?: {
+                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+                scope?: components["parameters"]["DiscoveryScope"];
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
                 state?: components["schemas"]["WorkflowRunState"];
@@ -12628,6 +13654,7 @@ export interface operations {
             409: components["responses"]["Conflict"];
             413: components["responses"]["PayloadTooLarge"];
             500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
         };
     };
     getConfiguration: {
@@ -13742,6 +14769,95 @@ export interface operations {
             401: components["responses"]["Unauthorized"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["FindingCorrelationStale"];
+            422: components["responses"]["FindingCorrelationItemTooLarge"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    reviewFindingDuplicates: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required with exact allowlist match when sessionCookie authenticates an unsafe request. */
+                Origin?: components["parameters"]["OptionalOrigin"];
+                /** @description Required for sessionCookie authentication; omitted for bearerAuth. */
+                "X-CSRF-Token"?: components["parameters"]["OptionalCSRFToken"];
+            };
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindingDuplicateReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Review explained candidate groups in an explicit finding selection */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FindingDuplicateReviewResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
+            413: components["responses"]["PayloadTooLarge"];
+            422: components["responses"]["FindingCorrelationItemTooLarge"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    confirmFindingDuplicates: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required with exact allowlist match when sessionCookie authenticates an unsafe request. */
+                Origin?: components["parameters"]["OptionalOrigin"];
+                /** @description Required for sessionCookie authentication; omitted for bearerAuth. */
+                "X-CSRF-Token"?: components["parameters"]["OptionalCSRFToken"];
+                /** @description Binds this exact request. Repeating it with the same key replays the original result; sending a different request with the key is the permanent 409 `idempotency_conflict` (retryable false), and only a new key can carry the changed request. */
+                "Idempotency-Key": components["parameters"]["IdempotencyKey"];
+            };
+            path: {
+                projectId: components["parameters"]["ProjectId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmFindingDuplicatesRequest"];
+            };
+        };
+        responses: {
+            /** @description Atomically mark selected findings as duplicates of one retained target */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["NoStore"];
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    "Idempotency-Replayed": components["headers"]["IdempotencyReplayed"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmFindingDuplicatesResult"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            412: components["responses"]["PreconditionFailed"];
+            413: components["responses"]["PayloadTooLarge"];
             422: components["responses"]["FindingCorrelationItemTooLarge"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["StorageTransactionConflict"];

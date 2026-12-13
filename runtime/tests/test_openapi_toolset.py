@@ -10,11 +10,12 @@ import subprocess
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock
 
+import grpc
 import pytest
 import yaml
 from document_preparation_probes import (
@@ -24,8 +25,10 @@ from document_preparation_probes import (
     yield_to_loop,
 )
 from document_write_faults import FaultInjectingArtifactClient
+from fakes.model import text_result, tool_call
 from fakes.worker_state import WorkerState
 from shared_config_defaults import MAX_ARTIFACT_BYTES
+from test_adk_runtime import FeedbackModel, create_runtime, stage_request
 
 import contractor_runtime.toolsets.openapi.tools as openapi_module
 from contractor_runtime.artifacts import (
@@ -39,9 +42,11 @@ from contractor_runtime.contracts import (
     ArtifactWriteResult,
     RuntimeSettings,
 )
+from contractor_runtime.contracts.allocation import PreparedDocument
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.projectfs.storage import WorkspaceSnapshot, WorkspaceTextFile
+from contractor_runtime.toolsets.common.document_session import DocumentPreparationError
 from contractor_runtime.toolsets.openapi.tools import (
     DOCUMENT_BYTES_MESSAGE,
     DOCUMENT_DEPTH_MESSAGE,
@@ -75,16 +80,15 @@ def test_openapi_tools_build_validate_and_expose_exact_refs(
         (source / "app.py").write_text("@app.get('/health')\ndef health(): ...\n")
         client = MemoryArtifactClient()
         state = WorkerState()
-        tools = await make_tools(tmp_path, client, state, namespace="openapi")
+        tools = await make_tools(tmp_path, client, state, namespace="openapi", builder=True)
         monkeypatch.setattr(openapi_module, "_run_vacuum", clean_vacuum)
 
-        initialized = await tools["initialize_openapi"](
-            title=f"Service {SECRET}", description="Generated from implementation"
-        )
+        initialized = await tools["get_openapi_info"]()
         first_revision = initialized["artifact"]["revision"]
 
         info = await tools["set_openapi_info"](
             title="Health Service",
+            description=f"Generated from implementation {SECRET}",
             framework="FastAPI",
             code_language="Python",
         )
@@ -215,11 +219,11 @@ def test_project_workspace_is_authoritative_for_openapi_evidence(
             client,
             WorkerState(),
             namespace="openapi",
+            builder=True,
             project_workspace=project,
         )
         monkeypatch.setattr(openapi_module, "_run_vacuum", clean_vacuum)
 
-        await tools["initialize_openapi"](title="Workspace API")
         component = await tools["upsert_openapi_component"](
             "schemas",
             "HealthResponse",
@@ -252,9 +256,9 @@ def test_minimal_openapi_30_shape_is_clean_with_real_vacuum(tmp_path: Path) -> N
         source.mkdir(parents=True)
         (source / "app.py").write_text("@app.get('/health')\ndef health(): ...\n")
         tools = await make_tools(
-            tmp_path, MemoryArtifactClient(), WorkerState(), namespace="openapi"
+            tmp_path, MemoryArtifactClient(), WorkerState(), namespace="openapi", builder=True
         )
-        await tools["initialize_openapi"]("Health Service", description="HTTP health endpoint")
+        await tools["set_openapi_info"]("Health Service", description="HTTP health endpoint")
         await tools["set_openapi_servers"]([{"url": ".", "description": "Current origin"}])
         await tools["set_openapi_tags"]([{"name": "health", "description": "Health operations"}])
         await tools["upsert_openapi_path"](
@@ -366,8 +370,6 @@ def test_openapi_tools_enforce_shared_memory_source_target_and_ref_visibility(
             await tools["load_openapi"](
                 allowed.namespace, allowed.name, target_name="memory.hidden_target"
             )
-        with pytest.raises(ValueError, match="purpose-specific"):
-            await tools["initialize_openapi"]("Blocked", target_name="memory.hidden_target")
         assert (client.read_count, client.write_count) == calls_before
         assert session._document is None and session._target_name is None
 
@@ -586,7 +588,13 @@ def test_shared_openapi_json_escape_cases_match_server_readers(tmp_path: Path) -
         for case in fixture["cases"]:
             client = MemoryArtifactClient()
             tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
-            await tools["initialize_openapi"]("Before")
+            client.seed(
+                "openapi",
+                "openapi",
+                "application/yaml",
+                yaml.safe_dump(minimal_document("Before")).encode(),
+            )
+            await tools["load_openapi"]("openapi", "openapi")
             session = tools["load_openapi"]._session
             before = session._document
             writes = client.write_count
@@ -630,8 +638,7 @@ def test_mutations_write_strings_every_reader_reads_back_and_bound_numbers(
         source.mkdir(parents=True)
         (source / "app.py").write_text("@app.get('/health')\ndef health(): ...\n")
         client = MemoryArtifactClient()
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
-        await tools["initialize_openapi"](title="Service")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
         item = valid_path_item()
         item["x-values"] = {"octal": "0o17", "exponent": "1e3", "flag": "yes", "1:30": 1.5}
         await tools["upsert_openapi_path"]("/health", item, ["src/app.py"])
@@ -737,6 +744,30 @@ def test_path_and_component_listings_fit_the_model_output_limit(tmp_path: Path) 
             assert result["truncated"] is True
             assert result[key] == sorted(result[key])
         assert paths["paths"][0].startswith("/0000/")
+        for first, key, expected in (
+            (paths, "paths", document["paths"]),
+            (components, "components", document["components"]["schemas"]),
+        ):
+            result = first
+            seen = list(result[key])
+            while result["nextCursor"]:
+                cursor = result["nextCursor"]
+                result = (
+                    await tools["list_openapi_paths"](cursor)
+                    if key == "paths"
+                    else await tools["list_openapi_components"]("schemas", cursor)
+                )
+                assert (
+                    result[key]
+                    and openapi_module._encoded_size(result)
+                    <= openapi_module.MAX_TARGETED_RESULT_BYTES
+                )
+                seen.extend(result[key])
+            assert not result["truncated"] and seen == sorted(expected)
+        with pytest.raises(ValueError, match="cursor"):
+            await tools["list_openapi_components"]("responses", components["nextCursor"])
+        with pytest.raises(ValueError, match="cursor"):
+            await tools["list_openapi_paths"](components["nextCursor"])
 
     asyncio.run(scenario())
 
@@ -747,8 +778,8 @@ def test_mutation_depth_rejection_preserves_the_published_document(
 ) -> None:
     async def scenario() -> None:
         client = MemoryArtifactClient()
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
-        initialized = await tools["initialize_openapi"](title="Service")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
+        initialized = await tools["get_openapi_info"]()
         writes = client.write_count
         nested: Any = "leaf"
         for _ in range(600):
@@ -958,8 +989,8 @@ def test_mutation_beyond_the_byte_bound_preserves_the_published_document(
 ) -> None:
     async def scenario() -> None:
         client = MemoryArtifactClient()
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
-        initialized = await tools["initialize_openapi"](title="Service")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
+        initialized = await tools["get_openapi_info"]()
         writes = client.write_count
         with pytest.raises(ToolInputError) as rejected:
             await tools["set_openapi_info"]("Service", description="a" * MAX_DOCUMENT_BYTES)
@@ -1013,8 +1044,7 @@ def test_partial_path_updates_validate_after_merge_and_reject_invalid_result(
         source.mkdir(parents=True)
         (source / "app.py").write_text("route = '/health'\n")
         client = MemoryArtifactClient()
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
-        await tools["initialize_openapi"]("Demo")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
         await tools["upsert_openapi_path"]("/health", valid_path_item(), ["src/app.py"])
         parameters = [{"name": "verbose", "in": "query", "schema": {"type": "boolean"}}]
         await tools["upsert_openapi_path"]("/health", {"parameters": parameters}, ["src/app.py"])
@@ -1081,8 +1111,7 @@ def test_partial_component_updates_validate_after_merge(
         source.mkdir(parents=True)
         (source / "app.py").write_text("route = '/health'\n")
         client = MemoryArtifactClient()
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
-        await tools["initialize_openapi"]("Demo")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
         await tools["upsert_openapi_component"](section, "Example", initial, ["src/app.py"])
         await tools["upsert_openapi_component"](section, "Example", patch, ["src/app.py"])
         component = (await tools["get_openapi_component"](section, "Example"))["component"]
@@ -1103,8 +1132,8 @@ def test_invalid_mutations_and_stale_cas_leave_document_unchanged(tmp_path: Path
         (source / "spec.yaml").write_text("not implementation evidence\n")
         client = MemoryArtifactClient()
         state = WorkerState()
-        tools = await make_tools(tmp_path, client, state, namespace="openapi")
-        initialized = await tools["initialize_openapi"]("Demo")
+        tools = await make_tools(tmp_path, client, state, namespace="openapi", builder=True)
+        initialized = await tools["get_openapi_info"]()
         revision = initialized["artifact"]["revision"]
         writes = client.write_count
 
@@ -1177,12 +1206,12 @@ def test_validation_checks_seed_provenance_and_never_treats_missing_vacuum_as_cl
         assert not invalid["valid"]
         assert "does not exist" in invalid["structuralErrors"][0]
 
-        await tools["initialize_openapi"]("Replacement")
+        await tools["remove_openapi_path"]("/health")
         monkeypatch.setattr(
             openapi_module,
             "_run_vacuum",
             AsyncMock(
-                side_effect=lambda _source: {
+                return_value={
                     "available": False,
                     "executionError": "Vacuum executable is unavailable",
                     "issues": [],
@@ -1212,9 +1241,8 @@ def test_openapi_30_component_aliases_mutate_and_path_item_refs_are_rejected(
         source.mkdir(parents=True)
         (source / "app.py").write_text("route = '/health'\n")
         client = MemoryArtifactClient()
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
         monkeypatch.setattr(openapi_module, "_run_vacuum", clean_vacuum)
-        await tools["initialize_openapi"]("Aliases")
 
         components = (
             ("schemas", "User", {"type": "object"}),
@@ -1357,9 +1385,9 @@ def test_openapi_30_path_item_ref_guidance_holds_against_real_vacuum(tmp_path: P
         source.mkdir(parents=True)
         (source / "app.py").write_text("@app.get('/health')\ndef health(): ...\n")
         tools = await make_tools(
-            tmp_path, MemoryArtifactClient(), WorkerState(), namespace="openapi"
+            tmp_path, MemoryArtifactClient(), WorkerState(), namespace="openapi", builder=True
         )
-        await tools["initialize_openapi"]("Health Service", description="HTTP health endpoint")
+        await tools["set_openapi_info"]("Health Service", description="HTTP health endpoint")
         await tools["set_openapi_servers"]([{"url": ".", "description": "Current origin"}])
         await tools["set_openapi_tags"]([{"name": "health", "description": "Health operations"}])
         health = {
@@ -1408,8 +1436,7 @@ def test_schema_mutations_replace_refs_atomically_and_reject_vacuum_shape_errors
         source.mkdir(parents=True)
         (source / "app.py").write_text("value = 'example'\n")
         client = MemoryArtifactClient()
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
-        await tools["initialize_openapi"]("Schema Service")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
         await tools["upsert_openapi_component"](
             "schemas", "StringValue", {"type": "string"}, ["src/app.py"]
         )
@@ -1481,8 +1508,7 @@ def test_single_schema_combinations_are_preserved_and_empty_ones_rejected(tmp_pa
         source.mkdir(parents=True)
         (source / "app.py").write_text("def handler(): pass\n")
         client, state = MemoryArtifactClient(), WorkerState()
-        tools = await make_tools(tmp_path, client, state, namespace="openapi")
-        await tools["initialize_openapi"](title="Service")
+        tools = await make_tools(tmp_path, client, state, namespace="openapi", builder=True)
         schema = {keyword: [{"type": "string"}]}
         await tools["upsert_openapi_component"]("schemas", "Value", schema, ["src/app.py"])
         component = await tools["get_openapi_component"]("schemas", "Value")
@@ -1497,7 +1523,7 @@ def test_single_schema_combinations_are_preserved_and_empty_ones_rejected(tmp_pa
     asyncio.run(scenario())
 
 
-def test_vacuum_adapter_bounds_and_orders_serious_issues(
+def test_vacuum_adapter_only_reports_errors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[tuple[list[str], dict[str, Any]]] = []
@@ -1530,8 +1556,8 @@ def test_vacuum_adapter_bounds_and_orders_serious_issues(
     monkeypatch.setattr("contractor_runtime.core.process.run_command", AsyncMock(side_effect=run))
     result = asyncio.run(_run_vacuum("alpha\nbeta\n"))
     assert result["executionError"] is None
-    assert [item["severity"] for item in result["issues"]] == [0, 1]
-    assert [item["snippet"] for item in result["issues"]] == ["alpha", "beta"]
+    assert [item["severity"] for item in result["issues"]] == [0]
+    assert [item["snippet"] for item in result["issues"]] == ["alpha"]
     assert all("range" not in item for item in result["issues"])
     assert calls[0][0][:7] == [
         "/opt/bin/vacuum",
@@ -1552,8 +1578,8 @@ def test_vacuum_adapter_builds_snippets_only_for_returned_issues(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     limit = openapi_module.MAX_VALIDATION_ISSUES
-    issues = [{"severity": 1, "message": f"warning {index}"} for index in range(limit + 50)]
-    issues.append({"severity": 0, "message": "error"})
+    issues = [{"severity": 1, "message": "warning"}] * (limit + 50)
+    issues.extend({"severity": 0, "message": f"error {index}"} for index in range(limit + 1))
 
     def run(command: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[bytes]:
         return subprocess.CompletedProcess(command, 1, json.dumps(issues).encode(), b"")
@@ -1571,7 +1597,7 @@ def test_vacuum_adapter_builds_snippets_only_for_returned_issues(
     result = asyncio.run(_run_vacuum("alpha\n"))
     assert result["truncated"]
     assert len(result["issues"]) == len(snippets) == limit
-    assert result["issues"][0]["message"] == "error"
+    assert result["issues"][0]["message"] == "error 0"
 
 
 def test_vacuum_adapter_reports_unavailable_timeout_and_bad_output(
@@ -1630,7 +1656,6 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
     assert OpenAPIToolsetFactory.workspace_access == "read"
     assert built_in_factories(tmp_path).toolsets["openapi@1"].exported_tools == {
         "load_openapi",
-        "initialize_openapi",
         "get_openapi_info",
         "set_openapi_info",
         "list_openapi_servers",
@@ -1647,6 +1672,8 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
         "remove_openapi_component",
         "read_openapi_document",
         "validate_openapi",
+        "check_openapi_coverage",
+        "upsert_openapi_paths",
     }
 
 
@@ -1654,8 +1681,7 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
 def test_openapi_ambiguous_mutation_adopts_committed_revision(tmp_path: Path, failure: str) -> None:
     async def scenario() -> None:
         client = FaultInjectingArtifactClient(MemoryArtifactClient())
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
-        await tools["initialize_openapi"]("Initial")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
         client.failure = failure
         before = len(client.attempts)
         changed = await tools["set_openapi_info"]("Updated")
@@ -1676,8 +1702,7 @@ def test_openapi_ambiguous_mutation_adopts_committed_revision(tmp_path: Path, fa
 def test_openapi_concurrent_change_requires_reload(tmp_path: Path, failure: str) -> None:
     async def scenario() -> None:
         client = FaultInjectingArtifactClient(MemoryArtifactClient())
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
-        await tools["initialize_openapi"]("Initial")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
         client.concurrent_data = yaml.safe_dump(minimal_document("Concurrent")).encode()
         client.failure = failure
         before = len(client.attempts)
@@ -1712,8 +1737,7 @@ def test_openapi_definite_rejection_is_not_replayed(
 ) -> None:
     async def scenario() -> None:
         client = FaultInjectingArtifactClient(MemoryArtifactClient())
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
-        await tools["initialize_openapi"]("Initial")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
         client.failure = failure
         before = len(client.attempts)
         with pytest.raises(ArtifactAPIError) as rejected:
@@ -1774,7 +1798,9 @@ def test_openapi_document_work_runs_on_worker_threads_while_the_loop_runs(
         await tools["list_openapi_paths"]()
         await tools["read_openapi_document"]()
         assert (await tools["validate_openapi"]())["valid"] is True
-        await tools["initialize_openapi"]("Next", target_name="next")
+        await make_tools(
+            tmp_path, MemoryArtifactClient(), WorkerState(), namespace="next", builder=True
+        )
         assert set(threads) == {
             "decode",
             "initialize",
@@ -1859,9 +1885,8 @@ def test_accepted_upsert_validates_its_merged_document_once(
         source.mkdir(parents=True)
         (source / "app.py").write_text("route = '/health'\n")
         client = MemoryArtifactClient()
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
         session = tools["upsert_openapi_path"]._session
-        await tools["initialize_openapi"]("Counted")
         await tools["upsert_openapi_path"]("/other", valid_path_item(), ["src/app.py"])
         await tools["upsert_openapi_path"]("/health", valid_path_item(), ["src/app.py"])
         await tools["upsert_openapi_component"](
@@ -1924,7 +1949,13 @@ def test_json_load_cancellation_and_close_join_decode(
     async def scenario() -> None:
         client = MemoryArtifactClient()
         tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
-        initialized = await tools["initialize_openapi"]("Before")
+        client.seed(
+            "openapi",
+            "openapi",
+            "application/yaml",
+            yaml.safe_dump(minimal_document("Before")).encode(),
+        )
+        initialized = await tools["load_openapi"]("openapi", "openapi")
         session = tools["load_openapi"]._session
         before = session._document
         client.seed(
@@ -1973,9 +2004,9 @@ def test_close_joins_a_cancelled_mutation_preparation_before_clearing_the_sessio
 ) -> None:
     async def scenario() -> None:
         client = MemoryArtifactClient()
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
         session = tools["set_openapi_info"]._session
-        initialized = await tools["initialize_openapi"]("Before")
+        initialized = await tools["get_openapi_info"]()
         with pytest.raises(RuntimeError, match="session lock"):
             await session._prepare(len, "unlocked")
         writes = client.write_count
@@ -2015,14 +2046,13 @@ def test_close_cancels_validation_after_joining_its_preparation(
 ) -> None:
     async def scenario() -> None:
         client = MemoryArtifactClient()
-        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi", builder=True)
         session = tools["validate_openapi"]._session
-        await tools["initialize_openapi"]("Validated")
         order: list[str] = []
         vacuum_started = asyncio.Event()
         finish_vacuum = asyncio.Event()
 
-        async def pending_vacuum(source: str) -> dict[str, Any]:
+        async def pending_vacuum(source: str, *, coverage_review: Any = None) -> dict[str, Any]:
             vacuum_started.set()
             try:
                 await finish_vacuum.wait()
@@ -2209,6 +2239,9 @@ async def make_tools(
     *,
     namespace: str,
     project_workspace: Any = None,
+    checked: bool = False,
+    builder: bool = False,
+    seed: ArtifactRef | None = None,
 ) -> dict[str, Any]:
     factory = OpenAPIToolsetFactory(lambda _allocation, _settings: client)
     if project_workspace is None:
@@ -2221,13 +2254,24 @@ async def make_tools(
             }
         )
     selected = await factory.create_selected(
-        selected=sorted(factory.exported_tools),
+        selected=sorted(
+            factory.exported_tools
+            if checked
+            else factory.exported_tools - {"check_openapi_coverage"}
+        ),
         allocation_id="allocation-1",
         run_id="run-1",
         namespace=namespace,
         runtime_settings=runtime_settings(),
         workspace=AllocationWorkspace(root=tmp_path.parent, path=tmp_path),
         resources=state.resources,
+        prepared_document=(
+            PreparedDocument(toolset="openapi@1", seed=seed)
+            if seed is not None
+            else PreparedDocument(toolset="openapi@1")
+            if builder
+            else None
+        ),
         project_workspace=project_workspace,
     )
     return dict(selected)
@@ -2347,7 +2391,7 @@ def valid_path_item(ref: str | None = None) -> dict[str, Any]:
     }
 
 
-async def clean_vacuum(_source: str) -> dict[str, Any]:
+async def clean_vacuum(_source: str, *, coverage_review: Any = None) -> dict[str, Any]:
     return {
         "available": True,
         "executionError": None,
@@ -2422,10 +2466,13 @@ class MemoryArtifactClient:
     ) -> ArtifactValue:
         self.read_count += 1
         self.read_limits.append(max_bytes)
-        if ref.revision is None:
-            stored = self.bindings[(ref.namespace, ref.name)]
-        else:
-            stored = self.history[(ref.namespace, ref.name, ref.revision)]
+        try:
+            if ref.revision is None:
+                stored = self.bindings[(ref.namespace, ref.name)]
+            else:
+                stored = self.history[(ref.namespace, ref.name, ref.revision)]
+        except KeyError:
+            raise ArtifactAPIError(grpc.StatusCode.NOT_FOUND, "artifact_not_found", False) from None
         if len(stored.data) > max_bytes:
             raise ArtifactResponseLimitError("Artifact API response exceeds the read byte limit")
         exact = ArtifactRef(
@@ -2490,3 +2537,784 @@ def test_local_validation_rejects_external_references(reference: str) -> None:
             {"components": {"nested": [{"$ref": reference}]}}
         )
     openapi_module._require_internal_references({"$ref": "#/components/schemas/Item"})
+
+
+def test_openapi_name_cursor_stops_at_item_limit_and_rejects_stale_pages(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        document = minimal_document("Many paths")
+        document["paths"] = {f"/p{i}": valid_path_item() for i in range(520)}
+        client.seed("inputs", "seed", "application/yaml", yaml.safe_dump(document).encode())
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="openapi")
+        await tools["load_openapi"]("inputs", "seed")
+        listing = tools["list_openapi_paths"]
+        first = await listing()
+        assert len(first["paths"]) == 500
+        cursor = first["nextCursor"]
+        last = await listing(cursor)
+        assert not last["truncated"] and last["nextCursor"] is None
+        assert first["paths"] + last["paths"] == sorted(document["paths"])
+        await tools["set_openapi_info"]("New revision")
+        with pytest.raises(ValueError, match="cursor"):
+            await listing(cursor)
+
+    asyncio.run(scenario())
+
+
+def test_openapi_mutations_preserve_json_scalar_types(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="openapi",
+            builder=True,
+            project_workspace=StaticWorkspaceReader({"app.py": "example"}),
+        )
+        upsert = tools["upsert_openapi_component"]
+        files = ["app.py"]
+        first = await upsert("examples", "Flag", {"value": {"flags": [1, False]}}, files)
+        second = await upsert("examples", "Flag", {"value": {"flags": [True, 0]}}, files)
+        assert second["changed"] and first["artifact"] != second["artifact"]
+        repeat = await upsert("examples", "Flag", {"value": {"flags": [True, 0]}}, files)
+        assert not repeat["changed"] and second["artifact"] == repeat["artifact"]
+        item = valid_path_item()
+        item["get"]["x-flag"] = False
+        await tools["upsert_openapi_path"]("/example", item, files)
+        result = await tools["upsert_openapi_path"]("/example", {"get": {"x-flag": 0}}, files)
+        assert result["changed"]
+        stored = yaml.safe_load(client.bindings["openapi", "openapi"].data)
+        assert type(stored["paths"]["/example"]["get"]["x-flag"]) is int
+        flags = stored["components"]["examples"]["Flag"]["value"]["flags"]
+        assert flags[0] is True and type(flags[1]) is int and flags[1] == 0
+
+    asyncio.run(scenario())
+
+
+def test_openapi_reads_bound_complete_encoded_results(tmp_path: Path, monkeypatch) -> None:
+    async def scenario() -> None:
+        tools = await make_tools(
+            tmp_path, MemoryArtifactClient(), WorkerState(), namespace="openapi", builder=True
+        )
+        limit = openapi_module.MAX_TARGETED_RESULT_BYTES
+        for method, description in (
+            ("read_openapi_document", "\\" * 140000),
+            ("get_openapi_info", "x" * (limit - 94)),
+        ):
+            await tools["set_openapi_info"]("Example", description=description)
+            with pytest.raises(ToolInputError, match="model output limit"):
+                await tools[method]()
+        await tools["set_openapi_info"]("Example", description="")
+        for method in (
+            "get_openapi_info",
+            "read_openapi_document",
+            "list_openapi_tags",
+            "list_openapi_servers",
+        ):
+            monkeypatch.setattr(openapi_module, "MAX_TARGETED_RESULT_BYTES", limit)
+            result = await tools[method]()
+            size = len(json.dumps(result, ensure_ascii=False, separators=(",", ":")).encode())
+            monkeypatch.setattr(openapi_module, "MAX_TARGETED_RESULT_BYTES", size)
+            assert await tools[method]() == result
+            monkeypatch.setattr(openapi_module, "MAX_TARGETED_RESULT_BYTES", size - 1)
+            with pytest.raises(ToolInputError, match="model output limit"):
+                await tools[method]()
+
+    asyncio.run(scenario())
+
+
+def test_validate_openapi_rejects_malformed_diagnostics(tmp_path: Path, monkeypatch) -> None:
+    async def scenario() -> None:
+        tools = await make_tools(
+            tmp_path,
+            MemoryArtifactClient(),
+            WorkerState(),
+            namespace="openapi",
+            builder=True,
+            project_workspace=StaticWorkspaceReader({"app.py": "example"}),
+        )
+        await tools["upsert_openapi_path"]("/example", valid_path_item(), ["app.py"])
+        monkeypatch.setattr(openapi_module.shutil, "which", lambda _: "/fixture/vacuum")
+        report = subprocess.CompletedProcess([], 0, b"[]", b"")
+        monkeypatch.setattr(openapi_module, "run_tool_command", AsyncMock(return_value=report))
+        for raw in (
+            b"[null]",
+            b'[{"message":"missing severity"}]',
+            b'[{"severity":"0","message":"error"}]',
+            b'[{"severity":true,"message":"invalid"}]',
+            b'[{"severity":4,"message":"unknown"}]',
+            b'[{"severity":2,"message":"info"},{}]',
+            b'[{"severity":2,"message":null}]',
+            b'[{"severity":0,"severity":2,"message":"duplicate"}]',
+        ):
+            report.stdout = raw
+            result = await tools["validate_openapi"]()
+            assert not result["valid"] and result["validatorExecutionError"]
+            assert result["structuralErrors"] == []
+        report.stdout = b'[{"severity":2,"message":"info"}]'
+        assert (await tools["validate_openapi"]())["valid"]
+
+    asyncio.run(scenario())
+
+
+def test_shared_yaml_next_line_round_trips_as_data_in_keys_and_values(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="openapi",
+            builder=True,
+            project_workspace=StaticWorkspaceReader({"app.py": "example"}),
+        )
+        description = "one\x85two"
+        fixture = next(
+            case
+            for case in openapi_yaml_cases()["documents"]
+            if case["name"] == "escaped-next-line"
+        )
+        assert openapi_module._dump_document(fixture["value"]).decode() == fixture["yaml"]
+        await tools["set_openapi_info"]("Title", description=description)
+        value = {"a\x85b": 1, "a b": 2, "unicode": "текст\x85続き"}
+        saved = await tools["upsert_openapi_component"](
+            "examples", "Data", {"value": value}, ["app.py"]
+        )
+        loaded = await tools["load_openapi"]("openapi", "openapi")
+        assert loaded["artifact"] == saved["artifact"]
+        assert (await tools["get_openapi_info"]())["info"]["description"] == description
+        example = await tools["get_openapi_component"]("examples", "Data")
+        assert example["component"]["value"] == value
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("version", ["3.0.3", "3.1.0"])
+def test_null_reference_cannot_replace_current_schema(tmp_path: Path, version: str) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="openapi",
+            project_workspace=StaticWorkspaceReader({"app.py": "example"}),
+        )
+        doc = minimal_document("References")
+        doc["openapi"] = version
+        client.seed("inputs", "seed", "application/json", json.dumps(doc).encode())
+        await tools["load_openapi"]("inputs", "seed")
+        upsert = tools["upsert_openapi_component"]
+        await upsert("schemas", "Item", {"type": "string", "maxLength": 18}, ["app.py"])
+        before = await tools["get_openapi_component"]("schemas", "Item")
+        writes = client.write_count
+        with pytest.raises(ToolInputError, match=r"\$ref must be a local"):
+            await upsert("schemas", "Item", {"$ref": None}, ["app.py"])
+        doc["components"] = {"schemas": {"Broken": {"$ref": None}}}
+        client.seed("inputs", "broken", "application/json", json.dumps(doc).encode())
+        with pytest.raises(ToolInputError, match=r"\$ref must be a local"):
+            await tools["load_openapi"]("inputs", "broken")
+        assert client.write_count == writes
+        assert await tools["get_openapi_component"]("schemas", "Item") == before
+
+    asyncio.run(scenario())
+
+
+def test_schema_checks_distinguish_example_data_from_definition_sites(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="openapi",
+            project_workspace=StaticWorkspaceReader({"app.py": "example"}),
+        )
+        payload = {"schema": {"required": False}}
+        doc = minimal_document("Literal data")
+        doc["components"] = {"x-info": payload}
+        client.seed("inputs", "seed", "application/json", json.dumps(doc).encode())
+        await tools["load_openapi"]("inputs", "seed")
+        upsert = tools["upsert_openapi_component"]
+        files = ["app.py"]
+        await upsert("examples", "Data", {"value": payload}, files)
+        await upsert("schemas", "Item", {"example": payload, "default": payload}, files)
+        item = valid_path_item()
+        media = item["get"]["responses"]["200"]["content"]["application/json"]
+        media.update({"example": payload, "examples": {"schema": {"value": payload}}})
+        item["get"]["x-data"] = payload
+        await tools["upsert_openapi_path"]("/example", item, files)
+        writes = client.write_count
+        media["schema"] = {"required": False}
+        with pytest.raises(ToolInputError, match="schema required"):
+            await tools["upsert_openapi_path"]("/example", item, files)
+        for section in ("parameters", "headers"):
+            with pytest.raises(ToolInputError, match="schema required"):
+                await upsert(section, "x-custom", payload, files)
+        assert client.write_count == writes
+        await tools["load_openapi"]("openapi", "openapi")
+        example = await tools["get_openapi_component"]("examples", "Data")
+        assert example["component"]["value"] == payload
+
+    asyncio.run(scenario())
+
+
+def test_document_batch_reconciles_source_and_checks_only_latest_revision(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        source = """from fastapi import FastAPI, status
+app = FastAPI()
+@app.post("/orders", status_code=status.HTTP_201_CREATED)
+def create():
+    return {"number": 123, "total": 42}
+@app.get("/orders")
+def read():
+    return []
+"""
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            checked=True,
+            namespace="openapi",
+            builder=True,
+            project_workspace=StaticWorkspaceReader({"orders.py": source}),
+        )
+        check = tools["check_openapi_coverage"]
+        monkeypatch.setattr(openapi_module, "_run_vacuum", clean_vacuum)
+        assert not check.document_ready()
+        assert (await check())["coverage"]["gapCount"] == 2
+        component = {
+            "type": "object",
+            "properties": {"number": {"type": "integer"}, "total": {"type": "integer"}},
+        }
+        await tools["upsert_openapi_component"]("schemas", "Order", component, ["orders.py"])
+        path = {
+            "path": "/orders",
+            "path_item": {
+                "post": {
+                    "responses": {
+                        "201": {
+                            "description": "Created",
+                            "content": {
+                                "application/json": {
+                                    "schema": {"$ref": "#/components/schemas/Order"}
+                                }
+                            },
+                        }
+                    }
+                },
+                "get": {"responses": {"200": {"description": "Listed"}}},
+            },
+            "evidence_files": ["orders.py"],
+        }
+        upsert = tools["upsert_openapi_paths"]
+        for invalid in [
+            [],
+            [path] * 9,
+            [path, path],
+            [path, {**path, "path": "/late", "evidence_files": ["missing.go"]}],
+        ]:
+            with pytest.raises(ToolInputError):
+                await upsert(invalid)
+        assert (await check())["coverage"]["gapCount"] == 2
+        await upsert([path])
+        gap = (await check())["coverage"]["gaps"]
+        assert [(g["reason"], g["status"]) for g in gap] == [("missing_required_fields", "201")]
+        await tools["upsert_openapi_component"](
+            "schemas", "Order", {"required": ["number", "total"]}, ["orders.py"]
+        )
+        assert (await check())["ready"] and check.document_ready()
+        client.seed(
+            "inputs",
+            "replacement",
+            "application/yaml",
+            yaml.safe_dump(minimal_document("New")).encode(),
+        )
+        with pytest.raises(ToolInputError, match="current prepared"):
+            await tools["load_openapi"]("inputs", "replacement")
+        assert check.document_ready()
+        await tools["load_openapi"]("openapi", "openapi")
+        assert (await check())["coverage"]["operations"] == 2
+        await tools["set_openapi_info"](title="Updated")
+        assert not check.document_ready()
+        assert (await check())["ready"]
+
+        async def broken(_: str, *, coverage_review: Any = None) -> dict[str, Any]:
+            return {
+                "available": True,
+                "executionError": None,
+                "issues": [{"severity": 0, "code": "oas3-schema"}],
+                "truncated": False,
+            }
+
+        monkeypatch.setattr(openapi_module, "_run_vacuum", broken)
+        assert not (await check())["ready"] and not check.document_ready()
+
+    asyncio.run(scenario())
+
+
+def test_large_document_batches_retain_final_method_and_nested_group() -> None:
+    from contractor_runtime.toolsets.openapi.coverage import compare, inventory
+
+    source = (
+        """package sample
+import "github.com/go-chi/chi/v5"
+func register(r chi.Router) {
+ r.Route("/docs", func(r chi.Router) {
+    r.Group(func(r chi.Router) {
+"""
+        + "\n".join(f'r.Get("/section{i}", read)' for i in range(600))
+        + """
+    r.Post("/section599", write)
+    r.Get(dynamicPath,read)
+    // r.Get("/ignored", read)
+    })
+ })
+}
+"""
+    )
+    snapshot = asyncio.run(StaticWorkspaceReader({"docs.go": source}).snapshot())
+    declarations = inventory(snapshot)
+    assert len(declarations.declarations) == 601 and declarations.unresolved == 1
+    draft: dict[str, Any] = {"paths": {}}
+    for remaining in range(601, 0, -12):
+        report = compare(draft, declarations)
+        assert report["gapCount"] == remaining and len(report["gaps"]) == min(remaining, 12)
+        for gap in report["gaps"]:
+            draft["paths"].setdefault(gap["path"], {})[gap["method"]] = {
+                "responses": {"200": {"description": "OK"}}
+            }
+    assert sorted(draft["paths"]["/docs/section599"]) == ["get", "post"]
+    assert compare(draft, declarations)["gapCount"] == 0
+
+
+def test_mounted_suffix_requires_matching_source_and_explicit_method() -> None:
+    from contractor_runtime.toolsets.openapi.coverage import compare, inventory
+
+    s = """package sample
+import "github.com/go-chi/chi/v5"
+func register(r chi.Router) {
+ r.Route(config.Root, func(r chi.Router) {
+    r.Get("/part", read)
+ })
+}
+"""
+    snapshot = asyncio.run(StaticWorkspaceReader({"routes.go": s}).snapshot())
+    declarations = inventory(snapshot)
+    item = {"get": {"responses": {"200": {}}}, "x-path-files": ["other.go"]}
+    draft = {"paths": {"/base/part": item}}
+    report = compare(draft, declarations)
+    assert report["relativeDeclarations"] == 1 and report["gapCount"] == 1
+    item["x-path-files"] = ["routes.go"]
+    assert compare(draft, declarations)["gapCount"] == 0
+
+
+def test_both_openapi_checks_ignore_advice_before_bounding_errors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    example = {"severity": 1, "code": "oas3-missing-example", "message": "Missing example"}
+    findings = [example] * 262
+
+    def run(command: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess(command, 1, json.dumps(findings).encode(), b"")
+
+    monkeypatch.setattr(openapi_module.shutil, "which", lambda _name: "/opt/bin/vacuum")
+    monkeypatch.setattr("contractor_runtime.core.process.run_command", AsyncMock(side_effect=run))
+
+    async def scenario() -> None:
+        tools = await make_tools(
+            tmp_path,
+            MemoryArtifactClient(),
+            WorkerState(),
+            checked=True,
+            namespace="openapi",
+            builder=True,
+            project_workspace=StaticWorkspaceReader({"books.py": "def books(): return []\n"}),
+        )
+        await tools["upsert_openapi_path"](
+            "/books", {"get": {"responses": {"200": {"description": "OK"}}}}, ["books.py"]
+        )
+        check = tools["check_openapi_coverage"]
+        result = await check()
+        assert result["ready"] and check.document_ready()
+        assert not result["validation"]["issues"]
+        assert "missingExampleWarnings" not in result["validation"]
+        findings.append({**example, "code": "other-warning"})
+        regular = await tools["validate_openapi"]()
+        assert regular["valid"] and not regular["issuesTruncated"]
+        assert regular["issues"] == []
+        assert "missingExampleWarnings" not in regular
+        assert (await check())["ready"]
+        findings.append({**example, "severity": 0})
+        result = await check()
+        assert not result["ready"] and not check.document_ready()
+        for validation in (result["validation"], await tools["validate_openapi"]()):
+            assert not validation["valid"]
+            assert not validation["issuesTruncated"]
+            assert [v["severity"] for v in validation["issues"]] == [0]
+        findings.pop()
+        findings.append({**example, "message": ""})
+        assert not (await check())["ready"]
+
+    asyncio.run(scenario())
+
+
+def test_lint_exceptions_require_the_exact_registered_slash_pair() -> None:
+    from contractor_runtime.toolsets.openapi.coverage import Declaration, Inventory, lint_context
+
+    paths = {
+        p: {
+            "get": {"responses": {"200": {"description": "OK"}}},
+            "x-path-files": ["books.py"],
+        }
+        for p in ("/Books", "/Books/")
+    }
+    doc = {"paths": paths}
+    plain = Declaration("get", "/Books", "books.py", 10)
+    trailing = Declaration("get", "/Books/", "books.py", 14)
+    correct = Inventory([plain, trailing])
+    message = "paths are ambiguous with one another: `/Books/` (GET) and `/Books` (GET)"
+    issue = {
+        "severity": 0,
+        "message": message,
+        "code": "no-ambiguous-paths",
+        "path": ["paths", "/Books/"],
+    }
+
+    def report(findings: list[dict[str, Any]], expected: Inventory) -> dict[str, Any]:
+        return openapi_module._vacuum_report(
+            1, json.dumps(findings).encode(), "source", lint_context(doc, expected)
+        )
+
+    findings = [
+        issue,
+        {**issue, "severity": 1, "code": "paths-kebab-case"},
+        {**issue, "severity": 1, "code": "path-keys-no-trailing-slash"},
+    ]
+    reviewed = report(findings, correct)
+    assert reviewed["registeredSlashPairs"] == 1
+    assert not reviewed["issues"]
+    assert (
+        len(openapi_module._vacuum_report(1, json.dumps(findings).encode(), "source")["issues"])
+        == 1
+    )
+    for invalid in (
+        {**issue, "severity": 0, "code": "oas3-schema"},
+        {**issue, "message": message.replace("GET", "POST")},
+        {**issue, "message": message + " extra"},
+        {**issue, "path": ["paths", "/unrelated"]},
+        {**issue, "message": message.replace("/Books/", "/Books/{id}")},
+    ):
+        assert report([invalid], correct)["issues"]
+    assert report([issue], Inventory([plain]))["issues"]
+    paths["/Books/"]["x-path-files"] = ["other.py"]
+    assert report([issue], correct)["issues"]
+    other = Declaration("get", "/Books/", "other.py", 14)
+    assert report([issue], Inventory([plain, other]))["issues"]
+
+
+def test_shared_vacuum_severity_parity_with_independent_eval() -> None:
+    cases = json.loads(
+        (Path(__file__).parents[2] / "api/testdata/vacuum-severities.json").read_bytes()
+    )
+    assert cases
+    for case in cases:
+        report = openapi_module._vacuum_report(1, json.dumps(case["report"]).encode(), "sample")
+        assert (not report["executionError"] and not report["issues"]) == case["valid"], case[
+            "name"
+        ]
+
+
+def test_incremental_openapi_evidence_survives_reload_and_is_bounded(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        files = [f"file{i}.py" for i in range(101)]
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="api",
+            builder=True,
+            project_workspace=StaticWorkspaceReader(dict.fromkeys(files, "pass")),
+        )
+        path = tools["upsert_openapi_path"]
+        component = tools["upsert_openapi_component"]
+        operation = {"responses": {"200": {"description": "OK"}}}
+        await path("/books", {"get": operation}, files[:1])
+        await path("/books", {"post": operation}, files[1:2])
+        await component("schemas", "Book", {"type": "object"}, files[:1])
+        await component("schemas", "Book", {"description": "Book"}, [files[1], files[0]])
+        await tools["load_openapi"]("api", "openapi")
+        item = (await tools["get_openapi_path"]("/books"))["pathItem"]
+        schema = (await tools["get_openapi_component"]("schemas", "Book"))["component"]
+        assert item["x-path-files"] == schema["x-component-files"] == files[:2]
+        assert "get" in item and "post" in item
+        assert schema["type"] == "object" and schema["description"] == "Book"
+        await path("/books", {}, files[:100])
+        unchanged = await path("/books", {}, files[99:100])
+        assert not unchanged["changed"]
+        writes = client.write_count
+        with pytest.raises(ToolInputError, match="100"):
+            await path("/books", {}, files[100:])
+        with pytest.raises(ToolInputError, match="replace_evidence"):
+            await path("/books", {}, files[:1], replace_evidence="false")
+        assert client.write_count == writes
+        assert (await tools["get_openapi_path"]("/books"))["pathItem"]["x-path-files"] == files[
+            :100
+        ]
+        await path("/books", {}, files[100:], replace_evidence=True)
+        await component("schemas", "Book", {}, files[100:], replace_evidence=True)
+        saved = yaml.safe_load(client.bindings[("api", "openapi")].data)
+        assert saved["paths"]["/books"]["x-path-files"] == files[100:]
+        assert saved["components"]["schemas"]["Book"]["x-component-files"] == files[100:]
+        await path.close()
+
+    asyncio.run(scenario())
+
+
+def test_worker_rejects_nontext_openapi_info_before_saving(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        state = WorkerState()
+        tools = await make_tools(tmp_path, client, state, namespace="api", builder=True)
+        seed = minimal_document("Books")
+        seed["info"]["description"] = ["bad"]
+        client.seed("inputs", "invalid", "application/json", json.dumps(seed).encode())
+        for option in ("framework", "code_language"):
+            with pytest.raises(ToolInputError, match=option):
+                await tools["set_openapi_info"]("Books", **{option: ["bad"]})
+        reader = await make_tools(tmp_path, client, WorkerState(), namespace="reader")
+        with pytest.raises(ToolInputError, match="description"):
+            await reader["load_openapi"]("inputs", "invalid")
+        with pytest.raises(ToolInputError, match="description"):
+            await tools["set_openapi_info"]("Books", description=False)
+        writes = client.write_count
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                tool_call("get_openapi_info", {}, call_id="initial"),
+                tool_call(
+                    "set_openapi_info",
+                    {"title": "Books", "description": ["private text"]},
+                    call_id="invalid",
+                ),
+                tool_call("get_openapi_info", {}, call_id="unchanged"),
+                tool_call(
+                    "set_openapi_info",
+                    {"title": "Books", "description": "Catalog"},
+                    call_id="corrected",
+                ),
+                text_result("Done"),
+            ],
+        )
+        runtime = await create_runtime(tmp_path, state, tools, model)
+        try:
+            assert (await runtime.invoke(stage_request())).result is not None
+            initial = model.tool_responses[1][-1]
+            error = model.tool_responses[2][-1]["error"]
+            assert error["code"] == "tool_input_invalid" and "description" in error["message"]
+            assert "private text" not in repr(error)
+            assert model.tool_responses[3][-1]["artifact"] == initial["artifact"]
+            assert client.write_count == writes + 1
+            saved = yaml.safe_load(client.bindings[("api", "openapi")].data)
+            assert saved["info"]["description"] == "Catalog"
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
+
+    asyncio.run(scenario())
+
+
+def test_builder_first_response_edits_prepared_output_and_reallocation_resumes(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        state = WorkerState()
+        tools = await make_tools(tmp_path, client, state, namespace="api", builder=True)
+        assert "initialize_openapi" not in tools
+        output = ("api", "openapi")
+        initial = client.bindings[output]
+        doc = yaml.safe_load(initial.data)
+        assert initial.media_type == "application/yaml"
+        assert doc["openapi"] == "3.0.3" and doc["paths"] == {}
+        assert doc["info"] == {"title": "API", "description": "", "version": "1.0.0"}
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                tool_call("set_openapi_info", {"title": "Books"}, call_id="edit"),
+                text_result("Saved"),
+                tool_call("set_openapi_info", {"title": "Catalog"}, call_id="next"),
+                text_result("Updated"),
+            ],
+        )
+        runtime = await create_runtime(tmp_path, state, tools, model)
+        try:
+            for index in range(2):
+                request = stage_request()
+                request.subtask_id = str(index)
+                assert (await runtime.invoke(request)).result is not None
+                assert client.write_count == 2 + index
+                assert state.resources.selected_versions.current(*output) is None
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
+        saved = client.bindings[output]
+        seed = client.seed("inputs", "old", "application/yaml", b"invalid")
+        resumed = await make_tools(tmp_path, client, WorkerState(), namespace="api", seed=seed)
+        info = await resumed["get_openapi_info"]()
+        assert info["info"]["title"] == "Catalog" and info["artifact"]["revision"] == saved.revision
+        with pytest.raises(ToolInputError, match="current prepared"):
+            await resumed["load_openapi"]("inputs", "old")
+        assert client.write_count == 3 and client.bindings[output] == saved
+        await resumed["get_openapi_info"].close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "problem", ["invalid", "missing", "forbidden", "conflict", "lost_transport"]
+)
+def test_openapi_preparation_fails_closed_or_reconciles(tmp_path: Path, problem: str) -> None:
+    async def scenario() -> None:
+        storage = MemoryArtifactClient()
+        client = FaultInjectingArtifactClient(storage)
+        seed = None
+        if problem == "missing":
+            seed = ArtifactRef(namespace="inputs", name="absent", revision="missing")
+        elif problem == "invalid":
+            storage.seed("api", "openapi", "application/yaml", b"not a document")
+        elif problem == "forbidden":
+            client.read_artifact = AsyncMock(
+                side_effect=ArtifactAPIError(
+                    grpc.StatusCode.PERMISSION_DENIED, "artifact_access_denied", False
+                )
+            )
+        else:
+            client.failure = problem
+        prepare = make_tools(
+            tmp_path, client, WorkerState(), namespace="api", builder=True, seed=seed
+        )
+        if problem == "lost_transport":
+            tools = await prepare
+            assert (await tools["get_openapi_info"]())["artifact"]["revision"] == "revision-1"
+            assert storage.write_count == 1 and len(client.attempts) == 2
+            assert all(attempt[2] is None for attempt in client.attempts)
+            return
+        with pytest.raises(DocumentPreparationError) as caught:
+            await prepare
+        assert caught.value.retryable == (problem == "conflict")
+        assert storage.write_count == 0
+        if problem == "conflict":
+            assert storage.bindings[("api", "openapi")].data == client.concurrent_data
+        elif problem == "invalid":
+            assert storage.bindings[("api", "openapi")].data == b"not a document"
+        else:
+            assert not storage.bindings
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("kind", ["openapi", "likec4"])
+def test_worker_repairs_document_binding_names_before_io(tmp_path: Path, kind: str) -> None:
+    from test_likec4_toolset import BASE_DOCUMENT as architecture
+    from test_likec4_toolset import make_tools as likec4_tools
+
+    async def scenario() -> None:
+        state = WorkerState()
+        client = MemoryArtifactClient()
+        factory = make_tools if kind == "openapi" else likec4_tools
+        tools = await factory(tmp_path, client, state, namespace="docs")
+        create, args = (
+            ("load_openapi", {"namespace": "inputs", "name": "seed"})
+            if kind == "openapi"
+            else ("write_likec4", {"content": architecture})
+        )
+        if kind == "openapi":
+            client.seed(
+                "inputs",
+                "seed",
+                "application/yaml",
+                yaml.safe_dump(minimal_document("Books")).encode(),
+            )
+        load = "load_" + kind
+        # This Worker authors a binding without a document review cycle.
+        tools = {name: tools[name] for name in (create, load)}
+        for field_name in ("namespace", "name", "target_name"):
+            with pytest.raises(ToolInputError, match=f"Invalid {field_name}"):
+                await tools[load](
+                    **{
+                        "namespace": "inputs",
+                        "name": "seed",
+                        "target_name": "books",
+                        field_name: "private/path",
+                    }
+                )
+        assert (client.read_count, client.write_count) == (0, 0)
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                tool_call(
+                    create, {**args, "target_name": "private/path"}, call_id="invalid-create"
+                ),
+                tool_call(
+                    load,
+                    {"namespace": "inputs", "name": "seed", "target_name": "private/path"},
+                    call_id="invalid-load",
+                ),
+                tool_call(create, {**args, "target_name": "books"}, call_id="ok"),
+                text_result("Done"),
+            ],
+        )
+        runtime = await create_runtime(tmp_path, state, tools, model)
+        try:
+            assert (await runtime.invoke(stage_request())).result is not None
+            for index in (1, 2):
+                error = model.tool_responses[index][-1]["error"]
+                assert error["code"] == "tool_input_invalid"
+                assert "target_name" in error["message"] and "Paths are invalid" in error["message"]
+                assert "private/path" not in repr(error)
+            assert (client.read_count, client.write_count) == (int(kind == "openapi"), 1)
+            assert ("docs", "books") in client.bindings
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
+
+    asyncio.run(scenario())
+
+
+def test_batch_merges_each_paths_sources_and_rejects_late_overflow(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        files = [f"source{i}.py" for i in range(101)]
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="api",
+            builder=True,
+            project_workspace=StaticWorkspaceReader(dict.fromkeys(files, "")),
+        )
+        batch = tools["upsert_openapi_paths"]
+        first = {"path": "/books", "path_item": valid_path_item(), "evidence_files": files[:1]}
+        second = {**first, "path": "/orders", "evidence_files": files[:100]}
+        await batch([first, second])
+        writes = client.write_count
+        added = {**first, "evidence_files": files[1:2]}
+        late = {**second, "evidence_files": files[100:]}
+        for entry in (late, {**late, "replace_evidence": "true"}, {**late, "typo": True}):
+            with pytest.raises(ToolInputError):
+                await batch([added, entry])
+        assert client.write_count == writes
+        assert (await tools["get_openapi_path"]("/books"))["pathItem"]["x-path-files"] == files[:1]
+        await batch([added, {**late, "replace_evidence": True}])
+        assert client.write_count == writes + 1
+        await tools["load_openapi"]("api", "openapi")
+        assert (await tools["get_openapi_path"]("/books"))["pathItem"]["x-path-files"] == files[:2]
+        assert (await tools["get_openapi_path"]("/orders"))["pathItem"]["x-path-files"] == files[
+            100:
+        ]
+        await batch.close()
+
+    asyncio.run(scenario())

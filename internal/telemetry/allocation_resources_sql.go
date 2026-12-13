@@ -79,7 +79,7 @@ LEFT JOIN LATERAL (
                  AND (report.report->'runtime'->>'complete')::boolean,
                  false
              ) DESC,
-             report.received_at DESC, report.report_id
+             report.received_at DESC, report.report_id COLLATE "C"
     LIMIT 1
 ) AS effective ON true
 ORDER BY candidate.terminal_at DESC, candidate.allocation_id DESC`
@@ -112,7 +112,7 @@ LEFT JOIN LATERAL (
                  AND (report.report->'runtime'->>'complete')::boolean,
                  false
              ) DESC,
-             report.received_at DESC, report.report_id
+             report.received_at DESC, report.report_id COLLATE "C"
     LIMIT 1
 ) AS effective ON true
 WHERE run.owner_id = $1

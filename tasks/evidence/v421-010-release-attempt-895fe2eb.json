@@ -116,13 +116,13 @@
       "contractor_runtime_file": "/work/v421-integrated-final-895fe2eb-d1/runtime/src/contractor_runtime/__init__.py"
     },
     "source_files": 6415,
-    "capture": "/private/tmp/v421-final-capture-895fe2eb-d1/capture.json",
+    "capture": "${TMPDIR}/v421-final-capture-895fe2eb-d1/capture.json",
     "capture_artifact_sha256": {
       "repo.bundle": "5854daf9286fd1e3c7515ba32e4a7d4186f5ffea65beaa25a7ddbaffb7ed9e13",
       "source.tar": "8822b03d97f263b12fba462e8c3487f54a41fea21098914dc9bc29c4e3fe0959",
       "source-manifest.json": "bea20041914bc71fd490d10c3cbc4b24138ab0a1f2fedd36e20f06c243bc2c2f"
     },
-    "frozen_host_source_for_analysis": "/private/tmp/v421-source-895fe2eb-evidence"
+    "frozen_host_source_for_analysis": "${TMPDIR}/v421-source-895fe2eb-evidence"
   },
   "failures": [
     {
@@ -143,7 +143,7 @@
     }
   ],
   "independent_final_counts": {
-    "path": "/private/tmp/v421-d1-failed-counts.json",
+    "path": "${TMPDIR}/v421-d1-failed-counts.json",
     "sha256": "3bcfa913852670a7bb416be9ff62a6e1a1f824faee4aa582c4b8cb77e60b2c11",
     "process_roots": {
       "expected": 31,
@@ -245,7 +245,7 @@
   "postprocessor_false_negative": {
     "source_rule": "tests/ui-stack/browser_report_test.go filepath.Base",
     "before_helper_sha256": "290f9ebba9b70cfe3104e3af14b763b90752075e228380ad2237c1ccccd47eb3",
-    "correction_proof": "/private/tmp/v421-browser-basename-regression.json",
+    "correction_proof": "${TMPDIR}/v421-browser-basename-regression.json",
     "note": "Reader correction validates existing96 actual browser executions; it does not change failed whole-gate outcome."
   },
   "created_at_utc": "2026-10-27T22:57:29.308303+00:00"

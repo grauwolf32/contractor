@@ -261,24 +261,44 @@ def test_summary_uses_literal_configured_instructions() -> None:
     asyncio.run(scenario())
 
 
-def test_summary_sends_large_projection_without_local_context_trimming() -> None:
+@pytest.mark.parametrize("fits", [False, True])
+def test_summary_admits_complete_request_against_selected_context(fits: bool, caplog) -> None:
     import asyncio
 
+    from fakes.admission import rejected_request_ceiling, rejections
     from fakes.model import json_result, scripted_model
     from fakes.spec import summarizer_config
 
-    from contractor_runtime.worker.summarizer import TerminalSummarizer
+    from contractor_runtime.worker.summarizer import SummarizerFailure, TerminalSummarizer
 
     async def scenario() -> None:
         model = scripted_model([json_result({"subtaskId": "1", "result": "summary"})])
         config = summarizer_config()
         assert config is not None
-        # Below 512 KiB, but above the removed byte-based admission allowance.
+        # The transcript byte bound alone does not establish context capacity.
         prompt = "история " * 20_000
+        if fits:
+            config.model_policy = config.model_policy.model_copy(
+                update={"context_window_tokens": 1_000_000, "max_total_tokens": 1_000_000}
+            )
         summarizer = TerminalSummarizer(
             model=model, policy=config.model_policy, include_reasoning=False
         )
+        if not fits:
+            with pytest.raises(SummarizerFailure) as caught:
+                await summarizer.run(prompt=prompt, invocation_id="large-summary")
+            assert caught.value.code == "input_capacity"
+            assert not caught.value.retryable
+            assert model.requests == []
+            assert summarizer.usage.model_calls == 0
+            exact = rejected_request_ceiling(caplog, "worker_summary_admission")
+            caplog.clear()
+            policy = config.model_policy.model_copy(
+                update={"context_window_tokens": exact, "max_total_tokens": exact}
+            )
+            summarizer = TerminalSummarizer(model=model, policy=policy, include_reasoning=False)
         await summarizer.run(prompt=prompt, invocation_id="large-summary")
+        assert rejections(caplog) == []
         assert len(model.requests) == 1
         assert model.requests[0]["contentText"] == prompt
 
@@ -419,7 +439,18 @@ def test_oversized_multibyte_reasoning_is_cut_and_marked() -> None:
     assert SECRET not in json.dumps(groups)
 
 
-def test_retained_reasoning_is_bounded_newest_first_and_never_evicts_evidence() -> None:
+def test_retained_reasoning_is_bounded_newest_first_and_never_evicts_evidence(monkeypatch) -> None:
+    import contractor_runtime.worker.summarizer as module
+
+    measurements = 0
+    size = module._evidence_size
+
+    def measure(events):
+        nonlocal measurements
+        measurements += 1
+        return size(events)
+
+    monkeypatch.setattr(module, "_evidence_size", measure)
     # A realistic ceiling: one group per normal model call (LIM-TPL-3).
     calls = 1000
     with_reasoning = TranscriptRecorder(include_reasoning=True)
@@ -430,6 +461,7 @@ def test_retained_reasoning_is_bounded_newest_first_and_never_evicts_evidence() 
         for recorder in (with_reasoning, without_reasoning):
             recorder.record(event)
             recorder.record(_tool_response_event(call_id))
+    assert measurements == 4 * calls
     enabled = with_reasoning.finish()
     disabled = without_reasoning.finish()
 
@@ -552,6 +584,32 @@ def test_reasoning_never_displaces_evidence_at_the_document_bound(spare: int) ->
     assert payload[REASONING_TRUNCATED_MEMBER] is True
 
 
+def test_summary_wire_budget_preserves_evidence_before_reasoning_at_equality() -> None:
+    evidence = {"text": 'Юникод "quoted" and a newline\n'}
+    reasoning = {REASONING_TAG: "optional " * 400}
+
+    def project(parts: list[dict[str, str]], limit: int | None = None) -> str:
+        return build_summarizer_prompt(
+            _request(),
+            _observations(),
+            (({"role": "model", "parts": parts},),),
+            encoded_bytes=limit,
+            transcript_truncated=False,
+            include_reasoning=True,
+        )
+
+    body = project([evidence]).split("\n", 1)[1]
+    limit = len(json.dumps(body, ensure_ascii=False).encode()) - 2
+    exact = _payload(project([reasoning, evidence], limit))
+    assert exact["transcript"] == [[{"role": "model", "parts": [evidence]}]]
+    assert exact["transcriptTruncated"] is False
+    assert exact[REASONING_TRUNCATED_MEMBER] is True
+    short = _payload(project([reasoning, evidence], limit - 1))
+    assert short["transcript"] == []
+    assert short["transcriptTruncated"] is True
+    assert short[REASONING_TRUNCATED_MEMBER] is True
+
+
 def test_summary_document_charges_reasoning_against_its_total_bound() -> None:
     groups = tuple(
         (
@@ -621,3 +679,138 @@ def test_summarizer_usage_retains_partial_provider_vector(missing) -> None:
     assert usage.input_tokens == (0 if missing == "prompt_token_count" else 8)
     assert usage.output_tokens == (0 if missing == "candidates_token_count" else 5)
     assert usage.total_tokens == (0 if missing == "total_token_count" else 13)
+
+
+def test_reasoning_only_event_preserves_full_evidence_budget() -> None:
+    recorder = TranscriptRecorder(include_reasoning=True)
+    early = _model_event(types.Part(text="KEEP-ME"))
+
+    def large(n):
+        return _model_event(
+            *[types.Part(text="x" * 65536) for _ in range(7)], types.Part(text="z" * n)
+        )
+
+    sample = TranscriptRecorder(include_reasoning=False)
+    sample.record(early)
+    sample.record(large(1))
+    recorder.record(early)
+    recorder.record(large(MAX_SUMMARIZER_INPUT_BYTES - sample._groups_bytes + 1))
+    assert recorder._groups_bytes == MAX_SUMMARIZER_INPUT_BYTES
+    recorder.record(_model_event(types.Part(text="thought", thought=True)))
+    assert recorder._groups_bytes == MAX_SUMMARIZER_INPUT_BYTES
+    prompt = build_summarizer_prompt(
+        _request(),
+        _observations(),
+        recorder.finish(),
+        transcript_truncated=recorder.truncated,
+        include_reasoning=True,
+        reasoning_truncated=recorder.reasoning_truncated,
+    )
+    assert "KEEP-ME" in prompt
+    assert not recorder.truncated
+
+
+def test_dropped_pairs_mark_reasoning_unavailable_and_complete_pairs_count_exact_bytes() -> None:
+    for mode in ("orphan", "oversize", "complete"):
+        rec = TranscriptRecorder(include_reasoning=True)
+        rec.record(_reasoning_call_event("turn", "thought", text='a"☃'))
+        if mode != "orphan":
+            response = _tool_response_event("turn")
+            if mode == "oversize":
+                response.content.parts[0].function_response.response = {
+                    "items": ["x" * 60000 for _ in range(9)]
+                }
+            rec.record(response)
+        groups = rec.finish()
+        assert rec.reasoning_truncated == rec.truncated == (mode != "complete")
+        if mode == "complete":
+            from contractor_runtime.worker.summarizer import _evidence_size
+
+            assert rec._groups_bytes == _evidence_size(groups[0])
+        else:
+            assert not groups
+
+
+def test_summary_builder_rejection_is_correlated_and_content_free(caplog, monkeypatch):
+    import asyncio
+
+    from fakes.admission import rejections
+    from fakes.model import scripted_model
+    from fakes.spec import summarizer_config
+
+    from contractor_runtime.core import diagnostics
+    from contractor_runtime.worker.summarizer import SummarizerFailure, TerminalSummarizer
+
+    request = _request(objective=SECRET)
+    model = scripted_model([])
+    summary = TerminalSummarizer(
+        model=model, policy=summarizer_config().model_policy, include_reasoning=False
+    )
+
+    def build(available):
+        return build_summarizer_prompt(
+            request,
+            _observations(),
+            (),
+            encoded_bytes=available,
+            transcript_truncated=False,
+            include_reasoning=False,
+        )
+
+    def reject(code):
+        with (
+            diagnostics.bind_correlation(runId="test-run", invocationId="test-invocation"),
+            pytest.raises(SummarizerFailure) as failure,
+        ):
+            asyncio.run(summary.run(prompt=build, invocation_id="test-invocation"))
+        assert failure.value.code == code
+        assert model.requests == []
+        assert summary.usage.model_calls == 0
+
+    monkeypatch.setattr(summarizer_module, "MAX_SUMMARIZER_INPUT_BYTES", 1)
+    reject("input_too_large")
+    [row] = rejections(caplog)
+    assert row["measurementScope"] == "mandatory"
+    assert row["capacityRule"] == "document"
+    assert row["documentBytes"] == row["excessBytes"] + 1
+    assert row["dispatchCount"] == 0
+    assert row["runId"] == "test-run" and row["invocationId"] == "test-invocation"
+    assert {"inputBytes", "messageCount", "framingTokens"}.isdisjoint(row)
+    assert SECRET not in json.dumps(row)
+
+    def unavailable(*args, **kwargs):
+        raise OSError("journal unavailable")
+
+    monkeypatch.setattr(diagnostics.logger, "log", unavailable)
+    reject("input_too_large")
+    assert len(rejections(caplog)) == 1
+
+
+def test_gateway_context_error_does_not_report_local_rejection(caplog, monkeypatch):
+    import asyncio
+
+    from fakes.admission import rejections
+    from fakes.model import scripted_model
+    from fakes.spec import summarizer_config
+
+    from contractor_runtime.llm.errors import GatewayModelError
+    from contractor_runtime.worker.summarizer import SummarizerFailure, TerminalSummarizer
+
+    model = scripted_model([])
+    calls = []
+
+    async def gateway(self, llm_request, stream=False):
+        calls.append(1)
+        raise GatewayModelError("context_length_exceeded", retryable=False)
+        yield
+
+    monkeypatch.setattr(type(model), "generate_content_async", gateway)
+    summary = TerminalSummarizer(
+        model=model, policy=summarizer_config().model_policy, include_reasoning=False
+    )
+    with pytest.raises(SummarizerFailure) as failure:
+        asyncio.run(summary.run(prompt=SECRET, invocation_id="provider-context"))
+    assert failure.value.code == "gateway_unavailable"
+    assert not failure.value.retryable
+    assert calls == [1]
+    assert rejections(caplog) == []

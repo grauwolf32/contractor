@@ -346,6 +346,13 @@ func TestResolverRejectsUnauthorizedRoutesAndCredentialKinds(t *testing.T) {
 			t.Fatalf("compactor-authorized shared route = (%+v, %v)", resolved, err)
 		}
 
+		compactor.MaxModelCalls = 2
+		input.CompactorModelPolicy = &compactor
+		repaired, repairErr := ResolveRuntimeConfig(input)
+		if repairErr != nil || repaired.Validate() != nil || repaired.CompactorModelPolicy.MaxModelCalls != 2 {
+			t.Fatalf("repair policy resolution failed: %v", repairErr)
+		}
+
 		withTools := compactor
 		withTools.MaxToolCalls = 1
 		input.CompactorModelPolicy = &withTools
@@ -649,5 +656,36 @@ func TestRuntimeOriginsRejectRemovedRunExecutionLayer(t *testing.T) {
 	origins := ResolvedRuntimeConfigOrigins{LLMGateway: &RuntimeFieldOrigin{Layer: RuntimeLayer("run_execution_config")}}
 	if err := origins.Validate(); err == nil {
 		t.Fatal("removed Run execution layer was accepted")
+	}
+}
+
+func TestAuxiliaryCredentialAuthorizesActualSourceOnly(t *testing.T) {
+	for _, compactor := range []bool{false, true} {
+		input := resolverInput()
+		input.ModelPolicy.ContextWindowTokens = 65536
+		source := input.ModelPolicy.Clone()
+		auxiliary := contracts.ResolvedModelPolicy{
+			Ref:   contracts.ModelPolicyRef{PolicyID: "auxiliary", Version: "1", Digest: testDigest("b")},
+			Model: "unused-budget-route", ContextWindowTokens: 131072, MaxOutputTokens: 1024,
+			MaxModelCalls: 1, MaxTotalTokens: 140000, ModelSource: &source,
+		}
+		if compactor {
+			input.CompactorModelPolicy = &auxiliary
+		} else {
+			input.SummarizerModelPolicy = &auxiliary
+		}
+		input.Default.Spec.Worker.LLMGateway.Credential = credentialField("agent-key")
+		input.LLMCredentials["agent-key"] = authorization(input, "agent-key", testGatewayRef("primary", "1"))
+		result, err := ResolveRuntimeConfig(input)
+		if err != nil || result.Validate() != nil {
+			t.Fatalf("authorized parent route: %v", err)
+		}
+		source.Model = "ungranted-route"
+		_, err = ResolveRuntimeConfig(input)
+		assertResolutionError(t, err, ResolutionModelUnauthorized, "worker.llmGateway.credential")
+		source.Model = input.ModelPolicy.Model
+		source.Ref.PolicyID = "ungranted-policy"
+		_, err = ResolveRuntimeConfig(input)
+		assertResolutionError(t, err, ResolutionModelUnauthorized, "worker.llmGateway.credential")
 	}
 }

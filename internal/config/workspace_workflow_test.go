@@ -6,9 +6,21 @@ import (
 	"strings"
 	"testing"
 
+	"go.yaml.in/yaml/v4"
+
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
+
+func TestMaterialDeclarationsRejectNullAndUnknownFields(t *testing.T) {
+	for _, input := range []string{"documents: null", "workspace: {files: null}", "workspace: {sets: null}", "workspace: {sources: null}",
+		"workspace: {files: [{output: null}]}", "workspace: {files: [{output: ''}]}", "workspace: {sets: [{output: revised}]}", "workspace: {files: [{unknown: true}]}", "documents: [{unknown: true}]"} {
+		var context stageContextSource
+		if err := yaml.Load([]byte(input), &context); err == nil {
+			t.Fatalf("accepted %q", input)
+		}
+	}
+}
 
 func TestResolveWorkspaceContextAndExportContract(t *testing.T) {
 	t.Parallel()
@@ -91,6 +103,7 @@ func TestWorkspaceContextRejectsAliasesTargetsAndModeMismatch(t *testing.T) {
 		{"traversal", workspaceContextSource{Mode: "direct", Sources: []workspaceSource{{Artifact: "source", Target: "../app"}}}, "invalid component"},
 		{"backslash", workspaceContextSource{Mode: "direct", Sources: []workspaceSource{{Artifact: "source", Target: `app\api`}}}, "relative POSIX"},
 		{"direct export", workspaceContextSource{Mode: "direct", Sources: []workspaceSource{{Artifact: "source", Target: ""}}, Export: &workspaceExport{State: "state", Diff: "diff"}}, "requires overlay"},
+		{"same export", workspaceContextSource{Mode: "overlay", Sources: []workspaceSource{{Artifact: "source", Target: ""}}, Export: &workspaceExport{State: "same", Diff: "same"}}, "must be distinct"},
 	}
 	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
@@ -112,6 +125,48 @@ func TestWorkspaceContextRejectsAliasesTargetsAndModeMismatch(t *testing.T) {
 	})
 	if err == nil || !strings.Contains(err.Error(), "required context artifact") {
 		t.Fatalf("optional source error = %v", err)
+	}
+}
+
+func TestOptionalSourceReaderWorkspace(t *testing.T) {
+	t.Parallel()
+	artifacts := map[string]contextArtifactSource{
+		"source": {Namespace: "inputs", Name: "source", Required: new(bool)},
+	}
+	ctx, err := resolveStageContext(&stageContextSource{Artifacts: &artifacts, Workspace: &workspaceContextSource{
+		Mode: "overlay", Sources: []workspaceSource{{Artifact: "source"}},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reader := workspaceAgents("source-analysis")
+	validate := func(c resolved.StageContext) error {
+		return resolved.ValidateStageWorkspace(c, resolved.StageResultContract{}, reader)
+	}
+	if err := validate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if validate(resolved.StageContext{}) == nil {
+		t.Fatal("undeclared workspace accepted")
+	}
+	ctx.Workspace.Mode = contracts.WorkspaceModeDirect
+	if validate(ctx) == nil {
+		t.Fatal("direct workspace accepted")
+	}
+	ctx.Workspace.Mode = contracts.WorkspaceModeOverlay
+	ctx.Workspace.State = &resolved.WorkspaceStateInput{Artifact: "state"}
+	if validate(ctx) == nil {
+		t.Fatal("optional input allowed with imported state")
+	}
+	ctx.Workspace.State = nil
+	ctx.Workspace.Sources = append(ctx.Workspace.Sources, resolved.WorkspaceSource{Artifact: "other", Target: "second"})
+	if validate(ctx) == nil {
+		t.Fatal("optional input allowed with another source")
+	}
+	ctx.Workspace.Sources = ctx.Workspace.Sources[:1]
+	reader["second"] = workspaceAgents("filesystem")["worker"]
+	if validate(ctx) == nil {
+		t.Fatal("optional input allowed for a required workspace consumer")
 	}
 }
 
@@ -156,6 +211,19 @@ func TestWorkspaceToolsetAndResultCrossValidation(t *testing.T) {
 	}
 	if err := resolved.ValidateStageWorkspace(direct, resolved.StageResultContract{}, workspaceAgents("security-findings-trace")); err == nil {
 		t.Fatal("trace findings with direct mode were accepted")
+	}
+	for _, name := range []string{"state", "diff"} {
+		missing := resolved.StageResultContract{Artifacts: resolved.CloneArtifactSlots(validResult.Artifacts)}
+		delete(missing.Artifacts, name)
+		if err := resolved.ValidateStageWorkspace(overlay, missing, workspaceAgents("workspace-changes")); err == nil || !strings.Contains(err.Error(), "export."+name) {
+			t.Fatalf("missing export %s: %v", name, err)
+		}
+		slot := validResult.Artifacts[name]
+		slot.From = &resolved.ArtifactBinding{Namespace: "worker", Name: "file"}
+		missing.Artifacts[name] = slot
+		if err := validateStageResultBindings(missing, overlay.Workspace, nil); err == nil || !strings.Contains(err.Error(), "Runtime-owned") {
+			t.Fatalf("export with producer %s: %v", name, err)
+		}
 	}
 	badResult := validResult
 	badResult.Artifacts = resolved.CloneArtifactSlots(validResult.Artifacts)

@@ -12,7 +12,10 @@ from collections.abc import Awaitable, Callable
 from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
+
+if TYPE_CHECKING:
+    from contractor_runtime.sandbox.podman.volumes import WorkspaceVolumes
 
 from contractor_runtime.contracts import (
     WorkspaceCapabilities,
@@ -67,13 +70,19 @@ class ProjectWorkspaceStorage:
     operation_timeout_seconds: float = DEFAULT_WORKSPACE_OPERATION_TIMEOUT_SECONDS
 
 
+class VolumeUnavailable(RuntimeError):
+    """No verified dedicated volume is available. Never use the ordinary root."""
+
+
 class WorkspaceProvider(Protocol):
     @property
     def capability(self) -> WorkspaceCapabilitySnapshot: ...
 
     async def probe(self) -> bool: ...
 
-    async def create(self, allocation_id: str) -> ProjectWorkspaceStorage: ...
+    async def create(
+        self, allocation_id: str, *, podman: bool = False
+    ) -> ProjectWorkspaceStorage: ...
 
     async def cleanup(self, storage: ProjectWorkspaceStorage) -> None: ...
 
@@ -86,6 +95,7 @@ class LocalWorkspaceProvider:
         settings: WorkspaceSettings,
         *,
         before_initialize: Callable[[], Awaitable[None]] | None = None,
+        volumes: WorkspaceVolumes | None = None,
     ) -> None:
         if settings.storage != "local" or settings.work_root is None:
             raise ValueError("local workspace provider requires a local work root")
@@ -96,6 +106,9 @@ class LocalWorkspaceProvider:
         self._initialization_lock = asyncio.Lock()
         self._initialized = False
         self._before_initialize = before_initialize
+        self._volumes = volumes
+        self._identities: dict[Path, tuple[int, int]] = {}
+        self._reserved: dict[Path, str] = {}
 
     @property
     def capability(self) -> WorkspaceCapabilitySnapshot:
@@ -107,20 +120,31 @@ class LocalWorkspaceProvider:
         await self.cleanup(storage)
         return True
 
-    async def create(self, allocation_id: str) -> ProjectWorkspaceStorage:
+    async def create(self, allocation_id: str, *, podman: bool = False) -> ProjectWorkspaceStorage:
         if not allocation_id.strip():
             raise ValueError("allocation ID is required")
         await self._initialize()
         owner_token = uuid.uuid4().hex
-        path = self._root / f"{LOCAL_DIRECTORY_PREFIX}{owner_token}"
-        if path.parent != self._root:
-            raise RuntimeError("generated project workspace escaped its root")
+        root = self._root
+        if podman and self._volumes is not None:
+            root = await self._reserve_volume(owner_token)
+        path = root / f"{LOCAL_DIRECTORY_PREFIX}{owner_token}"
+
+        def create() -> None:
+            self._verify_volume(root)
+            _create_owned_local_workspace(path)
+
         try:
-            await to_thread_until_done(_create_owned_local_workspace, path, name="workspace-create")
-        except asyncio.CancelledError:
-            # The thread has returned, and nobody owns what it created yet. The
-            # fresh name cannot belong to anything else below this root.
-            await to_thread_until_done(_discard_new_local_workspace, path, name="workspace-create")
+            await to_thread_until_done(create, name="workspace-create")
+        except BaseException as error:
+            # The thread has returned even on cancellation. Never recycle a slot
+            # while its private directory might still contain data.
+            if root != self._root:
+                await self._remove(path, owner_token)
+            elif isinstance(error, asyncio.CancelledError):
+                await to_thread_until_done(
+                    _discard_new_local_workspace, path, name="workspace-create"
+                )
             raise
         return ProjectWorkspaceStorage(
             storage="local",
@@ -135,9 +159,51 @@ class LocalWorkspaceProvider:
             raise ValueError("workspace storage belongs to another provider")
         path = Path(storage.root)
         expected = f"{LOCAL_DIRECTORY_PREFIX}{storage.owner_token}"
-        if path.parent != self._root or path.name != expected:
+        if path.name != expected or (
+            path.parent != self._root and self._reserved.get(path.parent) != storage.owner_token
+        ):
             raise ValueError("refusing to remove an unowned project workspace")
-        await to_thread_until_done(_remove_owned_local_workspace, path, name="workspace-cleanup")
+        await self._remove(path, storage.owner_token)
+
+    async def _remove(self, path: Path, token: str) -> None:
+        def remove() -> None:
+            self._verify_volume(path.parent)
+            _remove_owned_local_workspace(path)
+
+        await to_thread_until_done(remove, name="workspace-cleanup")
+        if self._reserved.get(path.parent) == token:
+            del self._reserved[path.parent]
+
+    async def _reserve_volume(self, token: str) -> Path:
+        volumes = self._volumes
+        if volumes is None:
+            raise VolumeUnavailable()
+
+        def initialize() -> dict[Path, tuple[int, int]]:
+            identities = volumes.inspect(self._root)
+            try:
+                for path in identities:
+                    cleanup_stale_local_workspaces(path, require_clean=True)
+            except OSError:
+                raise VolumeUnavailable() from None
+            return identities
+
+        # The process holds the workspace root lock. No slot is visible until
+        # service recovery and startup cleanup of the entire pool have joined.
+        async with self._initialization_lock:
+            if not self._identities:
+                self._identities = await to_thread_until_done(initialize, name="workspace-volumes")
+            for path in self._identities:
+                if path not in self._reserved:
+                    self._reserved[path] = token
+                    return path
+        raise VolumeUnavailable()
+
+    def _verify_volume(self, root: Path) -> None:
+        if root == self._root:
+            return
+        if self._volumes is None or self._volumes.identity(root) != self._identities[root]:
+            raise VolumeUnavailable()
 
     async def _initialize(self) -> None:
         async with self._initialization_lock:
@@ -176,9 +242,11 @@ class MemoryWorkspaceProvider:
         await self.cleanup(storage)
         return True
 
-    async def create(self, allocation_id: str) -> ProjectWorkspaceStorage:
+    async def create(self, allocation_id: str, *, podman: bool = False) -> ProjectWorkspaceStorage:
         if not allocation_id.strip():
             raise ValueError("allocation ID is required")
+        if podman:
+            raise VolumeUnavailable()
         owner_token = uuid.uuid4().hex
         root = f"{_MEMORY_ROOT}/{self._provider_id}/{owner_token}"
         return ProjectWorkspaceStorage(
@@ -202,17 +270,20 @@ def build_workspace_provider(
     settings: WorkspaceSettings | None,
     *,
     before_initialize: Callable[[], Awaitable[None]] | None = None,
+    volumes: WorkspaceVolumes | None = None,
 ) -> WorkspaceProvider | None:
     if settings is None:
         return None
     if settings.storage == "local":
-        return LocalWorkspaceProvider(settings, before_initialize=before_initialize)
+        return LocalWorkspaceProvider(
+            settings, before_initialize=before_initialize, volumes=volumes
+        )
     if settings.storage == "memory":
         return MemoryWorkspaceProvider(settings)
     raise ValueError("unsupported workspace storage")
 
 
-def cleanup_stale_local_workspaces(root: Path) -> None:
+def cleanup_stale_local_workspaces(root: Path, *, require_clean: bool = False) -> None:
     """Remove only immediate, regular, marker-owned allocation directories.
 
     One undeletable predecessor must not block every later allocation: it is
@@ -230,6 +301,9 @@ def cleanup_stale_local_workspaces(root: Path) -> None:
                 logger.warning("stale project workspace cleanup failed (%s)", type(error).__name__)
     if retained:
         logger.warning("retained %d stale project workspaces for a later start", retained)
+        if require_clean:
+            # One slot may hold at most one allocation, even across restarts.
+            raise VolumeUnavailable()
 
 
 def _create_owned_local_workspace(path: Path) -> None:

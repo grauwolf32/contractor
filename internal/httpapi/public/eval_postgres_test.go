@@ -370,6 +370,10 @@ func TestSharedEvalPostgresExternalWorkflowAndAuditSubmission(t *testing.T) {
 			if len(page.Items) != 8 {
 				t.Fatal("missing external members disappeared")
 			}
+			spend := apiDecode[evalstore.ExperimentCost](t, h.request(t, "GET", "/v1/eval-experiments/"+e.ID+"/llm-cost", nil, "", "", 200))
+			if spend.Total.Executions != 1 || len(spend.Variants) != 2 {
+				t.Fatalf("an owned %s must count once: %+v", kind, spend)
+			}
 			if kind == "workflow" {
 				finished := h.get(t, e.ID)
 				h.request(t, "DELETE", "/v1/eval-experiments/"+e.ID, map[string]any{}, "delete", strconv.Quote(strconv.FormatInt(finished.Revision, 10)), 202)

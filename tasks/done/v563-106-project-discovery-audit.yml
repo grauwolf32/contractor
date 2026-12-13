@@ -1,0 +1,69 @@
+schema_version: "1.0"
+id: V563-106
+title: Make project discovery an independent supporting Audit with explicit report reuse
+milestone: project-workflows-quality
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on: [V563-101]
+languages: [yaml, markdown]
+goal: Build a single reusable project overview only when requested. Generate OpenAPI or LikeC4 independently from source with an optional exact report.
+demonstration: Run a passive discovery Audit on a small source ZIP, retain one Markdown project report and pass a selected Project revision to each checked builder. Source alone must remain sufficient.
+context:
+  authority: >-
+    User 2026-12-13 selected explicit reuse over automatic fan-out. Project discovery belongs at Audit level. Each document Workflow should focus on its requested artifact. This replaces the earlier recommendation of combined discovery and building in V563-101. The direct workspace versions created for V563-102 already accept both reports independently.
+  boundary: >-
+    The ordinary supporting Audit Task owns one discovery Run and retains its exact output under ACT-R14. The existing Project publication owner enforces explicit create-only or CAS selection under ACT-R11. The two generators can read the same chosen report but neither creates it. No implied task dependencies, new Server operation or model-managed dispatch. Reopen automatic consumption only on a user decision.
+scope:
+  in:
+    - One passive AuditProfile, one source-only reporting Workflow, focused read-only Worker and versioned instructions.
+    - Make the two direct workspace selectors the only recommended generation path and document how to reuse an exact report.
+  out:
+    - Auto-chaining work, active operations, persisted policy changes, replacing historical identities, or modifying source hypothesis cycles.
+requirements:
+  - id: R1
+    text: Discovery takes one ZIP, reads code offline and delivers only a project report. It may never dispatch either document generator.
+  - id: R2
+    text: Retain the report for deliberate reuse and demonstrate each optional input independently of the other report. Maintain the existing source-only ability.
+failure_outcomes:
+  - operation: Discovery and handoff
+    permanent: A failed discovery leaves no successful overview claim and cannot block an independently requested document.
+    retryable: One Audit submission with bounded ordinary Worker checkpoint recovery.
+    ambiguous: Preserve the existing task submission, exact publication and idempotency receipts.
+    cancelled: Existing Audit cancellation and Worker cleanup apply.
+    timeout: Existing Audit and Stage deadlines apply.
+cardinality:
+  - collection: Audit Tasks
+    expected: One supporting Task per requested project overview.
+    maximum: One Task, one submitted Run and one Markdown output.
+    bound: The worker reads selected files in small slices. An incomplete review must disclose its remaining scope.
+lifecycle:
+  - entity: Project report
+    delete: The existing Audit owner retains the exact output until deletion.
+    cascade: Independent Project publications survive the source Audit.
+    retention: Ordinary Artifact retention applies.
+acceptance_criteria:
+  - id: A1
+    given: A selected project source
+    when: The discovery Audit runs
+    then: A single supporting Run produces one retained report without invoking a generator.
+  - id: A2
+    given: The selected source and optionally a published project report
+    when: Either direct builder is requested
+    then: The caller selects the version explicitly, no dependency report is required and no discovery Stage is scheduled.
+tests:
+  - command: go run ./cmd/contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A2]
+  - command: go test ./internal/config/... ./tests/eval/project_workflows
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+implementation_commit: 3a4548495141b67d310aa14378fe1962ef3c04ac
+verification:
+  local: >-
+    The shipped config including its lock, all Go config packages, project_workflows and make lint passed.
+  end_to_end: >-
+    On demo the passive project-discovery Audit on Widget emitted one Markdown project_report, 6368 bytes, with exactly one supporting Task and one Run. Explicit create-only publication into its Project preserved the bytes. Both @6 builders succeeded with exactly source and the same project_report, no dependency_report. Each executed one traced model Stage plus the manifest and comparison. See the ownCloud study journal for exact identities and digests.
+  limits: >-
+    The overview handoff was exercised on the Widget fixture. The large-project series uses only source to measure the independent path. No assumption of the report matching another source snapshot or being beneficial on arbitrary projects.

@@ -71,6 +71,7 @@ type UpdateProjectRequest = components["schemas"]["UpdateProjectRequest"];
 type ProjectHTTPTarget = components["schemas"]["ProjectHTTPTarget"];
 
 interface ProjectPageRequest {
+  scope?: components["parameters"]["DiscoveryScope"];
   kind?: ProjectKind;
   cursor?: string;
 }
@@ -204,6 +205,7 @@ export async function listProjects(
       params: {
         query: {
           limit: PROJECT_PAGE_SIZE,
+          ...(request.scope ? { scope: request.scope } : {}),
           ...(request.kind === undefined ? {} : { kind: request.kind }),
           ...(request.cursor === undefined ? {} : { cursor: request.cursor }),
         },

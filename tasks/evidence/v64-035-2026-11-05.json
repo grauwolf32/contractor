@@ -15,28 +15,28 @@
       "command": "make require-database; go test -p 2 -tags=integration -count=1 ./internal/artifacts/... ./internal/auditservice ./internal/auditimport ./internal/runservice/... ./internal/auditcontroller ./internal/httpapi/public",
       "status": "passed",
       "result": "All selected packages passed with real disposable PostgreSQL; no database skips.",
-      "log": "/tmp/v64035-owners-committed.log",
+      "log": "${TMPDIR}/v64035-owners-committed.log",
       "log_digest": "sha256:051c9c1a031b99c59620cfdbb30fefcf7f656ea22318266bd9fc9507b5dbc8a6"
     },
     {
       "command": "make lint",
       "status": "passed",
       "result": "Passed complete lint, generated checks, Go/Runtime layers and import contracts.",
-      "log": "/tmp/v64035-lint-committed.log",
+      "log": "${TMPDIR}/v64035-lint-committed.log",
       "log_digest": "sha256:792331c572cd6549744dda8cabb4681fd1c41077a74c8dd11b98341b52c1db5f"
     },
     {
       "command": "make test-wire-cross-language",
       "status": "passed",
       "result": "389 wire tests; 375 fixtures, 412 Go and 264 Python shared tests; 1491 selected Runtime cases passed.",
-      "log": "/tmp/v64035-wire-committed.log",
+      "log": "${TMPDIR}/v64035-wire-committed.log",
       "log_digest": "sha256:005c0f6ad4ae9111c360b6deca9b6cfa983b781388f085c803fe513cbcc34f81"
     },
     {
       "command": "make test-audit-basic-e2e",
       "status": "passed",
       "result": "12 mandatory cases passed; zero selected skips; clean committed source.",
-      "log": "/tmp/v64035-process.log",
+      "log": "${TMPDIR}/v64035-process.log",
       "log_digest": "sha256:fbc0a3c58eef6d94755f24a603b51dd9b630d6daa4ecdcea044d10ecfebf5aab"
     }
   ],
@@ -44,13 +44,13 @@
     {
       "setup": "Overlay the pre-V64-035 production Go sources while preserving the new PostgreSQL tests.",
       "result": "All three review findings reproduced: selected material lost during Pause, valid source ceiling rejected, wrong context digest/size. The 32-source full dispatch also failed.",
-      "log": "/tmp/v64035-regression-before.log",
+      "log": "${TMPDIR}/v64035-regression-before.log",
       "log_digest": "sha256:7a0d7784fec8988163f822a237c1579a871532b09588b206d221a4a725cec37d"
     },
     {
       "setup": "Overlay only the old importer with corrected Run preparation.",
       "result": "The exact local context passed its read check, but collection settled the valid transformed result as invalid, proving both boundary fixes are needed.",
-      "log": "/tmp/v64035-importer-regression-before.log",
+      "log": "${TMPDIR}/v64035-importer-regression-before.log",
       "log_digest": "sha256:ea7a397db187a3f5613b1d977a736f48c18ab39cd424423d0f32990a7ec39df1"
     }
   ],

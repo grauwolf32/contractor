@@ -37,12 +37,15 @@ type allocationRoute struct {
 	timeout time.Duration
 }
 
+// One wait per binding, transferred to the next attempt even before a probe is granted.
+type attemptWait struct{ route, requestID string }
+
 type runState struct {
 	id, stageID, ownerID string
 	active               bool
 	routes               map[string]struct{}
 	bindings             map[bindingKey]allocationRoute
-	waits                map[bindingKey]string
+	waits                map[bindingKey]attemptWait
 	failures             map[string]struct{}
 	changed              chan struct{}
 }

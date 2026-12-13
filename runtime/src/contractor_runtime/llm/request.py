@@ -20,6 +20,11 @@ from contractor_runtime.llm.image_parts import (
 )
 
 
+def encode_request(payload: dict[str, Any]) -> bytes:
+    """The same compact UTF-8 bytes for capacity admission and transport."""
+    return json.dumps(payload, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
+
+
 def completion_request(
     model: str, request: LlmRequest, *, allow_images: bool = False
 ) -> dict[str, Any]:

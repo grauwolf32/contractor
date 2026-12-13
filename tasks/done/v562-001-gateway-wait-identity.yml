@@ -1,0 +1,59 @@
+schema_version: '1.0'
+id: V562-001
+title: Track Gateway waits by attempt
+milestone: run-admission-gateway-recovery
+epic: execution-core
+kind: defect
+introduced_by: V451-002
+priority: P1
+status: completed
+depends_on: []
+languages:
+- go
+goal: Waiting, status and manual retry follow live participants. Pending admission still evaluates every candidate
+  route.
+context:
+  authority: User decision 2026-12-13 to address the second Server and Runtime review in one pass.
+  review: Server and Runtime review of b20690145, findings 1–3 and multi-model status
+  finding: internal/gatewayrecovery/requests.go:120,164,167 and waiting.go:97 leak, recreate or clear unrelated
+    waits and report unused routes.
+  siblings: Keep both Worker and Planner bindings, bounded receipts, priority, probe expiry and Stage cleanup.
+  severity: high
+scope:
+  in:
+  - Waiting, status and manual retry follow live participants. Pending admission still evaluates every candidate
+    route.
+  - Check failed then released, terminal replay across attempts, duplicate failure after recovery and unused auxiliary
+    routes.
+  out:
+  - Public wire changes, live dispatch, deployment and unrelated review findings.
+acceptance_criteria:
+- id: A1
+  text: Check failed then released, terminal replay across attempts, duplicate failure after recovery and unused
+    auxiliary routes.
+- id: A2
+  text: Keep both Worker and Planner bindings, bounded receipts, priority, probe expiry and Stage cleanup.
+- id: A3
+  text: Exercise the original failing or excessive work path on the production implementation and rerun after the
+    change.
+tests:
+- command: go test -count=1 ./internal/gatewayrecovery ./internal/scheduler ./internal/runservice
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: 7e5eadd3962a496fed893dcea39391e748749c8f
+verification:
+  decision: SCH-R106/SCH-R107/SCH-R108 and RUN-R32. Keep the existing bounded waits map with an attempt ID per
+    binding. Lease ownership governs gate health separately. Pending admission considers all routes, active status
+    and Retry only blocked waits. Durable reason order stays stable across retry times. Revisit the single-wait
+    key if one binding can await parallel calls.
+  regression: The original service kept one abandoned waiter, cleared a newer wait on late success or finish,
+    revived a wait on duplicate failure and exposed an unused expired model. All original probes now agree with
+    the live waits. PostgreSQL Scheduler reconciliation and the race-enabled recovery suite passed.
+  checks: The listed Go packages ran with a disposable PostgreSQL 17 database. make lint passed.

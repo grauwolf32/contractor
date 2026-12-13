@@ -4,17 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
-	"slices"
 	"sort"
 	"strings"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
-	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/helpers/clone"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
@@ -144,31 +140,38 @@ func (s *Scheduler) validateCandidate(
 			return fmt.Errorf("summary artifact differs from its exact text version")
 		}
 	}
-	names := sortedArtifactNames(result.Artifacts)
-	for _, name := range names {
-		if _, declared := stage.Result.Artifacts[name]; !declared {
-			return fmt.Errorf("undeclared Stage result artifact %q", name)
+	slots, violation := stage.Result.OrderedSlots(result)
+	if violation != nil {
+		if violation.MissingRequired {
+			return fmt.Errorf("required Stage result artifact %q is missing", violation.Name)
 		}
+		return fmt.Errorf("undeclared Stage result artifact %q", violation.Name)
 	}
-	if result.Outcome == stageresult.StageSucceeded {
-		for _, name := range slices.Sorted(maps.Keys(stage.Result.Artifacts)) {
-			if _, present := result.Artifacts[name]; stage.Result.Artifacts[name].Required && !present {
-				return fmt.Errorf("required Stage result artifact %q is missing", name)
-			}
+	refs := make([]contracts.ArtifactRef, len(slots))
+	for i, slot := range slots {
+		if slot.Reserved() {
+			return fmt.Errorf("Stage result artifact %q identifies a reserved Memory binding", slot.Name)
 		}
+		refs[i] = slot.Ref
 	}
-	mediaTypes := make(map[string]string, len(names))
-	for _, name := range names {
-		ref := result.Artifacts[name]
-		if artifactpolicy.IsReservedMemoryBinding(ref.Namespace, ref.Name) {
-			return fmt.Errorf("Stage result artifact %q identifies a reserved Memory binding", name)
-		}
-		resolvedArtifact, err := s.artifacts.Resolve(ctx, runID, ref)
+	var resolvedArtifacts []*ResolvedArtifact
+	if len(refs) > 0 {
+		var err error
+		resolvedArtifacts, err = s.artifacts.ResolveBatch(ctx, runID, refs)
 		if err != nil {
-			return verificationFailure(fmt.Errorf("verify Stage result artifact %q: %w", name, err))
+			return verificationFailure(fmt.Errorf("verify Stage result artifacts: %w", err))
 		}
-		if !ref.SameExact(resolvedArtifact.Ref) ||
-			!contracts.AcceptsMediaType(stage.Result.Artifacts[name].MediaTypes, resolvedArtifact.MediaType) {
+	}
+	if len(resolvedArtifacts) != len(slots) {
+		return verificationFailure(fmt.Errorf("incomplete Stage result metadata batch"))
+	}
+	mediaTypes := make(map[string]string, len(slots))
+	for i, slot := range slots {
+		name, resolvedArtifact := slot.Name, resolvedArtifacts[i]
+		if resolvedArtifact == nil {
+			return verificationFailure(fmt.Errorf("verify Stage result artifact %q: %w", name, artifacts.ErrArtifactNotFound))
+		}
+		if !slot.Ref.SameExact(resolvedArtifact.Ref) || !slot.Accepts(resolvedArtifact.MediaType) {
 			return fmt.Errorf("Stage result artifact %q differs from its declared exact version or media type", name)
 		}
 		mediaTypes[name] = resolvedArtifact.MediaType
@@ -211,25 +214,7 @@ func (s *Scheduler) resumeFinalizing(
 		execution.FinalizationDeadline == nil {
 		return s.failInvalidRunState(ctx, run.RunID, fmt.Errorf("finalizing StageExecution is incomplete"))
 	}
-	if reservations == nil && len(workflow.stage.Agents) > 0 {
-		reservations = s.existingLiveReservations(ctx, run, workflow, execution)
-	}
-	var reports map[string]reporting.AllocationFinalReport
-	if len(reservations) > 0 && execution.FinalizationDeadline.After(s.now()) {
-		finalizeContext, cancelFinalize := context.WithDeadline(ctx, *execution.FinalizationDeadline)
-		var err error
-		reports, err = s.workers.FinalizeAll(
-			finalizeContext,
-			reservations,
-			*execution.FinalizationID,
-			*execution.FinalizationDeadline,
-		)
-		cancelFinalize()
-		if err != nil {
-			s.options.Logger.Warn("bounded allocation finalization was incomplete", "stage_execution_id", execution.StageExecutionID)
-		}
-	}
-	s.persistReports(ctx, run, workflow, execution, reservations, reports)
+	reservations = s.collectTerminalReports(ctx, run, workflow, execution, reservations)
 
 	stateContext, cancelState := s.terminalOperationContext(ctx)
 	state, err := s.store.GetRunState(stateContext, run.RunID)
@@ -290,14 +275,7 @@ func (s *Scheduler) resumeFinalizing(
 			return s.acceptFinalizingDuringCancellation(ctx, run, execution, reservations)
 		}
 	}
-	if errors.Is(err, runstore.ErrQueuePaused) {
-		_ = s.releaseTerminal(execution.StageExecutionID, reservations)
-	}
-	if err != nil {
-		return err
-	}
-	_ = s.releaseTerminal(execution.StageExecutionID, reservations)
-	return nil
+	return s.releaseAfterProgression(execution.StageExecutionID, reservations, err)
 }
 
 // countTransientOutputPublication records, as its own store operation, a
@@ -577,9 +555,5 @@ func (s *Scheduler) acceptFinalizingDuringCancellation(
 		execution.CandidateResult.Clone(),
 	)
 	cancelCommit()
-	if err != nil {
-		return err
-	}
-	_ = s.releaseTerminal(execution.StageExecutionID, reservations)
-	return nil
+	return s.releaseAfterCancellation(execution.StageExecutionID, reservations, err)
 }

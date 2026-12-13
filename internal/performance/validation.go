@@ -1,11 +1,12 @@
 package performance
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"math"
+	"reflect"
 	"strings"
+	"time"
 
 	"github.com/grauwolf32/contractor/internal/helpers/exactinteger"
 )
@@ -18,8 +19,15 @@ func (s Sample) Validate() error {
 }
 
 func (s Sample) encode() ([]byte, error) {
+	if err := s.validateFields(); err != nil {
+		return nil, err
+	}
+	return encodeRecord(s)
+}
+
+func (s Sample) validateFields() error {
 	if s.Version != 1 || strings.TrimSpace(s.Generation) == "" || len(s.Generation) > 128 || s.ObservedAt.IsZero() {
-		return nil, errInvalidRecord
+		return errInvalidRecord
 	}
 	type group struct {
 		value    *Freshness
@@ -28,7 +36,7 @@ func (s Sample) encode() ([]byte, error) {
 	groups := make([]group, 0, 6)
 	if s.GPU != nil {
 		if s.GPU.Validate() != nil {
-			return nil, errInvalidRecord
+			return errInvalidRecord
 		}
 		groups = append(groups, group{&s.GPU.Freshness, 15})
 	}
@@ -36,11 +44,11 @@ func (s Sample) encode() ([]byte, error) {
 		groups = append(groups, group{&s.Process.Freshness, 15})
 		if h := s.Process.GCPauses; h != nil {
 			if len(h.BoundsSeconds) > MaxGCPauseBounds || len(h.Counts) != len(h.BoundsSeconds)+1 {
-				return nil, errInvalidRecord
+				return errInvalidRecord
 			}
 			for i, bound := range h.BoundsSeconds {
 				if math.IsNaN(bound) || math.IsInf(bound, 0) || bound < 0 || (i > 0 && bound <= h.BoundsSeconds[i-1]) {
-					return nil, errInvalidRecord
+					return errInvalidRecord
 				}
 			}
 		}
@@ -57,26 +65,26 @@ func (s Sample) encode() ([]byte, error) {
 	if s.HTTP != nil {
 		groups = append(groups, group{&s.HTTP.Freshness, 15})
 		if s.HTTP.Surfaces[0].Surface != Public || s.HTTP.Surfaces[1].Surface != Private {
-			return nil, errInvalidRecord
+			return errInvalidRecord
 		}
 		for _, surface := range s.HTTP.Surfaces {
 			h := surface.Duration
 			if h.Buckets[13] != h.Count {
-				return nil, errInvalidRecord
+				return errInvalidRecord
 			}
 			for i, count := range h.Buckets {
 				if i > 0 && count < h.Buckets[i-1] {
-					return nil, errInvalidRecord
+					return errInvalidRecord
 				}
 			}
 		}
 	}
 	for _, group := range groups {
 		if group.value.Validate() != nil || group.value.IntervalSeconds != group.interval || group.value.LastAttemptAt.After(s.ObservedAt) {
-			return nil, errInvalidRecord
+			return errInvalidRecord
 		}
 	}
-	return encodeRecord(s)
+	return nil
 }
 
 func (f Freshness) Validate() error {
@@ -113,44 +121,53 @@ func (f Freshness) Validate() error {
 	return nil
 }
 
-// encodeRecord returns the same bytes whose size and numeric leaves it checks.
-// Every numeric leaf is a nonnegative measurement/count. UseNumber preserves
-// exact integers instead of rounding them to float64 before validation.
+// The writer enforces the encoded size once. History reads already have the
+// bounded bytes and can validate the typed numbers directly.
 func encodeRecord(record any) ([]byte, error) {
-	raw, err := json.Marshal(record)
-	if err != nil || len(raw) > MaxRecordBytes {
+	if !validNumbers(reflect.ValueOf(record)) {
 		return nil, errInvalidRecord
 	}
-	decoder := json.NewDecoder(bytes.NewReader(raw))
-	decoder.UseNumber()
-	var value any
-	if decoder.Decode(&value) != nil || !validNumbers(value) {
+	raw, err := json.Marshal(record)
+	if err != nil || len(raw) > MaxRecordBytes {
 		return nil, errInvalidRecord
 	}
 	return raw, nil
 }
 
-func validNumbers(value any) bool {
-	switch value := value.(type) {
-	case json.Number:
-		if !strings.ContainsAny(string(value), ".eE") {
-			number, err := value.Int64()
-			return err == nil && number >= 0 && number <= exactinteger.Max
+// All performance records are closed structs of measurements, counters,
+// timestamps and labels. Walk the typed values without coercing counters to
+// float64 or rebuilding the JSON as maps. New field kinds fail closed.
+func validNumbers(v reflect.Value) bool {
+	switch v.Kind() {
+	case reflect.Pointer:
+		return v.IsNil() || validNumbers(v.Elem())
+	case reflect.Struct:
+		if v.Type() == reflect.TypeFor[time.Time]() {
+			return true
 		}
-		number, err := value.Float64()
-		return err == nil && number >= 0 && !math.IsNaN(number) && !math.IsInf(number, 0)
-	case map[string]any:
-		for _, item := range value {
-			if !validNumbers(item) {
+		for i := 0; i < v.NumField(); i++ {
+			if !validNumbers(v.Field(i)) {
 				return false
 			}
 		}
-	case []any:
-		for _, item := range value {
-			if !validNumbers(item) {
+	case reflect.Array, reflect.Slice:
+		for i := 0; i < v.Len(); i++ {
+			if !validNumbers(v.Index(i)) {
 				return false
 			}
 		}
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		return v.Uint() <= exactinteger.Max
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		return v.Int() >= 0 && v.Int() <= exactinteger.Max
+	case reflect.Float64:
+		n := v.Float()
+		// encoding/json emits integral floats below 1e21 as integer tokens.
+		return n >= 0 && !math.IsInf(n, 0) && (n <= exactinteger.Max || n >= 1e21)
+	case reflect.String, reflect.Bool:
+		return true
+	default:
+		return false
 	}
 	return true
 }

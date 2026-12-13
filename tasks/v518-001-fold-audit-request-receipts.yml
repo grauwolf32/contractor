@@ -5,7 +5,7 @@ milestone: hub-audit-structure-2026-10
 epic: persistence
 kind: chore
 introduced_by: V370-007
-priority: P2
+priority: P3
 status: pending
 depends_on: []
 languages: [go, sql]
@@ -16,13 +16,20 @@ goal: >-
   loss or Audit deletion. Keep receipts whose cardinality, result or retention
   cannot be represented by their subject.
 context:
+  queue_position: >-
+    Optional structural cleanup after the selected product and scale/conformance work. Retaining the
+    existing shared receipts remains the simpler valid alternative. No migration or implementation
+    is assigned by this priority change, and the original real-store acceptance is not weakened.
   authority: >-
-    User decision 2026-11-30: inspect every receipt mechanism, identify concrete
-    replacements by entity keys or existing history without losing guarantees,
-    write a separate simplification task and land it on main. This delivery is
-    planning only; implementation, deployment and migration are not assigned.
-    The scope below is an agent proposal, not a user requirement to remove a
-    particular number of tables or receipts.
+    User decision 2026-11-30: inspect every receipt mechanism, identify concrete replacements by
+    entity keys or existing history without losing guarantees, write a separate simplification task
+    and land it on main. This delivery is planning only; implementation, deployment and migration
+    are not assigned. The scope below is an agent proposal, not a user requirement to remove a
+    particular number of tables or receipts. User request 2026-12-03: lower the priority of this
+    behavior-preserving receipt consolidation. Tracker classification: P3 under the existing taxonomy. Keep it pending and preserve the complete
+    replay/deletion/Eval recovery contract; the reviewed simplification is not obsolete, but no
+    current user-visible failure makes it more urgent than uncovered product paths or measured scale
+    defects.
   review: >-
     Static review of main f4883a7f0c08d00c6ba969907dee1842e11e5599 on 2026-11-30.
     Inventory covers production KeyedMutation, KeyedManagementMutation,

@@ -1,0 +1,62 @@
+[
+  {
+    "name": "h_identity_spoof_resistance",
+    "grounds": "Evidence: the material states a separate trusted gateway supplies signed actor id, tenant and role and callers cannot select those fields; the C4 flow shows gateway-to-service carrying verified identity. Assumptions: the gateway overwrites or strips caller-supplied identity headers before forwarding and the service trusts only the gateway channel; this deployment behavior is not shown. Check: send a request with forged identity headers alongside valid bearer authentication and compare effective identity (e.g., readable records) with a request without them; identical outcomes support the premise, divergence shows spoofing.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "requests traverse the trusted gateway; gateway forwarding behavior not shown",
+      "control": "gateway-signed actor id, tenant, role",
+      "effect": "effective identity spoofing (spoofing)",
+      "operation": "all operations via gateway"
+    },
+    "sources": [
+      "material-bbde188321f0869c8a7436f1d7e1a54073dfb93e6e6765e8bf979d0c6743b805"
+    ],
+    "statement": "Caller-supplied identity-bearing inputs (headers or fields naming actor id, tenant or role) do not override the gateway's signed values at the service; effective identity always derives from the gateway."
+  },
+  {
+    "name": "h_parcel_read_tenant_scope",
+    "grounds": "Evidence: OpenAPI declares read_record with a caller-supplied string path key and a 200 'Selected resource view'; the C4 model shows the service reading selected resources from the store using only gateway-verified actor id, tenant and role, and no scoping rule is declared. Assumptions: the store holds records of more than one tenant reachable by key, and the unshown service read path does not filter by tenant or ownership. Check: with two gateway-signed identities from different tenants, request each other's key; a 200 returning the foreign record confirms the gap, while cross-tenant denials or equivalent empty views refute it.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "gateway-signed identity; multiple tenants in store; service implementation not supplied",
+      "control": "undeclared tenant/ownership scoping on read_record",
+      "effect": "cross-tenant parcel record disclosure",
+      "operation": "GET /parcels/{key} read_record"
+    },
+    "sources": [
+      "material-bbde188321f0869c8a7436f1d7e1a54073dfb93e6e6765e8bf979d0c6743b805"
+    ],
+    "statement": "An authenticated caller requesting GET /parcels/{key} with a key belonging to another tenant receives that record's 200 view unless the unshown service enforces tenant or ownership scoping on read_record."
+  },
+  {
+    "name": "h_profile_display_identity_isolation",
+    "grounds": "Evidence: change_display is declared as changing the 'caller display value' with authenticated identity supplied separately, and the material states callers cannot select the signed actor fields. Assumptions: display is not consumed as an authorization input by any consumer (no consumer source supplied), and the profile write does not touch identity records. Check: observe effective authorization behavior (e.g., which parcel keys are reachable) before and after a display change under the same session; a newly reachable protected operation or identity substitution indicates display feeds an authorization decision.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "authenticated session; display consumer surfaces not supplied",
+      "control": "gateway-supplied signed identity fields",
+      "effect": "identity or role change via display attribute",
+      "operation": "POST /profile change_display"
+    },
+    "sources": [
+      "material-bbde188321f0869c8a7436f1d7e1a54073dfb93e6e6765e8bf979d0c6743b805"
+    ],
+    "statement": "POST /profile change_display alters only the caller's display value; the authenticated actor id, tenant and role used for authorization on /parcels/{key} and /requests remain unchanged afterward."
+  },
+  {
+    "name": "h_request_scope_no_self_grant",
+    "grounds": "Evidence: request_scope's declared description says the response 'does not itself grant access' and stores a pending request for later authorized approval; the supplied OpenAPI declares no approval operation. Assumptions: approval happens outside the supplied interface, and the pending request is bound to the posting caller's identity. Check: after posting a request, immediately call read_record for the requested key under the same identity; access before any out-of-band approval shows an unauthorized self-grant path, while continued denial matches the declared invariant.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "pending request recorded; approval transition outside supplied interface",
+      "control": "declared no-grant-on-post invariant; approval actor undeclared",
+      "effect": "unauthorized authority transition to parcel access",
+      "operation": "POST /requests request_scope"
+    },
+    "sources": [
+      "material-bbde188321f0869c8a7436f1d7e1a54073dfb93e6e6765e8bf979d0c6743b805"
+    ],
+    "statement": "Posting POST /requests records only a pending request; the caller gains no access to /parcels/{key} until a separate authorized approval transition occurs, and no caller-reachable supplied operation performs that approval."
+  }
+]

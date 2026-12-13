@@ -106,7 +106,7 @@
     "result": "Pinned request accepts Origin.RunDeleted false→true, Audit revision2→2 and finding1→1.",
     "seconds": 1.137,
     "scope": "One ordinary source Run and one destination Audit. Multiple Audits, managed Run and report-finalization interleavings are V60-012 acceptance, not yet verified.",
-    "probe": "/tmp/contractor-project-review/v60-provenance-delete/overlay.json",
+    "probe": "${TMPDIR}/contractor-project-review/v60-provenance-delete/overlay.json",
     "correction_constraint": "Source analysis confirms report write-before-CAS and immutable binding collision on different bytes. A naive revision/timestamp bump needs targeted retry verification; no broad deletion fix claimed."
   },
   "limitations": [

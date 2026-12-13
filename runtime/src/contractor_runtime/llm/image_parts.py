@@ -7,10 +7,8 @@ from typing import Any
 
 from google.genai import types
 
-IMAGE_MEDIA_TYPES = frozenset({"image/png", "image/jpeg"})
-MAX_IMAGE_BYTES = 2 * 1024 * 1024
-MAX_IMAGE_PIXELS = 4_000_000
-MAX_IMAGE_DIMENSION = 4096
+from contractor_runtime.core.images import IMAGE_MEDIA_TYPES, MAX_IMAGE_BYTES
+
 MAX_CONTEXT_IMAGES = 4
 MAX_CONTEXT_IMAGE_BYTES = 8 * 1024 * 1024
 ARTIFACT_IMAGE_PART = "_artifact_image"

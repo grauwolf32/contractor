@@ -254,6 +254,8 @@ routes = [
         200,
         False,
     ),
+    ("get", "/v1/eval-experiments/{id}/efficiency", "listEvalEfficiency", None, "Efficiency", 200, False),
+    ("get", "/v1/eval-experiments/{id}/llm-cost", "getEvalCost", None, "ExperimentCost", 200, False),
     (
         "get",
         "/v1/eval-experiments/{id}/report",
@@ -343,6 +345,7 @@ for method, path, operation, body, result, status, cas in routes:
         "listEvalExperiments": ["projectId"],
         "listEvalMembers": common_filters + ["variantId"],
         "listEvalPairs": common_filters,
+        "listEvalEfficiency": ["viewSnapshot", "suiteId", "filter"],
         "getEvalPair": ["viewSnapshot"],
         "getEvalChart": [
             "viewSnapshot",
@@ -372,6 +375,8 @@ for method, path, operation, body, result, status, cas in routes:
             "conflicting",
         ],
     }
+    if operation == "listEvalEfficiency":
+        enum_filters["filter"] = ["all", "both", "lost", "gain", "miss", "unresolved", "gaps"]
     for name in filters:
         schema = {
             "type": "string",

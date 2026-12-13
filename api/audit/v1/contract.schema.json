@@ -53,7 +53,7 @@
       "type": "string",
       "minLength": 1,
       "maxLength": 65536,
-      "pattern": "[^\t\n\u000b\f\r \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000]",
+      "pattern": "[^\t\n\u000b\f\r                  　]",
       "x-maxUtf8Bytes": 65536
     },
     "digest": {
@@ -911,7 +911,7 @@
             "minLength": 1,
             "maxLength": 512,
             "x-maxUtf8Bytes": 512,
-            "pattern": "[^\t\n\u000b\f\r \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000]"
+            "pattern": "[^\t\n\u000b\f\r                  　]"
           },
           "maxItems": 512,
           "uniqueItems": true
@@ -965,7 +965,7 @@
             "minLength": 1,
             "maxLength": 512,
             "x-maxUtf8Bytes": 512,
-            "pattern": "[^\t\n\u000b\f\r \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000]"
+            "pattern": "[^\t\n\u000b\f\r                  　]"
           },
           "maxItems": 512,
           "uniqueItems": true
@@ -1329,7 +1329,8 @@
         "program",
         "materials",
         "run_id",
-        "input_sources"
+        "input_sources",
+        "remaining_budget"
       ],
       "properties": {
         "schema": {
@@ -1356,9 +1357,26 @@
             "additionalProperties": false,
             "required": [
               "key",
-              "task_id"
+              "task_id",
+              "workflow"
             ],
             "properties": {
+              "direct_inputs": {
+                "type": "object",
+                "propertyNames": {"pattern": "^material-[a-f0-9]{64}$"},
+                "minProperties": 1,
+                "maxProperties": 32,
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["binding", "revision", "created_us"],
+                  "properties": {
+                    "binding": {"type": "integer", "minimum": 1, "maximum": 32},
+                    "revision": {"type": "integer", "minimum": 1, "maximum": 32},
+                    "created_us": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+                  }
+                }
+              },
               "key": {
                 "$ref": "#/$defs/key"
               },
@@ -1371,6 +1389,9 @@
               },
               "task_id": {
                 "$ref": "#/$defs/resource_id"
+              },
+              "workflow": {
+                "$ref": "#/$defs/key"
               }
             }
           }
@@ -1387,6 +1408,9 @@
             "$ref": "#/$defs/artifact"
           },
           "maxProperties": 32
+        },
+        "remaining_budget": {
+          "$ref": "#/$defs/proposal_budget"
         }
       }
     },
@@ -1796,7 +1820,7 @@
           "x-max-utf8-bytes": 32768,
           "type": "string",
           "minLength": 1,
-          "pattern": "[^\t\n\u000b\f\r \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000]",
+          "pattern": "[^\t\n\u000b\f\r                  　]",
           "x-maxUtf8Bytes": 32768
         },
         "baseline": {
@@ -1806,6 +1830,44 @@
         "source": {
           "$ref": "#/$defs/ref",
           "description": "Exact same-Project source ZIP selected for source validation or retest. Omission selects HTTP; no source revision establishes live deployment identity."
+        }
+      }
+    },
+    "proposal_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tasks",
+        "hypotheses",
+        "hypothesis_revisions",
+        "hypothesis_bytes",
+        "submitted_runs"
+      ],
+      "properties": {
+        "tasks": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100000
+        },
+        "hypotheses": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "hypothesis_revisions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 50000
+        },
+        "hypothesis_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 268435456
+        },
+        "submitted_runs": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
         }
       }
     }

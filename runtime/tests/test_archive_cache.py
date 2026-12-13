@@ -391,6 +391,60 @@ def test_cancellation_during_atomic_write_joins_before_releasing_reservation(tmp
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("reason", ["ttl", "pressure", "fill"])
+def test_cancel_after_removal_refunds_charge_and_keeps_cache_usable(tmp_path, monkeypatch, reason):
+    async def scenario():
+        now = [0.0]
+        cache = make_cache(tmp_path, clock=lambda: now[0], max_entries=1)
+        transport = ArchiveTransport()
+        reader = client(cache, transport)
+        if reason != "fill":
+            await read_archive(reader, source())
+            if reason == "ttl":
+                now[0] += CACHE_TTL_SECONDS
+            else:
+                transport.key = "next-version"
+
+        finished = asyncio.Event()
+        release = threading.Event()
+        loop = asyncio.get_running_loop()
+        remove = cache._files.remove
+
+        def pause_after_remove(stem):
+            removed = remove(stem)
+            loop.call_soon_threadsafe(finished.set)
+            release.wait()
+            return removed
+
+        def fail_write(*args):
+            raise OSError(errno.ENOSPC, "no space")
+
+        with monkeypatch.context() as patch:
+            if reason == "fill":
+                patch.setattr(cache._files, "write", fail_write)
+            patch.setattr(cache._files, "remove", pause_after_remove)
+            task = asyncio.create_task(read_archive(reader, source()))
+            try:
+                await asyncio.wait_for(finished.wait(), 10)
+                for _ in range(2):
+                    task.cancel()
+                    await asyncio.sleep(0)
+                    assert not task.done()
+            finally:
+                release.set()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        assert cache.counters["entries"] == 0
+        assert cache.counters["chargedBytes"] == cache.counters["metadataBytes"] == len(MARKER)
+        before = transport.payload_calls
+        for _ in range(3):
+            assert (await read_archive(reader, source())).data == transport.payload
+        assert transport.payload_calls == before + 1 and cache.counters["hit"] == 2
+        await cache.close()
+
+    asyncio.run(scenario())
+
+
 def test_non_sliding_ttl_and_bounded_expiry_pass(tmp_path):
     async def scenario():
         now = [0.0]

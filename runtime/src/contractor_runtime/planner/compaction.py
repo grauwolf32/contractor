@@ -12,11 +12,11 @@ from pydantic import BaseModel, ConfigDict
 
 from contractor_runtime.adapters.content import bounded_content, model_request_content
 from contractor_runtime.contracts.planner import PlannerCompaction
+from contractor_runtime.llm.context_capacity import admit_auxiliary_request, record_rejection
 from contractor_runtime.llm.cost import model_cost_phase
 from contractor_runtime.llm.errors import GatewayModelError
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
-from contractor_runtime.llm.request import completion_request
-from contractor_runtime.llm.usage import valid_token_usage
+from contractor_runtime.llm.usage import planner_token_usage
 from contractor_runtime.planner.host import PlannerStoppedError
 from contractor_runtime.threads import to_thread_until_done
 
@@ -172,9 +172,20 @@ class Conversation:
         end = len(self.groups) - self.config.keep_recent_groups
         if end <= self.covered:
             raise failed("scope")
-        if sum(size for _, _, size in self.groups[end:]) > TAIL_BYTES:
+        tail = sum(size for _, _, size in self.groups[end:])
+        if tail > TAIL_BYTES:
+            record_rejection(
+                "planner_checkpoint_admission", "tail", "mandatory", excess=tail - TAIL_BYTES
+            )
             raise failed("tail", limit=True)
-        if self.retained + host_bytes > RETAINED_BYTES:
+        retained = self.retained + host_bytes
+        if retained > RETAINED_BYTES:
+            record_rejection(
+                "planner_checkpoint_admission",
+                "retained",
+                "mandatory",
+                excess=retained - RETAINED_BYTES,
+            )
             raise failed("retained", limit=True)
         history = [
             content.model_dump(mode="json", exclude_none=True)
@@ -192,7 +203,16 @@ class Conversation:
         source_bytes = len(self.summary.encode()) + sum(
             size for _, _, size in self.groups[self.covered : end]
         )
-        if self.retained + host_bytes + 2 * len(document.encode()) > PEAK_BYTES:
+        size = len(document.encode())
+        peak = retained + 2 * size
+        if peak > PEAK_BYTES:
+            record_rejection(
+                "planner_checkpoint_admission",
+                "peak",
+                "document",
+                document=size,
+                excess=peak - PEAK_BYTES,
+            )
             raise failed("peak", limit=True)
         return end, source_bytes, document
 
@@ -211,20 +231,26 @@ class Conversation:
 
         async def before_model(callback_context, llm_request):
             nonlocal capture
-            payload = await to_thread_until_done(
-                completion_request, model.model, llm_request, name="planner-compactor-admission"
+            capacity = await admit_auxiliary_request(
+                model.model,
+                llm_request,
+                config.policy,
+                phase="planner_checkpoint_admission",
+                request_limit=4 * 1024 * 1024,
             )
-            size = len(
-                await to_thread_until_done(encoded, payload, name="planner-compactor-request-size")
-            )
-            messages = len(payload["messages"])
-            framing = 1024 + (128 * messages if messages > 8 else 0)
-            required = size + framing + config.policy.max_output_tokens
-            if size > 4 * 1024 * 1024 or required > min(
-                config.policy.context_window_tokens, config.policy.max_total_tokens
-            ):
+            if capacity is None:
                 raise failed("input_capacity")
-            if self.retained + context["retainedBytes"] + 2 * size > PEAK_BYTES:
+            size, messages = capacity.input_bytes, capacity.messages
+            peak = self.retained + context["retainedBytes"] + 2 * size
+            if peak > PEAK_BYTES:
+                record_rejection(
+                    "planner_checkpoint_admission",
+                    "peak",
+                    "request",
+                    inputBytes=size,
+                    messageCount=messages,
+                    excess=peak - PEAK_BYTES,
+                )
                 raise failed("peak", limit=True)
             reply = await operation(
                 "before_compactor",
@@ -260,7 +286,8 @@ class Conversation:
                 except Exception as caught:
                     error = caught
         response = one_shot.response
-        if response is None or not valid_token_usage(response.usage_metadata):
+        usage = planner_token_usage(response.usage_metadata) if response is not None else None
+        if response is None or usage is None:
             if response is None and error is not None:
                 raise error
             await operation(
@@ -274,7 +301,6 @@ class Conversation:
                 },
             )
             raise failed("invalid")
-        usage = response.usage_metadata
         parts = (response.content.parts if response.content else []) or []
         metadata = response.custom_metadata or {}
         reason = metadata.get(
@@ -286,9 +312,7 @@ class Conversation:
             }.get(response.finish_reason, ""),
         )
         arguments = {
-            "inputTokens": usage.prompt_token_count or 0,
-            "outputTokens": usage.candidates_token_count or 0,
-            "cachedTokens": usage.cached_content_token_count or 0,
+            "usage": usage,
             "text": "".join(
                 part.text for part in parts if part.text is not None and not part.thought
             ),
@@ -332,7 +356,7 @@ class _CompactorModel(OneShotModel):
                 # provider tool call or structured-output repair may enter ADK.
                 yield LlmResponse()
         except GatewayModelError as error:
-            if not valid_token_usage(error.usage_metadata):
+            if not planner_token_usage(error.usage_metadata):
                 raise
             metadata = error.response_metadata or {"finish_reason": "", "tool_calls": False}
             if error.provider_error_type != "EmptyGatewayResponse" and not metadata["tool_calls"]:
@@ -343,9 +367,6 @@ class _CompactorModel(OneShotModel):
                 usage_metadata=error.usage_metadata, custom_metadata=metadata
             )
             yield LlmResponse()
-
-    def _record_usage(self, usage_metadata):
-        pass
 
     def _call_limit_error(self):
         return RuntimeError("Planner compactor attempted a second call")

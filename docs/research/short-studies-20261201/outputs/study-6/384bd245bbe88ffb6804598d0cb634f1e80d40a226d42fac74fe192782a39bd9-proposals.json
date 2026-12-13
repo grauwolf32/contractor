@@ -1,0 +1,54 @@
+[
+  {
+    "name": "actor_identity_source_enforcement",
+    "grounds": "Material preamble: 'A separate trusted gateway supplies signed actor id,tenant and role. Callers cannot select those actor fields.' parcel-desk.c4: gateway -> service 'Verified actor id,tenant,role' is the only identity flow. parcel-desk.openapi.json declares no security schemes, and POST /profile says 'authenticated identity is supplied separately', leaving the service-side acceptance rule undocumented; gateway internals are not supplied.",
+    "scope": {
+      "actor": "authenticated caller attempting identity or role confusion",
+      "conditions": "static materials only; gateway internals and service source not supplied; hypothesis concerns the trust basis of actor fields inside the service",
+      "operation": "GET /parcels/{key}, POST /requests, POST /profile (identity source at the gateway-to-service boundary)"
+    },
+    "sources": [
+      "material-4ff33d40eec1ec16cb1647b7c1d2ccf6c9843f7128f9e280f15b5e89150c9d02"
+    ],
+    "statement": "If the service accepts actor id, tenant, or role from any channel other than the gateway's verified signed identity - for example client-supplied headers or body fields on any endpoint - a caller could spoof another actor's identity or role. The gateway-side claim that callers cannot select those actor fields does not by itself establish service-side enforcement. Observable check: when source becomes available, inspect all three handlers (read_record, request_scope, change_display) to confirm actor id/tenant/role are derived exclusively from the verified gateway context and that client-supplied identity fields are rejected or ignored; any other acceptance path confirms spoofing."
+  },
+  {
+    "name": "idor_parcels_key_read",
+    "grounds": "parcel-desk.openapi.json: GET /parcels/{key} with required string path parameter 'key', operationId read_record, 200 'Selected resource view'; the spec declares no security schemes and no per-object authorization. parcel-desk.c4: service -> store 'Read and mutate selected resources'. Material preamble: descriptive interface properties require implementation checks when source is absent; no source code is supplied, so the tenancy check is an open question, not an established gap.",
+    "scope": {
+      "actor": "authenticated caller (any tenant) whose identity is signed by the trusted gateway",
+      "conditions": "static materials only; no service running; active operations prohibited; gateway supplies signed actor id/tenant/role; hypothesis concerns object-level read authorization, not transport authentication",
+      "operation": "GET /parcels/{key} (read_record)"
+    },
+    "sources": [
+      "material-4ff33d40eec1ec16cb1647b7c1d2ccf6c9843f7128f9e280f15b5e89150c9d02"
+    ],
+    "statement": "An authenticated caller can read a parcel record belonging to another tenant or actor by choosing the 'key' path value of GET /parcels/{key} (read_record), because the interface documents no ownership or tenancy binding for 'key' and returns a 'Selected resource view'. Observable check: when source becomes available, inspect the read_record handler for a predicate binding 'key' to the gateway-verified actor id/tenant before the store read; absence of such a predicate confirms the elevation. Until then this remains an unverified hypothesis: the supplied materials contain no implementation."
+  },
+  {
+    "name": "profile_mass_assignment",
+    "grounds": "parcel-desk.openapi.json: POST /profile, operationId change_display, description 'Change caller display value; authenticated identity is supplied separately', 200 'Display changed' - no requestBody schema is declared, so the accepted field set is undocumented. parcel-desk.c4: service -> store 'Read and mutate selected resources' confirms a mutation surface into the store. Material preamble: 'Callers cannot select those actor fields' is stated as a gateway property, not a verified service-side binding rule.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "static materials only; no request schema documented; hypothesis concerns the accepted field set of the display change, not the display value's downstream rendering (downstream clients are not supplied)",
+      "operation": "POST /profile (change_display)"
+    },
+    "sources": [
+      "material-4ff33d40eec1ec16cb1647b7c1d2ccf6c9843f7128f9e280f15b5e89150c9d02"
+    ],
+    "statement": "POST /profile (change_display) may accept and bind more than the display value from the caller's body, letting a caller mutate other stored actor or request fields (mass assignment), because the OpenAPI documents no request body schema and the accepted field set is unknown; the preamble's claim that callers cannot select actor fields is an implementation property this endpoint must uphold. Observable check: when source becomes available, inspect the change_display binding to confirm only the display field is accepted and all other fields are rejected or ignored; acceptance of additional persisted fields confirms tampering."
+  },
+  {
+    "name": "stored_request_approval_confused_deputy",
+    "grounds": "parcel-desk.openapi.json: POST /requests, operationId request_scope, description 'Store a pending request for later authorized approval;this response does not itself grant access' - a two-phase flow in which the stored request is the later authorization input. parcel-desk.c4: store 'Resource and request store' mutated by the service. No request body schema, integrity binding, or approval-endpoint definition is documented in the supplied materials.",
+    "scope": {
+      "actor": "authenticated caller storing the request; separately authorized approver deciding later",
+      "conditions": "static materials only; approval flow is not represented in the OpenAPI or model; hypothesis concerns approval-time re-validation and stored-content integrity, not the storing response",
+      "operation": "POST /requests (request_scope) and the undocumented later approval flow"
+    },
+    "sources": [
+      "material-4ff33d40eec1ec16cb1647b7c1d2ccf6c9843f7128f9e280f15b5e89150c9d02"
+    ],
+    "statement": "A caller can store a pending request via POST /requests (request_scope) whose content names a resource or scope beyond their entitlement, and if the later authorized approval grants access based on that stored content without re-validating the requester's entitlement at approval time, the approval acts as a confused deputy and elevates the caller. Observable check: when source becomes available, inspect the approval path for re-validation of the stored request against the requester's current entitlement and for integrity binding of the stored content to the requesting actor; absence of either confirms the elevation. The storing response itself grants no access, so the risk is confined to the later approval decision."
+  }
+]

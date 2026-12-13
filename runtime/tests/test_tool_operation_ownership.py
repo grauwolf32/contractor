@@ -25,19 +25,22 @@ from test_likec4_toolset import MemoryArtifactClient as LikeC4ArtifactClient
 from test_likec4_toolset import make_tools as make_likec4_tools
 from test_openapi_toolset import MemoryArtifactClient as OpenAPIArtifactClient
 from test_openapi_toolset import StaticWorkspaceReader
+from test_projectfs_zip import settings
 from test_source_analysis_toolset import ReadOnlyArtifactClient, make_zip
 
-import contractor_runtime.toolsets.common.source_archive as source_archive
 import contractor_runtime.toolsets.likec4.tools as likec4_tools
 import contractor_runtime.toolsets.source_analysis.tools as source_tools
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import RuntimeAdapterMetricsState
 from contractor_runtime.adapters.http_proxy import ProxySubprocessLauncher
 from contractor_runtime.allocation import AllocationService
+from contractor_runtime.allocation.errors import AllocationError
 from contractor_runtime.capabilities import CapabilitySnapshot
 from contractor_runtime.contracts import (
     API_VERSION,
     AbortAllocationRequest,
+    AllocationWorkspaceSource,
+    AllocationWorkspaceSpec,
     ReleaseAllocationRequest,
     RuntimeSettings,
     StageContentRequest,
@@ -45,8 +48,10 @@ from contractor_runtime.contracts import (
     ToolsetRef,
     ToolsetSelection,
 )
+from contractor_runtime.contracts.allocation import PreparedDocument
 from contractor_runtime.digests import _agent_template_digest
 from contractor_runtime.factories import FactoryRegistry
+from contractor_runtime.projectfs import MemoryWorkspaceProvider
 from contractor_runtime.state import ProcessState, RuntimeState
 from contractor_runtime.toolsets.likec4.tools import LikeC4ToolsetFactory
 from contractor_runtime.toolsets.openapi.tools import OpenAPIToolsetFactory
@@ -55,31 +60,34 @@ from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
 from contractor_runtime.workspace import LocalWorkdirFactory
 
 
-@pytest.mark.parametrize("phase", ["extract", "install"])
+@pytest.mark.parametrize("phase", ["read_source", "search_source", "invalid"])
 def test_source_abort_and_release_join_file_work_before_reusing_slot(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, phase: str
 ) -> None:
     async def scenario() -> None:
         client = ReadOnlyArtifactClient()
         ref = client.seed(
-            "inputs", "source", "application/zip", make_zip({"src/private.py": "source"})
+            "inputs",
+            "source",
+            "application/zip",
+            b"invalid" if phase == "invalid" else make_zip({"src/private.py": "source"}),
         )
-        model = scripted_model(
-            [
-                tool_call(
-                    "open_source_archive", ref.model_dump(exclude={"revision"}), call_id="source-1"
-                )
-            ]
-        )
-        factory = SourceAnalysisToolsetFactory(lambda *_: client)
+        tool = "search_source" if phase == "search_source" else "read_source"
+        arguments = {"path": "src/private.py"} if tool == "read_source" else {"query": "source"}
+        model = scripted_model([tool_call(tool, arguments, call_id="source-1")])
+        factory = SourceAnalysisToolsetFactory()
+        provider = MemoryWorkspaceProvider(settings("memory"))
         registry = FactoryRegistry(
             worker_runtimes={"adk@1": AdkWorkerRuntimeFactory(model_factory=lambda _: model)},
             toolsets={"source-analysis@1": factory},
+            workspace_provider=provider,
+            artifact_client_factory=lambda *_: client,
             sandbox_profiles={"local-workdir@1": LocalWorkdirFactory(tmp_path)},
         )
         capabilities = CapabilitySnapshot.create(
             runtimes=["adk@1"],
-            toolsets={"source-analysis@1": ["open_source_archive"]},
+            toolsets={"source-analysis@1": [tool]},
+            workspace=provider.capability,
             sandbox_profiles=["local-workdir@1"],
         )
         state = RuntimeState(instance_id="runtime-owned-source")
@@ -96,18 +104,35 @@ def test_source_abort_and_release_join_file_work_before_reusing_slot(
         spec.agent_template.toolsets = [
             ToolsetSelection(
                 ref=ToolsetRef(toolsetId="source-analysis", version="1"),
-                tools=["open_source_archive"],
+                tools=[tool],
             )
         ]
         spec.agent_template.ref.digest = _agent_template_digest(spec.agent_template)
+        spec.workspace = AllocationWorkspaceSpec(
+            mode="overlay", sources=[AllocationWorkspaceSource(artifact=ref, target="")]
+        )
+        if phase == "invalid":
+            with pytest.raises(AllocationError) as rejected:
+                await service.prepare(spec)
+            assert (
+                rejected.value.code == "workspace_source_invalid" and not rejected.value.retryable
+            )
+            assert allocation_context(service) is None
+            assert list(tmp_path.iterdir()) == []
+            return
         await service.prepare(spec)
+        assert client.read_calls == 1
         context = allocation_context(service)
         assert context is not None and context.worker is not None
         assert context.execution is None  # Ordinary local-workdir has no process supervisor.
         workspace = context.workspace.path
         started, resume = threading.Event(), threading.Event()
-        owner = source_archive if phase == "extract" else source_tools._SourceArchiveSession
-        name = "_read_member_bounded" if phase == "extract" else "_install_staging"
+        assert context.project_workspace is not None
+        assert await context.project_workspace.read_text("src/private.py") == "source"
+        assert set(context.tools) == {tool}
+        assert not (workspace / "source").exists()
+        owner = source_tools._SourceSession
+        name = "_read_window" if phase == "read_source" else "_search_files"
         original = getattr(owner, name)
 
         def blocked(*args):
@@ -123,7 +148,7 @@ def test_source_abort_and_release_join_file_work_before_reusing_slot(
                     deadline=datetime.now(UTC) + timedelta(hours=1),
                     subtaskId="0",
                     objective="Read source",
-                    instructions="Open source",
+                    instructions="Read the prepared workspace",
                     parameters={},
                     artifacts={"source": ref},
                     resultArtifacts={},
@@ -165,6 +190,7 @@ def test_source_abort_and_release_join_file_work_before_reusing_slot(
             assert not workspace.exists()
             assert list(tmp_path.iterdir()) == []
             assert exits == []
+            assert client.read_calls == 1
         finally:
             resume.set()
             await asyncio.gather(invocation, *([abort] if abort else []), return_exceptions=True)
@@ -237,13 +263,19 @@ def test_cancelled_validator_reaps_child_before_tool_and_workspace_close(
                 requestTimeoutSeconds=30,
             ),
             adapter_handles=AdapterHandles(tool_subprocess=launcher),
-            **({"project_workspace": StaticWorkspaceReader({})} if validator == "vacuum" else {}),
+            **(
+                {
+                    "project_workspace": StaticWorkspaceReader({}),
+                    "prepared_document": PreparedDocument(toolset="openapi@1"),
+                }
+                if validator == "vacuum"
+                else {}
+            ),
         )
         if validator == "likec4":
             await tools["write_likec4"](BASE_DOCUMENT)
             validation = tools["validate_likec4"]
         else:
-            await tools["initialize_openapi"]("Test")
             validation = tools["validate_openapi"]
         task = asyncio.create_task(validation())
         pids: list[int] = []

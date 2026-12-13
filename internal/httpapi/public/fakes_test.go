@@ -352,6 +352,22 @@ func (f *fakeOperationsReader) SnapshotOperations() controlplane.OperationsSnaps
 	return result
 }
 
+func (f *fakeOperationsReader) SnapshotOperationsPage(resource controlplane.OperationsResource, after string, fetch int) (controlplane.OperationsSnapshot, error) {
+	all := f.SnapshotOperations()
+	page := controlplane.OperationsSnapshot{Cursor: all.Cursor}
+	switch resource {
+	case controlplane.OperationsRuntimeAgent:
+		i := sort.Search(len(all.RuntimeAgents), func(i int) bool { return all.RuntimeAgents[i].InstanceID > after })
+		page.RuntimeAgents = all.RuntimeAgents[i:min(i+fetch, len(all.RuntimeAgents))]
+	case controlplane.OperationsAllocation:
+		i := sort.Search(len(all.Allocations), func(i int) bool { return all.Allocations[i].AllocationID > after })
+		page.Allocations = all.Allocations[i:min(i+fetch, len(all.Allocations))]
+	default:
+		return page, controlplane.ErrInvalidRequest
+	}
+	return page, nil
+}
+
 func (f *fakeOperationsReader) set(snapshot controlplane.OperationsSnapshot) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -656,7 +672,7 @@ func (f *fakeArtifactRepository) Metadata(
 	return f.metadataLocked(scope, ref)
 }
 
-func (f *fakeArtifactRepository) DescribeExact(_ context.Context, scope artifacts.Scope, refs []artifacts.ArtifactRef) ([]contracts.ExactArtifact, error) {
+func (f *fakeArtifactRepository) ExactMetadata(_ context.Context, scope artifacts.Scope, refs []artifacts.ArtifactRef) ([]*artifacts.Metadata, error) {
 	if err := artifacts.ValidateScope(scope); err != nil {
 		return nil, err
 	}
@@ -671,13 +687,31 @@ func (f *fakeArtifactRepository) DescribeExact(_ context.Context, scope artifact
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.queryReads++
-	result := make([]contracts.ExactArtifact, 0, len(refs))
-	for _, ref := range refs {
+	result := make([]*artifacts.Metadata, len(refs))
+	for i, ref := range refs {
 		metadata, err := f.metadataLocked(scope, ref)
+		if err == artifacts.ErrArtifactNotFound {
+			continue
+		}
 		if err != nil {
 			return nil, err
 		}
-		result = append(result, metadata.Exact())
+		result[i] = &metadata
+	}
+	return result, nil
+}
+
+func (f *fakeArtifactRepository) DescribeExact(ctx context.Context, scope artifacts.Scope, refs []artifacts.ArtifactRef) ([]contracts.ExactArtifact, error) {
+	values, err := f.ExactMetadata(ctx, scope, refs)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]contracts.ExactArtifact, len(refs))
+	for i, m := range values {
+		if m == nil {
+			return nil, artifacts.ErrArtifactNotFound
+		}
+		result[i] = m.Exact()
 	}
 	return result, nil
 }
@@ -873,6 +907,8 @@ func fakeLineageLess(left, right artifacts.LineageEdge) bool {
 }
 
 type fakeRunStore struct {
+	spendRead          func(runstore.SpendQuery) (runstore.SpendOverview, error)
+	failureRead        func(runstore.FailureQuery) (runstore.FailureOverview, error)
 	resumptions        map[string]runstore.ResumeRunResult
 	runs               map[string]runstore.WorkflowRun
 	executions         map[string][]runstore.StageExecution
@@ -1485,3 +1521,36 @@ var _ artifacts.Repository = (*fakeArtifactRepository)(nil)
 var _ RunReader = (*fakeRunStore)(nil)
 var _ RunWriter = (*fakeRunStore)(nil)
 var _ UnitOfWork = (*fakeUnitOfWork)(nil)
+
+func (f *fakeRunStore) RunFailures(_ context.Context, q runstore.FailureQuery) (runstore.FailureOverview, error) {
+	if f.failureRead != nil {
+		return f.failureRead(q)
+	}
+	zero := "0"
+	value := runstore.FailureOverview{Spend: runstore.FailureSpend{Amount: &zero, Basis: "none"}, Causes: []runstore.FailureCause{}, Items: []runstore.FailedRun{}, Projects: []runstore.FailureProject{}}
+	for i := 1 - q.Days; i <= 0; i++ {
+		value.Daily = append(value.Daily, runstore.FailureDay{Day: q.AsOf.AddDate(0, 0, i).Format(time.DateOnly)})
+	}
+	return value, nil
+}
+
+func (f *fakeRunStore) RunSpend(_ context.Context, q runstore.SpendQuery) (runstore.SpendOverview, error) {
+	if f.spendRead != nil {
+		return f.spendRead(q)
+	}
+	zero := "0"
+	empty := runstore.SpendTotals{Amount: &zero, CompleteAmount: "0", PricedCalls: "0"}
+	value := runstore.SpendOverview{Current: empty, Previous: empty, Failed: empty, Selection: empty, Projects: []runstore.FailureProject{}, Items: []runstore.SpendRow{}}
+	for i := -q.Days; i < 0; i++ {
+		value.Daily = append(value.Daily, runstore.SpendDay{Day: q.End.AddDate(0, 0, i).Format(time.DateOnly), Amount: &zero, Previous: &zero, Succeeded: &zero, Failed: &zero, Cancelled: &zero})
+	}
+	return value, nil
+}
+
+func (f *fakeRunStore) RunPerformance(_ context.Context, q runstore.PerformanceQuery) (runstore.PerformanceOverview, error) {
+	v := runstore.PerformanceOverview{Projects: []runstore.FailureProject{}, Items: []runstore.TimingRow{}}
+	for i := -q.Days; i < 0; i++ {
+		v.Daily = append(v.Daily, runstore.TimingDay{Day: q.End.AddDate(0, 0, i).Format(time.DateOnly)})
+	}
+	return v, nil
+}

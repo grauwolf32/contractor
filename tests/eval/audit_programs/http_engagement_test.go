@@ -28,11 +28,12 @@ import (
 	"github.com/grauwolf32/contractor/internal/persistence/postgrestest"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 	"github.com/jackc/pgx/v5"
 )
 
 func TestWSTGHTTPProgramsStartWithTrustedEngagement(t *testing.T) {
-	catalog, bundles, err := configload.LoadUnionReadOnly(configRoot(), filepath.Join(t.TempDir(), "managed"))
+	catalog, bundles, err := configload.LoadUnionReadOnly(catalogtest.WithHistory(t, configRoot()), filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}

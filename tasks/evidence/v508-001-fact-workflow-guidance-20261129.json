@@ -397,7 +397,7 @@
       "startedAt": "2026-11-29T15:36:02.759886+00:00",
       "finishedAt": "2026-11-29T15:36:03.899052+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/catalog.log",
+      "log": "./.local/fact-workflow-guidance-20261129/catalog.log",
       "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
       "logSHA256": "sha256:988bc48c483341488a9eea542c5688a20d5dea66f51980a98bd8749e3dcb5491"
     },
@@ -410,7 +410,7 @@
       "startedAt": "2026-11-29T15:36:03.899286+00:00",
       "finishedAt": "2026-11-29T15:36:06.106344+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/config.log",
+      "log": "./.local/fact-workflow-guidance-20261129/config.log",
       "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
       "logSHA256": "sha256:3a44487434595354dcd3402263dded2543c11cbfbaf9f05ca7ef690131b956bd"
     },
@@ -423,7 +423,7 @@
       "startedAt": "2026-11-29T15:36:06.106560+00:00",
       "finishedAt": "2026-11-29T15:36:11.430028+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/catalog-fixtures.log",
+      "log": "./.local/fact-workflow-guidance-20261129/catalog-fixtures.log",
       "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
       "logSHA256": "sha256:aefd8aeea4d0166dc5082cad0cd291f4ce9a8959657e52af47759b8b3a072f26"
     },
@@ -438,7 +438,7 @@
       "startedAt": "2026-11-29T15:37:46.927212+00:00",
       "finishedAt": "2026-11-29T15:37:49.807169+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/e2e-unit.log",
+      "log": "./.local/fact-workflow-guidance-20261129/e2e-unit.log",
       "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
       "logSHA256": "sha256:c143219f039196a88a5cd2fd30a07847c1fc07e4d8e084298a01bd0d8a8fc339"
     },
@@ -451,7 +451,7 @@
       "startedAt": "2026-11-29T15:37:49.807411+00:00",
       "finishedAt": "2026-11-29T16:52:51.760660+00:00",
       "exitCode": 2,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/full-process.log",
+      "log": "./.local/fact-workflow-guidance-20261129/full-process.log",
       "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
       "logSHA256": "sha256:5c8e12b5dbcb4ea5e80443d498f0c1cb25123abbf47d88b68e57ffac797ba19e"
     },
@@ -464,7 +464,7 @@
       "startedAt": "2026-11-29T15:37:46.927430+00:00",
       "finishedAt": "2026-11-29T15:41:26.000428+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/lint.log",
+      "log": "./.local/fact-workflow-guidance-20261129/lint.log",
       "sourceRevision": "419f2ffc72fc1d9a798752be86fc034cbc3bc8d5",
       "logSHA256": "sha256:1bc19a91f8857bca30eb0f89c4ad471aff712ffaad782432900c85e766e3f8f3"
     },
@@ -479,7 +479,7 @@
       "startedAt": "2026-11-29T15:44:26.682355+00:00",
       "finishedAt": "2026-11-29T15:44:28.370803+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/catalog.log",
+      "log": "./.local/fact-workflow-guidance-20261129/integration/catalog.log",
       "sourceRevision": "64d8e755ec94bbcadedd8e548c2388a849b5d7a0",
       "logSHA256": "sha256:6c33f25bb43905273b1ab0c8b1054850dc373656d2f32eb6cd46ecbee9bdd849"
     },
@@ -498,7 +498,7 @@
       "startedAt": "2026-11-29T15:44:28.371094+00:00",
       "finishedAt": "2026-11-29T15:44:31.755717+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/locked-config.log",
+      "log": "./.local/fact-workflow-guidance-20261129/integration/locked-config.log",
       "sourceRevision": "64d8e755ec94bbcadedd8e548c2388a849b5d7a0",
       "logSHA256": "sha256:d709fc72c1d22efde03f3858bfb15d4013808c8658593754994048c0380049e6"
     },
@@ -517,7 +517,7 @@
       "startedAt": "2026-11-29T15:47:32.873920+00:00",
       "finishedAt": "2026-11-29T15:48:44.510825+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/successor-process.log",
+      "log": "./.local/fact-workflow-guidance-20261129/integration/successor-process.log",
       "sourceRevision": "18ceeffd86577869f4189a444011a3f16c9f96bc",
       "logSHA256": "sha256:92c3307ca7da3121a6b7ef2a023609d92d5f3d39ec8834c6ac70461d3ee9eb9b"
     },
@@ -537,7 +537,7 @@
       "startedAt": "2026-11-29T16:56:10.207676+00:00",
       "finishedAt": "2026-11-29T16:58:42.526666+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/http-writer-process.log",
+      "log": "./.local/fact-workflow-guidance-20261129/integration/http-writer-process.log",
       "sourceRevision": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
       "logSHA256": "sha256:722fcf3223675d1677644c556fdfdcd5b53f5a9e5a4af1ccdaf79155bb96d1cb"
     },
@@ -552,7 +552,7 @@
       "startedAt": "2026-11-29T16:58:42.526939+00:00",
       "finishedAt": "2026-11-29T16:58:45.921213+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/e2e-unit-after-http-fixture.log",
+      "log": "./.local/fact-workflow-guidance-20261129/integration/e2e-unit-after-http-fixture.log",
       "sourceRevision": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
       "logSHA256": "sha256:81839e8f3bf256678c4c535315125f51533f6c909ffa51182ca99d734b6deb44"
     },
@@ -565,7 +565,7 @@
       "startedAt": "2026-11-29T16:58:45.921456+00:00",
       "finishedAt": "2026-11-29T17:03:00.118795+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/lint-after-http-fixture.log",
+      "log": "./.local/fact-workflow-guidance-20261129/integration/lint-after-http-fixture.log",
       "sourceRevision": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
       "logSHA256": "sha256:9fb6625549ad35351f9bdc2ce1eea0298e1a08ee5ef01c097b86f31b505675e5"
     },
@@ -585,7 +585,7 @@
       "startedAt": "2026-11-29T17:03:00.119086+00:00",
       "finishedAt": "2026-11-29T17:09:59.713685+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/integration/session-tail-process.log",
+      "log": "./.local/fact-workflow-guidance-20261129/integration/session-tail-process.log",
       "sourceRevision": "b0fe73712231e040c311a15c2ab7d0cb62add52d",
       "logSHA256": "sha256:5b54c2c160abb9f99b0acbe3e3931ed85a496a361d98c5f513195d5e4e97932d"
     }
@@ -937,7 +937,7 @@
         "Planner staging counts8/21did not include new versions16/36"
       ],
       "resolution": "Updated new Stage refs and preserved all per-stage policy assertions",
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/catalog-fixtures-initial.log"
+      "log": "./.local/fact-workflow-guidance-20261129/catalog-fixtures-initial.log"
     },
     {
       "phase": "after Stage ref correction",
@@ -945,7 +945,7 @@
         "Temporary catalog-removal fixture retained new profile versions after deleting their standard packages"
       ],
       "resolution": "Remove both versions of the four intentionally removed families8profiles;assert old/new unrelated callers remain",
-      "log": "/Users/ruslan/src/contractor/.local/fact-workflow-guidance-20261129/catalog-fixtures-stage-ref-pass.log"
+      "log": "./.local/fact-workflow-guidance-20261129/catalog-fixtures-stage-ref-pass.log"
     }
   ],
   "limits": [
@@ -967,7 +967,7 @@
   "ownedTimedOutChildDatabases": [
     {
       "database": "contractor_process_42c4d69742d4e9b6",
-      "source": "/private/tmp/contractor-v508-tests/TestWorkerSessionModesAcrossProductionProcesses4037602302/001/local-auth-worker-session-e2e-user-ad286ae0a4313bfe.yaml",
+      "source": "${TMPDIR}/contractor-v508-tests/TestWorkerSessionModesAcrossProductionProcesses4037602302/001/local-auth-worker-session-e2e-user-ad286ae0a4313bfe.yaml",
       "matchedRunOwner": "worker-session-e2e-user-ad286ae0a4313bfe",
       "ownershipProven": true,
       "dropped": true,

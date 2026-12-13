@@ -18,9 +18,20 @@ dialog ([build contract](../../../../../docs/design/ui/v3b-build-contract.md)
 - `type` selects a check type (an AuditProfile name, any scope variant). It
   is the list selection: rows link to it, J / K replace it. Without it the
   page selects the suggestion for the opening objective, else the first
-  ready check type, and narrow screens initially show the chooser. A name that is not
+  ready check type. On phones the selected type appears in a collapsed chooser above setup. A name that is not
   among the check types read so far gets a notice (while more pages exist,
   it suggests loading more).
+
+- Project material links include `namespace`, `material` and `revision`. The
+  page resolves exact metadata in the chosen Project, including older revisions.
+  A unique matching required role wins over optional matches. Multiple possible
+  roles require an explicit choice. Changing Project clears the material link.
+- `repeat=<auditId>` reads the finished check and its exact published profile.
+  A passive check opens with the previous inputs, scope, configuration labels
+  and parameters. The time limit starts fresh. Original revisions remain selected
+  until edited. Missing revisions need a replacement or explicit removal where
+  optional. The previous check remains unchanged. Profiles permitting active
+  operations lead to a fresh setup with a new scope review.
 
 ## Check types and readiness (`check-types.ts`)
 

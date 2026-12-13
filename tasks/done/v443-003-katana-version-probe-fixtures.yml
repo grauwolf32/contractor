@@ -15,8 +15,8 @@ context:
     2026-11-05: Both owning scanner modules pass all 202 tests. Full Runtime
     passes 5884 tests with 135 existing optional platform/environment skips;
     its report verifier passes. Full make lint passes. Logs:
-    /tmp/v443003-modules.log, /tmp/v443003-lint.log,
-    /tmp/v64033-runtime-third.log. The first post-fix full run hit independent
+    ${TMPDIR}/v443003-modules.log, ${TMPDIR}/v443003-lint.log,
+    ${TMPDIR}/v64033-runtime-third.log. The first post-fix full run hit independent
     allocation/sqlmap test timeouts; a complete unchanged rerun passed.
   authority: >-
     Agent-proposed test-only verification prerequisite discovered 2026-11-05
@@ -33,8 +33,8 @@ context:
     version. A separate 32-iteration real-process diagnostic captured Naabu
     exiting -9 with scan_timeout after 2006 ms and no stdout, while Katana
     took 1418 ms. The test therefore observes interpreter startup as scanner
-    availability. Evidence: /tmp/v64033-acceptance-final.log,
-    /tmp/v64033-katana-recheck.log, /tmp/v64033-probe-debug.log.
+    availability. Evidence: ${TMPDIR}/v64033-acceptance-final.log,
+    ${TMPDIR}/v64033-katana-recheck.log, ${TMPDIR}/v64033-probe-debug.log.
   siblings: >-
     test_scan_toolset.py::test_capabilities_check_each_binary_independently
     already uses /bin/sh fixtures with the production probe budget. Other

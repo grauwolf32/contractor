@@ -4,12 +4,13 @@ import "slices"
 
 func attachEvidence(document *Document, observations []Observation, sourceID string, evidence Evidence) {
 	selected := map[string]bool{}
+	matcher := newRouteMatcher(document.Rules)
 	for _, observation := range observations {
 		origin, path, _, err := projectURL(observation.URL)
 		if err != nil {
 			continue // The generic mutation projector already validated this URL.
 		}
-		route, _ := routeFor(document.Rules, origin, observation.Method, path)
+		route, _ := matcher.routeFor(origin, observation.Method, path)
 		structural, err := projectStructural(document.Rules, origin, observation.Method, route, observation.URL)
 		if err == nil {
 			selected[memberID(origin, observation.Method, path, structural...)] = true

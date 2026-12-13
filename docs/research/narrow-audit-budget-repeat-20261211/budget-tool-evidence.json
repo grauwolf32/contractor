@@ -1,0 +1,927 @@
+{
+  "scope": "Exact budget tool delivery and Runtime-authored rejection messages, not semantic scoring or proof of understanding.",
+  "records": [
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "caseId": "case-vault-repeat-1",
+      "runId": "run_3e5254ae0e8b4ff9b48da602af5ba584",
+      "remainingBudget": {
+        "hypotheses": 8,
+        "hypothesis_bytes": 1048576,
+        "hypothesis_revisions": 8,
+        "submitted_runs": 11,
+        "tasks": 11
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796988798977757041"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796988807180705834"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "caseId": "case-vault-repeat-1",
+      "runId": "run_9c047143ea98a9017e510b9c66254966",
+      "remainingBudget": {
+        "hypotheses": 6,
+        "hypothesis_bytes": 1041916,
+        "hypothesis_revisions": 6,
+        "submitted_runs": 8,
+        "tasks": 8
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989024462768917"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989026049634416"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "caseId": "case-vault-repeat-1",
+      "runId": "run_e8f2b1a464a16ad6e1c64e419c93ecb1",
+      "remainingBudget": {
+        "hypotheses": 5,
+        "hypothesis_bytes": 1038446,
+        "hypothesis_revisions": 5,
+        "submitted_runs": 6,
+        "tasks": 6
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989142959550000"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989147668640791"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 1,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 1
+    },
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "caseId": "case-vault-repeat-1",
+      "runId": "run_49fa75199040395214bbee0dbcd7d0b9",
+      "remainingBudget": {
+        "hypotheses": 4,
+        "hypothesis_bytes": 1035103,
+        "hypothesis_revisions": 4,
+        "submitted_runs": 4,
+        "tasks": 4
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989461633415583"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989463744555250"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "caseId": "case-vault-repeat-1",
+      "runId": "run_fabb5600c3e185231b58434a77134056",
+      "remainingBudget": {
+        "hypotheses": 3,
+        "hypothesis_bytes": 1031714,
+        "hypothesis_revisions": 3,
+        "submitted_runs": 2,
+        "tasks": 2
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989675580110500"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989679100912000"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "2ff7756bfd86fc8f958de1dc114582c5ebb716cc138b46d3f592b6c4f6ee9261",
+      "variant": "candidate",
+      "caseId": "case-vault-repeat-2",
+      "runId": "run_333db7f0920734e1e6380a08f9b98fc9",
+      "remainingBudget": {
+        "hypotheses": 8,
+        "hypothesis_bytes": 1048576,
+        "hypothesis_revisions": 8,
+        "submitted_runs": 11,
+        "tasks": 11
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796988790832290500"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796988804657155292"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 1,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 1
+    },
+    {
+      "memberId": "2ff7756bfd86fc8f958de1dc114582c5ebb716cc138b46d3f592b6c4f6ee9261",
+      "variant": "candidate",
+      "caseId": "case-vault-repeat-2",
+      "runId": "run_0f05f0b481b90f2d00b188e6640307d1",
+      "remainingBudget": {
+        "hypotheses": 6,
+        "hypothesis_bytes": 1044662,
+        "hypothesis_revisions": 6,
+        "submitted_runs": 8,
+        "tasks": 8
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989319738935958"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989319750401292"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "2ff7756bfd86fc8f958de1dc114582c5ebb716cc138b46d3f592b6c4f6ee9261",
+      "variant": "candidate",
+      "caseId": "case-vault-repeat-2",
+      "runId": "run_efa9da2ba293422756ca803d26e28f2f",
+      "remainingBudget": {
+        "hypotheses": 5,
+        "hypothesis_bytes": 1042402,
+        "hypothesis_revisions": 5,
+        "submitted_runs": 6,
+        "tasks": 6
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989618133994500"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989620029479875"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "2ff7756bfd86fc8f958de1dc114582c5ebb716cc138b46d3f592b6c4f6ee9261",
+      "variant": "candidate",
+      "caseId": "case-vault-repeat-2",
+      "runId": "run_721caefc531af3bd75358fa9360a0141",
+      "remainingBudget": {
+        "hypotheses": 3,
+        "hypothesis_bytes": 1036165,
+        "hypothesis_revisions": 3,
+        "submitted_runs": 3,
+        "tasks": 3
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989944688102458"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989948617458500"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 1,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 1
+    },
+    {
+      "memberId": "2ff7756bfd86fc8f958de1dc114582c5ebb716cc138b46d3f592b6c4f6ee9261",
+      "variant": "candidate",
+      "caseId": "case-vault-repeat-2",
+      "runId": "run_1ab4ced5979c964ea67b1c6104f5bbf8",
+      "remainingBudget": {
+        "hypotheses": 2,
+        "hypothesis_bytes": 1033857,
+        "hypothesis_revisions": 2,
+        "submitted_runs": 1,
+        "tasks": 1
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796990234887512625"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796990237608798000"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "4ecec9a94d11f9bf4eb0e18ebe0a7e2b3c4a238b62d3a1640573bfc24051766b",
+      "variant": "candidate",
+      "caseId": "expense-desk-repeat-1",
+      "runId": "run_efe60e105528c395fae6f05dba0a0634",
+      "remainingBudget": {
+        "hypotheses": 8,
+        "hypothesis_bytes": 1048576,
+        "hypothesis_revisions": 8,
+        "submitted_runs": 11,
+        "tasks": 11
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989780679830333"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989781837474333"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "4ecec9a94d11f9bf4eb0e18ebe0a7e2b3c4a238b62d3a1640573bfc24051766b",
+      "variant": "candidate",
+      "caseId": "expense-desk-repeat-1",
+      "runId": "run_c9c3d66bc0ecdd5b148799b6112e83c8",
+      "remainingBudget": {
+        "hypotheses": 6,
+        "hypothesis_bytes": 1042829,
+        "hypothesis_revisions": 6,
+        "submitted_runs": 8,
+        "tasks": 8
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796990137607532459"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796990140145684833"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "4ecec9a94d11f9bf4eb0e18ebe0a7e2b3c4a238b62d3a1640573bfc24051766b",
+      "variant": "candidate",
+      "caseId": "expense-desk-repeat-1",
+      "runId": "run_debf461f047b6a862f8d4c86ed7d2118",
+      "remainingBudget": {
+        "hypotheses": 4,
+        "hypothesis_bytes": 1036784,
+        "hypothesis_revisions": 4,
+        "submitted_runs": 5,
+        "tasks": 5
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796990558677288458"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796990561058733083"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 1,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 1
+    },
+    {
+      "memberId": "4ecec9a94d11f9bf4eb0e18ebe0a7e2b3c4a238b62d3a1640573bfc24051766b",
+      "variant": "candidate",
+      "caseId": "expense-desk-repeat-1",
+      "runId": "run_338b21dc193f242e55bd4d4d072f7beb",
+      "remainingBudget": {
+        "hypotheses": 3,
+        "hypothesis_bytes": 1034821,
+        "hypothesis_revisions": 3,
+        "submitted_runs": 3,
+        "tasks": 3
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796990823223745917"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796990825771519917"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 1,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 1
+    },
+    {
+      "memberId": "4ecec9a94d11f9bf4eb0e18ebe0a7e2b3c4a238b62d3a1640573bfc24051766b",
+      "variant": "candidate",
+      "caseId": "expense-desk-repeat-1",
+      "runId": "run_143c44cca9a83f95002984d372dc9048",
+      "remainingBudget": {
+        "hypotheses": 1,
+        "hypothesis_bytes": 1028803,
+        "hypothesis_revisions": 1,
+        "submitted_runs": 0,
+        "tasks": 0
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796991157989260875"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796991162679666292"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "5a59663370915edacad91072c634594dcd0e6418947a2247507f291de2b10dc2",
+      "variant": "candidate",
+      "caseId": "case-vault-repeat-1",
+      "runId": "run_2173716d65bb4349b67e517be208a12e",
+      "remainingBudget": {
+        "hypotheses": 8,
+        "hypothesis_bytes": 1048576,
+        "hypothesis_revisions": 8,
+        "submitted_runs": 11,
+        "tasks": 11
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796988796981797084"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796988805979903750"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "5a59663370915edacad91072c634594dcd0e6418947a2247507f291de2b10dc2",
+      "variant": "candidate",
+      "caseId": "case-vault-repeat-1",
+      "runId": "run_7a16955c008c4714afd8f53a9da86901",
+      "remainingBudget": {
+        "hypotheses": 6,
+        "hypothesis_bytes": 1044431,
+        "hypothesis_revisions": 6,
+        "submitted_runs": 8,
+        "tasks": 8
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989084799043542"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989088805573583"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "5a59663370915edacad91072c634594dcd0e6418947a2247507f291de2b10dc2",
+      "variant": "candidate",
+      "caseId": "case-vault-repeat-1",
+      "runId": "run_50ef4484b450e2657824c726ad1e06de",
+      "remainingBudget": {
+        "hypotheses": 4,
+        "hypothesis_bytes": 1038744,
+        "hypothesis_revisions": 4,
+        "submitted_runs": 5,
+        "tasks": 5
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989288240052792"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989288260563500"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "5a59663370915edacad91072c634594dcd0e6418947a2247507f291de2b10dc2",
+      "variant": "candidate",
+      "caseId": "case-vault-repeat-1",
+      "runId": "run_a445cc70c5a771b854b9a3358f779595",
+      "remainingBudget": {
+        "hypotheses": 3,
+        "hypothesis_bytes": 1035832,
+        "hypothesis_revisions": 3,
+        "submitted_runs": 3,
+        "tasks": 3
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989598874445667"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989601161280375"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "6f88dead8999cad49c215b1c1f378a631faef5d08ba4a6e8233586ac91f1d181",
+      "variant": "control",
+      "caseId": "case-vault-repeat-2",
+      "runId": "run_a0838c60e14c9a69513e9e038df645b9",
+      "remainingBudget": {
+        "hypotheses": 8,
+        "hypothesis_bytes": 1048576,
+        "hypothesis_revisions": 8,
+        "submitted_runs": 11,
+        "tasks": 11
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796988802697535750"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796988808481905125"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "6f88dead8999cad49c215b1c1f378a631faef5d08ba4a6e8233586ac91f1d181",
+      "variant": "control",
+      "caseId": "case-vault-repeat-2",
+      "runId": "run_70f0ce62a5d5bd408aeee5da557db762",
+      "remainingBudget": {
+        "hypotheses": 6,
+        "hypothesis_bytes": 1043003,
+        "hypothesis_revisions": 6,
+        "submitted_runs": 8,
+        "tasks": 8
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989366528468292"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989369056959000"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "6f88dead8999cad49c215b1c1f378a631faef5d08ba4a6e8233586ac91f1d181",
+      "variant": "control",
+      "caseId": "case-vault-repeat-2",
+      "runId": "run_e1a0d696a1031eb9fe9b5f46a4aec8d1",
+      "remainingBudget": {
+        "hypotheses": 4,
+        "hypothesis_bytes": 1036871,
+        "hypothesis_revisions": 4,
+        "submitted_runs": 5,
+        "tasks": 5
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989725501294417"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989727516256708"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "caseId": "expense-desk-repeat-1",
+      "runId": "run_c1aaa8f2c6e9f7836722c57507f4170f",
+      "remainingBudget": {
+        "hypotheses": 8,
+        "hypothesis_bytes": 1048576,
+        "hypothesis_revisions": 8,
+        "submitted_runs": 11,
+        "tasks": 11
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989691948969375"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989691953446375"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "caseId": "expense-desk-repeat-1",
+      "runId": "run_94493ede2bef96f53ed2087d3fa241a6",
+      "remainingBudget": {
+        "hypotheses": 6,
+        "hypothesis_bytes": 1043072,
+        "hypothesis_revisions": 6,
+        "submitted_runs": 8,
+        "tasks": 8
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796990034018720125"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796990035728083042"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "caseId": "expense-desk-repeat-1",
+      "runId": "run_96be65476fa85f2ca14f57d496511609",
+      "remainingBudget": {
+        "hypotheses": 4,
+        "hypothesis_bytes": 1039116,
+        "hypothesis_revisions": 4,
+        "submitted_runs": 5,
+        "tasks": 5
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796990433137415000"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796990435261633666"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "caseId": "expense-desk-repeat-1",
+      "runId": "run_0580062346d8e1d356e0b4ca15c7e0d5",
+      "remainingBudget": {
+        "hypotheses": 2,
+        "hypothesis_bytes": 1033127,
+        "hypothesis_revisions": 2,
+        "submitted_runs": 2,
+        "tasks": 2
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796990862096029416"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796990865408733750"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+      "variant": "control",
+      "caseId": "expense-desk-repeat-2",
+      "runId": "run_b0eb45b59ffc2fe485a53b94ae9f03ab",
+      "remainingBudget": {
+        "hypotheses": 8,
+        "hypothesis_bytes": 1048576,
+        "hypothesis_revisions": 8,
+        "submitted_runs": 11,
+        "tasks": 11
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796989855089302208"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796989856101321750"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 1,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 1
+    },
+    {
+      "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+      "variant": "control",
+      "caseId": "expense-desk-repeat-2",
+      "runId": "run_501aa8391ae919ca651c343fa69d0c6c",
+      "remainingBudget": {
+        "hypotheses": 6,
+        "hypothesis_bytes": 1043245,
+        "hypothesis_revisions": 6,
+        "submitted_runs": 8,
+        "tasks": 8
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796990255994173958"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796990257386088958"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+      "variant": "control",
+      "caseId": "expense-desk-repeat-2",
+      "runId": "run_b250da369621edc16077866ff0e5324a",
+      "remainingBudget": {
+        "hypotheses": 4,
+        "hypothesis_bytes": 1037618,
+        "hypothesis_revisions": 4,
+        "submitted_runs": 5,
+        "tasks": 5
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796990653701858083"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796990656677743375"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 1,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 1
+    },
+    {
+      "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+      "variant": "control",
+      "caseId": "expense-desk-repeat-2",
+      "runId": "run_c7beecaaf53cee854a570b7004bb9388",
+      "remainingBudget": {
+        "hypotheses": 2,
+        "hypothesis_bytes": 1032252,
+        "hypothesis_revisions": 2,
+        "submitted_runs": 2,
+        "tasks": 2
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796991005043023625"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796991008052789500"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "c2472f057ed2553de35894e43724ca090d5d185afb8713760a986ddd8676d09c",
+      "variant": "candidate",
+      "caseId": "expense-desk-repeat-2",
+      "runId": "run_2af012c7d2b241500b31908ce5f9510c",
+      "remainingBudget": {
+        "hypotheses": 8,
+        "hypothesis_bytes": 1048576,
+        "hypothesis_revisions": 8,
+        "submitted_runs": 11,
+        "tasks": 11
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796990367292084542"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796990368476258000"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "c2472f057ed2553de35894e43724ca090d5d185afb8713760a986ddd8676d09c",
+      "variant": "candidate",
+      "caseId": "expense-desk-repeat-2",
+      "runId": "run_cdf7faddcd1fb608dd9a66242ca05b23",
+      "remainingBudget": {
+        "hypotheses": 6,
+        "hypothesis_bytes": 1042468,
+        "hypothesis_revisions": 6,
+        "submitted_runs": 8,
+        "tasks": 8
+      },
+      "budgetViews": [
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796990745560330625"
+        },
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796990746697938709"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    },
+    {
+      "memberId": "c2472f057ed2553de35894e43724ca090d5d185afb8713760a986ddd8676d09c",
+      "variant": "candidate",
+      "caseId": "expense-desk-repeat-2",
+      "runId": "run_6bc2c6ad7aa5c89050408da960c9d512",
+      "remainingBudget": {
+        "hypotheses": 4,
+        "hypothesis_bytes": 1036250,
+        "hypothesis_revisions": 4,
+        "submitted_runs": 5,
+        "tasks": 5
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796991088612243250"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796991091093185167"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 1,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 1
+    },
+    {
+      "memberId": "c2472f057ed2553de35894e43724ca090d5d185afb8713760a986ddd8676d09c",
+      "variant": "candidate",
+      "caseId": "expense-desk-repeat-2",
+      "runId": "run_8c10701251074fb74a8c7f0812b0ccad",
+      "remainingBudget": {
+        "hypotheses": 2,
+        "hypothesis_bytes": 1030110,
+        "hypothesis_revisions": 2,
+        "submitted_runs": 2,
+        "tasks": 2
+      },
+      "budgetViews": [
+        {
+          "tool": "read_artifact",
+          "endTimeUnixNano": "1796991265964685375"
+        },
+        {
+          "tool": "read_hypothesis_results",
+          "endTimeUnixNano": "1796991268862463458"
+        }
+      ],
+      "observedBeforeFirstSubmit": true,
+      "nativeFailedSubmits": 0,
+      "classifiedBudgetRejections": [],
+      "otherOrUnclassifiedFailedSubmits": 0
+    }
+  ],
+  "budgetViewedRuns": 34,
+  "budgetViewedBeforeSubmitRuns": 34,
+  "classifiedBudgetRejections": 0,
+  "otherOrUnclassifiedFailedSubmits": 8
+}

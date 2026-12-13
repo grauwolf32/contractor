@@ -61,7 +61,8 @@ def test_json_logs_keep_reviewed_structured_extra_fields() -> None:
         instanceId="runtime-1",
         podmanImageDigest="sha256:" + "a" * 64,
         podmanCPUs=1.5,
-        podmanBindDiskQuotaEnforced=False,
+        podmanBindDiskQuotaEnforced=True,
+        podmanWorkspaceBytes=2 << 30,
         podmanNetwork=None,
     )
     del event["timestamp"]
@@ -76,7 +77,8 @@ def test_json_logs_keep_reviewed_structured_extra_fields() -> None:
         "instanceId": "runtime-1",
         "podmanImageDigest": "sha256:" + "a" * 64,
         "podmanCPUs": 1.5,
-        "podmanBindDiskQuotaEnforced": False,
+        "podmanBindDiskQuotaEnforced": True,
+        "podmanWorkspaceBytes": 2 << 30,
         "podmanNetwork": None,
     }
 

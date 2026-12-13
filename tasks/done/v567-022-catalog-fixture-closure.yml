@@ -1,0 +1,49 @@
+schema_version: '1.0'
+id: V567-022
+title: Reconcile release fixtures with published catalog versions
+milestone: architecture-simplification-2026-12
+epic: planner-worker
+kind: chore
+introduced_by: V542-003
+priority: P2
+status: completed
+implementation_commit: 3f8f46557f9d517cf6a40c8ea815bbd82507999d
+depends_on: []
+languages: [go]
+goal: Keep the mandatory V567 Worker summary gate runnable against the current catalog.
+context:
+  review: V567-008 verification, local main 67981736a.
+  finding: >-
+    Reproduced on main. The authoring-removal fixture predates the v5 successors
+    that still select two removed packages. The Planner compaction fixture counts
+    only 16 direct and 36 continuation paths despite additional published versions.
+scope:
+  in:
+    - Remove dependent profiles in the staged copy only and check every surviving identity.
+    - Pin the current number of distinct modeled Stage paths. Retain all per-path checks.
+  out:
+    - Production catalog changes, live work, or changes to V420-006 and V508-001 acceptance.
+acceptance_criteria:
+  - id: A1
+    text: The copied catalog loads after removal with unrelated entries unchanged.
+  - id: A2
+    text: All 32 direct and 86 continuation paths pin the declared compaction policy.
+tests:
+  - command: make test-hardening-matrices
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+verification_notes:
+  - >-
+    Both failures reproduced on clean main at 67981736a. All 13 top-level configuration tests
+    passed under make test-hardening-matrices with no skips, including staged removal of 14
+    identities and exact checks on the remaining catalog. The Worker summarizer process gate
+    and make lint passed.
+  - >-
+    Reopened after syncing 00684fc5e. Six new Workflow definitions add
+    six continuation paths. The old exact-count assertion correctly failed
+    at 32 direct and 86 continuations. Recheck all paths including these six.
+  - >-
+    The refreshed catalog gate passed all 13 top-level cases with zero skips and make lint
+    passed after the merge. The aggregate gate now verifies 32 direct and 86 continuation paths
+    individually.

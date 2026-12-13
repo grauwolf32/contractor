@@ -14,10 +14,13 @@ import grpc
 import pytest
 from fakes.allocation_rpc import AllocationRPCFixture
 from fakes.artifact_responses import HTTP_TO_RPC, ArtifactHTTPResponse, recorded_status
+from fakes.model import text_result, tool_call
 from fakes.worker_state import WorkerState
 from google.adk.tools import FunctionTool
 from shared_config_defaults import MAX_ARTIFACT_BYTES
+from test_adk_runtime import FeedbackModel, create_runtime, stage_request
 
+from contractor_runtime._bulk_rpc import PayloadDownload
 from contractor_runtime.artifacts import (
     ArtifactAPIError,
     ArtifactClient,
@@ -89,6 +92,11 @@ def test_factory_probe_selection_and_model_schemas_are_exact() -> None:
             "tags",
         }
         assert set(parameters["write_memory"]["required"]) == {"name", "content"}
+        for name in ("write_memory", "search_memory"):
+            description = declarations[name]["description"]
+            assert "[a-z]" in description and "64" in description
+        assert "1 to 3 unique" in declarations["search_memory"]["description"]
+        assert "3" in declarations["list_memory_tags"]["description"]
         encoded = repr(parameters)
         for hidden in (
             "namespace",
@@ -495,7 +503,9 @@ def test_memory_ignores_large_ordinary_artifact_namespace(note_count: int) -> No
             assert corrupt.value.code == "memory_unavailable"
             return
         assert len(await tools["list_memories"]()) == note_count
+        assert backend.batch_reads == 1 and not backend.single_reads
         assert await tools["search_memory"](["absent"]) == []
+        assert backend.batch_reads == 2 and not backend.single_reads
         assert await tools["list_memory_tags"]() == []
         if note_count == MAXIMUM_NOTES:
             with pytest.raises(MemoryToolError) as full:
@@ -746,10 +756,10 @@ def test_unexpected_tool_failure_is_normalized_before_metrics_and_model_dispatch
         retryable = False
 
     class FailingClient(FakeArtifactClient):
-        async def list_artifact_prefix(
-            self, namespace: str, name_prefix: str, *, limit: int
-        ) -> list[ArtifactRef]:
-            del namespace, name_prefix, limit
+        async def read_artifact_prefix(
+            self, namespace: str, name_prefix: str, *, limit: int, max_bytes: int
+        ) -> list[ArtifactValue]:
+            del namespace, name_prefix, limit, max_bytes
             raise ArbitraryFailure("unexpected-memory-detail-canary")
 
     async def scenario() -> None:
@@ -932,6 +942,26 @@ class FaultingArtifactTransport(AllocationRPCFixture):
         self.write_faults: list[str] = []
         self.put_attempts: list[ArtifactRequestAttempt] = []
 
+    async def read_prefix_batch(self, allocation_id, value, *, max_item_bytes, max_total_bytes):
+        items = await self.backend.read_artifact_prefix(
+            value["namespace"], value["namePrefix"], limit=value["limit"], max_bytes=max_item_bytes
+        )
+        assert sum(len(item.data) for item in items) <= max_total_bytes
+        return [
+            PayloadDownload(
+                {
+                    "apiVersion": API_VERSION,
+                    "artifact": item.artifact.model_dump(by_alias=True),
+                    "size": len(item.data),
+                    "mediaType": item.media_type,
+                    "bindingCreatedAt": _wire_timestamp(item.binding_created_at),
+                    "revisionCreatedAt": _wire_timestamp(item.revision_created_at),
+                },
+                item.data,
+            )
+            for item in items
+        ]
+
     async def request(
         self,
         method: str,
@@ -945,26 +975,6 @@ class FaultingArtifactTransport(AllocationRPCFixture):
         parts = [unquote(part) for part in parsed.path.strip("/").split("/")]
         if len(parts) < 3 or parts[:1] != ["allocations"] or parts[2] != "artifacts":
             raise AssertionError(f"unexpected Artifact path {path!r}")
-        if method == "GET" and len(parts) == 3:
-            query = parse_qs(parsed.query, keep_blank_values=True)
-            if set(query) != {"namespace", "namePrefix", "limit"}:
-                raise AssertionError(f"Memory used a non-prefix Artifact listing {path!r}")
-            refs = await self.backend.list_artifact_prefix(
-                query["namespace"][0], query["namePrefix"][0], limit=int(query["limit"][0])
-            )
-            response = self._json_response(
-                200,
-                {
-                    "apiVersion": API_VERSION,
-                    "artifacts": [
-                        ref.model_dump(mode="json", by_alias=True, exclude_none=True)
-                        for ref in refs
-                    ],
-                },
-            )
-            if len(response.body) > max_response_bytes:
-                raise ArtifactTransportError("Artifact list response exceeds the byte limit")
-            return response
         if len(parts) != 5:
             raise AssertionError(f"unexpected Artifact path {path!r}")
         target = ArtifactRef(namespace=parts[3], name=parts[4])
@@ -1096,6 +1106,8 @@ class FakeArtifactClient:
         self.maximum_active_operations = 0
         self._known: dict[tuple[str, str, str], ArtifactRef] = {}
         self.read_limits: set[int] = set()
+        self.batch_reads = 0
+        self.single_reads = 0
 
     @property
     def known_exact_refs(self) -> tuple[ArtifactRef, ...]:
@@ -1111,22 +1123,37 @@ class FakeArtifactClient:
         finally:
             self.active_operations -= 1
 
-    async def list_artifact_prefix(
-        self, namespace: str, name_prefix: str, *, limit: int
-    ) -> list[ArtifactRef]:
+    async def read_artifact_prefix(
+        self, namespace: str, name_prefix: str, *, limit: int, max_bytes: int
+    ) -> list[ArtifactValue]:
         async with self._operation():
+            self.batch_reads += 1
             if self.list_error is not None:
                 raise self.list_error
-            return [
-                ArtifactRef(namespace=item_namespace, name=name)
-                for item_namespace, name in sorted(self._bindings)
-                if item_namespace == namespace and name.startswith(name_prefix)
-            ][:limit]
+            result = []
+            for (ns, name), stored in sorted(self._bindings.items()):
+                if namespace != ns or not name.startswith(name_prefix):
+                    continue
+                if len(stored.payload) > max_bytes:
+                    raise ArtifactResponseLimitError("oversized batch item")
+                result.append(
+                    ArtifactValue(
+                        artifact=ArtifactRef(namespace=ns, name=name, revision=stored.revision),
+                        media_type=stored.media_type,
+                        data=stored.payload,
+                        binding_created_at=stored.binding_created_at,
+                        revision_created_at=stored.revision_created_at,
+                    )
+                )
+                if len(result) == limit:
+                    break
+            return result
 
     async def read_artifact(
         self, ref: ArtifactRef, *, max_bytes: int = MAX_ARTIFACT_BYTES
     ) -> ArtifactValue:
         async with self._operation():
+            self.single_reads += 1
             if self.read_error is not None:
                 raise self.read_error
             stored = self._bindings.get((ref.namespace, ref.name))
@@ -1281,3 +1308,57 @@ def _maximum_fitting_append_fragment(name: str, existing: str) -> str:
         else:
             low = middle
     return "x" * low
+
+
+def test_worker_can_correct_invalid_memory_tags(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        state = WorkerState()
+        client = FakeArtifactClient()
+        tools = await create_tools(
+            MemoryToolsetFactory(lambda *_: client),
+            state,
+            ["write_memory", "list_memory_tags", "search_memory", "read_memory", "append_memory"],
+        )
+        tags = ["layout", "links", "navigation", "sidebar"]
+        await tools["write_memory"]("page", "Note", tags=tags[:2])
+        await tools["write_memory"]("header", "Note", tags=tags[2:])
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                tool_call("list_memory_tags", {}, call_id="list"),
+                tool_call("search_memory", {"tags": tags}, call_id="many"),
+                tool_call("search_memory", {"tags": tags[:2]}, call_id="valid"),
+                tool_call(
+                    "write_memory",
+                    {"name": "chart", "content": CONTENT_CANARY, "tags": ["3d"]},
+                    call_id="invalid-tag",
+                ),
+                tool_call("read_memory", {"name": "Bad Name"}, call_id="invalid-name"),
+                tool_call("append_memory", {"name": "page", "content": ""}, call_id="empty"),
+                text_result("Done"),
+            ],
+        )
+        runtime = await create_runtime(tmp_path, state, tools, model, max_model_calls=10)
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.result is not None
+            replies = [turn[-1] for turn in model.tool_responses[1:7]]
+            assert replies[0]["result"] == tags
+            assert [row["name"] for row in replies[2]["result"]] == ["page"]
+            for index, expected in (
+                (1, "1 to 3 unique"),
+                (3, "[a-z]"),
+                (4, "name"),
+                (5, "content"),
+            ):
+                error = replies[index]["error"]
+                assert error["code"] == "memory_invalid" and not error["retryable"]
+                assert expected in error["message"]
+                assert len(error["message"].encode()) <= 512
+                for value in (CONTENT_CANARY, "3d", "Bad Name", *tags):
+                    assert value not in str(error)
+            assert client.semantic_writes == 2
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
+
+    asyncio.run(scenario())

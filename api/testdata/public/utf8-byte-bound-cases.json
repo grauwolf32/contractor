@@ -8,6 +8,15 @@
   ],
   "fields": [
     {
+      "schema": "WorkflowDraftIssue",
+      "path": [
+        "properties",
+        "message"
+      ],
+      "maxBytes": 512,
+      "rule": "LIM-CAT-14"
+    },
+    {
       "schema": "CancelRunRequest",
       "path": [
         "properties",
@@ -114,6 +123,18 @@
       ],
       "maxBytes": 65536,
       "rule": "LIM-AUD-29"
+    },
+    {
+      "schema": "EvaluationDimension",
+      "path": [],
+      "maxBytes": 256,
+      "rule": "LIM-RUN-5"
+    },
+    {
+      "schema": "EvaluationFilter",
+      "path": [],
+      "maxBytes": 256,
+      "rule": "LIM-RUN-5"
     },
     {
       "schema": "RunMetadataLabels",

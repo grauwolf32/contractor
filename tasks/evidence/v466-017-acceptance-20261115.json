@@ -15,7 +15,7 @@
     ],
     "observed_error": "Strict YAML parse of workflows/basic_check.yaml fails at Server readiness: did not find expected ',' or '}'.",
     "unfixed_log": {
-      "path": "/private/tmp/contractor-v417-merge-y14xlgp4/logs/process.log",
+      "path": "${TMPDIR}/contractor-v417-merge-y14xlgp4/logs/process.log",
       "sha256": "37f2725e5d42a3f0a0653465a906bb368f11bcaaab4dacf04d6f51a436addd83"
     },
     "fixed_roots": {
@@ -254,11 +254,11 @@
         }
       },
       "report": {
-        "path": "/Users/ruslan/.codex/worktrees/v417-main-integration/contractor/reports/go-process.jsonl",
+        "path": "${WORKTREES_ROOT}/v417-main-integration/contractor/reports/go-process.jsonl",
         "sha256": "9b19a986a3e6490248372e7f8b54fa07b3a44ea237ef02183b9dbf7a8a6d7d3a"
       },
       "log": {
-        "path": "/private/tmp/contractor-v417-merge-y14xlgp4/logs/process-full.log",
+        "path": "${TMPDIR}/contractor-v417-merge-y14xlgp4/logs/process-full.log",
         "sha256": "a24f69d40a4b0c67192219cd63afc79311c0bfb5de57c10cd9387dd232ec04c3"
       },
       "report_verifiers_passed": 5
@@ -268,7 +268,7 @@
       "execution": "All lint recipes executed successfully as prerequisites of make verify; that complete invocation exited 0.",
       "exit_code": 0,
       "log": {
-        "path": "/private/tmp/contractor-v417-merge-y14xlgp4/logs/verify-final.log",
+        "path": "${TMPDIR}/contractor-v417-merge-y14xlgp4/logs/verify-final.log",
         "sha256": "cde6b27b68d0b4eeb1837793b3cda62e1be43e32cb6b50d9309bbbf10e000934"
       }
     }

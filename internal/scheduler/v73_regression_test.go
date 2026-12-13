@@ -76,6 +76,15 @@ type resultResolverError struct {
 	err error
 }
 
+func (r resultResolverError) ResolveBatch(ctx context.Context, id string, refs []contracts.ArtifactRef) ([]*ResolvedArtifact, error) {
+	for _, ref := range refs {
+		if ref.Namespace == "builder" {
+			return nil, r.err
+		}
+	}
+	return r.ArtifactResolver.ResolveBatch(ctx, id, refs)
+}
+
 func (r resultResolverError) Resolve(ctx context.Context, runID string, ref contracts.ArtifactRef) (ResolvedArtifact, error) {
 	if ref.Namespace == "builder" {
 		return ResolvedArtifact{}, r.err

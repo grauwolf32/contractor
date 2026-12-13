@@ -1,3 +1,6 @@
+import { getRunPerformance, type Performance } from "../../api/run-performance";
+import { getRunSpend, type Spend } from "../../api/run-spend";
+import { getRunFailures, type FailureOverview } from "../../api/run-failures";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode } from "react";
 import { Link } from "react-router";
@@ -15,7 +18,12 @@ import { EmptyState, ListPane, ListRow, PaneLayout } from "../../ui";
 import { RunStateChip } from "./components";
 import type { RunListOrigin } from "./source-context";
 
-type SourcePage = RunPage | Awaited<ReturnType<typeof listRunQueue>>;
+type SourcePage =
+  | Performance
+  | Spend
+  | FailureOverview
+  | RunPage
+  | Awaited<ReturnType<typeof listRunQueue>>;
 
 /** The same one page that supplied the clicked Run, with no view switcher. */
 function SourceRunList({
@@ -28,33 +36,45 @@ function SourceRunList({
   const api = usePublicAPI();
   const source = origin.runSource;
   const queryKey =
-    source.kind === "queue"
-      ? queryKeys.queue.list(
-          source.options.state,
-          source.options.membership,
-          source.options.cursor,
-        )
-      : source.kind === "completed"
-        ? queryKeys.runs.list(
-            source.options.state,
-            source.options.cursor,
-            (source.options.labelSelectors ?? []).map(
-              ({ key, value }) => `${key}=${value}`,
-            ),
-            "terminal",
-          )
-        : queryKeys.projects.runView(source.projectId, source.options);
+    source.kind === "performance"
+      ? queryKeys.runs.performance(source.options)
+      : source.kind === "spend"
+        ? queryKeys.runs.spend(source.options)
+        : source.kind === "failures"
+          ? queryKeys.runs.failures(source.options)
+          : source.kind === "queue"
+            ? queryKeys.queue.list(
+                source.options.state,
+                source.options.membership,
+                source.options.cursor,
+              )
+            : source.kind === "completed"
+              ? queryKeys.runs.list(
+                  source.options.state,
+                  source.options.cursor,
+                  (source.options.labelSelectors ?? []).map(
+                    ({ key, value }) => `${key}=${value}`,
+                  ),
+                  "terminal",
+                )
+              : queryKeys.projects.runView(source.projectId, source.options);
   const query = useQuery<SourcePage>({
     queryKey,
-    queryFn: () =>
-      source.kind === "queue"
-        ? listRunQueue(api, source.options)
-        : source.kind === "completed"
-          ? listRuns(api, source.options)
-          : listProjectRuns(api, {
-              projectId: source.projectId,
-              ...source.options,
-            }),
+    queryFn: ({ signal }) =>
+      source.kind === "performance"
+        ? getRunPerformance(api, source.options, signal)
+        : source.kind === "spend"
+          ? getRunSpend(api, source.options, signal)
+          : source.kind === "failures"
+            ? getRunFailures(api, source.options, signal)
+            : source.kind === "queue"
+              ? listRunQueue(api, source.options)
+              : source.kind === "completed"
+                ? listRuns(api, source.options)
+                : listProjectRuns(api, {
+                    projectId: source.projectId,
+                    ...source.options,
+                  }),
     refetchInterval:
       source.refreshMs === undefined
         ? false
@@ -63,7 +83,12 @@ function SourceRunList({
             ...(source.settleWhenTerminal
               ? {
                   settled: (page: SourcePage) =>
-                    page.items.every((run) => isTerminalRunState(run.state)),
+                    page.items.every(
+                      (run) =>
+                        "key" in run ||
+                        "code" in run ||
+                        isTerminalRunState(run.state),
+                    ),
                 }
               : {}),
           }),
@@ -100,60 +125,78 @@ function SourceRunList({
           </EmptyState>
         }
       >
-        {(data) => (
-          <>
-            {!data.items.some((run) => run.runId === runId) ? (
-              <p className="runs-source-note">
-                This Run is not in the current source list.
-              </p>
-            ) : null}
-            <ul role="list" className="runs-source-list">
-              {data.items.map((run) => {
-                const finished =
-                  "finishedAt" in run ? run.finishedAt : undefined;
-                return (
-                  <ListRow
-                    key={run.runId}
-                    to={`/runs/${encodeURIComponent(run.runId)}`}
-                    state={origin}
-                    selected={run.runId === runId}
-                    title={
-                      <>
-                        {run.workflow}
-                        <span className="ui-visually-hidden">
-                          {" "}
-                          · {run.runId}
-                        </span>
-                      </>
-                    }
-                    meta={[
-                      <RunStateChip key="state" state={run.state} size="sm" />,
-                      <code key="id" title={run.runId}>
-                        {compactId(run.runId)}
-                      </code>,
-                      <span key="time">
-                        {finished ? "Finished" : "Updated"}{" "}
-                        <RecordedTime
-                          display="clock"
-                          value={finished ?? run.updatedAt}
-                        />
-                      </span>,
-                    ]}
-                  />
-                );
-              })}
-            </ul>
-            {data.page.hasMore ? (
-              <Link
-                className="runs-source-note"
-                to={origin.returnTo}
-                state={origin.returnState}
-              >
-                More Runs in the source list
-              </Link>
-            ) : null}
-          </>
-        )}
+        {(data) => {
+          const rows =
+            "selection" in data || "selected" in data
+              ? data.items.flatMap((row) =>
+                  row.run
+                    ? [{ workflow: row.name, ...row.run, runId: row.key }]
+                    : [],
+                )
+              : data.items;
+          return (
+            <>
+              {!rows.some((run) => run.runId === runId) ? (
+                <p className="runs-source-note">
+                  This Run is not in the current source list.
+                </p>
+              ) : null}
+              <ul role="list" className="runs-source-list">
+                {rows.map((run) => {
+                  const finished =
+                    "finishedAt" in run ? run.finishedAt : undefined;
+                  return (
+                    <ListRow
+                      key={run.runId}
+                      to={`/runs/${encodeURIComponent(run.runId)}`}
+                      state={origin}
+                      selected={run.runId === runId}
+                      title={
+                        <>
+                          {run.workflow}
+                          <span className="ui-visually-hidden">
+                            {" "}
+                            · {run.runId}
+                          </span>
+                        </>
+                      }
+                      meta={[
+                        <RunStateChip
+                          key="state"
+                          state={"code" in run ? "failed" : run.state}
+                          size="sm"
+                        />,
+                        <code key="id" title={run.runId}>
+                          {compactId(run.runId)}
+                        </code>,
+                        <span key="time">
+                          {finished ? "Finished" : "Updated"}{" "}
+                          <RecordedTime
+                            display="clock"
+                            value={
+                              "updatedAt" in run
+                                ? (finished ?? run.updatedAt)
+                                : run.finishedAt
+                            }
+                          />
+                        </span>,
+                      ]}
+                    />
+                  );
+                })}
+              </ul>
+              {data.page.hasMore ? (
+                <Link
+                  className="runs-source-note"
+                  to={origin.returnTo}
+                  state={origin.returnState}
+                >
+                  More Runs in the source list
+                </Link>
+              ) : null}
+            </>
+          );
+        }}
       </QueryView>
     </ListPane>
   );

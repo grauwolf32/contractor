@@ -132,7 +132,16 @@ for (const theme of ["light", "dark", "black"]) {
       await expect(
         workspace.getByPlaceholder("all namespaces"),
       ).not.toBeVisible();
-      await workspace.getByText("Filter by namespace", { exact: true }).click();
+      const searchBox = workspace.getByRole("searchbox");
+      const closed = await searchBox.boundingBox();
+      await workspace.getByText("All namespaces", { exact: true }).click();
+      expect((await searchBox.boundingBox())!.width).toBeCloseTo(
+        closed!.width,
+        0,
+      );
+      expect(
+        (await workspace.locator(".materials-ns-picker").boundingBox())!.width,
+      ).toBeGreaterThanOrEqual(closed!.width);
       await expect(workspace.getByPlaceholder("all namespaces")).toBeVisible();
       await noOverflow(page, width);
       await page.screenshot({
@@ -178,6 +187,7 @@ test("Incomplete Inbox opens a loaded issue and report without Continue", async 
 }) => {
   const fixture = await install(page, { partialInbox: true });
   await page.goto("/");
+  await page.getByRole("button", { name: "Review issue" }).click();
   await expect(
     page.locator(".inbox-full-issue .issues-workspace-title"),
   ).toBeVisible();

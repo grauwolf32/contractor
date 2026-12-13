@@ -222,3 +222,51 @@ func TestSharedPostgresCommonTaskEventsStayDense(t *testing.T) {
 		t.Fatalf("event range=%d..%d count=%d parent=%d", minimum, maximum, count, current.EventSequence)
 	}
 }
+
+func TestPostgresFrozenEventPageSeeksBeforeLimit(t *testing.T) {
+	ctx := t.Context()
+	url := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("CONTRACTOR_TEST_DATABASE_URL is not set")
+	}
+	pool := isolatedAuditPool(t, ctx, url)
+	if _, err := pool.Exec(ctx, `
+INSERT INTO projects (project_id,owner_id,kind,name,request_idempotency_key,request_digest)
+VALUES ('p','owner','project','Fixture','create','sha256:'||repeat('a',64));
+INSERT INTO audits (audit_id,owner_id,project_id,profile_name,profile_version,profile_digest,profile_snapshot,input_selection,
+ max_rounds,batch_size,max_items_per_round,max_items_total,max_submitted_runs,max_item_run_attempts,max_evidence_bytes,next_event_sequence)
+VALUES ('a','owner','p','profile','1','sha256:'||repeat('b',64),'{}','{}',1,1,10,10,10,1,1024,10001);
+INSERT INTO audit_events (audit_id,sequence_number,kind,entity_id,summary)
+SELECT 'a',i,'task.created','task-'||i,'{}' FROM generate_series(1,10000)i;
+ANALYZE audit_events`); err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range explaintest.Modes {
+		plan, err := explaintest.ExplainPrepared(ctx, pool, mode, listEventsBeforeSQL, "a", 100, 51)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if n := plan.Reads.Of("audit_events"); n < 51 || n > 55 {
+			t.Fatalf("%s read %d events for 51 rows: %s", mode, n, plan.Plan)
+		}
+	}
+	store := NewQueryStore(pool, nil)
+	through, before := uint64(9900), uint64(101)
+	params := auditstore.EventListParams{OwnerID: "owner", AuditID: "a", Limit: 51, ThroughSequence: &through, BeforeSequence: &before}
+	got, page, err := store.ListEventsPage(ctx, params)
+	if err != nil || got != through || len(page) != 51 || page[0].Sequence != 100 || page[50].Sequence != 50 {
+		t.Fatalf("frozen page: %d / %d, %v", got, len(page), err)
+	}
+	before = 1
+	if _, page, err = store.ListEventsPage(ctx, params); err != nil || len(page) != 0 {
+		t.Fatalf("last page: %d, %v", len(page), err)
+	}
+	through = 10001
+	if _, _, err = store.ListEventsPage(ctx, params); !errors.Is(err, auditstore.ErrInvalid) {
+		t.Fatalf("future prefix: %v", err)
+	}
+	params.OwnerID = "other"
+	if _, _, err = store.ListEventsPage(ctx, params); !errors.Is(err, auditstore.ErrNotFound) {
+		t.Fatalf("other owner: %v", err)
+	}
+}

@@ -376,10 +376,20 @@ func (s *PostgresStore) ListRuns(ctx context.Context, params ListRunsParams) ([]
 		value := string(*params.Lifecycle)
 		lifecycle = &value
 	}
-	rows, err := s.db.Query(ctx, listRunsSQL,
-		params.OwnerID, state, params.BeforeCreatedAt, params.BeforeRunID, params.Limit,
-		selectorKeys, selectorValues, params.ProjectID, lifecycle,
-	)
+	query := listRunsSQL
+	if params.ProjectID != nil {
+		query = listProjectRunsSQL
+	}
+	args := []any{params.OwnerID, state, params.BeforeCreatedAt, params.BeforeRunID, params.Limit,
+		selectorKeys, selectorValues, params.ProjectID, lifecycle}
+	if params.EvalScope != nil {
+		if params.ProjectID != nil {
+			return nil, invalidf("scope is only valid on the owner Run list")
+		}
+		query = listScopedRunsSQL
+		args = append(args, *params.EvalScope)
+	}
+	rows, err := s.db.Query(ctx, query, args...)
 	if err != nil {
 		return nil, fmt.Errorf("list WorkflowRuns for owner: %w", err)
 	}

@@ -26,7 +26,7 @@
       "passed": 249,
       "elapsedSeconds": 6.07,
       "skipped": 0,
-      "log": "/private/tmp/contractor-v477-001.log",
+      "log": "${TMPDIR}/contractor-v477-001.log",
       "logSha256": "341e9dcf167e8d6c37fbef2078c9a208f2b5e86ecc406a692b0dbd0eef8dea0e"
     },
     {
@@ -36,7 +36,7 @@
       "passed": 290,
       "elapsedSeconds": 10.07,
       "skipped": 0,
-      "log": "/private/tmp/contractor-v477-002-final.log",
+      "log": "${TMPDIR}/contractor-v477-002-final.log",
       "logSha256": "2a78893f00f75c0ee3e7f8ff79bb06600f0edc09feec17df6e949ad998931ae8"
     },
     {
@@ -46,7 +46,7 @@
       "passed": 414,
       "elapsedSeconds": 27.79,
       "skipped": 0,
-      "log": "/private/tmp/contractor-v477-003.log",
+      "log": "${TMPDIR}/contractor-v477-003.log",
       "logSha256": "f2154646d5a31c20774a901cdeb3b34787da16343ce4d496af313ca80b83d26c"
     },
     {
@@ -56,7 +56,7 @@
       "passed": 28,
       "elapsedSeconds": 1.15,
       "skipped": 0,
-      "log": "/private/tmp/contractor-v477-combined-runtime.log",
+      "log": "${TMPDIR}/contractor-v477-combined-runtime.log",
       "logSha256": "6c9740ef75947af256b31a23e3751bd959287f46e044b88652d9a88d207afa5e"
     }
   ],
@@ -73,7 +73,7 @@
     "failed": 0,
     "skipped": 0,
     "elapsedSeconds": 418.511,
-    "log": "/private/tmp/contractor-v477-process-final.jsonl",
+    "log": "${TMPDIR}/contractor-v477-process-final.jsonl",
     "logSha256": "3c157c43c4f1d78cc6488a6362fbe8b6773788480dc79dcf386e09c12d02862e"
   },
   "staticChecks": {

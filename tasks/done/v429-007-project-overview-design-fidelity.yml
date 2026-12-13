@@ -42,7 +42,7 @@ context:
     conversation 2b2e106b-f83f-4a1c-9e9b-265294845099. Source prototype and all
     iterations remain in the sandbox and state volume. A verified full backup,
     including database, files, sandbox, previews and relay history, is retained
-    under /Users/ruslan/src/third-party/open-design-backups/20261031T213753Z;
+    under ${SOURCES_ROOT}/third-party/open-design-backups/20261031T213753Z;
     SQLite integrity is ok and every archive has a recorded SHA-256.
   boundary: >-
     Change existing Run/Project presentation and the common font tokens only. Reuse bounded per-check finding

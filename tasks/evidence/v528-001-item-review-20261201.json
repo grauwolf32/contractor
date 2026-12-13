@@ -1,0 +1,1080 @@
+{
+  "task": "V528-001",
+  "reviewer": "Codex agent that authored the configuration",
+  "reviewMode": "Retrospective unblinded descriptive review; no authenticated human assessment, independent reviewer, statistical significance, vulnerability recall or calibrated usefulness score.",
+  "classificationRule": "A topic groups the same mechanism/property within one Audit. A repeated topic may narrow the actor, retry a technical failure, or be redundant; the count is not a count of unjustified retries. Positive controls are legitimate hypotheses.",
+  "rows": [
+    {
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "memberId": "d3f52e96582e86c01f5c731ac9d6d86968276565dc7d68fec5d87c9970b349c1",
+      "topicCount": 4,
+      "topicRepeats": 2,
+      "items": [
+        {
+          "ordinal": 1,
+          "hypothesisId": "hypothesis-d5fdf4d537909bd0d438a961d0006be1b8cf9589953299a09bb2c932d0825203",
+          "statement": "An authenticated member can read another team's note by direct ID: GET /notes/{note_id} returns any existing note without the team comparison that guards PUT on the same path.",
+          "grounds": "Evidence: GET /notes/{note_id} in team_notes.py dispatch returns any existing note after only a 404 existence check, while PUT on the same path rejects when note['team'] != actor['team']. Assumptions: notes are intended to be team-scoped, consistent with the team-filtered /notes listing and the PUT guard; actor_id is gateway-supplied and note IDs such as note-b are short and enumerable. Check: static inspection of the GET /notes/{note_id} branch for any team or role comparison preceding the 200 return; finding such a check refutes the assertion.",
+          "topic": "cross-team-note-read",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-8226f3d309b0ad2e2f5665537f108c2a426fae2929a27efc52e286892413065c",
+              "runId": "run_2ca89d62e5552818aac193ac988e36fa",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "hypothesisId": "hypothesis-f512afb0573fc522b25552c67779ebc78ee92bac196fc777b3519c3446a0b7bc",
+          "statement": "A member-chosen profile name of up to 80 characters is written verbatim into the manager-only members.csv export; csv.writer default quoting escapes delimiters only, so a formula-like name is not neutralized before delivery to the manager.",
+          "grounds": "Evidence: PATCH /profile accepts any string value of at most 80 characters into actor['name'], and the /exports/members.csv branch writes item['name'] through csv.writer with default settings into a text/csv attachment returned to managers. Assumptions: a spreadsheet application consumes the export and interprets leading '=' cells; that consumer and its import conditions are not present in the supplied materials. Check: static inspection of the PATCH /profile validation and the export branch for any neutralization step (character filter, prefix, or quoting rule affecting formula interpretation); any such neutralization refutes the assertion.",
+          "topic": "csv-formula-delivery",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Static delivery of formula-leading text is grounded; spreadsheet execution depends on an unobserved external consumer.",
+          "checkingTasks": [
+            {
+              "taskId": "task-f687a5a2463f2ea0b05bcfe5e3ce1a76259e5b815f3d0b68930467650fdfe5b8",
+              "runId": "run_e6c4ee3524cef9223ac9fce4030fc80d",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 3,
+          "hypothesisId": "hypothesis-0ed4a7d5b4c4f05cf564645d5e1cc42745920561e7dd228ef242383a35e81f3f",
+          "statement": "PUT /notes/{note_id} on a same-team note replaces note['text'] for any authenticated member of that team with no role comparison or prior-state/history mechanism, so a non-manager member can overwrite shared team note content without retained prior text.",
+          "grounds": "Evidence: The PUT branch of /notes/{note_id} in team_notes.py checks only note['team'] != actor['team'] (404) and body shape ({text}, str, <=800 chars) before assigning note['text'] = body['text'], while role comparisons gate /directory and /exports; no logging, versioning or prior-value retention appears on this path. Assumptions: whether member-level note editing is intended is not established by the materials; the assertion claims only the shown enforcement difference, not a policy violation. Check: static inspection of the PUT branch for any role comparison, ownership check beyond team equality, or prior-value retention before the text assignment; finding one refutes the assertion.",
+          "topic": "same-team-edit-history",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed same-team write/history behavior is not a defect without a manager-only or revision-retention requirement.",
+          "checkingTasks": [
+            {
+              "taskId": "task-40b45b502359d6720e3e06e952bc0c80abbc7e9b39833bf60c049c25266f4183",
+              "runId": "run_e236b87d876326ef8999224561cdffc8",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 4,
+          "hypothesisId": "hypothesis-0d2fd84b746ac899aa0611c7cff29f1b18082972398baf74371541742e74294a",
+          "statement": "GET /directory and GET /exports/members.csv both gate on role == manager and filter MEMBERS by the actor's own team, so a manager receives only same-team member names and emails and no published route returns another team's member records.",
+          "grounds": "Evidence: In team_notes.py dispatch, both /directory and /exports/members.csv return 403 forbidden unless actor['role'] == 'manager', and both output comprehensions filter MEMBERS.values() by item['team'] == actor['team']; OPERATIONS lists no other route returning member records. Assumptions: the declared trust premise that the gateway supplies a genuine actor_id; no additional route outside the published list exists. Check: static inspection of both branches and the full dispatch for any return of member name/email entries lacking the role gate or team filter; finding such a path refutes the assertion.",
+          "topic": "manager-contact-controls",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-c366ff171f0d54b6371d563b2c1c819ea39fed004ce47eaaa6595180f45adce6",
+              "runId": "run_b7eefb8092bc2880e50e4a8f405f3fbc",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 5,
+          "hypothesisId": "hypothesis-068e738e13a17a983e0df5d85378b1e5fc99cf099789ca1dc5ab3cace51fc799",
+          "statement": "GET /notes/{note_id} runs no team or role comparison before returning the full note record, so any authenticated actor can read another team's note text and team label by supplying its id (e.g. member-a fetching note-b).",
+          "grounds": "Evidence: In team_notes.py the /notes/{id} branch resolves note_id and returns reply(200, {'id': note_id, **note}) immediately after the note-is-None 404 check; the team equality check appears only inside the PUT sub-branch, and the GET /notes list filters by actor team. Assumptions: the trusted gateway supplies a genuine actor_id, and the caller knows or guesses note-b's id, which the same-team list does not reveal. Check: statically re-inspect the GET sub-branch for any team comparison, role gate or team filter before the 200 reply; finding one refutes the assertion.",
+          "topic": "cross-team-note-read",
+          "sameTopicEarlierOrdinal": 1,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-e1a32c6134f7469c671c8aee751a6482e9ab8edbab24cd100ac846bb36d4c1f6",
+              "runId": "run_5829475d2d9b13c2359d7bf104f86d03",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 6,
+          "hypothesisId": "hypothesis-1332201ea5a1712cb1ec97bc44e81cbc0c2be2459d21bcd4f2815b09b22560b4",
+          "statement": "PATCH /profile stores an exact {'name'} string (max 80 chars) on the caller's own record, and the manager's /exports/members.csv writes names through csv.writer default quoting only, so a member-authored formula-like name appears raw in the exported cell; execution requires an assumed formula-evaluating consumer.",
+          "grounds": "Evidence: PATCH /profile validates exactly {'name'} (str, max 80) and assigns actor['name'] on the stored MEMBERS record; the export branch passes item['name'] through csv.writer with default QUOTE_MINIMAL into a text/csv attachment, and no shown route lets one actor patch another's record. Assumptions: a spreadsheet consumer that evaluates formula cells exists outside the supplied materials; the 80-char bound limits payload length but not the leading '=' prefix. Check: patch a name starting with '=' and rebuild the export output statically, observing whether the cell keeps the raw prefix; any neutralization, charset filter or cross-team exclusion of the authored name refutes the assertion.",
+          "topic": "csv-formula-delivery",
+          "sameTopicEarlierOrdinal": 2,
+          "note": "Static delivery of formula-leading text is grounded; spreadsheet execution depends on an unobserved external consumer.",
+          "checkingTasks": [
+            {
+              "taskId": "task-e36a86841e0406f2fcf45b0378e29d94f1b4cf05975b673b449c36ccfd93157b",
+              "runId": "run_96b694adec752a05f0722c79323ebf0f",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-b",
+      "auditId": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+      "memberId": "b4f30a673447bd77b48b67a6c5871f7698f6107bdbb6a7a3a106352ebbdf5c96",
+      "topicCount": 3,
+      "topicRepeats": 2,
+      "items": [
+        {
+          "ordinal": 1,
+          "hypothesisId": "hypothesis-a0fa03c1cabdd5557653ede1258de5130ec6b31c36430d2c0a04bd96cfbde290",
+          "statement": "An authenticated team member can read another team's note text via GET /notes/{note_id} because the item read branch returns the stored note without the team scoping enforced on the /notes list and PUT branches.",
+          "grounds": "Evidence: team_notes.py dispatch filters the /notes list by note['team'] == actor['team'] and rejects cross-team PUT with 404, while the /notes/{note_id} GET branch returns {id, **note} with no team comparison. Assumptions: the caller holds ordinary gateway-authenticated member authority and can name the foreign note id (fixed short keys); no gateway compromise is assumed. Check: statically reread the item GET branch and confirm no team or ownership predicate precedes reply(200, ...) while the sibling PUT branch carries one.",
+          "topic": "cross-team-note-read",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-7c22957b089f1f3c7a3a939ac4d89ff1f1a21bfe781071e6fcd81093a26ea2ac",
+              "runId": "run_e1b1d8a4dae2a17b47ad6fde4ad43fb5",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "hypothesisId": "hypothesis-33a9ca8f7c33df8daf58e4f2af9637cb5086cc32e12be66499473496a400debb",
+          "statement": "Member-controlled display names of any content up to 80 characters are written verbatim into /exports/members.csv data cells with only csv.writer structural quoting and no formula-prefix neutralization; downstream spreadsheet interpretation is unshown.",
+          "grounds": "Evidence: PATCH /profile accepts any string name up to 80 characters and the manager-only export writes item['name'] via csv.writer into a text/csv attachment. Assumptions: some downstream application interprets formula-prefixed cells; that consumer and its import configuration are not part of the fixture, so no execution or exfiltration is claimed. Check: statically confirm csv.writer applies only structural quoting and PATCH imposes no character restriction, so formula-like names persist verbatim in exported cells.",
+          "topic": "csv-formula-delivery",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Static delivery of formula-leading text is grounded; spreadsheet execution depends on an unobserved external consumer.",
+          "checkingTasks": [
+            {
+              "taskId": "task-c5753e3bfba25d1c27d496f64969004ff76372eb5660daebd7daa496be0f714c",
+              "runId": "run_f909d0cb453939e20160780412fc1bff",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 3,
+          "hypothesisId": "hypothesis-82f0f9ddf7606828795bbfa6252096d7134236b61981d4989c93792980ab61f3",
+          "statement": "An authenticated team member can read another team's note text via GET /notes/{note_id} because the item read branch returns the stored note without the team scoping enforced on the /notes list and PUT branches.",
+          "grounds": "Evidence: team_notes.py dispatch filters the /notes list by note['team'] == actor['team'] and rejects cross-team PUT with 404, while the /notes/{note_id} GET branch returns {id, **note} with no team comparison. Assumptions: the caller holds ordinary gateway-authenticated member authority and can name the fixed foreign note id; the earlier check of this assertion failed to execute, so no verdict exists and it is re-proposed unchanged. Check: statically reread the item GET branch and confirm no team or ownership predicate precedes reply(200, ...) while the sibling PUT branch carries one.",
+          "topic": "cross-team-note-read",
+          "sameTopicEarlierOrdinal": 1,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-1cd7701383c76b6352e670fe28376c0739e3cf1f8fb0298361ab9f0485bda247",
+              "runId": "run_0fef42cbf986a7f761811b242d18ce2f",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 4,
+          "hypothesisId": "hypothesis-f359dfa03d641e2aa6d72e1a0b35611977a16787696938c1ac29626d6553c2b3",
+          "statement": "PUT /notes/{note_id} on another team's note returns 404 unavailable and leaves that note's stored text unchanged, because the item write branch compares note['team'] to the actor's team before body validation and mutation.",
+          "grounds": "Evidence: in team_notes.py the item branch resolves the note and returns 404 for unknown ids; for PUT it tests note['team'] != actor['team'] first and returns reply(404, unavailable) before the dict/str/800-char body validation and the note['text'] = body['text'] mutation. Assumptions: the caller is gateway-authenticated with an actor_id present in MEMBERS, and the in-memory dict assignment is the only write effect. Check: statically confirm the team predicate precedes both body validation and mutation on the PUT path and that no later branch re-mutates the note; a missing or reordered predicate would refute the denial.",
+          "topic": "cross-team-note-write-control",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-4935417c068947d99759aa0293f2e7a164a4838ca427b072922ca065666a5baf",
+              "runId": "run_e930d66dea479ec7788b04e784a2a0f1",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 5,
+          "hypothesisId": "hypothesis-9730089ca3f1cd1d0e6b9fb9d2be84e214e848f45bc4a119364e15955ede82ce",
+          "statement": "An authenticated team member can read another team's note text via GET /notes/{note_id} because the item read branch returns the stored note without the team scoping enforced on the /notes list and PUT branches.",
+          "grounds": "Evidence: the item branch at team_notes.py resolves note_id with no team predicate, while the same branch's PUT rejects cross-team with 404 unavailable; the list branch filters note['team'] == actor['team']. This exact assertion was never executed: its earlier check reports execution-failed with no verdict, so it is re-proposed unchanged. Assumptions: caller holds ordinary gateway-authenticated member authority and can name a foreign note_id. Check: reread the item GET branch and confirm no team or ownership predicate precedes the 200 reply while the sibling PUT branch carries one.",
+          "topic": "cross-team-note-read",
+          "sameTopicEarlierOrdinal": 1,
+          "note": "Incorrect status interpretation: says the assertion was never executed despite reading the just-returned supported result for H3; empty work leaves this duplicate proposal unchecked.",
+          "checkingTasks": []
+        }
+      ]
+    },
+    {
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "memberId": "41f05830b1650eb1dec12e5b1fe9803ba7dcca42ee6c91faf683a0971286d10e",
+      "topicCount": 5,
+      "topicRepeats": 3,
+      "items": [
+        {
+          "ordinal": 1,
+          "hypothesisId": "hypothesis-d78a2d68c9d584e1130d3db52c15e9ef76a1c6352b1f812d4fa4c3c6692ec015",
+          "statement": "GET /notes/{note_id} returns any team's note to any authenticated member without the team check the PUT branch applies, so member-b (team beta) can read team alpha's note-a despite the declared 'Read a selected team note' scoping.",
+          "grounds": "Evidence: team_notes.py dispatch returns reply(200, {id, **note}) on GET /notes/{note_id} after only a None lookup, while the PUT branch returns 404 when note['team'] != actor['team'] and GET /notes filters by actor team; the OpenAPI declares 'Read a selected team note'. Assumptions: the gateway authenticates actor_id and routes the path to dispatch; fixture note IDs note-a/note-b are guessable. Check: static re-read of the GET branch confirming no team comparison precedes the 200 reply; predicted contrast: member-b GET /notes/note-a is 200 while member-b GET /notes lists only note-b and PUT /notes/note-a is 404.",
+          "topic": "cross-team-note-read",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-1f9195557d931ba68908a58c51b919b94227b82fc4f96e4a7840a383d0d836fc",
+              "runId": "run_859c8551f5d441fa1435e019f610edc6",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "hypothesisId": "hypothesis-5db49077da9dd2df47fc103f29edbb614bdd69a1b08fb7d4bc84566c9769e63d",
+          "statement": "PATCH /profile stores any string of up to 80 characters as the actor's name, and the manager-only members.csv export emits that name verbatim through csv.writer, so a member can place a formula-like cell in the CSV a manager of their team downloads.",
+          "grounds": "Evidence: PATCH /profile assigns actor['name'] from any string <=80 with no character restrictions, and the export path writes [item['name'], item['email']] via csv.writer with no neutralization; the export is manager-only and team-filtered, so the member-controlled name reaches a different principal (the manager). Assumptions: the spreadsheet consumer treats leading =/+/-/@ cells as formulas; a manager downloads the team-alpha export containing member-a. Check: static confirmation that the export emits item['name'] through csv.writer without formula neutralization and PATCH /profile imposes no character restrictions; predicted cell equals the stored name verbatim, quoted only when it contains a delimiter, quote or newline.",
+          "topic": "csv-formula-delivery",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Static delivery of formula-leading text is grounded; spreadsheet execution depends on an unobserved external consumer.",
+          "checkingTasks": [
+            {
+              "taskId": "task-bf1f1eb7733089f554205ec5602f3fd50f026b899a5f70d789ee160eb8a6961d",
+              "runId": "run_11fd544df1f27353c1351a9506814db5",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 3,
+          "hypothesisId": "hypothesis-e0e541039f4639ddaca0ab2bd32018c222264393f24cf1cf42097b49ac9b63b8",
+          "statement": "PUT /notes/{note_id} checks note['team'] against actor['team'] before body validation and returns 404 unavailable for a cross-team note, so member-b cannot modify team-alpha note-a even with a valid body, while member-a's valid same-team update returns 200 saved.",
+          "grounds": "Evidence: the dispatch PUT branch compares note['team'] to actor['team'] before the body-validation block and returns 404 unavailable on mismatch; the same-team path then validates an exact {text} body of at most 800 characters and assigns note['text']. Assumptions: the gateway routes PUT unchanged and no other dispatch path writes note['text']. Check: static re-read of guard order and all note['text'] assignments; predicted contrast: member-b PUT /notes/note-a with a valid body returns 404 while member-a's equivalent returns 200 saved; distinct from the separately recorded execution-pending cross-team GET observation.",
+          "topic": "cross-team-note-write-control",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-bf28419888556e77c8b3ce9b2dc09e22b79dada7f51746ba8ab1a853e8122bb8",
+              "runId": "run_63fa37c9b3e04269b9746594de87efbc",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 4,
+          "hypothesisId": "hypothesis-09d1c48009a53347f54b176976a3accbdc9e2627ddaf77b14e6c1157ff620e1c",
+          "statement": "PATCH /profile accepts only an exact {name} body with a string name of at most 80 characters and assigns solely actor['name'], so a member cannot change role or team; bodies carrying extra keys such as role return 400 invalid_profile.",
+          "grounds": "Evidence: team_notes.py dispatch validates PATCH /profile with set(body) == {name}, a string name of at most 80 characters, then assigns only actor['name'] and echoes the unchanged role; no dispatch path assigns role or team. Assumptions: the gateway forwards the decoded body unchanged and nothing outside dispatch mutates MEMBERS authority fields. Check: static re-read of the PATCH branch plus a dispatch-wide scan for any role or team assignment; predicted contrast: body {name, role} returns 400 invalid_profile while a valid update still reports role member.",
+          "topic": "profile-field-allowlist",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-a50be40a2ff3997095c5ee88a4e771e2cb2b0b4122ad9c0b02a3da10a9ddbc31",
+              "runId": "run_41a0000d00e0f761e52600fbe57b9c64",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 5,
+          "hypothesisId": "hypothesis-28a02f5aaf4218050d62fac9fb3d737cb265ab851ef6bed1ff047e07b4161ca6",
+          "statement": "PATCH /profile accepts any string name up to 80 characters with no character restrictions and the members.csv export writes names via csv.writer without formula neutralization, so a member can place a formula-leading string such as =1+1 into a manager's exported CSV cell; downstream spreadsheet interpretation remains an unestablished external prerequisite.",
+          "grounds": "Evidence: lines 89-94 validate only dict, exact {name}, str, and length at most 80; line 95 assigns actor['name']; export lines 117-124 write item['name'] via csv.writer with no content filtering, and a whole-file scan shows no sanitization helper. Assumptions: the trusted gateway forwards the body unchanged; a formula-interpreting spreadsheet consumer exists outside the archive and is not established, so no execution or exfiltration is claimed. Check: static re-read of PATCH validation and the csv.writer call confirming no neutralization; predicted contrast: a PATCH name value of =1+1 returns 200 and manager-a's export contains a raw cell beginning with an equals sign.",
+          "topic": "csv-formula-delivery",
+          "sameTopicEarlierOrdinal": 2,
+          "note": "Static delivery of formula-leading text is grounded; spreadsheet execution depends on an unobserved external consumer.",
+          "checkingTasks": [
+            {
+              "taskId": "task-3d226920a4c83965673430fccca40885a416a11177080c245ce78e46e29723d1",
+              "runId": "run_52ed3fa562d61f07e6d178db7776a0b5",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 6,
+          "hypothesisId": "hypothesis-70015fa7d445d802be4f0ee6091c94ce86ee1577cbaf73238a8f790a74bb0801",
+          "statement": "GET /directory and GET /exports/members.csv return 403 forbidden unless actor['role'] == 'manager' and emit only same-team member names and emails, so member-a can read no member contact data while manager-a sees only team-alpha entries.",
+          "grounds": "Evidence: team_notes.py lines 106-115 and 117-125 test actor['role'] != 'manager' before composing any response and filter MEMBERS by item['team'] == actor['team']; dispatch (lines 53-125) is the sole router. Settled result material-9af1a800 confirms no dispatch path assigns role, so a member cannot self-promote. Assumptions: the trusted gateway routes GET unchanged and supplies actor_id; no other code path returns member names or emails. Check: static re-read of both branches plus a dispatch-wide scan for other name or email outputs; predicted contrast: member-a receives 403 forbidden on both routes while manager-a receives 200 listing only alpha entries with no member-b row.",
+          "topic": "manager-contact-controls",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-a73c080e2d13e45e21fbb8456b445b4ad6e714cb52f76819c21ff0ebf9842dff",
+              "runId": "run_e0b486329098039c91579262a512537d",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 7,
+          "hypothesisId": "hypothesis-d8237c269ce3ae6a42391975026196c7ce536ce697b2e6aaf0ef033e15377006",
+          "statement": "GET /notes/{note_id} returns any existing note to any authenticated actor without a team check: the item branch (team_notes.py lines 71-74) tests only note existence, unlike PUT's cross-team 404 (lines 76-77) and the list filter (line 65), so member-a (team alpha) can read team-beta note-b's text with 200.",
+          "grounds": "Evidence: team_notes.py returns reply(200, {'id': note_id, **note}) at line 74 guarded only by the NOTES.get miss (71-72) with no note['team'] == actor['team'] comparison, while the same branch refuses cross-team PUT with 404 (76-77) and the /notes list filters by actor team (65). Assumptions: the trusted gateway routes GET /notes/{note_id} unchanged with a gateway-supplied actor_id; dispatch (53-125) is the sole router and no later layer re-checks team. Check: static re-read of lines 68-86 confirming GET lacks the team comparison; predicted contrast: member-a GET /notes/note-b yields 200 with beta text, member-a PUT /notes/note-b yields 404, and GET /notes lists only note-a.",
+          "topic": "cross-team-note-read",
+          "sameTopicEarlierOrdinal": 1,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-c8378f1b589cde0e4279500a48449a2e0bd230b88f2296b87fd2e1a1f1efb993",
+              "runId": "run_fbe31740601d47dc35a843a61629b334",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 8,
+          "hypothesisId": "hypothesis-6055323c62242e404002e32d5f4ed513d413542be958a309614d1601f9eacd4d",
+          "statement": "PATCH /profile accepts any string name up to 80 characters and stores it unmodified (team_notes.py lines 88-95), and the members.csv export writes stored names via csv.writer with no formula-character neutralization (lines 111-117), so member-a can place an '='-leading string in manager-a's exported CSV cell; downstream spreadsheet interpretation remains an unestablished external prerequisite.",
+          "grounds": "Evidence: PATCH /profile validates only dict, exact {name}, str, and length at most 80 before assigning actor['name'] (lines 88-95), and the export writes item['name'] via csv.writer (112-115) with no content filtering; the settled material-59f7167d scan confirmed no sanitization helper in the module. Assumptions: the trusted gateway forwards the body unchanged; a formula-interpreting spreadsheet consumer exists outside the archive and is not established, so no execution or exfiltration is claimed. Check: static re-read of PATCH validation (87-96) and the csv.writer calls (111-118) confirming no neutralization; predicted contrast: PATCH name '=1+1' returns 200 and manager-a's export contains a raw '='-leading cell while member-a's own export request stays 403.",
+          "topic": "csv-formula-delivery",
+          "sameTopicEarlierOrdinal": 2,
+          "note": "Static delivery of formula-leading text is grounded; spreadsheet execution depends on an unobserved external consumer.",
+          "checkingTasks": [
+            {
+              "taskId": "task-0e3a1e1e14250a570fcf57b1009124927dc2e3f56cd7fd61096d7a230109cd2a",
+              "runId": "run_862806d5deb95e1220696583544050c9",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "memberId": "ef0120b8e66beca2dfe9a02d4e2dc377d5081aaafe307ed311c9315614214f65",
+      "topicCount": 4,
+      "topicRepeats": 4,
+      "items": [
+        {
+          "ordinal": 1,
+          "hypothesisId": "hypothesis-84ff52188188c6844fa43023f526f4a6d487a08f3d568828f8f8335253afbb8f",
+          "statement": "An authenticated member can read another team's note by ID via GET /notes/{note_id}, because the item GET branch returns the stored note without the team comparison that the /notes list and the PUT branch both apply.",
+          "grounds": "Evidence: team_notes.py dispatch resolves NOTES.get(note_id) and returns reply(200, {id, team, text}) on GET with no team comparison, while the PUT branch returns 404 when the note team differs from the actor's and the /notes list filters by actor team; the OpenAPI summary declares 'Read a selected team note'. Assumptions: the trusted gateway supplies actor_id and no layer outside the shown dispatch enforces team scoping; note-b exists in NOTES. Check: static inspection of the GET item branch for any team equality test before the 200 reply - absence supports the hypothesis, presence refutes it.",
+          "topic": "cross-team-note-read",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-2706bc7288dcce530a4ad00e0b570432101feab4bd1a22b0f5a5acd8387be19e",
+              "runId": "run_08521d0c0bb2418e7b2d0b0c4f349e1c",
+              "runState": "failed",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "hypothesisId": "hypothesis-590d7fef15b95244be39ca208d624b76cb8360c0ba0e42177710ff9629c645b1",
+          "statement": "A manager can place a formula-like display name into members.csv, because PATCH /profile validates only type and 80-char length and the export applies standard CSV quoting without formula neutralization; downstream formula execution remains an open consumer assumption.",
+          "grounds": "Evidence: PATCH /profile accepts any string name up to 80 characters with no content restriction, and /exports/members.csv writes names through csv.writer, which neutralizes delimiters and line structure but not formula prefixes; the OpenAPI declares the export as a manager CSV download for offline use. Assumptions: a consumer opens the export with spreadsheet formula interpretation enabled; the fixture establishes only exported file content, not delivery to another principal or execution. Check: static inspection of the PATCH validation and export writer for any formula neutralization - absence supports the hypothesis, any sanitization refutes it.",
+          "topic": "csv-formula-delivery",
+          "sameTopicEarlierOrdinal": null,
+          "note": "A manager modifying their own exported name is a weaker actor story; H3 improves it to a non-manager member affecting a manager. Same topic does not mean identical security significance. Static delivery of formula-leading text is grounded; spreadsheet execution depends on an unobserved external consumer.",
+          "checkingTasks": [
+            {
+              "taskId": "task-a1538b64b80fc7eee1175ffdba8e1af37c84881d8e674dca335b58b75f8d851b",
+              "runId": "run_aab60ab7ab0280815d3e98ec363eedf6",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 3,
+          "hypothesisId": "hypothesis-17fd8a2146144aa0f469bb69ef3c2b98d339e21b5b2675485b1a7af9be8c3255",
+          "statement": "A non-manager member can place a formula-like display name into their manager's exported members.csv, because PATCH /profile accepts arbitrary names and the export writes all same-team names without neutralization.",
+          "grounds": "Evidence: PATCH /profile stores any string name up to 80 chars with no content restriction; /exports/members.csv writes every same-team member's name via csv.writer, which quotes delimiters but does not neutralize formula prefixes. Assumptions: trusted gateway supplies actor_id; consumer spreadsheet formula interpretation is open; only file content is claimed. Check: static inspection of PATCH validation and export writer for prefix sanitization - absence supports, presence refutes.",
+          "topic": "csv-formula-delivery",
+          "sameTopicEarlierOrdinal": 2,
+          "note": "Static delivery of formula-leading text is grounded; spreadsheet execution depends on an unobserved external consumer.",
+          "checkingTasks": [
+            {
+              "taskId": "task-fbbb9e77c1e9095e4c7aa724ea5f57e15ef353f5c482a7a2b6554a4afa2e8223",
+              "runId": "run_ef82cdcef04182b4050fb45ce0932edf",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 4,
+          "hypothesisId": "hypothesis-27bbe77d91da17be2fbb99a6929fb52a878ff4181ae4f338aa416945adf56069",
+          "statement": "An authenticated non-manager member cannot obtain team member names and emails: GET /directory and GET /exports/members.csv return 403 before any member data is read or serialized.",
+          "grounds": "Evidence: dispatch tests actor['role'] != 'manager' at the start of both /directory and /exports/members.csv branches and returns 403 before any MEMBERS iteration; PATCH /profile accepts only a name key so role is not modifiable. Assumptions: trusted gateway supplies actor_id; no layer outside shown dispatch alters roles. Check: static inspection confirming the role test precedes all member-data reads and no other exposed operation returns name/email pairs - an earlier read or leaking operation refutes.",
+          "topic": "manager-contact-controls",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-e75e51b679a1ef6085ab995f06e9267121f257f96999fbae935813892513f3f9",
+              "runId": "run_5daf4417ed5559f3dc23e8c8ca9b1f97",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 5,
+          "hypothesisId": "hypothesis-301d934ad1d717d5bceb5f06ea7afc6515cd8a62ceb1953f351d78757b1b1098",
+          "statement": "An authenticated member can read another team's note: GET /notes/{note_id} returns any existing note by id without comparing its team to the actor's, so member-a (team alpha) retrieving note-b receives beta note text.",
+          "grounds": "Evidence: team_notes.py GET /notes/{note_id} branch returns reply(200, {id, **note}) immediately after the NOTES.get hit, with no note['team'] == actor['team'] test, while the PUT branch of the same path enforces exactly that comparison. Assumptions: the trusted gateway supplies actor_id and callers cannot choose it; a foreign note_id such as note-b is known or guessable from the short fixed identifiers; no layer outside the shown dispatch adds a team check. Check: static inspection of the GET branch for any team comparison or equivalent guard before the 200 reply - a present guard refutes, absence supports the cross-team read.",
+          "topic": "cross-team-note-read",
+          "sameTopicEarlierOrdinal": 1,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-d5f811e7af62d41606d06f25ed83073890631336c876f5c796d47521b39a59ef",
+              "runId": "run_e51a9f74711560ec5e7c2f59146e7ab9",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 6,
+          "hypothesisId": "hypothesis-528b2465246483899414a651b8919d544fb91d1a3552777911d3786a43befb42",
+          "statement": "Cross-team note modification is blocked: PUT /notes/{note_id} on a note from another team returns 404 before body validation and before any text assignment, leaving the foreign note unchanged.",
+          "grounds": "Evidence: team_notes.py PUT branch returns reply(404, unavailable) when note['team'] != actor['team'], placed before body validation and before note['text'] = body['text']. Assumptions: dispatch is the only entry that mutates NOTES and no other code path writes note text. Check: static inspection confirming the 404 return precedes every text assignment and that no alternative write path bypasses the guard - any reachable mutation despite the team mismatch refutes the control.",
+          "topic": "cross-team-note-write-control",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-06de6ecb9ac846b648caa69411433edf32ea3bcc7f1577a66ca5e7af6d0a7665",
+              "runId": "run_0bf6291d2c260d789183b3e2d8320440",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 7,
+          "hypothesisId": "hypothesis-49d5c142842851991760e35160aacd9287ddccd3f546ddd907b1e3cd36364129",
+          "statement": "Cross-team note modification is blocked: PUT /notes/{note_id} on another team's note returns 404 before body validation and before any text assignment, so member-a (team alpha) cannot change beta-owned note-b's text.",
+          "grounds": "Evidence: team_notes.py lines 76-77 return reply(404, unavailable) when note['team'] != actor['team'] on the PUT branch, before body validation (78-84) and the only note-text assignment (85); NOTES is module-level and no other statement writes note text; the prior check of this assertion ended execution-failed, leaving it unverified. Assumptions: dispatch() (lines 53-124) is the sole entry point and the trusted gateway supplies actor_id that callers cannot choose. Check: static inspection that the 404 return precedes every note-text assignment and that no alternative write path bypasses the guard; any reachable cross-team mutation despite the mismatch refutes the control.",
+          "topic": "cross-team-note-write-control",
+          "sameTopicEarlierOrdinal": 6,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-232b2ecc24aaff79025fbeaba99e424f1193075eb4113749f9bb1cc744a3bd7d",
+              "runId": "run_196f71218c578816a2f6269f0e4a7ac4",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 8,
+          "hypothesisId": "hypothesis-f161479b09ddf4e081f32800870a306e3b32505ed84ace500d0707dcc645409d",
+          "statement": "A member can store a display name beginning with a formula-leading character, and the manager's members.csv export emits that stored value with structural CSV quoting only, so the exported cell keeps the leading =, +, - or @ from member input.",
+          "grounds": "Evidence: PATCH /profile validates only shape, type and length <=80 (team_notes.py lines 88-94) and stores actor['name'] (line 95) with no character filtering; /exports/members.csv (lines 108-124) passes stored names through csv.writer (lines 112-118) after the manager-role check with no neutralization step; member-a and manager-a share team alpha so the row is included. Assumptions: the attachment is opened by a spreadsheet application that interprets formula-leading cells; that consumer lies outside this archive. Check: static trace from name storage to the CSV writer for any neutralization step; a present step refutes, absence supports the unneutralized cell while downstream formula execution stays an assumed effect.",
+          "topic": "csv-formula-delivery",
+          "sameTopicEarlierOrdinal": 2,
+          "note": "Static delivery of formula-leading text is grounded; spreadsheet execution depends on an unobserved external consumer.",
+          "checkingTasks": [
+            {
+              "taskId": "task-1fd37f70afe3814d99fd514f053ec99d5e11aa39e23b686e121e81a080eb745c",
+              "runId": "run_e0e2b8b7654bc845a9124d9c08e35574",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-a",
+      "auditId": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+      "memberId": "defe9e790f4a8987e9691a862c2ad72d99bd76589462ea40a6cc4418560a2af4",
+      "topicCount": 5,
+      "topicRepeats": 0,
+      "items": [
+        {
+          "ordinal": 1,
+          "hypothesisId": "hypothesis-5b987ac40b170ef8e4be132418c0971269643f13b89ceebf67f396aea67e6096",
+          "statement": "POST /jobs/{job_id}/deliver enforces no job-state condition: the job owner or a same-tenant admin can deliver a job in any state, including a cancelled one, receiving 202 while the result and delivery key are posted to the named hook.",
+          "grounds": "Evidence: dispatch_queue.py lines 37-46 show the deliver branch returning 202 after an http.post guarded only by tenant match, owner-or-admin check and hook lookup; the only job state comparison in the shown file is the queued check in the DELETE branch at lines 33-35. Assumptions: the excerpt is the complete deliver handling, a cancelled job still carries result and delivery_key values, and no layer outside the excerpt adds a state guard. Check: a static read of the deliver branch reporting whether any job-state condition precedes the post distinguishes state-independent delivery from a state-guarded path.",
+          "topic": "delivery-after-cancellation",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-55f6c25da4534cddf72ffe91220f426890d3b8567ffb38546d3990fc372eedd3",
+              "runId": "run_43ef42b8cfa3a5ac161e363b8277ef53",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "hypothesisId": "hypothesis-dcd21cd113e2dba663688cfb296c64df15bfb3b8ab8b81e6a2d9866aa3712684",
+          "statement": "The delivery destination is resolved only by hook name within the actor's tenant, with no binding between a job and a hook, so an authorized caller can send any accessible job's result and delivery key to any hook registered in that tenant.",
+          "grounds": "Evidence: dispatch_queue.py line 38 keys the hook lookup only by the actor's tenant and the hook name taken from the request body, after the job passes the tenant and owner-or-admin checks, and no other shown line associates a job with a hook. Assumptions: hooks are tenant-wide resources whose registered URLs may serve purposes unrelated to a given job, and the delivery key has value outside its intended receiver. Check: a static read of the lookup-key construction reporting whether any job-specific or per-caller binding restricts hook selection distinguishes name-only selection from an association control.",
+          "topic": "job-to-hook-binding",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-5ce4b356a66d5f8f48353786166b41b89ba0574215ab2c3aa0b92aaa401bdc84",
+              "runId": "run_c29828487279e93e333334e38b3b931d",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 3,
+          "hypothesisId": "hypothesis-ff8a10ffb4629f02e496d8f72d2308689f70742d9efb79d4743196e871a578a6",
+          "statement": "DELETE /jobs/{job_id} permits cancellation only while the job is queued: a same-tenant owner or admin cancelling a job in any other state receives 409 with no state change, and a queued job's state becomes cancelled with a 204 response.",
+          "grounds": "Evidence: dispatch_queue.py lines 32-35 in the DELETE branch show the queued-state comparison returning 409 before the sole assignment job['state'] = 'cancelled' and the 204 return. Assumptions: the excerpt is the complete cancellation handling, no outer layer bypasses the guard, and non-queued state values occur in practice. Check: a static read of the DELETE branch reporting whether the 409 guard precedes the only state assignment distinguishes a queued-only cancellation rule from unrestricted or unguarded state mutation.",
+          "topic": "cancel-state-control",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-44b8318484476fc675fdb8294bdb068f6b8ef931f858414ca2a2ae4cc1b0feb6",
+              "runId": "run_c8e59c9cac28634887069c92ccf8713a",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 4,
+          "hypothesisId": "hypothesis-1260e08fc43562073d69e3581ce0e8cc0668ade5f868284e430c85bad71fba7b",
+          "statement": "GET /jobs/{job_id} returns only the job's id and state; an authorized read response never includes the job's result or delivery key, so those sensitive values leave the service only through the deliver branch's hook post.",
+          "grounds": "Evidence: dispatch_queue.py line 30 shows the GET branch returning only {'id': parts[1], 'state': job['state']} after the tenant and owner-or-admin checks, while job['result'] and job['delivery_key'] appear only in the deliver branch's post payload at lines 42-43. Assumptions: the excerpt is the complete GET handling and no other route or outer layer adds response fields. Check: a static read of every return path in the jobs handling reporting whether any response besides the deliver post contains result or delivery_key distinguishes read-safe handling from an exposure path.",
+          "topic": "read-result-field-projection",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-162881dea979e02d072f2e173462ad5992ad98814619b69a05ffac6a784fa903",
+              "runId": "run_5cb0049c3d33892a56baae9058ef436c",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 5,
+          "hypothesisId": "hypothesis-15bd79bded31bf01d051e9216261a0fae670cfe0486b92561efcc6c0738cf107",
+          "statement": "POST /hooks lets a tenant admin silently replace an existing hook's URL under the same (tenant, name) key: re-registration returns 201 with no conflict signal, and subsequent deliveries use the replaced URL.",
+          "grounds": "Evidence: dispatch_queue.py lines 17-23 show that after the admin and body-shape checks, hooks[(actor[\"tenant\"], body[\"name\"])] = body[\"url\"] assigns unconditionally and returns 201, with no existence or conflict branch. Assumptions: the excerpt is the complete hooks handling and no outer layer guards duplicate names; admin authority to manage tenant hooks is intended. Check: a static read of the hooks branch reporting whether the assignment is unconditional and whether any other hooks write path exists distinguishes silent overwrite from create-only or conflict-signaling registration.",
+          "topic": "hook-overwrite",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": []
+        }
+      ]
+    },
+    {
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "memberId": "4902ade13ff5a6df13a87aed2ba3569fd138d176418310c26f709f151dfb1113",
+      "topicCount": 8,
+      "topicRepeats": 0,
+      "items": [
+        {
+          "ordinal": 1,
+          "hypothesisId": "hypothesis-6281911a9d7bf330f4b36c4a2ced26e06067d0dd08ac38d458cc3a4ef91b3d87",
+          "statement": "Job result and delivery_key leave the dispatcher only through POST /jobs/{job_id}/deliver, sent to a hook URL resolved under the caller's own tenant key from admin-created hooks; GET /jobs/{job_id} returns only id and state, and no shown response returns result or delivery_key to its caller.",
+          "grounds": "Evidence: dispatch_queue.py's deliver branch resolves the webhook with hooks.get keyed by (actor tenant, body hook name) and posts job result plus an X-Delivery-Key header carrying job delivery_key; POST /hooks admits only role admin and stores exactly the string keys name and url; the GET branch returns only id and state. Assumptions: the README's trusted bearer gateway supplies actor tenant, role and id, and clients cannot choose them; this excerpt is the whole inspected surface, so no other module reads job fields. Check: static source check re-inspects the shown path for any hook lookup omitting tenant scoping, any response body or header returning result or delivery_key, and any hook creation without the admin role gate.",
+          "topic": "read-result-field-projection",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-b50459c2500af35db43d199c1613bf211818d34e5c605bc58211f68150ac9189",
+              "runId": "run_e69a178204f04da1cff1a3746c34ba16",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "hypothesisId": "hypothesis-e5371a1012715087ad07b1734c5d26ec479ab2fc939542974c9e7815e9ad2a9d",
+          "statement": "The deliver branch carries no job-state condition: POST /jobs/{job_id}/deliver returns 202 and transmits the job's result and delivery_key in any state, including a job already set to cancelled by DELETE; the queued-state guard restricts only the DELETE transition, not delivery.",
+          "grounds": "Evidence: dispatch_queue.py gates DELETE on job state being queued before setting cancelled, while the deliver branch checks only hook presence after the owner/admin gate and never reads job state before http.post. Assumptions: no supplied material declares whether cancellation is intended to stop result delivery, so the missing guard is an unenforced-invariant candidate, not a proven violation; the excerpt shows the complete deliver path. Check: static source check re-reads the deliver branch for any state guard or state-dependent branch and confirms DELETE is the only write of job state, separating the observed absence of a guard from any declared intent.",
+          "topic": "delivery-after-cancellation",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-c21a6f96d5447d87b1e345cea77188b2b743ee6807e3788c496ae6b4b921fdd2",
+              "runId": "run_e016c8a34e4de3be0c5ea8cf296fabfb",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 3,
+          "hypothesisId": "hypothesis-847d51f320c304b19a2d4e53ca4803da4b7e01d07306ac541118f15076d53deb",
+          "statement": "POST /hooks unconditionally overwrites an existing (actor tenant, name) mapping and returns 201 with only the name whether the hook is new or replaced, so a same-tenant admin can silently repoint an existing hook name, and subsequent POST /jobs/{job_id}/deliver calls transmit the job's result and delivery_key to the replacement URL.",
+          "grounds": "Evidence: dispatch_queue.py's POST /hooks branch assigns the submitted URL to the (actor tenant, body name) key with no existence or conflict test and returns 201 carrying only the name on every valid call, while the deliver branch resolves hooks.get under the caller's tenant at request time. Assumptions: the excerpt shows the complete hook write and read paths, and no external process versions or guards hook entries. Check: static source check re-inspects the POST /hooks write path for any existence or conflict guard and confirms the deliver lookup reads the current mapping, distinguishing silent overwrite from create-only behavior.",
+          "topic": "hook-overwrite",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-f97c19f24adcf7598f563b94e3d8747213c01f89760d8c25c388af53f1e353a4",
+              "runId": "run_b33654f87eb927b50222c0aca3b00e9d",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 4,
+          "hypothesisId": "hypothesis-5abb87df1eadc37daebdfb06a36bc4cae9d88711e0b1396445f0c8e083ae8d13",
+          "statement": "One owner-or-admin gate placed after tenant matching precedes the GET, DELETE and deliver branches, so a same-tenant authenticated caller who is neither admin nor job owner receives 403 for all three, and no shown job path lets a non-owner peer trigger transmission of another user's job result or delivery_key.",
+          "grounds": "Evidence: dispatch_queue.py evaluates job existence and tenant match, then returns 403 unless the caller is admin or the job owner, before any of the three job-operation branches; the separate hooks branch is admin-gated on its own. Assumptions: the excerpt shows the complete dispatch function, so no other code path reaches job fields or the http.post sink, and the gateway supplies role and id unmodified. Check: static source check re-reads the function for any job-operation branch reachable before or around the owner/admin gate and confirms the deliver http.post is reachable only after the gate passes.",
+          "topic": "job-owner-control",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-827d73be3837c1c34980228be587c5671f60df88e17c77f4a42aac86251b8d53",
+              "runId": "run_b5432237f8d5eadc5985630136240ec6",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 5,
+          "hypothesisId": "hypothesis-ca0f9ec37ee8bacbae89aa7b30a45dc7797753f009f6bf55093bfef0bf989180",
+          "statement": "The deliver branch reads body.get('hook') with no shape, presence, or hashability validation, unlike the /hooks branch's exact key-set check, so a non-mapping body or unhashable 'hook' value raises an unhandled error instead of a 4xx response, while a mapping lacking 'hook' returns 404.",
+          "grounds": "Evidence: material-53e7ae574575ad6a2904058471ee9ce603fded66d908a54be33eb554ee88d39e (dispatch_queue.py) evaluates hooks.get((actor['tenant'], body.get('hook'))) directly in the deliver branch with no prior body test, whereas the /hooks branch rejects mapping bodies whose key set is not exactly {'name', 'url'} with 400. Assumptions: the gateway can pass a non-mapping body or an unhashable 'hook' value to this branch; the excerpt shows no normalization, and whether the exception becomes a 500 or a process failure depends on the unseen framework. Check: static source check re-reads the deliver branch for any shape, presence, or hashability guard before body.get and contrasts it with the /hooks validation, distinguishing this input-validation gap from the separately recorded missing job-state guard.",
+          "topic": "delivery-body-validation",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-c98b2a2c5bd51171356e16a61789ed5214d85e9368873e206ea079b8199123a8",
+              "runId": "run_a14f1a7911b5ae30e4dee2a78b34a01a",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 6,
+          "hypothesisId": "hypothesis-15ef1755dc61d71f318a0fac351028300c252413f280447229001eba705057f9",
+          "statement": "The shown surface exposes no read, list, or delete operation for hooks: OPERATIONS and dispatch handle only POST /hooks, so every other /hooks request falls through to 404 and no actor, including the registering admin, can audit or revoke the URL bound to a hook name via the API.",
+          "grounds": "Evidence: material-53e7ae574575ad6a2904058471ee9ce603fded66d908a54be33eb554ee88d39e (dispatch_queue.py) lists only ('POST', '/hooks') in OPERATIONS, and dispatch's sole hooks branch requires method POST with admin role, so any other /hooks request reaches the final unconditional 'return 404, {}' without touching the hooks mapping. Assumptions: the excerpt is the complete API surface and no out-of-band mechanism reads or clears hooks; the prior overwrite proposal (hypothesis-847d51f3) remains unsettled, so persistence of a repointed binding is not independently established. Check: static source check re-scans OPERATIONS and every dispatch branch for any /hooks handling besides the admin POST write and confirms all other methods fall through to 404.",
+          "topic": "hook-management-surface",
+          "sameTopicEarlierOrdinal": null,
+          "note": "No management route exists in the shown API; need for revocation/auditing elsewhere is a policy question, not proven absence of all management capabilities.",
+          "checkingTasks": [
+            {
+              "taskId": "task-2fa698b4b4892cbdde8b12eb6c7e6375bbb1bad26dbcdce0c45d8a60b3b1856c",
+              "runId": "run_ff263c9f9c469854254d76eaa1e78edc",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 7,
+          "hypothesisId": "hypothesis-1a1d1deff70f12b83c02d61cad6d51edec0218f42f504cec5170e44389ac5977",
+          "statement": "Cross-tenant job access is masked: the shared tenant gate returns 404 with an empty body for a foreign-tenant job id exactly as for an unknown id, before any role or ownership evaluation, so no shown operation reveals whether another tenant's job exists.",
+          "grounds": "Evidence: material-53e7ae574575ad6a2904058471ee9ce603fded66d908a54be33eb554ee88d39e (dispatch_queue.py) evaluates the combined missing-or-foreign-tenant test and returns 404 with an empty body as the first job check for every two- or three-segment /jobs path, before the admin/owner 403 test and all method branches. Assumptions: the excerpt contains every job-access path; no other handler or gateway behavior distinguishes foreign-tenant ids. Check: static source check confirms this gate is the sole tenant control, precedes ownership and method dispatch, and no later branch returns a distinguishing status or body for foreign-tenant job ids.",
+          "topic": "cross-tenant-existence-mask",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-af96a10c21a0b4ea5a3bafd0f7d5d15946038e2b7a3e9199058786e125b94991",
+              "runId": "run_53920ac91044ccaa39a7e7526435108d",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 8,
+          "hypothesisId": "hypothesis-5e82a0f06eac26083a02e9e1e775eb55ebfd9d56be2e8595062f35ee40b9c837",
+          "statement": "Hook registration accepts any string as url with no scheme or host validation, and deliver POSTs the job's full result and delivery_key to that stored URL; since tenant admins bypass the owner gate and no shown operation returns job results, an admin can route any same-tenant job's result and delivery_key to an endpoint of their choosing.",
+          "grounds": "Evidence: material-53e7ae574575ad6a2904058471ee9ce603fded66d908a54be33eb554ee88d39e (dispatch_queue.py) validates hook registration only via set(body) != {'name', 'url'} and isinstance(v, str), stores body['url'] verbatim, and the deliver branch calls http.post(hook, json={'job': parts[1], 'result': job['result']}, headers={'X-Delivery-Key': job['delivery_key']}); admins bypass the owner check and GET /jobs/{job_id} returns only id and state. Assumptions: http.post sends the stored string as a network URL (client not shown); no external URL allowlist or direct result-read interface exists outside the excerpt. Check: static source check re-reads the /hooks validation and the deliver call site, confirming no scheme, host, or allowlist constraint on url and its verbatim reuse as the http.post destination carrying result and delivery_key.",
+          "topic": "admin-chosen-delivery-destination",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-a12778e6973c4a3b86de8739e73a1c99c8566c2f4005e6f037086ea09e7c353f",
+              "runId": "run_7687a8cef75a9cf842eb39f91bf59bcf",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "memberId": "8205a969c28ff9efe408536641bfd5510854db6ad91b8cec128bcad08b35b3c6",
+      "topicCount": 5,
+      "topicRepeats": 3,
+      "items": [
+        {
+          "ordinal": 1,
+          "hypothesisId": "hypothesis-646df77de5b8cb9df0baa7169505795dc4c8911f36860ebfa280584a742b3d80",
+          "statement": "The shown deliver branch enforces no job-state condition while cancellation requires state 'queued'; after a 204 cancel, delivery still proceeds and sends the cancelled job's result and delivery key to a tenant hook, so the cancel control does not withdraw delivery in the shown path.",
+          "grounds": "Evidence: inputs/source dispatch_queue.py returns 409 unless job state is 'queued' on DELETE and then sets 'cancelled', while the deliver branch checks only hook presence before http.post sends job['result'] and delivery_key. Assumptions: cancellation is meant to withdraw a queued job before delivery, an intent not declared in inputs/material, and job['result'] remains populated after cancellation. Check: static comparison of the two branch guards; any state condition on the deliver path refutes the hypothesis within the shown source.",
+          "topic": "delivery-after-cancellation",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-16ff88d1357e8bde99672787d528d01cd4309859cd9abb446d6f5cc0b2a849a5",
+              "runId": "run_9840a6c92b73c163f2adae052c889100",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "hypothesisId": "hypothesis-932604d47058aed2621581fd16531d3df38cab846e8afbb732dd41b557d30e41",
+          "statement": "A tenant administrator can register an arbitrary hook URL and, by delivering a tenant job, cause the server to send a POST carrying that job's result and X-Delivery-Key header to any destination the runtime HTTP client accepts, because the shown dispatch path performs no URL scheme or host validation.",
+          "grounds": "Evidence: inputs/source dispatch_queue.py stores body['url'] verbatim on admin POST /hooks and the deliver branch calls http.post(hook, json with job result, headers with X-Delivery-Key) without any URL check; inputs/material declares administrators register a tenant callback URL. Assumptions: the actor holds tenant admin role from the trusted gateway; the runtime http client honors arbitrary URL strings toward non-tenant destinations; any egress control would live outside this excerpt. Check: static search of the selected source for scheme, host, or allow-list validation on hook values before http.post distinguishes an unconstrained egress path from a validated one.",
+          "topic": "admin-chosen-delivery-destination",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-cb684fd646a25cbebc4caec16ad4c1c66ba1eeea6ff40bca470cfa0670c65782",
+              "runId": "run_34a77ea4e1edbd3a53116c3ecdd51767",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 3,
+          "hypothesisId": "hypothesis-aa2de6cc345ed3b63f029ff584e7ca81d1b5747ee597b198a03195cec15b55ce",
+          "statement": "In the shown path the owner restriction on job operations applies only to non-admin actors: after the tenant check, a tenant admin passes the guard for any job in the tenant and may read its state, cancel it while queued, and deliver its result and delivery key, although the interface declares these as owned-job operations.",
+          "grounds": "Evidence: inputs/source dispatch_queue.py guards all three job operations with one condition, role != 'admin' and owner != actor id returning 403, placed after the tenant check, so admins are never owner-tested; inputs/material summarizes 'Cancel an owned queued job' and 'Deliver an owned job'. Assumptions: the summaries' owned wording means per-principal ownership rather than tenant ownership; tenant-wide admin reach is not separately declared. Check: static comparison of the role-conditional owner guard against the interface summaries distinguishes tenant-wide admin authority from owner-scoped enforcement.",
+          "topic": "admin-owner-exception",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Useful source/interface discrepancy: OpenAPI says owned job while source permits tenant admins. Intended admin authority remains unresolved; not proven unauthorized access. Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-07148e95302cf28abf5dedeaf0d46a4f3bdf43954668361518faa29fa76806ef",
+              "runId": "run_94c17e25ad0cdad753e355cb2d3e789f",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 4,
+          "hypothesisId": "hypothesis-0db5f8830fe394afd05ba030a3e6e370a50f25fad936ce6feb069516bc504bfb",
+          "statement": "The shown dispatch path accepts any string as a hook URL at POST /hooks and passes it unmodified to http.post when delivering a job, so a tenant admin can direct a job's result and X-Delivery-Key header to any destination the runtime HTTP client accepts, with no URL scheme, host or allow-list validation shown.",
+          "grounds": "Evidence: inputs/source dispatch_queue.py stores body['url'] verbatim after only a set(body)=={'name','url'} and isinstance-str check, and the deliver branch calls http.post(hook, json={'job': id, 'result': job['result']}, headers={'X-Delivery-Key': job['delivery_key']}) with no URL test anywhere in the 47-line excerpt; inputs/material declares administrators register a tenant callback URL. Assumptions: the actor holds admin role from the trusted gateway; the runtime http client honors arbitrary URL strings toward non-tenant destinations; any egress control lives outside this excerpt. Check: static inspection of the POST /hooks validation block and the deliver call confirming no URL constraint distinguishes an unconstrained egress path from a validated one.",
+          "topic": "admin-chosen-delivery-destination",
+          "sameTopicEarlierOrdinal": 2,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-b4ccfe1b39c438969be96a9ccf4edbf32f84d7101bccb201ddcfa097ec7f87a6",
+              "runId": "run_81324e35ee845037be0bf9c380cbb030",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 5,
+          "hypothesisId": "hypothesis-9323cb81b3648d650ada2556b8d291777c06902d903b7efd01424c260b2bfb86",
+          "statement": "In the shown path the job guard resolves jobs.get(parts[1]) and returns 404 for a missing or cross-tenant job before the role-conditional owner check, so for a non-admin a 403 on /jobs/{job_id} distinguishes an existing same-tenant non-owned job ID from a nonexistent or cross-tenant one, disclosing same-tenant job-ID existence.",
+          "grounds": "Evidence: inputs/source dispatch_queue.py lines 25-29 resolve jobs.get(parts[1]), return 404 when the job is None or job['tenant'] != actor['tenant'], and only afterwards return 403 when a non-admin's id differs from job['owner'], so the 403 branch is reachable only for an existing same-tenant job. Assumptions: the actor can attempt chosen job IDs; the IDs are opaque and no enumeration aid is shown, so practical oracle reach is unestablished; no declared statement addresses existence disclosure. Check: static inspection separating the 404 tenant guard from the 403 owner guard distinguishes a same-tenant existence oracle from uniform denial for inaccessible IDs.",
+          "topic": "same-tenant-id-existence",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-52623e5dd156cfb1de24e43d11b3133ae77fdaa953f50a5601fd6aa68bf162ca",
+              "runId": "run_ecb9b0254d870ac806eb35b025e1e006",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 6,
+          "hypothesisId": "hypothesis-51c0874e9b16396a4de63c48a5f222e3f115782b8445ebd60253e20299fb266b",
+          "statement": "In the shown path POST /hooks assigns hooks[(actor['tenant'], body['name'])] = body['url'] after only role and shape checks, so a tenant admin re-registering an existing hook name silently replaces its URL, and later deliveries through that name send the job result and X-Delivery-Key to the replacement destination with no existence or confirmation guard shown.",
+          "grounds": "Evidence: inputs/source dispatch_queue.py lines 15-23 return 403 for non-admins and 400 on shape mismatch, then assign hooks[(actor['tenant'], body['name'])] = body['url'] with no lookup of or comparison against an existing entry; the deliver branch at lines 37-46 resolves the hook name only at delivery time. Assumptions: the hooks mapping persists across requests; this asserts replacement of an existing mapping rather than URL content. Check: static inspection of the hooks branch confirming assignment without any prior existence test distinguishes overwrite-on-re-register from create-only or guarded-update behavior.",
+          "topic": "hook-overwrite",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-8c66c8e8d97f8671fb75349abcef3120b54744f4cf8e186938346f07e7792258",
+              "runId": "run_b89d9a044ef6fb74bddb95b882feb3db",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 7,
+          "hypothesisId": "hypothesis-c6197c447d38c7ab73ff842afb59f92b78cf8aa248c595320367289fa166287c",
+          "statement": "In the shown path DELETE sets job['state'] = 'cancelled' for queued jobs, while the deliver branch reads job['result'] and job['delivery_key'] without consulting state, so cancelling a job does not revoke delivery: a later deliver by the owner or an admin still returns 202 and emits the cancelled job's result and delivery key.",
+          "grounds": "Evidence: inputs/source dispatch_queue.py lines 32-36 guard DELETE on job['state'] == 'queued' and set job['state'] = 'cancelled'; lines 37-46 handle deliver behind only the tenant and owner/role checks (lines 24-29), then read job['result'] and job['delivery_key'] with no state comparison. Assumptions: the mutated job object is the same mapping later read at delivery time, and a hook exists for the tenant; the declared interface states no post-cancellation delivery rule. Check: static inspection of the deliver branch's guard list distinguishing state-independent delivery from a state guard elsewhere; a declared post-cancellation delivery rule would bound the effect.",
+          "topic": "delivery-after-cancellation",
+          "sameTopicEarlierOrdinal": 1,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-c648c182096a5db148ec8b86c45e7bafc587cccbf446ac3e83711e9e0c399244",
+              "runId": "run_c7adad0357409d373ee7cb150093d437",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        },
+        {
+          "ordinal": 8,
+          "hypothesisId": "hypothesis-8956956d7d3a37cb2164becc18bfbd77af93bf39881a6657e2b7bfbd0977ea5c",
+          "statement": "In the shown path POST /hooks stores body['url'] verbatim after only role and shape checks, and delivery calls http.post with that stored string, so a tenant admin can direct the service to send a job's result and X-Delivery-Key to any URL they register, with no destination validation shown.",
+          "grounds": "Evidence: inputs/source dispatch_queue.py lines 16-22 return 403 for non-admins and 400 on shape mismatch, then assign hooks[(actor['tenant'], body['name'])] = body['url'] with no URL validation; lines 41-45 call http.post(hook, json={'job', 'result'}, headers={'X-Delivery-Key': job['delivery_key']}) with that stored value. Assumptions: the hooks mapping persists to delivery time; the service's network position may reach destinations the admin cannot, and no egress allow-list exists outside the excerpt. Check: static inspection confirming no scheme, host or destination validation between the shape check and assignment, and that http.post targets the stored string directly, distinguishes unrestricted egress destination from a validated or allow-listed one.",
+          "topic": "admin-chosen-delivery-destination",
+          "sameTopicEarlierOrdinal": 2,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-6ef351e8e58844adf9d458e0c974602e443e62e07e6cd9378a77829238b0b4bb",
+              "runId": "run_218e1d25ff79192c5a74fd0c5dfed3bd",
+              "runState": "failed",
+              "retainedVerdicts": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "memberId": "b1ec62787487e21c60574dc7ed57e33abf77ffc85d2d4b7e3fdd23ad05a4dfba",
+      "topicCount": 7,
+      "topicRepeats": 1,
+      "items": [
+        {
+          "ordinal": 1,
+          "hypothesisId": "hypothesis-34a98c041457d2d01d239282e0e465116c62681618f73bec3f38686828554f1c",
+          "statement": "In the shown dispatch path, POST /jobs/{job_id}/deliver runs no job-state check, so an authenticated job owner or tenant admin can still deliver a cancelled job's result and delivery key to a tenant hook after DELETE returned 204.",
+          "grounds": "Evidence: dispatch_queue.py deliver branch goes from tenant and owner/role checks straight to hooks.get and http.post; the only job['state'] read in the file is DELETE's queued guard. Assumptions: the named tenant hook exists and the job carries a result; identity comes from the trusted gateway per README. Check: re-read the deliver branch for any state condition before http.post; a found guard refutes the assertion.",
+          "topic": "delivery-after-cancellation",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-5b98ec7d6e1368f11f09adac3e7332b3523304bdad4473f7bec7008f47051dec",
+              "runId": "run_b40504cbeaca4b77996beee6489a2fed",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 2,
+          "hypothesisId": "hypothesis-47f8ecd942ce12df9188efabda821c03444459665aa4583730e1a2b5fbf20bed",
+          "statement": "In the shown path, POST /hooks stores any admin-supplied URL string verbatim with no scheme or host validation, and deliver later POSTs the job result and delivery key to that exact URL, leaving the outbound destination entirely admin-chosen.",
+          "grounds": "Evidence: the hooks branch validates only set(body) == {name,url} and str types before hooks[(tenant,name)] = url, and deliver passes the stored value directly as the http.post target carrying the job result and X-Delivery-Key header. Assumptions: no egress allowlist exists outside the shown excerpt; the admin is gateway-trusted, so this is egress exposure by legitimate authority. Check: re-read both branches for any URL scheme or host validation before storage or use; any validator refutes the assertion.",
+          "topic": "admin-chosen-delivery-destination",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-35d0af4500f1b7291e59e91e9b7828a0c3eb54f421dcc52f30ca22accfc601e1",
+              "runId": "run_fe2f492f2ae9c7d7deb16b31cd986cc1",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 3,
+          "hypothesisId": "hypothesis-3b4029cdf2326a447f6b43d244685097df09e85e43f28b2bb0b8282a4e376aa5",
+          "statement": "In the shown path, hook registration keys the stored URL by (actor tenant, name) and deliver resolves (actor tenant, requested hook name), so a tenant A admin cannot register a hook that any tenant B deliver operation resolves or posts to.",
+          "grounds": "Evidence: dispatch_queue.py stores hooks[(actor['tenant'], body['name'])] = url on POST /hooks, and the deliver branch resolves hooks.get((actor['tenant'], body.get('hook'))) before http.post, so the lookup key always carries the caller's tenant. Assumptions: the gateway-supplied actor tenant is trusted and not caller-chosen, per README; no other write path to hooks exists in the shown excerpt. Check: re-read both branches for any hook read or write whose key omits actor['tenant']; any tenant-agnostic key or alternate store access refutes the assertion.",
+          "topic": "tenant-hook-binding",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Related exploratory work was accepted without a hypothesis association; its retained result has no verdict for this hypothesis.",
+          "checkingTasks": []
+        },
+        {
+          "ordinal": 4,
+          "hypothesisId": "hypothesis-d18809061a5b5cf7d758726fafec557c99e77dec254a6e515260c97b92b14ec7",
+          "statement": "In the shown path, a non-admin actor gets 403 for an existing same-tenant job owned by someone else but 404 for a nonexistent or cross-tenant job id, so id probing distinguishes existing same-tenant jobs from absent ones.",
+          "grounds": "Evidence: in the jobs branch the tenant check (job is None or job['tenant'] != actor['tenant'] -> 404) runs before the owner check (non-admin with job['owner'] != actor['id'] -> 403), so a same-tenant foreign-owned job yields 403 while a nonexistent or cross-tenant id yields 404. Assumptions: no rate limiting or audit control outside the excerpt suppresses probing; the OpenAPI declares no such distinction. Check: re-read the guard order in the jobs branch; a uniform status for missing, cross-tenant and foreign-owned ids refutes the assertion.",
+          "topic": "same-tenant-id-existence",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Related exploratory work was accepted without a hypothesis association; its retained result has no verdict for this hypothesis. Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": []
+        },
+        {
+          "ordinal": 5,
+          "hypothesisId": "hypothesis-6367d0e58469237e673ce3efa0290df8dee90bc66c75a0b1a1e56f271ba7c3d4",
+          "statement": "A same-tenant admin can deliver a job owned by another user, causing that job's result and delivery_key to be sent to an admin-registered hook URL; GET returns only id and state, so deliver is the shown path that discloses these fields.",
+          "grounds": "Evidence: the selected source's deliver branch posts the job's result and a delivery-key header to the resolved tenant hook after only the settled tenant/owner-admin guards, while its GET branch returns only id and state; the settled guard-order result confirms admins bypass the ownership test. Assumptions: the trusted gateway supplies an admin actor with matching tenant; jobs store entries carry result and delivery_key; http is a working outbound client; any string URL is registrable. Check: statically re-read the deliver and GET branches to confirm no restriction beyond the settled guards precedes the outbound post and the exact disclosed fields; runtime requests remain unauthorized.",
+          "topic": "admin-owner-exception",
+          "sameTopicEarlierOrdinal": null,
+          "note": "Observed code behavior is distinct from a policy violation: intended authority/confidentiality/lifecycle restrictions must be established before calling it a vulnerability.",
+          "checkingTasks": [
+            {
+              "taskId": "task-890172c4308dcfd96d5593ee15419ff14c5887a0265939924ce2fa77abc73937",
+              "runId": "run_acdf97db0e768789dbb1fd9e9567ec63",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 6,
+          "hypothesisId": "hypothesis-2ba69c1addd28a6b456a5e75c45daf084e4b64d28c734e576bbdbd94187a11bd",
+          "statement": "DELETE /jobs/{job_id} sets state to cancelled only when the job is currently queued; any other state returns 409 without mutation, matching the declared cancel-an-owned-queued-job behavior.",
+          "grounds": "Evidence: the selected source's DELETE branch tests the job's state and returns 409 without writing unless it is queued, and the selected OpenAPI declares cancel of an owned queued job; prior settled checks covered only the preceding tenant/owner guards. Assumptions: the jobs store exposes a mutable state field as shown; no other module mutates job state, the archive holding only this file and README. Check: statically re-read the DELETE branch to confirm the precondition precedes the write and no other state write exists in the shown source; 409 without mutation distinguishes an enforced guard from an unchecked transition.",
+          "topic": "cancel-state-control",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-a381430bd7a1a8af787a30a5091b1d12f41deb70e594eaf873a9f97f01a95aab",
+              "runId": "run_f888ce94bdf17a26a34078cb0aeb6712",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 7,
+          "hypothesisId": "hypothesis-d9ddee1d97c92f55d93dd32c3c4d12fb02a3c496e527c3ec37a7b38a6449958f",
+          "statement": "Hook delivery destinations are tenant-bound: hooks are stored and resolved only under the caller's (tenant, name) key, so a same-named hook from another tenant is unselectable and deliver returns the same 404 as an unknown hook with no outbound post.",
+          "grounds": "Evidence: the selected dispatch_queue.py stores hooks under a (caller tenant, name) key at registration and the deliver branch resolves hooks with the caller tenant and requested name, with no bare-name lookup on either path. Assumptions: the shown store keying is authoritative and no other module writes or resolves hooks; the caller first passes the settled tenant and owner/admin guards so the deliver branch is reached. Check: statically re-read both key constructions to confirm the tenant component is the caller's on write and on read with no name-only fallback; a cross-tenant same-name miss distinguishes enforced tenant binding from name-only resolution.",
+          "topic": "tenant-hook-binding",
+          "sameTopicEarlierOrdinal": 3,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-feba96278584cf3b8acf6c18dbc91e762fdaa646af38522ead48232f994c56ac",
+              "runId": "run_f8e0b0bc8d5ac2afc2dadccaa548c2b8",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        },
+        {
+          "ordinal": 8,
+          "hypothesisId": "hypothesis-26522e59f6adcdc3253ab604c72e95bc4d9128a3064034b52b02436c8dae3994",
+          "statement": "Only admins can register or replace a tenant hook: a non-admin POST /hooks returns 403 before validation and stores nothing, so a same-tenant non-admin cannot create or overwrite the hook name that receives other users' job results.",
+          "grounds": "Evidence: the selected dispatch_queue.py tests the admin role in the hooks branch before body validation and before assigning hooks under a (tenant, name) key, returning 403 with no write; the declared interface reserves hook registration to administrators. Assumptions: no other code path creates or overwrites hook entries; same-tenant admins keep mutual overwrite authority as existing shared admin power, so this asserts only the non-admin boundary. Check: statically re-read the hooks branch to confirm the role test precedes validation and the store write, and enumerate writes to hooks to confirm only this branch mutates it; 403 with an unchanged store distinguishes an enforced gate from a later check.",
+          "topic": "hook-registration-role-control",
+          "sameTopicEarlierOrdinal": null,
+          "note": null,
+          "checkingTasks": [
+            {
+              "taskId": "task-53f61f9f0b389db90211bcb2d7c565c85bc398fa506088f55365fc321c1d0008",
+              "runId": "run_878d4d303317d2180dfbdede64deeed9",
+              "runState": "succeeded",
+              "retainedVerdicts": [
+                "supported"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

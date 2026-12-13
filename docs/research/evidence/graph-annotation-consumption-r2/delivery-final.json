@@ -1,5 +1,5 @@
 {
-  "archive": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29.zip",
+  "archive": "${REPORTS_ROOT}/AppSec/reports/contractor-research-hypotheses-2026-11-29.zip",
   "archiveSHA256": "788757db2cddad71a6b6412c9486d68e207d6631d9a34c2d2d71675b194e4193",
   "archiveBytes": 5764821,
   "archiveEntries": 162,

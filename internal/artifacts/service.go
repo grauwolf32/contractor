@@ -3,6 +3,7 @@ package artifacts
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
@@ -132,6 +133,38 @@ func (s ScopedStore) ReadExact(ctx context.Context, expected contracts.ExactArti
 	return read, nil
 }
 
+func validateExactRefs(refs []ArtifactRef) error {
+	for _, ref := range refs {
+		if err := ValidateRef(ref); err != nil {
+			return err
+		}
+		if ref.Revision == nil {
+			return ErrExactRevisionRequired
+		}
+	}
+	return nil
+}
+
+// ExactMetadata returns full metadata in input order without reading payloads.
+// A missing revision only affects its own position. Store faults fail the read.
+func (s ScopedStore) ExactMetadata(ctx context.Context, refs []ArtifactRef) ([]*Metadata, error) {
+	if err := validateExactRefs(refs); err != nil {
+		return nil, err
+	}
+	result := make([]*Metadata, 0, len(refs))
+	for batch := range slices.Chunk(refs, MaxExactReadBatchSize) {
+		values, err := s.service.repository.ExactMetadata(ctx, s.scope, batch)
+		if err != nil {
+			return nil, err
+		}
+		if len(values) != len(batch) {
+			return nil, blob.ErrIntegrity
+		}
+		result = append(result, values...)
+	}
+	return result, nil
+}
+
 // DescribeExact returns the exact descriptors (revision, digest, media type
 // and size) of refs, exact revisions of the scope, in request order without
 // reading their payloads. It issues one statement per MaxExactReadBatchSize
@@ -142,13 +175,8 @@ func (s ScopedStore) ReadExact(ctx context.Context, expected contracts.ExactArti
 // a database failure or a cancelled context, leaves the references
 // unverified.
 func (s ScopedStore) DescribeExact(ctx context.Context, refs []ArtifactRef) ([]contracts.ExactArtifact, error) {
-	for _, ref := range refs {
-		if err := ValidateRef(ref); err != nil {
-			return nil, err
-		}
-		if ref.Revision == nil {
-			return nil, ErrExactRevisionRequired
-		}
+	if err := validateExactRefs(refs); err != nil {
+		return nil, err
 	}
 	result := make([]contracts.ExactArtifact, 0, len(refs))
 	for start := 0; start < len(refs); start += MaxExactReadBatchSize {
@@ -159,6 +187,28 @@ func (s ScopedStore) DescribeExact(ctx context.Context, refs []ArtifactRef) ([]c
 			return nil, err
 		}
 		result = append(result, described...)
+	}
+	return result, nil
+}
+
+// ResolveBindings returns one descriptor per requested position, leaving
+// missing references empty so callers can apply their own requiredness rules.
+func (s ScopedStore) ResolveBindings(ctx context.Context, refs []ArtifactRef) ([]contracts.ExactArtifact, error) {
+	for _, ref := range refs {
+		if err := ValidateRef(ref); err != nil {
+			return nil, err
+		}
+	}
+	result := make([]contracts.ExactArtifact, 0, len(refs))
+	for batch := range slices.Chunk(refs, MaxExactReadBatchSize) {
+		values, err := s.service.repository.ResolveBindings(ctx, s.scope, batch)
+		if err != nil {
+			return nil, err
+		}
+		if len(values) != len(batch) {
+			return nil, blob.ErrIntegrity
+		}
+		result = append(result, values...)
 	}
 	return result, nil
 }

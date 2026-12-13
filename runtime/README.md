@@ -244,33 +244,31 @@ removal; export source explicitly if another workflow needs it. `read_file`
 returns numbered lines: encode the underlying file content, not its display
 wrapper, when publishing an artifact.
 
-First-version limits: no memory/overlay execution, container networking or
+Use [interactive sessions](PODMAN.md#interactive-sessions) for repeated Python
+inputs or to read a running process. The default offline profile has no
+memory/overlay execution, container networking or
 package downloads, PTY, detached/background jobs, host engine socket, arbitrary
 mounts or skill-script mounts. Agent Skills remain script-free. The image root
-is read-only, `/tmp` is bounded tmpfs, and the bind has **no disk quota**; operator
-filesystem capacity/quotas are separate from the workspace API's read/edit limits.
+is read-only and `/tmp` is bounded tmpfs. The project bind has an optional
+[workspace quota](PODMAN.md#workspace-quota), disabled by default and independent
+of the workspace API's read/edit limits.
 
 The listener requires both a deployment-CA client certificate and the reserved
 Control Plane URI SAN before HTTP dispatch. Readiness remains false until the
 listener is accepting and registration has succeeded.
 
-## Source archives
+## Prepared source files
 
-`source-analysis@1` opens an exact `application/zip` Run artifact inside the
-current allocation's `local-workdir@1`. ZIP members remain POSIX-relative and
-the Runtime rejects traversal, links, special/encrypted files, duplicate
-normalized names, and bounded-archive violations before replacing an already
-opened tree. The initial limits are 10,000 entries, 64 MiB declared
-uncompressed total, and 4 MiB per file; the outer Artifact API still limits the
-compressed payload to 64 MiB.
+Stages selecting `source-analysis@1` declare an overlay workspace. Runtime
+unpacks the pinned ZIP inputs once during allocation preparation, subject
+to the workspace provider limits. A supplied invalid archive stops preparation
+before the Worker starts. An explicitly absent optional input supplies no files.
 
-The model-visible interface is read-only: `open_source_archive`,
-`list_source_files`, `search_source`, and `read_source`. Dependency/VCS/build
-trees and known binary formats are omitted. Search scans at most 32 MiB of
-validated UTF-8 files and returns bounded source-relative file/line evidence.
-Allocation release removes the materialized tree with the rest of the
-workspace. Create archives with project contents at the ZIP root when possible;
-a containing directory is safe but remains part of every reported path.
+The model can use `list_source_files`, `search_source` and `read_source`
+immediately. Paths include workspace target directories. The reader uses
+original text before overlay edits and omits VCS, dependency and build trees
+and known binary formats. Search scans up to 32 MiB per page. Allocation
+release owns the entire workspace and closes outstanding reads first.
 
 ## LikeC4 documents
 

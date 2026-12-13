@@ -1,0 +1,106 @@
+schema_version: '1.0'
+id: V567-018
+title: Represent the summarized handoff as one bounded continuation
+milestone: architecture-simplification-2026-12
+epic: workflows
+kind: chore
+introduced_by: V378-001
+priority: P2
+status: archived
+archive:
+  date: '2026-12-13'
+  previous_status: pending
+  reason: >-
+    The user chose option A for C6 and retained the shared escalation implementation.
+    The proposed extraction was declined before implementation. The scope, acceptance criteria
+    and tests below preserve the original proposal for reference.
+depends_on: []
+languages: [go, yaml, markdown]
+goal: >-
+  Evaluate a dedicated internal representation for the one automatic passthrough-to-Streamline
+  handoff while preserving ordinary model escalation and existing Workflow identities.
+context:
+  authority: >-
+    User decision on 2026-12-13 for C6, option A. Keep on.summarized.escalate in the existing
+    shared escalation mechanism with its current summary-specific rules. The same day's C5 decision
+    retains on.failed.escalate and on.interrupted.escalate.
+  review: >-
+    See C6 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R49
+    - docs/spec/configuration/workflows.md#WFL-R86
+    - docs/spec/configuration/workflows.md#WFL-R90
+    - docs/spec/execution/scheduler.md#SCH-R171
+    - docs/spec/execution/scheduler.md#SCH-R172
+    - docs/spec/execution/scheduler.md#SCH-R173
+    - docs/spec/execution/scheduler.md#SCH-R174
+    - docs/spec/execution/planners.md#PLN-R135
+    - docs/spec/configuration/agent-templates.md#TPL-R117
+  finding: >-
+    internal/config/resolved/summary.go:16, scheduler/workflow.go and scheduler/stage_finalization.go:369
+    branch around a general escalation type. The current summarized form fixes Planner and maxAttempts
+    and forbids an exhaustion edge.
+  boundary: >-
+    Preserve the existing YAML, exact source execution, context, summary artifact revision, pinned
+    target policy and single automatic passthrough-to-Streamline handoff. Keep maxAttempts at one
+    with no then branch. WFL-R86 continues to reject combining this strategy with model-only
+    escalation in the same Stage.
+  decision: >-
+    The common transition machinery remains necessary for ordinary model escalation. Keep its
+    current summary-specific checks and recovery behavior. Neither a separate internal continuation
+    type nor a new continueWithPlanner syntax is planned. Reopen only on an explicit change of direction.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Replace residual general escalation branching for the handoff with one typed conversion and one
+      transition path. Keep deterministic continuation recovery, the optional on.summarized failure action
+      and the no-policy case.
+    - >-
+      Test the existing target context settings, policy defaults, explicit independent Gateway and credential,
+      absolute deadline, summary revision and retry lineage. Document the internal shape and the conditions
+      for any future syntax change.
+  out:
+    - >-
+      No changes to on.failed.escalate or on.interrupted.escalate, parallel continueWithPlanner syntax,
+      rewriting published YAML, implicit Planner defaults where none were allowed, additional compaction
+      calls or unbounded handoff.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      All existing summary fixtures and installed versions keep their authored and serialized identities.
+      Invalid planner, attempts, then, deadline or context management fail consistently on load and decode.
+  - id: A2
+    text: >-
+      Execute a real summarized Worker handoff, replay a lost publication receipt, restart during progression
+      and exercise target retry. Exactly one original handoff and summary revision are accepted with
+      pinned routing.
+  - id: A3
+    text: >-
+      Source without a handoff, terminal failure, exhausted target and cancellation preserve existing
+      outcomes. Record the removed branches and the typed owner left in their place.
+  - id: A4
+    text: >-
+      In separate fixtures, failed and interrupted escalation retain their pinned configuration,
+      independent attempt counters and exhaustion branches. A Stage combining model-only escalation
+      with a summarized strategy remains invalid under WFL-R86.
+tests:
+  - command: go test -count=1 ./internal/config/... ./internal/contracts/...
+    covers: [A1, A4]
+  - command: make test-config
+    covers: [A1]
+  - command: go test -race -tags=integration -count=1 ./internal/scheduler ./internal/controlplane/...
+      ./internal/runstore
+    covers: [A2, A3, A4]
+  - command: make test-worker-summarizer-e2e
+    covers: [A2, A3]
+  - command: make test-e2e
+    covers: [A2, A3, A4]
+  - command: make verify-architecture
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3, A4]

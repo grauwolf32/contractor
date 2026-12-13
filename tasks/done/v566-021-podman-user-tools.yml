@@ -1,0 +1,110 @@
+schema_version: "1.0"
+id: V566-021
+title: Make user-installed Python libraries and commands usable across Podman calls
+milestone: podman-allocation-execution
+epic: sandbox
+kind: feature
+priority: P1
+status: completed
+depends_on: []
+languages: [python]
+goal: >-
+  Let a Worker install a Python package and run its CLI in a later command
+  without root, a writable image, a shared cache or a network grant.
+demonstration: >-
+  A real rootless offline allocation installs a local fixture wheel, imports
+  the module and runs its console script from another cwd. A fresh allocation
+  sees neither. The tool explains which package sources and limits apply.
+context:
+  specification:
+    - docs/spec/tools/code-execution.md#EXE-R22
+    - docs/spec/tools/code-execution.md#EXE-R32
+    - docs/spec/tools/code-execution.md#EXE-R61
+    - docs/spec/tools/code-execution.md#EXE-R125
+  authority: >-
+    User 2026-12-13 selected operator-prepared images and rootless Podman,
+    requested two or three small improvements and wants optional utilities
+    and Python packages. Agent proposal: use the existing bounded private
+    tmpfs for user installs, support offline wheels in prepared images and
+    describe the actual allocation to the model. The current fixed exec PATH
+    omits the user script directory. A project venv would write dependencies
+    into source and require activation on each call. Revisit separate storage
+    if measured packages exceed the operator tmpfs budget.
+scope:
+  in:
+    - Workload-only user installs and CLI lookup, offline pip defaults and an image recipe.
+    - Report the selected network policy and effective tmpfs, output and timeout budgets.
+  out:
+    - Root, new network authority, image selection and background processes.
+    - Per-workspace disk quota remains a deployment responsibility under EXE-R35.
+requirements:
+  - id: R1
+    text: Keep image tools first and PID 1 independent of the writable user path.
+  - id: R2
+    text: Offline installs use local inputs. Do not copy host pip settings or enable network.
+  - id: R3
+    text: The executor provides the active mode without revealing engine or host data to the tool.
+failure_outcomes:
+  - operation: Run pip or a user CLI inside an ordinary foreground command
+    permanent: A missing wheel or full tmpfs can produce a normal nonzero exit. Never retry automatically.
+    retryable: No automatic package resolution or alternate network path in Runtime.
+    ambiguous: Preserve the existing unknown-outcome stop and prohibit replay.
+    cancelled: Existing owner joins command descendants before releasing the workspace.
+    timeout: The command deadline and cleanup reserve cover package installation.
+cardinality:
+  - collection: User installation files for one of at most four allocations
+    expected: A small set of tools private to one container.
+    maximum: The existing tmpfs byte limit and kernel inode limit apply within /tmp.
+    bound: Constant-size environment and tool description. Runtime never scans or resolves packages.
+lifecycle:
+  - entity: Private user packages and scripts
+    delete: Container teardown discards the tmpfs.
+    cascade: No export or cache outside the container by default.
+    retention: Across commands in one allocation only.
+acceptance_criteria:
+  - id: A1
+    given: An offline container and a compatible wheel
+    when: A nonzero UID installs with pip and invokes a module and script in later calls
+    then: Both work without activation, without changing the project or sharing the install with another allocation.
+  - id: A2
+    given: An offline and a network-enabled profile
+    when: The owner creates each container and prepares commands
+    then: The offline profile disables pip index lookup. The network profile keeps its existing authority. A missing offline package fails without ending the allocation.
+  - id: A3
+    given: Operator limits and an allocation with a fixed network mode
+    when: ADK describes exec_command
+    then: Mode, user install guidance and effective limits match the allocation without host details.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make test-podman-unit
+    covers: [A1, A2, A3]
+  - command: cd runtime && CONTRACTOR_RUN_PODMAN_SUPERVISOR_GATE=1 uv run pytest -W error tests/test_podman_execution_integration.py
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2, A3]
+implementation_commit: c6dd7e4a002fc9a0008c69675a1c65dcc50ed00a
+verification:
+  date: '2026-12-13'
+  linux: >-
+    Local Linux arm64 rootless Podman 6.1.4 in the macOS VM. All 14 real
+    execution cases passed and a combined invocation of test_podman*.py
+    and test_code_execution_toolset.py with both real gates enabled passed
+    all 366 without skips after V566-022. The same Containerfile with the
+    locally cached Python 3.13 Slim base produced the pinned test image.
+    A derivative image with the fixture wheel also passed a separate offline
+    install by name and CLI invocation with unchanged workspace digest.
+    Removed the two test images and temporary VM work directory.
+  checks: >-
+    make test-podman-unit passed (Go packages and 236 Python passes, 130 platform
+    or opt-in skips), make test-podman-matrix and make lint passed.
+    The isolated toolchain make test-runtime passed with 7386 cases and 194 skips,
+    including both report verifiers. No skipped external engine coverage claimed.
+  limits: >-
+    The original host PATH run failed 17 external ffuf cases and one independent
+    subprocess check tracked by V566-023. The isolated toolchain excludes optional
+    external programs. No changes to those tests or programs. The catalog base
+    Python 3.12, full release gate and deployment were not exercised.
+  tracking: >-
+    The implementation subject uses the earlier branch-local ID ending in 001.
+    The task was renumbered during integration to avoid an independent main task.

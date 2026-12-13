@@ -260,6 +260,10 @@ var errEvalsNotServed = errors.New("managed Evals are not served by this test fi
 
 type unservedEvals struct{}
 
+func (unservedEvals) ExperimentCost(context.Context, string, string) (evalstore.ExperimentCost, error) {
+	return evalstore.ExperimentCost{}, errEvalsNotServed
+}
+
 func (unservedEvals) Get(context.Context, string, string) (evalservice.ExperimentView, error) {
 	return evalservice.ExperimentView{}, errEvalsNotServed
 }
@@ -406,4 +410,8 @@ func testProjectEditor(projects projectstore.EditStore, validator testRuntimeCre
 	return projectstore.NewEditor(projects, validator, func(ctx context.Context, ownerID string, operations bool, credentialID, kind string) error {
 		return validator.ValidateRuntimeCredentialUse(ctx, credentials.RuntimeCredentialUser{UserID: ownerID, Operations: operations}, credentialID, kind)
 	})
+}
+
+func (unservedEvals) Efficiency(context.Context, evalservice.MemberPageParams) (evalservice.Efficiency, error) {
+	return evalservice.Efficiency{}, errEvalsNotServed
 }

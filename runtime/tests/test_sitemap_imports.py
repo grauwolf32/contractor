@@ -18,7 +18,12 @@ from contractor_runtime.factories import built_in_factories
 from contractor_runtime.sitemap import SitemapClient
 from contractor_runtime.sitemap_collection import MAX_BYTES, MAX_ITEMS, SitemapCollector
 from contractor_runtime.toolsets.common import report_observations
-from contractor_runtime.toolsets.sitemap.tools import import_sitemap_report
+from contractor_runtime.toolsets.sitemap.tools import ImportSitemapSource, import_sitemap_report
+
+
+def test_import_help_tracks_installed_formats():
+    for name in report_observations.REPORT_FORMATS.values():
+        assert name in ImportSitemapSource.description
 
 
 def report_ref(name="report"):

@@ -328,6 +328,10 @@ objectives, optional exact hypotheses and ground materials. Each material has
 its exact descriptor and a common artifact source selector. A displayed ground
 is not an accepted check-evidence association; reading the task records no
 source interpretation and publishes no conclusion.
+Each displayed member includes a derived `verdict_required` boolean: true for
+hypothesis and Finding-validation members, false for exploration. This is
+model-facing guidance over the trusted assignment, not a model-writable field;
+both submission tools enforce the same rule.
 
 **AWC-R32.** `submit_result` records one bounded judgment through the Audit owner. Its only
 model fields are:
@@ -774,9 +778,9 @@ not complete the invocation a second time (FAIL-AWC-6).
 
 ### Bundled checklist profile
 
-**AWC-R121.** The bundled checklist profile is `source-checklist@3` →
-`audit-source-check@3` → `audit_source_checker@3`, with a separate bounded
-`audit_completion_worker@1` ModelPolicy. It selects `audit-results@2`, one
+**AWC-R121.** The bundled checklist profile is `source-checklist@8` →
+`audit-source-check@9` → `audit_source_checker@8`, with a separate bounded
+`source_checklist_qwen4_32k@1` ModelPolicy. It selects `audit-results@2`, one
 `passthrough@1` Worker and no target summarizer.
 
 **AWC-R122.** Its completion-specific instruction explains scalar `item_key`
@@ -950,7 +954,7 @@ An AuditProfile check-workflow binding that activates the contract:
 workflows:
   check:
     kind: check
-    ref: audit-source-check@3
+    ref: audit-source-check@9
     # Existing inputs, parameters and outputs mappings remain required.
     workerCompletion:
       kind: audit-check-results@1
@@ -1047,8 +1051,12 @@ scenarios without a mandatory plan document, endpoint counter or planner tool.
 **AWC-R133.** `audit-results@2` also exports `evidence(item_key, sources,
 interpretation, tested_conditions=[], limitations=[])`. It records an explicit
 check-specific interpretation of selected actual sources during investigation,
-without settling the check or publishing a Finding. Runtime uses TLS-R43 source
-adapters; the model selects only a real assigned item key. Server derives Audit,
+without settling the check or publishing a Finding. Runtime resolves local
+operation selections under TLS-R44 through the TLS-R43 source adapters before
+submission. Each distinct selected operation adds one exact TLS-R48 record after
+the primary materials under the same count, byte and atomic acceptance limits.
+Its presence adds provenance and supplies no independent corroboration. The model
+selects only a real assigned item key. Server derives Audit,
 Task, exact hypothesis, execution, Run, Stage, allocation and agent origin from
 the authenticated allocation and accepted execution membership. An annotation
 keeps interpretation, actual tested conditions and uncertainty separate from
@@ -1060,10 +1068,22 @@ normalized submission: invocationId, submissionId, itemKey, exact sources,
 interpretation, testedConditions and limitations. It returns an exact Audit
 annotation material, retained Audit sources, frozen ordinary Run input aliases
 (selectedSources), itemKey and replayed. Runtime returns ready sourceSelectors
-for reusing those immutable aliases in Finding/fact. Source forks, annotation,
+for reusing primary material aliases in Finding/fact. Call records stay in the
+receipt and are excluded from these suggested selectors. Reuse the same local
+operation selection to attach its provenance to another claim. Source forks, annotation,
 Audit links, byte accounting and the receipt commit in one owner transaction,
 using existing Artifact bindings/lineage and Audit links. No evidence table,
-new journal, universal handle registry or target replay is added.
+new journal, durable handle registry or target replay is added.
+
+A frozen selection alias is an `input_fork` directly from the selected
+original revision in the same Run. Its name still derives from the exact
+submitted ref. Re-selecting an alias takes one lineage hop to the original,
+even after multiple selections. Resolve only exact matching frozen targets with
+same-Run creation lineage. A name match, a different revision or an
+external Workflow input does not establish that relationship. Read lineage
+for selected names in batches of at most 32 (LIM-ART-8), with no payload or
+history scan. Keep the owner material under the common identity in FND-R241.
+Reusing a material preserves the per-occurrence admission charge below.
 
 The natural receipt identity includes allocation, invocation and tool call.
 Identical retries replay before source reads, including under an authenticated

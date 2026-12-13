@@ -44,6 +44,6 @@ verification:
     zero skips/unexpected/flaky attempts. make lint passed. Production behavior
     and shipped configuration were not changed by this gate correction.
   logs:
-    - /tmp/v513-003-stack-final.log
-    - /tmp/v513-003-lint-final.log
+    - ${TMPDIR}/v513-003-stack-final.log
+    - ${TMPDIR}/v513-003-lint-final.log
 implementation_commit: 8af573252376de441fc1d6fcbab9103cd1cc67f4

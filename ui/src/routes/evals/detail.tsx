@@ -14,8 +14,10 @@ import { MobileSectionPicker } from "../../app/mobile-section-picker";
 import { QueryView } from "../../app/query-view";
 import { Button, ButtonLink, FilterChips, IdChip } from "../../ui";
 import { ArmKey, EvalError, EvalFrame, EvalStateChip } from "./common";
+import { EvalEfficiency } from "./efficiency";
 import { EvalComparison } from "./comparison";
 import { EvalControls } from "./controls";
+import { EvalCost } from "./cost";
 import { EvalDiagnostics } from "./diagnostics";
 import {
   ATTEMPT_FILTERS,
@@ -202,6 +204,7 @@ function Overview({ experiment }: { experiment: EvalExperiment }) {
         Execution completion and assessment coverage are separate.
       </p>
       <EvalOverviewSummary experiment={experiment} />
+      <EvalCost experiment={experiment} />
       {experiment.deadlineAt ? (
         <p className="ui-caption">
           Original deadline: {formatTimestamp(experiment.deadlineAt)}. Pausing
@@ -239,12 +242,26 @@ export function EvalDetailRoute() {
       status={data ? <EvalStateChip state={data.state} /> : undefined}
       action={
         data ? (
-          <ButtonLink
-            size="sm"
-            to={`/evals/workspaces/${encodeURIComponent(data.projectId)}`}
-          >
-            Manage workspace
-          </ButtonLink>
+          <>
+            <ButtonLink
+              size="sm"
+              to={
+                "/evals/findings?" +
+                new URLSearchParams({
+                  evalId: data.experimentId,
+                  managedOnly: "true",
+                })
+              }
+            >
+              Findings
+            </ButtonLink>
+            <ButtonLink
+              size="sm"
+              to={`/evals/workspaces/${encodeURIComponent(data.projectId)}`}
+            >
+              Manage workspace
+            </ButtonLink>
+          </>
         ) : undefined
       }
       description={
@@ -293,7 +310,9 @@ export function EvalDetailRoute() {
             ) : (
               <>
                 <EvalControls key={data.experimentId} experiment={data} />
-                {section === "comparison" ? (
+                {section === "efficiency" ? (
+                  <EvalEfficiency key={data.experimentId} experiment={data} />
+                ) : section === "comparison" ? (
                   <EvalComparison experiment={data} />
                 ) : section === "attempts" ? (
                   <Attempts experiment={data} />

@@ -2,6 +2,7 @@ package runservice
 
 import (
 	"context"
+	"errors"
 
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/runcost"
@@ -23,7 +24,7 @@ func NewCostReports(pool *pgxpool.Pool) *CostReports {
 }
 
 func (s *CostReports) RecordAllocationReport(ctx context.Context, e telemetry.AllocationReportEnvelope) error {
-	return persistencepostgres.Within(ctx, s.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+	return s.record(ctx, func(tx pgx.Tx) error {
 		contribution, err := telemetry.NewRepository(tx).RecordAllocationReportWithCost(ctx, e)
 		if err != nil {
 			return err
@@ -33,11 +34,21 @@ func (s *CostReports) RecordAllocationReport(ctx context.Context, e telemetry.Al
 }
 
 func (s *CostReports) RecordPlannerReport(ctx context.Context, e telemetry.PlannerReportEnvelope) error {
-	return persistencepostgres.Within(ctx, s.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+	return s.record(ctx, func(tx pgx.Tx) error {
 		contribution, err := telemetry.NewRepository(tx).RecordPlannerReportWithCost(ctx, e)
 		if err != nil {
 			return err
 		}
 		return runcost.ApplyReport(ctx, tx, runstore.LLMCostReport{StageExecutionID: e.StageExecutionID, Contribution: contribution})
 	})
+}
+
+func (s *CostReports) record(ctx context.Context, write func(pgx.Tx) error) error {
+	err := persistencepostgres.Within(ctx, s.pool, pgx.TxOptions{}, write)
+	// Discard the stale receipt as well, so rebuilding StageMetrics cannot
+	// restore a superseded observation after diagnostic expiry.
+	if errors.Is(err, runstore.ErrObsoletePartialReport) {
+		return nil
+	}
+	return err
 }

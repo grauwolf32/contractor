@@ -42,8 +42,12 @@ FROM mutation_receipts WHERE key_scope[1] = 'eval'`).Scan(&largest, &total); err
 		}
 		return n
 	}
-	orderedPass := func(budget CleanupBudget, rowCost int64, order string) (CleanupBudget, bool) {
+	orderedPass := func(budget CleanupBudget, statementRows int64, order string) (CleanupBudget, bool) {
 		t.Helper()
+		var statementBytes string
+		if statementRows > 0 {
+			statementBytes = "42"
+		}
 		var gone bool
 		err := InTx(f.ctx, f.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 			if _, err := tx.Exec(f.ctx, `SELECT set_config('contractor.eval_purge', 'on', true)`); err != nil {
@@ -52,7 +56,7 @@ FROM mutation_receipts WHERE key_scope[1] = 'eval'`).Scan(&largest, &total); err
 			var err error
 			gone, err = DeleteWithinBudget(f.ctx, tx, &budget, BoundedDelete{
 				Table: "mutation_receipts", Filter: `owner_id = $5 AND project_id = $6 AND key_scope[1] = 'eval'`,
-				Order: order, RowBytes: receiptRowBytes, RowCost: rowCost, Args: []any{"owner", "keyed-evaluation"},
+				Order: order, RowBytes: receiptRowBytes, StatementRows: statementRows, StatementBytes: statementBytes, Args: []any{"owner", "keyed-evaluation"},
 			})
 			return err
 		})
@@ -61,9 +65,9 @@ FROM mutation_receipts WHERE key_scope[1] = 'eval'`).Scan(&largest, &total); err
 		}
 		return budget, gone
 	}
-	pass := func(budget CleanupBudget, rowCost int64) (CleanupBudget, bool) {
+	pass := func(budget CleanupBudget, statementRows int64) (CleanupBudget, bool) {
 		t.Helper()
-		return orderedPass(budget, rowCost, "")
+		return orderedPass(budget, statementRows, "")
 	}
 	sizes := func() []int64 {
 		t.Helper()
@@ -83,31 +87,31 @@ WHERE key_scope[1] = 'eval' ORDER BY octet_length(response) DESC`)
 	if got := left(); got != remaining {
 		t.Fatalf("Eval receipts = %d, want %d", got, remaining)
 	}
-	if budget, gone := pass(CleanupBudget{RowLimit: 10, ByteLimit: 1 << 30}, 1); gone || budget.Rows != 10 {
+	if budget, gone := pass(CleanupBudget{RowLimit: 10, ByteLimit: 1 << 30}, 0); gone || budget.Rows != 10 {
 		t.Fatalf("row-bound pass = (%+v, %t)", budget, gone)
 	}
 	remaining -= 10
 	// With an order the statement takes the rows in that order: the two
 	// largest receipts, then under a one-byte budget the largest alone.
 	before := sizes()
-	if budget, gone := orderedPass(CleanupBudget{RowLimit: 2, ByteLimit: 1 << 30}, 1, "octet_length(response) DESC"); gone ||
+	if budget, gone := orderedPass(CleanupBudget{RowLimit: 2, ByteLimit: 1 << 30}, 0, "octet_length(response) DESC"); gone ||
 		budget.Rows != 2 || fmt.Sprint(sizes()) != fmt.Sprint(before[2:]) {
 		t.Fatalf("ordered pass = (%+v, %t), left %v of %v", budget, gone, sizes(), before)
 	}
-	if budget, gone := orderedPass(CleanupBudget{RowLimit: 10, ByteLimit: 1}, 1, "octet_length(response) DESC"); gone ||
+	if budget, gone := orderedPass(CleanupBudget{RowLimit: 10, ByteLimit: 1}, 0, "octet_length(response) DESC"); gone ||
 		budget.Rows != 1 || fmt.Sprint(sizes()) != fmt.Sprint(before[3:]) {
 		t.Fatalf("ordered fresh pass under a one-byte budget = (%+v, %t), left %v of %v", budget, gone, sizes(), before)
 	}
 	remaining -= 3
-	if budget, gone := pass(CleanupBudget{RowLimit: 10, ByteLimit: 1 << 30}, 3); gone || budget.Rows != 9 {
-		t.Fatalf("pass of three-row units = (%+v, %t)", budget, gone)
+	if budget, gone := pass(CleanupBudget{RowLimit: 10, ByteLimit: 1 << 30}, 2); gone || budget.Rows != 10 {
+		t.Fatalf("pass with a two-row statement charge = (%+v, %t)", budget, gone)
 	}
-	remaining -= 3
-	if budget, gone := pass(CleanupBudget{RowLimit: 10, ByteLimit: 1}, 1); gone || budget.Rows != 1 || budget.Bytes < 1 {
+	remaining -= 8
+	if budget, gone := pass(CleanupBudget{RowLimit: 10, ByteLimit: 1}, 0); gone || budget.Rows != 1 || budget.Bytes < 1 {
 		t.Fatalf("fresh pass under a one-byte budget = (%+v, %t), want its first row", budget, gone)
 	}
 	remaining--
-	if budget, gone := pass(CleanupBudget{RowLimit: 10, ByteLimit: 1 << 20, Rows: 1, Bytes: 1 << 20}, 1); gone || budget.Rows != 1 || budget.Bytes != 1<<20 {
+	if budget, gone := pass(CleanupBudget{RowLimit: 10, ByteLimit: 1 << 20, Rows: 1, Bytes: 1 << 20}, 0); gone || budget.Rows != 1 || budget.Bytes != 1<<20 {
 		t.Fatalf("spent pass = (%+v, %t), want nothing more", budget, gone)
 	}
 	if budget, gone := pass(CleanupBudget{RowLimit: 10, ByteLimit: 1 << 30, Rows: 9}, 2); gone || budget.Rows != 9 {
@@ -116,7 +120,7 @@ WHERE key_scope[1] = 'eval' ORDER BY octet_length(response) DESC`)
 	if got := left(); got != remaining {
 		t.Fatalf("Eval receipts = %d, want %d", got, remaining)
 	}
-	budget, gone := pass(CleanupBudget{RowLimit: CleanupBatchRows, ByteLimit: 2 * largest}, 1)
+	budget, gone := pass(CleanupBudget{RowLimit: CleanupBatchRows, ByteLimit: 2 * largest}, 0)
 	if gone || budget.Bytes > 2*largest || budget.Rows < 1 {
 		t.Fatalf("byte-bound pass = (%+v, %t)", budget, gone)
 	}
@@ -125,7 +129,7 @@ WHERE key_scope[1] = 'eval' ORDER BY octet_length(response) DESC`)
 	if err := f.pool.QueryRow(f.ctx, `SELECT sum(`+receiptRowBytes+`)::bigint FROM mutation_receipts WHERE key_scope[1] = 'eval'`).Scan(&stored); err != nil {
 		t.Fatal(err)
 	}
-	if budget, gone := pass(CleanupBudget{RowLimit: CleanupBatchRows, ByteLimit: total}, 1); !gone || budget.Rows != remaining || budget.Bytes != stored {
+	if budget, gone := pass(CleanupBudget{RowLimit: CleanupBatchRows, ByteLimit: total}, 0); !gone || budget.Rows != remaining || budget.Bytes != stored {
 		t.Fatalf("last pass = (%+v, %t), want %d rows of %d bytes", budget, gone, remaining, stored)
 	}
 	if got := left(); got != 0 {
@@ -133,17 +137,19 @@ WHERE key_scope[1] = 'eval' ORDER BY octet_length(response) DESC`)
 	}
 	for _, invalid := range []CleanupBudget{{RowLimit: 0, ByteLimit: 1}, {RowLimit: CleanupBatchRows + 1, ByteLimit: 1}, {RowLimit: 1}} {
 		if _, err := DeleteWithinBudget(f.ctx, f.pool, &invalid, BoundedDelete{
-			Table: "mutation_receipts", Filter: "true", RowBytes: receiptRowBytes, RowCost: 1,
+			Table: "mutation_receipts", Filter: "true", RowBytes: receiptRowBytes,
 		}); err == nil {
 			t.Fatalf("budget %+v accepted", invalid)
 		}
 	}
 	valid := CleanupBudget{RowLimit: 1, ByteLimit: 1}
 	for _, invalid := range []BoundedDelete{
-		{Filter: "true", RowBytes: receiptRowBytes, RowCost: 1},
-		{Table: "mutation_receipts", RowBytes: receiptRowBytes, RowCost: 1},
-		{Table: "mutation_receipts", Filter: "true", RowCost: 1},
-		{Table: "mutation_receipts", Filter: "true", RowBytes: receiptRowBytes},
+		{Filter: "true", RowBytes: receiptRowBytes},
+		{Table: "mutation_receipts", RowBytes: receiptRowBytes},
+		{Table: "mutation_receipts", Filter: "true"},
+		{Table: "mutation_receipts", Filter: "true", RowBytes: receiptRowBytes, StatementRows: -1},
+		{Table: "mutation_receipts", Filter: "true", RowBytes: receiptRowBytes, StatementRows: 2},
+		{Table: "mutation_receipts", Filter: "true", RowBytes: receiptRowBytes, StatementBytes: "42"},
 	} {
 		if _, err := DeleteWithinBudget(f.ctx, f.pool, &valid, invalid); err == nil {
 			t.Fatalf("delete %+v accepted", invalid)

@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/contracts/control"
 	"github.com/grauwolf32/contractor/internal/contracts/runlabels"
 	"github.com/grauwolf32/contractor/internal/helpers/clone"
 )
@@ -19,9 +18,9 @@ import (
 // method returns; reserveAll rechecks every selected edge under the Registry
 // mutex, so the snapshot itself grants no capacity.
 func (r *InMemoryRegistry) PlacementCandidates() []AgentSnapshot {
-	monotonicNow := r.monotonicNow()
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	monotonicNow := r.monotonicNow()
 	result := make([]AgentSnapshot, 0, len(r.agents))
 	for _, entry := range r.agents {
 		r.expireEntry(entry, monotonicNow)
@@ -40,12 +39,12 @@ func (r *InMemoryRegistry) PlacementCandidates() []AgentSnapshot {
 }
 
 // liveCandidates returns detached snapshots of every slot that placement
-// could use once its current allocation, if any, is released. Only a model
-// Stage hold reads them (CTL-R155); they grant no capacity.
+// could use once its current allocation, if any, is released. Configuration
+// rejection checks and model Stage holds read them; they grant no capacity.
 func (r *InMemoryRegistry) liveCandidates() []AgentSnapshot {
-	monotonicNow := r.monotonicNow()
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	monotonicNow := r.monotonicNow()
 	result := make([]AgentSnapshot, 0, len(r.agents))
 	for _, entry := range r.agents {
 		r.expireEntry(entry, monotonicNow)
@@ -72,9 +71,9 @@ func (r *InMemoryRegistry) holdForModelStage(request ReservationRequest, edges [
 	if err := validateCandidateEdges(bindings, edges); err != nil {
 		return err
 	}
-	monotonicNow := r.monotonicNow()
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	monotonicNow := r.monotonicNow()
 	live := make([]*agentEntry, 0, len(r.agents))
 	for _, entry := range r.agents {
 		r.expireEntry(entry, monotonicNow)
@@ -150,9 +149,9 @@ func (r *InMemoryRegistry) reserveAll(
 		allocationIDs[index] = allocationID
 	}
 
-	monotonicNow := r.monotonicNow()
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	monotonicNow := r.monotonicNow()
 	if existing, ok := r.stageReservations[request.StageExecutionID]; ok {
 		if existing.fingerprint != fingerprint {
 			return nil, ErrReservationConflict
@@ -221,17 +220,19 @@ func (r *InMemoryRegistry) reserveAll(
 		}
 		grant.ProjectArtifactReads = projectArtifactReadTargets(grant)
 		// normalizeReservationRequest detached these binding fields; the Registry
-		// takes ownership, then cloneReservation detaches the returned value.
+		// takes ownership. Completion capabilities are already immutable in
+		// the Registry. cloneReservation detaches them for every caller.
 		reservation := Reservation{
 			PlacementLabels:        append([]string{}, entry.registration.PlacementLabels...),
 			CompletionContract:     binding.CompletionContract,
-			CompletionCapabilities: control.NormalizeAgentRegistration(entry.registration).Capabilities,
+			CompletionCapabilities: entry.registration.Capabilities,
 			Grant:                  grant, ControlURL: entry.registration.ControlURL, A2AURL: entry.registration.A2AURL,
 			AgentTemplate:             binding.AgentTemplate,
 			WorkerSessionMode:         binding.WorkerSessionMode,
 			ContextManagement:         binding.ContextManagement,
 			ResolvedSkills:            binding.ResolvedSkills,
 			ExecutionConfig:           binding.ExecutionConfig,
+			PreparedDocument:          binding.PreparedDocument,
 			Workspace:                 binding.Workspace,
 			RunMetadataLabels:         runMetadataLabels.Clone(),
 			ProjectID:                 request.ProjectID,
@@ -240,6 +241,7 @@ func (r *InMemoryRegistry) reserveAll(
 			initialLeaseExpiresAt:     entry.confirmedLeaseExpiresAt,
 		}
 		entry.allocationIDs[allocationID] = struct{}{}
+		r.allocationKeys = nil
 		r.allocations[allocationID] = storedReservation{
 			reservation: reservation, phase: AllocationPreparing, writeGate: &sync.RWMutex{},
 		}
@@ -435,5 +437,5 @@ func isPlacementEligible(entry *agentEntry, monotonicNow time.Duration) bool {
 // once its current allocation, if any, is released.
 func isCapacityLive(entry *agentEntry, monotonicNow time.Duration) bool {
 	return !entry.leaseExpired && !entry.superseded && !entry.principalMissing &&
-		entry.blockedByInstanceID == nil && entry.confirmedLeaseDeadline > monotonicNow
+		entry.predecessors == nil && entry.confirmedLeaseDeadline > monotonicNow
 }

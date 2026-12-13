@@ -1,0 +1,78 @@
+schema_version: "1.0"
+id: V564-015
+title: "Measure how prompt reservation affects the last question in repeated document reading"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-014]
+languages: [python]
+goal: >-
+  Distinguish an exhausted token budget from a conservative prompt estimate.
+  Report when a final question was blocked or given a smaller generation limit
+  and how much the resulting missing information can affect the comparison.
+demonstration: >-
+  Replay paired short and long examples with 16,384 tokens per series.
+  Show two estimates at identical prefix spend, the permissible output under
+  each, measured usage where available and a separate unknown outcome when
+  there was no paid answer at the proposed limit.
+context:
+  specification:
+    - docs/spec/evals/format.md#EVF-R137
+    - docs/spec/evals/format.md#EVF-R177
+  design: docs/research/research-cycle-reuse-20261213.md
+  evidence: docs/research/evals-map/evidence/research-cycles-l03.json
+  authority: >-
+    The user requested follow-up tasks on 2026-12-13 for problems and
+    improvements from independent Qwen4 experiments. The offline comparison
+    is an agent proposal. No production policy or live run was selected.
+  observation: >-
+    In L03 R05-long, 4,698 tokens remained before the last original read.
+    The client reserved 4,832 prompt tokens plus at least 96 output tokens
+    and sent no request. In R01-long a reduced cap of 342 was exhausted
+    with 2,996 tokens left afterwards. Neither case proves a different
+    estimate would produce the right answer.
+scope:
+  in:
+    - "Extend the closed reuse analysis with a comparison of the byte allowance and an independently recorded, version-bound prompt token count including the message template."
+  out:
+    - "Changing the production gateway or model, extrapolating counts from past replies, relaxing spending limits, contacting a live model or changing historical series."
+requirements:
+  - id: R1
+    text: "Freeze the same message digest, model revision, chat template, prefix spend, reserve and per-call maximum across both estimates. Reject an unbound count and report an unavailable count as unknown."
+  - id: R2
+    text: "Check the proposed budget before each action. Compare blocked, admitted with a restricted cap and admitted at full cap. Keep the actual outcome separate from hypothetical admission."
+  - id: R3
+    text: "Show cost and score coverage with all assigned facts in the denominator. Without a recorded alternate response report the number of unmeasured opportunities, never additional correct answers or assumed savings."
+failure_outcomes:
+  - operation: Read closed paired examples
+    permanent: Reject invalid accounting or identity drift with the bounded case ID.
+    retryable: No automatic retries or new inference.
+    ambiguous: Leave alternate outcomes unknown without an exact request and receipt.
+    cancelled: Close the input and discard partial output.
+    timeout: Finish within the runner deadline or fail without a result.
+cardinality:
+  - collection: Offline reuse series
+    expected: "12 pairs at two lengths and eight readings"
+    maximum: "64 cases, 64 KiB per record and eight readings each, two estimates per prompt"
+    bound: "Validate record sizes, counts and identities before computing either allowance."
+lifecycle:
+  - entity: Synthetic admission fixture
+    delete: The study owner discards scratch copies after the test.
+    cascade: No model calls, live objects or retained prompts.
+    retention: Keep only a synthetic fixture and a small comparison summary.
+acceptance_criteria:
+  - id: A1
+    given: "Two recorded prompt sizes for one frozen message and a nearly full budget"
+    when: "Both policies compute the next allowed generation"
+    then: "Report admissibility, output limits, available reserve and known usage without overspend."
+  - id: A2
+    given: "A stale template, missing counter, exact budget boundary, absent alternate answer or oversized record"
+    when: "The study is replayed offline"
+    then: "Reject drift or invalid input, distinguish unknown outcomes and never credit an unobserved answer."
+tests:
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_research_context.py'"
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

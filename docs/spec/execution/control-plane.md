@@ -81,29 +81,29 @@ document owns are:
   defined by CTL-R112.
 - **Confirmed control lease.** The liveness lease that advances only through a
   new heartbeat request, acknowledgement and echo round trip.
-- **Observed state.** What a Runtime Agent reports about its slot
-  (`idle`, `allocated`, `draining` or `fenced`), as distinct from the Control
-  Plane's authoritative allocation record.
+- **Observed state.** A process admission state and an allocation list
+  keyed by allocation ID. The Registry owns the authoritative reservations,
+  grants and release acknowledgements (CTL-R172).
 - **Reconciliation.** The Control Plane's handling of a mismatch between
   observed and authoritative allocation state.
-- **Allocation.** The assignment of one resolved Stage Agent binding to one
-  Runtime Agent slot, identified by a globally unique, never reused
-  `allocation_id`.
+- **Allocation.** A Runtime slot assigned to a Worker or the built-in
+  Planner executor (CTL-R174), identified by a globally unique, never
+  reused `allocation_id`.
 - **AllocationSpec.** The complete, Server-generated construction input for one
   allocation.
-- **WorkerHandle.** The immutable value that lets the Workflow Scheduler and
-  Planner address one prepared Worker.
-- **Placement requirement.** The exact runtime, sandbox, tools, adapters and
-  workspace constraints of one resolved Stage Agent binding.
-- **Complete injective matching.** An assignment of every logical binding of a
-  Stage to a distinct eligible Runtime Agent.
+- **WorkerHandle.** The immutable handle used to address a prepared Worker
+  or Runtime Planner executor.
+- **Placement requirement.** The runtime, sandbox, tools, adapters, workspace
+  and location constraints of one Worker or Planner allocation.
+- **Complete injective matching.** An assignment of each required allocation
+  to a distinct compatible slot. Several slots may share a Runtime process.
 - **Write fence.** The fence on an allocation's grant that the Control Plane
   establishes, together with the authoritative terminal phase, before any
   outbound finalize or abort call; a write-fenced allocation never continues
   Worker execution.
-- **Two-phase release.** Release in which the Runtime first confirms cleanup
-  while staying `fenced`, and a later heartbeat `release` action lets it become
-  `idle`.
+- **Two-phase release.** Runtime confirms cleanup while retaining the
+  fenced allocation ID. A heartbeat action then removes that ID and
+  the Server confirms its absence before offering the slot (CTL-R124).
 - **Insufficient compatible capacity.** The temporary placement result
   returned when no complete matching currently exists.
 - **Model Stage hold.** A process-local mark that keeps model-free placement
@@ -114,34 +114,24 @@ document owns are:
 
 ### Runtime Agent registration
 
-A Runtime Agent registration represents one running process. The minimal
-registration describes:
+A Runtime Agent registration represents one running process. Its
+[`AgentRegistration`](../../../api/v1alpha1/runtime.proto) contains:
 
 ```text
-RuntimeAgentRegistration
-  instance_id
-  software_version
-  started_at
-  control endpoint
-  A2A endpoint
-  frozen startup WorkerRuntime, Toolset/tool, SandboxProfile and RuntimeAdapter capabilities
+AgentRegistration
+  api_version, instance_id, software_version, started_at
+  control_url, a2a_url
+  supported_runtimes, supported_toolsets, supported_sandbox_profiles
+  supported_runtime_adapters, capabilities, workspace_capabilities
+  supported_performance_metrics_versions, placement_labels
   allocation_slots      integer 1..4, immutable for this instance_id
   observed_state
-  allocations[]        allocation_id, observed_state
-  apiVersion: contractor/v1alpha1
+  allocations[]         allocation_id, observed_state
 ```
 
-The capabilities are one immutable `CapabilitySnapshot`, built by the Runtime
-Agent's startup probes ([runtime-agent](runtime-agent.md)), with four
-composable dimensions:
-
-```text
-CapabilitySnapshot
-  supported_runtimes: sorted set of exact WorkerRuntime refs
-  supported_toolsets: sorted map of exact Toolset ref -> sorted non-empty tool set
-  supported_sandbox_profiles: sorted set of exact SandboxProfile refs
-  supported_runtime_adapters: sorted set of exact RuntimeAdapter refs
-```
+The Runtime freezes its startup capabilities for the process lifetime.
+The placement checks below distinguish runtime, tools, sandbox, adapters,
+workspace and location (CTL-R71 to CTL-R83).
 
 ### Runtime Agent principal
 
@@ -160,19 +150,21 @@ RuntimeAgentPrincipal
 A request contains:
 
 ```text
-RuntimeAgentHeartbeat
+AgentHeartbeat
+  api_version
   instance_id
-  sequence
-  last_ack_sequence?
+  heartbeat_seq        positive process sequence
+  echoed_ack_seq       zero before the first acknowledgement
   observed_state       idle | allocated | draining | fenced
-  allocations[]        at most 4 unique allocation IDs, each allocated | draining | fenced
+  allocations[]        unique IDs within declared capacity, each allocated | draining | fenced
 ```
 
 Control Plane responds with:
 
 ```text
-RuntimeAgentHeartbeatAck
-  ack_sequence         equal to the accepted request sequence
+HeartbeatResponse
+  api_version
+  ack_seq              equal to the accepted heartbeat_seq
   action               continue | reregister
   allocation_actions[] at most 8 unique allocation IDs, each drain | release
 ```
@@ -183,11 +175,11 @@ sequenceDiagram
     participant C as Control Plane
     R->>C: registration (instance_id, CapabilitySnapshot)
     C-->>R: API version, heartbeat interval, lease duration
-    R->>C: heartbeat (sequence n, last_ack_sequence m)
+    R->>C: heartbeat (heartbeat_seq n, echoed_ack_seq m, allocations)
     Note over C: last_seen advances on every valid authenticated request
-    C-->>R: ack (ack_sequence n, action)
+    C-->>R: ack (ack_seq n, action, allocation_actions)
     Note over R: new ack for a sequence it sent renews the local lease
-    R->>C: heartbeat (sequence n+1, last_ack_sequence n)
+    R->>C: heartbeat (heartbeat_seq n+1, echoed_ack_seq n, allocations)
     Note over C: echo names an ack this entry issued, so the confirmed lease advances
 ```
 
@@ -200,10 +192,10 @@ AllocationSpec
   logical Agent name and resolved Namespace
   complete AgentTemplate + exact ref
   exact resolvedSkills refs and package digests selected by WorkflowRun
-  effective ModelPolicy + exact ref
-  optional independently resolved summarizerModelPolicy + exact ref
-  effective contextManagement branch (none, terminal@1 or compact@1 with
-    its pinned compactor ModelPolicy and instructions; WRK-R184)
+  effective ModelPolicy + exact ref for a model-backed allocation
+  effective Worker contextManagement branch (none, terminal@1 or compact@1)
+  summarizerModelPolicy for terminal@1 or compactorModelPolicy for compact@1
+    as a separate field alongside contextManagement (WRK-R184)
   exact WorkerRuntimeRef
   RuntimeSettings supplied by Control Plane
   exact lease_expires_at, deadline and resource limits
@@ -220,10 +212,12 @@ AllocationSpec
   resolvedRuntimeConfigProvenance    safe refs/revisions/digests only
 ```
 
-An AllocationSpec also carries the Stage's pinned `workerSessionMode`
+A Worker AllocationSpec also carries the Stage's pinned `workerSessionMode`
 ([worker](worker.md)), the sorted `resolvedSkills` list outside the
 digest-bearing AgentTemplate body ([skills](../tools/skills.md)), an optional
 `workspace` value ([workspace](../tools/workspace.md)), an optional
+`preparedDocument` preparation request ([TLS-R21](../tools/toolsets.md)),
+an optional
 Server-pinned completion contract
 ([worker-completion](../audits/worker-completion.md)) and the optional
 `performanceMetrics` field (CTL-R133). Optional `projectId` carries immutable
@@ -233,14 +227,16 @@ and per-span projection are defined by
 
 ### WorkerHandle
 
-A ready handle contains only what the Workflow Scheduler and Planner need to
-address the prepared Worker:
+The Runtime returns these fields for each prepared executor:
 
 - exact AgentTemplate ref;
 - exact WorkerRuntime ref;
 - globally unique `allocation_id`;
 - external Agent Card;
-- lease/deadline information.
+- `leaseExpiresAt` from preparation (CTL-R107).
+
+The Server adds `RuntimeAgentID` to its [in-memory handle](../../../internal/contracts/worker_handle.go)
+for routing and authentication. This field never crosses the wire.
 
 ### Allocation states
 
@@ -248,18 +244,18 @@ The Control Plane's authoritative view of one allocation and its slot:
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Idle: confirmed round trip, both sides agree no allocation exists
+    [*] --> Idle: confirmed lease and free capacity
     Idle --> Reserved: complete matching found, Stage set reserved atomically
     Reserved --> Idle: pinned revisions changed or recomputed settings no longer fit the selected adapter capabilities; unprepared reservation released, placement retried
     Reserved --> Ready: this Runtime Agent reports ready with a compatible Agent Card
     Reserved --> WriteFenced: a batch member failed preparation, batch drained
-    Reserved --> Lost: confirmed control lease expired, or observed fenced or another allocation
+    Reserved --> Lost: lease expired or conflicting state for this reservation
     Ready --> WriteFenced: finalize or abort issued, or another batch member failed preparation
-    Ready --> Lost: confirmed control lease expired, or observed fenced, idle or another allocation
+    Ready --> Lost: lease expired or this active ID is absent or no longer allocated
     WriteFenced --> Lost: abort deadline passed without confirmed shutdown
     WriteFenced --> Released: StageExecution terminal (or Queue Pause exception), private Runtime cleanup acknowledged, route, grant and lease removed
     Lost --> Released: Runtime reconnects, reconciliation reissues abort or drain, cleanup acknowledged
-    Released --> Idle: heartbeat release action confirmed, then confirmed idle heartbeat
+    Released --> Idle: ID absent and release acknowledgement echoed
 ```
 
 Readiness is per allocation; the complete `WorkerHandle` map is returned only
@@ -279,7 +275,7 @@ algorithms, Worker objectives or A2A Task semantics.
 
 **CTL-R3.** Physical placement belongs to Control Plane, not to
 the Workflow Scheduler or a Planner. Control Plane sends the resolved template
-of a Stage binding to one free Runtime Agent, and the allocation identity and
+of a Stage binding to a Runtime Agent with a free slot. The allocation identity and
 scoped access context are generated for that assignment. Ownership of product
 semantics and of the binding's logical name and Namespace is specified in
 [TPL-R66](../configuration/agent-templates.md).
@@ -584,8 +580,8 @@ peer but grants no different Runtime authorization role.
 **CTL-R24.** Each concurrently running logical Runtime Agent must
 use its own certificate/key pair, even on one VM; operators running two agents
 on one VM issue two certificates from the same deployment CA. Two processes
-using the same key are the same principal and cannot concurrently register as
-two slots: a second live `instance_id` is rejected.
+using the same key are the same principal. The Registry rejects a second
+live `instance_id` for that principal, regardless of slot count.
 
 **CTL-R25.** Renewing a certificate with the same public key
 retains the principal. Rotating the key creates a new unlabeled principal;
@@ -702,17 +698,17 @@ configuration.
 clock; no shared wall-clock timestamp is a lease authority.
 
 **CTL-R41.** A Runtime Agent starts a strictly increasing heartbeat
-`sequence` at process start and does not reset it across reconnects. The
-acknowledgement's `ack_sequence` equals the accepted request sequence, and
-`last_ack_sequence` echoes the newest response the Runtime Agent actually
-received.
+`heartbeat_seq` at process start and does not reset it across reconnects.
+The acknowledgement's `ack_seq` equals the accepted sequence.
+`echoed_ack_seq` is required. It starts at zero and then echoes the newest
+acknowledgement received by the process.
 
 **CTL-R42.** Registration `last_seen` advances on every valid
 authenticated heartbeat request and serves observation and routing
 diagnostics.
 
 **CTL-R43.** The confirmed control lease on Control Plane advances
-only when `last_ack_sequence` advances and names an ack that the current
+only when `echoed_ack_seq` advances and names an ack that the current
 in-memory registration entry previously issued. Repeating the same ack never
 extends the lease again, and receiving heartbeat requests alone does not keep
 an allocation live or a slot eligible for placement.
@@ -727,11 +723,14 @@ both sides expire (FAIL-CTL-2).
 **CTL-R45.** An active allocation is live only while the confirmed control
 lease is valid and the observed allocation matches Control Plane's
 authoritative record, subject to the preparation transition of
-CTL-R52. Free capacity is eligible only after the same round trip is confirmed. Every preparing, active, draining or fenced allocation consumes one slot; observed foreign allocations and release confirmations also occupy capacity until reconciled.
+CTL-R52. Free capacity is eligible only after the same round trip is
+confirmed. Each preparing, active, draining or fenced allocation consumes a
+slot. Foreign observations and pending releases also occupy capacity until
+reconciled (CTL-R172).
 
-**CTL-R46.** A heartbeat is only an observation: `idle`,
-`fenced` or a different `allocation_id` can trigger reconciliation but can
-never release, adopt or replace the authoritative allocation.
+**CTL-R46.** A missing ID, an unexpected observation or a process fence
+can trigger reconciliation. An observation alone never releases, adopts or
+replaces an authoritative allocation.
 
 **CTL-R47.** When the confirmed lease expires on Control Plane, it
 excludes the Runtime Agent from placement and irreversibly reports any active
@@ -742,13 +741,16 @@ reconciliation and a new allocation may return the slot to service
 
 **CTL-R48.** The Runtime Agent maintains the symmetric monotonic
 watchdog over the same 60-second lease (LIM-CTL-2); its expiry actions and its
-fenced state are specified in [runtime-agent](runtime-agent.md). While a fenced
-agent keeps reporting an old allocation after a lost release response, Control
-Plane repeats the idempotent `release` action (FAIL-CTL-7).
+fenced state are specified in [runtime-agent](runtime-agent.md). While the agent
+keeps reporting a fenced allocation after a lost heartbeat response, Control
+Plane repeats the addressed `release` action (FAIL-CTL-7).
 
 **CTL-R49.** An allocation-free re-registration after local
 watchdog expiry starts a fresh Control Plane claim deadline, so the Runtime's
-new local deadline cannot outlive Server authority.
+new local deadline cannot outlive Server authority. When the process reports
+`fenced` with no observed allocations and the Registry has neither allocations
+nor pending release acknowledgements, reply `reregister` even if the Server
+lease is still live. Ordinary heartbeat echoes cannot clear a process fence.
 
 **CTL-R50.** After Registry loss, an echoed ack from the
 former Control Plane process is not recognized because the new in-memory entry
@@ -768,18 +770,18 @@ generation.
 allow `continue`.
 
 **CTL-R52.** After reservation and before the private `prepare`
-commits locally, an authoritative allocation may transiently coexist with an
-observed idle slot; this bounded preparation transition receives `continue` and
-is not treated as allocation loss.
+commits locally, the reserved ID may still be absent from `allocations`.
+This is a normal preparation transition even when other allocations are
+already active on the same process.
 
 **CTL-R53.** Observed `draining` is valid only when Control Plane
 has issued finalization or abort for that allocation.
 
 **CTL-R54.** The write fence is a mandatory liveness signal: an
 authoritative allocation whose grant is write-fenced is never allowed to
-continue Worker execution. While Control Plane still owns it, every matching
-`allocated` heartbeat receives `drain`, never `continue`, until the Worker
-reports `draining`/`fenced` or the Runtime process exits. This is the fail-safe
+continue execution. While Control Plane owns the fenced grant, it sends
+a `drain` action for that allocation ID in `allocation_actions`. The process
+action may remain `continue` while the addressed allocation shuts down. This is the fail-safe
 when a private finalize or abort request is lost: a Runtime that did not
 receive the explicit call still stops its Worker through reconciliation, or
 exits if stop cannot be guaranteed (FAIL-CTL-5, FAIL-CTL-6).
@@ -788,9 +790,11 @@ exits if stop cannot be guaranteed (FAIL-CTL-5, FAIL-CTL-6).
 invent a new semantic terminal operation: missing reports remain incomplete
 telemetry, while drain plus idempotent release eventually recovers the slot.
 
-**CTL-R56.** Observed `fenced`, `idle` or another allocation while
-Control Plane still owns an active allocation makes that allocation lost and
-starts or resumes the bounded abort path (FAIL-CTL-8).
+**CTL-R56.** Once activated, an allocation whose ID disappears or whose
+observed phase leaves `allocated` unexpectedly is lost (FAIL-CTL-8).
+A write-fenced grant may report `draining` or `fenced` during cleanup.
+A process fence affects all its active grants. An unrelated ID in the
+same heartbeat does not by itself invalidate a matching grant (CTL-R172).
 
 **CTL-R57.** Registration or a heartbeat that reports an active
 `allocation_id` triggers reconciliation with durable StageExecution state
@@ -802,8 +806,9 @@ allocation receives an idempotent drain/release action.
 **CTL-R58.** Reconnection never adopts a Worker for continued
 Planner execution.
 
-**CTL-R59.** No mismatched process is offered for placement until it
-reports the released state and completes a fresh confirmed round trip.
+**CTL-R59.** Each unresolved allocation occupies capacity until reconciliation
+(CTL-R45, CTL-R172). A fenced process offers no slots. A mismatch confined to
+one allocation leaves healthy neighboring slots eligible under CTL-R73.
 
 **CTL-R60.** A late report may be accepted as incomplete telemetry
 that enriches related telemetry, but lease loss cannot be reversed into
@@ -945,8 +950,8 @@ resolves the pinned default and Run-selected Runtime labels plus that
 candidate's Agent Runtime labels and derives the required adapter set
 ([runtime-config](../configuration/runtime-config.md)).
 
-**CTL-R73.** A Runtime Agent is a candidate only when it is
-`idle`, has a confirmed control lease, is otherwise placement-eligible,
+**CTL-R73.** A Runtime Agent is a candidate only when it has a free slot,
+has a confirmed control lease, is otherwise placement-eligible,
 advertises the exact runtime and sandbox refs, its advertised tool set is a
 superset of every selected tool for each exact Toolset ref, its advertised
 adapter set contains every adapter required after combining that principal's
@@ -1005,9 +1010,9 @@ WorkflowRun metadata keys `cloud` and `local` before capability matching
 matching or RuntimeConfig merge provenance, and a Runtime process does not
 interpret `purpose` or `eval.*` ([runs](runs.md)).
 
-**CTL-R83.** For a multi-Agent Stage, Control Plane must find a
-complete injective matching between logical bindings and eligible allocation slots
-across Runtime Agents before reserving anything. It must not greedily consume a
+**CTL-R83.** Before reserving any capacity, Control Plane must match every
+required Worker and the additional Planner executor when present (CTL-R174)
+to distinct eligible slots across Runtime Agents. It must not greedily consume a
 broadly capable agent when that would hide an existing complete assignment. A
 deterministic maximum bipartite matching or an equivalent complete algorithm
 satisfies this contract; the particular equally valid assignment is not
@@ -1020,8 +1025,27 @@ reserved and the Scheduler's bounded capacity backoff applies until capacity
 appears, the execution deadline expires or cancellation is requested
 ([scheduler](scheduler.md)). It covers both busy compatible agents and an
 environment capability that is not yet represented in the live fleet, and,
-for a model-free Stage, compatible idle Agents held for a waiting model Stage
+for a model-free Stage, compatible slots held for a waiting model Stage
 (CTL-R155).
+
+**CTL-R179.** An explicit deterministic configuration rejection is distinct
+from missing capacity. After the ordinary placement/principal-refresh pass
+cannot place the Stage, Control Plane checks configuration resolution for all
+location- and template-capability-compatible live candidates, including busy
+ones. Model-free work performs this check after its placement pass observes
+a configuration rejection; insufficient idle slots alone remain a capacity
+condition. If a binding has a candidate-local configuration rejection and no live
+candidate with a successfully resolved configuration, it returns a permanent
+configuration rejection rather than insufficient capacity. This includes
+unauthorized main, compactor and summarizer policies, missing selected
+credentials/configuration, and model-free Runtime configuration failures.
+A successfully resolved busy alternative, a candidate missing an adapter,
+absent fleet/location/capabilities and insufficient slots remain capacity
+conditions. No partial reservation is exposed. Before rejecting, any busy
+principal not already refreshed in the attempt is read once; a changed
+principal defers the decision to a fresh attempt. Opaque repository/provider
+errors and cancellation remain their original outcomes, not configuration
+rejections. Scheduler owns the durable result ([SCH-R187](scheduler.md)).
 
 **CTL-R155.** On a Runtime Agent that model and model-free Stages share, a
 model Stage comes first ([SCH-R176](scheduler.md)). A placement request
@@ -1039,16 +1063,18 @@ of any other Stage, and the replay of a reservation that already exists,
 ignore holds. Only a later failed placement of a model Stage extends a hold,
 and nothing ends it early. A hold is advisory, process-local Registry state
 like a reservation: it reaches no database, Runtime or public API, a Server
-restart clears it, and a failure while computing it holds nothing and never
-changes the placement outcome of the Stage that triggered it.
+restart clears it, and a failure in the Registry hold computation itself
+holds nothing and never changes the placement outcome. The preceding
+configuration classification and its repository/provider errors follow
+CTL-R179.
 
 **CTL-R85.** Planner never chooses, observes or changes physical
 placement.
 
 ### Atomic Stage reservation and allocation pinning
 
-**CTL-R86.** Control Plane reserves capacity for the complete
-Stage Worker set as one in-memory operation. Under the single Control Plane
+**CTL-R86.** Control Plane reserves capacity for the complete Stage
+allocation set as one in-memory operation. Under the single Control Plane
 instance's registry lock it either moves enough `idle` slots to `reserved` or
 changes no slot at all; a Stage requiring three Workers therefore never holds
 two slots while waiting for the third, and the Planner never receives a partial
@@ -1096,9 +1122,11 @@ not dropped this way.
 
 **CTL-R162.** A placement attempt is one evaluation of a placement request:
 its first pass; when that pass returns insufficient compatible capacity, one
-re-read of the durable principals of the location-matching idle candidates
+re-read of the durable principals of location-matching candidates with free slots
 and, when any principal changed, one more pass; and, for a model Stage that
-still finds no capacity, the hold computation (CTL-R155). Within one attempt
+still finds no capacity, the configuration classification and hold computation
+(CTL-R179, CTL-R155). A model-free Stage with an observed configuration
+rejection also checks live alternatives before classifying it. Within one attempt
 Control Plane reads each pinned default and Run-label version, each
 Agent-label binding with its version and each LLM or Runtime credential's
 metadata at most once, and resolves each binding for one exact ordered
@@ -1112,19 +1140,21 @@ attempt's reads, so the attempt discards every binding, credential and
 resolution observation before its next pass or hold and keeps only the
 immutable pinned versions. A repository or credential backend error in a
 placement pass or the principal re-read still ends the attempt with that
-error; the model Stage hold keeps its own outcome for such an error
-(CTL-R155). No observation outlives the attempt: the
+error; this includes reads needed to classify busy alternatives (CTL-R179).
+Each principal is re-read at most once in the attempt, including the busy
+principals checked before rejection. The advisory Registry hold has no
+repository reads of its own. No observation outlives the attempt: the
 next attempt, such as the next Scheduler poll of a waiting Stage, reads
 principals, bindings and credentials again, and the pinning transaction
 always re-reads and re-resolves the selected edges under its locks
 (CTL-R88), so a reused observation never becomes a committed allocation.
 
-**CTL-R91.** After reserving the full set, Control Plane creates one
-globally unique `allocation_id` and one complete AllocationSpec per logical
-Stage Agent binding, including that binding's effective ModelPolicy, resolved
-RuntimeSettings, exact label/config provenance, the exact Run-pinned
-`resolvedSkills` manifest and the Stage's pinned `workerSessionMode`, and then
-may initialize those Runtime Agents concurrently.
+**CTL-R91.** Each reserved slot has a globally unique `allocation_id` and
+one AllocationSpec. Each Worker receives its applicable model policies,
+resolved RuntimeSettings, exact label/config provenance, Run-pinned
+`resolvedSkills` manifest and the Stage's pinned `workerSessionMode`.
+The extra Planner executor uses `isolated` and the settings of CTL-R174.
+Preparation may run concurrently under CTL-R143.
 
 **CTL-R92.** Reservation replay identity includes the Worker session mode
 and the complete WorkflowRun metadata-label map. A retry of the same
@@ -1141,7 +1171,7 @@ incompatible Agent Card, including one incompatible with the required A2A
 protocol, Control Plane drains and releases every allocation from that batch,
 including Runtime Agents that became ready (FAIL-CTL-3).
 
-**CTL-R146.** When any required Worker fails preparation, the Workflow
+**CTL-R146.** When any required allocation fails preparation, the Workflow
 Scheduler receives no partial `WorkerHandle` map and no partial Planner
 subagent set.
 
@@ -1151,7 +1181,7 @@ code and cause-specific retryability follow SCH-R184. When the batch is cleared 
 the abort deadline expires, the execution becomes terminal and Workflow policy
 decides whether to create a new attempt (FAIL-CTL-3).
 
-**CTL-R95.** `prepare_stage` is idempotent for `stage_execution_id`. A
+**CTL-R95.** Stage preparation is idempotent for `stage_execution_id`. A
 retry after a lost response observes the same in-memory reservation/preparation
 operation and cannot create a second Worker set. Loss of the Control Plane
 process instead uses the interruption and cleanup recovery path of
@@ -1160,7 +1190,7 @@ CTL-R64 (FAIL-CTL-3).
 ### AllocationSpec
 
 **CTL-R96.** AllocationSpec carries the complete resolved AgentTemplate and
-the effective exact ModelPolicy as specified in
+applicable exact model policies as specified in
 [TPL-R62](../configuration/agent-templates.md); the Runtime's digest checks are
 in [TPL-R63](../configuration/agent-templates.md).
 
@@ -1183,8 +1213,9 @@ WorkflowRun, not Runtime environment capabilities or A2A Agent Card operations;
 the Runtime never resolves an owner UserScope current skill binding
 ([skills](../tools/skills.md)).
 
-**CTL-R101.** Every AllocationSpec carries the Stage's explicit
-immutable Worker session mode ([worker](worker.md)).
+**CTL-R101.** Each Worker AllocationSpec carries the Stage's explicit
+immutable Worker session mode ([worker](worker.md)). The separate
+`planner@1` allocation always carries `isolated` (CTL-R174).
 
 **CTL-R102.** Every allocation receives a globally unique
 `allocation_id` that is never reused. Scheduler-owned retry, configured
@@ -1244,11 +1275,12 @@ Runtime's card shape and the leak cases in
 
 **CTL-R112.** One Runtime Agent process supplies the capacity configured at
 startup with `--allocation-slots`: an integer from 1 through 4, default 4
-(LIM-CTL-4). Each allocation has one in-process Worker instance and its own
+(LIM-CTL-4). Each allocation has one in-process executor and its own
 lifecycle lock. Different Runtime processes may declare different capacities.
 Capacity is part of immutable registration identity; changing it requires a
 restart with a fresh `instance_id`, including a restart at lower capacity under
-the same certificate principal. Ordinary predecessor reconciliation applies.
+the same certificate principal. Every unreleased predecessor of that principal on the same endpoint blocks
+placement, including across successive restarts.
 
 **CTL-R142.** A preparing, active, draining or fenced allocation consumes its
 slot until confirmed cleanup and the existing two-phase release complete.
@@ -1258,8 +1290,10 @@ An unconfirmed producer stop retains the process-fatal fence: all allocations
 in that process lose authority together. Released ownership is removed;
 transient replay and reconciliation state is bounded by live capacity.
 
-**CTL-R143.** A Stage needs one available compatible slot per named Worker
-before the Planner starts. Several slots may belong to one Runtime process.
+**CTL-R143.** A Planner Stage needs one compatible slot per named Worker
+and, for Streamline or Router, one additional slot for the Planner (CTL-R174).
+Several slots may belong to one Runtime process. Direct Server operations
+bypass placement ([SCH-R183](scheduler.md)).
 The complete Stage assignment is reserved atomically; candidate snapshots
 confer no capacity, and the Registry rechecks free slots under its existing
 mutex. Model Stage holds apply to compatible process capacity, including busy
@@ -1369,10 +1403,10 @@ acceptance.
 confirms Toolset teardown and removes the SandboxProfile workspace and secrets,
 but leaves the old allocation identity `fenced`. After its successful response,
 Control Plane removes the allocation's route, grant and lease. A subsequent
-heartbeat `release` action confirms that authoritative edge and lets the
-Runtime Agent clear its retained identity and report and become `idle`. Control
-Plane does not offer the slot until a confirmed heartbeat reports the matching
-idle state (LIFE-CTL-2).
+heartbeat `release` action lets Runtime discard that ID and its report.
+Control Plane offers the slot again only after a heartbeat omits that ID
+and echoes the release acknowledgement or a later issued acknowledgement
+(CTL-R172, LIFE-CTL-2). Other allocations may still be active.
 
 **CTL-R125.** A lost private release response leaves both sides
 retry-safe, while a cleanup failure keeps that allocation slot fenced without
@@ -1460,16 +1494,18 @@ upgraded before Runtimes that advertise it and a rollback is coordinated. There
 is no transparent bidirectional compatibility and no fallback that hides a
 protocol error.
 
-**CTL-R154.** AllocationSpec carries the already pinned main ModelPolicy and,
-when independently selected, the complete `summarizerModelPolicy`. The latter
+**CTL-R154.** A model-backed allocation carries its pinned main ModelPolicy.
+A `tool@1` allocation carries no model policy. When independently selected,
+the Worker AllocationSpec includes the complete `summarizerModelPolicy`. It
 requires a summary-enabled model Worker and a compatible one-shot policy.
 Runtime verifies its digest and uses it only in a private copy of the Worker
 build context; it must not mutate the digest-bearing AgentTemplate. Neither
 Runtime nor Control Plane consults current deployment defaults. Effective
 summary policy participates in credential authorization and Gateway recovery
-route tracking, alongside the main policy. The `compact@1` compactor policy
-pinned in `contextManagement` (WFL-R94) is resolved into the allocation's
-runtime configuration the same way: the selected credential must authorize
+route tracking, alongside the main policy. For `compact@1` the sibling
+`compactorModelPolicy` field carries the pinned model selection separately
+from the behavior and instructions in `contextManagement` (WFL-R94,
+WRK-R184). Resolution follows the same rule: the selected credential must authorize
 its model, and its Gateway route is tracked for recovery. It is mutually
 exclusive with `summarizerModelPolicy`.
 
@@ -1486,57 +1522,29 @@ Skills, workspace, engagement, proxy and adapter material.
 
 ## Interfaces
 
-The Workflow Scheduler drives the Control Plane through this protocol:
+For a Planner Stage, Scheduler uses two Go interfaces in
+[`internal/scheduler/types.go`](../../../internal/scheduler/types.go).
+`Allocator` reserves all required slots and tracks grants, fences and loss.
+`WorkerController` prepares and settles batches under the deadlines of
+[SCH-R63 to SCH-R65](scheduler.md). Server operations bypass both interfaces (SOP-R3).
 
-```python
-class ControlPlane(Protocol):
-    async def prepare_stage(
-        self,
-        bindings: Collection[ResolvedStageAgentBinding],
-        context: StageAllocationContext,
-    ) -> Mapping[AgentName, WorkerHandle]: ...
+1. `ReserveAllContext` matches Worker requirements and, for Streamline or
+   Router, the built-in Planner executor to compatible slots (CTL-R174).
+   A process may host several members of the same batch.
+2. `PrepareAll` constructs one executor per reservation and returns its
+   handle. Scheduler separates the optional `RuntimeExecutor` from the
+   logical `Workers` in the [Planner invocation](../../../internal/planner/types.go).
+3. The Planner coordinates the fixed Worker set. Its Server adapter addresses
+   each prepared executor through the process endpoint and allocation tenant.
+4. Scheduler durably enters `finalizing` with the candidate or `aborting`
+   with a StageTermination. `FinalizeAll` or `AbortAll` gathers reports
+   under the stored deadline.
+5. After terminalization, `ReleaseAll` initiates per-allocation cleanup.
+   The heartbeat exchange confirms reuse of each slot (CTL-R124 to CTL-R126).
+   The Queue Pause exception is specified in CTL-R123.
 
-    async def finalize_stage(
-        self,
-        handles: Collection[WorkerHandle],
-        finalization_id: FinalizationId,
-        deadline: datetime,
-    ) -> Mapping[AgentName, AllocationFinalReport]: ...
-
-    async def abort_stage(
-        self,
-        handles: Collection[WorkerHandle],
-        abort_id: AbortId,
-        deadline: datetime,
-    ) -> Mapping[AgentName, AllocationFinalReport]: ...
-
-    async def release_stage(
-        self,
-        handles: Collection[WorkerHandle],
-        reason: ReleaseReason,
-    ) -> Mapping[AgentName, AllocationReleaseAck]: ...
-```
-
-The end-to-end path of one Stage through the Control Plane:
-
-```text
-Workflow Scheduler selects a ready Stage and resolves its AgentTemplates
-  -> Control Plane resolves pinned default/Run-selected Runtime labels plus candidate Agent Runtime labels
-  -> Control Plane matches every template/adapter requirement against frozen capability snapshots
-  -> Control Plane atomically selects a complete set of free Runtime Agents
-  -> Runtime Agents reserve their slots and accept AllocationSpecs
-  -> each Runtime Agent creates one in-process Worker instance
-  -> each Runtime Agent publishes its allocation-scoped Agent Card
-  -> Control Plane returns ready WorkerHandles
-  -> Workflow Scheduler constructs the selected Planner over fixed WorkerHandles
-  -> Planner WorkerInvoker tools <-> A2A <-> allocated Runtime Agents acting as Workers
-  -> Planner returns candidate StageResult
-  -> Workflow Scheduler durably enters finalizing
-  -> Control Plane asks Runtime Agents to finalize their Worker instances
-  -> Workflow Scheduler accepts terminal StageResult
-  -> Control Plane releases allocation contexts, leases and slots
-```
-
+The native services are defined in
+[`runtime.proto`](../../../api/v1alpha1/runtime.proto) (CTL-R175).
 Private wire schemas under [`api/v1alpha1`](../../../api/v1alpha1/) include
 [`agent-registration.schema.json`](../../../api/v1alpha1/agent-registration.schema.json),
 [`agent-registration-response.schema.json`](../../../api/v1alpha1/agent-registration-response.schema.json),
@@ -1659,8 +1667,8 @@ own the domain policy, private ingress and lifecycle.
 3. Each Runtime has 1..4 independent allocation slots. Preparing and cleanup
    consume capacity, and reuse waits for authoritative release confirmation
    (CTL-R112, CTL-R142).
-4. Runtime Agent owns transport and allocation checks; its current Worker
-   runtime owns every A2A Task under the allocation
+4. Runtime Agent owns transport and allocation checks. Each prepared
+   executor owns the A2A Tasks addressed to its allocation
    ([runtime-agent](runtime-agent.md)).
 5. Allocation identity is not A2A Task identity; one allocation may serve a
    sequence of Tasks (CTL-R104).
@@ -1731,9 +1739,9 @@ own the domain policy, private ingress and lifecycle.
     allocation-correlated Control Plane endpoint; no private request can write
     an arbitrary ADK State key or replace pinned allocation configuration
     (CTL-R129).
-25. Every AllocationSpec carries the Stage's explicit immutable Worker session
-    mode; reservation replay with another mode conflicts rather than replacing
-    an existing allocation (CTL-R101, CTL-R92).
+25. Worker allocations carry the Stage session mode. The Runtime Planner
+    uses `isolated`. Reservation replay with another mode conflicts
+    (CTL-R101, CTL-R92).
 26. Allocation, A2A Task/context, Contractor invocation and ADK session IDs are
     distinct; only the Runtime may create or observe the ADK session identity
     (CTL-R104).
@@ -1883,7 +1891,9 @@ mismatch of one allocation leaves neighbors' grants intact.
 slot counts partition declared capacity. `state` is an aggregate process
 projection, not a statement that every slot has that state. Principal
 availability is `available` while compatible free slots remain even if other
-allocations run. Runtime process metrics keep their `runtime_process` scope;
+allocations run. Until the first confirmed heartbeat round trip, slots are fenced
+for placement even when the process observes idle. A live incarnation takes
+precedence over a retiring one on the principal card. Runtime process metrics keep their `runtime_process` scope;
 overlapping allocation intervals cannot be summed as independent process use.
 
 
@@ -2019,7 +2029,7 @@ schemas cease to be dynamic; changing transport alone is insufficient reason.
 
 
 **CTL-R177.** Allocation bulk traffic uses the named `Artifact.Read`,
-`Artifact.Write` and `Artifact.SubmitFinding` gRPC methods. All three use the
+`Artifact.ReadPrefixBatch`, `Artifact.Write` and `Artifact.SubmitFinding` gRPC methods. All use the
 same actual TLS principal, process and allocation metadata checks as CTL-R176,
 before protobuf decoding. They share the existing four Artifact transfer
 permits, acquired before buffering a request or reading a stored payload, and
@@ -2029,7 +2039,10 @@ bindings.
 
 LIM-CTL-30 bounds chunks, headers and frames. A read sends exactly one typed
 metadata header, then chunks containing exactly `min(256 KiB, remaining)`
-bytes, and ends at its declared size. A write starts with exactly one typed
+bytes, and ends at its declared size. A prefix batch starts with one
+`batch_count` frame (including for zero) followed by exactly that many
+such reads and clean EOF. The count cannot exceed the requested limit.
+A single transfer deadline uses the aggregate payload size. A write starts with exactly one typed
 header, then the same chunk sequence, and must reach clean EOF before payload
 preparation or publication. A zero-byte payload has one header and no chunks.
 Missing/repeated headers, unknown fields, empty/short/extra chunks, invalid

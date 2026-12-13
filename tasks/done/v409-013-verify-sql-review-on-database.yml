@@ -154,7 +154,7 @@ verification:
     statement triggers) was read from a scratch schema migrated to 000039.
   results:
     - >-
-      Task test command (CONTRACTOR_TEST_DATABASE_URL=postgres://ruslan@localhost:5432/contractor_test_x1?sslmode=disable
+      Task test command (CONTRACTOR_TEST_DATABASE_URL=postgres://localhost:5432/contractor_test_x1?sslmode=disable
       go test -tags=integration -count=1 over the 25 listed package trees), run with -json on the
       tree of 5be7e24c (no Go file differs at the implementation commit): exit 0; 30 packages
       passed, 11 have no test files; 3,899 tests passed, 0 failed, 2 skipped, neither a database

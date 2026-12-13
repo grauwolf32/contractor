@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V569-001
+title: Make the unsafe owner-lock fixture independent of process umask
+milestone: podman-allocation-execution
+epic: sandbox
+kind: chore
+priority: P3
+status: in_progress
+depends_on: []
+languages: [python]
+goal: Make the unsafe lock-file permission regression test create its intended mode on every supported host.
+context:
+  authority: User request 2026-12-13 to fix ffuf and the other failing tests on main.
+  review: Local Runtime verification of main edac01b1ac002a2b64fb2a5f48f800115646316d.
+  finding: >-
+    runtime/tests/test_podman_engine.py:549 calls path.touch(mode=0o644), but
+    creation modes are masked by the process umask. Under umask 077 the file
+    remains mode 0600, so ServiceOwnerLock correctly accepts it and the test
+    fails with DID NOT RAISE SandboxContractError. The production mode check
+    at runtime/src/contractor_runtime/sandbox/podman/ownership.py:87-97 is
+    correct; the fixture does not establish its declared unsafe state.
+  siblings: >-
+    The symlink, hardlink and replacement variants establish different unsafe
+    states and do not depend on a permissive umask. No production behavior or
+    other scanner fixtures need to change.
+scope:
+  in:
+    - Set the permission fixture's mode explicitly after creating the file.
+    - Run all unsafe-file variants and the complete Podman engine test module.
+  out:
+    - Production owner-lock rules, Podman lifecycle and scanner behavior.
+acceptance_criteria:
+  - id: A1
+    text: The permissions case creates a mode-0644 lock regardless of umask and ServiceOwnerLock rejects it.
+  - id: A2
+    text: All unsafe-file variants and the complete Podman engine module pass without changing production code.
+  - id: A3
+    text: The complete Runtime gate and lint accept the corrected fixture, with declared platform and opt-in skips reported separately.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error tests/test_podman_engine.py
+    covers: [A1, A2]
+  - command: make test-runtime
+    covers: [A3]
+  - command: make lint
+    covers: [A3]

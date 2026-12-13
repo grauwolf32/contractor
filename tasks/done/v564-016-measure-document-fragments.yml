@@ -1,0 +1,60 @@
+schema_version: "1.0"
+id: V564-016
+title: "Measure when deterministic document fragments or model notes beat original pairs"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V564-014]
+languages: [python]
+goal: >-
+  Report the first lower-cost reading that preserves both strict quality goals
+  for each method on documents held out from L01 through L03.
+context:
+  authority: >-
+    User 2026-12-13 requested a Qwen4 comparison at 16,384 tokens per series
+    through the existing LiteLLM gateway, separate from the demo. This study
+    uses the external simulator. Only the compact evidence and map belong here.
+  review: docs/research/research-cycle-reuse-20261213.md
+  finding: >-
+    L03 did not test deterministic extraction. Its compact note paid off at
+    four readings with surrounding text and seven without, on familiar reports.
+scope:
+  in:
+    - "Freeze new documents, paired questions and labels in the external study. Keep the second source intact. Compare originals, a single note and a question-specific row excerpt with headings."
+    - "Record costs, answers, lost and gained comparisons, missing service and limits at every prefix. Keep the denominator for selection misses, cap failures and abstentions. Preserve the source snapshot outside the release."
+  out:
+    - "Changing the deployed model, demo, product retrieval, budgets, retry rules or existing Eval identities."
+acceptance_criteria:
+  - id: A1
+    text: "Report disjoint document identities, fixed source selection, hidden labels, measured prompt and completion tokens including preparation, one to eight readings and per-arm limits. Recheck all receipts offline."
+  - id: A2
+    text: "Report strict recall above 80% and precision above 93%, first cost crossings with matched service, failure cases and limitations. Add the research map entry, evidence, links and generated outputs."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A2]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
+implementation_commit: 808f11984530e83977918665e20a0fa3dcfac05c
+verification:
+  report: docs/research/research-cycle-fragments-20261213.md
+  measurements: docs/research/evals-map/evidence/research-cycles-l04.json
+  results: >-
+    On 12 source pairs from 7 held-out reports at two lengths, deterministic
+    fragments first met the targets at lower spend than originals on step 1.
+    They passed the matched comparison through step 5. Original reads then
+    lost coverage. After 8 questions fragments solved 171 of 192, originals
+    135 and notes 118. Notes missed the joint targets at every pooled prefix.
+  gates: >-
+    All 433 physical calls, 72 Strategy decisions, 192 source coordinates
+    and 72 prefix summaries were checked offline. Strategy Go tests, eight
+    Python adapter tests, the external smoke checks, the task validator, map
+    build check, 21 browser tests, L04 links and external report at three
+    widths passed. No shipped behavior changed.
+  limits: >-
+    Repeated measures and one trajectory per condition on structured reports.
+    At step 8 the numbers of attempted questions differ. The common-prefix
+    comparison is diagnostic and retains truncations.

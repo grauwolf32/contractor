@@ -75,7 +75,7 @@ from contractor_runtime.llm.openai import (
     GatewayModelError,
     OpenAICompatibleGatewayLlm,
 )
-from contractor_runtime.llm.request import completion_request
+from contractor_runtime.llm.request import completion_request, encode_request
 from contractor_runtime.reasoning import REASONING_INPUT_INSTRUCTION
 from contractor_runtime.toolsets.memory.tools import MemoryToolsetFactory
 from contractor_runtime.toolsets.run_artifacts.tools import RunArtifactsToolsetFactory
@@ -110,6 +110,24 @@ class CapturingScriptedLlm(ScriptedLlm):
         self, llm_request: LlmRequest, stream: bool = False
     ) -> AsyncGenerator[LlmResponse]:
         self.payloads.append(completion_request(self.model, llm_request))
+        async for response in super().generate_content_async(llm_request, stream=stream):
+            yield response
+
+
+class FeedbackModel(CapturingScriptedLlm):
+    tool_responses: list[list[dict[str, Any]]] = Field(default_factory=list, exclude=True)
+
+    async def generate_content_async(
+        self, llm_request: LlmRequest, stream: bool = False
+    ) -> AsyncGenerator[LlmResponse]:
+        self.tool_responses.append(
+            [
+                part.function_response.response
+                for content in llm_request.contents
+                for part in content.parts or []
+                if part.function_response is not None
+            ]
+        )
         async for response in super().generate_content_async(llm_request, stream=stream):
             yield response
 
@@ -2469,6 +2487,66 @@ def test_adk_worker_without_a_summarizer_records_no_transcript(
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("limit", ["window", "total", "mandatory"])
+def test_worker_projects_whole_groups_before_terminal_admission(tmp_path: Path, limit: str) -> None:
+    async def scenario() -> None:
+        async def probe(index: int) -> dict[str, int]:
+            return {"observed": index}
+
+        state = WorkerState()
+        responses = []
+        for index in range(6):
+            response = tool_call("probe", {"index": index}, call_id=f"probe-{index}")
+            assert response.content is not None and response.content.parts is not None
+            # The second JSON encoding must charge quotes and backslashes as well.
+            response.content.parts.insert(0, types.Part(text=f"turn-{index}:" + 'я"\\' * 9000))
+            responses.append(response)
+        summary = CapturingScriptedLlm(
+            model="worker-summary-model", responses=[structured_result("Done")]
+        )
+        runtime = await create_runtime(
+            tmp_path,
+            state,
+            {"probe": probe},
+            scripted_model(responses),
+            summary_model=summary,
+            max_tool_calls=6,
+            context_window_tokens=262144,
+            summary_inherits=True,
+            summary_instructions="Итог " * 120,
+            summary_max_total_tokens={"window": None, "total": 110000, "mandatory": 9000}[limit],
+        )
+        try:
+            completion = await runtime.invoke(stage_request())
+            metrics = state.metrics.build_report(report_id="worker-report", duration_ms=1).metrics
+            assert metrics.summarizer is not None
+            if limit == "mandatory":
+                assert completion.failure is not None
+                assert not completion.failure.retryable
+                assert metrics.summarizer.failure_codes == {"input_capacity": 1}
+                assert metrics.summarizer.model_calls == 0
+                assert not summary.payloads
+                return
+            assert completion.result is not None and completion.result.summarized
+            assert metrics.summarizer.model_calls == 1
+            (payload,) = summary.payloads
+            assert len(encode_request(payload)) + 1024 + 8192 <= (
+                262144 if limit == "window" else 110000
+            )
+            document = json.loads(summary.requests[0]["contentText"].split("\n", 1)[1])
+            assert document["transcriptTruncated"] is True
+            groups = document["transcript"]
+            assert len(groups) == (2 if limit == "window" else 1)
+            for index, group in enumerate(groups, start=6 - len(groups)):
+                assert [event["role"] for event in group] == ["model", "user"]
+                assert f"turn-{index}:" in group[0]["parts"][0]["text"]
+                assert str(index) in json.dumps(group[1])
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=2))
+
+    asyncio.run(scenario())
+
+
 def test_adk_worker_summarizer_receives_the_recorded_redacted_transcript(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -2673,8 +2751,10 @@ def test_adk_worker_does_not_guess_missing_usage_for_summarization(tmp_path: Pat
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("completion_tokens", [3, None])
 def test_adk_worker_does_not_trigger_from_inconsistent_provider_usage(
     tmp_path: Path,
+    completion_tokens: int | None,
 ) -> None:
     async def scenario() -> None:
         async def probe() -> dict[str, bool]:
@@ -2683,7 +2763,7 @@ def test_adk_worker_does_not_trigger_from_inconsistent_provider_usage(
         first = tool_call("probe", {}, call_id="inconsistent-usage-probe")
         assert first.usage_metadata is not None
         first.usage_metadata.prompt_token_count = 7168
-        first.usage_metadata.candidates_token_count = 3
+        first.usage_metadata.candidates_token_count = completion_tokens
         first.usage_metadata.total_token_count = 100
         state = WorkerState()
         normal_model = scripted_model([first, terminal_text("Completed normally")])
@@ -2923,7 +3003,8 @@ def test_terminal_summarizer_enforces_its_independent_total_budget(
         normal_model = scripted_model([tool_call("probe", {}, call_id="budget-probe")])
         summary_response = structured_result("Summary beyond its own budget")
         assert summary_response.usage_metadata is not None
-        summary_response.usage_metadata.total_token_count = 11
+        summary_response.usage_metadata.prompt_token_count = 32766
+        summary_response.usage_metadata.total_token_count = 32769
         summary_model = scripted_model([summary_response], model="worker-summary-model")
         runtime = await create_runtime(
             tmp_path,
@@ -2931,7 +3012,7 @@ def test_terminal_summarizer_enforces_its_independent_total_budget(
             {"probe": probe},
             normal_model,
             summary_model=summary_model,
-            summary_max_total_tokens=10,
+            summary_max_total_tokens=32768,
             cumulative_budget=10,
         )
 
@@ -2944,7 +3025,7 @@ def test_terminal_summarizer_enforces_its_independent_total_budget(
         ).metrics.summarizer
         assert summary is not None
         assert summary.model_calls == 1
-        assert summary.total_tokens == 11
+        assert summary.total_tokens == 32769
         assert summary.failure_codes == {"budget_exhausted": 1}
         await runtime.abort(datetime.now(UTC) + timedelta(seconds=1))
 
@@ -3142,10 +3223,97 @@ def test_invocation_ownership_cleans_up_all_execution_outcomes(
         assert not runtime._invocation.lock.locked()
         assert runtime._session_lifecycle.active_session_id is None
         # A failed invocation does not orphan ownership or fence a healthy session.
-        async with runtime._invocation.own():
+        async with runtime._invocation.own("next"):
             assert runtime._invocation.task is asyncio.current_task()
             assert runtime._invocation.budget is not None
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", list(WorkerSessionMode))
+@pytest.mark.parametrize("step", ["checkpoint", "release", "correction"])
+def test_late_cancellation_settles_one_outcome(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: WorkerSessionMode, step: str
+) -> None:
+    from contractor_runtime.worker import state as state_module
+
+    async def scenario() -> None:
+        state = WorkerState()
+        runtime = await create_runtime(
+            tmp_path,
+            state,
+            {},
+            scripted_model([terminal_text("first"), terminal_text("second")]),
+            session_mode=mode,
+        )
+        first = await runtime.invoke(stage_request())
+        assert first.result is not None
+        entered, proceed = asyncio.Event(), asyncio.Event()
+        lifecycle = runtime._session_lifecycle
+        finish = lifecycle.finish_invocation
+        mutate = state_module.to_thread_until_done
+
+        async def hold():
+            entered.set()
+            await proceed.wait()
+
+        async def fail_read(**kwargs):
+            raise RuntimeError("session unavailable")
+
+        async def release():
+            if step == "release":
+                await hold()
+            if step == "correction":
+                with monkeypatch.context() as patch:
+                    patch.setattr(lifecycle.service, "get_session", fail_read)
+                    await finish()
+            else:
+                await finish()
+
+        async def pause_correction(function, *args, **kwargs):
+            if (
+                step == "correction"
+                and kwargs.get("name") == "worker-state-admission"
+                and args[0]["metrics"]["finalOutcome"] == "failed"
+            ):
+                await hold()
+            return await mutate(function, *args, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(lifecycle, "finish_invocation", release)
+            patch.setattr(state_module, "to_thread_until_done", pause_correction)
+            if step == "checkpoint":
+                patch.setattr(runtime._resources, "before_completion", hold)
+            task = asyncio.create_task(runtime.invoke(stage_request()))
+            try:
+                await asyncio.wait_for(entered.wait(), timeout=5)
+                task.cancel()
+                await asyncio.sleep(0)
+                task.cancel()
+                await asyncio.sleep(0)
+                assert runtime._invocation.lock.locked()
+            finally:
+                proceed.set()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+
+        snapshot = await state.snapshot()
+        expected = "failed" if step == "correction" else "cancelled"
+        assert snapshot["currentInvocation"] is None
+        last = snapshot["lastCompletedInvocation"]
+        assert last["invocationId"] != first.invocation_id
+        assert (
+            last["phase"]
+            == snapshot["metrics"]["finalOutcome"]
+            == state.metrics.final_outcome
+            == expected
+        )
+        counters = snapshot["metrics"]["counters"]
+        assert counters["outcomes.succeeded"] == counters[f"outcomes.{expected}"] == 1
+        assert sum(v for k, v in counters.items() if k.startswith("outcomes.")) == 2
+        assert not runtime._invocation.lock.locked()
+        await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
 
     asyncio.run(scenario())
 
@@ -3215,6 +3383,76 @@ def test_cleanup_failure_does_not_mask_cancelled_invocation(
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize(
+    "cause",
+    [
+        "create_failed",
+        "delete_failed",
+        "state_too_large",
+        "tool_history_unavailable",
+        "sync_failed",
+    ],
+)
+def test_session_failure_has_one_consistent_outcome(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cause: str
+) -> None:
+    async def scenario() -> None:
+        state = WorkerState()
+        runtime = await create_runtime(
+            tmp_path,
+            state,
+            {},
+            scripted_model([terminal_text("first"), terminal_text("second")]),
+            session_mode=WorkerSessionMode.ISOLATED,
+        )
+        first = await runtime.invoke(stage_request())
+        assert first.result is not None
+        sessions = runtime._session_lifecycle
+
+        async def service_failure(**kwargs: Any) -> None:
+            raise RuntimeError("session unavailable")
+
+        async def fail_lifecycle(*args: Any) -> None:
+            raise WorkerSessionLifecycleError(cause)
+
+        with monkeypatch.context() as patch:
+            if cause == "create_failed":
+                patch.setattr(sessions.service, "create_session", service_failure)
+            elif cause == "delete_failed":
+                patch.setattr(sessions.service, "delete_session", service_failure)
+            elif cause == "state_too_large":
+                # Even the empty JSON object exceeds this carry budget.
+                patch.setattr(sessions, "_max_carried_state_bytes", 1)
+            elif cause == "sync_failed":
+                patch.setattr(runtime, "_sync_worker_state", fail_lifecycle)
+            else:
+                patch.setattr(sessions, "finish_invocation", fail_lifecycle)
+            completion = await runtime.invoke(stage_request())
+
+        snapshot = await state.snapshot()
+        assert completion.result is None
+        assert completion.failure is not None
+        assert completion.failure.code == "worker_session_lifecycle_failed"
+        assert cause in completion.failure.message
+        assert completion.failure.retryable is (cause == "tool_history_unavailable")
+        assert completion.state_revision == snapshot["stateRevision"]
+        assert snapshot["currentInvocation"] is None
+        last = snapshot["lastCompletedInvocation"]
+        if cause == "create_failed":
+            assert last["invocationId"] == first.invocation_id
+            assert last["phase"] == "succeeded"
+        else:
+            assert last["invocationId"] == completion.invocation_id
+            assert last["phase"] == "failed"
+        assert snapshot["metrics"]["finalOutcome"] == state.metrics.final_outcome == "failed"
+        assert snapshot["metrics"]["counters"]["outcomes.succeeded"] == 1
+        assert snapshot["metrics"]["counters"]["outcomes.failed"] == 1
+        assert not runtime._accepting
+        await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
+
+
 def test_session_cleanup_timeout_is_bounded_and_keeps_invocation_identity(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -3238,7 +3476,11 @@ def test_session_cleanup_timeout_is_bounded_and_keeps_invocation_identity(
         assert completion.result is None
         assert completion.failure is not None
         assert "cleanup_timeout" in completion.failure.message
+        assert not completion.failure.retryable
         snapshot = await state.snapshot()
+        assert snapshot["lastCompletedInvocation"]["phase"] == "failed"
+        assert snapshot["metrics"]["counters"].get("outcomes.succeeded", 0) == 0
+        assert snapshot["metrics"]["counters"]["outcomes.failed"] == 1
         assert completion.invocation_id == snapshot["lastCompletedInvocation"]["invocationId"]
         assert completion.state_revision == snapshot["stateRevision"]
         assert runtime._invocation.task is None
@@ -3963,6 +4205,7 @@ async def create_runtime(
     project_workspace: Any = None,
     summary_model: object | None = None,
     summary_max_total_tokens: int | None = None,
+    summary_inherits: bool = False,
     summary_instructions: str | None = None,
     cumulative_budget: int | None = None,
     include_reasoning: bool = False,
@@ -4011,8 +4254,9 @@ async def create_runtime(
                 digest="sha256:" + "9" * 64,
             ),
             model="worker-summary-model",
-            contextWindowTokens=131_072,
-            maxOutputTokens=2048,
+            contextWindowTokens=1_000_000 if summary_inherits else 131_072,
+            **({"modelSource": context.model_policy} if summary_inherits else {}),
+            maxOutputTokens=8192 if summary_inherits else 2048,
             maxModelCalls=1,
             **(
                 {"maxTotalTokens": summary_max_total_tokens}
@@ -4276,11 +4520,11 @@ class NoArtifactAccessClient:
     def __init__(self) -> None:
         self.calls: list[str] = []
 
-    async def list_artifact_prefix(
-        self, namespace: str, name_prefix: str, *, limit: int
-    ) -> list[ArtifactRef]:
-        del namespace, name_prefix, limit
-        self.calls.append("list_artifact_prefix")
+    async def read_artifact_prefix(
+        self, namespace: str, name_prefix: str, *, limit: int, max_bytes: int
+    ) -> list[ArtifactValue]:
+        del namespace, name_prefix, limit, max_bytes
+        self.calls.append("read_artifact_prefix")
         raise AssertionError("malformed Memory arguments reached ArtifactClient")
 
     async def read_artifact(self, ref: ArtifactRef) -> ArtifactValue:
@@ -4419,3 +4663,30 @@ def worker_policy() -> ResolvedModelPolicy:
         maxTotalTokens=32768,
         temperature=0.1,
     )
+
+
+@pytest.mark.parametrize("eventual_success", [True, False])
+def test_document_finish_requires_checked_output_with_bounded_reminders(
+    tmp_path: Path, eventual_success: bool
+) -> None:
+    async def scenario() -> None:
+        state = WorkerState()
+        tools = await selected_tools(tmp_path, FakeArtifactClient(), state)
+        guard = tools["write_text_artifact"]
+        seen = []
+
+        def ready() -> bool:
+            seen.append(True)
+            return eventual_success and len(seen) == 2
+
+        guard.document_ready = ready
+        model = scripted_model([terminal_text("Finished") for _ in range(4)])
+        runtime = await create_runtime(tmp_path, state, tools, model)
+        result = await runtime.invoke(stage_request())
+        if eventual_success:
+            assert result.result is not None and len(seen) == 2
+        else:
+            assert result.failure is not None and result.failure.code == "worker_result_missing"
+            assert len(seen) == 4
+
+    asyncio.run(scenario())

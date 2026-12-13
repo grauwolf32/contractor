@@ -23,6 +23,10 @@ themes. Widgets never import `src/routes`, including its CSS or lazy modules;
   query state and destinations for task results/coverage gaps. The widget does
   not fetch, poll or choose a check URL. List selection and report queries stay
   in `routes/reports`.
+- `check-outcome/view.tsx` presents the selected check’s progress, pending review,
+  limits and LLM spend for Project Overview, Checks and Reports. A copyable brief
+  uses those same counts. Hosts supply links, current query data and any known
+  report status. The brief does not change retained documents.
 - `llm-cost/card.tsx`: Project/Audit/Run monetary summaries and local breakdown
   controls. `app/llm-cost.tsx` and `app/llm-cost-query.ts` retain query ownership,
   refresh and terminal reconciliation. Amounts and coverage come from the API;

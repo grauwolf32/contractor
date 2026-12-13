@@ -205,7 +205,7 @@
           "-W",
           "error",
           "tests/test_dependency_smoke.py",
-          "--junitxml=/tmp/v418012-gate/smoke.xml"
+          "--junitxml=${TMPDIR}/v418012-gate/smoke.xml"
         ],
         "exit_code": 0,
         "junit": {
@@ -237,7 +237,7 @@
           "tests/test_sensitive_output_tools.py",
           "tests/test_result_finalizer.py",
           "tests/test_worker_summarizer.py",
-          "--junitxml=/tmp/v418012-gate/targeted-runtime.xml"
+          "--junitxml=${TMPDIR}/v418012-gate/targeted-runtime.xml"
         ],
         "exit_code": 0,
         "junit": {

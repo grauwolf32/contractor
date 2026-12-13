@@ -30,7 +30,6 @@ export function MaterialList<P extends MaterialPage>({
   pagesLabel,
   pages,
   children,
-  advancedFilter = false,
   controls,
 }: {
   query: {
@@ -51,42 +50,27 @@ export function MaterialList<P extends MaterialPage>({
     controls: (page: PageContinuation | undefined) => CursorStackControls;
   };
   children: (page: P) => ReactNode;
-  advancedFilter?: boolean;
-  controls?: ReactNode;
+  controls?: (form: ReactNode) => ReactNode;
 }) {
   const filter = useNamespaceFilter({ value: namespace, onApply: onNamespace });
   return (
     <>
-      {controls}
-      <div className="materials-panel-head">
-        {advancedFilter ? (
-          <details
-            className="materials-filter-disclosure"
-            open={namespace !== undefined || undefined}
-          >
-            <summary>
-              Filter by namespace
-              {namespace === undefined ? "" : ` · ${namespace}`}
-            </summary>
-            {filter.form}
-            <p className="ui-caption">
-              Namespaces group stored files. Select an archive namespace to
-              include its historical files.
-            </p>
-          </details>
-        ) : (
-          filter.form
-        )}
-        {namespace === undefined ? null : (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => onNamespace(undefined)}
-          >
-            Show all namespaces
-          </Button>
-        )}
-      </div>
+      {controls ? (
+        controls(filter.form)
+      ) : (
+        <div className="materials-panel-head">
+          {filter.form}
+          {namespace === undefined ? null : (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onNamespace(undefined)}
+            >
+              Show all namespaces
+            </Button>
+          )}
+        </div>
+      )}
       {filter.error}
       <QueryView
         query={query}

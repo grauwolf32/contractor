@@ -8,10 +8,12 @@ import time
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from google.adk.plugins import BasePlugin
 
+from contractor_runtime import threads
 from contractor_runtime.adapters import RuntimeInstrumentation, RuntimeSpan
 from contractor_runtime.adapters.content import capture_span_content
 from contractor_runtime.adapters.genai import usage_attributes
@@ -40,6 +42,12 @@ from contractor_runtime.telemetry.metrics import (
     safe_error_code,
 )
 from contractor_runtime.toolsets.common.execution import WorkerExecutionState
+from contractor_runtime.toolsets.common.operations import (
+    Observation,
+    ObservedResult,
+    OperationSources,
+    freeze_observation,
+)
 from contractor_runtime.worker.observations import (
     WorkspaceObservationReducer,
     WorkspaceObservationSource,
@@ -113,6 +121,8 @@ class _PendingTool:
     span: RuntimeSpan | None
     owner: Any
     ordinal: int
+    operation_id: int
+    started_at: str
     observation_cursor: int | None
     metric_token: Any
     known: bool
@@ -141,6 +151,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
         allowed_tool_names: frozenset[str],
         check_admission: Callable[[], None] | None = None,
         history: ToolHistory | None = None,
+        operation_sources: OperationSources | None = None,
+        allocation_id: str = "",
+        observation_private: tuple[str, ...] = (),
         workspace_observation_source: WorkspaceObservationSource | None = None,
         summarizer_enabled: bool = False,
         response_recovery: bool = False,
@@ -165,6 +178,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self.correction_tool_ids: frozenset[int] | None = None
         self._check_admission = check_admission
         self._history = history
+        self._operations = operation_sources or OperationSources()
+        self._allocation_id = allocation_id
+        self._observation_private = observation_private
         self._workspace_observation_source = workspace_observation_source
         self._summarizer_enabled = summarizer_enabled
         self._response_recovery = response_recovery
@@ -332,6 +348,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
             if budget is not None:
                 budget.before_model_call()
             reducer = self._require_reducer()
+            self._operations.begin_response()
             self._metrics.record_model_call()
             reducer.record_model_call()
             self._pending_models.append(
@@ -674,6 +691,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 invocation_id=invocation_id,
                 name=name,
                 started_ns=time.perf_counter_ns(),
+                started_at=datetime.now(UTC).isoformat(),
                 span=start_isolated_span(
                     self._instrumentation,
                     "contractor.worker.tool",
@@ -681,6 +699,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 ),
                 owner=owner,
                 ordinal=ordinal,
+                operation_id=self._operations.admit(),
                 observation_cursor=cursor if type(cursor) is int and cursor >= 0 else None,
                 metric_token=metric_token,
                 known=known,
@@ -724,7 +743,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         tool_args: dict[str, Any],
         tool_context: Any,
         result: Any,
-    ) -> None:
+    ) -> dict[str, Any] | None:
         del tool
         async with self._lock:
             self._require_sdk_context(tool_context)
@@ -732,11 +751,33 @@ class WorkerInstrumentationPlugin(BasePlugin):
             if pending is None:
                 return
             self._settling_tools.add(id(tool_context))
+        observation = None
         try:
+            if (
+                pending.known
+                and pending.error is None
+                and isinstance(result, ObservedResult)
+                and not _result_is_failure(result)
+            ):
+                observation = await threads.to_thread_until_done(
+                    freeze_observation,
+                    result,
+                    pending.name,
+                    pending.operation_id,
+                    pending.invocation_id,
+                    self._allocation_id,
+                    pending.started_at,
+                    (time.perf_counter_ns() - pending.started_ns) // 1000,
+                    self._observation_private,
+                    name="worker-freeze-observation",
+                )
+            # Feed the exact same public response to ADK and interrupted history.
+            response = dict(result) if isinstance(result, dict) else {"result": result}
+            response["operationId"] = pending.operation_id
             # Large result copies belong to the history owner. Its asynchronous
             # serialization must never hold the plugin's accounting lock.
             if self._history is not None:
-                await self._history.completed(tool_context, result)
+                await self._history.completed(tool_context, response)
         finally:
             async with self._lock:
                 self._settling_tools.discard(id(tool_context))
@@ -761,7 +802,9 @@ class WorkerInstrumentationPlugin(BasePlugin):
                     callback_context=tool_context,
                     tool_args=tool_args,
                     result=result,
+                    observation=observation,
                 )
+        return response
 
     async def on_tool_error_callback(
         self,
@@ -801,6 +844,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 return _safe_tool_response(name, safe_error)
             pending.error = safe_error
             response = _safe_tool_response(pending.name, safe_error)
+            response["operationId"] = pending.operation_id
             self._settling_tools.add(id(tool_context))
         try:
             if self._history is not None:
@@ -979,12 +1023,15 @@ class WorkerInstrumentationPlugin(BasePlugin):
         callback_context: Any | None,
         tool_args: Mapping[str, Any] | None,
         result: Any,
+        observation: Observation | None = None,
         cancelled: bool = False,
     ) -> None:
         failed = self._record_tool_metric_locked(pending, failed=failed, error=error) or failed
         self._require_reducer().record_tool_call(pending.name, failed=failed)
         if self._tool_settled is not None and callback_context is not None:
             self._tool_settled(callback_context, failed)
+        if not failed and observation is not None:
+            self._operations.remember(pending.operation_id, observation)
         if not failed and pending.observation_cursor is not None:
             try:
                 self._observe_artifacts(pending.owner, pending.observation_cursor)
@@ -1062,8 +1109,10 @@ class WorkerInstrumentationPlugin(BasePlugin):
         reducer = self._invocation_metrics
         if active is None or reducer is None:
             return
+        session_state = _session_state(callback_context)
         try:
             snapshot = await self._state.publish_invocation_metrics(
+                return_snapshot=session_state is not None,
                 invocation_id=active,
                 metrics=reducer.snapshot(),
                 workspace=self._workspace_snapshot(),
@@ -1075,7 +1124,8 @@ class WorkerInstrumentationPlugin(BasePlugin):
             # lifecycle publication may recover.
             self._projection_failed = True
             return
-        _install_session_snapshot(callback_context, snapshot)
+        if session_state is not None and snapshot is not None:
+            session_state["contractor"] = snapshot
 
     def _is_active(self, invocation_id: str) -> bool:
         return self._active_invocation_id == invocation_id
@@ -1122,12 +1172,14 @@ def _session_identity(context: Any) -> tuple[Any, ...]:
     return (getattr(session, "app_name", None), getattr(session, "user_id", None), identifier)
 
 
+def _session_state(context: Any | None) -> dict[str, Any] | None:
+    state = getattr(getattr(context, "session", None), "state", None)
+    return state if isinstance(state, dict) else None
+
+
 def _install_session_snapshot(context: Any | None, snapshot: dict[str, Any]) -> None:
-    if context is None:
-        return
-    session = getattr(context, "session", None)
-    state = getattr(session, "state", None)
-    if isinstance(state, dict):
+    state = _session_state(context)
+    if state is not None:
         state["contractor"] = snapshot
 
 

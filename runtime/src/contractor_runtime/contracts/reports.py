@@ -29,7 +29,7 @@ from contractor_runtime.contracts.base import (
     _require_tool_arguments,
 )
 from contractor_runtime.contracts.compaction import WorkerCompactionProgress, WorkerModelPhases
-from contractor_runtime.contracts.llm_cost import LLMCost
+from contractor_runtime.contracts.llm_cost import CostPhase, LLMCost, valid_model_name
 
 # Every integer of RuntimeResources and of ExecutionMetrics, with its tools,
 # workerBudget and summarizer members, lies between 0 and MAX_EXACT_INTEGER
@@ -196,8 +196,14 @@ class RuntimeAdapterMetrics(WireModel):
         return self
 
 
+def logical_model_calls(direct: int | None, summary: WorkerSummarizerMetrics | None) -> int:
+    """Minimum known calls including independent terminal summarization (OBS-R120)."""
+    return min(MAX_EXACT_INTEGER, (direct or 0) + (summary.model_calls if summary else 0))
+
+
 class ExecutionMetrics(WireModel):
     model_phases: WorkerModelPhases | None = None
+    phase_models: dict[CostPhase, str] | None = Field(default=None, min_length=1, max_length=4)
     llm_cost: LLMCost | None = None
     duration_ms: ReportInteger | None = None
     model_calls: ReportInteger | None = None
@@ -207,6 +213,21 @@ class ExecutionMetrics(WireModel):
     tools: dict[str, ToolMetrics]
     worker_budget: WorkerBudgetMetrics | None = None
     summarizer: WorkerSummarizerMetrics | None = None
+
+    @model_validator(mode="after")
+    def validate_cost_coverage(self) -> Self:
+        for phase, model in (self.phase_models or {}).items():
+            if (
+                not valid_model_name(model)
+                or self.model_phases is None
+                or not getattr(self.model_phases, phase).model_calls
+            ):
+                raise ValueError("Selected model must identify an observed phase")
+        if self.llm_cost is not None and self.llm_cost.calls < logical_model_calls(
+            self.model_calls, self.summarizer
+        ):
+            raise ValueError("LLM cost omits logical model calls")
+        return self
 
     @field_validator("tools")
     @classmethod

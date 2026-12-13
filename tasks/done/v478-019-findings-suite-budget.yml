@@ -51,5 +51,5 @@ verification_notes: >-
   run stopped its final case at the 600-second aggregate bound; individual
   harness deadlines and mandatory case verification are unchanged.
   The 21 report-verifier unit tests and task checker passed.
-  Logs: /tmp/v478-019-findings-final.log, /tmp/v478-019-report-tests.log.
+  Logs: ${TMPDIR}/v478-019-findings-final.log, ${TMPDIR}/v478-019-report-tests.log.
   No live model, deployment or production timeout change.

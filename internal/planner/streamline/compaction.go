@@ -27,14 +27,6 @@ const (
 	compactionReserveBytes = 1024
 )
 
-// Compactor admission (PLN-R128): the complete serialized request counts as
-// input tokens, plus a framing reserve and the output reserve.
-const (
-	compactorFramingTokens    = 1024
-	compactorFramingMessages  = 8
-	compactorTokensPerMessage = 128
-)
-
 // Bounded reasons of planner_compaction_failed (FAIL-PLN-10).
 const (
 	compactionReasonEmpty         = "empty"

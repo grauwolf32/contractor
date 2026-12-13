@@ -1,5 +1,6 @@
 """Typed local producer output; persisted identities belong to the Audit owner."""
 
+import json
 from itertools import islice
 from types import MappingProxyType
 
@@ -14,7 +15,15 @@ from contractor_runtime.contracts.audit_documents import decode_audit_document
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.redaction import runtime_secrets
-from contractor_runtime.strict_json import strict_json_loads
+from contractor_runtime.strict_json import (
+    DuplicateJSONKey,
+    NonStandardJSONConstant,
+    strict_json_loads,
+)
+from contractor_runtime.toolsets.audit_results.proposal_context import (
+    ReadHypothesisResultsTool,
+    read_proposal_context,
+)
 from contractor_runtime.toolsets.common.argument_diagnostics import argument_details, json_type
 from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
 from contractor_runtime.toolsets.common.artifact_write import (
@@ -34,6 +43,32 @@ class _ProposalArgumentError(ToolInputError, ToolResultDiagnostic):
             "with string values; work_json is an encoded array. Correct the indicated field."
         )
         self.model_details = argument_details(field, expected_type=expected, actual_type=actual)
+
+
+class _ProposalBindingError(ToolInputError, ToolResultDiagnostic):
+    def __init__(self, field, message):
+        super().__init__(message)
+        self.model_details = argument_details(field)
+
+
+def _decode_proposal_argument(value: str, field: str, kind: str):
+    """Explain a strict rejection without copying supplied text or parser messages."""
+    if len(value.encode()) > 1 << 20:
+        raise ValueError("proposal argument bytes")
+    try:
+        return strict_json_loads(value)
+    except json.JSONDecodeError as error:
+        cause = f"Invalid JSON at line {error.lineno}, column {error.colno}."
+    except DuplicateJSONKey:
+        cause = "Remove duplicate object keys from this argument."
+    except NonStandardJSONConstant:
+        cause = "Replace non-standard JSON constants with valid JSON values."
+    raise _ProposalBindingError(
+        field,
+        f"{field} must encode one complete JSON {kind}. {cause} "
+        "Correct this argument and call submit_hypothesis_proposals again; "
+        "send the corrected arguments directly instead of narrating the repair.",
+    ) from None
 
 
 def _proposal_schema_error(error):
@@ -56,6 +91,23 @@ def _proposal_schema_error(error):
         if tuple(issue.absolute_schema_path)[:2] != ("oneOf", branch):
             continue
         path = tuple(issue.absolute_path)
+        if len(path) == 2 and path[0] == "hypotheses" and issue.validator == "additionalProperties":
+            return _ProposalBindingError(
+                "hypotheses_json[<name>]",
+                "A hypothesis accepts only statement, scope, grounds and optional sources. "
+                "Remove extra properties; place checking instructions in work_json.",
+            )
+        handle_field = None
+        if len(path) == 4 and path[0] == "hypotheses" and path[2] == "sources":
+            handle_field = "hypotheses_json[<name>].sources[<item>]"
+        elif len(path) == 4 and path[0] == "work" and path[2] == "inputs":
+            handle_field = "work_json[<item>].inputs[<slot>]"
+        if handle_field and issue.validator in {"type", "pattern", "not", "maxLength"}:
+            return _ProposalBindingError(
+                handle_field,
+                "Use one exact opaque material handle from the proposal context or your "
+                "selected_materials_json map. Do not supply a path, Artifact object or array.",
+            )
         field = expected = None
         if path == ("hypotheses",):
             field, expected = "hypotheses_json", "object"
@@ -99,6 +151,11 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
     description = """Save proposed hypotheses and optional checks as an ordinary Run output.
 
     Read the configured proposal context and relevant exact materials first.
+    Its remaining_budget is a frozen Server snapshot: tasks already includes this
+    producer, and submitted_runs subtracts all reserved attempts. Fit the entire
+    package into tasks, hypotheses and hypothesis_revisions; never guess counters.
+    Byte and Run capacity are informative, not a reservation or guarantee: the
+    Server rechecks final assembled bytes and current limits at atomic intake.
     hypotheses_json is a JSON-encoded object mapping local names to hypotheses.
     Every hypothesis requires statement and grounds strings and a scope object
     whose values are strings (for example actor, operation and conditions).
@@ -106,6 +163,10 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
     work_json is a JSON-encoded array (use [] when no checks are proposed),
     whose entries contain key/workflow/objective,
     optional hypothesis alias and inputs mapping checking slots to handles.
+    Use a local hypothesis name from hypotheses_json or a pinned program alias.
+    Choose a checking workflow from the context program. Omit system-owned inputs
+    such as task-context: the Server binds them. Override only declared audit-input
+    or task-input slots, with one exact material handle per slot, not a path/object.
     selected_materials_json is a JSON-encoded object mapping optional new handles
     to selected own-Run namespace/name materials,
     such as snapshots selected with the Project Findings reader. Existing context
@@ -129,28 +190,10 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
         selected_materials_json: str = "{}",
     ) -> dict:
         with self._recorded({}) as call:
-            roles_value = await self._client.read_artifact(
-                ArtifactRef(namespace=AUDIT_CONTEXT_NAMESPACE, name="hypothesis-proposals"),
-                max_bytes=8192,
+            roles, target, context, trusted = await read_proposal_context(
+                self._client, self._namespace, self._run_id
             )
-            try:
-                roles = decode_audit_document(
-                    roles_value.data, schema="contractor.audit.proposal-binding.v1"
-                )
-                target = ArtifactRef.model_validate(roles["result"])
-                if (
-                    roles["run_id"] != self._run_id
-                    or target.namespace != self._namespace
-                    or target.revision is not None
-                    or roles["context"]["namespace"] != "inputs"
-                ):
-                    raise ValueError("proposal role")
-            except (ValueError, TypeError, KeyError, ValidationError):
-                raise ToolInputError("Invalid configured proposal role.") from None
             expected_revision = self._versions.base(target.namespace, target.name)
-            context = await self._client.read_artifact(
-                ArtifactRef.model_validate(roles["context"]), max_bytes=8 << 20
-            )
             prior = None
             try:
                 prior = await self._client.read_artifact(target, max_bytes=1 << 20)
@@ -158,9 +201,12 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
                 if error.code != "artifact_not_found":
                     raise
             try:
-                if len(selected_materials_json.encode()) > 1 << 20:
-                    raise ValueError("selection bytes")
-                selected = strict_json_loads(selected_materials_json)
+                selected = await threads.to_thread_until_done(
+                    lambda: _decode_proposal_argument(
+                        selected_materials_json, "selected_materials_json", "object"
+                    ),
+                    name="audit-proposal-selection-argument",
+                )
                 if not isinstance(selected, dict) or len(selected) > 32:
                     raise ValueError("selection shape")
                 selected = {
@@ -175,12 +221,6 @@ class SubmitHypothesisProposalsTool(ArtifactTool):
                     selected = previous | selected
                 if len(selected) > 32:
                     raise ValueError("selection bound")
-                trusted = await threads.to_thread_until_done(
-                    lambda: decode_audit_document(
-                        context.data, schema="contractor.audit.proposal-context.v1"
-                    ),
-                    name="audit-proposal-context",
-                )
                 known_inputs = {jcs.canonicalize(m["ref"]) for m in trusted["materials"].values()}
                 metadata = {}
                 for handle, value in selected.items():
@@ -263,8 +303,11 @@ def assemble_proposals(
     if len(hypotheses_json.encode()) + len(work_json.encode()) > 1 << 20:
         raise ValueError("proposal bytes")
     trusted = decode_audit_document(context, schema="contractor.audit.proposal-context.v1")
-    seeds, work = strict_json_loads(hypotheses_json), strict_json_loads(work_json)
-    selected = strict_json_loads(selected_materials_json)
+    seeds = _decode_proposal_argument(hypotheses_json, "hypotheses_json", "object")
+    work = _decode_proposal_argument(work_json, "work_json", "array")
+    selected = _decode_proposal_argument(
+        selected_materials_json, "selected_materials_json", "object"
+    )
     value = {"schema": "contractor.audit.proposals.v1", "hypotheses": seeds, "work": work}
     if selected:
         value["selected_materials"] = selected
@@ -273,6 +316,22 @@ def assemble_proposals(
         proposed = decode_audit_document(data, schema="contractor.audit.proposals.v1")
     except ValidationError as error:
         raise _proposal_schema_error(error) from None
+    remaining = trusted["remaining_budget"]
+    if len(work) > remaining["tasks"]:
+        raise _ProposalBindingError(
+            "work_json",
+            f"The frozen Audit snapshot permits at most {remaining['tasks']} new Tasks. "
+            "Reduce this entire package before saving; do not split it into repeated calls. "
+            "Saving a correction replaces this Run output and does not reserve capacity.",
+        )
+    hypothesis_capacity = min(remaining["hypotheses"], remaining["hypothesis_revisions"])
+    if len(seeds) > hypothesis_capacity:
+        raise _ProposalBindingError(
+            "hypotheses_json",
+            f"The frozen Audit snapshot permits at most {hypothesis_capacity} new hypotheses. "
+            "Reduce hypotheses and their associated checks together, or save an empty "
+            "decision. The Server rechecks current capacity at atomic intake.",
+        )
     materials = dict(trusted["materials"])
     original_by_local = {
         jcs.canonicalize(m["ref"]): trusted["input_sources"][key] for key, m in materials.items()
@@ -289,7 +348,11 @@ def assemble_proposals(
         raise ValueError("cumulative material limit")
     for seed in seeds.values():
         if any(handle not in materials for handle in seed.get("sources", [])):
-            raise ValueError("unknown grounds")
+            raise _ProposalBindingError(
+                "hypotheses_json[<name>].sources",
+                "Copy exact material handles from the proposal context or your "
+                "selected_materials_json map; every source must be selected.",
+            )
     program = trusted["program"]
     if (
         len(data) > 1 << 20
@@ -299,26 +362,53 @@ def assemble_proposals(
     ):
         raise ValueError("proposal bounds or alias collision")
     aliases = set(seeds) | set(program["hypotheses"])
-    keys = set()
+    keys, contents = set(), set()
     for item in proposed["work"]:
         if item["key"] in keys:
             raise ValueError("duplicate work key")
         keys.add(item["key"])
-        binding = program["workflows"][item["workflow"]]
+        binding = program["workflows"].get(item["workflow"])
+        if binding is None:
+            raise _ProposalBindingError(
+                "work_json[<item>].workflow",
+                "Use an exact workflow alias declared in the context program.",
+            )
         if "proposals" in binding["outputs"]:
-            raise ValueError("producer response cannot call another producer")
+            raise _ProposalBindingError(
+                "work_json[<item>].workflow",
+                "Proposed work cannot call a hypothesis producer. Choose a checking or "
+                "supporting workflow from the context program.",
+            )
         if "hypothesis" in item and (
             item["hypothesis"] not in aliases
             or "result" not in binding["outputs"]
             or not any(source["source"] == "task-context" for source in binding["inputs"].values())
         ):
-            raise ValueError("checking binding")
+            raise _ProposalBindingError(
+                "work_json[<item>].hypothesis",
+                "Use a local hypothesis name from hypotheses_json or a pinned program "
+                "alias, with a workflow declaring result output and task-context input.",
+            )
         for slot, handle in item.get("inputs", {}).items():
-            if binding["inputs"][slot]["source"] not in {"audit-input", "task-input"}:
-                raise ValueError("system input")
+            mapping = binding["inputs"].get(slot)
+            if mapping is None:
+                raise _ProposalBindingError(
+                    "work_json[<item>].inputs[<slot>]",
+                    "Use only input slots declared by the selected workflow "
+                    "in the context program.",
+                )
+            if mapping["source"] not in {"audit-input", "task-input"}:
+                raise _ProposalBindingError(
+                    "work_json[<item>].inputs[<slot>]",
+                    "Remove this system-owned input override. The Server binds task-context "
+                    "and other system inputs; override only audit-input or task-input slots.",
+                )
             if handle not in materials:
-                raise ValueError("foreign material")
-            mapping = binding["inputs"][slot]
+                raise _ProposalBindingError(
+                    "work_json[<item>].inputs[<slot>]",
+                    "Copy an exact material handle from the proposal context or your "
+                    "selected_materials_json map; this input must be selected.",
+                )
             if mapping["source"] == "audit-input":
                 media = materials[handle]["media_type"]
                 allowed = program["inputs"][mapping["name"]]["media_types"]
@@ -327,13 +417,30 @@ def assemble_proposals(
                     and "*/*" not in allowed
                     and media.split("/")[0] + "/*" not in allowed
                 ):
-                    raise ValueError("incompatible material")
+                    raise _ProposalBindingError(
+                        "work_json[<item>].inputs[<slot>]",
+                        "Select a material whose media type is allowed by this audit input "
+                        "in the context program.",
+                    )
+        hypothesis = item.get("hypothesis")
+        assertion = ["local", seeds[hypothesis]] if hypothesis in seeds else hypothesis
+        content = jcs.canonicalize(
+            [item["workflow"], item["objective"], item.get("inputs", {}), assertion]
+        )
+        if content in contents:
+            raise _ProposalBindingError(
+                "work_json[<item>]",
+                "Remove identical work from this batch. Renaming a work key or local "
+                "hypothesis does not create a new check; retain distinct conditions explicitly.",
+            )
+        contents.add(content)
     return data
 
 
 class AuditProposalsToolsetFactory:
     ref = "audit-proposals@1"
-    exported_tools = frozenset({"submit_hypothesis_proposals"})
+    restore_qualification = False
+    exported_tools = frozenset({"submit_hypothesis_proposals", "read_hypothesis_results"})
     infrastructure_channels = MappingProxyType({})
 
     def __init__(self, client_factory):
@@ -346,13 +453,33 @@ class AuditProposalsToolsetFactory:
         self, *, selected, allocation_id, namespace, runtime_settings, resources, **kwargs
     ):
         require_selected_tools(selected, self.exported_tools)
+        classes = {
+            "submit_hypothesis_proposals": SubmitHypothesisProposalsTool,
+            "read_hypothesis_results": ReadHypothesisResultsTool,
+        }
         return {
-            "submit_hypothesis_proposals": SubmitHypothesisProposalsTool(
+            name: classes[name](
                 self._client_factory(allocation_id, runtime_settings),
                 resources.metrics,
                 runtime_secrets(runtime_settings),
                 namespace,
                 kwargs["run_id"],
                 resources.selected_versions,
+                **(
+                    {
+                        "cursors": resources.artifact_cursors,
+                        "restore_qualification": self.restore_qualification,
+                    }
+                    if name == "read_hypothesis_results"
+                    else {}
+                ),
             )
+            for name in selected
         }
+
+
+class QualifiedProposalsToolsetFactory(AuditProposalsToolsetFactory):
+    """Pinned presentation variant with identical tools and access."""
+
+    ref = "audit-proposals@2"
+    restore_qualification = True

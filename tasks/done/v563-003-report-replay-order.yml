@@ -1,0 +1,57 @@
+schema_version: '1.0'
+id: V563-003
+title: Order cost contributions by the original receipt
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: defect
+introduced_by: V458-002
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+- markdown
+goal: Preserve the latest effective contribution across A B A redelivery and equal timestamps on PostgreSQL.
+context:
+  authority: User request 2026-12-13 to implement all eight findings of the third Server and Runtime review in
+    one pass.
+  review: Review of d9a54f84e, item 3
+  finding: internal/telemetry/repository.go:158,261 uses redelivery time. internal/contracts/reporting/llm_cost_totals.go:184
+    breaks ties differently from Stage metrics.
+  siblings: Exercise allocation and Planner receipts, complete precedence and diagnostic expiry without extra
+    tables or unbounded history.
+scope:
+  in:
+  - Preserve the latest effective contribution across A B A redelivery and equal timestamps on PostgreSQL.
+  - Exercise allocation and Planner receipts, complete precedence and diagnostic expiry without extra tables or
+    unbounded history.
+  out:
+  - Public API, deployment, live model calls and unrelated work.
+acceptance_criteria:
+- id: A1
+  text: Preserve the latest effective contribution across A B A redelivery and equal timestamps on PostgreSQL.
+- id: A2
+  text: Exercise allocation and Planner receipts, complete precedence and diagnostic expiry without extra tables
+    or unbounded history.
+- id: A3
+  text: Exercise the original failing or redundant path on production code and compare the result after the change.
+tests:
+- command: go test -count=1 ./internal/telemetry ./internal/runservice ./internal/contracts/reporting ./internal/runstore
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: be9d2d983b7231290e6757293fd40fb91c164ead
+verification:
+  decision: Use the original PostgreSQL receipt and bytewise ID order. A retained terminal observation ignores
+    different incomplete deliveries because expired diagnostic receipts cannot order them. Allow late complete
+    reports and unfilled slots. Revisit if an independent durable revision becomes available.
+  regression: Worker and Planner retained USD 0.02 and two calls after A, B and replay A. On tied receipts the
+    lower ID wins. Five PostgreSQL repetitions of concurrent tie and replay, expiry and late completion passed
+    for each role. Implementation began in 94d520660. The concurrent regression also passed with the Go race detector.
+  checks: All listed commands passed, including make lint. Database checks used disposable PostgreSQL 17.

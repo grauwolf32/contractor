@@ -31,6 +31,7 @@ export function ArtifactPreviewPanel({
   ...props
 }: {
   archiveScope?: ArtifactArchiveScope | undefined;
+  result?: boolean | undefined;
   metadata: ArtifactMetadata;
   loadPreview: (signal?: AbortSignal) => Promise<string>;
   loadOnMountKey?: readonly unknown[] | undefined;
@@ -59,6 +60,7 @@ export function ArtifactPreviewPanel({
 }
 
 function TextArtifactPreviewPanel({
+  result,
   metadata,
   loadPreview,
   loadOnMountKey,
@@ -66,6 +68,7 @@ function TextArtifactPreviewPanel({
   titleAs: Title,
   compact = false,
 }: {
+  result?: boolean | undefined;
   metadata: ArtifactMetadata;
   loadPreview: (signal?: AbortSignal) => Promise<string>;
   loadOnMountKey?: readonly unknown[] | undefined;
@@ -165,6 +168,7 @@ function TextArtifactPreviewPanel({
       {data === undefined ? null : (
         <LoadedArtifactPreview
           key={metadata.artifact.revision}
+          result={result}
           mediaType={metadata.mediaType}
           source={data}
         />

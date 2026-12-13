@@ -237,6 +237,7 @@ function busyServer(): InboxServer {
           "finding_sqli",
           "Order search builds raw SQL",
           20,
+          { severity_suggestion: "medium" },
         ),
       ],
     },
@@ -519,6 +520,186 @@ const FIRST_DECIDED =
   "Decision recorded on “Any user can read any report”: Not an issue.";
 
 describe("Inbox", () => {
+  it("keeps the review age band and order when opening and leaving a scoped reader", async () => {
+    const state = busyServer();
+    const day = 24 * 60;
+    state.findings = {
+      audit_trace: [
+        finding("project_shop", "finding_old", "Old", 7 * day, {
+          severity_suggestion: "low",
+        }),
+        finding("project_shop", "finding_week", "Last week", 7 * day - 1),
+        finding("project_shop", "finding_day", "Yesterday", day),
+        finding("project_shop", "finding_new", "Recent", day - 1),
+      ],
+    };
+    const user = userEvent.setup();
+    const { router } = renderApplication("/", { server: inboxServer(state) });
+    const pane = within(await findDetail());
+    await pane.findByRole("heading", { name: "Last week" });
+    expect(router.state.location.search).toBe("");
+    await user.selectOptions(
+      screen.getAllByRole("combobox", { name: "Review order" })[0]!,
+      "oldest",
+    );
+    await pane.findByRole("heading", { name: "Old" });
+    await user.click(pane.getByRole("button", { name: /1–6 days/ }));
+    await pane.findByRole("heading", { name: "Needs review · 2" });
+    await user.click(pane.getByRole("button", { name: /Yesterday/ }));
+    await waitFor(() =>
+      expect(router.state.location.search).toContain("finding_day"),
+    );
+    expect(new URLSearchParams(router.state.location.search).get("age")).toBe(
+      "1–6 days",
+    );
+    await user.click(pane.getByRole("link", { name: "Needs review" }));
+    await pane.findByRole("heading", { name: "Needs review · 2" });
+    expect(router.state.location.search).toContain("order=oldest");
+    expect(pane.queryByText("Recent")).toBeNull();
+    expect(pane.queryByText("Old")).toBeNull();
+  });
+
+  it("keeps a running check with gaps in both applicable sections of its project", async () => {
+    const state = busyServer();
+    const user = userEvent.setup();
+    renderApplication("/?project=project_shop", { server: inboxServer(state) });
+    const pane = within(await findDetail());
+    await pane.findByText("2 tasks with gaps");
+    expect(
+      pane.queryByText(/crapi-identity/, { selector: "small" }),
+    ).toBeNull();
+    await user.click(pane.getByRole("button", { name: /need attention/ }));
+    await pane.findByRole("heading", { name: "Blocked · 2" });
+    expect(pane.getByText("2 tasks with gaps")).toBeVisible();
+    await user.click(pane.getByRole("button", { name: "Today" }));
+    await user.click(
+      await pane.findByRole("button", { name: /Checks in progress/ }),
+    );
+    await pane.findByRole("heading", { name: "Running · 1" });
+    expect(pane.getByText("1/5")).toBeVisible();
+  });
+
+  it("checks manual recovery before cutting to five rows", async () => {
+    const state = emptyServer();
+    for (let i = 0; i < 6; i++) {
+      const run = summaryOf("run_wait_" + i, "triage@3", "waiting", i + 1);
+      state.runs.push(run);
+      state.statuses[run.runId] = statusOf(run, {
+        recovery: {
+          code: "model_unavailable",
+          since: ago(10),
+          automaticUntil: ago(i === 5 ? 1 : -5),
+          requiresRetry: i === 5,
+        },
+      });
+    }
+    const gate = deferred<void>();
+    state.delay = (url) =>
+      url.pathname.endsWith("/run_wait_5") ? gate.promise : undefined;
+    const { router } = renderApplication("/", { server: inboxServer(state) });
+    try {
+      await screen.findByText(
+        "Nothing needs a decision. New possible issues land here.",
+      );
+      expect(screen.queryByText("Nothing needs you right now.")).toBeNull();
+      expect(screen.getByText("Checking what needs you…")).toBeVisible();
+    } finally {
+      gate.resolve();
+    }
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: "Open Run" }));
+    await waitFor(() =>
+      expect(router.state.location.search).toContain("item=run:run_wait_5"),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Retry model connection" }),
+    ).toBeVisible();
+    expect(screen.queryByText(/Nothing is stuck/)).toBeNull();
+  });
+
+  it("keeps a failed waiting status out of the clear state", async () => {
+    const state = emptyServer();
+    state.runs = [summaryOf("run_unread", "triage@3", "waiting", 3)];
+    renderApplication("/", { server: inboxServer(state) });
+    const unblock = within(await findSection("Unblock"));
+    expect(
+      await unblock.findByText(/Some of this could not be loaded/),
+    ).toBeVisible();
+    expect(unblock.queryByText(/Nothing is stuck/)).toBeNull();
+  });
+
+  it("shows links even if page one has no recent completions or waiting Runs", async () => {
+    const state = emptyServer();
+    state.override = (url) => {
+      if (url.pathname !== "/v1/runs") return undefined;
+      const kind = url.searchParams.get("state");
+      const runState =
+        kind === "failed" || kind === "succeeded" ? kind : "running";
+      return json(
+        page(
+          Array.from({ length: 50 }, (_, i) =>
+            summaryOf(
+              "run_" + runState + i,
+              "triage@3",
+              runState,
+              7 * 24 * 60 + 10 + i,
+            ),
+          ),
+          "more",
+        ),
+      );
+    };
+    renderApplication("/", { server: inboxServer(state) });
+    for (const name of [
+      "See all active Runs",
+      "See all failed Runs",
+      "See all finished Runs",
+    ]) {
+      expect(await screen.findByRole("link", { name })).toBeVisible();
+    }
+    expect(
+      screen.queryByText(/Nothing is stuck|Nothing finished in the last/),
+    ).toBeNull();
+    expect(screen.queryByText("Your Inbox is clear")).toBeNull();
+  });
+
+  it("reads just the first report window and never classifies unread checks", async () => {
+    const state = busyServer();
+    const recent = Array.from({ length: 120 }, (_, i) =>
+      audit("project_shop", "recent_" + i, "completed", {
+        finishedAt: ago(i + 1),
+      }),
+    );
+    state.audits = { project_shop: recent };
+    state.runs = [];
+    state.reports = Object.fromEntries(
+      recent.map((a) => [a.auditId, build.report(a.auditId, "ready")]),
+    );
+    const server = inboxServer(state);
+    const queryClient = createApplicationQueryClient();
+    renderApplication("/", { server, queryClient });
+    const ready = within(await findSection("Ready"));
+    expect(
+      await ready.findByRole("link", { name: "See all reports" }),
+    ).toHaveAttribute("href", "/reports");
+    await waitFor(() => {
+      const statuses = queryClient.getQueriesData({
+        queryKey: ["cross-project", "report"],
+      });
+      expect(
+        statuses.filter(([, status]) => status !== undefined),
+      ).toHaveLength(20);
+    });
+    expect(
+      server.requests.filter((r) =>
+        new URL(r.url).pathname.endsWith("/report"),
+      ),
+    ).toHaveLength(20);
+    expect(ready.queryByText(/more finished checks/)).toBeNull();
+    expect(ready.getAllByRole("link")).toHaveLength(7);
+  });
+
   it("opens a loaded decision while reports wait and reuses availability on Reports", async () => {
     const state = busyServer();
     const gate = deferred<void>();
@@ -528,6 +709,9 @@ describe("Inbox", () => {
     const queryClient = createApplicationQueryClient();
     const { router } = renderApplication("/", { server, queryClient });
     try {
+      await userEvent
+        .setup()
+        .click(await screen.findByRole("button", { name: "Review issue" }));
       await waitFor(() =>
         expect(router.state.location.search).toContain("item=issue:"),
       );
@@ -584,6 +768,9 @@ describe("Inbox", () => {
     const view = renderApplication("/", { server: inboxServer(server) });
     expect(await screen.findByText("At least 1 needs you.")).toBeVisible();
     expect(screen.queryByText("Nothing needs you right now.")).toBeNull();
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: "Review issue" }));
     await waitFor(() =>
       expect(view.router.state.location.search).toContain(
         "item=issue:project_shop:finding_partial",
@@ -593,6 +780,25 @@ describe("Inbox", () => {
       await screen.findByRole("heading", { name: one.title }),
     ).toBeVisible();
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
+  });
+
+  it("jumps between queue headings without changing the selected item", async () => {
+    const user = userEvent.setup();
+    const { router } = renderApplication("/", {
+      server: inboxServer(busyServer()),
+    });
+    await findSection("Decide");
+    const nav = await screen.findByRole("navigation", {
+      name: "Inbox sections",
+    });
+    const location = router.state.location;
+    for (const title of ["Ready", "Unblock", "Running", "Decide"]) {
+      await user.click(
+        within(nav).getByRole("button", { name: `Jump to ${title}` }),
+      );
+      expect(within(await findSection(title)).getByText(title)).toHaveFocus();
+      expect(router.state.location).toEqual(location);
+    }
   });
 
   it("says plainly when a section is empty", async () => {
@@ -714,6 +920,7 @@ describe("Inbox", () => {
       name: "Any user can read any report",
     });
 
+    await user.keyboard("j");
     await waitFor(() =>
       expect(router.state.location.search).toBe(
         "?item=issue:project_shop:finding_idor",

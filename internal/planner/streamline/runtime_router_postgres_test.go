@@ -54,7 +54,7 @@ func TestPostgresRuntimeRouterDispatchHistoryAndReplay(t *testing.T) {
 		tool := func(name string, args any) map[string]any {
 			t.Helper()
 			op("before_model", map[string]any{"retainedBytes": 0})
-			op("after_model", map[string]any{"inputTokens": 1, "outputTokens": 1, "cachedTokens": 0, "calls": []string{name}})
+			op("after_model", map[string]any{"usage": map[string]any{"inputTokens": 1, "outputTokens": 1, "cachedTokens": 0, "totalTokens": 2}, "calls": []string{name}})
 			reply := op(name, args)
 			var out map[string]any
 			if err := json.Unmarshal(reply.Result, &out); err != nil {
@@ -86,7 +86,7 @@ func TestPostgresRuntimeRouterDispatchHistoryAndReplay(t *testing.T) {
 			t.Fatal("wrong Worker history", review)
 		}
 		op("before_compactor", map[string]any{"retainedBytes": 0, "inputBytes": 1000, "messages": 2})
-		op("after_compactor", map[string]any{"inputTokens": 1, "outputTokens": 1, "cachedTokens": 0, "text": `{"summary":"Both subtasks completed."}`, "finishReason": "stop", "toolCalls": 0, "sourceBytes": 1000})
+		op("after_compactor", map[string]any{"usage": map[string]any{"inputTokens": 1, "outputTokens": 1, "cachedTokens": 0, "totalTokens": 2}, "text": `{"summary":"Both subtasks completed."}`, "finishReason": "stop", "toolCalls": 0, "sourceBytes": 1000})
 		op("checkpoint", map[string]any{"generation": 1, "retainedBytes": 0})
 		stale := tool(readContextHistoryToolName, map[string]any{"worker_name": "builder", "cursor": cursor})
 		data, _ = json.Marshal(stale)

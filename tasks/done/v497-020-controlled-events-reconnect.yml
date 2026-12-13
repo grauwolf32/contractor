@@ -42,4 +42,4 @@ verification:
     2656 cases with one declared expected failure; 296 mocked browser cases
     across 38 specs and lint pass. Existing timeouts, assertions, strict report
     selection and production code are unchanged.
-  report: /private/tmp/contractor-v497-acceptance-iwfrkf3x/logs/controlled-reconnect-full.log
+  report: ${TMPDIR}/contractor-v497-acceptance-iwfrkf3x/logs/controlled-reconnect-full.log

@@ -1,11 +1,13 @@
+import { useState, type ReactNode } from "react";
 import type { ArtifactMetadata } from "../../api/artifacts";
 import { Icon } from "../../app/icon";
 import { Button, EmptyState } from "../../ui";
+import { type MaterialCategory } from "./material-library-filter";
 import {
-  materialCategory,
-  type MaterialCategory,
-} from "./material-library-filter";
-import { MATERIAL_KIND_LABELS, materialKindOf } from "./kinds";
+  MATERIAL_KIND_LABELS,
+  MATERIAL_KIND_ORDER,
+  materialKindOf,
+} from "./kinds";
 
 /** Counts and search explicitly describe the loaded page, never unseen material. */
 export function MaterialLibraryFilters({
@@ -13,18 +15,31 @@ export function MaterialLibraryFilters({
   category,
   search,
   partial,
+  namespace,
+  namespaceForm,
+  onNamespace,
+  sort,
+  onSort,
   onCategory,
   onSearch,
 }: {
   items: readonly ArtifactMetadata[];
   category: MaterialCategory;
+  namespace: string | undefined;
+  namespaceForm: ReactNode;
+  onNamespace: (value: string | undefined) => void;
+  sort: string;
+  onSort: (value: string) => void;
   search: string;
   partial: boolean;
   onCategory: (value: MaterialCategory) => void;
   onSearch: (value: string) => void;
 }) {
-  const primary = ["all", "source", "api", "engagement", "docs"] as const;
-  const more = ["architecture", "diffs", "other"] as const;
+  const [open, setOpen] = useState(false);
+  const namespaces = Array.from(
+    new Set(items.map((item) => item.artifact.namespace)),
+  ).sort();
+  const categories: MaterialCategory[] = ["all", ...MATERIAL_KIND_ORDER];
   const count = (kind: MaterialCategory) =>
     kind === "all"
       ? items.length
@@ -43,40 +58,70 @@ export function MaterialLibraryFilters({
           onChange={(event) => onSearch(event.target.value)}
         />
       </label>
+      <button
+        type="button"
+        className="materials-filter-disclosure"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        <Icon name="projects" size={14} />
+        <span>{namespace ?? "All namespaces"}</span>
+        <Icon name="chevron-down" size={13} />
+      </button>
+
+      <label className="materials-sort">
+        <Icon name="sort" size={14} />
+        <select
+          aria-label="Sort materials"
+          value={sort}
+          onChange={(event) => onSort(event.target.value)}
+        >
+          <option value="recent">Newest first</option>
+          <option value="name">Name A–Z</option>
+          <option value="size">Largest first</option>
+        </select>
+      </label>
+      {open && (
+        <div className="materials-ns-picker">
+          {namespace && (
+            <Button size="sm" onClick={() => onNamespace(undefined)}>
+              Show all namespaces
+            </Button>
+          )}
+          {namespaces
+            .filter((n) => n !== namespace)
+            .map((n) => (
+              <button type="button" key={n} onClick={() => onNamespace(n)}>
+                {n}
+              </button>
+            ))}
+          {namespaceForm}
+          <small>Enter any namespace to include historical files.</small>
+        </div>
+      )}
       <div
         className="materials-category-chips"
         role="group"
         aria-label="Material category"
       >
-        {primary.map((kind) => (
-          <Button
-            key={kind}
-            variant="ghost"
-            size="xs"
-            aria-pressed={category === kind}
-            onClick={() => onCategory(kind)}
-          >
-            {kind === "all"
-              ? "All"
-              : kind === "api"
-                ? "API specs"
-                : MATERIAL_KIND_LABELS[kind]}
-            <span className="materials-category-count">{count(kind)}</span>
-          </Button>
-        ))}
-        <select
-          aria-label="More material categories"
-          className="ui-control"
-          value={more.some((kind) => kind === category) ? category : ""}
-          onChange={(event) => onCategory(materialCategory(event.target.value))}
-        >
-          <option value="">More</option>
-          {more.map((kind) => (
-            <option key={kind} value={kind}>
-              {MATERIAL_KIND_LABELS[kind]} · {count(kind)}
-            </option>
+        {categories
+          .filter((k) => k === "all" || k === category || count(k) > 0)
+          .map((kind) => (
+            <Button
+              key={kind}
+              variant="ghost"
+              size="xs"
+              aria-pressed={category === kind}
+              onClick={() => onCategory(kind)}
+            >
+              {kind === "all"
+                ? "All"
+                : kind === "api"
+                  ? "API specs"
+                  : MATERIAL_KIND_LABELS[kind]}
+              <span className="materials-category-count">{count(kind)}</span>
+            </Button>
           ))}
-        </select>
       </div>
     </div>
   );

@@ -85,6 +85,7 @@ from contractor_runtime.toolsets.common.http_observations import (
     HTTPObservationSink,
     notify_http_observations,
 )
+from contractor_runtime.toolsets.common.operations import CapturedRequest, ObservedResult
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.http.arguments import request_containers
 from contractor_runtime.toolsets.http.cookies import (
@@ -1245,7 +1246,23 @@ class HTTPRequestTool(_HTTPTool):
                     "retries": result["retries"],
                 }
             )
-            return notices.attach(result)
+            return ObservedResult(
+                notices.attach(result),
+                CapturedRequest(request_id=result["request_id"]),
+                toolset=HTTPToolsetFactory.ref,
+                arguments=safe_arguments,
+                output={
+                    k: result[k]
+                    for k in (
+                        "request_id",
+                        "status",
+                        "body_kind",
+                        "content_length",
+                        "redirects",
+                        "retries",
+                    )
+                },
+            )
 
 
 class HTTPReadBodyTool(_HTTPTool):

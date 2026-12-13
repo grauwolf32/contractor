@@ -132,14 +132,10 @@ flowchart LR
 
 ### Snapshot entries
 
-The Operations snapshot describes Runtime Agent process entries and current
-allocations. Each allocation keeps its authoritative state (owned by the
-Control Plane) and the Runtime's observation side by side: for example an
-authoritative `reserved` allocation can carry an idle observation, and an
-allocation whose Runtime is observed `allocated` reports `observedPhase`
-`prepared`. Slot states are `idle`, `reserved`, `busy`, `draining` and
-`fenced`, using the reconciliation vocabulary of
-[Control plane](../execution/control-plane.md).
+The Operations snapshot lists Runtime processes and individual allocations.
+A process can be `busy` and still have available slots. Use the capacity
+counters for placement headroom and the allocation IDs to compare Control
+Plane ownership with Runtime observations ([CTL-R173](../execution/control-plane.md)).
 
 ### Scheduler settings
 
@@ -345,15 +341,16 @@ hot reload.
 **OPS-R21.** For the live deployment, Operations shows at least:
 
 - Runtime Agent instance ID, software version, observed state, last accepted
-  heartbeat, confirmed lease horizon and current allocation ID;
+  heartbeat, confirmed lease horizon, observed allocations, authoritative
+  allocation IDs and allocation IDs pending release acknowledgement;
 - the Runtime Agent's frozen positive capability snapshot: exact runtime and
   SandboxProfile refs, each exact Toolset ref and its available tool names, and
   exact RuntimeAdapter refs;
 - the certificate-derived Runtime Agent principal and its authoritative durable
   label set;
-- `idle`, `reserved`, `busy`, `draining` and `fenced` slot state, using the
-  authoritative and observed reconciliation vocabulary of
-  [Control plane](../execution/control-plane.md);
+- aggregate process `state` and the partition of `allocationSlots` into
+  `availableSlots`, `reservedSlots`, `busySlots`, `drainingSlots` and
+  `fencedSlots` ([CTL-R173](../execution/control-plane.md));
 - allocation ID, WorkflowRun, StageExecution, logical Worker binding,
   AgentTemplate, effective ModelPolicy and LLMGatewayConfig refs;
 - allocation prepare, finalize, abort and release state and a bounded failure
@@ -425,11 +422,19 @@ stream's content, cursor, retention and resynchronisation rules are defined in
 corresponding first accepted or confirmed heartbeat; the snapshot does not
 manufacture either timestamp from registration time.
 
-**OPS-R29.** Observed and authoritative fields remain
-separate. A reserved allocation with an idle observation is `reserved`.
+**OPS-R29.** Observed and authoritative fields remain separate. For
+example, after reservation on a healthy process and before the Runtime
+reports that ID, the allocation has `authoritativePhase: preparing` and
+`observedPhase: absent`. The slot counts as reserved.
+
+The aggregate `state` gives precedence to a process fence, then to `busy`
+for an owned allocation observed as `allocated`, then to `draining` for
+pending release, reconciliation or an observed draining process. Otherwise
+it is `reserved` while the process has owned allocations and `idle` when
+it has none.
 
 **OPS-R30.** An observed `allocated` entry proves that its
-Worker role was prepared but does not prove that an A2A call is currently
+executor was prepared but does not prove that an A2A call is currently
 executing, so allocation `observedPhase` reports `prepared`, not a guessed
 `busy`. The derived slot may still be `busy`, because the allocation
 exclusively owns that allocation slot within the Runtime.
@@ -697,7 +702,9 @@ are [LIM-CAT-6](../platform/limits.md), [LIM-CAT-10](../platform/limits.md) and
 [LIM-CAT-11](../platform/limits.md).
 
 **OPS-R224.** PostgreSQL owns one current default model plus optional Planner,
-Worker, summarizer and Audit completion overrides. Startup initializes an absent
+Worker, summarizer and Audit completion overrides. An omitted summarizer override
+uses each Worker’s own selected model; compactors similarly follow their owning
+Worker/Planner (TPL-R121). Startup initializes an absent
 row from `model-selection.json` once; restarting with changed bootstrap selection
 must not replace saved operator choices. Every selected effective role must have
 a deployed compatible policy. Unknown or incompatible saved selection rejects
@@ -848,7 +855,9 @@ observations; an absent baseline is unknown.
 **OPS-R89.** Rates and durations use monotonic elapsed time; display and
 history use UTC timestamps.
 
-**OPS-R90.** Skipped ticks are not replayed in a catch-up burst.
+**OPS-R90.** Skipped ticks are not replayed in a catch-up burst. Database
+coverage and the next size check use the scheduled minute of the cycle,
+independent of query duration. Rates use actual elapsed time.
 
 **OPS-R91.** Every sample group carries its own `observedAt`, last
 attempt and result, coverage and bounded status (`ok`, `partial`,
@@ -929,7 +938,11 @@ stack profiles.
 
 **OPS-R112.** CPU utilization is
 `delta(user + system CPU seconds) / monotonic elapsed seconds`, displayed in
-used CPU cores. It is not host load or a percentage of a container CPU limit.
+used CPU cores. Sample the counters together with the monotonic endpoint.
+Process coverage reports this measured duration even when UTC timestamps
+are aligned to scheduled ticks. Minute CPU sums the same durations, allowing
+the scheduling tolerance at both endpoints. UTC window membership and
+HTTP coverage are unaffected.
 
 **OPS-R113.** Pool readings come from the application's existing
 `pgxpool.Stat()` in memory: acquired, idle, total and max connections,
@@ -1159,7 +1172,9 @@ coverage.
 not counted repeatedly as new measurements.
 
 **OPS-R160.** Minute boundaries, partial windows and missing
-samples must have deterministic, tested behaviour.
+samples must have deterministic, tested behaviour. A gauge observed exactly
+at a minute boundary closes that minute even after a gap. It serves only
+as a baseline for the next minute.
 
 **OPS-R161.** Restart, writer loss and disabled periods produce gaps. Fine
 history is volatile; minute history survives restart (LIFE-OPS-7).
@@ -1658,7 +1673,7 @@ go tool pprof 'http://127.0.0.1:6060/debug/pprof/profile?seconds=30'
   commands and audit contracts.
 - Manual force-release, force-run or force-cancel Operations actions. The other
   concurrency non-goals (quotas, queue positions, automatic scaling,
-  concurrent StageExecutions within one Run, multi-slot Runtime Agents) are
+  concurrent StageExecutions within one Run) are
   listed in [Scheduler](../execution/scheduler.md).
 - A current-utilization gauge derived from allocation count or from the number
   of durable `running` records, because neither equals active Scheduler

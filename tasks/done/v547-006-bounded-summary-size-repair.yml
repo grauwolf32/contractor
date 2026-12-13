@@ -1,0 +1,65 @@
+schema_version: '1.0'
+id: V547-006
+title: Bound Worker summary size recovery with a24KiB ceiling and one same-model repair
+milestone: hub-audit-defects-2026-10
+epic: planner-worker
+kind: feature
+priority: P1
+status: completed
+depends_on: []
+languages: [python, go, json, markdown]
+goal: A Worker can recover once from an oversized summary within explicit call/token/deadline bounds and continue through one trusted checkpoint.
+demonstration: >-
+  Through the real ADK Worker and ordinary Audit collector, submit a scripted
+  oversized JSON summary followed by a bounded same-model repair. Observe one
+  committed checkpoint, both charged calls, preserved partial conclusions and
+  continuation of the original invocation. Cancellation or exhausted budgets
+  instead leave no marker and no duplicate effects.
+context:
+  authority: User decision2026-12-11 selects24KiB accepted summary ceiling and one additional compression attempt, on the same model. Keep the current live series unchanged; repeat after it settles with concurrency1.
+  proposal: docs/proposals/0065-bounded-compaction-summary-repair.md
+  specification:
+  - docs/spec/execution/worker.md#WRK-R186
+  - docs/spec/execution/worker.md#WRK-R189
+  - docs/spec/execution/planners.md#PLN-R128
+  - docs/spec/configuration/agent-templates.md#TPL-R118
+  - docs/spec/platform/limits.md
+  - docs/spec/platform/failure-model.md
+  review: docs/research/long-source-cycle-continuation6-20261211/interim-2137.json
+  finding: runtime/src/contractor_runtime/worker/compaction.py:47,467 rejects summaries above16KiB after one call. This matches the old contract; this task intentionally extends behavior rather than relabeling historical runs as bugs. Four completed Audits are compaction-censored; no claim that size repair alone proves long-cycle quality.
+  siblings: Worker ordinary/Audit compaction and per-policy call/token gates; Go catalog/resolved/runtime/allocation readers; Python allocation readers; Planner shared compactor policy validation retains one call and16KiB. Output-limit, ineffective, secret redaction, cancellation, marker reconciliation and budgets retain owners.
+  boundary: Runtime owns shape/size and repair admission; ModelPolicy maxModelCalls2 opts into a second one-shot call, max1 retains one call. Same plan/redacted input, no rejected-text feedback, up to one committed marker. Compactor maxTotalTokens covers both calls; invocation cumulative budget and original deadline fence each call.
+scope:
+  in:
+  - Worker summary hard ceiling24KiB, first target12KiB and repair target8KiB; no deterministic text clipping.
+  - At most one extra call only for a valid nonblank oversized summary and only under maxModelCalls2; secret/invalid/output-limit/provider errors never gain repair.
+  - Exact Go/Python policy parity, shared fixtures, Worker versus Planner boundary validation and normative contracts.
+  - Production ADK tests for success, exhaustion, UTF-8, unsafe output, token budgets, cancellation and repeated checkpoints; current demo untouched.
+  out:
+  - Current series deployment/restart or model/prompt/profile changes, enlarging Planner summary, generic semantic retries, changing ineffective behavior, guaranteeing late-horizon quality.
+acceptance_criteria:
+- id: A1
+  text: ASCII and multibyte summary sizes are measured in UTF-8,24KiB accepted iff smaller than replaced evidence; limit+1 can recover once on policy2 with the same plan/model and no partial marker or repeated effects.
+- id: A2
+  text: Policy1 sends one call. Policy2 sends at most two, only for size; invalid/unsafe/output-limited/provider replies and repeated oversize fail without third call. Both call usages count once and aggregate compactor token budget is enforced before commit.
+- id: A3
+  text: Deadline/cancellation/budget wins before repair or commit; one confirmed marker alone renews call windows. Repeated checkpoints and Audit partial conclusions survive unchanged.
+- id: A4
+  text: Every policy consumer validates the same1-or2 Worker rule; Planner remains1 and16KiB. Shared fixtures and full touched-package/Runtime/lint suites pass; regressions fail on old behavior. No live deployment changes the running series.
+tests:
+- command: make test-runtime
+  covers: [A1, A2, A3, A4]
+- command: go test ./internal/contracts/... ./internal/config/... ./internal/runtimeconfig/... ./internal/planner/...
+  covers: [A4]
+- command: make test-wire-cross-language
+  covers: [A4]
+- command: make lint
+  covers: [A1, A2, A3, A4]
+
+execution:
+  evidence: tasks/evidence/v547-006-summary-repair-20261211.json
+  status: >-
+    All criteria verified: full Runtime7331passed/151declared skips;650compaction cases;519focused cases/0skips; full touched Go with disposable PostgreSQL; wire452fixtures/509Go/329Python roots and1875Python cases (1optional disk-heavy skip) with GOFLAGS=-p=1; lint239script tests/4skips and4Runtime layer contracts. Database dropped and absence verified. No deployment or new live model calls.
+  release_gate: Current native experiment-fd0f3b810a6b64d2be38503cb4f834c7 remains frozen on prior immutable release. V547-007 owns only the later gated deployment/repeat.
+
+implementation_commit: 21a56c69da54f8fea2734efe840dd4c797905c13

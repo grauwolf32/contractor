@@ -1,3 +1,4 @@
+import { DIGEST } from "../../api/contract";
 import { isRecord } from "../../api/json-guards";
 
 export interface ScanReportWidget {
@@ -52,6 +53,20 @@ const widgets = new Map<string, ScanReportWidget>([
     },
   ],
 ]);
-export function scanReportWidget(tool: string) {
-  return widgets.get(tool);
+
+export function readScanReport(report: unknown) {
+  if (
+    !isRecord(report) ||
+    report.schemaVersion !== 1 ||
+    typeof report.tool !== "string" ||
+    typeof report.inputDigest !== "string" ||
+    !DIGEST.test(report.inputDigest) ||
+    !isRecord(report.inputArtifacts) ||
+    !isRecord(report.observation)
+  ) {
+    return null;
+  }
+  const widget = widgets.get(report.tool);
+  if (widget === undefined) return null;
+  return { tool: report.tool, observation: report.observation, widget };
 }

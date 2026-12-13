@@ -161,7 +161,7 @@ sequenceDiagram
   participant M as In-memory configuration set
   C->>S: publish manifest (Idempotency-Key)
   S->>S: acquire the single configuration-publication lock
-  S->>S: normalize; validate the union of operator, managed and candidate manifests
+  S->>S: normalize and validate the union of operator, managed and candidate manifests
   S->>F: write canonical YAML to a same-directory temporary file, flush
   S->>F: hard-link the stable name (never replaces an entry), remove the temporary name, flush the parent directory
   S->>M: atomically swap the configuration snapshot
@@ -220,9 +220,10 @@ Stage selects a Planner the registry does not contain is invalid on read. The
 Server composes exactly one PlannerFactory for each descriptor and does not
 start when a descriptor has no factory or a factory has no descriptor. Code
 that applies a rule to one Planner names it through the registry's Planner
-selectors, never through a string literal. The Studio applies the same
-single-Agent and result-source facts, and `api/testdata/planner-fact-cases.json`
-holds both sides to the registry.
+selectors, never through a string literal. The Server applies the single-Agent
+and result-source facts for both draft checks and publication.
+`api/testdata/planner-fact-cases.json` holds the resolver to the registry.
+Studio checks selector syntax locally under [UI-R259](../ui/ui.md).
 
 ### Manifest files
 
@@ -472,9 +473,11 @@ pin resolved policies under [TPL-R79](agent-templates.md); an opaque route does
 not prove a provider weights revision ([EVM-R61](../evals/managed-evals.md)).
 
 **CAT-R81.** Model compilation accepts at most 32 profiles (LIM-CAT-6), reads
-at most 64 KiB per source (LIM-CAT-7), and supports exactly four roles: Planner,
-Worker, summarizer and Audit completion Worker. It generates up to four compatible model-specific
-policies per profile and six shared outputs, at most 134 files of at most 1 MiB
+at most 64 KiB per source (LIM-CAT-7), and generates policies for Planner,
+Worker, summarizer, Audit completion Worker and compactor. The first four roles
+participate in deployment selection; compactor selection belongs to execution
+configuration. It generates up to five compatible model-specific
+policies per profile and seven shared outputs, at most 167 files of at most 1 MiB
 each (LIM-CAT-8); cleanup examines at most 256 generated policy files to recover
 an interrupted generation (LIM-CAT-9). Unknown fields, duplicate keys, YAML
 indirection, invalid capabilities/budgets, unsafe endpoints, missing selections
@@ -486,6 +489,12 @@ atomic; check mode detects an interrupted multi-file write or drift and the
 operator reruns generation before deployment. Generation never contacts a
 provider or changes a running service. The role-policy directory dedicated to
 generation contains no operator-authored files; unexpected files prevent cleanup.
+Upstream API bases require HTTPS, except an explicitly selected `lm_studio/`
+provider may use HTTP with a loopback, RFC1918 or IPv6 ULA literal, `localhost`
+or `host.containers.internal`. Public and arbitrary DNS HTTP endpoints are
+rejected. Both schemes forbid embedded credentials, query and fragment, and
+require a valid nonzero port when present. This is offline profile validation;
+the operator owns network reachability and any local tunnel lifecycle.
 
 **CAT-R82.** Profile IDs use lowercase ASCII letters/digits, dots and hyphens,
 start with a letter or digit and have the [LIM-CAT-10](../platform/limits.md)
@@ -548,6 +557,11 @@ different content. Validation failures leave the previous file untouched;
 a failed filesystem flush may be retried after inspecting the file. The
 command makes no network calls and leaves no background work.
 
+A retained digest reserves an identity without publishing it. Removing a
+shipped manifest leaves separately published copies untouched. If an exact
+Workflow is absent from the effective catalog, Repeat reports
+`workflow_unavailable`. Test fixtures never participate in default discovery.
+
 Run snapshots retain complete resolved Workflows and digest-bearing refs.
 Started Audits retain their pinned closures, and managed Eval rejects changed
 selection digests with `eval_pin_mismatch`. Locking does not change existing
@@ -599,9 +613,12 @@ behavior.
 2. normalizes the document and validates the complete union of operator,
    managed and candidate manifests, including refs, consumer compatibility and
    digests;
-3. writes the canonical YAML durably into the managed kind subtree
+3. commits the normalized request binding in the existing immutable
+   `mutation_receipts` through `KeyedMutation` (PER-R24); a failed or ambiguous
+   commit returns an error before any filesystem mutation;
+4. writes the canonical YAML durably into the managed kind subtree
    (CAT-R55);
-4. atomically swaps the in-memory configuration snapshot.
+5. atomically swaps the in-memory configuration snapshot.
 
 **CAT-R55.** The Server writes the canonical YAML to a new
 same-directory temporary file in the managed kind subtree and flushes it,
@@ -623,17 +640,21 @@ name left by a crash between link and unlink is ignored by that loader
 ([FAIL-CAT-2](../platform/failure-model.md),
 [LIFE-CAT-3](../platform/lifecycle.md)).
 
-**CAT-R59.** Publication requires an `Idempotency-Key`. Retrying an
-identical identity and body returns that published version; the same identity
-with different normalized content conflicts with `409 configuration_conflict`,
-which is not retryable ([FAIL-CAT-2](../platform/failure-model.md)).
+**CAT-R59.** Publication requires an `Idempotency-Key`, bound durably to the
+normalized request across all managed configuration kinds, actors and Server
+restarts. Another identity, kind or body under a bound key is the permanent
+`409 idempotency_conflict`. An identical retry finishes a reserved publication
+or returns that published version. A fresh key replaying the same version is
+also bound durably. The same identity with different normalized content under
+a fresh key conflicts with permanent `409 configuration_conflict`. Validation
+and drift rejection reserve no key ([FAIL-CAT-2](../platform/failure-model.md)).
 
 **CAT-R75.** Before each publication the Server reloads both roots and
 compares the union with its current snapshot. The union may differ only by
 managed versions whose durable link this Server made without swapping its
 snapshot, because a later publication step failed, and by the identical version
 the request retries; the Server adopts those exactly as the startup load would
-(CAT-R58) and binds each recovered publication's `Idempotency-Key`. Any other
+(CAT-R58); its key was already committed before the durable link. Any other
 difference is configuration drift: an edited, added or removed operator-root
 file, or a managed file the Server did not write. Drift fails the publication
 with `409 configuration_drift`, `retryable` false, and publishes nothing
@@ -642,8 +663,16 @@ restart once the roots match the loaded snapshot again; restoring the changed
 files is the recovery for an in-place edit, which CAT-R44 forbids. A restart
 instead loads and validates the roots as they are (CAT-R24).
 
-**CAT-R60.** Loss of the PostgreSQL audit record cannot remove or
-reinterpret the YAML version.
+**CAT-R60.** YAML owns the published configuration and its startup recovery;
+PostgreSQL owns the immutable key-to-request binding, not publication success
+or an audit record. A committed receipt may precede the manifest; cancellation
+or failure after reservation does not release the key. Retrying the identical
+request finishes or replays publication. Receipts are never purged, matching
+managed identity retention, and each lookup reads one key; no process-local
+key dictionary grows with replay keys. This existing receipt mechanism avoids
+a separate publication table and the crash window of recording a key after
+YAML. Revisit this ordering only if publication gains a common transactional
+owner for both the manifest and key (PER-R24).
 
 **CAT-R61.** The client never supplies a filesystem path. The
 Server derives a stable relative path from the validated kind, name and
@@ -816,3 +845,12 @@ persisted closure; the shipped operator lock protects shipped dependencies.
 Offline edits in an unlocked custom root do not gain cross-restart dependency
 reproducibility. Revisit closure packaging when standalone portable packages are
 required. Already created Run snapshots retain their full guarantee.
+
+**CAT-R88.** An Operations user may check one applied draft against a single
+installed snapshot through [API-R114](../api/public-api.md). Validation shares
+the publication decoder, resolver, resolved size checks and canonical round trip.
+It neither reloads the roots nor checks availability of an identity or capacity.
+It takes no receipt or publication lock, makes no inference or credential calls,
+and creates no file, event, version or reservation. Publish always rechecks
+under CAT-R83 through CAT-R87 regardless of any earlier verdict. A check
+answers only for the snapshot captured by that request.

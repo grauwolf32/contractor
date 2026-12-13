@@ -4,7 +4,7 @@ title: Extend RuntimeConfig merge and credential lifecycle for configurable tool
 milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
-priority: P1
+priority: P2
 status: deferred
 deferral:
   date: "2026-10-11"
@@ -28,7 +28,13 @@ goal: >-
   Publish and bind typed toolset settings through existing RuntimeConfig storage
   with deterministic merging and protected write-only MCP credentials.
 context:
-  authority: User requested generic tool configuration using current RuntimeConfig and bindings with one value per ref on a Run.
+  authority: >-
+    User requested generic tool configuration using current RuntimeConfig and bindings with one
+    value per ref on a Run. User request 2026-12-03: keep the MCP series deferred and lower its
+    queue priority. Tracker classification: P2 optional follow-up rather than first-slice hardening.
+    Uncovered product paths and scale/conformance work take precedence. Reactivation still requires
+    an explicitly selected external-MCP caller and review of the historical branch against current
+    contracts; this queue review does not resume or archive the series.
   design: docs/plans/2026-09-19-toolset-runtime-configuration.md
   specification: docs/spec/configuration/runtime-config.md
   reuse: >-

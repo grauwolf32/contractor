@@ -6,6 +6,26 @@ import type { ReactNode } from "react";
  * of their own <svg>; lint rejects new inline SVG icons under src/routes.
  */
 const shapes = {
+  trophy: (
+    <path d="M6 3h12v6a6 6 0 0 1-12 0V3Zm0 2H2v2a5 5 0 0 0 5 5m11-7h4v2a5 5 0 0 1-5 5M12 15v6m-5 0h10" />
+  ),
+  dataset: (
+    <>
+      <ellipse cx="12" cy="5" rx="8" ry="3" />
+      <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0" />
+    </>
+  ),
+  clock: <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2" />,
+  hourglass: <path d="M6 3H18M6 21H18M7 3V7L17 17V21M17 3V7L7 17V21" />,
+  goal: <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 6-7" />,
+  calendar: <path d="M3 5h18v16H3ZM3 10h18M8 3v4m8-4v4" />,
+  bars: <path d="M3 18h18M5 14V9M12 14V4M19 14v-3" />,
+  warning: <path d="M12 3 2 20h20L12 3ZM12 10v4m0 3v.1" />,
+  trend: <path d="M3 18 10 11l4 4 7-9m-6 0h6v6" />,
+  layers: <path d="M12 2 2 7l10 5 10-5ZM2 12l10 5 10-5M2 17l10 5 10-5" />,
+  info: <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 11v5m0-9v.3" />,
+  alert: <path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 8v5m0 3v.1" />,
+  sort: <path d="M8 4v16m-4-4 4 4 4-4M16 20V4m-4 4 4-4 4 4" />,
   workflow: (
     <>
       <rect x="3" y="3" width="6" height="6" rx="1" />
@@ -130,7 +150,15 @@ const shapes = {
     </>
   ),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
+  expand: <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />,
+  eye: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  filter: <path d="M3 5h18M6 12h12m-9 7h6" />,
   plus: <path d="M12 5v14M5 12h14" />,
   user: (
     <>

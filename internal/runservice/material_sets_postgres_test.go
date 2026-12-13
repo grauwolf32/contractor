@@ -22,6 +22,81 @@ import (
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
 
+func TestPostgresMaterialSetsCountMountsPerWorkspace(t *testing.T) {
+	databaseURL := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
+	if databaseURL == "" {
+		t.Skip("CONTRACTOR_TEST_DATABASE_URL is not set")
+	}
+	ctx := t.Context()
+	pool := isolatedRunServicePool(t, ctx, databaseURL)
+	service := artifacts.NewService(artifactpgtest.NewStorage().Repository(pool))
+	owner := artifacts.MaterialAuthority{OwnerID: "material-owner"}
+	user, err := service.User(owner.OwnerID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	members := make([]contracts.MaterialDescriptor, contracts.MaxSelectedMaterials)
+	for i := range members {
+		m := writeExact(t, ctx, user, "reports", fmt.Sprintf("report-%02d", i), "text/plain", []byte("text"))
+		members[i] = contracts.MaterialDescriptor{ScopeKind: "user", ScopeID: owner.OwnerID, Ref: m.Ref, Digest: m.Digest, MediaType: m.MediaType, SizeBytes: m.SizeBytes}
+	}
+	selection := func(name string, items []contracts.MaterialDescriptor) contracts.ArtifactRef {
+		t.Helper()
+		raw, err := json.Marshal(contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: items})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return writeExact(t, ctx, user, "sets", name, "application/json", raw).Ref
+	}
+	first := selection("first", members[:17])
+	shared := selection("shared", members[16:])
+	disjoint := selection("disjoint", members[17:])
+	stage := func(slots ...string) resolved.ResolvedStage {
+		c := resolved.StageContext{Artifacts: map[string]resolved.ContextArtifact{}, Workspace: &resolved.WorkspaceContext{}}
+		for _, slot := range slots {
+			alias := "alias-" + slot
+			c.Artifacts[alias] = resolved.ContextArtifact{Namespace: "inputs", Name: slot}
+			c.Workspace.Sets = append(c.Workspace.Sets, resolved.WorkspaceSource{Artifact: alias, Target: slot})
+		}
+		return resolved.ResolvedStage{Context: c}
+	}
+	together := map[string]resolved.ResolvedStage{"both": stage("left", "right")}
+	separate := map[string]resolved.ResolvedStage{"one": stage("left"), "two": stage("right")}
+	for _, tc := range []struct {
+		name     string
+		stages   map[string]resolved.ResolvedStage
+		second   contracts.ArtifactRef
+		overflow bool
+	}{
+		{"shared-in-one", together, shared, true},
+		{"at-limit", together, disjoint, false},
+		{"shared-across-stages", separate, shared, false},
+		{"optional-absent", together, contracts.ArtifactRef{}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			workflow := resolved.ResolvedWorkflow{Stages: tc.stages, Inputs: map[string]resolved.ArtifactSlot{
+				"left":  {Required: true, MaterialSet: true, MediaTypes: []string{"text/plain"}},
+				"right": {MaterialSet: true, MediaTypes: []string{"text/plain"}},
+			}}
+			inputs := map[string]contracts.ArtifactRef{"left": first}
+			if tc.second.Revision != nil {
+				inputs["right"] = tc.second
+			}
+			budget := &contracts.MaterialBudget{}
+			_, err := checkWorkflowInputs(ctx, service, workflow, inputs, owner, func(string) (artifacts.Scope, error) {
+				return artifacts.UserScope(owner.OwnerID)
+			}, nil, nil, budget)
+			if tc.overflow {
+				if !errors.Is(err, ErrInvalid) || len(budget.Materials()) != 32 {
+					t.Fatalf("33 mounts of 32 sources: %v", err)
+				}
+			} else if err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
 func TestPostgresMaterialSetsUseOrdinaryRunCreationAndAtomicRejection(t *testing.T) {
 	databaseURL := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
 	if databaseURL == "" {

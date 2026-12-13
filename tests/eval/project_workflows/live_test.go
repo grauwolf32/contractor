@@ -6,13 +6,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -23,6 +26,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/auth"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/localpki"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/stageresult"
@@ -264,7 +268,8 @@ func startLiveStack(t *testing.T, settings liveSettings) *liveStack {
 	setupContext, cancelSetup := context.WithTimeout(context.Background(), 2*time.Minute)
 	t.Cleanup(cancelSetup)
 	configRoot := filepath.Join(temporaryRoot, "configs")
-	modelSelections, err := copyLiveConfiguration(t, repositoryRoot, configRoot, settings)
+	source := catalogtest.WithHistory(t, filepath.Join(repositoryRoot, "configs"))
+	modelSelections, err := copyLiveConfiguration(t, source, configRoot, settings)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -679,7 +684,6 @@ func waitForLiveRelease(stack *liveStack, deadline time.Duration) error {
 
 func liveAttemptEvidenceFrom(stack *liveStack, attempts []liveRunAttempt) []liveAttemptEvidence {
 	result := make([]liveAttemptEvidence, 0, len(attempts))
-	repository := telemetry.NewRepository(stack.pool)
 	for _, attempt := range attempts {
 		current := liveAttemptEvidence{
 			Stage: attempt.Stage, Attempt: attempt.Attempt, State: attempt.State,
@@ -704,21 +708,17 @@ func liveAttemptEvidenceFrom(stack *liveStack, attempts []liveRunAttempt) []live
 			current.ToolFailures = attempt.Metrics.ToolFailures
 			current.TotalTokens = attempt.Metrics.TotalTokens
 		}
-		stageMetrics, err := repository.GetStageMetricsBatch(
-			context.Background(), []string{attempt.StageExecutionID},
-		)
-		if metrics, ok := stageMetrics[attempt.StageExecutionID]; err == nil && ok {
-			workerNames := make([]string, 0, len(metrics.Metrics.Workers))
-			for name := range metrics.Metrics.Workers {
-				workerNames = append(workerNames, name)
-			}
-			sort.Strings(workerNames)
-			for _, name := range workerNames {
-				for _, executionError := range metrics.Metrics.Workers[name].Errors {
-					current.WorkerErrors = append(current.WorkerErrors, liveErrorEvidence{
-						Code: executionError.Code, Type: safeLiveExecutionErrorType(executionError.Message),
-						Retryable: executionError.Retryable,
-					})
+		// Evidence needs all Worker errors, including those outside the
+		// bounded public diagnostics. Decode only this attempt's record.
+		var raw []byte
+		if err := stack.pool.QueryRow(context.Background(), `SELECT metrics FROM stage_metrics WHERE stage_execution_id=$1`, attempt.StageExecutionID).Scan(&raw); err == nil {
+			if metrics, err := reporting.DecodeStoredStageMetrics(raw); err == nil {
+				for _, name := range slices.Sorted(maps.Keys(metrics.Workers)) {
+					for _, executionError := range metrics.Workers[name].Errors {
+						current.WorkerErrors = append(current.WorkerErrors, liveErrorEvidence{
+							Code: executionError.Code, Type: safeLiveExecutionErrorType(executionError.Message), Retryable: executionError.Retryable,
+						})
+					}
 				}
 			}
 		}

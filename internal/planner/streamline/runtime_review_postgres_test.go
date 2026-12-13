@@ -174,13 +174,13 @@ func TestPostgresRuntimePlannerParallelSelectionAccountsUsage(t *testing.T) {
 					for i := range calls {
 						calls[i] = listSubtasksToolName
 					}
-					reply := op("after_model", map[string]any{"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0, "calls": calls, "cost": map[string]any{"currency": "USD", "calls": 1, "groups": []any{map[string]any{"model": "fake-streamline-model", "phase": "main", "source": "gateway", "calls": 1, "amount": "0.01"}}}})
+					reply := op("after_model", map[string]any{"usage": map[string]any{"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0, "totalTokens": 10}, "calls": calls, "cost": map[string]any{"currency": "USD", "calls": 1, "groups": []any{map[string]any{"model": "fake-streamline-model", "phase": "main", "source": "gateway", "calls": 1, "amount": "0.01"}}}})
 					if string(reply.Result) != `{"rejected":true}` {
 						t.Fatalf("parallel selection admitted: %s", reply.Result)
 					}
 					// Continue with a single permitted finish; rejected calls caused no effects.
 					op("before_model", map[string]any{"retainedBytes": 0})
-					op("after_model", map[string]any{"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0, "calls": []string{finishToolName}})
+					op("after_model", map[string]any{"usage": map[string]any{"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0, "totalTokens": 10}, "calls": []string{finishToolName}})
 					op(finishToolName, map[string]any{"outcome": "failed", "summary": "Stop", "artifacts": map[string]any{}, "error": map[string]any{"code": "done", "message": "No dispatch", "retryable": false}})
 					return workerCompletion("0", "Complete", nil), nil
 				})
@@ -240,7 +240,7 @@ func TestPostgresRuntimePlannerCompactorOutcomeAccounting(t *testing.T) {
 						t.Fatalf("canonical objective lost: %s %v", reply.Result, err)
 					}
 					op("before_compactor", map[string]any{"retainedBytes": 0, "inputBytes": 1000, "messages": 2})
-					reply = op("after_compactor", map[string]any{"inputTokens": 13, "outputTokens": 4, "cachedTokens": 0, "text": test.text, "finishReason": test.reason, "toolCalls": test.tools, "sourceBytes": 1000})
+					reply = op("after_compactor", map[string]any{"usage": map[string]any{"inputTokens": 13, "outputTokens": 4, "cachedTokens": 0, "totalTokens": 19}, "text": test.text, "finishReason": test.reason, "toolCalls": test.tools, "sourceBytes": 1000})
 					if test.want != "" {
 						if reply.Failure == nil || reply.Failure.Code != "planner_compaction_failed" || reply.Failure.Retryable || !strings.Contains(reply.Failure.Message, "("+test.want+")") {
 							t.Fatalf("wrong compactor failure: %+v", reply)
@@ -260,7 +260,7 @@ func TestPostgresRuntimePlannerCompactorOutcomeAccounting(t *testing.T) {
 					assertPlannerCode(t, err, "planner_compaction_failed")
 				}
 				report, _ := p.(planner.ReportProvider).ExecutionReport()
-				if report.Metrics.TotalTokens == nil || *report.Metrics.TotalTokens != 17 || report.Metrics.ModelCalls == nil || *report.Metrics.ModelCalls != 1 {
+				if report.Metrics.TotalTokens == nil || *report.Metrics.TotalTokens != 19 || report.Metrics.ModelCalls == nil || *report.Metrics.ModelCalls != 1 {
 					t.Fatalf("compactor usage lost: %+v", report.Metrics)
 				}
 			})

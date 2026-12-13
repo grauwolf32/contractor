@@ -21,6 +21,11 @@ spec:
       agents:
         checker: {template: iterative-check-fixture@1, namespace: routed-check}
       context:
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: prior
+              target: ""
         artifacts:
           task: {namespace: inputs, name: task, required: true}
           execution_manifest: {namespace: inputs, name: execution_manifest, required: true}

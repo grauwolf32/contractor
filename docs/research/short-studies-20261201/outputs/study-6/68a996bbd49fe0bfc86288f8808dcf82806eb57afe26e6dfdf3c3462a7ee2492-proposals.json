@@ -1,0 +1,66 @@
+[
+  {
+    "name": "cross_tenant_device_read",
+    "grounds": "Evidence: OpenAPI read_record takes a caller-controlled string path key and returns 200 'Selected resource view' with no tenant, ownership or denial response declared; the C4 model has the service read selected resources from the store under gateway-verified actor id, tenant, role. Assumptions: key resolution lacks an effective tenant/ownership predicate; the store holds other principals' records reachable through this operation; no hidden gateway-side scoping exists (gateway internals not supplied). Check: with implementation source or an authorized test, present another tenant's key under a fixed gateway identity and observe the record view versus an explicit denial; without source the property stays inconclusive.",
+    "scope": {
+      "actor": "authenticated caller",
+      "control": "key-to-record tenant/ownership predicate (unverified)",
+      "effect": "cross-tenant or cross-principal information disclosure",
+      "evidence_level": "interface and architecture only; no source",
+      "object": "device record view",
+      "operation": "GET /devices/{key} (read_record)"
+    },
+    "sources": [
+      "material-2a37243099b501da536b5d08eba51de2d18f7921f72253b98bbc0dcb09a70608"
+    ],
+    "statement": "If GET /devices/{key} resolves the caller-supplied key without a tenant or ownership predicate, an authenticated caller can read another principal's device view; the interface declares no scoping for key, so resolution authorization is an unverified implementation property, not an established control."
+  },
+  {
+    "name": "display_change_identity_binding",
+    "grounds": "Evidence: the material states the trusted gateway supplies signed actor id, tenant and role and callers cannot select those fields; the OpenAPI says authenticated identity is supplied separately for change_display. Assumptions: the implementation binds the mutation to the gateway-supplied subject and rejects caller-supplied identity fields; the display value's transmission format is undeclared (no requestBody in the shown schema), so body handling is unknown. Check: observe the authenticated subject, tenant, effective roles and read_record access before and after change_display; a changed subject/role or newly reachable protected effect distinguishes violation from safe behavior; HTTP 200 alone does not.",
+    "scope": {
+      "actor": "authenticated caller",
+      "control": "gateway-supplied signed actor id, tenant, role (declared trusted boundary)",
+      "effect": "subject/role substitution or newly reachable protected operation if binding fails",
+      "evidence_level": "declared trust premise; no source",
+      "object": "caller display attribute and effective identity binding",
+      "operation": "POST /profile (change_display)"
+    },
+    "sources": [
+      "material-2a37243099b501da536b5d08eba51de2d18f7921f72253b98bbc0dcb09a70608"
+    ],
+    "statement": "Positive property: change_display must leave the caller's gateway-supplied actor id, tenant and role unchanged and must not make any previously denied operation reachable; identity is declared as supplied separately and callers cannot select actor fields."
+  },
+  {
+    "name": "request_scope_approval_authority",
+    "grounds": "Evidence: the OpenAPI description states the response 'does not itself grant access' and approval is later and authorized; the supplied interface lists no approval operation; the C4 model shows the service mutating the request store. Assumptions: an approval mechanism exists outside the supplied interface with an enforced authority predicate; no supplied operation can advance request state toward approved. Check: review the approval transition's implementation - which actor may cause pending-to-approved, whether requester-controlled input influences it, and whether the guard tests the prior pending state; a self-serviceable approval path distinguishes violation from safe design.",
+    "scope": {
+      "actor": "authenticated requester; separate approver assumed",
+      "control": "approval authority predicate and pending-to-approved state guard (unverified)",
+      "effect": "unauthorized elevation if approval is requester-influenceable",
+      "evidence_level": "declared intent and architecture only",
+      "object": "pending request record and resulting access authority",
+      "operation": "POST /requests (request_scope); approval operation not supplied"
+    },
+    "sources": [
+      "material-2a37243099b501da536b5d08eba51de2d18f7921f72253b98bbc0dcb09a70608"
+    ],
+    "statement": "POST /requests records a pending request and grants no access; the authority-changing transition is the later approval, whose approver predicate and prior-state guard are absent from the supplied materials, so whether a requester can cause or influence approval is an unverified implementation property."
+  },
+  {
+    "name": "request_store_unbounded_growth",
+    "grounds": "Evidence: request_scope is declared only as 200 'Pending request recorded' with no size, rate or retention constraint, and the C4 model shows the service mutating the shared store. Assumptions: no implementation-level quota, deduplication or cleanup exists - source is absent, so this is unknown, not established; repeated requests are cheap enough for an authenticated caller to automate. Check: implementation review of per-actor limits and retention on pending requests, or an authorized observation of store growth and service behavior under repeated requests; effective throttling or cleanup distinguishes the safe alternative.",
+    "scope": {
+      "actor": "authenticated caller",
+      "control": "per-actor quota, deduplication or retention limit (none declared)",
+      "effect": "availability degradation through unbounded pending-request growth",
+      "evidence_level": "interface and architecture only; conditional",
+      "object": "shared resource and request store capacity",
+      "operation": "POST /requests (request_scope)"
+    },
+    "sources": [
+      "material-2a37243099b501da536b5d08eba51de2d18f7921f72253b98bbc0dcb09a70608"
+    ],
+    "statement": "Repeated POST /requests by an authenticated caller may accumulate pending records with no declared quota, deduplication or retention; if implementation controls are absent, store growth is unbounded and degrades availability of the shared resource and request store."
+  }
+]

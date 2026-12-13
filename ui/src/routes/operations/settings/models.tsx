@@ -74,6 +74,7 @@ export function ModelSettings() {
             only when they need a different model.
           </p>
           <p>
+            Compaction and summarization follow their Worker or Planner model.
             Existing runs, check drafts and prepared evaluations keep their
             models. Explicit Run and Eval choices take precedence.
           </p>
@@ -124,7 +125,7 @@ export function ModelSettings() {
               (role) => value.roles[role] !== selection.roles[role],
             ).map((role) => ({
               term: labels[role],
-              value: `${selection.roles[role] ?? "Use default"} → ${value.roles[role] ?? "Use default"}`,
+              value: `${selection.roles[role] ?? (role === "summarizer" ? "Use Worker model" : "Use default")} → ${value.roles[role] ?? (role === "summarizer" ? "Use Worker model" : "Use default")}`,
             })),
           ];
           const change = (next: ModelSelectionValue) => {
@@ -206,13 +207,17 @@ export function ModelSettings() {
                 summary={`Models by role · ${overrides.length === 0 ? "all use default" : `${overrides.length} custom`}`}
                 defaultOpen={Object.keys(selection.roles).length > 0}
                 className="ops-model-roles"
-                description="Leave a role on Use default to follow future changes to the shared model."
+                description="Main roles follow the shared default. Summarizer follows each Worker unless you select another model."
               >
                 <div className="ops-model-role-grid">
                   {MODEL_ROLES.map((role) => {
                     const effective = snapshot.resource.models.find(
                       (model) =>
-                        model.id === (value.roles[role] ?? value.defaultModel),
+                        model.id ===
+                        (value.roles[role] ??
+                          (role === "summarizer"
+                            ? undefined
+                            : value.defaultModel)),
                     );
                     return (
                       <div key={role} className="ops-model-choice">
@@ -231,7 +236,9 @@ export function ModelSettings() {
                               }}
                             >
                               <option value="">
-                                Use default ({value.defaultModel})
+                                {role === "summarizer"
+                                  ? "Use Worker model"
+                                  : `Use default (${value.defaultModel})`}
                               </option>
                               {value.roles[role] === undefined ||
                               snapshot.resource.models.some(
@@ -255,7 +262,13 @@ export function ModelSettings() {
                             </select>
                           )}
                         </Field>
-                        {effective === undefined ? null : (
+                        {role === "summarizer" &&
+                        value.roles[role] === undefined ? (
+                          <p className="ui-caption">
+                            Uses each Worker’s selected model and context
+                            window.
+                          </p>
+                        ) : effective === undefined ? null : (
                           <p className="ui-caption">
                             {effective.id} ·{" "}
                             {formatNumber(effective.contextWindowTokens)}{" "}

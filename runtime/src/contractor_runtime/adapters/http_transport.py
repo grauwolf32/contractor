@@ -18,12 +18,21 @@ from contractor_runtime.adapters.http_session import IdentitySession
 from contractor_runtime.adapters.http_stream import RequestBoundary
 from contractor_runtime.contracts import AllocationSpec
 from contractor_runtime.contracts.engagement import MAX_URL_BYTES, HTTPLimits, resolve_redirect_url
+from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.http_limits import MAX_CONTROLLED_HEADER_BYTES, MAX_HEADERS
 from contractor_runtime.core.http_session import basic_authorization
-from contractor_runtime.core.target_policy import Resolver, TargetDenied, TargetUnresolved
+from contractor_runtime.core.target_policy import (
+    Resolver,
+    TargetDenied,
+    TargetUnresolved,
+    runtime_service_urls,
+    url_endpoint,
+)
 from contractor_runtime.core.tool_errors import ToolExecutionError
 from contractor_runtime.shared_config import get_shared_config
 from contractor_runtime.threads import to_thread_until_done
+from contractor_runtime.vpn.client import VPNEgressFactory
+from contractor_runtime.vpn.owner import VPNError
 
 if TYPE_CHECKING:
     from contractor_runtime.adapters.bridge.mitmproxy import MitmproxyEngine
@@ -50,13 +59,17 @@ class HTTPTransportFactory:
         self,
         protected_urls: tuple[str, ...] = (),
         resolver: Resolver | None = None,
+        vpn_config=None,
     ) -> None:
+        self._vpn_factory = VPNEgressFactory(vpn_config) if vpn_config is not None else None
         self._protected_urls = protected_urls
         self._resolver = resolver
         self._engine = None
 
     async def probe(self) -> bool:
         self._native_engine()
+        if self._vpn_factory is not None:
+            await self._vpn_factory.probe()
         return True
 
     def _native_engine(self):
@@ -67,11 +80,19 @@ class HTTPTransportFactory:
         return self._engine
 
     def create(self, spec: AllocationSpec) -> HTTPTransport:
+        vpn = (
+            self._vpn_factory.create(spec.allocation_id, spec.engagement.http.routes)
+            if self._vpn_factory is not None
+            and spec.engagement is not None
+            and spec.engagement.http is not None
+            else None
+        )
         return HTTPTransport(
             spec,
             native_engine=self._native_engine(),
             protected_urls=self._protected_urls,
             resolver=self._resolver,
+            vpn=vpn,
         )
 
     async def close(self) -> None:
@@ -88,6 +109,7 @@ class HTTPTransport:
         resolver: Resolver | None = None,
         native_engine: MitmproxyEngine,
         ssl_context: ssl.SSLContext | None = None,
+        vpn=None,
         monotonic=time.monotonic,
         sleep=asyncio.sleep,
     ) -> None:
@@ -97,6 +119,16 @@ class HTTPTransport:
         self._assignment = projection.http
         self._http_limits = projection.http.limits or HTTPLimits()
         self._settings = spec.runtime_settings
+        self._vpn = vpn
+        if vpn is not None:
+            protected = {
+                url_endpoint(url)
+                for url in (*protected_urls, *runtime_service_urls(self._settings))
+            }
+            protected.update(
+                (row.hostname, row.port) for row in self._assignment.protected_destinations
+            )
+            resolver = vpn.resolver(resolver, protected)
         self._policy = HTTPRoutePolicy(
             self._assignment, protected_urls=protected_urls, resolver=resolver
         )
@@ -105,6 +137,7 @@ class HTTPTransport:
         self._engine = None
         self._ssl = ssl_context
         self._tasks: set[asyncio.Task] = set()
+        self._invocations: dict[asyncio.Task, asyncio.Event] = {}
         self._consumer_cleanup: list[Callable[[], Awaitable[None] | None]] = []
         self._request_count = 0
         self._next_request_at = 0.0
@@ -135,31 +168,86 @@ class HTTPTransport:
         self._session_locks = {session.identity.id: asyncio.Lock() for session in self._sessions}
         self._authority_deadline: Callable[[], float | None] = lambda: None
         self._stopped = False
+        self._close_task = self._stop_task = None
 
     def configure(self, *, authority_deadline: Callable[[], float | None]) -> None:
         """Bind authority without DNS, connecting or issuing target requests."""
         if self._stopped:
             raise HTTPTransportError("http_allocation_closed")
         self._authority_deadline = authority_deadline
+        if self._vpn is not None:
+            self._vpn.configure(
+                authority_deadline,
+                lambda: self._stop_target_work(cancel=False),
+                self._policy.require_source,
+            )
 
     async def close(self) -> None:
         self._stopped = True
+        if self._vpn is None:
+            # The native HTTP owner already joins its work; an ordinary
+            # transport has no additional process/fence retirement to coalesce.
+            await self._close_owned()
+            return
+        if self._close_task is None or self._close_task.done():
+            self._close_task = asyncio.create_task(
+                self._close_owned(), name="http-allocation-close"
+            )
+        cancelled = await join_owned_task(self._close_task)
+        self._close_task.result()
+        if cancelled:
+            raise asyncio.CancelledError
+
+    async def _stop_target_work(self, *, cancel=True):
+        self._stopped = True
+        if self._stop_task is None or self._stop_task.done():
+            self._stop_task = asyncio.create_task(
+                self._stop_owned(cancel=cancel), name="http-target-stop"
+            )
+        cancelled = await join_owned_task(self._stop_task)
+        self._stop_task.result()
+        if cancelled:
+            raise asyncio.CancelledError
+
+    async def _stop_owned(self, *, cancel):
         tasks = tuple(self._tasks)
-        for task in tasks:
-            if not task.done():
-                task.cancel()
-        if tasks:
-            await asyncio.shield(asyncio.gather(*tasks, return_exceptions=True))
-        await self._close_transport()
-        cleanup_failed = False
-        for cleanup in self._consumer_cleanup:
+        settled = tuple(self._invocations.values())
+        if cancel:
+            for task in tasks:
+                if not task.done():
+                    task.cancel()
+            if tasks:
+                await asyncio.gather(*tasks, return_exceptions=True)
+            await self._close_transport()
+        else:
+            # VPN loss is an HTTP/scanner failure, not a user cancellation.
+            # Fence scanner invocations before closing native exchanges; their
+            # existing stop_event joins children and reports scan_request_failed.
+            if self._engine is not None:
+                for ingress in tuple(self._engine.ingresses):
+                    ingress.error_code = "scan_request_failed"
+            await self._close_transport()
+            if settled:
+                await asyncio.gather(*(event.wait() for event in settled))
+        failed = False
+        for cleanup in tuple(self._consumer_cleanup):
             try:
                 result = cleanup()
                 if result is not None:
                     await result
             except Exception:
-                cleanup_failed = True
-        self._consumer_cleanup.clear()
+                failed = True
+            else:
+                self._consumer_cleanup.remove(cleanup)
+        if failed:
+            raise RuntimeError("HTTP consumer cleanup failed") from None
+
+    async def _close_owned(self):
+        if self._vpn is None:
+            await self._stop_owned(cancel=True)
+        else:
+            await self._stop_target_work()
+            await self._vpn.close()
         # Stop may precede the Server's release acknowledgement. Drop all
         # allocation settings and target material as soon as the owner joins;
         # failed tasks may retain private request/response traceback frames.
@@ -177,11 +265,9 @@ class HTTPTransport:
         self._sessions.clear()
         self._ssl = None
         self._authority_deadline = lambda: None
-        if cleanup_failed:
-            raise RuntimeError("HTTP consumer cleanup failed") from None
 
     def _require_authority(self) -> float:
-        if self._stopped:
+        if self._stopped or (self._vpn is not None and self._vpn.failed):
             raise HTTPTransportError("http_allocation_closed")
         lease = self._authority_deadline()
         if lease is None or self._clock() >= lease:
@@ -228,11 +314,17 @@ class HTTPTransport:
         task = asyncio.current_task()
         added = task not in self._tasks
         self._tasks.add(task)
+        if added:
+            self._invocations[task] = asyncio.Event()
         return added
 
     def finish_invocation(self, added: bool) -> None:
         if added:
-            self._tasks.discard(asyncio.current_task())
+            task = asyncio.current_task()
+            self._tasks.discard(task)
+            settled = self._invocations.pop(task, None)
+            if settled is not None:
+                settled.set()
 
     async def _close_transport(self) -> None:
         if self._engine is not None:
@@ -247,10 +339,17 @@ class HTTPTransport:
                 await self._policy.initialize(self._settings)
             except (TimeoutError, OSError, TargetUnresolved):
                 raise BridgeInfrastructureError() from None
+            if self._vpn is not None:
+                try:
+                    await self._vpn.ready()
+                except VPNError:
+                    raise HTTPTransportError("http_allocation_closed") from None
             if self._engine is None:
                 try:
                     self._engine = self._runtime_engine.create_session(
-                        require_authority=self._require_authority, ssl_context=self._ssl
+                        require_authority=self._require_authority,
+                        ssl_context=self._ssl,
+                        **({"source_address": self._vpn.bind} if self._vpn is not None else {}),
                     )
                     await self._engine.start()
                 except asyncio.CancelledError:
@@ -407,6 +506,14 @@ class HTTPTransport:
                             request_may_have_been_sent=any(b.request_started for b in boundaries),
                         )
                     return outcome, response
+        except HTTPTransportError:
+            if self._vpn is None or not self._vpn.failed:
+                raise
+            return HTTPOutcome(
+                kind="failed",
+                reason="transport_failed",
+                request_may_have_been_sent=any(b.request_started for b in boundaries),
+            ), None
         except TimeoutError:
             self._require_authority()
             capture = options.get("capture")

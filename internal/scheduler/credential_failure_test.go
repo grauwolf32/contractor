@@ -10,7 +10,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/llmgateway"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
@@ -58,9 +57,8 @@ func TestCredentialFailuresClassifyRetryabilityAndLogSafeCause(t *testing.T) {
 			run := runstore.WorkflowRun{RunID: "run-1"}
 			execution := runstore.StageExecution{StageExecutionID: "stage-1"}
 
-			_, plannerErr := s.resolveCredential(t.Context(), resolved.ResolvedConsumerExecutionConfig{
-				LLMGateway: &llmgateway.ResolvedLLMGatewayConfig{},
-				Credential: &llmgateway.LLMCredentialRef{CredentialID: "planner-credential"},
+			_, plannerErr := s.materializeRuntimeSettings(t.Context(), runtimeconfig.ResolvedRuntimeConfig{
+				LLMCredential: &llmgateway.LLMCredentialRef{CredentialID: "planner-credential"},
 			})
 			_, workerErr := s.materializeRuntimeSettings(t.Context(), runtimeconfig.ResolvedRuntimeConfig{
 				Caido: &runtimeconfig.CaidoConfig{Credential: "caido-lab"},
@@ -119,9 +117,8 @@ func TestCompositeCredentialFailuresKeepRetryableCauses(t *testing.T) {
 			s := &Scheduler{options: Options{
 				Logger: slog.New(slog.NewTextHandler(&logs, nil)), Credentials: composite,
 			}}
-			_, resolveErr := s.resolveCredential(t.Context(), resolved.ResolvedConsumerExecutionConfig{
-				LLMGateway: &llmgateway.ResolvedLLMGatewayConfig{},
-				Credential: &llmgateway.LLMCredentialRef{CredentialID: "managed-credential"},
+			_, resolveErr := s.materializeRuntimeSettings(t.Context(), runtimeconfig.ResolvedRuntimeConfig{
+				LLMCredential: &llmgateway.LLMCredentialRef{CredentialID: "managed-credential"},
 			})
 			if resolveErr == nil || strings.Contains(resolveErr.Error(), secret) {
 				t.Fatalf("credential error = %v", resolveErr)

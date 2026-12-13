@@ -1,11 +1,15 @@
 package performance
 
 import (
+	"bytes"
+	"encoding/json"
 	"math"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
+
+	"github.com/grauwolf32/contractor/internal/helpers/exactinteger"
 )
 
 func TestPerformanceHistogramMerging(t *testing.T) {
@@ -116,6 +120,52 @@ func BenchmarkPerformanceMinute(b *testing.B) {
 	for b.Loop() {
 		if _, err := AggregateMinute(start, samples); err != nil {
 			b.Fatal(err)
+		}
+	}
+}
+
+func TestMinuteDecodeValidatesTypedNumbersWithoutRoundTrips(t *testing.T) {
+	samples, start := minuteFixture(t)
+	m, err := AggregateMinute(start, samples)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.DroppedMinutes = exactinteger.Max
+	raw, err := m.encode()
+	if err != nil {
+		t.Fatal(err)
+	}
+	allocs := testing.AllocsPerRun(30, func() {
+		var got Minute
+		if err := decodeMinute(raw, &got); err != nil || got.DroppedMinutes != exactinteger.Max {
+			t.Fatal("valid minute rejected or rounded", err)
+		}
+	})
+	// The previous two generic JSON trees allocated over 900 objects per minute.
+	if allocs > 250 {
+		t.Fatalf("minute decode allocated %.0f objects", allocs)
+	}
+	for _, bad := range [][]byte{append([]byte(`{"version":1,`), raw[1:]...), append([]byte(`{"unknown":0,`), raw[1:]...), bytes.Repeat([]byte{' '}, MaxRecordBytes+1)} {
+		if decodeMinute(bad, &Minute{}) == nil {
+			t.Fatal("accepted malformed minute")
+		}
+	}
+	for _, mutate := range []func(*Minute){
+		func(x *Minute) { x.DroppedMinutes++ },
+		func(x *Minute) { x.CPU = &CPUAggregate{DurationSeconds: 1, Cores: -1} },
+		func(x *Minute) {
+			x.HTTP = &[2]HTTPSurface{{Surface: Public}, {Surface: Private}}
+			x.HTTP[1].Counts[3][2] = exactinteger.Max + 1
+		},
+		func(x *Minute) {
+			x.Process.RSSBytes = &GaugeSummary{Samples: 1, ObservedAt: start, Max: exactinteger.Max + 1}
+		},
+	} {
+		bad := m
+		mutate(&bad)
+		b, err := json.Marshal(bad)
+		if err != nil || decodeMinute(b, &Minute{}) == nil || bad.Validate() == nil {
+			t.Fatalf("invalid record accepted %s: %v", b, err)
 		}
 	}
 }

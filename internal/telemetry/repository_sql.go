@@ -16,7 +16,7 @@ WITH effective AS (
     ORDER BY logical_agent_name,
              ((report->'worker'->>'complete')::boolean
               AND (report->'runtime'->>'complete')::boolean) DESC,
-             received_at DESC, report_id
+             received_at DESC, report_id COLLATE "C"
 )
 SELECT stage_execution_id, allocation_id, logical_agent_name,
        report_schema_version, report, received_at, expires_at
@@ -29,7 +29,17 @@ FROM effective ORDER BY logical_agent_name`
 var rebuildStageMetricsSQL = `
 INSERT INTO stage_metrics (
     stage_execution_id, metrics_schema_version, metrics, summary
-) VALUES ($1, $2, $3::jsonb, $4::jsonb)
+)
+SELECT stage.stage_execution_id, $2, $3::jsonb,
+    CASE WHEN (stage.planner_started_at IS NOT NULL AND NOT ($3::jsonb ? 'planner'))
+           OR EXISTS (
+               SELECT 1 FROM stage_allocations a
+               WHERE a.stage_execution_id = stage.stage_execution_id
+                 AND NOT (($3::jsonb -> 'workers') ? a.logical_agent_name)
+           )
+         THEN jsonb_set($4::jsonb, '{reportsComplete}', 'false'::jsonb)
+         ELSE $4::jsonb END
+FROM stage_executions stage WHERE stage.stage_execution_id = $1
 ON CONFLICT (stage_execution_id) DO UPDATE SET
     metrics_schema_version = EXCLUDED.metrics_schema_version,
     metrics = EXCLUDED.metrics,

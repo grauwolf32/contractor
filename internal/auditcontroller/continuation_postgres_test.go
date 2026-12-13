@@ -5,6 +5,7 @@ package auditcontroller
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -185,6 +186,9 @@ func TestPostgresContinuationKeepsExactSourcesPauseResumeAndEmptySettlement(t *t
 	if json.Unmarshal(contextRead.Payload.Data, &selected) != nil || len(selected.Observations) != 1 || selected.Materials[contracts.MaterialHandle(*page.Tasks[0].Result)].Digest != page.Tasks[0].Result.Digest {
 		t.Fatal("generator context changed")
 	}
+	if selected.RemainingBudget.Tasks != 10 || selected.RemainingBudget.Hypotheses != 7 || selected.RemainingBudget.HypothesisRevisions != 7 || selected.RemainingBudget.SubmittedRuns != 10 {
+		t.Fatalf("continuation must charge the original check and its own Task/Run: %+v", selected.RemainingBudget)
+	}
 	prior, err := run.Read(ctx, selected.Materials[contracts.MaterialHandle(*page.Tasks[0].Result)].Ref)
 	if err != nil {
 		t.Fatal(err)
@@ -216,6 +220,29 @@ func TestPostgresContinuationKeepsExactSourcesPauseResumeAndEmptySettlement(t *t
 	step()
 	step() // observe, collect, accept next decision, dispatch it
 	empty := executions()[3]
+	secondRun, _ := h.artifacts.Run(*empty.RunID)
+	secondContext, err := secondRun.Read(ctx, contracts.ArtifactRef{Namespace: "inputs", Name: "analysis"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var secondSelected auditcontract.ProposalContext
+	if json.Unmarshal(secondContext.Payload.Data, &secondSelected) != nil || len(secondSelected.Observations) != 2 {
+		t.Fatal("second continuation lost earlier checked assertion", string(secondContext.Payload.Data))
+	}
+	if secondSelected.Observations[0].TaskID != page.Tasks[0].Document.TaskID || secondSelected.Observations[1].TaskID != generated.Document.TaskID {
+		t.Fatal("combined observations are not ordered exact Task snapshots")
+	}
+	for i, observation := range secondSelected.Observations {
+		material := secondSelected.Materials[observation.Key]
+		value, err := secondRun.ReadExact(ctx, material.Exact())
+		if err != nil {
+			t.Fatal(err)
+		}
+		var result auditcontract.ResultDocument
+		if json.Unmarshal(value.Payload.Data, &result) != nil || len(result.Items) != 1 || result.Items[0].Origin.TaskID != observation.TaskID || result.Items[0].Verdict == nil || *result.Items[0].Verdict != []string{"refuted", "inconclusive"}[i] {
+			t.Fatal("retained result changed during continuation")
+		}
+	}
 	finishGenerationTestOutput(t, h, *empty.RunID, "proposals", []byte(`{"schema":"contractor.audit.proposals.v1","hypotheses":{},"work":[]}`))
 	step()
 	step()
@@ -277,7 +304,7 @@ func finishGenerationTestOutput(t *testing.T, h *postgresControllerHarness, runI
 }
 
 func TestPostgresProducerRejectsWholeInvalidBatchAndCollectsDuringCancellation(t *testing.T) {
-	for _, scenario := range []string{"hypothesis-only", "foreign-material", "unsupported-workflow", "oversized-seed", "cancelled", "producer-self-loop", "task-budget", "selected-hidden", "selected-system", "selected-foreign", "selected-over-bound", "failed-run"} {
+	for _, scenario := range []string{"hypothesis-only", "foreign-material", "unsupported-workflow", "oversized-seed", "cancelled", "identical-work", "producer-self-loop", "task-budget", "selected-hidden", "selected-system", "selected-foreign", "selected-over-bound", "failed-run"} {
 		t.Run(scenario, func(t *testing.T) {
 			h := newCommonControllerHarness(t, func(p *auditcontract.Program) {
 				p.Workflows["generate"] = generationBinding()
@@ -318,6 +345,10 @@ func TestPostgresProducerRejectsWholeInvalidBatchAndCollectsDuringCancellation(t
 				work = append(work, auditcontract.InitialWork{Key: "bad", Workflow: "check", Objective: "An invalid sibling must reject the batch", Inputs: map[string]string{"source": "foreign-handle"}})
 			case "unsupported-workflow":
 				work = append(work, auditcontract.InitialWork{Key: "bad", Workflow: "unknown", Objective: "Reject an unknown binding"})
+			case "identical-work":
+				duplicate := work[0]
+				duplicate.Key = "renamed"
+				work = append(work, duplicate)
 			case "oversized-seed":
 				seed.Statement = strings.Repeat("x", 32768)
 			case "producer-self-loop":
@@ -415,6 +446,20 @@ func TestPostgresProducerRejectsWholeInvalidBatchAndCollectsDuringCancellation(t
 	}
 }
 
+// Discard the response only after the actual owner has committed its Task.
+type lostContinuationReply struct {
+	TaskIntake
+	lost error
+}
+
+func (l lostContinuationReply) AcceptContinuation(ctx context.Context, claim auditstore.ControllerClaim, snapshot auditstore.ReconcileSnapshot) (auditstore.TaskIntakeResult, error) {
+	got, err := l.TaskIntake.AcceptContinuation(ctx, claim, snapshot)
+	if err == nil && got.Changed {
+		return auditstore.TaskIntakeResult{}, l.lost
+	}
+	return got, err
+}
+
 func TestPostgresContinuationConsumesOnlyItsBoundedSelectedSources(t *testing.T) {
 	h := newCommonControllerHarness(t, func(p *auditcontract.Program) {
 		p.Workflows["generate"] = generationBinding()
@@ -458,8 +503,18 @@ func TestPostgresContinuationConsumesOnlyItsBoundedSelectedSources(t *testing.T)
 		step()
 		step()
 	}
-	for decision, count := range []int{31, 2} {
-		step() // accept a distinct source slice
+	var firstObservations []string
+	for decision, count := range []int{31, 31} {
+		if decision == 0 {
+			lost := errors.New("continuation reply lost")
+			c.options.TaskIntake = lostContinuationReply{c.options.TaskIntake, lost}
+			if _, err := c.RunOnce(ctx); !errors.Is(err, lost) {
+				t.Fatalf("expected a committed continuation with lost reply, got %v", err)
+			}
+			c = h.commonController(t)
+		} else {
+			step() // accept the unconsumed tail
+		}
 		// Settled history can fill a byte-bounded page before the continuation.
 		ready := auditstore.TaskReady
 		page, err := h.service.Tasks(ctx, auditstore.ListTasksParams{OwnerID: "owner", AuditID: h.started.Audit.AuditID, State: &ready, Limit: 1})
@@ -495,6 +550,26 @@ func TestPostgresContinuationConsumesOnlyItsBoundedSelectedSources(t *testing.T)
 		if json.Unmarshal(value.Payload.Data, &selected) != nil || len(selected.Observations) != count {
 			t.Fatalf("selected source count=%d expected=%d", len(selected.Observations), count)
 		}
+		if decision == 0 {
+			for _, observation := range selected.Observations {
+				firstObservations = append(firstObservations, observation.TaskID)
+			}
+		} else {
+			// Two new result materials take priority, leaving space for the
+			// newest 29 old observations beside the required source input.
+			for i, observation := range selected.Observations[:29] {
+				if observation.TaskID != firstObservations[i+2] {
+					t.Fatal("older observations displaced new work or recent history")
+				}
+			}
+			for _, observation := range selected.Observations[29:] {
+				for _, old := range firstObservations {
+					if observation.TaskID == old {
+						t.Fatal("new observation was lost at material capacity")
+					}
+				}
+			}
+		}
 		finishGenerationTestOutput(t, h, *generator.RunID, "proposals", []byte(`{"schema":"contractor.audit.proposals.v1","hypotheses":{},"work":[]}`))
 		step()
 		step()
@@ -503,8 +578,8 @@ func TestPostgresContinuationConsumesOnlyItsBoundedSelectedSources(t *testing.T)
 		step()
 	}
 	final, err := h.service.Get(ctx, "owner", h.started.Audit.AuditID)
-	if err != nil || final.State != auditstore.AuditCompleted {
-		t.Fatalf("bounded source exhaustion: state=%s error=%v", final.State, err)
+	if err != nil || final.State != auditstore.AuditCompleted || final.TaskCount != 35 || final.ReservedRunCount != 35 {
+		t.Fatalf("bounded source exhaustion: state=%s tasks=%d runs=%d error=%v", final.State, final.TaskCount, final.ReservedRunCount, err)
 	}
 }
 

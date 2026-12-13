@@ -257,13 +257,14 @@ environment spelling and the implementation ceilings are documented in the
 | Setting | Policy |
 | --- | --- |
 | enabled | False unless explicitly enabled |
-| image | Required preinstalled OCI image pinned by digest |
+| image | One preinstalled Python 3 image pinned by digest |
 | engine | Local rootless Podman; no remote URL or socket selection |
 | owner identity | Stable unique local Runtime service identity, held under an exclusive ownership lock (EXE-R48) |
 | cpu | 2 vCPU by default (LIM-EXE-2); positive operator-configured limit |
 | memory | 2 GiB by default (LIM-EXE-3); positive operator-configured hard limit |
 | pids | 256 by default (LIM-EXE-4); includes command children and the inert container PID 1, not the host guardian |
 | tmpfs | 256 MiB by default (LIM-EXE-5) for private temporary files |
+| Workspace quota | Disabled unless explicitly enabled. Each enabled slot has its own filesystem capped at 2 GiB by default (LIM-EXE-19) |
 | network | `none` in `podman@1`; fixed rootless `pasta` in operator-enabled `podman-network@1` |
 | network profile enabled | False unless explicitly enabled with immutable Runtime startup policy |
 | command timeout | 60 seconds default (LIM-EXE-6), 300 seconds operator maximum by default (LIM-EXE-7) |
@@ -284,9 +285,10 @@ Run-selected image or resource policy via Runtime labels ([Runtime
 configuration](../configuration/runtime-config.md)).
 
 **EXE-R22.** The Runtime does not pull or build images during allocation
-prepare. Packages and the inert init are provisioned in the approved image;
-the trusted owner and the guardian run on the host. Project-local environments
-can be created from already available dependencies.
+prepare. The approved image supplies the inert init and may include a collection
+of Python wheels. The trusted owner and the guardian run on the host. Workloads
+can create project-local environments or install packages into their own user
+directory (EXE-R128).
 
 **EXE-R23.** Code in `podman@1` has no network access: package downloads and live
 target requests from executed code are unavailable. The separate
@@ -370,17 +372,43 @@ used.
 
 **EXE-R33.** No command may choose its execution user.
 
+**EXE-R128.** Workload commands use `/tmp/.local` as the Python user base and
+search its `bin` directory after the fixed image paths. PID 1 uses only image
+paths. A user install and its scripts share the private temporary filesystem
+(LIM-EXE-5) across calls until container teardown. pip caching and version
+checks default to off. In `podman@1`, pip defaults to local files and wheels
+under `/opt/contractor/wheels` with package index lookup disabled. These
+defaults are conveniences. EXE-R23 and EXE-R125 govern network access even
+when a workload overrides its environment. Installation runs as an ordinary
+command with the same deadlines, output bounds and failure outcomes.
+
 **EXE-R34.** Both Podman profiles use regular Linux container isolation, which shares
 the host kernel; it is not a VM profile. CPU, memory, process and tmpfs limits
 are enforced by the runtime and the OS, not by model instructions.
 
-**EXE-R35.** There is no per-allocation hard disk quota for the `/workspace`
-bind mount. Workspace acquisition limits do not stop an executing process from
-filling that filesystem; operators own dedicated workspace capacity and any
-filesystem quotas ([WSP-R95](workspace.md)).
+**EXE-R35.** The operator may enable a hard capacity ceiling for the
+`/workspace` bind on both Podman profiles (LIM-EXE-19). Before discovery,
+the operator provisions a separate fixed-size, private writable filesystem
+per configured allocation slot. After owner recovery the provider verifies
+all slots, distinct devices, service ownership and total filesystem capacity.
+A missing, shared or oversized slot withholds both profiles (FAIL-EXE-7).
+An allocation exclusively reserves a verified slot before hydration. Identity
+and capacity are rechecked before use, including the actual bind before
+container creation. No unbounded substitution is allowed.
 
-**EXE-R36.** Deployment documentation must state this limitation explicitly,
-and capability diagnostics must not claim a disk limit that is not enforced.
+Hydrated inputs, host edits, metadata and command writes share the space.
+Usable bytes can be lower than the ceiling. Exhaustion during preparation
+uses `workspace_capacity_exceeded`. A full filesystem during a command returns
+the ordinary OS write error to that command and can leave partial files.
+Release reuses a slot only after confirmed removal of the container and the
+marked directory. Unconfirmed cleanup retains ownership for recovery.
+Operators keep the mounts stable until service shutdown. With the policy
+off, the bind has no Runtime-enforced disk quota. Workspace API limits remain
+independent ([WSP-R95](workspace.md)).
+
+**EXE-R36.** Deployment documentation must describe the opt-in policy and
+its provisioning requirements. Successful capability diagnostics report
+whether enforcement is active and include the ceiling only when verified.
 
 ### Allocation preparation
 
@@ -446,10 +474,11 @@ files; cleanup uncertainty fences the slot (FAIL-EXE-1, LIFE-EXE-1).
 **EXE-R53.** `code-execution@1` exports only `exec_command`:
 
 ```text
-exec_command(command: string, cwd: string = "", timeout_seconds: integer = 60)
+exec_command(command: string = "", cwd: string = "", timeout_seconds: integer = 60,
+             action: string = "run", session_id: string = "", stdin: string = "")
 ```
 
-**EXE-R54.** `command` is a bounded UTF-8 shell program of at most 64 KiB
+**EXE-R54.** For `run` and `start`, `command` is a required nonempty UTF-8 shell program of at most 64 KiB
 (LIM-EXE-12), passed as one argument to a fixed `/bin/sh -c` inside the
 container. Podman itself is invoked with structured argv and no host shell.
 
@@ -465,7 +494,10 @@ before launch; it is neither clamped silently nor fatal to the allocation
 
 **EXE-R57.** The tool description advertises the operator command maximum and
 the cleanup reserve (LIM-EXE-15): the stop grace plus one second, at most half
-the budget, taken from the same budget.
+the budget, taken from the same budget. It names the allocation's actual
+network mode, user install location, temporary storage limit (LIM-EXE-5),
+per-stream preview and combined output limit (LIM-EXE-8 and LIM-EXE-9).
+It includes the workspace ceiling only when enabled (LIM-EXE-19).
 
 **EXE-R58.** The Runtime supplies a private allocation-owned execution handle
 only to selected execution tools. It is a sandbox channel distinct from the
@@ -477,12 +509,34 @@ distinguish these channels.
 **EXE-R59.** The model never receives the handle, the container ID or a raw
 engine client.
 
-**EXE-R60.** Commands run without a PTY or interactive stdin. They may invoke
-Python or any other installed executable through the shell.
+**EXE-R60.** Commands run without a PTY. The default `run` waits for completion
+with closed stdin. The optional `start` attaches separate stdin, stdout and
+stderr pipes to a single foreground process. Both forms use the existing
+shell, user, mount, network and execution authority.
 
-**EXE-R61.** Separate calls preserve project files and temporary files for the
-allocation's lifetime (LIFE-EXE-2), but do not promise a persistent shell cwd
-or environment, Python globals or background services.
+**EXE-R61.** Project and temporary files persist for the allocation's lifetime
+(LIFE-EXE-2). Interpreter variables and shell state survive only within the
+same running process. No session survives removal or transfers to another slot.
+
+**EXE-R129.** A session starts with `action="start"`. If the process is still
+active, the observation includes its opaque `sessionId`. Only the same allocation
+may use that ID as `session_id` for `read`, `write`, `eof` or `stop`. These actions
+require default command, cwd and timeout fields. Only `write` takes nonempty,
+NUL-free UTF-8 `stdin` (LIM-EXE-20). It queues the exact text once, including
+any caller-supplied newline. Acknowledgement does not prove that the program
+consumed the input. Reject unknown actions, stale IDs, concurrent updates,
+new launches before the terminal observation, writes after EOF and excessive
+input as `sandbox_invalid_command`. No automatic replay.
+
+**EXE-R130.** `read` returns the next bounded previews. `write` and `eof` also
+return new output or the terminal observation. `eof` closes stdin and lets the
+command finish normally. A completed command permits a new launch. `stop`
+requests immediate termination of the execution container. Report `stopped`
+only after confirmed stop. It retires execution in that allocation. If exit
+won the race, return the actual terminal outcome. Without confirmation the
+usual failure and fencing rules apply. Polls never extend the initial
+deadline, reset output accounting or renew a lease. Neither enforcement nor
+cleanup depends on another tool call.
 
 **EXE-R62.** There is at most one active command per allocation (LIM-EXE-16).
 
@@ -515,10 +569,13 @@ command beyond the supplied execution deadline of EXE-R63;
 
 ### Command observation
 
-**EXE-R67.** Each completed command returns a bounded structured observation:
+**EXE-R67.** Each call returns a bounded structured observation. Only a running
+command carries the session ID. Running and explicitly stopped commands have
+no trusted program exit code.
 
 ```text
-status: completed | timed_out | output_limit_exceeded | failed
+status: running | completed | stopped | timed_out | output_limit_exceeded | failed
+sessionId: optional string
 exitCode: integer | null
 stdout: string
 stderr: string
@@ -533,7 +590,8 @@ for invalid UTF-8.
 
 **EXE-R69.** Stdout and stderr are drained concurrently and counted before
 preview truncation. A preview truncation flag remains true when bytes were
-omitted.
+omitted. Session previews cover bytes since the last read. Truncation does
+not reset cumulative accounting.
 
 **EXE-R70.** Truncation alone does not stop a command; exceeding the combined
 hard output limit (LIM-EXE-9) does.
@@ -561,8 +619,10 @@ or outcome uncertainty is never an automatic command retry (FAIL-EXE-2).
 
 **EXE-R76.** The Podman transport conservatively treats CLI exit codes
 `125–127` as `sandbox_outcome_unknown`: these codes overlap Podman's own exec
-errors and cannot prove the program's status. It discards their diagnostic
-streams and terminates the allocation without retry (FAIL-EXE-2).
+errors and cannot prove the program's status. It discards buffered diagnostics
+and terminates the allocation without retry (FAIL-EXE-2). Any preview already
+delivered while a session was running remains untrusted and cannot establish
+a successful outcome.
 
 **EXE-R77.** Other exit codes become `completed` only after the independent
 guardian check and a fresh engine-state verification.
@@ -585,7 +645,9 @@ This is the trusted descendant completion through which the executor uses the
 workspace coordination boundary; that cancellation does not hand off the
 workspace before confirmed stop or removal is [WSP-R79](workspace.md).
 
-**EXE-R80.** `code-execution@1` has no background-command API.
+**EXE-R80.** Even across tool calls an interactive session retains the
+same exclusive workspace guard through confirmed completion. Its host owner
+continues draining output and enforcing deadlines. Detached jobs are forbidden.
 
 **EXE-R81.** The managed execution supervisor must account for command
 descendants, including reparented and detached children, and confirm their
@@ -726,7 +788,7 @@ RTA-R14](../execution/runtime-agent.md) (LIM-RTA-3 to LIM-RTA-5).
 
 **EXE-R110.** Enabling a setting alone is not a capability. Bounded startup
 discovery checks local engine access, rootless configuration, cgroup and
-resource support, pinned image availability, a compatible supervisor, bind
+resource support, the pinned image and Python 3 interpreter, a compatible supervisor, bind
 access and UID mapping, execution, descendant cleanup, liveness expiry and
 confirmed container removal.
 
@@ -814,6 +876,8 @@ Limits ([registry](../platform/limits.md)):
 - LIM-EXE-16 — one active command per allocation (EXE-R62).
 - LIM-EXE-17 — one cleanup task per release (EXE-R96).
 - LIM-EXE-18 — 10 seconds host guardian liveness cap (EXE-R108).
+- LIM-EXE-19 — optional per-slot workspace capacity (EXE-R35).
+- LIM-EXE-20 — cumulative interactive stdin ceiling (EXE-R129).
 - Owned elsewhere: the 60-second total Podman discovery budget (LIM-RTA-3),
   the 30-second shared profile and execution probe (LIM-RTA-4) and its
   8-second cleanup reserve (LIM-RTA-5) in [Runtime

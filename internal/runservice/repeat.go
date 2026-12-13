@@ -250,53 +250,53 @@ func (h *RepeatReader) repeatInputsFromSources(
 	ctx context.Context, run runstore.WorkflowRun, inputs map[string]artifacts.LineageEdge, projectUploadsAllowed bool,
 ) (map[string]RepeatInput, error) {
 	result := make(map[string]RepeatInput, len(inputs))
+	// OriginalInputSources validated each edge against the pinned Workflow.
+	// Only the two original source scopes are eligible for a repeat draft.
+	groups := make(map[artifacts.ScopeKind][]string, 2)
 	for _, slot := range sortedArtifactSlots(inputs) {
-		selection, err := h.resolveRepeatSource(ctx, run, inputs[slot], projectUploadsAllowed)
+		kind := inputs[slot].SourceScope
+		groups[kind] = append(groups[kind], slot)
+	}
+	for _, kind := range []artifacts.ScopeKind{artifacts.ScopeUser, artifacts.ScopeProject} {
+		slots := groups[kind]
+		if len(slots) == 0 {
+			continue
+		}
+		var store artifacts.ScopedStore
+		var err error
+		if kind == artifacts.ScopeUser {
+			store, err = h.Artifacts.User(run.OwnerID)
+		} else {
+			store, err = h.Artifacts.Project(*run.ProjectID)
+		}
 		if err != nil {
 			return nil, err
 		}
-		result[slot] = selection
+		refs := make([]artifacts.ArtifactRef, len(slots))
+		for i, slot := range slots {
+			refs[i] = inputs[slot].Source
+		}
+		metadata, err := store.ExactMetadata(ctx, refs)
+		if err != nil {
+			return nil, err
+		}
+		for i, slot := range slots {
+			ref := refs[i].Clone()
+			m := metadata[i]
+			switch {
+			case m == nil:
+				result[slot] = unavailableRepeatInput(&ref, "input_source_unavailable",
+					"The exact original Artifact revision is unavailable. Select a replacement explicitly.")
+			case !m.Ref.Equal(ref):
+				result[slot] = unavailableRepeatInput(&ref, "input_source_mismatch",
+					"The exact original Artifact revision could not be verified. Select a replacement explicitly.")
+			default:
+				result[slot] = RepeatInput{Status: RepeatStatusAvailable, SourceScope: kind,
+					Artifact: &ref, Metadata: m, CanReplace: (kind == artifacts.ScopeUser || projectUploadsAllowed) && store.CanReplace(*m)}
+			}
+		}
 	}
 	return result, nil
-}
-
-func (h *RepeatReader) resolveRepeatSource(
-	ctx context.Context, run runstore.WorkflowRun, source artifacts.LineageEdge, projectUploadsAllowed bool,
-) (RepeatInput, error) {
-	ref := source.Source
-	copy := ref.Clone()
-	var (
-		store artifacts.ScopedStore
-		err   error
-		kind  artifacts.ScopeKind
-	)
-	if source.SourceScope == artifacts.ScopeUser {
-		kind = artifacts.ScopeUser
-		store, err = h.Artifacts.User(run.OwnerID)
-	} else {
-		kind = artifacts.ScopeProject
-		store, err = h.Artifacts.Project(*run.ProjectID)
-	}
-	if err != nil {
-		return RepeatInput{}, err
-	}
-	metadata, err := store.Metadata(ctx, ref)
-	if errors.Is(err, artifacts.ErrArtifactNotFound) {
-		return unavailableRepeatInput(&copy, "input_source_unavailable",
-			"The exact original Artifact revision is unavailable. Select a replacement explicitly."), nil
-	}
-	if err != nil {
-		return RepeatInput{}, err
-	}
-	if !metadata.Ref.Equal(ref) {
-		return unavailableRepeatInput(&copy, "input_source_mismatch",
-			"The exact original Artifact revision could not be verified. Select a replacement explicitly."), nil
-	}
-	canReplace := (kind == artifacts.ScopeUser || projectUploadsAllowed) && store.CanReplace(metadata)
-	return RepeatInput{
-		Status: RepeatStatusAvailable, SourceScope: kind,
-		Artifact: &copy, Metadata: &metadata, CanReplace: canReplace,
-	}, nil
 }
 
 func unavailableRepeatInput(

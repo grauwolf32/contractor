@@ -4,17 +4,24 @@ import {
   CONFIG_VERSION_PATTERN,
   isConfigSelector,
 } from "../../api/workflows";
-import { at, record, textValue, type Draft, type Path } from "./document";
+import {
+  at,
+  record,
+  textValue,
+  OUTCOMES,
+  writesConflictReport,
+  type Draft,
+  type Path,
+} from "./document";
 import { schemaViolation } from "../../api/contract";
 import { validateAdvanced } from "./advanced-validation";
-import { plannerFacts } from "./planners";
 
 export interface Problem {
   severity: "error" | "warning";
   path: Path;
   message: string;
 }
-export const OUTCOMES = ["succeeded", "failed", "interrupted"] as const;
+
 export function continuation(value: unknown): Record<string, unknown> {
   const action = record(value);
   return Object.hasOwn(action, "retry")
@@ -61,91 +68,11 @@ function mediaTypesProblem(value: unknown): string | undefined {
   return undefined;
 }
 
-const COMPACT_MEMBERS = new Set([
-  "strategy",
-  "instructions",
-  "includeReasoning",
-  "contextWindowRatio",
-  "keepRecentGroups",
-  "maxCompactions",
-]);
-
-function boundedInteger(value: unknown, minimum: number, maximum: number) {
-  return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    value >= minimum &&
-    value <= maximum
-  );
-}
-
-/**
- * Why an agent binding's contextManagement is refused, as the Server refuses
- * it (api/testdata/workflow-context-management-cases.json): template@1 alone,
- * or compact@1 for an isolated stage without a summarized outcome. Catalog
- * checks (policy limits, Audit completion, model-free templates) stay with the
- * Server.
- */
-function contextManagementProblems(
-  value: unknown,
-  stage: Record<string, unknown>,
-): [Path, string][] {
-  if (value === null || typeof value !== "object" || Array.isArray(value))
-    return [[[], "Expected a mapping with a strategy."]];
-  const context = record(value),
-    strategy = context.strategy,
-    problems: [Path, string][] = [];
-  if (strategy === "template@1") {
-    if (Object.keys(context).length !== 1)
-      problems.push([[], "template@1 accepts only strategy."]);
-    return problems;
-  }
-  if (strategy !== "compact@1")
-    return [[["strategy"], "Strategy must be template@1 or compact@1."]];
-  for (const name of Object.keys(context))
-    if (!COMPACT_MEMBERS.has(name))
-      problems.push([[name], "compact@1 does not accept this member."]);
-  const instructions = record(context.instructions).ref;
-  if (typeof instructions !== "string" || !instructions.trim())
-    problems.push([
-      ["instructions", "ref"],
-      "Select the compaction instructions.",
-    ]);
-  if (typeof context.includeReasoning !== "boolean")
-    problems.push([
-      ["includeReasoning"],
-      "Choose whether provider reasoning reaches the compactor.",
-    ]);
-  const ratio = context.contextWindowRatio;
-  if (
-    ratio !== undefined &&
-    (typeof ratio !== "number" || !(ratio > 0 && ratio < 1))
-  )
-    problems.push([["contextWindowRatio"], "Use a ratio between 0 and 1."]);
-  if (
-    context.keepRecentGroups !== undefined &&
-    !boundedInteger(context.keepRecentGroups, 1, 16)
-  )
-    problems.push([["keepRecentGroups"], "Keep 1 to 16 recent groups."]);
-  if (
-    context.maxCompactions !== undefined &&
-    !boundedInteger(context.maxCompactions, 1, 16)
-  )
-    problems.push([["maxCompactions"], "Allow 1 to 16 compactions."]);
-  if (stage.session === "shared")
-    problems.push([[], "compact@1 supports only isolated stages."]);
-  if (record(stage.on).summarized !== undefined)
-    problems.push([[], "compact@1 cannot produce a summarized outcome."]);
-  return problems;
-}
-
-/** Rules available from authored YAML. Bundle/catalog resolution stays in CLI. */
+/** Offline feedback for forms and graph edits. Only the Server resolves a Workflow. */
 export function validateDraft(draft: Draft): Problem[] {
   const problems: Problem[] = [];
   const error = (path: Path, message: string) =>
     problems.push({ severity: "error", path, message });
-  const warning = (path: Path, message: string) =>
-    problems.push({ severity: "warning", path, message });
   const requiredString = (path: Path) => {
     if (
       typeof at(draft.value, path) !== "string" ||
@@ -226,32 +153,8 @@ export function validateDraft(draft: Draft): Problem[] {
       const stage = record(value),
         p: Path = ["spec", "stages", name];
       const operation = stage.operation !== undefined;
-      if (operation) {
-        if (
-          stage.planner !== undefined ||
-          stage.instructions !== undefined ||
-          stage.session === "shared" ||
-          Object.keys(record(stage.agents)).length
-        )
-          error(
-            p,
-            "A server operation cannot select a planner, instructions, Workers or a shared session.",
-          );
-        if (
-          ![
-            "artifact-copy@1",
-            "sitemap-openapi-join@1",
-            "sitemap-apply-openapi@1",
-            "openapi-prepare-work@1",
-            "publish-findings@1",
-            "memory-snapshot@1",
-          ].includes(textValue(record(stage.operation).ref))
-        )
-          error(
-            [...p, "operation", "ref"],
-            "Select a registered server operation.",
-          );
-      } else {
+      if (operation) selector([...p, "operation", "ref"]);
+      else {
         requiredString([...p, "objective"]);
         selector([...p, "planner"]);
       }
@@ -260,54 +163,11 @@ export function validateDraft(draft: Draft): Problem[] {
         !["isolated", "shared"].includes(textValue(stage.session))
       )
         error([...p, "session"], "Session must be isolated or shared.");
-      const agents = record(stage.agents),
-        count = Object.keys(agents).length,
-        facts = plannerFacts(textValue(stage.planner));
-      if (!operation && (!count || (facts?.singleAgent && count !== 1)))
-        error(
-          [...p, "agents"],
-          "This planner requires exactly one agent; other planners need at least one.",
-        );
-      for (const agent of Object.keys(agents)) {
-        selector([...p, "agents", agent, "template"]);
-        const context = record(agents[agent]).contextManagement;
-        if (context !== undefined)
-          for (const [path, message] of contextManagementProblems(
-            context,
-            stage,
-          ))
-            error(
-              [...p, "agents", agent, "contextManagement", ...path],
-              message,
-            );
-      }
+      const agents = Object.keys(record(stage.agents));
+      if (!operation && !agents.length)
+        error([...p, "agents"], "Add at least one agent.");
+      for (const agent of agents) selector([...p, "agents", agent, "template"]);
       slots([...p, "result", "artifacts"]);
-      const exports = record(record(record(stage.context).workspace).export);
-      const namespaces = Object.entries(agents).map(
-        ([name, agent]) => textValue(record(agent).namespace) || name,
-      );
-      for (const [resultName, value] of Object.entries(
-        record(record(stage.result).artifacts),
-      )) {
-        const from = record(record(value).from);
-        if ([exports.state, exports.diff].includes(resultName)) {
-          if (record(value).from !== undefined)
-            error(
-              [...p, "result", "artifacts", resultName, "from"],
-              "Runtime workspace exports must omit from.",
-            );
-        } else if (
-          !operation &&
-          facts?.agentResults !== false &&
-          (!textValue(from.name) ||
-            !namespaces.includes(textValue(from.namespace)))
-        ) {
-          error(
-            [...p, "result", "artifacts", resultName, "from"],
-            "Select a file in a namespace assigned to a stage agent.",
-          );
-        }
-      }
       for (const [binding, value] of Object.entries(
         record(record(stage.context).artifacts),
       )) {
@@ -331,12 +191,7 @@ export function validateDraft(draft: Draft): Problem[] {
           );
       }
       const transitions = record(stage.on);
-      const checkAction = (
-        raw: unknown,
-        path: Path,
-        allowed: string[],
-        nested = false,
-      ) => {
+      const checkAction = (raw: unknown, path: Path, allowed: string[]) => {
         const action = record(raw),
           keys = Object.keys(action);
         if (keys.length !== 1 || !allowed.includes(keys[0]!)) {
@@ -349,7 +204,7 @@ export function validateDraft(draft: Draft): Problem[] {
         )
           error([...path, "next"], "Transition target does not exist.");
         for (const type of ["retry", "escalate"]) {
-          if (nested || !Object.hasOwn(action, type)) continue;
+          if (!Object.hasOwn(action, type)) continue;
           const branch = record(action[type]);
           if (
             !Number.isSafeInteger(branch.maxAttempts) ||
@@ -374,56 +229,30 @@ export function validateDraft(draft: Draft): Problem[] {
               [...path, type, "then", "next"],
               "Transition target does not exist.",
             );
-          if (
-            type === "escalate" &&
-            !Object.keys(record(branch.executionConfig)).length
-          )
+          if (type === "escalate" && !Object.hasOwn(branch, "executionConfig"))
             error(
               [...path, type, "executionConfig"],
               "An escalation execution configuration is required.",
             );
         }
       };
-      for (const outcome of OUTCOMES)
+      for (const outcome of OUTCOMES) {
+        if (outcome === "conflict" && !Object.hasOwn(transitions, outcome))
+          continue;
         checkAction(
           transitions[outcome],
           [...p, "on", outcome],
           outcome === "succeeded"
             ? ["next", "succeed", "fail"]
-            : ["next", "retry", "escalate", "fail"],
+            : outcome === "conflict"
+              ? ["next", "fail"]
+              : ["next", "retry", "escalate", "fail"],
         );
+      }
       adjacency.set(
         name,
         nextStages(stage).filter((target) => Object.hasOwn(stages, target)),
       );
-      for (const [output, result] of Object.entries(
-        record(stage.workflowOutputs),
-      )) {
-        if (!Object.hasOwn(record(spec.outputs), output))
-          error(
-            [...p, "workflowOutputs", output],
-            "This workflow output is not declared.",
-          );
-        const resultSlot = record(
-          record(record(stage.result).artifacts)[textValue(result)],
-        );
-        if (!Object.keys(resultSlot).length)
-          error(
-            [...p, "workflowOutputs", output],
-            "This stage result is not declared.",
-          );
-        else if (
-          !Array.isArray(resultSlot.mediaTypes) ||
-          !resultSlot.mediaTypes.some((type) => {
-            const types = record(record(spec.outputs)[output]).mediaTypes;
-            return Array.isArray(types) && types.includes(type);
-          })
-        )
-          error(
-            [...p, "workflowOutputs", output],
-            "Result and output media types must intersect.",
-          );
-      }
     }
     const reached = new Set<string>(),
       visiting = new Set<string>(),
@@ -458,112 +287,8 @@ export function validateDraft(draft: Draft): Problem[] {
           "Stage is unreachable from entryStage.",
         ),
       );
-    // Success contributes result outputs; failed/interrupted branches do not.
-    // Intersect at joins to reject required files missing on any success path.
-    if (!cyclic && reached.has(entry)) {
-      type Flow = {
-        must: Set<string>;
-        may: Set<string>;
-        artifacts: Set<string>;
-      };
-      const flows = new Map<string, Flow>([
-        [entry, { must: new Set(), may: new Set(), artifacts: new Set() }],
-      ]);
-      for (const name of order) {
-        const incoming = flows.get(name);
-        if (!incoming) continue;
-        const stage = record(stages[name]),
-          p: Path = ["spec", "stages", name];
-        for (const [binding, value] of Object.entries(
-          record(record(stage.context).artifacts),
-        )) {
-          const wire = record(value),
-            key = `${wire.namespace}/${wire.name}`;
-          if (
-            wire.required === true &&
-            wire.namespace !== "inputs" &&
-            !incoming.artifacts.has(key)
-          ) {
-            const knownProducer = names.some((producer) =>
-              Object.values(
-                record(record(record(stages[producer]).result).artifacts),
-              ).some((slot) => {
-                const from = record(record(slot).from);
-                return `${from.namespace}/${from.name}` === key;
-              }),
-            );
-            if (knownProducer)
-              warning(
-                [...p, "context", "artifacts", binding],
-                "This file is not guaranteed to be written before this stage on every path. Check runtime/project context.",
-              );
-          }
-        }
-        const success: Flow = {
-          must: new Set(incoming.must),
-          may: new Set(incoming.may),
-          artifacts: new Set(incoming.artifacts),
-        };
-        for (const [output, result] of Object.entries(
-          record(stage.workflowOutputs),
-        )) {
-          if (incoming.may.has(output))
-            error(
-              [...p, "workflowOutputs", output],
-              "This output can already be mapped by an earlier stage.",
-            );
-          success.may.add(output);
-          if (
-            record(record(record(stage.result).artifacts)[textValue(result)])
-              .required === true
-          )
-            success.must.add(output);
-        }
-        for (const value of Object.values(
-          record(record(stage.result).artifacts),
-        )) {
-          const slot = record(value),
-            from = record(slot.from);
-          if (slot.required === true && from.namespace && from.name)
-            success.artifacts.add(`${from.namespace}/${from.name}`);
-        }
-        for (const outcome of OUTCOMES) {
-          const action = continuation(record(stage.on)[outcome]),
-            flow = outcome === "succeeded" ? success : incoming;
-          if (action.succeed !== undefined)
-            for (const [output, slot] of Object.entries(record(spec.outputs))) {
-              if (record(slot).required === true && !flow.must.has(output))
-                error(
-                  [...p, "on", outcome],
-                  `Workflow may succeed without required output ${output}.`,
-                );
-            }
-          const target = textValue(action.next);
-          if (!target || !reached.has(target)) continue;
-          const previous = flows.get(target);
-          flows.set(
-            target,
-            previous
-              ? {
-                  must: new Set(
-                    [...previous.must].filter((key) => flow.must.has(key)),
-                  ),
-                  may: new Set([...previous.may, ...flow.may]),
-                  artifacts: new Set(
-                    [...previous.artifacts].filter((key) =>
-                      flow.artifacts.has(key),
-                    ),
-                  ),
-                }
-              : {
-                  must: new Set(flow.must),
-                  may: new Set(flow.may),
-                  artifacts: new Set(flow.artifacts),
-                },
-          );
-        }
-      }
-    }
+    if (!cyclic && reached.has(entry))
+      problems.push(...externalReadWarnings(stages, order, entry));
   } else if (draft.kind === "AgentTemplate") {
     requiredString(["spec", "description"]);
     selector(["spec", "runtime"]);
@@ -644,4 +369,70 @@ export function validateDraft(draft: Draft): Problem[] {
       selector(["spec", "workflows", name, "ref"]);
   }
   return [...problems, ...validateAdvanced(draft)];
+}
+
+// A project can already contain a file with the same name. This editor-only
+// hint describes authored producers, never validity or resolved output slots.
+function externalReadWarnings(
+  stages: Record<string, unknown>,
+  order: string[],
+  entry: string,
+): Problem[] {
+  const warnings: Problem[] = [];
+  const incoming = new Map<string, Set<string>>([[entry, new Set()]]);
+  const key = (wire: Record<string, unknown>) =>
+    JSON.stringify([wire.namespace, wire.name]);
+  const results = (stage: unknown) =>
+    record(record(record(stage).result).artifacts);
+  const known = new Set(
+    Object.values(stages).flatMap((stage) =>
+      Object.values(results(stage)).flatMap((slot) => {
+        const from = record(record(slot).from);
+        return from.namespace && from.name ? [key(from)] : [];
+      }),
+    ),
+  );
+  for (const name of order) {
+    const before = incoming.get(name);
+    if (!before) continue;
+    const stage = record(stages[name]);
+    for (const [binding, value] of Object.entries(
+      record(record(stage.context).artifacts),
+    )) {
+      const wire = record(value);
+      if (
+        wire.required === true &&
+        wire.namespace !== "inputs" &&
+        known.has(key(wire)) &&
+        !before.has(key(wire))
+      )
+        warnings.push({
+          severity: "warning",
+          path: ["spec", "stages", name, "context", "artifacts", binding],
+          message:
+            "This file is not guaranteed to be written before this stage on every path. Check runtime/project context.",
+        });
+    }
+    for (const outcome of OUTCOMES) {
+      const target = textValue(continuation(record(stage.on)[outcome]).next);
+      if (!Object.hasOwn(stages, target)) continue;
+      const available = new Set(before);
+      for (const [slot, value] of Object.entries(results(stage))) {
+        if (
+          (outcome === "succeeded" && record(value).required === true) ||
+          (outcome === "conflict" &&
+            slot === "report" &&
+            writesConflictReport(stage))
+        ) {
+          available.add(key(record(record(value).from)));
+        }
+      }
+      const previous = incoming.get(target);
+      if (previous)
+        for (const file of available)
+          if (!previous.has(file)) available.delete(file);
+      incoming.set(target, available);
+    }
+  }
+  return warnings;
 }

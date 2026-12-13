@@ -1,0 +1,70 @@
+schema_version: "1.0"
+id: V497-039
+title: Compare an actionable Today view with the current Inbox
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: completed
+implementation_commit: 335ea2948dd39c078ee7d640fb40a1382796b700
+depends_on: [V497-038]
+languages: [typescript]
+goal: Help a reviewer choose where to start from the age of pending work, suggested severity, interruptions and available results.
+demonstration: Compare the first open item with a daily overview, narrow the queue to one project and go straight to an item.
+context:
+  authority: >-
+    On 2026-12-13 the user agreed to another business-focused UI iteration.
+    Inbox and the proposed daily view are design proposals for review.
+  decision: >-
+    Compare the current automatic first selection with an overview in a local study.
+    Keep direct reading from the queue and preserve the original entry behaviour in production.
+    Only the existing Inbox model determines membership. Suggested severity and time since creation
+    guide navigation and never change an assessment.
+scope:
+  in: [Synthetic comparison, Today dashboard, scoped queues, linked readers, standalone Open Design study]
+  out: [Production changes, demo activity, new APIs, stored decisions, deadline enforcement]
+requirements:
+  - id: R1
+    text: Show why an item comes first and allow inspection of older records across projects.
+  - id: R2
+    text: Keep counts consistent with the queue and make incomplete and empty data distinct.
+failure_outcomes:
+  - operation: Read sample rows
+    permanent: Preserve unknown totals when sample sources fail.
+    retryable: The state selector restores full sample data.
+    ambiguous: Never send a business write.
+    cancelled: Replacing the frame discards transient state.
+    timeout: Keep the study independent of live data.
+cardinality:
+  - collection: In-memory example
+    expected: Four projects and several sections of work
+    maximum: 50 sample records
+    bound: Filter and sort a single sample window.
+lifecycle:
+  - entity: Preview selection
+    delete: Reset from the preview toolbar.
+    cascade: No application data changes.
+    retention: Keep the source and local design export.
+acceptance_criteria:
+  - id: A1
+    given: Work in several projects
+    when: A reviewer chooses a priority or project and opens an item
+    then: Relevant counts, readers and return navigation agree with the selection.
+  - id: A2
+    given: Partial or empty data and narrow viewports
+    when: The reviewer switches states and themes
+    then: Limits remain visible and content fits the viewport.
+tests:
+  - command: cd ui && node design-previews/inbox/check.mjs
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+verification:
+  result: >-
+    The two design builds, preview type check, Prettier, Chromium comparison
+    and make lint passed. Tested 320, 390, 820, 821, 1024 and 1440 px in
+    light, dark and black. Checked each age bucket, project scope, sorting,
+    return links, an in-memory decision and the scoped brief. A missing
+    report produced a lower bound. Original, empty, reviews done and
+    standalone views opened without live API requests. Open Design revision
+    1 matched the standalone file byte for byte. The working UI is unchanged.

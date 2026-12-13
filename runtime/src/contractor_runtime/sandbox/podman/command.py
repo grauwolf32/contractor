@@ -8,15 +8,24 @@ No command output is interpreted as a status/guardian protocol.
 from __future__ import annotations
 
 import asyncio
+import codecs
 import os
 import time
 from contextlib import suppress
 from dataclasses import dataclass
 from pathlib import Path
 
-from contractor_runtime.sandbox.contracts import SandboxErrorCode, SandboxIdentity
+from contractor_runtime.sandbox.contracts import (
+    MAX_STDIN_BYTES,
+    ExecutionRequest,
+    ExecutionResult,
+    ExecutionStatus,
+    SandboxContractError,
+    SandboxErrorCode,
+    SandboxIdentity,
+)
 from contractor_runtime.sandbox.podman.io import local_engine_environment, remaining
-from contractor_runtime.sandbox.podman.settings import PodmanSettings
+from contractor_runtime.sandbox.podman.settings import IMAGE_PATH, USER_BASE, PodmanSettings
 
 
 @dataclass(frozen=True, repr=False)
@@ -38,6 +47,8 @@ class _Capture(asyncio.SubprocessProtocol):
         self.settings = settings
         self.preview = {1: bytearray(), 2: bytearray()}
         self.count = {1: 0, 2: 0}
+        self.delivered = {1: 0, 2: 0}
+        self.input_bytes = 0
         self.pipes = {1, 2}
         self.error = None
 
@@ -53,7 +64,28 @@ class _Capture(asyncio.SubprocessProtocol):
         if sum(self.count.values()) > self.settings.output_max_bytes:
             self.abort(SandboxErrorCode.OUTPUT_LIMIT)
 
+    def take_output(self, *, final: bool = True) -> tuple[bytes, bytes, int, int]:
+        def take(fd: int) -> tuple[bytes, int]:
+            buf = self.preview[fd]
+            count = self.count[fd] - self.delivered[fd]
+            end = len(buf)
+            if not final and count == end:
+                # A read may split a UTF-8 character. Keep the incomplete
+                # suffix only when the next bytes will still be contiguous.
+                _, end = codecs.utf_8_decode(buf, "replace", False)
+            data = bytes(buf[:end])
+            del buf[:end]
+            count -= len(buf)
+            self.delivered[fd] += count
+            return data, count
+
+        stdout, out_size = take(1)
+        stderr, err_size = take(2)
+        return stdout, stderr, out_size, err_size
+
     def pipe_connection_lost(self, fd, exc):
+        if fd == 0:
+            return
         self.pipes.discard(fd)
         if exc is not None:
             self.abort(SandboxErrorCode.OUTCOME_UNKNOWN)
@@ -81,11 +113,68 @@ class _Capture(asyncio.SubprocessProtocol):
 
 
 class PodmanCommand:
-    def __init__(self, settings: PodmanSettings, *, executable: Path = Path("/usr/bin/podman")):
+    def __init__(
+        self,
+        settings: PodmanSettings,
+        *,
+        executable: Path = Path("/usr/bin/podman"),
+        interactive: bool = False,
+    ):
         if not executable.is_absolute():
             raise ValueError("absolute local executable required")
         self.settings = settings
         self.executable = executable
+        self.interactive = _Capture(settings) if interactive else None
+        self.stopping = False
+
+    def interact(self, request: ExecutionRequest) -> ExecutionResult | None:
+        """Only the owner event loop touches the pipes. Each write is queued once."""
+        capture = self.interactive
+        if capture is None or capture.transport is None or capture.exited.done() or capture.error:
+            return None
+        if request.action == "stop":
+            self.stopping = True
+            capture.abort(SandboxErrorCode.UNAVAILABLE)
+        elif request.action in {"write", "eof"}:
+            pipe = capture.transport.get_pipe_transport(0)
+            data = request.stdin.encode("utf-8")
+            if (
+                pipe is None
+                or pipe.is_closing()
+                or capture.input_bytes + len(data) > MAX_STDIN_BYTES
+            ):
+                raise SandboxContractError(SandboxErrorCode.INVALID_COMMAND)
+            if request.action == "eof":
+                pipe.close()
+            else:
+                pipe.write(data)
+                capture.input_bytes += len(data)
+        elif request.action != "read":
+            raise SandboxContractError(SandboxErrorCode.INVALID_COMMAND)
+        if request.action != "read":
+            return ExecutionResult(
+                ExecutionStatus.RUNNING,
+                None,
+                "",
+                "",
+                False,
+                False,
+                0,
+                session_id=request.session_id,
+            )
+        stdout, stderr, out_size, err_size = capture.take_output(final=False)
+        return ExecutionResult(
+            ExecutionStatus.RUNNING,
+            None,
+            stdout.decode("utf-8", "replace"),
+            stderr.decode("utf-8", "replace"),
+            out_size > len(stdout),
+            err_size > len(stderr),
+            0,
+            stdout_bytes=out_size,
+            stderr_bytes=err_size,
+            session_id=request.session_id,
+        )
 
     async def run(
         self,
@@ -98,7 +187,7 @@ class PodmanCommand:
     ) -> CommandCapture:
         """``revoked`` (lost lease, reject, Runtime EOF) aborts before ``deadline``."""
         remaining(deadline)
-        capture = _Capture(self.settings)
+        capture = self.interactive or _Capture(self.settings)
         transport = None
         revocation = None
         try:
@@ -109,20 +198,24 @@ class PodmanCommand:
                 "--log-level=error",
                 "--events-backend=none",
                 "exec",
-                "--interactive=false",
+                "--interactive=true" if self.interactive else "--interactive=false",
                 "--tty=false",
                 "--privileged=false",
                 "--detach-keys=",
                 f"--user={os.getuid()}:{os.getgid()}",
-                "--env=PATH=/usr/local/bin:/usr/bin:/bin",
+                # Only workloads search the allocation's writable bin, after image tools.
+                f"--env=PATH={IMAGE_PATH}:{USER_BASE}/bin",
                 "--env=HOME=/tmp",
                 "--env=LANG=C.UTF-8",
+                f"--env=PYTHONUSERBASE={USER_BASE}",
+                "--env=PIP_NO_CACHE_DIR=1",
+                "--env=PIP_DISABLE_PIP_VERSION_CHECK=1",
                 "--workdir=/workspace" + ("/" + cwd if cwd else ""),
                 identity.container_id,
                 "/bin/sh",
                 "-c",
                 command,
-                stdin=asyncio.subprocess.DEVNULL,
+                stdin=asyncio.subprocess.PIPE if self.interactive else asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
                 env=local_engine_environment(),
@@ -161,12 +254,13 @@ class PodmanCommand:
                 error = SandboxErrorCode.OUTCOME_UNKNOWN
             # Engine diagnostics are not authorized command observations.
             hide = error == SandboxErrorCode.OUTCOME_UNKNOWN
+            stdout, stderr, out_size, err_size = capture.take_output()
             return CommandCapture(
                 code if error is None else None,
-                b"" if hide else bytes(capture.preview[1]),
-                b"" if hide else bytes(capture.preview[2]),
-                capture.count[1],
-                capture.count[2],
+                b"" if hide else stdout,
+                b"" if hide else stderr,
+                out_size,
+                err_size,
                 error,
             )
         except OSError:

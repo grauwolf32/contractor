@@ -16,19 +16,27 @@ import (
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 )
 
+// Keep the verified executor with its batch so preparation never searches
+// by synthetic name or rebuilds the Stage bindings.
+type reservedStage struct {
+	reservations []controlplane.Reservation
+	fresh        bool
+	executor     *controlplane.Reservation
+}
+
 func (s *Scheduler) liveOrNewReservations(
 	ctx context.Context,
 	run runstore.WorkflowRun,
 	workflow executableWorkflow,
 	execution runstore.StageExecution,
-) ([]controlplane.Reservation, bool, error) {
+) (reservedStage, error) {
 	requirements, err := auditBindingRequirements(run, workflow, execution.StageContext)
 	if err != nil {
-		return nil, false, err
+		return reservedStage{}, err
 	}
 	recorded, err := s.store.ListStageAllocations(ctx, execution.StageExecutionID)
 	if err != nil {
-		return nil, false, err
+		return reservedStage{}, err
 	}
 	// A discard may remove the live batch before its SQL COMMIT rolls back
 	// or loses its response. No prepare can have run before admission: finish
@@ -41,20 +49,20 @@ func (s *Scheduler) liveOrNewReservations(
 				continue
 			}
 			if err != nil {
-				return nil, false, err
+				return reservedStage{}, err
 			}
 			allGone = false
 			break
 		}
 		if allGone {
 			if err := s.discardUnadmittedPlacement(ctx, run.RunID, execution.StageExecutionID); err != nil {
-				return nil, false, err
+				return reservedStage{}, err
 			}
 			recorded = nil
 		}
 	}
 	if execution.State == runstore.StageRunning && len(recorded) == 0 {
-		return nil, false, errControlPlaneStateLost
+		return reservedStage{}, errControlPlaneStateLost
 	}
 	if len(recorded) > 0 {
 		lost := false
@@ -62,7 +70,7 @@ func (s *Scheduler) liveOrNewReservations(
 		for _, allocation := range recorded {
 			grant, grantErr := s.allocator.GetGrant(allocation.AllocationID)
 			if grantErr != nil || grant.StageExecutionID != execution.StageExecutionID {
-				return nil, false, errControlPlaneStateLost
+				return reservedStage{}, errControlPlaneStateLost
 			}
 			if grant.Lost {
 				lost = true
@@ -76,23 +84,23 @@ func (s *Scheduler) liveOrNewReservations(
 				ctx, stagePlacementRequest(run, workflow, execution, requirements),
 			)
 			if reserveErr != nil {
-				return nil, false, &allocationLostError{reason: lossReason}
+				return reservedStage{}, &allocationLostError{reason: lossReason}
 			}
-			return reservations, false, &allocationLostError{reason: lossReason}
+			return reservedStage{reservations: reservations}, &allocationLostError{reason: lossReason}
 		}
 	}
 	if len(recorded) == 0 && execution.AdmittedAt == nil && run.State == runstore.RunPending {
 		// AdmitStage rechecks the pause atomically, but only after placement
 		// is durable. Probe first so a paused owner pins no Runtime slot.
 		if err := s.requireOwnerQueueRunning(ctx, run.OwnerID); err != nil {
-			return nil, false, err
+			return reservedStage{}, err
 		}
 	}
 	request := stagePlacementRequest(run, workflow, execution, requirements)
 	// Gateway admission runs before placement is durable: a denial must not
 	// leave pinned allocation rows without live grants behind.
 	request.Admit = func(ctx context.Context, candidates []controlplane.Reservation) error {
-		allowed, err := s.admitModelRoutes(ctx, run, workflow.stage, execution.StageExecutionID, candidates)
+		allowed, err := s.admitModelRoutes(ctx, run, execution.StageExecutionID, candidates)
 		if err == nil && !allowed {
 			err = ErrDeferred
 		}
@@ -100,17 +108,22 @@ func (s *Scheduler) liveOrNewReservations(
 	}
 	reservations, err := s.reserveStage(ctx, request)
 	if err != nil {
-		return nil, false, err
+		return reservedStage{}, err
 	}
 	if err := verifyReservations(run, workflow, execution, requirements, recorded, reservations); err != nil {
-		return nil, false, err
+		return reservedStage{}, err
 	}
-	for _, reservation := range reservations {
-		if reservation.Grant.Lost {
-			return reservations, false, &allocationLostError{reason: reservation.Grant.LossReason}
+	placed := reservedStage{reservations: reservations, fresh: len(recorded) == 0}
+	for i := range reservations {
+		r := &reservations[i]
+		if r.Grant.Lost {
+			return reservedStage{reservations: reservations}, &allocationLostError{reason: r.Grant.LossReason}
+		}
+		if r.AgentTemplate.Runtime.IsPlanner() {
+			placed.executor = r
 		}
 	}
-	return reservations, len(recorded) == 0, nil
+	return placed, nil
 }
 
 // stagePlacementRequest is the placement request of execution. Every request
@@ -182,18 +195,29 @@ func verifyReservations(
 	}
 	recordedByName := make(map[string]runstore.StageAllocation, len(recorded))
 	for _, allocation := range recorded {
+		if _, duplicate := recordedByName[allocation.LogicalAgentName]; duplicate {
+			return fmt.Errorf("duplicate durable allocation binding")
+		}
 		recordedByName[allocation.LogicalAgentName] = allocation
 	}
-	seen := make(map[string]struct{}, len(reservations))
+
+	allocationIDs := make(map[string]struct{}, len(reservations))
 	for _, reservation := range reservations {
 		grant := reservation.Grant
+		if _, duplicate := allocationIDs[grant.AllocationID]; duplicate || grant.AllocationID == "" {
+			return fmt.Errorf("invalid or duplicate allocation ID")
+		}
+		allocationIDs[grant.AllocationID] = struct{}{}
 		binding, ok := expectedByName[grant.LogicalAgentName]
 		if !ok || grant.RunID != run.RunID || grant.StageExecutionID != execution.StageExecutionID ||
 			grant.Namespace != binding.Namespace || reservation.AgentTemplate.Ref != binding.AgentTemplate.Ref ||
 			reservation.WorkerSessionMode != binding.WorkerSessionMode ||
 			!reflect.DeepEqual(reservation.ContextManagement, binding.ContextManagement) ||
 			reservation.AgentTemplate.Runtime != binding.AgentTemplate.Runtime || reservation.LeaseExpiresAt.IsZero() ||
+			reservation.AgentTemplate.IsToolWorker() != binding.AgentTemplate.IsToolWorker() ||
+			agentUsesHTTPRequest(reservation.AgentTemplate) != agentUsesHTTPRequest(binding.AgentTemplate) ||
 			!reflect.DeepEqual(reservation.Workspace, binding.Workspace) ||
+			!reflect.DeepEqual(reservation.PreparedDocument, binding.PreparedDocument) ||
 			!equalRunMetadataLabels(reservation.RunMetadataLabels, run.MetadataLabels) ||
 			!reflect.DeepEqual(reservation.CompletionContract, binding.CompletionContract) {
 			return fmt.Errorf("Control Plane returned an allocation for different resolved inputs")
@@ -213,25 +237,24 @@ func verifyReservations(
 			}) {
 			return fmt.Errorf("Control Plane returned invalid candidate Runtime provenance")
 		}
-		if _, duplicate := seen[grant.LogicalAgentName]; duplicate {
-			return fmt.Errorf("Control Plane returned duplicate logical Agent allocations")
-		}
-		seen[grant.LogicalAgentName] = struct{}{}
-		if persisted, exists := recordedByName[grant.LogicalAgentName]; exists &&
-			(!reflect.DeepEqual(persisted.CompletionContract, reservation.CompletionContract) || persisted.AllocationID != grant.AllocationID ||
-				persisted.RuntimeAgentInstanceID != grant.RuntimeInstanceID ||
-				persisted.Namespace != grant.Namespace || persisted.AgentTemplateRef != binding.AgentTemplate.Ref ||
-				persisted.WorkerRuntimeRef != binding.AgentTemplate.Runtime ||
-				persisted.RuntimeAgentID != grant.RuntimeAgentID ||
-				persisted.RuntimeAgentLabelRevision != reservation.RuntimeAgentLabelRevision ||
-				!slices.Equal(persisted.RuntimePlacementLabels, reservation.PlacementLabels) ||
-				persisted.PerformanceCollectionPolicy != reservation.PerformanceCollectionPolicy ||
-				persisted.RuntimeConfigurationSchemaVersion != runstore.AllocationRuntimeConfigurationSchemaVersion ||
-				!samePersistedRuntimeConfiguration(persisted.RuntimeConfiguration, reservation.ResolvedRuntimeConfig)) {
+		// Consuming the expected name rejects a duplicate even with a new grant.
+		delete(expectedByName, grant.LogicalAgentName)
+		persisted, exists := recordedByName[grant.LogicalAgentName]
+		if len(recorded) > 0 && (!exists ||
+			!reflect.DeepEqual(persisted.CompletionContract, reservation.CompletionContract) || persisted.AllocationID != grant.AllocationID ||
+			persisted.RuntimeAgentInstanceID != grant.RuntimeInstanceID ||
+			persisted.Namespace != grant.Namespace || persisted.AgentTemplateRef != binding.AgentTemplate.Ref ||
+			persisted.WorkerRuntimeRef != binding.AgentTemplate.Runtime ||
+			persisted.RuntimeAgentID != grant.RuntimeAgentID ||
+			persisted.RuntimeAgentLabelRevision != reservation.RuntimeAgentLabelRevision ||
+			!slices.Equal(persisted.RuntimePlacementLabels, reservation.PlacementLabels) ||
+			persisted.PerformanceCollectionPolicy != reservation.PerformanceCollectionPolicy ||
+			persisted.RuntimeConfigurationSchemaVersion != runstore.AllocationRuntimeConfigurationSchemaVersion ||
+			!samePersistedRuntimeConfiguration(persisted.RuntimeConfiguration, reservation.ResolvedRuntimeConfig)) {
 			return fmt.Errorf("live Control Plane allocation differs from durable provenance")
 		}
 	}
-	if len(recorded) > 0 && len(recordedByName) != len(seen) {
+	if len(recorded) > 0 && len(recordedByName) != len(reservations) {
 		return fmt.Errorf("durable allocation set is incomplete")
 	}
 	return nil

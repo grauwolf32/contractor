@@ -72,7 +72,14 @@ type ContextArtifact struct {
 	Required  bool   `json:"required"`
 }
 
+type WorkspaceDocument struct {
+	Artifact string `json:"artifact" yaml:"artifact"`
+	Toolset  string `json:"toolset" yaml:"toolset"`
+	Target   string `json:"target" yaml:"target"`
+}
+
 type StageContext struct {
+	Documents []WorkspaceDocument        `json:"documents,omitempty"`
 	Artifacts map[string]ContextArtifact `json:"artifacts"`
 	Workspace *WorkspaceContext          `json:"workspace,omitempty"`
 }
@@ -80,6 +87,12 @@ type StageContext struct {
 type WorkspaceSource struct {
 	Artifact string `json:"artifact"`
 	Target   string `json:"target"`
+}
+
+type WorkspaceFile struct {
+	Artifact string `json:"artifact" yaml:"artifact"`
+	Target   string `json:"target" yaml:"target"`
+	Output   string `json:"output,omitempty" yaml:"output,omitempty"`
 }
 
 type WorkspaceStateInput struct {
@@ -92,6 +105,8 @@ type WorkspaceExport struct {
 }
 
 type WorkspaceContext struct {
+	Sets    []WorkspaceSource       `json:"sets,omitempty"`
+	Files   []WorkspaceFile         `json:"files,omitempty"`
 	Mode    contracts.WorkspaceMode `json:"mode"`
 	Sources []WorkspaceSource       `json:"sources"`
 	State   *WorkspaceStateInput    `json:"state,omitempty"`
@@ -207,6 +222,7 @@ type EscalateTransition struct {
 type StageTransitions struct {
 	Succeeded   TransitionAction  `json:"succeeded"`
 	Failed      TransitionAction  `json:"failed"`
+	Conflict    *TransitionAction `json:"conflict,omitempty"`
 	Interrupted TransitionAction  `json:"interrupted"`
 	Summarized  *TransitionAction `json:"summarized,omitempty"`
 }

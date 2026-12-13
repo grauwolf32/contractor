@@ -138,6 +138,12 @@ type operationArtifacts struct {
 	timeout time.Duration
 }
 
+func (r operationArtifacts) ResolveBatch(ctx context.Context, id string, refs []contracts.ArtifactRef) ([]*ResolvedArtifact, error) {
+	ctx, cancel := context.WithTimeout(ctx, r.timeout)
+	defer cancel()
+	return r.base.ResolveBatch(ctx, id, refs)
+}
+
 func (r operationArtifacts) Resolve(ctx context.Context, runID string, ref contracts.ArtifactRef) (ResolvedArtifact, error) {
 	ctx, cancel := context.WithTimeout(ctx, r.timeout)
 	defer cancel()

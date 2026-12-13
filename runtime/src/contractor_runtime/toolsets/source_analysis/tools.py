@@ -1,15 +1,12 @@
-"""Safe, bounded read-only source analysis over an exact ZIP artifact."""
+"""Bounded read-only access to the pinned source tree of a prepared workspace."""
 
 from __future__ import annotations
 
 import asyncio
 import hashlib
-import shutil
 import time
-import uuid
-from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
+from pathlib import PurePosixPath
 from types import MappingProxyType
 from typing import Any
 
@@ -17,28 +14,24 @@ import regex as bounded_regex
 
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
-from contractor_runtime.artifacts import ArtifactClient
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
-from contractor_runtime.contracts.settings import (
-    SourceArchiveLimits,
-    default_source_archive_limits,
-)
+from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
-from contractor_runtime.core.lines import line_spans, split_lines
+from contractor_runtime.core.lines import line_spans
+from contractor_runtime.core.tool_metrics import RecordedToolCall, ToolMetrics, instrumented_call
 from contractor_runtime.projectfs.operation_guard import WorkspaceOperationGuard
 from contractor_runtime.projectfs.paths import (
     ProjectPathError,
     compile_project_glob,
     normalize_project_glob,
+    normalize_project_path,
 )
+from contractor_runtime.projectfs.storage import WorkspaceSourceEntry, WorkspaceSourceReader
 from contractor_runtime.redaction import runtime_secrets
+from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.artifact_visibility import (
     require_model_visible_binding,
 )
-from contractor_runtime.toolsets.common.artifacts import (
-    ArtifactClientFactory,
-    _reject_unconfigured_client,
-)
+from contractor_runtime.toolsets.common.document_page import DocumentCursors, DocumentPage
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.line_window import (
     MAX_READ_BYTES as MAX_VISIBLE_READ_BYTES,
@@ -48,20 +41,14 @@ from contractor_runtime.toolsets.common.line_window import (
     bounded_line_window,
 )
 from contractor_runtime.toolsets.common.resources import ToolResources
-from contractor_runtime.toolsets.common.source_archive import (
-    _extract_archive,
-    _SourceFile,
-    _validated_member_path,
-)
-from contractor_runtime.toolsets.common.tool_base import SessionArtifactTool
-from contractor_runtime.toolsets.common.versions import ModelArtifacts
+from contractor_runtime.toolsets.common.search_excerpt import literal_span, search_excerpt
+from contractor_runtime.toolsets.common.source_archive import omitted_source_file
 from contractor_runtime.workspace import AllocationWorkspace
 
 MAX_LIST_RESULTS = 200
 MAX_SEARCH_RESULTS = 100
 MAX_SEARCH_QUERY_CHARS = 512
 MAX_SEARCH_SCANNED_BYTES = 32 * 1024 * 1024
-MAX_SEARCH_SNIPPET_CHARS = 500
 MAX_SEARCH_SECONDS = 2.0
 REGEX_LINE_TIMEOUT_SECONDS = 0.01
 DEFAULT_READ_LINES = 200
@@ -69,13 +56,11 @@ DEFAULT_READ_LINES = 200
 
 class SourceAnalysisToolsetFactory:
     ref = "source-analysis@1"
-    exported_tools = frozenset(
-        {"open_source_archive", "list_source_files", "search_source", "read_source"}
-    )
+    exported_tools = frozenset({"list_source_files", "search_source", "read_source"})
     infrastructure_channels = MappingProxyType({})
-
-    def __init__(self, client_factory: ArtifactClientFactory | None = None) -> None:
-        self._client_factory = client_factory or _reject_unconfigured_client
+    # An explicitly absent optional source has no allocation workspace.
+    requires_workspace = False
+    workspace_access = "source"
 
     async def probe(self) -> frozenset[str]:
         return self.exported_tools
@@ -91,121 +76,54 @@ class SourceAnalysisToolsetFactory:
         workspace: AllocationWorkspace,
         resources: ToolResources,
         adapter_handles: AdapterHandles = EMPTY_ADAPTER_HANDLES,
-        project_workspace: Any = None,
+        project_workspace: WorkspaceSourceReader | None = None,
     ) -> Mapping[str, Any]:
-        del run_id, namespace, adapter_handles
+        del allocation_id, run_id, namespace, workspace, adapter_handles
         require_selected_tools(selected, self.exported_tools)
-        metrics = require_metrics(resources, "source-analysis@1")
-        client = ModelArtifacts(
-            self._client_factory(allocation_id, runtime_settings), resources.selected_versions
+        metrics = require_metrics(resources, self.ref)
+        entries = await project_workspace.source_files() if project_workspace is not None else ()
+        files = await to_thread_until_done(
+            lambda: _index_sources(entries), name="index-workspace-sources"
         )
-        session = _SourceArchiveSession(
-            client,
-            workspace,
-            operation_timeout_seconds=runtime_settings.request_timeout_seconds,
-            limits=runtime_settings.source_archive_limits,
-        )
+        session = _SourceSession(files, runtime_settings.request_timeout_seconds)
         resources.source_evidence = session.capture_evidence
         secrets = runtime_secrets(runtime_settings)
-        builders: dict[str, Callable[[], Any]] = {
-            "open_source_archive": lambda: OpenSourceArchiveTool(session, client, metrics, secrets),
-            "list_source_files": lambda: ListSourceFilesTool(session, client, metrics, secrets),
-            "search_source": lambda: SearchSourceTool(session, client, metrics, secrets),
-            "read_source": lambda: ReadSourceTool(session, client, metrics, secrets),
+        builders = {
+            "list_source_files": ListSourceFilesTool,
+            "search_source": SearchSourceTool,
+            "read_source": ReadSourceTool,
         }
-        return {name: builders[name]() for name in selected}
+        return {name: builders[name](session, metrics, secrets) for name in selected}
 
 
-@dataclass(frozen=True, slots=True)
-class _OpenSummary:
-    artifact: ArtifactRef
-    files: tuple[_SourceFile, ...]
-    total_uncompressed_bytes: int
-    ignored_count: int
-
-    def payload(self) -> dict[str, Any]:
-        return {
-            "artifact": self.artifact.model_dump(by_alias=True),
-            "fileCount": len(self.files),
-            "totalUncompressedBytes": self.total_uncompressed_bytes,
-            "ignoredCount": self.ignored_count,
-        }
+def _index_sources(entries: tuple[WorkspaceSourceEntry, ...]) -> dict[str, WorkspaceSourceEntry]:
+    files = {}
+    for entry in entries:
+        require_model_visible_binding(entry.source_ref.namespace, entry.source_ref.name)
+        if not omitted_source_file(entry.source_path):
+            files[entry.path] = entry
+    return files
 
 
-class _SourceArchiveSession:
+class _SourceSession:
     def __init__(
-        self,
-        client: ArtifactClient,
-        workspace: AllocationWorkspace,
-        *,
-        operation_timeout_seconds: float = 120,
-        limits: SourceArchiveLimits | None = None,
+        self, files: dict[str, WorkspaceSourceEntry], operation_timeout_seconds: float
     ) -> None:
-        self._limits = limits or default_source_archive_limits()
-        self._client = client
-        self._workspace = workspace
-        self._source_path = workspace.path / "source"
         self._lock = asyncio.Lock()
+        self._cursors = DocumentCursors()
         self._guard = WorkspaceOperationGuard()
         self._operation_timeout_seconds = operation_timeout_seconds
         self._closed = False
-        self._summary: _OpenSummary | None = None
-        self._files: dict[str, _SourceFile] = {}
-
-    async def open(self, ref: ArtifactRef) -> _OpenSummary:
-        require_model_visible_binding(ref.namespace, ref.name)
-        exact = ref.require_exact()
-        async with self._lock:
-            self._require_available()
-            if (
-                self._summary is not None
-                and self._summary.artifact == exact
-                and self._source_path.is_dir()
-                and not self._source_path.is_symlink()
-            ):
-                return self._summary
-            value = await self._client.read_artifact(exact)
-            if value.artifact != exact:
-                raise ValueError("Artifact API did not preserve the requested exact revision")
-            if value.media_type != "application/zip":
-                raise ValueError("source artifact media type must be application/zip")
-            staging = self._workspace.path / f".source-staging-{uuid.uuid4().hex}"
-            if staging.parent != self._workspace.path:
-                raise RuntimeError("source staging path escaped allocation workspace")
-
-            def extract_and_install() -> tuple[list[_SourceFile], int, int]:
-                try:
-                    extracted = _extract_archive(value.data, staging, self._limits)
-                    # Cancellation retains this operation's ownership but must
-                    # not start another publication after extraction completes.
-                    self._require_available()
-                    self._install_staging(staging)
-                    return extracted
-                finally:
-                    _remove_path(staging)
-
-            files, total_bytes, ignored_count = await self._guard.run(
-                extract_and_install, deadline=self._deadline()
-            )
-            summary = _OpenSummary(
-                artifact=value.artifact,
-                files=tuple(files),
-                total_uncompressed_bytes=total_bytes,
-                ignored_count=ignored_count,
-            )
-            self._summary = summary
-            self._files = {item.path: item for item in files}
-            return summary
+        self._files = files
 
     async def list_files(self, pattern: str, offset: int, limit: int) -> dict[str, Any]:
         _validate_pattern(pattern)
         _validate_page(offset, limit)
         async with self._lock:
-            # The summary's file tuple is immutable; matching it in the guard's
-            # thread keeps up to maxEntries paths off the event loop (WSP-R179).
-            files = self._require_open().files
+            self._require_available()
             return await self._guard.run(
-                lambda: _list_page(files, pattern, offset, limit), deadline=self._deadline()
+                lambda: _list_page(self._files.values(), pattern, offset, limit),
+                deadline=self._deadline(),
             )
 
     async def search(
@@ -216,14 +134,30 @@ class _SourceArchiveSession:
         regex: bool,
         case_sensitive: bool,
         max_results: int,
+        cursor: str,
     ) -> dict[str, Any]:
         _validate_search(query, path_pattern, regex, case_sensitive, max_results)
         async with self._lock:
-            files = self._require_open().files
+            self._require_available()
+            page = self._cursors.page(
+                cursor,
+                {
+                    "query": query,
+                    "pattern": path_pattern,
+                    "regex": regex,
+                    "caseSensitive": case_sensitive,
+                },
+                multi_file=True,
+            )
 
             def select_and_scan() -> dict[str, Any]:
                 return self._search_files(
-                    _select_files(files, path_pattern), query, regex, case_sensitive, max_results
+                    _select_files(self._files.values(), path_pattern),
+                    query,
+                    regex,
+                    case_sensitive,
+                    max_results,
+                    page,
                 )
 
             return await self._guard.run(select_and_scan, deadline=self._deadline())
@@ -232,7 +166,7 @@ class _SourceArchiveSession:
         normalized = _validate_requested_path(path)
         _validate_read_window(start_line, end_line - start_line + 1)
         async with self._lock:
-            summary = self._require_open()
+            self._require_available()
             source = self._files.get(normalized)
             if source is None:
                 raise ToolInputError("selected code source is unavailable")
@@ -245,8 +179,8 @@ class _SourceArchiveSession:
             return {
                 "schema": "contractor.code-evidence.v1",
                 "source": {
-                    "artifact": summary.artifact.model_dump(exclude_none=True),
-                    "file": normalized,
+                    "artifact": source.source_ref.model_dump(exclude_none=True),
+                    "file": source.source_path,
                     "startLine": start_line,
                     "endLine": end_line,
                 },
@@ -254,29 +188,40 @@ class _SourceArchiveSession:
                 "origin": "pinned-source",
             }
 
-    async def read(self, path: str, start_line: int, max_lines: int) -> dict[str, Any]:
+    async def read(self, path: str, start_line: int, max_lines: int, cursor: str) -> dict[str, Any]:
         normalized = _validate_requested_path(path)
         _validate_read_window(start_line, max_lines)
         async with self._lock:
-            self._require_open()
+            self._require_available()
             source = self._files.get(normalized)
             if source is None:
                 raise ToolInputError(
-                    "source path is absent or not a readable text file",
+                    "source path is absent or not a readable text file in the prepared workspace",
                     code="source_path_not_found",
                 )
+            page = self._cursors.page(
+                cursor,
+                {
+                    "path": source.path,
+                },
+                start_line,
+            )
             return await self._guard.run(
-                lambda: self._read_window(source, start_line, max_lines),
+                lambda: page.finish_text(
+                    self._read_window(source, page.line, max_lines, page.offset)
+                ),
                 deadline=self._deadline(),
             )
 
-    def _read_window(self, source: _SourceFile, start_line: int, max_lines: int) -> dict[str, Any]:
-        content = self._read_file(source)
+    def _read_window(
+        self, source: WorkspaceSourceEntry, start_line: int, max_lines: int, offset: int = 0
+    ) -> dict[str, Any]:
+        content = source.text
         window: list[str] = []
         total_lines = 0
         for total_lines, (start, end) in enumerate(line_spans(content), start=1):
             if start_line <= total_lines < start_line + max_lines:
-                window.append(content[start:end])
+                window.append(content[start + (offset if total_lines == start_line else 0) : end])
         if total_lines and start_line > total_lines:
             raise ToolInputError("start_line exceeds source file line count")
         selected, relative_end, partial_line = bounded_line_window(
@@ -297,44 +242,24 @@ class _SourceArchiveSession:
     async def close(self) -> None:
         async with self._lock:
             self._closed = True
-            await self._guard.close(
-                lambda: _remove_path(self._source_path), deadline=self._deadline()
-            )
-            self._files.clear()
-            self._summary = None
+            self._cursors = DocumentCursors()
+            await self._guard.close(self._files.clear, deadline=self._deadline())
 
     def _deadline(self) -> float:
         return time.monotonic() + self._operation_timeout_seconds
 
     def _require_available(self) -> None:
         if self._closed or self._guard.fenced:
-            raise ValueError("source archive session is unavailable")
-
-    def _install_staging(self, staging: Path) -> None:
-        if self._source_path.is_symlink() or (
-            self._source_path.exists() and not self._source_path.is_dir()
-        ):
-            raise ValueError("allocation source path is not a managed directory")
-        backup = self._workspace.path / f".source-backup-{uuid.uuid4().hex}"
-        had_current = self._source_path.exists()
-        if had_current:
-            self._source_path.rename(backup)
-        try:
-            staging.rename(self._source_path)
-        except BaseException:
-            if had_current and backup.exists():
-                backup.rename(self._source_path)
-            raise
-        if had_current:
-            _remove_path(backup)
+            raise ValueError("source workspace session is unavailable")
 
     def _search_files(
         self,
-        files: tuple[_SourceFile, ...],
+        files: tuple[WorkspaceSourceEntry, ...],
         query: str,
         use_regex: bool,
         case_sensitive: bool,
         max_results: int,
+        page: DocumentPage,
     ) -> dict[str, Any]:
         compiled: Any | None = None
         needle = query if case_sensitive else query.casefold()
@@ -347,115 +272,106 @@ class _SourceArchiveSession:
         matches: list[dict[str, Any]] = []
         scanned_bytes = 0
         scanned_files = 0
-        truncated = False
+        skipped_files = 0
+
+        def result(cursor: str | None) -> dict[str, Any]:
+            return {
+                "matches": matches,
+                "scannedFiles": scanned_files,
+                "scannedBytes": scanned_bytes,
+                "skippedFiles": skipped_files,
+                "truncated": cursor is not None or skipped_files > 0,
+                "nextCursor": cursor,
+            }
+
         deadline = time.monotonic() + MAX_SEARCH_SECONDS
-        for source in files:
+        # Sign the member index, line number and character position together
+        # so a late page does not have to recount all earlier lines.
+        for index in range(page.member, len(files)):
+            source = files[index]
+            if index > page.member and time.monotonic() >= deadline:
+                return result(page.cursor(0, member=index))
+            if source.size > MAX_SEARCH_SCANNED_BYTES:
+                # Each file is charged in full. Retrying this same member
+                # on an empty page could never make progress.
+                skipped_files += 1
+                continue
             if scanned_bytes + source.size > MAX_SEARCH_SCANNED_BYTES:
-                truncated = True
-                break
-            if time.monotonic() >= deadline:
-                truncated = True
-                break
-            content = self._read_file(source)
+                return result(page.cursor(0, member=index))
+            content = source.text
             scanned_bytes += source.size
             scanned_files += 1
-            for line_number, line in enumerate(split_lines(content), start=1):
-                if time.monotonic() >= deadline:
-                    truncated = True
-                    break
+            first = page.line if index == page.member else 1
+            offset = page.offset if index == page.member else 0
+            for line_number, (start, end) in enumerate(line_spans(content, offset), start=first):
+                # Always advance past at least one line after relocating.
+                if (index > page.member or line_number > first) and time.monotonic() >= deadline:
+                    return result(page.cursor(start, line=line_number, member=index))
+                line = content[start:end].rstrip("\r\n")
                 try:
-                    found = (
-                        compiled.search(line, timeout=REGEX_LINE_TIMEOUT_SECONDS) is not None
-                        if compiled is not None
-                        else needle in (line if case_sensitive else line.casefold())
-                    )
+                    if compiled is not None:
+                        match = compiled.search(line, timeout=REGEX_LINE_TIMEOUT_SECONDS)
+                        span = match.span() if match is not None else None
+                    else:
+                        span = literal_span(line, needle, case_sensitive)
                 except TimeoutError as error:
                     raise ToolInputError("regular expression search timed out") from error
-                if not found:
+                if span is None:
                     continue
+                if len(matches) == max_results:
+                    return result(page.cursor(start, line=line_number, member=index))
+                excerpt, offset = search_excerpt(line, span)
                 matches.append(
                     {
                         "path": source.path,
                         "line": line_number,
-                        "text": line[:MAX_SEARCH_SNIPPET_CHARS],
-                        "textTruncated": len(line) > MAX_SEARCH_SNIPPET_CHARS,
+                        "text": excerpt,
+                        "column": span[0] + 1,
+                        "textStartColumn": offset + 1,
+                        "textTruncated": len(line) > len(excerpt),
                     }
                 )
-                if len(matches) >= max_results:
-                    truncated = True
-                    return {
-                        "matches": matches,
-                        "scannedFiles": scanned_files,
-                        "scannedBytes": scanned_bytes,
-                        "truncated": truncated,
-                    }
-        return {
-            "matches": matches,
-            "scannedFiles": scanned_files,
-            "scannedBytes": scanned_bytes,
-            "truncated": truncated,
-        }
-
-    def _read_file(self, source: _SourceFile) -> str:
-        path = self._source_path.joinpath(*PurePosixPath(source.path).parts)
-        if path.is_symlink() or not path.is_file():
-            raise ValueError("managed source file is absent or no longer regular")
-        data = path.read_bytes()
-        if len(data) != source.size or hashlib.sha256(data).hexdigest() != source.digest:
-            raise ValueError("managed source file changed after archive materialization")
-        try:
-            return data.decode("utf-8", errors="strict")
-        except UnicodeDecodeError as error:
-            raise ValueError("managed source file is no longer valid UTF-8") from error
-
-    def _require_open(self) -> _OpenSummary:
-        self._require_available()
-        if self._summary is None:
-            raise ToolInputError(
-                "open_source_archive must be called first", code="source_archive_not_open"
-            )
-        return self._summary
+        return result(None)
 
 
-_BaseSourceTool = SessionArtifactTool[_SourceArchiveSession]
+class _BaseSourceTool:
+    name: str
+    description: str
 
+    def __init__(
+        self, session: _SourceSession, metrics: ToolMetrics, secrets: tuple[str, ...]
+    ) -> None:
+        self._session = session
+        self._metrics = metrics
+        self._secrets = secrets
+        self.__name__ = self.name
+        self.__doc__ = self.description
 
-class OpenSourceArchiveTool(_BaseSourceTool):
-    name = "open_source_archive"
-    description = """Open an exact ZIP artifact as a bounded read-only source tree.
+    async def close(self) -> None:
+        self._secrets = ()
+        await self._session.close()
 
-    Call this before list_source_files, search_source or read_source. The archive
-    is separate from the editable project workspace.
-
-    Args:
-        namespace: Source artifact namespace.
-        name: Artifact binding name with media type application/zip.
-
-    Returns:
-        The exact artifact reference, fileCount, totalUncompressedBytes and
-        ignoredCount for the opened archive.
-    """
-
-    async def __call__(self, namespace: str, name: str) -> dict[str, Any]:
-        arguments = {"namespace": namespace, "name": name}
-        return await self._call(
-            arguments,
-            self._open(namespace, name),
-            lambda result: dict(result),
+    async def _call(
+        self,
+        arguments: Mapping[str, Any],
+        operation: Awaitable[dict[str, Any]],
+        metric_result: Callable[[dict[str, Any]], Mapping[str, Any]],
+    ) -> dict[str, Any]:
+        return await instrumented_call(
+            RecordedToolCall(self._metrics, self.name, arguments, secrets=self._secrets),
+            operation,
+            metric_result,
         )
-
-    async def _open(self, namespace: str, name: str) -> dict[str, Any]:
-        ref = await self._client.select(namespace, name)
-        summary = await self._session.open(ref)
-        return summary.payload()
 
 
 class ListSourceFilesTool(_BaseSourceTool):
     name = "list_source_files"
-    description = """List files in the archive opened by open_source_archive.
+    description = """List files in the prepared source workspace.
 
     Args:
-        pattern: Archive-relative path glob where ** spans directories; defaults to "**/*".
+        pattern: Archive-relative glob, default "**/*". ** spans directories.
+            Use *.{ts,tsx} for alternatives (one group of up to 16 per segment).
+            Whole [id] route segments are literal.
         offset: Zero-based pagination offset; defaults to 0.
         limit: Maximum files per page, from 1 to 200; defaults to 200.
 
@@ -482,21 +398,23 @@ class ListSourceFilesTool(_BaseSourceTool):
 
 class SearchSourceTool(_BaseSourceTool):
     name = "search_source"
-    description = """Search UTF-8 files in the archive opened by open_source_archive.
+    description = """Search UTF-8 files in the prepared source workspace.
 
-    Search has time, scan and output limits. Narrow query or path_pattern if the
-    result is truncated.
+    Continue with nextCursor and the same query and matching options until it
+    is null. A positive skippedFiles count means that some members exceeded
+    the per-page scan budget. Use list_source_files and read_source for those files.
 
     Args:
         query: Non-empty literal string or regular expression, at most 512 characters.
-        path_pattern: Archive-relative file glob where ** spans directories; defaults
-            to "**/*".
+        path_pattern: Archive-relative glob, default "**/*". ** spans directories.
+            Use *.{ts,tsx} for alternatives. Whole [id] route segments are literal.
         regex: Interpret query as a regular expression; defaults to false.
         case_sensitive: Match letter case; defaults to false.
         max_results: Maximum matches to return, from 1 to 100; defaults to 100.
+        cursor: Opaque nextCursor from the previous page. Empty starts a search.
 
     Returns:
-        File/line matches and snippets, scannedFiles, scannedBytes and truncated.
+        Matches with snippets, scannedFiles, scannedBytes, skippedFiles, truncated and nextCursor.
     """
 
     async def __call__(
@@ -506,6 +424,7 @@ class SearchSourceTool(_BaseSourceTool):
         regex: bool = False,
         case_sensitive: bool = False,
         max_results: int = MAX_SEARCH_RESULTS,
+        cursor: str = "",
     ) -> dict[str, Any]:
         arguments = {
             "query_sha256": hashlib.sha256(query.encode("utf-8", errors="replace")).hexdigest()
@@ -525,10 +444,12 @@ class SearchSourceTool(_BaseSourceTool):
                 regex=regex,
                 case_sensitive=case_sensitive,
                 max_results=max_results,
+                cursor=cursor,
             ),
             lambda result: {
                 "matches": len(result["matches"]),
                 "scannedFiles": result["scannedFiles"],
+                "skippedFiles": result["skippedFiles"],
                 "scannedBytes": result["scannedBytes"],
                 "truncated": result["truncated"],
             },
@@ -537,15 +458,16 @@ class SearchSourceTool(_BaseSourceTool):
 
 class ReadSourceTool(_BaseSourceTool):
     name = "read_source"
-    description = """Read a UTF-8 line window from the archive opened by open_source_archive.
+    description = """Read a UTF-8 line window from the prepared source workspace.
 
-    Output is limited to 128 KiB. Continue at endLine + 1; partialLine means one
-    line alone exceeds the limit and only its prefix is returned.
+    Output is limited to 128 KiB. Pass nextCursor to continue even within a
+    split line (partialLine). A null nextCursor means the file is complete.
 
     Args:
-        path: Exact archive-relative file path from list_source_files or search_source.
+        path: Exact workspace-relative file path from list_source_files or search_source.
         start_line: First line to read, 1-based and inclusive; defaults to 1.
         max_lines: Maximum lines to return, from 1 to 400; defaults to 200.
+        cursor: Opaque nextCursor from this selection. Omit start_line when resuming.
 
     Returns:
         File metadata, text, startLine, endLine, totalLines, truncated and partialLine.
@@ -556,11 +478,12 @@ class ReadSourceTool(_BaseSourceTool):
         path: str,
         start_line: int = 1,
         max_lines: int = DEFAULT_READ_LINES,
+        cursor: str = "",
     ) -> dict[str, Any]:
         arguments = {"path": path, "start_line": start_line, "max_lines": max_lines}
         return await self._call(
             arguments,
-            self._session.read(path, start_line, max_lines),
+            self._session.read(path, start_line, max_lines, cursor),
             lambda result: {
                 "path": result["path"],
                 "size": result["size"],
@@ -612,10 +535,12 @@ def _path_matcher(pattern: str) -> Callable[[str], bool]:
     return matches
 
 
-def _select_files(files: Sequence[_SourceFile], pattern: str) -> tuple[_SourceFile, ...]:
+def _select_files(
+    files: Iterable[WorkspaceSourceEntry], pattern: str
+) -> tuple[WorkspaceSourceEntry, ...]:
     """Return the files whose path matches ``pattern``, in path order.
 
-    The work grows with the admitted entry count (LIM-GIT-16), so callers run it
+    The work grows with the workspace file count, so callers run it
     in the session guard's worker thread, never on the event loop (WSP-R179).
     """
 
@@ -623,12 +548,12 @@ def _select_files(files: Sequence[_SourceFile], pattern: str) -> tuple[_SourceFi
     return tuple(sorted((item for item in files if matches(item.path)), key=_path_order))
 
 
-def _path_order(item: _SourceFile) -> str:
+def _path_order(item: WorkspaceSourceEntry) -> str:
     return item.path
 
 
 def _list_page(
-    files: Sequence[_SourceFile], pattern: str, offset: int, limit: int
+    files: Iterable[WorkspaceSourceEntry], pattern: str, offset: int, limit: int
 ) -> dict[str, Any]:
     """Select one validated page of ``files``; runs in the guard's worker thread."""
 
@@ -686,8 +611,8 @@ def _validate_requested_path(raw: str) -> str:
     if not isinstance(raw, str):
         raise ToolInputError("source path is invalid")
     try:
-        normalized = _validated_member_path(raw)
-    except ValueError:
+        normalized = normalize_project_path(raw, allow_root=False)
+    except ProjectPathError:
         raise ToolInputError("source path must be normalized and relative") from None
     if raw != normalized:
         raise ToolInputError("source path must be normalized and relative")
@@ -704,12 +629,3 @@ def _validate_read_window(start_line: int, max_lines: int) -> None:
         or max_lines > MAX_READ_LINES
     ):
         raise ToolInputError(f"max_lines must be between 1 and {MAX_READ_LINES}")
-
-
-def _remove_path(path: Path) -> None:
-    if not path.exists() and not path.is_symlink():
-        return
-    if path.is_symlink() or not path.is_dir():
-        path.unlink()
-    else:
-        shutil.rmtree(path)

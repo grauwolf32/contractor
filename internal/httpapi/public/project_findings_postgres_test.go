@@ -182,4 +182,26 @@ func TestPublicProjectFindingPagesAndDirectCanonicalEdit(t *testing.T) {
 	contractCall(t, router, fixture.handler, jsonContractRequest(http.MethodPatch, "/v1/projects/"+projectID+"/findings/"+selected, body, "If-Match", `"1"`, "Idempotency-Key", "stale-edit"), http.StatusPreconditionFailed)
 	contractCall(t, router, fixture.handler, newPublicContractRequest(http.MethodGet, pinnedSources, nil), http.StatusConflict)
 	contractCall(t, router, fixture.handler, newPublicContractRequest(http.MethodGet, "/v1/projects/"+projectID+"/findings?cursor="+url.QueryEscape(staleCursor), nil), http.StatusConflict)
+	// Exercise the new public read and atomic command with the real service/store.
+	left := seedPublicPaginationFinding(t, ctx, pool, owner, projectID, auditID, "unsafe-sql-query-a")
+	right := seedPublicPaginationFinding(t, ctx, pool, owner, projectID, auditID, "unsafe-sql-query-b")
+	reviewBody := fmt.Sprintf(`{"findings":[{"findingId":%q,"revision":1},{"findingId":%q,"revision":1}]}`, left, right)
+	response := contractCall(t, router, fixture.handler, jsonContractRequest(http.MethodPost, "/v1/projects/"+projectID+"/findings/duplicate-review", reviewBody), http.StatusOK)
+	var review auditservice.DuplicateReviewResult
+	if err := json.Unmarshal(response.Body.Bytes(), &review); err != nil || len(review.Groups) != 1 {
+		t.Fatalf("public duplicate review: %+v %v", review, err)
+	}
+	groupBody := fmt.Sprintf(`{"target":{"findingId":%q,"revision":1},"members":[{"findingId":%q,"revision":1}],"rationale":"Same reported query construction problem."}`, left, right)
+	groupPath := "/v1/projects/" + projectID + "/findings/duplicates"
+	contractCall(t, router, fixture.handler, jsonContractRequest(http.MethodPost, groupPath, groupBody, "Idempotency-Key", "public-duplicate-group"), http.StatusOK)
+	replayGroup := contractCall(t, router, fixture.handler, jsonContractRequest(http.MethodPost, groupPath, groupBody, "Idempotency-Key", "public-duplicate-group"), http.StatusOK)
+	if replayGroup.Header().Get("Idempotency-Replayed") != "true" {
+		t.Fatal("group receipt did not replay")
+	}
+	linked := contractCall(t, router, fixture.handler, newPublicContractRequest(http.MethodGet, "/v1/audits/"+auditID+"/findings/"+right, nil), http.StatusOK)
+	var current auditstore.ProjectFinding
+	if err := json.Unmarshal(linked.Body.Bytes(), &current); err != nil || current.DuplicateTargetID == nil || *current.DuplicateTargetID != left {
+		t.Fatalf("canonical group decision: %+v %v", current, err)
+	}
+
 }

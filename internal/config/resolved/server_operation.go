@@ -25,6 +25,14 @@ func IsModelFreeStage(stage ResolvedStage) bool {
 // ValidateStageExecutor closes the two mutually exclusive execution paths.
 // Operation identifiers are registered code contracts, never executable input.
 func ValidateStageExecutor(stage ResolvedStage) error {
+	if action := stage.On.Conflict; action != nil {
+		if stage.Operation == nil || (stage.Operation.Ref != contracts.DocumentMergeReview && stage.Operation.Ref != contracts.DocumentRebase && stage.Operation.Ref != contracts.DocumentApply) {
+			return fmt.Errorf("on.conflict requires a document review, rebase or apply operation")
+		}
+		if action.Retry != nil || action.Escalate != nil || !(action.Kind == TransitionNext && contracts.ValidName(action.NextStage) || action.Kind == TransitionFail && action.NextStage == "") {
+			return fmt.Errorf("on.conflict requires next or fail")
+		}
+	}
 	if stage.Operation == nil {
 		return ValidatePlannerAgents(stage.Planner, len(stage.Agents))
 	}
@@ -48,6 +56,9 @@ func ValidateStageExecutor(stage ResolvedStage) error {
 		if slot.From == nil || !contracts.ValidName(slot.From.Namespace) || !contracts.ValidName(slot.From.Name) || artifactpolicy.IsPurposeReservedNamespace(slot.From.Namespace) || artifactpolicy.IsReservedMemoryBinding(slot.From.Namespace, slot.From.Name) {
 			return fmt.Errorf("Server operation output requires an ordinary explicit artifact binding")
 		}
+	}
+	if shape, ok := contracts.ArtifactTransforms()[operation.Ref]; ok {
+		return validateTransform(stage, shape)
 	}
 	if operation.Ref == contracts.PublishFindingsOperation {
 		pair := len(stage.Context.Artifacts) == 2 && stage.Context.Artifacts["candidates"].Required && stage.Context.Artifacts["evidence"].Required

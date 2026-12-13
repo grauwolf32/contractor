@@ -20,6 +20,7 @@ const workflowPageCursorKind = "workflows"
 // configuration. Both a bootstrap Snapshot and the managed configuration
 // Manager implement it.
 type CatalogReader interface {
+	ValidateWorkflowDraft(string) (*config.WorkflowDraftIssue, error)
 	WorkflowDiscovery() (config.WorkflowDiscovery, error)
 	Workflow(string) (resolved.ResolvedWorkflow, error)
 	ConfigurationDiscovery(config.ConfigurationKind) (config.ConfigurationDiscovery, error)
@@ -155,6 +156,12 @@ func workflowResourceReadModel(workflow resolved.ResolvedWorkflow) workflowResou
 				Interrupted: workflowTransitionReadModel(stage.On.Interrupted),
 			},
 		}
+		if stage.On.Conflict != nil {
+			response := result.Stages[name]
+			action := workflowTransitionReadModel(*stage.On.Conflict)
+			response.On.Conflict = &action
+			result.Stages[name] = response
+		}
 		if stage.On.Summarized != nil {
 			response := result.Stages[name]
 			action := workflowTransitionReadModel(*stage.On.Summarized)
@@ -229,7 +236,7 @@ func (h *catalogHandlers) publishWorkflow(w http.ResponseWriter, r *http.Request
 	}
 	result, err := h.ConfigurationPublisher.Publish(r.Context(), config.PublicationRequest{
 		Kind: config.ConfigurationKind("workflows"), ManifestYAML: request.ManifestYAML,
-		IdempotencyKey: key, ActorID: principalUserID(r.Context()),
+		IdempotencyKey: key,
 	})
 	if err != nil {
 		return err

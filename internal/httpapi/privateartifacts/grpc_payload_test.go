@@ -131,3 +131,33 @@ func TestArtifactNativeStreamByteExactRoundTripAndOpaqueCAS(t *testing.T) {
 		})
 	}
 }
+
+func TestArtifactPrefixBatchRequiresACompleteCursorFreeQuery(t *testing.T) {
+	fixture := newAllocationNativeHarness(t, &handler{dependencies: Dependencies{
+		Registry:  &fakeRegistry{grant: testGrant("run-a")},
+		Artifacts: artifacts.NewService(newMemoryRepository()),
+	}})
+	for _, test := range []struct {
+		name   string
+		modify func(*pb.ArtifactListRequest)
+	}{
+		{"namespace", func(q *pb.ArtifactListRequest) { q.Namespace = nil }},
+		{"prefix", func(q *pb.ArtifactListRequest) { q.NamePrefix = nil }},
+		{"empty-prefix", func(q *pb.ArtifactListRequest) { q.NamePrefix = proto.String("") }},
+		{"cursor", func(q *pb.ArtifactListRequest) { q.Cursor = proto.String("cursor") }},
+		{"limit", func(q *pb.ArtifactListRequest) { q.Limit = proto.Int64(artifacts.MaxBindingListLimit + 1) }},
+		{"unknown", func(q *pb.ArtifactListRequest) { fixtureUnknown(q) }},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			q := &pb.ArtifactListRequest{Namespace: proto.String("builder"), NamePrefix: proto.String("note_"), Limit: proto.Int64(1)}
+			test.modify(q)
+			stream, err := fixture.Artifact.ReadPrefixBatch(fixture.Context, q)
+			if err == nil {
+				_, err = stream.Recv()
+			}
+			if status.Code(err) != codes.InvalidArgument {
+				t.Fatalf("malformed query returned %v", err)
+			}
+		})
+	}
+}

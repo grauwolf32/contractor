@@ -1,6 +1,6 @@
 schema_version: "1.0"
 id: V425-034
-title: Consolidate failed Allocation preparation rollback
+title: Accept the implemented Allocation preparation rollback consolidation
 milestone: hub-audit-structure-2026-10
 epic: execution-core
 kind: chore
@@ -11,6 +11,11 @@ depends_on: []
 languages: [python]
 goal: Give failed Allocation preparation one rollback call site while preserving resource ownership, cancellation and private API errors.
 context:
+  delivery_phase: >-
+    Acceptance only. The recorded implementation already has one failed-prepare rollback call site
+    and the private error translation boundary. Historical V425-001/002 macOS failures were
+    superseded by V433-007 platform policy. Preserve the existing implementation and test evidence;
+    track any newly discovered production regression separately before widening this task.
   acceptance_update: >-
     User decision 2026-11-02: the V425-001/002 fixtures are Linux-only under
     OPS-R1/V433-007. Their historical macOS failures no longer block this
@@ -22,9 +27,12 @@ context:
     pgx identity and rename this independent Allocation task to V425-034;
     V425-033 is reserved by the user's separate sweep/Audit planning work.
   authority: >-
-    User decision 2026-10-31: accept research step 1, common Allocation rollback
-    and local ADK adapters, as detailed in this chat. This task owns the Runtime
-    half; V425-031 owns the independent Go Planner half.
+    User decision 2026-10-31: accept research step 1, common Allocation rollback and local ADK
+    adapters, as detailed in this chat. This task owns the Runtime half; V425-031 owns the
+    independent Go Planner half. User decision 2026-12-03: classify the remaining work as acceptance
+    of the already implemented rollback consolidation, not a second refactor. Keep in_progress until
+    all original criteria and listed gates are satisfied; this queue edit neither runs them nor
+    waives them.
   review: docs/research/2026-10-31-architecture-simplification-research.md
   specification:
     - docs/spec/execution/runtime-agent.md#RTA-R32
@@ -117,3 +125,7 @@ verification: >-
   the five-file Runtime lifecycle selection (133 passed, 15 Linux/Podman skips),
   complete PostgreSQL Streamline/Router suites and make lint successfully.
   Merging the implementation does not complete this task's full Runtime gate.
+remaining_work:
+- Reconcile A1-A4 with the current rollback owner and retained implementation evidence; do not repeat the consolidation.
+- Complete the listed lifecycle selection, standard make test-runtime and make lint on the acceptance revision, recording expected platform skips separately from executed coverage.
+- Record the original completing implementation commit and acceptance evidence before moving the task to done; this tracker edit supplies no new Runtime acceptance result.

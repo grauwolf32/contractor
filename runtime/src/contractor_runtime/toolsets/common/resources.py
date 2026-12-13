@@ -18,6 +18,7 @@ from contractor_runtime.toolsets.common.artifact_read_cache import ExactArtifact
 from contractor_runtime.toolsets.common.execution import WorkerExecutionState
 from contractor_runtime.toolsets.common.http_capture import RecentHTTPCaptures
 from contractor_runtime.toolsets.common.http_observations import HTTPObservationSink
+from contractor_runtime.toolsets.common.operations import OperationSources
 from contractor_runtime.toolsets.common.report_publications import ReportPublicationSink
 from contractor_runtime.toolsets.common.versions import SelectedVersions
 
@@ -41,8 +42,10 @@ class ProposalCollector(Protocol):
 @dataclass(slots=True)
 class ToolResources:
     source_evidence: Callable[[str, int, int], Awaitable[dict]] | None = None
+    operation_sources: OperationSources = field(default_factory=OperationSources)
     selected_versions: SelectedVersions = field(default_factory=SelectedVersions)
     artifact_cursors: ArtifactReadCursors = field(default_factory=ArtifactReadCursors)
+    prepared_document: Callable[[], ArtifactRef] | None = None
     invocation_artifacts: Mapping[str, ArtifactRef] = field(default_factory=dict)
     metrics: MetricsState = field(default_factory=MetricsState)
     execution: WorkerExecutionState = field(default_factory=WorkerExecutionState)

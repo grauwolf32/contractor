@@ -108,12 +108,10 @@ func (r *Repository) RecordAllocationReportWithCost(
 	if err != nil {
 		return reporting.CostContribution{}, fmt.Errorf("encode allocation report: %w", err)
 	}
-	receivedAt := envelope.ReceivedAt
-	if receivedAt.IsZero() {
-		receivedAt = time.Now().UTC()
-	}
+	receivedAt := receiptTime(envelope.ReceivedAt)
 	contribution := reportCostContribution(report.ReportID, receivedAt, report.Worker)
-	if !report.Worker.Complete || !report.Runtime.Complete {
+	contribution.Complete = report.Worker.Complete && report.Runtime.Complete
+	if !contribution.Complete {
 		existing, existingErr := r.allocationReportForParticipant(
 			ctx, envelope.StageExecutionID, envelope.LogicalAgentName,
 		)
@@ -155,6 +153,7 @@ ON CONFLICT DO NOTHING`,
 		!sameReport {
 		return reporting.CostContribution{}, fmt.Errorf("record allocation report: %w", ErrConflict)
 	}
+	contribution.ReceivedAt = existing.ReceivedAt
 	return contribution, nil
 }
 
@@ -204,10 +203,7 @@ func (r *Repository) RecordPlannerReportWithCost(
 	if err != nil {
 		return reporting.CostContribution{}, fmt.Errorf("encode Planner report: %w", err)
 	}
-	receivedAt := envelope.ReceivedAt
-	if receivedAt.IsZero() {
-		receivedAt = time.Now().UTC()
-	}
+	receivedAt := receiptTime(envelope.ReceivedAt)
 	contribution := reportCostContribution(report.ReportID, receivedAt, report)
 	if !report.Complete {
 		existing, existingErr := r.plannerReportForStage(ctx, envelope.StageExecutionID)
@@ -258,15 +254,22 @@ ON CONFLICT DO NOTHING`,
 		!sameReport {
 		return reporting.CostContribution{}, fmt.Errorf("record Planner report: %w", ErrConflict)
 	}
+	contribution.ReceivedAt = existing.ReceivedAt
 	return contribution, nil
 }
 
-func reportCostContribution(id string, receivedAt time.Time, report reporting.ExecutionReport) reporting.CostContribution {
-	var calls int64
-	if report.Metrics.ModelCalls != nil {
-		calls = *report.Metrics.ModelCalls
+// PostgreSQL orders diagnostic receipts at microsecond precision. Use the same
+// instant in the participant snapshot, including on the very first write.
+func receiptTime(at time.Time) time.Time {
+	if at.IsZero() {
+		at = time.Now()
 	}
-	return reporting.CostContribution{ReportID: id, ReceivedAt: receivedAt, Complete: report.Complete, ModelCalls: calls, Cost: report.Metrics.LLMCost}
+	return persistencepostgres.Timestamp(at)
+}
+
+func reportCostContribution(id string, receivedAt time.Time, report reporting.ExecutionReport) reporting.CostContribution {
+	calls := report.Metrics.LogicalModelCalls()
+	return reporting.CostContribution{ReportID: id, ReceivedAt: receivedAt, Complete: report.Complete, ModelCalls: calls, Cost: report.Metrics.LLMCost, Usage: report.Metrics.TokenContribution()}
 }
 
 func (r *Repository) RebuildStageMetrics(
@@ -320,7 +323,7 @@ func (r *Repository) RebuildStageMetrics(
 	); err != nil {
 		return StageMetricsRecord{}, fmt.Errorf("persist StageMetrics: %w", err)
 	}
-	if result.Metrics, err = decodeStoredStageMetrics(storedMetrics); err != nil {
+	if result.Metrics, err = reporting.DecodeStoredStageMetrics(storedMetrics); err != nil {
 		return StageMetricsRecord{}, fmt.Errorf("decode StageMetrics: %w", err)
 	}
 	if result.Summary, err = decodeStoredSummary(storedSummary); err != nil {
@@ -423,7 +426,7 @@ FROM allocation_execution_reports
 WHERE stage_execution_id = $1 AND logical_agent_name = $2
 ORDER BY ((report->'worker'->>'complete')::boolean
           AND (report->'runtime'->>'complete')::boolean) DESC,
-         received_at DESC, report_id
+         received_at DESC, report_id COLLATE "C"
 LIMIT 1`, stageExecutionID, logicalAgentName))
 	if errors.Is(err, pgx.ErrNoRows) {
 		return StoredAllocationReport{}, fmt.Errorf("get allocation participant report: %w", ErrNotFound)
@@ -463,7 +466,7 @@ SELECT stage_execution_id, session_id, invocation_id,
 	   started_at, finished_at, report_schema_version, report, received_at, expires_at
 FROM planner_execution_reports
 WHERE stage_execution_id = $1
-ORDER BY (report->>'complete')::boolean DESC, received_at DESC, report_id
+ORDER BY (report->>'complete')::boolean DESC, received_at DESC, report_id COLLATE "C"
 LIMIT 1`, stageExecutionID))
 }
 

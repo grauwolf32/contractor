@@ -1,11 +1,4 @@
-import {
-  useCallback,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import {
   Link,
   useLocation,
@@ -24,7 +17,6 @@ import { Icon } from "../../app/icon";
 import {
   ISSUE_SORTS,
   readIssueListView,
-  visibleIssues,
   withIssueListView,
   type IssueListView,
 } from "./list-view";
@@ -33,11 +25,7 @@ import {
   useGuardedNavigate,
   usePageLocationNow,
 } from "../../app/page-location";
-import {
-  FINDING_STATE_LABELS,
-  severityLabel,
-  verdictLabel,
-} from "../../app/vocabulary";
+import { severityLabel, verdictLabel } from "../../app/vocabulary";
 import {
   Button,
   EmptyState,
@@ -59,9 +47,15 @@ import {
 } from "../projects/audits/finding-options";
 import { auditProfileLabel } from "../../modules/checks/labels";
 import { useIssueList, type IssueList } from "./data";
+import { loadedCount } from "../../widgets/portfolio/series";
+import { QueueViews } from "../../widgets/portfolio/overview";
+import { ReviewDashboard } from "./review-dashboard";
+import { IssuesOverview } from "./issues-overview";
 import { IssueDetail } from "./issue-detail";
+import { ratingLabel } from "./ratings";
 import { IssueRow } from "./issue-row";
 import {
+  issueFilterLabel,
   issuePath,
   issueSearch,
   matchesIssueFilters,
@@ -78,6 +72,8 @@ import "./issues.css";
  * (every read succeeded, nothing truncated) without a severity filter.
  */
 const EMPTY_TITLES: Readonly<Record<StateFilter, string>> = {
+  reviewed: "No issues reviewed by an analyst.",
+  "info-only": "No unreviewed informational records.",
   proposed: "No reopened issues.",
   "needs-review": "That is everything that needs review.",
   unassessed: "No unassessed issues.",
@@ -149,6 +145,7 @@ function emptyText(
       title: "No possible issues listed",
       note: "There may be more in what could not be loaded.",
     };
+  if (filters.rating !== undefined) return { title: "No matching ratings." };
   if (filters.severity !== undefined)
     return {
       title: "No possible issues match these filters",
@@ -180,6 +177,7 @@ interface FocusRequest {
 export function IssuesRoute() {
   const [params] = useSearchParams();
   const { findingId } = useParams();
+  if (!findingId && params.get("view") === "review") return <ReviewDashboard />;
   return findingId && params.get("from") === "facts" ? (
     <ProjectFactsRoute />
   ) : (
@@ -201,16 +199,14 @@ function IssuesWorkspace() {
   const filters = readIssueFilters(params);
   const view = readIssueListView(params);
   const search = withIssueListView(issueSearch(filters), view);
-  const list = useIssueList(filters);
+  const list = useIssueList(filters, view);
+  const summary = params.get("summary") === "1";
   const index = useProjectsIndex();
   const selectedKey =
     projectId === undefined || findingId === undefined
       ? undefined
       : `${projectId}/${findingId}`;
-  const issues = useMemo(
-    () => visibleIssues(list.issues, { sort: view.sort, q: view.q }),
-    [list.issues, view.sort, view.q],
-  );
+  const issues = list.issues;
   const selectedIndex =
     selectedKey === undefined
       ? -1
@@ -289,10 +285,19 @@ function IssuesWorkspace() {
   }
 
   function setFilters(change: Partial<IssueFilters>) {
+    const clearRating = "state" in change || "severity" in change;
+    const next = new URLSearchParams(
+      issueSearch({
+        ...filters,
+        ...(clearRating ? { rating: undefined } : {}),
+        ...change,
+      }),
+    );
+    if (summary) next.set("summary", "1");
     void navigate(
       {
         pathname: location.pathname,
-        search: withIssueListView(issueSearch({ ...filters, ...change }), view),
+        search: withIssueListView(next.toString(), view),
       },
       { replace: true },
     );
@@ -354,24 +359,21 @@ function IssuesWorkspace() {
     index.projects.find((candidate) => candidate.projectId === projectId)
       ?.name ?? projectId;
 
-  const chips: FilterChipOption<StateFilter>[] = [
-    {
-      value: "needs-review",
-      label: "Needs review",
-      count: list.counts["needs-review"],
-    },
-    ...FINDING_STATES.map((state) => ({
-      value: state,
-      label: FINDING_STATE_LABELS[state].label,
-      count: list.counts[state],
-    })),
-    {
-      value: "unassessed",
-      label: "Not assessed",
-      count: list.counts.unassessed,
-    },
-    { value: "all", label: "All", count: list.counts.all },
+  const states: StateFilter[] = [
+    "needs-review",
+    "reviewed",
+    "info-only",
+    ...FINDING_STATES,
+    "unassessed",
+    "all",
   ];
+  const chips: FilterChipOption<StateFilter>[] = states.map((state) => ({
+    value: state,
+    label: state === "all" ? "All" : issueFilterLabel(state),
+    count: list.pending
+      ? undefined
+      : loadedCount(list.counts[state], list.partial),
+  }));
   const projectOptions = [...index.projects].sort((left, right) =>
     left.name.localeCompare(right.name),
   );
@@ -388,6 +390,14 @@ function IssuesWorkspace() {
     <ListPane
       title="Possible issues"
       titleRef={listTitle}
+      navigation={
+        <QueueViews
+          section="Issues"
+          projectId={filters.project}
+          listUrl={"/issues" + search}
+          selected={selectedKey !== undefined}
+        />
+      }
       subtitle={
         <span className="issues-list-subtitle">
           {filters.project === undefined
@@ -409,6 +419,12 @@ function IssuesWorkspace() {
             value={filters.state}
             onChange={(state) => setFilters({ state })}
           />
+          {filters.rating && (
+            <Button size="sm" onClick={() => setFilters({ rating: undefined })}>
+              {filters.state === "reviewed" ? "Analyst" : "AI suggestion"} ·{" "}
+              {ratingLabel(filters.rating)} ×
+            </Button>
+          )}
           <label className="issues-workspace-search">
             <Icon name="search" size={14} />
             <span className="ui-visually-hidden">Search issues</span>
@@ -432,7 +448,13 @@ function IssuesWorkspace() {
                   ).sort,
                 })
               }
-              title="Severity uses the analyst rating where available, otherwise the AI suggestion; unset severity sorts last."
+              title={
+                filters.state === "reviewed"
+                  ? "Analyst severity only. Unset ratings sort last."
+                  : filters.state === "needs-review"
+                    ? "AI suggested severity. Unset suggestions sort last."
+                    : "Severity uses the analyst rating where available, otherwise the AI suggestion. Unset severity sorts last."
+              }
             >
               {ISSUE_SORTS.map((option) => (
                 <option key={option.value} value={option.value}>
@@ -596,6 +618,7 @@ function IssuesWorkspace() {
               }
               action={
                 filters.project !== undefined ||
+                filters.rating !== undefined ||
                 filters.severity !== undefined ? (
                   <Link
                     to={{
@@ -629,6 +652,7 @@ function IssuesWorkspace() {
                 context={issue.project.name}
                 showCreated={view.sort === "newest" || view.sort === "oldest"}
                 severityBadges
+                analystOnly={filters.state === "reviewed"}
               />
             ))}
           </ListSection>
@@ -638,6 +662,7 @@ function IssuesWorkspace() {
       complete &&
       filters.state === "needs-review" &&
       view.q.trim() === "" &&
+      filters.rating === undefined &&
       filters.severity === undefined ? (
         <p className="issues-end-note">
           <StatusGlyph tone="done" size={15} />
@@ -652,14 +677,14 @@ function IssuesWorkspace() {
 
   const detail =
     projectId === undefined || findingId === undefined ? (
-      <div className="issues-detail-empty">
-        <EmptyState title="Choose a possible issue">
-          <p>
-            Pick one from the list, or press <Kbd>J</Kbd> to start with the
-            first listed issue.
-          </p>
-        </EmptyState>
-      </div>
+      <IssuesOverview
+        list={list}
+        filters={filters}
+        query={view.q}
+        project={project?.name ?? filters.project}
+        issueTo={issueTo}
+        onChange={setFilters}
+      />
     ) : (
       <>
         <p className="issues-announcement" aria-hidden="true">
@@ -694,8 +719,8 @@ function IssuesWorkspace() {
       <PaneLayout
         className="issues-workspace"
         listLabel="Possible issues"
-        detailLabel="Review"
-        showDetail={selectedKey !== undefined}
+        detailLabel={selectedKey === undefined ? "Issues overview" : "Review"}
+        showDetail={summary || selectedKey !== undefined}
         backLink={{
           to: { pathname: "/issues", search },
           label: "Back to possible issues",

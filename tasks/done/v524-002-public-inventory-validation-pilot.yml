@@ -1,0 +1,100 @@
+schema_version: '1.0'
+id: V524-002
+title: Pilot exact public inventory checks at the existing domain validation boundary
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: completed
+depends_on: [V524-001, V520-003]
+languages: [python, yaml, markdown]
+goal: Measure exact requested inventory under the existing builder self-validation path and its existing additional bounded validation/repair Stage, identifying which guarantees remain external and the full cost of that Stage.
+context:
+  authority_2026_12_01: User explicitly authorizes autonomous studies1-6 while AFK. Existing demo is idle after the separately postponed V522campaign;its scheduling-only dependency is removed for this study,not declared complete. Use current configured models,debug,frozen concurrency8,new immutable identities and retain failures/costs. No origin push.
+  authority: >-
+    User2026-11-30 asks to shape follow-ups from completed Evals and avoid work
+    already corrected by the main chat. This task is pending; live dispatch,
+    deployment and production implementation are not assigned by task creation.
+  review: docs/research/eval-regression-corpus-20261130.md
+  specification:
+  - docs/spec/tools/scanners.md
+  - docs/spec/execution/worker.md#WRK-R206
+  - docs/spec/execution/worker.md#WRK-R207
+  - docs/spec/artifacts/artifact-store.md
+  finding: >-
+    R20 selected API results pass OpenAPI validity but omit a requested final
+    operation/dependency. A selected long result includes a real actor edge
+    outside the requested service-edge scope. V520-003 already adds strict JSON
+    authoring and inventory self-check guidance; it explicitly does not guarantee
+    deterministic semantic completeness. Reimplementing that work is not a fix.
+  boundary: >-
+    Source interpretation and API/domain inventory belong to the existing
+    Runtime domain adapter/parser; metadata publication and authorization remain
+    with existing Artifact/Worker result owners. Only an explicit caller-declared
+    inventory can establish exact set equality. No arbitrary JSON field implies
+    required coverage, and a real extra edge is not automatically hallucination.
+  proposal: >-
+    Start with one ordinary source-backed OpenAPI workflow, reuse validate_openapi
+    and its bounded repair path, and compare explicit required operation IDs with
+    observed IDs. Record schema validity and inventory equality independently.
+    Use the recorded API omission as a disclosed diagnostic, then at most8fresh
+    paired pilot members across two source fixtures/two repeats/arm if the path
+    is feasible. Architecture/receipt checks remain offline examples until their
+    real domain callers supply explicit inventories.
+  decision_needed: >-
+    Inspect the actual validator and operation-inventory owner before choosing
+    integration. Prefer existing typed input/validator support. Simpler alternative:
+    keep current self-check instructions and measure omissions externally. If
+    an extra production capability is necessary, create its scoped prerequisite
+    and leave this task pending; do not build a generic completeness framework
+    under a research task. Freeze the candidate, budgets and criteria before calls.
+  feasibility_decision_2026_12_01: >-
+    Source inspection before calls confirms both published arms expose
+    validate_openapi to the same builder, which already calls it once. The repair
+    arm adds the existing validation_pilot_validator model Worker Stage, with
+    source-backed minimal repair and bounded retry/continuation; this is not a
+    comparison of validator availability on/off. User2026-11-29 authorized Workflow
+    composition changes and User2026-12-01 authorizes all six studies; reuse this
+    already-published path as an observational pilot, with its extra model calls
+    included. Do not add a new production model-review Stage. The domain tool has
+    no caller-required inventory argument; exact operation equality is external
+    measurement, not an asserted deterministic pre-publication guarantee. A new
+    production completeness capability is outside this research task.
+scope:
+  in:
+  - Reproduce the disclosed schema-valid missing-operation case and derived corrected control using the existing scorer/validator.
+  - Document actual caller, source/workspace provenance, explicit inventory authority and the smallest supported validation/repair path.
+  - If ready and separately scheduled, compare publication, exact coverage, content and full overhead on fresh fixtures using existing demo/debug, configured model and frozen concurrency4-8.
+  - Preserve both successful and failed attempts, repeated validation/repair cost and unavailable measures; keep historical R20 scores unchanged.
+  out:
+  - Generic JSON assembler or validator registry, private oracle inside agent inputs, automatic security-truth validation, new production model-review Stage, production default promotion, new stand, origin push.
+acceptance_criteria:
+- id: A1
+  text: Recorded incomplete and corrected artifacts remain distinct; schema validity and exact requested coverage are independently measured without calling extra real source elements fabricated.
+- id: A2
+  text: The selected ordinary domain caller and inventory authority are proved through its actual execution path; missing capabilities get separate prerequisites rather than untracked implementation.
+- id: A3
+  text: Before any paid calls, fresh fixed denominator, bounds, immutable source/config/scorer/model pins and no-oracle source-backed workspace are frozen; debug delivery is verified on the existing demo.
+- id: A4
+  text: Results or a documented infeasibility decision include all outcomes and costs, release state and limitations; no historical outcome or configured model is changed.
+tests:
+- command: python -m unittest discover -s tests/eval/recorded_regressions -p 'test_*.py'
+  covers: [A1]
+- command: python -m unittest discover -s tests/eval/context_compaction -p 'test_validation_pilot.py'
+  covers: [A2]
+- command: make lint
+  covers: [A2, A3, A4]
+
+implementation_commit: aa63c5709abb61413251a4c73e866b60d7704b2d
+completion: >-
+  8/8 published, selected, current and pass all four frozen checks. Both builders self-validate; extra existing validator Stage costs 3.61 times, no inventory gain. Last actual validation passes 3/4 control, 2/4 candidate; final false lint warnings and intermediate schema errors reported independently. Explicit required inventory remains external;no new production capability claimed.
+  All own allocations released; debug delivery verified for all 100 members.
+  Full affected offline suites: 135 latest tests, configured Ruff, make lint and HTML
+  1440/760/390/link QA passed. Common reviewer, unknown cache/external review cost
+  and all failed denominators retained. No origin push, production/default change
+  or paused V522 continuation. Local landing tracked in operational CONTINUE.
+evidence:
+- tasks/evidence/v524-002-results-20261201.json
+- tasks/evidence/v527-001-campaign-final-20261201.json
+- tasks/evidence/v527-001-report-qa-20261201.json
+- docs/research/short-studies-20261201/README.md

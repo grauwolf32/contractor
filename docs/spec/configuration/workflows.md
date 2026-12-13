@@ -55,9 +55,10 @@ Terms are defined once in the [glossary](../glossary.md).
 | --- | --- |
 | Workflow | A reusable, versioned definition of an application security check or supporting analysis as a sequence or graph of Stages. |
 | WorkflowRun (Run) | The execution created by one Workflow invocation. |
-| Stage | A named node of the Workflow graph with one objective, one Planner, Worker bindings, context, result contract and transitions. |
+| Stage | A Workflow node with one executor (Planner or Server operation), context, result contract and transitions. |
+| Server operation | A registered deterministic operation that Scheduler calls directly under WFL-R89. |
 | Entry Stage | The Stage named by `entryStage`, where the graph starts. |
-| Outcome | The key a Stage attempt selects in `on`: `succeeded` or `failed` from a StageResult, `interrupted` from a StageTermination. |
+| Outcome | The transition key selected from the Stage result or interruption, including the optional `summarized` branch (WFL-R38). |
 | Transition action | The one typed action an outcome selects: `next`, `retry`, `escalate`, `succeed` or `fail`. |
 | Workflow parameter | A named string input declared in `spec.parameters`. |
 | Input slot / output slot | A named public artifact slot of the Workflow, declared in `spec.inputs` / `spec.outputs`. |
@@ -66,8 +67,8 @@ Terms are defined once in the [glossary](../glossary.md).
 | `workflowOutputs` | The Stage's explicit mapping from Workflow output slots to its result artifact names. |
 | Primary output | An output slot marked `primary: true`: a canonical user-facing result. |
 | Logical Agent name | The key of a Stage `agents` mapping, visible to Planner. |
-| Stage Agent binding | The object a logical Agent name maps to: an AgentTemplate selector and an optional Namespace. |
-| Session policy | The Stage's `isolated` or `shared` Worker session mode. |
+| Stage Agent binding | An AgentTemplate selector with optional Namespace and context management for a logical Worker. |
+| Session policy | The session mode shared by the Workers of a Planner Stage. |
 | Presentation metadata | Optional authored Catalog strings (`displayName`, `description`) with no execution semantics. |
 
 ## Model
@@ -92,15 +93,20 @@ flowchart TB
     S --> PR["presentation?: {displayName, description}"]
     S --> EN["entryStage: Stage name"]
     S --> ST["stages: Stage name to Stage"]
-    ST --> OB["objective"]
-    ST --> INS["instructions: {ref}"]
-    ST --> PL["planner"]
-    ST --> SE["session?: isolated or shared (omitted resolves to isolated)"]
-    ST --> AG["agents: logical name to {template, namespace?}"]
-    ST --> CX["context?: {artifacts, workspace?}"]
+    S --> TM["stageTimeoutSeconds?"]
+    ST --> EX{"Choose one executor"}
+    EX --> PL["planner: exact selector"]
+    PL --> OB["objective and instructions.ref"]
+    PL --> SE["session?: isolated or shared"]
+    PL --> AG["agents: template, namespace?, contextManagement?"]
+    PL --> PC["plannerContextManagement? for Streamline and Router"]
+    PL --> WS["context.workspace?"]
+    EX --> OP["operation: ref and arguments"]
+    OP --> OO["objective? defaults to operation ref"]
+    ST --> CX["context.artifacts?"]
     ST --> RE["result?.artifacts: name to {required, mediaTypes, from (omitted only by a workspace export slot, WFL-R63)}"]
     ST --> WO["workflowOutputs?: output slot to result name"]
-    ST --> ON["on: {succeeded, failed, interrupted}"]
+    ST --> ON["on: succeeded, failed, interrupted and optional summarized or conflict"]
 ```
 
 A Workflow `spec` may also carry `executionConfig` defaults
@@ -114,8 +120,13 @@ A Workflow `spec` may also carry `executionConfig` defaults
 flowchart LR
     SR["StageResult"] --> SUC["succeeded"]
     SR --> FAI["failed"]
-    TE["StageTermination"] --> INT["interrupted"]
-    SUC --> A1["next or succeed"]
+    TE["StageTermination"] -->|otherwise| INT["interrupted"]
+    TE -->|permanent document conflict and declared handler| CON["conflict"]
+    CON --> A4["next or fail"]
+    SUC --> A1["next, succeed or fail"]
+    SR --> SUM["Trusted incomplete summary"]
+    SUM -->|on.summarized present| ESC["Strategy escalation"]
+    SUM -->|otherwise| FAI
     FAI --> A2["next, retry, escalate or fail"]
     INT --> A3["next, retry, escalate or fail"]
     CAN["Run cancelling"] -.-> NO["on transitions not evaluated"]
@@ -129,7 +140,7 @@ Workflow artifact contracts have three distinct levels:
   the reusable Workflow;
 - `stage.result.artifacts` declares the Stage-local artifact names that may
   appear as keys in its `StageResult.artifacts` and the versionless RunScope
-  binding from which Runtime may obtain each Worker-produced exact ref;
+  binding used to resolve each Worker or Server operation output;
 - `stage.workflowOutputs` explicitly maps Workflow output slots to those
   Stage-local result names.
 
@@ -139,6 +150,8 @@ flowchart LR
     IS --> CA["context.artifacts: Stage-local name to namespace/name"]
     CA --> AG["Logical Agents write in their Stage Agent Namespaces"]
     AG --> RA["result.artifacts: name with versionless from namespace/name"]
+    CA --> OP["Server operation with declared bindings"]
+    OP -->|"successful output"| RA
     RA --> SR["StageResult.artifacts: exact versioned ArtifactRef"]
     SR -->|"workflowOutputs, accepted success, Run running"| OS["RunScope outputs/output-slot"]
 ```
@@ -290,8 +303,8 @@ base policy. `compact@1` also requires the Stage's effective
 Planner ModelPolicy to declare `contextWindowTokens` with `maxOutputTokens`
 below it; the compactor policy rules are TPL-R118. The resolved Stage carries
 the `compact@1` branch with every default made explicit and no member for
-`none`; the public read model always shows the branch, `{strategy: none}`
-included. Runtime execution is owned by
+`none`. For Planner Stages the public read model always shows the branch,
+including `{strategy: none}`. Server operations omit it. Runtime execution is owned by
 [Planners](../execution/planners.md#context-compaction) (PLN-R125).
 
 Native YAML anchors, aliases and merge keys may reuse an authored Planner block
@@ -318,8 +331,8 @@ guidance and constraints, including how the logical Worker names may be used.
 evaluation or prompt-template rendering in `objective` or the resolved
 `instructions` text.
 
-**WFL-R18.** Empty or whitespace-only objective or instruction text is
-invalid.
+**WFL-R18.** A Planner Stage rejects empty or whitespace-only objective or
+instruction text. WFL-R89 defines the objective for a Server operation.
 
 **WFL-R19.** The Stage `instructions` object is a configuration-root
 instruction resource ref; its shape (exactly one `ref`, not an ArtifactRef),
@@ -336,10 +349,11 @@ artifact grants, RuntimeSettings or platform safety constraints.
 
 ### Stage Agent bindings
 
-**WFL-R22.** Each Stage uses a non-empty `agents` mapping, with at least
-one binding (LIM-WFL-4), from logical Agent name to an object-valued binding.
-Each value is an object with the required `template` field and an optional
-`namespace`. The authoring schema has no list or scalar shorthand.
+**WFL-R22.** Each Planner Stage declares at least one logical Worker
+(LIM-WFL-4). Its `agents` mapping associates each name with an object
+containing `template` and optionally `namespace` and `contextManagement`
+(WFL-R91). The authoring schema has no list or scalar shorthand. A Server
+operation has no Worker bindings (WFL-R89).
 
 ```yaml
 agents:
@@ -350,9 +364,9 @@ agents:
     template: openapi_validator@1
 ```
 
-**WFL-R23.** The mapping key is the stable logical name visible to
-Planner, not a physical Runtime Agent or process identity. It becomes `name`
-in the normalized internal binding.
+**WFL-R23.** The mapping key remains the stable logical name visible
+to Planner and the key of the resolved binding. Physical placement is
+independent of this name.
 
 **WFL-R84.** Stage names and logical Agent names use the shared name grammar
 `[A-Za-z0-9][A-Za-z0-9_.-]*` of at most 128 characters (LIM-WFL-8), the public
@@ -371,17 +385,11 @@ allocation Operations shows and every dispatch the Run detail shows has a
 valid logical Worker name.
 
 **WFL-R24.** `template` is an exact versioned selector
-([CAT-R18 to CAT-R22](catalog.md)). It resolves to
-the digest-bearing `AgentTemplateRef` owned by
-[AgentTemplates](agent-templates.md), and the normalized binding stores that
-exact ref:
-
-```python
-class StageAgentBinding(BaseModel):
-    name: AgentName
-    template: AgentTemplateRef
-    namespace: NamespaceId | None = None
-```
+([CAT-R18 to CAT-R22](catalog.md)). Each
+[resolved binding](../../../internal/config/resolved/types.go) stores
+the full template with its digest-bearing `AgentTemplateRef`
+([AgentTemplates](agent-templates.md)), the effective `namespace` and
+the explicit `contextManagement` selection (WFL-R91).
 
 **WFL-R25.** `namespace` defaults to the mapping key (`name`) and
 affects artifact tools only.
@@ -425,8 +433,8 @@ agents:
       maxCompactions: 8          # default
 ```
 
-**WFL-R92.** `compact@1` requires an exact `compactorModelPolicy` selected
-through Workflow executionConfig (TPL-R117), an `instructions.ref` resource and an explicit YAML boolean
+**WFL-R92.** `compact@1` resolves an exact `compactorModelPolicy` through
+Workflow executionConfig or its canonical default (TPL-R117), an `instructions.ref` resource and an explicit YAML boolean
 `includeReasoning`; a quoted or otherwise textual value is invalid.
 `contextWindowRatio` (LIM-WFL-11), `keepRecentGroups` (LIM-WFL-10) and
 `maxCompactions` (LIM-WFL-9) default during resolution and are explicit
@@ -472,8 +480,10 @@ Planner handoff.
 
 ### Worker session policy
 
-**WFL-R27.** Each Stage has one Worker `session` policy shared by all of
-its logical Agent bindings:
+**WFL-R27.** All Worker bindings of a Planner Stage share one `session`
+policy. The separate Runtime Planner allocation always uses an isolated
+session ([CTL-R174](../execution/control-plane.md)). A Server operation
+retains the `isolated` marker without creating a session (WFL-R89).
 
 ```yaml
 session: isolated  # or shared
@@ -515,8 +525,8 @@ owned by [WRK-R65](../execution/worker.md).
 **WFL-R35.** `entryStage` must name one key in `stages`.
 
 **WFL-R36.** In `v1alpha1`, `on` must contain `succeeded`, `failed`
-and `interrupted`, each with one action object. Its only optional key is
-`summarized`, the narrow continuation policy of WFL-R86. Null and unknown
+and `interrupted`, each with one action object. Optional keys are
+`summarized` (WFL-R86) and `conflict` (WFL-R100). Null and unknown
 branches are invalid.
 
 **WFL-R81.** Each transition selects exactly one typed action: `next`,
@@ -529,7 +539,7 @@ expression language or implicit fallback in `on`.
 changing snapshots validated as `v1alpha1`.
 
 **WFL-R38.** A StageResult selects `succeeded` or `failed`; a
-StageTermination selects `interrupted`. `cancelled` is intentionally absent,
+StageTermination selects `interrupted` except for WFL-R100. `cancelled` is intentionally absent,
 because it is handled only by the enclosing WorkflowRun cancellation path.
 The trusted incomplete summarized result selects `summarized` when declared,
 otherwise `failed`; summary retention is independent of that selection
@@ -541,10 +551,21 @@ otherwise `failed`; summary retention is independent of that selection
 
 **WFL-R40.** Action validity is constrained by outcome:
 
-- `succeeded` allows `next` or `succeed`;
+- `succeeded` allows `next`, `succeed` or `fail` (WFL-R97);
 - `failed` allows `next`, `retry`, `escalate` or `fail`;
 - `interrupted` allows `next`, `retry`, `escalate` or `fail`;
-- `summarized` allows only the strategy escalation of WFL-R86.
+- `summarized` allows only the strategy escalation of WFL-R86;
+- `conflict` allows only `next` or `fail`.
+
+**WFL-R100.** Only `document-merge@2`, `document-rebase@1` and
+`document-apply@1` may declare `on.conflict`. It selects the action for a
+permanent `conflict` interruption. Without it, `on.interrupted` applies.
+The branch participates in target, cycle, reachability and required-output
+checks exactly as an interruption. Only successful results map Workflow
+outputs. After a merge or rebase a handling Stage can select the Run-local conflict
+report of [SOP-R24](../execution/server-operations.md) as ordinary context.
+A stale apply produces no edit report. The same
+pinned edits cannot resolve the conflict by retry or escalation.
 
 **WFL-R41.** `next` names another Stage, and every `next` target must
 exist.
@@ -655,7 +676,7 @@ The optional `plannerContextManagement` controls only the target Planner. It
 uses the closed `none`/`compact@1` policy and bounds of WFL-R90; authoring
 omission or `none` leaves target compaction off. In this escalation scope the
 compactor ModelPolicy is selected through the existing
-`executionConfig.planner.compactorModelPolicy` (TPL-R117), including when an
+`executionConfig.planner.compactorModelPolicy` or its canonical default (TPL-R117), including when an
 inline execution selection supplies it. A `modelPolicy` inside the context block is
 invalid here. Compact instructions and every threshold are resolved and pinned
 in the transition, then copied to the target StageSpec. Null or malformed
@@ -742,6 +763,34 @@ context:
 `context.workspace`, which sits next to `context.artifacts` in a Stage and
 refers to context artifact aliases, is owned by
 [Workspace](../tools/workspace.md) (WSP-R10 to WSP-R21).
+
+Outside the restricted profile, `existing_openapi` requests allocation-time document
+preparation for an OpenAPI path author ([TLS-R21](../tools/toolsets.md)).
+Declare the alias even for a builder whose seed is optional. Its pinned absence
+allows creation. A validator Stage uses `openapi_candidate` and explicitly loads
+that document. Neither alias mounts the document in the project workspace.
+
+**WFL-R101.** Declaring `context.workspace.files`, `context.workspace.sets` or `context.documents`
+selects [WSP-R181](../tools/workspace.md). Require a `passthrough@1` Stage
+with one `adk@1` Worker on `local-workdir@1`. Any ZIP sources must be
+required. Each set refers to a Workflow input marked `materialSet: true`.
+Each editable file declares a distinct `output` under [WSP-R186](../tools/workspace.md).
+When present, `documents` contains exactly one declared `artifact` alias
+with `toolset: openapi@1` and `target: openapi` or `toolset: likec4@1` and
+`target: architecture`. Require a matching document author for each role
+(OpenAPI path upserts or LikeC4 append or replace). An explicitly absent optional seed permits
+creation under [TLS-R21](../tools/toolsets.md).
+
+Check the resolved tools and Run bindings at publication, snapshot load and
+allocation. Source, state, file, set and document inputs use distinct bindings,
+excluding model-hidden bindings and fixed Worker outputs. Permit filesystem
+reads, declared `save_file`, workspace changes inspection and rollback,
+`text-artifacts@1` `write_report` and the selected document tools.
+Exclude `read_openapi_document` and `write_likec4`. Reject other toolsets, generic Artifact
+reads, listings, writes, sandbox execution and source edits. This keeps generic
+access out of the Worker even if it guesses a binding. Only explicit mounts
+and the prepared session expose inputs. Other context aliases remain
+dependencies for the Planner.
 
 ### Stage result artifacts
 
@@ -832,12 +881,15 @@ catalog ([CAN-R90](../tools/code-analysis.md)) are:
 
 | Workflow | Planner | Discovery AgentTemplate | Placement effect |
 |---|---|---|---|
-| `openapi-from-workspace@1` | `passthrough@1` | `workspace_source_graph_analyst@1` | Selects all eleven operations; waits for complete local graph capacity |
-| `likec4-from-workspace@1` | `passthrough@1` | `workspace_source_graph_analyst@1` | Same graph placement contract |
-| `likec4-from-workspace-streamline@1` | `streamline@1` | `workspace_source_graph_analyst@1` | Same graph placement contract with modeled Stage decomposition |
+| `openapi-from-workspace@5` | `passthrough@1` | `workspace_source_graph_analyst@2` | Selects all eleven operations; waits for complete local graph capacity |
+| `likec4-from-workspace@5` | `passthrough@1` | `workspace_source_graph_analyst@2` | Same graph placement contract |
+| `openapi-from-workspace-streamline@4` | `streamline@1` | `workspace_source_graph_analyst@2` | Same graph placement contract with modeled Stage decomposition |
+| `likec4-from-workspace-streamline@4` | `streamline@1` | `workspace_source_graph_analyst@2` | Same graph placement contract with modeled Stage decomposition |
 
-**WFL-R78.** Historical source-backed and shallow/default workspace
-Workflow versions are not published or archived.
+**WFL-R78.** Direct builders `openapi-from-workspace@7` and
+`likec4-from-workspace@6` omit the discovery Stages. Historical source-backed
+and shallow workspace definitions are outside the default catalog. Their
+former identities remain reserved where locked (CAT-R74).
 
 **WFL-R79.** The portable `search_def` and `list_symbols` operations
 remain available to operator-authored AgentTemplates, but the built-in project
@@ -849,7 +901,7 @@ output slot names, including `openapi`, `likec4`, `docs` and domain-qualified
 report names.
 
 The discovery and taint AgentTemplates and the one-Stage
-`taint-trace-from-workspace@1` Workflow are specified in
+`taint-trace-from-workspace@3` Workflow are specified in
 [Code analysis](../tools/code-analysis.md) (CAN-R90, CAN-R92, CAN-R132,
 CAN-R133).
 
@@ -877,28 +929,32 @@ Stage fields:
 
 | Field | Meaning | Rules |
 | --- | --- | --- |
-| `objective` | Literal Stage outcome | WFL-R15 to WFL-R18, WFL-R20 |
+| `objective` | Literal objective, optional for a Server operation | WFL-R15 to WFL-R18, WFL-R20, WFL-R89 |
 | `instructions.ref` | Planner instruction resource | WFL-R19 |
-| `planner` | Exact Planner factory selector | WFL-R14; [Planners](../execution/planners.md) |
+| `planner` | Exact Planner factory selector | WFL-R14, [Planners](../execution/planners.md) |
+| `operation` | Registered Server operation ref and argument bindings, mutually exclusive with `planner` | WFL-R89, [Server operations](../execution/server-operations.md) |
 | `plannerContextManagement` | `none` or `compact@1` Planner context management | WFL-R90; [Planners](../execution/planners.md) PLN-R125 |
 | `session` | `isolated` or `shared` | WFL-R27 to WFL-R34 |
 | `agents` | Logical Agent name to `{template, namespace?, contextManagement?}` | WFL-R22 to WFL-R26, WFL-R91 to WFL-R95 |
+| `context.documents` | Optional prepared OpenAPI or LikeC4 document | WFL-R101 |
 | `context.artifacts` | Stage-local name to `{namespace, name, required}` | WFL-R59, WFL-R60 |
 | `context.workspace` | Workspace hydration | [Workspace](../tools/workspace.md) |
 | `result.artifacts` | Stage-local result name to slot contract plus `from` (omitted only by a workspace export slot) | WFL-R61 to WFL-R65 |
 | `workflowOutputs` | Workflow output slot to result name | WFL-R70 to WFL-R76, WFL-R85 |
-| `on` | Required `succeeded`, `failed`, `interrupted`; optional `summarized` | WFL-R36 to WFL-R51, WFL-R81, WFL-R82, WFL-R86 |
+| `on` | Required `succeeded`, `failed`, `interrupted`; optional `summarized` and `conflict` | WFL-R36 to WFL-R51, WFL-R81, WFL-R82, WFL-R86, WFL-R100 |
 
 The strict WorkflowCatalog loader is the one validator of the authored `on`
 actions and the escalation `executionConfig` union (WFL-R36, WFL-R40, WFL-R45,
-WFL-R46, WFL-R50, WFL-R81). No JSON Schema describes the authored block: the
+WFL-R46, WFL-R50, WFL-R81, WFL-R100). No JSON Schema describes the authored block: the
 private schemas under `api/v1alpha1` cover only messages between the Server and
 the Runtime, and the read model below carries the resolved transitions.
 
 The public read model is `GET /v1/workflows` and
 `GET /v1/workflows/{name}/versions/{version}` in
 [contractor-public-v1.yaml](../../../api/openapi/contractor-public-v1.yaml); it
-always contains each Stage's effective session value (WFL-R30). Which Workflow
+always contains each Stage's effective session value (WFL-R30). A Server
+operation exposes `operation`, an empty `agents` object and `session: isolated`.
+It omits `planner`, `instructions` and `plannerContextManagement`. Which Workflow
 Stages pin an exact AgentTemplate body is listed by the read-only
 workflow-bindings endpoint owned by
 [TPL-R109 and TPL-R110](agent-templates.md).
@@ -920,7 +976,7 @@ Limits ([registry](../platform/limits.md)):
   (WFL-R7).
 - LIM-WFL-3 — `presentation.description`: at most 2000 Unicode code points
   (WFL-R7).
-- LIM-WFL-4 — Stage `agents` bindings: at least 1 (WFL-R22).
+- LIM-WFL-4 — at least one `agents` binding per Planner Stage (WFL-R22).
 - LIM-WFL-5 — retry `maxAttempts`: integer of at least 2, counting the initial
   StageExecution (WFL-R46).
 - LIM-WFL-6 — slot `mediaTypes`: at least 1 unique entry (WFL-R54).

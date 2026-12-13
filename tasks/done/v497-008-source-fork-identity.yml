@@ -55,7 +55,7 @@ verification:
   date: '2026-11-29'
   result: >-
     A1-A3 pass: full auditservice/findingintake packages and real source/HTTP process roots verify exact fork identity, same-byte rejection, both reference forms, retained baselines, receipts, fences and purge; all listed shared gates pass.
-  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  logs_root: ${TMPDIR}/contractor-v497-acceptance-iwfrkf3x
   reports:
     - logs/go-v497-packages.jsonl
     - logs/go-source-owners-final.jsonl

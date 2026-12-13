@@ -35,7 +35,7 @@
   },
   "component_run": {
     "command": "cd runtime && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src:tests .venv/bin/python -m pytest -p no:cacheprovider -W error tests/test_adk_migration_contracts.py",
-    "executed_workspace": "/Users/ruslan/.codex/worktrees/adk-runtime-upgrade/contractor",
+    "executed_workspace": "${WORKTREES_ROOT}/adk-runtime-upgrade/contractor",
     "exit_code": 0,
     "collected": 42,
     "passed": 42,

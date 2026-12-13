@@ -108,18 +108,18 @@
     },
     "formal-live-v7": {
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-output24k-20261130/runtime/.venv/bin/python",
-        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-output24k-20261130/tests/eval/planner_worker_comparison/live.py",
+        "./.local/worktrees/planner-worker-output24k-20261130/runtime/.venv/bin/python",
+        "./.local/worktrees/planner-worker-output24k-20261130/tests/eval/planner_worker_comparison/live.py",
         "--manifest",
-        "/Users/ruslan/src/contractor/.local/eval-planner-worker-output24k-20261130/formal-v7/manifest.json"
+        "./.local/eval-planner-worker-output24k-20261130/formal-v7/manifest.json"
       ],
       "exitCode": 0,
       "logSHA256": "sha256:151d62c970ebcbd76449da8dbc670439d8e13b0ce3e848d78744dbbd441d5817"
     },
     "formal-summary-v7": {
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-output24k-20261130/runtime/.venv/bin/python",
-        "/Users/ruslan/src/contractor/.local/eval-planner-worker-output24k-20261130/summarize_formal.py"
+        "./.local/worktrees/planner-worker-output24k-20261130/runtime/.venv/bin/python",
+        "./.local/eval-planner-worker-output24k-20261130/summarize_formal.py"
       ],
       "exitCode": 0,
       "logSHA256": "sha256:4c821b7631dab2992048b3d69405199b0aa9b07c6ae17d527360edbc6e0243b4"

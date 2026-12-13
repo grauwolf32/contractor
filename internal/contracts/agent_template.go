@@ -71,6 +71,10 @@ type ResolvedModelPolicy struct {
 	MaxWorkerCalls      int            `json:"maxWorkerCalls,omitempty"`
 	MaxTotalTokens      int            `json:"maxTotalTokens,omitempty"`
 	Temperature         *float64       `json:"temperature,omitempty"`
+	// ModelSource pins an auxiliary call's route and context separately from
+	// this policy's unchanged instruction-independent spending limits. Both
+	// complete policy bodies retain their own manifest identity and digest.
+	ModelSource *ResolvedModelPolicy `json:"modelSource,omitempty"`
 }
 
 // UnmarshalJSON retains the distinction between omitted optional limits and
@@ -100,8 +104,21 @@ func (p *ResolvedModelPolicy) UnmarshalJSON(data []byte) error {
 
 func (p ResolvedModelPolicy) Validate() error { return validateModelPolicy(p) }
 
+// InferencePolicy identifies the actual model and its operating context. The
+// outer policy continues to own output, call, token and temperature limits.
+func (p ResolvedModelPolicy) InferencePolicy() ResolvedModelPolicy {
+	if p.ModelSource != nil {
+		return *p.ModelSource
+	}
+	return p
+}
+
 // Clone returns a copy that shares no optional metadata pointers.
 func (p ResolvedModelPolicy) Clone() ResolvedModelPolicy {
+	if p.ModelSource != nil {
+		source := p.ModelSource.Clone()
+		p.ModelSource = &source
+	}
 	if p.SupportsImages != nil {
 		supported := *p.SupportsImages
 		p.SupportsImages = &supported
@@ -318,6 +335,18 @@ func validateResolvedAgentTemplate(template ResolvedAgentTemplate) error {
 }
 
 func validateModelPolicy(policy ResolvedModelPolicy) error {
+	if policy.ModelSource != nil {
+		source := policy.ModelSource
+		if source.ModelSource != nil {
+			return Invalidf("modelPolicy modelSource must not contain another modelSource")
+		}
+		if err := validateModelPolicy(*source); err != nil {
+			return err
+		}
+		if source.ContextWindowTokens <= 0 || policy.MaxOutputTokens >= source.ContextWindowTokens {
+			return Invalidf("auxiliary output limit must fit modelSource contextWindowTokens")
+		}
+	}
 	if err := ValidateSelector("modelPolicyRef", policy.Ref.PolicyID+"@"+policy.Ref.Version); err != nil {
 		return err
 	}
@@ -358,6 +387,9 @@ func validateModelPolicy(policy ResolvedModelPolicy) error {
 }
 
 func validateWorkerModelPolicy(policy ResolvedModelPolicy, hasTools bool) error {
+	if policy.ModelSource != nil {
+		return Invalidf("main Worker modelPolicy must omit modelSource")
+	}
 	if err := validateModelPolicy(policy); err != nil {
 		return err
 	}

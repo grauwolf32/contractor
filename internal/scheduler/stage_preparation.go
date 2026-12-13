@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"reflect"
+	"maps"
+	"slices"
 	"sort"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/controlplane"
@@ -50,35 +50,30 @@ func (s *Scheduler) buildStageCreation(
 		Parameters: clone.Map(run.Parameters),
 		Artifacts:  make(map[string]runstore.PinnedContextArtifact, len(workflow.stage.Context.Artifacts)),
 	}
-	names := make([]string, 0, len(workflow.stage.Context.Artifacts))
-	for name := range workflow.stage.Context.Artifacts {
-		names = append(names, name)
-	}
-	sort.Strings(names)
 	if configuration.context != nil {
 		contextSnapshot = configuration.context.Clone()
-	}
-	for _, name := range names {
-		if configuration.context != nil {
-			continue
+	} else if declarations := workflow.stage.Context.Artifacts; len(declarations) != 0 {
+		names := slices.Sorted(maps.Keys(declarations))
+		refs := make([]contracts.ArtifactRef, len(names))
+		for i, name := range names {
+			declaration := declarations[name]
+			refs[i] = auditPinnedContextRef(run, contracts.ArtifactRef{Namespace: declaration.Namespace, Name: declaration.Name})
 		}
-		declaration := workflow.stage.Context.Artifacts[name]
-		current := auditPinnedContextRef(run, contracts.ArtifactRef{Namespace: declaration.Namespace, Name: declaration.Name})
-		resolvedArtifact, resolveErr := s.artifacts.Resolve(ctx, run.RunID, current)
-		if errors.Is(resolveErr, artifacts.ErrArtifactNotFound) {
-			contextSnapshot.Artifacts[name] = runstore.PinnedContextArtifact{Required: declaration.Required}
-			continue
+		values, err := s.artifacts.ResolveBatch(ctx, run.RunID, refs)
+		if err != nil {
+			return NextStageCreation{}, fmt.Errorf("resolve StageContext artifacts: %w", err)
 		}
-		if resolveErr != nil {
-			return NextStageCreation{}, fmt.Errorf("resolve StageContext artifact %q: %w", name, resolveErr)
-		}
-		if resolvedArtifact.Ref.Namespace != declaration.Namespace || resolvedArtifact.Ref.Name != declaration.Name || (current.Revision != nil && !reflect.DeepEqual(current, resolvedArtifact.Ref)) {
-			return NextStageCreation{}, fmt.Errorf("ArtifactStore resolved StageContext artifact %q to another binding", name)
-		}
-		exact := resolvedArtifact.Ref.Clone()
-		contextSnapshot.Artifacts[name] = runstore.PinnedContextArtifact{
-			Required: declaration.Required,
-			Artifact: &exact,
+		for i, name := range names {
+			pin := runstore.PinnedContextArtifact{Required: declarations[name].Required}
+			if value := values[i]; value != nil {
+				ref := refs[i]
+				if value.Ref.Namespace != ref.Namespace || value.Ref.Name != ref.Name || (ref.Revision != nil && !ref.SameExact(value.Ref)) {
+					return NextStageCreation{}, fmt.Errorf("ArtifactStore resolved StageContext artifact %q to another binding", name)
+				}
+				exact := value.Ref.Clone()
+				pin.Artifact = &exact
+			}
+			contextSnapshot.Artifacts[name] = pin
 		}
 	}
 	pins := contextSnapshot.Pins()
@@ -162,11 +157,19 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 type preparedStageWorkers struct {
 	deadline     time.Time
 	reservations []controlplane.Reservation
-	handles      map[string]contracts.WorkerHandle
+	workers      map[string]contracts.WorkerHandle
+	executor     *contracts.WorkerHandle
+	modelAccess  *planner.ModelAccess
 }
 
 func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution, stageDeadline time.Time) (*preparedStageWorkers, error) {
-	reservations, fresh, err := s.liveOrNewReservations(ctx, run, workflow, execution)
+	placed, err := s.liveOrNewReservations(ctx, run, workflow, execution)
+	reservations := placed.reservations
+	if errors.Is(err, controlplane.ErrConfigurationRejected) {
+		return nil, s.beginAbort(ctx, run, workflow, execution, nil, planner.Failure{
+			Code: "worker_execution_config_unavailable", Message: "Live compatible Runtime Agents reject the selected Worker configuration", Retryable: false,
+		})
+	}
 	if errors.Is(err, controlplane.ErrInsufficientCapacity) {
 		if execution.AdmittedAt != nil && !s.now().Before(stageDeadline) {
 			return nil, s.beginAbort(ctx, run, workflow, execution, nil, stageDeadlineFailure())
@@ -217,15 +220,22 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 		stageDeadline = s.stageDeadline(execution, workflow.stage)
 	}
 
+	modelAccess, err := plannerModelAccess(workflow.stage, placed.executor)
+	if err != nil {
+		return nil, s.beginAbort(ctx, run, workflow, execution, reservations, s.credentialFailure(
+			run, execution, "planner_execution_config_unavailable", "Planner execution configuration is unavailable", err,
+		))
+	}
+
 	// Placement pinned the durable allocation rows before it exposed the
 	// reservations, so the Scheduler records none itself.
-	if fresh || admitting {
+	if placed.fresh || admitting {
 		if err := s.bindModelRoutes(ctx, run, reservations); err != nil {
 			return nil, s.beginAbort(ctx, run, workflow, execution, reservations, planner.Failure{Code: "model_route_binding_failed", Message: "Model recovery route could not be bound", Retryable: true})
 		}
 	}
 
-	workerSettings, err := s.workerExecutionSettingsForRun(ctx, run, workflow.stage, reservations)
+	workerSettings, err := s.workerExecutionSettingsForRun(ctx, run, reservations)
 	if err != nil {
 		return nil, s.beginAbort(ctx, run, workflow, execution, reservations, s.credentialFailure(
 			run, execution, "worker_execution_config_unavailable", "Worker execution configuration is unavailable", err,
@@ -255,7 +265,38 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 		return nil, s.beginAbort(ctx, run, workflow, execution, reservations, stageDeadlineFailure())
 	}
 
-	return &preparedStageWorkers{reservations: reservations, handles: handles, deadline: stageDeadline}, nil
+	prepared, err := collectPreparedHandles(reservations, handles, stageDeadline)
+	if err != nil {
+		return nil, s.beginAbort(ctx, run, workflow, execution, reservations, infrastructureFailure("allocation_preparation_failed", "Invalid prepared allocation set", err))
+	}
+	prepared.modelAccess = modelAccess
+	return prepared, nil
+}
+
+// Collect by verified allocation identity. A returned handle cannot select
+// its own role, replace a sibling, or leak a partial roster to the Planner.
+func collectPreparedHandles(reservations []controlplane.Reservation, handles map[string]contracts.WorkerHandle, deadline time.Time) (*preparedStageWorkers, error) {
+	if len(handles) != len(reservations) {
+		return nil, fmt.Errorf("incomplete prepared allocation set")
+	}
+	prepared := &preparedStageWorkers{reservations: reservations, deadline: deadline, workers: make(map[string]contracts.WorkerHandle, len(handles))}
+	for _, r := range reservations {
+		name := r.Grant.LogicalAgentName
+		h, ok := handles[name]
+		if !ok || h.AllocationID != r.Grant.AllocationID || h.AgentTemplateRef != r.AgentTemplate.Ref || h.WorkerRuntimeRef != r.AgentTemplate.Runtime {
+			return nil, fmt.Errorf("prepared allocation differs from reservation for %q", name)
+		}
+		if r.AgentTemplate.Runtime.IsPlanner() {
+			if prepared.executor != nil {
+				return nil, fmt.Errorf("multiple Planner executors")
+			}
+			detached := h.Clone()
+			prepared.executor = &detached
+		} else {
+			prepared.workers[name] = h
+		}
+	}
+	return prepared, nil
 }
 
 // discardUnadmittedPlacement deletes a deferred Stage's durable allocation

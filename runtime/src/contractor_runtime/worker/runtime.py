@@ -87,10 +87,12 @@ from contractor_runtime.projectfs import (
     WorkspaceAutoExporter,
     WorkspaceExportError,
 )
+from contractor_runtime.redaction import runtime_setting_values
 from contractor_runtime.worker.adk_features import require_supported_adk_features
 from contractor_runtime.worker.adk_turn import AdkTurnRunner
 from contractor_runtime.worker.budget import WorkerBudgetExceeded, _InvocationBudget
 from contractor_runtime.worker.compaction import (
+    CheckpointPlan,
     CompactionCoordinator,
     WorkerCompactionError,
     append_marker,
@@ -102,6 +104,7 @@ from contractor_runtime.worker.failures import (
     _compaction_failure,
     _failure,
     _gateway_worker_failure,
+    _session_failure,
 )
 from contractor_runtime.worker.function_tools import ContractorFunctionTool
 from contractor_runtime.worker.guidance import capacity_content
@@ -121,6 +124,7 @@ from contractor_runtime.worker.invocation import (
 )
 from contractor_runtime.worker.prompts import (
     _exposes_private_value,
+    _private_workspace_paths,
     _summarizer_secrets,
     _task_prompt,
 )
@@ -169,6 +173,16 @@ class AdkWorkerRuntime:
         self._model: BaseLlm | None = model
         self._model_factory = model_factory
         self._metrics = context.state.metrics
+        selected = context.model_policy.inference_policy.model
+        self._metrics.phase_models = {"main": selected, "finalization": selected}
+        if context.compactor_model_policy is not None:
+            self._metrics.phase_models["compaction"] = (
+                context.compactor_model_policy.inference_policy.model
+            )
+        if context.summarizer is not None:
+            self._metrics.phase_models["summarization"] = (
+                context.summarizer.model_policy.inference_policy.model
+            )
         self._instrumentation = context.adapter_handles.instrumentation
         self._app_name = "contractor_runtime_worker"
         self._user_id = "contractor_control_plane"
@@ -246,13 +260,21 @@ class AdkWorkerRuntime:
             response_recovery=context.response_recovery == "document@1",
             state=self._worker_state,
             compactor_model_alias=(
-                context.compactor_model_policy.model if context.compactor_model_policy else None
+                context.compactor_model_policy.inference_policy.model
+                if context.compactor_model_policy
+                else None
             ),
             execution=self._resources.execution,
             budget=lambda: self._invocation.budget,
             instrumentation=self._instrumentation,
             model_alias=policy.model,
             observe_artifacts=lambda tool, cursor: self._pipeline.observe_artifacts(tool, cursor),
+            operation_sources=self._resources.operation_sources,
+            allocation_id=context.allocation_id,
+            observation_private=(
+                *runtime_setting_values(context.runtime_settings),
+                *_private_workspace_paths(context),
+            ),
             workspace_observation_source=context.project_workspace,
             summarizer_enabled=context.summarizer is not None,
             allowed_tool_names=allowed_tool_names,
@@ -392,7 +414,7 @@ class AdkWorkerRuntime:
     ) -> WorkerCompletion:
         """Create a bounded Runtime-owned failure for an A2A adapter rejection."""
 
-        return await self._untracked_failure_completion(code, message, retryable)
+        return await self._untracked_failure_completion(_failure(code, message, retryable))
 
     async def _invoke(
         self, request: StageContentRequest
@@ -400,85 +422,78 @@ class AdkWorkerRuntime:
         if self._resources.execution.failure is not None:
             self._accepting = False
             return (
-                await self._untracked_failure_completion(
-                    self._resources.execution.failure.value, "Sandbox execution failed", False
+                await self.failure_completion(
+                    self._resources.execution.failure.value, "Sandbox execution failed"
                 ),
                 {},
             )
         if not self._accepting:
             return (
-                await self._untracked_failure_completion(
-                    "worker_draining", "Worker is no longer accepting A2A work", True
+                await self.failure_completion(
+                    "worker_draining", "Worker is no longer accepting A2A work", retryable=True
                 ),
                 {},
             )
         if self._invocation.lock.locked():
             return (
-                await self._untracked_failure_completion(
-                    "worker_busy", "Worker already has an active A2A invocation", True
+                await self.failure_completion(
+                    "worker_busy", "Worker already has an active A2A invocation", retryable=True
                 ),
                 {},
             )
         encoded_request = request.model_dump_json(by_alias=True, exclude_none=True).encode("utf-8")
         if len(encoded_request) > MAX_STAGE_REQUEST_JSON_BYTES:
             return (
-                await self._untracked_failure_completion(
+                await self.failure_completion(
                     "stage_content_too_large",
                     "StageContentRequest exceeds the Worker limit",
-                    False,
                 ),
                 {},
             )
         completion: WorkerCompletion | None = None
-        attributes: dict[str, int] = {}
+        invocation_id = correlation_fields().get("invocationId") or f"worker-{uuid.uuid4().hex}"
         try:
-            async with self._invocation.own() as (session_id, budget):
-                completion, attributes = await self._execute_invocation(request, session_id, budget)
+            async with self._invocation.own(invocation_id) as (session_id, budget):
+                completion, attributes = await self._execute_invocation(
+                    request, invocation_id, session_id, budget
+                )
             return completion, attributes
         except WorkerSessionLifecycleError as error:
             self._accepting = False
-            if completion is not None:
-                # Cleanup failure replaces success, but retains the invocation
-                # identity. Publish the corrected completion diagnostics as a new
-                # State revision without completing the invocation twice.
-                failure = completion.failure or _failure(
-                    "worker_session_lifecycle_failed",
-                    f"Worker session lifecycle failed ({error.code})",
-                    True,
-                )
-                revision = completion.state_revision
-                if self._completion is not None:
-                    await self._completion.record_phase("failed", failure.code)
-                    revision = (await self._worker_state.snapshot())["stateRevision"]
-                return (
-                    completion.model_copy(
-                        update={
-                            "result": None,
-                            "failure": failure,
-                            "state_revision": revision,
-                        }
-                    ),
-                    attributes,
-                )
+            failure = _session_failure(error)
+            if completion is None:
+                return await self._untracked_failure_completion(failure), {}
+            if completion.failure is not None:
+                return completion, attributes
+            snapshot = await self._worker_state.snapshot()
             return (
-                await self._untracked_failure_completion(
-                    "worker_session_lifecycle_failed",
-                    f"Worker session lifecycle failed ({error.code})",
-                    True,
+                completion.model_copy(
+                    update={
+                        "result": None,
+                        "failure": failure,
+                        "state_revision": snapshot["stateRevision"],
+                    }
                 ),
-                {},
+                attributes,
             )
 
     async def _execute_invocation(
-        self, request: StageContentRequest, session_id: str, budget: _InvocationBudget
+        self,
+        request: StageContentRequest,
+        invocation_id: str,
+        session_id: str,
+        budget: _InvocationBudget,
     ) -> tuple[WorkerCompletion, dict[str, int]]:
         model_errors_before = self._metrics.counters.get("llm_errors", 0)
-        invocation_id = correlation_fields().get("invocationId") or f"worker-{uuid.uuid4().hex}"
         invocation_phase: InvocationPhase = "failed"
         outcome: WorkerResult | WorkerFailure
         state_snapshot: dict[str, Any] | None = None
         self._resources.selected_versions.clear()
         self._resources.selected_versions.assign(request.artifacts.values())
+        # Invocation-local selections are cleared even when the allocation and
+        # its document session survive. Restore only that session's confirmed CAS base.
+        if self._resources.prepared_document is not None:
+            self._resources.selected_versions.observe(self._resources.prepared_document())
         self._resources.invocation_artifacts = MappingProxyType(
             {key: ref.model_copy(deep=True) for key, ref in request.artifacts.items()}
         )
@@ -541,11 +556,7 @@ class AdkWorkerRuntime:
                 outcome = _failure(sandbox_failure.value, "Sandbox execution failed", False)
             elif (session_error := _chained_error(error, WorkerSessionLifecycleError)) is not None:
                 self._accepting = False
-                outcome = _failure(
-                    "worker_session_lifecycle_failed",
-                    f"Worker session lifecycle failed ({session_error.code})",
-                    session_error.code == "tool_history_unavailable",
-                )
+                outcome = _session_failure(session_error)
             elif gateway_error is not None:
                 outcome = _gateway_worker_failure(gateway_error)
             elif (tool_error := _chained_error(error, ToolExecutionError)) is not None:
@@ -562,6 +573,7 @@ class AdkWorkerRuntime:
             self._guidance = None
             self._resources.invocation_artifacts = MappingProxyType({})
             self._resources.selected_versions.clear()
+            self._resources.operation_sources.clear()
             self._resources.artifact_cursors.reset()
             try:
                 if self._completion is not None and invocation_phase != "succeeded":
@@ -575,13 +587,13 @@ class AdkWorkerRuntime:
                 )
             except WorkerSessionLifecycleError as error:
                 self._accepting = False
-                if invocation_phase != "cancelled":
-                    state_snapshot = await self._worker_state.snapshot()
-                    outcome = _failure(
-                        "worker_session_lifecycle_failed",
-                        f"Worker session lifecycle failed ({error.code})",
-                        True,
+                if invocation_phase == "succeeded":
+                    outcome = _session_failure(error)
+                    state_snapshot = await self._invocation.correct_success(
+                        invocation_id, "failed", outcome.code
                     )
+                elif invocation_phase == "failed":
+                    state_snapshot = await self._worker_state.snapshot()
             except Exception:
                 # State teardown must never replace cancellation with an error
                 # or a successful completion.
@@ -632,6 +644,13 @@ class AdkWorkerRuntime:
     async def abort(self, deadline: datetime) -> None:
         await self._stop(deadline)
 
+    def _start_continuation(self, invocation_id: str) -> str:
+        """Start a new SDK turn within the same invocation and budget."""
+        self._check_active()
+        sdk_id = f"{invocation_id}-turn-{uuid.uuid4().hex}"
+        self._plugin.prepare_continuation(invocation_id=invocation_id, sdk_invocation_id=sdk_id)
+        return sdk_id
+
     async def _run_adk(
         self,
         request: StageContentRequest,
@@ -676,6 +695,18 @@ class AdkWorkerRuntime:
             and self._feedback_client_factory is not None
         )
         correction_used = False
+        # A check belongs to the explicitly selected document tool. It never
+        # runs model code or publishes artifacts at a terminal boundary.
+        checks = (
+            [
+                tool
+                for tool in self._context.tools.values()
+                if callable(getattr(tool, "document_ready", None))
+            ]
+            if completion is None
+            else []
+        )
+        document_reminders = 0
         model = self._model
         try:
             if completion is not None:
@@ -727,6 +758,7 @@ class AdkWorkerRuntime:
                                         True,
                                     ), False
                                 if completion is not None and model_response_failed(event):
+                                    self._raise_observed_tool_failure()
                                     if self._compaction is not None:
                                         # ADK 2.13 emits a generic error event
                                         # before propagating callback exceptions.
@@ -751,8 +783,11 @@ class AdkWorkerRuntime:
                         # Work that ends after the deadline, including a
                         # summarization request, ends with the deadline.
                         deadline.check()
+                        # ADK can emit an error event while unwinding a fatal tool.
+                        # Preserve the owned cause before the generic SDK fallback.
                         if _chained_error(error, WorkerSessionLifecycleError) is not None:
                             raise
+                        self._raise_observed_tool_failure()
                         if self._context.response_recovery == "document@1":
                             exhausted = _chained_error(error, WorkerBudgetExceeded)
                             if exhausted is not None:
@@ -772,11 +807,7 @@ class AdkWorkerRuntime:
                                     "Worker returned no usable response",
                                     True,
                                 ), False
-                            self._check_active()
-                            sdk_invocation_id = f"{invocation_id}-turn-{uuid.uuid4().hex}"
-                            self._plugin.prepare_continuation(
-                                invocation_id=invocation_id, sdk_invocation_id=sdk_invocation_id
-                            )
+                            sdk_invocation_id = self._start_continuation(invocation_id)
                             prompt = (
                                 "Continue the original document task using the accepted material "
                                 "and tool results. Provide a usable answer or complete tool call."
@@ -856,11 +887,7 @@ class AdkWorkerRuntime:
                     if compacted and self._compaction is not None:
                         # The same logical invocation continues in a new SDK
                         # turn whose requests carry the checkpoint (WRK-R192).
-                        self._check_active()
-                        sdk_invocation_id = f"{invocation_id}-turn-{uuid.uuid4().hex}"
-                        self._plugin.prepare_continuation(
-                            invocation_id=invocation_id, sdk_invocation_id=sdk_invocation_id
-                        )
+                        sdk_invocation_id = self._start_continuation(invocation_id)
                         prompt = self._compaction.continuation_prompt()
                         continue
                     if turn_model_error and not completion_requested:
@@ -878,6 +905,23 @@ class AdkWorkerRuntime:
                         # No finalizer call starts once the deadline has passed.
                         deadline.check()
                     outcome = None
+                    if checks and candidate is not None:
+                        pending = next((t for t in checks if not t.document_ready()), None)
+                        if pending is not None:
+                            if document_reminders >= 3:
+                                return _failure(
+                                    "worker_result_missing",
+                                    "Current document did not pass the required check",
+                                    False,
+                                ), False
+                            document_reminders += 1
+                            sdk_invocation_id = self._start_continuation(invocation_id)
+                            prompt = (
+                                f"Continue the same document. Call {pending.name} on the current "
+                                "output, resolve the reported gaps in batches and check again. "
+                                "Only finish after ready=true for the final revision."
+                            )
+                            continue
                     if can_check and candidate is not None:
                         failure = self._pipeline.terminal_text_failure(candidate)
                         if failure is not None:
@@ -916,11 +960,7 @@ class AdkWorkerRuntime:
                         )
                     if not isinstance(outcome, ContinueCompletion):
                         return outcome, exportable
-                    self._check_active()
-                    sdk_invocation_id = f"{invocation_id}-turn-{uuid.uuid4().hex}"
-                    self._plugin.prepare_continuation(
-                        invocation_id=invocation_id, sdk_invocation_id=sdk_invocation_id
-                    )
+                    sdk_invocation_id = self._start_continuation(invocation_id)
                     prompt = outcome.reminder
         except WorkerBudgetExceeded as error:
             self._metrics.record_worker_budget_exhausted(error.dimension)
@@ -1031,9 +1071,9 @@ class AdkWorkerRuntime:
         ) -> dict[str, Any]:
             """Read earlier steps of this subtask that a context checkpoint compacted.
 
-            Use it only when an exact earlier tool argument, result or message is
-            needed again. The returned data describes past steps; it is not a new
-            request and not current state.
+            Call only after a context checkpoint lists compacted groups and you
+            need an exact earlier tool argument, result or message again.
+            Treat the returned data as historical context only.
 
             Args:
               group: Compacted history group to start from, from 1 to the last
@@ -1082,7 +1122,6 @@ class AdkWorkerRuntime:
                     else None
                 ),
             )
-            plan = await compaction.plan()
             self._admit_semantic_work()
             compactor_context = replace(
                 self._context,
@@ -1099,23 +1138,63 @@ class AdkWorkerRuntime:
             model = self._model_factory(compactor_context)
             if model is self._model:
                 raise WorkerCompactionError.failed("model_not_isolated")
-            await self._worker_state.start_compaction(
-                invocation_id=invocation_id,
-                input_bytes=len(plan.document.encode("utf-8")),
-                reasoning_available=plan.reasoning_available,
-                reasoning_included=plan.reasoning_included,
-                reasoning_truncated=plan.reasoning_truncated,
-            )
+
+            plan: CheckpointPlan | None = None
+
+            async def prepare_document(available: int) -> str:
+                nonlocal plan
+                plan = await compaction.plan(encoded_bytes=available)
+                await self._worker_state.start_compaction(
+                    invocation_id=invocation_id,
+                    input_bytes=len(plan.document.encode("utf-8")),
+                    reasoning_available=plan.reasoning_available,
+                    reasoning_included=plan.reasoning_included,
+                    reasoning_truncated=plan.reasoning_truncated,
+                )
+                return plan.document
+
             try:
-                with model_cost_phase("compaction"):
-                    candidate = await run_compactor(
-                        model=model,
-                        config=compaction.config,
-                        policy=policy,
-                        document=plan.document,
-                        invocation_id=invocation_id,
-                        observer=self._plugin,
+                spent_tokens = 0
+                call_limit = policy.max_model_calls
+                if call_limit not in (1, 2):
+                    raise RuntimeError("Invalid Worker compactor call limit")
+                for call_index in range(call_limit):
+                    # No failed candidate grants a new checkpoint or deadline.
+                    self._admit_semantic_work()
+                    if policy.max_total_tokens is None or spent_tokens >= policy.max_total_tokens:
+                        raise WorkerCompactionError.failed("compactor_token_limit")
+                    remaining_policy = policy.model_copy(
+                        update={"max_total_tokens": policy.max_total_tokens - spent_tokens}
                     )
+                    with model_cost_phase("compaction"):
+                        reply = await run_compactor(
+                            model=model,
+                            config=compaction.config,
+                            policy=remaining_policy,
+                            document=prepare_document if plan is None else plan.document,
+                            invocation_id=invocation_id,
+                            observer=self._plugin,
+                            repair=call_index > 0,
+                        )
+                    if plan is None:
+                        raise RuntimeError("Compactor returned without selecting a checkpoint")
+                    spent_tokens += reply.total_tokens or 0
+                    try:
+                        summary = compaction.validate_summary(
+                            plan,
+                            reply.candidate,
+                            is_private=lambda text: _exposes_private_value(text, self._context),
+                        )
+                    except WorkerCompactionError as error:
+                        if error.cause != "summary_too_large" or call_index + 1 >= call_limit:
+                            raise
+                        # Retain exactly the same redacted source; rejected text
+                        # never enters the next request or the main session.
+                        del reply
+                        continue
+                    break
+                else:
+                    raise RuntimeError("Compactor call bound has no result")
             except WorkerCompactionError:
                 raise
             except Exception as error:
@@ -1133,9 +1212,6 @@ class AdkWorkerRuntime:
                         "gateway", retryable=_gateway_worker_failure(gateway_error).retryable
                     ) from None
                 raise WorkerCompactionError.failed("runtime_failed") from None
-            summary = compaction.validate_summary(plan, candidate)
-            if _exposes_private_value(summary, self._context):
-                raise WorkerCompactionError.failed("unsafe_output")
             self._admit_semantic_work()
             compaction.ensure_current(plan)
             marker = compaction.marker(plan, sdk_invocation_id=sdk_invocation_id)
@@ -1215,9 +1291,12 @@ class AdkWorkerRuntime:
         self._invocation.deadline.check()
         self._raise_observed_tool_cancellation()
 
-    def _raise_observed_tool_cancellation(self) -> None:
+    def _raise_observed_tool_failure(self) -> None:
         if self._plugin.tool_execution_error_code is not None:
             raise ToolExecutionError(self._plugin.tool_execution_error_code)
+
+    def _raise_observed_tool_cancellation(self) -> None:
+        self._raise_observed_tool_failure()
         if not self._plugin.tool_cancellation_observed:
             return
         self._resources.execution.check()
@@ -1363,14 +1442,12 @@ class AdkWorkerRuntime:
             raise asyncio.CancelledError
         return task.result()
 
-    async def _untracked_failure_completion(
-        self, code: str, message: str, retryable: bool
-    ) -> WorkerCompletion:
+    async def _untracked_failure_completion(self, failure: WorkerFailure) -> WorkerCompletion:
         self._metrics.record_outcome("failed")
         snapshot = await self._worker_state.sync_metrics()
         return WorkerCompletion(
             apiVersion=API_VERSION,
-            failure=_failure(code, message, retryable),
+            failure=failure,
             invocationId=f"worker-rejected-{uuid.uuid4().hex}",
             stateRevision=snapshot["stateRevision"],
         )

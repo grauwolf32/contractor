@@ -4,7 +4,7 @@ title: Own Streamable HTTP MCP sessions through allocation preparation and clean
 milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
-priority: P1
+priority: P2
 status: deferred
 deferral:
   date: "2026-10-11"
@@ -28,7 +28,13 @@ goal: >-
   Provide a bounded allocation-owned MCP SDK session and routed HTTP transport
   whose setup, calls, cancellation and cleanup retain explicit ownership.
 context:
-  authority: User chose Streamable HTTP only and shared Run configuration with isolated allocation sessions.
+  authority: >-
+    User chose Streamable HTTP only and shared Run configuration with isolated allocation sessions.
+    User request 2026-12-03: keep the MCP series deferred and lower its queue priority. Tracker
+    classification: P2 optional follow-up rather than first-slice hardening. Uncovered product paths
+    and scale/conformance work take precedence. Reactivation still requires an explicitly selected
+    external-MCP caller and review of the historical branch against current contracts; this queue
+    review does not resume or archive the series.
   design: docs/plans/2026-09-19-toolset-runtime-configuration.md
   specification:
     - docs/spec/execution/control-plane.md

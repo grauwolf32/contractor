@@ -166,7 +166,17 @@ func (s *Service) AcceptProposals(ctx context.Context, claim auditstore.Controll
 	if err != nil {
 		return auditstore.TaskIntakeResult{}, err
 	}
+	// Pin the successful producer before retaining any own-Run members. This
+	// cursor authorizes ordinary retention; membership remains atomic below.
+	cursor, err := s.owners().RecordPreparedSource(ctx, auditstore.PreparedSourceParams{Claim: claim, ExecutionID: execution.ExecutionID, Source: source, Count: len(proposed.Work)})
+	if err != nil {
+		return auditstore.TaskIntakeResult{}, err
+	}
+	if !cursor.Accepting {
+		return auditstore.TaskIntakeResult{Complete: true}, nil
+	}
 	work := make([]auditcontract.PreparedSelection, 0, len(proposed.Work))
+	sets := map[string]auditcontract.Material{}
 	for _, item := range proposed.Work {
 		inputs := map[string]auditcontract.Material{}
 		for slot, key := range item.Inputs {
@@ -174,19 +184,34 @@ func (s *Service) AcceptProposals(ctx context.Context, claim auditstore.Controll
 			if original, found := originalByLocal[material.Ref.Key()]; found {
 				material = original
 			}
+			if contract := pinned.Workflows[item.Workflow].Inputs[slot]; contract.MaterialSet {
+				// Proposal handles select readable members, not descriptor JSON.
+				// The pinned target owns the container shape. Always construct one
+				// native singleton set; never sniff payloads or expand embedded refs.
+				if !contracts.AcceptsMediaType(contract.MediaTypes, material.MediaType) {
+					return auditstore.TaskIntakeResult{}, ErrInvalid
+				}
+				identity := contracts.MaterialKey(material)
+				selected, found := sets[identity]
+				if !found {
+					member, err := s.retainTaskInput(ctx, audit, &claim, 0, material, execution.ExecutionID)
+					if err != nil {
+						return auditstore.TaskIntakeResult{}, err
+					}
+					selected, err = s.retainResultSet(ctx, audit, &claim, []auditcontract.Material{member})
+					if err != nil {
+						return auditstore.TaskIntakeResult{}, err
+					}
+					sets[identity] = selected
+				}
+				material = selected
+			}
 			inputs[slot] = material
 		}
 		if err := auditprofile.ValidateTaskInputs(pinned.Program.Workflows[item.Workflow], pinned.Workflows[item.Workflow], inputs); err != nil {
 			return auditstore.TaskIntakeResult{}, err
 		}
 		work = append(work, auditcontract.PreparedSelection{Key: item.Key, Workflow: item.Workflow, Objective: item.Objective, Inputs: inputs})
-	}
-	cursor, err := s.owners().RecordPreparedSource(ctx, auditstore.PreparedSourceParams{Claim: claim, ExecutionID: execution.ExecutionID, Source: source, Count: len(work)})
-	if err != nil {
-		return auditstore.TaskIntakeResult{}, err
-	}
-	if !cursor.Accepting {
-		return auditstore.TaskIntakeResult{Complete: true}, nil
 	}
 	params := auditstore.AcceptTasksParams{OwnerID: audit.OwnerID, AuditID: audit.AuditID, Claim: &claim, IdempotencyKey: key, RequestDigest: digest, PreparedProgress: &auditstore.PreparedWorkProgress{ExecutionID: execution.ExecutionID, From: 0, To: len(work)}, AssertionSnapshots: map[string]auditcontract.Hypothesis{}}
 	hypotheses := map[string]auditcontract.Hypothesis{}

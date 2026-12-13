@@ -11,7 +11,7 @@ from pydantic import (
     model_validator,
 )
 
-from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef, is_model_hidden_binding
 from contractor_runtime.contracts.base import (
     ARTIFACT_NAME_PATTERN,
     NAME_PATTERN,
@@ -123,6 +123,17 @@ class ReleaseAllocationRequest(VersionedWireModel):
         return _require_text("allocationId", value)
 
 
+class PreparedDocument(WireModel):
+    toolset: Literal["openapi@1", "likec4@1"]
+    seed: ArtifactRef | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def validate_seed(self) -> Self:
+        if self.seed is not None:
+            self.seed.require_exact()
+        return self
+
+
 class AllocationSpec(VersionedWireModel):
     nullable_fields = frozenset({"workspace", "performance_metrics"})
 
@@ -151,6 +162,9 @@ class AllocationSpec(VersionedWireModel):
     )
     runtime_settings: RuntimeSettings
     resolved_runtime_config_provenance: ResolvedRuntimeConfigProvenance
+    prepared_document: PreparedDocument | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     workspace: AllocationWorkspaceSpec | None = None
     performance_metrics: PerformanceMetricsRequest | None = None
 
@@ -173,8 +187,86 @@ class AllocationSpec(VersionedWireModel):
     def validate_run_metadata_labels(cls, value: dict[str, str]) -> dict[str, str]:
         return normalize_run_metadata_labels(value)
 
+    def _validate_materials(self, workspace: AllocationWorkspaceSpec) -> None:
+        template = self.agent_template
+        profile = template.sandbox_profile
+        if (
+            template.runtime.runtime_id,
+            template.runtime.version,
+            profile.sandbox_profile_id,
+            profile.version,
+        ) != ("adk", "1", "local-workdir", "1"):
+            raise ValueError("workspace materials require a local-workdir ADK Worker")
+        document = self.prepared_document
+        seen: set[tuple[str, str]] = set()
+        saves = False
+        for selection in template.toolsets:
+            ref = f"{selection.ref.toolset_id}@{selection.ref.version}"
+            if ref == "filesystem@1":
+                saves = "save_file" in selection.tools
+                continue
+            if ref == "workspace-changes@1":
+                continue
+            if ref == "text-artifacts@1" and set(selection.tools) == {"write_report"}:
+                seen.add((self.namespace, "report"))
+                continue
+            if document is not None and ref == document.toolset:
+                if ref == "openapi@1" and "read_openapi_document" not in selection.tools:
+                    continue
+                if ref == "likec4@1" and "write_likec4" not in selection.tools:
+                    continue
+            raise ValueError("incompatible material tool selection")
+        refs = [source.artifact for source in workspace.sources]
+        for item in [*(workspace.files or ()), *(workspace.sets or ())]:
+            if item.artifact is not None:
+                refs.append(item.artifact)
+            if item.output is not None:
+                refs.append(ArtifactRef(namespace=self.namespace, name=item.output))
+        if saves != any(f.output is not None for f in workspace.files or ()):
+            raise ValueError("save_file requires declared editable materials")
+        if workspace.state is not None:
+            refs.append(workspace.state.artifact)
+        if document is not None:
+            seen.add(
+                (self.namespace, "openapi" if document.toolset == "openapi@1" else "architecture")
+            )
+            if document.seed is not None:
+                refs.append(document.seed)
+        for ref in refs:
+            if (ref.namespace, ref.name) in seen or is_model_hidden_binding(
+                ref.namespace, ref.name
+            ):
+                raise ValueError("workspace materials require distinct permitted bindings")
+            seen.add((ref.namespace, ref.name))
+
     @model_validator(mode="after")
     def validate_spec(self) -> Self:
+        restricted = self.workspace is not None and self.workspace.files is not None
+        if restricted and self.workspace is not None:
+            self._validate_materials(self.workspace)
+        elif any("save_file" in selection.tools for selection in self.agent_template.toolsets):
+            raise ValueError("save_file requires declared editable materials")
+        doc = self.prepared_document
+        if doc is not None:
+            operations = (
+                {"upsert_openapi_path", "upsert_openapi_paths"}
+                if doc.toolset == "openapi@1"
+                else {"append_likec4", "replace_likec4"}
+            )
+            if (
+                self.workspace is None
+                or self.agent_template.runtime.runtime_id != "adk"
+                or self.agent_template.runtime.version != "1"
+                or (doc.toolset == "likec4@1" and not restricted)
+                or not any(
+                    f"{s.ref.toolset_id}@{s.ref.version}" == doc.toolset
+                    and operations.intersection(s.tools)
+                    for s in self.agent_template.toolsets
+                )
+            ):
+                raise ValueError(
+                    "preparedDocument requires a matching document author and workspace"
+                )
         assignment = self.engagement.http if self.engagement else None
         materials = self.runtime_settings.http_identities or {}
         identities = assignment.identities if assignment else []
@@ -241,7 +333,8 @@ class AllocationSpec(VersionedWireModel):
             and self.agent_template.runtime.version == "1"
         ):
             if (
-                not self.model_policy.max_output_tokens
+                self.model_policy.model_source is not None
+                or not self.model_policy.max_output_tokens
                 or not self.model_policy.max_model_calls
                 or not self.model_policy.max_worker_calls
                 or not self.model_policy.max_total_tokens

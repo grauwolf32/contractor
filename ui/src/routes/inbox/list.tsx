@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
+import { REPORT_WINDOW_SIZE } from "../../api/cross-project";
 import { Icon } from "../../app/icon";
 import { RecordedTime } from "../../app/recorded-time";
 import { checkStateLabel } from "../../app/vocabulary";
@@ -18,10 +19,15 @@ import {
 } from "../../ui";
 import { describeStopReason } from "../../modules/checks/stop-reason";
 import { deriveRunTriage } from "../runs/triage";
-import type { InboxData, RunList } from "./data";
+import type { RunList } from "./data";
 import {
-  inboxSearch,
-  moreRecentRunsMayFollow,
+  count as sectionCount,
+  scopedSearch,
+  type QueueView as InboxData,
+  type Scope,
+} from "./today-model";
+import { IssueMeta, Order, QueueTools, type ChangeScope } from "./today";
+import {
   runTime,
   type InboxRow,
   type InboxRowOf,
@@ -42,6 +48,28 @@ import { formatNumber, plural } from "../../app/format";
 
 const UNAVAILABLE = "Some of this could not be loaded. Try again above.";
 
+function SectionJumps() {
+  return (
+    <nav aria-label="Inbox sections" className="inbox-jumps">
+      {Object.entries(SECTIONS).map(([id, section]) => (
+        <Button
+          key={id}
+          variant="ghost"
+          size="xs"
+          aria-label={`Jump to ${section.title}`}
+          onClick={() => {
+            const heading = document.getElementById(`inbox-${id}`);
+            heading?.focus({ preventScroll: true });
+            heading?.scrollIntoView?.({ block: "start" });
+          }}
+        >
+          {section.title}
+        </Button>
+      ))}
+    </nav>
+  );
+}
+
 /** Called when the user clicks a row, before its link selects the item. */
 type ChooseRow = (row: InboxRow) => void;
 
@@ -49,9 +77,14 @@ type ChooseRow = (row: InboxRow) => void;
  * The row's link (the item in the URL), its selected state and the click
  * that tells the page which row was chosen: a check can be listed twice.
  */
-function rowControl(row: InboxRow, selected: boolean, onChoose: ChooseRow) {
+function rowControl(
+  row: InboxRow,
+  selected: boolean,
+  onChoose: ChooseRow,
+  scope: Scope,
+) {
   return {
-    to: { pathname: "/", search: inboxSearch(row.ref) },
+    to: { pathname: "/", search: scopedSearch(scope, row) },
     selected,
     onSelect: () => onChoose(row),
   };
@@ -73,17 +106,12 @@ interface RowProps<T extends InboxRow["type"]> {
   data: InboxData;
 }
 
-function IssueRow({ row, selected, onChoose }: RowProps<"issue">) {
-  const { project, finding } = row.issue;
+function IssueRow({ row, selected, onChoose, data }: RowProps<"issue">) {
   return (
     <ListRow
-      {...rowControl(row, selected, onChoose)}
-      glyph={<StatusGlyph tone="review" />}
-      title={finding.title}
-      meta={[
-        <Project key="project" name={project.name} />,
-        <RecordedTime key="time" value={finding.createdAt} />,
-      ]}
+      {...rowControl(row, selected, onChoose, data.scope)}
+      title={row.issue.finding.title}
+      meta={<IssueMeta row={row} now={data.now} />}
     />
   );
 }
@@ -98,7 +126,7 @@ const CHECK_GLYPHS: Readonly<
   finished: "done",
 };
 
-function CheckRow({ row, selected, onChoose }: RowProps<"check">) {
+function CheckRow({ row, selected, onChoose, data }: RowProps<"check">) {
   const { project, audit } = row.check;
   const glyph = <StatusGlyph tone={CHECK_GLYPHS[row.reason]} />;
   const state = checkStateLabel(audit.state).label;
@@ -115,7 +143,7 @@ function CheckRow({ row, selected, onChoose }: RowProps<"check">) {
               : excerpt(stop.message, 80)));
       return (
         <ListRow
-          {...rowControl(row, selected, onChoose)}
+          {...rowControl(row, selected, onChoose, data.scope)}
           glyph={glyph}
           title={checkName(row.check)}
           meta={[
@@ -136,7 +164,7 @@ function CheckRow({ row, selected, onChoose }: RowProps<"check">) {
     case "gaps":
       return (
         <ListRow
-          {...rowControl(row, selected, onChoose)}
+          {...rowControl(row, selected, onChoose, data.scope)}
           glyph={glyph}
           title={gapsTitle(row.workspace?.gaps ?? 0)}
           meta={[
@@ -151,7 +179,7 @@ function CheckRow({ row, selected, onChoose }: RowProps<"check">) {
         row.workspace === undefined ? undefined : checkProgress(row.workspace);
       return (
         <ListRow
-          {...rowControl(row, selected, onChoose)}
+          {...rowControl(row, selected, onChoose, data.scope)}
           glyph={glyph}
           title={checkName(row.check)}
           meta={[
@@ -176,7 +204,7 @@ function CheckRow({ row, selected, onChoose }: RowProps<"check">) {
     case "finished":
       return (
         <ListRow
-          {...rowControl(row, selected, onChoose)}
+          {...rowControl(row, selected, onChoose, data.scope)}
           glyph={glyph}
           title={`${project.name} check finished`}
           meta={[
@@ -191,11 +219,11 @@ function CheckRow({ row, selected, onChoose }: RowProps<"check">) {
   }
 }
 
-function ReportRow({ row, selected, onChoose }: RowProps<"report">) {
+function ReportRow({ row, selected, onChoose, data }: RowProps<"report">) {
   const { project, audit } = row.report;
   return (
     <ListRow
-      {...rowControl(row, selected, onChoose)}
+      {...rowControl(row, selected, onChoose, data.scope)}
       glyph={<StatusGlyph tone="done" />}
       title={`${project.name} report is ready`}
       meta={[
@@ -254,7 +282,7 @@ function RunRow({ row, selected, onChoose, data }: RowProps<"run">) {
   }
   return (
     <ListRow
-      {...rowControl(row, selected, onChoose)}
+      {...rowControl(row, selected, onChoose, data.scope)}
       glyph={<StatusGlyph tone={tone} />}
       title={run.workflow}
       clamp={1}
@@ -309,7 +337,6 @@ function Section({
   selection,
   data,
   empty,
-  count = rows.length,
   children,
 }: {
   id: InboxSectionId;
@@ -318,18 +345,20 @@ function Section({
   data: InboxData;
   /** Nothing to list, not even the rows in `children`. */
   empty: boolean;
-  /** Rows listed, when `children` holds rows that are not items. */
-  count?: number;
   /** Rows that are not items, notes and links after the rows. */
   children?: ReactNode;
 }) {
+  if (data.scope.group && data.scope.group !== id) return null;
   const section = SECTIONS[id];
   const pending = data.pending[id];
   return (
     <ListSection
-      title={section.title}
-      count={pending && count === 0 ? undefined : count}
-      aside={section.aside}
+      title={
+        <span tabIndex={-1} id={`inbox-${id}`}>
+          {section.title}
+        </span>
+      }
+      count={pending && rows.length === 0 ? undefined : sectionCount(data, id)}
     >
       {rows.map((row) => (
         <InboxListRow
@@ -345,7 +374,11 @@ function Section({
             ? "Loading…"
             : data.unavailable[id]
               ? UNAVAILABLE
-              : section.empty}
+              : data.limited[id]
+                ? "No matches in the loaded items."
+                : data.scope.query || data.scope.project || data.scope.group
+                  ? "No matching items."
+                  : section.empty}
         </li>
       )}
       {children}
@@ -353,38 +386,39 @@ function Section({
   );
 }
 
-/**
- * What a cut list of recent Runs leaves out: "3 more failed Runs in the last
- * 7 days." ("3+" when the Server's next page may hold more of them), or that
- * older ones are not listed when the Server has more pages.
- */
+/** Creation order cannot establish the last completion time across pages. */
 function runsLeftOut(
-  list: RunList,
-  now: number,
+  { recent, query }: RunList,
   one: string,
   many: string,
 ): string {
-  const { recent, query } = list;
-  const page = query.data;
-  const more =
-    page !== undefined &&
-    moreRecentRunsMayFollow(page.items, page.page.hasMore, now);
+  const more = query.data?.page.hasMore;
   if (recent.hidden > 0)
-    return `${formatNumber(recent.hidden)}${more ? "+" : ""} more ${
-      recent.hidden === 1 && !more ? one : many
-    } in the last 7 days. `;
-  return page?.page.hasMore === true
-    ? `Older ${many} are not listed here. `
-    : "";
+    return `${formatNumber(recent.hidden)}${more ? "+" : ""} more ${recent.hidden === 1 && !more ? one : many} in the last 7 days. `;
+  return more ? "Only the first page was checked. " : "";
 }
 
 function UnblockMore({ data }: { data: InboxData }) {
-  if (data.failedRuns.recent.shown.length === 0) return null;
+  const activeMore = data.activeRuns.data?.page.hasMore;
+  const hidden = data.model.hiddenWaiting;
   return (
-    <More>
-      {runsLeftOut(data.failedRuns, data.now, "failed Run", "failed Runs")}
-      <Link to={FAILED_RUNS_PATH}>See all failed Runs</Link>
-    </More>
+    <>
+      {activeMore || hidden > 0 ? (
+        <More>
+          {hidden > 0
+            ? `${formatNumber(hidden)}${activeMore ? "+" : ""} more waiting for a retry. `
+            : "Only the first page of active Runs was checked. "}
+          <Link to="/runs">See all active Runs</Link>
+        </More>
+      ) : null}
+      {data.failedRuns.recent.shown.length > 0 ||
+      data.failedRuns.query.data?.page.hasMore ? (
+        <More>
+          {runsLeftOut(data.failedRuns, "failed Run", "failed Runs")}
+          <Link to={FAILED_RUNS_PATH}>See all failed Runs</Link>
+        </More>
+      ) : null}
+    </>
   );
 }
 
@@ -392,13 +426,20 @@ function ReadyMore({ data }: { data: InboxData }) {
   const { model } = data;
   return (
     <>
-      {model.hiddenReports === 0 ? null : (
+      {data.moreReportCandidates ? (
+        <More>
+          This list covers the first {REPORT_WINDOW_SIZE} recent checks.{" "}
+          <Link to="/reports">See all reports</Link>
+          {" · "}
+          <Link to="/checks">See all checks</Link>
+        </More>
+      ) : model.hiddenReports === 0 ? null : (
         <More>
           {plural(model.hiddenReports, "more report", "more reports")}.{" "}
           <Link to="/reports">See all reports</Link>
         </More>
       )}
-      {model.hiddenFinishedChecks === 0 ? null : (
+      {data.moreReportCandidates || model.hiddenFinishedChecks === 0 ? null : (
         <More>
           {plural(
             model.hiddenFinishedChecks,
@@ -408,14 +449,10 @@ function ReadyMore({ data }: { data: InboxData }) {
           . <Link to="/checks">See all checks</Link>
         </More>
       )}
-      {data.succeededRuns.recent.shown.length === 0 ? null : (
+      {data.succeededRuns.recent.shown.length === 0 &&
+      !data.succeededRuns.query.data?.page.hasMore ? null : (
         <More>
-          {runsLeftOut(
-            data.succeededRuns,
-            data.now,
-            "finished Run",
-            "finished Runs",
-          )}
+          {runsLeftOut(data.succeededRuns, "finished Run", "finished Runs")}
           <Link to={SUCCEEDED_RUNS_PATH}>See all finished Runs</Link>
         </More>
       )}
@@ -425,14 +462,16 @@ function ReadyMore({ data }: { data: InboxData }) {
 
 function ActiveRunsRow({ data }: { data: InboxData }) {
   const page = data.activeRuns.data;
-  if (page === undefined || page.items.length === 0) return null;
-  const single = page.items.length === 1 && !page.page.hasMore;
+  if (page === undefined || !data.active.length) return null;
+  const single = data.active.length === 1 && !page.page.hasMore;
   return (
     <ListRow
       to="/runs"
       glyph={<StatusGlyph tone="progress" />}
       title={
-        single ? "1 Run in progress" : `${data.activeRunCount} Runs in progress`
+        single
+          ? "1 Run in progress"
+          : `${data.active.length}${page.page.hasMore ? "+" : ""} Runs in progress`
       }
       meta="Follow them in Runs"
     />
@@ -442,6 +481,7 @@ function ActiveRunsRow({ data }: { data: InboxData }) {
 interface InboxListProps extends Selection {
   data: InboxData;
   subtitle: string;
+  change: ChangeScope;
   containerProps: ListNavigationContainerProps;
 }
 
@@ -449,6 +489,7 @@ interface InboxListProps extends Selection {
 export function InboxList({
   data,
   subtitle,
+  change,
   selected,
   onChoose,
   containerProps,
@@ -456,7 +497,7 @@ export function InboxList({
   const { model } = data;
   const [retrying, setRetrying] = useState(false);
   const paused = data.queue.data?.paused === true;
-  const activeRuns = data.activeRuns.data?.items.length ?? 0;
+  const activeRuns = data.active.length;
   const selection: Selection = { selected, onChoose };
   function retry() {
     setRetrying(true);
@@ -464,20 +505,29 @@ export function InboxList({
   }
   return (
     <ListPane
-      title="Inbox"
-      subtitle={subtitle}
-      actions={
-        // The lists refresh every 20 seconds; this reads them now.
-        <IconButton
-          className="inbox-refresh"
-          size="xs"
-          variant="ghost"
-          label="Refresh"
-          icon={<Icon name="refresh" />}
-          pending={retrying}
-          onClick={retry}
-        />
+      header={
+        <div className="td-side">
+          <div className="td-line">
+            <h1>Inbox</h1>
+            <Order scope={data.scope} change={change} />
+            <IconButton
+              className="inbox-refresh"
+              size="xs"
+              variant="ghost"
+              label="Refresh"
+              icon={<Icon name="refresh" />}
+              pending={retrying}
+              onClick={retry}
+            />
+          </div>
+          {(!model.order.length || data.incomplete || data.summary.truncated) &&
+            !data.scope.query &&
+            !data.scope.project &&
+            !data.scope.group && <p>{subtitle}</p>}
+          <QueueTools data={data} change={change} selected={!!selected} />
+        </div>
       }
+      toolbar={data.scope.group ? undefined : <SectionJumps />}
       footer={
         <>
           <span className="inbox-keys">
@@ -562,8 +612,6 @@ export function InboxList({
           selection={selection}
           data={data}
           empty={model.running.length === 0 && activeRuns === 0}
-          // The active Runs row is a row too.
-          count={model.running.length + (activeRuns > 0 ? 1 : 0)}
         >
           <ActiveRunsRow data={data} />
         </Section>

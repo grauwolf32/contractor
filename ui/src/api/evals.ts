@@ -178,6 +178,21 @@ export async function getEvalExperiment(
   );
 }
 
+export async function getEvalCost(
+  api: PublicAPI,
+  id: string,
+  signal?: AbortSignal,
+) {
+  return requireData(
+    await api.request((client) =>
+      client.GET("/v1/eval-experiments/{id}/llm-cost", {
+        params: { path: { id } },
+        ...(signal ? { signal } : {}),
+      }),
+    ),
+  );
+}
+
 export async function saveEvalDraft(
   api: PublicAPI,
   projectId: string,
@@ -395,6 +410,26 @@ export async function listEvalExecutions(
           path: { id, memberId },
           query: { limit: EVAL_PAGE_SIZE, ...(cursor ? { cursor } : {}) },
         },
+      }),
+    ),
+  );
+}
+
+export type Efficiency = Schema["EvalEfficiency"];
+export type EvalEfficiencyQuery = NonNullable<
+  operations["listEvalEfficiency"]["parameters"]["query"]
+>;
+export async function listEvalEfficiency(
+  api: PublicAPI,
+  id: string,
+  query: EvalEfficiencyQuery = {},
+  signal?: AbortSignal,
+) {
+  return requireData(
+    await api.request((client) =>
+      client.GET("/v1/eval-experiments/{id}/efficiency", {
+        params: { path: { id }, query: { limit: EVAL_PAGE_SIZE, ...query } },
+        ...(signal ? { signal } : {}),
       }),
     ),
   );

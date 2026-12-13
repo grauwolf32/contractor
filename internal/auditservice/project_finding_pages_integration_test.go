@@ -120,7 +120,7 @@ func TestProjectFindingPagesStayBoundedAtTenThousandFindingsAndFiftyThousandSour
 		}
 		if len(seen) == 0 || len(page.Items) < 128 {
 			for _, q := range trace.reads {
-				if len(q.args) == 9 {
+				if strings.Contains(q.sql, "FROM project_findings AS finding JOIN projects") {
 					summaryProbes = append(summaryProbes, q)
 				}
 			}
@@ -246,7 +246,7 @@ func TestProjectFindingPagesStayBoundedAtTenThousandFindingsAndFiftyThousandSour
 				t.Fatalf("oversized filtered window: %d rows/%d statements", len(page.Items), len(trace.reads))
 			}
 			for _, q := range trace.reads {
-				if len(q.args) == 9 {
+				if strings.Contains(q.sql, "FROM project_finding_audits AS membership") {
 					q := q
 					if firstProbe == nil {
 						firstProbe = &q

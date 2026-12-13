@@ -16,7 +16,7 @@ func TestSharedPlaygroundNativeClientProbe(t *testing.T) {
 	draft, data := h.dataset(t, "workflow")
 	server := httptest.NewServer(h.handler)
 	defer server.Close()
-	root := "/Users/ruslan/src/security-playground"
+	root := "${PLAYGROUND_ROOT}"
 	invoke := func(script string, input any) map[string]any {
 		t.Helper()
 		raw, err := json.Marshal(input)

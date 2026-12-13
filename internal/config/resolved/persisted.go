@@ -77,10 +77,13 @@ func DecodeResolvedStageSnapshot(data []byte) (ResolvedStage, error) {
 	if err := stage.Session.Validate(); err != nil {
 		return ResolvedStage{}, err
 	}
+	if err := validateStageMaterials(stage); err != nil {
+		return ResolvedStage{}, err
+	}
 	if err := ValidateScanPlanStage(stage); err != nil {
 		return ResolvedStage{}, err
 	}
-	if stage.Operation != nil {
+	if stage.Operation != nil || stage.On.Conflict != nil {
 		if err := ValidateStageExecutor(stage); err != nil {
 			return ResolvedStage{}, err
 		}

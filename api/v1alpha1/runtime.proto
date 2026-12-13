@@ -270,6 +270,13 @@ message AllocationSpec {
   NullablePerformanceMetricsRequest performance_metrics = 20;
   WorkerCompletionContract completion_contract = 21;
   EngagementAllocation engagement = 22;
+  PreparedDocumentSpec prepared_document = 23;
+}
+// Presence selects builder preparation. Absence of seed means a new document
+// if there is no current output.
+message PreparedDocumentSpec {
+  ArtifactRef seed = 1;
+  optional string toolset = 2;
 }
 // These are existing versioned domain documents, not RPC envelopes. Their
 // canonical JSON/digests and strict domain parsers remain authoritative.
@@ -333,6 +340,16 @@ message AllocationWorkspace {
   ListOfWorkspaceSource sources = 2;
   NullableWorkspaceState state = 3;
   NullableWorkspaceExport export = 4;
+  // Presence selects restricted access even when every optional file is absent.
+  ListOfWorkspaceFile files = 5;
+  ListOfWorkspaceFile sets = 6;
+}
+message ListOfWorkspaceFile { repeated WorkspaceFile values = 1; }
+message WorkspaceFile {
+  // A missing artifact reserves the path of an absent optional input.
+  ArtifactRef artifact = 1;
+  optional string target = 2;
+  optional string output = 3;
 }
 message WorkspaceSource {
   ArtifactRef artifact = 1;
@@ -691,6 +708,9 @@ message FindingSelectionResponse {
 // Allocation. One header precedes ordered bounded chunks; EOF precedes commit.
 service Artifact {
   rpc Read(ArtifactReadTarget) returns (stream ArtifactReadFrame);
+  // One batch_count, that many header and chunk sequences in name order,
+  // then OK EOF. Requires namespace, literal name_prefix and limit, no cursor.
+  rpc ReadPrefixBatch(ArtifactListRequest) returns (stream ArtifactReadFrame);
   rpc Write(stream ArtifactWriteFrame) returns (ArtifactPayloadMetadata);
   rpc SubmitFinding(stream FindingSubmissionFrame) returns (FindingSubmissionReceipt);
 }
@@ -706,6 +726,7 @@ message ArtifactReadFrame {
   oneof frame {
     ArtifactPayloadMetadata header = 1;
     bytes chunk = 2;
+    uint32 batch_count = 3;
   }
 }
 message ArtifactWriteHeader {
@@ -734,6 +755,8 @@ message FindingSubmissionHeader {
   optional uint64 proposal_size = 8;
   optional uint64 derived_anchors_size = 9;
   optional uint64 http_evidence_size = 10;
+  // Exact Run artifacts retained as receipt history, independent of evidence identity.
+  ListOfArtifactRef operation_refs = 11;
 }
 enum FindingDocumentKind {
   FINDING_DOCUMENT_UNSPECIFIED = 0;

@@ -90,7 +90,7 @@ func registerTerminalReleaseGrant(
 			WorkerSessionMode: stage.Session, AgentTemplate: binding.Template,
 			ContextManagement: contracts.EffectiveContextManagement(binding.ContextManagement, binding.Template),
 			ResolvedSkills:    []contracts.ResolvedSkill{},
-			ExecutionConfig:   allocationExecutionConfig(stage, "builder"),
+			ExecutionConfig:   allocationExecutionConfig(stage.ExecutionConfig.Agents["builder"]),
 		}},
 	})
 	if err != nil {

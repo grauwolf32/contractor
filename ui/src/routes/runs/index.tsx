@@ -6,6 +6,9 @@ import { TERMINAL_RUN_STATES } from "../../api/runs";
 import { useDocumentTitle } from "../../app/document-title";
 import { QueuePanel } from "../queue";
 import { useQueueAdmission } from "./admission";
+import { RunPerformancePanel } from "./performance";
+import { RunSpendPanel } from "./spend";
+import { RunFailuresPanel } from "./failures";
 import { CompletedRunsPanel } from "./list";
 
 /**
@@ -16,14 +19,30 @@ export function RunsRoute() {
   const [searchParams] = useSearchParams();
   const titleId = useId();
   const requestedView = searchParams.get("view");
+  const scope = searchParams.get("scope");
+  const keepScope =
+    scope === "eval" || scope === "all" ? "&scope=" + scope : "";
   const requestedState = searchParams.get("state");
   const terminalStateDeepLink = TERMINAL_RUN_STATES.some(
     (state) => state === requestedState,
   );
+  const performance = requestedView === "performance";
+  const spend = requestedView === "spend";
+  const failures = requestedView === "failures";
   const completed =
     requestedView === "completed" ||
     (requestedView === null && terminalStateDeepLink);
-  useDocumentTitle(completed ? "Completed · Runs" : "Queue · Runs");
+  useDocumentTitle(
+    performance
+      ? "Performance · Runs"
+      : spend
+        ? "Spend · Runs"
+        : failures
+          ? "Failures · Runs"
+          : completed
+            ? "Completed · Runs"
+            : "Queue · Runs",
+  );
   const admission = useQueueAdmission();
 
   return (
@@ -35,8 +54,7 @@ export function RunsRoute() {
               Runs
             </h1>
             <p className="runs-subtitle">
-              Workflow Runs: active work waits in the Queue, finished Runs and
-              their results are in Completed.
+              Track execution, investigate failures and understand LLM spend.
             </p>
           </div>
           {admission.control}
@@ -48,7 +66,9 @@ export function RunsRoute() {
           <Link
             to="/runs"
             className="runs-view-link"
-            aria-current={completed ? undefined : "page"}
+            aria-current={
+              completed || failures || spend || performance ? undefined : "page"
+            }
           >
             Queue
           </Link>
@@ -59,8 +79,39 @@ export function RunsRoute() {
           >
             Completed
           </Link>
+          <Link
+            to={"/runs?view=failures" + keepScope}
+            className="runs-view-link"
+            aria-current={failures ? "page" : undefined}
+          >
+            Failures
+          </Link>
+          <Link
+            to={"/runs?view=spend" + keepScope}
+            className="runs-view-link"
+            aria-current={spend ? "page" : undefined}
+          >
+            Spend
+          </Link>
+          <Link
+            to={"/runs?view=performance" + keepScope}
+            className="runs-view-link"
+            aria-current={performance ? "page" : undefined}
+          >
+            Performance
+          </Link>
         </nav>
-        {completed ? <CompletedRunsPanel /> : <QueuePanel />}
+        {performance ? (
+          <RunPerformancePanel />
+        ) : spend ? (
+          <RunSpendPanel />
+        ) : failures ? (
+          <RunFailuresPanel />
+        ) : completed ? (
+          <CompletedRunsPanel />
+        ) : (
+          <QueuePanel />
+        )}
       </section>
     </div>
   );

@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { test, expect } from "@playwright/test";
 import {
   assertionProfileFixture,
+  draftAudit,
   profileFixture,
   projectFixture,
   sourceZip,
@@ -61,6 +62,19 @@ for (const theme of ["light", "dark", "black"])
           });
         return fulfillEmptyPageOrNotFound(route);
       });
+      if (width === 390 && theme === "dark") {
+        await page.goto("/checks/new?project=project_shop");
+        const picker = page.locator(".start-type-picker");
+        const setup = page.getByRole("region", { name: "Set up the check" });
+        await expect(picker.locator(".ui-row-control").first()).toBeAttached();
+        await expect(picker).toHaveJSProperty("open", false);
+        await expect(setup).toBeInViewport();
+        await picker.locator("summary").click();
+        await picker.locator(".ui-row-control").last().click();
+        await expect(picker).toHaveJSProperty("open", false);
+        await expect(picker.locator("summary")).toBeInViewport();
+        await expect(setup).toBeInViewport();
+      }
       await page.goto("/checks/new?project=project_shop&type=source-checklist");
       await expect(
         page.getByRole("heading", {
@@ -126,3 +140,77 @@ for (const theme of ["light", "dark", "black"])
       }
     });
   }
+
+for (const theme of ["light", "dark", "black"]) {
+  test(`repeat preserves a historical input through revision changes in ${theme}`, async ({
+    page,
+  }) => {
+    const profile = profileFixture("project-discovery");
+    const previous = draftAudit(profile, {
+      auditId: "audit_original",
+      state: "completed",
+      inputs: {
+        source: { ref: sourceZip.artifact, digest: profile.ref.digest },
+      },
+      scope: { objective: "Summarize the project" },
+    });
+    const latest = {
+      ...sourceZip,
+      artifact: { ...sourceZip.artifact, revision: "shop-source-r2" },
+    };
+    const writes: string[] = [];
+    await page.addInitScript(
+      (t) => localStorage.setItem("contractor.theme", t),
+      theme,
+    );
+    await mockAPI(page, async (route, request, url) => {
+      if (request.method() !== "GET") writes.push(url.pathname);
+      switch (url.pathname) {
+        case "/v1/projects/project_shop":
+          return fulfillJSON(route, projectFixture(), 200, {
+            ETag: `"${projectFixture().revision}"`,
+          });
+        case "/v1/audits/audit_original":
+          return fulfillJSON(route, previous, 200, {
+            ETag: `"${previous.revision}"`,
+          });
+        case "/v1/audit-profiles/project-discovery/versions/1":
+          return fulfillJSON(route, profile, 200, {
+            ETag: `"${profile.ref.digest}"`,
+          });
+        case "/v1/projects/project_shop/artifacts":
+          return fulfillJSON(route, {
+            items: [latest],
+            page: { hasMore: false },
+          });
+        case "/v1/projects/project_shop/artifacts/sources/shop-source/metadata":
+          return fulfillJSON(route, { ...sourceZip, current: false });
+        default:
+          return fulfillEmptyPageOrNotFound(route);
+      }
+    });
+    await page.goto("/checks/new?project=project_shop&repeat=audit_original");
+    for (const width of [1440, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(
+        page.getByRole("button", { name: "Start check", exact: true }),
+      ).toBeEnabled();
+      await page
+        .getByRole("button", { name: "Use latest available revisions" })
+        .click();
+      await expect(
+        page.getByText(/shop-source-r1 → shop-source-r2/),
+      ).toBeVisible();
+      await page
+        .getByRole("button", { name: "Use original revisions", exact: true })
+        .click();
+      await expect(
+        page.getByRole("button", { name: "Use latest · shop-source-r2" }),
+      ).toBeVisible();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    }
+    expect(writes).toEqual([]);
+  });
+}

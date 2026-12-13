@@ -1,4 +1,4 @@
-"""Bounded backend-independent read tools for one project workspace."""
+"""Bounded reads and explicit material saves for one project workspace."""
 
 from __future__ import annotations
 
@@ -12,18 +12,22 @@ from types import MappingProxyType
 from typing import Any
 
 import regex as bounded_regex
+from google.genai import types
 
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.artifacts import ArtifactClient
+from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
 from contractor_runtime.core.async_tasks import join_owned_task
-from contractor_runtime.core.lines import line_spans
+from contractor_runtime.core.input_errors import ToolInputError
+from contractor_runtime.core.lines import LINE_BREAK_BYTES, line_spans
 from contractor_runtime.core.tool_metrics import (
     RecordedToolCall,
     ToolMetrics,
     instrumented_call,
 )
-from contractor_runtime.digests import jcs_digest
+from contractor_runtime.digests import jcs_digest, sha256_digest
+from contractor_runtime.llm.image_parts import ARTIFACT_IMAGE_PART
 from contractor_runtime.observations import (
     WorkspaceToolObservation,
     filesystem_tool_observation,
@@ -35,22 +39,36 @@ from contractor_runtime.projectfs.paths import (
     normalize_project_path,
 )
 from contractor_runtime.projectfs.storage import (
+    MaterialReader,
+    WorkspaceImage,
     WorkspaceReader,
     WorkspaceSnapshot,
     WorkspaceStorageError,
     WorkspaceTextFile,
 )
+from contractor_runtime.redaction import runtime_secrets
+from contractor_runtime.shared_config import artifact_payload_max_bytes
 from contractor_runtime.threads import consume_task_exception, to_thread_until_done
+from contractor_runtime.toolsets.common.artifact_images import ImageInputBudget
+from contractor_runtime.toolsets.common.artifact_read_cache import LineIndex
+from contractor_runtime.toolsets.common.artifacts import ArtifactClientFactory, _unconfigured_client
 from contractor_runtime.toolsets.common.cursors import (
     decode_cursor,
     encode_cursor,
     query_digest,
     require_limit,
 )
+from contractor_runtime.toolsets.common.document_write import (
+    DocumentWriteUnconfirmed,
+    write_document_exact,
+)
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.filesystem_errors import FilesystemToolError
 from contractor_runtime.toolsets.common.line_window import MAX_READ_BYTES, MAX_READ_LINES
+from contractor_runtime.toolsets.common.operations import ObservedResult, WorkspaceWindow
 from contractor_runtime.toolsets.common.resources import ToolResources
+from contractor_runtime.toolsets.common.search_excerpt import literal_span, search_excerpt
+from contractor_runtime.toolsets.common.tool_base import SessionArtifactTool
 from contractor_runtime.workspace import AllocationWorkspace
 
 MAX_PAGE_ITEMS = 100
@@ -59,7 +77,6 @@ MAX_GREP_BYTES = 16 * 1024 * 1024
 MAX_GREP_SECONDS = 120.0
 MAX_GREP_PATTERN_CHARS = 512
 MAX_GREP_LINE_CHARS = 65_536
-MAX_EXCERPT_CHARS = 500
 DEFAULT_READ_LINES = 200
 MAX_READ_SCAN_BYTES = 16 * 1024 * 1024
 REGEX_LINE_TIMEOUT_SECONDS = 0.01
@@ -67,13 +84,16 @@ REGEX_LINE_TIMEOUT_SECONDS = 0.01
 
 class FilesystemToolsetFactory:
     ref = "filesystem@1"
-    exported_tools = frozenset({"ls", "glob", "read_file", "grep"})
+    exported_tools = frozenset({"ls", "glob", "read_file", "grep", "save_file", "view_image"})
     # Tools whose successful calls record a workspace observation (their
     # contractor_observation); the Server reads the same set (TLS-R38).
-    workspace_observation_tools = exported_tools
+    workspace_observation_tools = exported_tools - {"view_image", "save_file"}
     infrastructure_channels = MappingProxyType({})
     requires_workspace = True
     workspace_access = "read"
+
+    def __init__(self, client_factory: ArtifactClientFactory | None = None) -> None:
+        self._client_factory = client_factory or _unconfigured_client
 
     async def probe(self) -> frozenset[str]:
         return self.exported_tools
@@ -91,14 +111,22 @@ class FilesystemToolsetFactory:
         adapter_handles: AdapterHandles = EMPTY_ADAPTER_HANDLES,
         project_workspace: WorkspaceReader | None = None,
     ) -> Mapping[str, Any]:
-        del allocation_id, run_id, namespace, runtime_settings, workspace, adapter_handles
+        del run_id, namespace, workspace, adapter_handles
         require_selected_tools(selected, self.exported_tools)
         if project_workspace is None:
             raise FilesystemToolError("workspace_required")
         metrics = require_metrics(resources, "filesystem@1")
         session = _FilesystemSession(project_workspace)
         builders: dict[str, Callable[[], Any]] = {
+            "save_file": lambda: SaveFileTool(
+                session,
+                metrics,
+                self._client_factory(allocation_id, runtime_settings),
+                resources,
+                runtime_secrets(runtime_settings),
+            ),
             "ls": lambda: ListWorkspaceTool(session, metrics),
+            "view_image": lambda: ViewImageTool(session, metrics, resources.image_input),
             "glob": lambda: GlobWorkspaceTool(session, metrics),
             "read_file": lambda: ReadWorkspaceFileTool(session, metrics),
             "grep": lambda: GrepWorkspaceTool(session, metrics),
@@ -112,6 +140,17 @@ class _Cursor:
     query: str
     offset: int
     line: int = 0
+
+    def encode(self, key: bytearray) -> str:
+        return encode_cursor(
+            key,
+            {
+                "snapshot": self.snapshot,
+                "query": self.query,
+                "offset": self.offset,
+                "line": self.line,
+            },
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +173,7 @@ class _GrepScanResult:
 
 
 _CURSOR_FIELDS = {"snapshot": str, "query": str, "offset": int, "line": int}
+_NEWLINES = {b"\r\n": "crlf", b"\r": "cr", b"\n": "lf"}
 
 
 class _FilesystemSession:
@@ -152,7 +192,7 @@ class _FilesystemSession:
         snapshot = await self._snapshot()
         _require_directory(snapshot, root)
         query = query_digest({"tool": "ls", "path": root})
-        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor else 0
+        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor != "" else 0
         page = await to_thread_until_done(
             _listing_page,
             snapshot,
@@ -175,7 +215,7 @@ class _FilesystemSession:
         limit = _limit(limit)
         snapshot = await self._snapshot()
         query = query_digest({"tool": "glob", "pattern": matcher.pattern})
-        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor else 0
+        offset = self._cursor_offset(cursor, snapshot, query).offset if cursor != "" else 0
         # Matching up to MAX_SCAN_PATHS candidates is CPU work (WSP-R74).
         page = await to_thread_until_done(
             _listing_page,
@@ -194,7 +234,7 @@ class _FilesystemSession:
         }
 
     async def read_file(
-        self, path: str, start_line: int, max_lines: int, with_line_numbers: bool = False
+        self, path: str, start_line: int, max_lines: int, with_line_numbers: bool, cursor: str
     ) -> dict[str, Any]:
         normalized = _path(path, allow_root=False)
         if (
@@ -209,15 +249,61 @@ class _FilesystemSession:
             raise FilesystemToolError("workspace_limit_exceeded")
         if type(with_line_numbers) is not bool:
             raise FilesystemToolError("workspace_limit_exceeded")
+        if not isinstance(cursor, str):
+            raise FilesystemToolError("workspace_cursor_invalid")
+        query = query_digest(
+            {"tool": "read_file", "path": normalized, "withLineNumbers": with_line_numbers}
+        )
+        position = self._decode_cursor(cursor) if cursor else None
+        if position is not None:
+            if position.query != query or start_line not in (1, position.line):
+                raise FilesystemToolError("workspace_cursor_invalid")
+            start_line = position.line
         text = await self._read_text(normalized)
-        return await to_thread_until_done(
+        page, digest, offset = await to_thread_until_done(
             _read_file_window,
             text,
             normalized,
             start_line,
             max_lines,
             with_line_numbers,
+            position,
             name="filesystem-read-cpu",
+        )
+        page["nextCursor"] = (
+            _Cursor(digest, query, offset, page["nextLine"]).encode(self._cursor_key)
+            if page["truncated"]
+            else None
+        )
+        rows = page["lines"]
+        # A page may start or end inside a single UTF-8 line. Never cite
+        # the unseen prefix or suffix as part of this observation.
+        # References are never code evidence, even when opened with read_file.
+        if (
+            isinstance(self._reader, MaterialReader)
+            and self._reader.material(normalized) is not None
+        ):
+            return page
+        if not rows or offset or (position is not None and position.offset):
+            return page
+        return ObservedResult(
+            page,
+            WorkspaceWindow(
+                file=normalized, digest=digest, start=start_line, end=rows[-1]["number"]
+            ),
+            toolset=FilesystemToolsetFactory.ref,
+            arguments={
+                "path": normalized,
+                "startLine": start_line,
+                "maxLines": max_lines,
+                "withLineNumbers": with_line_numbers,
+            },
+            output={
+                "fileDigest": digest,
+                "endLine": rows[-1]["number"],
+                "truncated": page["truncated"],
+                "totalLines": page["totalLines"],
+            },
         )
 
     async def grep(
@@ -257,7 +343,7 @@ class _FilesystemSession:
         )
         position = (
             self._cursor_offset(cursor, snapshot, query)
-            if cursor
+            if cursor != ""
             else _Cursor(snapshot="", query="", offset=0)
         )
         cancelled = threading.Event()
@@ -271,6 +357,7 @@ class _FilesystemSession:
                 position.offset,
                 position.line,
                 limit,
+                regex,
                 cancelled,
                 name="filesystem-grep-cpu",
             ),
@@ -298,6 +385,37 @@ class _FilesystemSession:
             "scannedPaths": scan.scanned_paths,
             "scannedBytes": min(scan.scanned_bytes, MAX_GREP_BYTES),
         }
+
+    def source_observation(
+        self, observation: WorkspaceToolObservation | None
+    ) -> WorkspaceToolObservation | None:
+        reader = self._reader
+        if observation is None or not isinstance(reader, MaterialReader):
+            return observation
+
+        def sources(paths: tuple[str, ...]) -> tuple[str, ...]:
+            return tuple(path for path in paths if reader.material(path) is None)
+
+        return WorkspaceToolObservation(
+            discovered=sources(observation.discovered),
+            read=sources(observation.read),
+            matched=sources(observation.matched),
+        )
+
+    def material_view(self) -> MaterialReader:
+        if self._closed or not isinstance(self._reader, MaterialReader):
+            raise FilesystemToolError("workspace_not_found")
+        return self._reader
+
+    def image(self, path: str) -> WorkspaceImage:
+        if self._closed or not isinstance(self._reader, MaterialReader):
+            raise FilesystemToolError("workspace_not_found")
+        value = self._reader.material(path)
+        if value is None:
+            raise FilesystemToolError("workspace_not_found")
+        if not isinstance(value, WorkspaceImage):
+            raise FilesystemToolError("binary_file_unsupported")
+        return value
 
     async def _read_text(self, path: str) -> str:
         if self._closed:
@@ -339,15 +457,7 @@ class _FilesystemSession:
     def _encode_cursor(
         self, snapshot: WorkspaceSnapshot, query: str, offset: int, line: int
     ) -> str:
-        return encode_cursor(
-            self._cursor_key,
-            {
-                "snapshot": _snapshot_token(snapshot),
-                "query": query,
-                "offset": offset,
-                "line": line,
-            },
-        )
+        return _Cursor(_snapshot_token(snapshot), query, offset, line).encode(self._cursor_key)
 
     def _decode_cursor(self, value: str) -> _Cursor:
         try:
@@ -374,12 +484,157 @@ class _BaseFilesystemTool:
         tool_args: Mapping[str, Any],
         result: Any,
     ) -> WorkspaceToolObservation | None:
-        return filesystem_tool_observation(self.name, tool_args, result)
+        return self._session.source_observation(
+            filesystem_tool_observation(self.name, tool_args, result)
+        )
 
     async def _call(self, operation: Awaitable[dict[str, Any]]) -> dict[str, Any]:
         return await instrumented_call(
             RecordedToolCall(self._metrics, self.name, {}), operation, _listing_metric
         )
+
+
+class ViewImageTool:
+    name = "view_image"
+    description = """View one PNG or JPEG reference attached to this workspace.
+
+    Args:
+        path: Relative path of the mounted image. Use read_file for text.
+
+    Returns:
+        Image metadata and a native picture if this model accepts images.
+        Open the same path again after context compaction to see it again.
+    """
+
+    def __init__(
+        self, session: _FilesystemSession, metrics: ToolMetrics, images: ImageInputBudget
+    ) -> None:
+        self._session = session
+        self._metrics = metrics
+        self._images = images
+        self.__name__ = self.name
+        self.__doc__ = self.description
+
+    async def close(self) -> None:
+        await self._session.close()
+
+    async def __call__(self, path: str) -> dict[str, Any]:
+        with RecordedToolCall(self._metrics, self.name, {}) as call:
+            normalized = _path(path, allow_root=False)
+            image = self._session.image(normalized)
+            result = {
+                "path": normalized,
+                "mediaType": image.media_type,
+                "width": image.width,
+                "height": image.height,
+                "size": len(image.data),
+            }
+            if self._images.supports_images is not True:
+                result["imageDelivery"] = "unavailable"
+                result["reason"] = (
+                    "text_only_route"
+                    if self._images.supports_images is False
+                    else "image_support_unconfirmed"
+                )
+                call.succeed(result)
+                return result
+            reservation = self._images.reserve(len(image.data))
+            try:
+                result["imageDelivery"] = "inline"
+                part = types.Part.from_bytes(data=image.data, mime_type=image.media_type)
+                call.succeed(result)
+                reservation.commit()
+                return {**result, ARTIFACT_IMAGE_PART: part}
+            finally:
+                reservation.release()
+
+
+def _encode_text(text: str, limit: int) -> bytes:
+    if not isinstance(text, str) or len(text) > limit or "\x00" in text:
+        raise ToolInputError("Expected bounded text without NUL")
+    try:
+        data = text.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolInputError("Expected UTF-8 text") from None
+    if len(data) > limit:
+        raise ToolInputError("File exceeds workspace byte budget")
+    return data
+
+
+class SaveFileTool(SessionArtifactTool[_FilesystemSession]):
+    name = "save_file"
+    description = """Publish a complete UTF-8 replacement for an editable workspace material.
+
+    Args:
+        path: Exact declared editable file path.
+        text: Entire replacement text, including all lines to retain.
+
+    Returns:
+        Published artifact revision, path and byte size. The input stays unchanged.
+    """
+
+    def __init__(
+        self,
+        session: _FilesystemSession,
+        metrics: ToolMetrics,
+        client: ArtifactClient,
+        resources: ToolResources,
+        secrets: tuple[str, ...],
+    ) -> None:
+        super().__init__(session, client, metrics, secrets)
+        self._versions = resources.selected_versions
+
+    async def __call__(self, path: str, text: str) -> dict[str, Any]:
+        with self._recorded({}) as call:
+            path = _path(path, allow_root=False)
+            view = self._session.material_view()
+            base = view.outputs.get(path)
+            old = view.material(path)
+            if base is None or not isinstance(old, WorkspaceTextFile):
+                raise ToolInputError("Only declared editable text files can be saved")
+            async with view.write_lock:
+                # Hydration owns the initial revision, including a resumed output.
+                # After a save, even a sibling starting after publish must use
+                # the revision frozen before this response.
+                target = ArtifactRef(namespace=base.ref.namespace, name=base.ref.name)
+                current = self._versions.current(target.namespace, target.name)
+                if view.outputs.get(path) is not base or (
+                    current is not None
+                    and current.revision != self._versions.base(target.namespace, target.name)
+                ):
+                    raise ToolInputError(
+                        "Read the changed file again before saving", code="document_changed"
+                    )
+                limit = min(
+                    view.max_file_bytes, view.remaining + old.size, artifact_payload_max_bytes()
+                )
+                data = await to_thread_until_done(_encode_text, text, limit, name="material-encode")
+                self._versions.admit_write(target)
+                try:
+                    written = await write_document_exact(
+                        self._client,
+                        target,
+                        data=data,
+                        media_type=base.media_type,
+                        expected_revision=base.ref.revision,
+                        max_bytes=limit,
+                        reload_tool="read_file",
+                        read_tool="read_file",
+                    )
+                except DocumentWriteUnconfirmed:
+                    raise ToolInputError(
+                        "Save unconfirmed. Reopen the workspace before editing",
+                        code="document_changed",
+                    ) from None
+                self._versions.observe(written.artifact)
+                view.publish(WorkspaceTextFile(path, text, len(data)), written.artifact)
+                result = {
+                    "artifact": written.artifact.model_dump(by_alias=True),
+                    "path": path,
+                    "size": len(data),
+                }
+                call.succeed(result)
+                return result
 
 
 class ListWorkspaceTool(_BaseFilesystemTool):
@@ -399,7 +654,14 @@ class ListWorkspaceTool(_BaseFilesystemTool):
     async def __call__(
         self, path: str = "", cursor: str = "", limit: int = MAX_PAGE_ITEMS
     ) -> dict[str, Any]:
-        return await self._call(self._session.ls(path, cursor, limit))
+        result = await self._call(self._session.ls(path, cursor, limit))
+        return ObservedResult(
+            result,
+            None,
+            toolset=FilesystemToolsetFactory.ref,
+            arguments={"path": result["path"], "limit": limit, "continued": bool(cursor)},
+            output={k: result[k] for k in ("entries", "truncated", "scanned")},
+        )
 
 
 class GlobWorkspaceTool(_BaseFilesystemTool):
@@ -408,7 +670,8 @@ class GlobWorkspaceTool(_BaseFilesystemTool):
 
     Args:
         pattern: Project-relative glob, such as "src/**/*.py". A single * matches
-            within a path segment; ** matches across directories.
+            within one segment and ** spans directories. Use *.{ts,tsx} for alternatives
+            (one group of up to 16 per segment). Whole [id] route segments are literal.
         cursor: Opaque nextCursor from the same query; empty starts a new search.
             Restart after workspace changes invalidate the cursor.
         limit: Maximum matches per page, from 1 to 100; defaults to 100.
@@ -420,26 +683,38 @@ class GlobWorkspaceTool(_BaseFilesystemTool):
     async def __call__(
         self, pattern: str, cursor: str = "", limit: int = MAX_PAGE_ITEMS
     ) -> dict[str, Any]:
-        return await self._call(self._session.glob(pattern, cursor, limit))
+        result = await self._call(self._session.glob(pattern, cursor, limit))
+        return ObservedResult(
+            result,
+            None,
+            toolset=FilesystemToolsetFactory.ref,
+            arguments={"pattern": pattern, "limit": limit, "continued": bool(cursor)},
+            output={k: result[k] for k in ("matches", "truncated", "scanned")},
+        )
 
 
 class ReadWorkspaceFileTool(_BaseFilesystemTool):
     name = "read_file"
     description = """Read numbered UTF-8 lines from a project workspace file.
 
-    Read the current content before editing. Returned line numbers are metadata;
-    pass only the text to editing tools. Output is limited to 128 KiB.
+    Read the current content before editing. Pass only source text to editing tools.
+    Output is limited to 128 KiB. When truncated, pass nextCursor as cursor to
+    continue. A truncated row continues on the same line. Join its fragments
+    without display prefixes and use the newline from its final fragment.
 
     Args:
         path: Project-relative file path.
-        start_line: First line to read, 1-based and inclusive; defaults to 1.
+        start_line: First line to read, 1-based and inclusive. Defaults to 1.
+            Omit with cursor to resume at its exact position.
             A value above totalLines + 1 fails with workspace_line_invalid.
         max_lines: Maximum lines to return, from 1 to 400; defaults to 200.
         with_line_numbers: Prefix each text value with its absolute "N | " line
             number; defaults to false. Prefixes count toward the byte limit.
+        cursor: Opaque nextCursor from the same file and numbering mode.
+            Empty starts a fresh read. Restart if the file changed.
 
     Returns:
-        Numbered lines, totalLines, nextLine, returnedBytes and truncated.
+        Lines, totalLines, nextLine, nextCursor, returnedBytes and truncated.
         Binary files are unsupported.
     """
 
@@ -449,9 +724,10 @@ class ReadWorkspaceFileTool(_BaseFilesystemTool):
         start_line: int = 1,
         max_lines: int = DEFAULT_READ_LINES,
         with_line_numbers: bool = False,
+        cursor: str = "",
     ) -> dict[str, Any]:
         return await self._call(
-            self._session.read_file(path, start_line, max_lines, with_line_numbers)
+            self._session.read_file(path, start_line, max_lines, with_line_numbers, cursor)
         )
 
 
@@ -463,13 +739,15 @@ class GrepWorkspaceTool(_BaseFilesystemTool):
     "alpha|beta", false for the exact text "alpha|beta". Check the returned mode
     and scannedPaths/incomplete before inferring absence from no matches.
     Use a specific pattern and narrow the path or glob when output is truncated.
-    Regular expression matching has time and scan limits.
+    Regular expressions skip lines over 65536 characters and set incomplete.
+    Literal searches inspect the prefix. column and excerptStartColumn are 1-based.
 
     Args:
         pattern: Non-empty search text or expression, at most 512 characters.
         regex: Required matching mode: true for regex, false for literal text.
         path: Project-relative file or subtree; empty means the workspace root.
-        glob: Project-relative file glob; defaults to "**/*".
+        glob: Project-relative file glob, default "**/*". Use *.{ts,tsx} for alternatives.
+            Whole [id] route segments are literal.
         case_sensitive: Match letter case; defaults to true.
         cursor: Opaque nextCursor from the same query; empty starts a new search.
             Restart after workspace changes invalidate the cursor.
@@ -561,12 +839,15 @@ def _scan_page(
     result: list[str] = []
     scanned = 0
     index = offset
-    while index < len(paths) and scanned < MAX_SCAN_PATHS and len(result) < limit:
+    while index < len(paths) and scanned < MAX_SCAN_PATHS:
         candidate = paths[index]
-        index += 1
         scanned += 1
         if predicate(candidate):
+            if len(result) == limit:
+                # The cursor must resume at the match we just inspected.
+                break
             result.append(candidate)
+        index += 1
     return result, index, scanned
 
 
@@ -610,35 +891,100 @@ def _read_file_window(
     start_line: int,
     max_lines: int,
     with_line_numbers: bool,
-) -> dict[str, Any]:
-    if len(text.encode("utf-8")) > MAX_READ_SCAN_BYTES:
+    position: _Cursor | None,
+) -> tuple[dict[str, Any], str, int]:
+    """Return one page, its file digest and the next byte offset within nextLine."""
+    if len(text) > MAX_READ_SCAN_BYTES:
         raise FilesystemToolError("workspace_limit_exceeded")
-    selected, total_lines, used, line_truncated = _read_line_window(
-        text, start_line, max_lines, with_line_numbers=with_line_numbers
-    )
-    if start_line > total_lines + 1:
+    data = text.encode("utf-8")
+    if len(data) > MAX_READ_SCAN_BYTES:
+        raise FilesystemToolError("workspace_limit_exceeded")
+    digest = sha256_digest(data)
+    if position is not None and position.snapshot != digest:
+        raise FilesystemToolError("workspace_cursor_invalid")
+
+    # Index this read only. The block index counts lines without retaining one
+    # object per newline or decoding a whole oversized line for every fragment.
+    lines = LineIndex(data)
+    if start_line > lines.total_lines + 1:
         raise FilesystemToolError("workspace_line_invalid")
-    next_line = start_line + len(selected)
-    truncated = next_line <= total_lines or line_truncated
-    return {
+    selected, used, next_offset = _read_rows(
+        data, lines, start_line, max_lines, with_line_numbers, position.offset if position else 0
+    )
+    next_line = start_line if next_offset else start_line + len(selected)
+    truncated = next_line <= lines.total_lines
+    page = {
         "path": path,
         "startLine": start_line,
         "lines": selected,
-        "totalLines": total_lines,
-        "nextLine": next_line if next_line <= total_lines else None,
+        "totalLines": lines.total_lines,
+        "nextLine": next_line if truncated else None,
         "returnedBytes": used,
         "truncated": truncated,
     }
+    return page, digest, next_offset
+
+
+def _read_rows(
+    data: bytes,
+    lines: LineIndex,
+    start_line: int,
+    max_lines: int,
+    with_line_numbers: bool,
+    offset: int,
+) -> tuple[list[dict[str, Any]], int, int]:
+    if start_line > lines.total_lines:
+        return [], 0, 0
+    # Seek once, then walk forward. Repeated index lookups rescan dense blocks.
+    line_start, _ = lines.line_span(start_line)
+    selected: list[dict[str, Any]] = []
+    used = 0
+    for number in range(start_line, start_line + max_lines):
+        prefix = f"{number} | " if with_line_numbers else ""
+        remaining = MAX_READ_BYTES - used - len(prefix)  # Prefix is ASCII.
+        if remaining < 0:
+            break
+        start = line_start + offset
+        # A complete CRLF just beyond the content budget still belongs to this row.
+        separator = LINE_BREAK_BYTES.search(data, start, start + remaining + 2)
+        end = separator.start() if separator else len(data)
+        partial = end - start > remaining
+        if partial:
+            if selected:
+                # A later row gets the full budget on the next page.
+                break
+            end = start + remaining
+            while end > start and data[end] & 0xC0 == 0x80:
+                end -= 1
+            if end == start:
+                break
+        selected.append(
+            {
+                "number": number,
+                "text": prefix + lines.text(start, end),
+                "newline": _NEWLINES[separator[0]] if separator and not partial else "none",
+                "truncated": partial,
+            }
+        )
+        used += len(prefix) + end - start
+        if partial:
+            return selected, used, end - line_start
+        if not separator or separator.end() == len(data) or used == MAX_READ_BYTES:
+            break
+        line_start = separator.end()
+        offset = 0
+    return selected, used, 0
 
 
 def _scan_grep(
     files: tuple[WorkspaceTextFile, ...],
     root: str,
     glob: ProjectGlob,
-    matcher: Callable[[str], bool],
+    matcher: Callable[[str], tuple[int, int] | None],
     file_index: int,
     line_index: int,
     limit: int,
+    regex: bool,
     cancelled: threading.Event,
 ) -> _GrepScanResult:
     results: list[dict[str, Any]] = []
@@ -690,16 +1036,21 @@ def _scan_grep(
             if content_end > start and text[content_end - 1] == "\r":
                 content_end -= 1
             candidate = text[start : min(content_end, start + MAX_GREP_LINE_CHARS)]
-            if content_end - start > MAX_GREP_LINE_CHARS or line_bytes > MAX_GREP_BYTES:
+            clipped = len(candidate) < content_end - start
+            if clipped or line_bytes > MAX_GREP_BYTES:
                 incomplete = True
-            if matcher(candidate):
-                excerpt = candidate[:MAX_EXCERPT_CHARS]
+            # A clipped regex subject can invent anchors, boundaries or negative lookahead.
+            span = None if clipped and regex else matcher(candidate)
+            if span is not None:
+                excerpt, offset = search_excerpt(candidate, span)
                 results.append(
                     {
                         "path": file.path,
                         "line": number + 1,
                         "excerpt": excerpt,
-                        "excerptTruncated": len(candidate) > len(excerpt),
+                        "column": span[0] + 1,
+                        "excerptStartColumn": offset + 1,
+                        "excerptTruncated": content_end - start > len(excerpt),
                     }
                 )
             line_index = number + 1
@@ -735,102 +1086,9 @@ def _grep_line_bytes(text: str, start: int, end: int) -> int:
     return size
 
 
-def _read_line_window(
-    text: str, start_line: int, max_lines: int, *, with_line_numbers: bool = False
-) -> tuple[list[dict[str, Any]], int, int, bool]:
-    selected: list[dict[str, Any]] = []
-    total = 0
-    used = 0
-    line_truncated = False
-    start = 0
-    index = 0
-    length = len(text)
-    while index < length:
-        character = text[index]
-        if character not in "\r\n":
-            index += 1
-            continue
-        newline = "lf" if character == "\n" else "cr"
-        end = index
-        index += 1
-        if character == "\r" and index < length and text[index] == "\n":
-            newline = "crlf"
-            index += 1
-        total += 1
-        if _should_collect_line(selected, total, start_line, max_lines, used, line_truncated):
-            used, line_truncated = _collect_line(
-                selected,
-                total,
-                text[start:end],
-                newline,
-                used,
-                line_truncated,
-                with_line_numbers=with_line_numbers,
-            )
-        start = index
-    if start < length:
-        total += 1
-        if _should_collect_line(selected, total, start_line, max_lines, used, line_truncated):
-            used, line_truncated = _collect_line(
-                selected,
-                total,
-                text[start:],
-                "none",
-                used,
-                line_truncated,
-                with_line_numbers=with_line_numbers,
-            )
-    return selected, total, used, line_truncated
-
-
-def _collect_line(
-    selected: list[dict[str, Any]],
-    number: int,
-    text: str,
-    newline: str,
-    used: int,
-    already_truncated: bool,
-    *,
-    with_line_numbers: bool = False,
-) -> tuple[int, bool]:
-    remaining = MAX_READ_BYTES - used
-    if with_line_numbers:
-        prefix = f"{number} | "
-        prefix_bytes = len(prefix.encode("utf-8"))
-        if prefix_bytes > remaining or (prefix_bytes == remaining and text):
-            return used, True
-        text = prefix + text
-    encoded = text.encode("utf-8")
-    truncated = len(encoded) > remaining
-    visible = _utf8_prefix(encoded, remaining) if truncated else text
-    selected.append(
-        {
-            "number": number,
-            "text": visible,
-            "newline": newline,
-            "truncated": truncated,
-        }
-    )
-    return used + len(visible.encode("utf-8")), already_truncated or truncated
-
-
-def _should_collect_line(
-    selected: list[dict[str, Any]],
-    number: int,
-    start_line: int,
-    max_lines: int,
-    used: int,
-    truncated: bool,
-) -> bool:
-    return (
-        number >= start_line
-        and len(selected) < max_lines
-        and used < MAX_READ_BYTES
-        and not truncated
-    )
-
-
-def _grep_matcher(pattern: str, regex: bool, case_sensitive: bool) -> Callable[[str], bool]:
+def _grep_matcher(
+    pattern: str, regex: bool, case_sensitive: bool
+) -> Callable[[str], tuple[int, int] | None]:
     if regex:
         try:
             compiled = bounded_regex.compile(
@@ -839,24 +1097,21 @@ def _grep_matcher(pattern: str, regex: bool, case_sensitive: bool) -> Callable[[
         except bounded_regex.error:
             raise FilesystemToolError("workspace_search_invalid") from None
 
-        def matches(value: str) -> bool:
+        def matches(value: str) -> tuple[int, int] | None:
             try:
-                return compiled.search(value, timeout=REGEX_LINE_TIMEOUT_SECONDS) is not None
+                match = compiled.search(value, timeout=REGEX_LINE_TIMEOUT_SECONDS)
+                return match.span() if match is not None else None
             except TimeoutError:
                 raise FilesystemToolError("workspace_search_timeout") from None
 
         return matches
     needle = pattern if case_sensitive else pattern.casefold()
-    return lambda value: needle in (value if case_sensitive else value.casefold())
+    return lambda value: literal_span(value, needle, case_sensitive)
 
 
 def _snapshot_token(snapshot: WorkspaceSnapshot) -> str:
     document = {"managedDigest": snapshot.digest, "binaryPaths": list(snapshot.binary_paths)}
     return jcs_digest(document)
-
-
-def _utf8_prefix(value: bytes, maximum: int) -> str:
-    return value[:maximum].decode("utf-8", errors="ignore")
 
 
 def _listing_metric(result: Mapping[str, Any]) -> Mapping[str, Any]:

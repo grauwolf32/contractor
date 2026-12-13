@@ -2,6 +2,7 @@ package auditservice
 
 import (
 	"context"
+	"maps"
 	"slices"
 	"strings"
 
@@ -10,6 +11,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/hookstore"
 	"github.com/grauwolf32/contractor/internal/auditstore/ownerstore"
+	"github.com/grauwolf32/contractor/internal/auditstrategy"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
@@ -46,15 +48,17 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 		}
 	}
 	slices.Sort(sourceAliases)
-	tasks, err := s.reads().ContinuationTasks(ctx, audit.OwnerID, audit.AuditID, alias, sourceAliases, contracts.MaxSelectedMaterials)
+	sources, err := s.reads().ContinuationTasks(ctx, audit.OwnerID, audit.AuditID, alias, sourceAliases, contracts.MaxSelectedMaterials)
 	if err != nil {
 		return auditstore.TaskIntakeResult{}, err
 	}
-	if len(tasks) == 0 {
-		return auditstore.TaskIntakeResult{Complete: true}, nil
+	header := continuationHeader(audit, sources)
+	gate, err := auditstrategy.Decide(auditstrategy.NewRequest(auditstrategy.Snapshot{Gate: &header}))
+	if err != nil {
+		return auditstore.TaskIntakeResult{}, err
 	}
-	if auditstore.RemainingTaskCapacity(audit) == 0 || audit.ReservedRunCount >= audit.Limits.MaxSubmittedRuns {
-		return auditstore.TaskIntakeResult{Complete: true, GapCode: "task-budget-exhausted"}, nil
+	if gate.Kind == "stop" {
+		return continuationStop(gate), nil
 	}
 	baseline, err := DecodeBaseline(audit.BaselineSnapshot)
 	if err != nil {
@@ -67,7 +71,11 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 	service := artifacts.NewService(s.storage.Repository(s.pool))
 	definitions := []artifacts.MaterialInput{}
 	wantsResults := false
-	for slot, mapping := range binding.Inputs {
+	// Keep set documents in slot order for a reproducible snapshot. Only
+	// descriptors from the checked Audit inputs can occupy the budget.
+	documents := []contracts.MaterialDescriptor{}
+	for _, slot := range slices.Sorted(maps.Keys(binding.Inputs)) {
+		mapping := binding.Inputs[slot]
 		wantsResults = wantsResults || mapping.Source == "task-results"
 		if mapping.Source != "audit-input" {
 			continue
@@ -79,6 +87,9 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 		material := auditcontract.Material{ScopeKind: "project", ScopeID: audit.ProjectID, Ref: selected.Ref, Digest: selected.Digest, MediaType: selected.MediaType, SizeBytes: selected.SizeBytes}
 		inputs[slot] = material
 		contract := workflow.Inputs[slot]
+		if contract.MaterialSet {
+			documents = append(documents, material)
+		}
 		scope, _ := artifacts.ProjectScope(audit.ProjectID)
 		exact := material.Exact()
 		definitions = append(definitions, artifacts.MaterialInput{Name: slot, Source: scope, Ref: material.Ref, Expected: &exact, MediaTypes: contract.MediaTypes, Set: contract.MaterialSet, Required: contract.Required, Research: true})
@@ -87,40 +98,15 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 		return auditstore.TaskIntakeResult{}, err
 	}
 
-	if wantsResults {
-		empty, err := strictjson.Canonical(contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: []contracts.MaterialDescriptor{}})
-		if err != nil {
-			return auditstore.TaskIntakeResult{}, err
-		}
-		if budget.CheckSetDocumentBytes(int64(len(empty))) != nil {
-			return auditstore.TaskIntakeResult{Complete: true, GapCode: "material-budget-exhausted"}, nil
-		}
+	decision, err := auditstrategy.Decide(continuationSelection(header, sources, wantsResults, budget, documents))
+	if err != nil {
+		return auditstore.TaskIntakeResult{}, err
 	}
-	chosen := []auditstore.ContinuationSource{}
-	results := []auditcontract.Material{}
-	resultKeys := map[string]bool{}
-	for _, source := range tasks {
-		if wantsResults && source.Result != nil && !resultKeys[contracts.MaterialKey(*source.Result)] {
-			preview, err := strictjson.Canonical(contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: append(results, *source.Result)})
-			if err != nil {
-				return auditstore.TaskIntakeResult{}, err
-			}
-			if budget.CheckSetDocumentBytes(int64(len(preview))) != nil {
-				break
-			}
-			if err := budget.Add(*source.Result); err != nil {
-				break
-			}
-			results = append(results, *source.Result)
-			resultKeys[contracts.MaterialKey(*source.Result)] = true
-		}
-		chosen = append(chosen, source)
-	}
-	if len(chosen) == 0 {
-		return auditstore.TaskIntakeResult{Complete: true, GapCode: "material-budget-exhausted"}, nil
+	if decision.Kind == "stop" {
+		return continuationStop(decision), nil
 	}
 	if wantsResults {
-		selected, err := s.retainResultSet(ctx, audit, &claim, results)
+		selected, err := s.retainResultSet(ctx, audit, &claim, decision.Results)
 		if err != nil {
 			return auditstore.TaskIntakeResult{}, err
 		}
@@ -130,12 +116,7 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 			}
 		}
 	}
-	ids := make([]string, 0, len(chosen))
-	for _, source := range chosen {
-		ids = append(ids, source.TaskID)
-	}
-	through := chosen[len(chosen)-1].Ordinal
-	digest, err := contentdigest.CanonicalJSON(map[string]any{"workflow": alias, "through": through, "tasks": ids, "inputs": inputs})
+	digest, err := contentdigest.CanonicalJSON(map[string]any{"workflow": alias, "through": decision.Through, "tasks": decision.IDs, "inputs": inputs})
 	if err != nil {
 		return auditstore.TaskIntakeResult{}, err
 	}
@@ -145,9 +126,9 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 	accepted, err := s.acceptCommonWork(ctx, audit, pinned, baseline, work, params, func(auditcontract.PreparedSelection) auditstore.TaskSource {
 		observed := []string(nil)
 		if wantsResults {
-			observed = ids
+			observed = decision.IDs
 		}
-		return auditstore.TaskSource{Kind: "continuation", Key: key, ThroughOrdinal: through, ObservationTaskIDs: observed}
+		return auditstore.TaskSource{Kind: "continuation", Key: key, ThroughOrdinal: decision.Through, ObservationTaskIDs: observed}
 	})
 	return auditstore.TaskIntakeResult{Changed: err == nil && !accepted.Replayed}, err
 }
@@ -174,7 +155,10 @@ func (s *Service) retainResultSet(ctx context.Context, audit auditstore.Audit, c
 		if err != nil {
 			return err
 		}
-		if current.Revision != audit.Revision {
+		// A live controller claim owns admission. Its earlier member retention
+		// may already have advanced the Audit revision in this same operation.
+		// Manual callers still require the observed revision, as retainTaskInput does.
+		if claim == nil && current.Revision != audit.Revision {
 			return auditstore.ErrPrecondition
 		}
 		write := func(service *artifacts.Service) error {

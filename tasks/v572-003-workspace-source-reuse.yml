@@ -1,0 +1,109 @@
+schema_version: "1.0"
+id: V572-003
+title: Reuse validated source trees across isolated local overlay workspaces
+milestone: contractor-single-server-scale
+epic: workspaces
+kind: feature
+priority: P1
+status: pending
+depends_on: [V572-002]
+languages: [python, go, markdown]
+goal: Avoid repeatedly expanding the same ZIP for source work on one Runtime while keeping edits private.
+demonstration: >-
+  Two simultaneous overlay allocations open forks of the same ZIP, change different files,
+  export and release. A third allocation sees the original source with one verified expansion.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/execution/runtime-agent.md#RTA-R119
+    - docs/spec/execution/runtime-agent.md#RTA-R120
+    - docs/spec/execution/runtime-agent.md#RTA-R124
+    - docs/spec/artifacts/artifact-store.md#ART-R116
+    - docs/spec/tools/workspace.md#WSP-R40
+    - docs/spec/tools/workspace.md#WSP-R71
+    - docs/spec/tools/workspace.md#WSP-R161
+    - docs/spec/tools/workspace.md#WSP-R180
+    - docs/spec/tools/workspace.md#WSP-R183
+    - docs/spec/tools/workspace.md#WSP-R185
+    - docs/spec/tools/workspace.md#WSP-R186
+    - docs/spec/platform/limits.md
+  finding: >-
+    V413-001 caches encoded archives. runtime/src/contractor_runtime/projectfs/hydrate.py:179
+    still extracts each time. Local overlay currently constructs a managed tree.
+  decision_needed: >-
+    RTA-R119 and WSP-R40/R71 require fresh extraction. After V572-002 the user
+    chooses whether measured extraction cost warrants changing this guarantee.
+    Recommend process-local immutable lower data with private overlay state first.
+    Keeping fresh extraction avoids retained memory. Sharing a node-wide cache
+    across processes needs separate ownership and capacity evidence.
+scope:
+  in:
+    - Revise owning specs and lifecycle rules for the approved local overlay case only, before implementing the exception.
+    - >-
+      Reuse the existing archive owner and per-allocation hydration path. Resolve
+      mounted files, material sets, editable outputs and prepared documents
+      independently for each allocation. Bypass source reuse for zero ZIP inputs.
+  out:
+    - Direct and memory modes, mutable shared directories, cross-process access, Skill extraction, model tools and catalog changes.
+requirements:
+  - id: R1
+    text: >-
+      Resolve each exact input through current allocation metadata even on hits. Key by the existing
+      trust domain, ordered content keys, targets, extraction policy and effective limits. Attach the
+      consuming binding's provenance separately. Equal bytes grant no access.
+  - id: R2
+    text: >-
+      Only publish a complete validated immutable lower. Apply imported state, reference files, edits,
+      diff, rollback and export separately per allocation. Preserve ZIP checks and aggregate WSP limits.
+      Never expose a shared writable inode or cache root to tools or sandboxes.
+  - id: R3
+    text: >-
+      Count expansions, hits, bypasses and charged bytes without filenames. Reuse only where measured
+      savings justify retained memory. Record how to return to per-allocation extraction.
+failure_outcomes:
+  - operation: Acquire an authorized lower during Prepare
+    permanent: Invalid input fails once as workspace_source_invalid. A revoked or missing input keeps its original error.
+    retryable: On cache pressure bypass reuse within the same budget. Propagate workspace_capacity_exceeded for insufficient workspace.
+    ambiguous: Discard incomplete candidates and keep uncertain cleanup charged. Never publish a partial entry.
+    cancelled: Join the builder before dropping its grant. Release other readers independently.
+    timeout: Charge validation, waiting, copying and hydration to the existing Prepare deadline.
+cardinality:
+  - collection: Local source trees in one Runtime and their reservations
+    expected: One shared base for four slots
+    maximum: Up to 32 sources per workspace and LIM-WSP-4 through LIM-WSP-7 per complete view
+    bound: >-
+      Before allocation set and test finite aggregate resident bytes, expanded bytes, entries and waiters
+      from V572-002. Include in-flight copies. Respect LIM-RTA-10 through LIM-RTA-15 for encoded archives.
+lifecycle:
+  - entity: Immutable lower
+    delete: Runtime evicts unused entries only. Retiring entries admit no new readers.
+    cascade: Each allocation drops only its private state and references. No new Server hold or dependency on Project purge.
+    retention: Within process lifetime and existing archive expiry at most. Revalidate authorization for every use.
+acceptance_criteria:
+  - id: A1
+    given: One fitting ZIP, four local slots and 100 same-key allocations without eviction
+    when: They fork, edit, export and roll back independently
+    then: One expansion serves 100 authorized views. Exact provenance, exported bytes and isolation match fresh extraction.
+  - id: A2
+    given: Revocation, purge, expiry, altered targets, malformed input, cancellation or exhausted capacity
+    when: An allocation attempts reuse
+    then: No unauthorized or stale view opens, no private edits leak and charges settle or remain conservatively reserved.
+  - id: A3
+    given: Local direct, memory and multi-source overlay fixtures
+    when: External disk edits, optional material sets and editable file outputs change
+    then: >-
+      Fresh reads, collision checks, empty sources and exact output restoration match uncached behavior.
+      An edit in one Run never alters a peer's pinned input or private output.
+tests:
+  - command: "make test-runtime"
+    covers: [A1, A2, A3]
+  - command: "make test-project-workspaces-e2e"
+    covers: [A1, A2, A3]
+  - command: "make test-local-direct-workspace"
+    covers: [A3]
+  - command: "make measure-capacity"
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2, A3]

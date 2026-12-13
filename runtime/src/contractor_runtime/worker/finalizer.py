@@ -9,7 +9,6 @@ from typing import Any, Protocol
 
 from google.adk.agents import LlmAgent
 from google.adk.models.base_llm import BaseLlm
-from pydantic import PrivateAttr
 
 from contractor_runtime.contracts import ResolvedModelPolicy, WorkerModelResult
 from contractor_runtime.core.async_tasks import join_owned_task
@@ -51,17 +50,8 @@ class ResultFinalizerFailure(RuntimeError):
 class _OneShotFinalizerModel(OneShotModel):
     """Prevent ADK or a provider adapter from starting a repair loop."""
 
-    _usage: Any | None = PrivateAttr(default=None)
-
-    @property
-    def usage(self) -> Any | None:
-        return self._usage
-
     def _call_limit_error(self) -> Exception:
         return ResultFinalizerFailure("call_limit_exceeded")
-
-    def _record_usage(self, usage_metadata: Any | None) -> None:
-        self._usage = usage_metadata
 
 
 class WorkerResultFinalizer:

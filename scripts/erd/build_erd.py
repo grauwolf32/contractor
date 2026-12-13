@@ -48,6 +48,15 @@ SELECT json_agg(t ORDER BY t.name) FROM (
                  WHERE a.attrelid = k.conrelid AND a.attnum = ANY(k.conkey)) AS cols
           FROM pg_constraint k
          WHERE k.conrelid = c.oid AND k.contype = 'u' ORDER BY k.conname) u) AS uniq,
+    (SELECT json_agg(json_build_object(
+              'name', ix.relname,
+              'keys', (SELECT json_agg(pg_get_indexdef(i.indexrelid, n, true) ORDER BY n)
+                         FROM generate_series(1, i.indnkeyatts) n),
+              'predicate', pg_get_expr(i.indpred, i.indrelid, true)) ORDER BY ix.relname)
+       FROM pg_index i JOIN pg_class ix ON ix.oid = i.indexrelid
+      WHERE i.indrelid = c.oid AND i.indisunique AND i.indisvalid
+        AND NOT EXISTS (SELECT FROM pg_constraint k
+                         WHERE k.conindid = i.indexrelid AND k.contype IN ('p', 'u'))) AS "uniqueIndexes",
     (SELECT json_agg(tg.tgname ORDER BY tg.tgname) FROM pg_trigger tg
       WHERE tg.tgrelid = c.oid AND NOT tg.tgisinternal) AS triggers
   FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -65,7 +74,14 @@ SELECT json_agg(f ORDER BY f."from", f.name) FROM (
     (SELECT json_agg(a.attname ORDER BY array_position(k.confkey, a.attnum))
        FROM pg_attribute a
       WHERE a.attrelid = k.confrelid AND a.attnum = ANY(k.confkey)) AS tc,
-    k.confdeltype AS del
+    k.confdeltype AS del, k.condeferrable AS deferrable, k.condeferred AS deferred,
+    (SELECT i.indisprimary FROM pg_index i WHERE i.indexrelid = k.conindid) AS "targetPK",
+    -- An unconditional unique key contained in the FK limits each parent
+    -- to one referencing row. Ignore INCLUDE columns and conditional keys.
+    EXISTS (SELECT FROM pg_index i
+             WHERE i.indrelid = k.conrelid AND i.indisvalid AND i.indisunique
+               AND i.indpred IS NULL AND i.indexprs IS NULL
+               AND (i.indkey::smallint[])[0:i.indnkeyatts - 1] <@ k.conkey) AS "maxOne"
   FROM pg_constraint k JOIN pg_namespace n ON n.oid = k.connamespace
   WHERE k.contype = 'f' AND n.nspname = 'public'
     AND k.conrelid::regclass::text <> ALL(%s) AND k.confrelid::regclass::text <> ALL(%s)

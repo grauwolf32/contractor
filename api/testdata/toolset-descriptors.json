@@ -3,6 +3,21 @@
   "toolsets": {
     "audit-proposals@1": {
       "tools": [
+        "read_hypothesis_results",
+        "submit_hypothesis_proposals"
+      ],
+      "infrastructureChannels": {},
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {}
+    },
+    "audit-proposals@2": {
+      "tools": [
+        "read_hypothesis_results",
         "submit_hypothesis_proposals"
       ],
       "infrastructureChannels": {},
@@ -170,7 +185,9 @@
         "glob",
         "grep",
         "ls",
-        "read_file"
+        "read_file",
+        "save_file",
+        "view_image"
       ],
       "infrastructureChannels": {},
       "requiresWorkspace": true,
@@ -236,6 +253,7 @@
     "likec4@1": {
       "tools": [
         "append_likec4",
+        "check_likec4_views",
         "load_likec4",
         "read_likec4",
         "replace_likec4",
@@ -243,6 +261,9 @@
         "write_likec4"
       ],
       "infrastructureChannels": {
+        "check_likec4_views": [
+          "runtime-subprocess-launcher"
+        ],
         "validate_likec4": [
           "runtime-subprocess-launcher"
         ]
@@ -275,10 +296,10 @@
     },
     "openapi@1": {
       "tools": [
+        "check_openapi_coverage",
         "get_openapi_component",
         "get_openapi_info",
         "get_openapi_path",
-        "initialize_openapi",
         "list_openapi_components",
         "list_openapi_paths",
         "list_openapi_servers",
@@ -292,6 +313,7 @@
         "set_openapi_tags",
         "upsert_openapi_component",
         "upsert_openapi_path",
+        "upsert_openapi_paths",
         "validate_openapi"
       ],
       "infrastructureChannels": {},
@@ -436,7 +458,6 @@
     "source-analysis@1": {
       "tools": [
         "list_source_files",
-        "open_source_archive",
         "read_source",
         "search_source"
       ],

@@ -1,3 +1,4 @@
+import { DuplicateReview } from "../../issues/duplicate-review";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router";
 import type { components } from "../../../api/generated/public";
@@ -87,6 +88,11 @@ function AuditFindingList({ audit }: { audit: Audit }) {
           All Project issues →
         </Link>
       </header>
+      <DuplicateReview
+        projectId={audit.projectId}
+        findings={query.data?.items ?? []}
+        onRefresh={refresh}
+      />
       <FindingExportPanel
         state={exporter}
         visible={query.data?.items ?? []}

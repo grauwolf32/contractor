@@ -56,3 +56,24 @@ func DatasetProjection(input DatasetInput, projectID, revision string) (Dataset,
 	}
 	return out, nil
 }
+
+// ExecutionState projects the ordinary Run or Audit lifecycle onto Eval states.
+// A queued Run is admitted to the inventory. Recovery keeps an active Run live.
+func ExecutionState(state *string) string {
+	if state == nil {
+		return "unknown"
+	}
+	switch *state {
+	case "succeeded", "completed":
+		return "succeeded"
+	case "failed":
+		return "failed"
+	case "cancelled":
+		return "cancelled"
+	case "initializing", "pending", "draft":
+		return "accepted"
+	case "running", "waiting", "active", "paused", "finalizing", "cancelling":
+		return "running"
+	}
+	return "unknown"
+}

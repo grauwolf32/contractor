@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-01T07:51:54.814657+00:00",
+  "beforeMain": "ff8ce5f67824b51a324b4bbf2f8e4614ccb92841",
+  "branchHead": "9ac8670987f8cf0606a2a1514e836f1a3c3a42e6",
+  "integratedMain": "0333c94a0ab08b7ee6ce8f0a9ca1723ffc7bb6be",
+  "noOriginPush": true,
+  "primaryCheckoutUntouched": true,
+  "worktreesClean": true,
+  "runtimeContentExact": "28def96cb4b02934eb6ac0ea220d8a3d413ea856",
+  "task": "V529-006",
+  "meaning": "Verified code and result integration;subsequent commits only record delivery metadata.",
+  "completedUserItems": [
+    2,
+    3,
+    4,
+    7
+  ],
+  "pendingUserItem": 5,
+  "pendingTasks": [
+    "V529-004",
+    "V529-006"
+  ],
+  "excludedUserItems": [
+    1,
+    6
+  ],
+  "existingDemoUpdated": true,
+  "newReviewSkillQualityComparisonSubmitted": 0,
+  "all24TransferSelectedReleased": true
+}

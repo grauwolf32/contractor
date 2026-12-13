@@ -114,5 +114,60 @@
       "write_report"
     ],
     "valid": false
+  },
+  {
+    "mode": "document@1",
+    "runtime": "adk",
+    "ref": "security-findings@1",
+    "tools": [
+      "fact"
+    ],
+    "valid": true
+  },
+  {
+    "mode": "document@1",
+    "runtime": "adk",
+    "ref": "security-findings@2",
+    "tools": [
+      "fact"
+    ],
+    "valid": false
+  },
+  {
+    "mode": "document@1",
+    "runtime": "adk",
+    "ref": "text-artifacts@1",
+    "tools": [
+      "fact"
+    ],
+    "valid": false
+  },
+  {
+    "mode": "document@1",
+    "runtime": "adk",
+    "ref": "security-findings@1",
+    "tools": [
+      "fact",
+      "finding"
+    ],
+    "valid": false
+  },
+  {
+    "mode": "document@1",
+    "runtime": "adk",
+    "ref": "filesystem@1",
+    "tools": [
+      "read_file"
+    ],
+    "valid": false
+  },
+  {
+    "mode": "document@1",
+    "runtime": "adk",
+    "ref": "code-analysis@1",
+    "tools": [
+      "find_symbol"
+    ],
+    "valid": false
   }
 ]

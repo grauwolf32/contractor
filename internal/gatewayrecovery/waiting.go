@@ -59,10 +59,11 @@ func (s *Service) Waiting(runID, stageID string) (string, <-chan struct{}) {
 	if run == nil || run.stageID != stageID {
 		return "", nil
 	}
+	// Durable wait reasons must be stable across retries and clock advances.
 	key := ""
-	for _, route := range run.waits {
-		if s.routes[route].blocked && (key == "" || route < key) {
-			key = route
+	for _, wait := range run.waits {
+		if s.routes[wait.route].blocked && (key == "" || wait.route < key) {
+			key = wait.route
 		}
 	}
 	if key == "" {
@@ -77,6 +78,24 @@ type Status struct {
 	NextRetryAt    *time.Time `json:"nextRetryAt,omitempty"`
 	AutomaticUntil time.Time  `json:"automaticUntil"`
 	RequiresRetry  bool       `json:"requiresRetry"`
+}
+
+// Before activation every candidate route gates admission. After activation
+// only current waits matter, even if an unused auxiliary model is unavailable.
+func (run *runState) recoveryRoutes(yield func(string) bool) {
+	if !run.active {
+		for key := range run.routes {
+			if !yield(key) {
+				return
+			}
+		}
+		return
+	}
+	for _, wait := range run.waits {
+		if !yield(wait.route) {
+			return
+		}
+	}
 }
 
 // ReadStatus is a live process snapshot. The reader supplies the exact active
@@ -94,7 +113,7 @@ func (s *Service) ReadStatus(ctx context.Context, runID, stageID string) (*Statu
 	now := s.now()
 	var chosen *routeState
 	var chosenKey string
-	for key := range run.routes {
+	for key := range run.recoveryRoutes {
 		state := s.routes[key]
 		if !state.blocked {
 			continue
@@ -130,7 +149,7 @@ func (s *Service) Retry(ctx context.Context, ownerID, runID string) error {
 	}
 	changed := false
 	now := s.now()
-	for key := range run.routes {
+	for key := range run.recoveryRoutes {
 		state := s.routes[key]
 		if state.blocked {
 			state.automaticUntil, state.next = now.Add(s.policy.AutomaticWindow), now

@@ -1,6 +1,6 @@
 {
   "task": "V458-017",
-  "archive": "/Users/ruslan/Documents/ChatGPT/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-16-library-workflows-agents",
+  "archive": "${REPORTS_ROOT}/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-16-library-workflows-agents",
   "manifestSha256": "dcaddfca7a2a887daa66deb18606cd860fe687644b6e85d13997cb78dc4011f7",
   "native": {
     "project": "contractor-library-workflows-agents-20261116",
@@ -200,8 +200,8 @@
       }
     ],
     "originalArchiveSha256": "194aa56c01511cb53b93b4d181951579a0975e1bd553ccf98e7d21d4149d94e2",
-    "preBackup": "/Users/ruslan/src/third-party/open-design-backups/20261116T222112Z-library-wa",
-    "postBackup": "/Users/ruslan/src/third-party/open-design-backups/20261116T223156Z-library-wa-post"
+    "preBackup": "${SOURCES_ROOT}/third-party/open-design-backups/20261116T222112Z-library-wa",
+    "postBackup": "${SOURCES_ROOT}/third-party/open-design-backups/20261116T223156Z-library-wa-post"
   },
   "relayCleanup": {
     "relayStopped": true,

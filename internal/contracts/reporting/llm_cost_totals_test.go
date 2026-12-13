@@ -1,7 +1,9 @@
 package reporting
 
 import (
+	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 )
@@ -155,5 +157,78 @@ func TestLLMCostSummaryDoesNotFabricateMissingHistoryOrRoundSmallCosts(t *testin
 	total.Amount = "0"
 	if err := total.Validate(); err == nil {
 		t.Fatal("inconsistent aggregate accepted")
+	}
+}
+
+func TestCountedContributionCannotLoseLogicalCalls(t *testing.T) {
+	c := costTestContribution("cost", "0.1", true)
+	c.ModelCalls = 7
+	raw, err := json.Marshal(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := DecodeCostContribution(raw); err == nil {
+		t.Fatal("stored contribution hid six calls")
+	}
+	totals := NewLLMCostTotals(false)
+	if err := totals.ReplaceCostContribution(nil, c, "worker", false, c.ReceivedAt); err == nil {
+		t.Fatal("invalid contribution applied")
+	}
+	c.Cost.Calls = 7
+	if err := totals.ReplaceCostContribution(nil, c, "worker", false, c.ReceivedAt); err != nil {
+		t.Fatal(err)
+	}
+	if totals.Calls != "7" || totals.PricedCalls != "1" {
+		t.Fatal(totals)
+	}
+}
+
+func TestStoredCostUpdateRejectsInvalidInputAndOverflow(t *testing.T) {
+	next := costTestContribution("next", "0.1", true)
+	for _, raw := range []string{`{"currency":"EUR"}`, `{"currency":"USD","currency":"USD"}`} {
+		if _, err := UpdateLLMCostTotals([]byte(raw), nil, next, "worker", false); err == nil {
+			t.Fatalf("invalid aggregate accepted: %s", raw)
+		}
+	}
+	// A legal aggregate at its counter bound must not yield an invalid snapshot.
+	full := NewLLMCostTotals(false)
+	full.Reports = strings.Repeat("9", 38)
+	raw, err := json.Marshal(full)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = DecodeLLMCostTotals(raw); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = UpdateLLMCostTotals(raw, nil, next, "worker", false); err == nil {
+		t.Fatal("counter overflow accepted")
+	}
+}
+
+func BenchmarkUpdateLLMCostTotals(b *testing.B) {
+	for _, n := range []int{1, 16, 48} {
+		b.Run(fmt.Sprintf("%d-groups", n), func(b *testing.B) {
+			prior := costTestContribution("prior", "0.00123456789", true)
+			prior.ModelCalls, prior.Cost.Calls = int64(n), int64(n)
+			group := prior.Cost.Groups[0]
+			prior.Cost.Groups = nil
+			for i := range n {
+				group.Model = fmt.Sprintf("model-%03d", i)
+				prior.Cost.Groups = append(prior.Cost.Groups, group)
+			}
+			seed, err := UpdateLLMCostTotals([]byte("{}"), nil, prior, "worker", false)
+			if err != nil {
+				b.Fatal(err)
+			}
+			raw := []byte(seed.JSON())
+			next := costTestContribution("next", "0.00123456789", true)
+			next.Cost.Groups[0].Model = "model-000"
+			b.ReportAllocs()
+			for b.Loop() {
+				if _, err := UpdateLLMCostTotals(raw, nil, next, "worker", false); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
 	}
 }

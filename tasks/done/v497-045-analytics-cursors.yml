@@ -1,0 +1,55 @@
+schema_version: "1.0"
+id: V497-045
+title: Keep Run analytics continuation scores in numeric order
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+priority: P1
+status: completed
+implementation_commit: 5a211369095749a001ada5d3b317c41084fe17b3
+introduced_by: V497-043
+depends_on: [V497-044]
+languages: [go]
+goal: Return every matching row once across analytics pages.
+demonstration: Follow a page boundary between two durations with different digit counts.
+context:
+  authority: Demo verification of V497-044 detected a repeated row.
+  specification: docs/spec/ui/ui.md#UI-R102
+  decision: Qualify the numeric ordering key before serializing continuation values.
+scope:
+  in: [Run Performance and Spend page keys]
+  out: [Changes to the API or stored measurements]
+requirements:
+  - id: R1
+    text: Scores and tie breakers must refer to the same ranked row.
+failure_outcomes:
+  - operation: Read page
+    permanent: Preserve invalid cursor rejection.
+    retryable: Preserve transient read failures.
+    ambiguous: Read only.
+    cancelled: Propagate cancellation.
+    timeout: Preserve query deadlines.
+cardinality:
+  - collection: Analytical group
+    expected: Hundreds
+    maximum: Two thirty-day windows
+    bound: One page and one continuation row
+lifecycle:
+  - entity: Continuation
+    delete: No storage.
+    retention: Follow Run visibility.
+    cascade: No materialized state.
+acceptance_criteria:
+  - id: A1
+    given: Scores with different digit counts
+    when: A reader moves through the pages
+    then: Scores stay aligned and all rows occur once.
+tests:
+  - command: go test -tags=integration ./internal/runstore -run 'TestPostgresRun(Performance|Spend|Analytics)'
+    covers: [A1]
+verification:
+  result: >-
+    The real PostgreSQL regression failed for both durations and spend before
+    qualifying the score, skipping the second row in both cases. Both cases
+    now pass, along with the performance and spend projections, go vet with
+    the integration tag, the runstore unit suite and the staged browser tests.

@@ -226,6 +226,19 @@ def test_shared_execution_metric_integer_bounds() -> None:
         assert (schema.is_valid(report), accepted) == (case["valid"], case["valid"]), case["name"]
 
 
+def test_shared_model_token_usage() -> None:
+    from contractor_runtime.contracts import ExecutionMetrics
+
+    fixture = json.loads((FIXTURES.parent / "llm-model-usage.json").read_text())
+    for case in fixture["cases"]:
+        metrics = {**fixture["metrics"], "phaseModels": case["models"]}
+        if case["valid"]:
+            assert ExecutionMetrics.model_validate(metrics).phase_models == case["models"]
+        else:
+            with pytest.raises(ValidationError):
+                ExecutionMetrics.model_validate(metrics)
+
+
 def test_shared_llm_cost_cases() -> None:
     from contractor_runtime.llm.cost import normalize_usd, response_cost
 
@@ -239,7 +252,14 @@ def test_shared_llm_cost_cases() -> None:
     schema = private_validator(INDEX["valid"][filename]["schema"])
     for case in cases["reports"]:
         report = json.loads((FIXTURES / "valid" / filename).read_text())
-        report["report"]["worker"]["metrics"]["llmCost"] = case["cost"]
+        metrics = report["report"]["worker"]["metrics"]
+        metrics["llmCost"] = case["cost"]
+        if not case.get("withSummarizer"):
+            del metrics["summarizer"]
+        if case.get("omitDirect"):
+            del metrics["modelCalls"]
+        if "modelCalls" in case:
+            metrics["modelCalls"] = case["modelCalls"]
         try:
             decode_private(VALID_MODELS[filename], json.dumps(report).encode())
         except PrivateProtocolDecodeError:
@@ -1254,3 +1274,126 @@ def test_shared_private_rpc_origins():
     for value in cases["invalid"]:
         with pytest.raises(ValueError):
             parse_private_rpc_origin("endpoint", value)
+
+
+def test_shared_compactor_call_policy():
+    from contractor_runtime.contracts.planner import PlannerCompaction
+    from contractor_runtime.contracts.settings import (
+        ResolvedModelPolicy,
+        _require_worker_compactor_policy,
+    )
+    from contractor_runtime.worker.compaction import MAX_COMPACTION_SUMMARY_BYTES
+
+    fixture = json.loads((FIXTURES.parent / "compactor-policy-cases.json").read_text())
+    assert fixture["summaryLimits"]["worker"] == MAX_COMPACTION_SUMMARY_BYTES
+    for case in fixture["cases"]:
+        raw = {
+            "ref": {"policyId": "compactor", "version": "1", "digest": "sha256:" + "a" * 64},
+            "model": "test-model",
+            "contextWindowTokens": 131072,
+            "maxOutputTokens": 2048,
+            "maxTotalTokens": 140000,
+            "maxModelCalls": case["calls"],
+        }
+
+        def worker(raw=raw):
+            _require_worker_compactor_policy(ResolvedModelPolicy.model_validate(raw))
+
+        def planner(raw=raw):
+            PlannerCompaction.model_validate(
+                {
+                    "instructions": "Compact.",
+                    "threshold": 100,
+                    "keepRecentGroups": 1,
+                    "maxCompactions": 8,
+                    "policy": raw,
+                }
+            )
+
+        for valid, validate in [(case["workerValid"], worker), (case["plannerValid"], planner)]:
+            if valid:
+                validate()
+            else:
+                with pytest.raises(ValueError):
+                    validate()
+
+
+def test_shared_material_wire_rejects_conflicting_roles_and_invalid_targets():
+    def fixture():
+        return json.loads((FIXTURES / "valid" / "allocation-spec-openapi.json").read_text())
+
+    AllocationSpec.model_validate_json(json.dumps(fixture()))
+    for target in (
+        "",
+        "../escape",
+        ".materials/report.md",
+        ".materials",
+        ".materials/report.md/child",
+    ):
+        data = fixture()
+        data["workspace"]["files"][1]["target"] = target
+        with pytest.raises(ValueError, match=r"target|path"):
+            AllocationSpec.model_validate_json(json.dumps(data))
+    for namespace, name in [
+        ("inputs", "existing_openapi"),
+        ("builder", "openapi"),
+        ("skills", "secret"),
+    ]:
+        data = fixture()
+        data["workspace"]["files"][0]["artifact"].update(namespace=namespace, name=name)
+        with pytest.raises(ValueError, match="distinct permitted bindings"):
+            AllocationSpec.model_validate_json(json.dumps(data))
+    data = fixture()
+    del data["workspace"]["files"][0]["artifact"]["revision"]
+    with pytest.raises(ValueError, match="revision is required"):
+        AllocationSpec.model_validate_json(json.dumps(data))
+    data = fixture()
+    data["workspace"]["files"] = [{"target": str(i)} for i in range(33)]
+    with pytest.raises(ValueError, match="at most 32"):
+        AllocationSpec.model_validate_json(json.dumps(data))
+    for toolset, tool in [
+        ("openapi", "read_openapi_document"),
+        ("run-artifacts", "read_artifact"),
+        ("edit-files", "write_file"),
+    ]:
+        data = fixture()
+        selections = data["agentTemplate"]["toolsets"]
+        if toolset == "openapi":
+            selections[0]["tools"].append(tool)
+        else:
+            selections.append({"ref": {"toolsetId": toolset, "version": "1"}, "tools": [tool]})
+        with pytest.raises(ValueError, match="incompatible material tool selection"):
+            AllocationSpec.model_validate_json(json.dumps(data))
+
+
+def test_shared_likec4_workspace_bindings():
+    def fixture():
+        return json.loads((FIXTURES / "valid" / "allocation-spec-likec4.json").read_text())
+
+    AllocationSpec.model_validate_json(json.dumps(fixture()))
+    for group, patch in [
+        ("files", {"output": ""}),
+        ("files", {"output": "architecture"}),
+        ("files", {"artifact": None}),
+        ("sets", {"output": "notes"}),
+        ("sets", {"artifact": {"namespace": "other", "name": "notes", "revision": "rev"}}),
+        ("sets", {"target": "notes.md/nested"}),
+    ]:
+        data = fixture()
+        data["workspace"][group][0].update(patch)
+        with pytest.raises(ValueError):
+            AllocationSpec.model_validate_json(json.dumps(data))
+    for index, tools in [
+        (1, ["read_likec4"]),
+        (1, ["append_likec4", "write_likec4"]),
+        (0, ["read_file"]),
+    ]:
+        data = fixture()
+        data["agentTemplate"]["toolsets"][index]["tools"] = tools
+        with pytest.raises(ValueError):
+            AllocationSpec.model_validate_json(json.dumps(data))
+    data = fixture()
+    data["workspace"] = {"mode": "overlay", "files": [], "sources": []}
+    data["agentTemplate"]["toolsets"][0]["tools"] = ["read_file"]
+    with pytest.raises(ValueError):
+        AllocationSpec.model_validate_json(json.dumps(data))

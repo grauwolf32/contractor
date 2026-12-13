@@ -19,8 +19,7 @@ Other documents own the adjacent concepts:
 - Generic WorkflowRun metadata labels and their validation, and the WorkflowRun
   resource: [Runs](../execution/runs.md).
 - The Project resource, the `evaluation` Project kind and the public Project
-  collection, including how Managed Eval Audit execution Projects are excluded
-  from it: [Projects](../artifacts/projects.md).
+  collection, including the scope for Managed Eval Audit execution Projects: [Projects](../artifacts/projects.md).
 - Project deletion, including its fence over eval operations: [Retention and
   deletion](../artifacts/retention-and-deletion.md).
 - Audits and their input, inventory, standards, worklist, importer and trusted
@@ -255,6 +254,12 @@ and Scheduler behaviour do not add eval-specific branches.
 | `eval.fixture` | Stable fixture identity |
 | `eval.case` | Stable case identity within the fixture |
 | `eval.sample` | One-based decimal sample number within pass@N |
+
+Only the exact `purpose=eval` pair classifies a portable execution for
+discovery. The four dimensions are `eval.id`, `eval.leg`, `eval.case` and
+`eval.sample`. Missing values remain empty. Registered execution Projects
+take precedence and supply the actual experiment, variant, case and sample.
+Labels never confer managed membership or access.
 
 **EVM-R16.** One eval sample is one fresh WorkflowRun and therefore receives
 natural Run artifact, memory, workspace and Worker-session isolation.
@@ -597,12 +602,13 @@ three token measures incomplete: numeric known subtotals remain partial, while
 unknown-only usage is unavailable. Phase counters are never added again. This
 includes in-flight calls and provider responses missing any canonical token
 component, independently of the last settled WorkerBudget snapshot. Separate
-summarizer coverage follows the same conservative token-bundle rule. This
-intentional collection change uses output normalizer version 5 with a new pinned
-implementation digest (EVF-R53, EVF-R58); version 4 added separate summarizer
-usage. Existing selected result history is retained under ordinary revision and
-selection rules (EVM-R82); recollection may create a new revision but never
-silently replaces a selection.
+summarizer coverage follows the same conservative token-bundle rule. Output
+normalizer version 6 validates complete stored reports and accounts for
+started Planners (EVM-R81) with a new pinned digest (EVF-R53, EVF-R58).
+Version 5 added direct partial coverage and version 4 added summarizer usage.
+Existing selected result history is retained under ordinary revision and
+selection rules (EVM-R82). Recollection may create a new revision without
+silently replacing a selection.
 
 **EVM-R76.** For an Audit, all owned child executions are resolved through
 authoritative common execution/Task associations, including supporting work
@@ -631,7 +637,11 @@ itself, and the Scheduler's incomplete placeholder for a model-free Planner
 that produced no report states them too
 ([OBS-R37](../platform/observability.md)). Collection reads every Planner and
 Worker counter as stored and never derives one from the Planner's identity, so
-a missing counter remains incomplete whatever the Planner. It decodes stored
+a missing counter remains incomplete whatever the Planner. A Stage with a
+recorded Planner start requires its report for complete coverage. If absent,
+known contributions remain partial. A Planner that never started creates no
+such requirement. Collection validates each original record before extracting
+only counters and completeness within the projection limits. It decodes stored
 StageMetrics as strictly as their reports were validated on write
 ([OBS-R110, OBS-R111](../platform/observability.md)): a document with a
 duplicate, unknown, missing or null member, or a counter outside 0..2^53-1, is
@@ -864,8 +874,9 @@ retries, Planners, Workers and finalizers when available, and expose missing
 scope.
 
 **EVM-R248.** The token threshold compares a known lower bound, not the usage
-read model. A member's bound sums the `totalTokens` of its owned Runs' Stage
-summaries ([OBS-R112](../platform/observability.md)), at most 10,000 Stage
+read model. A member's bound sums its owned Runs' stored Stage totals, each
+combining direct summary `totalTokens` ([OBS-R112](../platform/observability.md))
+with separate Planner and Worker summarizer tokens once, at most 10,000 Stage
 rows, and the experiment's `observedTokens` adds each member's increase over
 its retained high-water mark. Both sums saturate at the signed 64-bit maximum,
 9,223,372,036,854,775,807, instead of failing: a bound beyond that range is the
@@ -1051,7 +1062,7 @@ cannot fill missing observations from private expectations.
 **EVM-R151.** An Audit binding creates one isolated execution Project of kind
 `project` per member (LIM-EVM-8) and pins its visible inputs, so findings and
 published outputs from another case or arm cannot become implicit inputs. How
-these Projects are excluded from the public Project collection while staying
+these Projects appear in the evaluation scope while staying
 reachable by ID is specified by [PRJ-R9 and PRJ-R10](../artifacts/projects.md).
 
 **EVM-R152.** Native validators run in explicitly allowed bounded paths over
@@ -1147,6 +1158,13 @@ quality carries its own denominator.
 
 **EVM-R171.** Technical failures retain known cost and time and remain in
 compatible pairs.
+Experiment Overview and the selected experiment preview show recorded LLM spend
+in USD for the experiment and each variant. The owner-scoped
+`GET /v1/eval-experiments/{id}/llm-cost` reads each submitted parent Run or
+Audit once, independent of the selected quality snapshot. Amounts use exact
+decimal strings. Unpriced or deleted parents and unresolved submissions remain
+coverage gaps. Partial prices, provider and gateway basis, and pending work
+are identified separately. A matrix with no started executions has zero spend.
 
 **EVM-R172.** Cost and latency compare only complete matching scopes, with
 included and excluded pair counts and reasons.
@@ -1197,7 +1215,12 @@ attempts.
 
 **EVM-R185.** Managed member execution lists use indexed authoritative Run and
 Audit associations, not label search or item-to-Run guesses. Rows retain
-unavailable or deleted refs with an explicit gap.
+unavailable or deleted refs with an explicit gap. Paged and full execution
+lists include the execution Project for available project-scoped executions.
+A pending Run is accepted, a waiting Run is running, and a final child
+submission failure without a Run is not submitted. Member and inventory
+views use the same mapping. Clients stop periodic inventory reads for
+ineligible members and permanently unavailable parents, retaining manual refresh.
 
 **EVM-R186.** Execution-list cursors bind to owner, member and an
 execution-inventory revision. A new child execution association invalidates the
@@ -1320,6 +1343,8 @@ and sort. Experiment member and pair pages additionally bind to `viewSnapshot`.
 **EVM-R212.** Mutable experiment and dataset lists bind to an owner collection
 revision. A mutation invalidates the cursor and asks for an explicit reload
 instead of silently skipping or repeating moved rows (FAIL-EVM-8).
+Inserting or deleting dataset revisions advances each affected owner and
+Project collection once per statement. An empty change leaves cursors valid.
 
 **EVM-R213.** Sort is deterministic. Experiments are ordered newest first by
 immutable creation time plus lookup ID, not by update time, which usage ticks
@@ -1447,6 +1472,8 @@ no execution workspace that still exists; until then the controller waits.
   removes a row the pass has not counted. The pass charges each row it deletes
   or rewrites, including the collection rows its deletion triggers rewrite,
   at its stored size, and stops at the first unit that does not fit.
+  A nonempty batch of dataset revisions in one Project charges its two
+  collection updates once, together with the first deletion in the batch.
 - The first unit of a pass always goes, so every pass with work left deletes
   or rewrites at least one row. The byte bound exceeds the largest row a validated write
   stores (about 10.8 MiB), so only a row that no validated write produces can
@@ -1670,8 +1697,8 @@ The security-relevant requirements are:
 - secrets: EVM-R41, EVM-R221 and EVM-R228;
 - attribution: EVM-R155, EVM-R157 and EVM-R163.
 
-Managed Eval Audit execution Projects are excluded from the public Project
-collection by their registered association
+Managed Eval Audit execution Projects are excluded from ordinary Project
+discovery by their registered association
 ([PRJ-R9](../artifacts/projects.md)). The shared model is in
 [security](../platform/security.md).
 

@@ -7,7 +7,7 @@ import re
 from collections.abc import Mapping, Sequence
 from contextvars import ContextVar, Token
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlsplit
 
 from contractor_runtime.contracts import (
@@ -23,13 +23,18 @@ from contractor_runtime.contracts import (
     WorkerCompletionDiagnostics,
     WorkerSummarizerMetrics,
 )
-from contractor_runtime.contracts.base import ARGUMENT_NUMBER_MARKER, argument_number_in_range
+from contractor_runtime.contracts.base import (
+    ARGUMENT_NUMBER_MARKER,
+    argument_number_in_range,
+    json_byte_size,
+)
 from contractor_runtime.contracts.compaction import (
     WorkerCompactionProgress,
     WorkerModelPhases,
     WorkerModelUsage,
 )
-from contractor_runtime.contracts.llm_cost import CostPhase
+from contractor_runtime.contracts.llm_cost import CostPhase, valid_model_name
+from contractor_runtime.contracts.reports import logical_model_calls
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.cost import CostCollector
 from contractor_runtime.llm.errors import GatewayFailure
@@ -106,6 +111,23 @@ def reset_tool_metric_correlation(token: Token[str | None]) -> None:
     _TOOL_METRIC_CORRELATION.reset(token)
 
 
+@dataclass(frozen=True, slots=True)
+class _RecordProjection:
+    data: dict[str, Any]
+    size: int
+
+
+@dataclass(frozen=True, slots=True)
+class MetricDetailSizes:
+    """Sizes captured with a State revision, independent of later reducer eviction."""
+
+    calls: tuple[int, ...]
+    errors: tuple[int, ...]
+
+    def total(self) -> int:
+        return _list_size(self.calls) + _list_size(self.errors)
+
+
 @dataclass(slots=True)
 class MetricsState:
     """Allocation-wide counters and bounded detail accumulated across A2A calls.
@@ -116,6 +138,7 @@ class MetricsState:
     """
 
     counters: dict[str, int] = field(default_factory=dict)
+    phase_models: dict[CostPhase, str] = field(default_factory=dict, repr=False)
     llm_cost: CostCollector = field(default_factory=CostCollector, repr=False)
     final_outcome: str | None = None
     truncated: bool = False
@@ -123,8 +146,8 @@ class MetricsState:
     _errors: list[ExecutionError] = field(default_factory=list)
     # Index-aligned with the record lists and bounded by the same retention
     # limits. The dictionaries are never mutated after admission.
-    _tool_call_projections: list[dict[str, Any]] = field(default_factory=list, repr=False)
-    _error_projections: list[dict[str, Any]] = field(default_factory=list, repr=False)
+    _tool_call_projections: list[_RecordProjection] = field(default_factory=list, repr=False)
+    _error_projections: list[_RecordProjection] = field(default_factory=list, repr=False)
     _tool_metrics: dict[str, dict[str, int]] = field(default_factory=dict)
     _next_call_number: int = 1
     _worker_budget: WorkerBudgetMetrics | None = None
@@ -484,6 +507,18 @@ class MetricsState:
         self.final_outcome = normalized
         self._increment(f"outcomes.{normalized}")
 
+    def correct_recorded_success(self, outcome: Literal["cancelled", "failed"]) -> None:
+        """Reclassify the matching turn once while its owner still holds the invocation lock."""
+        key = "outcomes.succeeded"
+        count = self.counters.get(key, 0)
+        if not count:
+            raise RuntimeError("No successful Worker outcome to correct")
+        if count == 1:
+            del self.counters[key]
+        else:
+            self.counters[key] = count - 1
+        self.record_outcome(outcome)
+
     def record_tool_report_failure(self) -> None:
         # Publishing is a Worker operation, separate from the scanner's outcome.
         # Never attach transport exception text, paths, or report payloads here.
@@ -493,6 +528,14 @@ class MetricsState:
                 message="Tool report publication failed",
                 retryable=False,
             )
+        )
+
+    def state_snapshot(self) -> tuple[dict[str, Any], MetricDetailSizes]:
+        """Capture the lists and their sizes together before any mutation can interleave."""
+
+        return self.snapshot(), MetricDetailSizes(
+            calls=tuple(item.size for item in self._tool_call_projections),
+            errors=tuple(item.size for item in self._error_projections),
         )
 
     def snapshot(self) -> dict[str, Any]:
@@ -508,8 +551,8 @@ class MetricsState:
             "counters": dict(sorted(self.counters.items())),
             # Copies of the reference lists: linear in retained records, but
             # no record is serialized again.
-            "toolCalls": list(self._tool_call_projections),
-            "errors": list(self._error_projections),
+            "toolCalls": [item.data for item in self._tool_call_projections],
+            "errors": [item.data for item in self._error_projections],
             "finalOutcome": self.final_outcome,
             "truncated": self.truncated,
         }
@@ -568,7 +611,15 @@ class MetricsState:
             # A started call with no usage still leaves its counters absent.
             return 0 if value is None and model_calls == 0 else value
 
+        # Each phase uses one immutable selection for the allocation. A missing
+        # or oversized name cannot discard its usage or break report delivery.
+        selected = {
+            phase: model
+            for phase, model in self.phase_models.items()
+            if valid_model_name(model) and self.model_phase_usage(phase).model_calls
+        }
         optional_metrics = {
+            "phaseModels": selected or None,
             "modelPhases": self.model_phases()
             if any(v["model_calls"] for v in self._model_phases.values())
             or self._summarizer is not None
@@ -580,7 +631,7 @@ class MetricsState:
             "summarizer": self._summarizer,
         }
         metrics = ExecutionMetrics(
-            llmCost=self.llm_cost.snapshot(self._report_counter("llm_calls") or 0),
+            llmCost=self.llm_cost.snapshot(logical_model_calls(model_calls, self._summarizer)),
             durationMs=_report_integer(max(0, duration_ms)),
             modelCalls=model_calls,
             tools=tools,
@@ -641,8 +692,8 @@ def trim_report_detail(
     report: ExecutionReport,
     maximum: int,
     *,
-    tool_call_projections: Sequence[Mapping[str, Any]],
-    error_projections: Sequence[Mapping[str, Any]],
+    tool_call_projections: Sequence[_RecordProjection],
+    error_projections: Sequence[_RecordProjection],
 ) -> ExecutionReport:
     """Bound a report's JSON size by removing its oldest detail (OBS-R41, OBS-R110).
 
@@ -666,8 +717,8 @@ def trim_report_detail(
     if _report_size(report) <= maximum:
         return report
     envelope = report.model_copy(update={"tool_calls": [], "errors": [], "truncated": True})
-    call_sizes = [_json_size(projection) for projection in tool_call_projections]
-    error_sizes = [_json_size(projection) for projection in error_projections]
+    call_sizes = [projection.size for projection in tool_call_projections]
+    error_sizes = [projection.size for projection in error_projections]
     size = _report_size(envelope) + _list_size(call_sizes) + _list_size(error_sizes)
     # The candidate does not fit, so at least one record goes even when the
     # shorter "truncated":true alone would make it fit.
@@ -696,10 +747,11 @@ def trim_report_detail(
     return result
 
 
-def _record_projection(record: ToolCallRecord | ExecutionError) -> dict[str, Any]:
+def _record_projection(record: ToolCallRecord | ExecutionError) -> _RecordProjection:
     """The JSON projection of one record, as the complete report renders it."""
 
-    return record.model_dump(mode="json", by_alias=True, exclude_none=True)
+    data = record.model_dump(mode="json", by_alias=True, exclude_none=True)
+    return _RecordProjection(data, json_byte_size(data))
 
 
 def _report_size(report: ExecutionReport) -> int:

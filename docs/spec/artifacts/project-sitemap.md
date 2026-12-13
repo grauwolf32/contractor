@@ -382,11 +382,12 @@ operation failures. The HTTP-tools area owns this best-effort limitation;
 reopen the design only when a concrete consumer requires durable zero-loss
 collection and supplies the decision that depends on it.
 
-**SMT-R22.** Structured imports accept an explicit `ffuf-report@1` or
-`katana-report@1` format and an exact current-Run ArtifactRef at the Runtime tool
-boundary. Runtime reads exact bytes through the ordinary ArtifactClient and
-performs bounded parsing off the event loop. Server knows neither report formats
-nor provider payloads; it receives the same normalized batch as any other producer.
+**SMT-R22.** Structured imports accept an explicit `ffuf-report@1`,
+`katana-report@1` or `nuclei-report@1` format and an exact current-Run ArtifactRef at
+the Runtime tool boundary. Runtime reads exact bytes through the ordinary
+ArtifactClient and performs bounded parsing off the event loop. Server receives
+the same normalized batch as for any other producer. Runtime owns all format
+and payload interpretation.
 There is no import-specific file store, raw-file API or Server report parser. The
 `application/json` schemaVersion 1 tool report is limited to 512 KiB by SCN-R41;
 its retained results obey the owning 100-record and 128-KiB limits. The projected
@@ -489,7 +490,10 @@ A declaration alone never creates observed behavior or coverage. Parameter
 comparison uses the union of retained observed query names; it is not per-request
 validation or a required-parameter verdict. Declarations without a retained match, unmatched
 observations, ambiguous members/declarations, query-name differences and undeclared response
-statuses have bounded report entries. Observed media types are unavailable in
+statuses have bounded report entries. Each member difference carries its saved
+`memberId` and any `structural` selection, including absent selectors and ordered
+repeated values. Declaration differences have neither field. Other query values
+are never included. Observed media types are unavailable in
 the metadata model and are explicitly reported as a limitation. Limits and
 omitted counts are LIM-SMT-15; retained-members-only and reachability limitations
 are always explicit. A declaration with only ambiguous matches is counted separately
@@ -500,10 +504,21 @@ live Project map. `sitemap-apply-openapi@1` is a separate explicit operation wit
 the same bindings, applying only the computed source change to the current map.
 It preserves concurrent observations but compares the selected predecessor's
 source generation/exact descriptor/policy and manual rules, annotations and
-suppression state. A conflict never refreshes the selected intent. Its output
-contains the map actually published; its comparison basis remains the pinned
-input map. An optional JSON report names exact input descriptors, comparison and
-actual Project publication ref. No report or patch copy is mandatory.
+suppression state. Only manual annotations participate in the edit precondition.
+Concurrent source-owned notes and tags survive application just like summaries.
+A conflict never refreshes the selected intent. If requested, the map output
+contains the map actually published. Comparison uses the pinned input map. An optional JSON report names exact input descriptors, comparison and
+actual Project publication ref. No report or patch copy is mandatory for the
+underlying operations.
+
+The catalog Workflow `sitemap-openapi-reconcile@1` requires the full map and
+OpenAPI inputs and exports `sitemap_comparison` and a separate `sitemap`.
+`sitemap-openapi-apply@1` takes the same inputs and exports only
+`sitemap_publication` with the actual publication ref. A selected context
+snapshot (SMT-R16) cannot replace the full map. Each Workflow has a distinct
+primary report slot because Project output publication is create-only and
+recommendations use the primary destinations (PRJ-R49/R53). Revisit the slot
+separation if that publication and recommendation contract changes.
 
 **SMT-R30.** Artifact reads, ordinary output creation and optional live
 publication share one transaction with the existing Project keyed mutation
@@ -613,9 +628,12 @@ suppression.
 
 **SMT-R31.** Normalized observations may additionally carry a bounded source-owned
 note and tags. They become ordinary member annotations with the same source
-provenance, preserving manual annotations and suppression. Repeated facts merge
-without duplicate annotations; byte/tag/source limits produce explicit projection
-gaps. Runtime Nuclei adapters supply supported technology/version facts through
+provenance, preserving manual annotations and suppression. Independent updates
+from one source merge distinct note lines and tags.
+Repeating a multiline fact must leave its note unchanged. An over-limit merge
+retains the previous note and records a projection gap. Tag and source limits
+also produce explicit projection gaps. Manual edits preserve free-form text.
+Runtime Nuclei adapters supply supported technology/version facts through
 the existing report collector independently of Finding publication. Missing
 concrete request method produces a projection gap rather than an invented member;
 missing response records only the factual request attempt. No target traffic or

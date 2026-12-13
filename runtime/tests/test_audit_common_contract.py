@@ -235,6 +235,11 @@ def _validate_case(case):
             raise ValueError("unknown continuation")
         return
     if value["schema"] == "contractor.audit.proposal-context.v1":
+        if any(
+            count > value["program"]["limits"]["max_" + field]
+            for field, count in value["remaining_budget"].items()
+        ):
+            raise ValueError("remaining budget")
         if set(value["input_sources"]) != set(value["materials"]):
             raise ValueError("material membership")
         distinct = {jcs.canonicalize(m) for m in value["input_sources"].values()}
@@ -247,6 +252,9 @@ def _validate_case(case):
             raise ValueError("local material authority")
         tasks = set()
         for item in value.get("observations", []):
+            binding = value["program"]["workflows"].get(item["workflow"])
+            if binding is None or ("hypothesis" in item and "result" not in binding["outputs"]):
+                raise ValueError("observation Workflow")
             if item["task_id"] in tasks:
                 raise ValueError("observation membership")
             tasks.add(item["task_id"])
@@ -267,6 +275,12 @@ def _validate_case(case):
         trusted = _decode(case["context"])
         if trusted["schema"] != "contractor.audit.proposal-context.v1":
             raise ValueError("proposal context required")
+        _validate_case({"document": json.dumps(trusted)})
+        budget = trusted["remaining_budget"]
+        if len(value["work"]) > budget["tasks"] or len(value["hypotheses"]) > min(
+            budget["hypotheses"], budget["hypothesis_revisions"]
+        ):
+            raise ValueError("remaining record capacity")
         _validate_case({"document": json.dumps(trusted["program"])})
         materials = dict(trusted["materials"])
         distinct = {jcs.canonicalize(m) for m in trusted["input_sources"].values()}
@@ -290,6 +304,21 @@ def _validate_case(case):
             raise ValueError("seed collision")
         if len(value["hypotheses"]) + len(value["work"]) > 128:
             raise ValueError("proposal slice")
+        content = [
+            jcs.canonicalize(
+                [
+                    task["workflow"],
+                    task["objective"],
+                    task.get("inputs", {}),
+                    ["local", value["hypotheses"][task["hypothesis"]]]
+                    if task.get("hypothesis") in value["hypotheses"]
+                    else task.get("hypothesis"),
+                ]
+            )
+            for task in value["work"]
+        ]
+        if len(content) != len(set(content)):
+            raise ValueError("identical proposed work")
         seen = set()
         for task in value["work"]:
             if task["key"] in seen or task["workflow"] not in program["workflows"]:

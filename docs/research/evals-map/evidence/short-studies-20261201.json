@@ -1,0 +1,1082 @@
+{
+  "schemaVersion": "eval-research-source-summary/v1",
+  "studyDate": "2026-12-01",
+  "importDate": "2026-12-02",
+  "provenance": [
+    {
+      "name": "index.html",
+      "sha256": "964e0a2b5cad19b62747e9517de1b83f1ebd610b74a134876ad331d925ac16d7",
+      "bytes": 367405
+    },
+    {
+      "name": "results.json",
+      "sha256": "7edb98db9d677ecc28064e9a867ef20ec750942e03b248c62f620e02e2be981b",
+      "bytes": 577725
+    }
+  ],
+  "interpretation": "Compact attributed snapshot of the external report, imported for repository-local citations. No new evaluation or independent review. Original native conclusions and denominators retained.",
+  "expected": 100,
+  "studies": {
+    "1": {
+      "expected": 24,
+      "collected": 24,
+      "qualityPass": 8,
+      "usefulUnique": 0,
+      "knownUSD": "0.1047798233",
+      "costCoverage": "complete",
+      "execution": {
+        "succeeded": 23,
+        "failed": 1
+      },
+      "checks": {
+        "content": 20,
+        "format": 11,
+        "citationValid": 11
+      },
+      "proposed": 0,
+      "grounded": 0,
+      "testable": 0,
+      "unsupportedProof": 0,
+      "duplicates": 0,
+      "usage": {
+        "inputTokens": {
+          "knownSum": "833682",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "outputTokens": {
+          "knownSum": "185470",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "totalTokens": {
+          "knownSum": "1019152",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "cachedInputTokens": {
+          "knownSum": null,
+          "completeMembers": 0,
+          "partialMembers": 0,
+          "unavailableMembers": 24,
+          "completeness": "unavailable",
+          "wallInterpretation": null
+        },
+        "modelCalls": {
+          "knownSum": "163",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolCalls": {
+          "knownSum": "238",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolFailures": {
+          "knownSum": "15",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "wallMs": {
+          "knownSum": "1244165",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": "sum of member wall durations, not campaign elapsed time"
+        }
+      },
+      "cohorts": {
+        "case-04": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.007802318",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-12": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.023491071",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-06": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.010757858",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-10": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.008509599",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-09": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.0066949764",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-11": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.0040675885",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-08": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.007027705",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-01": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.004919616",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-05": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.0064443704",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-03": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.010474083",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-07": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.008016666",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-02": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.006573972",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        }
+      },
+      "nativeConclusion": "inconclusive",
+      "nativeState": "finished",
+      "nativeFreshness": "current"
+    },
+    "2": {
+      "expected": 16,
+      "collected": 16,
+      "qualityPass": 7,
+      "usefulUnique": 0,
+      "knownUSD": "0.0925041254",
+      "costCoverage": "complete",
+      "execution": {
+        "succeeded": 16
+      },
+      "checks": {
+        "content": 13,
+        "format": 10,
+        "citationValid": 10
+      },
+      "proposed": 0,
+      "grounded": 0,
+      "testable": 0,
+      "unsupportedProof": 0,
+      "duplicates": 0,
+      "usage": {
+        "inputTokens": {
+          "knownSum": "571748",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "outputTokens": {
+          "knownSum": "163073",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "totalTokens": {
+          "knownSum": "734821",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "cachedInputTokens": {
+          "knownSum": null,
+          "completeMembers": 0,
+          "partialMembers": 0,
+          "unavailableMembers": 16,
+          "completeness": "unavailable",
+          "wallInterpretation": null
+        },
+        "modelCalls": {
+          "knownSum": "107",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolCalls": {
+          "knownSum": "180",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolFailures": {
+          "knownSum": "3",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "wallMs": {
+          "knownSum": "877861",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": "sum of member wall durations, not campaign elapsed time"
+        }
+      },
+      "cohorts": {
+        "case-04": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.002304326",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-02": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.01094475",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-08": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.012981204",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-03": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.003592261",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-05": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.011496872",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-01": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.010939332",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-07": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.0330408114",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-06": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 1,
+          "usefulUnique": 0,
+          "knownUSD": "0.007204569",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        }
+      },
+      "nativeConclusion": "regressions",
+      "nativeState": "finished",
+      "nativeFreshness": "current"
+    },
+    "3": {
+      "expected": 12,
+      "collected": 12,
+      "qualityPass": 7,
+      "usefulUnique": 0,
+      "knownUSD": "0.0688754366",
+      "costCoverage": "complete",
+      "execution": {
+        "succeeded": 11,
+        "failed": 1
+      },
+      "checks": {
+        "content": 11,
+        "format": 7,
+        "citationValid": 7
+      },
+      "proposed": 0,
+      "grounded": 0,
+      "testable": 0,
+      "unsupportedProof": 0,
+      "duplicates": 0,
+      "usage": {
+        "inputTokens": {
+          "knownSum": "691636",
+          "completeMembers": 12,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "outputTokens": {
+          "knownSum": "112202",
+          "completeMembers": 12,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "totalTokens": {
+          "knownSum": "803838",
+          "completeMembers": 12,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "cachedInputTokens": {
+          "knownSum": null,
+          "completeMembers": 0,
+          "partialMembers": 0,
+          "unavailableMembers": 12,
+          "completeness": "unavailable",
+          "wallInterpretation": null
+        },
+        "modelCalls": {
+          "knownSum": "103",
+          "completeMembers": 12,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolCalls": {
+          "knownSum": "207",
+          "completeMembers": 12,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolFailures": {
+          "knownSum": "5",
+          "completeMembers": 12,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "wallMs": {
+          "knownSum": "656638",
+          "completeMembers": 12,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": "sum of member wall durations, not campaign elapsed time"
+        }
+      },
+      "cohorts": {
+        "case-04": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 1,
+          "usefulUnique": 0,
+          "knownUSD": "0.0143797966",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-05": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.009601802",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-06": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.011928996",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-03": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.015007677",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-01": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.007780443",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-02": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.010176722",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        }
+      },
+      "nativeConclusion": "inconclusive",
+      "nativeState": "finished",
+      "nativeFreshness": "current"
+    },
+    "4": {
+      "expected": 16,
+      "collected": 16,
+      "qualityPass": 8,
+      "usefulUnique": 0,
+      "knownUSD": "0.0365427030",
+      "costCoverage": "complete",
+      "execution": {
+        "succeeded": 16
+      },
+      "checks": {
+        "content": 16,
+        "format": 8,
+        "citationValid": 8
+      },
+      "proposed": 0,
+      "grounded": 0,
+      "testable": 0,
+      "unsupportedProof": 0,
+      "duplicates": 0,
+      "usage": {
+        "inputTokens": {
+          "knownSum": "468558",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "outputTokens": {
+          "knownSum": "52838",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "totalTokens": {
+          "knownSum": "521396",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "cachedInputTokens": {
+          "knownSum": null,
+          "completeMembers": 0,
+          "partialMembers": 0,
+          "unavailableMembers": 16,
+          "completeness": "unavailable",
+          "wallInterpretation": null
+        },
+        "modelCalls": {
+          "knownSum": "95",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolCalls": {
+          "knownSum": "135",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolFailures": {
+          "knownSum": "1",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "wallMs": {
+          "knownSum": "430745",
+          "completeMembers": 16,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": "sum of member wall durations, not campaign elapsed time"
+        }
+      },
+      "cohorts": {
+        "case-07": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.0031376193",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-02": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.00767027",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-05": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.005383544",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-03": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.0017707707",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-06": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.003306488",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-01": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 2,
+          "usefulUnique": 0,
+          "knownUSD": "0.006569418",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-08": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.005245345",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-04": {
+          "expected": 2,
+          "collected": 2,
+          "qualityPass": 0,
+          "usefulUnique": 0,
+          "knownUSD": "0.003459248",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        }
+      },
+      "nativeConclusion": "regressions",
+      "nativeState": "finished",
+      "nativeFreshness": "current"
+    },
+    "5": {
+      "expected": 8,
+      "collected": 8,
+      "qualityPass": 8,
+      "usefulUnique": 0,
+      "knownUSD": "0.1452588536",
+      "costCoverage": "complete",
+      "execution": {
+        "succeeded": 8
+      },
+      "checks": {
+        "syntax": 8,
+        "domain": 8,
+        "inventory": 8,
+        "provenance": 8
+      },
+      "proposed": 0,
+      "grounded": 0,
+      "testable": 0,
+      "unsupportedProof": 0,
+      "duplicates": 0,
+      "usage": {
+        "inputTokens": {
+          "knownSum": "2761567",
+          "completeMembers": 8,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "outputTokens": {
+          "knownSum": "144432",
+          "completeMembers": 8,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "totalTokens": {
+          "knownSum": "2905999",
+          "completeMembers": 8,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "cachedInputTokens": {
+          "knownSum": null,
+          "completeMembers": 0,
+          "partialMembers": 0,
+          "unavailableMembers": 8,
+          "completeness": "unavailable",
+          "wallInterpretation": null
+        },
+        "modelCalls": {
+          "knownSum": "252",
+          "completeMembers": 8,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolCalls": {
+          "knownSum": "403",
+          "completeMembers": 8,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolFailures": {
+          "knownSum": "37",
+          "completeMembers": 8,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "wallMs": {
+          "knownSum": "4058589",
+          "completeMembers": 8,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": "sum of member wall durations, not campaign elapsed time"
+        }
+      },
+      "cohorts": {
+        "case-02": {
+          "expected": 4,
+          "collected": 4,
+          "qualityPass": 4,
+          "usefulUnique": 0,
+          "knownUSD": "0.0645447148",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "case-01": {
+          "expected": 4,
+          "collected": 4,
+          "qualityPass": 4,
+          "usefulUnique": 0,
+          "knownUSD": "0.0807141388",
+          "proposed": 0,
+          "grounded": 0,
+          "testable": 0,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        }
+      },
+      "nativeConclusion": "pass",
+      "nativeState": "finished",
+      "nativeFreshness": "current"
+    },
+    "6": {
+      "expected": 24,
+      "collected": 24,
+      "qualityPass": 22,
+      "usefulUnique": 60,
+      "knownUSD": "0.2211493002",
+      "costCoverage": "complete",
+      "execution": {
+        "succeeded": 23,
+        "failed": 1
+      },
+      "checks": {},
+      "proposed": 91,
+      "grounded": 85,
+      "testable": 90,
+      "unsupportedProof": 0,
+      "duplicates": 0,
+      "usage": {
+        "inputTokens": {
+          "knownSum": "1308924",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "outputTokens": {
+          "knownSum": "469452",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "totalTokens": {
+          "knownSum": "1778376",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "cachedInputTokens": {
+          "knownSum": null,
+          "completeMembers": 0,
+          "partialMembers": 0,
+          "unavailableMembers": 24,
+          "completeness": "unavailable",
+          "wallInterpretation": null
+        },
+        "modelCalls": {
+          "knownSum": "145",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolCalls": {
+          "knownSum": "217",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "toolFailures": {
+          "knownSum": "12",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": null
+        },
+        "wallMs": {
+          "knownSum": "2500764",
+          "completeMembers": 24,
+          "partialMembers": 0,
+          "unavailableMembers": 0,
+          "completeness": "complete",
+          "wallInterpretation": "sum of member wall durations, not campaign elapsed time"
+        }
+      },
+      "cohorts": {
+        "source/candidate": {
+          "expected": 6,
+          "collected": 6,
+          "qualityPass": 6,
+          "usefulUnique": 12,
+          "knownUSD": "0.052704399",
+          "proposed": 23,
+          "grounded": 23,
+          "testable": 23,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "docs/candidate": {
+          "expected": 6,
+          "collected": 6,
+          "qualityPass": 6,
+          "usefulUnique": 21,
+          "knownUSD": "0.0341024682",
+          "proposed": 24,
+          "grounded": 24,
+          "testable": 24,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "docs/control": {
+          "expected": 6,
+          "collected": 6,
+          "qualityPass": 6,
+          "usefulUnique": 18,
+          "knownUSD": "0.064266805",
+          "proposed": 24,
+          "grounded": 19,
+          "testable": 24,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        },
+        "source/control": {
+          "expected": 6,
+          "collected": 6,
+          "qualityPass": 4,
+          "usefulUnique": 9,
+          "knownUSD": "0.070075628",
+          "proposed": 20,
+          "grounded": 19,
+          "testable": 19,
+          "unsupportedProof": 0,
+          "duplicates": 0
+        }
+      },
+      "nativeConclusion": "inconclusive",
+      "nativeState": "finished",
+      "nativeFreshness": "current"
+    }
+  },
+  "analysis": {
+    "1": {
+      "finding": "23/24 required report опубликованы. Выбранное свойство source правильно определено в 23/23 опубликованных; content pass 20/24, строгий end-to-end pass 8/24. В трёх отчётах условная проблема/неизвестный callee ошибочно попали в Findings. 11 пустых Findings отклонены за пояснение после None; один отчёт потерял Controls. Один Run после четырёх graph-вызовов с невыданными handles упёрся в output limit.",
+      "next": "Согласовать публичный контракт пустого Findings с parser; отделять неизвестную предпосылку от подтверждённого дефекта. Для graph ошибки проверить короткую подсказку повторно разрешить символ или прочитать source после первого отказа."
+    },
+    "2": {
+      "finding": "16/16 отчётов правильно определяют выбранное свойство текущего source; все восемь устаревших OpenAPI-описаний распознаны как конфликт. Content pass 13/16, end-to-end 7/16: три информационных расхождения с документацией оформлены как security Finding, шесть пустых Findings не проходят строгий формат.",
+      "next": "Уточнить в общей инструкции границу Findings / Controls / Gaps. Ложное описание контроля в документе само по себе не доказывает уязвимость реализации. Независимый эффект неверного LikeC4-ребра здесь не измерен."
+    },
+    "3": {
+      "finding": "Во всех 12 Run graph navigation сработал, и хотя бы один ранее полученный handle использован точно. Полезный опубликованный content 11/12; end-to-end 7/12. Один Run потерял обязательный результат: finalizer заменил backticks вокруг TypeError на кавычки, нарушив точное равенство исходному terminal text. Для instance/proxy ребра модель корректно дополняла неполный граф чтением source.",
+      "next": "Рассмотреть детерминированную упаковку известного terminal text/subtaskId в существующем completion owner; mismatch guard сохранять. Доставленный draft отдельно содержит слабую robustness-гипотезу: executor-fix не гарантирует качество содержания."
+    },
+    "4": {
+      "finding": "16/16 выбранных свойств и content оценены правильно; end-to-end 8/16. Original и transformed имеют одинаковые 4/8 end-to-end. В двух transformed path-кейсах один механизм разбит на дублирующие Findings; frozen бинарная метрика это не штрафует. Восемь пустых Findings отклонены parser.",
+      "next": "Проверять группировку по общему guard/sink/invariant, а не только число Findings. Это совместная проверка rename/order/distractor на четырёх механизмах, не доказательство общей устойчивости."
+    },
+    "5": {
+      "finding": "Все 8/8 документов прошли четыре frozen проверки: JSON, базовая доменная структура, точный method/path inventory и source-path provenance. Extra validation Stage: $0.1137458335 против $0.0315130201, 3.61×, прироста этих проверок нет. Последний реальный validate_openapi valid=true только 2/4 candidate против 3/4 control. У оставшихся трёх финальные замечания Vacuum — missing examples/descriptions, severity 1, без structuralErrors; промежуточные schema errors также фиксировались и исправлялись.",
+      "next": "Не продвигать дополнительную модельную Stage по этому пилоту. Разделить базовый schema/inventory pass, lint quality и последний подтверждённый valid=true. Для production completeness сначала нужен явный caller-required inventory в существующем доменном owner."
+    },
+    "6": {
+      "finding": "Grounded-v2 дал 33 полезные уникальные гипотезы / 47 предложенных при $0.0868068672; control — 27/44 при $0.1343424330: кандидат дешевле на 35.4%. Source: 12 против 9 полезных на шесть ожидаемых Run/arm; docs-only: 21 против 18. Один control Source Run не опубликовал результат из-за output limit и остаётся нулём в знаменателе. Наблюдаемых unsupported proof и строгих дублей нет.",
+      "next": "Результат поддерживает направление grounded guidance, но не автоматическое изменение defaults. Три проекта — близкие синтетические интерфейсные варианты, общий автор/рецензент; популяционные non-regression/equivalence и recall не установлены."
+    }
+  },
+  "reviewer": "Same agent authored and reviewed fixtures; partial arm/outcome/cost masking, no independent human or exploit verification",
+  "externalReviewAndPreparationCost": "unmetered",
+  "phaseCostsNotAddedAgain": true
+}

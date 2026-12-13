@@ -1,0 +1,9 @@
+{
+  "base": {
+    "src/document": "old\n",
+    "readme": "start\n"
+  },
+  "left": "{\"apiVersion\":\"contractor.workspace/v1\",\"baseWorkspaceDigest\":\"sha256:3d5f59a542026926670d3daa36847148248bc542b1b5bb19d2abfda402a6469a\",\"kind\":\"WorkspaceOverlay\",\"operations\":[{\"op\":\"write_file\",\"path\":\"src/document\",\"text\":\"updated – 中文\\n\"}],\"resultWorkspaceDigest\":\"sha256:5e2e5b76c6f67142f202bab8db455f661bdfffa7cb92c3cefce3544de8d4f282\"}",
+  "right": "{\"apiVersion\":\"contractor.workspace/v1\",\"baseWorkspaceDigest\":\"sha256:3d5f59a542026926670d3daa36847148248bc542b1b5bb19d2abfda402a6469a\",\"kind\":\"WorkspaceOverlay\",\"operations\":[{\"op\":\"delete_path\",\"path\":\"readme\"},{\"op\":\"create_directory\",\"path\":\"docs\"},{\"op\":\"write_file\",\"path\":\"docs/info\",\"text\":\"new\\n\"}],\"resultWorkspaceDigest\":\"sha256:21e9f352204a102331169fb61ad8504fb55bc79ff3b0291b2affff73b4e1bbc3\"}",
+  "merged": "{\"apiVersion\":\"contractor.workspace/v1\",\"baseWorkspaceDigest\":\"sha256:3d5f59a542026926670d3daa36847148248bc542b1b5bb19d2abfda402a6469a\",\"kind\":\"WorkspaceOverlay\",\"operations\":[{\"op\":\"delete_path\",\"path\":\"readme\"},{\"op\":\"create_directory\",\"path\":\"docs\"},{\"op\":\"write_file\",\"path\":\"docs/info\",\"text\":\"new\\n\"},{\"op\":\"write_file\",\"path\":\"src/document\",\"text\":\"updated – 中文\\n\"}],\"resultWorkspaceDigest\":\"sha256:11dd69de943276da8245b9cb7214dea2443e9c8d1965cb5a3ea708af75970c4f\"}"
+}

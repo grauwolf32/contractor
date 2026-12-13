@@ -1,0 +1,14 @@
+--- a/evals/src/playground_evals/adapters/contractor_usage.py
++++ b/evals/src/playground_evals/adapters/contractor_usage.py
+@@ -100 +100 @@
+-        duration = int(
++        duration = (
+@@ -107 +107 @@
+-        if duration >= 0:
++        if duration >= 0 and duration.is_integer():
+@@ -109 +109 @@
+-                value=duration, completeness="complete", source_refs=source_refs
++                value=int(duration), completeness="complete", source_refs=source_refs
+@@ -111,0 +112,2 @@
++    if start and end and result["wall_ms"]["value"] is None:
++        result["wall_ms"]["scope"]["missing"] = ["native interval is not exactly representable as integer milliseconds"]

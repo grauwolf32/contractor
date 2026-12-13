@@ -9,7 +9,7 @@ import (
 )
 
 // The descriptor registry lists exactly the shared Planners with their facts,
-// and gives every shared Stage case the verdict the Studio gives it.
+// and checks every Stage case against the same registry used at publication.
 func TestSharedPlannerFactCases(t *testing.T) {
 	t.Parallel()
 	var fixture struct {

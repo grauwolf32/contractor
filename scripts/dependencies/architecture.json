@@ -79,7 +79,7 @@
       "label": "Workflow",
       "kind": "Configuration",
       "lane": 2,
-      "description": "Версионированный граф Stages: параметры, слоты входов/выходов, objective, Planner, Agent bindings и переходы.",
+      "description": "Версионированный граф этапов с параметрами, входами, выходами и переходами. Каждый этап выбирает Planner или операцию Server.",
       "sources": [
         "docs/spec/configuration/workflows.md",
         "internal/config/workflow.go"
@@ -112,7 +112,7 @@
       "label": "Workflow Scheduler",
       "kind": "Execution",
       "lane": 2,
-      "description": "Владеет Run/Stage lifecycle, retry, escalation и приёмом выходов; не принимает решения о смысле находок и требованиях стандарта.",
+      "description": "Управляет жизненным циклом Run и Stage, принимает результат и выбирает переход, повтор или эскалацию по правилам Workflow.",
       "sources": [
         "docs/spec/execution/scheduler.md",
         "docs/spec/audits/audits.md"
@@ -123,7 +123,7 @@
       "label": "Stage / StageExecution",
       "kind": "Execution",
       "lane": 3,
-      "description": "Stage задаёт objective, инструкции, Planner, Worker bindings и переходы. StageExecution — конкретная попытка выполнения этапа.",
+      "description": "Stage задаёт способ выполнения, контекст, результаты и переходы. StageExecution фиксирует одну попытку. Для конфликта документов можно задать on.conflict.",
       "sources": [
         "docs/spec/configuration/workflows.md",
         "docs/spec/execution/scheduler.md"
@@ -134,10 +134,11 @@
       "label": "Planner",
       "kind": "Execution",
       "lane": 3,
-      "description": "Декомпозиция и диспетчеризация внутри одного Stage. passthrough и scan-plan детерминированы; streamline и router используют модель.",
+      "description": "Server выполняет Passthrough и scan-plan. Streamline и Router запускают модельный цикл в отдельном слоте Runtime. Server хранит план, проверяет лимиты и finish, передаёт задания Worker.",
       "sources": [
         "docs/spec/execution/planners.md",
-        "internal/config/resolved/descriptors.go"
+        "internal/config/resolved/descriptors.go",
+        "internal/app/composition_execution.go"
       ]
     },
     {
@@ -156,7 +157,7 @@
       "label": "Control Plane",
       "kind": "Execution",
       "lane": 3,
-      "description": "Регистрация Runtime Agents, capabilities, placement, allocation и release. Учитывает закреплённые Runtime labels и требуемые возможности.",
+      "description": "Регистрирует Runtime Agents и подбирает свободные слоты с нужными возможностями и метками размещения. Runtime labels выбирают конфигурацию.",
       "sources": [
         "docs/spec/execution/control-plane.md"
       ]
@@ -166,7 +167,7 @@
       "label": "Worker",
       "kind": "Runtime",
       "lane": 4,
-      "description": "Экземпляр шаблона на одну allocation. adk@1 делает ограниченное модельное суждение; tool@1 исполняет детерминированный scanner без модели. Runtime собирает структурированный результат.",
+      "description": "Один экземпляр на выделенный слот. adk@1 использует модель и выбранные инструменты. tool@1 вызывает зарегистрированную функцию без модели. Runtime собирает результат.",
       "sources": [
         "docs/spec/execution/worker.md",
         "docs/spec/tools/scanners.md"
@@ -177,9 +178,10 @@
       "label": "Runtime Agent",
       "kind": "Runtime",
       "lane": 4,
-      "description": "Один allocation slot и один Worker на процесс. Создаёт workspace и инструменты, обслуживает A2A и присоединяет завершение работы к release.",
+      "description": "В каждом процессе от 1 до 4 слотов. Каждый занятый слот обслуживает один Planner или один Worker. Runtime выполняет модельные вызовы и отправляет операции Planner на Server.",
       "sources": [
-        "docs/spec/execution/runtime-agent.md"
+        "docs/spec/execution/runtime-agent.md",
+        "runtime/src/contractor_runtime/planner/runtime.py"
       ]
     },
     {
@@ -220,7 +222,7 @@
       "label": "Artifacts + evidence",
       "kind": "Result",
       "lane": 5,
-      "description": "Точные ревизии входов и выходов, результаты проверок, manifests и evidence. ArtifactStore отвечает за scope, lineage и сохранение данных.",
+      "description": "ArtifactStore хранит ревизии и связи между ними в UserScope, ProjectScope, AuditScope и RunScope. Worker получает доступ только к разрешённым материалам своего Run.",
       "sources": [
         "docs/spec/artifacts/artifact-store.md",
         "docs/spec/audits/review-and-reports.md"
@@ -273,9 +275,9 @@
       "label": "Server operation",
       "kind": "Execution",
       "lane": 3,
-      "description": "Объявленный operation-stage выполняется на Server. Доменный OpenAPI builder создаёт ограниченный список работы как обычный output без модели и Runtime Worker.",
+      "description": "Scheduler вызывает операцию на Server без Planner, Runtime и модели. Например, Server объединяет правки, переносит их на выбранную ревизию или применяет проверенный результат с контролем версии.",
       "sources": [
-        "internal/operations/openapiwork/operation.go",
+        "internal/contracts/server_operation.go",
         "docs/spec/execution/server-operations.md"
       ]
     }
@@ -386,7 +388,7 @@
     {
       "from": "planner",
       "to": "worker",
-      "label": "передаёт подзадачи",
+      "label": "отправка через Server",
       "source": "docs/spec/execution/planners.md"
     },
     {
@@ -403,8 +405,14 @@
     },
     {
       "from": "runtime",
+      "to": "planner",
+      "label": "слот planner@1",
+      "source": "docs/spec/execution/planners.md"
+    },
+    {
+      "from": "runtime",
       "to": "worker",
-      "label": "один slot / Worker",
+      "label": "отдельный слот Worker",
       "source": "docs/spec/execution/runtime-agent.md"
     },
     {
@@ -416,7 +424,7 @@
     {
       "from": "scheduler",
       "to": "controlplane",
-      "label": "запрашивает allocation",
+      "label": "подготовка слотов",
       "source": "docs/spec/execution/scheduler.md"
     },
     {
@@ -440,7 +448,7 @@
     {
       "from": "planner",
       "to": "llm",
-      "label": "streamline / router",
+      "label": "вызовы из Runtime",
       "source": "docs/spec/execution/planners.md"
     },
     {
@@ -506,13 +514,13 @@
     {
       "from": "stage",
       "to": "operation",
-      "label": "operation-stage",
+      "label": "прямой вызов",
       "source": "docs/spec/execution/server-operations.md"
     },
     {
       "from": "operation",
       "to": "artifacts",
-      "label": "обычные входы и выходы",
+      "label": "точные ревизии и запись",
       "source": "internal/operations/openapiwork/operation.go"
     }
   ]

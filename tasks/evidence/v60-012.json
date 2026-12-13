@@ -16,7 +16,7 @@
   "reproduced_before_fix": [
     {
       "finding": "PR-06",
-      "command": "go test -tags=integration -overlay /tmp/contractor-v60-012-product-regression/baseline-overlay.json ./internal/httpapi/public -run '^TestPublicAuditSourceRunDeletionInvalidatesReadContexts$' -count=1 -timeout=90s -v",
+      "command": "go test -tags=integration -overlay ${TMPDIR}/contractor-v60-012-product-regression/baseline-overlay.json ./internal/httpapi/public -run '^TestPublicAuditSourceRunDeletionInvalidatesReadContexts$' -count=1 -timeout=90s -v",
       "baseline": "delete_store.go from 16df90d4, same production implementation as 3cd92c90",
       "result": "EXPECTED FAIL (1.221 s): Audit A revision 3 and Audit B revision 2/updatedAt/ETag unchanged after actual source deletion; old pins and signed cursor return HTTP 200; wanted 409. Actual ImportIntoAudit + HTTP with a one-connection reader pool."
     },

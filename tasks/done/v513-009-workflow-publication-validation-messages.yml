@@ -61,11 +61,11 @@ verification:
     needed; the existing ErrorNotice displays the server message. Heavy I/O was
     not enabled; the complete process/browser release gate was not repeated.
   logs:
-    - /tmp/v513-009-before.log
-    - /tmp/v513-009-after.log
-    - /tmp/v513-fixes-packages.jsonl
-    - /tmp/v513-fixes-packages-summary.json
-    - /tmp/v513-fixes-api.log
-    - /tmp/v513-fixes-lint.log
-    - /tmp/v513-fixes-cleanup.json
+    - ${TMPDIR}/v513-009-before.log
+    - ${TMPDIR}/v513-009-after.log
+    - ${TMPDIR}/v513-fixes-packages.jsonl
+    - ${TMPDIR}/v513-fixes-packages-summary.json
+    - ${TMPDIR}/v513-fixes-api.log
+    - ${TMPDIR}/v513-fixes-lint.log
+    - ${TMPDIR}/v513-fixes-cleanup.json
 implementation_commit: f769541f44426ab9607604f3825cb2e58e2469c1

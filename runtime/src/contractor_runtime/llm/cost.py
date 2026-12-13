@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import json
 import re
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
-from decimal import Decimal, InvalidOperation, localcontext
+from dataclasses import dataclass
+from decimal import ROUND_HALF_EVEN, Decimal, InvalidOperation, localcontext
 from threading import Lock
 from typing import Any
 
@@ -18,6 +18,7 @@ from contractor_runtime.contracts.llm_cost import (
     LLMCost,
     LLMCostGroup,
 )
+from contractor_runtime.strict_json import strict_json_loads
 
 _PHASE: ContextVar[CostPhase] = ContextVar("llm_cost_phase", default="main")
 _NUMBER = re.compile(r"(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]{1,2})?")
@@ -32,53 +33,85 @@ def model_cost_phase(phase: CostPhase) -> Iterator[None]:
         _PHASE.reset(token)
 
 
-def normalize_usd(raw: str) -> str | None:
+def normalize_usd(raw: str, *, round_estimate: bool = False) -> str | None:
     if len(raw) > 80 or _NUMBER.fullmatch(raw) is None:
         return None
     try:
         with localcontext() as context:
             context.prec = 80
             value = Decimal(raw).normalize()
-            if value < 0 or value >= Decimal("1e18") or value.as_tuple().exponent < -18:
+            if value < 0 or value >= Decimal("1e18"):
                 return None
+            if value.as_tuple().exponent < -18:
+                # Gateway float serialization may exceed the report scale. Keep
+                # provider amounts and sums exact; never round tiny charges to free.
+                quantum = Decimal("1e-18")
+                if not round_estimate or value < quantum:
+                    return None
+                value = value.quantize(quantum, rounding=ROUND_HALF_EVEN)
+                if value >= Decimal("1e18"):
+                    return None
             result = format(value, "f")
             return result.rstrip("0").rstrip(".") if "." in result else result
     except (InvalidOperation, ValueError):
         return None
 
 
-def _unique_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError("duplicate Gateway metadata member")
-        result[key] = value
-    return result
+@dataclass(frozen=True, slots=True)
+class ProviderCost:
+    # None permits header fallback. Invalid or BYOK observations do not.
+    literal: str | None = None
+    invalid: bool = False
 
 
-def response_cost(model: str, headers: Mapping[str, str], body: bytes) -> tuple[str, str] | None:
+type CostObserver = Callable[[str, Mapping[str, str], bytes | ProviderCost], None]
+
+
+def decode_provider_response(body: bytes) -> tuple[Any, ProviderCost]:
+    """Decode once, retaining exact price text without changing adapter floats."""
+    originals: dict[int, str] = {}
+
+    def parse_float(text: str) -> float:
+        value = float(text)
+        # Equal binary floats may represent different decimal amounts. All
+        # numbers live in the decoded tree until the price has been selected.
+        if str(value) != text:
+            originals[id(value)] = text
+        return value
+
+    document = strict_json_loads(body, parse_float=parse_float)
+    usage = document.get("usage") if isinstance(document, dict) else None
+    if not isinstance(usage, dict):
+        return document, ProviderCost()
+    raw = usage.get("cost")
+    if usage.get("is_byok") is True or (raw is not None and type(raw) not in (int, float)):
+        return document, ProviderCost(invalid=True)
+    literal = None if raw is None else originals.get(id(raw), str(raw))
+    return document, ProviderCost(literal)
+
+
+def response_cost(
+    model: str, headers: Mapping[str, str], body: bytes | ProviderCost
+) -> tuple[str, str] | None:
     provider = headers.get("llm_provider-x-litellm-response-cost", "")
     if model.startswith("openrouter/") and body:
-        try:
-            document = json.loads(body, parse_float=Decimal, object_pairs_hook=_unique_pairs)
-            usage = document.get("usage") if isinstance(document, dict) else None
-        except (ValueError, RecursionError, UnicodeError):
-            usage = None
-        if isinstance(usage, dict):
-            if usage.get("is_byok") is True:
+        if isinstance(body, bytes):
+            # Unsuccessful HTTP responses have no decoded model document.
+            try:
+                _, body = decode_provider_response(body)
+            except (ValueError, RecursionError):
+                body = ProviderCost()
+        if body.invalid:
+            return None
+        if body.literal is not None:
+            amount = normalize_usd(body.literal)
+            if amount is None or (provider and normalize_usd(provider) != amount):
                 return None
-            if usage.get("cost") is not None:
-                raw = usage["cost"]
-                if not isinstance(raw, (Decimal, int)) or isinstance(raw, bool):
-                    return None
-                amount = normalize_usd(str(raw))
-                if amount is None or (provider and normalize_usd(provider) != amount):
-                    return None
-                return "provider", amount
+            return "provider", amount
     if provider:
         amount = normalize_usd(provider)
         return ("provider", amount) if amount is not None else None
-    amount = normalize_usd(headers.get("x-litellm-response-cost", ""))
+    amount = normalize_usd(headers.get("x-litellm-response-cost", ""), round_estimate=True)
     return ("gateway", amount) if amount is not None else None
 
 
@@ -90,9 +123,13 @@ class CostCollector:
         self._calls = 0
         self._groups: dict[tuple[str, str, str], LLMCostGroup] = {}
 
-    def observe(self, model: str, headers: Mapping[str, str], body: bytes) -> None:
+    def observe(self, model: str, headers: Mapping[str, str], body: bytes | ProviderCost) -> None:
         # Called from the transport thread; copy_context preserves the phase.
-        priced = response_cost(model, headers, body)
+        try:
+            priced = response_cost(model, headers, body)
+        except (ArithmeticError, ValueError, RecursionError):
+            # A rejected amount still belongs to a physical attempt (OBS-R122).
+            priced = None
         with self._lock:
             if self._calls == MAX_EXACT_INTEGER:
                 return

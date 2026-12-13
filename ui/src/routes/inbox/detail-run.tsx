@@ -94,6 +94,7 @@ function RunPrimaryOutput({ run, data }: { run: RunStatus; data: InboxData }) {
         <p>
           <ContextLink
             returnLabel="Inbox"
+            contextState={{ resultPreview: true }}
             to={artifactDetailPath(
               { kind: "run", id: run.runId },
               primary.artifact,

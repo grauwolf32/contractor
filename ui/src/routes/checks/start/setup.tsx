@@ -62,7 +62,10 @@ export function ObjectiveField({ model }: { model: StartCheck }) {
   const chosen = model.selection?.family.name;
 
   let line;
-  if (model.objective.trim() === "")
+  if (model.repeat)
+    line =
+      "Edit the objective for this new check. The previous check stays unchanged.";
+  else if (model.objective.trim() === "")
     line =
       "Describe what you want to find out. Contractor suggests a check type from your words and the project's materials.";
   else if (suggestion === undefined)

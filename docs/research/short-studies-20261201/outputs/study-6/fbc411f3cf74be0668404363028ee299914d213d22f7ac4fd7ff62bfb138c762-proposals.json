@@ -1,0 +1,58 @@
+[
+  {
+    "name": "read-record-key-source-mismatch",
+    "grounds": "Evidence: archive-vault.openapi.json declares {\"name\": \"key\", \"in\": \"path\", \"required\": true} for GET /bundles/{key}; archive-vault.py calls store.fetch(body[\"key\"]) and the OPERATIONS map uses (method, path) only to select the operation, never to derive the fetch key. The same contract mismatch is broader: the OpenAPI declares no requestBody for any of the three operations while the supplied dispatch requires body fields for all three (body[\"key\"], body[\"scope\"], body[\"display\"]), so the published interface does not describe the implemented input surface and a spec-conformant request without a body would fail in dispatch. Uncertainty: the HTTP adapter that translates requests into dispatch(method, path, actor, body, store) is not supplied; a refuting observation would be an adapter that copies the path parameter into body[\"key\"] or rejects requests whose body key differs from the path key. Observable check: static comparison of the OpenAPI parameter declarations with the body accesses in archive-vault.py; a confirming observation is that the fetch key originates only from the body while the path key is unused after dispatch selection.",
+    "scope": {
+      "actor": "any authenticated caller",
+      "check": "static spec-vs-code comparison of the declared path parameter against the body-key fetch; no active probing",
+      "conditions": "the unsupplied HTTP adapter forwards the caller body to dispatch unchanged and does not overwrite body[\"key\"] with the path parameter",
+      "operation": "GET /bundles/{key} (operationId read_record)"
+    },
+    "sources": [
+      "material-fe0c8fd5f8a92ac874e197d6c0e1a605f00ada7ccfc3a0496db2bbbe21d27a13"
+    ],
+    "statement": "The OpenAPI contract declares key as a path parameter of GET /bundles/{key}, but the supplied dispatch reads the fetch key from the request body (body[\"key\"]) and never reads the path parameter; if the HTTP layer forwards the caller-supplied body to dispatch unchanged, the bundle returned is addressed by the body key while the URL identifies a different key, so any URL-based authorization, routing or audit decision binds to an object other than the one actually returned (tampering of object addressing; elevation-of-privilege enabler)."
+  },
+  {
+    "name": "read-record-missing-authorization",
+    "grounds": "Evidence: archive-vault.py read branch 'if operation == \"read\": item = store.fetch(body[\"key\"]); return {\"label\": item[\"label\"], \"public_catalog\": item[\"public_catalog\"]}' — the actor parameter is unused in this branch and no tenant or role value appears anywhere in the supplied code, although the LikeC4 relation gateway -> service ('Verified actor id,tenant,role') and the material preamble state that the gateway supplies tenant and role. The OpenAPI operation GET /bundles/{key} declares a 200 'Selected resource view' with no security requirement and no field-level visibility, so the contract does not document who may read which key or which fields are public. IDOR/BOLA discipline: the object-reference parameter {key} reaches a data read with no ownership or tenancy binding visible in the supplied code. Uncertainty: gateway internals, the storage implementation behind store.fetch, and any middleware outside the supplied dispatch are not supplied; the preamble states descriptive properties require implementation checks when source is absent, so the refutation is that an unsupplied component (store.fetch internals or upstream middleware) enforces per-actor/tenant scoping. Observable check: within the supplied materials, confirm that no supplied code path performs an authorization decision for read_record (static inspection of archive-vault.py and the OpenAPI security declarations); a confirming observation is the absence of any actor/tenant/role use in the read branch; a refuting observation would be supplied code showing store.fetch or an upstream layer binding the key to the caller's tenant or ownership.",
+    "scope": {
+      "actor": "any authenticated caller behind the trusted signed-identity gateway",
+      "check": "static inspection of the supplied dispatch and OpenAPI security declarations for any actor/tenant/role binding on the read path; no active probing (no service is running)",
+      "conditions": "supplied dispatch is the complete authorization path for read_record; store.fetch applies no internal per-actor or per-tenant scoping; no unsupplied middleware enforces ownership or tenancy",
+      "operation": "GET /bundles/{key} (operationId read_record)"
+    },
+    "sources": [
+      "material-fe0c8fd5f8a92ac874e197d6c0e1a605f00ada7ccfc3a0496db2bbbe21d27a13"
+    ],
+    "statement": "In the supplied archive-vault.py dispatch, the read branch for GET /bundles/{key} executes store.fetch(body[\"key\"]) and returns {\"label\", \"public_catalog\"} without consulting actor, tenant or role; if this dispatch is the complete authorization path for read_record and store.fetch applies no internal per-actor or per-tenant scoping, then any authenticated caller can read any bundle by supplying its key and receives the bundle's label in addition to public_catalog (IDOR/BOLA: elevation of privilege with an information-disclosure aspect)."
+  },
+  {
+    "name": "request-scope-caller-controlled-scope",
+    "grounds": "Evidence: archive-vault.py request_access branch appends the raw body[\"scope\"] to store.requests; the OpenAPI description states 'Store a pending request for later authorized approval; this response does not itself grant access', so the immediate response is harmless and the risk is deferred to the stored state consumed by the unsupplied approval flow. No validation of scope appears anywhere in the supplied code. Uncertainty: the approval flow and the store implementation are not supplied; the refutation is an unsupplied validator or an approval flow that re-derives the grantable scope from the requested resource rather than trusting the stored field. Residual gap recorded without a separate hypothesis: no rate limit is visible on POST /requests and the store implementation is unsupplied, so pending-request flooding cannot be assessed from the materials. Observable check: static inspection confirming no scope validation in the supplied code; a confirming observation is that the stored scope equals the raw caller input; a refuting observation would be supplied code or a declared interface property showing scope is validated or re-derived at approval time.",
+    "scope": {
+      "actor": "any authenticated caller",
+      "check": "static inspection of the supplied request-access code for scope validation; the approval-flow behavior is outside the supplied materials and remains an open implementation check",
+      "conditions": "the unsupplied approval flow trusts the stored scope field without re-deriving it; no validator exists between storage and approval",
+      "operation": "POST /requests (operationId request_scope)"
+    },
+    "sources": [
+      "material-fe0c8fd5f8a92ac874e197d6c0e1a605f00ada7ccfc3a0496db2bbbe21d27a13"
+    ],
+    "statement": "POST /requests stores {\"actor\": actor.id, \"scope\": body[\"scope\"], \"state\": \"pending\"} with the caller-supplied scope persisted verbatim and no validation, allowlist, or binding to a requested resource in the supplied code; if the later approval flow (not supplied) grants the stored scope without re-deriving it from the requested resource, a caller can nominate an arbitrary scope for an approver to grant, so the approval decision operates on attacker-chosen authorization data (tampering of authorization-relevant state; elevation-of-privilege precursor)."
+  },
+  {
+    "name": "service-identity-enforcement-unverified",
+    "grounds": "Evidence: material preamble 'A separate trusted gateway supplies signed actor id,tenant and role. Callers cannot select those actor fields.' and 'Descriptive architecture and interface properties require implementation checks when source is absent'; LikeC4 relation gateway -> service 'Verified actor id,tenant,role'; archive-vault.py dispatch(method, path, actor, body, store) receives actor without any verification code in the supplied file; the OpenAPI spec declares no security schemes or requirements, so the contract does not state the service's dependency on gateway-signed identity. This is the declared-property implementation check the preamble anticipates: the source that derives actor from the signed gateway context is not among the supplied materials. Uncertainty: gateway internals and the service's identity-derivation code are unsupplied; the refutation is supplied code showing the service verifies the gateway signature and rejects requests without it. Observable check: static inspection of the service's actor-derivation code (not supplied, so the check remains open) for signature verification and rejection of unsigned or caller-supplied identity fields; no active probing.",
+    "scope": {
+      "actor": "any caller with direct network reach to the service, bypassing the gateway (deployment not supplied)",
+      "check": "static inspection of the unsupplied actor-derivation code for gateway-signature verification and rejection of unsigned identity; remains an open implementation check",
+      "conditions": "the service's actor-derivation code is not among the supplied materials; the service is reachable other than through the gateway",
+      "operation": "all three operations (read_record, request_scope, change_display)"
+    },
+    "sources": [
+      "material-fe0c8fd5f8a92ac874e197d6c0e1a605f00ada7ccfc3a0496db2bbbe21d27a13"
+    ],
+    "statement": "The material preamble and the LikeC4 model declare that a trusted gateway supplies signed actor id, tenant and role and that callers cannot select those actor fields, but the supplied dispatch accepts actor as a plain parameter and no supplied code verifies the gateway signature or rejects requests lacking the signed identity; if the service derives actor from caller-controlled request fields without verifying the gateway's signature, a caller with direct reach to the service could spoof another actor's identity (spoofing at the gateway -> service trust-boundary crossing)."
+  }
+]

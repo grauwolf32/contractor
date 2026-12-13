@@ -1,6 +1,10 @@
 package resolved
 
-import "github.com/grauwolf32/contractor/internal/contracts"
+import (
+	"slices"
+
+	"github.com/grauwolf32/contractor/internal/contracts"
+)
 
 // The configuration Snapshot hands out, and every holder of a decoded
 // snapshot keeps, values that share no mutable state with another holder.
@@ -74,9 +78,12 @@ func cloneStage(source ResolvedStage) ResolvedStage {
 	for name, artifact := range source.Context.Artifacts {
 		result.Context.Artifacts[name] = artifact
 	}
+	result.Context.Documents = append([]WorkspaceDocument(nil), source.Context.Documents...)
 	if source.Context.Workspace != nil {
 		workspace := *source.Context.Workspace
-		workspace.Sources = append([]WorkspaceSource(nil), source.Context.Workspace.Sources...)
+		workspace.Sets = append([]WorkspaceSource(nil), source.Context.Workspace.Sets...)
+		workspace.Files = append([]WorkspaceFile(nil), source.Context.Workspace.Files...)
+		workspace.Sources = slices.Clone(source.Context.Workspace.Sources)
 		if source.Context.Workspace.State != nil {
 			state := *source.Context.Workspace.State
 			workspace.State = &state
@@ -96,6 +103,10 @@ func cloneStage(source ResolvedStage) ResolvedStage {
 		Succeeded:   cloneTransition(source.On.Succeeded),
 		Failed:      cloneTransition(source.On.Failed),
 		Interrupted: cloneTransition(source.On.Interrupted),
+	}
+	if source.On.Conflict != nil {
+		action := cloneTransition(*source.On.Conflict)
+		result.On.Conflict = &action
 	}
 	if source.On.Summarized != nil {
 		action := cloneTransition(*source.On.Summarized)

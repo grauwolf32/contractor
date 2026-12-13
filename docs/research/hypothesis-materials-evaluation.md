@@ -246,7 +246,7 @@ later primary-main work was not incorporated. The branch requires user merge.
 
 Evidence: [all60 outcomes, review reasons, pins and native summaries](../../tasks/evidence/v500-021-results-demo-20261129.json).
 The requested external report is
-`/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html`.
+`${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html`.
 Its new R8 section carries a separate source snapshot and preserves earlier
 sections/decisions. Raw outputs/traces and immutable assessment receipts remain
 private under `.local/eval-hypothesis-materials-demo-20261129`.

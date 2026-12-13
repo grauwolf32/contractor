@@ -24,12 +24,12 @@ from test_otlp_adapter import adapter_context, telemetry_settings
 from contractor_runtime.adapters.otlp_http import OTLPHTTPAdapterFactory
 from contractor_runtime.artifacts import ArtifactTransportError, ArtifactValue
 from contractor_runtime.contracts import API_VERSION, ArtifactMetadataResult, ArtifactRef
+from contractor_runtime.core.images import MAX_IMAGE_BYTES, validate_image
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.client import new_gateway_client
 from contractor_runtime.llm.image_parts import (
     ARTIFACT_IMAGE_PART,
     MAX_CONTEXT_IMAGES,
-    MAX_IMAGE_BYTES,
     image_result_metadata,
 )
 from contractor_runtime.llm.openai import (
@@ -37,8 +37,8 @@ from contractor_runtime.llm.openai import (
     _observed_input,
 )
 from contractor_runtime.llm.request import completion_request
-from contractor_runtime.toolsets.common.artifact_images import validate_image
 from contractor_runtime.toolsets.common.artifact_visibility import ModelArtifactAccessError
+from contractor_runtime.toolsets.common.versions import ModelArtifacts
 from contractor_runtime.toolsets.run_artifacts.tools import ReadArtifactTool
 from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
 
@@ -90,7 +90,9 @@ def reader(client, support=True):
     state = WorkerState()
     budget = state.resources.image_input
     budget.supports_images = support
-    return ReadArtifactTool(client, state.metrics, (), images=budget), budget
+    return ReadArtifactTool(
+        ModelArtifacts(client, state.resources.selected_versions), state.metrics, (), images=budget
+    ), budget
 
 
 def response_part(result, call_id="read-1"):
@@ -332,7 +334,12 @@ def test_gateway_parallel_pairing_and_metadata_only_observer():
 def test_actual_worker_delivers_native_image_through_http_gateway(tmp_path):
     async def scenario():
         state, client = WorkerState(), ImageClient()
-        tool = ReadArtifactTool(client, state.metrics, (), images=state.resources.image_input)
+        tool = ReadArtifactTool(
+            ModelArtifacts(client, state.resources.selected_versions),
+            state.metrics,
+            (),
+            images=state.resources.image_input,
+        )
         sent, exports = [], []
 
         async def collector(request):
@@ -532,7 +539,12 @@ def test_actual_compaction_releases_images_and_rereads_exact_ref(tmp_path):
 
     async def scenario():
         state, client = WorkerState(), ImageClient()
-        tool = ReadArtifactTool(client, state.metrics, (), images=state.resources.image_input)
+        tool = ReadArtifactTool(
+            ModelArtifacts(client, state.resources.selected_versions),
+            state.metrics,
+            (),
+            images=state.resources.image_input,
+        )
         context = compact_context(
             tmp_path, state, {"read_artifact": tool}, keep=1, max_model_calls=8
         )

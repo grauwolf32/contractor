@@ -63,13 +63,11 @@ Each term is defined once in the [glossary](../glossary.md).
   token, idempotency and precondition headers and error mapping.
 - **Navigation rail** — the top-level navigation, in three groups: main,
   secondary and bottom.
-- **Inbox** — the destination at `/` that lists decisions first, then blocked
-  work, finished results and running checks.
+- **Inbox** — the destination at `/` that opens Today with a scoped review queue for decisions, blocked work, finished results and running checks.
 - **Library** — the user-facing name of the Catalog, which groups reusable
   execution definitions.
 - **Check type** — the user-facing name of an AuditProfile.
-- **Runs surface** — the single **Runs** destination with its Queue and
-  Completed views.
+- **Runs surface** — the single **Runs** destination for Queue, Completed, Failures, Spend and Performance.
 - **Run draft** — the in-memory, unsubmitted Run request for one exact Workflow
   version and scope, with its slot confirmations.
 - **Format-only suggestion** — an automatically prepopulated Artifact candidate
@@ -102,13 +100,13 @@ The navigation rail has three groups: main (Inbox to Reports), secondary (Runs,
 Library, Evals) and bottom (Operations and the Account menu).
 
 ```text
-Inbox (/)             decisions, blocked work, finished results, running checks
+Inbox (/)             Today and the review queue
 Projects (/projects)
 Checks (/checks)      Audits across Projects
 Issues (/issues)      findings across Projects
-Reports (/reports)    Audit reports across Projects
+Reports (/reports)    Report overview and selected Audit report
 
-Runs (/runs)          Queue (default), Completed, Run details
+Runs (/runs)          Queue (default), Completed, Failures, Spend, Performance, Run details
 Library (/catalog)    Check types, Workflows, Agents, Skills, Files (/artifacts)
 Evals (/evals)
 
@@ -123,6 +121,9 @@ Account menu          signed-in user, Settings, Theme, Sign out, UI version
 Runs
   Queue       default; initializing | pending | running | waiting | cancelling
   Completed   succeeded | failed | cancelled
+  Failures    recurring causes and known LLM cost of failed Runs
+  Spend       charges, tokens by model, price and usage coverage
+  Performance elapsed time, P90 and changes by Workflow
 ```
 
 ### Run input review
@@ -350,20 +351,34 @@ bottom) with the destinations and routes shown in [Navigation](#navigation).
 **UI-R39.** The Inbox at `/` puts optional Project Finding annotations first,
 then blocked work, finished results and running checks. Its rail badge counts
 canonical unassessed Project Findings through the owner-scoped Finding list.
-Annotations do not block execution or completion. There are no item approval or
+The Inbox, its badge and ordinary Issues use ordinary discovery even when
+the same owner has active Evals. Annotations do not block execution or completion. There are no item approval or
 report acceptance requests (ACT-R9).
 
-Desktop entry selects the first loaded item once its section and any
-higher-priority sections settle, including when lower-priority sources are still
-loading or incomplete. Partial-read notices remain in the queue. Explicit item
-links and returning to the queue keep the user's selection. Mobile entry starts
-with the queue. Unselected content is a loading, partial-read,
-selection prompt or empty state; it does not repeat an item's title behind an
-extra Continue action. Selected Findings reuse the complete Issues reader and
+Inbox opens Today on desktop and mobile. Its sections, project filter, age
+bands, and copyable brief use the loaded queue. Review priority uses suggested
+severity, oldest first within the same level. Oldest first is available across
+all levels. Age uses elapsed time since creation, with boundaries at 24 hours
+and seven days. Severity suggestions are distinct from human decisions.
+A check is counted once per section. Ready distinguishes reports from other
+finished results. Running counts checks and keeps active Runs reachable
+separately. Missing and truncated reads qualify affected totals and the brief.
+
+Selecting a section, project or age band scopes the queue and keyboard order.
+Direct item links open the reader without an extra step, including while
+unrelated sections load. Mobile users can open the queue and return to it.
+Selected Findings reuse the complete Issues reader and
 Project annotation owner; selected reports reuse the complete Reports reader,
 status, safe Markdown and downloads. A completed check without an aggregate
 report links to its ordinary task results. Inbox retains its queue navigation
 and return context, without a duplicate Run/capacity summary.
+
+Inbox checks the recovery status of all waiting Runs on the first active
+page before selecting five manual retries. Failed, successful and active
+Run lists read one page each. The creation-time cursor cannot exclude
+later pages containing recent completions. A further page retains a link
+to Runs even when no visible row matches. Unread pages and failed reads
+cannot establish that the queue or affected section is empty.
 
 **UI-R238.** Reports resolves availability for at most twenty report-capable
 checks on the selected page (LIM-UI-24), after applying the Project filter.
@@ -379,9 +394,41 @@ Availability reads use the existing shared two-slot report transfer queue. Leavi
 Reports and Inbox share status-only availability reads keyed by check ID and
 revision. Moving between the lists reuses settled statuses, and a new revision
 loads its status again. Selected detail owns the complete report. Inbox keeps
-its existing seven-day eligibility window.
+its seven-day eligibility window and reads the first page of eligible
+checks up to LIM-UI-24. Only a settled status classifies a check as ready
+or lacking a ready report. A larger inventory shows the limited scope with
+links to Reports and Checks. Counts in that window describe listed items.
 The existing report API still transmits content with availability, so page
 bounds limit that work without adding a separate endpoint.
+
+**UI-R256.** Reports opens a page-scoped overview with a ready-report list,
+a Project comparison, pending review, confirmed analyst ratings and coverage
+gaps. The Project view leads to its source reports. All dates preserves the
+existing inventory. Optional seven and thirty calendar day periods use the
+finish time (or update time when absent) in the browser's time zone before
+paging. Search filters only the current list. Metric selection and sorting
+affect comparison rows. The URL keeps these choices when reading a report.
+Small screens open the overview and provide explicit list and overview links.
+
+Only ready reports in the current window contribute to an overview. Workspace
+gaps are counted per check. Current decisions come from the corresponding
+revision-checked Finding pages, with the same pending-review rule as Issues.
+Each canonical Project and Finding ID pair contributes once per selection,
+using its latest available revision. Only confirmed analyst decisions count
+toward confirmed issues. Missing ratings stay unrated. A source may appear
+in several checks, so individual report counts need not add to a Project total.
+A failed or truncated inventory qualifies the scope. Failed, stale or
+truncated projections keep available values as lower bounds, with unknown
+counts separate from zero. Empty and retry states remain reachable.
+
+The optional Executive brief copies or downloads the selected scope, totals,
+coverage limits and source links. A selected report limits the brief to
+that report. These summaries leave the retained report unchanged. Only the
+selected reader loads its full report into the detail cache and keeps its
+Markdown, exact files, downloads and check context (UI-R217). The overview
+uses the shared cancelable two-slot queue (LIM-UI-24), loading one workspace
+per ready check revision and up to LIM-UI-15 pages of 50 Finding summaries
+per check when findings may exist.
 
 **UI-R40.** An Audit page under `/projects/:projectId/audits/:auditId` marks
 Checks as current in the rail.
@@ -420,6 +467,36 @@ reachable from experiments, setup and datasets. Creating a workspace is named
 separately from creating an experiment; both workspace entry points reuse the
 same creation form. Ordinary Run and Audit execution and recorded materials
 remain inspectable, with shared Project editing and confirmed deletion.
+
+Experiments, Leaderboard, Efficiency, Findings, Datasets and Workspaces
+share the Evals navigation. The experiment table, search and outcome
+counts describe the current page. Workspace selection filters on the server.
+`/evals/leaderboard` uses snapshot-pinned efficiency totals for a selected
+finished experiment and up to seven potential peers among the latest 50.
+Only current resolved pairs with the same workspace, execution kind, mode,
+pinned dataset revision, cases, repetitions, grading policy, budgets and
+checks can share a ranking. Unpinned experiments stand alone. Keep each
+experiment's own baseline and candidate distinct. Link gains and losses
+to the corresponding snapshot. Exclude incomplete prices from spend
+and cost ranking and omit cost per pass with no passes.
+
+The Efficiency tab at `/evals/efficiency` opens a selected or recent experiment.
+The Efficiency section at `/evals/experiments/:experimentId/efficiency`
+compares baseline A with candidate B. It shows expected-pair pass rates,
+median comparable duration, known LLM spend and cost per end-to-end pass
+for the experiment and individual suites. Outcome filters open the matching
+pairs and link to their selected evidence. Labels distinguish unresolved
+results, incomplete prices, estimates and stale projections. No savings are
+inferred from incomplete prices.
+
+Evals links to `/evals/findings`, with adjacent Projects, Runs and Checks
+pages for evaluation activity. The Findings list supports experiment ID,
+variant, case, sample and managed-only filters. A link from an experiment
+selects its ID and registered membership. Each row opens the canonical issue
+and can reveal its own retained observation. Pages with no matches keep a
+continuation when the Server supplies one. Ordinary Projects, Checks and
+Run history exclude evaluation-only activity. An explicit `purpose=eval`
+Run filter selects evaluation activity. The operational Queue remains complete.
 
 A dataset revision links directly to its visible cases. Desktop readers keep
 the case list alongside the objective, pinned input revisions and expected
@@ -490,6 +567,12 @@ download remain available.
 The browser presents saved origins, routes and methods with search and filters,
 then concrete members, recorded outcomes/statuses/parameter names/timestamps,
 declarations, provenance, notes, tags and available exact evidence references.
+Search and route labels distinguish structural selections, preserving repeated
+values in order and distinguishing absent selectors from empty values. If a
+concrete manual declaration is stored separately, its details and filters use
+the saved member with the same origin, method, concrete path and structural
+selection. Show its grouping route and count the member once in totals. Do not
+infer a match from template syntax or reconstruct domain IDs.
 Saved suppression and omission facts stay visible. Observations and declarations
 remain distinct and establish no current reachability, authentication identity,
 physical request count, complete coverage or security verdict (SMT-R14).
@@ -501,6 +584,22 @@ per page over the already-loaded bounded document; search reaches all loaded
 routes. Domain grouping and identities remain unchanged. Selection follows
 UI-R231; phone layouts offer a Browse routes disclosure and use the same
 typography, theme tokens and shared controls as other material previews.
+
+Materials label the full document **Sitemap** and
+`application/vnd.contractor.project-sitemap-context+json` **Sitemap snapshot**,
+including copied and output materials. For a snapshot within LIM-UI-12, preview
+only the saved group, concrete path and input reference counts. Show the
+original map revision under Technical details, separate from the revision of
+the snapshot itself. Explain the full-map requirement for OpenAPI comparison
+and updates and, when there are file references, their lifetime under SMT-R16
+and ART-R80. A reference does not indicate current availability or grant access.
+Do not resolve references, follow links or read the original map.
+
+Check the stored snapshot version, exact source, selection bounds, embedded
+document and selected IDs before showing counts. Malformed or unsupported
+data and inconsistent revisions use the invalid notice with Source and exact
+download. Ordinary JSON keeps its existing treatment. The publisher owns
+the meaning of the selection and construction of domain IDs.
 
 Rationale: this is a presentation over ordinary exact Artifact bytes, with no
 new sitemap read API, mutable editor, retention hold or background collection.
@@ -816,9 +915,35 @@ Runtime Agent configuration are owned by
 
 ### Runs surface
 
-**UI-R102.** The navigation rail has one **Runs** destination, in its secondary
-group, with two views: Queue (default) and Completed, holding the Run states
-shown in [Runs surface](#runs-surface).
+**UI-R102.** Issues → Review analytics and Checks → Efficiency provide
+project and period filters and paged details. The two queue headers place
+Overview first and the analytics link beside it in a separate row below
+the title. Start a check stays by the Checks title. Both links carry the
+selected Project. Review shows incoming Issues,
+latest final decisions, median elapsed time, severity changes and live
+backlog. Confirmation rate excludes duplicates. Review covers 7 or 30 UTC
+dates through the current time, with an equal elapsed prior period. Show the
+last update and refresh the visible first page every 20 seconds. Pause on
+signed continuation pages and offer a return to the latest first page with
+the same filters. Check efficiency keeps its complete UTC days and shows
+attributed confirmations and review coverage by type, Project or Check.
+Incomplete spend is a known subtotal only. Suppress incomplete cost ratios
+and comparisons, and distinguish missing prices from zero. The pending link
+preserves the Project and period and opens the corresponding review queue.
+Run Failures, Spend and Performance default to Projects. Evals selects
+evaluation Runs and All includes both populations with a current breakdown
+by source. Switching dashboards keeps the selected source.
+
+The same 20 second visible first-page refresh applies to Check efficiency and
+Runs → Completed, Failures, Spend and Performance. Keep each view's reporting
+period and filters. Skip automatic reads on continuation pages and while
+confirming a Run deletion. Back off failed reads up to 15 minutes. In the
+Project portfolio, recheck settled prices every five minutes within the
+user-selected batch. Eval comparisons follow the experiment's existing
+snapshot updates and keep explicitly selected snapshots pinned.
+
+The navigation rail has one **Runs** destination, in its secondary
+group. Its views are Queue (default), Completed, Failures, Spend and Performance.
 
 **UI-R103.** Queue renders the owner-scoped `/v1/queue` read projection of
 [Projects](../artifacts/projects.md) (PRJ-R89 to PRJ-R94), including its
@@ -827,10 +952,42 @@ optional Project display context.
 **UI-R104.** Completed uses the ordinary newest-first `/v1/runs` collection
 with an additive `lifecycle=terminal` filter. The Server applies the filter
 before keyset pagination; filtering one browser page is incorrect.
+Above the filters, a page summary shows outcomes, distinct workflow names
+across versions and median elapsed time from creation to finish including
+queue time. It covers only the filtered page and indicates missing timings.
+Active labels remain visible and removable when the filter form is closed.
 
 **UI-R105.** Exact `state` and metadata label filters may be combined with the
 lifecycle filter by intersection, and all filters are bound into the cursor
 kind.
+
+Failures at `/runs?view=failures` shows retained Runs by UTC finish day for
+7 or 30 days including today. The failure rate divides failures by successes
+plus failures. The change is in percentage points against the prior window.
+Cancellations appear separately. Projects and Evals have separate discovery
+scopes. Selecting a cause filters the list while preserving the overview.
+The cost tile, cause rows and individual Runs expose known LLM spend in USD
+and distinguish partial or unavailable prices. A Run opens with its source
+page, including filters, and a return link.
+
+Spend at `/runs?view=spend` compares known LLM costs of retained finished
+Runs over 7 or 30 full UTC days, excluding today. It separates reported and
+estimated charges, shows pricing coverage and suppresses monetary changes for a total or group
+with incomplete pricing in either period. Selecting a day, state, coverage,
+source or group opens matching Runs without changing the overview. The same
+filtered page and return link accompany a Run opened from Spend.
+Model rows show known input, output and provider total tokens even without
+a price. Expanded Runs show the same counters for the selected model when
+drilling into one, otherwise for the Run. Label partial and missing usage
+independently of price coverage, preserving known zero. Other models
+collects overflow. Unattributed means no reliable model match.
+
+Performance at `/runs?view=performance` uses the Spend time windows and scopes.
+It shows mean elapsed time split at first start, P90, daily bars, timing
+coverage and the largest comparable workflow slowdown. A day, Project,
+workflow, missing start or P90 selection opens matching Runs with their
+original list and return link. Runs missing a usable start retain their
+individual elapsed time when available.
 
 **UI-R106.** The Queue and Completed views need not use the same endpoint.
 
@@ -861,12 +1018,12 @@ larger neighbouring contract.
 **UI-R112.** The Project root is a bounded Overview rather than a concatenation
 of every workspace collection. It reads:
 
-- the Project's newest page of Audits, up to 50 (LIM-UI-4), the read the
-  cross-project lists share;
-- the first page of proposed findings of each of those Audits with the Server's
-  total, keyed by the Audit revision, so an unchanged Audit is not read again
-  and a changed one stays counted while its new revision loads;
-- three Audits waiting for review (LIM-UI-5);
+- the Project's newest page of Audits, up to 50 (LIM-UI-4);
+- canonical Project Findings up to LIM-UI-15, counted once across Audits
+  using the common review predicate (FND-R235). A retryable revision
+  conflict retains the partial warning and restarts the GET from its first
+  page after backoff. The next result replaces the previous snapshot;
+- three possible issues waiting for review (LIM-UI-5);
 - five recent Runs (LIM-UI-6);
 - three successful Runs (LIM-UI-7);
 - a sample of five current Artifacts in material-category order, plus up to
@@ -877,7 +1034,10 @@ of every workspace collection. It reads:
 (LIM-UI-4); the Run and Artifact samples are not total counts.
 
 **UI-R114.** The Projects list counts each Project's possible issues to review
-from the same per-Audit reads, so the list and the Overview agree.
+from the owner-wide canonical Finding list using the same predicate as
+the Overview. Their read windows can differ. Failed continuations and
+load limits keep counts qualified as lower bounds, including an explicit
+notice when the loaded window contains no matches.
 
 Project name, description and ID filtering searches the shared bounded Project
 inventory across API pages before paging the matching results in groups of 50.
@@ -886,9 +1046,60 @@ failed continuations and the inventory cap remain visible; partial searches
 report their loaded scope. Projects in deletion remain discoverable and poll
 while deletion progresses.
 
+**UI-R254.** With no selected Project, the Projects landing page summarises
+active ordinary Projects. The original searchable list remains available,
+including in the one-pane layout. Shared owner-wide reads supply the latest
+Check, paused Check count and canonical review queue. The oldest date is the
+creation time of a still-undecided record. A Project appears once in the
+attention list even when both criteria apply. Filters and sorting operate on
+loaded rows before displaying groups of twelve. Incomplete inventories and
+counts remain qualified in the view and its copyable team brief.
+
+Only the three latest completed Checks resolve report availability. A ready
+report links to its reader and the other states link to the Check. The UI
+initially requests at most eight retained Project price summaries in inventory
+order. Each explicit load requests up to eight more. The known lifetime
+subtotal uses exact units from Project summaries only (UI-R232). It states
+coverage when incomplete, distinguishes known zero from missing data and
+keeps pricing source separate from pending or partial reporting.
+
+**UI-R255.** With no selected record, the global Issues and Checks pages
+summarise the same bounded owner lists used in the adjacent panes. In the
+one-pane layout the list opens first and Overview (`?summary=1`) opens the
+summary. Selecting a record still opens its full workspace directly. The
+overview, record links and return navigation retain the list filters.
+
+State totals respect Project, search and severity where applicable. Choosing
+a state filters both the list and the Project comparison. Project counts
+group by Project ID, with up to five leading Projects and five linked records
+shown. Two Issues panels use a common scale. Needs review (FND-R235) groups
+original AI suggestions. Human review (`state=reviewed`) groups current
+analyst decisions by analyst severity alone, including decisions with no
+rating. Unassessed and reopened records of informational severity appear
+under Informational (unreviewed) (`state=info-only`). Other reopened records
+return to the review queue. The overview and Team brief account for each
+record in All issues once across Needs review, Needs evidence, Confirmed,
+Informational (unreviewed), Not an issue and Duplicate. A current decision
+takes precedence over an informational suggestion. Selecting a level applies
+a local `rating` filter within the corresponding group, including `unset`.
+Both panels retain the group totals for switching levels. The Issues overview
+orders matching records by the indicated source of severity, highest first,
+then oldest first. Age counts refer to creation time.
+
+Checks separates paused work within the in-progress group and shows recent
+updates. Median duration and elapsed time bands use completed Checks with
+valid start and finish times. Missing timings remain visible as unknown.
+Failed or capped reads qualify totals and the copyable brief. An unknown
+total is distinct from a known zero. Summaries add no per-record requests.
+
 **UI-R115.** Recent results resolve exact successful Run outputs and published
 Workflow output roles; missing or unavailable primary outputs are not replaced
-with guessed results.
+with guessed results. Run and Recent results cards use the same bounded preview
+as the exact artifact reader. Authored Audit proposals and conclusions show
+their saved hypotheses, proposed work, rationale, conditions, and limitations.
+JSON output objects and arrays without a specialized renderer expose their fields
+in pages of twelve per level, with explicit disclosure and at most eight nested
+levels. Source retains the original admitted document.
 
 **UI-R217.** Project Overview uses the reviewed canvas/card contrast: compact
 composer, small section labels outside individual result/history surfaces,
@@ -899,8 +1110,15 @@ bounded selection in the URL, with explicit All/none behavior. Expanding it
 keeps the shared connector, status icons and time column. Filtered direct URLs
 open the disclosure. Existing per-check reads supply at most three possible-issue
 attention links, without a new read or a guessed aggregate count.
-Project Overview leads with the objective composer, then decisions
-waiting for review, recent results, recent Runs and the existing Timeline with
+Project Overview leads with the latest non-draft, non-deleting check on the
+newest page and allows choosing another check from that page. The objective
+composer leads when there is no such check. Only the selected check needs
+workspace and cost reads. The same summary in Checks and Reports distinguishes
+execution, gaps and pending analyst decisions from report availability.
+The optional Team brief copies the current counts, time and qualified check
+cost as plain text. Unknown cost stays unknown. The retained report and its
+downloads stay unchanged. Project-wide decisions waiting for review follow
+the composer, then recent results, recent Runs and the existing Timeline with
 its connectors, status icons and filters. Materials and qualified summary counts
 form supporting context. The composer uses one input/action surface and opens
 ordinary check setup, preserving the objective, format-match suggestions and
@@ -935,7 +1153,9 @@ Git import flows.
 complete paginated collection. Category order is source code, API spec,
 engagement, architecture, docs and diffs; existing metadata classification and
 namespace/name tie breakers apply. Counts beside a group describe the current
-page when continuation exists. Namespace filtering, exact links and mobile
+page when continuation exists. Show populated categories and the current
+selection. Search and newest, name or size ordering apply to loaded rows
+within groups on that page. Namespace filtering, exact links and mobile
 navigation retain this order. Overview samples the first five of the same
 ordered collection and preserves its bounded source/API discovery reads, so
 one category cannot displace format hints for another. It does not load the
@@ -1202,10 +1422,9 @@ that exact RuntimeConfig preselected. Existing bindings are indicated on the
 version row.
 
 Open question: the navigation location and route of the configuration
-workspace are not decided. The Runs surface has only the Queue and Completed
-views (UI-R102), and the navigation lists LLM configurations and Credentials
-under Operations ([Navigation](#navigation)); the client route table gains the
-workspace's route once its location is decided.
+workspace are not decided. [Navigation](#navigation) lists LLM configurations and
+Credentials under Operations. The client route table gains the workspace's
+route once its location is decided.
 
 **UI-R159.** Publishing a version and binding it remain separate actions.
 
@@ -1305,6 +1524,11 @@ public API conventions are in [Public API](../api/public-api.md).
 | --- | --- | --- |
 | `/runtime-config.json` (Node) | UI version, supported API versions, one absolute `apiBaseUrl` | UI-R8, UI-R9, UI-R10 |
 | `/v1/queue` | Queue view | UI-R103 |
+| `/v1/run-failures` | Failures view | UI-R102 |
+| `/v1/run-spend` | Spend view | UI-R102 |
+| `/v1/review-analytics` | Issues review analytics | UI-R102 |
+| `/v1/check-efficiency` | Checks efficiency | UI-R102 |
+| `/v1/run-performance` | Performance view | UI-R102 |
 | `/v1/runs` with `lifecycle=terminal` | Completed view | UI-R104, UI-R105 |
 | `GET /v1/audits/{auditId}/workspace` | Audit workspace snapshot | UI-R143, UI-R144 |
 | `POST /v1/runs/{runId}/resume` | Continue from failed stage | [Runs](../execution/runs.md) RUN-R55 to RUN-R57 |
@@ -1323,6 +1547,8 @@ Client routes owned here:
 | `/catalog/agents/:name/:version` | Read-only Agent detail | UI-R50 |
 | `/artifacts` | Owner UserScope Artifact library | UI-R130 |
 | `/evals` | Evals | UI-R48 |
+| `/evals/leaderboard` | Variant leaderboard | UI-R48 |
+| `/evals/efficiency` | Paired results | UI-R48 |
 | `/operations`, `/operations/settings` | Operations; Settings with Repository access | UI-R41, UI-R136 |
 | `#workflow-run-setup` | Run setup drawer | UI-R78 |
 
@@ -1370,9 +1596,9 @@ Limits ([registry](../platform/limits.md)):
   retry of a guarded request (UI-R34).
 - LIM-UI-3 — Workflow discovery: one card per logical Workflow name
   (UI-R61).
-- LIM-UI-4 — Project Overview and cross-project lists: newest page of up to 50
+- LIM-UI-4 — Project Overview: newest page of up to 50
   Audits (UI-R112, UI-R113).
-- LIM-UI-5 — Project Overview: three Audits waiting for review (UI-R112).
+- LIM-UI-5 — Project Overview: three possible issues waiting for review (UI-R112).
 - LIM-UI-6 — Project Overview: five recent Runs (UI-R112).
 - LIM-UI-7 — Project Overview: three successful Runs (UI-R112).
 - LIM-UI-8 — Project Overview Artifact sample: five current materials in
@@ -1528,8 +1754,9 @@ alternate Web UI launch path.
 **UI-R206.** Specialized scanner result and Audit input views are bundled
 widgets too. Result dispatch uses the report's tool and supported schema,
 independently of its originating Workflow; shared error outcomes remain one
-definition. ffuf completeness and Katana discovery presentation belong to their
-registered adapters. Audit Nuclei/SQLMap widgets own prepared-target labels and
+definition. Recognized scanner reports open on their execution summary with
+disclosable recorded items and a separate Source tab. ffuf completeness and
+Katana discovery presentation belong to their registered adapters. Audit Nuclei/SQLMap widgets own prepared-target labels and
 coverage kind identity; hosts retain authorized evidence links and receipts.
 Unknown reports keep raw preview; unsupported scanner input views remain
 explicit and preserve evidence access. Generic lifecycle and format-based
@@ -1606,7 +1833,9 @@ UI-R208 applies, including after navigation cancelled a terminal-state read.
 Messages and outcomes precede secondary fields; call references are compact
 and copy the full value. Call details retain exact codes, retryability and
 sanitized arguments. Missing measurements say Not recorded. Attempt diagnostics
-use the available width and remain separate from individual tool errors.
+use the available width and remain separate from individual tool errors. Available attempt
+metrics follow the stage objective across the full reading column. Exact
+consumer settings are available in the resolved configuration disclosure.
 
 ### Check-local SARIF export
 
@@ -1720,8 +1949,9 @@ occupies the next; J/K navigation remains.
 
 **UI-R222.** Issues offers severity, newest, oldest, state and title sorting plus
 text search over loaded title/subject previews and Project. Severity sorting uses an
-analyst rating when set, otherwise the separate AI suggestion, with unset last;
-ties are deterministic by creation time and identity. State and severity
+analyst rating when set, otherwise the separate AI suggestion, with unset last.
+In the Human review list, only the analyst rating determines this order.
+Ties are deterministic by creation time and identity. State and severity
 filters read canonical Project fields, applying FND-R235; an absent assessment is shown explicitly. Coloured severity pills in the source list
 retain explicit analyst/AI labels and never imply an analyst rating from a
 suggestion. Sort/search are URL-backed projections of
@@ -1729,17 +1959,23 @@ the existing bounded loaded list, preserve the selected finding and its draft, a
 supply the same order to neighbour/keyboard navigation. Incomplete and failed
 reads remain explicit; the UI never claims to sort unloaded rows.
 
-**UI-R223.** Issue evidence offers explicit Preview, copy, download and concise
-`details →` below the evidence divider, at the selected source's exact retained Project revision. Neither metadata
+**UI-R223.** Issue evidence offers explicit Preview, copy and download. Below the evidence divider,
+Details reveals the full artifact identifier locally and Open artifact links directly
+to the selected source's exact retained Project revision. Neither metadata
 nor payload is read automatically except for the bounded saved source snippets:
 at most the first two evidence files may display text/plain snippets, each up to
 64 KiB after authoritative metadata admission. Larger or structured/HTTP evidence
 remains explicit. Preview reuses the shared Artifact size/format bounds; failure
-is visible and retryable, without another-scope fallback. Absent
+is visible and retryable, without another-scope fallback. An expanded reader
+uses the same mounted preview, including its selected tab and wrapping state.
+Escape returns focus to the expand button without another file read. Absent
 scope has no fabricated action or bytes; source locations do not imply readable
 source snippets. Captured HTTP credential values keep independent show/hide
 controls. Sorting and presentation introduce no new business persistence or
-verification/analyst state.
+verification/analyst state. Saved Audit evidence shows the interpretation, tested conditions,
+limitations and retained source references. Finding proposals and hypothesis
+documents display their recorded assertions. The reader keeps the exact source
+available and does not resolve artifact-supplied links automatically.
 
 ### Material reader
 
@@ -1771,6 +2007,12 @@ no API request is sent by a renderer and no synthetic preview data ships in UI.
   literal text, CRLF/LF endings and downloads remain unchanged. Beyond that
   display bound the complete source stays in a single text node, with an
   explanation that numbering is hidden.
+
+  The shared JSON reader colours keys, strings, numbers and literals. Formatting
+  changes only whitespace outside strings. Preserve repeated keys, number lexemes
+  and escapes, and keep the original Source and download available. Invalid or
+  oversized input remains plain text. The same colours apply to saved JSON bodies
+  within the existing message display limit.
 
 **UI-R248.** The shared material preview recognizes JSON declaring the current
   `contractor.trace-finding-evidence.v1` format (FND-R231). It presents only the
@@ -1975,6 +2217,9 @@ absent; immutable exact record bodies remain cached. Closing
 an evidence disclosure or navigating away aborts its dependent reads, without
 cancelling backend work. Technical references stay under Technical details.
 The verification panel links to the selected Finding’s History in Issues and Inbox.
+For an operations record under FND-R241, the selected receipt history links to
+each exact retained Project call on demand. Invalid references show an unavailable
+record and never resolve to the latest revision.
 The shared Artifact preview renders schema-valid common result items, their
 method, rationale, conditions, limitations and evidence references. Source
 analysis identifies its exact archive revision. A standalone result is labelled
@@ -1996,6 +2241,15 @@ conclusions independently and reuses code/HTTP Artifact previews. Original sourc
 discovery comparison displays the retained claim/evidence separately from the
 new accepted conclusion; it does not invent a baseline verdict or aggregate badge.
 
+**UI-R257.** The Stage workspace form in Node Studio edits individual
+file aliases, paths, optional text result bindings, read-only set
+directories and the separate OpenAPI or LikeC4 input of
+[WFL-R101](../configuration/workflows.md). The input inspector can declare a
+material set. Allow an empty source list with files or sets. Removing the
+last file, set or document omits that optional list. Local checks cover
+list bounds, disjoint paths, duplicate bindings and fixed document roles. The
+Server resolves templates and enforces the effective tool selection.
+
 **UI-R252.** Node Studio offers Publish for an applied Workflow draft to a
 principal with Operations capability, through CAT-R83. Server is the definitive
 validator; local checks and YAML import/export retain their documented scope.
@@ -2011,3 +2265,28 @@ refreshes Workflow, template-usage, Studio picker and Eval capability queries;
 a refresh failure is shown separately from publication success. No draft or
 request is persisted in browser storage. Other clients use ordinary refetch,
 without a global realtime catalog guarantee.
+
+**UI-R258.** Validate explicitly checks the applied Workflow for Operations
+users via [API-R114](../api/public-api.md). Local problems, a catalog verdict
+and a confirmed publication are separate results. Pending YAML gets only local
+feedback until applied or reverted. Editing, replacing or closing the draft
+invalidates outstanding checks and their results, even on undo. Never persist
+a verdict, request a check on edit, retry automatically or require a previous
+check to publish. A failed request leaves the check unconfirmed and editable.
+Other kinds and users without Operations keep local validation and export.
+
+**UI-R259.** Workflow edits give immediate offline feedback on YAML, field
+types, selector syntax, file paths, local references and graph structure.
+Check the entry Stage, transition destinations including retry and escalation
+continuations, cycles and reachability. Undo recomputes these checks without
+contacting the catalog. A warning about a possible read before a declared
+producer is advisory because a Project may already contain that file.
+
+The Server resolves installed versions, Planner and Worker compatibility,
+operation support, effective execution settings, context management, workspace
+eligibility and output mappings. This includes media compatibility and
+required outputs on every path to success. Validate and Publish independently
+apply these rules under [CAT-R88](../configuration/catalog.md). The editor
+retains the checks in UI-R257 and never treats a clean local graph as a
+catalog verdict. Shared cases in `api/testdata/workflow-draft-checks.json`
+exercise both the editor and the public operations.

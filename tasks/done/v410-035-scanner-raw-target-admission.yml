@@ -46,9 +46,9 @@ acceptance_criteria:
 - id: A3
   text: Regressions fail on the reviewed revision; complete affected HTTP/scanner suites, conformance report, lint and spec/task checks pass.
 tests:
-- command: cd runtime && uv run pytest -W error tests/test_bridge_retirement.py tests/test_bridge_ingress.py tests/test_bridge_messages.py tests/test_bridge_framing.py tests/test_bridge_lifecycle.py tests/test_http_engine.py tests/test_http_proxy_bridge.py tests/test_engagement_socket_conformance.py tests/test_nuclei_engagement.py tests/test_engagement_target.py tests/test_engagement_identity.py tests/test_engagement_allocation.py tests/test_audit_http_credentials.py --junitxml=/tmp/v410-bridge-review-focused.xml
+- command: cd runtime && uv run pytest -W error tests/test_bridge_retirement.py tests/test_bridge_ingress.py tests/test_bridge_messages.py tests/test_bridge_framing.py tests/test_bridge_lifecycle.py tests/test_http_engine.py tests/test_http_proxy_bridge.py tests/test_engagement_socket_conformance.py tests/test_nuclei_engagement.py tests/test_engagement_target.py tests/test_engagement_identity.py tests/test_engagement_allocation.py tests/test_audit_http_credentials.py --junitxml=${TMPDIR}/v410-bridge-review-focused.xml
   covers: [A1, A2, A3]
-- command: python3 scripts/test-engagement-http-process.py --verify-python-report /tmp/v410-bridge-review-focused.xml
+- command: python3 scripts/test-engagement-http-process.py --verify-python-report ${TMPDIR}/v410-bridge-review-focused.xml
   covers: [A3]
 - command: make lint
   covers: [A3]
@@ -60,14 +60,14 @@ verification:
   red: Eight original-target cases failed on cd00a5ab0d593752224e9b173cf4395b3ac00bf1 (fragments, zero-prefixed ports and Unicode query input); sixteen sibling/valid cases already passed.
   focused: All 24 ingress cases and the full affected suites passed (215 tests); tests cover real bridge, HTTPTransport and target sockets, split headers, CONNECT, TLS HTTP/2 and exact valid targets.
   gate: The mandatory Python conformance matrix now includes all new ingress identities.
-  integrated_before_followup: After integrating timer retirement, all 222 affected HTTP/bridge/scanner tests passed without selected skips; both task commands share the final report at /tmp/v410-bridge-review-focused.xml, accepted by the current conformance matrix.
+  integrated_before_followup: After integrating timer retirement, all 222 affected HTTP/bridge/scanner tests passed without selected skips; both task commands share the final report at ${TMPDIR}/v410-bridge-review-focused.xml, accepted by the current conformance matrix.
   lint: make lint passed, including Runtime Ruff/import layers, release graph, gate tests and task/spec checks. check_spec.py and check_tasks.py also passed directly.
   delivery: Local branch codex/sitemap-source-comparison, not merged into main.
 followup:
   finding: Final native-source comparison found its request-line split() accepts repeated whitespace while the initial guard used split(b" "); a zero-prefixed port could bypass source admission through that mismatch.
   decision: Match native whitespace tokenization and its existing h11 blank-line delimiter before validating the original target; add real bridge/owner/socket regressions for repeated SP, TAB and LF/CRLF headers. This is the same source-admission defect and does not change URL grammar.
   red: Both repeated-SP/TAB cases returned 200 on the first fix; all four SP/TAB with LF/CRLF variants failed before the follow-up. All 29 ingress cases now pass, including a valid LF-delimited empty query.
-  focused: The final complete HTTP/bridge/scanner suites passed (227 tests, no selected skips); the expanded mandatory conformance matrix accepted /tmp/v410-bridge-review-focused.xml.
+  focused: The final complete HTTP/bridge/scanner suites passed (227 tests, no selected skips); the expanded mandatory conformance matrix accepted ${TMPDIR}/v410-bridge-review-focused.xml.
   lint: Final make lint, Ruff/import layers, spec/task checks and mandatory Python HTTP conformance validation passed on the follow-up production code.
   full_runtime: >-
     The final make test-runtime failed: 6022 passed, 135 skipped, two failures in

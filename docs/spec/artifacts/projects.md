@@ -131,16 +131,45 @@ flowchart LR
     IN --> RUN["Project Run executes like a standalone Run"]
     RUN -->|"succeeded"| OUT["RunScope(run_id): outputs/#lt;slot#gt;@#lt;exact revision#gt;"]
     OUT -->|"create-only fork, unless publication_mode=audit-managed"| PO["ProjectScope(project_id): outputs/#lt;slot#gt;"]
-    RUN -->|"cancelled or failed"| NP["no publication"]
+    RUN -->|"cancelled or failed"| NP["no automatic output publication"]
 ```
 
-Publication results:
+Automatic publication results:
 
 | Result | Meaning |
 | --- | --- |
 | `published` | The Project output binding was created; the result records the exact source revision and the target revision. |
 | `already_present` | The destination binding already existed. |
 | `failed` | Publication was definitely rejected, for example because the exact source is unavailable or the Project is unavailable or deleting, or transient database failures exhausted its replays (`publication_attempts_exhausted`); the bounded error is recorded once. A transient database failure below that bound records no result (PRJ-R58). |
+
+### Reviewing a shared document
+
+Two Runs can start from the same exact Project revision. Each keeps its
+own output even if automatic publication reports `already_present`.
+A separate Project Run can adopt a reviewed output through
+[SOP-R26–R28](../execution/server-operations.md). The target is the
+original binding of the `current` Project input. The source is a frozen
+output from a successful ordinary Run in that Project.
+
+```mermaid
+flowchart TD
+    B["Shared revision 1"] --> A["Run A output"]
+    B --> C["Run B output"]
+    A -->|"review and apply against 1"| H["Shared revision 2"]
+    C --> R["Rebase B with 1 as the common ancestor"]
+    H -->|"select current revision 2"| R
+    R -->|"overlap"| F["Run-local conflict report only"]
+    R -->|"independent edits"| D["Review rebased output and patch"]
+    D -->|"select the exact rebase output"| P["Apply against revision 2"]
+    P -->|"head still 2"| N["New shared revision"]
+    P -->|"head moved"| S["Conflict, preserve the newer revision"]
+```
+
+Revision numbers here stand for opaque revision IDs. A direct apply of B
+after A would fail its revision check. The conditional write, Run-local
+apply report and receipt commit together. A later Stage failure can suppress
+automatic output publication without reverting that write. See the
+[example requests](../../guides/project-workflows.md#review-and-apply-run-outputs).
 
 ### Queue membership
 
@@ -192,19 +221,25 @@ evaluation Projects, and the evaluation Project remains their owner and
 storage container ([Managed Evals](../evals/managed-evals.md)).
 
 **PRJ-R8.** The public Project collection is owner-isolated and
-supports a `kind` filter. The Projects UI requests `project`; the Evals UI
-requests `evaluation`.
+supports a `kind` filter. The Projects UI requests `project`. Evaluation
+workspace management requests `evaluation`. Execution Project discovery
+requests `kind=project&scope=eval`.
 
-**PRJ-R9.** The Project collection must exclude Managed
-Eval Audit execution Projects by their registered experiment/member
-association, before pagination. Their names and Project kind must not
-determine this exclusion.
+**PRJ-R9.** Before pagination, ordinary Project discovery (default or
+`scope=project`) excludes registered Managed Eval Audit execution Projects
+and regular Projects with exclusively evaluation activity. The activity
+test considers existing Runs, checks and retained Finding observations
+([EVM-R15](../evals/managed-evals.md), [FND-R217](../findings/findings.md)).
+Empty regular Projects stay visible. A regular Project with both kinds of
+activity appears in both scopes. A registered execution Project belongs
+exclusively to `scope=eval`. Names never determine membership. Evaluation
+workspaces retain their separate kind and cannot be requested with
+`scope=eval`.
 
-**PRJ-R10.** Excluded Managed Eval Audit execution Projects remain
-accessible by ID for experiment evidence navigation and ordinary Audit
-execution. Explicit Finding lists in an owned active Project use that same
-ID-based access; owner-wide Finding discovery continues to exclude execution
-Projects.
+**PRJ-R10.** Every owned execution Project remains accessible by ID for
+experiment evidence navigation and ordinary Audit execution. Project lists
+of Runs, checks and Findings retain both kinds of work under their existing
+authorization and lifecycle rules. Discovery scope is an owner-list filter only.
 
 Audits accept only Projects of kind `project`, and Audit start and dispatch
 serialize with the Project deletion fence; [Audits](../audits/audits.md) owns
@@ -341,11 +376,13 @@ before considering a unique MIME match. Incomplete or cyclic pagination
 displays an error with an explicit retry and supplies no partial match
 (FAIL-PRJ-3).
 
-**PRJ-R35.** A unique candidate may be prepopulated as a
+**PRJ-R35.** A unique candidate for one required role may be prepopulated as a
 format-compatible suggestion; it is not a reviewed input.
 
 **PRJ-R36.** Multiple candidates require an explicit user
-choice.
+choice. Opening setup from an exact Project material supplies that choice
+for a single matching required role, or a single optional match when no
+required role matches. Multiple possible roles require assignment (UIJ-R123).
 
 **PRJ-R37.** The Run draft distinguishes three layers:
 
@@ -478,7 +515,10 @@ recorded exact source.
 
 **PRJ-R60.** The UI exposes the publication result and may
 offer an explicit CAS-protected replacement through the ordinary Project
-Artifact publication operation.
+Artifact publication operation. The explicit `document-apply@1` Workflow
+accepts one exact same-Project Run output under
+[SOP-R26–R28](../execution/server-operations.md). Its conditional write
+is independent of the create-only publication of Workflow outputs.
 
 **PRJ-R61.** A successful publication records the cross-scope lineage edge
 `project_output_publish` defined by [ArtifactStore](artifact-store.md)

@@ -284,6 +284,27 @@ WHERE allocation_id = 'allocation-1'`); persistencepostgres.SQLState(err) != per
 	if !errors.Is(err, ErrInvalid) {
 		t.Fatalf("candidate without artifacts error = %v, want invalid", err)
 	}
+	// The store revalidates the bytes at handoff, even if a candidate
+	// passed an earlier check. Keep its references and vary just one byte.
+	size, err := contracts.ResultJSONSize(candidate)
+	if err != nil {
+		t.Fatal(err)
+	}
+	room := stageresult.MaxStageResultBytes - size
+	candidate.Summary += strings.Repeat("\x01", room/6) + strings.Repeat("x", room%6)
+	if err := candidate.Validate(); err != nil {
+		t.Fatalf("exact encoded limit: %v", err)
+	}
+	over := candidate.Clone()
+	over.Summary += "x"
+	err = store.EnterFinalizing(ctx, EnterFinalizingParams{
+		StageExecutionID: execution.StageExecutionID, ResultSchemaVersion: contracts.APIVersion,
+		Candidate: over, FinalizationID: "finalization-too-large", Deadline: time.Now().Add(time.Minute),
+		Reason: Reason{Code: "planner_completed"},
+	})
+	if !errors.Is(err, ErrInvalid) {
+		t.Fatalf("candidate one byte over limit: %v", err)
+	}
 	if running, getErr := store.GetStageExecution(ctx, execution.StageExecutionID); getErr != nil ||
 		running.State != StageRunning || running.CandidateResult != nil {
 		t.Fatalf("StageExecution after a rejected candidate = (%+v, %v)", running, getErr)
@@ -322,6 +343,9 @@ WHERE allocation_id = 'allocation-1'`); persistencepostgres.SQLState(err) != per
 	execution, err = store.GetStageExecution(ctx, execution.StageExecutionID)
 	if err != nil || execution.State != StageSucceeded || execution.CandidateResult == nil || execution.AcceptedResult == nil {
 		t.Fatalf("terminal StageExecution = (%+v, %v)", execution, err)
+	}
+	if execution.AcceptedResult.Summary != candidate.Summary {
+		t.Fatal("published summary changed at the exact encoded limit")
 	}
 	if got, want := *execution.AcceptedResult.Artifacts["copied"].Revision, *candidate.Artifacts["copied"].Revision; got != want {
 		t.Fatalf("accepted artifact revision = %q, want %q", got, want)
@@ -662,6 +686,17 @@ func TestPostgresWorkflowRunMetadataLabelFilteringIsConjunctiveOwnedAndStable(t 
 		t.Fatal(err)
 	}
 
+	for evaluation, want := range map[bool][]string{false: {"run-filter-unrelated"}, true: {newer.RunID, old.RunID}} {
+		rows, err := store.ListRuns(ctx, ListRunsParams{OwnerID: "user-1", Limit: 10, EvalScope: &evaluation})
+		if err != nil || len(rows) != len(want) {
+			t.Fatalf("evaluation=%t: got %d rows, %v", evaluation, len(rows), err)
+		}
+		for i, id := range want {
+			if rows[i].RunID != id {
+				t.Fatalf("evaluation=%t: got %q want %q", evaluation, rows[i].RunID, id)
+			}
+		}
+	}
 	selectors := []RunMetadataLabelSelector{
 		{Key: "purpose", Value: "eval"}, {Key: "eval.id", Value: "eval_filter"},
 	}

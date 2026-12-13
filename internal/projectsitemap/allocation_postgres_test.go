@@ -390,4 +390,8 @@ func TestPostgresSitemapSnapshotMaterializesOnlyNeededAuthorizedExactInputs(t *t
 	if len(optionalSnapshot.Inputs) != 0 || len(optionalSnapshot.Document.Groups) != 1 || optionalSnapshot.Document.Groups[0].Route != "/working-copy-canary" || !slices.ContainsFunc(optionalSnapshot.Document.Gaps, func(gap Gap) bool { return gap.Reason == "source-unavailable" }) {
 		t.Fatal("optional input handling discarded known routes or invented retained bytes")
 	}
+
+	t.Run("published selection keeps its revision and original file scope", func(t *testing.T) {
+		checkSnapshotInputIsolation(t, pool, access, body, published.Ref)
+	})
 }

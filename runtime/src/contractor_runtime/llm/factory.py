@@ -26,8 +26,8 @@ def gateway_model(context: WorkerBuildContext) -> BaseLlm:
     client = build_gateway_client(context)
     client.cost_observer = context.cost_observer or context.state.metrics.llm_cost.observe
     return OpenAICompatibleGatewayLlm(
-        model=policy.model,
-        supports_images=policy.supports_images,
+        model=policy.inference_policy.model,
+        supports_images=policy.inference_policy.supports_images,
         client_handle=client,
     )
 

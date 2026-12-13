@@ -64,15 +64,8 @@ def build_submission(
         _text("standard_refs.version", reference["version"], required=True)
         _identifier("standard_refs.requirement_id", reference["requirement_id"])
     checks = _object_list("proposed_checks", proposed_checks, {"objective", "method"}, MAX_VALUES)
-    for check in checks:
-        try:
-            validate_proposed_check(check)
-        except (UnicodeError, ValueError):
-            raise ToolInputError(
-                "proposed_checks requires a nonblank UTF-8 objective of at most 64 KiB without "
-                "NUL and a method identifier of at most 160 ASCII letters, digits, '.', '_', "
-                "':' or '-'; start the method with a letter or digit"
-            ) from None
+    for index, check in enumerate(checks):
+        validate_proposed_check(check, field=f"proposed_checks[{index}]")
     submission_digest = hashlib.sha256(
         b"contractor.finding.submission.v1\0"
         + invocation_id.encode("utf-8")

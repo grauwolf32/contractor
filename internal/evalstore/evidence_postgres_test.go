@@ -3,6 +3,8 @@ package evalstore
 import (
 	"context"
 	"encoding/json"
+	"github.com/grauwolf32/contractor/internal/persistence/explaintest"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -174,5 +176,37 @@ func TestSharedPostgresEvalBindsOnlyTheAuditItsMemberCreated(t *testing.T) {
 	if err != nil || submission.State != "accepted" || submission.ExecutionID == nil ||
 		*submission.ExecutionID != "audit-member" {
 		t.Fatalf("bound submission = (%+v, %v)", submission, err)
+	}
+
+	store := NewPostgresStore(pool, artifactpgtest.NewStorage())
+	const auditID = "audit-member"
+	if _, err := pool.Exec(ctx, `INSERT INTO audit_executions(lane_class,execution_id,audit_id,workflow_role,submission_key,request_digest,state,terminal_outcome,terminal_observed_at)
+ VALUES('model','rejected',$1,'observe','rejected',$2,'collected','submission-failed',clock_timestamp())`, auditID, evaldomain.Digest([]byte("reject"))); err != nil {
+		t.Fatal(err)
+	}
+	full, err := store.Inventory(ctx, scope.OwnerID, e.ID, m.MemberID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	page, err := store.InventoryPage(ctx, scope.OwnerID, e.ID, m.MemberID, "", 50, nil)
+	if err != nil || len(page.Items) != 2 || !reflect.DeepEqual(full.Entries, page.Items) || page.Items[0].ProjectID == nil || *page.Items[0].ProjectID != "audit-workspace" || page.Items[1].State != "not_submitted" || len(page.Gaps) != 1 {
+		t.Fatalf("inventory %+v / %+v: %v", full, page, err)
+	}
+	seedDeletedExecutions(t, ctx, pool, auditID, evaldomain.Digest([]byte("row")), inventoryScaleExecutions, "a")
+	if _, err := pool.Exec(ctx, "ANALYZE audit_executions"); err != nil {
+		t.Fatal(err)
+	}
+	for _, mode := range explaintest.Modes {
+		plan, err := explaintest.ExplainPrepared(ctx, pool, mode, inventoryPageMemberSQL, scope.OwnerID, e.ID, m.MemberID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if read := plan.Reads.Of("audit_executions"); read > 4 {
+			t.Fatalf("%s: examined %d executions for two flags: %s", mode, read, plan.Plan)
+		}
+	}
+	page, err = store.InventoryPage(ctx, scope.OwnerID, e.ID, m.MemberID, "0", 50, nil)
+	if err != nil || !page.HasMore || len(page.Gaps) != 2 || page.Complete {
+		t.Fatalf("missing deletion gap %+v: %v", page, err)
 	}
 }

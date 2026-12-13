@@ -63,11 +63,14 @@ type InMemoryRegistry struct {
 	modelStageHold             time.Duration
 	principalDeletions         map[string]struct{}
 	pendingLosses              []AllocationLoss
-	operationsGeneration       string
-	operationsRevision         uint64
-	operationsHistory          operationsChanges
-	operationsWatchers         map[uint64]chan struct{}
-	nextOperationsWatcher      uint64
+	// Ordered keys are valid until membership changes. Heartbeats update
+	// values in place and never require a new key sort.
+	agentKeys, allocationKeys []string
+	operationsGeneration      string
+	operationsRevision        uint64
+	operationsHistory         operationsChanges
+	operationsWatchers        map[uint64]chan struct{}
+	nextOperationsWatcher     uint64
 }
 
 // agentEntry owns process liveness and bounded allocation membership. Per-allocation
@@ -92,7 +95,7 @@ type agentEntry struct {
 	principalClaimDeadline  time.Duration
 	leaseExpired            bool
 	superseded              bool
-	blockedByInstanceID     *string
+	predecessors            map[string]struct{}
 	issuedAcks              map[uint64]struct{}
 	heartbeatResponses      map[uint64]control.HeartbeatResponse
 	heartbeatOrder          []uint64
@@ -186,7 +189,7 @@ func (entry *agentEntry) authoritativeIDs() []string {
 }
 
 func (entry *agentEntry) availableSlots() int {
-	if entry.leaseExpired || entry.superseded || entry.principalMissing || entry.blockedByInstanceID != nil ||
+	if entry.confirmedLeaseDeadline == 0 || entry.leaseExpired || entry.superseded || entry.principalMissing || entry.predecessors != nil ||
 		entry.registration.ObservedState == control.AgentFenced || entry.registration.ObservedState == control.AgentDraining {
 		return 0
 	}

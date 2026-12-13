@@ -1,0 +1,112 @@
+schema_version: '1.0'
+id: V540-005
+title: Preserve Gateway cost estimates with floating-point serialization tails
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: defect
+introduced_by: V458-001
+priority: P1
+status: completed
+implementation_commit: f46d4d2c770b4e7dcf87b23cf20c2ec4ddc70f99
+depends_on: []
+languages: [python, go, json, markdown]
+goal: A priced local-model response remains a Gateway estimate in Run totals even when LiteLLM serializes a binary floating-point tail beyond the canonical USD scale.
+context:
+  authority: >-
+    User 2026-12-09 requested and explicitly selected a synthetic Qwen4 tariff of
+    USD 0.10 input / 0.30 output per million tokens. That operational change is
+    active on the existing local and cloud gateways. The normalization change
+    below was proposed separately; user 2026-12-09 explicitly requested fixing
+    it and merging it into main.
+  specification: docs/spec/platform/observability.md#usage-attribution
+  severity: medium
+  verification: >-
+    2026-12-09: the regression fails on the unchanged Runtime with 4 priced calls
+    instead of 7. make test-runtime passed 7278 tests with 151 declared Linux,
+    opt-in integration and live-Gateway skips, not passing coverage. Full
+    runservice/telemetry/reporting suites passed against the owned disposable
+    PostgreSQL database (467 passed test/subtest records; one opt-in OTLP
+    collector test skipped). make test-wire-cross-language passed with 449
+    fixtures, 506 Go and 328 Python shared tests; its one optional disk-heavy
+    skip is not passing coverage. make lint passed. The owned test database
+    contractor_test_v540_005_20261209 was explicitly dropped after all checks.
+  live_verification: >-
+    Existing-demo Run run_fa6295a075d33051c8a28a200301f3a5 succeeded and released
+    on v540-qwen-compaction@1 with seven observed/priced calls, zero unknown
+    reports, estimated provenance and complete coverage: USD 0.0015448 total,
+    five main calls USD 0.0012687, one compaction USD 0.0002046 and one
+    finalization USD 0.0000715. All seven successful trace spans use the inherited
+    Qwen4 Worker alias; the compaction matches its native token diagnostics.
+    Debug export flushed without dropped spans. The old partial Run remains
+    unchanged. Evidence: .local/lmstudio-qwen/pricing-fix/live-verification.json
+    on the demo host. Four existing Runtime processes now load immutable commit
+    f46d4d2c770b4e7dcf87b23cf20c2ec4ddc70f99; model selection, placement and
+    slot capacities were preserved, queue admission restored, and Server/UI and
+    database schema were not changed.
+  finding: >-
+    runtime/src/contractor_runtime/llm/cost.py:40 rejects Decimal exponents below
+    -18. A real priced Qwen4 response with 27 input and 16 output tokens returned
+    x-litellm-response-cost 7.499999999999999e-06 on both gateways; normalize_usd
+    rejects it although the configured tariff gives USD 0.0000075. Demo Run
+    run_fb5476533509b2da250d9263baab63ce succeeded with 7 model calls but retained
+    4 priced calls / USD 0.0006752 / estimated / partial. Its seven traced token
+    pairs were (1028,204), (1285,195), (1533,176), (907,357), (1569,204),
+    (1827,94), (205,129). Applying Python p*1e-7+c*3e-7 reproduces exactly the
+    four accepted sums and the retained total. Rejected estimates include the
+    successful compaction (907,357), serialized as 0.00019779999999999998.
+    Exact arithmetic at the chosen tariff totals USD 0.0012431 across all seven
+    calls; this derived figure was NOT written into historical Run data.
+  evidence: >-
+    Operator-private evidence on the demo host is under
+    .local/lmstudio-qwen/pricing/: gateway-verification.json,
+    native-run-current.json, native-runtime-diagnostics.json and
+    precision-reproduction.json. The reproduction above is self-contained and
+    must become test fixtures; tests must not depend on these private files.
+  siblings: >-
+    response_cost handles Gateway headers, forwarded provider headers and
+    OpenRouter usage.cost; CostCollector uses the same normalizer for sums.
+    All Runtime Worker and Planner phases share this transport owner. Inspect
+    and cover all of these paths. Go reporting, Python contracts and JSON Schema
+    currently validate canonical stored values and must stay strict; they must
+    not become lenient external-provider readers. Public cost aggregation and UI
+    correctly report partial coverage for the currently rejected observations.
+  decision: >-
+    Quantize only observed Gateway estimates at the existing Runtime adapter
+    boundary to 18 decimal places with Decimal ROUND_HALF_EVEN. Values below
+    1e-18 USD remain unpriced, as do malformed amounts and values that overflow
+    before or after rounding. Provider observations, accumulated sums and all
+    report validators remain exact and strict. This resolves the proposed
+    normalization follow-up without changing schemas or deriving money from
+    tokens. Upstream formatting would require maintaining a gateway change and
+    does not protect other compatible gateways. Reopen this choice if estimates
+    need a finer representable scale or provider-reported money needs adaptation.
+
+scope:
+  in:
+    - Specify the chosen external Gateway estimate normalization boundary in OBS-R121 and its failure outcomes.
+    - Fix the common Runtime observation path and add adversarial shared normalization/observation fixtures without relaxing report validators.
+    - Verify the real HTTP transport, all model phases and the existing durable PostgreSQL cost projection.
+    - Repeat a bounded Qwen4 workflow on the existing demo with debug traces and the configured model unchanged.
+  out:
+    - New price editors, tariff fallback calculations, gateway forks, storage, schema migrations or model changes.
+    - Retrospective cost reconstruction, inference retries for accounting, or changes to budgets and deadlines.
+acceptance_criteria:
+  - id: A1
+    text: Given observed Gateway headers from this reproduction, ordinary transport collection retains every representable estimate once with Gateway provenance; the old code fails the regression.
+  - id: A2
+    text: Main, compaction, finalization and summarization share the chosen rule; malformed/conflicting provider metadata, bounds, tiny positive amounts, zero, retries and cancellation keep their documented outcomes. Wire readers remain strict.
+  - id: A3
+    text: Real PostgreSQL report ingestion and Run cost reads preserve canonical amounts, phase attribution and complete coverage without a second ledger or changed historical data.
+  - id: A4
+    text: A bounded real Qwen4 workflow succeeds on the demo, reports all observed priced calls including a compaction, and shows estimated complete coverage; retain native evidence without using token-derived totals as observations.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2]
+  - command: make test-wire-cross-language
+    covers: [A1, A2]
+  - command: CONTRACTOR_TEST_DATABASE_URL=<disposable-db> go test -count=1 ./internal/runservice ./internal/telemetry ./internal/contracts/reporting
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+  - command: Run the bounded v540-qwen-compaction@1 workflow on the existing demo and retain native cost, diagnostics and trace evidence.
+    covers: [A4]

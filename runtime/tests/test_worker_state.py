@@ -77,6 +77,30 @@ def assert_complete_state(state: dict[str, object]) -> None:
     }
 
 
+def test_session_failure_only_corrects_the_matching_success_once() -> None:
+    async def scenario() -> None:
+        state = WorkerStateStore()
+        metrics = empty_invocation_metrics()
+        await state.begin_invocation(invocation_id="current", subtask_id="0", metrics=metrics)
+        state.metrics.record_outcome("succeeded")
+        original = await state.complete_invocation(
+            invocation_id="current", phase="succeeded", metrics=metrics
+        )
+        with pytest.raises(WorkerStateError, match="Stale"):
+            await state.correct_completed_success("previous", "failed")
+        assert await state.snapshot() == original
+        assert state.metrics.final_outcome == "succeeded"
+        corrected = await state.correct_completed_success("current", "failed")
+        assert original["lastCompletedInvocation"]["phase"] == "succeeded"
+        assert corrected["lastCompletedInvocation"]["phase"] == "failed"
+        with pytest.raises(WorkerStateError, match="Stale"):
+            await state.correct_completed_success("current", "failed")
+        assert await state.snapshot() == corrected
+        assert state.metrics.counters["outcomes.failed"] == 1
+
+    asyncio.run(scenario())
+
+
 def test_state_tracks_sequential_invocations_with_immutable_snapshots() -> None:
     async def scenario() -> None:
         allocation_metrics = MetricsState()
@@ -398,6 +422,45 @@ def count_record_serializations(monkeypatch: pytest.MonkeyPatch) -> Counter[str]
     return counts
 
 
+def test_full_metric_history_is_detached_only_for_consumers_off_loop(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        state = WorkerStateStore()
+        for index in range(MAX_METRIC_TOOL_CALLS):
+            state.metrics.record_tool_call("read_file", arguments={}, error=None, duration_ms=index)
+        metrics = empty_invocation_metrics()
+        await state.begin_invocation(invocation_id="sample", subtask_id="0", metrics=metrics)
+        loop_thread = threading.get_ident()
+        copied = Counter()
+        original = state_module._copy_state
+
+        def count(value):
+            if isinstance(value, dict) and "callId" in value:
+                copied["loop" if threading.get_ident() == loop_thread else "thread"] += 1
+            return original(value)
+
+        monkeypatch.setattr(state_module, "_copy_state", count)
+        snapshot = await state.publish_invocation_metrics(invocation_id="sample", metrics=metrics)
+        assert copied == {"thread": MAX_METRIC_TOOL_CALLS}
+        assert snapshot is not None
+        copied.clear()
+        assert (
+            await state.publish_invocation_metrics(
+                invocation_id="sample", metrics=metrics, return_snapshot=False
+            )
+            is None
+        )
+        assert not copied
+        await state.agent_state_snapshot()
+        assert not copied
+        current = await state.snapshot()
+        assert current["stateRevision"] == snapshot["stateRevision"] + 1
+        assert copied == {"thread": MAX_METRIC_TOOL_CALLS}
+
+    asyncio.run(scenario())
+
+
 def test_state_publication_serializes_each_retained_record_once(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -526,7 +589,9 @@ def test_returned_snapshots_never_alias_the_store_or_shared_projections() -> Non
     asyncio.run(scenario())
 
 
-def test_overflow_admission_keeps_the_oldest_prefix_of_unchanged_projections() -> None:
+def test_overflow_admission_keeps_the_oldest_prefix_of_unchanged_projections(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     async def scenario() -> None:
         metrics = MetricsState()
         for index in range(MAX_METRIC_TOOL_CALLS):
@@ -538,7 +603,18 @@ def test_overflow_admission_keeps_the_oldest_prefix_of_unchanged_projections() -
             )
         projection = copy.deepcopy(metrics.snapshot())
         state = WorkerStateStore(metrics)
+        measured: list[int] = []
+        original = state_module.json_byte_size
+
+        def measure(value: object) -> int:
+            size = original(value)
+            measured.append(size)
+            return size
+
+        monkeypatch.setattr(state_module, "json_byte_size", measure)
         snapshot = await state.sync_metrics()
+        assert len(measured) == 1 and measured[0] < 1024
+        monkeypatch.setattr(state_module, "json_byte_size", original)
 
         admitted = snapshot["metrics"]["toolCalls"]
         assert snapshot["metrics"]["errors"] == projection["errors"]
@@ -554,6 +630,25 @@ def test_overflow_admission_keeps_the_oldest_prefix_of_unchanged_projections() -
         assert await state.snapshot() == snapshot
 
     asyncio.run(scenario())
+
+
+def test_metric_sizes_match_escaped_utf8_and_eviction() -> None:
+    metrics = MetricsState()
+    for i in range(MAX_METRIC_TOOL_CALLS + 2):
+        metrics.record_tool_call(
+            "probe",
+            arguments={"text": 'Ж界😀\n"\\' + str(i)},
+            error=RuntimeError("test") if i % 3 == 0 else None,
+        )
+    snapshot, sizes = metrics.state_snapshot()
+    empty = {**snapshot, "toolCalls": [], "errors": []}
+    assert (
+        state_module.json_byte_size(snapshot) == state_module.json_byte_size(empty) + sizes.total()
+    )
+    for prefix in (sizes.errors, sizes.calls):
+        size = sum(prefix[:2]) + 1
+        assert state_module._fitting_prefix(prefix, size) == (2, 0)
+        assert state_module._fitting_prefix(prefix, size - 1)[0] == 1
 
 
 def large_workspace_observation() -> dict[str, Any]:
@@ -589,14 +684,16 @@ def test_conflicting_revision_retries_admission_from_the_validated_observation(
         release = threading.Event()
         entered: list[dict[str, Any] | None] = []
 
-        def held_admission(candidate: dict[str, Any]) -> dict[str, Any]:
+        def held_admission(
+            candidate: dict[str, Any], sizes: state_module.MetricDetailSizes
+        ) -> dict[str, Any]:
             current = candidate["currentInvocation"]
             entered.append(copy.deepcopy(current["workspace"]) if current is not None else None)
             if len(entered) == 1:
                 loop.call_soon_threadsafe(held.set)
                 if not release.wait(timeout=60):
                     raise RuntimeError("held admission was never released")
-            return admit(candidate)
+            return admit(candidate, sizes)
 
         monkeypatch.setattr(state_module, "_fit_snapshot", held_admission)
         begin = asyncio.create_task(

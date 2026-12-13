@@ -26,7 +26,7 @@ describe("Experiments list", () => {
       within(list).getByRole("heading", { level: 1, name: "Experiments" }),
     ).toBeVisible();
     expect(
-      within(preview()).getByText("Choose an experiment"),
+      screen.getByRole("link", { name: "Leaderboard" }),
     ).toBeInTheDocument();
 
     const row = await within(list).findByRole("link", {
@@ -46,7 +46,15 @@ describe("Experiments list", () => {
         "?projectId=evaluation-1&experiment=experiment-1",
       ),
     );
-    expect(row).toHaveAttribute("aria-current", "true");
+    const cost = await within(preview()).findByRole("region", {
+      name: "Experiment LLM cost",
+    });
+    expect(
+      await within(cost).findByText("No executions started"),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: "Trace instructions" }),
+    ).toHaveAttribute("aria-current", "true");
 
     const detail = preview();
     expect(
@@ -84,6 +92,7 @@ describe("Experiments list", () => {
     ).toEqual([
       "/evals/experiments/experiment-1/overview",
       "/evals/experiments/experiment-1/comparison",
+      "/evals/experiments/experiment-1/efficiency",
       "/evals/experiments/experiment-1/attempts",
       "/evals/experiments/experiment-1/setup",
     ]);
@@ -122,6 +131,10 @@ describe("Experiments list", () => {
     const first = await screen.findByRole("link", {
       name: "Trace instructions",
     });
+    expect(screen.getByRole("link", { name: "Findings" })).toHaveAttribute(
+      "href",
+      "/evals/findings",
+    );
     expect(first.closest("[aria-keyshortcuts]")).toHaveAttribute(
       "aria-keyshortcuts",
       "J K ArrowDown ArrowUp Enter",
@@ -138,6 +151,11 @@ describe("Experiments list", () => {
       expect(router.state.location.pathname).toBe(
         "/evals/experiments/experiment-1/overview",
       ),
+    );
+    await screen.findByRole("link", { name: "Manage workspace" });
+    expect(screen.getByRole("link", { name: "Findings" })).toHaveAttribute(
+      "href",
+      "/evals/findings?evalId=experiment-1&managedOnly=true",
     );
   });
 

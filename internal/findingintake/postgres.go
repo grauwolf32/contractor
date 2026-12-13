@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"slices"
-	"strconv"
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
@@ -20,6 +19,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	"github.com/grauwolf32/contractor/internal/observations"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/jackc/pgx/v5"
 )
@@ -604,24 +604,20 @@ SELECT proposal_ref, evidence, created_at
 			if err != nil {
 				return AuditHold{}, false, err
 			}
-			result.Evidence = make([]ExactArtifact, 0, len(evidence))
-			for index, source := range evidence {
+			verifiedSources := make([]ExactArtifact, 0, len(evidence))
+			for _, source := range evidence {
 				verified, err := exactArtifactFromRun(ctx, artifactService, request.RunID, source.Ref)
 				if err != nil {
 					return AuditHold{}, false, classifyProposalData(err)
 				}
-				if verified.Digest != source.Digest || verified.MediaType != source.MediaType ||
-					verified.SizeBytes != source.SizeBytes {
+				if verified.Digest != source.Digest || verified.MediaType != source.MediaType || verified.SizeBytes != source.SizeBytes {
 					return AuditHold{}, false, classifyProposalData(blob.ErrIntegrity)
 				}
-				retained, err := retainFindingArtifact(
-					ctx, artifactService, request.RunID, projectID, namespace,
-					deterministicID("finding-evidence", receiptID, strconv.Itoa(index+1)), verified,
-				)
-				if err != nil {
-					return AuditHold{}, false, err
-				}
-				result.Evidence = append(result.Evidence, retained)
+				verifiedSources = append(verifiedSources, verified)
+			}
+			result.Evidence, err = retainProjectObservations(ctx, artifactService, request.RunID, projectID, verifiedSources)
+			if err != nil {
+				return AuditHold{}, false, err
 			}
 			projectProposalJSON, _ = json.Marshal(result.Proposal)
 			projectEvidenceJSON, _ = json.Marshal(result.Evidence)
@@ -749,6 +745,18 @@ func exactArtifactFromRun(
 		Ref: metadata.Ref, Digest: metadata.Digest, MediaType: metadata.MediaType,
 		SizeBytes: metadata.Size,
 	}, nil
+}
+
+func retainProjectObservations(ctx context.Context, service *artifacts.Service, runID, projectID string, selected []ExactArtifact) ([]ExactArtifact, error) {
+	project, err := artifacts.ProjectScope(projectID)
+	if err != nil {
+		return nil, err
+	}
+	saved, _, err := observations.Retain(ctx, service, runID, project, selected)
+	if errors.Is(err, observations.ErrDuplicate) {
+		return nil, fmt.Errorf("%w: duplicate evidence source", ErrInvalid)
+	}
+	return saved, err
 }
 
 // retainFindingArtifact retains the exact revision source of runID as the

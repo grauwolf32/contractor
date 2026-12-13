@@ -2,7 +2,7 @@ import { ContextLink } from "../../app/context-navigation";
 import { DetailPane, EmptyState } from "../../ui";
 import { CheckDetail } from "./detail-check";
 import { IssueDetail, ReportDetail } from "./detail-decisions";
-import { Overview, type DetailContext } from "./detail-parts";
+import { type DetailContext } from "./detail-parts";
 import { RunDetail } from "./detail-run";
 import type { InboxRef, InboxRow } from "./model";
 import { issuePath, reportPath, runPath } from "./present";
@@ -66,14 +66,13 @@ export function InboxDetail({
   loading,
   context,
 }: {
-  selected: InboxRef | undefined;
+  selected: InboxRef;
   /** The selected item's first row in the list, when it is listed. */
   row: InboxRow | undefined;
   /** The lists that could hold the selected item are still loading. */
   loading: boolean;
   context: DetailContext;
 }) {
-  if (selected === undefined) return <Overview context={context} />;
   if (selected.kind === "report") {
     const check =
       row?.type === "report"

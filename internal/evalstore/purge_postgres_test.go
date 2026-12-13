@@ -374,7 +374,7 @@ VALUES ($1, $2, 'run', $3, 'failed', false)`, e.ID, admitted.MemberID, id+"-dele
 	}
 	comparison := evaldomain.Comparison{Baseline: "a", Candidate: "b", Gates: evaldomain.Gates{MinCandidateEndToEndPass: 1}}
 	mustTx(t, pool, func(s *Store) error {
-		_, err := s.PublishView(ctx, scope, e.ID, claim, comparison, true)
+		_, err := publishTestView(ctx, s, scope, e.ID, claim, comparison, true)
 		return err
 	})
 	releaseClaim(t, pool, claim)

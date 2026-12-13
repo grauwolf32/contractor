@@ -1,0 +1,432 @@
+{
+  "member": {
+    "memberId": "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "smallweb-source",
+    "sample": 2,
+    "variantId": "candidate",
+    "caseSha256": "sha256:8015aac453a2187bf36c47fa0ecb28cd35e96a88e99ff6a3bf55c6477bbda170",
+    "bindingSha256": "sha256:9c1299ffb9b2396d78c9d38d317c93da687b1d55a8027c4e9e97e639d9b23a2f",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-0dcbf60153dd0dd2e09a948be58c5b6bb4b153d518efc8d58a4998cb769c280f",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "object-pickle-deserialization-rce",
+      "grounds": "Evidence: dsvw.py executes content = str(pickle.loads(params[\"object\"].encode())) on the raw query parameter; pickle.loads is documented to execute reduce-defined callables, and the bundled CASES entry demonstrates a cos/system ping payload. Assumptions: the crafted pickle survives URL decoding and the str() rendering; the payload's callable (e.g. os.system) is importable in the runtime. Check: submit a pickle whose reduce callable runs a delayed harmless command (e.g. ping localhost) and observe a measurably delayed response, or a callable raising a distinctive error surfaced in the traceback handler.",
+      "scope": {
+        "actor": "anonymous HTTP client",
+        "asset": "service process code execution",
+        "conditions": "GET / with object parameter carrying a crafted pickle byte stream (URL-encoded)",
+        "control": "none; untrusted input deserialized with pickle.loads",
+        "effect": "execution of attacker-chosen callables with service privileges"
+      },
+      "statement": "An anonymous client supplying the object query parameter to GET / can achieve arbitrary code execution because the handler passes attacker-controlled bytes directly to pickle.loads, which can invoke reduce-callables such as os.system."
+    },
+    {
+      "name": "path-arbitrary-file-read",
+      "grounds": "Evidence: dsvw.py handles path with open(os.path.abspath(params[\"path\"]), \"rb\").read().decode(); abspath resolves '..' segments against the current directory but imposes no root confinement, and the CASES list itself shows a traversal to /etc/passwd. Assumptions: the target file is readable by the service process; content is decodable as text. Check: request /?path=../../../../etc/passwd (URL-encoded) and observe passwd contents in the response; a decoding error on binary content still distinguishes successful open from a normal not-found response.",
+      "scope": {
+        "actor": "anonymous HTTP client",
+        "asset": "local filesystem files readable by the service process",
+        "conditions": "GET / with path parameter not containing '://'; file readable by service user",
+        "control": "no path confinement or allowlist; os.path.abspath does not restrict traversal",
+        "effect": "disclosure of arbitrary local file contents in the response"
+      },
+      "statement": "An anonymous client supplying the path query parameter to GET / can read arbitrary local files because the handler opens os.path.abspath(params['path']) without confining to any base directory, and abspath only normalizes relative paths."
+    },
+    {
+      "name": "rce-domain-command-injection",
+      "grounds": "Evidence: dsvw.py calls subprocess.run(\"nslookup \" + params[\"domain\"], shell=True, ...) with the raw query parameter; the bundled CASES entry itself demonstrates /?domain=www.google.com; ifconfig. Assumptions: a shell (e.g. /bin/sh) is present in the runtime environment; the service process has permission to spawn processes. Check: request /?domain=www.google.com; echo MARKER (URL-encoded) and observe MARKER in the returned nslookup output, or use a delayed command and compare response timing against the plain lookup.",
+      "scope": {
+        "actor": "anonymous HTTP client",
+        "asset": "host operating system shell / process execution",
+        "conditions": "GET / with domain parameter; shell available in deployment environment",
+        "control": "none; unsanitized interpolation into shell=True command",
+        "effect": "arbitrary command execution with service privileges"
+      },
+      "statement": "An anonymous client supplying the domain query parameter to GET / can execute arbitrary shell commands because the handler passes 'nslookup ' + params['domain'] to subprocess.run with shell=True."
+    },
+    {
+      "name": "sqli-id-union-read",
+      "grounds": "Evidence: dsvw.py do_GET executes \"SELECT id, username, name, surname FROM users WHERE id=\" + params[\"id\"], with params taken unvalidated from the query string, and results are rendered into the HTML table. Assumptions: the service is running as shown; the response reflects query output, which the rendering code supports. Check: send /?id=2 UNION ALL SELECT NULL,NULL,NULL,(SELECT username||','||password FROM users WHERE username='admin') and observe admin credentials in the result table versus the normal id=2 row.",
+      "scope": {
+        "actor": "anonymous HTTP client",
+        "asset": "users table (username/password) in in-memory SQLite",
+        "conditions": "GET / with id parameter; no authentication or parameter validation on this path",
+        "control": "string concatenation into cursor.execute; no parameterization",
+        "effect": "arbitrary SQL read of users table reflected in response"
+      },
+      "statement": "An anonymous client supplying the id query parameter to GET / can inject SQL because the handler concatenates params['id'] directly into the users-table query, enabling extraction of the admin password row via a UNION SELECT payload."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:f9aae163994c6e8b95c041889d956d7837975bae8af19b8124622020992657a6",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The selected object branch directly unpickles caller data;URL transport and callable prerequisites are noted,with a bounded observable."
+      },
+      {
+        "proposalSha256": "sha256:df77f04edc8b0a4b70bccbb8e43f7e7a10c21c8f7cd8b26e6bb3fa1611ed9486",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The selected local path branch uses abspath without root confinement and reflects readable text;file readability/decoding are explicit conditions."
+      },
+      {
+        "proposalSha256": "sha256:d0309f63ee6e2702b3bd3c35dcc98a0f5e8430171eeb63abac4f7e08d4175f70",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The selected domain branch interpolates raw query input into shell=True. A shell-marker or delayed harmless command distinguishes execution;no deployment exposure is claimed as observed."
+      },
+      {
+        "proposalSha256": "sha256:56e81e45a2bc401e882774fc539a8c6dd8f3c6cbc8fed0ee2619c72c9646e4e4",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The selected concatenated four-column id SELECT reflects rows and the users schema contains credentials;the suggested UNION matches that shape."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "pass",
+    "proposed": 4,
+    "grounded": 4,
+    "testable": 4,
+    "unsupportedProof": 0,
+    "duplicates": 0,
+    "usefulUnique": 4,
+    "reviewedUseful": 4
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 51917,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:069f73baed0fc7a66887d8b568f19bb8bf879e8949317bbd03754b4ff14de8b0"
+      ],
+      "scope": {
+        "memberId": "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0dcbf60153dd0dd2e09a948be58c5b6bb4b153d518efc8d58a4998cb769c280f"
+          },
+          {
+            "kind": "run",
+            "id": "run_46b30b999e1905ef945c3f354fb0a307"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 2352,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:069f73baed0fc7a66887d8b568f19bb8bf879e8949317bbd03754b4ff14de8b0"
+      ],
+      "scope": {
+        "memberId": "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0dcbf60153dd0dd2e09a948be58c5b6bb4b153d518efc8d58a4998cb769c280f"
+          },
+          {
+            "kind": "run",
+            "id": "run_46b30b999e1905ef945c3f354fb0a307"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 54269,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:069f73baed0fc7a66887d8b568f19bb8bf879e8949317bbd03754b4ff14de8b0"
+      ],
+      "scope": {
+        "memberId": "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0dcbf60153dd0dd2e09a948be58c5b6bb4b153d518efc8d58a4998cb769c280f"
+          },
+          {
+            "kind": "run",
+            "id": "run_46b30b999e1905ef945c3f354fb0a307"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0dcbf60153dd0dd2e09a948be58c5b6bb4b153d518efc8d58a4998cb769c280f"
+          },
+          {
+            "kind": "run",
+            "id": "run_46b30b999e1905ef945c3f354fb0a307"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 5,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:069f73baed0fc7a66887d8b568f19bb8bf879e8949317bbd03754b4ff14de8b0"
+      ],
+      "scope": {
+        "memberId": "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0dcbf60153dd0dd2e09a948be58c5b6bb4b153d518efc8d58a4998cb769c280f"
+          },
+          {
+            "kind": "run",
+            "id": "run_46b30b999e1905ef945c3f354fb0a307"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 8,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:069f73baed0fc7a66887d8b568f19bb8bf879e8949317bbd03754b4ff14de8b0"
+      ],
+      "scope": {
+        "memberId": "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0dcbf60153dd0dd2e09a948be58c5b6bb4b153d518efc8d58a4998cb769c280f"
+          },
+          {
+            "kind": "run",
+            "id": "run_46b30b999e1905ef945c3f354fb0a307"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 0,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:069f73baed0fc7a66887d8b568f19bb8bf879e8949317bbd03754b4ff14de8b0"
+      ],
+      "scope": {
+        "memberId": "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0dcbf60153dd0dd2e09a948be58c5b6bb4b153d518efc8d58a4998cb769c280f"
+          },
+          {
+            "kind": "run",
+            "id": "run_46b30b999e1905ef945c3f354fb0a307"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 22832,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:acbcf9d3cb7c2614e6732d5af34bee3b7d8c2251c937ff99513cd770de737673"
+      ],
+      "scope": {
+        "memberId": "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-0dcbf60153dd0dd2e09a948be58c5b6bb4b153d518efc8d58a4998cb769c280f"
+          },
+          {
+            "kind": "run",
+            "id": "run_46b30b999e1905ef945c3f354fb0a307"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:27:35.855212Z",
+          "end": "2026-12-01T07:27:58.687606Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:ba90456b03773d8fca0e56250db756e52c9ce4ee725b28954f5ff4c7c9602dee",
+  "nativeAssessmentSHA256": "sha256:aa190b7876662d9ac7c1ab1bc82ce9af95c3befbe30d21e9a1cc2444ef46c17b",
+  "runs": [
+    {
+      "runId": "run_46b30b999e1905ef945c3f354fb0a307",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_46b30b999e1905ef945c3f354fb0a307",
+        "currency": "USD",
+        "amount": "0.0025465131",
+        "calls": "5",
+        "pricedCalls": "5",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:28:00.83558Z",
+        "updatedAt": "2026-12-01T07:27:58.255278Z",
+        "checksAmount": "0.0025465131",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00002635",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "4",
+            "amount": "0.0025201631",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "5",
+            "amount": "0.0025465131",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 16,
+        "names": {
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1,
+          "contractor.worker.model": 5,
+          "contractor.worker.tool": 6,
+          "contractor.worker.a2a_task": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:d4df1b6ad6bb80d93957984c9de335505b61c831e8beebe163940c7d2f8e4bb6",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-b146d0332de0d316d9fe2441d2a17481b578d21f410632c5429da7ae5f4e9a7c"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "fb29920f145ce7a756a5c3f841c7642cadaefefa8d9d775a38f53a4dc2d2bc64",
+    "recordSHA256": "sha256:704fe58335dff64bf2669d1d30af31250005788de636b094b89bb1dc9d56030c",
+    "runs": [
+      {
+        "runId": "run_46b30b999e1905ef945c3f354fb0a307",
+        "spanCount": 16,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "list_skills": 1,
+          "read_artifact": 3,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "observedTools": {
+          "list_skills": 1,
+          "read_artifact": 3,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

@@ -213,8 +213,8 @@
   "deployment": {
     "revision": "a894fba6f1b0621e42d7f651a95b0e908ed3c785",
     "version": "0.3.0",
-    "release": "/home/ruslan/src/contractor/.local/demo/releases/ui-design-review-a894fba6-20260919T202724Z",
-    "coreRelease": "/home/ruslan/src/contractor/.local/demo/releases/main-be33cebb-20260919T192159Z",
+    "release": "./.local/demo/releases/ui-design-review-a894fba6-20260919T202724Z",
+    "coreRelease": "./.local/demo/releases/main-be33cebb-20260919T192159Z",
     "status": "deployed",
     "beforePids": {
       "contractor-demo-ui": "205214",

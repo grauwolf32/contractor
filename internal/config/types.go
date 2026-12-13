@@ -220,16 +220,21 @@ type contextManagementSource struct {
 }
 
 type stageContextSource struct {
+	Documents []resolved.WorkspaceDocument      `yaml:"documents,omitempty"`
 	Artifacts *map[string]contextArtifactSource `yaml:"artifacts"`
 	Workspace *workspaceContextSource           `yaml:"workspace,omitempty"`
 }
 
 type workspaceContextSource struct {
-	Mode    string               `yaml:"mode"`
-	Sources []workspaceSource    `yaml:"sources"`
-	State   *workspaceStateInput `yaml:"state,omitempty"`
-	Export  *workspaceExport     `yaml:"export,omitempty"`
+	Sets    []workspaceSource     `yaml:"sets,omitempty"`
+	Files   []workspaceFileSource `yaml:"files,omitempty"`
+	Mode    string                `yaml:"mode"`
+	Sources []workspaceSource     `yaml:"sources"`
+	State   *workspaceStateInput  `yaml:"state,omitempty"`
+	Export  *workspaceExport      `yaml:"export,omitempty"`
 }
+
+type workspaceFileSource resolved.WorkspaceFile
 
 type workspaceSource struct {
 	Artifact string `yaml:"artifact"`
@@ -259,6 +264,8 @@ type stageTransitionsSource struct {
 	Succeeded         *transitionActionSource `yaml:"succeeded"`
 	Failed            *transitionActionSource `yaml:"failed"`
 	Interrupted       *transitionActionSource `yaml:"interrupted"`
+	Conflict          *transitionActionSource `yaml:"conflict,omitempty"`
+	conflictPresent   bool
 	Summarized        *transitionActionSource `yaml:"summarized,omitempty"`
 	summarizedPresent bool
 }

@@ -10,8 +10,8 @@ Contractor is an Application Security orchestration platform. Versioned
 Workflows define security checks and supporting analyses; a Run executes one
 Workflow; an Audit coordinates many ordinary Runs inside a Project against a
 pinned baseline and tracks coverage, evidence, findings and human review.
-Everything runs on one host: Server, PostgreSQL and one or more multi-slot
-Runtime Agents.
+The single-host baseline runs Server, PostgreSQL and one or more multi-slot
+Runtime Agents together. Runtime Agents may also run on remote hosts.
 
 ## Start here
 
@@ -61,11 +61,11 @@ How a Run executes: Runs, the Scheduler, the Control Plane, Runtime Agents, Plan
 | Document | Prefix | Owns |
 | --- | --- | --- |
 | [Runs](execution/runs.md) | `RUN` | WorkflowRun resource and lifecycle, creation and admission, metadata labels, cancellation, outputs |
-| [Server operations](execution/server-operations.md) | `SOP` | Direct Server Stage execution, operation modules, input/output bindings and recovery |
+| [Server operations](execution/server-operations.md) | `SOP` | Direct Stage execution, [document review, rebase and adoption](execution/server-operations.md#review-rebase-and-adoption), bindings and recovery |
 | [Scheduler](execution/scheduler.md) | `SCH` | StageExecution, claims, lanes and concurrency, retry and escalation, owner pause, recovery |
 | [Control Plane](execution/control-plane.md) | `CTL` | Runtime Agent registration, principals, mTLS identity, heartbeat and lease, capability discovery, placement, allocation and release |
 | [Runtime Agent](execution/runtime-agent.md) | `RTA` | Runtime process, startup probes, allocation lifecycle on the Runtime side, A2A endpoint, work root |
-| [Planners](execution/planners.md) | `PLN` | Passthrough, Streamline and Router Planners, plans, budgets, Planner tools |
+| [Planners](execution/planners.md) | `PLN` | Server strategies, Streamline and Router in Runtime, ordered callbacks, plan and session ownership |
 | [Worker](execution/worker.md) | `WRK` | Worker model boundary, result finalizer, structured results and observations, live state, summarization, session modes, Gateway client |
 
 ### Artifacts
@@ -75,7 +75,7 @@ Durable data: the ArtifactStore, Projects, retention and deletion, blob storage 
 | Document | Prefix | Owns |
 | --- | --- | --- |
 | [Artifact store](artifacts/artifact-store.md) | `ART` | ArtifactStore scopes, namespaces, refs, revisions, CAS, tool authority, Workflow input forks and output publication |
-| [Projects](artifacts/projects.md) | `PRJ` | Project resource, ProjectScope, recommendations, output publication, the global queue view, Project target configuration |
+| [Projects](artifacts/projects.md) | `PRJ` | ProjectScope, recommendations, output publication, [shared documents](artifacts/projects.md#reviewing-a-shared-document), queue and targets |
 | [Project sitemap](artifacts/project-sitemap.md) | `SMT` | Shared surface metadata, source generations, deterministic grouping and reversible member edits |
 | [Retention and deletion](artifacts/retention-and-deletion.md) | `DEL` | Run hard deletion, Project deletion, purge and garbage collection |
 | [Artifact blob storage](artifacts/blob-storage.md) | `BLB` | Payload backends (PostgreSQL, filesystem), transfer slots, orphan cleanup |
@@ -170,7 +170,7 @@ Operations settings, performance metrics, profiling, PKI, deployment and the com
 | [`api/openapi/contractor-public-v1.yaml`](../../api/openapi/contractor-public-v1.yaml) | Public HTTP contract |
 | [`api/events/`](../../api/events/) | Public WebSocket event schemas |
 | [`api/v1alpha1/`](../../api/v1alpha1/) | Server ↔ Runtime wire contract and shared fixtures |
-| [Architecture model](artitecture.likec4) | LikeC4 component map and focused views (`make verify-architecture`) |
+| [Architecture model](artitecture.likec4) | [View guide](overview.md#architecture-views) and interactive diagrams (`likec4 start docs/spec`, `make verify-architecture`) |
 | [Database ERD](database-erd.html) | Interactive PostgreSQL schema: tables, keys, purpose and the processes that use them (`make docs-erd`) |
 | [Audit and Workflow dependencies](audit-workflow-dependencies.html) | Offline interactive architecture, shipped configuration dependencies and Workflow Stages (`make docs-dependencies`) |
 | [`configs/`](../../configs/README.md) | Shipped Workflows, templates, policies and Skills |

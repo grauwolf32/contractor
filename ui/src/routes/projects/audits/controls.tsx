@@ -17,7 +17,9 @@ import { MutationDraftKeyring } from "../../../mutations/idempotency";
 import { checkKeys } from "../../../modules/checks/workspace";
 import { auditProfileLabel } from "../../../modules/checks/labels";
 import { AuditTimeLimitDialog } from "./time-limit-dialog";
-import { AlertDialog, Button, Facts } from "../../../ui";
+import { canRepeat } from "../../checks/start/reuse";
+import { startCheckPath } from "../project-sections";
+import { AlertDialog, Button, ButtonLink, Facts } from "../../../ui";
 
 import { ConflictNotice } from "../../../app/conflict-notice";
 import { OPEN_AUDIT_STATES } from "../../../api/states";
@@ -396,6 +398,14 @@ export function AuditControls({
       className="ui-toolbar checks-controls"
       data-layout={compact ? "compact" : undefined}
     >
+      {!compact && canRepeat(audit) && !mutation.isPending && (
+        <ButtonLink
+          size="sm"
+          to={`${startCheckPath(audit.projectId)}&repeat=${encodeURIComponent(audit.auditId)}`}
+        >
+          Run again
+        </ButtonLink>
+      )}
       {buttons.map((button) => renderButton(button))}
       {deleteButton === undefined ? (
         <Button

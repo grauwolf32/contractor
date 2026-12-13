@@ -5,9 +5,10 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from collections.abc import Awaitable, Callable, Iterator, Mapping, Sequence
-from contextlib import contextmanager
+from collections.abc import AsyncIterator, Awaitable, Callable, Iterator, Mapping, Sequence
+from contextlib import asynccontextmanager, contextmanager
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from typing import Any, Literal
 
 from pydantic import ValidationError
@@ -61,6 +62,7 @@ from contractor_runtime.sitemap_collection import SitemapCollector
 from contractor_runtime.state import ProcessState, RuntimeState
 from contractor_runtime.telemetry.resources import ProcessReading, ResourceCollector
 from contractor_runtime.threads import consume_task_exception
+from contractor_runtime.toolsets.common.document_session import DocumentPreparationError
 from contractor_runtime.toolsets.http.errors import HTTPToolError
 from contractor_runtime.toolsets.security_findings.collection import FindingsError
 from contractor_runtime.worker.adk_caches import release_adk_tool_caches
@@ -68,6 +70,13 @@ from contractor_runtime.workspace import AllocationWorkspace
 
 
 def _preparation_error(error: Exception) -> AllocationError:
+    if isinstance(error, DocumentPreparationError):
+        return AllocationError(
+            "allocation_preparation_failed",
+            "allocation document preparation failed",
+            retryable=error.retryable,
+            status_code=503 if error.retryable else 422,
+        )
     if isinstance(error, AdapterPreparationError):
         return AllocationError(
             "runtime_adapter_prepare_failed",
@@ -104,6 +113,39 @@ def _preparation_error(error: Exception) -> AllocationError:
         "allocation_preparation_failed",
         f"allocation resource preparation failed ({type(error).__name__})",
         retryable=True,
+        status_code=503,
+    )
+
+
+_StopOwner = Literal["worker", "tool", "adapter", "workspace"]
+
+
+def _stop_error(owner: _StopOwner, cause: Exception) -> AllocationError:
+    if owner == "worker":
+        return AllocationError(
+            "worker_stop_unconfirmed",
+            f"in-process Worker stop could not be guaranteed ({type(cause).__name__})",
+            retryable=False,
+            status_code=503,
+        )
+    if owner == "tool":
+        return AllocationError(
+            "tool_cleanup_unconfirmed",
+            "allocation Toolset cleanup could not be guaranteed",
+            retryable=False,
+            status_code=503,
+        )
+    if owner == "adapter":
+        return AllocationError(
+            "runtime_adapter_close_unconfirmed",
+            "allocation Runtime adapter close could not be guaranteed",
+            retryable=False,
+            status_code=503,
+        )
+    return AllocationError(
+        "workspace_cleanup_unconfirmed",
+        "allocation project workspace cleanup could not be guaranteed",
+        retryable=False,
         status_code=503,
     )
 
@@ -806,6 +848,26 @@ class Allocation:
         )
         await self._state.fence_allocation(context.allocation_id)
 
+    @asynccontextmanager
+    async def _stop_phase(
+        self,
+        context: _AllocationContext,
+        deadline: datetime,
+        *,
+        owner: _StopOwner,
+    ) -> AsyncIterator[Callable[[Callable[[], Awaitable[None]]], Awaitable[None]]]:
+        """Fence unconfirmed stops. HTTP and sandbox have separate exception policies."""
+        name = "worker_stop" if owner == "worker" else f"{owner}_cleanup"
+        try:
+            with self._diagnostic_phase(context, name, deadline):
+                yield partial(_await_before_deadline, deadline=deadline, now=self._now)
+        except asyncio.CancelledError as error:
+            await self._exit_after_stop_failure(context, phase=owner, error=error)
+            raise
+        except Exception as error:
+            await self._exit_after_stop_failure(context, phase=owner, error=error)
+            raise _stop_error(owner, error) from None
+
     async def _stop_producers_or_exit(
         self,
         context: _AllocationContext,
@@ -821,24 +883,8 @@ class Allocation:
         if worker is None:
             raise _conflict("allocation Worker is already absent")
         operation = worker.finalize if kind == "finalize" else worker.abort
-        try:
-            with self._diagnostic_phase(context, "worker_stop", producer_deadline):
-                await _await_before_deadline(
-                    lambda: operation(producer_deadline),
-                    deadline=producer_deadline,
-                    now=self._now,
-                )
-        except asyncio.CancelledError as error:
-            await self._exit_after_stop_failure(context, phase="worker", error=error)
-            raise
-        except Exception as error:
-            await self._exit_after_stop_failure(context, phase="worker", error=error)
-            raise AllocationError(
-                "worker_stop_unconfirmed",
-                f"in-process Worker stop could not be guaranteed ({type(error).__name__})",
-                retryable=False,
-                status_code=503,
-            ) from None
+        async with self._stop_phase(context, producer_deadline, owner="worker") as wait:
+            await wait(lambda: operation(producer_deadline))
 
         context.worker = None
         await self._stop_tools_or_exit(context, producer_deadline)
@@ -862,47 +908,19 @@ class Allocation:
         context: _AllocationContext,
         deadline: datetime,
     ) -> None:
-        try:
-            with self._diagnostic_phase(context, "tool_cleanup", deadline):
-                await _await_before_deadline(
-                    lambda: self._cleanup.close_producers(context),
-                    deadline=deadline,
-                    now=self._now,
-                )
-        except asyncio.CancelledError as error:
-            await self._exit_after_stop_failure(context, phase="tool", error=error)
-            raise
-        except Exception as error:
-            await self._exit_after_stop_failure(context, phase="tool", error=error)
-            raise AllocationError(
-                "tool_cleanup_unconfirmed",
-                "allocation Toolset cleanup could not be guaranteed",
-                retryable=False,
-                status_code=503,
-            ) from None
+        async with self._stop_phase(context, deadline, owner="tool") as wait:
+            await wait(lambda: self._cleanup.close_producers(context))
 
     async def _stop_adapters_or_exit(
         self,
         context: _AllocationContext,
         deadline: datetime,
     ) -> None:
-        try:
-            with self._diagnostic_phase(context, "adapter_cleanup", deadline):
-                await context.adapter_host.terminate(deadline=deadline, now=self._now)
-                flush = self._trace_flush_outcome(context)
-                if flush:
-                    event("trace_flush", "settled", flushSettled=True, **flush)
-        except asyncio.CancelledError as error:
-            await self._exit_after_stop_failure(context, phase="adapter", error=error)
-            raise
-        except Exception as error:
-            await self._exit_after_stop_failure(context, phase="adapter", error=error)
-            raise AllocationError(
-                "runtime_adapter_close_unconfirmed",
-                "allocation Runtime adapter close could not be guaranteed",
-                retryable=False,
-                status_code=503,
-            ) from None
+        async with self._stop_phase(context, deadline, owner="adapter"):
+            await context.adapter_host.terminate(deadline=deadline, now=self._now)
+            flush = self._trace_flush_outcome(context)
+            if flush:
+                event("trace_flush", "settled", flushSettled=True, **flush)
 
     async def _discard_project_workspace_or_exit(
         self,
@@ -913,24 +931,10 @@ class Allocation:
         project_workspace = context.project_workspace
         if project_workspace is None:
             return
-        try:
-            with self._diagnostic_phase(context, "workspace_cleanup", deadline):
-                await _await_before_deadline(
-                    lambda: self._cleanup.project_workspace(project_workspace, deadline=deadline),
-                    deadline=deadline,
-                    now=self._now,
-                )
-        except asyncio.CancelledError as error:
-            await self._exit_after_stop_failure(context, phase="workspace", error=error)
-            raise
-        except Exception as error:
-            await self._exit_after_stop_failure(context, phase="workspace", error=error)
-            raise AllocationError(
-                "workspace_cleanup_unconfirmed",
-                "allocation project workspace cleanup could not be guaranteed",
-                retryable=False,
-                status_code=503,
-            ) from None
+        async with self._stop_phase(context, deadline, owner="workspace") as wait:
+            await wait(
+                lambda: self._cleanup.project_workspace(project_workspace, deadline=deadline)
+            )
         context.project_workspace = None
 
     async def _stop_execution_or_exit(

@@ -72,10 +72,10 @@ tests:
 verification:
   date: '2026-10-25'
   environment: >-
-    macOS arm64; Go from /private/tmp/contractor-go-darwin; local PostgreSQL 17.11 (Homebrew),
+    macOS arm64; Go from ${TMPDIR}/contractor-go-darwin; local PostgreSQL 17.11 (Homebrew),
     shared with four other lanes running their suites at the same time, lane database
-    contractor_test_v414_bud as the superuser role ruslan (CREATEDB); branch claude/v414-bud
-    with claude/v41x-coord (05d81bc0, main plus the landed tasks) merged; TMPDIR=/private/tmp,
+    contractor_test_v414_bud as the local administrator role (CREATEDB); branch claude/v414-bud
+    with claude/v41x-coord (05d81bc0, main plus the landed tasks) merged; TMPDIR=${TMPDIR},
     because the filesystem blob store rejects the /var symlink of the macOS default.
   commands:
     - >-

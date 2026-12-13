@@ -56,9 +56,9 @@ verification:
     in-flight original Run, new Workflow execution, restart and replay. make lint
     passed. No model, catalog, database or Runtime behavior changed.
   logs:
-    - /tmp/v513-004-regression.log
-    - /tmp/v513-004-before.log
-    - /tmp/v513-004-all-final.log
-    - /tmp/v513-004-process-final.log
-    - /tmp/v513-004-lint.log
+    - ${TMPDIR}/v513-004-regression.log
+    - ${TMPDIR}/v513-004-before.log
+    - ${TMPDIR}/v513-004-all-final.log
+    - ${TMPDIR}/v513-004-process-final.log
+    - ${TMPDIR}/v513-004-lint.log
 implementation_commit: 25fb9bf1059cd2fc8e2cdfe69642fb73509e5b5d

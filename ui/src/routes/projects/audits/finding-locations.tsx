@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { renderJSONText } from "../../../widgets/artifact-preview/json-display";
 
 import type { components } from "../../../api/generated/public";
 import { formatBytes } from "../../../app/format";
@@ -133,7 +134,7 @@ function RequestBody({ base64 }: { base64: string }) {
         </span>
       </p>
       <pre className="issues-code">
-        {body.kind === "text" ? body.text : base64}
+        {body.kind === "text" ? renderJSONText(body.text) : base64}
       </pre>
     </div>
   );
@@ -164,9 +165,8 @@ export function CapturedExchange({
             <span className="issues-attempt-number">
               {count === 1 ? "Request" : `Attempt ${index + 1} of ${count}`}
             </span>
-            <code className="issues-attempt-request">
-              {attempt.method} {attempt.url}
-            </code>
+            <MethodChip method={attempt.method} />
+            <code className="issues-attempt-request">{attempt.url}</code>
             <span className="issues-attempt-outcome">
               {attemptOutcome(attempt)}
             </span>

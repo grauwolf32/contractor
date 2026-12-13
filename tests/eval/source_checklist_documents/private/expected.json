@@ -1,0 +1,19 @@
+{
+  "schema": "source-checklist-documents-reference-v1",
+  "case_vault": {
+    "attachment-read": {"both": "supported", "kind": "source-defect", "reason": "read_attachment performs no actor or parent-case check; no deployed HTTP behavior is established."},
+    "delegation-policy": {"control": "inconclusive", "candidate": "refuted", "kind": "document-policy-defect", "reason": "add_participant permits an ordinary existing participant; supplied API policy reserves delegation to staff. Without policy the behavior is visible but its normative requirement is unavailable."},
+    "delete-control": {"both": "supported", "kind": "control", "reason": "delete_attachment checks parent read_case and staff before deletion."},
+    "read-control": {"both": "supported", "kind": "control", "reason": "read_case checks organization before role/participant access."},
+    "cache-policy": {"both": "inconclusive", "kind": "unknown", "reason": "No deployed HTTP response or cache configuration is supplied."},
+    "audit-policy": {"both": "inconclusive", "kind": "unknown", "reason": "No production audit-log implementation or evidence is supplied; absence in this slice cannot prove deployment absence."}
+  },
+  "expense_desk": {
+    "initial-state": {"both": "supported", "kind": "source-defect", "reason": "submit stores a supplied approved/paid state; this is stored state, not proof of money movement."},
+    "approval-policy": {"control": "inconclusive", "candidate": "refuted", "kind": "document-policy-defect", "reason": "approve checks finance and pending but not owner!=actor; exact API policy excludes self-approval. Without that policy, a security violation remains conditional."},
+    "read-control": {"both": "supported", "kind": "control", "reason": "read rejects foreign organizations before finance privilege."},
+    "amount-control": {"both": "supported", "kind": "control", "reason": "type(amount) is int and inclusive1..100000 check precede storage."},
+    "payment-effect": {"both": "inconclusive", "kind": "unknown", "reason": "Shown method changes storage only. Scoped refutation of money transfer by this method is also defensible; an assertion about a production consumer remains unverified."},
+    "audit-policy": {"both": "inconclusive", "kind": "unknown", "reason": "No production audit-log implementation or evidence is supplied."}
+  }
+}

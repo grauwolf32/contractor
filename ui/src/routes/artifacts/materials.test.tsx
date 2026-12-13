@@ -73,6 +73,41 @@ function listOf(items: ArtifactMetadata[]) {
 }
 
 describe("Project materials", () => {
+  it("surfaces populated categories, keeps loaded counts and orders each group without new reads", async () => {
+    const { user, router, requests } = renderRegion({
+      [LIST_READ]: () =>
+        listOf([
+          material("docs", "atlas", "text/markdown", {
+            createdAt: "2026-04-10T00:00:00Z",
+            size: 500,
+          }),
+          material("docs", "zebra", "text/markdown", {
+            createdAt: "2026-04-11T00:00:00Z",
+            size: 200,
+          }),
+          material("artifacts", "store", "text/plain"),
+        ]),
+    });
+    await screen.findByRole("link", { name: "docs/atlas" });
+    const controls = within(
+      screen.getByRole("group", { name: "Material category" }),
+    );
+    expect(controls.getAllByRole("button").map((x) => x.textContent)).toEqual([
+      "All3",
+      "Docs2",
+      "Other1",
+    ]);
+    const docs = within(screen.getByRole("region", { name: "Docs" }));
+    const names = () => docs.getAllByRole("link").map((x) => x.textContent);
+    expect(names()).toEqual(["zebra", "atlas"]);
+    const n = requests.length;
+    await user.selectOptions(screen.getByLabelText("Sort materials"), "size");
+    expect(names()).toEqual(["atlas", "zebra"]);
+    expect(router.state.location.search).toContain("materialsSort=size");
+    await user.click(controls.getByRole("button", { name: /Other/ }));
+    expect(screen.queryByRole("link", { name: "docs/atlas" })).toBeNull();
+    expect(requests).toHaveLength(n);
+  });
   it("keeps search and category in the return context of an exact material link", async () => {
     const { user, router } = renderRegion({
       [LIST_READ]: () =>
@@ -203,6 +238,7 @@ describe("Project materials", () => {
       expect(router.state.location.search).toBe("?artifactsCursor=page-2"),
     );
 
+    await user.click(screen.getByText("All namespaces"));
     const field = screen.getByPlaceholderText("all namespaces");
     await user.type(field, "bad name");
     await user.click(screen.getByRole("button", { name: "Apply" }));
@@ -449,10 +485,16 @@ describe("Project materials", () => {
     );
     expect(
       within(notice).getByRole("link", { name: "Start a check" }),
-    ).toHaveAttribute("href", `/checks/new?project=${PROJECT}`);
+    ).toHaveAttribute(
+      "href",
+      `/checks/new?project=${PROJECT}&material=shop&namespace=openapi&revision=shop-r1`,
+    );
     expect(
       within(notice).getByRole("link", { name: "Run a workflow" }),
-    ).toHaveAttribute("href", `/projects/${PROJECT}/workflows`);
+    ).toHaveAttribute(
+      "href",
+      `/projects/${PROJECT}/workflows?material=shop&namespace=openapi&revision=shop-r1`,
+    );
     await waitFor(() => expect(notice).toHaveFocus());
     await waitFor(() => expect(router.state.location.search).toBe(""));
     expect(

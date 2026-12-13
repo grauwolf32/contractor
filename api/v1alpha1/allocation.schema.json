@@ -155,6 +155,7 @@
       ],
       "properties": {
         "llmCost": {
+          "description": "Calls must cover known modelCalls plus summarizer.modelCalls, saturated at 2^53-1. Both report validators enforce this cross-field rule.",
           "$ref": "llm-cost.schema.json"
         },
         "durationMs": {
@@ -183,6 +184,13 @@
           "additionalProperties": {
             "$ref": "#/$defs/toolMetrics"
           }
+        },
+        "phaseModels": {
+          "description": "Selected model for each observed phase. Report validators enforce nonzero phase calls and the 256 UTF-8 byte name bound.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"enum": ["main", "compaction", "finalization", "summarization"]},
+          "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 256}
         },
         "modelPhases": {
           "$ref": "worker-compaction.schema.json#/$defs/WorkerModelPhases"
@@ -534,13 +542,25 @@
           "uniqueItems": true
         },
         "modelPolicy": {
-          "$ref": "common.schema.json#/$defs/resolvedModelPolicy"
+          "allOf": [
+            {"$ref": "common.schema.json#/$defs/resolvedModelPolicy"},
+            {"not": {"required": ["modelSource"]}}
+          ]
         },
         "runtimeSettings": {
           "$ref": "#/$defs/RuntimeSettings"
         },
         "resolvedRuntimeConfigProvenance": {
           "$ref": "#/$defs/ResolvedRuntimeConfigProvenance"
+        },
+        "preparedDocument": {
+          "required": ["toolset"],
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "toolset": { "enum": ["openapi@1", "likec4@1"] },
+            "seed": { "$ref": "common.schema.json#/$defs/exactArtifactRef" }
+          }
         },
         "workspace": {
           "anyOf": [
@@ -856,7 +876,29 @@
       "title": "AllocationWorkspaceSource",
       "type": "object"
     },
+    "AllocationWorkspaceFile": {
+      "additionalProperties": false,
+      "properties": {
+        "output": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$" },
+        "artifact": {
+          "$ref": "common.schema.json#/$defs/exactArtifactRef"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["target"],
+      "dependentRequired": {"output": ["artifact"]},
+      "type": "object"
+    },
     "AllocationWorkspaceSpec": {
+      "dependentRequired": {"sets": ["files"]},
+      "anyOf": [
+        {"properties": {"sources": {"minItems": 1}}},
+        {"required": ["files"], "properties": {"files": {"minItems": 1}}},
+        {"required": ["sets"]}
+      ],
       "additionalProperties": false,
       "properties": {
         "mode": {
@@ -867,12 +909,22 @@
           "title": "Mode",
           "type": "string"
         },
+        "sets": {
+          "type": "array", "minItems": 1, "maxItems": 32,
+          "items": { "$ref": "#/$defs/AllocationWorkspaceFile", "not": {"required": ["output"]} }
+        },
+        "files": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/AllocationWorkspaceFile"
+          }
+        },
         "sources": {
           "items": {
             "$ref": "#/$defs/AllocationWorkspaceSource"
           },
           "maxItems": 32,
-          "minItems": 1,
           "title": "Sources",
           "type": "array"
         },

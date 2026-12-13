@@ -196,10 +196,10 @@ func modelStageHeld(registry *InMemoryRegistry, instanceID string) bool {
 // that share the Agent label "shared" but lack the OTLP adapter every
 // candidate needs; allocated candidates per Agent label "shared" and "other",
 // each label with its own Runtime credential. Per attempt: versions = 2
-// pinned + 1 per Agent label = 4, bindings = 2, one principal read per idle
-// candidate, one LLM credential and two Runtime credential lookups.
+// pinned + 1 per Agent label = 4, bindings = 2, one principal read per nonempty
+// batch of idle candidates, one LLM credential and two Runtime credential lookups.
 func TestPlacementAttemptReusesResolutionsAcrossPassesAndHold(t *testing.T) {
-	for _, size := range []struct{ idle, allocatedPerLabel int }{{0, 1}, {1, 1}, {8, 8}} {
+	for _, size := range []struct{ idle, allocatedPerLabel, reads int }{{0, 1, 0}, {1, 1, 1}, {8, 8, 1}, {128, 1, 1}, {201, 1, 2}} {
 		t.Run(fmt.Sprintf("idle=%d,allocated=%d", size.idle, 2*size.allocatedPerLabel), func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 			defer cancel()
@@ -236,7 +236,7 @@ func TestPlacementAttemptReusesResolutionsAcrossPassesAndHold(t *testing.T) {
 				t.Fatalf("model Stage without an idle compatible Agent = %v, want capacity", err)
 			}
 			optimistic, transaction := trace.take()
-			want := placementReadCounts{versions: 4, bindings: 2, principals: size.idle}
+			want := placementReadCounts{versions: 4, bindings: 2, principals: size.reads}
 			if optimistic != want || transaction != (placementReadCounts{}) || llm.count != 1 || runtime.count != 2 {
 				t.Fatalf("attempt reads = optimistic %+v, transaction %+v, LLM %d, Runtime %d; want optimistic %+v, no transaction, LLM 1, Runtime 2",
 					optimistic, transaction, llm.count, runtime.count, want)
@@ -303,7 +303,7 @@ func TestPlacementAttemptReusesCompatibleCandidateResolutionInHold(t *testing.T)
 //
 // Cardinalities: one binding, the default only, two idle candidates without
 // adapters, Agent labels "next" and "prior". First pass: 1 + 2 versions, 2
-// bindings, one LLM lookup; refresh: 2 principals; retry: 1 version, 1
+// bindings, one LLM lookup; refresh: 2 principals in one query; retry: 1 version, 1
 // binding, one LLM lookup.
 func TestPlacementAttemptRefreshDiscardsObservationsOfChangedPrincipals(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 45*time.Second)
@@ -336,7 +336,7 @@ func TestPlacementAttemptRefreshDiscardsObservationsOfChangedPrincipals(t *testi
 		t.Fatalf("retry reused the binding read before the refresh: %+v", provenance)
 	}
 	optimistic, transaction := trace.take()
-	wantOptimistic := placementReadCounts{versions: 4, bindings: 3, principals: 2}
+	wantOptimistic := placementReadCounts{versions: 4, bindings: 3, principals: 1}
 	if optimistic != wantOptimistic || llm.count != 2 {
 		t.Fatalf("optimistic reads = %+v, LLM %d; want %+v, LLM 2", optimistic, llm.count, wantOptimistic)
 	}
@@ -493,8 +493,8 @@ func TestPlacementNextAttemptObservesDurableMutations(t *testing.T) {
 	if err := repository.DeleteCredential(ctx, record.CredentialID); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.allocator.ReserveAllContext(ctx, f.request()); !errors.Is(err, ErrInsufficientCapacity) {
-		t.Fatalf("attempt after credential deletion = %v, want capacity", err)
+	if _, err := f.allocator.ReserveAllContext(ctx, f.request()); !errors.Is(err, ErrConfigurationRejected) {
+		t.Fatalf("attempt after credential deletion = %v, want configuration rejection", err)
 	}
 	// The first pass observes the deletion; the hold reuses that observation.
 	if llm.count != 3 || modelStageHeld(f.registry, "runtime-site") {

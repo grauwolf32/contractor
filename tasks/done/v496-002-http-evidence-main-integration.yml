@@ -44,7 +44,7 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
-  - command: python3 /private/tmp/contractor-v496-merge/install-main.py --verify-only
+  - command: python3 ${TMPDIR}/contractor-v496-merge/install-main.py --verify-only
     covers: [A1, A3]
 
 implementation_commit: bf4aa5dbc57ed5fe03230cc1bb8356053324aeb4

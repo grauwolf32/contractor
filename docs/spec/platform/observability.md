@@ -128,6 +128,7 @@ class WorkerBudgetMetrics(BaseModel):
 
 
 class ExecutionMetrics(BaseModel):
+    phase_models: dict[str, str] | None = None
     duration_ms: int | None = None
     model_calls: int | None = None
     input_tokens: int | None = None
@@ -291,6 +292,23 @@ do not establish whether Gateway or upstream generated the IDs, or their
 relation to a billing row; that requires independent observed linkage.
 
 
+A local auxiliary size rejection emits one best-effort WARNING at the first
+definitive decision. The phase is `worker_summary_admission`,
+`worker_checkpoint_admission` or `planner_checkpoint_admission`. The outcome
+is `rejected` with `dispatchCount` zero for that attempt. `measurementScope`
+distinguishes mandatory input, a reserved estimate, a built document and
+the encoded request (`mandatory`, `estimate`, `document`, `request`).
+`capacityRule` identifies `document`, `context`, `request`, `tail`, `retained`,
+`peak` or invalid `bounds`. Report known `documentBytes`, `inputBytes`,
+`messageCount`, `framingTokens`, `outputReserve`, `effectiveCeiling` and
+`excessBytes` only. Request bytes are measured after encoding. The ceiling
+uses the smaller applicable context and total token limits. Framing and
+output are conservative allowances under PLN-R128. Excess is the deficit
+of the binding rule in bytes, including both copies for peak memory.
+Unknown measurements stay absent. Do not retain prompts, content, arbitrary
+labels or provider text. Successful admission, optional history truncation
+and provider failures produce no such event.
+
 **OBS-R131.** Before controlled fencing/exit, Runtime makes a best-effort bounded
 sample of registered pending operations (LIM-OBS-29). `snapshotTruncated` marks
 a capped sample; this does not certify unregistered process tasks or native/
@@ -408,11 +426,35 @@ bounded LLM error path (FAIL-OBS-2).
 independently enforced, because they bound one Planner or Worker execution
 rather than account consumption.
 
+**OBS-R133.** Optional `phaseModels` binds each observed model phase to the
+selected inference model for that participant. The four phases and model
+name limits follow OBS-R120 and OBS-R121. Omit unobserved, ambiguous or
+unrepresentable selections. A supplied map must be nonempty and refer only
+to phases with calls. This measurement makes no claim about provider routing.
+A logical response contributes its known input, output and provider total
+once, even without price. Direct phase sums must reconcile to direct counters
+before splitting them. Otherwise retain the original known subtotals without
+model attribution. Count independent summarization exactly once. A missing
+usage bundle, missing participant, or unknown attribution leaves a visible
+gap. Preserve measured zero and do not infer missing values from cost.
+
+The participant observation and Run token breakdown follow the transaction,
+replacement and lifetime rules of OBS-R123 and OBS-R124. Keep up to 64 named
+model slots per Run, reserving their identities across replacements, plus
+separate overflow and unattributed groups. Per-field known counts distinguish
+missing data after reversals. Parent monetary rollups remain unchanged.
+Older records need no backfill. This attribution never changes budgets.
+
 **OBS-R120.** Execution metrics may contain `llmCost`: USD monetary
 observations from the existing Gateway transport, separate from token and
 logical model-call counters. Its `calls` covers observed transport attempts,
 with the logical model-call count as an unpriced lower bound when transport
-observations are unavailable;
+observations are unavailable. When cost is present, `llmCost.calls` must cover
+the sum of known `modelCalls` and `summarizer.modelCalls` saturated at
+LIM-OBS-17. Direct phase counters and summarizer attempts without model
+work do not add calls. A stored cost contribution uses this combined floor. Reject a smaller value both on report receipt
+and when reading a stored contribution. An absent report leaves its expected
+slot unknown. Extra physical attempts are valid.
 `groups` partitions the priced subset by selected model, phase (`main`,
 `compaction`, `finalization`, `summarization`) and source (`provider`,
 `gateway`). A provider cost forwarded by LiteLLM retains provider provenance;
@@ -431,13 +473,27 @@ overflow and excess groups leave the affected calls unpriced. An absent
 monetary observation never establishes a free call. Shared cost fixtures pin
 the Go and Python validators and normalization boundary.
 
+At the external Gateway observation boundary only, a Gateway estimate may
+contain a floating-point serialization tail beyond this scale. Runtime rounds
+that estimate to 18 fractional places using decimal round-half-to-even before
+strict canonical validation. A positive estimate below `0.000000000000000001`
+USD remains unpriced; it never becomes a known zero. Values outside the amount
+bound before or after rounding remain unpriced. Provider-reported observations,
+including forwarded provider headers and body amounts, accumulated sums and
+stored/wire reports are not rounded or accepted leniently. This adaptation
+preserves Gateway provenance and never computes money from token counts.
+
 **OBS-R122.** Capture cost before provider adaptation discards headers or
 usage extensions, once per actual transport attempt, including unsuccessful,
 retried and received-but-rejected responses. Auxiliary calls belong to the
 existing allocation or Planner report. Cost metadata must not change model
 selection, inference success, cancellation, limits or retry policy. No model
 call is repeated to recover accounting. Only the closed metadata above is
-retained; credentials, raw headers, prompts and responses are excluded.
+retained. Credentials, raw headers, prompts and responses are excluded.
+A successful OpenRouter response shares the strict inference decode with
+cost observation. Use the original decimal price before binary rounding.
+A malformed price still contributes one attempt without a known amount.
+A rejected envelope can still supply an independent header observation.
 
 **OBS-R123.** Durable cost uses compact fields on existing records, with no
 additional tables. A new parent stores the compact known-empty object `{}`;
@@ -450,6 +506,17 @@ ordinary Run participant, never another Project charge. Report receipt,
 participant replacement and all parent deltas commit in one existing transaction,
 with each store writing only its owned records. Replay and an obsolete
 incomplete report cannot charge again.
+
+An allocation report is complete only when both sections are complete.
+A complete report takes precedence. Among incomplete reports the newest
+original receipt wins, with PostgreSQL microsecond precision and the lowest
+bytewise report ID breaking ties. Redelivery preserves the first receipt time.
+Only terminal Stages can lose diagnostics to expiry. Once terminal, a
+participant with a retained observation ignores a different incomplete report
+in both diagnostics and cost. Its delivery time cannot prove that it is newer
+than an expired receipt. An empty slot may still receive its first report
+and a late complete report may still supersede partial information. Revisit
+this rule if participants acquire an independent durable revision order.
 
 Before a Planner starts or a Worker allocation is admitted, its creation
 transaction registers an expected report slot in that participant's existing
@@ -624,6 +691,11 @@ The one exception is a model-free Planner, which does no model work: its
 placeholder states zero model calls and tokens, as its own report would
 ([EVM-R81](../evals/managed-evals.md)). Absence from a `StageMetrics` map means
 the participant was not started or was not applicable (FAIL-OBS-1).
+The deterministic Scan Planner supplies its own complete report after its
+invocation returns, including recovery, failure and cancellation. It records
+known zero model usage and cost, observed Worker invocation aggregates and
+duration. Recovery does not count prior jobs again; per-job scan coverage stays
+in the scan report. A missing Planner report still requires the placeholder.
 
 **OBS-R38.** Report collection is best-effort and cannot raise into the
 Planner or change a semantically valid StageResult or a durable
@@ -710,8 +782,11 @@ omits a document that fails them ([RUN-R90](../execution/runs.md)), and Eval
 usage collection, which reads each report's completeness and metrics, fails
 as a data-integrity error ([EVM-R81](../evals/managed-evals.md)). Run detail
 and the rebuild decode a stored Stage summary the same way, with every member
-present and no counter negative (OBS-R112). The Eval token threshold reads
-only the summary's `totalTokens` inside one bounded SQL sum
+present and no counter negative (OBS-R112). The rebuild sets `reportsComplete`
+to false if a started Planner or an allocation has no report. The Eval token
+threshold reads the stored
+`known_tokens` computed from direct summary tokens plus independent
+summarizer tokens on write, inside one bounded SQL sum
 ([EVM-R248](../evals/managed-evals.md)) and relies on the rebuild being the
 summary's only writer: it derives the summary from validated reports and
 decodes the stored copy strictly. LIM-OBS-16 bounds the expansion: a kept
@@ -943,6 +1018,11 @@ HTTP attempt.
 
 **OBS-R72.** Subsequent batches can proceed after a failed batch is
 discarded. Cancellation is not retried (FAIL-OBS-5).
+Final Worker flush drains the remaining queue but reports failure if cumulative
+dropped-span counters are nonzero, including loss in an already finished sender.
+A later successful batch or empty tail never erases earlier loss. A transient
+failure recovered without dropping spans may still flush successfully. This
+diagnostic does not change semantic Run success (OBS-R86).
 
 **OBS-R73.** There is no periodic timer: a sub-threshold tail waits for
 more spans or the final flush.

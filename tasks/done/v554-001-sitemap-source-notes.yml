@@ -1,0 +1,58 @@
+schema_version: '1.0'
+id: V554-001
+title: Keep source notes idempotent and independent of manual sitemap edits
+milestone: project-sitemap-2026-10
+epic: projects-artifacts
+kind: defect
+introduced_by: V455-008
+priority: P1
+status: completed
+depends_on: []
+languages: [go, python, markdown]
+goal: Preserve independent observations while applying a saved contract and merge repeated source facts once.
+context:
+  authority: User 2026-12-12 requested grouped sitemap review corrections. The bridge is the primary proxy and Caido is optional.
+  specification: [docs/spec/artifacts/project-sitemap.md#SMT-R29, docs/spec/artifacts/project-sitemap.md#SMT-R31]
+  finding: >-
+    internal/projectsitemap/join_stage.go:244 treats every source note as a manual edit.
+    Adding a note to the existing append scenario fails the Run. reducer.go:632 compares a whole
+    incoming note against individual lines, duplicating multiline facts on independent writes.
+    runtime/src/contractor_runtime/toolsets/sitemap/tools.py:544 omits an installed report format.
+  siblings: >-
+    V455-008 added automatic annotations after V410-005. Git blame ends at the release baseline.
+    Both authorized imports and automatic observations use the same reducer. Manual editing is separate.
+    Runtime owns the existing format set. No dispatch or provider behavior changes.
+scope:
+  in:
+    - Filter by manual provenance in apply comparisons, preserve owner conflict handling and test through Scheduler and PostgreSQL.
+    - Merge source-owned lines deterministically within existing note and tag bounds. Derive format help from the adapter registry.
+  out:
+    - Changing manual text, persisted identity, external collection, retries or evidence ownership.
+acceptance_criteria:
+  - id: A1
+    text: An annotated append survives apply, while manual changes still cause a permanent conflict.
+  - id: A2
+    text: Repeated multiline facts yield stable stored content and overflows retain prior notes with a gap.
+  - id: A3
+    text: Explicit import help reflects every installed report format. Existing interpretation and authorization stay intact.
+tests:
+  - command: go test -count=1 ./internal/projectsitemap ./internal/operations/sitemapjoin ./internal/scheduler
+    covers: [A1, A2]
+  - command: cd runtime && uv run pytest -o addopts='' -q tests/test_sitemap_*.py
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+implementation_commit: ff8a3bbe34054324cea0d6dbb0e3ea213826a51f
+verification:
+  date: '2026-12-13'
+  result: passed
+  lint: Full make lint passed with one optional Podman storage fixture skipped.
+  evidence: >-
+    The two new PostgreSQL scenarios reproduced the lost apply and repeated-note bugs before
+    correction. The full affected Go packages passed with 307 top-level tests, including the
+    scheduler and real-store regressions. All 133 Runtime sitemap tests passed. The opt-in
+    TestPostgresSitemapSingleRunExceedsRemovedPublicationCaps was skipped, so publication volume
+    remains unproven here. The original reducer and apply fixes landed in
+    3b4fcb8e5895d687a507d0a439ca0acf9f351382. The final change shortened the Runtime help.
+    The existing macOS release-report test raised PermissionError in an earlier lint attempt.
+    Its isolated suite and subsequent full lint passed without changing the report runner.

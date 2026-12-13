@@ -9,14 +9,14 @@ project pages ([build contract](../../../../docs/design/ui/v3b-build-contract.md
 
 | URL                                                              | Shows                                                                                                                                                                                        |
 | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/issues?state=&project=&severity=&sort=&q=`                     | Possible issues of every project, severity high first. `state` defaults to `proposed`; `all` lists every state. `severity` is the analyst's rating only.                                     |
-| `/issues/:auditId/:findingId`                                    | The same list with one possible issue in the detail pane. `?review=<requestId>` names a review request; one that no longer matches closes the decision until the user refreshes or drops it. |
+| `/issues?state=&project=&severity=&rating=&sort=&q=`             | List and overview, severity high first. Default `needs-review` includes unassessed and reopened items. Severity uses the analyst rating or the source suggestion.                            |
+| `/issues/:projectId/:findingId`                                  | The same list with one possible issue in the detail pane. `?review=<requestId>` names a review request; one that no longer matches closes the decision until the user refreshes or drops it. |
 | `/projects/:projectId/audits/:auditId/findings`                  | The check's possible issues (`AuditFindings`): server-side `state`, `verdict`, `severity` filters, paged with `cursor` / `auditRevision`.                                                    |
 | `/projects/:projectId/audits/:auditId/findings?finding=&review=` | One possible issue in full inside its check, with the stale-review warning.                                                                                                                  |
 | `/projects/:projectId/facts`                                     | The Project Facts preset over the same canonical records: informational severity, loaded counts and explicit pagination; detail reuses `/issues/:projectId/:findingId`.                      |
 | `/projects/:projectId/findings`                                  | The project's Issues tab (`ProjectFindingsRoute`): `q`, `audit`, `state`, `severity`, `verdict`.                                                                                             |
 
-Build links with `links.ts`: `issuePath(auditId, findingId)`,
+Build links with `links.ts`: `issuePath(projectId, findingId)`,
 `issueSearch(filters)` (the list's query string, e.g. `?project=<id>` for
 one project's possible issues), `issueHref(finding, filters)` and
 `checkIssuePath(projectId, auditId, findingId?)`.
@@ -31,9 +31,17 @@ opens History. These preserve the finding identity and independent review.
   context (project or check), CWE, when it was found, then its state and
   severity in words. The AI's severity suggestion is shown apart from the
   analyst's rating, never as one.
-- `useIssueList(filters)` (`data.ts`): one bounded cross-project read per
-  finding state, so every state chip has a count (the Server's total without
-  a project filter; listed rows, `+` when a check has more, with one).
+- `useIssueList(filters, view)` (`data.ts`) reads the bounded owner list.
+  Search, project and severity constrain both the state chips and the overview.
+  State selects the project comparison and up to five records by severity.
+  The overview and brief show the remaining groups alongside the headline
+  counts. `state=info-only` opens informational records without a current
+  decision, including reopened ones. A reviewed record belongs to its
+  decision state regardless of its original suggestion.
+  The two rating panels separate the original suggestions awaiting review
+  from current decisions (`state=reviewed`). A `rating` filter selects a
+  level or `unset` in one group. An absent analyst rating stays unset.
+  The one-pane layout opens the list first and `?summary=1` shows the overview.
 - `IssueDetail`: header bar (position, state, project and check, View in its
   check, previous / next), tabs Summary · Evidence (N) · History, and
   `FindingDecision` in a compact desktop footer; the full composer stays in normal mobile scroll flow. Without a position the bar says
@@ -101,8 +109,9 @@ and bytes use the exact retained Project or available Run revision. At most the
 first two saved text/plain files show snippets by default, each admitted by its
 authoritative metadata up to 64 KiB; code stays escaped in the shared preview.
 Larger and structured/HTTP evidence requires explicit Preview/Download. The
-`details →` link occupies a footer below the divider. Missing scope has no action, failed metadata has Retry and
-there is no source-scope fallback. A source location is a coordinate, not invented
+footer keeps the full identifier in a collapsed Details disclosure alongside the
+direct artifact link. The identifier remains readable when the source is unavailable.
+Failed metadata has Retry and there is no source-scope fallback. A source location is a coordinate, not invented
 code. Credential-looking captured HTTP headers retain per-value show/hide controls.
 
 Explicit previews of retained `contractor.trace-finding-evidence.v1` JSON use the

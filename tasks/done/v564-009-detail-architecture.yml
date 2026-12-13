@@ -1,0 +1,65 @@
+schema_version: "1.0"
+id: V564-009
+title: Detail the architecture from Run creation through Stage recovery
+milestone: architecture-layers-2026-10
+epic: quality
+kind: chore
+priority: P3
+status: completed
+depends_on: [V564-008]
+languages: [likec4, markdown, png]
+goal: >-
+  Help a reader follow a Run across the Server and Runtime boundary, find
+  the durable decisions and understand how work resumes after interruption.
+context:
+  authority: User 2026-12-13 requested more detail in the updated architecture.
+  sources:
+    - internal/scheduler
+    - internal/controlplane
+    - internal/runstore/spend_usage_sql.go
+    - internal/contracts/reporting/model_token_usage.go
+    - runtime/src/contractor_runtime
+    - api/v1alpha1
+    - docs/spec/execution
+scope:
+  in:
+    - Expand the overview illustration with private calls, allocation roles, storage and model access.
+    - Detail the execution paths in LikeC4 and connect the new views to the architecture guide.
+    - Align the Spend views with per-model usage in main and correct label syntax in diagrams that fail to render.
+  out:
+    - Runtime or Server behavior, API changes, deployment and catalog changes.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The overview distinguishes Server operations, Planner and Worker slots,
+      callback ownership and persistence. Readers can identify which inputs
+      are pinned and what happens to an interrupted Stage.
+  - id: A2
+    text: >-
+      Retain existing view IDs, link the new views from the existing model
+      and verify the guide, navigation and rendered diagrams.
+tests:
+  - command: make verify-architecture
+    covers: [A1, A2]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2]
+  - command: make docs-dependencies-check
+    covers: [A2]
+  - command: make lint
+    covers: [A2]
+implementation_commit: 280ab0b515818ff788511d894c3980ff5ed7569b
+verification:
+  result: >-
+    The overview shows the private message directions, allocation roles,
+    persistence and inference. Four connected views cover Run snapshots,
+    placement, outcome transactions and recovery. The guide distinguishes
+    cancellation, paused admission and release. Reporting views reflect
+    independent measurement of charges and model usage in main ca6154d70.
+  checks: >-
+    All listed commands passed. LikeC4 1.56.0 exported 64 views, 224
+    elements and 477 relations, preserving all 60 preceding view IDs.
+    Verified guide paths, explicit edges, labels and navigation in both
+    directions within four links of System Context. Chromium loaded all
+    64 views locally and offline and followed the four new views using
+    their component controls. All 116 Mermaid diagrams in docs/spec
+    rendered after two label syntax repairs.

@@ -305,9 +305,22 @@ defects to investigate; the two function-level marks do not skip either module.
 
 ## Release gate stages
 
-`make release-verify` runs the stages below in this order, cheapest first, so
-a lint, unit or UI failure is reported before the long suites start. Every
-stage is also a make target. [CI](../../.github/workflows/ci.yml) selects
+`make release-verify` runs the stages below serially through integration, so
+a lint, unit or UI failure is reported before the long suites start. The
+final process stages use two slots. C and A start first, then B starts as
+soon as either slot frees up. C took longer than A and B combined in the
+[recorded local run](../../tasks/done/v513-007-compose-local-process-shards.yml).
+An outer `-j` cannot raise this limit. All stage selections, deadlines and
+report checks are the same as when running the individual stages.
+
+Full local invocations sharing `/tmp` queue across worktrees before setup
+and test deadlines. The OS releases the lock when the owning processes
+exit. Leave `/tmp/contractor-release-verify.lock` in place, even when idle.
+Dry runs (`make -n release-verify`) never wait. Standalone stages,
+`make test-e2e`, older revisions without the lock and hosts with separate
+temporary filesystems do not participate in this queue.
+
+Every stage is also a make target. [CI](../../.github/workflows/ci.yml) selects
 stages from the files changed by a PR. A `v*` release tag or a manual
 `workflow_dispatch` run on any branch selects the full gate. The selector
 is [checked with mapping tests](../../scripts/test_select_ci_stages.py).
@@ -317,6 +330,14 @@ cancel the others. `pr-verify` requires every selected PR job to pass, while
 uses `make -k` and uploads its log and available evidence as a
 `reports-<stage>` artifact even when it fails. Locally,
 `make -k release-verify` reports every failing stage in one run.
+
+Pushes to `release/**` run the [Linux package workflow](../../.github/workflows/release-package.yml).
+Its Actions artifact contains the archive, checksum and installer. Unzip it
+and run `bash install.sh` in that directory. A `v*` tag push runs the same
+packaging job after `release-verify` passes, then publishes those files as
+a GitHub Release. Manual CI runs do not publish. To reproduce the package
+test on Linux amd64, run `bash scripts/release/build.sh` and
+`python3 scripts/release/smoke.py` from the repository root as a regular user.
 
 CI stages share a pnpm store cache keyed by runner OS and architecture plus
 the UI package manifest, lockfile, workspace policy and Node version file.
@@ -528,12 +549,10 @@ its fixture writes, may stay in a schema of the shared database.
 The process harness starts the actual Go Server and Python Runtime entry points,
 creates temporary mTLS identities, and uses a deterministic loopback model
 Gateway. It verifies scheduling, artifacts and cleanup without a live model.
-The full local `make test-e2e` aggregate has a 75-minute Go package deadline and
-an 80-minute report-runner deadline. The outer envelope includes process startup,
-report draining and owned-process cleanup. The three separate CI shards retain
-their 50-minute package deadlines, and each scenario owns its own inner deadline.
-Review the aggregate budget as its selected catalog grows; a package timeout is
-an incomplete failed run, even when every scenario that finished passed.
+The local `make test-e2e` aggregate and release gate use the same three
+process shards as CI. Each shard has a 50-minute Go package deadline, and
+each scenario owns its own inner deadline. A package timeout is an incomplete
+failed run, even when every scenario that finished passed.
 Each browser process stack builds and serves one private temporary UI snapshot.
 A developer build or another gate may replace ui/dist without invalidating a
 running stack. The scanner browser likewise builds privately, or copies an
@@ -622,7 +641,12 @@ protocol fixture through the actual shipped Workflow, Server, Scheduler and
 Runtime. It also launches a seven-Project client sweep and drops one committed
 create acknowledgement to prove replay and stable membership. It is selected
 by the consolidated release process group C without host scanner requirements.
-`make test-nuclei-web-installed` is the explicit real Nuclei engine smoke for
+`make test-nuclei-web-installed` requires the full operator-provisioned pinned
+package through `CONTRACTOR_TEST_NUCLEI_TEMPLATES_DIR`; it never downloads or
+updates rules and fails when the package is absent. Its shipped-preset cases
+verify exact response-policy and method selection, denied methods, pin mismatch
+and native informational observations without a model. It is the explicit real
+Nuclei engine smoke for
 all individual knobs, exact package/template provenance, invalid admission and
 changed-package refusal.
 
@@ -636,6 +660,31 @@ features, body bounds, safe retry, no write replay, private credentials,
 cancellation, lease loss and timeout. The proxy parser/delegation tests use real
 loopback HTTP/TLS IPC. This explicit installed-engine gate complements the
 ordinary deterministic Nuclei gate; a missing scanner fails its prerequisites.
+
+### Current Eval checks and frozen research
+
+The normal Go suite resolves current catalogs, including the three
+[long-cycle comparisons](../../tests/eval/long_source_cycle/README.md).
+The [source validation pilot](../../tests/eval/context_compaction/validation_pilot/README.md)
+and [Workflow comparison](../../tests/eval/workflow_improvements/README.md)
+are complete. Their overlays depend on retired tool or workspace contracts.
+The shared scorers and current compaction checks still run offline.
+
+Run `make test-eval-history` to check the file inventory and SHA-256 digests
+of those two overlays and the three original long-cycle catalogs against
+[the frozen inventory](../../tests/eval/history.sha256). This optional check
+needs Python 3 and the checkout alone. It never loads an old catalog into
+Server or dispatches work. A match proves byte preservation only. New studies
+need separate identities and their own evidence.
+
+The Fact and discovery tests still check the shipped contracts. For historical
+byte checks they use [retired manifests](../../tests/internal/catalogtest/README.md)
+and exactly seven replaced originals retained in each package's
+`testdata/before-workspace`. The three Fact files come from `419f2ffc7` and
+the four discovery files from `8416ac59e`. The [24 changed pins](../../tests/eval/fact_workflows/testdata/catalog-transitions.json)
+record the transition from `b4c4ffa73` to `603dde34f`. Both sides are compared
+against the original Fact manifest and the current lock. The remaining 179
+pins must match directly. These checks do not read Git history.
 
 ## Worker context compaction release gate
 
@@ -682,3 +731,17 @@ model, proving Project Finding publication, source coordinates/evidence, repeate
 scan grouping, empty matches and explicit invalid-rulepack failure. Semgrep's
 unit/process tests also run with `make test-runtime`; the real-engine cases skip
 only when its external executable is absent. Such skips are not engine coverage.
+
+
+## Real OpenVPN HTTP egress
+
+`make test-bridge-openvpn-linux` is an explicit opt-in Linux root/TUN lane. It
+creates only task-owned network namespaces, veths and local OpenVPN PKI/server;
+it never reads an HTB pack. Install OpenVPN 2.6, iproute2, iptables and OpenSSL,
+then run the gate with the locked Runtime environment. Missing root, binaries or
+network privileges fail setup. Selection must be nonempty with zero skips.
+Ordinary `test-runtime`/release runs skip this lane because their hosts are not
+granted privileged network mutation; those skips are not VPN conformance.
+Never run it with concurrent lanes using its fixture subnets; fixture resources
+are removed after all children stop. `OPENVPN_TEST_PYTHON` may select an already
+provisioned Python environment on the Linux test host.

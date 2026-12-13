@@ -1,0 +1,1569 @@
+{
+  "series": "L04",
+  "date": "2026-12-13",
+  "native": "External simulator with serial Qwen4 via LiteLLM. No native Contractor Eval or demo writes.",
+  "protocol": {
+    "config": {
+      "answer": 1536,
+      "arms": "raw: A original. note: paid Qwen4 summary of A, requested pair of measures public, future rows hidden, clip at 300 characters. fragment: heading, full original column headers and unique matching row of A using query text. Casefolded letter or digit runs, then Dice on 5-character token prefixes with unique maximum >=0.5, else show original. No lookup by answer, row ID or numeric result. No second inference on errors.",
+      "budget": 16384,
+      "cost": "UTF8+128 allowance before each call. Charge actual input + completion on each path incl selector, summary, excerpt and resends. Share only identical requests and caps within pair, pay once physically. No model charge for local deterministic processing. If not admitted retain both misses. Do not retry.",
+      "design": "12 pairs from 12 tables in 7 archive reports excluded from L01-L03. One joint ordered selection of two from five per pair. Same goals, selection, raw B and cost ceiling. A table alone or with paragraphs from the same document. Four rows x two metrics per source in 8 calls. Row A named exactly once and paraphrased once per row. Only current question exposed. No answer history. Alternate layout order and rotate reading order.",
+      "id": "L04",
+      "lengths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "max_note_chars": 300,
+      "metric": "Correct = exact number plus selected source ID. R = correct / all assigned facts. P = correct / nonmissing facts. A solved comparison also requires correct higher ID. Report every k. Win vs originals requires strictly cheaper overall, R>0.80 and P>0.93, complete costs and all assigned questions attempted on both paths. Also report all-assigned under budget, available service, conditional balanced prefix, leave one pair out, and cheapest eligible of three. Descriptive only.",
+      "minimum": 96,
+      "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+      "note": 2048,
+      "rev": "b47855999ad53c592d0ef1f18627c9eed1bda51b",
+      "seed": 1312202604,
+      "select": 2048,
+      "strategy": "continuation@1"
+    },
+    "hashes": {
+      "corpus.py": "sha256:ee90c98a90322ada176cd815bfcdf4bfac85f40ba622e3eecae60ffbec86ac13",
+      "inference.py": "sha256:d18e287e2d799d74e3a42ba445f91a3acae1c89e67343ec879993ab15a406c5f",
+      "protocol.json": "sha256:445573ccc011ba01fccff24e7fa539f2278e96020ff5993a4faf6668e7ef7fb0",
+      "run.py": "sha256:950a4133153c6601aa711844dea0a1a6d416f6871452faeb5d161898dec730bd",
+      "strategy_replay.py": "sha256:9fe84e486745738ef434309596523e5712ab1bcd703a4ccab5a998f8f534d705",
+      "strategyreplay": "sha256:27da436335247a8d7b0005750cf2328966c1cdad5b7fb2b882966648d0d74d7a"
+    },
+    "labels": "sha256:116d13f9d72e5e6a05c3b29427b0f0792861f765573f5e31a78578a82f906d74",
+    "source": "sha256:1bdbda29406db93ff50183bcf868b6632d2be9c77e3bc79969bca53e524204b0"
+  },
+  "lock": "sha256:c3a974bda0b40a3017f30b8acf44130a786f59898d0558dc14f12695aa7ddb85",
+  "ledger": "sha256:4ffaa65c631768487ca951a6abf84879149054bc92131fe4f935315bb1873679",
+  "analysis": "sha256:bbc787932881cfbe55fcfb90ae14c032dc3c3b78857e17f0d4fd8cb02f7f7bc0",
+  "checks": {
+    "analyze.py": "sha256:154f87811ae13c27d67c990496eb7dcefad215bc70e497ed47ace775e4d37990",
+    "verify.py": "sha256:0e5bc71e8af7e17ac071fdb318d8f12ff784a37a3c46cfec1f6199b8f558f562",
+    "common.py": "sha256:71b7233dff0d63a42b2574c532f393da091ce8f552dbfb56c6410cbbe3b01218"
+  },
+  "documents": {
+    "research-cycle-adaptive-stop-20261212.md": "cc84bb07324e4361d380a17208f96b48f0108b8452e38d59cc5f8dceae342440",
+    "research-cycle-confidence-risk-20261212.md": "d11704a71e3b568f8c00e47cf800c72ea1fba5adde864768197eb8dd78c48cc2",
+    "research-cycle-dilution-20261213.md": "c353b248249e9d155c271955c751df7095669be477192756c1757d3fc3edd0ab",
+    "research-cycle-overlap-20261213.md": "497291ad23da37f3a33fbdb8455994e8582def2b4709f656245db7f3cb9a8924",
+    "research-cycle-project-value-20261213.md": "6af0ad4b06d586b641e5a991345f6759e53b93ce50cb5e5720c2a18a11bbbf4d",
+    "research-cycle-quality-20261213.md": "1cfa6b3e662e4d08449e59eab1eb71d93e6585b6bef281c00c8c16c244087549",
+    "research-cycle-voi-risk-20261212.md": "2a305f533f94d7a09d7dd6285bfe2798bd899e728820d89680251249054c6db3"
+  },
+  "physical": {
+    "complete_calls": 433,
+    "decisions": 72,
+    "digest": "sha256:36d0cf978682d8737ff558c4e4aa02cd95f46a010ff9302a5dac3fe702516136",
+    "expected_calls": 433,
+    "input_subsets": {
+      "cached_input_tokens": {
+        "calls": 0,
+        "observed": null
+      },
+      "repeated_input_tokens": {
+        "calls": 0,
+        "observed": null
+      }
+    },
+    "input_tokens": 470534,
+    "logical_calls": 592,
+    "observed_tokens": 694428,
+    "output_tokens": 223894,
+    "recorded_calls": 433,
+    "total_tokens": 694428
+  },
+  "units": "Each view has 12 paths per method, 8 ordered questions/series, 2 facts/question. Identical goals at both lengths. F01-F12. Ordered pair chosen once from 5. Repeated inputs are charged on every logical path. Prefix k includes the first read. Matched requires all queries attempted on each compared path. Assigned includes all failures and missed requests. All-three-served drops entire incomplete pairs after measurement.",
+  "prefix_columns": "cost,correct,wrong,absent,solved,served,gained,lost,capped,cheaper",
+  "group_columns": "questions,correct,wrong,absent,solved,A_correct,A_wrong,A_absent",
+  "views": {
+    "short": {
+      "n": 12,
+      "best_full": [
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment"
+      ],
+      "matched": {
+        "fragment_note": {
+          "first": null,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 1,
+          "sustained": null
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": null,
+          "sustained": null
+        }
+      },
+      "assigned": {
+        "fragment_note": {
+          "first": 1,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 1,
+          "sustained": 1
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": 1,
+          "sustained": null
+        }
+      },
+      "unserved_pairs": [
+        "F02",
+        "F03",
+        "F07",
+        "F09",
+        "F10",
+        "F12"
+      ],
+      "retrieval": {
+        "exact": 52,
+        "lexical": 36,
+        "original": 8
+      },
+      "invisible": 0,
+      "clipped": 0,
+      "creation": {
+        "length": 2,
+        "ok": 10
+      },
+      "selected": 12,
+      "states": {
+        "fragment": {
+          "length": 7,
+          "ok": 89
+        },
+        "note": {
+          "budget": 5,
+          "creation": 16,
+          "length": 6,
+          "ok": 69
+        },
+        "raw": {
+          "budget": 9,
+          "length": 6,
+          "ok": 80,
+          "schema": 1
+        }
+      },
+      "by_prefix": {
+        "raw": [
+          "24968,24,0,0,12,12,0,0,0,0",
+          "47059,48,0,0,24,24,0,0,0,0",
+          "67904,71,1,0,35,36,0,0,0,0",
+          "89441,91,3,2,44,48,0,0,1,0",
+          "110952,111,3,6,54,60,0,0,2,0",
+          "133769,127,3,14,62,71,0,0,5,0",
+          "148486,143,5,20,70,80,0,0,5,0",
+          "159437,155,5,32,76,87,0,0,6,0"
+        ],
+        "note": [
+          "39109,16,2,6,7,10,0,5,3,0",
+          "52923,33,3,12,15,20,0,9,4,5",
+          "68093,49,5,18,22,30,0,13,5,5",
+          "81736,67,7,22,30,40,1,15,5,7",
+          "96545,85,7,28,39,50,3,18,6,7",
+          "113043,101,9,34,46,60,7,23,7,9",
+          "123961,113,11,44,51,68,7,26,8,8",
+          "132039,126,12,54,57,75,8,27,8,7"
+        ],
+        "fragment": [
+          "21068,21,1,2,10,12,0,2,1,8",
+          "38459,43,1,4,21,24,0,3,2,10",
+          "54822,65,1,6,32,36,0,3,3,10",
+          "69315,89,1,6,44,48,3,3,3,11",
+          "84574,111,3,6,55,60,4,3,3,11",
+          "103677,129,3,12,64,72,6,4,6,11",
+          "119044,152,4,12,75,84,10,5,6,10",
+          "137042,174,4,14,86,96,15,5,7,9"
+        ]
+      },
+      "costs_at_8": {
+        "raw": {
+          "answer": 155913,
+          "answer_in": 110768,
+          "answer_out": 45145,
+          "calls": 99,
+          "capped": 6,
+          "input": 113081,
+          "note": 0,
+          "output": 46356,
+          "reduced": 5,
+          "select": 3524,
+          "max_series": 14723
+        },
+        "note": {
+          "answer": 107684,
+          "answer_in": 69804,
+          "answer_out": 37880,
+          "calls": 99,
+          "capped": 8,
+          "input": 80331,
+          "note": 20831,
+          "output": 51708,
+          "reduced": 3,
+          "select": 3524,
+          "max_series": 14751
+        },
+        "fragment": {
+          "answer": 133518,
+          "answer_in": 89917,
+          "answer_out": 43601,
+          "calls": 108,
+          "capped": 7,
+          "input": 92230,
+          "note": 0,
+          "output": 44812,
+          "reduced": 3,
+          "select": 3524,
+          "max_series": 14723
+        }
+      },
+      "group_counts": {
+        "alias": {
+          "fragment": [
+            48,
+            87,
+            1,
+            8,
+            43,
+            44,
+            0,
+            4
+          ],
+          "note": [
+            48,
+            63,
+            5,
+            28,
+            29,
+            32,
+            2,
+            14
+          ],
+          "raw": [
+            48,
+            76,
+            2,
+            18,
+            37,
+            39,
+            0,
+            9
+          ]
+        },
+        "exact": {
+          "fragment": [
+            52,
+            95,
+            3,
+            6,
+            47,
+            48,
+            1,
+            3
+          ],
+          "note": [
+            52,
+            69,
+            7,
+            28,
+            31,
+            34,
+            4,
+            14
+          ],
+          "raw": [
+            52,
+            85,
+            3,
+            16,
+            42,
+            42,
+            2,
+            8
+          ]
+        },
+        "lexical": {
+          "fragment": [
+            36,
+            67,
+            1,
+            4,
+            33,
+            34,
+            0,
+            2
+          ],
+          "note": [
+            36,
+            45,
+            3,
+            24,
+            21,
+            22,
+            2,
+            12
+          ],
+          "raw": [
+            36,
+            58,
+            2,
+            12,
+            28,
+            30,
+            0,
+            6
+          ]
+        },
+        "literal": {
+          "fragment": [
+            48,
+            87,
+            3,
+            6,
+            43,
+            44,
+            1,
+            3
+          ],
+          "note": [
+            48,
+            63,
+            7,
+            26,
+            28,
+            31,
+            4,
+            13
+          ],
+          "raw": [
+            48,
+            79,
+            3,
+            14,
+            39,
+            39,
+            2,
+            7
+          ]
+        },
+        "original": {
+          "fragment": [
+            8,
+            12,
+            0,
+            4,
+            6,
+            6,
+            0,
+            2
+          ],
+          "note": [
+            8,
+            12,
+            2,
+            2,
+            5,
+            7,
+            0,
+            1
+          ],
+          "raw": [
+            8,
+            12,
+            0,
+            4,
+            6,
+            6,
+            0,
+            2
+          ]
+        }
+      },
+      "all_three_served": {
+        "n": 6,
+        "matched": {
+          "fragment_note": {
+            "first": 1,
+            "sustained": 1
+          },
+          "fragment_raw": {
+            "first": 2,
+            "sustained": 2
+          },
+          "note_fragment": {
+            "first": null,
+            "sustained": null
+          },
+          "note_raw": {
+            "first": 4,
+            "sustained": 4
+          },
+          "raw_fragment": {
+            "first": 1,
+            "sustained": null
+          },
+          "raw_note": {
+            "first": 1,
+            "sustained": null
+          }
+        },
+        "at_8": {
+          "raw": "76329,89,1,6,44,48,0,0,3,0",
+          "note": "68847,84,6,6,39,48,3,8,3,4",
+          "fragment": "64493,87,3,6,43,48,2,3,3,6"
+        }
+      },
+      "sensitivity": {
+        "raw": {
+          "quality_pass": 8,
+          "first": null,
+          "ranges": {
+            "recall": [
+              0.7897727272727273,
+              0.8352272727272727
+            ],
+            "precision": [
+              0.9652777777777778,
+              0.9931506849315068
+            ]
+          }
+        },
+        "note": {
+          "quality_pass": 0,
+          "first": {
+            "None": 12
+          },
+          "ranges": {
+            "recall": [
+              0.625,
+              0.7159090909090909
+            ],
+            "precision": [
+              0.9016393442622951,
+              0.9523809523809523
+            ]
+          }
+        },
+        "fragment": {
+          "quality_pass": 12,
+          "first": {
+            "1": 12
+          },
+          "ranges": {
+            "recall": [
+              0.8977272727272727,
+              0.9431818181818182
+            ],
+            "precision": [
+              0.9753086419753086,
+              0.9880952380952381
+            ]
+          }
+        }
+      }
+    },
+    "long": {
+      "n": 12,
+      "best_full": [
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        null
+      ],
+      "matched": {
+        "fragment_note": {
+          "first": null,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 1,
+          "sustained": null
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": null,
+          "sustained": null
+        }
+      },
+      "assigned": {
+        "fragment_note": {
+          "first": 1,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 1,
+          "sustained": 1
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": 1,
+          "sustained": null
+        }
+      },
+      "unserved_pairs": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F12"
+      ],
+      "retrieval": {
+        "exact": 52,
+        "lexical": 36,
+        "original": 8
+      },
+      "invisible": 0,
+      "clipped": 0,
+      "creation": {
+        "length": 2,
+        "ok": 10
+      },
+      "selected": 12,
+      "states": {
+        "fragment": {
+          "budget": 1,
+          "length": 6,
+          "ok": 89
+        },
+        "note": {
+          "budget": 6,
+          "creation": 16,
+          "length": 5,
+          "ok": 68,
+          "schema": 1
+        },
+        "raw": {
+          "budget": 27,
+          "length": 7,
+          "ok": 62
+        }
+      },
+      "by_prefix": {
+        "raw": [
+          "30123,24,0,0,12,12,0,0,0,0",
+          "55262,46,0,2,23,24,0,0,1,0",
+          "82936,68,0,4,34,36,0,0,2,0",
+          "108456,90,2,4,45,48,0,0,2,0",
+          "136157,110,2,8,55,60,0,0,4,0",
+          "149745,116,4,24,57,67,0,0,7,0",
+          "153598,120,4,44,59,69,0,0,7,0",
+          "153598,120,4,68,59,69,0,0,7,0"
+        ],
+        "note": [
+          "42875,17,1,6,8,10,0,4,3,0",
+          "56010,36,2,10,17,20,1,7,3,5",
+          "71913,50,2,20,24,30,1,11,5,9",
+          "86222,66,4,26,31,40,1,15,6,11",
+          "100419,85,5,30,40,50,3,18,6,11",
+          "114674,104,6,34,49,60,10,18,6,9",
+          "123855,116,6,46,55,67,14,18,7,8",
+          "132214,129,7,56,61,74,20,18,7,8"
+        ],
+        "fragment": [
+          "21422,21,1,2,10,12,0,2,1,9",
+          "38556,43,1,4,21,24,0,2,2,12",
+          "54919,65,1,6,32,36,1,3,3,12",
+          "69412,89,1,6,44,48,2,3,3,12",
+          "85201,111,3,6,55,60,3,3,3,12",
+          "104637,129,3,12,64,72,10,3,6,12",
+          "120004,152,4,12,75,84,19,3,6,12",
+          "136570,173,5,14,85,95,29,3,6,10"
+        ]
+      },
+      "costs_at_8": {
+        "raw": {
+          "answer": 150074,
+          "answer_in": 111427,
+          "answer_out": 38647,
+          "calls": 81,
+          "capped": 7,
+          "input": 113740,
+          "note": 0,
+          "output": 39858,
+          "reduced": 8,
+          "select": 3524,
+          "max_series": 13498
+        },
+        "note": {
+          "answer": 103867,
+          "answer_in": 68826,
+          "answer_out": 35041,
+          "calls": 98,
+          "capped": 7,
+          "input": 83369,
+          "note": 24823,
+          "output": 48845,
+          "reduced": 4,
+          "select": 3524,
+          "max_series": 14313
+        },
+        "fragment": {
+          "answer": 133046,
+          "answer_in": 90942,
+          "answer_out": 42104,
+          "calls": 107,
+          "capped": 6,
+          "input": 93255,
+          "note": 0,
+          "output": 43315,
+          "reduced": 2,
+          "select": 3524,
+          "max_series": 14630
+        }
+      },
+      "group_counts": {
+        "alias": {
+          "fragment": [
+            48,
+            86,
+            2,
+            8,
+            42,
+            43,
+            1,
+            4
+          ],
+          "note": [
+            48,
+            64,
+            4,
+            28,
+            30,
+            34,
+            0,
+            14
+          ],
+          "raw": [
+            48,
+            58,
+            0,
+            38,
+            29,
+            29,
+            0,
+            19
+          ]
+        },
+        "exact": {
+          "fragment": [
+            52,
+            95,
+            3,
+            6,
+            47,
+            48,
+            1,
+            3
+          ],
+          "note": [
+            52,
+            71,
+            3,
+            30,
+            34,
+            37,
+            0,
+            15
+          ],
+          "raw": [
+            52,
+            68,
+            4,
+            32,
+            33,
+            34,
+            2,
+            16
+          ]
+        },
+        "lexical": {
+          "fragment": [
+            36,
+            67,
+            1,
+            4,
+            33,
+            34,
+            0,
+            2
+          ],
+          "note": [
+            36,
+            47,
+            1,
+            24,
+            23,
+            24,
+            0,
+            12
+          ],
+          "raw": [
+            36,
+            44,
+            0,
+            28,
+            22,
+            22,
+            0,
+            14
+          ]
+        },
+        "literal": {
+          "fragment": [
+            48,
+            87,
+            3,
+            6,
+            43,
+            44,
+            1,
+            3
+          ],
+          "note": [
+            48,
+            65,
+            3,
+            28,
+            31,
+            34,
+            0,
+            14
+          ],
+          "raw": [
+            48,
+            62,
+            4,
+            30,
+            30,
+            31,
+            2,
+            15
+          ]
+        },
+        "original": {
+          "fragment": [
+            8,
+            11,
+            1,
+            4,
+            5,
+            5,
+            1,
+            2
+          ],
+          "note": [
+            8,
+            11,
+            3,
+            2,
+            4,
+            7,
+            0,
+            1
+          ],
+          "raw": [
+            8,
+            8,
+            0,
+            8,
+            4,
+            4,
+            0,
+            4
+          ]
+        }
+      },
+      "all_three_served": null,
+      "sensitivity": {
+        "raw": {
+          "quality_pass": 0,
+          "first": null,
+          "ranges": {
+            "recall": [
+              0.6022727272727273,
+              0.6704545454545454
+            ],
+            "precision": [
+              0.9636363636363636,
+              0.9833333333333333
+            ]
+          }
+        },
+        "note": {
+          "quality_pass": 0,
+          "first": {
+            "None": 12
+          },
+          "ranges": {
+            "recall": [
+              0.6420454545454546,
+              0.7329545454545454
+            ],
+            "precision": [
+              0.9416666666666667,
+              0.9918032786885246
+            ]
+          }
+        },
+        "fragment": {
+          "quality_pass": 12,
+          "first": {
+            "1": 12
+          },
+          "ranges": {
+            "recall": [
+              0.8920454545454546,
+              0.9375
+            ],
+            "precision": [
+              0.9691358024691358,
+              0.9821428571428571
+            ]
+          }
+        }
+      }
+    },
+    "all": {
+      "n": 24,
+      "best_full": [
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        null
+      ],
+      "matched": {
+        "fragment_note": {
+          "first": null,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 1,
+          "sustained": null
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": null,
+          "sustained": null
+        }
+      },
+      "assigned": {
+        "fragment_note": {
+          "first": 1,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 1,
+          "sustained": 1
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": 1,
+          "sustained": null
+        }
+      },
+      "unserved_pairs": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F12"
+      ],
+      "retrieval": {
+        "exact": 104,
+        "lexical": 72,
+        "original": 16
+      },
+      "invisible": 0,
+      "clipped": 0,
+      "creation": {
+        "length": 4,
+        "ok": 20
+      },
+      "selected": 24,
+      "states": {
+        "fragment": {
+          "budget": 1,
+          "length": 13,
+          "ok": 178
+        },
+        "note": {
+          "budget": 11,
+          "creation": 32,
+          "length": 11,
+          "ok": 137,
+          "schema": 1
+        },
+        "raw": {
+          "budget": 36,
+          "length": 13,
+          "ok": 142,
+          "schema": 1
+        }
+      },
+      "by_prefix": {
+        "raw": [
+          "55091,48,0,0,24,24,0,0,0,0",
+          "102321,94,0,2,47,48,0,0,1,0",
+          "150840,139,1,4,69,72,0,0,2,0",
+          "197897,181,5,6,89,96,0,0,3,0",
+          "247109,221,5,14,109,120,0,0,6,0",
+          "283514,243,7,38,119,138,0,0,12,0",
+          "302084,263,9,64,129,149,0,0,12,0",
+          "313035,275,9,100,135,156,0,0,13,0"
+        ],
+        "note": [
+          "81984,33,3,12,15,20,0,9,6,0",
+          "108933,69,5,22,32,40,1,16,7,10",
+          "140006,99,7,38,46,60,1,24,10,14",
+          "167958,133,11,48,61,80,2,30,11,18",
+          "196964,170,12,58,79,100,6,36,12,18",
+          "227717,205,15,68,95,120,17,41,13,18",
+          "247816,229,17,90,106,135,21,44,15,16",
+          "264253,255,19,110,118,149,28,45,15,15"
+        ],
+        "fragment": [
+          "42490,42,2,4,20,24,0,4,2,17",
+          "77015,86,2,8,42,48,0,5,4,22",
+          "109741,130,2,12,64,72,1,6,6,22",
+          "138727,178,2,12,88,96,5,6,6,23",
+          "169775,222,6,12,110,120,7,6,6,23",
+          "208314,258,6,24,128,144,16,7,12,23",
+          "239048,304,8,24,150,168,29,8,12,22",
+          "273612,347,9,28,171,191,44,8,13,19"
+        ]
+      },
+      "costs_at_8": {
+        "raw": {
+          "answer": 305987,
+          "answer_in": 222195,
+          "answer_out": 83792,
+          "calls": 180,
+          "capped": 13,
+          "input": 226821,
+          "note": 0,
+          "output": 86214,
+          "reduced": 13,
+          "select": 7048,
+          "max_series": 14723
+        },
+        "note": {
+          "answer": 211551,
+          "answer_in": 138630,
+          "answer_out": 72921,
+          "calls": 197,
+          "capped": 15,
+          "input": 163700,
+          "note": 45654,
+          "output": 100553,
+          "reduced": 7,
+          "select": 7048,
+          "max_series": 14751
+        },
+        "fragment": {
+          "answer": 266564,
+          "answer_in": 180859,
+          "answer_out": 85705,
+          "calls": 215,
+          "capped": 13,
+          "input": 185485,
+          "note": 0,
+          "output": 88127,
+          "reduced": 5,
+          "select": 7048,
+          "max_series": 14723
+        }
+      },
+      "group_counts": {
+        "alias": {
+          "fragment": [
+            96,
+            173,
+            3,
+            16,
+            85,
+            87,
+            1,
+            8
+          ],
+          "note": [
+            96,
+            127,
+            9,
+            56,
+            59,
+            66,
+            2,
+            28
+          ],
+          "raw": [
+            96,
+            134,
+            2,
+            56,
+            66,
+            68,
+            0,
+            28
+          ]
+        },
+        "exact": {
+          "fragment": [
+            104,
+            190,
+            6,
+            12,
+            94,
+            96,
+            2,
+            6
+          ],
+          "note": [
+            104,
+            140,
+            10,
+            58,
+            65,
+            71,
+            4,
+            29
+          ],
+          "raw": [
+            104,
+            153,
+            7,
+            48,
+            75,
+            76,
+            4,
+            24
+          ]
+        },
+        "lexical": {
+          "fragment": [
+            72,
+            134,
+            2,
+            8,
+            66,
+            68,
+            0,
+            4
+          ],
+          "note": [
+            72,
+            92,
+            4,
+            48,
+            44,
+            46,
+            2,
+            24
+          ],
+          "raw": [
+            72,
+            102,
+            2,
+            40,
+            50,
+            52,
+            0,
+            20
+          ]
+        },
+        "literal": {
+          "fragment": [
+            96,
+            174,
+            6,
+            12,
+            86,
+            88,
+            2,
+            6
+          ],
+          "note": [
+            96,
+            128,
+            10,
+            54,
+            59,
+            65,
+            4,
+            27
+          ],
+          "raw": [
+            96,
+            141,
+            7,
+            44,
+            69,
+            70,
+            4,
+            22
+          ]
+        },
+        "original": {
+          "fragment": [
+            16,
+            23,
+            1,
+            8,
+            11,
+            11,
+            1,
+            4
+          ],
+          "note": [
+            16,
+            23,
+            5,
+            4,
+            9,
+            14,
+            0,
+            2
+          ],
+          "raw": [
+            16,
+            20,
+            0,
+            12,
+            10,
+            10,
+            0,
+            6
+          ]
+        }
+      },
+      "all_three_served": null,
+      "sensitivity": {
+        "raw": {
+          "quality_pass": 0,
+          "first": null,
+          "ranges": {
+            "recall": [
+              0.6960227272727273,
+              0.7414772727272727
+            ],
+            "precision": [
+              0.9645669291338582,
+              0.9807692307692307
+            ]
+          }
+        },
+        "note": {
+          "quality_pass": 0,
+          "first": {
+            "None": 12
+          },
+          "ranges": {
+            "recall": [
+              0.6335227272727273,
+              0.7244318181818182
+            ],
+            "precision": [
+              0.9214876033057852,
+              0.9715447154471545
+            ]
+          }
+        },
+        "fragment": {
+          "quality_pass": 12,
+          "first": {
+            "1": 12
+          },
+          "ranges": {
+            "recall": [
+              0.8948863636363636,
+              0.9403409090909091
+            ],
+            "precision": [
+              0.9722222222222222,
+              0.9851190476190477
+            ]
+          }
+        }
+      }
+    }
+  },
+  "posthoc": {
+    "unit": "Common attempted prefix within each series. Capped replies are attempted and scored as missing. Unattempted suffixes excluded only here. Columns are attempted, solved, correct, wrong, absent, cumulative tokens including the prefix. Additional questions are assigned only to the fragment arm in the raw contrast.",
+    "views": {
+      "short": {
+        "shared_three": {
+          "fragment": [
+            72,
+            63,
+            128,
+            4,
+            12,
+            106070
+          ],
+          "raw": [
+            72,
+            62,
+            127,
+            5,
+            12,
+            129113
+          ],
+          "note": [
+            72,
+            55,
+            122,
+            12,
+            10,
+            119532
+          ]
+        },
+        "shared_raw_fragment": {
+          "fragment": [
+            87,
+            77,
+            156,
+            4,
+            14,
+            122157
+          ],
+          "raw": [
+            87,
+            76,
+            155,
+            5,
+            14,
+            159437
+          ]
+        },
+        "fragment_extra": {
+          "fragment": [
+            9,
+            9,
+            18,
+            0,
+            0,
+            null
+          ]
+        },
+        "raw_extra": {
+          "raw": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        "completed_note_series": 10,
+        "note_at8_when_created": [
+          126,
+          12,
+          22,
+          124854
+        ],
+        "matched_steps": {
+          "fragment": {
+            "raw": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "note": {
+            "raw": []
+          }
+        }
+      },
+      "long": {
+        "shared_three": {
+          "fragment": [
+            59,
+            52,
+            105,
+            3,
+            10,
+            87878
+          ],
+          "raw": [
+            59,
+            49,
+            100,
+            4,
+            14,
+            130218
+          ],
+          "note": [
+            59,
+            48,
+            102,
+            6,
+            10,
+            103409
+          ]
+        },
+        "shared_raw_fragment": {
+          "fragment": [
+            69,
+            62,
+            125,
+            3,
+            10,
+            97891
+          ],
+          "raw": [
+            69,
+            59,
+            120,
+            4,
+            14,
+            153598
+          ]
+        },
+        "fragment_extra": {
+          "fragment": [
+            26,
+            23,
+            48,
+            2,
+            2,
+            null
+          ]
+        },
+        "raw_extra": {
+          "raw": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        "completed_note_series": 10,
+        "note_at8_when_created": [
+          129,
+          7,
+          24,
+          124494
+        ],
+        "matched_steps": {
+          "fragment": {
+            "raw": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "note": {
+            "raw": []
+          }
+        }
+      },
+      "all": {
+        "shared_three": {
+          "fragment": [
+            131,
+            115,
+            233,
+            7,
+            22,
+            193948
+          ],
+          "raw": [
+            131,
+            111,
+            227,
+            9,
+            26,
+            259331
+          ],
+          "note": [
+            131,
+            103,
+            224,
+            18,
+            20,
+            222941
+          ]
+        },
+        "shared_raw_fragment": {
+          "fragment": [
+            156,
+            139,
+            281,
+            7,
+            24,
+            220048
+          ],
+          "raw": [
+            156,
+            135,
+            275,
+            9,
+            28,
+            313035
+          ]
+        },
+        "fragment_extra": {
+          "fragment": [
+            35,
+            32,
+            66,
+            2,
+            2,
+            null
+          ]
+        },
+        "raw_extra": {
+          "raw": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        "completed_note_series": 20,
+        "note_at8_when_created": [
+          255,
+          19,
+          46,
+          249348
+        ],
+        "matched_steps": {
+          "fragment": {
+            "raw": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ]
+          },
+          "note": {
+            "raw": []
+          }
+        }
+      }
+    }
+  },
+  "observations": [
+    "F07 and F10 in both lengths reached 2048 tokens generating the note. They share one source article. Each failure withheld 8 two-fact questions. No downstream recovery or free retries.",
+    "F02 short requested column B and the note named column A. Six successful requests reused that wrong column.",
+    "No missing target row after the deterministic full-input fallback. 8/96 unique phrasings fell back before calling the reader. Both lengths ask the same questions.",
+    "Raw and fragment reached the same number of read calls through step five inclusive. Full-budget comparisons beyond this point cannot be treated as equal service."
+  ]
+}

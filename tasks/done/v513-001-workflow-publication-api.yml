@@ -190,9 +190,9 @@ verification:
     make lint pass. New code uses the existing managed writer and no Runtime or
     database model change. Optional heavy I/O was not enabled.
   logs:
-    - /tmp/v513-001-packages-final.log
-    - /tmp/v513-config-final.log
-    - /tmp/v513-001-api-final.log
-    - /tmp/v513-001-lint.log
-    - /tmp/v513-scale.log
+    - ${TMPDIR}/v513-001-packages-final.log
+    - ${TMPDIR}/v513-config-final.log
+    - ${TMPDIR}/v513-001-api-final.log
+    - ${TMPDIR}/v513-001-lint.log
+    - ${TMPDIR}/v513-scale.log
 implementation_commit: fad9fab98f61463d81b0f2e6f878878c6ab75d09

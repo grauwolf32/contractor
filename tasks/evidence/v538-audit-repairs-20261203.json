@@ -1,0 +1,340 @@
+{
+  "date": "2026-12-03",
+  "authority": "User requested fixes, merge into main, existing demo update and a generated-hypothesis/check Audit.",
+  "implementationCommits": {
+    "V538-001": "be63f6a8e3c26268fd01451d6137ac4eb888e386",
+    "V538-002": "4ea35e586b5268aea48f8d8198a70b9ca629ed59"
+  },
+  "mergedCodeCommit": "628be99ea321d55975f15dc9fbac1a84f6560f52",
+  "runtime": {
+    "command": "make test-runtime",
+    "passed": 7249,
+    "skipped": 151,
+    "failures": 0,
+    "errors": 0,
+    "skipsAreNotPassingCoverage": true
+  },
+  "goPackages": {
+    "check": "go-packages",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-tags=integration",
+      "-count=1",
+      "./internal/planner/scan",
+      "./internal/scheduler",
+      "./internal/telemetry"
+    ],
+    "exitCode": 0,
+    "testPasses": 844,
+    "testSkips": 1
+  },
+  "realProcessGate": {
+    "check": "scan-process",
+    "command": [
+      "go",
+      "test",
+      "-json",
+      "-tags=e2e",
+      "-count=1",
+      "./tests/e2e",
+      "-run",
+      "^TestAuditCommonScanProfilesAcrossProductionProcesses$"
+    ],
+    "exitCode": 0,
+    "testPasses": 4,
+    "testSkips": 0
+  },
+  "skipNotes": [
+    "TestPlannerOTLPCollectorProjection requires its external collector; skipped and not counted as coverage."
+  ],
+  "lint": {
+    "command": "make lint",
+    "result": "passed"
+  },
+  "regressionProof": {
+    "verdictGuidance": "All8 new ADK FunctionTool cases failed on old code with absent verdict_required, then passed. Scalar/batch, exploration/hypothesis/mixed/Finding checks retain strict rejection and no write for invalid input.",
+    "scanReport": "All6 new tests failed on old code because Scan Planner lacked ReportProvider; success, transport/Worker failure, cancellation, recovery and claim error now pass."
+  },
+  "deployment": {
+    "record": ".local/htb-v538-20261203/deployment.json",
+    "recoverableBackupVerified": true,
+    "databaseBackupSha256": "207ba95ebc328886670087f62b5e4f0518b583057e22d73872d23a1b4ecd8886",
+    "filesBackupSha256": "517abd2c126a70f7c0a11a7d8e38876637d9f424f8a9f37e5fcd08091742a153",
+    "businessTableCountsPreserved": true,
+    "appliedMigrationVersions": [],
+    "configuredModelUnchanged": true,
+    "preservedCompactorRuntime": [
+      {
+        "name": "runtime-local-1",
+        "pid": 99050,
+        "reason": "Existing task-owned Python source override retained; no restart or environment change."
+      }
+    ],
+    "capacity": {
+      "cloudru1": 1,
+      "cloudru2": 4,
+      "runtime-local-1": 4,
+      "runtime-local-2": 4
+    }
+  },
+  "liveVerification": {
+    "audits": [
+      {
+        "check": "nuclei",
+        "auditId": "audit_2217e3085dd31179eb60edc5cfb99b77",
+        "state": "completed",
+        "tasks": [
+          {
+            "state": "settled",
+            "gap_code": null,
+            "attempts": 1,
+            "taskId": "task-b2c7e40970cbd8b1436667eec43c12ef2b924cd7d33b8b38b4d01a22a904230e",
+            "workflow": "scan"
+          }
+        ],
+        "runs": [
+          {
+            "runId": "run_fe14dfff10a38336fe3ddde8bc05fe87",
+            "state": "succeeded",
+            "disposition": "accepted-result",
+            "workflow": "scan"
+          }
+        ]
+      },
+      {
+        "check": "http-investigation",
+        "auditId": "audit_9fdb9009f736283da9fae0af3a62528d",
+        "state": "completed",
+        "tasks": [
+          {
+            "state": "settled",
+            "gap_code": null,
+            "attempts": 1,
+            "taskId": "task-03eecd31b755c1c4a60556f6da1d5691f69309364884ec3951bc1e8f0b312832",
+            "workflow": "investigate"
+          }
+        ],
+        "runs": [
+          {
+            "runId": "run_07be2eb0faab675625be725b6f6b259c",
+            "state": "succeeded",
+            "disposition": "accepted-result",
+            "workflow": "investigate"
+          }
+        ]
+      }
+    ],
+    "runs": [
+      {
+        "check": "nuclei",
+        "runId": "run_fe14dfff10a38336fe3ddde8bc05fe87",
+        "succeeded": true,
+        "released": true,
+        "attemptMetrics": [
+          {
+            "reportsComplete": true,
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "toolCalls": 3,
+            "toolFailures": 0,
+            "errorCount": 0,
+            "truncated": false
+          },
+          null
+        ]
+      },
+      {
+        "check": "http-investigation",
+        "runId": "run_07be2eb0faab675625be725b6f6b259c",
+        "succeeded": true,
+        "released": true,
+        "attemptMetrics": [
+          {
+            "reportsComplete": true,
+            "modelCalls": 12,
+            "inputTokens": 247718,
+            "outputTokens": 6915,
+            "totalTokens": 254633,
+            "toolCalls": 20,
+            "toolFailures": 0,
+            "errorCount": 0,
+            "truncated": false
+          }
+        ]
+      }
+    ],
+    "exploratoryVerdictRequirements": [
+      false
+    ],
+    "httpObservations": [
+      {
+        "method": "GET",
+        "url": "http://cap.htb/",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "url": "http://cap.htb/ip",
+        "status": 200
+      },
+      {
+        "method": "GET",
+        "url": "http://cap.htb/netstat",
+        "status": 200
+      }
+    ],
+    "traceReceipts": [
+      {
+        "runId": "run_fe14dfff10a38336fe3ddde8bc05fe87",
+        "stageExecutionId": "stage_execution_a052b5c3afabe5564fed5d6a6af4e541",
+        "diagnostics": {
+          "status": "available",
+          "items": [
+            {
+              "logicalAgent": "scanner",
+              "status": "available",
+              "complete": true,
+              "durationMs": "6346",
+              "stopReason": "finalized",
+              "stopReasonTruncated": false,
+              "adapters": [
+                {
+                  "ref": "otlp-http@1",
+                  "operations": "1",
+                  "failedOperations": "0",
+                  "flushAttempted": true,
+                  "flushSucceeded": true,
+                  "droppedSpans": {
+                    "queueOverflow": "0",
+                    "encodingFailed": "0",
+                    "nonRetryable": "0",
+                    "retryExhausted": "0",
+                    "collectorRejected": "0",
+                    "deadlineExceeded": "0",
+                    "cancelled": "0",
+                    "shutdown": "0"
+                  }
+                }
+              ]
+            }
+          ],
+          "page": {
+            "hasMore": false
+          }
+        }
+      },
+      {
+        "runId": "run_07be2eb0faab675625be725b6f6b259c",
+        "stageExecutionId": "stage_execution_1d333cac626c6c1999ca66e1b576e19c",
+        "diagnostics": {
+          "status": "available",
+          "items": [
+            {
+              "modelPhases": {
+                "main": {
+                  "modelCalls": 12,
+                  "inputTokens": 247718,
+                  "outputTokens": 6915,
+                  "totalTokens": 254633,
+                  "tokenUsageUnavailable": 0,
+                  "durationMs": 57018
+                },
+                "compaction": {
+                  "modelCalls": 0,
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "totalTokens": 0,
+                  "tokenUsageUnavailable": 0,
+                  "durationMs": 0
+                },
+                "finalization": {
+                  "modelCalls": 0,
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "totalTokens": 0,
+                  "tokenUsageUnavailable": 0,
+                  "durationMs": 0
+                },
+                "summarization": {
+                  "modelCalls": 0,
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "totalTokens": 0,
+                  "tokenUsageUnavailable": 0
+                }
+              },
+              "logicalAgent": "verifier",
+              "status": "available",
+              "complete": true,
+              "durationMs": "64153",
+              "stopReason": "finalized",
+              "stopReasonTruncated": false,
+              "adapters": [
+                {
+                  "ref": "otlp-http@1",
+                  "operations": "2",
+                  "failedOperations": "0",
+                  "flushAttempted": true,
+                  "flushSucceeded": true,
+                  "droppedSpans": {
+                    "queueOverflow": "0",
+                    "encodingFailed": "0",
+                    "nonRetryable": "0",
+                    "retryExhausted": "0",
+                    "collectorRejected": "0",
+                    "deadlineExceeded": "0",
+                    "cancelled": "0",
+                    "shutdown": "0"
+                  }
+                }
+              ]
+            }
+          ],
+          "page": {
+            "hasMore": false
+          }
+        }
+      }
+    ],
+    "wrongSubmitResultCallRepeated": false,
+    "allSourceRunsSucceededAndReleased": true
+  },
+  "hypothesisAuditLaunch": {
+    "audits": [
+      {
+        "check": "hypothesis-cycle",
+        "auditId": "audit_a11f21be2da1efbf4a8a2261a4c22c6e",
+        "state": "active",
+        "url": "http://127.0.0.1:4174/projects/project_14caeaf33da5287748957a36d4f48d5e/audits/audit_a11f21be2da1efbf4a8a2261a4c22c6e"
+      }
+    ],
+    "stateAtFixAcceptance": "active; generation Run dispatched; generated checking intake not yet claimed here",
+    "profile": "htb-cap-hypothesis-cycle-v538-20261203@1",
+    "limits": {
+      "maxTasks": 8,
+      "maxIterations": 2,
+      "maxHypotheses": 6
+    },
+    "record": ".local/htb-v538-20261203/audit/cycle-audits.json"
+  },
+  "retainedFailedChecks": [
+    "Initial Go packages had9 filesystem fixture failures because macOS /var is a symlink; rerun with a physical owned TMPDIR passed844 test records with1 declared external-collector skip.",
+    "Initial vet found the added report mutex copied by the redacting value Formatter; fixed by owning a pointer to the lock and retaining redaction.",
+    "Initial process gate inherited live development Gateway token variables, failed before Server readiness; rerun with CONTRACTOR variables cleared passed all4 test records."
+  ],
+  "cleanup": {
+    "ownedTestDatabaseDropped": true,
+    "ownedPhysicalTempRootRemoved": true,
+    "offlineCatalogPreflightRemoved": true,
+    "httpVpnHelperAndRelayUnchanged": true
+  },
+  "boundaries": {
+    "verdict": "One trusted membership rule drives model-visible verdict_required and strict scalar/batch admission. Incorrect arguments are rejected, never silently dropped.",
+    "metrics": "Planner supplies actual zero model usage/cost and bounded invocation aggregates through existing ReportProvider. Missing reports still remain incomplete; historic metrics are unchanged.",
+    "audit": "Ordinary model-generated proposals and ordinary HTTP checking Runs; no new execution subsystem. Sandbox and state-changing operations remain excluded."
+  }
+}

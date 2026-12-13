@@ -51,7 +51,7 @@ acceptance_criteria:
   text: Original reader/windows/freeze/results remain unchanged; additive evidence identifies the old
     remote-query limitation, exact new hashes and coverage. Task/spec metadata checks and lint pass.
 tests:
-- command: runtime/.venv/bin/python -m unittest discover -s /Users/ruslan/src/contractor/.local/eval-context-demo-r7-20261128 -p test_journal_metadata_v2_private.py
+- command: runtime/.venv/bin/python -m unittest discover -s ./.local/eval-context-demo-r7-20261128 -p test_journal_metadata_v2_private.py
   covers:
   - A1
   - A2

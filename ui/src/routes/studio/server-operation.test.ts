@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import transforms from "../../../../api/testdata/server-operation-transforms.json";
 import cases from "../../../../api/testdata/server-operation-stage-cases.json";
 import snapshot from "../../../../api/testdata/server-operation-memory-snapshot.json";
 import copied from "../../../../api/testdata/server-operation-artifact-copy.json";
 import prepared from "../../../../api/testdata/server-operation-openapi-work.json";
-import { patchDraft, readDraft } from "./document";
+import { at, patchDraft, readDraft, renameBlock } from "./document";
 import { buildGraph } from "./graph";
 import { validateDraft } from "./validation";
 
@@ -14,6 +15,15 @@ const source = readFileSync(
 );
 
 describe("shared server operation stage contract", () => {
+  it.each(Object.entries(transforms))("accepts %s", (ref, workflow) => {
+    const draft = readDraft(workflow);
+    expect(
+      validateDraft(draft).filter((problem) => problem.severity === "error"),
+    ).toEqual([]);
+    expect(
+      buildGraph(draft).nodes.find((n) => n.type === "stage")?.subtitle,
+    ).toContain(ref);
+  });
   it("accepts and displays exact artifact copying without Workers", () => {
     const draft = readDraft(copied.workflow);
     expect(
@@ -32,16 +42,24 @@ describe("shared server operation stage contract", () => {
       buildGraph(draft).nodes.find((node) => node.type === "stage")?.subtitle,
     ).toContain("openapi-prepare-work@1");
   });
-  it.each(cases.cases)("validates $name", ({ path, value, valid }) => {
-    const draft = patchDraft(
-      readDraft(source),
-      ["spec", "stages", "join-api", ...path],
-      value,
-    );
-    expect(
-      validateDraft(draft).some((problem) => problem.severity === "error"),
-    ).toBe(!valid);
-  });
+  it.each(cases.cases)(
+    "renders $name and checks only selector syntax",
+    ({ path, value }) => {
+      const draft = patchDraft(
+        readDraft(source),
+        ["spec", "stages", "join-api", ...path],
+        value,
+      );
+      expect(
+        buildGraph(draft).nodes.some((node) => node.type === "stage"),
+      ).toBe(true);
+      expect(validateDraft(draft).map((problem) => problem.path)).toEqual(
+        path[0] === "operation" && value === null
+          ? [["spec", "stages", "join-api", "operation", "ref"]]
+          : [],
+      );
+    },
+  );
 
   it("labels the operation in the graph", () => {
     const stage = buildGraph(readDraft(source)).nodes.find(
@@ -52,21 +70,54 @@ describe("shared server operation stage contract", () => {
 });
 
 describe("shared explicit Memory snapshot contract", () => {
-  it.each(snapshot.cases)("validates $name", ({ path, value, valid }) => {
-    const draft = patchDraft(
-      readDraft(snapshot.workflow),
-      ["spec", "stages", "snapshot", ...path],
-      value,
-    );
-    expect(
-      validateDraft(draft).some((problem) => problem.severity === "error"),
-    ).toBe(!valid);
-  });
+  it.each(snapshot.cases)(
+    "renders $name without resolving installed operations",
+    ({ path, value }) => {
+      const draft = patchDraft(
+        readDraft(snapshot.workflow),
+        ["spec", "stages", "snapshot", ...path],
+        value,
+      );
+      expect(
+        buildGraph(draft).nodes.some((node) => node.type === "stage"),
+      ).toBe(true);
+      expect(validateDraft(draft)).toEqual([]);
+    },
+  );
   it("displays the model-free snapshot Stage", () => {
     expect(
       buildGraph(readDraft(snapshot.workflow)).nodes.find(
         (node) => node.type === "stage",
       )?.subtitle,
     ).toContain("memory-snapshot@1");
+  });
+});
+
+describe("document conflict transitions", () => {
+  const branch = ["spec", "stages", "merge", "on", "conflict"];
+  it("draws and renames a conflict handler", () => {
+    const draft = patchDraft(
+      readDraft(transforms["document-merge@2"]),
+      branch,
+      { next: "review" },
+    );
+    expect(
+      buildGraph(draft).edges.some((edge) => edge.label === "conflict"),
+    ).toBe(true);
+    const renamed = renameBlock(draft, ["spec", "stages", "review"], "resolve");
+    expect(at(renamed.value, branch)).toEqual({ next: "resolve" });
+  });
+  it.each([
+    ["document-merge@2", { retry: { maxAttempts: 2, then: { fail: {} } } }],
+    ["document-merge@2", { succeed: {} }],
+    ["document-merge@2", { next: "missing" }],
+  ] as const)("rejects an invalid conflict branch on %s", (ref, action) => {
+    const draft = patchDraft(readDraft(transforms[ref]), branch, action);
+    expect(
+      validateDraft(draft).some(
+        (problem) =>
+          problem.severity === "error" && problem.path.includes("conflict"),
+      ),
+    ).toBe(true);
   });
 });

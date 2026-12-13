@@ -252,6 +252,7 @@ type CreateAuditRunParams struct {
 // ListRunsParams is a stable newest-first owner query. BeforeCreatedAt and
 // BeforeRunID are either both set or both absent and form the keyset cursor.
 type ListRunsParams struct {
+	EvalScope              *bool // nil preserves generic Run inventory and Project history
 	OwnerID                string
 	ProjectID              *string
 	State                  *WorkflowRunState

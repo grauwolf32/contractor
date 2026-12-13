@@ -21,6 +21,7 @@ import contractor_runtime.toolsets.common.source_languages as source_support
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.core.tool_metrics import (
     RecordedToolCall,
     ToolMetrics,
@@ -107,13 +108,27 @@ def dependency_versions_match(
         return False
 
 
-class CodeAnalysisError(RuntimeError):
+class CodeAnalysisError(RuntimeError, ToolResultDiagnostic):
     """Stable model-facing failure without source, query, or physical path detail."""
 
     def __init__(self, code: str, *, retryable: bool = False) -> None:
         self.code = code
         self.retryable = retryable
-        super().__init__(f"Code analysis operation failed ({code})")
+        guidance = {
+            "code_analysis_symbol_not_found": (
+                " Do not repeat or edit this symbolId. Resolve the name with find_symbol "
+                "if selected, then copy an exact returned symbolId. If resolution is "
+                "unavailable, inspect the relevant source with a granted reading tool."
+            ),
+            "code_analysis_stale_symbol": (
+                " The workspace snapshot changed. Resolve the name again with find_symbol "
+                "if selected and use its new symbolId; otherwise inspect current source "
+                "with a granted reading tool. Do not reuse the stale symbolId."
+            ),
+        }.get(code, "")
+        self.diagnostic_message = f"Code analysis operation failed ({code}){guidance}"
+        self.model_details = {}
+        super().__init__(self.diagnostic_message)
 
 
 class CodeAnalysisToolsetFactory:
@@ -371,7 +386,11 @@ class _CodeAnalysisSession:
                 cache_invalidations=invalidations,
             )
             if normalized_node_type:
-                symbols = tuple(item for item in symbols if item.node_type == normalized_node_type)
+                symbols = tuple(
+                    match
+                    for item in symbols
+                    if (match := item.for_node_type(normalized_node_type)) is not None
+                )
             rows = [_symbol_row(item) for item in sorted(symbols, key=_symbol_sort_key)]
             value = await self._page(
                 rows,
@@ -910,6 +929,7 @@ class _CodeAnalysisSession:
                 break
             if item.size > MAX_SOURCE_FILE_BYTES:
                 coverage.oversized_files += 1
+                coverage.reasons.add("byte_limit")
                 continue
             if coverage.analyzed_bytes + item.size > MAX_SOURCE_BYTES:
                 coverage.reasons.add("byte_limit")

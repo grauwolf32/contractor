@@ -1,7 +1,9 @@
 package config
 
 import (
+	"bytes"
 	"encoding/json"
+	"os"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -16,7 +18,7 @@ import (
 const compactWorkflowPath = "workflows/compact_copy.yaml"
 
 // TestSharedWorkflowContextManagementCases holds Workflow authoring to the
-// cases the Studio editor also reads (WFL-R91..WFL-R93).
+// catalog resolver cases (WFL-R91..WFL-R93).
 func TestSharedWorkflowContextManagementCases(t *testing.T) {
 	var fixture struct {
 		Description string
@@ -164,5 +166,26 @@ func TestOmittedContextManagementResolvesToExplicitTemplate(t *testing.T) {
 		if _, err := resolved.DecodeResolvedStageSnapshot([]byte(invalid)); err == nil {
 			t.Fatalf("persisted stage with %q accepted", replacement)
 		}
+	}
+}
+
+func TestCompactBindingAcceptsSizeRepairPolicy(t *testing.T) {
+	root := copyCoreFixture(t, "context-compaction")
+	path := filepath.Join(root, "model-policies", "test-compactor.yaml")
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	changed := bytes.Replace(raw, []byte("maxModelCalls: 1"), []byte("maxModelCalls: 2"), 1)
+	if bytes.Equal(raw, changed) {
+		t.Fatal("fixture did not change")
+	}
+	writeFile(t, path, changed)
+	workflow, err := mustLoad(t, root).Workflow("compact-copy@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if workflow.Stages["copy"].ExecutionConfig.Agents["builder"].CompactorModelPolicy.MaxModelCalls != 2 {
+		t.Fatal("repair policy lost during resolution")
 	}
 }

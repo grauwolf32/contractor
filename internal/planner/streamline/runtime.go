@@ -20,21 +20,18 @@ import (
 // retained only until the next operation, to reconcile a lost transport reply.
 // Server process loss uses ordinary Stage interruption; this is not a journal.
 type runtimeHost struct {
-	ctx             context.Context
-	planner         *streamlinePlanner
-	state           *executionState
-	identity        planner.SessionIdentity
-	allowed         map[string]struct{}
-	mu              sync.Mutex
-	sequence        int
-	last            []byte
-	reply           contracts.PlannerOperationResult
-	failure         *planner.Error
-	modelPhase      string
-	nextTool        string
-	checkpointReady bool
-	modelSpan       telemetry.PlannerSpan
-	inputCaptured   bool
+	ctx       context.Context
+	planner   *streamlinePlanner
+	state     *executionState
+	identity  planner.SessionIdentity
+	allowed   map[string]struct{}
+	mu        sync.Mutex
+	sequence  int
+	last      []byte
+	reply     contracts.PlannerOperationResult
+	failure   *planner.Error
+	operation operationState
+	modelSpan telemetry.PlannerSpan
 }
 
 func (f *Factory) ExecuteOperation(ctx context.Context, stageID, allocationID string, request contracts.PlannerOperation) (contracts.PlannerOperationResult, error) {
@@ -78,11 +75,17 @@ func (f *Factory) ExecuteOperation(ctx context.Context, stageID, allocationID st
 		h.failure = invalidRuntimeOperation()
 		h.reply = contracts.PlannerOperationResult{APIVersion: contracts.APIVersion, Result: json.RawMessage(`{}`), Failure: &contracts.TerminationError{Code: h.failure.Code, Message: h.failure.Message}}
 	}
+	if h.failure != nil {
+		h.operation = operationState{phase: operationClosed}
+	}
 	return h.reply, nil
 }
 
 func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOperation) (contracts.PlannerOperationResult, *planner.Error) {
 	reply := contracts.PlannerOperationResult{APIVersion: contracts.APIVersion, Result: json.RawMessage(`{}`)}
+	if !h.operation.allows(request.Name, h.allowed) {
+		return reply, invalidRuntimeOperation()
+	}
 	var value any
 	var event *planner.Activity
 	switch request.Name {
@@ -90,7 +93,7 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 		var args struct {
 			Retained int64 `json:"retainedBytes" strictjson:"required"`
 		}
-		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || h.modelPhase != "" || h.nextTool != "" || h.checkpointReady {
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil {
 			return reply, invalidRuntimeOperation()
 		}
 		if failure := h.checkRuntimeRetained(args.Retained); failure != nil {
@@ -102,29 +105,28 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 		if h.planner.finishRecovery {
 			h.planner.finishRecoveryCallStarted = true
 		}
-		if failure := h.state.beforeModel("main"); failure != nil {
+		selected := h.planner.invocation.ModelAccess.ModelPolicy.InferencePolicy().Model
+		if failure := h.state.beforeModel("main", selected); failure != nil {
 			return reply, failure
 		}
-		h.modelPhase = "main"
+		h.operation = operationState{phase: mainInFlight}
 		guidance, err := h.planner.prepareGuidance(h.state)
 		if err != nil {
 			return reply, invalidRuntimeOperation()
 		}
-		capture := h.startModel("model.generate", h.planner.invocation.ModelAccess.ModelPolicy.Model)
+		capture := h.startModel("model.generate", selected)
 		value = map[string]any{"guidance": guidance, "plan": planView(h.planner.plan.Snapshot()), "captureContent": capture}
 	case "after_model":
 		var args struct {
-			Input   int32              `json:"inputTokens" strictjson:"required"`
-			Output  int32              `json:"outputTokens" strictjson:"required"`
-			Cached  int32              `json:"cachedTokens" strictjson:"required"`
+			Usage   modelUsage         `json:"usage" strictjson:"required"`
 			Calls   []string           `json:"calls" strictjson:"required"`
 			Content string             `json:"content,omitempty"`
 			Cost    *reporting.LLMCost `json:"cost,omitempty"`
 		}
-		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || args.Input < 0 || args.Output < 0 || args.Cached < 0 || h.modelPhase != "main" || !h.acceptCost(args.Cost) {
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || !args.Usage.valid() || !h.acceptCost(args.Cost) {
 			return reply, invalidRuntimeOperation()
 		}
-		usage := &modelUsage{PromptTokenCount: args.Input, CandidatesTokenCount: args.Output, CachedContentTokenCount: args.Cached}
+		usage := &args.Usage
 		rejected, err := h.state.afterModel(usage, args.Calls, h.allowed)
 		if len(args.Content) <= telemetry.MaxContentBytes && len(args.Content) > 0 {
 			telemetry.CapturePlannerOutput(h.modelSpan, func() any { return json.RawMessage(args.Content) })
@@ -134,49 +136,44 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 			h.endModel("failed", failure.Code, usage)
 			return reply, planner.NewError(failure.Code, failure.Message, failure.Retryable, err)
 		}
-		h.modelPhase = ""
+		h.operation = operationState{}
 		if h.planner.finishRecovery && (len(args.Calls) != 1 || args.Calls[0] != finishToolName) {
 			h.endModel("failed", "planner_tool_selection_invalid", usage)
 			return reply, planner.NewError("planner_tool_selection_invalid", "Document recovery requires exactly one finish", true, nil)
 		}
 		h.endModel("succeeded", "", usage)
 		if !rejected && len(args.Calls) == 1 {
-			h.nextTool = args.Calls[0]
+			h.operation = operationState{phase: toolExpected, tool: args.Calls[0]}
 		}
 		value = map[string]bool{"rejected": rejected}
 		event = h.activity()
-		event.InputTokens, event.OutputTokens = int64(args.Input), int64(args.Output)
+		event.InputTokens, event.OutputTokens = int64(usage.PromptTokenCount), int64(usage.CandidatesTokenCount)
 		if !rejected {
 			event.FunctionCalls = append(event.FunctionCalls, args.Calls...)
 		}
 	case "model_failed":
 		var args struct {
-			Cost  *reporting.LLMCost `json:"cost,omitempty"`
-			Kind  string             `json:"kind" strictjson:"required"`
-			Code  string             `json:"code" strictjson:"required"`
-			Usage *struct {
-				Input  int32 `json:"inputTokens" strictjson:"required"`
-				Output int32 `json:"outputTokens" strictjson:"required"`
-			} `json:"usage" strictjson:"required,nullable"`
-			EmptyStop     bool `json:"emptyStop" strictjson:"required"`
-			OutputLimited bool `json:"outputLimited" strictjson:"required"`
+			Cost          *reporting.LLMCost `json:"cost,omitempty"`
+			Kind          string             `json:"kind" strictjson:"required"`
+			Code          string             `json:"code" strictjson:"required"`
+			Usage         *modelUsage        `json:"usage" strictjson:"required,nullable"`
+			EmptyStop     bool               `json:"emptyStop" strictjson:"required"`
+			OutputLimited bool               `json:"outputLimited" strictjson:"required"`
 		}
-		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || h.modelPhase == "" || !h.acceptCost(args.Cost) || (args.Usage != nil && (args.Usage.Input < 0 || args.Usage.Output < 0)) {
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || (args.Usage != nil && !args.Usage.valid()) || !h.acceptCost(args.Cost) {
 			return reply, invalidRuntimeOperation()
 		}
-		var usage *modelUsage
-		if args.Usage != nil {
-			usage = &modelUsage{PromptTokenCount: args.Usage.Input, CandidatesTokenCount: args.Usage.Output}
-		}
+		usage := args.Usage
 		switch args.Kind {
 		case "invalid_response":
 			h.endModel("failed", "planner_gateway_invalid_response", usage)
 
-			if h.modelPhase == "main" && args.Usage != nil && (args.EmptyStop || args.OutputLimited) && h.planner.readyForDocumentRecovery() {
+			if h.operation.phase == mainInFlight && args.Usage != nil && (args.EmptyStop || args.OutputLimited) && h.planner.readyForDocumentRecovery() {
 				if failure := h.state.chargeUsage(usage); failure != nil {
 					return reply, failure
 				}
-				h.modelPhase, h.planner.finishRecovery = "", true
+				h.operation = operationState{}
+				h.planner.finishRecovery = true
 				reply.Result = json.RawMessage(`{"recoverFinish":true}`)
 				return reply, nil
 			}
@@ -200,13 +197,13 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 		var args struct {
 			Content string `json:"content" strictjson:"required"`
 		}
-		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || h.modelPhase == "" || h.inputCaptured {
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil {
 			return reply, invalidRuntimeOperation()
 		}
 		if len(args.Content) <= telemetry.MaxContentBytes {
 			telemetry.CapturePlannerInput(h.modelSpan, func() any { return json.RawMessage(args.Content) })
 		}
-		h.inputCaptured = true
+		h.operation.captured = true
 		value = map[string]any{}
 	case "context", "before_compactor", "after_compactor", "checkpoint":
 		var failure *planner.Error
@@ -215,10 +212,7 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 			return reply, failure
 		}
 	default:
-		if _, ok := h.allowed[request.Name]; !ok || h.modelPhase != "" || h.nextTool != request.Name || h.checkpointReady {
-			return reply, invalidRuntimeOperation()
-		}
-		h.nextTool = ""
+		h.operation = operationState{}
 		p, state, identity := h.planner, h.state, h.identity
 		switch request.Name {
 		case addSubtaskToolName:
@@ -270,9 +264,9 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 				return reply, invalidRuntimeOperation()
 			}
 			if bindings := p.memoryBindings(request.Name); len(bindings) > 0 {
-				value, _ = (&plannerMemoryTool{planner: p, state: state, operation: request.Name, bindings: bindings, router: p.profile.routesWorkers}).run(ctx, args)
+				value = p.callMemoryTool(ctx, state, request.Name, bindings, args)
 			} else {
-				value, _ = (&plannerStateTool{planner: p, state: state, operation: request.Name, bindings: p.stateBindings(request.Name), router: p.profile.routesWorkers}).run(ctx, args)
+				value = p.callStateTool(ctx, state, request.Name, args)
 			}
 		}
 		event = h.activity()
@@ -332,6 +326,7 @@ func (p *streamlinePlanner) runRuntime(ctx context.Context, identity planner.Ses
 	stopped := stoppedPlannerError(ctx, runContext)
 	cancel()
 	host.mu.Lock()
+	host.operation = operationState{phase: operationClosed}
 	failure := host.failure
 	if stopped != nil {
 		host.endModel("cancelled", stopped.Code, nil)
@@ -382,7 +377,6 @@ func (p *streamlinePlanner) runRuntime(ctx context.Context, identity planner.Ses
 
 func (h *runtimeHost) startModel(operation, alias string) bool {
 	h.modelSpan = planner.InvocationInstrumentation(h.planner.invocation).StartSpan(telemetry.PlannerSpanModel, telemetry.PlannerSpanAttributes{Operation: operation, ModelAlias: alias})
-	h.inputCaptured = false
 	return telemetry.PlannerSpanCapturesContent(h.modelSpan)
 }
 

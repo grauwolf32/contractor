@@ -30,7 +30,7 @@ context:
     and clean integrated 30329ddb380083ecbb52fd7fdb082a1e614342fd in the same
     isolated Linux runner, in 26.273 and 26.206 seconds respectively. The original
     test file has identical Git blob 982b2597fbd68fb78b2b1a53aecacb53c11091a5.
-    Evidence: /private/tmp/v421-sitemap-race-baseline-compare-s1/result.json.
+    Evidence: ${TMPDIR}/v421-sitemap-race-baseline-compare-s1/result.json.
   introduction: >-
     V410-001 commit 7318b118541cd98c257d02a437d80c40a91d85ae introduced both the
     fixture and the 15-second production budget. New V421 Artifact metadata

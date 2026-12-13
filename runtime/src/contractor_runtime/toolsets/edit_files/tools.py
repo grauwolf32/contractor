@@ -11,14 +11,23 @@ from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.core.lines import newline_style, split_lines
+from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.core.tool_metrics import (
     RecordedToolCall,
     ToolMetrics,
     instrumented_call,
 )
-from contractor_runtime.observations import WorkspaceToolObservation, edit_tool_observation
+from contractor_runtime.observations import (
+    WorkspaceChangeResult,
+    WorkspaceToolObservation,
+    modified_observation,
+)
 from contractor_runtime.projectfs.paths import ProjectPathError
-from contractor_runtime.projectfs.storage import WorkspaceStorageError, WorkspaceWriter
+from contractor_runtime.projectfs.storage import (
+    WorkspaceMutation,
+    WorkspaceStorageError,
+    WorkspaceWriter,
+)
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.filesystem_errors import FilesystemToolError
 from contractor_runtime.toolsets.common.resources import ToolResources
@@ -94,12 +103,14 @@ class _EditSession:
     async def close(self) -> None:
         self._closed = True
 
-    async def invoke(self, operation: Callable[[], Awaitable[None]]) -> dict[str, bool]:
+    async def invoke(
+        self, operation: Callable[[], Awaitable[WorkspaceMutation]]
+    ) -> dict[str, bool]:
         if self._closed:
             raise FilesystemToolError("workspace_not_found")
         try:
-            await operation()
-            return {"changed": True}
+            result = await operation()
+            return WorkspaceChangeResult({"changed": result.changed}, result.modified)
         except asyncio.CancelledError:
             raise
         except FilesystemToolError:
@@ -140,9 +151,11 @@ class _BaseEditTool:
         tool_args: Mapping[str, Any],
         result: Any,
     ) -> WorkspaceToolObservation | None:
-        return edit_tool_observation(self.name, tool_args, result)
+        return modified_observation(result)
 
-    async def _invoke(self, operation: Callable[[], Awaitable[None]]) -> dict[str, bool]:
+    async def _invoke(
+        self, operation: Callable[[], Awaitable[WorkspaceMutation]]
+    ) -> dict[str, bool]:
         return await instrumented_call(
             RecordedToolCall(self._metrics, self.name, {}),
             self._session.invoke(operation),
@@ -159,7 +172,7 @@ class WriteFileTool(_BaseEditTool):
         content: Complete replacement text, without displayed line numbers.
 
     Returns:
-        {"changed": true} after the write succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, path: str, content: str) -> dict[str, bool]:
@@ -177,7 +190,7 @@ class AppendFileTool(_BaseEditTool):
         content: Text to append, without displayed line numbers.
 
     Returns:
-        {"changed": true} after the append succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, path: str, content: str) -> dict[str, bool]:
@@ -200,7 +213,7 @@ class MakeDirectoryTool(_BaseEditTool):
         parents: Create missing parent directories too; defaults to false.
 
     Returns:
-        {"changed": true} after directory creation succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, path: str, parents: bool = False) -> dict[str, bool]:
@@ -219,7 +232,7 @@ class RemovePathTool(_BaseEditTool):
         recursive: Allow removal of a directory subtree; defaults to false.
 
     Returns:
-        {"changed": true} after removal succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, path: str, recursive: bool = False) -> dict[str, bool]:
@@ -229,17 +242,47 @@ class RemovePathTool(_BaseEditTool):
         )
 
 
-class CopyPathTool(_BaseEditTool):
+class _TransferError(FilesystemToolError, ToolResultDiagnostic):
+    def __init__(self, code: str, tool: str) -> None:
+        super().__init__(code)
+        self.model_details = {}
+        self.diagnostic_message = (
+            "Check that the source and destination parent directory exist. "
+            "Supply the full unused destination path including the new name "
+            "(e.g. docs/file.txt). Existing paths cannot be overwritten."
+        )
+        if tool == "cp":
+            self.diagnostic_message += " Copying a directory requires recursive=true."
+
+
+class _TransferTool(_BaseEditTool):
+    async def _invoke(
+        self, operation: Callable[[], Awaitable[WorkspaceMutation]]
+    ) -> dict[str, bool]:
+        try:
+            return await super()._invoke(operation)
+        except FilesystemToolError as error:
+            if error.code in {
+                "workspace_type_conflict",
+                "workspace_not_found",
+                "workspace_path_invalid",
+            }:
+                raise _TransferError(error.code, self.name) from None
+            raise
+
+
+class CopyPathTool(_TransferTool):
     name = "cp"
     description = """Copy a text file or directory within the project workspace.
 
     Args:
         source: Project-relative source path.
-        destination: Project-relative destination path.
+        destination: Full new path including the name, e.g. docs/file.txt.
+            The parent must exist and the destination must be unused.
         recursive: Allow copying a directory subtree; defaults to false.
 
     Returns:
-        {"changed": true} after the copy succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(
@@ -251,16 +294,17 @@ class CopyPathTool(_BaseEditTool):
         )
 
 
-class MovePathTool(_BaseEditTool):
+class MovePathTool(_TransferTool):
     name = "mv"
     description = """Move a managed path within the project workspace.
 
     Args:
         source: Project-relative source path.
-        destination: Project-relative destination path.
+        destination: Full new path including the name, e.g. docs/file.txt.
+            The parent must exist and the destination must be unused.
 
     Returns:
-        {"changed": true} after the move succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, source: str, destination: str) -> dict[str, bool]:
@@ -279,7 +323,7 @@ class InsertLineTool(_BaseEditTool):
         content: Text to insert, without displayed line numbers.
 
     Returns:
-        {"changed": true} after insertion succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(self, path: str, line: int, content: str) -> dict[str, bool]:
@@ -308,7 +352,8 @@ class EditTextTool(_BaseEditTool):
     description = """Replace an exact text fragment in an existing project file.
 
     Read the file first and include enough surrounding text to make old unique.
-    Matching preserves whitespace and indentation and normalizes newline style.
+    Matching preserves whitespace and indentation. Line endings are normalized
+    only in files with a uniform newline style. Mixed files use literal text.
     A missing match or ambiguous match fails unless replace_all allows ambiguity.
 
     Args:
@@ -318,7 +363,7 @@ class EditTextTool(_BaseEditTool):
         replace_all: Replace every occurrence; false requires exactly one match.
 
     Returns:
-        {"changed": true} after replacement succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(
@@ -334,11 +379,11 @@ class EditTextTool(_BaseEditTool):
 
         def transform(current: str) -> str:
             _require_editable_text(current)
-            style = newline_style(current)
+            style = _uniform_newline(current)
             needle = _normalize_newlines(old, style)
             replacement = _normalize_newlines(new, style)
             count = current.count(needle)
-            if count == 0 or (not replace_all and count != 1):
+            if count == 0 or (not replace_all and current.find(needle) != current.rfind(needle)):
                 raise FilesystemToolError("workspace_edit_match_invalid")
             if count > MAX_EDIT_REPLACEMENTS:
                 raise FilesystemToolError("workspace_limit_exceeded")
@@ -362,7 +407,7 @@ class ReplaceRangeTool(_BaseEditTool):
             the selected lines.
 
     Returns:
-        {"changed": true} after replacement succeeds.
+        changed is true only when the workspace changed.
     """
 
     async def __call__(
@@ -382,7 +427,10 @@ class ReplaceRangeTool(_BaseEditTool):
             lines = split_lines(current, keepends=True)
             if start_line > len(lines) or end_line > len(lines):
                 raise FilesystemToolError("workspace_line_invalid")
-            style = newline_style(current)
+            selected = "".join(lines[start_line - 1 : end_line])
+            style = _uniform_newline(selected)
+            if start_line == end_line and not _ends_newline(selected):
+                style = newline_style(current)
             replacement = _normalize_newlines(content, style)
             # The last replaced line keeps its line break, including the
             # file's trailing newline when the range ends at EOF.
@@ -391,16 +439,28 @@ class ReplaceRangeTool(_BaseEditTool):
                 and _ends_newline(lines[end_line - 1])
                 and not _ends_newline(replacement)
             ):
-                replacement += style
+                replacement += newline_style(lines[end_line - 1])
             lines[start_line - 1 : end_line] = [replacement] if replacement else []
             return "".join(lines)
 
         return await self._invoke(lambda: self._session._writer.update_text(path, transform))
 
 
-def _normalize_newlines(value: str, newline: str) -> str:
+def _uniform_newline(text: str) -> str | None:
+    """Normalizing a mixed file's needle could select an entirely different occurrence."""
+    pairs = text.count("\r\n")
+    if pairs:
+        return "\r\n" if text.count("\r") == text.count("\n") == pairs else None
+    if "\r" in text:
+        return None if "\n" in text else "\r"
+    return "\n"
+
+
+def _normalize_newlines(value: str, newline: str | None) -> str:
     if not isinstance(value, str):
         raise FilesystemToolError("binary_file_unsupported")
+    if newline is None:
+        return value
     return value.replace("\r\n", "\n").replace("\r", "\n").replace("\n", newline)
 
 

@@ -72,5 +72,5 @@ delivery:
     pre-existing dirty tracked/untracked paths and their modes: 22 retain their
     exact bytes and the one overlapping Eval specification retains its user
     change merged with the committed consolidation. The user index stays clean.
-    Recoverable snapshot: /private/tmp/eval-main-preserve-xdiwymjq/snapshot.json.
+    Recoverable snapshot: ${TMPDIR}/eval-main-preserve-xdiwymjq/snapshot.json.
   limitations: Full release-verify and additional Runtime/UI/live-model suites were not rerun for this merge. Optional heavy-I/O fixtures were not enabled by the lane.

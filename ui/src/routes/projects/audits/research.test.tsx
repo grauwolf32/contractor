@@ -20,6 +20,22 @@ function render(section = "", state = "normal") {
 }
 
 describe("combined Checks research workspace", () => {
+  it("links from the outcome to the selected check's findings without replacing progress or cost", async () => {
+    render();
+    const outcome = within(
+      await screen.findByRole("region", { name: "Check outcome" }),
+    );
+    expect(await outcome.findByText("1 issue needs a decision")).toBeVisible();
+    expect(
+      outcome.getByRole("link", { name: "Review issues" }),
+    ).toHaveAttribute("href", root + "/findings");
+    expect(
+      screen.getByRole("region", { name: "Task collection progress" }),
+    ).toBeVisible();
+    expect(
+      await screen.findByRole("region", { name: "Check LLM cost" }),
+    ).toBeVisible();
+  });
   it("distinguishes a system interruption from a model judgment", async () => {
     render("/work?task=task_7", "interrupted");
     const record = await screen.findByRole("region", {

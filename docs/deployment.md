@@ -24,6 +24,35 @@ polling rather than exiting.
 
 ## Install the release
 
+### Local Linux package
+
+The [README command](../README.md#get-started) runs the latest GitHub Release's
+installer. Use a regular account with a terminal, Bash, curl, tar, gzip,
+sha256sum and flock on glibc Linux x86_64 (CI uses Ubuntu 24.04). Review
+`install.sh` before running it if you prefer. It checks the archive against the
+SHA-256 embedded at build time and refuses to replace an existing `./contractor`.
+For a pinned or disconnected install, copy `install.sh` and
+`contractor-linux-amd64.tgz` from the same release into an empty directory
+and run `bash install.sh ./contractor-linux-amd64.tgz`.
+
+The package contains the Go CLI and Server in `bin/contractor` and a
+`bin/contractor-runtime` launcher with its private Python 3.13 environment,
+the shipped configuration and PostgreSQL 17. The test data in `configs/e2e/`
+and `configs/fixtures/` is available only in the source checkout.
+The first launch initializes a private database using a Unix socket, applies
+migrations and creates the local CA and certificates. Enter the admin password twice (at least 12 bytes).
+The public API, control plane and Runtime use loopback ports 8080, 8443 and
+9443. Keep `contractor/.local/` private. It holds the database, keys, password
+hash and the CLI bearer token in `secrets/api-token`.
+
+The stack runs in the foreground. Ctrl-C stops the services. Run
+`./contractor/start.sh` to reuse this installation. Back up the stopped
+installation before making changes. This installer handles fresh installs only.
+Provision the [model gateway](#llm-gateway), optional workflow tools and UI
+separately. See the [local guide](guides/local-stack.md) for credential settings.
+
+### Service installation
+
 Build the commands and install locked Runtime/UI dependencies using
 [development setup](development.md#build-the-commands). The following commands
 assume `contractor` is on `PATH`. On a service host, install the built binaries,
@@ -203,7 +232,7 @@ roles:
 ```
 
 Run `make model-config` and `make test-config`. Generation creates the existing
-four bootstrap ModelPolicies, up to four compatible model-specific ModelPolicies per profile,
+five bootstrap ModelPolicies (including compactor), up to five compatible model-specific ModelPolicies per profile,
 `configs/model-selection.json` and
 [`deploy/litellm/litellm_config.yaml`](../deploy/litellm/litellm_config.yaml).
 The Server/Runtime continue to consume ordinary resolved ModelPolicies;
@@ -235,6 +264,16 @@ requires validating that the actual projection fits its token window.
 The bundled `run.sh` loads the OpenRouter inference key. A profile using another
 provider's environment name also needs that variable passed by its deployment
 launcher; selecting a profile does not provision provider credentials.
+
+The `qwen4-orcarouter` profile targets LM Studio through the deployment's
+`host.containers.internal:1236` forward and pins a 262,144-token loaded window.
+Provision that forward and `LM_STUDIO_API_KEY` before deploying its routes.
+An unauthenticated LM Studio server can use a non-secret placeholder key.
+For `lm_studio/` profiles, HTTP is allowed on loopback/private IP literals,
+`localhost` and `host.containers.internal`; other endpoints require HTTPS.
+Use Operations to select the deployed profile on an existing stand. Changing
+the bootstrap selection is not required and would change canonical policy
+content, which needs new immutable versions.
 
 The run script uses digest-pinned LiteLLM
 and PostgreSQL images, retains LiteLLM's virtual-key database in a named Podman
@@ -288,38 +327,61 @@ Its UI is at `http://127.0.0.1:6006`, and its SQLite data is bind-mounted in
 required. The profile includes a RuntimeConfig example for the existing
 `otlp-http@1` exporters; enabling it for a Run remains an explicit choice.
 
-## Audit execution-format upgrade
+## PostgreSQL baseline change
 
-Before applying migration `000052_audit_execution_manifest_transition`, use
-the previous Server to finish or cancel every Audit that already has a Round.
-This includes paused Audits and those waiting for review, finalizing,
-cancelling or deleting; let their existing drain/cleanup finish. Stop the old
-Server before running the migration, and start only the new Server afterwards.
-This is an offline format transition, without mixed-version writers.
+For a fresh database follow [Start and verify](#start-and-verify). The
+2026-12-13 pre-production baseline installs version 1. **Stop if the
+database has the previous ledger**, including version 1 with a different
+checksum. The new Server and migrator reject it as drift
+([PER-R30](spec/platform/persistence.md)). Never delete, edit or reseed
+ledger rows on an existing installation.
 
-The migration refuses the upgrade while such an Audit remains. It reads only
-Audit and Round metadata, applies no partial schema/ledger changes on refusal,
-and does not parse or rewrite artifacts. Drafts and preparation that have no
-Round may remain. Completed, cancelled and failed Audit records and their
-historical frozen worklists remain evidence; no legacy dispatch reader is
-installed. See [the persistence requirement](spec/platform/persistence.md#PER-R40).
+### Offline transfer for the retired chain
 
-## Audit admission-page upgrade
+The sequence below assumes a dedicated Contractor database in the public
+schema, the same PostgreSQL major version and compatible roles, extensions
+and locale. Rehearse on private copies. If any assumption or check fails,
+keep the original database and binaries together and stop the transfer.
 
-Before applying migration `000053_audit_admission_chain_transition`, finish or
-cancel Audits that have typed admission checkpoints or prepared membership
-using the previous Server, including their review waits, pause, finalization,
-drain and deletion work. Then stop that Server, apply the migration and start
-only the new Server. Do not resume the previous writer after the upgrade.
+Retain a verified copy of the pre-fold migrator and its source revision
+with the private recovery materials before retiring the old Git history.
+The binary from release/v.2.2 alone cannot reach version 10.
 
-The migration refuses any live Audit with a Round carrying an admission
-checkpoint, prepared generation or prepared page count. It probes only parent
-metadata and changes no business data on success or refusal. Ordinary live
-Audits without these typed markers and preparation without Rounds may remain.
-Terminal records, literal old checkpoints, frozen selection/prepared pages and
-roots, exact holds and accounting remain evidence without rewriting. Current
-readers require the single-chain format; no legacy recovery reader is installed.
-See [the persistence requirement](spec/platform/persistence.md#PER-R41).
+1. Pause admission, drain allocations and stop all writers. Take and verify
+   a recoverable backup, including [external blobs](operations/artifact-blob-storage.md),
+   managed configuration and installation keys. Keep the original unchanged.
+2. On an isolated restore of the source, run the pre-fold migrator from
+   `587f6af73368dfe73c7839b3f10efa0b43d35920` to version 10. A release/v.2.2
+   database starts at version 5. Stop on drift or a failed upgrade. Confirm
+   all ten versions and checksums and verify replay applies zero.
+3. On a separate empty reference database run the new migrator. Compare
+   `pg_dump -Ox --schema-only --exclude-table=public.contractor_schema_migrations`
+   from both databases with the same client, ignoring only the random
+   psql restrict tokens. Require equality. Preserve ownership and grants
+   separately if using the owner/ACL exclusions shown here.
+4. Assemble a **third, empty target** from the following four dump files
+   in order. With the destination selected, load all four using
+   `psql -X -v ON_ERROR_STOP=1 -1 -f pre.sql -f rows.sql -f ledger.sql -f post.sql`.
+   Use private storage for the dumps and the intended object owner for restore.
+
+   | File | Source | pg_dump options |
+   | --- | --- | --- |
+   | `pre.sql` | Fresh reference | `-Ox --section=pre-data` |
+   | `rows.sql` | Restored version 10 | `-Ox --data-only --exclude-table=public.contractor_schema_migrations` |
+   | `ledger.sql` | Fresh reference | `-Ox --data-only --table=public.contractor_schema_migrations` |
+   | `post.sql` | Fresh reference | `-Ox --section=post-data` |
+
+   The source supplies all business rows, bootstrap settings and sequence
+   positions exactly once. Installing foreign keys and triggers last permits
+   cyclic references and avoids replaying effects such as hold accounting.
+5. Check schema, table counts, row contents, sequence positions, generated
+   values, external payloads and grants against the restored source. Check
+   the target ledger against the fresh reference. Require a zero-application
+   replay with the new migrator, record the old and new versions and backup
+   verification in the deployment manifest, then verify readiness with
+   admission paused. Resume only after verification. Before new writes,
+   roll back by selecting the retained original installation as a unit.
+   After new writes, reconcile them before any rollback.
 
 ## Start and verify
 
@@ -408,7 +470,8 @@ the artifact-copy example in the local walkthrough to check the full boundary.
 
 For a Server/private-contract change, pause new work, drain or cancel active
 allocations and confirm release before replacing Server and Runtime together.
-Back up durable state, apply migrations, restart and verify before resuming
+Check the [baseline change](#postgresql-baseline-change) before applying
+migrations. Back up durable state, restart and verify before resuming
 admission. Follow [Runtime upgrade rules](operations/runtime-configuration.md#worker-session-mode-upgrade)
 for immutable snapshots and rollback constraints. A compatible UI can be
 rebuilt and restarted independently.

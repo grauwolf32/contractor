@@ -1,0 +1,80 @@
+{
+  "runId": "run-eval-9b11b957ac3f3204481ca5d5e1cfe1ae1031831684447e022fb4578d18620c8c",
+  "checks": [
+    {
+      "tool": "find_callees",
+      "handleSHA256": "sha256:432c4e78e38a8f6e88c6332169e9069224041117c967714a74c804f531c5a0ac",
+      "characters": 245,
+      "hasCas1Prefix": true,
+      "previouslyReturnedByAnySuccessfulTool": false,
+      "allEarlierSuccessfulToolOutputsCaptured": true,
+      "callSucceeded": false,
+      "matchesVisibleModelToolCall": true
+    },
+    {
+      "tool": "find_callees",
+      "handleSHA256": "sha256:7d29361a70eea85bb92f6320ab89d044553ad044460c9d4b07798abdd0e3d55c",
+      "characters": 245,
+      "hasCas1Prefix": true,
+      "previouslyReturnedByAnySuccessfulTool": false,
+      "allEarlierSuccessfulToolOutputsCaptured": true,
+      "callSucceeded": false,
+      "matchesVisibleModelToolCall": true
+    },
+    {
+      "tool": "find_callees",
+      "handleSHA256": "sha256:432c4e78e38a8f6e88c6332169e9069224041117c967714a74c804f531c5a0ac",
+      "characters": 245,
+      "hasCas1Prefix": true,
+      "previouslyReturnedByAnySuccessfulTool": false,
+      "allEarlierSuccessfulToolOutputsCaptured": true,
+      "callSucceeded": false,
+      "matchesVisibleModelToolCall": true
+    },
+    {
+      "tool": "paths_between",
+      "handleSHA256": "sha256:432c4e78e38a8f6e88c6332169e9069224041117c967714a74c804f531c5a0ac",
+      "characters": 245,
+      "hasCas1Prefix": true,
+      "previouslyReturnedByAnySuccessfulTool": false,
+      "allEarlierSuccessfulToolOutputsCaptured": true,
+      "callSucceeded": false,
+      "matchesVisibleModelToolCall": true
+    },
+    {
+      "tool": "paths_between",
+      "handleSHA256": "sha256:93c3de681b33ee5efdf02fa32a159059dd25b8664daf49842a55a4e097c45f67",
+      "characters": 245,
+      "hasCas1Prefix": true,
+      "previouslyReturnedByAnySuccessfulTool": false,
+      "allEarlierSuccessfulToolOutputsCaptured": true,
+      "callSucceeded": false,
+      "matchesVisibleModelToolCall": true
+    }
+  ],
+  "visibleToolCallArgumentHandles": [
+    {
+      "tool": "find_callees",
+      "handleSHA256": "sha256:432c4e78e38a8f6e88c6332169e9069224041117c967714a74c804f531c5a0ac"
+    },
+    {
+      "tool": "find_callees",
+      "handleSHA256": "sha256:7d29361a70eea85bb92f6320ab89d044553ad044460c9d4b07798abdd0e3d55c"
+    },
+    {
+      "tool": "find_callees",
+      "handleSHA256": "sha256:432c4e78e38a8f6e88c6332169e9069224041117c967714a74c804f531c5a0ac"
+    },
+    {
+      "tool": "paths_between",
+      "handleSHA256": "sha256:93c3de681b33ee5efdf02fa32a159059dd25b8664daf49842a55a4e097c45f67"
+    },
+    {
+      "tool": "paths_between",
+      "handleSHA256": "sha256:432c4e78e38a8f6e88c6332169e9069224041117c967714a74c804f531c5a0ac"
+    }
+  ],
+  "rawHandlesOrReasoningExported": false,
+  "originalForensicsPreserved": true,
+  "nativeResultChanged": false
+}

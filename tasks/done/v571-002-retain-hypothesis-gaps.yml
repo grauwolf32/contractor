@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V571-002
+title: Show technical gaps beside retained hypothesis outcomes
+milestone: server-runtime-review-2026-10
+epic: audits
+kind: defect
+introduced_by: V571-001
+priority: P2
+status: completed
+implementation_commit: 969b252595c92d8e902b3e6a9bb4785add24629f
+depends_on: []
+languages: [go]
+goal: "Display the task's technical gap beside an accepted hypothesis verdict in report.md."
+context:
+  authority: User requested the three pre-release review fixes on 2026-12-13 with focused verification.
+  severity: medium
+  finding: "internal/auditstore/internal/pgstore/report_summary.go:278 and :307 discard the technical gap when a task retains a stop or accepted result. A failed Run with an acknowledged verdict shows only the verdict in the detail."
+  siblings: "REV-R206 covers results, system stops and tasks with only a gap. The collector, PostgreSQL and report.json already keep the gap independently of any verdict."
+scope:
+  in:
+    - "Show technical gaps beside retained hypothesis outcomes"
+    - Regression coverage for the reported production path and neighboring cases.
+  out:
+    - Changes to public contracts, stored schemas, model selection or deployment.
+acceptance_criteria:
+  - id: A1
+    text: "Display the task's technical gap beside an accepted hypothesis verdict in report.md."
+  - id: A2
+    text: "Preserve the stop reason and gap together, keep gap-only and clean outcomes accurate, and respect existing Markdown bounds."
+  - id: A3
+    text: "Reproduce the missing gap before the fix with PostgreSQL-backed result and evidence reads."
+tests:
+  - command: "go test -count=1 -tags integration -v ./internal/auditstore/internal/pgstore ./internal/auditservice -run '^Test(AuditReport|SharedPostgresAuditReport|PostgresAuditReportSummary|SharedPostgresPartialJudgmentAndSystemStop)'"
+    covers: [A1, A2, A3]
+verification:
+  date: '2026-12-13'
+  result: >-
+    Both missing gap cases failed before the fix. All 20 selected Go tests passed after the fix,
+    including PostgreSQL artifact hydration, retained partial judgments and bounded Markdown rendering.

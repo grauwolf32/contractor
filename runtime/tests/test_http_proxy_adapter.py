@@ -34,7 +34,7 @@ from contractor_runtime.adapters.http_proxy import (
     ProxyTargetDenied,
     _ObservedProxyTransport,
 )
-from contractor_runtime.contracts import HTTPProxySettings
+from contractor_runtime.contracts import HTTPProxySettings, ResolvedModelPolicy
 from contractor_runtime.core.target_policy import (
     TargetPolicy,
     parse_allowed_networks,
@@ -52,7 +52,10 @@ GATEWAY_TOKEN = "recognizable-gateway-token"
 BACKEND_SECRET = "recognizable-backend-error"
 
 
-def test_llm_gateway_target_routes_only_model_traffic_and_changes_no_globals() -> None:
+@pytest.mark.parametrize("inherited", [False, True])
+def test_llm_gateway_target_routes_only_model_traffic_and_changes_no_globals(
+    inherited: bool,
+) -> None:
     async def scenario() -> None:
         proxy_environment = {
             name: os.environ.get(name)
@@ -69,7 +72,10 @@ def test_llm_gateway_target_routes_only_model_traffic_and_changes_no_globals() -
             assert adapter.handles.tool_subprocess is None
             context = SimpleNamespace(
                 state=SimpleNamespace(metrics=MetricsState()),
-                model_policy=SimpleNamespace(model="worker-model", supports_images=None),
+                model_policy=ResolvedModelPolicy(
+                    ref={"policyId": "worker", "version": "1", "digest": "sha256:" + "a" * 64},
+                    model="worker-model",
+                ),
                 runtime_settings=SimpleNamespace(
                     llm_gateway_url="http://gateway.example/v1",
                     llm_gateway_failure_signatures=None,
@@ -80,8 +86,15 @@ def test_llm_gateway_target_routes_only_model_traffic_and_changes_no_globals() -
                 gateway_recovery=None,
                 cost_observer=None,
             )
+            if inherited:
+                context.model_policy.model_source = ResolvedModelPolicy(
+                    ref={"policyId": "parent", "version": "1", "digest": "sha256:" + "b" * 64},
+                    model="inherited-worker",
+                    contextWindowTokens=262144,
+                )
             model = gateway_model(context)
             assert isinstance(model, OpenAICompatibleGatewayLlm)
+            assert model.model == ("inherited-worker" if inherited else "worker-model")
             request = LlmRequest(
                 contents=[types.Content(role="user", parts=[types.Part(text="Return ok")])],
                 config=types.GenerateContentConfig(max_output_tokens=32),
@@ -409,7 +422,10 @@ async def assert_safe_model_proxy_failure(proxy_url: str, backend_url: str) -> N
     )
     context = SimpleNamespace(
         state=SimpleNamespace(metrics=MetricsState()),
-        model_policy=SimpleNamespace(model="worker-model", supports_images=None),
+        model_policy=ResolvedModelPolicy(
+            ref={"policyId": "worker", "version": "1", "digest": "sha256:" + "a" * 64},
+            model="worker-model",
+        ),
         runtime_settings=SimpleNamespace(
             llm_gateway_url=backend_url,
             llm_gateway_failure_signatures=None,

@@ -45,7 +45,7 @@
     {
       "command": "make lint",
       "exitCode": 0,
-      "log": "/tmp/contractor-cleanup-main-20261201/lint.log",
+      "log": "${TMPDIR}/contractor-cleanup-main-20261201/lint.log",
       "logSHA256": "sha256:8432dbe8287c193cf3a8ff22768f0708e90d320890f72ee4357bb8ffff0091f7",
       "scripts": {
         "invokedCommand": "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_*.py'",
@@ -60,7 +60,7 @@
     {
       "command": "make ui-verify",
       "exitCode": 0,
-      "log": "/tmp/contractor-cleanup-main-20261201/ui.log",
+      "log": "${TMPDIR}/contractor-cleanup-main-20261201/ui.log",
       "logSHA256": "sha256:727128722ea2b6b26f9e94eb4fc3aafcd5c3aec3aa6c9b3ffe3f0dcecfb336e4",
       "testFilesPassed": 236,
       "testsPassed": 2689,
@@ -69,7 +69,7 @@
     {
       "command": "cd runtime && uv run pytest -W error tests/test_grpc_tls.py",
       "exitCode": 0,
-      "log": "/tmp/contractor-cleanup-main-20261201/tls.log",
+      "log": "${TMPDIR}/contractor-cleanup-main-20261201/tls.log",
       "logSHA256": "sha256:1d18442d001681180c1fa3c2a568c7396bab8c8f1bd19d7eacea98390628355a",
       "testsPassed": 10,
       "skipped": 0

@@ -20,7 +20,7 @@
       "exitCode": 0,
       "passed": 49,
       "regressionOriginal": "The2direct/overlay declaration tests failed on original code;missing regex was optional.",
-      "log": "/tmp/v511-search-tests.log"
+      "log": "${TMPDIR}/v511-search-tests.log"
     },
     {
       "command": "make test-runtime",
@@ -28,7 +28,7 @@
       "passed": 6915,
       "skipped": 140,
       "compactionCasesVerified": 626,
-      "log": "/tmp/v511-runtime-combined.log",
+      "log": "${TMPDIR}/v511-runtime-combined.log",
       "skipReasons": {
         "OPS-R1: Linux byte-exact filename/long-path fixture; excluded from macOS acceptance": 2,
         "run make test-interactsh-protocol for the pinned upstream server": 1,
@@ -47,11 +47,11 @@
     {
       "command": "make lint",
       "exitCode": 0,
-      "log": "/tmp/v511-lint-combined.log"
+      "log": "${TMPDIR}/v511-lint-combined.log"
     }
   ],
   "retainedInitialFailure": {
-    "log": "/tmp/v511-runtime-full.log",
+    "log": "${TMPDIR}/v511-runtime-full.log",
     "passed": 6829,
     "skipped": 140,
     "failed": 24,

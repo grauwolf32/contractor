@@ -17,11 +17,12 @@ import (
 // Stage record. Empty ReportID means no report was received, with no observed
 // calls or cost. It survives diagnostic retention, but has no independent life.
 type CostContribution struct {
-	ReportID   string    `json:"reportId" strictjson:"required"`
-	ReceivedAt time.Time `json:"receivedAt" strictjson:"required"`
-	Complete   bool      `json:"complete" strictjson:"required"`
-	ModelCalls int64     `json:"modelCalls" strictjson:"required"`
-	Cost       *LLMCost  `json:"cost" strictjson:"required,nullable"`
+	Usage      *TokenContribution `json:"usage,omitempty"`
+	ReportID   string             `json:"reportId" strictjson:"required"`
+	ReceivedAt time.Time          `json:"receivedAt" strictjson:"required"`
+	Complete   bool               `json:"complete" strictjson:"required"`
+	ModelCalls int64              `json:"modelCalls" strictjson:"required"`
+	Cost       *LLMCost           `json:"cost" strictjson:"required,nullable"`
 }
 
 type CostTotalGroup struct {
@@ -36,19 +37,20 @@ type CostTotalGroup struct {
 // LLMCostTotals is compact operational state in an existing Run, Audit or
 // Project row. Counters and amounts remain exact through every JSON consumer.
 type LLMCostTotals struct {
-	Currency         string           `json:"currency" strictjson:"required"`
-	Reports          string           `json:"reports" strictjson:"required"`
-	UnknownReports   string           `json:"unknownReports" strictjson:"required"`
-	Calls            string           `json:"calls" strictjson:"required"`
-	PricedCalls      string           `json:"pricedCalls" strictjson:"required"`
-	ProviderCalls    string           `json:"providerCalls" strictjson:"required"`
-	GatewayCalls     string           `json:"gatewayCalls" strictjson:"required"`
-	Amount           string           `json:"amount" strictjson:"required"`
-	ChecksAmount     string           `json:"checksAmount" strictjson:"required"`
-	StandaloneAmount string           `json:"standaloneAmount" strictjson:"required"`
-	HistoricalGap    bool             `json:"historicalGap" strictjson:"required"`
-	UpdatedAt        *time.Time       `json:"updatedAt" strictjson:"required,nullable"`
-	Groups           []CostTotalGroup `json:"groups" strictjson:"required"`
+	Usage            *ModelTokenTotals `json:"usage,omitempty"`
+	Currency         string            `json:"currency" strictjson:"required"`
+	Reports          string            `json:"reports" strictjson:"required"`
+	UnknownReports   string            `json:"unknownReports" strictjson:"required"`
+	Calls            string            `json:"calls" strictjson:"required"`
+	PricedCalls      string            `json:"pricedCalls" strictjson:"required"`
+	ProviderCalls    string            `json:"providerCalls" strictjson:"required"`
+	GatewayCalls     string            `json:"gatewayCalls" strictjson:"required"`
+	Amount           string            `json:"amount" strictjson:"required"`
+	ChecksAmount     string            `json:"checksAmount" strictjson:"required"`
+	StandaloneAmount string            `json:"standaloneAmount" strictjson:"required"`
+	HistoricalGap    bool              `json:"historicalGap" strictjson:"required"`
+	UpdatedAt        *time.Time        `json:"updatedAt" strictjson:"required,nullable"`
+	Groups           []CostTotalGroup  `json:"groups" strictjson:"required"`
 }
 
 var costCounter = regexp.MustCompile(`^(0|[1-9][0-9]{0,37})$`)
@@ -59,6 +61,16 @@ func NewLLMCostTotals(historicalGap bool) LLMCostTotals {
 }
 
 func DecodeLLMCostTotals(raw []byte) (LLMCostTotals, error) {
+	value, err := parseCostTotals(raw)
+	if err != nil {
+		return LLMCostTotals{}, err
+	}
+	return value, value.Validate()
+}
+
+// parseCostTotals only checks the wire shape. Both callers validate the
+// aggregate before reading any amounts or changing any counters.
+func parseCostTotals(raw []byte) (LLMCostTotals, error) {
 	if len(raw) == 0 || bytes.Equal(raw, []byte("null")) {
 		return NewLLMCostTotals(true), nil
 	}
@@ -71,7 +83,7 @@ func DecodeLLMCostTotals(raw []byte) (LLMCostTotals, error) {
 	if err := strictjson.Decode(raw, &value); err != nil {
 		return value, err
 	}
-	return value, value.Validate()
+	return value, nil
 }
 
 func (t LLMCostTotals) Validate() error {
@@ -120,7 +132,7 @@ func (t LLMCostTotals) Validate() error {
 		new(big.Int).Add(costUnits(t.ChecksAmount), costUnits(t.StandaloneAmount)).Cmp(amount) != 0 {
 		return contracts.Invalidf("cost total breakdown is inconsistent")
 	}
-	return nil
+	return t.Usage.validate(t.Reports)
 }
 
 func DecodeCostContribution(raw []byte) (*CostContribution, error) {
@@ -136,11 +148,14 @@ func DecodeCostContribution(raw []byte) (*CostContribution, error) {
 
 func (c CostContribution) Validate() error {
 	if len(c.ReportID) > 256 || c.ReceivedAt.IsZero() || !metricIntegerInRange(c.ModelCalls) ||
-		(c.ReportID == "" && (c.Complete || c.ModelCalls != 0 || c.Cost != nil)) {
+		(c.ReportID == "" && (c.Complete || c.ModelCalls != 0 || c.Cost != nil || c.Usage != nil)) {
 		return contracts.Invalidf("cost contribution identity is invalid")
 	}
+	if err := c.Usage.validate(); err != nil {
+		return err
+	}
 	if c.Cost != nil {
-		return c.Cost.Validate()
+		return c.Cost.validateCoverage(c.ModelCalls)
 	}
 	return nil
 }
@@ -168,7 +183,8 @@ func CostContributionChanged(old *CostContribution, next CostContribution) (bool
 	if old.Complete && !next.Complete {
 		return false, nil
 	}
-	same := old.Complete == next.Complete && old.ModelCalls == next.ModelCalls && reflect.DeepEqual(old.Cost, next.Cost)
+	same := old.Complete == next.Complete && old.ModelCalls == next.ModelCalls && reflect.DeepEqual(old.Cost, next.Cost) &&
+		(old.Usage == nil || reflect.DeepEqual(old.Usage, next.Usage))
 	if old.ReportID == next.ReportID {
 		if !same {
 			return false, contracts.Invalidf("cost report replay differs")
@@ -181,10 +197,15 @@ func CostContributionChanged(old *CostContribution, next CostContribution) (bool
 		}
 		return false, nil
 	}
-	if !next.Complete && !next.ReceivedAt.After(old.ReceivedAt) {
-		return false, nil
+	// Match the diagnostic queries: newest original receipt, then lowest
+	// bytewise report ID. Both times have PostgreSQL microsecond precision.
+	if next.Complete {
+		return true, nil
 	}
-	return true, nil
+	if next.ReceivedAt.Equal(old.ReceivedAt) {
+		return next.ReportID < old.ReportID, nil
+	}
+	return next.ReceivedAt.After(old.ReceivedAt), nil
 }
 
 func costGroupKey(g CostTotalGroup) string {
@@ -198,9 +219,11 @@ func costUnits(s string) *big.Int {
 }
 
 func changeCostNumber(target *string, change *big.Int, money bool) error {
-	value := intValue(*target)
+	var value *big.Int
 	if money {
 		value = costUnits(*target)
+	} else {
+		value = intValue(*target)
 	}
 	value.Add(value, change)
 	if value.Sign() < 0 {
@@ -236,6 +259,11 @@ func (t *LLMCostTotals) ReplaceCostContribution(old, next *CostContribution, rol
 			return err
 		}
 		sign := part.sign
+		if t.Usage != nil {
+			if err := t.Usage.apply(c, sign); err != nil {
+				return err
+			}
+		}
 		if err := changeCostNumber(&t.Reports, big.NewInt(sign), false); err != nil {
 			return err
 		}
@@ -260,10 +288,8 @@ func (t *LLMCostTotals) ReplaceCostContribution(old, next *CostContribution, rol
 			if sign < 0 {
 				amount.Neg(amount)
 			}
-			for _, target := range []*string{&t.PricedCalls} {
-				if err := changeCostNumber(target, n, false); err != nil {
-					return err
-				}
+			if err := changeCostNumber(&t.PricedCalls, n, false); err != nil {
+				return err
 			}
 			source := &t.ProviderCalls
 			if g.Source == "gateway" {
@@ -324,11 +350,43 @@ func (t *LLMCostTotals) ReplaceCostContribution(old, next *CostContribution, rol
 	return t.Validate()
 }
 
-func (t LLMCostTotals) Encode() ([]byte, error) {
-	if err := t.Validate(); err != nil {
-		return nil, err
+// LLMCostSnapshot is the exact validated JSON written to an owner row.
+// Run and Audit execution share this immutable value in one transaction.
+type LLMCostSnapshot struct{ encoded string }
+
+func (s LLMCostSnapshot) JSON() string { return s.encoded }
+
+// UpdateLLMCostTotals keeps the mutable value local. ReplaceCostContribution
+// validates both the stored and resulting totals, once at each boundary.
+func UpdateLLMCostTotals(raw []byte, old, next *CostContribution, role string, inCheck bool) (LLMCostSnapshot, error) {
+	return updateLLMCostTotals(raw, old, next, role, inCheck, false)
+}
+
+// UpdateRunLLMCostTotals keeps token detail local to the Run. Parent
+// monetary aggregates continue to project only the existing USD counters.
+func UpdateRunLLMCostTotals(raw []byte, old, next *CostContribution, role string, inCheck bool) (LLMCostSnapshot, error) {
+	return updateLLMCostTotals(raw, old, next, role, inCheck, true)
+}
+
+func updateLLMCostTotals(raw []byte, old, next *CostContribution, role string, inCheck, run bool) (LLMCostSnapshot, error) {
+	if next == nil {
+		return LLMCostSnapshot{}, contracts.Invalidf("missing cost contribution")
 	}
-	return json.Marshal(t)
+	total, err := parseCostTotals(raw)
+	if err != nil {
+		return LLMCostSnapshot{}, err
+	}
+	if run && total.Usage == nil {
+		total.Usage = &ModelTokenTotals{Missing: total.Reports, Groups: make(map[string]TokenGroup)}
+	}
+	if err = total.ReplaceCostContribution(old, next, role, inCheck, next.ReceivedAt); err != nil {
+		return LLMCostSnapshot{}, err
+	}
+	encoded, err := json.Marshal(total)
+	if err != nil {
+		return LLMCostSnapshot{}, err
+	}
+	return LLMCostSnapshot{encoded: string(encoded)}, nil
 }
 
 func (t LLMCostTotals) KnownAmount() *string {

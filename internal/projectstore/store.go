@@ -152,7 +152,7 @@ func (s *PostgresStore) List(ctx context.Context, params ListParams) ([]Project,
 		value := string(*params.Kind)
 		kind = &value
 	}
-	rows, err := s.db.Query(ctx, listProjectsSQL, params.OwnerID, kind, params.BeforeCreatedAt, params.BeforeProjectID, params.Limit)
+	rows, err := s.db.Query(ctx, listProjectsSQL, params.OwnerID, kind, params.BeforeCreatedAt, params.BeforeProjectID, params.Limit, params.EvalOnly)
 	if err != nil {
 		return nil, fmt.Errorf("list Projects: %w", err)
 	}
@@ -371,7 +371,7 @@ func validateList(params ListParams) error {
 	if strings.TrimSpace(params.OwnerID) == "" || len(params.OwnerID) > 256 || strings.IndexByte(params.OwnerID, 0) >= 0 {
 		return invalid("Project owner is invalid")
 	}
-	if params.Kind != nil && !params.Kind.Valid() {
+	if params.Kind != nil && (!params.Kind.Valid() || params.EvalOnly && *params.Kind == KindEvaluation) {
 		return invalid("Project kind filter is invalid")
 	}
 	if !pagelimit.ValidFetch(params.Limit) {

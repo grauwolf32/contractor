@@ -6,9 +6,19 @@ import (
 	"fmt"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/jackc/pgx/v5"
 )
+
+func fullMetadataDestinations(result *artifacts.Metadata, revision *string) []any {
+	return []any{
+		revision, &result.MediaType, &result.Size, &result.Digest, &result.ContentCacheKey, &result.Current,
+		&result.Frozen, &result.BindingCreatedAt, &result.CreatedAt, &result.StorageTimestamps.ScopeCreatedAt,
+		&result.StorageTimestamps.BlobCreatedAt, &result.StorageTimestamps.VersionCreatedAt,
+		&result.StorageTimestamps.BindingUpdatedAt, &result.GitSource,
+	}
+}
 
 func (r *Repository) Metadata(
 	ctx context.Context, scope artifacts.Scope, ref artifacts.ArtifactRef,
@@ -17,12 +27,7 @@ func (r *Repository) Metadata(
 	var revision string
 	err := r.db.QueryRow(ctx, metadataSQL,
 		scope.Kind(), scope.ID(), ref.Namespace, ref.Name, ref.Revision,
-	).Scan(
-		&revision, &result.MediaType, &result.Size, &result.Digest, &result.ContentCacheKey, &result.Current,
-		&result.Frozen, &result.BindingCreatedAt, &result.CreatedAt, &result.StorageTimestamps.ScopeCreatedAt,
-		&result.StorageTimestamps.BlobCreatedAt, &result.StorageTimestamps.VersionCreatedAt,
-		&result.StorageTimestamps.BindingUpdatedAt, &result.GitSource,
-	)
+	).Scan(fullMetadataDestinations(&result, &revision)...)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return artifacts.Metadata{}, artifacts.ErrArtifactNotFound
 	}
@@ -32,6 +37,55 @@ func (r *Repository) Metadata(
 	result.Ref = artifactExactRef(ref.Namespace, ref.Name, revision)
 	if err := artifacts.NormalizeMetadataDates(&result); err != nil {
 		return artifacts.Metadata{}, err
+	}
+	return result, nil
+}
+
+func (r *Repository) ExactMetadata(ctx context.Context, scope artifacts.Scope, refs []artifacts.ArtifactRef) ([]*artifacts.Metadata, error) {
+	if len(refs) > artifacts.MaxExactReadBatchSize {
+		return nil, blob.ErrTooLarge
+	}
+	if err := artifacts.ValidateScope(scope); err != nil {
+		return nil, err
+	}
+	namespaces, names, revisions, err := bindingArguments(refs, true)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]*artifacts.Metadata, len(refs))
+	if len(refs) == 0 {
+		return result, nil
+	}
+	rows, err := r.db.Query(ctx, exactMetadataSQL, scope.Kind(), scope.ID(), namespaces, names, revisions)
+	if err != nil {
+		return nil, fmt.Errorf("read exact metadata: %w", err)
+	}
+	defer rows.Close()
+	var previous int64
+	for rows.Next() {
+		var ordinal int64
+		var revision string
+		var metadata artifacts.Metadata
+		destinations := append([]any{&ordinal}, fullMetadataDestinations(&metadata, &revision)...)
+		if err := rows.Scan(destinations...); err != nil {
+			return nil, err
+		}
+		if ordinal <= previous || ordinal > int64(len(refs)) {
+			return nil, blob.ErrIntegrity
+		}
+		ref := refs[ordinal-1]
+		if revision != *ref.Revision {
+			return nil, blob.ErrIntegrity
+		}
+		metadata.Ref = artifactExactRef(ref.Namespace, ref.Name, revision)
+		if err := artifacts.NormalizeMetadataDates(&metadata); err != nil {
+			return nil, err
+		}
+		result[ordinal-1] = &metadata
+		previous = ordinal
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
 	}
 	return result, nil
 }

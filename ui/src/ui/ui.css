@@ -259,6 +259,22 @@
   border-bottom: 1px solid var(--line);
 }
 
+.ui-list-pane-header:has(.ui-list-pane-navigation) {
+  padding-bottom: 0;
+  align-items: center;
+  row-gap: var(--space-1);
+}
+
+.ui-list-pane-header:has(.ui-list-pane-navigation) .ui-list-pane-heading {
+  flex: 1 1 7rem;
+  overflow-wrap: anywhere;
+}
+
+.ui-list-pane-navigation {
+  flex-basis: 100%;
+  min-width: 0;
+}
+
 .ui-list-pane-heading {
   min-width: 0;
 }
@@ -724,6 +740,7 @@
 
 .ui-detail-header-meta {
   display: flex;
+  overflow-wrap: anywhere;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.75rem;

@@ -62,7 +62,7 @@ explicit attachment confirmation. The original native OpenDesign outputs
 remain byte-identical.
 
 The common archive copy lives under
-`/Users/ruslan/Documents/ChatGPT/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-28-materials-picker-full-view`.
+`${REPORTS_ROOT}/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-28-materials-picker-full-view`.
 The earlier `2026-11-28-materials-picker` archive copy remains intact.
 
 ## Verification

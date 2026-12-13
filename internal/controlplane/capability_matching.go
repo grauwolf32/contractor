@@ -91,43 +91,36 @@ func buildCapabilityCandidates(available []*agentEntry, bindings []BindingRequir
 func matchCapabilityCandidates(candidates [][]int, agentCount int) ([]int, bool) {
 	bindingToAgent := integersFilled(len(candidates), -1)
 	agentToBinding := integersFilled(agentCount, -1)
-	for startBinding := range candidates {
-		freeAgent, parents := findAugmentingPath(candidates, agentToBinding, startBinding)
-		if freeAgent == -1 {
+	// A matched binding occupies exactly one slot. Visiting that slot once
+	// also enqueues its owner at most once, so no second visited set is needed.
+	seen := make([]int, agentCount)
+	parents := make([]int, agentCount)
+	queue := make([]int, 0, len(candidates))
+	for root := range candidates {
+		queue = append(queue[:0], root)
+		free := -1
+	search:
+		for i := 0; i < len(queue); i++ {
+			binding := queue[i]
+			for _, slot := range candidates[binding] {
+				if seen[slot] == root+1 {
+					continue
+				}
+				seen[slot], parents[slot] = root+1, binding
+				owner := agentToBinding[slot]
+				if owner < 0 {
+					free = slot
+					break search
+				}
+				queue = append(queue, owner)
+			}
+		}
+		if free < 0 {
 			return nil, false
 		}
-		applyAugmentingPath(bindingToAgent, agentToBinding, parents, freeAgent)
+		applyAugmentingPath(bindingToAgent, agentToBinding, parents, free)
 	}
 	return bindingToAgent, true
-}
-
-func findAugmentingPath(candidates [][]int, agentToBinding []int, startBinding int) (int, []int) {
-	seenBindings := make([]bool, len(candidates))
-	seenAgents := make([]bool, len(agentToBinding))
-	parentBindingForAgent := integersFilled(len(agentToBinding), -1)
-	queue := make([]int, 1, len(candidates))
-	queue[0] = startBinding
-	seenBindings[startBinding] = true
-	for len(queue) > 0 {
-		bindingIndex := queue[0]
-		queue = queue[1:]
-		for _, agentIndex := range candidates[bindingIndex] {
-			if seenAgents[agentIndex] {
-				continue
-			}
-			seenAgents[agentIndex] = true
-			parentBindingForAgent[agentIndex] = bindingIndex
-			occupiedBy := agentToBinding[agentIndex]
-			if occupiedBy == -1 {
-				return agentIndex, parentBindingForAgent
-			}
-			if !seenBindings[occupiedBy] {
-				seenBindings[occupiedBy] = true
-				queue = append(queue, occupiedBy)
-			}
-		}
-	}
-	return -1, parentBindingForAgent
 }
 
 func applyAugmentingPath(bindingToAgent, agentToBinding, parents []int, freeAgent int) {

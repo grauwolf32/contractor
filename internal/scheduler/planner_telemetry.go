@@ -52,6 +52,19 @@ func (s *Scheduler) newPlannerTelemetry(
 	if selected == nil || selected.PlannerTelemetry == nil {
 		return nil
 	}
+	// The exporter may capture content immediately or after release. Resolve
+	// the complete masking set before creating it or opening its own headers.
+	knownCredentials := []contracts.SecretString{}
+	for _, reservation := range reservations {
+		values, ok := s.preparedSecrets.lookup(execution.StageExecutionID, reservation.Grant.AllocationID)
+		if !ok {
+			s.options.Logger.Warn("Planner telemetry redaction inputs are unavailable", "stage_execution_id", execution.StageExecutionID)
+			return nil
+		}
+		for _, value := range values {
+			knownCredentials = append(knownCredentials, contracts.NewSecretString(value))
+		}
+	}
 	configuration := *selected.PlannerTelemetry
 	headers := make(map[string]contracts.SecretString)
 	if configuration.Credential != "" {
@@ -104,17 +117,6 @@ func (s *Scheduler) newPlannerTelemetry(
 		resource.LLMGatewayRef = modelAccess.LLMGateway.Ref.GatewayID + "@" + modelAccess.LLMGateway.Ref.Version
 		if modelAccess.Credential != nil {
 			resource.LLMCredentialID = modelAccess.Credential.CredentialID
-		}
-	}
-	knownCredentials := []contracts.SecretString{}
-	if modelAccess != nil && modelAccess.Token.Reveal() != "" {
-		knownCredentials = append(knownCredentials, modelAccess.Token)
-	}
-	for _, reservation := range reservations {
-		if values, ok := s.preparedSecrets.lookup(execution.StageExecutionID, reservation.Grant.AllocationID); ok {
-			for _, value := range values {
-				knownCredentials = append(knownCredentials, contracts.NewSecretString(value))
-			}
 		}
 	}
 	projectID := ""

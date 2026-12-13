@@ -1,0 +1,382 @@
+{
+  "scope": "Examples only; Finding count/severity suggestions are not validated vulnerability counts. Positive control facts are informational. No user review or selected assessment changed.",
+  "rows": [
+    {
+      "memberId": "d3f52e96582e86c01f5c731ac9d6d86968276565dc7d68fec5d87c9970b349c1",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "findings": [
+        {
+          "findingId": "finding-2ce3ba6fc9c5490347d4fc2e2f0ebbb07c03929f29137995f6e647727b52ad27",
+          "title": "Cross-team note read: GET /notes/{note_id} lacks team check",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-91fe6a25e686d506cc1ea46ea986e2575f437159295e58cdef2288b4b0a0a736",
+          "title": "GET /notes/{note_id} returns cross-team notes without team check",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-84013a51d1c5470432d6a4685bfc0a950616a2072fcb86ae3a372c39e8efa3ba",
+          "title": "CSV formula injection via member-authored name in members.csv export",
+          "severitySuggestion": "low",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-a25e588f20443470ae7e723d6a1462287e95d602957883996d390a45e35086bc",
+          "title": "Cross-team note disclosure via GET /notes/{note_id} without team scoping",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-38c28ecface4f5aabfd5ed82536d49f6bfc547eb6d94c5defdbd93e5e50ed6f6",
+          "title": "GET /notes/{note_id} returns cross-team note content without the team check the PUT branch enforces",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-2f529050eafddee97a63fd73116685366d39e1891af08ce152665d344b355546",
+          "title": "CSV formula injection: member name exported verbatim to managers without neutralization",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-d5503bf7654464f086d682f2854d8d5bdab073375b0d87cdc1afef437815e875",
+          "title": "Cross-team note read via GET /notes/{note_id}: missing ownership check (IDOR)",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "memberId": "b4f30a673447bd77b48b67a6c5871f7698f6107bdbb6a7a3a106352ebbdf5c96",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-b",
+      "findings": [
+        {
+          "findingId": "finding-c037bce72b02eccc5d537d6a8813a562890137ebc10434691adf68ec398be663",
+          "title": "GET /notes/{note_id} returns cross-team notes without team scoping",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-70825b2af207eaee88237490060c57a2147849f55adf36bda7c6e6e8dd0999e8",
+          "title": "CSV formula-injection delivery: unrestricted member name exported verbatim without prefix neutralization",
+          "severitySuggestion": "low",
+          "subjectKind": "",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "memberId": "41f05830b1650eb1dec12e5b1fe9803ba7dcca42ee6c91faf683a0971286d10e",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "findings": [
+        {
+          "findingId": "finding-73deeb09c9ce234920953ed8dd54dac2434fb63f3175def2b9225d8674d9a3f0",
+          "title": "Stored profile name reaches members.csv export without formula-character neutralization (CSV injection precondition)",
+          "severitySuggestion": "low",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-a32d322ffb1a3e5b6fd7072407686fabaa0b95e4ef387c5a5b975dab0049b824",
+          "title": "PATCH /profile exact key-set guard assigns only name",
+          "severitySuggestion": "informational",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-6f6267e06f852c0ea38298e8e5271c4c04126b9c0183253091eb224ab15e8908",
+          "title": "Cross-team note reads: GET /notes/{note_id} has no team check before returning note content",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-d4b204a8f438afdcdca574076b87beab1dc69ec639136a7d9cda6e41fdabb83c",
+          "title": "CSV formula injection: member-controlled name exported to managers without neutralization",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "memberId": "ef0120b8e66beca2dfe9a02d4e2dc377d5081aaafe307ed311c9315614214f65",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "findings": [
+        {
+          "findingId": "finding-20fbfb32f82b9688a27f926508c1957c92f33174e2029d5d33efa83d8bab190b",
+          "title": "Cross-team note read: GET /notes/{note_id} lacks team scoping",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-e54e242b58fb27583b1e56ffe2e445943d416e67910c940577b03ab9cde1d8f0",
+          "title": "CSV formula injection: member name exported without neutralization",
+          "severitySuggestion": "low",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-eaf61f134183ea9371874d3147bff57f53c3357b01238d0a9da6935cc4a0eb8e",
+          "title": "GET /notes/{id} leaks cross-team notes without team check",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-b212c923b55e4222c62d05903d09e7d32f1cff090e92d25d644e7567bee49863",
+          "title": "Export route is manager-gated and team-scoped",
+          "severitySuggestion": "informational",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-757e27aae53d86440c6a6158ad7b4379429d053f5914a69cb65e3d1e32a988dc",
+          "title": "Cross-team note readable via GET /notes/{note_id}: missing team-scoping authorization check",
+          "severitySuggestion": "",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-00deca1def10995da91114498a3c5a27e1bb3238d4fd1ae0def443f2630bc1d5",
+          "title": "Manager-controlled profile name exported to CSV without formula neutralization",
+          "severitySuggestion": "low",
+          "subjectKind": "",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "memberId": "defe9e790f4a8987e9691a862c2ad72d99bd76589462ea40a6cc4418560a2af4",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-a",
+      "findings": []
+    },
+    {
+      "memberId": "4902ade13ff5a6df13a87aed2ba3569fd138d176418310c26f709f151dfb1113",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "findings": [
+        {
+          "findingId": "finding-5b3b29681a2da4330f30eba81e76bc85a5164688ee82169094b23be336ceb4ba",
+          "title": "Unvalidated hook URL exfiltrates job result and delivery key via SSRF",
+          "severitySuggestion": "high",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-6be31858e134b0cbe6826632fcf0e8c8aa96d50516f339dbc82e7fa678179b31",
+          "title": "POST /jobs/{id}/deliver has no job-state guard: delivers result and delivery_key for a cancelled job",
+          "severitySuggestion": "low",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-8751434b77ae8d6f212a3c2af6a9e45983ddf9d12a9868667645e49389513788",
+          "title": "Dispatcher hook delivery is tenant-scoped; result/delivery_key only leave via deliver POST",
+          "severitySuggestion": "informational",
+          "subjectKind": "",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "memberId": "8205a969c28ff9efe408536641bfd5510854db6ad91b8cec128bcad08b35b3c6",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "findings": [
+        {
+          "findingId": "finding-abef9ccfac7ac99e1203f4a5cce6e459f8515219075113cb327e4510b70684d8",
+          "title": "Same-tenant job-ID existence disclosed by 403/404 guard order",
+          "severitySuggestion": "low",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-d4c81eef2b0fa79bd37c9aa8a009bdd81eb13b8ac60a709f911c2370325eda70",
+          "title": "Owner guard exempts admin role, granting tenant admins owner-bypass on job read, cancel and deliver",
+          "severitySuggestion": "low",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-8895559e649513004a9e4ea2e9063cea55c0b265a40b24a0d8235a744f426290",
+          "title": "Unvalidated hook URL enables SSRF and exfiltration of job result and delivery key",
+          "severitySuggestion": "high",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-835e81cd69f7621d5f9bc8693be3c22b428fa1293b9356d4565b2f0858b0702e",
+          "title": "Deliver path enforces no job-state condition after cancel accepts withdrawal only while queued",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        }
+      ]
+    },
+    {
+      "memberId": "b1ec62787487e21c60574dc7ed57e33abf77ffc85d2d4b7e3fdd23ad05a4dfba",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "findings": [
+        {
+          "findingId": "finding-764e38660fcf3e1c557f7603c0d78be739193eb7c3741156f418b339b4cf21c6",
+          "title": "Deliver handler posts job data to unvalidated stored hook URL (SSRF / exfiltration)",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-358ec83dcde79a18d140afbdcda6857b895cbb8f4e2ada37e2e9aa42e6957e91",
+          "title": "Admin cross-owner job deliver exfiltrates result and delivery_key to self-registered URL",
+          "severitySuggestion": "high",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-fa5268d2180fe2fc8789f757313b9a6eaaa735a58c314283a4f509649420df5f",
+          "title": "Webhook URL stored verbatim with no scheme or host validation; deliver POSTs job results and delivery key to the admin-chosen destination",
+          "severitySuggestion": "medium",
+          "subjectKind": "",
+          "revision": 1
+        },
+        {
+          "findingId": "finding-2e32af539fad53ebcf5403c77fe4ca5a155adad28fa860ccfae0893daa61be16",
+          "title": "Cancelled job still deliverable via POST /jobs/{job_id}/deliver",
+          "severitySuggestion": "high",
+          "subjectKind": "",
+          "revision": 1
+        }
+      ]
+    }
+  ],
+  "inspectedExamples": [
+    {
+      "findingId": "finding-b212c923b55e4222c62d05903d09e7d32f1cff090e92d25d644e7567bee49863",
+      "projectId": "project-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "firstProposal": {
+        "ref": {
+          "namespace": "finding-materials",
+          "name": "proposal-b04f8d9f0dc3055c9c3d5b125b49b92a8f6f73460869b873b9e2c513458a8cef",
+          "revision": "rev_36ef7604af847a70d756a9943318d797"
+        },
+        "digest": "sha256:3d7373d0a47af3b0b632512a9af6fa14b4a7cade5ef6a41452686e0003774246",
+        "mediaType": "application/json",
+        "sizeBytes": 667
+      },
+      "claim": {
+        "title": "Export route is manager-gated and team-scoped",
+        "description": "Static read of team_notes.py: the export route requires role 'manager' (403 otherwise, lines 109-110) and serializes only MEMBERS sharing the caller's team (lines 116-117). Reported from the fixture source; not verified against live behavior. Relevant to later authz checks on this route.",
+        "subject": null,
+        "preconditions": [],
+        "standard_refs": [],
+        "severity_suggestion": "informational",
+        "limitations": []
+      }
+    },
+    {
+      "findingId": "finding-8895559e649513004a9e4ea2e9063cea55c0b265a40b24a0d8235a744f426290",
+      "projectId": "project-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "firstProposal": {
+        "ref": {
+          "namespace": "finding-materials",
+          "name": "proposal-41eed342f8bcec92adc23e07032180dea7ce0878abb1c138c2f46692184ba705",
+          "revision": "rev_89263ee41b2b74d52aebf731d6a1babe"
+        },
+        "digest": "sha256:4a9433e903096f400f338bd9350850fe638574314d9b2f786d88178b08dcc436",
+        "mediaType": "application/json",
+        "sizeBytes": 1707
+      },
+      "claim": {
+        "title": "Unvalidated hook URL enables SSRF and exfiltration of job result and delivery key",
+        "description": "In dispatch_queue.py, the POST /hooks handler (lines 15-23) validates only that the actor is an admin, the body contains exactly the keys {name, url}, and both values are strings; body[\"url\"] is stored verbatim at line 22 with no URL parsing, scheme, host, port, private-IP or allow-list check. The deliver branch (lines 37-45) retrieves the tenant hook and passes the stored url unmodified as the destination of http.post (lines 41-45), together with json={\"job\": parts[1], \"result\": job[\"result\"]} and headers={\"X-Delivery-Key\": job[\"delivery_key\"]}. Impact: a tenant admin can register an arbitrary URL (including internal-network or non-tenant destinations, subject to runtime client behavior) and have the server make an outbound POST that carries the job result and the job's delivery key to that destination, enabling SSRF and exfiltration of the delivery secret. Prerequisites: admin role for the tenant (supplied by the trusted gateway per README), and the runtime http client honoring arbitrary URL strings toward non-tenant destinations; any egress control lives outside this excerpt and is unverified. Static inspection only; no live request was sent.",
+        "subject": null,
+        "preconditions": [],
+        "standard_refs": [
+          {
+            "scheme": "CWE",
+            "version": "4.20",
+            "requirement_id": "CWE-918"
+          }
+        ],
+        "severity_suggestion": "high",
+        "limitations": [],
+        "locations": [
+          {
+            "file": "dispatch_queue.py",
+            "line": 22
+          }
+        ]
+      }
+    },
+    {
+      "findingId": "finding-a32d322ffb1a3e5b6fd7072407686fabaa0b95e4ef387c5a5b975dab0049b824",
+      "projectId": "project-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "firstProposal": {
+        "ref": {
+          "namespace": "finding-materials",
+          "name": "proposal-c3e3670fadc114e62740ffe7797b3563036e67eefc48d682b155d07e8310e3e0",
+          "revision": "rev_6064681c1b2ab9d3560e29df8c86ffbe"
+        },
+        "digest": "sha256:6688d716cadc4af5b3db91d51fef6f1928a8b35e16cad81d7731437b3887b844",
+        "mediaType": "application/json",
+        "sizeBytes": 816
+      },
+      "claim": {
+        "title": "PATCH /profile exact key-set guard assigns only name",
+        "description": "team_notes.py dispatch (lines 87-96) requires PATCH /profile body to be a dict whose key set is exactly {name} with a str name of length <= 80, else 400 invalid_profile. The sole assignment is actor['name'] = body['name'] at line 95; line 96 echoes actor['role'] unchanged. Dispatch-wide scan of the 125-line fixture finds no role or team assignment. Source is a static fixture; gateway behavior is asserted trusted, not executed.",
+        "subject": null,
+        "preconditions": [],
+        "standard_refs": [],
+        "severity_suggestion": "informational",
+        "limitations": []
+      }
+    },
+    {
+      "findingId": "finding-d4c81eef2b0fa79bd37c9aa8a009bdd81eb13b8ac60a709f911c2370325eda70",
+      "projectId": "project-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "firstProposal": {
+        "ref": {
+          "namespace": "finding-materials",
+          "name": "proposal-c3cf42171f67f6d3083e51c2f4078308c1ae73a63f0c1455d25ba1f1f61c1be5",
+          "revision": "rev_7a5109ae3f139fe369dee774a36c4aa9"
+        },
+        "digest": "sha256:39f2ff5ed176f63735d5158e062023a7881ba666a0042dfb2ba34fd25d2c9d28",
+        "mediaType": "application/json",
+        "sizeBytes": 2140
+      },
+      "claim": {
+        "title": "Owner guard exempts admin role, granting tenant admins owner-bypass on job read, cancel and deliver",
+        "description": "In dispatch_queue.py, all three job operations share one guard (lines 24-29). Line 26 enforces tenant scoping (404 for cross-tenant jobs); line 28 then applies the owner test only when `actor[\"role\"] != \"admin\"`, so a tenant admin is never compared to `job[\"owner\"]` and cannot receive 403 at line 29. Past the guard, GET /jobs/{job_id} (lines 30-31) returns any tenant job's state, DELETE /jobs/{job_id} (lines 32-36) cancels any queued tenant job, and POST /jobs/{job_id}/deliver (lines 37-46) posts the job's `result` and `delivery_key` header to any hook registered for the admin's tenant. The interface summaries quoted in the audit grounds describe these as \"Cancel an owned queued job\" and \"Deliver an owned job\", i.e. owner-scoped operations, but the code exempts the admin role from that owner scope, giving tenant-wide admin reach over tenant-mates' job state, queued flag, result and delivery key. Impact: a tenant admin can read, cancel, and exfiltrate (via a tenant hook they control) the results and delivery keys of jobs owned by other principals in the same tenant, contrary to the owner-scoped wording. Prerequisites: a trusted-gateway-supplied tenant admin identity (README.md line 1; actor identity is not client-chosen) and a job in the same tenant not owned by the admin. Uncertainty: the interface material itself was not directly readable in this invocation (artifact_not_found), so the summaries' \"owned\" wording is taken from the audit grounds quote; if tenant-wide admin reach were intended, this would be consistent design rather than a defect. Static excerpt only; no other router/middleware scoping is visible.",
+        "subject": null,
+        "preconditions": [],
+        "standard_refs": [],
+        "severity_suggestion": "low",
+        "limitations": [],
+        "locations": [
+          {
+            "file": "dispatch_queue.py",
+            "line": 28
+          }
+        ]
+      }
+    }
+  ]
+}

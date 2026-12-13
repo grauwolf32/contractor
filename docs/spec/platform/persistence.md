@@ -200,6 +200,7 @@ reader's own statement or transaction, the alternatives and when to reopen it.
 | `PER-UR-5` | `internal/telemetry` (platform) | `eval_submissions`, `audit_executions` | `internal/evalstore`, `internal/auditstore/internal/pgstore` (product) | StageMetrics retention renews, instead of deleting, the metrics of a Run that an existing Eval member executed, directly or as a child Run of its Audit. `contractor_eval_run_members`, which the Eval projection trigger shares, is the one definition of that membership and runs in the retention statement. | Eval members hold their Runs' StageMetrics explicitly, as Artifact holds do, which adds a hold write to every submission; telemetry asks evalstore through a port per batch, a second statement that a new submission can race. | Eval membership of a Run gets a second definition, or Eval members hold StageMetrics explicitly. |
 
 | `PER-UR-6` | `internal/artifacts/postgres` (platform) | `audits`, `audit_executions`, `projects` | `internal/auditstore/internal/pgstore`, `internal/projectstore` (product) | Audit forks prove immutable Project and child Run membership and active Project membership for selected input retention in the exact source-selection statement, so a trusted caller cannot join another Audit merely because it shares a Project. | Caller-only checks lose the store invariant; a port adds a query and requires the same transaction. | Audit/Run association ceases to be immutable or scope ownership moves to a lower layer. |
+| `PER-UR-7` | `internal/runstore` (execution) | `eval_submissions`, `eval_experiments` | `internal/evalstore` (product) | Explicitly scoped Run pages use the same owner-checked execution Project membership as Project and Audit lists before pagination. | Post-filtering a page can lose results. Copying membership to Run labels makes user-supplied metadata authoritative. | Revisit if execution Project membership moves to Projects or the Run inventory moves to a product store. |
 
 ### PostgreSQL state and its owners
 
@@ -639,13 +640,17 @@ or deleted. A later migration that redefines a function with `CREATE OR
 REPLACE` is a successive schema version, not a duplicate to remove: the
 installed schema holds one current definition.
 
-The user-authorized pre-production reset on 2026-11-23 replaces the baseline
-and versions 000002–000010 with their final installed schema and seed values.
-Fresh installations apply this one baseline. The demo is replaced with a fresh
-database after backup restoration is verified; Projects are recreated through
-the public API. Previous business history stays in the backup. The reset adds
-no runtime ledger repair or old-schema reader. Strict stale-ledger rejection
-remains; subsequent schema changes again use the next migration version.
+The pre-production fold of 2026-12-13 replaces the 2026-11-23 baseline
+and its migrations 000002–000010 with a single 000001 containing their
+final objects and initial rows. It is for fresh databases. The same version
+number with the previous checksum is drift, even on a database with just
+one ledger row. The next schema change starts at 000002.
+
+The fold grants no permission to reset data. An existing installation
+requires a verified offline transfer into a separate database after its
+source reaches the exact final schema of the retired chain. Preserve the
+original store and ledger. Refuse cutover on any schema or data mismatch.
+There is no automatic conversion, ledger repair or old-format reader.
 
 **PER-R31.** The migration budget is the operation budget (PER-R19) of the
 migrator's transaction. The operator chooses it for each run, with
@@ -768,19 +773,10 @@ the retired pre-production chain in PER-R30 are removed with that chain;
 current-schema and migrator protocol tests remain. Any later data-moving
 migration again requires its own upgrade test.
 
-The singular-to-plural Finding HTTP format transition normalizes existing
-proposal/report bytes and their exact digest/size references atomically, including
-source history, without publishing archival bindings or revisions. Finding,
-receipt, version and revision identities, analyst state and hold counts stay
-unchanged; replaced unreferenced blobs are removed and retained-byte counters are
-reconciled. Only the migration suspends immutable-row guards and restores their
-original modes in the same transaction. Its preflight bounds JSON inventory to
-10000 rows per column and 64 MiB, rewritten blobs to 512 and 32 MiB, and source
-history propagation to 16 passes. When normalization is needed, any external JSON
-or opaque Finding collection package makes reference inspection unsupported;
-pinned Eval references and values outside the affected closed canonical JSON
-grammar are also unsupported. These cases roll back rather than leave inconsistent
-identities. The ordinary readers remain strict and have no singular-format path.
+The one-time Finding HTTP format transition, report budget backfill,
+evaluation source attribution backfill and Stage token rebuild belong to
+the retired chain. Fresh installations admit current writes directly.
+The ordinary readers remain strict and have no singular-format path.
 
 Rationale: one transaction keeps every database at one complete schema
 version, so the ledger is the only record a run or the Server's startup check
@@ -811,6 +807,11 @@ its reason and with the schema object that bounds its probe: a usable index
 led by some of the key's columns that selects few rows, or a trigger of the
 referenced table that rejects every deletion and key change, so the probe
 never runs.
+
+History eviction checks output publication targets by the full Project
+binding revision key. Only publications with a target revision need an
+index entry. One Project may accumulate receipts from many Runs, so its
+identity alone cannot bound the probe.
 
 ### Row triggers
 
@@ -910,9 +911,9 @@ must still restore with an empty search path.
 idempotency key and whose receipt is kept apart from the entity it changes:
 an owner's Audit mutation (create, start, pause, cancel, resume and delete),
 a Project-scoped domain mutation,
-a managed Eval mutation, and a Runtime label binding or Agent label set
-operation. Each records one receipt in `mutation_receipts`, in the
-transaction of its effect, through one flow:
+a managed Eval mutation, a Runtime label binding or Agent label set
+operation, and configuration publication intent. Each records one receipt in
+`mutation_receipts`, in the transaction of its database effect, through one flow:
 
 1. it takes the transaction advisory lock of its key, so the requests under
    one key run one at a time;
@@ -938,12 +939,22 @@ conflict. No receipt changes once claimed. An Audit receipt is deleted with
 its Audit, an Eval receipt only in its Project's purge, so it stays
 replayable after its experiment's purge
 ([LIFE-EVM-7](lifecycle.md)), and a Runtime management receipt is never
-deleted. A request whose key is a column of the row it creates (a Run, a
+deleted. Configuration publication keys also share one global scope across
+kinds and actors and are never deleted. Their receipt reserves the normalized
+request before any managed-root filesystem effect (CAT-R54, CAT-R59, CAT-R60):
+`configuration.publish`, resource `managed-catalog`, empty JSON response and no
+owner, Project or Audit. A receipt is intent rather than publication success;
+only an exact retry may finish or replay the YAML publication. Storage failure
+or an ambiguous reservation commit returns before writing YAML. The binding
+remains immutable even when a manifest was not written.
+
+A request whose key is a column of the row it creates (a Run, a
 Project, a RuntimeConfig version, a Runtime credential, an Audit execution,
 an Eval member) keeps the key on that
 row, and an operation that journals an outbound call keeps its journal
 (`credential_operations`, `eval_suboperations`); neither is a keyed mutation
-here.
+here. A Run stores its request idempotency key and digest together. An
+unkeyed Run leaves both columns null.
 
 Every transaction advisory lock key, of a keyed mutation or of any other
 serialization, is built from a namespace and parts by one builder that writes
@@ -964,7 +975,9 @@ controller ([AUX-R74](../audits/execution.md)) and the Eval coordinator
 ([EVM-R108](../evals/managed-evals.md)), keeps one claim row per subject in
 its own claim table or on its primary resource row, with one shape: the subject, an
 epoch, and the holder with the start and the end of its lease, all three set
-or none. These controllers lease, prove and release claims through one helper.
+or none. The end must be strictly later than the start. The same three-field
+constraint applies to Scheduler Run claims and Project deletion claims.
+The Audit and Eval controllers lease, prove and release claims through one helper.
 A lease advances the epoch. A write proves that its holder still holds the
 claim at its epoch and that the lease has not ended; only a release or a
 purge by the holder accepts its holder's ended lease, because no other holder

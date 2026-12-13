@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -323,6 +324,21 @@ FROM workflow_runs WHERE run_id = $1`, runID).Scan(&includeReasoning); err != ni
 	}
 	report := loadSummarizerProcessReport(t, ctx, pool, runID)
 	assertSummarizerReport(t, report.Report.Worker, expectation)
+	if expectation.mode == "cumulative" {
+		metrics := report.Report.Worker.Metrics
+		main, aux := metrics.PhaseModels["main"], metrics.PhaseModels["summarization"]
+		if strings.TrimPrefix(main, "openai/") != "worker-model" || strings.TrimPrefix(aux, "openai/") != "worker-summarizer-model" {
+			t.Fatalf("missing model selections: %v", metrics.PhaseModels)
+		}
+		var raw []byte
+		if err := pool.QueryRow(ctx, `SELECT llm_cost FROM workflow_runs WHERE run_id=$1`, runID).Scan(&raw); err != nil {
+			t.Fatal(err)
+		}
+		totals, err := reporting.DecodeLLMCostTotals(raw)
+		if err != nil || totals.Usage == nil || totals.Usage.Groups["model:"+main].Total.Value != strconv.FormatInt(expectation.normalTokens, 10) || totals.Usage.Groups["model:"+aux].Total.Value != "18" {
+			t.Fatalf("worker and summarizer token counts not retained independently: %+v %v", totals.Usage, err)
+		}
+	}
 	if !report.Report.Runtime.Complete {
 		t.Fatalf("%s Runtime report is incomplete: %+v", expectation.mode, report.Report.Runtime)
 	}
@@ -575,7 +591,13 @@ func runSummaryContinuationProcess(t *testing.T, ctx context.Context, server, ru
 		continuedStage.PlannerContextManagement.Strategy != resolved.PlannerContextCompact ||
 		continuedStage.ExecutionConfig.Planner.CompactorModelPolicy == nil ||
 		continuedStage.ExecutionConfig.Planner.CompactorModelPolicy.Ref.PolicyID != "compactor" {
-		t.Fatal("continuation did not preserve its independent Planner compaction selection")
+		t.Fatal("continuation did not preserve its Planner compaction budget policy")
+	}
+	compactor := continuedStage.ExecutionConfig.Planner.CompactorModelPolicy
+	planner := continuedStage.ExecutionConfig.Planner.ModelPolicy
+	if compactor.ModelSource == nil || compactor.ModelSource.Ref != planner.Ref ||
+		compactor.InferencePolicy().ContextWindowTokens != planner.ContextWindowTokens {
+		t.Fatal("continuation compactor did not inherit its Planner model and context")
 	}
 	gateway.mu.Lock()
 	compactions := gateway.compactorCalls

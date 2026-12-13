@@ -11,13 +11,20 @@ from contractor_runtime.sandbox.contracts import (
     EXECUTION_CHANNELS,
     EXECUTION_TOOLS,
     EXECUTION_TOOLSET,
+    MAX_STDIN_BYTES,
     ExecutionRequest,
     SandboxContractError,
     SandboxErrorCode,
+    SandboxExecutor,
     selected_executor,
 )
 from contractor_runtime.sandbox.podman.executor import failed
-from contractor_runtime.sandbox.podman.settings import PODMAN_LIMIT_CEILINGS, PodmanSettings
+from contractor_runtime.sandbox.podman.settings import (
+    OFFLINE_WHEELS,
+    PODMAN_LIMIT_CEILINGS,
+    USER_BASE,
+    PodmanSettings,
+)
 from contractor_runtime.toolsets.common.resources import ToolResources
 
 
@@ -65,16 +72,35 @@ class CodeExecutionToolsetFactory:
         return {name: ExecCommandTool(executor, resources, settings=settings) for name in selected}
 
 
-_DESCRIPTION = """Run a shell command in the allocation container.
+_OFFLINE = (
+    f"Network disabled. pip uses local files and any wheels in {OFFLINE_WHEELS}, "
+    "with index lookup disabled."
+)
+_NETWORKED = (
+    "Network enabled under operator policy, without HTTP Toolset target filtering, "
+    "proxy routing or managed credentials."
+)
 
-    Networking is disabled in podman@1 and available in podman-network@1.
-    Networked commands follow the operator network policy, without HTTP Toolset
-    target filtering, proxy routing or managed credentials.
-    Background processes are forbidden. Timeout or output overflow terminates the
-    allocation; partial file changes are not rolled back.
+_DESCRIPTION = """Run a shell command as a non-root user in the Python 3 allocation container.
+
+    {network}
+    With pip available, use python3 -m pip install --user PACKAGE. Installs under
+    {user_base} persist across commands in this allocation only. Image commands
+    take precedence over user scripts on PATH. The image is read-only.
+    {limits}
+    Use action=start to keep one command alive across calls, e.g. python3 -u -i.
+    Use the returned sessionId with read, write, eof or stop. No PTY. While running
+    the process holds the workspace. Finish it before using file tools or another
+    command. Send eof for a normal exit, then read until completed. Stop ends
+    container execution for this allocation. No detached processes. The original
+    timeout and combined output limit cover the whole session. Exceeding either
+    terminates the allocation. Partial file changes remain.
 
     Args:
-        command: Shell command to execute in the container.
+        command: Shell command for run or start. Omit for session updates.
+        action: run (wait for exit), start, read, write, eof (close stdin), or stop.
+        session_id: Exact sessionId from start. Required for session updates only.
+        stdin: Text for write, including any newline. Up to {stdin_limit} UTF-8 bytes total.
         cwd: Workspace-relative working directory; empty means the workspace root.
         timeout_seconds: Wall-clock limit from 1 to {maximum} seconds; defaults to 60.
             Larger values are rejected. The limit also covers waiting for the
@@ -82,8 +108,8 @@ _DESCRIPTION = """Run a shell command in the allocation container.
             stopped that much earlier.
 
     Returns:
-        Status, exitCode, stdout and stderr previews, truncation flags, durationMs
-        and errorCode when execution fails.
+        Status, sessionId while running, exitCode, new stdout and stderr previews,
+        truncation flags, durationMs and errorCode when execution fails.
     """
 
 
@@ -91,7 +117,11 @@ class ExecCommandTool:
     name = "exec_command"
 
     def __init__(
-        self, executor, resources: ToolResources, *, settings: PodmanSettings | None = None
+        self,
+        executor: SandboxExecutor,
+        resources: ToolResources,
+        *,
+        settings: PodmanSettings | None = None,
     ):
         self._executor = executor
         self._resources = resources
@@ -108,12 +138,31 @@ class ExecCommandTool:
             if settings is not None
             else "a short reserve"
         )
-        self.description = _DESCRIPTION.format(maximum=self._maximum, reserve=reserve)
+        limits = (
+            f"Shared /tmp budget {settings.tmpfs_bytes} bytes. Output preview "
+            f"{settings.preview_bytes} bytes per stream, hard limit "
+            f"{settings.output_max_bytes} bytes combined per command."
+            if settings is not None
+            else "Temporary space and command output are bounded."
+        )
+        if settings is not None and settings.workspace_limit is not None:
+            limits += (
+                f" /workspace holds at most {settings.workspace_limit} bytes including inputs."
+                " Check available space with df -k /workspace."
+            )
+        self.description = _DESCRIPTION.format(
+            network=_NETWORKED if executor.networked else _OFFLINE,
+            user_base=USER_BASE,
+            stdin_limit=MAX_STDIN_BYTES,
+            limits=limits,
+            maximum=self._maximum,
+            reserve=reserve,
+        )
         self.__name__ = self.name
         self.__doc__ = self.description
 
-    def _request(self, command, cwd="", timeout_seconds=60) -> ExecutionRequest:
-        request = ExecutionRequest(command, cwd, timeout_seconds)
+    def _request(self, **args) -> ExecutionRequest:
+        request = ExecutionRequest(**args)
         if request.timeout_seconds > self._maximum:
             raise SandboxContractError(SandboxErrorCode.INVALID_COMMAND)
         return request
@@ -125,7 +174,7 @@ class ExecCommandTool:
     def contractor_raw_argument_error(self, args):
         error = None
         try:
-            if not isinstance(args, dict) or set(args) - {"command", "cwd", "timeout_seconds"}:
+            if not isinstance(args, dict):
                 raise SandboxContractError(SandboxErrorCode.INVALID_COMMAND)
             self._request(**args)
         except SandboxContractError as rejection:
@@ -139,13 +188,28 @@ class ExecCommandTool:
             )
         return error
 
-    async def __call__(self, command: str, cwd: str = "", timeout_seconds: int = 60) -> dict:
+    async def __call__(
+        self,
+        command: str = "",
+        cwd: str = "",
+        timeout_seconds: int = 60,
+        action: str = "run",
+        session_id: str = "",
+        stdin: str = "",
+    ) -> dict:
         self._resources.execution.check()
         started = time.monotonic()
         if self._closed:
             return failed(SandboxErrorCode.UNAVAILABLE, started).observation()
         try:
-            request = self._request(command, cwd, timeout_seconds)
+            request = self._request(
+                command=command,
+                cwd=cwd,
+                timeout_seconds=timeout_seconds,
+                action=action,
+                session_id=session_id,
+                stdin=stdin,
+            )
             result = await self._executor.execute(
                 request, deadline=datetime.now(UTC) + timedelta(seconds=timeout_seconds)
             )

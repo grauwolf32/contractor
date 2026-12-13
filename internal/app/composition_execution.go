@@ -22,6 +22,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/operations/openapiwork"
 	"github.com/grauwolf32/contractor/internal/operations/publishfindings"
 	"github.com/grauwolf32/contractor/internal/operations/sitemapjoin"
+	"github.com/grauwolf32/contractor/internal/operations/transform"
 	"github.com/grauwolf32/contractor/internal/planner"
 	plannera2a "github.com/grauwolf32/contractor/internal/planner/a2a"
 	plannerrouter "github.com/grauwolf32/contractor/internal/planner/router"
@@ -107,7 +108,8 @@ func configureExecutors(
 	if err != nil {
 		return executorServices{}, err
 	}
-	operationRegistry, err := operations.NewRegistry(artifactcopy.New(pool, storage), memorysnapshot.New(plannerMemoryStore), sitemapjoin.NewJoin(projectsitemap.NewService(pool, storage)), sitemapjoin.NewApply(projectsitemap.NewService(pool, storage)), openapiwork.New(pool, storage), publishfindings.New(findings))
+	modules := []operations.Operation{artifactcopy.New(pool, storage), memorysnapshot.New(plannerMemoryStore), sitemapjoin.NewJoin(projectsitemap.NewService(pool, storage)), sitemapjoin.NewApply(projectsitemap.NewService(pool, storage)), openapiwork.New(pool, storage), publishfindings.New(findings)}
+	operationRegistry, err := operations.NewRegistry(append(modules, transform.Modules(pool, storage)...)...)
 	if err != nil {
 		return executorServices{}, err
 	}

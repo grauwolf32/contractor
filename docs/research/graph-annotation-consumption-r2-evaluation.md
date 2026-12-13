@@ -6,7 +6,7 @@ selected and released. Native conclusions are **I1 inconclusive** and
 **M1 regressions**. No default promotion, model change or origin push.
 
 The user-facing report is
-`/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1-r2/index.html`.
+`${REPORTS_ROOT}/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1-r2/index.html`.
 The requested aggregate HTML and the282-record research catalog link this
 separate R2 report; their original R1/research sections remain intact.
 Machine evidence starts at

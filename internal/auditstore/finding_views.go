@@ -88,6 +88,9 @@ type FindingListParams struct {
 // Owner lists are live, newest-first keyset pages across active Projects.
 // AuditID and AuditRevision are intentionally absent from these contracts.
 type OwnerFindingListParams struct {
+	EvalOnly        bool
+	EvalFilter      map[string]string
+	ManagedOnly     bool
 	ProjectID       string
 	OwnerID         string
 	State           *FindingState

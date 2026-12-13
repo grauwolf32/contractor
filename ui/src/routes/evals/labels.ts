@@ -22,7 +22,8 @@ type EvalConclusion = EvalSummary["conclusion"];
 type EvalExecutionKind = EvalExperiment["executionKind"];
 type EvalControlMode = EvalExperiment["controlMode"];
 type EvalFreshness = NonNullable<EvalExperiment["freshness"]>;
-type EvalSection = "overview" | "comparison" | "attempts" | "setup";
+type EvalSection =
+  "overview" | "comparison" | "efficiency" | "attempts" | "setup";
 
 // The Record type gives every lifecycle state a word and a status tone.
 const EVAL_STATE_LABELS: Readonly<Record<EvalState, VocabularyLabel>> = {
@@ -140,6 +141,7 @@ export const ATTEMPT_FILTERS: readonly {
 export const EVAL_SECTIONS: readonly { value: EvalSection; label: string }[] = [
   { value: "overview", label: "Overview" },
   { value: "comparison", label: "Comparison" },
+  { value: "efficiency", label: "Efficiency" },
   { value: "attempts", label: "Attempts" },
   { value: "setup", label: "Setup" },
 ];

@@ -1,3 +1,7 @@
+import { filterExperiments } from "./experiment-filters";
+import { EvalHub } from "./hub";
+import { Icon } from "../../app/icon";
+import { Highlights, OutcomePicker, ExperimentTable } from "./experiments";
 import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { Link, useNavigate, useSearchParams, type To } from "react-router";
@@ -30,6 +34,7 @@ import {
   useListNavigation,
 } from "../../ui";
 import { ArmKey, EvalError, EvalStateChip } from "./common";
+import { EvalCost } from "./cost";
 import { EvalDiagnostics } from "./diagnostics";
 import {
   controlModeLabel,
@@ -82,7 +87,7 @@ export function EvalListRoute() {
 
   function filter(key: string, value: string) {
     const next = new URLSearchParams(params);
-    next.delete("cursor");
+    if (key !== "outcome") next.delete("cursor");
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next);
@@ -94,20 +99,148 @@ export function EvalListRoute() {
     const search = next.toString();
     return { pathname: "/evals", search: search ? `?${search}` : "" };
   }
+  const search = params.get("q") ?? "";
+  const outcome = params.get("outcome") ?? "";
+  const shown = filterExperiments(items, search, outcome);
+  const navigable = selectedId ? items : shown;
   const selectedItem = items.find((item) => item.experimentId === selectedId);
   const { containerProps } = useListNavigation({
-    count: items.length,
-    index: items.findIndex((item) => item.experimentId === selectedId),
+    count: navigable.length,
+    index: navigable.findIndex((item) => item.experimentId === selectedId),
     onMove: (index) => {
-      const item = items[index];
+      const item = navigable[index];
       if (item) void navigate(selection(item.experimentId));
     },
     onOpen: (index) => {
-      const item = items[index];
+      const item = navigable[index];
       if (item) void navigate(experimentLanding(item));
     },
   });
 
+  const footer =
+    paged || items.length > 0 ? (
+      <>
+        {paged ? (
+          <nav className="eval-pages" aria-label="Experiment pages">
+            <Button
+              size="xs"
+              disabled={!cursor}
+              onClick={() => filter("cursor", "")}
+            >
+              First page
+            </Button>
+            <Button
+              size="xs"
+              disabled={!list.data?.page.hasMore}
+              onClick={() => {
+                if (list.data?.page.nextCursor) {
+                  const next = new URLSearchParams(params);
+                  next.set("cursor", list.data.page.nextCursor);
+                  setParams(next);
+                }
+              }}
+            >
+              Next page
+            </Button>
+          </nav>
+        ) : null}
+        {items.length > 0 ? (
+          <span className="eval-key-hints">
+            <Kbd>J</Kbd> <Kbd>K</Kbd> move · <Kbd>Enter</Kbd> open
+          </span>
+        ) : null}
+      </>
+    ) : undefined;
+  if (!selectedId)
+    return (
+      <EvalHub>
+        <section className="eh-stack" aria-label="Experiments">
+          {items.length > 0 && (
+            <Highlights
+              items={items}
+              outcome={outcome}
+              pick={(v) => filter("outcome", v)}
+            />
+          )}
+          <div className="eh-row">
+            <label className="eh-search">
+              <Icon name="search" size={16} />
+              <input
+                aria-label="Search experiments on this page"
+                type="search"
+                placeholder="Search experiments or variants"
+                value={search}
+                onChange={(ev) => {
+                  const next = new URLSearchParams(params);
+                  if (ev.target.value) next.set("q", ev.target.value);
+                  else next.delete("q");
+                  setParams(next, { replace: true, preventScrollReset: true });
+                }}
+              />
+            </label>
+            <div className="eh-tools">
+              <label className="eh-select">
+                <Icon name="projects" size={15} />
+                <select
+                  aria-label="Evaluation workspace"
+                  value={projectId ?? ""}
+                  onChange={(e) => filter("projectId", e.target.value)}
+                >
+                  <option value="">All workspaces</option>
+                  {projects.data?.map((p) => (
+                    <option key={p.projectId} value={p.projectId}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <OutcomePicker
+                value={outcome}
+                pick={(v) => filter("outcome", v)}
+              />
+            </div>
+          </div>
+          <EvalError
+            error={projects.error}
+            reload={() => void projects.refetch()}
+          />
+          <div className="eh-panel eh-board">
+            <header className="eh-row">
+              <h1>Experiments</h1>
+              <small>
+                {shown.length} of {items.length} on this page
+              </small>
+            </header>
+            <QueryView
+              query={list}
+              onRetry={() => {
+                filter("cursor", "");
+                void list.refetch();
+              }}
+              isEmpty={(d) => !d.items.length}
+              empty={
+                <EmptyState
+                  title={
+                    filtered
+                      ? "No experiments in this workspace"
+                      : "No experiments"
+                  }
+                >
+                  <p>Create an experiment to compare two variants.</p>
+                </EmptyState>
+              }
+            >
+              {() => (
+                <div {...containerProps}>
+                  <ExperimentTable items={shown} selection={selection} />
+                </div>
+              )}
+            </QueryView>
+            {footer && <footer className="eh-row">{footer}</footer>}
+          </div>
+        </section>
+      </EvalHub>
+    );
   const listPane = (
     <ListPane
       header={
@@ -126,8 +259,15 @@ export function EvalListRoute() {
       toolbar={
         <div className="ui-stack eval-list-toolbar" data-gap="2">
           <nav className="eval-collections" aria-label="Evaluation collections">
-            <Link to="/evals/datasets">Datasets</Link>
-            <Link to="/evals/workspaces">Workspaces</Link>
+            <Link to={selection(undefined)}>All experiments</Link>
+            <Link
+              to={
+                "/evals/leaderboard?experiment=" +
+                encodeURIComponent(selectedId ?? "")
+              }
+            >
+              Leaderboard
+            </Link>
           </nav>
           <details className="eval-filters" open={filtered}>
             <summary>
@@ -154,41 +294,7 @@ export function EvalListRoute() {
           </details>
         </div>
       }
-      footer={
-        paged || items.length > 0 ? (
-          <>
-            {paged ? (
-              <nav className="eval-pages" aria-label="Experiment pages">
-                <Button
-                  size="xs"
-                  disabled={!cursor}
-                  onClick={() => filter("cursor", "")}
-                >
-                  First page
-                </Button>
-                <Button
-                  size="xs"
-                  disabled={!list.data?.page.hasMore}
-                  onClick={() => {
-                    if (list.data?.page.nextCursor) {
-                      const next = new URLSearchParams(params);
-                      next.set("cursor", list.data.page.nextCursor);
-                      setParams(next);
-                    }
-                  }}
-                >
-                  Next page
-                </Button>
-              </nav>
-            ) : null}
-            {items.length > 0 ? (
-              <span className="eval-key-hints">
-                <Kbd>J</Kbd> <Kbd>K</Kbd> move · <Kbd>Enter</Kbd> open
-              </span>
-            ) : null}
-          </>
-        ) : undefined
-      }
+      footer={footer}
     >
       <EvalError
         error={projects.error}
@@ -247,24 +353,11 @@ export function EvalListRoute() {
       backLink={{ to: selection(undefined), label: "Back to experiments" }}
       list={listPane}
       detail={
-        selectedId === undefined ? (
-          <DetailPane>
-            <EmptyState title="Choose an experiment">
-              <p>
-                Each experiment compares a baseline (A) and a candidate (B) on
-                the same cases and repetitions. Choose one to see its state,
-                variants and coverage, then open its overview, comparison,
-                attempts or setup.
-              </p>
-            </EmptyState>
-          </DetailPane>
-        ) : (
-          <ExperimentPreview
-            key={selectedId}
-            experimentId={selectedId}
-            item={selectedItem}
-          />
-        )
+        <ExperimentPreview
+          key={selectedId}
+          experimentId={selectedId}
+          item={selectedItem}
+        />
       }
     />
   );
@@ -494,6 +587,7 @@ function PreviewBody({ experiment }: { experiment: EvalExperiment }) {
       ) : (
         <EvalOverviewSummary experiment={experiment} />
       )}
+      <EvalCost experiment={experiment} />
       <nav className="ui-toolbar" aria-label="Open an experiment section">
         {EVAL_SECTIONS.map((section) => (
           <ButtonLink

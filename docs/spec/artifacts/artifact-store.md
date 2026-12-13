@@ -46,7 +46,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | Term | Meaning here |
 | --- | --- |
 | ArtifactStore | The one physical artifact store of Contractor. |
-| Scope | The structural context of a store operation: `UserScope`, `ProjectScope` or `RunScope`. |
+| Scope | The structural context of a store operation: `UserScope`, `ProjectScope`, `AuditScope` or `RunScope`. |
 | RunArtifactSpace | The RunScope of one WorkflowRun, seen as the shared data plane of its Stages. |
 | ArtifactRef | The public artifact address `(namespace, name, revision?)`. |
 | Binding | The logical, mutable `(scope, namespace, name)` entry that points at one current immutable version. |
@@ -54,7 +54,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | Namespace | The first component of artifact addressing and the fixed scope of domain tools. |
 | Stage Agent Namespace | The Namespace resolved for one Stage Agent from its Stage binding. |
 | Fork | A new independent binding with a lineage edge to an exact source version. |
-| Publication | A controlled fork of an exact Run output version into UserScope (explicit, on request) or ProjectScope (on Project Run success). |
+| Publication | A controlled fork of an exact version into UserScope or ProjectScope. Automatic output publication is create-only. Explicit document adoption checks the reviewed Project revision (ART-R99). |
 | Write fence | The Server-side rejection of an allocation's Artifact writes once its StageExecution enters `finalizing` or `aborting`. |
 | Allocation grant | The Server-side record that authorizes one Runtime Agent process to use the private Artifact API for one allocation. |
 | Frozen binding | A binding that can no longer advance: for example a Run `outputs` binding once the Run is terminal (manual continuation of an eligible failed Run unfreezes it without changing its revision, ART-R97), or an Audit-managed `audit-*` Project binding, which is created frozen ([Review and reports](../audits/review-and-reports.md)). |
@@ -67,7 +67,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | --- | --- |
 | `UserScope(user_id)` | The user's durable artifact library. |
 | `ProjectScope(project_id)` | The owner's long-lived reusable workspace for one [Project](projects.md). |
-| `AuditScope(audit_id)` | Selected immutable ordinary Run outputs retained for the owning Audit and explicit material handoff/publication. |
+| `AuditScope(audit_id)` | Frozen selected inputs, accepted Run outputs and retained evidence for the owning Audit (ART-R136–138). |
 | `RunScope(run_id)` | The `RunArtifactSpace` of one Workflow Run: durable Stage outputs and the data plane for concurrent Worker collaboration. |
 
 `RunArtifactSpace` is a scoped view of `ArtifactStore`, not another storage
@@ -92,7 +92,7 @@ A Namespace is:
 
 - part of artifact addressing;
 - the fixed scope of specialized domain tools;
-- unique only within its UserScope, ProjectScope or RunScope;
+- unique only within its UserScope, ProjectScope, AuditScope or RunScope;
 - not a security boundary against explicitly granted current-Run tools.
 
 Reserved Namespaces and name prefixes:
@@ -139,7 +139,7 @@ ArtifactStore
 
 ### Scope forks
 
-An input fork moves an exact source version into a Run:
+An ordinary input fork binds an exact source version in a Run and preserves the source.
 
 ```text
 UserScope(user_id) or ProjectScope(project_id): <source namespace>/<source name>
@@ -159,13 +159,18 @@ flowchart LR
         O["outputs/output-slot"]
     end
     U["UserScope versionless ref"]
-    P["ProjectScope"]
+    P["ProjectScope outputs"]
+    T["Mutable Project document"]
+    A["AuditScope"]
+    A -->|"admitted exact material"| I
     S -->|"input fork at Run creation, before the Run is schedulable"| I
     K -->|"Skill fork, Scheduler, same initialization"| SK
     I -->|"exact StageResult revision, output_bind"| O
     W -->|"exact StageResult revision, output_bind"| O
     O -->|"explicit publication, CAS"| U
-    O -->|"Project Run success, project_output_publish"| P
+    O -->|"ordinary Project Run success, create only"| P
+    O -->|"explicit document adoption, CAS"| T
+    O -->|"accepted Audit output"| A
 ```
 
 ## Requirements
@@ -402,6 +407,10 @@ apply. Missing workspace/files and inaccessible sources give an explicit source
 error. Destination authority and CAS remain governed by ART-R35, ART-R37 and
 ART-R58; the existing exact-byte publication reconciliation handles a lost reply.
 Model-authored text remains available through `write_text_artifact`.
+Both writers describe the portable binding and parameter-free media type
+formats. After the visibility check, invalid destination names, namespaces
+or media types return `tool_input_invalid` with a field-specific hint before
+any source read, write reservation or publication. Hints contain no supplied values.
 
 **ART-R32.** No generic Artifact tool is injected implicitly: an
 AgentTemplate must select `run-artifacts@1` and list each operation it wants
@@ -540,6 +549,15 @@ there is no unbounded listing.
   prefix in storage, and returns at most `limit` versionless refs ordered by
   name, without the model-visibility exclusion and without `nextCursor`.
   Underscores are literal, not SQL wildcards.
+- `Artifact.ReadPrefixBatch` accepts this same trusted, cursor-free prefix
+  query for the current Run. It returns those bindings with their exact
+  current metadata and payloads, ordered by strictly increasing binding name.
+  The store enforces the aggregate Artifact payload byte limit before payload
+  retrieval. One transfer permit covers the entire request through transmission.
+  The receiver checks the declared count, selection, ordering, exact revisions,
+  per-item and aggregate budgets, frame sequence and successful EOF before
+  publishing the batch. An interrupted or malformed batch has no partial result.
+  There is no Project selector or domain-specific interpretation of payloads.
 
 Missing or unpaired fields, unknown fields and invalid values are rejected
 with `invalid_request`.
@@ -769,10 +787,10 @@ is owned by [Retention and deletion](retention-and-deletion.md).
 
 **ART-R122.** Every logical binding, identified by scope kind, scope ID,
 Namespace and name, has its own bounded retained history in every
-UserScope, ProjectScope and RunScope. The policy applies automatically,
+UserScope, ProjectScope, AuditScope and RunScope. The policy applies automatically,
 without registration and without branches on name, Namespace, media type or
 producer. A fork target or a separately named binding has its own budget;
-there is no aggregate budget per scope, Project, User or Run, and a later
+there is no aggregate budget per scope, Project, User, Audit or Run, and a later
 write to the same identity never resets the history it retains.
 
 **ART-R123.** One binding retains at most 2,000 revisions and 1 GiB of full
@@ -949,9 +967,9 @@ collection-specific recursive input handling
 requesting any allocation, Scheduler resolves every present context binding to
 its exact current revision, which must resolve to a retained version, and
 records that version in the durable StageContext. It records explicit absence
-for each missing optional binding, and the resolved artifact mapping passed to
-Planner omits those absent entries. A missing required binding prevents Worker
-allocation and Planner or Session creation; the abort path and its
+for each missing optional binding. The Planner receives that alias with a
+nil ref. A Server operation receives only present inputs ([SCH-R15](../execution/scheduler.md)).
+A missing required binding prevents both paths from starting. The abort path and its
 `context_artifact_missing` StageTermination are owned by
 [Scheduler](../execution/scheduler.md).
 
@@ -963,6 +981,8 @@ StageContext. Snapshot and retry semantics are owned by
 **ART-R83.** `context.artifacts` is data dependency and
 provenance, not an authorization allowlist: Worker access remains governed by
 the allocation-bound RunScope tools and grants of this document.
+[WFL-R101](../configuration/workflows.md) restricts those tools at
+construction. Generic Artifact access remains unchanged in other Stages.
 
 ### Stage results and the write fence
 
@@ -1083,11 +1103,16 @@ create-only; replacing an existing one requires its current opaque revision as
 a separate CAS precondition. Publication records lineage and may reuse the
 existing blob.
 
-**ART-R99.** A successful Project Run additionally performs the
+**ART-R99.** A successful ordinary Project Run additionally performs the
 create-only `outputs/<slot>` publication contract of [Projects](projects.md);
 it never silently replaces an existing Project binding or changes the semantic
 Run outcome. The successful cross-scope lineage edge has kind
 `project_output_publish`, distinct from the Run-internal `output_bind` edge.
+Explicit [document adoption](../execution/server-operations.md) uses the same
+lineage kind and may advance a mutable, ordinary Project target by exact CAS.
+This fork requires the frozen exact output of an ordinary successful member
+Run. It reuses the immutable version and the same history admission and
+retention checks as a payload replacement. No generic replacement API follows.
 
 ### Deletion
 
@@ -1104,12 +1129,14 @@ are never sent through A2A; A2A normally carries refs.
 carries exact refs and digests, and Runtime reads the bytes through the private
 Artifact API ([Skills](../tools/skills.md)).
 
-**ART-R113.** Workspace source and state bytes follow ART-R100: their exact
+**ART-R113.** Workspace source, file and state bytes follow ART-R100: their exact
 refs are private construction data, while ordinary Stage task content remains
 A2A ([Workspace](../tools/workspace.md)).
 
 **ART-R101.** Private A2A task input carries exact input refs plus
-Server-declared versionless result bindings. A private A2A input may still
+Server-declared versionless result bindings. Under [WSP-R181](../tools/workspace.md)
+only the result bindings cross A2A and the input-ref map is empty.
+A private A2A input may still
 carry a versionless ArtifactRef when it deliberately means "read current"; this
 is unrelated to the catalog instruction-resource refs used by Workflow and
 AgentTemplate configuration.
@@ -1201,7 +1228,11 @@ async def list_artifact_page(
 
 async def list_artifact_prefix(
     namespace: NamespaceId, name_prefix: str, *, limit: int,
-) -> list[ArtifactRef]: ...  # trusted adapters such as Memory
+) -> list[ArtifactRef]: ...  # trusted metadata-only prefix enumeration
+
+async def read_artifact_prefix(
+    namespace: NamespaceId, name_prefix: str, *, limit: int, max_bytes: int,
+) -> list[ArtifactValue]: ...  # max_bytes per item, also bounded in aggregate
 ```
 
 Private allocation Artifact API (ART-R40 to ART-R48,
@@ -1212,6 +1243,7 @@ ART-R56, ART-R116, ART-R120):
 | Authentication | mTLS Runtime Agent principal plus `X-Contractor-Runtime-Instance-ID` |
 | Allocation identity | Required verified allocation metadata |
 | List | `Allocation.ListArtifacts` with `limit` and optional `namespace` and `cursor` (model-visible pages), or `limit` with `namespace` and `namePrefix` |
+| Batch read | `Artifact.ReadPrefixBatch` with the trusted prefix query, one count and the declared number of raw payloads (CTL-R177) |
 | Raw read | `Artifact.Read` with typed ArtifactRef, optional exact revision and explicit Project relation/operation (ART-R135); typed header followed by bounded chunks |
 | Metadata read | `Allocation.ReadArtifactMetadata` with typed ArtifactRef and the same Project-target selectors; typed ArtifactMetadataResult (ART-R116) |
 | Cached-read authorization | `Allocation.CheckArtifactAccess` with versionless ArtifactRef, Project relation and operation; empty typed success, no content lookup (ART-R135) |
@@ -1749,6 +1781,26 @@ Successful results retain the actual revision. Raw removed arguments are
 rejected by the model-tool boundary, including null values. Server/private API
 preconditions remain explicit and strict (ART-R58).
 
+OpenAPI and LikeC4 loads and writes validate source and target bindings
+against the same portable name grammar as generic writes before selection
+or I/O. Invalid model input identifies the field without echoing its value.
+
+Runtime prepares the OpenAPI builder's binding before the first invocation
+([TLS-R21](../tools/toolsets.md)). Creating a blank document or copying its
+exact seed is create-only. A resumed YAML document retains its bytes and
+revision. Each invocation starts with the session's last confirmed output
+revision as its private base. No other previous invocation selections carry over.
+A stale base still conflicts. Preparation never authorizes a model reset.
+
+Downloading or caching bytes does not select a base. The tool selects after
+validating the requested window, image or document. A failed or
+cancelled read leaves the previous base intact. A first in-place conversion
+of a supported seed format may use the exact revision validated in that load
+when no frozen or sibling selection exists. It writes with that precondition
+and publishes only the confirmed converted revision. A stale base still
+requires an explicit fresh read. This exception is limited to conversion of
+the loaded content, since a generic replacement does not derive from it.
+
 At every main-model request Runtime freezes the current bases for all sibling
 operations from that response. A sibling cannot use another sibling's newly
 written revision to authorize an overwrite. Document mutations retain their
@@ -1796,9 +1848,16 @@ and missing artifacts return bounded Runtime-authored correction guidance. A
 not-found read retains `artifact_not_found`; it neither becomes an empty document
 nor retries against a guessed namespace or a different revision.
 
+OpenAPI document creation, loading and mutation validate `info.description`
+as text when present before selecting or publishing the document.
+`set_openapi_info` accepts only string values for supplied framework and
+code language updates. Omitted optional fields are preserved and an empty
+description clears the text.
+
 Named task input metadata includes a Runtime-issued start readCursor alongside
 its informational exact ref. This cursor reads the admitted input even after a
-current alias changes. Source archive and OpenAPI/LikeC4 seed selection uses
+current alias changes. Workspace source projection always uses exact allocation
+pins (WSP-R179) and selects no model write base. OpenAPI/LikeC4 seed selection uses
 trusted exact input roles first, then the privately selected content version,
 then an initial metadata resolution. Ambiguous same-address input versions fail.
 Explicitly resuming a document's own editable target reads current and requires

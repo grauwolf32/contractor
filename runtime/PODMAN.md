@@ -11,7 +11,7 @@ From the repository root, with a dedicated test PostgreSQL database and an
 already installed approved image:
 
 ```sh
-CONTRACTOR_TEST_PODMAN_IMAGE='localhost/contractor-supervisor@sha256:<digest>' \
+CONTRACTOR_TEST_PODMAN_IMAGE='localhost/contractor-python@sha256:<digest>' \
 CONTRACTOR_TEST_DATABASE_URL='<test PostgreSQL DSN>' \
 make test-podman-release
 make verify
@@ -50,7 +50,7 @@ The resource tests verify effective cgroup CPU/memory/PID limits, actual CPU
 throttling and exhaustion termination, a bounded `/tmp`, network `none`,
 read-only image files, nonzero workload UID, dropped capabilities and seccomp.
 Default policy remains 2 CPUs, 2 GiB RAM, 256 PIDs and 256 MiB `/tmp`; exhaustion
-tests also exercise smaller explicit limits. There is **no bind disk quota**.
+tests also exercise smaller explicit limits. That run used the default unbounded bind.
 Command/output limits and cancellation/descendant cleanup are tested separately.
 The Go scenario verifies placement, edit → container command → explicit exact
 artifact publication, authoritative release, and container/file disposal.
@@ -131,12 +131,14 @@ For example, `--podman-command-max-seconds` is
 | CLI option | Default | Accepted bound/policy |
 |---|---|---|
 | `--podman-enabled` | `false` | Explicit `true` or `false` |
-| `--podman-image` | unset | Required when enabled; at most 512 characters, `repository@sha256:` plus 64 lowercase hex digits |
+| `--podman-image` | unset | One approved Python 3 image required when enabled, at most 512 characters, `repository@sha256:` plus 64 lowercase hex digits |
 | `--podman-owner` | unset | Required when enabled; stable unique service ID, `[a-z0-9][a-z0-9_-]{0,62}` |
 | `--podman-cpus` | 2 | Finite positive number, at most 64 |
 | `--podman-memory-bytes` | 2147483648 | Positive integer, at most 64 GiB |
 | `--podman-pids` | 256 | Positive integer, at most 4096 |
 | `--podman-tmpfs-bytes` | 268435456 | Positive integer, at most 4 GiB and no larger than memory |
+| `--podman-workspace-quota` | `false` | Explicit `true` requires one bounded filesystem per slot |
+| `--podman-workspace-bytes` | 2147483648 | Positive integer up to 64 GiB. Explicit values require the quota switch |
 | `--podman-command-max-seconds` | 300 | Integer, 60–3600; accommodates the tool's fixed 60-second default. `exec_command` advertises it and rejects larger `timeout_seconds` |
 | `--podman-prepare-max-seconds` | 30 | Positive integer, at most 120 |
 | `--podman-stop-grace-seconds` | 5 | Positive integer, at most 30 |
@@ -156,8 +158,81 @@ Network is fixed to `none` for `podman@1` and `pasta` for `podman-network@1`;
 engine access is local rootless Podman, shell is
 `/bin/sh -c`, and mounts/user mapping are operator-owned implementation policy.
 No remote engine, host socket, arbitrary mount, host environment inheritance,
-privileged mode or skill-script mount is introduced. The workspace bind has no
-per-allocation hard disk quota; API acquisition limits do not enforce disk quota.
+privileged mode or skill-script mount is introduced.
+
+## Workspace quota
+
+Without opt-in the project bind has no Runtime-enforced quota. To enable it,
+[prepare the slot volumes](../deploy/podman/README.md#workspace-volumes) and set
+`CONTRACTOR_PODMAN_WORKSPACE_QUOTA=true`. The default maximum is 2 GiB per
+slot. The filesystem enforces the aggregate bound from hydration through release.
+A smaller filesystem is valid. Its free space may be lower than the ceiling.
+The workspace API limits and private `/tmp` budget remain independent.
+
+Discovery checks all slots after service recovery. Both profiles are withheld
+if any slot is unavailable, oversized or on a shared device. Existing ordinary
+workspaces still use the parent directory. For Podman the provider reserves a
+slot, creates a fresh marked workspace and checks the volume identity before
+cleanup. The owner checks the pinned bind and the probe checks the filesystem
+seen inside the container. A full volume can leave partial writes. The command
+may delete its own files to free space. Only confirmed cleanup permits reuse.
+
+## Python packages and user commands
+
+The non-root workload can install Python libraries and command-line tools
+without changing the project. For example, with a compatible wheel and its
+dependencies in the [approved image](../deploy/podman/README.md#offline-python-wheels),
+run `python3 -m pip install --user PACKAGE` in one command. Later commands in
+the allocation can import the library or call its CLI from any working directory.
+The shell searches `/usr/local/bin:/usr/bin:/bin` first. Use the absolute
+`/tmp/.local/bin/NAME` to select a user command with the same name.
+
+Workload exec sets `PYTHONUSERBASE=/tmp/.local`, appends its `bin` to PATH
+and disables pip's cache and version check by default. These files compete
+with other temporary files for the allocation's tmpfs and memory budgets.
+They disappear at teardown. A larger tmpfs still shares the memory limit.
+The separate writable project bind follows the [workspace policy](#workspace-quota).
+
+The offline container sets `PIP_NO_INDEX=1` and
+`PIP_FIND_LINKS=/opt/contractor/wheels`. A local wheel path also works.
+Missing packages fail through normal pip exit handling. The network profile
+keeps normal pip source selection under deployment network policy. Workloads
+can change pip options. Only the container network policy enforces isolation.
+No host pip configuration or credentials are passed through.
+
+## Interactive sessions
+
+The same `exec_command` tool can keep a single foreground process alive
+between calls. The default action `run` still waits for exit with stdin closed.
+For a Python session, use the following sequence and substitute the
+`sessionId` from the first running response for `ID`.
+
+```python
+exec_command(action="start", command="python3 -u -i", timeout_seconds=180)
+exec_command(action="write", session_id=ID, stdin="x = 21\n")
+exec_command(action="write", session_id=ID, stdin="print(x * 2)\n")
+exec_command(action="read", session_id=ID)
+exec_command(action="eof", session_id=ID)
+```
+
+Each response carries new stdout and stderr separately. A prompt may be
+on stderr. No PTY is allocated. Supply newlines explicitly. The total input
+budget is 64 KiB UTF-8 per process. Program output is untrusted. A running
+response can be empty, and a short command may already be complete on start.
+Use `read` while the status is `running`. The start deadline and combined
+output limit cover the entire session, even when nobody polls.
+
+The live process holds the workspace guard. Finish it before requesting
+filesystem tools or another command. EOF closes stdin. Normal completion
+allows further commands with a fresh process. To interrupt a stuck process,
+use `exec_command(action="stop", session_id=ID)`. A confirmed `stopped`
+retires the container for this allocation. Project files remain available
+until release. Never retry ambiguous input. Detached services remain forbidden.
+
+The original allocation lane owns the exec until the trusted completion
+check or confirmed stop. The owner accepts bounded pipe operations over the
+control channel only for that allocation and its matching live session.
+The independent lease and revocation path stays available throughout.
 
 ## Private execution boundary
 
@@ -222,7 +297,8 @@ Creation uses the pinned image with pull disabled, keep-id UID/GID mapping,
 private namespaces, no network, dropped capabilities, no-new-privileges,
 explicit resource limits and disabled persistent container logging. Image volumes,
 health checks, proxy inheritance and default container environment are disabled.
-The fixed container environment is PATH, HOME=/tmp and LANG. The only project
+The fixed container environment includes the image PATH, HOME=/tmp, LANG
+and the offline pip defaults described above when selected. The only project
 bind is the trusted hydrated `run_workdir` at `/workspace`; `/tmp` is bounded
 tmpfs. Bind propagation is private and nonrecursive, with private SELinux
 relabeling rather than disabled host confinement or recursive ownership changes.
@@ -358,8 +434,8 @@ Lifecycle/executor integration obligations remain explicit:
 - Serialize commands and filesystem operations under the common workspace guard.
   A `check` is valid only after all launch attempts have settled: an unrelated
   host actor starting a new exec after the frozen inventory invalidates that proof.
-- Run every workload with the nonzero keep-id UID/GID, no interactive stdin/PTY,
-  fixed environment and bounded concurrent output capture. Feed completion only
+- Run every workload with the nonzero keep-id UID/GID, no PTY and
+  a fixed environment with bounded concurrent output capture. Feed completion only
   trusted command status, never output text. Podman's ambiguous 125/126/127 exit
   classes must remain infrastructure uncertainty unless separately proven.
 - Convert confirmed lease deadlines once to monotonic time, renew more frequently
@@ -510,9 +586,9 @@ the immutable process/storage configuration, not dynamically re-probed during an
 allocation. Profile-only selection still grants no model-visible execution tool.
 
 Successful diagnostics contain only the image digest, verified numeric resource
-bounds, network `none`, and `podmanBindDiskQuotaEnforced=false`. They contain no
-host path, owner identity, repository name, command, output or credential. The
-bind has **no per-allocation disk quota**. Failed diagnostics use fixed probe-phase
+bounds, network mode and `podmanBindDiskQuotaEnforced`. A verified quota also
+includes `podmanWorkspaceBytes`. They contain no host path, owner identity,
+repository name, command, output or credential. Failed diagnostics use fixed probe-phase
 identifiers; uncertain cleanup is a content-free startup error.
 
 `make test-podman-supervisor` now includes the full startup capability test, the

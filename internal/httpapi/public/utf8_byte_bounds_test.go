@@ -37,6 +37,7 @@ import (
 // (TestSharedAuditTextBoundsCountUTF8Bytes), and LIM-RCF-23
 // carries two bounds (credential tests).
 var utf8ByteBoundOwners = map[string]int{
+	"LIM-CAT-14": maxWorkflowIssueBytes,
 	"LIM-FND-61": contracts.MaxFindingCheckAssertionBytes,
 	"LIM-ACT-3":  -1, // Common schema conformance and TestSharedPublicAuditTaskSchemasMatchCommonContract.
 	"LIM-SMT-2":  projectsitemap.MaxMemberKeyBytes,
@@ -69,6 +70,10 @@ var utf8ByteBoundOwners = map[string]int{
 // checks Eval documents against the embedded Eval JSON Schemas, whose
 // maxLength counts code points as OpenAPI does.
 var requestStringsWithoutByteBound = map[string]string{
+	"GET /v1/run-spend query value":            "model filter counts code points, other facets have ASCII-only grammars",
+	"GET /v1/check-efficiency query value":     "facet keys use ASCII-only grammars",
+	"GET /v1/review-analytics query value":     "facet keys use ASCII-only grammars",
+	"GET /v1/run-performance query value":      "timing facet uses ASCII-only grammars",
 	"CreateCredentialRequest/properties/label": "credentials.MaximumCredentialLabel counts code points",
 	"ModelPolicyBody/properties/model":         "config.Manager bounds the model name in code points",
 	"parameters/CatalogQuery":                  "maxCatalogSearchRunes counts code points",
@@ -77,10 +82,12 @@ var requestStringsWithoutByteBound = map[string]string{
 	"GET /v1/eval-experiments/{id}/charts/{chart} query suiteId":      "compared with the pinned suites; no size bound",
 	"GET /v1/eval-experiments/{id}/members query suiteId":             "compared with the pinned suites; no size bound",
 	"GET /v1/eval-experiments/{id}/pairs query suiteId":               "compared with the pinned suites; no size bound",
+	"GET /v1/eval-experiments/{id}/efficiency query suiteId":          "compared with the pinned suites; no size bound",
 	"GET /v1/eval-experiments/{id}/members query variantId":           "compared with the pinned variants; no size bound",
 	"GET /v1/eval-experiments/{id}/charts/{chart} query viewSnapshot": "compared with the current view snapshot; no size bound",
 	"GET /v1/eval-experiments/{id}/members query viewSnapshot":        "compared with the current view snapshot; no size bound",
 	"GET /v1/eval-experiments/{id}/pairs query viewSnapshot":          "compared with the current view snapshot; no size bound",
+	"GET /v1/eval-experiments/{id}/efficiency query viewSnapshot":     "compared with the current view snapshot; no size bound",
 	"GET /v1/eval-experiments/{id}/pairs/{pairId} query viewSnapshot": "compared with the current view snapshot; no size bound",
 	"GET /v1/eval-experiments/{id}/report query viewSnapshot":         "compared with the current view snapshot; no size bound",
 }

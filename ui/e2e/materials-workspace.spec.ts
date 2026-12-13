@@ -60,6 +60,14 @@ for (const theme of ["light", "dark", "black"])
       await expect(
         page.getByRole("heading", { name: "Materials", exact: true }),
       ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "sources/invoice-worker", exact: true }),
+      ).toBeVisible();
+      if (theme === "dark")
+        await page.screenshot({
+          path: info.outputPath("library-" + width + ".png"),
+          fullPage: true,
+        });
       await page
         .getByRole("searchbox", { name: "Search materials" })
         .fill("invoice-worker");

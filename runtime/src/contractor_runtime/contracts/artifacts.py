@@ -46,6 +46,26 @@ PURPOSE_RESERVED_NAMESPACES = frozenset(
     }
 )
 MEMORY_ARTIFACT_PREFIX = "memory."
+HTTP_BODY_ARTIFACT_PREFIX = "http.body."
+# Model visibility (ART-R19, ART-R24, ART-R109), the same rule as the
+# Server's artifactpolicy.IsModelHiddenBinding, which also excludes these
+# bindings from the private paged listing; both are checked against
+# api/testdata/v1alpha1/artifact-list-cases.json.
+MODEL_HIDDEN_NAMESPACES = frozenset({"skills"})
+MODEL_HIDDEN_NAME_PREFIXES = (MEMORY_ARTIFACT_PREFIX, HTTP_BODY_ARTIFACT_PREFIX)
+MODEL_NAME_PREFIX_EXEMPT_NAMESPACES = frozenset({"inputs", "outputs"})
+
+
+def is_model_hidden_binding(namespace: object, name: object) -> bool:
+    """Return whether generic model tools must not disclose this binding."""
+
+    if not isinstance(namespace, str):
+        return False
+    if namespace in MODEL_HIDDEN_NAMESPACES:
+        return True
+    if namespace in MODEL_NAME_PREFIX_EXEMPT_NAMESPACES:
+        return False
+    return isinstance(name, str) and name.startswith(MODEL_HIDDEN_NAME_PREFIXES)
 
 
 def http_exchange_artifact_name(invocation_id: str, source: str, request_id: str) -> str:

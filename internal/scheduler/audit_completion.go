@@ -2,7 +2,6 @@ package scheduler
 
 import (
 	"fmt"
-	"reflect"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -17,40 +16,17 @@ func auditBindingRequirements(run runstore.WorkflowRun, workflow executableWorkf
 	}
 	completion := run.AuditCompletion
 	if completion != nil {
-		if completion.Validate() != nil || (completion.Finding == nil && (run.PublicationMode != runstore.PublicationAuditManaged || run.AuditExecutionID == nil || run.AuditSubmissionKey == nil)) || (completion.Finding != nil && (run.PublicationMode != runstore.PublicationOrdinary || run.ProjectID == nil || run.AuditExecutionID != nil || run.AuditSubmissionKey != nil)) {
-			return nil, fmt.Errorf("invalid Run Audit completion authority")
+		if err := run.ValidateCompletionAssociation(); err != nil {
+			return nil, err
 		}
 		if completion.Stage == workflow.stageName {
-			stage := workflow.stage
-			agent, ok := stage.Agents[completion.Agent]
-			if !ok || len(stage.Agents) != 1 || stage.Planner.Selector() != resolved.PassthroughPlanner || resolved.ValidateWorkerCompletionSelection(&completion.Contract, agent.Namespace, agent.Template, contracts.EffectiveContextManagement(agent.ContextManagement, agent.Template)) != nil {
+			if len(bindings) != 1 || bindings[0].LogicalAgentName != completion.Agent || workflow.stage.Planner.Selector() != resolved.PassthroughPlanner {
 				return nil, fmt.Errorf("Audit completion target changed")
 			}
-			outputFound := false
-			for _, result := range stage.Result.Artifacts {
-				if result.Required && result.From != nil && result.From.Namespace == completion.Contract.ResultArtifact.Namespace && result.From.Name == completion.Contract.ResultArtifact.Name {
-					outputFound = true
-				}
+			if err := verifyCompletionPins(workflow.stage, context, completion.Contract); err != nil {
+				return nil, err
 			}
-			if !outputFound {
-				return nil, fmt.Errorf("Audit completion output ownership changed")
-			}
-			for _, ref := range []contracts.ArtifactRef{completion.Contract.Context} {
-				found := false
-				for _, pinned := range context.Artifacts {
-					if pinned.Required && pinned.Artifact != nil && reflect.DeepEqual(*pinned.Artifact, ref) {
-						found = true
-					}
-				}
-				if !found {
-					return nil, fmt.Errorf("Audit completion exact input is absent from Stage context")
-				}
-			}
-			for i := range bindings {
-				if bindings[i].LogicalAgentName == completion.Agent {
-					bindings[i].CompletionContract = contracts.CloneWorkerCompletionContract(&completion.Contract)
-				}
-			}
+			bindings[0].CompletionContract = contracts.CloneWorkerCompletionContract(&completion.Contract)
 		}
 	}
 	for _, binding := range bindings {
@@ -64,12 +40,34 @@ func auditBindingRequirements(run runstore.WorkflowRun, workflow executableWorkf
 	return bindings, nil
 }
 
+func verifyCompletionPins(stage resolved.ResolvedStage, context runstore.StageContextSnapshot, contract contracts.WorkerCompletionContract) error {
+	owned := false
+	for _, result := range stage.Result.Artifacts {
+		if result.Required && result.From != nil && result.From.Namespace == contract.ResultArtifact.Namespace && result.From.Name == contract.ResultArtifact.Name {
+			owned = true
+			break
+		}
+	}
+	if !owned {
+		return fmt.Errorf("Audit completion output ownership changed")
+	}
+	for slot, input := range stage.Context.Artifacts {
+		if !input.Required || input.Namespace != contract.Context.Namespace || input.Name != contract.Context.Name {
+			continue
+		}
+		pin := context.Artifacts[slot]
+		if pin.Required && pin.Artifact != nil && pin.Artifact.SameExact(contract.Context) {
+			return nil
+		}
+	}
+	return fmt.Errorf("Audit completion exact input is absent from Stage context")
+}
+
 func auditPinnedContextRef(run runstore.WorkflowRun, ref contracts.ArtifactRef) contracts.ArtifactRef {
 	if run.AuditCompletion != nil {
-		for _, pinned := range []contracts.ArtifactRef{run.AuditCompletion.Contract.Context} {
-			if pinned.Namespace == ref.Namespace && pinned.Name == ref.Name {
-				return pinned.Clone()
-			}
+		pinned := run.AuditCompletion.Contract.Context
+		if pinned.Namespace == ref.Namespace && pinned.Name == ref.Name {
+			return pinned.Clone()
 		}
 	}
 	return ref

@@ -34,8 +34,9 @@ const ProposalBindingSchema = "contractor.audit.proposal-binding.v1"
 const ProposalBindingName = "hypothesis-proposals"
 
 type ProposalContext struct {
-	RunID        string              `json:"run_id"`
-	InputSources map[string]Material `json:"input_sources"`
+	RemainingBudget ProposalBudget      `json:"remaining_budget"`
+	RunID           string              `json:"run_id"`
+	InputSources    map[string]Material `json:"input_sources"`
 
 	Schema       string                `json:"schema"`
 	Program      Program               `json:"program"`
@@ -43,9 +44,30 @@ type ProposalContext struct {
 	Observations []ProposalObservation `json:"observations,omitempty"`
 }
 
+// ProposalBudget is a frozen observation, not an admission reservation. Tasks
+// already include the producer; submitted_runs subtracts all reserved attempts.
+// Final assembled bytes and concurrent admissions are checked by the owner.
+type ProposalBudget struct {
+	Tasks               int   `json:"tasks"`
+	Hypotheses          int   `json:"hypotheses"`
+	HypothesisRevisions int   `json:"hypothesis_revisions"`
+	HypothesisBytes     int64 `json:"hypothesis_bytes"`
+	SubmittedRuns       int   `json:"submitted_runs"`
+}
+
+// ObservationOrigin identifies a candidate direct input only inside this
+// frozen context. Revision numbers are local labels, never an ordering.
+type ObservationOrigin struct {
+	Binding   int   `json:"binding"`
+	Revision  int   `json:"revision"`
+	CreatedUS int64 `json:"created_us"`
+}
+
 type ProposalObservation struct {
-	TaskID     string      `json:"task_id"`
-	Key        string      `json:"key"`
-	Gap        string      `json:"gap,omitempty"`
-	Hypothesis *Hypothesis `json:"hypothesis,omitempty"`
+	DirectInputs map[string]ObservationOrigin `json:"direct_inputs,omitempty"`
+	TaskID       string                       `json:"task_id"`
+	Workflow     string                       `json:"workflow"`
+	Key          string                       `json:"key"`
+	Gap          string                       `json:"gap,omitempty"`
+	Hypothesis   *Hypothesis                  `json:"hypothesis,omitempty"`
 }

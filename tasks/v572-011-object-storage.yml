@@ -1,0 +1,95 @@
+schema_version: "1.0"
+id: V572-011
+title: Store and restore large Artifacts in an optional S3-compatible backend
+milestone: contractor-scale-out
+epic: projects-artifacts
+kind: feature
+priority: P2
+status: pending
+depends_on: [V572-010]
+languages: [go, sql, markdown]
+goal: Let operators replace a Server host without losing committed large Artifacts on its local filesystem.
+demonstration: >-
+  Publish a large fixture through the ordinary Artifact API, fork it, restart Server on a
+  fresh host with the same registry and object store, and fetch both pinned revisions.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/artifacts/blob-storage.md#BLB-R1
+    - docs/spec/artifacts/blob-storage.md#BLB-R4
+    - docs/spec/artifacts/blob-storage.md#BLB-R7
+    - docs/spec/artifacts/blob-storage.md#BLB-R10
+    - docs/spec/artifacts/blob-storage.md#BLB-R39
+    - docs/spec/artifacts/blob-storage.md#BLB-R54
+    - docs/spec/artifacts/blob-storage.md#BLB-R78
+    - docs/spec/artifacts/artifact-store.md#ART-R60
+    - docs/spec/artifacts/retention-and-deletion.md#DEL-R62
+    - docs/spec/platform/limits.md
+  finding: >-
+    BLB-R7 rejects s3. Current blob.Storage supports PostgreSQL and filesystem.
+    BLB-R1 keeps compare-and-swap, authorization, exact revisions and lineage in PostgreSQL.
+  decision_needed: >-
+    After V572-010 the user decides whether storage durability or capacity warrants
+    an external service. Compare the existing filesystem on suitable storage with an
+    optional S3-compatible backend. Recommend the latter only for a demonstrated need.
+    Revisit a dedicated content-addressed service only with independent consumers
+    or measured registry pressure. Neither topology nor migration is approved here.
+scope:
+  in:
+    - Specify approved startup policy, capabilities, schema, error mapping, rollback and lifecycle before enabling the new backend.
+    - Integrate the existing ArtifactStore and physical generation boundary with a real isolated object store and PostgreSQL.
+    - >-
+      Add make test-object-storage with a real service and isolated bucket.
+      Include cleanup, backup and restore, health and operator instructions.
+  out:
+    - Separate CAS microservice, direct Runtime access, moving existing objects, online garbage collection and demo migration.
+requirements:
+  - id: R1
+    text: >-
+      Keep metadata and publication in the existing SQL transaction. Stage and verify immutable
+      bytes outside it. Generate unique physical keys, verify exact winning generations on
+      deduplication and keep mixed backend reads, forks, pins, retention and purge correct.
+  - id: R2
+    text: >-
+      Define required object-store consistency, checksum and generation semantics and fail closed
+      when absent. Never expose bucket keys or credentials. Select the backend for new writes only.
+      Rolling back the write policy must preserve reads of every recorded backend.
+failure_outcomes:
+  - operation: Prepare, attach, read and retire one remote generation
+    permanent: Reject unsupported configuration at startup. Preserve non-retryable 503 artifact_content_missing or artifact_content_corrupt on verified loss.
+    retryable: Bound transient retries by attempts, backoff and the storage deadline. Never silently reroute an uncertain write.
+    ambiguous: Reconcile the exact object and SQL binding under ART-R60. Retain possible winners for offline reconciliation.
+    cancelled: Join transfer work, dispose only known uncommitted staging and release admission once.
+    timeout: Separate transfer, object service, SQL and cleanup budgets. Never keep a pool connection over network I/O.
+cardinality:
+  - collection: Immutable objects and unfinished candidates
+    expected: One object per unique retained payload and transient duplicates
+    maximum: LIM-ART-4 per object, approved transfer byte and count ceilings per process
+    bound: Paginate registry and object listings by items and bytes. Include abandoned uploads. Freeze cleanup page, retry and time bounds before implementation.
+lifecycle:
+  - entity: Remote generation
+    delete: Delete only after the registry commits removal of the final protected reference and only by exact key.
+    cascade: Keep other bindings and generations. Retry failed physical cleanup through a bounded operator dry run and explicit offline apply.
+    retention: Preserve referenced generations through restore, retention and policy changes. Report missing objects without deleting metadata.
+acceptance_criteria:
+  - id: A1
+    given: Real PostgreSQL, a disposable S3-compatible service and inline and filesystem data
+    when: The operator publishes, forks, restarts, backs up, restores and rolls back new-write selection
+    then: All pinned bytes and exact refs survive. No public backend identifiers appear.
+  - id: A2
+    given: Duplicate uploads, lost commit response, unavailable or corrupt object, interrupted cleanup and concurrent purge
+    when: The store retries or reconciles
+    then: No stale writer wins or live generation is removed. Repeated cleanup converges and the same workload has a measured cost.
+tests:
+  - command: "make test-object-storage"
+    covers: [A1, A2]
+  - command: "make test-artifact-blob-backends"
+    covers: [A1, A2]
+  - command: "make test-backup-restore"
+    covers: [A1]
+  - command: "make verify-architecture"
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2]

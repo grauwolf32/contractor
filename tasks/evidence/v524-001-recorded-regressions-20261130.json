@@ -17,7 +17,7 @@
     {
       "name": "backlog",
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "./.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
         "scripts/check_tasks.py",
         "--write-backlog"
       ],
@@ -27,7 +27,7 @@
     {
       "name": "corpus",
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "./.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
         "-m",
         "unittest",
         "discover",
@@ -42,7 +42,7 @@
     {
       "name": "existing-runtime",
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "./.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
         "-m",
         "pytest",
         "tests/test_artifact_cursors.py",
@@ -55,7 +55,7 @@
     {
       "name": "tasks",
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "./.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
         "scripts/check_tasks.py"
       ],
       "exitCode": 0,
@@ -64,7 +64,7 @@
     {
       "name": "spec",
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "./.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
         "scripts/check_spec.py"
       ],
       "exitCode": 0,
@@ -73,7 +73,7 @@
     {
       "name": "ruff",
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/ruff",
+        "./.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/ruff",
         "check",
         "--config",
         "runtime/pyproject.toml",

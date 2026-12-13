@@ -1,6 +1,36 @@
 {
   "valid": [
     {
+      "type": "AllocationSpec",
+      "value": {
+        "preparedDocument": {"toolset": "likec4@1"},
+        "workspace": {
+          "sources": [],
+          "files": [{"artifact": {"namespace": "inputs", "name": "draft", "revision": "rev_text"}, "target": "draft.md", "output": "revised"}],
+          "sets": [{"artifact": {"namespace": "inputs", "name": "references", "revision": "rev_set"}, "target": "references"}]
+        }
+      }
+    },
+    {
+      "type": "AllocationSpec",
+      "value": {"workspace": {"files": []}, "preparedDocument": {"toolset": "openapi@1"}}
+    },
+    {
+      "type": "AllocationSpec",
+      "value": {"workspace": {"files": [
+        {"artifact": {"namespace": "inputs", "name": "notes", "revision": "rev_notes"}, "target": ".materials/notes.md"},
+        {"target": ".materials/optional.png"}
+      ]}}
+    },
+    {
+      "type": "AllocationSpec",
+      "value": {"preparedDocument": {"toolset": "openapi@1"}}
+    },
+    {
+      "type": "AllocationSpec",
+      "value": {"preparedDocument": {"toolset": "openapi@1", "seed": {"namespace": "inputs", "name": "existing_openapi", "revision": "rev_seed"}}}
+    },
+    {
       "type": "PlannerOperationRequest",
       "value": {
         "apiVersion": "contractor/v1alpha1",
@@ -463,6 +493,10 @@
     }
   ],
   "invalid": [
+    {
+      "type": "AllocationSpec",
+      "value": {"openapiDocument": {"target": "other"}}
+    },
     {
       "type": "PlannerOperationRequest",
       "value": {

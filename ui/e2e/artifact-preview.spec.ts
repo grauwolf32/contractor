@@ -75,8 +75,8 @@ function longTable(): string {
   return `# Inventory\n\n${table}\n## After the inventory\n\nDone.\n`;
 }
 
-const artifacts = {
-  "http-evidence": {
+function savedMessage(catalog = false) {
+  return {
     mediaType: "application/vnd.contractor.http-exchange+json",
     source: JSON.stringify({
       schema: "contractor.http.exchange.v1",
@@ -89,19 +89,33 @@ const artifacts = {
           {
             request: {
               method: "POST",
-              url:
-                "https://target.example/a/very/long/request/path?query=" +
-                "x".repeat(180),
+              url: catalog
+                ? "https://catalog.example/editions"
+                : "https://target.example/a/very/long/request/path?query=" +
+                  "x".repeat(180),
               message: {
                 kind: "structured",
-                headers: [{ name: "Content-Type", value: "application/json" }],
-                body_base64: Buffer.from('{"selected":"request"}').toString(
-                  "base64",
-                ),
+                headers: [
+                  { name: "Content-Type", value: "application/json" },
+                  { name: "Accept", value: "application/json" },
+                ],
+                body_base64: Buffer.from(
+                  JSON.stringify(
+                    catalog
+                      ? {
+                          edition: "Winter 2026",
+                          language: "English",
+                          includeNotes: true,
+                          page: 1,
+                          collections: ["Design", "Illustration"],
+                        }
+                      : { selected: "request" },
+                  ),
+                ).toString("base64"),
               },
             },
             response: {
-              status: 403,
+              status: catalog ? 200 : 403,
               complete: true,
               message: {
                 kind: "structured",
@@ -119,7 +133,12 @@ const artifacts = {
         invocation_id: "invocation-browser",
       },
     }),
-  },
+  };
+}
+
+const artifacts = {
+  "http-evidence": savedMessage(),
+  "catalog-record": savedMessage(true),
   markdown: {
     mediaType: "text/markdown",
     source: [
@@ -478,6 +497,26 @@ for (const theme of ["light", "dark", "black"]) {
   });
 }
 
+for (const width of [1440, 390]) {
+  test(`Saved JSON message fits at ${width}px`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.addInitScript(() =>
+      localStorage.setItem("contractor.theme", "dark"),
+    );
+    await installArtifactAPI(page);
+    await openPreview(page, "catalog-record");
+    const panel = page.locator(".http-evidence");
+    await expect(panel.locator(".json-key").first()).toHaveText('"edition"');
+    await expect(panel.locator(".json-literal")).toHaveText("true");
+    expect(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(
+      true,
+    );
+    await panel.screenshot({
+      path: info.outputPath("request-" + width + ".png"),
+    });
+  });
+}
+
 for (const theme of ["light", "dark", "black"]) {
   test("HTTP evidence at 390px in " + theme, async ({ page }, testInfo) => {
     const origin = uiOrigin(testInfo);
@@ -495,9 +534,9 @@ for (const theme of ["light", "dark", "black"]) {
     await openPreview(page, "http-evidence");
     const request = page.getByRole("tab", { name: "Request", exact: true });
     await expect(request).toBeVisible();
-    await expect(
-      page.getByText('"selected": "request"', { exact: false }),
-    ).toBeVisible();
+    const body = page.getByRole("region", { name: "Request body" });
+    await expect(body.locator(".json-key")).toHaveText('"selected"');
+    await expect(body.locator(".json-string")).toHaveText('"request"');
     await request.focus();
     await page.keyboard.press("ArrowRight");
     await expect(

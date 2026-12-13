@@ -1,0 +1,107 @@
+schema_version: "1.0"
+id: V566-011
+title: Keep an immutable record of selected Worker observations
+milestone: model-tool-interfaces-2026-11
+epic: planner-worker
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V478-002, V481-002]
+languages: [go, python, typescript, markdown, json]
+goal: >-
+  Recover the call behind a cited observation after the private Worker cache
+  disappears, including which version produced the result and when.
+demonstration: >-
+  In a real ADK invocation read a neutral document, cite it from two claims
+  and read the single frozen operation revision. A second uncited read produces
+  no stored record. An observation without an original artifact can supply
+  a bounded result snapshot through the same mechanism.
+context:
+  authority: >-
+    User 2026-12-13 requested a universal operation artifact for selected
+    evidence, fact and finding calls. The user asked whether grouping needs
+    to change and leans towards treating a call as the origin. The agent recommends distinguishing individual calls while
+    comparing observations independently of execution timestamps.
+  specification: [docs/spec/tools/toolsets.md#TLS-R43, docs/spec/tools/toolsets.md#TLS-R44, docs/spec/tools/toolsets.md#TLS-R48, docs/spec/execution/worker.md#WRK-R204, docs/spec/artifacts/artifact-store.md#ART-R5, docs/spec/findings/findings.md#FND-R236, docs/spec/findings/findings.md#FND-R241, docs/spec/audits/worker-completion.md#AWC-R133]
+  boundary: >-
+    Extend the selector already merged into main. Do not reopen V566-010
+    or waive its baseline verification. Producer owns safe argument and
+    result projection. Worker instrumentation owns timing, numbering and
+    cache admission. Existing Artifact APIs own bytes and revisions.
+    A transcript copied by default could expose private inputs, cursors,
+    unrelated lines or binary data. Preserve approved output only.
+    Use separate exact operationRefs in Worker finding intake, forked as
+    ordinary receipt history in the same transaction. Counting operations as
+    primary evidence would consume the four-source allowance and fragment
+    fact correlation. Revisit only if calls themselves should define identity.
+    Check evidence can retain both through its existing source array.
+  verification_2026_12_13: >-
+    Implementation c7485ba06a967f5fbaa4db917d92f4ae4ce15bbe plus
+    fb1eae3f5e0a1e023f87a4dcb321e19d032c7a31 after integrating 00684fc5e.
+    The PostgreSQL integration test published three facts with all four
+    primary slots occupied. Selecting A, B and A produced one Finding,
+    three receipts and two retained operations. After Run deletion the
+    first and last receipts resolved to the same exact Project revision.
+    Another invocation and a replay with changed provenance were rejected.
+    The ADK tests use scripted models and artifact transports. The per-call
+    publication test verifies the selected read, the unused read and two
+    claim types. No live model or demo deployment for this change.
+    The initial full Runtime run caught two extra summary-secret lookups.
+    Removed the coupling and reran the original assertions unchanged.
+    All 520 focused Runtime tests passed, including the two transcript tests
+    and the shared-session test. The full Go suites for findingintake and
+    privateartifacts passed with integration enabled on disposable PostgreSQL.
+    At fb1eae3f5, make lint passed. The full Runtime rerun reported
+    7499 passed, 158 skipped and 21 failed. Seventeen were from the
+    test_ffuf_engagement.py group recorded at the earlier V566-010 baseline.
+    The other four in adapter_host, code_analysis_child_lifecycle,
+    code_analysis_shallow and otlp_adapter all passed in an isolated rerun.
+    The last make test-wire-cross-language run passed all 521 Go readers
+    and 455 contract tests. The Python selection had 1885 passes and one
+    retry failure in test_shared_native_engine_keeps_allocation_sessions_isolated.
+    The optional disk-heavy test was disabled. Earlier attempts also saw
+    a PostgreSQL statement timeout during Eval setup.
+    make ui-verify passed before integration (2769 passed, one expected
+    failure). On the integrated rerun four tests timed out. All four
+    affected and related files passed serially (87 tests) and all 17 server
+    tests passed. A local Chromium check against the mock API verified
+    exact operation links and no horizontal overflow in light, dark and
+    black themes at 390 and 1440 pixels. These focused reruns do not
+    substitute for the full gates. Keep the task in progress.
+  integrated_verification: >-
+    After integrating fca57d59f and 7fb9927ca, 98 operation and instrumentation
+    tests and 425 related Runtime tests passed. The source selector guidance
+    now reflects the prepared workspace in
+    c8374ef2ba6c7fad9997b69055b92b872d16857e. Reran the overlapping evidence,
+    operation, instrumentation and contract selection with 107 passes.
+    The UI typecheck, 13 finding check tests and build passed at version 1.5.1.
+    The full gates were not rerun after these final integrations.
+scope:
+  in: [Worker ADK, bounded observation cache, selected source preparation, ordinary artifact retention, tests and contracts]
+  out: [Changing the meaning of check interpretation, merging publication tools, replaying tools, archiving every call]
+requirements:
+  - {id: R1, text: "Freeze bounded producer-approved data and trusted invocation identity outside the plugin accounting lock. Never retain credentials, private cursors or raw opaque payloads."}
+  - {id: R2, text: "Only a selected eligible observation creates a record. Reuse an exact revision across selectors, claims and parallel calls. No writes on failed source preflight."}
+  - {id: R3, text: "Preserve exact original materials and receipt ownership, including changed-file checks and informational grouping."}
+failure_outcomes:
+  - operation: Create selected Run record
+    permanent: Reject invalid or unavailable observations before owner submission
+    retryable: Bounded exact-byte Artifact CAS replay
+    ambiguous: Reconcile against current media type and identical bytes
+    cancelled: Join owned work before invocation cleanup
+    timeout: Existing invocation and allocation Artifact deadlines
+cardinality:
+  - {collection: Private invocation cache, expected: Tens, maximum: "4096 observations and 4 MiB encoded data", bound: "Bound each projection and evict by completion order. Select at most 256 operations per call subject to owner quotas."}
+lifecycle:
+  - {entity: Selected call, delete: Existing Artifact scope owner, cascade: Ordinary Artifact deletion, retention: Drop unselected projections on eviction or invocation exit}
+acceptance_criteria:
+  - {id: A1, given: A selected and an unselected call, when: ADK publishes multiple claims, then: Only one exact selected record and no raw private values}
+  - {id: A2, given: Concurrent reuse or ambiguous completion, when: The operation is selected again, then: Identical immutable revision or bounded failure}
+  - {id: A3, given: Invalid or evicted observations and original materials, when: A claim is submitted, then: No unauthorized selection or loss of source accuracy}
+tests:
+  - {command: "cd runtime && uv run --locked pytest -W error tests/test_operation_sources.py tests/test_instrumentation.py", covers: [A1, A2, A3]}
+  - {command: make test-runtime, covers: [A1, A2, A3]}
+  - {command: make test-wire-cross-language, covers: [A1, A3]}
+  - {command: "go test -tags=integration -count=1 -timeout 35m ./internal/findingintake ./internal/httpapi/privateartifacts", covers: [A1, A2, A3]}
+  - {command: make ui-verify, covers: [A1]}
+  - {command: make lint, covers: [A1, A2, A3]}

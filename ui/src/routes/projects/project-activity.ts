@@ -7,58 +7,58 @@ import { useAllChecks, useAllPossibleIssues } from "../../api/cross-project";
 export interface ProjectActivity {
   /** How many of the project's listed checks are in each state. */
   states: Partial<Record<AuditState, number>>;
-  /**
-   * Possible issues that need review across every check of the project. `settled`: every read of the project's checks has
-   * answered. `more`: the count is a lower bound, because the project has
-   * more checks than were read or a check could not be read.
-   */
-  possibleIssues: { count: number; more: boolean; settled: boolean };
+  /** Counts cover the loaded window. Incomplete results are lower bounds. */
+  checksIncomplete: boolean;
+  possibleIssues: {
+    count: number;
+    oldest?: string;
+    more: boolean;
+    settled: boolean;
+  };
   /** The project's most recently updated check. */
   latest: Audit | undefined;
 }
 
-const NO_ACTIVITY = new Map<string, ProjectActivity>();
-
-/** Activity from complete owner-wide lists, shared with Checks and Issues. */
-export function useProjectActivity(): Map<string, ProjectActivity> {
+/** Group the same canonical project records used by the Issues list. */
+export function useProjectActivity() {
   const checks = useAllChecks();
   const issues = useAllPossibleIssues({ needsReview: true });
   return useMemo(() => {
-    if (checks.checks.length === 0 && issues.issues.length === 0)
-      return NO_ACTIVITY;
-    const activity = new Map<string, ProjectActivity>();
-    for (const { project, audit } of checks.checks) {
-      let current = activity.get(project.projectId);
-      if (current === undefined) {
+    const byProject = new Map<string, ProjectActivity>();
+    const checksIncomplete = checks.partial || checks.truncated;
+    const incomplete = checksIncomplete || issues.partial || issues.truncated;
+    const settled = !checks.isPending && !issues.isPending;
+    function activity(id: string) {
+      let current = byProject.get(id);
+      if (!current) {
         current = {
           states: {},
-          possibleIssues: {
-            count: 0,
-            more: checks.partial || issues.partial,
-            settled: !checks.isPending && !issues.isPending,
-          },
-          latest: audit,
+          checksIncomplete,
+          possibleIssues: { count: 0, more: incomplete, settled },
+          latest: undefined,
         };
-        activity.set(project.projectId, current);
+        byProject.set(id, current);
       }
+      return current;
+    }
+    for (const { project, audit } of checks.checks) {
+      const current = activity(project.projectId);
+      current.latest ??= audit;
       current.states[audit.state] = (current.states[audit.state] ?? 0) + 1;
     }
     for (const issue of issues.issues) {
-      let current = activity.get(issue.project.projectId);
-      if (current === undefined) {
-        current = {
-          states: {},
-          latest: undefined,
-          possibleIssues: {
-            count: 0,
-            more: checks.partial || issues.partial,
-            settled: !checks.isPending && !issues.isPending,
-          },
-        };
-        activity.set(issue.project.projectId, current);
-      }
-      current.possibleIssues.count += 1;
+      // The owner list already orders canonical records newest first.
+      const bucket = activity(issue.project.projectId).possibleIssues;
+      bucket.count++;
+      bucket.oldest = issue.finding.createdAt;
     }
-    return activity;
+    return {
+      byProject,
+      incomplete,
+      settled,
+      checks: checks.checks,
+      checksIncomplete,
+      issuesIncomplete: issues.partial || issues.truncated,
+    };
   }, [checks, issues]);
 }

@@ -46,7 +46,29 @@ class WorkspaceObservationMetadata:
 
 
 @dataclass(frozen=True, slots=True)
+class WorkspaceMutation:
+    """Committed effects from the writer's own preflight, never a second read."""
+
+    changed: bool
+    modified: tuple[str, ...] = ()
+
+    @classmethod
+    def between(
+        cls, before: ManagedWorkspaceTree, after: ManagedWorkspaceTree
+    ) -> WorkspaceMutation:
+        paths = tuple(
+            sorted(
+                path
+                for path in before.text_files.keys() | after.text_files.keys()
+                if before.text_files.get(path) != after.text_files.get(path)
+            )
+        )
+        return cls(bool(paths) or before.directories != after.directories, paths)
+
+
+@dataclass(frozen=True, slots=True)
 class WorkspaceDiff:
+    fingerprint: str = field(repr=False)
     text: str = field(repr=False)
     returned_bytes: int
     truncated: bool
@@ -56,6 +78,7 @@ class WorkspaceDiff:
 
 @dataclass(frozen=True, slots=True)
 class WorkspaceChange:
+    managed_text: bool
     path: str
     change: str
     token: str = field(repr=False)
@@ -72,7 +95,17 @@ class WorkspaceSourceFile:
     current: str = field(repr=False)
 
 
+@dataclass(frozen=True, slots=True)
+class WorkspaceSourceEntry(WorkspaceTextFile):
+    """Original text and its exact origin, before imported state or edits."""
+
+    source_path: str
+    source_ref: ArtifactRef
+
+
 class WorkspaceSourceReader(Protocol):
+    async def source_files(self) -> tuple[WorkspaceSourceEntry, ...]: ...
+
     async def capture_source_file(self, path: str) -> WorkspaceSourceFile: ...
 
 
@@ -81,6 +114,9 @@ class WorkspaceSourceView:
 
     def __init__(self, reader: WorkspaceSourceReader) -> None:
         self.__reader = reader
+
+    async def source_files(self) -> tuple[WorkspaceSourceEntry, ...]:
+        return await self.__reader.source_files()
 
     async def capture_source_file(self, path: str) -> WorkspaceSourceFile:
         return await self.__reader.capture_source_file(path)
@@ -99,29 +135,36 @@ class WorkspaceReader(Protocol):
 
 
 class WorkspaceWriter(WorkspaceReader, Protocol):
-    async def write_text(self, path: str, text: str) -> None: ...
+    async def write_text(self, path: str, text: str) -> WorkspaceMutation: ...
 
-    async def make_directory(self, path: str, *, parents: bool = False) -> None: ...
+    async def make_directory(self, path: str, *, parents: bool = False) -> WorkspaceMutation: ...
 
-    async def delete_path(self, path: str, *, recursive: bool = False) -> None: ...
+    async def delete_path(self, path: str, *, recursive: bool = False) -> WorkspaceMutation: ...
 
     async def copy_path(
         self, source: str, destination: str, *, recursive: bool = False
-    ) -> None: ...
+    ) -> WorkspaceMutation: ...
 
-    async def move_path(self, source: str, destination: str) -> None: ...
+    async def move_path(self, source: str, destination: str) -> WorkspaceMutation: ...
 
-    async def update_text(self, path: str, transform: Callable[[str], str]) -> None: ...
+    async def update_text(
+        self, path: str, transform: Callable[[str], str]
+    ) -> WorkspaceMutation: ...
 
 
 class WorkspaceChanges(Protocol):
     async def change_entries(self, path: str = "") -> tuple[WorkspaceChange, ...]: ...
 
     async def diff(
-        self, path: str = "", *, max_bytes: int = 65536, offset_bytes: int = 0
+        self,
+        path: str = "",
+        *,
+        max_bytes: int = 65536,
+        offset_bytes: int = 0,
+        expected_fingerprint: str | None = None,
     ) -> WorkspaceDiff: ...
 
-    async def rollback_changes(self, path: str = "") -> None: ...
+    async def rollback_changes(self, path: str = "") -> bool: ...
 
 
 class WorkspaceReaderView:
@@ -148,6 +191,100 @@ class WorkspaceReaderView:
         return await self.__reader.observation_metadata()
 
 
+@dataclass(frozen=True, slots=True)
+class WorkspaceImage:
+    media_type: str
+    data: bytes = field(repr=False)
+    width: int
+    height: int
+
+
+@dataclass(frozen=True, slots=True)
+class MaterialOutput:
+    ref: ArtifactRef
+    media_type: str
+
+
+class MaterialReader(WorkspaceReaderView):
+    """Filesystem-only paths. Mutations enter the view only after a confirmed save."""
+
+    def __init__(
+        self, reader: WorkspaceReader, files: dict[str, WorkspaceTextFile | WorkspaceImage]
+    ) -> None:
+        super().__init__(reader)
+        self._files = files
+        self.directories: set[str] = set()
+        self.outputs: dict[str, MaterialOutput] = {}
+        self.remaining = 0
+        self.max_file_bytes = 0
+        self.generation = 0
+        self.write_lock = asyncio.Lock()
+
+    def clear(self) -> None:
+        self._files.clear()
+        self.directories.clear()
+        self.outputs.clear()
+
+    def publish(self, file: WorkspaceTextFile, revision: ArtifactRef) -> None:
+        old = self._files[file.path]
+        if not isinstance(old, WorkspaceTextFile):
+            raise RuntimeError("expected a text material")
+        self.remaining += old.size - file.size
+        self._files[file.path] = file
+        self.outputs[file.path] = MaterialOutput(revision, self.outputs[file.path].media_type)
+        self.generation += 1
+
+    def material(self, path: str) -> WorkspaceTextFile | WorkspaceImage | None:
+        return self._files.get(path)
+
+    async def read_text(self, path: str) -> str:
+        value = self.material(path)
+        if isinstance(value, WorkspaceImage):
+            raise WorkspaceStorageError("binary_file_unsupported")
+        if value is not None:
+            return value.text
+        return await super().read_text(path)
+
+    async def read_bytes(self, path: str) -> bytes:
+        value = self.material(path)
+        if isinstance(value, WorkspaceImage):
+            return value.data
+        if value is not None:
+            return await to_thread_until_done(
+                value.text.encode, "utf-8", name="workspace-material-encode"
+            )
+        return await super().read_bytes(path)
+
+    async def file_paths(self) -> frozenset[str]:
+        return (await super().file_paths()) | frozenset(self._files)
+
+    async def snapshot(self) -> WorkspaceSnapshot:
+        base = await super().snapshot()
+        files = dict(self._files)
+        folders = self.directories.copy()
+        generation = self.generation
+
+        def merged() -> WorkspaceSnapshot:
+            directories = set(base.directories) | folders
+            text = list(base.files)
+            images = list(base.binary_paths)
+            for path, value in files.items():
+                directories.update(parent_paths(path))
+                if isinstance(value, WorkspaceImage):
+                    images.append(path)
+                else:
+                    text.append(value)
+            # A confirmed save invalidates search/list cursors without changing the source digest.
+            return WorkspaceSnapshot(
+                tuple(sorted(directories)),
+                tuple(sorted(text, key=lambda file: file.path)),
+                tuple(sorted(images)),
+                hashlib.sha256(f"{base.digest}:{generation}".encode()).hexdigest(),
+            )
+
+        return await to_thread_until_done(merged, name="workspace-material-list")
+
+
 class WorkspaceWriterView:
     """Narrow text writer/reader with no concrete backend escape hatch."""
 
@@ -171,23 +308,25 @@ class WorkspaceWriterView:
     async def observation_metadata(self) -> WorkspaceObservationMetadata:
         return await self.__writer.observation_metadata()
 
-    async def write_text(self, path: str, text: str) -> None:
-        await self.__writer.write_text(path, text)
+    async def write_text(self, path: str, text: str) -> WorkspaceMutation:
+        return await self.__writer.write_text(path, text)
 
-    async def make_directory(self, path: str, *, parents: bool = False) -> None:
-        await self.__writer.make_directory(path, parents=parents)
+    async def make_directory(self, path: str, *, parents: bool = False) -> WorkspaceMutation:
+        return await self.__writer.make_directory(path, parents=parents)
 
-    async def delete_path(self, path: str, *, recursive: bool = False) -> None:
-        await self.__writer.delete_path(path, recursive=recursive)
+    async def delete_path(self, path: str, *, recursive: bool = False) -> WorkspaceMutation:
+        return await self.__writer.delete_path(path, recursive=recursive)
 
-    async def copy_path(self, source: str, destination: str, *, recursive: bool = False) -> None:
-        await self.__writer.copy_path(source, destination, recursive=recursive)
+    async def copy_path(
+        self, source: str, destination: str, *, recursive: bool = False
+    ) -> WorkspaceMutation:
+        return await self.__writer.copy_path(source, destination, recursive=recursive)
 
-    async def move_path(self, source: str, destination: str) -> None:
-        await self.__writer.move_path(source, destination)
+    async def move_path(self, source: str, destination: str) -> WorkspaceMutation:
+        return await self.__writer.move_path(source, destination)
 
-    async def update_text(self, path: str, transform: Callable[[str], str]) -> None:
-        await self.__writer.update_text(path, transform)
+    async def update_text(self, path: str, transform: Callable[[str], str]) -> WorkspaceMutation:
+        return await self.__writer.update_text(path, transform)
 
 
 class WorkspaceChangesView:
@@ -202,12 +341,22 @@ class WorkspaceChangesView:
         return await self.__changes.change_entries(path)
 
     async def diff(
-        self, path: str = "", *, max_bytes: int = 65536, offset_bytes: int = 0
+        self,
+        path: str = "",
+        *,
+        max_bytes: int = 65536,
+        offset_bytes: int = 0,
+        expected_fingerprint: str | None = None,
     ) -> WorkspaceDiff:
-        return await self.__changes.diff(path, max_bytes=max_bytes, offset_bytes=offset_bytes)
+        return await self.__changes.diff(
+            path,
+            max_bytes=max_bytes,
+            offset_bytes=offset_bytes,
+            expected_fingerprint=expected_fingerprint,
+        )
 
-    async def rollback_changes(self, path: str = "") -> None:
-        await self.__changes.rollback_changes(path)
+    async def rollback_changes(self, path: str = "") -> bool:
+        return await self.__changes.rollback_changes(path)
 
 
 @dataclass(slots=True)
@@ -253,6 +402,8 @@ class DirectWorkspaceSession:
         text_files: dict[str, str],
         binary_paths: set[str],
     ) -> None:
+        self.materials: dict[str, WorkspaceTextFile | WorkspaceImage] = {}
+        self.material_view = MaterialReader(self, self.materials)
         self._mode = mode
         self._storage = storage
         self._limits = limits
@@ -304,6 +455,12 @@ class DirectWorkspaceSession:
     def reader_view(self) -> WorkspaceReader:
         self._require_open()
         return WorkspaceReaderView(self)
+
+    def filesystem_view(self) -> WorkspaceReader:
+        self._require_open()
+        if self.materials or self.material_view.directories:
+            return self.material_view
+        return self.reader_view()
 
     def writer_view(self) -> WorkspaceWriter:
         self._require_open()
@@ -373,7 +530,7 @@ class DirectWorkspaceSession:
             except KeyError:
                 raise WorkspaceStorageError("workspace_not_found") from None
 
-    async def write_text(self, path: str, text: str) -> None:
+    async def write_text(self, path: str, text: str) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.write_text(path, text)
@@ -389,9 +546,9 @@ class DirectWorkspaceSession:
                 raise WorkspaceStorageError("workspace_type_conflict")
             _require_parent(candidate, normalized)
             candidate.text_files[normalized] = text
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
-    async def update_text(self, path: str, transform: Callable[[str], str]) -> None:
+    async def update_text(self, path: str, transform: Callable[[str], str]) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.update_text(path, transform)
@@ -408,9 +565,9 @@ class DirectWorkspaceSession:
             _validate_managed_text(updated, self._limits)
             candidate = self._tree.clone()
             candidate.text_files[normalized] = updated
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
-    async def make_directory(self, path: str, *, parents: bool = False) -> None:
+    async def make_directory(self, path: str, *, parents: bool = False) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.make_directory(path, parents=parents)
@@ -420,7 +577,7 @@ class DirectWorkspaceSession:
             candidate = self._tree.clone()
             existing = candidate.kind(normalized)
             if existing == "directory":
-                return
+                return WorkspaceMutation(False)
             if existing is not None:
                 raise WorkspaceStorageError("workspace_type_conflict")
             missing = [
@@ -434,9 +591,9 @@ class DirectWorkspaceSession:
                     raise WorkspaceStorageError("workspace_type_conflict")
                 candidate.directories.add(parent)
             candidate.directories.add(normalized)
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
-    async def delete_path(self, path: str, *, recursive: bool = False) -> None:
+    async def delete_path(self, path: str, *, recursive: bool = False) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.delete_path(path, recursive=recursive)
@@ -453,9 +610,11 @@ class DirectWorkspaceSession:
                 raise WorkspaceStorageError("workspace_type_conflict")
             candidate = self._tree.clone()
             _remove_tree(candidate, normalized)
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
-    async def copy_path(self, source: str, destination: str, *, recursive: bool = False) -> None:
+    async def copy_path(
+        self, source: str, destination: str, *, recursive: bool = False
+    ) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.copy_path(source, destination, recursive=recursive)
@@ -470,9 +629,9 @@ class DirectWorkspaceSession:
                 normalized_destination,
                 recursive=recursive,
             )
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
-    async def move_path(self, source: str, destination: str) -> None:
+    async def move_path(self, source: str, destination: str) -> WorkspaceMutation:
         if self._local is not None:
             self._require_open()
             return await self._local.move_path(source, destination)
@@ -488,9 +647,10 @@ class DirectWorkspaceSession:
                 recursive=True,
             )
             _remove_tree(candidate, normalized_source)
-            self._commit_candidate(candidate)
+            return self._commit_candidate(candidate)
 
     async def close(self, *, deadline: float | None = None) -> None:
+        self.material_view.clear()
         if self._local is not None:
             await self._local.close(deadline=deadline)
             self._closed = True
@@ -501,9 +661,11 @@ class DirectWorkspaceSession:
             self._tree.text_files.clear()
             self._tree.binary_paths.clear()
 
-    def _commit_candidate(self, candidate: ManagedWorkspaceTree) -> None:
+    def _commit_candidate(self, candidate: ManagedWorkspaceTree) -> WorkspaceMutation:
         _validate_managed_tree(candidate, self._limits)
+        result = WorkspaceMutation.between(self._tree, candidate)
         self._tree = candidate
+        return result
 
     def _require_open(self) -> None:
         if self._closed:

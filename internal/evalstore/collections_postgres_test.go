@@ -2,6 +2,8 @@ package evalstore
 
 import (
 	"testing"
+
+	pg "github.com/grauwolf32/contractor/internal/persistence/postgres"
 )
 
 // Bulk experiment writes bump each affected collection once per statement.
@@ -91,4 +93,67 @@ WHERE project_id = $1`, scope.ProjectID); err != nil {
 	if owner, project := revisions(); owner != 3 || project != 3 {
 		t.Fatalf("collection revisions after delete = %d/%d", owner, project)
 	}
+}
+
+// A multi-scope statement touches each collection once. Production Project
+// purge narrows that to one pair and charges the pair only if it deletes rows.
+func TestPostgresDatasetCollectionChargesPerNonemptyBatch(t *testing.T) {
+	pool := testPool(t)
+	ctx := t.Context()
+	setupProject(t, pool, "owner", "one")
+	setupProject(t, pool, "owner", "two")
+	setupProject(t, pool, "other", "three")
+	tx, err := pool.Begin(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer tx.Rollback(ctx)
+	if _, err = tx.Exec(ctx, `
+SET LOCAL contractor.eval_purge='on';
+INSERT INTO eval_dataset_revisions(owner_id,project_id,dataset_id,revision,document,metadata)
+SELECT owner_id,project_id,'d','v'||lpad(n::text,4,'0'),'{}','{}'
+FROM projects CROSS JOIN generate_series(1,1000)n;`); err != nil {
+		t.Fatal(err)
+	}
+	check := func(revisions, updates int64) {
+		t.Helper()
+		var count, total, writes int64
+		if err := tx.QueryRow(ctx, `SELECT count(*),sum(revision),
+    pg_stat_get_xact_tuples_updated('eval_collections'::regclass) FROM eval_collections`).Scan(&count, &total, &writes); err != nil {
+			t.Fatal(err)
+		}
+		if count != 5 || total != revisions || writes != updates {
+			t.Fatalf("collections=%d sum=%d writes=%d, want 5/%d/%d", count, total, writes, revisions, updates)
+		}
+	}
+	check(5, 0)
+	var rowBytes, triggerBytes int64
+	if err := tx.QueryRow(ctx, `SELECT `+purgeRowBytes["eval_dataset_revisions"]+`,
+ (SELECT sum(pg_column_size(owner_id)+pg_column_size(project_id)+pg_column_size(revision))
+  FROM eval_collections WHERE owner_id='owner' AND project_id IN ('','one'))
+ FROM eval_dataset_revisions WHERE project_id='one' LIMIT 1`).Scan(&rowBytes, &triggerBytes); err != nil {
+		t.Fatal(err)
+	}
+	del := purgeDelete("eval_dataset_revisions", "owner_id=$5 AND project_id=$6", "owner", "one")
+	step := func(b pg.CleanupBudget, wantRows, wantBytes int64, wantDone bool) {
+		t.Helper()
+		done, err := pg.DeleteWithinBudget(ctx, tx, &b, del)
+		if err != nil || b.Rows != wantRows || b.Bytes != wantBytes || done != wantDone {
+			t.Fatalf("pass %+v, done=%t, err=%v, want %d/%d/%t", b, done, err, wantRows, wantBytes, wantDone)
+		}
+	}
+	// A partly spent pass cannot pay just the deleted row without its trigger.
+	step(pg.CleanupBudget{Rows: 1, RowLimit: 10, ByteLimit: rowBytes + triggerBytes - 1}, 1, 0, false)
+	check(5, 0)
+	step(newPurgeBudget(), 1000, 998*rowBytes+triggerBytes, false)
+	check(7, 2)
+	step(pg.CleanupBudget{Rows: 1, RowLimit: 10, ByteLimit: rowBytes + triggerBytes}, 4, rowBytes+triggerBytes, false)
+	check(9, 4)
+	step(newPurgeBudget(), 3, rowBytes+triggerBytes, true)
+	step(newPurgeBudget(), 0, 0, true)
+	check(11, 6)
+	if _, err = tx.Exec(ctx, `DELETE FROM eval_dataset_revisions`); err != nil {
+		t.Fatal(err)
+	}
+	check(15, 10)
 }

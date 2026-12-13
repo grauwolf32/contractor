@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"reflect"
 	"testing"
 	"time"
 
@@ -87,7 +88,7 @@ func TestPostgresRuntimePlannerOrderedReplayAndRequiredEvent(t *testing.T) {
 					{finishToolName, map[string]any{"outcome": "succeeded", "summary": "Complete", "artifacts": map[string]any{}, "error": nil}},
 				} {
 					operation("before_model", map[string]any{"retainedBytes": 0})
-					operation("after_model", map[string]any{"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0, "calls": []string{step.name}, "cost": map[string]any{"currency": "USD", "calls": (sequence + 2) / 3, "groups": []any{map[string]any{"model": "fake-streamline-model", "phase": "main", "source": "gateway", "calls": (sequence + 2) / 3, "amount": fmt.Sprintf("0.0%d", (sequence+2)/3)}}}})
+					operation("after_model", map[string]any{"usage": map[string]any{"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0, "totalTokens": 10}, "calls": []string{step.name}, "cost": map[string]any{"currency": "USD", "calls": (sequence + 2) / 3, "groups": []any{map[string]any{"model": "fake-streamline-model", "phase": "main", "source": "gateway", "calls": (sequence + 2) / 3, "amount": fmt.Sprintf("0.0%d", (sequence+2)/3)}}}})
 					reply := operation(step.name, step.args)
 					if step.name == finishToolName && (reply.Failure != nil) != rejectFinish {
 						t.Fatalf("finish failure = %+v, reject=%v", reply.Failure, rejectFinish)
@@ -153,10 +154,10 @@ func TestPostgresRuntimePlannerCancellationJoinsAdmittedWorker(t *testing.T) {
 		request := contracts.PlannerOperation{APIVersion: contracts.APIVersion}
 		for _, step := range []struct{ name, arguments string }{
 			{"before_model", `{"retainedBytes":0}`},
-			{"after_model", `{"inputTokens":1,"outputTokens":1,"cachedTokens":0,"calls":["add_subtask"]}`},
+			{"after_model", `{"usage":{"inputTokens":1,"outputTokens":1,"cachedTokens":0,"totalTokens":2},"calls":["add_subtask"]}`},
 			{addSubtaskToolName, `{"objective":"Inspect input","instructions":"Return evidence"}`},
 			{"before_model", `{"retainedBytes":0}`},
-			{"after_model", `{"inputTokens":1,"outputTokens":1,"cachedTokens":0,"calls":["execute_current_subtask"]}`},
+			{"after_model", `{"usage":{"inputTokens":1,"outputTokens":1,"cachedTokens":0,"totalTokens":2},"calls":["execute_current_subtask"]}`},
 		} {
 			request.Sequence++
 			request.Name, request.Arguments = step.name, json.RawMessage(step.arguments)
@@ -248,7 +249,7 @@ func TestPostgresRuntimePlannerClassifiedFailures(t *testing.T) {
 				op("before_model", map[string]any{"retainedBytes": 0})
 				var result contracts.PlannerOperationResult
 				if test.kind == "" {
-					op("after_model", map[string]any{"inputTokens": 1, "outputTokens": 1, "cachedTokens": 0, "calls": []string{}})
+					op("after_model", map[string]any{"usage": map[string]any{"inputTokens": 1, "outputTokens": 1, "cachedTokens": 0, "totalTokens": 2}, "calls": []string{}})
 					result = op("before_model", map[string]any{"retainedBytes": 0})
 				} else {
 					result = op("model_failed", map[string]any{"kind": test.kind, "code": test.code, "usage": nil, "emptyStop": false, "outputLimited": false})
@@ -283,84 +284,122 @@ func TestPostgresRuntimePlannerClassifiedFailures(t *testing.T) {
 }
 
 func TestPostgresRuntimePlannerCheckpointRequiresAcknowledgedMarker(t *testing.T) {
-	for _, scenario := range []string{"accepted", "stale-generation", "lost-marker-ack"} {
-		t.Run(scenario, func(t *testing.T) {
-			ctx := t.Context()
-			pool := isolatedStreamlinePool(t, ctx)
-			store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
-			createPreparingStreamlineStage(t, ctx, store)
-			sessions := &markerProbeSessions{Service: migrationBoundarySession(t, store), lostAck: scenario == "lost-marker-ack"}
-			var factory *Factory
-			invoker := runtimeInvokerFunc(func(call context.Context, _ string, handle contracts.WorkerHandle, request contracts.StageContentRequest) (contracts.WorkerCompletion, error) {
-				if request.Planner == nil || request.Planner.Compaction == nil {
-					t.Fatal("compaction configuration was lost")
+	for _, profile := range []string{"streamline", "router"} {
+		for _, scenario := range []string{"accepted", "stale-generation", "lost-marker-ack", "marker-outage", "dispatch", "cancelled-rpc"} {
+			t.Run(profile+"/"+scenario, func(t *testing.T) {
+				ctx := t.Context()
+				pool := isolatedStreamlinePool(t, ctx)
+				store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
+				createPreparingStreamlineStage(t, ctx, store)
+				sessions := &markerProbeSessions{Service: migrationBoundarySession(t, store), lostAck: scenario == "lost-marker-ack"}
+				if scenario == "marker-outage" {
+					installRequiredEventGuard(t, ctx, pool, "ordinary", "unavailable")
 				}
-				sequence := 0
-				op := func(name string, args any) contracts.PlannerOperationResult {
-					t.Helper()
-					sequence++
-					encoded, _ := json.Marshal(args)
-					req := contracts.PlannerOperation{APIVersion: contracts.APIVersion, Sequence: sequence, Name: name, Arguments: encoded}
-					r, err := factory.ExecuteOperation(call, "stage-1", handle.AllocationID, req)
-					if err != nil {
-						t.Fatal(err)
+				var last contracts.PlannerOperation
+				var factory *Factory
+				invoker := runtimeInvokerFunc(func(call context.Context, _ string, handle contracts.WorkerHandle, request contracts.StageContentRequest) (contracts.WorkerCompletion, error) {
+					if request.Planner == nil || request.Planner.Compaction == nil {
+						t.Fatal("compaction configuration was lost")
 					}
-					// Lost HTTP reply must not repeat either usage or marker writes.
-					if _, err := factory.ExecuteOperation(call, "stage-1", handle.AllocationID, req); err != nil {
-						t.Fatal(err)
+					sequence := 0
+					op := func(name string, args any) contracts.PlannerOperationResult {
+						t.Helper()
+						sequence++
+						encoded, _ := json.Marshal(args)
+						req := contracts.PlannerOperation{APIVersion: contracts.APIVersion, Sequence: sequence, Name: name, Arguments: encoded}
+						last = req
+						if scenario == "cancelled-rpc" && name == "checkpoint" {
+							disconnected, cancel := context.WithCancel(call)
+							cancel()
+							if _, err := factory.ExecuteOperation(disconnected, "stage-1", handle.AllocationID, req); err != context.Canceled || sessions.count() != 0 {
+								t.Fatalf("cancelled RPC admitted: %v", err)
+							}
+						}
+						r, err := factory.ExecuteOperation(call, "stage-1", handle.AllocationID, req)
+						if err != nil {
+							t.Fatal(err)
+						}
+						// Drop the first reply. Retrying the identical request must replay
+						// the observed result even when the marker failed.
+						replay, err := factory.ExecuteOperation(call, "stage-1", handle.AllocationID, req)
+						if err != nil || !reflect.DeepEqual(replay, r) {
+							t.Fatalf("%s replay changed: %v", name, err)
+						}
+						return r
 					}
-					return r
-				}
-				op("before_compactor", map[string]any{"retainedBytes": 1000, "inputBytes": 1000, "messages": 2})
-				if r := op("after_compactor", map[string]any{"inputTokens": 5, "outputTokens": 3, "cachedTokens": 0, "text": `{"summary":"Retain the completed work."}`, "finishReason": "stop", "toolCalls": 0, "sourceBytes": 1000}); r.Failure != nil {
-					t.Fatalf("valid summary rejected: %+v", r.Failure)
-				}
-				generation := 1
-				if scenario == "stale-generation" {
-					generation++
-				}
-				r := op("checkpoint", map[string]any{"generation": generation, "retainedBytes": 500})
-				if scenario == "accepted" {
-					if r.Failure != nil {
+					if r := op("context", map[string]any{}); r.Failure != nil {
 						t.Fatal(r.Failure)
 					}
-				} else if r.Failure == nil {
-					t.Fatal("unacknowledged checkpoint accepted")
+					op("before_compactor", map[string]any{"retainedBytes": 1000, "inputBytes": 1000, "messages": 2})
+					if r := op("after_compactor", map[string]any{"usage": map[string]any{"inputTokens": 5, "outputTokens": 3, "cachedTokens": 0, "totalTokens": 8}, "text": `{"summary":"Retain the completed work."}`, "finishReason": "stop", "toolCalls": 0, "sourceBytes": 1000}); r.Failure != nil {
+						t.Fatalf("valid summary rejected: %+v", r.Failure)
+					}
+					v, _ := factory.runtimeHosts.Load("stage-1")
+					host := v.(*runtimeHost)
+					if host.planner.compaction.generation != 0 || sessions.count() != 0 {
+						t.Fatal("summary acceptance published a checkpoint")
+					}
+					if scenario == "dispatch" {
+						plan, err := host.planner.plan.AddSubtask("Test", "Keep active")
+						if err != nil {
+							t.Fatal(err)
+						}
+						if _, err := host.planner.plan.ClaimCurrentSubtask(plan.CurrentSubtaskID, "builder"); err != nil {
+							t.Fatal(err)
+						}
+					}
+					generation := 1
+					if scenario == "stale-generation" {
+						generation++
+					}
+					r := op("checkpoint", map[string]any{"generation": generation, "retainedBytes": 500})
+					if scenario == "accepted" || scenario == "cancelled-rpc" {
+						if host.planner.compaction.generation != 1 {
+							t.Fatal("missing generation")
+						}
+						if r.Failure != nil {
+							t.Fatal(r.Failure)
+						}
+					} else if r.Failure == nil || host.planner.compaction.generation != 0 {
+						t.Fatal("unacknowledged checkpoint accepted")
+					}
+					return contracts.WorkerCompletion{}, nil
+				})
+				factory = runtimeTestFactory(t, profile, sessions, invoker)
+				invocation := compactionInvocation(profile)
+				instance, err := factory.Create(invocation)
+				if err != nil {
+					t.Fatal(err)
 				}
-				return contracts.WorkerCompletion{}, nil
+				_, err = instance.Run(ctx)
+				// A new execution host cannot resume the old sequence, even when
+				// the Stage has a durable activity in PostgreSQL.
+				restarted := runtimeTestFactory(t, profile, sessions, invoker)
+				if _, retryErr := restarted.ExecuteOperation(ctx, "stage-1", invocation.RuntimeExecutor.AllocationID, last); retryErr == nil {
+					t.Fatal("replayed after restart")
+				}
+				if scenario == "stale-generation" || scenario == "dispatch" {
+					assertPlannerCode(t, err, "planner_operation_invalid")
+				}
+				if scenario == "lost-marker-ack" || scenario == "marker-outage" {
+					assertPlannerCode(t, err, "planner_session_unavailable")
+				}
+				want := 1
+				if scenario == "stale-generation" || scenario == "dispatch" || scenario == "marker-outage" {
+					want = 0
+				}
+				if got := sessions.count(); got != want {
+					t.Fatalf("marker appends = %d, want %d", got, want)
+				}
+				var stored int
+				if err := pool.QueryRow(ctx, `SELECT count(*) FROM workflow_run_events WHERE kind='planner.activity'`).Scan(&stored); err != nil || stored != want {
+					t.Fatalf("durable markers=%d want %d: %v", stored, want, err)
+				}
+				report, _ := instance.(planner.ReportProvider).ExecutionReport()
+				if report.Metrics.ModelCalls == nil || *report.Metrics.ModelCalls != 1 || report.Metrics.TotalTokens == nil || *report.Metrics.TotalTokens != 8 {
+					t.Fatalf("compactor replay changed usage: %+v", report.Metrics)
+				}
 			})
-			var err error
-			factory, err = NewRuntimeFactoryWithMemory(sessions, invoker, compactionInspector(), unavailableWorkerStateReader{}, nil, Limits{MaxWallTime: time.Minute})
-			if err != nil {
-				t.Fatal(err)
-			}
-			invocation := compactionInvocation("streamline")
-			handle := invocation.Workers["builder"].Clone()
-			handle.AllocationID = "allocation-planner"
-			handle.WorkerRuntimeRef = contracts.WorkerRuntimeRef{RuntimeID: "planner", Version: "1"}
-			invocation.RuntimeExecutor = &handle
-			instance, err := factory.Create(invocation)
-			if err != nil {
-				t.Fatal(err)
-			}
-			_, err = instance.Run(ctx)
-			if scenario == "stale-generation" {
-				assertPlannerCode(t, err, "planner_operation_invalid")
-			}
-			if scenario == "lost-marker-ack" {
-				assertPlannerCode(t, err, "planner_session_unavailable")
-			}
-			want := 1
-			if scenario == "stale-generation" {
-				want = 0
-			}
-			if got := sessions.count(); got != want {
-				t.Fatalf("marker appends = %d, want %d", got, want)
-			}
-			report, _ := instance.(planner.ReportProvider).ExecutionReport()
-			if report.Metrics.ModelCalls == nil || *report.Metrics.ModelCalls != 1 || report.Metrics.TotalTokens == nil || *report.Metrics.TotalTokens != 8 {
-				t.Fatalf("compactor replay changed usage: %+v", report.Metrics)
-			}
-		})
+		}
 	}
 }

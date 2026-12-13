@@ -808,11 +808,14 @@ describe("Run routes", () => {
       await screen.findByRole("link", { name: "run-first" }),
     ).toBeInTheDocument();
     const user = view.user;
-    const labelFilters =
-      document.querySelector<HTMLDetailsElement>(".run-label-filters");
-    expect(labelFilters?.open).toBe(false);
-    await user.click(screen.getByText("Metadata & eval filters"));
-    expect(labelFilters?.open).toBe(true);
+    const labelFilters = screen.getByRole("button", {
+      name: /Metadata & eval filters/,
+    });
+    expect(labelFilters).toHaveAttribute("aria-expanded", "false");
+    await user.click(labelFilters);
+    expect(labelFilters).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByLabelText("Label key")).toBeVisible();
+    expect(screen.getByLabelText("Eval ID")).not.toBeVisible();
     await user.click(screen.getByRole("button", { name: "Next" }));
     expect(
       await screen.findByRole("link", { name: "run-second" }),
@@ -939,7 +942,9 @@ describe("Run routes", () => {
 
     // A metadata filter added to a state deep link keeps the view as well.
     await act(() => router.navigate("/runs?state=cancelled"));
-    await user.click(await screen.findByText("Metadata & eval filters"));
+    await user.click(
+      await screen.findByRole("button", { name: /Metadata & eval filters/ }),
+    );
     await user.type(screen.getByLabelText("Label key"), "team");
     await user.type(screen.getByLabelText("Label value"), "red");
     await user.click(screen.getByRole("button", { name: "Add filter" }));
@@ -993,9 +998,11 @@ describe("Run routes", () => {
       await screen.findByRole("link", { name: "run-leg-a" }),
     ).toBeInTheDocument();
     expect(
-      document.querySelector<HTMLDetailsElement>(".run-label-filters")?.open,
-    ).toBe(true);
-    expect(screen.getByText("2 active filters")).toBeInTheDocument();
+      screen.getByRole("button", { name: /Metadata & eval filters/ }),
+    ).toHaveAttribute("aria-expanded", "false");
+    expect(
+      screen.getByRole("group", { name: "Applied filters" }),
+    ).toHaveTextContent("eval.id = eval-group=01");
     const firstRow = screen
       .getByRole("link", { name: "run-leg-a" })
       .closest("tr");
@@ -1022,7 +1029,11 @@ describe("Run routes", () => {
       "eval.leg=a",
     ]);
 
+    await user.click(
+      screen.getByRole("button", { name: /Metadata & eval filters/ }),
+    );
     const leg = screen.getByLabelText("Eval leg");
+    expect(leg).toBeVisible();
     await user.clear(leg);
     await user.type(leg, "b");
     await user.click(
@@ -1869,7 +1880,7 @@ describe("Run routes", () => {
     ).toBeInTheDocument();
     expect(view.container.querySelector(".result-summary")).not.toBeNull();
     expect(screen.getByText("Model calls")).toBeInTheDocument();
-    expect(screen.getByText("1600")).toBeInTheDocument();
+    expect(screen.getByText("1,600")).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Allocation resource observations" }),
     ).toBeInTheDocument();

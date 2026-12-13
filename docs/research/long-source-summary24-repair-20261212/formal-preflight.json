@@ -1,0 +1,33 @@
+{
+  "state": "ready",
+  "capacity": "available",
+  "members": 8,
+  "remainingPlannedRuns": 480,
+  "receiverHealth": {
+    "byteBudget": 73014444032,
+    "diskFreeBytes": 1473883795456,
+    "fileBudget": 2228224,
+    "files": 28,
+    "gapRecorded": false,
+    "healthy": true,
+    "inventoryId": "be15b1e1a58d7e85224e3b6c08324b9da381a5ef150d88f342618690c255a184",
+    "perRunByteLimit": 134217728,
+    "perRunSpanLimit": 4096,
+    "remainingBytes": 72996819124,
+    "remainingFileSlots": 2228196,
+    "remainingRunSlots": 530,
+    "requestByteLimit": 16777216,
+    "runBudget": 544,
+    "runs": 14,
+    "spoolBytes": 17624908
+  },
+  "sameModelSettings": true,
+  "maxConcurrentRuns": 1,
+  "budget": {
+    "maxMembers": 8,
+    "maxInFlight": 1,
+    "wallMs": 43200000,
+    "maxObservedTotalTokens": 128000000
+  },
+  "noMembersSubmitted": true
+}

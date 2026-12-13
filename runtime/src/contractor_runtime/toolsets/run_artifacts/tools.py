@@ -17,7 +17,6 @@ from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import (
     ArtifactAPIError,
-    ArtifactClient,
     ArtifactTransportError,
     ArtifactValue,
 )
@@ -30,16 +29,19 @@ from contractor_runtime.contracts import (
     ArtifactWriteResult,
     RuntimeSettings,
 )
+from contractor_runtime.core.images import (
+    IMAGE_MEDIA_TYPES,
+    MAX_IMAGE_BYTES,
+    MAX_IMAGE_DIMENSION,
+    MAX_IMAGE_PIXELS,
+    validate_image,
+)
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_metrics import ToolMetrics
 from contractor_runtime.llm.image_parts import (
     ARTIFACT_IMAGE_PART,
-    IMAGE_MEDIA_TYPES,
     MAX_CONTEXT_IMAGE_BYTES,
     MAX_CONTEXT_IMAGES,
-    MAX_IMAGE_BYTES,
-    MAX_IMAGE_DIMENSION,
-    MAX_IMAGE_PIXELS,
 )
 from contractor_runtime.projectfs.storage import WorkspaceReader, WorkspaceStorageError
 from contractor_runtime.redaction import runtime_secrets
@@ -48,7 +50,6 @@ from contractor_runtime.toolsets.common.artifact_cursors import ArtifactReadCurs
 from contractor_runtime.toolsets.common.artifact_images import (
     ImageInputBudget,
     ImageReservation,
-    validate_image,
 )
 from contractor_runtime.toolsets.common.artifact_media import is_binary_media_type
 from contractor_runtime.toolsets.common.artifact_read_cache import (
@@ -62,7 +63,10 @@ from contractor_runtime.toolsets.common.artifact_visibility import (
     require_model_visible_namespace,
 )
 from contractor_runtime.toolsets.common.artifact_write import (
+    BINDING_FORMAT,
+    MEDIA_TYPE_FORMAT,
     definite_write_rejection,
+    model_write_target,
     write_artifact_exact,
 )
 from contractor_runtime.toolsets.common.artifacts import (
@@ -70,6 +74,7 @@ from contractor_runtime.toolsets.common.artifacts import (
     _unconfigured_client,
 )
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
+from contractor_runtime.toolsets.common.operations import ObservedResult
 from contractor_runtime.toolsets.common.repeats import RepeatRule
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import ArtifactTool
@@ -175,7 +180,13 @@ class ListArtifactsTool(ArtifactTool):
                 "nextCursor": page.next_cursor,
             }
             call.succeed({"count": len(page.artifacts), "hasMore": page.next_cursor is not None})
-            return result
+            return ObservedResult(
+                result,
+                None,
+                toolset=RunArtifactsToolsetFactory.ref,
+                arguments={"namespace": namespace, "continued": cursor is not None},
+                output={"artifacts": result["artifacts"], "hasMore": page.next_cursor is not None},
+            )
 
 
 class _ImageUnavailable(Exception):
@@ -233,6 +244,7 @@ class ReadArtifactTool(ArtifactTool):
         namespace: Required with name for a fresh read; optional matching assertion with cursor.
         name: Required binding name for a fresh read; optional matching assertion with cursor.
         cursor: Returned readCursor/nextCursor or task input readCursor. Fixes revision and window.
+            Omit or pass JSON null for a fresh read. An empty string is invalid.
         start_line: First line, 1-based. Omitted/null uses cursor value or fresh default 1.
         max_lines: Maximum 1 to 400 lines. Omitted/null uses cursor value or fresh default 200.
         line_offset: UTF-8 byte offset into start_line. Omitted/null uses cursor value or 0.
@@ -247,7 +259,7 @@ class ReadArtifactTool(ArtifactTool):
 
     def __init__(
         self,
-        client: ArtifactClient,
+        client: ModelArtifacts,
         metrics: ToolMetrics,
         secrets: tuple[str, ...],
         *,
@@ -440,8 +452,18 @@ class ReadArtifactTool(ArtifactTool):
                     call.succeed(
                         {key: item for key, item in result.items() if key != ARTIFACT_IMAGE_PART}
                     )
+                    self._client.versions.observe(value.artifact)
                     reservation.commit()
-                    return result
+                    return ObservedResult(
+                        result,
+                        value.artifact,
+                        toolset=RunArtifactsToolsetFactory.ref,
+                        arguments={"namespace": namespace, "name": name},
+                        output={
+                            k: result[k]
+                            for k in ("artifact", "size", "mediaType", "width", "height")
+                        },
+                    )
             except ArtifactAPIError as error:
                 if error.code != "artifact_not_found":
                     raise
@@ -515,7 +537,31 @@ class ReadArtifactTool(ArtifactTool):
                     "partialLine": partial_line,
                 }
             )
-            return result
+            self._client.versions.observe(value.artifact)
+            return ObservedResult(
+                result,
+                value.artifact,
+                toolset=RunArtifactsToolsetFactory.ref,
+                arguments={
+                    "namespace": namespace,
+                    "name": name,
+                    "startLine": start_line,
+                    "lineOffset": line_offset,
+                    "maxLines": max_lines,
+                },
+                output={
+                    k: result[k]
+                    for k in (
+                        "artifact",
+                        "size",
+                        "mediaType",
+                        "endLine",
+                        "totalLines",
+                        "truncated",
+                        "partialLine",
+                    )
+                },
+            )
 
 
 def _refuse_binary_media_type(media_type: str) -> None:
@@ -526,17 +572,17 @@ def _refuse_binary_media_type(media_type: str) -> None:
 class WriteArtifactTool(ArtifactTool):
     result_correction_tool = True
     name = "write_artifact"
-    description = """Publish an existing workspace file as an artifact in this Workflow Run.
+    description = f"""Publish an existing workspace file as an artifact in this Workflow Run.
 
     Runtime reads and publishes the actual file bytes. An available project
     workspace is required. Read an existing destination before replacing it.
     Runtime checks its version.
 
     Args:
-        namespace: Destination artifact namespace.
-        name: Destination artifact binding name.
+        namespace: Destination artifact namespace. {BINDING_FORMAT}
+        name: Destination artifact binding name. {BINDING_FORMAT}
         source_path: Existing file path relative to the Worker's project workspace.
-        media_type: MIME type describing that file.
+        media_type: {MEDIA_TYPE_FORMAT}
 
     Returns:
         Saved artifact metadata with its exact revision, mediaType and size.
@@ -560,7 +606,7 @@ class WriteArtifactTool(ArtifactTool):
             "media_type": media_type,
         }
         with self._recorded(arguments) as call:
-            require_model_visible_binding(namespace, name)
+            target = model_write_target(namespace, name, media_type)
             if self._source is None:
                 raise ToolInputError("source_path requires an available project workspace")
             expected_revision = self._client.versions.base(namespace, name)
@@ -570,11 +616,10 @@ class WriteArtifactTool(ArtifactTool):
                 raise ToolInputError(f"source_path is unavailable ({error})") from None
             if len(data) > artifact_payload_max_bytes():
                 raise ToolInputError("source file exceeds the configured Artifact limit")
-            target = ArtifactRef(namespace=namespace, name=name)
             self._client.versions.admit_write(target)
             result = await write_artifact_exact(
                 self._client.client,
-                ArtifactRef(namespace=namespace, name=name),
+                target,
                 data=data,
                 media_type=media_type,
                 expected_revision=expected_revision,

@@ -691,3 +691,10 @@
 .sitemap-preview .sm-observation-facts dd {
   font-weight: 400;
 }
+
+.sitemap-preview.sm-snapshot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  max-width: 48rem;
+}

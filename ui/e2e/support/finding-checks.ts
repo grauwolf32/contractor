@@ -153,9 +153,14 @@ export async function exerciseFindingChecks(
     .getByText("Read evidence and captures", { exact: true })
     .first()
     .click();
-  const captures = result.locator(".issues-evidence-file").filter({
-    has: page.getByRole("link", { name: "Open HTTP exchange", exact: true }),
-  });
+  // The same files can also be linked directly from the conclusion.
+  const retainedLabel = page.getByText(/^Retained capture or source [0-9]+$/);
+  const captures = result
+    .locator(".issues-evidence-file")
+    .filter({ has: retainedLabel })
+    .filter({
+      has: page.getByRole("link", { name: "Open HTTP exchange", exact: true }),
+    });
   await expect(captures).toHaveCount(2);
   for (const capture of await captures.all())
     await capture.getByRole("button", { name: "Preview", exact: true }).click();
@@ -298,9 +303,12 @@ export async function exerciseFindingChecks(
   await expect(sourceFiles).toHaveCount(3);
   for (const file of await sourceFiles.all())
     await file.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect(
-    sourceResult.getByRole("region", { name: "Code evidence", exact: true }),
-  ).toContainText("fixture-only-key");
+  // The EvidenceRecord can also embed a preview. Check the capture itself.
+  const proof = sourceFiles
+    .filter({ has: retainedLabel })
+    .getByRole("region", { name: "Code evidence", exact: true });
+  await expect(proof).toBeVisible();
+  await expect(proof).toContainText("fixture-only-key");
   await write("DELETE", `/v1/runs/${sourceValidation}`);
   await sourceResult
     .getByRole("button", { name: "Retest this result", exact: true })

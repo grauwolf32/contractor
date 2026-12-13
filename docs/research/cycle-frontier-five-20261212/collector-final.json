@@ -1,0 +1,18 @@
+{
+  "byteBudget": 1610612736,
+  "diskFreeBytes": 1481563164672,
+  "fileBudget": 49152,
+  "files": 18,
+  "gapRecorded": false,
+  "healthy": true,
+  "inventoryId": "c030689e2b9e49972066ad676ee37b403d4f686182538d5138b323db291c008e",
+  "perRunByteLimit": 134217728,
+  "perRunSpanLimit": 4096,
+  "remainingBytes": 1609040981,
+  "remainingFileSlots": 49134,
+  "remainingRunSlots": 3,
+  "requestByteLimit": 16777216,
+  "runBudget": 12,
+  "runs": 9,
+  "spoolBytes": 1571755
+}

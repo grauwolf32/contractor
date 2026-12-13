@@ -36,7 +36,6 @@ var layers = []layerSpec{
 			// controller and the Eval coordinator share (PER-R26).
 			"internal/claimpass",
 			"internal/helpers/clone",
-			"internal/configtest",
 			"internal/helpers/contentdigest",
 			// Wire fixture helpers for contract tests; standard library only.
 			"internal/contracts/contractstest",
@@ -73,6 +72,8 @@ var layers = []layerSpec{
 		packages: []string{
 			"internal/auth",
 			"internal/contracts",
+			// Catalog test receipts enforce the shared key and digest contracts.
+			"internal/configtest",
 			"internal/runtimewire",
 			"internal/contracts/auditcontract",
 			"internal/contracts/memorycontract",
@@ -145,6 +146,8 @@ var layers = []layerSpec{
 		role: "pure domain cores without database access",
 		packages: []string{
 			"internal/auditdomain",
+			"internal/auditstrategy",
+			"internal/artifactops",
 			"internal/findinganalysis",
 			"internal/findingexport/...",
 			"internal/auditpriority",
@@ -199,6 +202,7 @@ var layers = []layerSpec{
 			"internal/evalservice",
 			"internal/evalstore",
 			"internal/findingintake",
+			"internal/observations",
 			"internal/gitimport",
 			// The planner adapter that runs audit scans.
 			"internal/planner/scan",
@@ -208,6 +212,7 @@ var layers = []layerSpec{
 			"internal/operations/sitemapjoin",
 			"internal/operations/openapiwork",
 			"internal/operations/artifactcopy",
+			"internal/operations/transform",
 			"internal/operations/memorysnapshot",
 			"internal/operations/publishfindings",
 			"internal/rundeletion",

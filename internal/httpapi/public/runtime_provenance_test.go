@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
@@ -61,5 +63,26 @@ func TestStageRuntimeConfigurationReadModelWaitsForCommittedProvenance(t *testin
 		LogicalAgentName: "reviewer", RuntimeConfiguration: nil,
 	}}); projection != nil {
 		t.Fatalf("uncommitted provenance became visible: %+v", projection)
+	}
+}
+
+func TestConsumerProjectionUsesActualAuxiliaryModelWithBudgetIdentity(t *testing.T) {
+	source := contracts.ResolvedModelPolicy{Ref: contracts.ModelPolicyRef{PolicyID: "worker"}, Model: "actual-worker"}
+	budget := contracts.ResolvedModelPolicy{Ref: contracts.ModelPolicyRef{PolicyID: "auxiliary"}, Model: "unused-budget-route", ModelSource: &source}
+	for _, compactor := range []bool{false, true} {
+		selection := resolved.ResolvedConsumerExecutionConfig{ModelPolicy: source}
+		if compactor {
+			selection.CompactorModelPolicy = &budget
+		} else {
+			selection.SummarizerModelPolicy = &budget
+		}
+		got := consumerExecutionConfigRefs(selection)
+		if compactor {
+			if got.CompactorModel != "actual-worker" || got.CompactorModelPolicy.PolicyID != "auxiliary" {
+				t.Fatal("wrong compactor projection")
+			}
+		} else if got.SummarizerModel != "actual-worker" || got.SummarizerModelPolicy.PolicyID != "auxiliary" {
+			t.Fatal("wrong summarizer projection")
+		}
 	}
 }

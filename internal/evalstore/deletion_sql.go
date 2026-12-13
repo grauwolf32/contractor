@@ -2,8 +2,6 @@ package evalstore
 
 import (
 	"fmt"
-	"maps"
-	"slices"
 	"strings"
 )
 
@@ -99,56 +97,27 @@ var purgeRowBytes = func() map[string]string {
 
 // collectionPairBytes is the stored size of the two eval_collections rows, the
 // owner's row with an empty project_id and the Project's row, that the
-// collection trigger rewrites when an experiment or dataset revision row with
-// these owner_id and project_id columns is deleted; revision is a bigint.
-const collectionPairBytes = `(2 * pg_column_size(owner_id) + pg_column_size(''::text) + pg_column_size(project_id) + 16)`
+// collection trigger rewrites. The stored empty project_id takes one byte
+// (short varlena) and the two bigint revisions take 16 bytes.
+const collectionPairBytes = `(2 * pg_column_size(owner_id) + pg_column_size(project_id) + 17)`
 
-// purgeTrigger is a deletion trigger of a purged table that writes rows: the
-// rows it writes, and the SQL expression of the bytes the purge charges for
-// them, for each row the purge deletes from its table.
-type purgeTrigger struct {
-	table string
-	rows  int64
-	bytes string
+// A purge statement touches a single owner and Project. Both collection
+// triggers update their pair exactly once if any row is deleted. Experiments
+// are removed individually in the final unit. Dataset revisions are batched.
+var purgeDeleteTriggers = map[string]string{
+	"eval_experiments_collection_delete": "eval_experiments",
+	"eval_datasets_collection":           "eval_dataset_revisions",
 }
 
-// purgeDeleteTriggers are the deletion triggers that write rows when the
-// purge deletes from their tables. The statement trigger of eval_experiments
-// and the row trigger of eval_dataset_revisions each rewrite the two
-// collection rows of the deleted row's owner and Project; the purge deletes
-// one experiment per statement, so the statement trigger also writes two rows
-// per experiment. Every other trigger that a purge statement fires only
-// checks. TestSharedPostgresEvalPurgeCoversCascadesAndTriggers keeps this map
-// equal to the schema, and the purge accounting tests compare the rows it
-// declares with the rows PostgreSQL counts.
-var purgeDeleteTriggers = map[string]purgeTrigger{
-	"eval_experiments_collection_delete": {table: "eval_experiments", rows: 2, bytes: collectionPairBytes},
-	"eval_datasets_collection":           {table: "eval_dataset_revisions", rows: 2, bytes: collectionPairBytes},
-}
-
-// purgeRowCost is the row mutations that deleting one row of table makes: the
-// row itself and the rows its deletion triggers write.
-func purgeRowCost(table string) int64 {
-	cost := int64(1)
-	for _, trigger := range purgeDeleteTriggers {
-		if trigger.table == table {
-			cost += trigger.rows
+// purgeStatementCost is the fixed cost of a nonempty deletion in one scope.
+// TestSharedPostgresEvalPurgeCoversCascadesAndTriggers checks the registry.
+func purgeStatementCost(table string) (int64, string) {
+	for _, target := range purgeDeleteTriggers {
+		if target == table {
+			return 2, collectionPairBytes
 		}
 	}
-	return cost
-}
-
-// purgeChargedBytes is the SQL expression of the bytes the purge charges for
-// deleting one row of table: the row's stored size and that of the rows its
-// deletion triggers write.
-func purgeChargedBytes(table string) string {
-	terms := []string{purgeRowBytes[table]}
-	for _, name := range slices.Sorted(maps.Keys(purgeDeleteTriggers)) {
-		if trigger := purgeDeleteTriggers[name]; trigger.table == table {
-			terms = append(terms, trigger.bytes)
-		}
-	}
-	return strings.Join(terms, " + ")
+	return 0, ""
 }
 
 // experimentPurgePhases are the tables one experiment's purge empties before
@@ -208,20 +177,21 @@ WHERE experiment_id = $1
 // bytes. Every other child is already gone, so the cascade removes nothing
 // else. Used by Store.purgeExperiment.
 var finalPurgeUnitSQL = func() string {
-	rows := []string{fmt.Sprint(purgeRowCost("eval_experiments"))}
+	triggerRows, triggerBytes := purgeStatementCost("eval_experiments")
+	rows := []string{fmt.Sprint(1 + triggerRows)}
 	bytes := []string{"experiment.charged_bytes"}
 	from := fmt.Sprintf(`
 FROM (SELECT (%s)::bigint AS charged_bytes
     FROM eval_experiments
-    WHERE experiment_id = $1) experiment`, purgeChargedBytes("eval_experiments"))
+    WHERE experiment_id = $1) experiment`, purgeRowBytes["eval_experiments"]+" + "+triggerBytes)
 	for i, table := range finalPurgeCascades {
 		alias := fmt.Sprintf("cascade%d", i)
-		rows = append(rows, fmt.Sprintf("%d * %s.n", purgeRowCost(table), alias))
+		rows = append(rows, alias+".n")
 		bytes = append(bytes, alias+".charged_bytes")
 		from += fmt.Sprintf(`
 CROSS JOIN (SELECT count(*) AS n, COALESCE(sum(%s), 0) AS charged_bytes
     FROM %s
-    WHERE experiment_id = $1) %s`, purgeChargedBytes(table), table, alias)
+    WHERE experiment_id = $1) %s`, purgeRowBytes[table], table, alias)
 	}
 	return "\nSELECT " + strings.Join(rows, " + ") + ", (" + strings.Join(bytes, " + ") + ")::bigint" + from + "\n"
 }()

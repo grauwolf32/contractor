@@ -61,7 +61,10 @@ describe("HTTP exchange preview", () => {
         "X-Duplicate",
       ),
     ).toHaveLength(2);
-    expect(screen.getByText(/"hello": "world"/).textContent).toBe(
+    const body = screen.getByRole("region", { name: "Request body" });
+    expect(body.querySelector(".json-key")).toHaveTextContent('"hello"');
+    expect(body.querySelector(".json-string")).toHaveTextContent('"world"');
+    expect(body.querySelector("pre")?.textContent).toBe(
       '{\n  "hello": "world"\n}',
     );
     await userEvent.click(screen.getByRole("tab", { name: "Response" }));

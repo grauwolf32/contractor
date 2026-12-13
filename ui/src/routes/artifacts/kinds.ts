@@ -1,10 +1,9 @@
 import {
   HTTP_EXCHANGE_MEDIA_TYPE,
-  SITEMAP_MEDIA_TYPE,
   ENGAGEMENT_MEDIA_TYPE,
   type ArtifactMetadata,
 } from "../../api/artifacts";
-import { workflowFormats } from "../workflows/formats";
+import { sitemapFormatLabel, workflowFormats } from "../workflows/formats";
 import { SKILL_ARCHIVE_MEDIA_TYPE } from "./artifact-file";
 import { formatBytes } from "../../app/format";
 
@@ -86,7 +85,8 @@ export function materialKindOf(item: KindSource): MaterialKind {
 /** "Source code", "API spec", …; a Skill package in the skills namespace. */
 export function materialKindLabel(item: KindSource): string {
   if (item.mediaType === ENGAGEMENT_MEDIA_TYPE) return "Engagement";
-  if (item.mediaType === SITEMAP_MEDIA_TYPE) return "Sitemap";
+  const sitemap = sitemapFormatLabel(item.mediaType);
+  if (sitemap) return sitemap;
   if (item.mediaType === HTTP_EXCHANGE_MEDIA_TYPE) return "HTTP exchange";
   if (
     item.artifact.namespace === "skills" &&
@@ -120,6 +120,8 @@ export function formatLabel(mediaType: string): string {
   if (mediaType === ENGAGEMENT_MEDIA_TYPE) return "Engagement";
   if (mediaType === HTTP_EXCHANGE_MEDIA_TYPE) return "HTTP exchange";
   if (MEDIA_TYPE_KINDS[mediaType] === "api") return "OpenAPI";
+  const sitemap = sitemapFormatLabel(mediaType);
+  if (sitemap) return sitemap;
   if (mediaType.endsWith("+json")) return "JSON";
   if (mediaType.endsWith("+yaml")) return "YAML";
   return Object.hasOwn(workflowFormats, mediaType)

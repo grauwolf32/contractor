@@ -1,0 +1,43 @@
+schema_version: '1.0'
+id: V530-001
+title: Explain rejected Audit verdicts and finding check suggestions
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: defect
+introduced_by: V39-003
+priority: P1
+status: completed
+implementation_commit: c2cd5664637b08ba11ec37a2396a3c7116f04864
+depends_on: []
+languages: [python, markdown]
+goal: A rejected conclusion or follow-up suggestion tells the model which declared field to correct without changing accepted values.
+context:
+  authority: User2026-12-02 approves the hypothesis-cycle recommendations with compact implementation and frequent intermediate commits.
+  review: docs/research/hypothesis-cycle-followup-evaluation-20261201.md
+  specification: docs/spec/tools/toolsets.md#TLS-R42
+  finding: runtime/src/contractor_runtime/toolsets/audit_results/v2.py:73 hides boolean verdict errors; security_findings/publisher.py:322 reduces constrained finding fields to value_error. Eval observed31 boolean verdict failures and22 proposed_checks errors.
+  siblings: Scalar and batch conclusions share _normalize; general/code/HTTP finding facades share the publisher. Fix those owners and exercise the actual call paths. Provenance traces to V39-003; current git blame ends at the v2.1 baseline.
+  boundary: Keep existing argument diagnostics, validators and collection/publication receipts. Return authored repair text and fixed field paths only; no permissive coercion or automatic retry.
+scope:
+  in:
+    - Identify invalid verdict field/type/allowed values in scalar and batch calls.
+    - Explain proposed_checks shape and constrained fields without echoing private input.
+    - Keep provider schema and tool descriptions explicit; test rejection followed by correction.
+  out:
+    - New schemas, endpoints, tables, ceilings, model changes or result assembly paths.
+acceptance_criteria:
+  - id: A1
+    text: Actual scalar and batch calls reject booleans and unknown verdicts with a precise safe diagnostic and leave collection unchanged; corrected calls succeed.
+  - id: A2
+    text: All finding facades explain malformed check suggestions using declared paths and authored rules, expose no supplied values and publish no invalid proposal.
+  - id: A3
+    text: Provider enum remains strict, existing complete Runtime tests and lint pass, and the spec describes the same diagnostics.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v530-001-verification-20261202.json
+  outcome: Required deterministic gates passed; native live evaluation remains in V530-005.

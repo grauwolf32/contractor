@@ -1,0 +1,547 @@
+{
+  "date": "2026-12-13",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 13 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured. Formal long547 now running after committed protocol; same model and serial admission retained. Long547 original finished8/80,72success8fail,21.109Mtokscomplete;26tracegaps fromshared256-Runcollector preventpostCPconclusion. Userrequests fullrestart,sameQwen1,compactor32768. Fresh explicitcampaignreceiverready,qualificationgated. Полный длинный source-cycle повтор32768 после ремонта trace/credential запущен:8 позиций, same Qwen/concurrency1; результаты ещё не измерены. Update:long32k original8 cancelled by assistant observer resume error17:29UTC; completed1crAPI pair reported separately, partialVaultPay and5unsubmitted retained; continuation proposal unrun. User-selected six-position continuation started20:57MSK after committed protocol/observer repair; completed original pair retained. Live observer reconnect preserved ongoing native work. Snapshot20:59MSK. At21:37MSK continuation2/6settled,1running,3unsubmitted. Across retained crAPI and new VaultPay pairs narrow tokens/check remains lower, coverage direction reverses by fixture; all4cycles compaction-censored, no late>30 checks. User selected24KiB accepted Worker summary and one size repair. New implementation/tests are separate from unchanged live series; repeat after native release, same Qwen1. Final continuation is finished/current/released:96Runs fully reconciled, plus preserved41Run pair. Full8comparison40vs46checks remains compaction-censored; new24KiB/repair campaign is separately prepared. Dec12: prior long-cycle series completely collected; isolated24KiB/repair release deployed, fresh owned receiver, qualification criteria frozen before calls; same Qwen1, next formal128M/12h. New formal24KiB/repair repeat running since00:28MSKDec12 after14/14qualification; old results preserved, first2Run traces reconcile, same Qwen1 and128M/12h. Dec12 01:26MSK incident: current24KiB repeat1settled/1active/6unsubmitted; control prepared-work-invalid retained, candidate checker recovered with the same Run/Stage after upstream reachability returned. Same Qwen1; maintenance for separately tracked intake correction, no quality claim. Dec12 01:40MSK: UTC journals confirm suspend as upstream outage cause. Bounded native KDE power inhibition verified; Server-only intake patch deployed and same experiment continued on Qwen1. Both crAPI outcomes retained (control intake gap,candidate later generator output limit),VaultPay control active,5unsubmitted; no clean mid-series causal comparison. Dec12 final24KiB series:8finished/167released/106checks/52.413Mtokens;candidate64vs42 and8latechecks,all5CPfailuresineffective,no2callrepairseen. User favors morechecks while uniqueness/correctness remains ungraded. Separate short JSON correction qualification completed2/2newcases,4/4released succeededRuns and327121tokens complete; sameQwen1, nooldpositionsreplayed. FirstRun preparation366.785s fromactualAgentcredentialpermissions repairedbeforemodeldispatch; originalbindingrestored,167oldRunidentitiesunchanged. Boolean frontier-five completed:88 416synthetic trajectories and8/8released native Runs;formal308032tokenscomplete,61/64offline answers,revision13/16. Native pass is artifact presence only; tiny correlated pilot is not q calibration. 12 декабря документированы 203 Run и 130 оценок GLM по четырём профилям. Доступен автономный пересчёт. 13 декабря проверили десять серверных операций и провели четыре A/B генерации OpenAPI и LikeC4 на Widget Service. Прерванная серия и три отозванных плана учтены отдельно. Также 13 декабря на исходниках ownCloud без готовых схем сравнили два поколения Workflow по OpenAPI и LikeC4. Прямую сборку, проверку передачи обзора и раннее сжатие учитывали отдельно. 13 декабря проверено сохранение одного документа в evidence, fact и finding на 24 обычных Audit. Отдельный пилот исключён из сравнения. Исследовательские циклы до v31 включают две серии на демо и отдельные синтетические сравнения. Для них приведены сводные данные и контрольные суммы. S01 и L01–L05 проверяют выбор фрагментов таблиц, текста и кода, передачу материалов и цену повторных чтений в локальном симуляторе. Отдельно учтены вызовы модели через LiteLLM.",
+  "sources": {
+    "facts": {
+      "path": "docs/research/project-facts-evaluation-20261128.md",
+      "sha256": "509a27c436dcd526221223b04e950de6de17be246a4dc4f2e01b3991987c3540"
+    },
+    "context": {
+      "path": "docs/research/context-compaction-evaluation.md",
+      "sha256": "265b65a1ef133c9ccd2941ccc82c7a925a5a5c7853aee106d8b54c635810a1e3"
+    },
+    "r8": {
+      "path": "docs/research/hypothesis-materials-evaluation.md",
+      "sha256": "62c0c70fb4b31c43f07f14886bdabeb640b891b3eeb1e330014cec6f12af3a82"
+    },
+    "r9": {
+      "path": "docs/research/hypothesis-harness-evaluation.md",
+      "sha256": "57bb16587fe380a0469a2e92d0647c631fcd2ac7ad0fb0e6304a43ee14f1da9a"
+    },
+    "r11": {
+      "path": "docs/research/ordinary-hypothesis-workflow-evaluation-20261129.md",
+      "sha256": "ca7395216d0151354e7631df6224dce37e29e96f79f1ff83203f20ac998edc81"
+    },
+    "r10": {
+      "path": "docs/research/trace-annotations-evaluation.md",
+      "sha256": "a2a45c0932e7f7e6400de4de82f26d00da3d5ef78cff5e9b2ec44bd0786789ce"
+    },
+    "gm1": {
+      "path": "docs/research/graph-annotation-consumption-evaluation.md",
+      "sha256": "12e66d2e4d785621c178aec475ae52e787d27c98a04fb8e739b256848f5f0797"
+    },
+    "gm2": {
+      "path": "docs/research/graph-annotation-consumption-r2-evaluation.md",
+      "sha256": "1fc1bb01a47a803d5402d877f7f13fc388d0d068e960059bc1b11e94c18b89c0"
+    },
+    "cal": {
+      "path": "docs/research/calibration-negative-controls-evaluation.md",
+      "sha256": "137186f08912c5441c2c1badba421690aacd58d5e70bd1622fdbf6321deeec5f"
+    },
+    "dev": {
+      "path": "docs/research/planner-worker-development-20261129.md",
+      "sha256": "ff5b1013c8d67b3d820716502550be34d80e39ad2c931797fbf8a38a6b9d28ac"
+    },
+    "stress": {
+      "path": "docs/research/planner-worker-stress-development-20261129.md",
+      "sha256": "fecabac0ffaa0619834a75e76e0204dca0a1ae9d6a307f91fdb389fda9b8d0e7"
+    },
+    "finish": {
+      "path": "docs/research/streamline-noncompletion-20261129.md",
+      "sha256": "025c0cb111dbb385965ec33871a533303925fb3af2a87692cf631ee7c1549b5d"
+    },
+    "fixes": {
+      "path": "docs/research/planner-worker-minimal-fixes-20261130.md",
+      "sha256": "4e2f1402b5409e5847e1322fe0edc6f05a06267a53270471592e36b990c625b6"
+    },
+    "r21": {
+      "path": "docs/research/planner-worker-feedback-r21-20261130.md",
+      "sha256": "60559f7f33ceb62115281f390cb4b667bd3e083215577a02fe343ffe2b37369a"
+    },
+    "r22": {
+      "path": "docs/research/planner-worker-deadlock-fixed-r22-20261130.md",
+      "sha256": "a4a4dac263148a85b936808baa2e6fb407d995a88033d17768e9563053b58ca6"
+    },
+    "write": {
+      "path": "docs/research/write-report-tool-verification.md",
+      "sha256": "979e08c86d8713d59e5000c96a19093a1b290135a401844d4a902d8dfadb714e"
+    },
+    "deadlock": {
+      "path": "docs/research/planner-eval-deadlock-20261130.md",
+      "sha256": "0e0f455825e0009013e2038a8aed5b749a2bb1058b0421bfd1a1b15f9742c255"
+    },
+    "regress": {
+      "path": "docs/research/eval-regression-corpus-20261130.md",
+      "sha256": "29e9bb8663036fa14dbabda29b05756c9784cb8a5d727411857fbd1e5c7906e6"
+    },
+    "short": {
+      "path": "docs/research/short-studies-20261201.md",
+      "sha256": "4e2677b2b2cb0a0e3b81291899071e3dce88c2e267be006cbc031bbded403b2a"
+    },
+    "shortdata": {
+      "path": "docs/research/evals-map/evidence/short-studies-20261201.json",
+      "sha256": "f4804efc89d36d8321928e558b9a0a0dc97c47ff725e4830662f2afeb6363971"
+    },
+    "g7data": {
+      "path": "docs/research/evals-map/evidence/grounded-transfer-20261201.json",
+      "sha256": "c0073b81a7d68ceacfe13364fae51ba3e2a995e17acfd265bb90458ac51f2068"
+    },
+    "p16": {
+      "path": "docs/research/planner-worker-comparison-20261130/README.md",
+      "sha256": "dbdc53e516cc9ded01a3799716a3617b17fb3022f34ce4d46225483a27afc65e"
+    },
+    "p19": {
+      "path": "docs/research/planner-worker-main-rerun-20261130/README.md",
+      "sha256": "dea0fc01c95dd524715bb409a274214fc2986ef4472a0ab9895d6199bce348c1"
+    },
+    "p20": {
+      "path": "docs/research/planner-worker-output24k-20261130/README.md",
+      "sha256": "2b37cf68381d96e7a52ad7e139fe251ecc6d20fe55c6d28b4d511eacd6f92eec"
+    },
+    "graphscale": {
+      "path": "docs/plans/2026-12-03-graph-scale-evaluation.md",
+      "sha256": "bec040ae84aa88532cf8efe77a72ef101ec51feb5a0c81e5d0614a9c3de48d78"
+    },
+    "graphdev": {
+      "path": "docs/research/graph-scale-development-20261203.md",
+      "sha256": "dc29fbbbaeefab99edd8d8905fdb029f0cb7d8a44604da79f90d39fbd1f31a5a"
+    },
+    "graphdevdata": {
+      "path": "tasks/evidence/v539-002-graph-scale-development.json",
+      "sha256": "8c5fcc834b1583c0aff563148b81c65e435c8f71a8b986a5686e5aaca6f5fe7e"
+    },
+    "graphdev2": {
+      "path": "docs/research/graph-scale-compactor-followup-20261203.md",
+      "sha256": "1a8966679d984b346245df4a66c309bb02d646936e47d32d1b77f7dd7f29a040"
+    },
+    "graphdev2data": {
+      "path": "tasks/evidence/v539-002-compactor-followup.json",
+      "sha256": "f093cf64f1a470055d2d7296e62a850d05b9dc7c4b10077bceab8b7b7168e1c0"
+    },
+    "graphdev3": {
+      "path": "docs/research/graph-scale-budget-followup-20261203.md",
+      "sha256": "9740c93bce0782d1fea9126f697651e47b750cb7eb99ebce9d17b3ae0e30a315"
+    },
+    "graphdev3data": {
+      "path": "tasks/evidence/v539-002-budget-followup.json",
+      "sha256": "bea92c6d541f3840cb97cc40e2b521b51d47b5cfd5e2f156679e572dcbcb2093"
+    },
+    "cycle530": {
+      "path": "docs/research/hypothesis-cycle-compact-evaluation-20261202.md",
+      "sha256": "f9c1685028f2764025dfc590f3667c421219716a12cd3f94bfa6d73ac5dd8073"
+    },
+    "checklist537": {
+      "path": "docs/research/source-checklist-documents-evaluation-20261209.md",
+      "sha256": "a3257403eabbe1e527d7574eaecfa145763f548b13690d609d4744919863b279"
+    },
+    "checklistq537": {
+      "path": "docs/research/source-checklist-qwen32k-evaluation-20261209.md",
+      "sha256": "41bf7dfddc5baef9757648093e21f7d7ba5cd099676677c488b1f950dd93dbcc"
+    },
+    "skill1": {
+      "path": "docs/research/skill-adaptation-20261209/README.md",
+      "sha256": "5257daab79807a13609919e416af68cccfa3dd4414b397a56afc7a5b58f5cd0f"
+    },
+    "skill1data": {
+      "path": "docs/research/skill-adaptation-20261209/evidence/attributed-review.json",
+      "sha256": "0a1a1c5eaf3bb1cc2a3b67b01464b5d074bca3902846531d1b25f9651dda7f6b"
+    },
+    "workflow544": {
+      "path": "docs/research/workflow-improvements-20261210.md",
+      "sha256": "2e0a349dcd62b58af85edef12136300d1ba7789912229fd4f520c014807b9628"
+    },
+    "workflow544prep": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/source-preparation.json",
+      "sha256": "a65a8ee2b7972f462a14033481d915528d24fb7de3b07a30b4ca64182c792ebf"
+    },
+    "workflow544state": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/source-state.json",
+      "sha256": "4dfcc1494fc38e915ca92a44113f54658e1256fa053802ed2fa70b2cb44b68f4"
+    },
+    "workflow544method": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/source-method-results.json",
+      "sha256": "894c7c0ed802d01c7b4b65e59155b9fe5a6f3376f6e9239fec9396a714503c35"
+    },
+    "workflow544graph": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/source-graph-results.json",
+      "sha256": "4f4df59b18ded361eb53ef73de7f32b4a0e8227eb4dd72433567fcc5cd78ef08"
+    },
+    "workflow544portable0": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/portable-initial-interruption.json",
+      "sha256": "be2edebbc4073c74d80b6d8aef55f6c87e6eec201c57af0347120cdec4fe2774"
+    },
+    "workflow544portable2": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/portable-r2-interruption.json",
+      "sha256": "68a73796f670b7e8723de4a723d0fd3040747619ec1c46e1df3ae18e32d5d9c5"
+    },
+    "workflow544r3": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/portable-r3-state.json",
+      "sha256": "49c200cc75fa49e8415e1e4a8ba78508a31e1db99095a8867b7ac05bfb8616a2"
+    },
+    "workflow544r3gaps": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/portable-r3-fixture-and-trace-gaps.json",
+      "sha256": "3e7a09c982f30f4521dbb593476461c0dcfc3c7f232231f4d901954afb8c8365"
+    },
+    "workflow544scanner4": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/scanner-r4-results.json",
+      "sha256": "0504e431cb28fc9247f313436b8bcc1120a8c609de4f46d378953974d613d773"
+    },
+    "workflow544requests4": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/scanner-r4-requests.json",
+      "sha256": "9a8eb2d183dfe0d98b1fd240e317539aedaed41d34d39ff14f2308db3c4be348"
+    },
+    "workflow544scan3": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/source-scan-r3-results.json",
+      "sha256": "944a150b19d33e4f370fa13cccde1f1928f0c88fce3d88d91fdecc4feb56cc84"
+    },
+    "workflow544http4": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/http-r4-results.json",
+      "sha256": "f2fccbe2aea3c1daa36f019982b5a11e27e79a88b30b62ff299ed7f932e73f7a"
+    },
+    "workflow544plans": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/portable-final-plans.json",
+      "sha256": "bf00f6933b15581899f108988efac309bd7c00e49005152d37470acdd85f82f8"
+    },
+    "workflow544accounting": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/final-accounting.json",
+      "sha256": "5dc8ea4e55482f356bfecdeceab9d47456ac5b8f28391980359973a9428d94da"
+    },
+    "workflow544structural": {
+      "path": "docs/research/workflow-improvements-20261210/evidence/structural-only-assessments.json",
+      "sha256": "3536687e6b014ae2ce1b2ac8bd9fd7230b3233127c3ceafe22735ffb780fc573"
+    },
+    "narrow545": {
+      "path": "docs/research/narrow-audit-cycle-evaluation-20261211.md",
+      "sha256": "5edfde7a6e10a01082db3cfb7ed3ab30bbfb77c632c8eb85b201e35be48476af"
+    },
+    "narrow545protocol": {
+      "path": "docs/research/narrow-audit-cycle-20261211/protocol.json",
+      "sha256": "c32b81311c4c9316040294000c6232b4ef0d1e2839fd5e86802279297f93df10"
+    },
+    "narrow545counts": {
+      "path": "docs/research/narrow-audit-cycle-20261211/summary.json",
+      "sha256": "917cf1d1631aa8bb659447fdf1cb7288c887fef273d2e13453737e830c8e1a92"
+    },
+    "narrow545review": {
+      "path": "docs/research/narrow-audit-cycle-20261211/agent-review.json",
+      "sha256": "00c662a2ad48bf242ae9e4e5f04a33187f2be8527cf3bae2867d86ac30805dd3"
+    },
+    "narrow545verify": {
+      "path": "docs/research/narrow-audit-cycle-20261211/verification.json",
+      "sha256": "c401f2af4e0941b8a24df341453b01755d5f5167a5f341a157cf635992e8fa79"
+    },
+    "infra546": {
+      "path": "docs/research/narrow-audit-infrastructure-20261211.md",
+      "sha256": "9a126f52d2b68be7cd7eab1437dbb10fb4cb6819f0c0d7867605645180ea3865"
+    },
+    "infra546evidence": {
+      "path": "docs/research/narrow-audit-infrastructure-20261211/evidence.json",
+      "sha256": "37aa8d0cd7ed4a040c17f717ddebe07cc67b72291472f849a829e9e3d485142b"
+    },
+    "infra546qualification": {
+      "path": "docs/research/narrow-audit-infrastructure-20261211/qualification.json",
+      "sha256": "b5d3ac99d92acf8bf472672b8bb7cc26b6ce551a311ddfd932e248ed21cc5196"
+    },
+    "infra546verify": {
+      "path": "docs/research/narrow-audit-infrastructure-20261211/verification.json",
+      "sha256": "5af1d528f3d6740c30afda5f931e7b6890c429be977b6d6c1f2a0930441586f7"
+    },
+    "budget546": {
+      "path": "docs/research/narrow-audit-budget-repeat-20261211.md",
+      "sha256": "7146fdcf0c2e7b2e0345e0f2e26130542eabb1f29c0d8444b7691e801a72ebe3"
+    },
+    "budget546protocol": {
+      "path": "docs/research/narrow-audit-budget-repeat-20261211/protocol.json",
+      "sha256": "acea5fd5dd5ca6d38ec701d97efef2a7c4759bacd89dbcb46e391b31439a6b47"
+    },
+    "budget546steering": {
+      "path": "docs/research/narrow-audit-budget-repeat-20261211/execution-steering.json",
+      "sha256": "6c7772df71a5050c6a183e6505ca5e51062d563b78959de432a1ec3a9f2910fb"
+    },
+    "budget546counts": {
+      "path": "docs/research/narrow-audit-budget-repeat-20261211/summary.json",
+      "sha256": "b8b550843b10330a3c78475496e8e3976385a74d78507bc801c9d486364a742a"
+    },
+    "budget546review": {
+      "path": "docs/research/narrow-audit-budget-repeat-20261211/agent-review.json",
+      "sha256": "da2bed49c5a869e156308041c2e77b32660cbba0caec534e0127e9e3858e0f1d"
+    },
+    "budget546verify": {
+      "path": "docs/research/narrow-audit-budget-repeat-20261211/verification.json",
+      "sha256": "97845659f8b664b3c7f5407d6d5e6808b29b8525a9a260591161b697852425c9"
+    },
+    "budget546phases": {
+      "path": "docs/research/narrow-audit-budget-repeat-20261211/execution-analysis.json",
+      "sha256": "eb4c988b8aeb09287832ee7f2f0b57bd638407f5c7afff6c4167c0f2584da72d"
+    },
+    "budget546publications": {
+      "path": "docs/research/narrow-audit-budget-repeat-20261211/finding-publications.json",
+      "sha256": "f16e4f6378b95306a9065c89bf625515ef799f82bb3a09cb246134e05a07d1e3"
+    },
+    "adoption546": {
+      "path": "docs/research/narrow-source-cycle-adoption-20261211.json",
+      "sha256": "a37518bb55f9595e94d10e4b651956ae24a00dd591f99533cdabc4765063152d"
+    },
+    "long547": {
+      "path": "docs/research/long-source-cycle-evaluation-20261211.md",
+      "sha256": "39b0b196ecbebc3df0a269415565685d2fe88c415a6d21b42f0a17a216d964ff"
+    },
+    "long547protocol": {
+      "path": "docs/research/long-source-cycle-20261211/protocol.json",
+      "sha256": "9d956c1cda2629fab16158e2ec253fc914363d896ed518785b0f0f4edb722816"
+    },
+    "long547qualification": {
+      "path": "docs/research/long-source-cycle-20261211/qualification.json",
+      "sha256": "c5fe6b11433dcfe740029aa9bbd1c8c0d80ccdddf09fdbddbf4d1dcc8611ad94"
+    },
+    "long547start": {
+      "path": "docs/research/long-source-cycle-20261211/execution-start.json",
+      "sha256": "482513df8ace44c390e25e9d443af97eff19032cfeac54634f151ebeae0bf108"
+    },
+    "long547early": {
+      "path": "docs/research/long-source-cycle-20261211/early-failures.json",
+      "sha256": "243691a98d561d4c0f211c3a00a5e672ee045d4db0ccaf6e21c7aa01f87f1b9a"
+    },
+    "long547outcome": {
+      "path": "docs/research/long-source-cycle-20261211/instrumentation-outcome.json",
+      "sha256": "0260e9ba075d50a9252570f3c4e79974d812490a67ec9c0535ced2fef48dbed4"
+    },
+    "trace547report": {
+      "path": "docs/research/long-source-cycle-budget32k-evaluation-20261211.md",
+      "sha256": "91741838263587eb4318aae027fd6ba9dcc424dd176f7bfcd7567b35c09a2735"
+    },
+    "trace547ready": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/receiver-readiness.json",
+      "sha256": "bb62e7a03ad40b16f7bbfff1cbc3402811c02a1f12eb0a92a4e99c17208be823"
+    },
+    "trace547protocol": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/qualification-protocol.json",
+      "sha256": "4954408c8ff03a9231e1fb35d0a434c4937e61ef81aea0e17bda37c515357ced"
+    },
+    "long547r2report": {
+      "path": "docs/research/long-source-cycle-budget32k-evaluation-20261211.md",
+      "sha256": "91741838263587eb4318aae027fd6ba9dcc424dd176f7bfcd7567b35c09a2735"
+    },
+    "long547r2protocol": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/protocol.json",
+      "sha256": "9e67f2381819ef2bd2ee90df0bc41636e97f6f8d3dec9b3b22036a3b46a8b1f5"
+    },
+    "long547r2start": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/execution-start.json",
+      "sha256": "b27152b02b11929ec4d3977c90281c6756b33cd990718a15af1c727ec4eae8ee"
+    },
+    "long547r2interim": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/interim-comparison.json",
+      "sha256": "a5c9298168f2c88b8559bae05abe671ad121acda0e99fc639b18f6931d259496"
+    },
+    "long547r2next": {
+      "path": "docs/research/long-source-cycle-budget32k-restart-20261211/continuation-proposal.json",
+      "sha256": "afff1df954dc09367defd0ca7de54cc1dc13eda6763a9b204c9454ed9a11279a"
+    },
+    "observer547repair": {
+      "path": "docs/research/long-source-observer-repair-20261211.md",
+      "sha256": "375f4fcb7c15a3a1e19d53b295e0f174872038e2cadfd10f7e4c37d8fe17a0ea"
+    },
+    "long547c6report": {
+      "path": "docs/research/long-source-cycle-continuation6-20261211.md",
+      "sha256": "713fba689a8dcc46ef9dcbea83dd8d6fc12adc5da63273478c3da733f09a059e"
+    },
+    "long547c6protocol": {
+      "path": "docs/research/long-source-cycle-continuation6-20261211/protocol.json",
+      "sha256": "db9f326b3e94198dc9db7da8e126abf17c4168c8b3bc7e34b0a262e135bf03a1"
+    },
+    "long547c6start": {
+      "path": "docs/research/long-source-cycle-continuation6-20261211/execution-start.json",
+      "sha256": "ae8b6e2f25d4ca8f72e90566f3a385cd51a3db9bc6da787b3bae17e64d92358b"
+    },
+    "long547c6interim": {
+      "path": "docs/research/long-source-cycle-continuation6-20261211/interim-2137.json",
+      "sha256": "2d191c137193c8c4af8296d585b202878a7b534481de7fef30fdb82be02dad08"
+    },
+    "summary547repair": {
+      "path": "docs/research/compaction-summary-repair-20261211.md",
+      "sha256": "00cc20280f1015951f7eda635494be2004ed0d9bbeceeb8253f53e3ad603ea44"
+    },
+    "summary547proposal": {
+      "path": "docs/proposals/0065-bounded-compaction-summary-repair.md",
+      "sha256": "5968e282ac8aac18170a7342bb5d9f4adf01b822d279ac1e8e17bce7b78365d0"
+    },
+    "long547c6final": {
+      "path": "docs/research/long-source-cycle-continuation6-20261211/final-accounting.json",
+      "sha256": "1cdaf4fdb771dd316850d9e2367d28204f6faa3be54e936d8c86a0defbeaee69"
+    },
+    "summary547repeat": {
+      "path": "docs/research/long-source-summary24-repair-repeat-20261212.md",
+      "sha256": "57d0480fa114449eeae73174e7a37b3a5e2389c733c86831c4ab9c3c41b185c0"
+    },
+    "summary547deploy": {
+      "path": "docs/research/long-source-summary24-repair-20261212/deployment.json",
+      "sha256": "954ce9f50a5bf09fd23b6ae63a4a76e182d6478b8d2555251f89bfda6392eb96"
+    },
+    "summary547qual": {
+      "path": "docs/research/long-source-summary24-repair-20261212/qualification-protocol.json",
+      "sha256": "6338631e15077b5874edf323cc4c05dd8aa18372e86427c30b53ec8c18644aaa"
+    },
+    "summary547qpassed": {
+      "path": "docs/research/long-source-summary24-repair-20261212/qualification.json",
+      "sha256": "98a4cd442525b79e6193bed57edeed5ed3f0ba42f8ac0e745617a324051283ca"
+    },
+    "summary547protocol": {
+      "path": "docs/research/long-source-summary24-repair-20261212/protocol.json",
+      "sha256": "e435f840071c6233b76a0311ae984bfffc9fca07bd80f7bc9ef701e9110526ec"
+    },
+    "summary547start": {
+      "path": "docs/research/long-source-summary24-repair-20261212/execution-start.json",
+      "sha256": "8f5612eaa72ac30585333e009e2584bf6cd3a0f46a60b930faa3d242ba3493a4"
+    },
+    "summary547incident": {
+      "path": "docs/research/long-source-summary24-repair-20261212/incident-interim.json",
+      "sha256": "8477d960590870e41982cddcf7c99daec98b6d54acbcc19e3a69c8a7b290c6a7"
+    },
+    "summary547continuation": {
+      "path": "docs/research/long-source-summary24-repair-20261212/continuation-repair.json",
+      "sha256": "cc682b9e40268d1959969c101b58c9f29d01cfe2bb0de6f4b68b2ae920b964ca"
+    },
+    "summary547final": {
+      "path": "docs/research/long-source-summary24-repair-20261212/final-accounting.json",
+      "sha256": "85079e90cf46a80f731efce358e6aca04d82a02aaf7ebebe4387d6833ec70133"
+    },
+    "json547report": {
+      "path": "docs/research/proposal-json-repair-20261212.md",
+      "sha256": "9cb1dc031c2c77fd3e007b2154d26e77270bf21461d9a8863dc51593826d3f11"
+    },
+    "json547protocol": {
+      "path": "docs/research/proposal-json-repair-20261212/protocol.json",
+      "sha256": "f768214b1c25a00a89c64d0dd2fbfffd0dbfb12a5a3f767193c8597693e5c839"
+    },
+    "json547qualification": {
+      "path": "docs/research/proposal-json-repair-20261212/qualification.json",
+      "sha256": "0c1c66bef7140c345a7b7275d05d088cd05bbf750551ef238f956eea083ed94a"
+    },
+    "json547authorization": {
+      "path": "docs/research/proposal-json-repair-20261212/authorization-repair.json",
+      "sha256": "9a5635a127e649c98eb5b3240a349e0b8d7cde813b047616fc557932b5cc1515"
+    },
+    "cyclefrontier5report": {
+      "path": "docs/research/research-cycle-frontier-five-20261212.md",
+      "sha256": "10ac1138fbf57a09201f176ebce0a1d3ac2c9cca85056c582d42ebdefa6f2ae3"
+    },
+    "cyclefrontier5findings": {
+      "path": "docs/research/cycle-frontier-five-20261212/findings.json",
+      "sha256": "afbb96000e528e338bd7e9dc5508b95e407d0b0397ff63e5619273945e16b10b"
+    },
+    "cyclefrontier5live": {
+      "path": "docs/research/cycle-frontier-five-20261212/live-summary.json",
+      "sha256": "658e9ec5a5d3c30fc5a36ba72407f10caff3c35ce9ed07257c1d353d09f56edd"
+    },
+    "cyclefrontier5native": {
+      "path": "docs/research/cycle-frontier-five-20261212/native-report.json",
+      "sha256": "f376f6a56dd2e2cdae700ece7073f1115b5c5ed59132ab55055b3367a46425e0"
+    },
+    "cyclefrontier5checks": {
+      "path": "docs/research/cycle-frontier-five-20261212/synthetic-verification.json",
+      "sha256": "9c507f635c0ba5138006c5d0ebbfab3eb8dd89c46a5cc98f8563c4d501f08d26"
+    },
+    "accounting551": {
+      "path": "docs/research/trace-accounting-20261212/README.md",
+      "sha256": "ea1d0140f212816a2e9e1d3c27734af4117bbe39c82408428de43240fc19cfc0"
+    },
+    "tables551": {
+      "path": "docs/research/trace-accounting-20261212/results.md",
+      "sha256": "de323fe15ee4e423bddea152910aae46ced0bbefd3badca24166af6f7c75e4b0"
+    },
+    "ledger551": {
+      "path": "docs/research/trace-accounting-20261212/runs.csv",
+      "sha256": "6ef337591fa9d3dd89c2d0b0d5749c2360af1d36eef221dc3bd06b882a7cffa9"
+    },
+    "snapshot551": {
+      "path": "docs/research/trace-accounting-20261212/snapshot.json",
+      "sha256": "60c1422503ffcebb224db0436d9955cdfe0f9940d8cb9013fa5e6e9e82534c18"
+    },
+    "op566report": {
+      "path": "docs/research/operation-publication-20261213.md",
+      "sha256": "aed52e2f8c124a930fd518556b28fe51338ccc473dc6a4b0ff002a763141309c"
+    },
+    "op566data": {
+      "path": "docs/research/operation-publication-20261213/results.json",
+      "sha256": "2dfe9e81f4fd2b4850ffd8fef43bf20385845cf0d9eadc020c2187b4f88a0d81"
+    },
+    "server553": {
+      "path": "docs/research/server-operations-20261213/README.md",
+      "sha256": "2b3d321c654a3ce7a2cadedd7e61910f777a6506beeb9945172226c8f86060de"
+    },
+    "method553": {
+      "path": "docs/research/server-operations-20261213/method.md",
+      "sha256": "c1882cb03881e7c8827a2c86a52bfd71e1c30baa896134ff9f5909e83e34683d"
+    },
+    "runs553": {
+      "path": "docs/research/server-operations-20261213/evidence.json",
+      "sha256": "a0b7d89bb59a46c68c8871bcd674055b5462904841df2a794a7566e4696b600b"
+    },
+    "review553": {
+      "path": "docs/research/server-operations-20261213/quality.md",
+      "sha256": "8df26330e07062507fbf06d9d302e5be53d439c04224f8c18aac4edea69cb96a"
+    },
+    "facts553": {
+      "path": "docs/research/server-operations-20261213/quality.json",
+      "sha256": "f6013425c70fec81a8245e831a8961f666354eb8fadfb55869a55dc011113e02"
+    },
+    "ocis563": {
+      "path": "docs/research/ocis-documentation-20261213/README.md",
+      "sha256": "9480cec3def8c993ec5ef3c5f8ed79843f5de45ef288456e2d9d5adde735e4c6"
+    },
+    "ocism563": {
+      "path": "docs/research/ocis-documentation-20261213/method.md",
+      "sha256": "68e28a69309e0f9bbcbc2ff84abba45a5e36ba465498f5f7086cea1c8bab4298"
+    },
+    "ocisj563": {
+      "path": "docs/research/ocis-documentation-20261213/evidence.json",
+      "sha256": "92334ae4ac2f6435709c368b615d10cffbd855143f9742f61e27feb2a460ecaf"
+    },
+    "cycleProgram": {
+      "path": "docs/research/research-cycle-program.md",
+      "sha256": "e38b13cd521e3bcf23ba6850dad0a3f77e8b9599431c0561c285d1c1d61fee0a"
+    },
+    "cycleSummary": {
+      "path": "docs/research/evals-map/evidence/research-cycles-20261213.json",
+      "sha256": "2b09c302be3e987dbc2d5fe5431f197b6133ffbcb28c98c0fc2ab1436f420f32"
+    },
+    "readingCycles": {
+      "path": "docs/research/research-cycle-reading-20261213.md",
+      "sha256": "d48ba074b330fe44420d651c31f37ef9d3ee01de975a041a13e261006af35503"
+    },
+    "readingNumbers": {
+      "path": "docs/research/evals-map/evidence/research-cycles-l02.json",
+      "sha256": "5ac8c03bc7104192f175ed00596afeb3c8f1b9ee5a76a15679f80a13fffc96c6"
+    },
+    "reuseCycles": {
+      "path": "docs/research/research-cycle-reuse-20261213.md",
+      "sha256": "0814c43b6df39941208c93a71a0a459e7d6463b688e2d2850be2df3ddb4d5a0a"
+    },
+    "reuseNumbers": {
+      "path": "docs/research/evals-map/evidence/research-cycles-l03.json",
+      "sha256": "a7ae23c2c90a4cc9861059a818b0e6b9955398323cdc6639e5abd6bd27e66a3a"
+    },
+    "fragmentCycles": {
+      "path": "docs/research/research-cycle-fragments-20261213.md",
+      "sha256": "425e9559bf6b8b05a90aacebbf85eff7d040b83d4a900f911ec8a9ee00ae70ba"
+    },
+    "fragmentNumbers": {
+      "path": "docs/research/evals-map/evidence/research-cycles-l04.json",
+      "sha256": "fdbacba3950f93bf71d710d8ded28ecdc20afbd95405fb29b40654bae605709e"
+    },
+    "proseCodeCycles": {
+      "path": "docs/research/research-cycle-prose-code-20261213.md",
+      "sha256": "8b34a0b8747967cd64a85e4481bf6e809ca61bd632eeb5f936d430157dea36e0"
+    },
+    "proseCodeNumbers": {
+      "path": "docs/research/evals-map/evidence/research-cycles-l05.json",
+      "sha256": "e1cf1fe99d38847e62db0b22a6ac8e9cf236d88e90c821c5d10576cea3acb3cd"
+    }
+  },
+  "inputs": {
+    "data.json": "2802247e33b28ace391dc36979aaf5910acb955f2f5fd38c5a68c3349391281e",
+    "template.html": "96f57fa7f3f317fe06f20ba290cc7355dc71e055b89a9e6f337781dfa8c2d623"
+  },
+  "htmlSHA256": "155f636f018f15ce39458ef0033be4ab8d8a4325766b418a534d501eb209a212"
+}

@@ -8,6 +8,8 @@ import { applicationRoutes } from "./app/router";
 import { initializeTheme } from "./app/theme";
 import { loadRuntimeConfig } from "./config/runtime-config";
 import "./app/theme.css";
+import "./ui/analytics.css";
+import "./ui/analytics-detail.css";
 import "./styles.css";
 import "./app/ui-primitives.css";
 import "./ui/ui.css";

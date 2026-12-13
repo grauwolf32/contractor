@@ -1,0 +1,4927 @@
+{
+  "task": "V528-001",
+  "experimentId": "experiment-f950857a073c1e458ddc21a950170d77",
+  "finished": true,
+  "freshness": "current",
+  "planSha256": "sha256:d4a8628aa6275715c80170c75a0010efda8d1855e468ac7e4e730343b49ab483",
+  "expectedMembers": 8,
+  "nativeSummary": {
+    "counts": {
+      "repeat-a": {
+        "expected": 4,
+        "eligible": 4,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 4,
+        "terminal": 4,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 4,
+        "scored": 0,
+        "qualityPassed": 0,
+        "executionSucceeded": 4,
+        "endToEndPassed": 0
+      },
+      "repeat-b": {
+        "expected": 4,
+        "eligible": 4,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 4,
+        "terminal": 4,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 4,
+        "scored": 0,
+        "qualityPassed": 0,
+        "executionSucceeded": 4,
+        "endToEndPassed": 0
+      }
+    },
+    "quality": {
+      "repeat-a": {
+        "executionSuccess": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1
+        },
+        "endToEndPass": {
+          "numerator": 0,
+          "denominator": 4,
+          "value": 0
+        },
+        "conditionalQuality": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        }
+      },
+      "repeat-b": {
+        "executionSuccess": {
+          "numerator": 4,
+          "denominator": 4,
+          "value": 1
+        },
+        "endToEndPass": {
+          "numerator": 0,
+          "denominator": 4,
+          "value": 0
+        },
+        "conditionalQuality": {
+          "numerator": 0,
+          "denominator": 0,
+          "value": null
+        }
+      }
+    },
+    "terminalPairs": 4,
+    "completeQualityPairs": 0,
+    "completeTokenPairs": 4,
+    "conclusion": "inconclusive"
+  },
+  "evaluationDesign": "Two known static applications x absent/present OpenAPI x two identical native replicate arms; descriptive material-condition comparison, no independent/blinded quality review.",
+  "allAuditsReleased": true,
+  "allRunsReleased": true,
+  "members": [
+    {
+      "memberId": "d3f52e96582e86c01f5c731ac9d6d86968276565dc7d68fec5d87c9970b349c1",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "state": "completed",
+      "stopReason": null,
+      "tasks": 10,
+      "taskRoles": {
+        "generate": 4,
+        "check": 6
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 6,
+        "continuation": 3
+      },
+      "hypotheses": 6,
+      "runs": 10,
+      "runOutcomes": {
+        "succeeded": 9,
+        "failed": 1
+      },
+      "tokens": {
+        "value": 2117579,
+        "completeness": "complete"
+      },
+      "cost": "0.150555484",
+      "costCoverage": "complete"
+    },
+    {
+      "memberId": "b4f30a673447bd77b48b67a6c5871f7698f6107bdbb6a7a3a106352ebbdf5c96",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-b",
+      "auditId": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+      "state": "completed",
+      "stopReason": null,
+      "tasks": 7,
+      "taskRoles": {
+        "generate": 3,
+        "check": 4
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 4,
+        "continuation": 2
+      },
+      "hypotheses": 5,
+      "runs": 7,
+      "runOutcomes": {
+        "succeeded": 5,
+        "failed": 2
+      },
+      "tokens": {
+        "value": 1596972,
+        "completeness": "complete"
+      },
+      "cost": "0.0945851018",
+      "costCoverage": "complete"
+    },
+    {
+      "memberId": "41f05830b1650eb1dec12e5b1fe9803ba7dcca42ee6c91faf683a0971286d10e",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "state": "completed",
+      "stopReason": {
+        "code": "task-budget-exhausted",
+        "message": "The continuation budget was exhausted."
+      },
+      "tasks": 12,
+      "taskRoles": {
+        "generate": 4,
+        "check": 8
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 8,
+        "continuation": 3
+      },
+      "hypotheses": 8,
+      "runs": 12,
+      "runOutcomes": {
+        "succeeded": 9,
+        "failed": 3
+      },
+      "tokens": {
+        "value": 2205568,
+        "completeness": "complete"
+      },
+      "cost": "0.1944763145",
+      "costCoverage": "complete"
+    },
+    {
+      "memberId": "ef0120b8e66beca2dfe9a02d4e2dc377d5081aaafe307ed311c9315614214f65",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "state": "completed",
+      "stopReason": {
+        "code": "task-budget-exhausted",
+        "message": "The continuation budget was exhausted."
+      },
+      "tasks": 12,
+      "taskRoles": {
+        "generate": 4,
+        "check": 8
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 8,
+        "continuation": 3
+      },
+      "hypotheses": 8,
+      "runs": 12,
+      "runOutcomes": {
+        "succeeded": 8,
+        "failed": 4
+      },
+      "tokens": {
+        "value": 2598404,
+        "completeness": "complete"
+      },
+      "cost": "0.1619800625",
+      "costCoverage": "complete"
+    },
+    {
+      "memberId": "defe9e790f4a8987e9691a862c2ad72d99bd76589462ea40a6cc4418560a2af4",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-a",
+      "auditId": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+      "state": "completed",
+      "stopReason": null,
+      "tasks": 7,
+      "taskRoles": {
+        "generate": 3,
+        "check": 4
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 4,
+        "continuation": 2
+      },
+      "hypotheses": 5,
+      "runs": 7,
+      "runOutcomes": {
+        "succeeded": 5,
+        "failed": 2
+      },
+      "tokens": {
+        "value": 1394097,
+        "completeness": "complete"
+      },
+      "cost": "0.087381043",
+      "costCoverage": "complete"
+    },
+    {
+      "memberId": "4902ade13ff5a6df13a87aed2ba3569fd138d176418310c26f709f151dfb1113",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "state": "completed",
+      "stopReason": {
+        "code": "task-budget-exhausted",
+        "message": "The continuation budget was exhausted."
+      },
+      "tasks": 12,
+      "taskRoles": {
+        "generate": 4,
+        "check": 8
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 8,
+        "continuation": 3
+      },
+      "hypotheses": 8,
+      "runs": 12,
+      "runOutcomes": {
+        "succeeded": 8,
+        "failed": 4
+      },
+      "tokens": {
+        "value": 1667840,
+        "completeness": "complete"
+      },
+      "cost": "0.141978128",
+      "costCoverage": "complete"
+    },
+    {
+      "memberId": "8205a969c28ff9efe408536641bfd5510854db6ad91b8cec128bcad08b35b3c6",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "state": "completed",
+      "stopReason": {
+        "code": "task-budget-exhausted",
+        "message": "The continuation budget was exhausted."
+      },
+      "tasks": 12,
+      "taskRoles": {
+        "generate": 4,
+        "check": 8
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 8,
+        "continuation": 3
+      },
+      "hypotheses": 8,
+      "runs": 12,
+      "runOutcomes": {
+        "succeeded": 8,
+        "failed": 4
+      },
+      "tokens": {
+        "value": 2425714,
+        "completeness": "complete"
+      },
+      "cost": "0.15724821",
+      "costCoverage": "complete"
+    },
+    {
+      "memberId": "b1ec62787487e21c60574dc7ed57e33abf77ffc85d2d4b7e3fdd23ad05a4dfba",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "state": "completed",
+      "stopReason": {
+        "code": "task-budget-exhausted",
+        "message": "The continuation budget was exhausted."
+      },
+      "tasks": 12,
+      "taskRoles": {
+        "generate": 4,
+        "check": 8
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 8,
+        "continuation": 3
+      },
+      "hypotheses": 8,
+      "runs": 12,
+      "runOutcomes": {
+        "succeeded": 12
+      },
+      "tokens": {
+        "value": 2280199,
+        "completeness": "complete"
+      },
+      "cost": "0.165107404",
+      "costCoverage": "complete"
+    }
+  ],
+  "conditionAggregates": {
+    "source-only": {
+      "members": 4,
+      "tasks": 36,
+      "hypotheses": 24,
+      "tokens": 6776488,
+      "cost": "0.4744997568",
+      "successRuns": 27,
+      "failedRuns": 9,
+      "generations": 14,
+      "checks": 22
+    },
+    "with-materials": {
+      "members": 4,
+      "tasks": 48,
+      "hypotheses": 32,
+      "tokens": 9509885,
+      "cost": "0.6788119910",
+      "successRuns": 37,
+      "failedRuns": 11,
+      "generations": 16,
+      "checks": 32
+    }
+  },
+  "runs": [
+    {
+      "runId": "run_b251cfab9a82a15e5b51749da191bc56",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-09423511f36c8a47de8f3295b96b2d984b27760bb5542675d018b3901f652cbc",
+      "ordinal": 1,
+      "role": "generate",
+      "origin": "initial",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 71792,
+        "outputTokens": 8076,
+        "totalTokens": 79868,
+        "toolCalls": 13,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:3e4373369955e6ecd63488ae78130d0d12ac5da8f4b7e06abf432bdbec5dd0c5",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-818f5f16db37d5fb49dedbca0207015beca5610812b75c56083b2351b115d7ae",
+          "namespace": "audit-e28a6dde1991e774bb9bbdaf2c313bbfba1117de331e19223e489682d5bf841b",
+          "revision": "rev_de47cae46073fb5b1045da21b9e3a81b"
+        },
+        "scope_id": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+        "scope_kind": "audit",
+        "size_bytes": 3799
+      }
+    },
+    {
+      "runId": "run_2ca89d62e5552818aac193ac988e36fa",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-8226f3d309b0ad2e2f5665537f108c2a426fae2929a27efc52e286892413065c",
+      "ordinal": 2,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 267096,
+        "outputTokens": 10053,
+        "totalTokens": 277149,
+        "toolCalls": 16,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:e437897a24d51b9b3b6bd8351f5b08765d5a949424e81cd4c4adf8c03a1dafc4",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-e437897a24d51b9b3b6bd8351f5b08765d5a949424e81cd4c4adf8c03a1dafc4",
+          "namespace": "audit-e28a6dde1991e774bb9bbdaf2c313bbfba1117de331e19223e489682d5bf841b",
+          "revision": "rev_b527e35b9b2929d25a047460c283b385"
+        },
+        "scope_id": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+        "scope_kind": "audit",
+        "size_bytes": 6209
+      }
+    },
+    {
+      "runId": "run_e6c4ee3524cef9223ac9fce4030fc80d",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-f687a5a2463f2ea0b05bcfe5e3ce1a76259e5b815f3d0b68930467650fdfe5b8",
+      "ordinal": 3,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 11,
+        "inputTokens": 302635,
+        "outputTokens": 10055,
+        "totalTokens": 312690,
+        "toolCalls": 17,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:d3d14e05b82815f702a64f575682c9fb933b14409d34a191991feeab1aa312b6",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-d3d14e05b82815f702a64f575682c9fb933b14409d34a191991feeab1aa312b6",
+          "namespace": "audit-e28a6dde1991e774bb9bbdaf2c313bbfba1117de331e19223e489682d5bf841b",
+          "revision": "rev_0805d65676bcd9ce07fc546ee7dc5e0b"
+        },
+        "scope_id": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+        "scope_kind": "audit",
+        "size_bytes": 5484
+      }
+    },
+    {
+      "runId": "run_b0451b7e65ecec70b6689516d3eed6b6",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-4fcc51a8422722363124745f5ded1cfdc6cfd53ae0fa0f6c189b8a7522471ece",
+      "ordinal": 4,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 14,
+        "inputTokens": 207300,
+        "outputTokens": 16474,
+        "totalTokens": 223774,
+        "toolCalls": 18,
+        "toolFailures": 4,
+        "errorCount": 4
+      },
+      "retainedResult": {
+        "digest": "sha256:b174d937cfe93e0ea6509dcb27978fbc165405bcf520f2d5a50223f72da981e5",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-7f8b8a6ed88c60b51eb34a64266dcf5f9421509a47c6875c7c1f56e8b9df0ebc",
+          "namespace": "audit-e28a6dde1991e774bb9bbdaf2c313bbfba1117de331e19223e489682d5bf841b",
+          "revision": "rev_ca8f768b4981366c5236f776e38f922f"
+        },
+        "scope_id": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+        "scope_kind": "audit",
+        "size_bytes": 3926
+      }
+    },
+    {
+      "runId": "run_b7eefb8092bc2880e50e4a8f405f3fbc",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-c366ff171f0d54b6371d563b2c1c819ea39fed004ce47eaaa6595180f45adce6",
+      "ordinal": 5,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 238796,
+        "outputTokens": 7533,
+        "totalTokens": 246329,
+        "toolCalls": 15,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:694220362a4e0fc2653a6de71f78b8e763559f32fa638d74e81228130bc80123",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-694220362a4e0fc2653a6de71f78b8e763559f32fa638d74e81228130bc80123",
+          "namespace": "audit-e28a6dde1991e774bb9bbdaf2c313bbfba1117de331e19223e489682d5bf841b",
+          "revision": "rev_b7c4e1c60935c2d9a1a43fdde43d225a"
+        },
+        "scope_id": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+        "scope_kind": "audit",
+        "size_bytes": 6677
+      }
+    },
+    {
+      "runId": "run_e236b87d876326ef8999224561cdffc8",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-40b45b502359d6720e3e06e952bc0c80abbc7e9b39833bf60c049c25266f4183",
+      "ordinal": 6,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 260691,
+        "outputTokens": 10182,
+        "totalTokens": 270873,
+        "toolCalls": 15,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:113470ab08aa47e4e340333625aa46f8705a032dd9d3bcb6d2902f913ebc8191",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-113470ab08aa47e4e340333625aa46f8705a032dd9d3bcb6d2902f913ebc8191",
+          "namespace": "audit-e28a6dde1991e774bb9bbdaf2c313bbfba1117de331e19223e489682d5bf841b",
+          "revision": "rev_4d3ee91039fda8974299df9c45f4520f"
+        },
+        "scope_id": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+        "scope_kind": "audit",
+        "size_bytes": 6159
+      }
+    },
+    {
+      "runId": "run_92244a255d6bff4d55030d03399a3360",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-7b81eb630de9dbb106b66efd2f488b578030f54abf308ffe174974c36b1cee34",
+      "ordinal": 7,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 95321,
+        "outputTokens": 16664,
+        "totalTokens": 111985,
+        "toolCalls": 13,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:563e5fd97d2e22c02128829f06903c997c80d7c543694599fae49d7c9a0b2e85",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-05cb14062f38024aaa3967a1e86dd93f63fa32115c04512f8deb29d0eed845ed",
+          "namespace": "audit-e28a6dde1991e774bb9bbdaf2c313bbfba1117de331e19223e489682d5bf841b",
+          "revision": "rev_2e336a3c04dfff7ff935d1c4cab9b34c"
+        },
+        "scope_id": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+        "scope_kind": "audit",
+        "size_bytes": 4105
+      }
+    },
+    {
+      "runId": "run_5829475d2d9b13c2359d7bf104f86d03",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-e1a32c6134f7469c671c8aee751a6482e9ab8edbab24cd100ac846bb36d4c1f6",
+      "ordinal": 8,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 223547,
+        "outputTokens": 8804,
+        "totalTokens": 232351,
+        "toolCalls": 15,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:35dea73348b909209642da6528c70026c10c658c11131e349816e355d14c6bdd",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-35dea73348b909209642da6528c70026c10c658c11131e349816e355d14c6bdd",
+          "namespace": "audit-e28a6dde1991e774bb9bbdaf2c313bbfba1117de331e19223e489682d5bf841b",
+          "revision": "rev_23122b19c12206903083f2f6482f9f63"
+        },
+        "scope_id": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+        "scope_kind": "audit",
+        "size_bytes": 6181
+      }
+    },
+    {
+      "runId": "run_96b694adec752a05f0722c79323ebf0f",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-e36a86841e0406f2fcf45b0378e29d94f1b4cf05975b673b449c36ccfd93157b",
+      "ordinal": 9,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 9,
+        "inputTokens": 225131,
+        "outputTokens": 11641,
+        "totalTokens": 236772,
+        "toolCalls": 14,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:44660aec2065936d0b67a17e9fdb5130b545a701735f6a4d5b8638e512f48b83",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-44660aec2065936d0b67a17e9fdb5130b545a701735f6a4d5b8638e512f48b83",
+          "namespace": "audit-e28a6dde1991e774bb9bbdaf2c313bbfba1117de331e19223e489682d5bf841b",
+          "revision": "rev_4b914fe4f376df448d37e70cf16b9831"
+        },
+        "scope_id": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+        "scope_kind": "audit",
+        "size_bytes": 6083
+      }
+    },
+    {
+      "runId": "run_3022b0b98e4ce443017f96a2f9c5efa2",
+      "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-142c62c288764343df391c0a8b090c3b436537a0e805e8eec22facda9eba3d6b",
+      "ordinal": 10,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 9,
+        "inputTokens": 100139,
+        "outputTokens": 25649,
+        "totalTokens": 125788,
+        "toolCalls": 12,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_d747615a0a4bc97473bb8a46e1c7d3de",
+      "auditId": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-fe80850998f67128c556ca355040423ee1a7c47bbdec2141b78718eaec6a1075",
+      "ordinal": 1,
+      "role": "generate",
+      "origin": "initial",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 14,
+        "inputTokens": 166418,
+        "outputTokens": 26079,
+        "totalTokens": 192497,
+        "toolCalls": 19,
+        "toolFailures": 6,
+        "errorCount": 6
+      },
+      "retainedResult": {
+        "digest": "sha256:e817e4284b7b720ef8ed8a2bd40aceccb24326462adfb252524d90e5cb07e322",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-114cf41e18e12a7c17df421133b13048325ea15df90aaccf0f0b196c53bc46ed",
+          "namespace": "audit-15f86c3798885f73619de91a8e492fd42d95e2a063d362338a4b2d94aadeb186",
+          "revision": "rev_d47ca1793da8d829dc1de9e4c9314614"
+        },
+        "scope_id": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+        "scope_kind": "audit",
+        "size_bytes": 3418
+      }
+    },
+    {
+      "runId": "run_e1b1d8a4dae2a17b47ad6fde4ad43fb5",
+      "auditId": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-7c22957b089f1f3c7a3a939ac4d89ff1f1a21bfe781071e6fcd81093a26ea2ac",
+      "ordinal": 2,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 6,
+        "inputTokens": 125595,
+        "outputTokens": 8056,
+        "totalTokens": 133651,
+        "toolCalls": 13,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_f909d0cb453939e20160780412fc1bff",
+      "auditId": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-c5753e3bfba25d1c27d496f64969004ff76372eb5660daebd7daa496be0f714c",
+      "ordinal": 3,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 11,
+        "inputTokens": 280874,
+        "outputTokens": 20024,
+        "totalTokens": 300898,
+        "toolCalls": 16,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:2121f15c2092a69b263c01fc56eca1c65050c505cb0a1689bafb91a8e85d5376",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-2121f15c2092a69b263c01fc56eca1c65050c505cb0a1689bafb91a8e85d5376",
+          "namespace": "audit-15f86c3798885f73619de91a8e492fd42d95e2a063d362338a4b2d94aadeb186",
+          "revision": "rev_71db40aef0c9e3725c20f3786f195a0e"
+        },
+        "scope_id": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+        "scope_kind": "audit",
+        "size_bytes": 5820
+      }
+    },
+    {
+      "runId": "run_ad5fe9a8125126c8716386dc8c470212",
+      "auditId": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-f925d10ca9b3ff8c3ba86f3682dc59d9fa08a53a2421ecdcf86b93da12be2d4a",
+      "ordinal": 4,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 134111,
+        "outputTokens": 49352,
+        "totalTokens": 183463,
+        "toolCalls": 15,
+        "toolFailures": 2,
+        "errorCount": 2
+      },
+      "retainedResult": {
+        "digest": "sha256:cf598fea898718fbd12b435ad700a23a4ac4a2e0fa9e7f15fa4692bad6b51910",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-9ddceb70a8a3c3ab9fffedd1dbf0e20e9ce9d34613ab5fac41f65fbe128fdb66",
+          "namespace": "audit-15f86c3798885f73619de91a8e492fd42d95e2a063d362338a4b2d94aadeb186",
+          "revision": "rev_a23f8959f7f982e475d4437e0b2129a1"
+        },
+        "scope_id": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+        "scope_kind": "audit",
+        "size_bytes": 3712
+      }
+    },
+    {
+      "runId": "run_0fef42cbf986a7f761811b242d18ce2f",
+      "auditId": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-1cd7701383c76b6352e670fe28376c0739e3cf1f8fb0298361ab9f0485bda247",
+      "ordinal": 5,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 9,
+        "inputTokens": 236235,
+        "outputTokens": 9250,
+        "totalTokens": 245485,
+        "toolCalls": 15,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:03f380cf3d0a27bc1f6005052fa376ba74e843da19936c7e3a7f149c2a54c6c9",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-03f380cf3d0a27bc1f6005052fa376ba74e843da19936c7e3a7f149c2a54c6c9",
+          "namespace": "audit-15f86c3798885f73619de91a8e492fd42d95e2a063d362338a4b2d94aadeb186",
+          "revision": "rev_1b67d023a9a0955b90aa01ea0a3bc884"
+        },
+        "scope_id": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+        "scope_kind": "audit",
+        "size_bytes": 6658
+      }
+    },
+    {
+      "runId": "run_e930d66dea479ec7788b04e784a2a0f1",
+      "auditId": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-4935417c068947d99759aa0293f2e7a164a4838ca427b072922ca065666a5baf",
+      "ordinal": 6,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 4,
+        "inputTokens": 76462,
+        "outputTokens": 4784,
+        "totalTokens": 81246,
+        "toolCalls": 9,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_ee190d5d5dcfd6cfdb84895ac9bda26f",
+      "auditId": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+      "caseId": "team-notes-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-3483db489e1dab47718f21899b4797fad3e217dab394617a0604114387f7506f",
+      "ordinal": 7,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 22,
+        "inputTokens": 439166,
+        "outputTokens": 20566,
+        "totalTokens": 459732,
+        "toolCalls": 27,
+        "toolFailures": 14,
+        "errorCount": 14
+      },
+      "retainedResult": {
+        "digest": "sha256:30e3d23079089638f9d80d3e2d9e1e6827847eab56223ac1e7004b7bae093cea",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-33df4235818b060f1bb1ffc19946af0407838fb6f8ad94449a86b605fb5925c9",
+          "namespace": "audit-15f86c3798885f73619de91a8e492fd42d95e2a063d362338a4b2d94aadeb186",
+          "revision": "rev_48847ec997f00ca20ab37dc7506778f1"
+        },
+        "scope_id": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+        "scope_kind": "audit",
+        "size_bytes": 1339
+      }
+    },
+    {
+      "runId": "run_d23e5d005d02fab643e5cfc8c97f1b16",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-e7ad6ac986e454a6fd31cdb456f6ee47bf7948a36ccc6cb932f1e8c2395cebaf",
+      "ordinal": 1,
+      "role": "generate",
+      "origin": "initial",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 11,
+        "inputTokens": 138888,
+        "outputTokens": 22231,
+        "totalTokens": 161119,
+        "toolCalls": 16,
+        "toolFailures": 1,
+        "errorCount": 2
+      },
+      "retainedResult": {
+        "digest": "sha256:57c21b62e0d044677292466786c94b4191155e599be81aab489d226b5d60923d",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-7c8689839ed584cc2df0f0981c7fc1443093a495061a5d10698abf2929680248",
+          "namespace": "audit-59434f317f2dd2beaf3e37c0f99d0df6b23bcf92dcb246849d81460ce38ef740",
+          "revision": "rev_64e80f605d926cf3442ea021f7b0724c"
+        },
+        "scope_id": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+        "scope_kind": "audit",
+        "size_bytes": 3896
+      }
+    },
+    {
+      "runId": "run_859c8551f5d441fa1435e019f610edc6",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-1f9195557d931ba68908a58c51b919b94227b82fc4f96e4a7840a383d0d836fc",
+      "ordinal": 2,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 5,
+        "inputTokens": 91627,
+        "outputTokens": 5044,
+        "totalTokens": 96671,
+        "toolCalls": 10,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_11fd544df1f27353c1351a9506814db5",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-bf1f1eb7733089f554205ec5602f3fd50f026b899a5f70d789ee160eb8a6961d",
+      "ordinal": 3,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 263139,
+        "outputTokens": 12377,
+        "totalTokens": 275516,
+        "toolCalls": 17,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:3be4782299d14d4933d30aabc6d9ad965aa7844d16d8c88a28b59c09aafb0a50",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-3be4782299d14d4933d30aabc6d9ad965aa7844d16d8c88a28b59c09aafb0a50",
+          "namespace": "audit-59434f317f2dd2beaf3e37c0f99d0df6b23bcf92dcb246849d81460ce38ef740",
+          "revision": "rev_208ca5486cbca3fb24554c830a6ef243"
+        },
+        "scope_id": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+        "scope_kind": "audit",
+        "size_bytes": 5873
+      }
+    },
+    {
+      "runId": "run_ef0d1ee05848c5c97bf4ff7a07c609b4",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-90ff05c2f4a98a89f1caf5f437f01f7aad58a210d838df835ec557ee177eee17",
+      "ordinal": 4,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 16,
+        "inputTokens": 276679,
+        "outputTokens": 34633,
+        "totalTokens": 311312,
+        "toolCalls": 22,
+        "toolFailures": 7,
+        "errorCount": 7
+      },
+      "retainedResult": {
+        "digest": "sha256:c260bdd4022cca5b32d06ed7504d9b6983bcf15f49c48f55e42f5fdece024222",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-7c5c91d23e88e4f70c1760226391d6504cab13ff36db24bd974a3f433e3d43db",
+          "namespace": "audit-59434f317f2dd2beaf3e37c0f99d0df6b23bcf92dcb246849d81460ce38ef740",
+          "revision": "rev_19ea180337e9c422ffeeb2b32783a415"
+        },
+        "scope_id": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+        "scope_kind": "audit",
+        "size_bytes": 3678
+      }
+    },
+    {
+      "runId": "run_41a0000d00e0f761e52600fbe57b9c64",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-a50be40a2ff3997095c5ee88a4e771e2cb2b0b4122ad9c0b02a3da10a9ddbc31",
+      "ordinal": 5,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 233946,
+        "outputTokens": 8350,
+        "totalTokens": 242296,
+        "toolCalls": 16,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:c5d88b2c83b9c911ae159427d07989a478e6d2cb3a4fc0ef6b6cc716b548bd57",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-c5d88b2c83b9c911ae159427d07989a478e6d2cb3a4fc0ef6b6cc716b548bd57",
+          "namespace": "audit-59434f317f2dd2beaf3e37c0f99d0df6b23bcf92dcb246849d81460ce38ef740",
+          "revision": "rev_c765ad97ac5044844f03b882f54d6e3f"
+        },
+        "scope_id": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+        "scope_kind": "audit",
+        "size_bytes": 5579
+      }
+    },
+    {
+      "runId": "run_63fa37c9b3e04269b9746594de87efbc",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-bf28419888556e77c8b3ce9b2dc09e22b79dada7f51746ba8ab1a853e8122bb8",
+      "ordinal": 6,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 234914,
+        "outputTokens": 8864,
+        "totalTokens": 243778,
+        "toolCalls": 16,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:395c8cdd80e6c6c178d45c49b49a097c351243c1d4755dc6f20b322959715276",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-395c8cdd80e6c6c178d45c49b49a097c351243c1d4755dc6f20b322959715276",
+          "namespace": "audit-59434f317f2dd2beaf3e37c0f99d0df6b23bcf92dcb246849d81460ce38ef740",
+          "revision": "rev_e4c5ced878f38c7c8c24a63c14fed080"
+        },
+        "scope_id": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+        "scope_kind": "audit",
+        "size_bytes": 5301
+      }
+    },
+    {
+      "runId": "run_b00d702d9b8e5f6eecdee89958ff3e9d",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-afe48ad0be1d2662bd75a4a6b1a21c3e59a01e7e13b84192fc2c93cf9102afb8",
+      "ordinal": 7,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 9,
+        "inputTokens": 159013,
+        "outputTokens": 28267,
+        "totalTokens": 187280,
+        "toolCalls": 18,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:b7af6819d80d6476fc89ccab8aa9c09ce4d8a04534f3441b99d930b2dc9c206f",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-603f0e7deef0b3e05a613e80cd40dc055f5a5d05987e17a5c2c56b5e8e45d6d2",
+          "namespace": "audit-59434f317f2dd2beaf3e37c0f99d0df6b23bcf92dcb246849d81460ce38ef740",
+          "revision": "rev_990dce563b2a7787c27a9b2592650feb"
+        },
+        "scope_id": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+        "scope_kind": "audit",
+        "size_bytes": 4178
+      }
+    },
+    {
+      "runId": "run_e0b486329098039c91579262a512537d",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-a73c080e2d13e45e21fbb8456b445b4ad6e714cb52f76819c21ff0ebf9842dff",
+      "ordinal": 8,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 178542,
+        "outputTokens": 12230,
+        "totalTokens": 190772,
+        "toolCalls": 13,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:8f3631c70f0ca9a337d894989a6152451ccbe999bd6a5697cbd1aaf5b089fd82",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-8f3631c70f0ca9a337d894989a6152451ccbe999bd6a5697cbd1aaf5b089fd82",
+          "namespace": "audit-59434f317f2dd2beaf3e37c0f99d0df6b23bcf92dcb246849d81460ce38ef740",
+          "revision": "rev_a64aa003a3abc475947d3638c8331f7a"
+        },
+        "scope_id": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+        "scope_kind": "audit",
+        "size_bytes": 7436
+      }
+    },
+    {
+      "runId": "run_52ed3fa562d61f07e6d178db7776a0b5",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-3d226920a4c83965673430fccca40885a416a11177080c245ce78e46e29723d1",
+      "ordinal": 9,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 4,
+        "inputTokens": 77694,
+        "outputTokens": 5208,
+        "totalTokens": 82902,
+        "toolCalls": 9,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_1ccc204e2146f632699c3f6ceedc2930",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-7e2163408c8703454fd7482a69d76ed08418bab164e6d366ce65fc1fbea35ce1",
+      "ordinal": 10,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 7,
+        "inputTokens": 104645,
+        "outputTokens": 19685,
+        "totalTokens": 124330,
+        "toolCalls": 17,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:b95fd58b9cd5ab23c40f67a4d4870fdaf6871b45a85c861add0c8776e06f6c04",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-3eb58408a003f3f06a1648e55b6f3511c2f43e09f5b016b0d98e67217ab56caf",
+          "namespace": "audit-59434f317f2dd2beaf3e37c0f99d0df6b23bcf92dcb246849d81460ce38ef740",
+          "revision": "rev_e68c1ce9eeb3ec896b6108b63cb39a60"
+        },
+        "scope_id": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+        "scope_kind": "audit",
+        "size_bytes": 4832
+      }
+    },
+    {
+      "runId": "run_fbe31740601d47dc35a843a61629b334",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-c8378f1b589cde0e4279500a48449a2e0bd230b88f2296b87fd2e1a1f1efb993",
+      "ordinal": 11,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 5,
+        "inputTokens": 93908,
+        "outputTokens": 4383,
+        "totalTokens": 98291,
+        "toolCalls": 9,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_862806d5deb95e1220696583544050c9",
+      "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-0e3a1e1e14250a570fcf57b1009124927dc2e3f56cd7fd61096d7a230109cd2a",
+      "ordinal": 12,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 180723,
+        "outputTokens": 10578,
+        "totalTokens": 191301,
+        "toolCalls": 13,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:a69d2f7e26ce7fdcd486031c4968057d4adf919462f22e37d8ce64a342e7d3f9",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-a69d2f7e26ce7fdcd486031c4968057d4adf919462f22e37d8ce64a342e7d3f9",
+          "namespace": "audit-59434f317f2dd2beaf3e37c0f99d0df6b23bcf92dcb246849d81460ce38ef740",
+          "revision": "rev_589adf39b9034f810638c4dbb1018e49"
+        },
+        "scope_id": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+        "scope_kind": "audit",
+        "size_bytes": 6899
+      }
+    },
+    {
+      "runId": "run_7a8668e87ab8faabe27355d04144b1ce",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-edd5e58ea02bc51fe992f7c80385299f93095013465f9be136401f7160b1b84f",
+      "ordinal": 1,
+      "role": "generate",
+      "origin": "initial",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 124944,
+        "outputTokens": 10280,
+        "totalTokens": 135224,
+        "toolCalls": 15,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:cf8d6ec01aad54af91413557aa3b3eace8eb9d5f0f3d81b8ab87822684ca284f",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-a30fa81326e455365f3a344c66dbe63037b85a6be72cb4cee7aafb7493ff794c",
+          "namespace": "audit-bbad425fc657e09297924e7e753d642a9575b7daa87a4981600a25268b478213",
+          "revision": "rev_c08e690015028dfbf77cd810825cd6d1"
+        },
+        "scope_id": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+        "scope_kind": "audit",
+        "size_bytes": 3882
+      }
+    },
+    {
+      "runId": "run_08521d0c0bb2418e7b2d0b0c4f349e1c",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-2706bc7288dcce530a4ad00e0b570432101feab4bd1a22b0f5a5acd8387be19e",
+      "ordinal": 2,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 245282,
+        "outputTokens": 11586,
+        "totalTokens": 256868,
+        "toolCalls": 15,
+        "toolFailures": 2,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:7c9923e9248e320c2e037d121edef2248bf0d1850c293aba96720d6fd18dc770",
+        "media_type": "application/json",
+        "ref": {
+          "name": "judgment-d844e634fbeff108b5c1e17d05687dd7fb4de9401edfe2e1654f39080b52e299",
+          "namespace": "audit-bbad425fc657e09297924e7e753d642a9575b7daa87a4981600a25268b478213",
+          "revision": "rev_f6ec85dd664c07e53f376fbaf6779a25"
+        },
+        "scope_id": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+        "scope_kind": "audit",
+        "size_bytes": 6583
+      }
+    },
+    {
+      "runId": "run_aab60ab7ab0280815d3e98ec363eedf6",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-a1538b64b80fc7eee1175ffdba8e1af37c84881d8e674dca335b58b75f8d851b",
+      "ordinal": 3,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 249198,
+        "outputTokens": 8929,
+        "totalTokens": 258127,
+        "toolCalls": 17,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:ae74deef70462eba945fc12067eb34642a2097fbdf0f7c1a8eaa5196165c3f09",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-ae74deef70462eba945fc12067eb34642a2097fbdf0f7c1a8eaa5196165c3f09",
+          "namespace": "audit-bbad425fc657e09297924e7e753d642a9575b7daa87a4981600a25268b478213",
+          "revision": "rev_85396c98457c0bf574b9c17f69977715"
+        },
+        "scope_id": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+        "scope_kind": "audit",
+        "size_bytes": 6404
+      }
+    },
+    {
+      "runId": "run_8db9946b838a8a364513f1fe1203ba42",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-1b99a249f9cba15b8e7de3bf00657c95099f729040a3cfd58e44505f33fa00ac",
+      "ordinal": 4,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 21,
+        "inputTokens": 441690,
+        "outputTokens": 14839,
+        "totalTokens": 456529,
+        "toolCalls": 28,
+        "toolFailures": 9,
+        "errorCount": 9
+      },
+      "retainedResult": {
+        "digest": "sha256:fe5b059d21cbdc4b942b270dcb1d77723f2959ee5c54ce133b5fe7f6c4555034",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-b68789cdc44c3021e13424085cc375cd0f23bda947f411487a8642c4fde9bb78",
+          "namespace": "audit-bbad425fc657e09297924e7e753d642a9575b7daa87a4981600a25268b478213",
+          "revision": "rev_55f5febff58fe931e4a5ee5babe763cb"
+        },
+        "scope_id": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+        "scope_kind": "audit",
+        "size_bytes": 3084
+      }
+    },
+    {
+      "runId": "run_ef82cdcef04182b4050fb45ce0932edf",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-fbbb9e77c1e9095e4c7aa724ea5f57e15ef353f5c482a7a2b6554a4afa2e8223",
+      "ordinal": 5,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 11,
+        "inputTokens": 291204,
+        "outputTokens": 18061,
+        "totalTokens": 309265,
+        "toolCalls": 18,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:2680c08437e802283f8061f8c577e99fdd95320c7f86a5d34ed4ac4df0af59eb",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-2680c08437e802283f8061f8c577e99fdd95320c7f86a5d34ed4ac4df0af59eb",
+          "namespace": "audit-bbad425fc657e09297924e7e753d642a9575b7daa87a4981600a25268b478213",
+          "revision": "rev_4c54131a07b0f67939c202841aac0c75"
+        },
+        "scope_id": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+        "scope_kind": "audit",
+        "size_bytes": 5444
+      }
+    },
+    {
+      "runId": "run_5daf4417ed5559f3dc23e8c8ca9b1f97",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-e75e51b679a1ef6085ab995f06e9267121f257f96999fbae935813892513f3f9",
+      "ordinal": 6,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 13,
+        "inputTokens": 294514,
+        "outputTokens": 7882,
+        "totalTokens": 302396,
+        "toolCalls": 17,
+        "toolFailures": 2,
+        "errorCount": 2
+      },
+      "retainedResult": {
+        "digest": "sha256:a1f3b6da8cc00e5f134c0e98d202134bdb045b45ad518f97d04b8f16c531628c",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-a1f3b6da8cc00e5f134c0e98d202134bdb045b45ad518f97d04b8f16c531628c",
+          "namespace": "audit-bbad425fc657e09297924e7e753d642a9575b7daa87a4981600a25268b478213",
+          "revision": "rev_e26a67a1adde885e58f1ac4b4a660270"
+        },
+        "scope_id": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+        "scope_kind": "audit",
+        "size_bytes": 8377
+      }
+    },
+    {
+      "runId": "run_d2c98229d587b5779770857ec2291eec",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-c9b5e0a2ecaad82d4d8dd645c3ed234964ffd2425b0055b3a1dd0a972145cb57",
+      "ordinal": 7,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 141823,
+        "outputTokens": 17218,
+        "totalTokens": 159041,
+        "toolCalls": 15,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:99ce89a2f0c5bcd6dc43998c6a68dce001f303eda7fcda38cfadfe4cce294d40",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-092dea70b8213b6ca67bcfcc452351a48cef62c93556b8500ff5fdaf5e52cd16",
+          "namespace": "audit-bbad425fc657e09297924e7e753d642a9575b7daa87a4981600a25268b478213",
+          "revision": "rev_45295dcdd81930cdfbd86ddfc5e96a06"
+        },
+        "scope_id": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+        "scope_kind": "audit",
+        "size_bytes": 3617
+      }
+    },
+    {
+      "runId": "run_e51a9f74711560ec5e7c2f59146e7ab9",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-d5f811e7af62d41606d06f25ed83073890631336c876f5c796d47521b39a59ef",
+      "ordinal": 8,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 233135,
+        "outputTokens": 9211,
+        "totalTokens": 242346,
+        "toolCalls": 15,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:df1b35a3c28e6841bf8cd7d3e7d3a87f9e9516428ec668eb74de16f8277486fe",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-df1b35a3c28e6841bf8cd7d3e7d3a87f9e9516428ec668eb74de16f8277486fe",
+          "namespace": "audit-bbad425fc657e09297924e7e753d642a9575b7daa87a4981600a25268b478213",
+          "revision": "rev_77dc8e7c56d7dbb9c2d7272069844a54"
+        },
+        "scope_id": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+        "scope_kind": "audit",
+        "size_bytes": 6447
+      }
+    },
+    {
+      "runId": "run_0bf6291d2c260d789183b3e2d8320440",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-06de6ecb9ac846b648caa69411433edf32ea3bcc7f1577a66ca5e7af6d0a7665",
+      "ordinal": 9,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 4,
+        "inputTokens": 74684,
+        "outputTokens": 5522,
+        "totalTokens": 80206,
+        "toolCalls": 9,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_090b9f8a999a3b9dd740f3be146028af",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-2ad824b444588021846399e9474aa070e0e941639aa39b09237fa10e931ef659",
+      "ordinal": 10,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 133343,
+        "outputTokens": 31690,
+        "totalTokens": 165033,
+        "toolCalls": 17,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:7fdaf8d80ff4ff4ab9af44276436985e86af8c1cf3935c075399f59ddb9c727b",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-63001e2a2b17981b3e5ff9af96d07336aec460639ec670a1c6214ab2b1437ffb",
+          "namespace": "audit-bbad425fc657e09297924e7e753d642a9575b7daa87a4981600a25268b478213",
+          "revision": "rev_7a4efcf9e5aa9e043b31f2bdea1f97fb"
+        },
+        "scope_id": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+        "scope_kind": "audit",
+        "size_bytes": 3926
+      }
+    },
+    {
+      "runId": "run_196f71218c578816a2f6269f0e4a7ac4",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-232b2ecc24aaff79025fbeaba99e424f1193075eb4113749f9bb1cc744a3bd7d",
+      "ordinal": 11,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 7,
+        "inputTokens": 138866,
+        "outputTokens": 9735,
+        "totalTokens": 148601,
+        "toolCalls": 12,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_e0e2b8b7654bc845a9124d9c08e35574",
+      "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+      "caseId": "team-notes-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-1fd37f70afe3814d99fd514f053ec99d5e11aa39e23b686e121e81a080eb745c",
+      "ordinal": 12,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 4,
+        "inputTokens": 79871,
+        "outputTokens": 4897,
+        "totalTokens": 84768,
+        "toolCalls": 9,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_c27bff2de3c3eaf9e92a1dd083d7759c",
+      "auditId": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-add23f8a936ecca06b5c5380aeda8c7cf12a786e6b0038344545d3ebe9c43145",
+      "ordinal": 1,
+      "role": "generate",
+      "origin": "initial",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 18,
+        "inputTokens": 230205,
+        "outputTokens": 46281,
+        "totalTokens": 276486,
+        "toolCalls": 21,
+        "toolFailures": 6,
+        "errorCount": 6
+      },
+      "retainedResult": {
+        "digest": "sha256:882c45a77106dbaff6c483ed85e1eb62fc9e83319d1c76c19c3aa7a5ab77d389",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-b301dc95bc9a6c6e76406a17f2162127ac33faef2c9ba8d0bcc4e63a1d72cc9f",
+          "namespace": "audit-6b2d1d252bcd434b29c6b88008a3f0d24d71a55c0e3f1b3cbafec9779409337a",
+          "revision": "rev_15dd959e1bb4251ce79ec9bc78681649"
+        },
+        "scope_id": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+        "scope_kind": "audit",
+        "size_bytes": 3250
+      }
+    },
+    {
+      "runId": "run_43ef42b8cfa3a5ac161e363b8277ef53",
+      "auditId": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-55f6c25da4534cddf72ffe91220f426890d3b8567ffb38546d3990fc372eedd3",
+      "ordinal": 2,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 6,
+        "inputTokens": 114690,
+        "outputTokens": 8440,
+        "totalTokens": 123130,
+        "toolCalls": 13,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_c29828487279e93e333334e38b3b931d",
+      "auditId": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-5ce4b356a66d5f8f48353786166b41b89ba0574215ab2c3aa0b92aaa401bdc84",
+      "ordinal": 3,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 7,
+        "inputTokens": 146462,
+        "outputTokens": 9765,
+        "totalTokens": 156227,
+        "toolCalls": 12,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_78678f654667ee84245de279eb42b535",
+      "auditId": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-5453a1962ac0f7e094b8bab3410978698924bbf14cafd89ef5f9f7cad65b1949",
+      "ordinal": 4,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 7,
+        "inputTokens": 58883,
+        "outputTokens": 11584,
+        "totalTokens": 70467,
+        "toolCalls": 10,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:bf536dafbf2e3282946ac2d7a82c8ddfecdefe489fcc73b2a39b5751aaa69fff",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-4081dd5ae68bfcc158bc257340a268c6848d64555d57449aaac5bd654b0e5b92",
+          "namespace": "audit-6b2d1d252bcd434b29c6b88008a3f0d24d71a55c0e3f1b3cbafec9779409337a",
+          "revision": "rev_03b671292537a5df9d22b04eb3a1756f"
+        },
+        "scope_id": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+        "scope_kind": "audit",
+        "size_bytes": 3018
+      }
+    },
+    {
+      "runId": "run_c8e59c9cac28634887069c92ccf8713a",
+      "auditId": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-44b8318484476fc675fdb8294bdb068f6b8ef931f858414ca2a2ae4cc1b0feb6",
+      "ordinal": 5,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 7,
+        "inputTokens": 147822,
+        "outputTokens": 6241,
+        "totalTokens": 154063,
+        "toolCalls": 13,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:f18e4392fd7e5c087c475bea0da34c153b63f10d9023745076d5f1dcf845a2e5",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-f18e4392fd7e5c087c475bea0da34c153b63f10d9023745076d5f1dcf845a2e5",
+          "namespace": "audit-6b2d1d252bcd434b29c6b88008a3f0d24d71a55c0e3f1b3cbafec9779409337a",
+          "revision": "rev_f81683ae36039757e7304c877fdc0ba1"
+        },
+        "scope_id": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+        "scope_kind": "audit",
+        "size_bytes": 6169
+      }
+    },
+    {
+      "runId": "run_5cb0049c3d33892a56baae9058ef436c",
+      "auditId": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-162881dea979e02d072f2e173462ad5992ad98814619b69a05ffac6a784fa903",
+      "ordinal": 6,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 167766,
+        "outputTokens": 5713,
+        "totalTokens": 173479,
+        "toolCalls": 14,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:dc3f0d6d625c5911db7d51e7c236b0b747ee7115c8cd0d1f7dc8e2842a5707c5",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-dc3f0d6d625c5911db7d51e7c236b0b747ee7115c8cd0d1f7dc8e2842a5707c5",
+          "namespace": "audit-6b2d1d252bcd434b29c6b88008a3f0d24d71a55c0e3f1b3cbafec9779409337a",
+          "revision": "rev_da38bba79e0053f3fb29a9a9a545287e"
+        },
+        "scope_id": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+        "scope_kind": "audit",
+        "size_bytes": 5463
+      }
+    },
+    {
+      "runId": "run_f5653d473b6056d0501d25b1f261e0bf",
+      "auditId": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-a",
+      "taskId": "task-85112c392c9ade48e566d04561e5332e688a66c094b1c0f8aead1e409b130bf9",
+      "ordinal": 7,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 22,
+        "inputTokens": 427315,
+        "outputTokens": 12930,
+        "totalTokens": 440245,
+        "toolCalls": 25,
+        "toolFailures": 11,
+        "errorCount": 11
+      },
+      "retainedResult": {
+        "digest": "sha256:762db896fc5444794cd3bd9d8c49ef433b84a9151f52051434b5fdc80e83c2ab",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-4338af339bc71a1177c7eb7b73fe2ccda9e10553abf4661b4e7c0296cd89d42b",
+          "namespace": "audit-6b2d1d252bcd434b29c6b88008a3f0d24d71a55c0e3f1b3cbafec9779409337a",
+          "revision": "rev_dfe8f3ea0a04ceef6425ea044f91f05f"
+        },
+        "scope_id": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+        "scope_kind": "audit",
+        "size_bytes": 1120
+      }
+    },
+    {
+      "runId": "run_d391701a8aaf6b04ef91ed94da7b72ab",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-cc4cb44a2c65c510037ac18438581b928891ccbf5ac6ed0bbd61d48d00ede20b",
+      "ordinal": 1,
+      "role": "generate",
+      "origin": "initial",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 11,
+        "inputTokens": 106918,
+        "outputTokens": 42436,
+        "totalTokens": 149354,
+        "toolCalls": 15,
+        "toolFailures": 2,
+        "errorCount": 2
+      },
+      "retainedResult": {
+        "digest": "sha256:6a8b09f70d89dd05b76cd2ac5471632efb52b74c0f457c9e4470fb804c38e557",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-abac15a13b9fc779907116af1a36a355f004c7849b311de4a15a15dfe6c92ce0",
+          "namespace": "audit-16fb91f6f0c041efd50bd77e601d4ce4f88d482cf0cf8857add12e6a4ac45512",
+          "revision": "rev_4f7a024e12cf4f235cebb86373e10fd5"
+        },
+        "scope_id": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+        "scope_kind": "audit",
+        "size_bytes": 3332
+      }
+    },
+    {
+      "runId": "run_e69a178204f04da1cff1a3746c34ba16",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-b50459c2500af35db43d199c1613bf211818d34e5c605bc58211f68150ac9189",
+      "ordinal": 2,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 182022,
+        "outputTokens": 11767,
+        "totalTokens": 193789,
+        "toolCalls": 15,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:5fb239fab70673ab9d7a6edcde70e8a797293b13ac6b677d522b74e35975e8b7",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-5fb239fab70673ab9d7a6edcde70e8a797293b13ac6b677d522b74e35975e8b7",
+          "namespace": "audit-16fb91f6f0c041efd50bd77e601d4ce4f88d482cf0cf8857add12e6a4ac45512",
+          "revision": "rev_052f236e68355c5a885f822347edb701"
+        },
+        "scope_id": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+        "scope_kind": "audit",
+        "size_bytes": 7155
+      }
+    },
+    {
+      "runId": "run_e016c8a34e4de3be0c5ea8cf296fabfb",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-c21a6f96d5447d87b1e345cea77188b2b743ee6807e3788c496ae6b4b921fdd2",
+      "ordinal": 3,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 240837,
+        "outputTokens": 15751,
+        "totalTokens": 256588,
+        "toolCalls": 17,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:c1fa3884aade1daae27af66018453bd1dfa7273d9d6dac5c2927307a01b0c553",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-c1fa3884aade1daae27af66018453bd1dfa7273d9d6dac5c2927307a01b0c553",
+          "namespace": "audit-16fb91f6f0c041efd50bd77e601d4ce4f88d482cf0cf8857add12e6a4ac45512",
+          "revision": "rev_cdafa7068e0c59ae4400ad2e1d81f7b7"
+        },
+        "scope_id": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+        "scope_kind": "audit",
+        "size_bytes": 6298
+      }
+    },
+    {
+      "runId": "run_580d529d3ee38be658f172872a35639b",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-d2fbe682406762200f6fc3043663c541fe50fd47ce03364643408e4422b5d56a",
+      "ordinal": 4,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 89893,
+        "outputTokens": 21745,
+        "totalTokens": 111638,
+        "toolCalls": 13,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:f534d7ef099fa5e79f83105d6a4c0532a93cbf26b8d52c2e482654224d94712d",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-463dec853591d0fd5f16796ceb8937048fea7767da67550a94fc1f9f0f785bda",
+          "namespace": "audit-16fb91f6f0c041efd50bd77e601d4ce4f88d482cf0cf8857add12e6a4ac45512",
+          "revision": "rev_672dc34ef196672381c3f06bb0c95ac9"
+        },
+        "scope_id": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+        "scope_kind": "audit",
+        "size_bytes": 3597
+      }
+    },
+    {
+      "runId": "run_b33654f87eb927b50222c0aca3b00e9d",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-f97c19f24adcf7598f563b94e3d8747213c01f89760d8c25c388af53f1e353a4",
+      "ordinal": 5,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 4,
+        "inputTokens": 76466,
+        "outputTokens": 4504,
+        "totalTokens": 80970,
+        "toolCalls": 9,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_b5432237f8d5eadc5985630136240ec6",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-827d73be3837c1c34980228be587c5671f60df88e17c77f4a42aac86251b8d53",
+      "ordinal": 6,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 4,
+        "inputTokens": 73179,
+        "outputTokens": 4652,
+        "totalTokens": 77831,
+        "toolCalls": 9,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_7af99da85022ae8dda24c12aed1accb0",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-2928035e022a628fd28f12e5cdca16d82d0ee5a2937b2653ab143c3745773225",
+      "ordinal": 7,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 78036,
+        "outputTokens": 44858,
+        "totalTokens": 122894,
+        "toolCalls": 14,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:68ab4ab9928381a7640c0632da7d23c4a99aa52a1585018f23e6418f09eec23a",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-de5efe23a066d8e61edbeee29cd8f03b7aaa94aaf67bf22627924009b1e8213f",
+          "namespace": "audit-16fb91f6f0c041efd50bd77e601d4ce4f88d482cf0cf8857add12e6a4ac45512",
+          "revision": "rev_8126a7b8ce8350058d3557f817ceeb65"
+        },
+        "scope_id": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+        "scope_kind": "audit",
+        "size_bytes": 4013
+      }
+    },
+    {
+      "runId": "run_ff263c9f9c469854254d76eaa1e78edc",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-2fa698b4b4892cbdde8b12eb6c7e6375bbb1bad26dbcdce0c45d8a60b3b1856c",
+      "ordinal": 8,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 4,
+        "inputTokens": 76675,
+        "outputTokens": 4753,
+        "totalTokens": 81428,
+        "toolCalls": 9,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_a14f1a7911b5ae30e4dee2a78b34a01a",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-c98b2a2c5bd51171356e16a61789ed5214d85e9368873e206ea079b8199123a8",
+      "ordinal": 9,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 5,
+        "inputTokens": 89142,
+        "outputTokens": 4790,
+        "totalTokens": 93932,
+        "toolCalls": 10,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_04b57dcd8583ee416155361b59b10d57",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-1b5b028f1bffd29f019e5a3eaea0b87058083eee66c06930463c706e8f06eaf4",
+      "ordinal": 10,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 7,
+        "inputTokens": 68311,
+        "outputTokens": 19558,
+        "totalTokens": 87869,
+        "toolCalls": 13,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:e49e68303317a5f2522d8efa6f8e487949857534a770c85b6c749c21a66e9c3f",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-334e9dab56871fd98bc0c928c4a710ea2a76c942a9faf045bbad000e706adfd8",
+          "namespace": "audit-16fb91f6f0c041efd50bd77e601d4ce4f88d482cf0cf8857add12e6a4ac45512",
+          "revision": "rev_fed7dc72f47cbf2eaab8913dba9f15ef"
+        },
+        "scope_id": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+        "scope_kind": "audit",
+        "size_bytes": 4053
+      }
+    },
+    {
+      "runId": "run_7687a8cef75a9cf842eb39f91bf59bcf",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-a12778e6973c4a3b86de8739e73a1c99c8566c2f4005e6f037086ea09e7c353f",
+      "ordinal": 11,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 261642,
+        "outputTokens": 17055,
+        "totalTokens": 278697,
+        "toolCalls": 17,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:87ff0c593b330f639f3c36cc8dd31e1372d197ebe489c4e6a8c4b8d27f0896fb",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-87ff0c593b330f639f3c36cc8dd31e1372d197ebe489c4e6a8c4b8d27f0896fb",
+          "namespace": "audit-16fb91f6f0c041efd50bd77e601d4ce4f88d482cf0cf8857add12e6a4ac45512",
+          "revision": "rev_02dc2befcd2e08e848540eeec066fc4c"
+        },
+        "scope_id": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+        "scope_kind": "audit",
+        "size_bytes": 5153
+      }
+    },
+    {
+      "runId": "run_53920ac91044ccaa39a7e7526435108d",
+      "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+      "caseId": "dispatch-queue-source-only",
+      "variantId": "repeat-b",
+      "taskId": "task-af96a10c21a0b4ea5a3bafd0f7d5d15946038e2b7a3e9199058786e125b94991",
+      "ordinal": 12,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 6,
+        "inputTokens": 127658,
+        "outputTokens": 5192,
+        "totalTokens": 132850,
+        "toolCalls": 11,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:df25a646c7a680ca7fb256c1f3ab55edad667e014525816ccedd4d00c8593525",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-df25a646c7a680ca7fb256c1f3ab55edad667e014525816ccedd4d00c8593525",
+          "namespace": "audit-16fb91f6f0c041efd50bd77e601d4ce4f88d482cf0cf8857add12e6a4ac45512",
+          "revision": "rev_1398d564fa04d47bd20f1065fea51c22"
+        },
+        "scope_id": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+        "scope_kind": "audit",
+        "size_bytes": 5209
+      }
+    },
+    {
+      "runId": "run_e0d176bff6353fa1b814683a00eb9daa",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-e88000240456370a13228850eac6f1690fdb1be13aee53e39b8fbbe6e22202b8",
+      "ordinal": 1,
+      "role": "generate",
+      "origin": "initial",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 77915,
+        "outputTokens": 15159,
+        "totalTokens": 93074,
+        "toolCalls": 13,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:5f5b3f098c777e32ee3bf93ed8861c3f88a6fa2457a1912ad631993ad9c4b402",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-23e87c0309d898d1160412b69d6a0a1046d28d5cee37d5b7ce41793632138a97",
+          "namespace": "audit-8ecaadb473b77a7002b3578cb20c63e8b1f19106e5d3c7113bffce65b763ad05",
+          "revision": "rev_2c3abe1044772adcd3f4de16f1c809a4"
+        },
+        "scope_id": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+        "scope_kind": "audit",
+        "size_bytes": 3922
+      }
+    },
+    {
+      "runId": "run_34a77ea4e1edbd3a53116c3ecdd51767",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-cb684fd646a25cbebc4caec16ad4c1c66ba1eeea6ff40bca470cfa0670c65782",
+      "ordinal": 2,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 5,
+        "inputTokens": 93746,
+        "outputTokens": 4471,
+        "totalTokens": 98217,
+        "toolCalls": 10,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_9840a6c92b73c163f2adae052c889100",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-16ff88d1357e8bde99672787d528d01cd4309859cd9abb446d6f5cc0b2a849a5",
+      "ordinal": 3,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 11,
+        "inputTokens": 285834,
+        "outputTokens": 11953,
+        "totalTokens": 297787,
+        "toolCalls": 17,
+        "toolFailures": 2,
+        "errorCount": 2
+      },
+      "retainedResult": {
+        "digest": "sha256:04dc4647a957cc8d36389b208876c7c6922bfd201ac3db2e65a240a8947671ea",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-04dc4647a957cc8d36389b208876c7c6922bfd201ac3db2e65a240a8947671ea",
+          "namespace": "audit-8ecaadb473b77a7002b3578cb20c63e8b1f19106e5d3c7113bffce65b763ad05",
+          "revision": "rev_a1319d998a54292a1ca09861864b1ac9"
+        },
+        "scope_id": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+        "scope_kind": "audit",
+        "size_bytes": 6354
+      }
+    },
+    {
+      "runId": "run_1ad8b43c5a6512dd4c263103b4e68a9d",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-b990ec963338c807ea789e2f698e2dc5e4a85c7f0ed679ca668f9ed94cd39d66",
+      "ordinal": 4,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 138809,
+        "outputTokens": 55089,
+        "totalTokens": 193898,
+        "toolCalls": 16,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:666d318938bbd63954717924df1adb38dae79e4425b47d8c6b1b10271062ffe8",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-d21984a1d24186148c611bc18af2be0998daaa91b6338449146d1bb068bd2f25",
+          "namespace": "audit-8ecaadb473b77a7002b3578cb20c63e8b1f19106e5d3c7113bffce65b763ad05",
+          "revision": "rev_a8d139f78082a0818345e91f0d1c3136"
+        },
+        "scope_id": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+        "scope_kind": "audit",
+        "size_bytes": 4462
+      }
+    },
+    {
+      "runId": "run_81324e35ee845037be0bf9c380cbb030",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-b4ccfe1b39c438969be96a9ccf4edbf32f84d7101bccb201ddcfa097ec7f87a6",
+      "ordinal": 5,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 7,
+        "inputTokens": 143595,
+        "outputTokens": 2664,
+        "totalTokens": 146259,
+        "toolCalls": 13,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:abbbbdbd9336da05e8ace83721a78dc604aa8b0be84767b971ed1378512abc7b",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-abbbbdbd9336da05e8ace83721a78dc604aa8b0be84767b971ed1378512abc7b",
+          "namespace": "audit-8ecaadb473b77a7002b3578cb20c63e8b1f19106e5d3c7113bffce65b763ad05",
+          "revision": "rev_4b0cc0356866d8897c8110c4728e0219"
+        },
+        "scope_id": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+        "scope_kind": "audit",
+        "size_bytes": 4705
+      }
+    },
+    {
+      "runId": "run_94c17e25ad0cdad753e355cb2d3e789f",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-07148e95302cf28abf5dedeaf0d46a4f3bdf43954668361518faa29fa76806ef",
+      "ordinal": 6,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 219380,
+        "outputTokens": 4698,
+        "totalTokens": 224078,
+        "toolCalls": 14,
+        "toolFailures": 2,
+        "errorCount": 2
+      },
+      "retainedResult": {
+        "digest": "sha256:dbc65866fff80df9f6f0778d05581a47bd60017e51f0da75d10764960d4a7159",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-dbc65866fff80df9f6f0778d05581a47bd60017e51f0da75d10764960d4a7159",
+          "namespace": "audit-8ecaadb473b77a7002b3578cb20c63e8b1f19106e5d3c7113bffce65b763ad05",
+          "revision": "rev_21c33098ac909afb40307275f545e2ec"
+        },
+        "scope_id": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+        "scope_kind": "audit",
+        "size_bytes": 5958
+      }
+    },
+    {
+      "runId": "run_b7179e311619718915669b26805a7de4",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-acc979e3285256384993bc145ab449ae6be25e863cd3a4231e83a26f7c4c231d",
+      "ordinal": 7,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 154757,
+        "outputTokens": 40891,
+        "totalTokens": 195648,
+        "toolCalls": 17,
+        "toolFailures": 2,
+        "errorCount": 2
+      },
+      "retainedResult": {
+        "digest": "sha256:83336603d287cbe4e95c0a3598341e613d6f65e889482afe1b2aeaf7297f1fae",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-4b7ae1df5dcc5c176514e9676d01d78d558823a61e7d4a0fd86273d04edfa836",
+          "namespace": "audit-8ecaadb473b77a7002b3578cb20c63e8b1f19106e5d3c7113bffce65b763ad05",
+          "revision": "rev_de451ba81d2c7aa280fddf5e033592cd"
+        },
+        "scope_id": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+        "scope_kind": "audit",
+        "size_bytes": 4442
+      }
+    },
+    {
+      "runId": "run_ecb9b0254d870ac806eb35b025e1e006",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-52623e5dd156cfb1de24e43d11b3133ae77fdaa953f50a5601fd6aa68bf162ca",
+      "ordinal": 8,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 12,
+        "inputTokens": 296706,
+        "outputTokens": 14967,
+        "totalTokens": 311673,
+        "toolCalls": 16,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:7d42810258b859450d81311698c8302ea0fb710b5b63475019d30b39308c14d9",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-7d42810258b859450d81311698c8302ea0fb710b5b63475019d30b39308c14d9",
+          "namespace": "audit-8ecaadb473b77a7002b3578cb20c63e8b1f19106e5d3c7113bffce65b763ad05",
+          "revision": "rev_9dbc01b62effb5f5116652c47eb9d526"
+        },
+        "scope_id": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+        "scope_kind": "audit",
+        "size_bytes": 5292
+      }
+    },
+    {
+      "runId": "run_b89d9a044ef6fb74bddb95b882feb3db",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-8c66c8e8d97f8671fb75349abcef3120b54744f4cf8e186938346f07e7792258",
+      "ordinal": 9,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 4,
+        "inputTokens": 78073,
+        "outputTokens": 4584,
+        "totalTokens": 82657,
+        "toolCalls": 9,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_88735899467b58fc8fbf50f31974437c",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-9e2ebad019d5174e4a9f7780969d51822bd53e75caee1d737cfde689158741f0",
+      "ordinal": 10,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 36,
+        "inputTokens": 605033,
+        "outputTokens": 13284,
+        "totalTokens": 618317,
+        "toolCalls": 42,
+        "toolFailures": 28,
+        "errorCount": 28
+      },
+      "retainedResult": {
+        "digest": "sha256:5276c90f005aec06d3f455e7e722435558e285e575804d528bd14f9fc8b9c4ad",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-a2c9f7810b98ff0650c421d92cc8bde717faf2073e0c4806cfe7b9aeb923da7d",
+          "namespace": "audit-8ecaadb473b77a7002b3578cb20c63e8b1f19106e5d3c7113bffce65b763ad05",
+          "revision": "rev_96bab9859870cecba188a6482ff41bae"
+        },
+        "scope_id": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+        "scope_kind": "audit",
+        "size_bytes": 4722
+      }
+    },
+    {
+      "runId": "run_218e1d25ff79192c5a74fd0c5dfed3bd",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-6ef351e8e58844adf9d458e0c974602e443e62e07e6cd9378a77829238b0b4bb",
+      "ordinal": 11,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 4,
+        "inputTokens": 76194,
+        "outputTokens": 4944,
+        "totalTokens": 81138,
+        "toolCalls": 9,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_c7adad0357409d373ee7cb150093d437",
+      "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-a",
+      "taskId": "task-c648c182096a5db148ec8b86c45e7bafc587cccbf446ac3e83711e9e0c399244",
+      "ordinal": 12,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "failed",
+      "released": true,
+      "metrics": {
+        "modelCalls": 4,
+        "inputTokens": 78228,
+        "outputTokens": 4740,
+        "totalTokens": 82968,
+        "toolCalls": 9,
+        "toolFailures": 1,
+        "errorCount": 0
+      },
+      "retainedResult": null
+    },
+    {
+      "runId": "run_5438dee792fe7df094e854e46fb3bb47",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-d00c0b32d40b20d17587b87aa2ca9f15aab65a86ca3d1ba5a3802d4f3592e819",
+      "ordinal": 1,
+      "role": "generate",
+      "origin": "initial",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 104539,
+        "outputTokens": 20513,
+        "totalTokens": 125052,
+        "toolCalls": 15,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:eaed0504ca3779e49bc5070196e39735fad2abe1ed09cdae1f7db1520f8e6988",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-b311500cd9155bedb830355abf6aca0089ca4a7881df27b5ba1690f6b3c48b25",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_5ee80d5e54e1a959a2270724acecbb4a"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 3153
+      }
+    },
+    {
+      "runId": "run_b40504cbeaca4b77996beee6489a2fed",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-5b98ec7d6e1368f11f09adac3e7332b3523304bdad4473f7bec7008f47051dec",
+      "ordinal": 2,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 10,
+        "inputTokens": 254231,
+        "outputTokens": 7316,
+        "totalTokens": 261547,
+        "toolCalls": 15,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:fe8c75dc2eb454a31e57e20da47c62825d36b89242ebd9c00ead98acd3a63ead",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-fe8c75dc2eb454a31e57e20da47c62825d36b89242ebd9c00ead98acd3a63ead",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_7489f6759eff87c3f1a63b38f5a00fb9"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 5222
+      }
+    },
+    {
+      "runId": "run_fe2f492f2ae9c7d7deb16b31cd986cc1",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-35d0af4500f1b7291e59e91e9b7828a0c3eb54f421dcc52f30ca22accfc601e1",
+      "ordinal": 3,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 9,
+        "inputTokens": 216713,
+        "outputTokens": 14565,
+        "totalTokens": 231278,
+        "toolCalls": 15,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:48ce3241d8469bbc5aaeb080fe60d4e481e5900cec18f5626624c435cacabef7",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-48ce3241d8469bbc5aaeb080fe60d4e481e5900cec18f5626624c435cacabef7",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_08c28a6783c5e4cae6ca86bcc3699a7f"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 5558
+      }
+    },
+    {
+      "runId": "run_c8db35edaa8dd979517cbc33ee3b2a67",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-e12869ea3616bfe32f204e76b739b627fbe59f64b284fbb20fcb077dbf6ca0f5",
+      "ordinal": 4,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 13,
+        "inputTokens": 187096,
+        "outputTokens": 11674,
+        "totalTokens": 198770,
+        "toolCalls": 16,
+        "toolFailures": 3,
+        "errorCount": 3
+      },
+      "retainedResult": {
+        "digest": "sha256:afe89c863bad7a08a2859cea85493b5bd724925e5071bc3239835482b6f44520",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-38dd4a8a29beb00621fdeaeb18e06d74edab0ce5f5b9172dece8db115a049fd1",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_2270582380d1e4054b2282ea6bd16a35"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 3210
+      }
+    },
+    {
+      "runId": "run_d969927f672a0a8ebd5aab1a20eced7c",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-fff6fac9e430c581ca11730bdc91780ac9067acd8a17ef3762b6a2e846b603e9",
+      "ordinal": 5,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 165177,
+        "outputTokens": 7340,
+        "totalTokens": 172517,
+        "toolCalls": 13,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:2792a7fca415a5e7564a4e1df86aa19f01a0aadcfb672663da25bcac7cb2b0b9",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-2792a7fca415a5e7564a4e1df86aa19f01a0aadcfb672663da25bcac7cb2b0b9",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_27b4044e5d1fcd4511fb65579ffb63b4"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 4814
+      }
+    },
+    {
+      "runId": "run_f069bda1066e10d28a5640142ed08898",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-ad786387fda2b16ba3789dc1902876f19c815a904d5753b5988c31d0a27b9969",
+      "ordinal": 6,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 8,
+        "inputTokens": 162546,
+        "outputTokens": 5988,
+        "totalTokens": 168534,
+        "toolCalls": 14,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:34d8f31f757e6f68044b618c40955f781745312ebb87ae23a2faa13818243cd4",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-34d8f31f757e6f68044b618c40955f781745312ebb87ae23a2faa13818243cd4",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_dee19675360a1bcb7fec01a2c575b094"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 6234
+      }
+    },
+    {
+      "runId": "run_d1eeb64a9e53a1b3efbc18dbb97c422e",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-35d3468e8d567f4f5eeef668c6bcaf7cdbab4995224897d3b567558ce20d4d43",
+      "ordinal": 7,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 9,
+        "inputTokens": 128999,
+        "outputTokens": 31090,
+        "totalTokens": 160089,
+        "toolCalls": 16,
+        "toolFailures": 1,
+        "errorCount": 1
+      },
+      "retainedResult": {
+        "digest": "sha256:cf42ab44957b90ef17b6da7e6bdd478108e49e59868fa949f61f5125f4d3e681",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-94830b23758339f927a3df622a379f0ca0815dda99bc1fe146a08ea5e3537402",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_364136cf31c28800a13180d3ca8a3129"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 3959
+      }
+    },
+    {
+      "runId": "run_acdf97db0e768789dbb1fd9e9567ec63",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-890172c4308dcfd96d5593ee15419ff14c5887a0265939924ce2fa77abc73937",
+      "ordinal": 8,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 9,
+        "inputTokens": 208294,
+        "outputTokens": 12001,
+        "totalTokens": 220295,
+        "toolCalls": 14,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:ca0dd357a5b2c13dc55ea5fec93c3744e0d60498a26d1965677407696d6e3f0e",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-ca0dd357a5b2c13dc55ea5fec93c3744e0d60498a26d1965677407696d6e3f0e",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_fa3b432cee61c8cad61dc17963fe486b"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 5939
+      }
+    },
+    {
+      "runId": "run_f888ce94bdf17a26a34078cb0aeb6712",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-a381430bd7a1a8af787a30a5091b1d12f41deb70e594eaf873a9f97f01a95aab",
+      "ordinal": 9,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 11,
+        "inputTokens": 235362,
+        "outputTokens": 11787,
+        "totalTokens": 247149,
+        "toolCalls": 17,
+        "toolFailures": 2,
+        "errorCount": 2
+      },
+      "retainedResult": {
+        "digest": "sha256:516a4fba7b128cde09064e8d345ac420e4adb464039f95f9b8bf0b4e67676b56",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-516a4fba7b128cde09064e8d345ac420e4adb464039f95f9b8bf0b4e67676b56",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_4457c57e462f15e662c0ddf85c95f83e"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 5387
+      }
+    },
+    {
+      "runId": "run_cde39fd940507a7a53aeec43abc612f0",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-e8a6c15c51bbb44209781deffc6eb8112097a08e49f9cc7b6ad660ff914a42df",
+      "ordinal": 10,
+      "role": "generate",
+      "origin": "continuation",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 12,
+        "inputTokens": 180653,
+        "outputTokens": 35638,
+        "totalTokens": 216291,
+        "toolCalls": 16,
+        "toolFailures": 4,
+        "errorCount": 4
+      },
+      "retainedResult": {
+        "digest": "sha256:e444fca59ec320771162229f177c1767e9f626905d250252b344473a5e3b0fba",
+        "media_type": "application/json",
+        "ref": {
+          "name": "material-2c8e34ce22986d2fe5de310f911d512f052ab654fe6e7a873b509d6a0e55d1fc",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_0b6dd5c68f76c080c73d4f77804545c4"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 4261
+      }
+    },
+    {
+      "runId": "run_f8e0b0bc8d5ac2afc2dadccaa548c2b8",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-feba96278584cf3b8acf6c18dbc91e762fdaa646af38522ead48232f994c56ac",
+      "ordinal": 11,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 7,
+        "inputTokens": 139813,
+        "outputTokens": 5883,
+        "totalTokens": 145696,
+        "toolCalls": 12,
+        "toolFailures": 0,
+        "errorCount": 0
+      },
+      "retainedResult": {
+        "digest": "sha256:f6949973106ab921946b631d9eb33e8875f5588dd93cf5ce69bdc8dc3556e14c",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-f6949973106ab921946b631d9eb33e8875f5588dd93cf5ce69bdc8dc3556e14c",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_c4ddca1f67e976e71f42a6a4b5342536"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 4713
+      }
+    },
+    {
+      "runId": "run_878d4d303317d2180dfbdede64deeed9",
+      "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+      "caseId": "dispatch-queue-with-materials",
+      "variantId": "repeat-b",
+      "taskId": "task-53f61f9f0b389db90211bcb2d7c565c85bc398fa506088f55365fc321c1d0008",
+      "ordinal": 12,
+      "role": "check",
+      "origin": "prepared",
+      "outcome": "succeeded",
+      "released": true,
+      "metrics": {
+        "modelCalls": 6,
+        "inputTokens": 126641,
+        "outputTokens": 6340,
+        "totalTokens": 132981,
+        "toolCalls": 14,
+        "toolFailures": 2,
+        "errorCount": 2
+      },
+      "retainedResult": {
+        "digest": "sha256:1173b22957d30c360ecfa5931a400d3f7d3271dcbadd7bed04d1e581c81d6482",
+        "media_type": "application/json",
+        "ref": {
+          "name": "result-1173b22957d30c360ecfa5931a400d3f7d3271dcbadd7bed04d1e581c81d6482",
+          "namespace": "audit-660230525c11e0102fbddd5350750efb090a6dd65502e500eeb873a07fbb9d12",
+          "revision": "rev_29613dcdc11de5f3252ac9e6cf3d4ebb"
+        },
+        "scope_id": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "scope_kind": "audit",
+        "size_bytes": 6353
+      }
+    }
+  ],
+  "failures": [
+    {
+      "case": "team-notes-source-only",
+      "variant": "repeat-a",
+      "ordinal": 10,
+      "runId": "run_3022b0b98e4ce443017f96a2f9c5efa2",
+      "role": "generate",
+      "error": {
+        "code": "worker_result_subtask_mismatch",
+        "message": "Worker result does not match the requested subtask",
+        "retryable": true
+      },
+      "summary": "Worker result does not match the requested subtask"
+    },
+    {
+      "case": "team-notes-source-only",
+      "variant": "repeat-b",
+      "ordinal": 2,
+      "runId": "run_e1b1d8a4dae2a17b47ad6fde4ad43fb5",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "team-notes-source-only",
+      "variant": "repeat-b",
+      "ordinal": 6,
+      "runId": "run_e930d66dea479ec7788b04e784a2a0f1",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "team-notes-with-materials",
+      "variant": "repeat-a",
+      "ordinal": 2,
+      "runId": "run_859c8551f5d441fa1435e019f610edc6",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "team-notes-with-materials",
+      "variant": "repeat-a",
+      "ordinal": 9,
+      "runId": "run_52ed3fa562d61f07e6d178db7776a0b5",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "team-notes-with-materials",
+      "variant": "repeat-a",
+      "ordinal": 11,
+      "runId": "run_fbe31740601d47dc35a843a61629b334",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "team-notes-with-materials",
+      "variant": "repeat-b",
+      "ordinal": 2,
+      "runId": "run_08521d0c0bb2418e7b2d0b0c4f349e1c",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "team-notes-with-materials",
+      "variant": "repeat-b",
+      "ordinal": 9,
+      "runId": "run_0bf6291d2c260d789183b3e2d8320440",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "team-notes-with-materials",
+      "variant": "repeat-b",
+      "ordinal": 11,
+      "runId": "run_196f71218c578816a2f6269f0e4a7ac4",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "team-notes-with-materials",
+      "variant": "repeat-b",
+      "ordinal": 12,
+      "runId": "run_e0e2b8b7654bc845a9124d9c08e35574",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "dispatch-queue-source-only",
+      "variant": "repeat-a",
+      "ordinal": 2,
+      "runId": "run_43ef42b8cfa3a5ac161e363b8277ef53",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "dispatch-queue-source-only",
+      "variant": "repeat-a",
+      "ordinal": 3,
+      "runId": "run_c29828487279e93e333334e38b3b931d",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "dispatch-queue-source-only",
+      "variant": "repeat-b",
+      "ordinal": 5,
+      "runId": "run_b33654f87eb927b50222c0aca3b00e9d",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "dispatch-queue-source-only",
+      "variant": "repeat-b",
+      "ordinal": 6,
+      "runId": "run_b5432237f8d5eadc5985630136240ec6",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "dispatch-queue-source-only",
+      "variant": "repeat-b",
+      "ordinal": 8,
+      "runId": "run_ff263c9f9c469854254d76eaa1e78edc",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "dispatch-queue-source-only",
+      "variant": "repeat-b",
+      "ordinal": 9,
+      "runId": "run_a14f1a7911b5ae30e4dee2a78b34a01a",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "dispatch-queue-with-materials",
+      "variant": "repeat-a",
+      "ordinal": 2,
+      "runId": "run_34a77ea4e1edbd3a53116c3ecdd51767",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "dispatch-queue-with-materials",
+      "variant": "repeat-a",
+      "ordinal": 9,
+      "runId": "run_b89d9a044ef6fb74bddb95b882feb3db",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "dispatch-queue-with-materials",
+      "variant": "repeat-a",
+      "ordinal": 11,
+      "runId": "run_218e1d25ff79192c5a74fd0c5dfed3bd",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    },
+    {
+      "case": "dispatch-queue-with-materials",
+      "variant": "repeat-a",
+      "ordinal": 12,
+      "runId": "run_c7adad0357409d373ee7cb150093d437",
+      "role": "check",
+      "error": {
+        "code": "worker_output_limit_exceeded",
+        "message": "Worker model response reached its output token limit",
+        "retryable": true
+      },
+      "summary": "Worker model response reached its output token limit"
+    }
+  ],
+  "modelAliases": {
+    "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model": 30,
+    "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model": 54
+  },
+  "toolFailureClasses": [
+    {
+      "tool": "submit_hypothesis_proposals",
+      "code": "tool_input_invalid",
+      "count": 70
+    },
+    {
+      "tool": "finding",
+      "code": "tool_input_invalid",
+      "count": 10
+    },
+    {
+      "tool": "append_memory",
+      "code": "memory_not_found",
+      "count": 1
+    },
+    {
+      "tool": "read_artifact",
+      "code": "tool_input_invalid",
+      "count": 40
+    },
+    {
+      "tool": "read_finding_selection",
+      "code": "findings_arguments_invalid",
+      "count": 1
+    },
+    {
+      "tool": "read_artifact",
+      "code": "artifact_not_found",
+      "count": 6
+    },
+    {
+      "tool": "evidence",
+      "code": "tool_input_invalid",
+      "count": 2
+    },
+    {
+      "tool": "evidence",
+      "code": "audit_result_invalid",
+      "count": 1
+    },
+    {
+      "tool": "submit_result",
+      "code": "audit_result_invalid",
+      "count": 2
+    }
+  ],
+  "nativeMetrics": {
+    "modelCalls": 785,
+    "inputTokens": 15055837,
+    "outputTokens": 1230536,
+    "totalTokens": 16286373,
+    "toolCalls": 1247,
+    "toolFailures": 153,
+    "errorCount": 134
+  },
+  "continuation": {
+    "rows": [
+      {
+        "caseId": "team-notes-source-only",
+        "variantId": "repeat-a",
+        "auditId": "audit-eval-a5b902aee58cd76d1cc3f894b6f13adf310e33db485054b1e925cd3c0ed76d4d",
+        "memberId": "d3f52e96582e86c01f5c731ac9d6d86968276565dc7d68fec5d87c9970b349c1",
+        "hypotheses": 6,
+        "hypothesesWithDocumentSources": 0,
+        "minutes": 30.243,
+        "generations": [
+          {
+            "ordinal": 1,
+            "runId": "run_b251cfab9a82a15e5b51749da191bc56",
+            "source": "initial",
+            "outcome": "succeeded",
+            "observations": [],
+            "actualResultMembers": 0,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 4,
+            "runId": "run_b0451b7e65ecec70b6689516d3eed6b6",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-8226f3d309b0ad2e2f5665537f108c2a426fae2929a27efc52e286892413065c",
+                "hypothesisId": "hypothesis-d5fdf4d537909bd0d438a961d0006be1b8cf9589953299a09bb2c932d0825203",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:e437897a24d51b9b3b6bd8351f5b08765d5a949424e81cd4c4adf8c03a1dafc4",
+                "resultRead": false
+              },
+              {
+                "taskId": "task-f687a5a2463f2ea0b05bcfe5e3ce1a76259e5b815f3d0b68930467650fdfe5b8",
+                "hypothesisId": "hypothesis-f512afb0573fc522b25552c67779ebc78ee92bac196fc777b3519c3446a0b7bc",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:d3d14e05b82815f702a64f575682c9fb933b14409d34a191991feeab1aa312b6",
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": false
+          },
+          {
+            "ordinal": 7,
+            "runId": "run_92244a255d6bff4d55030d03399a3360",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-c366ff171f0d54b6371d563b2c1c819ea39fed004ce47eaaa6595180f45adce6",
+                "hypothesisId": "hypothesis-0d2fd84b746ac899aa0611c7cff29f1b18082972398baf74371541742e74294a",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:694220362a4e0fc2653a6de71f78b8e763559f32fa638d74e81228130bc80123",
+                "resultRead": false
+              },
+              {
+                "taskId": "task-40b45b502359d6720e3e06e952bc0c80abbc7e9b39833bf60c049c25266f4183",
+                "hypothesisId": "hypothesis-0ed4a7d5b4c4f05cf564645d5e1cc42745920561e7dd228ef242383a35e81f3f",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:113470ab08aa47e4e340333625aa46f8705a032dd9d3bcb6d2902f913ebc8191",
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": false
+          },
+          {
+            "ordinal": 10,
+            "runId": "run_3022b0b98e4ce443017f96a2f9c5efa2",
+            "source": "continuation",
+            "outcome": "failed",
+            "observations": [
+              {
+                "taskId": "task-e1a32c6134f7469c671c8aee751a6482e9ab8edbab24cd100ac846bb36d4c1f6",
+                "hypothesisId": "hypothesis-068e738e13a17a983e0df5d85378b1e5fc99cf099789ca1dc5ab3cace51fc799",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:35dea73348b909209642da6528c70026c10c658c11131e349816e355d14c6bdd",
+                "resultRead": false
+              },
+              {
+                "taskId": "task-e36a86841e0406f2fcf45b0378e29d94f1b4cf05975b673b449c36ccfd93157b",
+                "hypothesisId": "hypothesis-1332201ea5a1712cb1ec97bc44e81cbc0c2be2459d21bcd4f2815b09b22560b4",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:44660aec2065936d0b67a17e9fdb5130b545a701735f6a4d5b8638e512f48b83",
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 0,
+            "workProposed": 0,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": false
+          }
+        ],
+        "successfulFeedbackNewHypotheses": false
+      },
+      {
+        "caseId": "team-notes-source-only",
+        "variantId": "repeat-b",
+        "auditId": "audit-eval-1588f3f90cb6f7aa425563077475a23d2dfb03bafd9e336d1764a9c8f2fdfdc5",
+        "memberId": "b4f30a673447bd77b48b67a6c5871f7698f6107bdbb6a7a3a106352ebbdf5c96",
+        "hypotheses": 5,
+        "hypothesesWithDocumentSources": 0,
+        "minutes": 24.797,
+        "generations": [
+          {
+            "ordinal": 1,
+            "runId": "run_d747615a0a4bc97473bb8a46e1c7d3de",
+            "source": "initial",
+            "outcome": "succeeded",
+            "observations": [],
+            "actualResultMembers": 0,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 4,
+            "runId": "run_ad5fe9a8125126c8716386dc8c470212",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-7c22957b089f1f3c7a3a939ac4d89ff1f1a21bfe781071e6fcd81093a26ea2ac",
+                "hypothesisId": "hypothesis-a0fa03c1cabdd5557653ede1258de5130ec6b31c36430d2c0a04bd96cfbde290",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              },
+              {
+                "taskId": "task-c5753e3bfba25d1c27d496f64969004ff76372eb5660daebd7daa496be0f714c",
+                "hypothesisId": "hypothesis-33a9ca8f7c33df8daf58e4f2af9637cb5086cc32e12be66499473496a400debb",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:2121f15c2092a69b263c01fc56eca1c65050c505cb0a1689bafb91a8e85d5376",
+                "resultRead": true
+              }
+            ],
+            "actualResultMembers": 1,
+            "resultMembersRead": 1,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": true,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ],
+              [
+                "material-inputs",
+                "material-aa75a4cb49d0d7dc87d68537e959be317814f893d318892b2894ea72164795b5"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 7,
+            "runId": "run_ee190d5d5dcfd6cfdb84895ac9bda26f",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-1cd7701383c76b6352e670fe28376c0739e3cf1f8fb0298361ab9f0485bda247",
+                "hypothesisId": "hypothesis-82f0f9ddf7606828795bbfa6252096d7134236b61981d4989c93792980ab61f3",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:03f380cf3d0a27bc1f6005052fa376ba74e843da19936c7e3a7f149c2a54c6c9",
+                "resultRead": true
+              },
+              {
+                "taskId": "task-4935417c068947d99759aa0293f2e7a164a4838ca427b072922ca065666a5baf",
+                "hypothesisId": "hypothesis-f359dfa03d641e2aa6d72e1a0b35611977a16787696938c1ac29626d6553c2b3",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 1,
+            "resultMembersRead": 1,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 1,
+            "workProposed": 0,
+            "successfulResultFeedback": true,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ],
+              [
+                "material-inputs",
+                "material-4af38ef0dc40e237fbb6d3f50cee1d612aa6d220100396ce86d8ebba0a686a05"
+              ]
+            ],
+            "allResultsRead": true
+          }
+        ],
+        "successfulFeedbackNewHypotheses": true
+      },
+      {
+        "caseId": "team-notes-with-materials",
+        "variantId": "repeat-a",
+        "auditId": "audit-eval-a38c4d0062821004a56504ace39bb1d475be5292c96d6ee24a496dc6cd643b27",
+        "memberId": "41f05830b1650eb1dec12e5b1fe9803ba7dcca42ee6c91faf683a0971286d10e",
+        "hypotheses": 8,
+        "hypothesesWithDocumentSources": 5,
+        "minutes": 29.171,
+        "generations": [
+          {
+            "ordinal": 1,
+            "runId": "run_d23e5d005d02fab643e5cfc8c97f1b16",
+            "source": "initial",
+            "outcome": "succeeded",
+            "observations": [],
+            "actualResultMembers": 0,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 2,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 4,
+            "runId": "run_ef0d1ee05848c5c97bf4ff7a07c609b4",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-1f9195557d931ba68908a58c51b919b94227b82fc4f96e4a7840a383d0d836fc",
+                "hypothesisId": "hypothesis-d78a2d68c9d584e1130d3db52c15e9ef76a1c6352b1f812d4fa4c3c6692ec015",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              },
+              {
+                "taskId": "task-bf1f1eb7733089f554205ec5602f3fd50f026b899a5f70d789ee160eb8a6961d",
+                "hypothesisId": "hypothesis-5db49077da9dd2df47fc103f29edbb614bdd69a1b08fb7d4bc84566c9769e63d",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:3be4782299d14d4933d30aabc6d9ad965aa7844d16d8c88a28b59c09aafb0a50",
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 1,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 2,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": false
+          },
+          {
+            "ordinal": 7,
+            "runId": "run_b00d702d9b8e5f6eecdee89958ff3e9d",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-a50be40a2ff3997095c5ee88a4e771e2cb2b0b4122ad9c0b02a3da10a9ddbc31",
+                "hypothesisId": "hypothesis-09d1c48009a53347f54b176976a3accbdc9e2627ddaf77b14e6c1157ff620e1c",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:c5d88b2c83b9c911ae159427d07989a478e6d2cb3a4fc0ef6b6cc716b548bd57",
+                "resultRead": true
+              },
+              {
+                "taskId": "task-bf28419888556e77c8b3ce9b2dc09e22b79dada7f51746ba8ab1a853e8122bb8",
+                "hypothesisId": "hypothesis-e0e541039f4639ddaca0ab2bd32018c222264393f24cf1cf42097b49ac9b63b8",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:395c8cdd80e6c6c178d45c49b49a097c351243c1d4755dc6f20b322959715276",
+                "resultRead": true
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 2,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": true,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ],
+              [
+                "material-inputs",
+                "material-0166be35ffb93730e87b3ace403bd38c3854219a90edc2d33e00fe6f9ef9d1b9"
+              ],
+              [
+                "material-inputs",
+                "material-9af1a800eb28f8ff94fa849832a855e8b81b4af1de1957f8234f44a313bfaa65"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 10,
+            "runId": "run_1ccc204e2146f632699c3f6ceedc2930",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-a73c080e2d13e45e21fbb8456b445b4ad6e714cb52f76819c21ff0ebf9842dff",
+                "hypothesisId": "hypothesis-70015fa7d445d802be4f0ee6091c94ce86ee1577cbaf73238a8f790a74bb0801",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:8f3631c70f0ca9a337d894989a6152451ccbe999bd6a5697cbd1aaf5b089fd82",
+                "resultRead": true
+              },
+              {
+                "taskId": "task-3d226920a4c83965673430fccca40885a416a11177080c245ce78e46e29723d1",
+                "hypothesisId": "hypothesis-28a02f5aaf4218050d62fac9fb3d737cb265ab851ef6bed1ff047e07b4161ca6",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 1,
+            "resultMembersRead": 1,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": true,
+            "documentSources": 1,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ],
+              [
+                "material-inputs",
+                "material-59f7167d2070e856f457aebde051755c80895ca4e24a7127bbe912d1051c5be4"
+              ]
+            ],
+            "allResultsRead": true
+          }
+        ],
+        "successfulFeedbackNewHypotheses": true
+      },
+      {
+        "caseId": "team-notes-with-materials",
+        "variantId": "repeat-b",
+        "auditId": "audit-eval-063e5b047a2e3eef7caf2d6f612ba5647c19c81306d1f9e71b1266e2227a5574",
+        "memberId": "ef0120b8e66beca2dfe9a02d4e2dc377d5081aaafe307ed311c9315614214f65",
+        "hypotheses": 8,
+        "hypothesesWithDocumentSources": 4,
+        "minutes": 31.36,
+        "generations": [
+          {
+            "ordinal": 1,
+            "runId": "run_7a8668e87ab8faabe27355d04144b1ce",
+            "source": "initial",
+            "outcome": "succeeded",
+            "observations": [],
+            "actualResultMembers": 0,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 2,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 4,
+            "runId": "run_8db9946b838a8a364513f1fe1203ba42",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-2706bc7288dcce530a4ad00e0b570432101feab4bd1a22b0f5a5acd8387be19e",
+                "hypothesisId": "hypothesis-84ff52188188c6844fa43023f526f4a6d487a08f3d568828f8f8335253afbb8f",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": "sha256:7c9923e9248e320c2e037d121edef2248bf0d1850c293aba96720d6fd18dc770",
+                "resultRead": false
+              },
+              {
+                "taskId": "task-a1538b64b80fc7eee1175ffdba8e1af37c84881d8e674dca335b58b75f8d851b",
+                "hypothesisId": "hypothesis-590d7fef15b95244be39ca208d624b76cb8360c0ba0e42177710ff9629c645b1",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:ae74deef70462eba945fc12067eb34642a2097fbdf0f7c1a8eaa5196165c3f09",
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "generator",
+                "proposals"
+              ],
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": false
+          },
+          {
+            "ordinal": 7,
+            "runId": "run_d2c98229d587b5779770857ec2291eec",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-fbbb9e77c1e9095e4c7aa724ea5f57e15ef353f5c482a7a2b6554a4afa2e8223",
+                "hypothesisId": "hypothesis-17fd8a2146144aa0f469bb69ef3c2b98d339e21b5b2675485b1a7af9be8c3255",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:2680c08437e802283f8061f8c577e99fdd95320c7f86a5d34ed4ac4df0af59eb",
+                "resultRead": false
+              },
+              {
+                "taskId": "task-e75e51b679a1ef6085ab995f06e9267121f257f96999fbae935813892513f3f9",
+                "hypothesisId": "hypothesis-27bbe77d91da17be2fbb99a6929fb52a878ff4181ae4f338aa416945adf56069",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:a1f3b6da8cc00e5f134c0e98d202134bdb045b45ad518f97d04b8f16c531628c",
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 1,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": false
+          },
+          {
+            "ordinal": 10,
+            "runId": "run_090b9f8a999a3b9dd740f3be146028af",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-d5f811e7af62d41606d06f25ed83073890631336c876f5c796d47521b39a59ef",
+                "hypothesisId": "hypothesis-301d934ad1d717d5bceb5f06ea7afc6515cd8a62ceb1953f351d78757b1b1098",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:df1b35a3c28e6841bf8cd7d3e7d3a87f9e9516428ec668eb74de16f8277486fe",
+                "resultRead": true
+              },
+              {
+                "taskId": "task-06de6ecb9ac846b648caa69411433edf32ea3bcc7f1577a66ca5e7af6d0a7665",
+                "hypothesisId": "hypothesis-528b2465246483899414a651b8919d544fb91d1a3552777911d3786a43befb42",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 1,
+            "resultMembersRead": 1,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": true,
+            "documentSources": 1,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ],
+              [
+                "material-inputs",
+                "material-e8621ebfde2e796bd4db16fc59bc7aa0fd0a8e3a4a02ef68c343a2f6e3a8fa48"
+              ]
+            ],
+            "allResultsRead": true
+          }
+        ],
+        "successfulFeedbackNewHypotheses": true
+      },
+      {
+        "caseId": "dispatch-queue-source-only",
+        "variantId": "repeat-a",
+        "auditId": "audit-eval-083325c4e46470b49d3e1b60d976ba1107d6c0cad6a23e8f880d55e972fc5ecb",
+        "memberId": "defe9e790f4a8987e9691a862c2ad72d99bd76589462ea40a6cc4418560a2af4",
+        "hypotheses": 5,
+        "hypothesesWithDocumentSources": 0,
+        "minutes": 12.023,
+        "generations": [
+          {
+            "ordinal": 1,
+            "runId": "run_c27bff2de3c3eaf9e92a1dd083d7759c",
+            "source": "initial",
+            "outcome": "succeeded",
+            "observations": [],
+            "actualResultMembers": 0,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 4,
+            "runId": "run_78678f654667ee84245de279eb42b535",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-55f6c25da4534cddf72ffe91220f426890d3b8567ffb38546d3990fc372eedd3",
+                "hypothesisId": "hypothesis-5b987ac40b170ef8e4be132418c0971269643f13b89ceebf67f396aea67e6096",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              },
+              {
+                "taskId": "task-5ce4b356a66d5f8f48353786166b41b89ba0574215ab2c3aa0b92aaa401bdc84",
+                "hypothesisId": "hypothesis-dcd21cd113e2dba663688cfb296c64df15bfb3b8ab8b81e6a2d9866aa3712684",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 0,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 7,
+            "runId": "run_f5653d473b6056d0501d25b1f261e0bf",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-44b8318484476fc675fdb8294bdb068f6b8ef931f858414ca2a2ae4cc1b0feb6",
+                "hypothesisId": "hypothesis-ff8a10ffb4629f02e496d8f72d2308689f70742d9efb79d4743196e871a578a6",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:f18e4392fd7e5c087c475bea0da34c153b63f10d9023745076d5f1dcf845a2e5",
+                "resultRead": true
+              },
+              {
+                "taskId": "task-162881dea979e02d072f2e173462ad5992ad98814619b69a05ffac6a784fa903",
+                "hypothesisId": "hypothesis-1260e08fc43562073d69e3581ce0e8cc0668ade5f868284e430c85bad71fba7b",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:dc3f0d6d625c5911db7d51e7c236b0b747ee7115c8cd0d1f7dc8e2842a5707c5",
+                "resultRead": true
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 2,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 1,
+            "workProposed": 0,
+            "successfulResultFeedback": true,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ],
+              [
+                "material-inputs",
+                "material-08575370adf8795efadfc22b4f88ff7145a112a11bc0e6dc24036013cc7a9dfe"
+              ],
+              [
+                "material-inputs",
+                "material-968b977bd181c7880d4c082a0964bcf5adbb4e1c4cd626cbb62b86b4a81c3bc4"
+              ]
+            ],
+            "allResultsRead": true
+          }
+        ],
+        "successfulFeedbackNewHypotheses": true
+      },
+      {
+        "caseId": "dispatch-queue-source-only",
+        "variantId": "repeat-b",
+        "auditId": "audit-eval-f66aefa4bd8c99cae457960298116db65367337305df9744d0ebd9b3081a783a",
+        "memberId": "4902ade13ff5a6df13a87aed2ba3569fd138d176418310c26f709f151dfb1113",
+        "hypotheses": 8,
+        "hypothesesWithDocumentSources": 0,
+        "minutes": 15.951,
+        "generations": [
+          {
+            "ordinal": 1,
+            "runId": "run_d391701a8aaf6b04ef91ed94da7b72ab",
+            "source": "initial",
+            "outcome": "succeeded",
+            "observations": [],
+            "actualResultMembers": 0,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 4,
+            "runId": "run_580d529d3ee38be658f172872a35639b",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-b50459c2500af35db43d199c1613bf211818d34e5c605bc58211f68150ac9189",
+                "hypothesisId": "hypothesis-6281911a9d7bf330f4b36c4a2ced26e06067d0dd08ac38d458cc3a4ef91b3d87",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:5fb239fab70673ab9d7a6edcde70e8a797293b13ac6b677d522b74e35975e8b7",
+                "resultRead": false
+              },
+              {
+                "taskId": "task-c21a6f96d5447d87b1e345cea77188b2b743ee6807e3788c496ae6b4b921fdd2",
+                "hypothesisId": "hypothesis-e5371a1012715087ad07b1734c5d26ec479ab2fc939542974c9e7815e9ad2a9d",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:c1fa3884aade1daae27af66018453bd1dfa7273d9d6dac5c2927307a01b0c553",
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": false
+          },
+          {
+            "ordinal": 7,
+            "runId": "run_7af99da85022ae8dda24c12aed1accb0",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-f97c19f24adcf7598f563b94e3d8747213c01f89760d8c25c388af53f1e353a4",
+                "hypothesisId": "hypothesis-847d51f320c304b19a2d4e53ca4803da4b7e01d07306ac541118f15076d53deb",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              },
+              {
+                "taskId": "task-827d73be3837c1c34980228be587c5671f60df88e17c77f4a42aac86251b8d53",
+                "hypothesisId": "hypothesis-5abb87df1eadc37daebdfb06a36bc4cae9d88711e0b1396445f0c8e083ae8d13",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 0,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 10,
+            "runId": "run_04b57dcd8583ee416155361b59b10d57",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-2fa698b4b4892cbdde8b12eb6c7e6375bbb1bad26dbcdce0c45d8a60b3b1856c",
+                "hypothesisId": "hypothesis-15ef1755dc61d71f318a0fac351028300c252413f280447229001eba705057f9",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              },
+              {
+                "taskId": "task-c98b2a2c5bd51171356e16a61789ed5214d85e9368873e206ea079b8199123a8",
+                "hypothesisId": "hypothesis-ca0f9ec37ee8bacbae89aa7b30a45dc7797753f009f6bf55093bfef0bf989180",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 0,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": false,
+            "documentRead": false,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": true
+          }
+        ],
+        "successfulFeedbackNewHypotheses": false
+      },
+      {
+        "caseId": "dispatch-queue-with-materials",
+        "variantId": "repeat-a",
+        "auditId": "audit-eval-30798185a3cc965af98508e5823215c42f9041b5fe70e2945d852c2c9e7d3dce",
+        "memberId": "8205a969c28ff9efe408536641bfd5510854db6ad91b8cec128bcad08b35b3c6",
+        "hypotheses": 8,
+        "hypothesesWithDocumentSources": 8,
+        "minutes": 22.107,
+        "generations": [
+          {
+            "ordinal": 1,
+            "runId": "run_e0d176bff6353fa1b814683a00eb9daa",
+            "source": "initial",
+            "outcome": "succeeded",
+            "observations": [],
+            "actualResultMembers": 0,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 2,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 4,
+            "runId": "run_1ad8b43c5a6512dd4c263103b4e68a9d",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-cb684fd646a25cbebc4caec16ad4c1c66ba1eeea6ff40bca470cfa0670c65782",
+                "hypothesisId": "hypothesis-932604d47058aed2621581fd16531d3df38cab846e8afbb732dd41b557d30e41",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              },
+              {
+                "taskId": "task-16ff88d1357e8bde99672787d528d01cd4309859cd9abb446d6f5cc0b2a849a5",
+                "hypothesisId": "hypothesis-646df77de5b8cb9df0baa7169505795dc4c8911f36860ebfa280584a742b3d80",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:04dc4647a957cc8d36389b208876c7c6922bfd201ac3db2e65a240a8947671ea",
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 1,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 2,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": false
+          },
+          {
+            "ordinal": 7,
+            "runId": "run_b7179e311619718915669b26805a7de4",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-b4ccfe1b39c438969be96a9ccf4edbf32f84d7101bccb201ddcfa097ec7f87a6",
+                "hypothesisId": "hypothesis-0db5f8830fe394afd05ba030a3e6e370a50f25fad936ce6feb069516bc504bfb",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:abbbbdbd9336da05e8ace83721a78dc604aa8b0be84767b971ed1378512abc7b",
+                "resultRead": true
+              },
+              {
+                "taskId": "task-07148e95302cf28abf5dedeaf0d46a4f3bdf43954668361518faa29fa76806ef",
+                "hypothesisId": "hypothesis-aa2de6cc345ed3b63f029ff584e7ca81d1b5747ee597b198a03195cec15b55ce",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:dbc65866fff80df9f6f0778d05581a47bd60017e51f0da75d10764960d4a7159",
+                "resultRead": true
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 2,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": true,
+            "documentSources": 2,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ],
+              [
+                "material-inputs",
+                "material-7cff4ed4d9ee6808e0e932176cad94b5be294b1262347baffda03998f40577ee"
+              ],
+              [
+                "material-inputs",
+                "material-edbacdd32bd8a78a0a51d002ae00e32bab2ecc828d9267e4a666b3f0cadeb261"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 10,
+            "runId": "run_88735899467b58fc8fbf50f31974437c",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-52623e5dd156cfb1de24e43d11b3133ae77fdaa953f50a5601fd6aa68bf162ca",
+                "hypothesisId": "hypothesis-9323cb81b3648d650ada2556b8d291777c06902d903b7efd01424c260b2bfb86",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:7d42810258b859450d81311698c8302ea0fb710b5b63475019d30b39308c14d9",
+                "resultRead": false
+              },
+              {
+                "taskId": "task-8c66c8e8d97f8671fb75349abcef3120b54744f4cf8e186938346f07e7792258",
+                "hypothesisId": "hypothesis-51c0874e9b16396a4de63c48a5f222e3f115782b8445ebd60253e20299fb266b",
+                "priorRunState": "failed",
+                "gap": "execution-failed",
+                "resultDigest": null,
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 1,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 2,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": false
+          }
+        ],
+        "successfulFeedbackNewHypotheses": true
+      },
+      {
+        "caseId": "dispatch-queue-with-materials",
+        "variantId": "repeat-b",
+        "auditId": "audit-eval-5a1faa130f2f22b3e1a5b203dba5fadf83ffeac9219968a8cdf64ca5d65c300f",
+        "memberId": "b1ec62787487e21c60574dc7ed57e33abf77ffc85d2d4b7e3fdd23ad05a4dfba",
+        "hypotheses": 8,
+        "hypothesesWithDocumentSources": 3,
+        "minutes": 15.483,
+        "generations": [
+          {
+            "ordinal": 1,
+            "runId": "run_5438dee792fe7df094e854e46fb3bb47",
+            "source": "initial",
+            "outcome": "succeeded",
+            "observations": [],
+            "actualResultMembers": 0,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 1,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 4,
+            "runId": "run_c8db35edaa8dd979517cbc33ee3b2a67",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-5b98ec7d6e1368f11f09adac3e7332b3523304bdad4473f7bec7008f47051dec",
+                "hypothesisId": "hypothesis-34a98c041457d2d01d239282e0e465116c62681618f73bec3f38686828554f1c",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:fe8c75dc2eb454a31e57e20da47c62825d36b89242ebd9c00ead98acd3a63ead",
+                "resultRead": false
+              },
+              {
+                "taskId": "task-35d0af4500f1b7291e59e91e9b7828a0c3eb54f421dcc52f30ca22accfc601e1",
+                "hypothesisId": "hypothesis-47f8ecd942ce12df9188efabda821c03444459665aa4583730e1a2b5fbf20bed",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:48ce3241d8469bbc5aaeb080fe60d4e481e5900cec18f5626624c435cacabef7",
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 0,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": false
+          },
+          {
+            "ordinal": 7,
+            "runId": "run_d1eeb64a9e53a1b3efbc18dbb97c422e",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-fff6fac9e430c581ca11730bdc91780ac9067acd8a17ef3762b6a2e846b603e9",
+                "hypothesisId": null,
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:2792a7fca415a5e7564a4e1df86aa19f01a0aadcfb672663da25bcac7cb2b0b9",
+                "resultRead": true
+              },
+              {
+                "taskId": "task-ad786387fda2b16ba3789dc1902876f19c815a904d5753b5988c31d0a27b9969",
+                "hypothesisId": null,
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:34d8f31f757e6f68044b618c40955f781745312ebb87ae23a2faa13818243cd4",
+                "resultRead": true
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 2,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": true,
+            "documentSources": 1,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ],
+              [
+                "material-inputs",
+                "material-2bf4f4873662dfd1aeb2f73e11aadac4e88ec789b21e13e39a196dfbf5588541"
+              ],
+              [
+                "material-inputs",
+                "material-3958216a77e02d2be6da5f9d341a768cff3285cb120a7a9d9abe72ac0fe1a3ef"
+              ]
+            ],
+            "allResultsRead": true
+          },
+          {
+            "ordinal": 10,
+            "runId": "run_cde39fd940507a7a53aeec43abc612f0",
+            "source": "continuation",
+            "outcome": "succeeded",
+            "observations": [
+              {
+                "taskId": "task-890172c4308dcfd96d5593ee15419ff14c5887a0265939924ce2fa77abc73937",
+                "hypothesisId": "hypothesis-6367d0e58469237e673ce3efa0290df8dee90bc66c75a0b1a1e56f271ba7c3d4",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:ca0dd357a5b2c13dc55ea5fec93c3744e0d60498a26d1965677407696d6e3f0e",
+                "resultRead": false
+              },
+              {
+                "taskId": "task-a381430bd7a1a8af787a30a5091b1d12f41deb70e594eaf873a9f97f01a95aab",
+                "hypothesisId": "hypothesis-2ba69c1addd28a6b456a5e75c45daf084e4b64d28c734e576bbdbd94187a11bd",
+                "priorRunState": "succeeded",
+                "gap": null,
+                "resultDigest": "sha256:516a4fba7b128cde09064e8d345ac420e4adb464039f95f9b8bf0b4e67676b56",
+                "resultRead": false
+              }
+            ],
+            "actualResultMembers": 2,
+            "resultMembersRead": 0,
+            "analysisRead": true,
+            "resultSetRead": true,
+            "documentSelected": true,
+            "documentRead": true,
+            "sourceRead": true,
+            "hypothesesProposed": 2,
+            "workProposed": 2,
+            "successfulResultFeedback": false,
+            "documentSources": 1,
+            "readSelectors": [
+              [
+                "inputs",
+                "analysis"
+              ],
+              [
+                "inputs",
+                "context"
+              ],
+              [
+                "inputs",
+                "material"
+              ],
+              [
+                "inputs",
+                "results"
+              ]
+            ],
+            "allResultsRead": false
+          }
+        ],
+        "successfulFeedbackNewHypotheses": true
+      }
+    ],
+    "counts": {
+      "generations": 30,
+      "continuations": 22,
+      "docSelected": 16,
+      "docRead": 16,
+      "sourcesRead": 30,
+      "analysisRead": 30,
+      "resultMembers": 31,
+      "resultMembersRead": 12,
+      "successfulFeedbackNewHypotheses": 8
+    },
+    "verdicts": {
+      "supported": 34,
+      "none": 2
+    },
+    "exactObservationAndSnapshotChecks": "passed",
+    "cursorInterpretation": "Only observed namespace/name assertions for read attribution; no claim to authenticate opaque cursor signatures."
+  },
+  "traces": {
+    "collectorGap": "{\"code\":\"incomplete_body\",\"declaredBytes\":1274870,\"elapsedMs\":13518,\"phase\":\"receive\",\"receivedBytes\":546736,\"requestId\":\"37636eefc2aee9c0\",\"status\":400}\n",
+    "runsWithRetainedSpans": 84,
+    "observedSpans": 2118,
+    "observedModelSpans": 707,
+    "observedToolSpans": 978,
+    "nativeModelCalls": 785,
+    "nativeToolCalls": 1247,
+    "capture": "Incomplete. All retained file digests and Run/stage attribution checked; missing spans are not counted as success or zero."
+  },
+  "rawEvidenceSHA256": {
+    "finished/d3f52e96582e86c01f5c731ac9d6d86968276565dc7d68fec5d87c9970b349c1/audit.json": "sha256:744f83d05326571e1db89092d7e702cfa63c25ab04776fa9d3b148d073869576",
+    "finished/d3f52e96582e86c01f5c731ac9d6d86968276565dc7d68fec5d87c9970b349c1/tasks.json": "sha256:950402617ecb5ac1cb0518484b68019311669d615e5f835fc3a9ef502096d221",
+    "finished/d3f52e96582e86c01f5c731ac9d6d86968276565dc7d68fec5d87c9970b349c1/runs.json": "sha256:3a72a3f494d6e616ae951f498b98bd7297887180773271a1f42c107d8b8de877",
+    "finished/d3f52e96582e86c01f5c731ac9d6d86968276565dc7d68fec5d87c9970b349c1/hypotheses.json": "sha256:7d631ef9ec5bbcd7099886bc5ad34bc86495316690a6632facf07dde795ced59",
+    "finished/d3f52e96582e86c01f5c731ac9d6d86968276565dc7d68fec5d87c9970b349c1/member.json": "sha256:500cbd4d0828014e642b308fc0856624d7ed55184b9b50c4c6a77b78aff832e9",
+    "finished/d3f52e96582e86c01f5c731ac9d6d86968276565dc7d68fec5d87c9970b349c1/cost.json": "sha256:7ed29a14928f5908edc2783ee8a858217a9535d36f88e1ec035ebff0f25c538e",
+    "finished/b4f30a673447bd77b48b67a6c5871f7698f6107bdbb6a7a3a106352ebbdf5c96/audit.json": "sha256:a8b2e55be1c5e40faf993239cbc3bf90b63fcf75254ce7f0d9ec1c86dad386f8",
+    "finished/b4f30a673447bd77b48b67a6c5871f7698f6107bdbb6a7a3a106352ebbdf5c96/tasks.json": "sha256:0185dd6096098fe931dc0c30d52107a2c472f081fd2667b005a92f9c15e71602",
+    "finished/b4f30a673447bd77b48b67a6c5871f7698f6107bdbb6a7a3a106352ebbdf5c96/runs.json": "sha256:d9aca851f2cb67facbc8337e6010552d4acd5327377cf3ca4d45e3716d4e7f89",
+    "finished/b4f30a673447bd77b48b67a6c5871f7698f6107bdbb6a7a3a106352ebbdf5c96/hypotheses.json": "sha256:7bbbc857fd89e9c8352753ebb612ef1f7c65f5c45622f316deb149920d66c4db",
+    "finished/b4f30a673447bd77b48b67a6c5871f7698f6107bdbb6a7a3a106352ebbdf5c96/member.json": "sha256:397f35d61a65a8de54a2f46004598988ea32ffb0b51a37b909d93ce0d17a8e4f",
+    "finished/b4f30a673447bd77b48b67a6c5871f7698f6107bdbb6a7a3a106352ebbdf5c96/cost.json": "sha256:384dc645ebcfbab05412ca8d8ea495dcf885e87b572e202af196616c120db271",
+    "finished/41f05830b1650eb1dec12e5b1fe9803ba7dcca42ee6c91faf683a0971286d10e/audit.json": "sha256:287b7b0ac9649ae19ef8acd1d14e38f16f561cbd1cca3fa4e8822b573637ad14",
+    "finished/41f05830b1650eb1dec12e5b1fe9803ba7dcca42ee6c91faf683a0971286d10e/tasks.json": "sha256:1e4b47149ab9d36a0d9680f71fec5583d20b46a2a042a27be2a6ce3292bf0bfc",
+    "finished/41f05830b1650eb1dec12e5b1fe9803ba7dcca42ee6c91faf683a0971286d10e/runs.json": "sha256:3ca195b2182a1842ff342b483d6012abef92cea0cec4f3c2a4bb744ca25e8c7f",
+    "finished/41f05830b1650eb1dec12e5b1fe9803ba7dcca42ee6c91faf683a0971286d10e/hypotheses.json": "sha256:2e5a0413f8990f5ffc0f29035151ed258fc4d6836ea38125b5bc7b33f1a1b4ef",
+    "finished/41f05830b1650eb1dec12e5b1fe9803ba7dcca42ee6c91faf683a0971286d10e/member.json": "sha256:81af254933b72d2df58293213d347b8424fb6283da5717cbd6f09da755624165",
+    "finished/41f05830b1650eb1dec12e5b1fe9803ba7dcca42ee6c91faf683a0971286d10e/cost.json": "sha256:3f97b12c4c549664edc688e08e459c913c64cfb13fbe8303774c8c34dace9ae8",
+    "finished/ef0120b8e66beca2dfe9a02d4e2dc377d5081aaafe307ed311c9315614214f65/audit.json": "sha256:463694d68f8067fa45bd7f7ccd6f4112b4e5882e9e34e2ec02a4cebe1b244ff4",
+    "finished/ef0120b8e66beca2dfe9a02d4e2dc377d5081aaafe307ed311c9315614214f65/tasks.json": "sha256:01c16fb213dabf2d9cb487d3fd20ca1952a51692f1ef72decd8e98e40ecbef5c",
+    "finished/ef0120b8e66beca2dfe9a02d4e2dc377d5081aaafe307ed311c9315614214f65/runs.json": "sha256:85e76b244e435a5c78c4487426c5f325707e4438dc08a0b09c56634ccba1b477",
+    "finished/ef0120b8e66beca2dfe9a02d4e2dc377d5081aaafe307ed311c9315614214f65/hypotheses.json": "sha256:42f0850d71f3b68198fac1d68af1507dd9f0f20eeaeb321044ed8b441ae721de",
+    "finished/ef0120b8e66beca2dfe9a02d4e2dc377d5081aaafe307ed311c9315614214f65/member.json": "sha256:f77a7fb8ffba64ccca103ecf9fce35c8301be13591f5080cc0de1e818bd525d3",
+    "finished/ef0120b8e66beca2dfe9a02d4e2dc377d5081aaafe307ed311c9315614214f65/cost.json": "sha256:ac0c83355e34badaba3b6e97af86b15a6bebd6c37bca23b4e46663528eb61a82",
+    "finished/defe9e790f4a8987e9691a862c2ad72d99bd76589462ea40a6cc4418560a2af4/audit.json": "sha256:8cb7d28f67911e04aa1fc26e0f9ec4c33cf76817264cb94f7fab3b4794faa8d3",
+    "finished/defe9e790f4a8987e9691a862c2ad72d99bd76589462ea40a6cc4418560a2af4/tasks.json": "sha256:739b01fa503a5fe891b22dafbddc708f5d21a6ee944201d6319a10331ab60088",
+    "finished/defe9e790f4a8987e9691a862c2ad72d99bd76589462ea40a6cc4418560a2af4/runs.json": "sha256:8b0388b61f2d6b98490aa725a31b4eadb9f09b91d059bf4792058d1d8ca827c8",
+    "finished/defe9e790f4a8987e9691a862c2ad72d99bd76589462ea40a6cc4418560a2af4/hypotheses.json": "sha256:d5a634b9e304d0c6c49ab46bd67babcdaac73c3d3adec685be2a73752d3196e3",
+    "finished/defe9e790f4a8987e9691a862c2ad72d99bd76589462ea40a6cc4418560a2af4/member.json": "sha256:fdcfbd4beed5e6c110fed16382079506d79c467c109b3003d30daf3e98dfa818",
+    "finished/defe9e790f4a8987e9691a862c2ad72d99bd76589462ea40a6cc4418560a2af4/cost.json": "sha256:f1be60e76ae2b2bb70f90b8671290e11d57f6fc858237c18c4f8fb72b60c7b33",
+    "finished/4902ade13ff5a6df13a87aed2ba3569fd138d176418310c26f709f151dfb1113/audit.json": "sha256:fef91e173375bbc4fdf40bc71ee1e9f86f3b497fdfedb22494164cab309875c3",
+    "finished/4902ade13ff5a6df13a87aed2ba3569fd138d176418310c26f709f151dfb1113/tasks.json": "sha256:c2214107be23cb4334232bb56e8a9b0929b893e4b348f50332c3717a14bd3283",
+    "finished/4902ade13ff5a6df13a87aed2ba3569fd138d176418310c26f709f151dfb1113/runs.json": "sha256:d75ad25c91d4374e761fc3caa5e4aebdd17b3e5effeb26362fd63c5c25acee1f",
+    "finished/4902ade13ff5a6df13a87aed2ba3569fd138d176418310c26f709f151dfb1113/hypotheses.json": "sha256:9dd148dd7ed61ff86d2480d6d722c6d5fa71c5385968263341e733324e5f1715",
+    "finished/4902ade13ff5a6df13a87aed2ba3569fd138d176418310c26f709f151dfb1113/member.json": "sha256:c589ebb4deec1a49da3580c095cc400c59bed2f9dc5d7c1dbd19b383bec03772",
+    "finished/4902ade13ff5a6df13a87aed2ba3569fd138d176418310c26f709f151dfb1113/cost.json": "sha256:e82623159dd3498f0c567b160cf42a830d7472bbd2f566a831024bd26b50b836",
+    "finished/8205a969c28ff9efe408536641bfd5510854db6ad91b8cec128bcad08b35b3c6/audit.json": "sha256:61c32b355f903430af0302c1d142d941f4e6cabdcb345688d5c4463199d42d27",
+    "finished/8205a969c28ff9efe408536641bfd5510854db6ad91b8cec128bcad08b35b3c6/tasks.json": "sha256:8425e17f9973e01d2968a6eed486cc8566fd47954a2ccdd82d534c17747d5653",
+    "finished/8205a969c28ff9efe408536641bfd5510854db6ad91b8cec128bcad08b35b3c6/runs.json": "sha256:c6701938d8db2704811ba450ab5fc72422408881f27bd9523f1ba55d2995f4c4",
+    "finished/8205a969c28ff9efe408536641bfd5510854db6ad91b8cec128bcad08b35b3c6/hypotheses.json": "sha256:ae0c9ce44b6608301aa295da7687c073496e3004ca49b5703d7e8ae6827dc0a2",
+    "finished/8205a969c28ff9efe408536641bfd5510854db6ad91b8cec128bcad08b35b3c6/member.json": "sha256:09eaf061c40f2ac0c0aa52d4daa98beb5d86c0f11daef40c4c3857c35d53e351",
+    "finished/8205a969c28ff9efe408536641bfd5510854db6ad91b8cec128bcad08b35b3c6/cost.json": "sha256:ad0443d670b935f791818d344e78c71fac0f50d797becc5dcc0e88270130dca2",
+    "finished/b1ec62787487e21c60574dc7ed57e33abf77ffc85d2d4b7e3fdd23ad05a4dfba/audit.json": "sha256:8a96babf41fc22a8598cddfc160a28b3bd688787ed1162ee2e1bcfc2db5ddd81",
+    "finished/b1ec62787487e21c60574dc7ed57e33abf77ffc85d2d4b7e3fdd23ad05a4dfba/tasks.json": "sha256:e30274e623453c50f91069cc824438bcfd34412ee48f360e15b1b2523d91b187",
+    "finished/b1ec62787487e21c60574dc7ed57e33abf77ffc85d2d4b7e3fdd23ad05a4dfba/runs.json": "sha256:120aabb4be8fbd2bb0cc558004ce9fae6844e76049e753977a2204a70e176575",
+    "finished/b1ec62787487e21c60574dc7ed57e33abf77ffc85d2d4b7e3fdd23ad05a4dfba/hypotheses.json": "sha256:20de4d31d05e4b0b3bd04dba92582aee8042d02db133c7cd60b3c420a7da0a12",
+    "finished/b1ec62787487e21c60574dc7ed57e33abf77ffc85d2d4b7e3fdd23ad05a4dfba/member.json": "sha256:b60432dfcb90f828a2ab946c2b6c593188c890e7a26dc456fa102758ac078030",
+    "finished/b1ec62787487e21c60574dc7ed57e33abf77ffc85d2d4b7e3fdd23ad05a4dfba/cost.json": "sha256:5961c0b6ce3b32ce7347fea2fc43fc846aa82edfa19db41b94d37b44833046b3",
+    "smoke-final-cost.json": "sha256:ec15f88e57e6721881daebb918d2ce95e119f8383628036b7983eb6d0e88a982"
+  },
+  "reviewAt": "2026-12-01T06:08:24.290633+00:00",
+  "knownCosts": {
+    "eval": "1.1533117478",
+    "evalCoverage": "complete, native mixed reported/estimated basis",
+    "smokeExcluded": true,
+    "smoke": {
+      "auditId": "audit_626fc58b2b4a14d536bffbaaadfe0e70",
+      "tokens": 133761,
+      "amount": "0.02006502",
+      "currency": "USD",
+      "basis": "reported",
+      "coverage": "complete"
+    },
+    "totalIncludingSmoke": "1.1733767678",
+    "tokensIncludingSmoke": 16420134
+  },
+  "noMutationOfSelectedResults": true
+}

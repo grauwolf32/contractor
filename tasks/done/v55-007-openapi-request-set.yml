@@ -159,10 +159,10 @@ remaining: []
 verification:
   - >-
     go test -json -count=1 ./internal/scanplan/... ./internal/contracts/... passed.
-    Log: /tmp/v55-007-tests.jsonl; 546 passing test/subtest events across both packages.
+    Log: ${TMPDIR}/v55-007-tests.jsonl; 546 passing test/subtest events across both packages.
   - >-
     go test -race -count=1 ./internal/scanplan/... ./internal/contracts/... passed,
-    including concurrent calls using shared inputs. Log: /tmp/v55-007-race.log.
+    including concurrent calls using shared inputs. Log: ${TMPDIR}/v55-007-race.log.
   - go vet ./internal/scanplan/... ./internal/contracts/... passed.
   - gofmt and git diff --check passed; schema fixtures and semantic codec checks passed.
   - >-
@@ -172,10 +172,10 @@ verification:
   - >-
     Best-effort follow-up: go test -json -count=1 ./internal/scanplan/...
     ./internal/contracts/... passed with 624 test/subtest events (262 scanplan,
-    362 contracts). Log: /tmp/v55-007-best-effort-tests.jsonl.
+    362 contracts). Log: ${TMPDIR}/v55-007-best-effort-tests.jsonl.
   - >-
     Best-effort follow-up: go test -race -count=1 ./internal/scanplan/...
-    ./internal/contracts/... passed. Log: /tmp/v55-007-best-effort-race.log.
+    ./internal/contracts/... passed. Log: ${TMPDIR}/v55-007-best-effort-race.log.
   - >-
     Best-effort follow-up: go vet ./internal/scanplan/... ./internal/contracts/...,
     gofmt, task YAML parsing and git diff --check passed.

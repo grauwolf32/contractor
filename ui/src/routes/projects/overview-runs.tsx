@@ -26,7 +26,7 @@ import {
 import { ArtifactPreviewPanel } from "../artifacts/preview";
 import { useRunArtifactActions } from "../artifacts/use-run-artifact-actions";
 import type { OutputEntry } from "../runs/output-model";
-import { workflowFormats } from "../workflows/formats";
+import { sitemapFormatLabel, workflowFormats } from "../workflows/formats";
 import { projectPath } from "./project-sections";
 import { runStateLabel } from "../../app/vocabulary";
 import { Icon } from "../../app/icon";
@@ -154,7 +154,7 @@ function ProjectResult({
                 ? "Supporting result"
                 : "Saved result"}
             {entry.declaration
-              ? ` · ${entry.declaration.mediaTypes.map((type) => workflowFormats[type] ?? type).join(" / ")}`
+              ? ` · ${entry.declaration.mediaTypes.map((type) => sitemapFormatLabel(type) ?? workflowFormats[type] ?? type).join(" / ")}`
               : ""}
           </small>
         </div>
@@ -194,6 +194,7 @@ function ProjectResult({
         >
           {(data) => (
             <ArtifactPreviewPanel
+              result
               archiveScope={{ kind: "run", id: summary.runId }}
               key={data.artifact.revision}
               metadata={data}
@@ -214,6 +215,7 @@ function ProjectResult({
         <ResultProvenance summary={summary} />
         <ContextLink
           returnLabel="Project Overview"
+          contextState={{ resultPreview: true }}
           to={artifactDetailPath({ kind: "run", id: summary.runId }, artifact)}
           aria-label={`${entry.slot} details`}
         >

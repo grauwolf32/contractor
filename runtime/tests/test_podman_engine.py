@@ -151,6 +151,9 @@ def test_exact_isolation_policy_idempotency_and_cleanup(tmp_path: Path) -> None:
             "--http-proxy=false",
             "--unsetenv-all",
             "--env=HOME=/tmp",
+            "--env=PATH=/usr/local/bin:/usr/bin:/bin",
+            "--env=PIP_NO_INDEX=1",
+            "--env=PIP_FIND_LINKS=/opt/contractor/wheels",
             "--cpus=2.0",
             "--memory=2147483648",
             "--memory-swap=2147483648",
@@ -160,6 +163,7 @@ def test_exact_isolation_policy_idempotency_and_cleanup(tmp_path: Path) -> None:
         assert len(mounts) == 1 and f"src={root},target=/workspace,rw," in mounts[0]
         assert "relabel=private" in mounts[0] and "bind-nonrecursive" in mounts[0]
         assert "--user=0:0" in create
+        assert not any("/tmp/.local" in arg for arg in create)
         assert not any(
             "label=disable" in arg or "seccomp=unconfined" in arg or "chown" in arg
             for arg in create
@@ -542,7 +546,8 @@ def test_owner_lock_rejects_unsafe_files(tmp_path: Path, fault: str):
         original.touch(mode=0o600)
         path.hardlink_to(original)
     elif fault == "permissions":
-        path.touch(mode=0o644)
+        path.touch()
+        path.chmod(0o644)
     lock = ServiceOwnerLock(directory, "service")
     if fault == "replacement":
         lock.acquire()

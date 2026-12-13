@@ -57,7 +57,7 @@ verification:
     UV_OFFLINE=1 make lint passed, including the release graph and script tests.
     All production/test/build source bytes remained unchanged during acceptance.
   logs:
-    - /tmp/v513-accepted-e2e-shards.log
-    - /tmp/v513-007-lint.log
-    - /tmp/v513-process-final-summary.json
+    - ${TMPDIR}/v513-accepted-e2e-shards.log
+    - ${TMPDIR}/v513-007-lint.log
+    - ${TMPDIR}/v513-process-final-summary.json
 implementation_commit: 64c1c9232f77225de17624157ff7c640c3160d19

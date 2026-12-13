@@ -78,6 +78,44 @@ function sample() {
   return { source, file };
 }
 
+it.each([true, false])(
+  "discloses the saved ID locally (source available: %s)",
+  async (available) => {
+    const { source, file } = sample();
+    const { projectId, ...receipt } = source;
+    const server = fakeServer({});
+    const { user } = renderWithAPI(
+      <FindingEvidenceFile source={available ? source : receipt} index={0} />,
+      { server },
+    );
+    const { namespace, name, revision } = file.metadata.artifact;
+    const id = screen.getByText(`${namespace}/${name}@${revision}`, {
+      selector: "code",
+    });
+    const summary = screen.getByText("Details").closest("summary")!;
+    expect(id).not.toBeVisible();
+    if (available) {
+      expect(
+        screen.getByRole("button", { name: "Copy artifact identifier" }),
+      ).toBeVisible();
+      expect(
+        screen.getByRole("link", { name: /Open artifact/ }),
+      ).toHaveAttribute(
+        "href",
+        `/projects/${projectId}/artifacts/${namespace}/${name}?revision=${revision}`,
+      );
+    } else {
+      expect(screen.getByText("Source is unavailable.")).toBeVisible();
+      expect(screen.queryByRole("link")).toBeNull();
+    }
+    await user.click(summary);
+    expect(id).toBeVisible();
+    await user.click(summary);
+    expect(id).not.toBeVisible();
+    expect(server.requests).toHaveLength(0);
+  },
+);
+
 it("explicitly previews and downloads exact Project evidence without an automatic payload read", async () => {
   const { source, file } = sample();
   const prefix = "/v1/projects/project_shop";

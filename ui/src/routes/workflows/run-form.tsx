@@ -43,6 +43,7 @@ interface WorkflowRunFormProps {
   projectId?: string;
   initialArtifactSelections?: Readonly<Record<string, string>>;
   initialArtifacts?: readonly ArtifactMetadata[];
+  launchMaterial?: ArtifactMetadata;
 }
 
 function RepeatRunReview({
@@ -231,6 +232,8 @@ export function WorkflowRunForm(props: WorkflowRunFormProps) {
 
 function WorkflowRunFormBody({
   presentation = "page",
+  launchMaterial,
+  initialArtifactSelections,
   onSubmittingChange,
   workflow,
   projectId,
@@ -490,6 +493,24 @@ function WorkflowRunFormBody({
         </p>
       )}
 
+      {launchMaterial &&
+        Object.entries(initialArtifactSelections ?? {}).map(([name, value]) =>
+          value === artifactOptionKey(launchMaterial.artifact) &&
+          draft.artifactSelections[name] !== value ? (
+            <div key={name} className="run-draft-notice" role="status">
+              <p>This draft uses a different selection for {name}.</p>
+              <Button
+                size="sm"
+                disabled={mutation.isPending || unresolvedStored.has(name)}
+                onClick={() =>
+                  state.selectArtifact(name, value, launchMaterial, false)
+                }
+              >
+                Use {value}
+              </Button>
+            </div>
+          ) : null,
+        )}
       {draft.repeat === undefined ? null : (
         <RepeatRunReview
           repeat={draft.repeat}
@@ -497,10 +518,6 @@ function WorkflowRunFormBody({
           onReviewed={state.setRepeatReviewed}
         />
       )}
-
-      {presentation === "page"
-        ? parameterFields(parameterSlots, "String parameters")
-        : null}
 
       <InputFields
         workflow={workflow}
@@ -515,32 +532,28 @@ function WorkflowRunFormBody({
         onStoredSelectionChanged={storedSelectionChanged}
         onConfirm={state.confirmArtifact}
       />
-      {presentation === "drawer" ? (
-        <>
-          {requiredParameters.length > 0
-            ? parameterFields(requiredParameters, "Required parameters")
-            : null}
-          {optionalParameters.length > 0 ? (
-            <details
-              className="run-draft-disclosure workflow-optional-parameters"
-              open={optionalParametersOpen}
-              onToggle={(event) =>
-                setOptionalParametersOpen(event.currentTarget.open)
-              }
-            >
-              <summary>
-                <span className="run-draft-disclosure-title">
-                  <strong>Optional parameters</strong>
-                  <small>Keep omitted unless needed</small>
-                </span>
-                <span className="run-draft-disclosure-status">
-                  {optionalParameters.length}
-                </span>
-              </summary>
-              {parameterFields(optionalParameters, "Optional strings")}
-            </details>
-          ) : null}
-        </>
+      {requiredParameters.length > 0
+        ? parameterFields(requiredParameters, "Required parameters")
+        : null}
+      {optionalParameters.length > 0 ? (
+        <details
+          className="run-draft-disclosure workflow-optional-parameters"
+          open={optionalParametersOpen}
+          onToggle={(event) =>
+            setOptionalParametersOpen(event.currentTarget.open)
+          }
+        >
+          <summary>
+            <span className="run-draft-disclosure-title">
+              <strong>Optional parameters</strong>
+              <small>Keep omitted unless needed</small>
+            </span>
+            <span className="run-draft-disclosure-status">
+              {optionalParameters.length}
+            </span>
+          </summary>
+          {parameterFields(optionalParameters, "Optional strings")}
+        </details>
       ) : null}
 
       <div className="run-draft-advanced-heading">

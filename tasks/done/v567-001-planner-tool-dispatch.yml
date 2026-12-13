@@ -1,0 +1,87 @@
+schema_version: '1.0'
+id: V567-001
+title: Remove obsolete Go adapters from Planner Memory and State dispatch
+milestone: architecture-simplification-2026-12
+epic: planner-worker
+kind: chore
+introduced_by: V489-001
+priority: P3
+status: completed
+implementation_commit: 72544b969fbd4a4b440a2809ba8672902e9769c4
+depends_on: []
+languages: [go]
+goal: >-
+  Keep one typed Server entry for each family of Planner tools and remove unreachable adapter-only argument
+  forms.
+context:
+  authority: >-
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
+  review: >-
+    See A1 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/execution/planners.md#PLN-R9
+    - docs/spec/execution/planners.md#PLN-R136
+    - docs/spec/execution/planners.md#PLN-R137
+    - docs/spec/platform/limits.md
+    - docs/spec/tools/memory.md
+  finding: >-
+    internal/planner/streamline/runtime.go:265 constructs plannerMemoryTool and plannerStateTool per
+    call and discards the error each always returns as nil. Their run methods take any after strict decoding
+    into map[string]any. The former ADK call boundary changed in c9a6950a0.
+  boundary: >-
+    Preserve the host operation envelope, tool declarations, Server authority and caller-visible tool
+    errors. Keep the two domain-specific result families separate.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Trace every caller of decodeMemoryToolArgs, decodeStateToolArgs, stateToolInteger and stringArray.
+      Replace transient receivers and the unused error result with direct methods on the existing Planner.
+    - >-
+      Use JSON inputs through ExecuteOperation to prove which Go numeric and list types are reachable.
+      Remove only branches with no remaining production caller. Keep the eligible binding lookup shared.
+  out:
+    - >-
+      Changes to Runtime tool schemas, operation names, permissions, history, model instructions or policy.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The two wrapper types and ignored errors disappear. Record any retained conversion branch with
+      its concrete caller.
+  - id: A2
+    text: >-
+      Streamline and Router accept the same valid inputs through the host. A missing or ineligible worker
+      combined with malformed arguments preserves error precedence and exactly one tool metric.
+  - id: A3
+    text: >-
+      Cover fractional and out-of-range limits, omitted defaults, mixed tags, extra fields, duplicate
+      keys and identical sequence replay. Replaying a mutation has one effect.
+tests:
+  - command: go test -race -count=1 ./internal/planner/...
+    covers: [A1, A2, A3]
+  - command: make test-wire-cross-language
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification_notes:
+  - >-
+    The only production caller of both decoders is the selected tool dispatch
+    in runtimeHost. ExecuteOperation decodes object arguments into map[string]any.
+    JSON numbers arrive as float64 and arrays as []any. stateToolInteger retains
+    the integral and machine-range checks for limit, including its metric on
+    invalid input. stringArray checks each JSON element for Memory tags.
+  - >-
+    TestSelectedToolJSONDispatchAndReplay passed on the adapter and direct
+    paths. Streamline and Router repeat the same append, see one effect and one
+    metric, and reject malformed tags, keys and limits. Missing and ineligible
+    Workers preserve the precedence of the two domain errors. The final Planner
+    race suite ran 458 tests and subtests with no skips.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. The Planner race suite, make test-wire-cross-language and make lint
+  passed during implementation.

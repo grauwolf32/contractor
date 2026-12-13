@@ -108,6 +108,9 @@ func plannerJSONObject(raw json.RawMessage) bool {
 }
 
 func (policy ResolvedModelPolicy) ValidateForPlanner() error {
+	if policy.ModelSource != nil {
+		return Invalidf("main Planner modelPolicy must omit modelSource")
+	}
 	if err := policy.Validate(); err != nil {
 		return err
 	}

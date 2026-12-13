@@ -22,7 +22,7 @@ terminal summarizer owned by Runtime Agent.
 
 It leaves to other documents:
 
-- the Runtime Agent process and its one exclusive slot, the Worker runtime's
+- the Runtime Agent process and its allocation slots, the Worker runtime's
   deployment dependencies and credential boundary, A2A transport, allocation
   and lease checks, the Agent Card, A2A Task handling and the gRPC handler
   beside the allocation lifecycle routes: [Runtime Agent](runtime-agent.md);
@@ -253,6 +253,8 @@ receives typed settings and never interprets label names.
 AgentTemplate behavioral instructions, the Planner-supplied objective and task
 instructions, the exact opaque `subtask_id`, immutable string parameters and
 named exact input ArtifactRefs, and its explicitly selected tools and skills.
+The restricted profile in [WSP-R181](../tools/workspace.md) supplies no
+named input refs. It exposes files by path and document operations by tool.
 It also receives the bounded Runtime-authored current call facts of WRK-R203.
 It sees no Contractor result schema or lifecycle envelope.
 
@@ -711,8 +713,10 @@ and exact-copy validation has succeeded.
 
 **WRK-R53.** Ordinary result-finalizer and terminal-summarizer
 outputs pass through the bounded model-JSON decoder before the common Runtime
-result assembly. How the Audit strategy's trusted completion fields enter that
-assembly is owned by [Audit Worker completion](../audits/worker-completion.md).
+result assembly. The decoder rejects duplicate object keys and non-standard
+numeric constants before field checks, including when the last value matches.
+How the Audit strategy's trusted completion fields enter that assembly is
+owned by [Audit Worker completion](../audits/worker-completion.md).
 
 ### Trusted artifact projection
 
@@ -1068,7 +1072,10 @@ The operation semantics are:
   normalized managed-text file paths but does not mark their contents read;
   directory entries are not file coverage.
 - **WRK-R92.** Successful Edit and annotation mutations record the
-  affected managed-text file paths as modified.
+  affected managed-text file paths as modified. Writers report committed
+  paths in the same operation. Identical content and directory-only changes
+  contribute no files. Recursive copy records the destination files, move
+  records both sets of files and removal records the deleted files.
 - **WRK-R93.** `workspace-changes` records as modified only the file
   paths present in its returned bounded page.
 - **WRK-R94.** Code-analysis coverage remains its own typed response
@@ -1141,6 +1148,11 @@ sections. On every success, failure or cancellation it is atomically closed and
 becomes `last_completed_invocation`. Beginning the next invocation does not
 mutate the previous completed snapshot; completing it replaces that one-slot
 history. Allocation-wide metrics continue across sequential invocations.
+The live session receives its terminal snapshot before release. If cancellation
+or a session error interrupts completion after that success, the invocation
+owner corrects the matching canonical revision and its one outcome count before
+unlocking. An earlier failure keeps precedence. Repeated cancellation joins
+an in-flight correction, including when the session has already been removed.
 
 **WRK-R107.** State schema version 2 includes bounded invocation metrics
 and a required closed summarizer section. Prompt-token trigger tracking remains owned by the invocation budget; only the
@@ -1161,11 +1173,13 @@ summary prompt or result.
 
 **WRK-R109.** Every committed mutation increments `state_revision`.
 
-**WRK-R160.** Snapshot reads take an immutable deep copy under the same
-lock as State mutations. The copy traverses JSON containers and shares only
-immutable scalar values; it does not invoke arbitrary object copy protocols.
-JSON encoding happens after the lock is released, so
-a large read cannot block tool callbacks.
+**WRK-R160.** Snapshot reads pin a read-only revision under the same lock as
+State mutations. Replacing a revision leaves pinned trees immutable. Outside
+the lock and off the event loop, the reader encodes that revision directly or
+makes an independent deep copy for a mutable consumer. The copy traverses
+JSON containers, shares only immutable scalar values and never invokes arbitrary
+object copy protocols. Admission prepares any requested ADK copy in the same
+background job. A callback without a session needs no detached tree.
 
 **WRK-R169.** A State revision does not serialize retained metric detail
 again. The allocation metrics reducer serializes each tool-call record and
@@ -1175,8 +1189,12 @@ serializes no record. The reducer and the canonical State share these
 projections read-only: a mutation copies only the invocation sections it may
 change, admission (WRK-R101) replaces rather than edits a value it trims, and
 every snapshot that leaves the store remains an independent deep copy
-(WRK-R160). Copying the retained references stays linear in the retained
-detail.
+(WRK-R160). The reducer retains each record’s compact UTF-8 byte count with its
+projection. Admission measures the envelope with empty lists and accounts
+for records and separators in order, preserving the oldest error prefix
+before the oldest tool-call prefix. Copying references and sizing stay
+linear in the retained record count. The outgoing snapshot still undergoes
+the complete wire validation.
 
 **WRK-R161.** Counters saturate at their declared bounds. Semantic
 observation detail preserves its first-observation admission order and stops
@@ -1338,9 +1356,13 @@ does not replace the normal Worker policy's hard cumulative `maxTotalTokens`.
 and therefore cannot trigger the affected rule. A zero-valued total produced by
 an adapter for an omitted provider `usage` object is also unavailable.
 
-**WRK-R138.** Non-negative counters are internally
-inconsistent when `prompt + completion > total` or cached input exceeds prompt
-input. Runtime then drops that response's token counters closed, increments
+**WRK-R138.** Only non-negative integer counters in the original response
+are evidence. Missing or mistyped components are unavailable. Counters are
+inconsistent when cached input exceeds known prompt input or the known
+minimum of input and completion exceeds a known positive total. For this
+check, use the larger of available prompt and cached counts as the input
+lower bound and zero for any unknown lower bound. Never infer a missing
+counter from that bound. On a contradiction Runtime drops that response's token counters closed, increments
 `tokenUsageUnavailable`, and lets the independent model-call and tool-call
 limits continue to bound execution.
 
@@ -1410,21 +1432,28 @@ of at least 16 UTF-8 bytes (LIM-WRK-12) with `[REDACTED]`; the
 credentials are those scanned by WRK-R60, plus the private
 endpoints.
 
-**WRK-R147.** The event projection is capped at 512 KiB
-(LIM-WRK-20). Immutable task data is retained first; the newest
-complete event groups that fit are retained next, preserving their original
-order, and a deterministic `transcriptTruncated` marker reports any omission.
-Tool payloads remain subject to their existing model-visible bounds. Runtime
-records the projection only for a Worker whose pinned AgentTemplate has a
-summarizer; without one it records no transcript (WRK-R132).
+**WRK-R147.** The summarizer document is capped at 512 KiB
+(LIM-WRK-20). Runtime reserves space for the task and observations first.
+It selects the newest complete event groups that fit both the document
+limit and the remaining encoded request budget (WRK-R148), preserving
+their original order. `transcriptTruncated` reports omitted history.
+Tool payloads retain their existing model-visible bounds. Only Workers with
+a pinned summarizer record a transcript (WRK-R132).
 
-**WRK-R148.** The 512 KiB projection is the only local
-document-size admission; it does not establish that the complete request fits
-the summarizer model's context. There is no additional byte-to-token estimate,
-framing reserve or context-based history trimming. Runtime sends the bounded
-projection with the pinned instructions and output schema, and the Gateway
-decides context acceptance. Context failures keep their non-retryable
-classification (WRK-R18).
+**WRK-R148.** During projection Runtime measures the actual ADK envelope
+with the fixed document preamble, pinned instructions and response schema.
+The common auxiliary rule (PLN-R128) reserves framing and maximum output
+against the effective inference context and the summarizer's own total
+budget. The remaining bytes bound the JSON body as encoded inside the
+Gateway message, including string escaping. The document ceiling still
+applies independently.
+
+Runtime checks the complete final request under the same rule before
+dispatch. If mandatory data alone exceeds capacity or the final request
+does not fit, return non-retryable `worker_summarization_failed` with
+cause `input_capacity` and zero model calls or usage. Runtime never
+trims after rejection, substitutes a model or retries the call.
+Provider context failures retain their non-retryable classification (WRK-R18).
 
 **WRK-R181.** An AgentTemplate summarizer with `includeReasoning: true`
 (TPL-R47) adds provider reasoning to the summarizer input. Authoring omission
@@ -1451,8 +1480,8 @@ part cut at that bound keeps the longest code-point prefix that fits followed
 by `[TRUNCATED]`. The serialized reasoning parts of one input document total
 at most 64 KiB (LIM-WRK-29). Reasoning has the lowest priority in the
 WRK-R147 projection: task data and complete evidence groups are selected
-first, and reasoning parts are then added newest first only where both the
-512 KiB document bound and the 64 KiB reasoning bound still admit them;
+first. Runtime adds reasoning newest first within the remaining document and
+encoded request budgets and the 64 KiB reasoning bound. Provider
 reasoning never removes task data or an evidence group, and a group whose
 model event holds only reasoning enters only in that second step. The
 transcript recorder applies the same bounds to its retention: reasoning does
@@ -1554,7 +1583,9 @@ session compaction remains outside this version.
 `terminal@1` (the template summarizer of WRK-R140 onward) or `compact@1`
 with every behavior member of the binding policy and instruction text. The
 pinned compactor ModelPolicy is the allocation's separate `compactorModelPolicy`,
-captured from Workflow executionConfig; it is required exactly for `compact@1`.
+captured from Workflow executionConfig or its canonical default; it is required
+exactly for `compact@1`. Its optional exact `modelSource` pins inherited inference
+metadata while the outer policy retains auxiliary limits (TPL-R121).
 The behavior branch rejects `modelPolicy`. Server derives the branch from the
 binding and template; the template itself is not rewritten. Go and Runtime validation and
 the allocation schema reject a branch that disagrees with the template
@@ -1587,20 +1618,28 @@ with no eligible history still fails as `ineffective` (WRK-R187); failed, stale,
 cancelled or unverified checkpoints grant no capacity. There is no fallback
 to another strategy.
 
-**WRK-R186.** The compactor is one tool-free, one-shot model call per
-checkpoint through its own model client, built from the pinned compactor
-ModelPolicy with no tools, Skills, workspace or summarizer. It charges the
-owning invocation's cumulative model-call metrics and token budget exactly once,
-under the separate model phase `compaction`. It is admitted independently of
-the exhausted main-model window and consumes none of the new window. Only this
-phase has that call-capacity exception: the result finalizer retains its one-shot
-limits and requires model capacity in the current window, as well as cumulative
-token capacity. Cancellation and the original deadline fence both phases.
-Compactor usage never replaces the main prompt measurement of
-WRK-R185. It also stays within the compactor policy's own `maxModelCalls: 1`
-and `maxTotalTokens`. Exhausting the owning invocation's budget returns
-`worker_budget_exhausted`; exceeding the compactor's own limits returns
-`worker_compaction_failed`.
+**WRK-R186.** Each checkpoint uses a tool-free compactor built from its pinned
+ModelPolicy with no tools, Skills, workspace or summarizer. `maxModelCalls: 1`
+permits one one-shot call; `maxModelCalls: 2` permits that call plus the single
+size-repair call of WRK-R189. Each call uses a fresh auxiliary session on the
+same isolated model client. Both calls charge the owning invocation's cumulative
+model-call metrics and token budget exactly once under phase `compaction`.
+They are admitted independently of the exhausted main-model window and consume
+none of the new window. Only this phase has that call-capacity exception: the
+result finalizer retains its one-shot limits and requires model capacity in the
+current window, as well as cumulative token capacity. Cancellation and the
+original deadline fence every call and the commit. Compactor usage never replaces
+the main prompt measurement of WRK-R185. Its `maxTotalTokens` bounds the sum of
+known usage from both calls; exhausted known capacity rejects another call, and
+a response exceeding the remaining capacity fails before commit. Missing usage
+remains unavailable in ordinary telemetry, never claimed as zero actual usage.
+Exhausting the invocation budget returns `worker_budget_exhausted`; exceeding
+the compactor limits returns `worker_compaction_failed`.
+Before provider dispatch or usage charge, the final ADK request must pass
+the common auxiliary context admission rule (PLN-R128). A rejection is
+non-retryable `worker_compaction_failed` with cause `input_capacity`; no
+checkpoint or renewed call window is produced. Existing history and peak-memory
+bounds still apply, and no truncation or alternate model repairs the rejection.
 
 #### History and selection
 
@@ -1618,7 +1657,15 @@ applied, and a Skill tool response (`list_skills`, `load_skill`,
 `load_skill_resource`) replaced by a fixed notice so history cannot bypass the
 Skill disclosure budget. A checkpoint selects the longest prefix of
 uncompacted groups that leaves the newest `keepRecentGroups` untouched and
-fits the compactor input bound. Bounds and their outcomes
+fits both the document bound and the remaining encoded request budget.
+Runtime measures the ADK envelope with the fixed preamble as in WRK-R148,
+including the compactor instructions and schema. Selection accounts for
+the checkpoint header, group wrappers, separators and Gateway string escaping.
+Only the selected prefix advances the checkpoint. All later groups remain
+available to the main model and eligible for future selection once outside
+the protected tail. If the header and first eligible evidence group fit the
+document bound but exceed request capacity, WRK-R186 applies before any call.
+Bounds and their outcomes
 (`worker_context_limit_exceeded` unless stated):
 
 - at most `maxCompactions` checkpoints per invocation (LIM-WFL-9) and 32 per
@@ -1636,7 +1683,8 @@ tagged provider-reasoning parts of WRK-R181 and WRK-R182, and the compactor
 instruction receives the fixed clause of WRK-R183. Evidence is selected first:
 reasoning bytes do not count against LIM-WRK-31, the input bound reserves
 LIM-WRK-29 for reasoning, and reasoning is admitted newest group first within
-that budget. The checkpoint header then carries `reasoningTruncated`, true
+that budget and the encoded space left after evidence selection. The
+checkpoint header then carries `reasoningTruncated`, true
 when any reasoning was omitted or cut. With `includeReasoning: false`,
 reasoning is neither retained nor sent. The main model never sees reasoning
 from compacted or retained groups.
@@ -1644,13 +1692,27 @@ from compacted or retained groups.
 #### Output and commit
 
 **WRK-R189.** The compactor's only output is a strict object with one
-non-blank `summary` string. Empty or thought-only output, invalid JSON or
-members, a summary above 16 KiB of UTF-8 (LIM-WRK-33), a summary not smaller
-than the evidence bytes it replaces, a response that reached its output
-limit, and a summary exposing a credential or private endpoint value each
-return `worker_compaction_failed` with a bounded cause. The new summary
-replaces the previous one; the compactor receives the previous summary in its
-input.
+non-blank `summary` string. The same strict JSON rules as WRK-R53 apply.
+Runtime-generated instructions state the same 24 KiB UTF-8 byte ceiling as
+validation (LIM-WRK-33), with a first-call target
+of half that ceiling. Empty or thought-only output, invalid JSON/members,
+output-limit replies, a summary exposing a credential/private endpoint or a
+byte-admissible summary not smaller than the evidence it replaces fails as
+`worker_compaction_failed` with a bounded cause and no repair.
+
+Only an otherwise valid nonblank summary above the byte ceiling can use one
+size-repair call when the pinned policy declares `maxModelCalls: 2`. The repair
+gets the identical redacted source document (including the previous committed
+summary) and a fixed instruction to aim for 8 KiB. Rejected text is not added to
+the request or checkpoint. Runtime checks private values before permitting
+repair, rechecks invocation deadline/cancellation/budget before the second call,
+and validates its reply against the same 24 KiB ceiling and other invariants.
+The 8 KiB target is guidance, not a second acceptance limit. There is no third
+call, clipping, model switch or generic semantic retry. A second oversized reply
+fails with `summary_too_large`; all other errors retain their ordinary cause.
+Both calls belong to one checkpoint attempt and grant no call-window renewal
+before its single confirmed commit. The new accepted summary replaces the
+previous one; raw earlier details remain available through WRK-R191.
 
 **WRK-R190.** A valid summary is committed by appending one marker event to
 the ADK session: a Runtime-authored event whose metadata records only the
@@ -1674,9 +1736,14 @@ fence. A repeated callback or SDK turn cannot renew capacity.
 current invocation only, marked as historical data: whole groups as projected
 JSON while they fit one page of 32 KiB and 8 groups (LIM-WRK-36), otherwise
 one bounded fragment of one group with its position, a completion flag and
-the next position. A group outside the compacted range, a position that is not
-a returned continuation, or a call from another invocation is a tool input
-error. The tool returns the same redacted projection the compactor saw, without
+the next position. Zero starts a group. A returned nonzero position can be
+replayed for the same group within the invocation. A group outside the
+compacted range, a position that is not a returned continuation, or a call
+from another invocation is a tool input error. Before the first checkpoint in
+the current invocation, the tool reports `invalid_history_group` and explains
+that no groups have been compacted yet. It offers no numeric range until
+there is at least one group.
+The tool returns the same redacted projection the compactor saw, without
 reasoning unless it was selected, and with the Skill notice in place of Skill
 content.
 
@@ -1703,7 +1770,8 @@ checkpoint.
 **WRK-R194.** Compaction failures use two codes. `worker_compaction_failed`
 covers unsafe history, compactor provider and output failures, stale
 selections and marker commit outcomes; it is retryable except when it wraps a
-permanent Gateway failure, whose retryability it preserves (FAIL-WRK-8).
+permanent Gateway failure, whose retryability it preserves, or rejects local
+request capacity (`input_capacity`, WRK-R186; FAIL-WRK-8).
 `worker_context_limit_exceeded` covers the bounds of WRK-R187 and is not
 retryable, because a new attempt would reach the same bound. Messages carry
 only the bounded cause, never content.
@@ -1818,8 +1886,8 @@ Limits ([registry](../platform/limits.md)):
 - LIM-WRK-18: `files_read` 25 paths (WRK-R102).
 - LIM-WRK-19: one active Worker invocation per allocation
   (WRK-R124).
-- LIM-WRK-20: summarizer event projection 512 KiB
-  (WRK-R147).
+- LIM-WRK-20: summarizer document 512 KiB, also subject to encoded request
+  capacity (WRK-R147 and WRK-R148).
 - LIM-WRK-21: one logical summarizer call per invocation
   (WRK-R151).
 - LIM-WRK-22: 10,000 observed tool-call identities cumulatively per logical
@@ -1841,7 +1909,7 @@ Limits ([registry](../platform/limits.md)):
 - LIM-WRK-30: 32 committed compactions per allocation (WRK-R187).
 - LIM-WRK-31: protected recent groups 128 KiB (WRK-R187).
 - LIM-WRK-32: compactor input document 8 MiB (WRK-R187).
-- LIM-WRK-33: compactor summary 16 KiB (WRK-R189).
+- LIM-WRK-33: compactor summary 24 KiB (WRK-R189).
 - LIM-WRK-34: retained history 32 MiB per invocation (WRK-R187).
 - LIM-WRK-35: retained history 4,096 groups per invocation (WRK-R187).
 - LIM-WRK-36: `read_context_history` page 32 KiB and 8 groups (WRK-R191).
@@ -2113,6 +2181,12 @@ mixed empty/output-limit sequences; the last output-limited reply retains worker
 after exhaustion. Cancellation, the invocation deadline and hard cumulative
 budgets retain their owning precedence and bound all renewals without a separate
 retry budget. A new logical invocation starts with an unused allowance.
+Recovery preserves the logical business invocation used by tools, accepted
+facts and their exact receipts, selected inputs and the remaining fact-call
+quota. A new SDK Runner ID grants no new publication authority or quota. Runtime
+does not replay completed tools or automatically resubmit a mutation to recover
+a reply. New model-authored calls retain their own ordinary call identities;
+transport redelivery reconciles the original receipt.
 Use the explicit finish reason to distinguish a completed STOP at the numeric
 output cap from a truncated response.
 
@@ -2178,6 +2252,10 @@ invocation entry/exit and freezes them before each main-model request. Sibling
 model tool calls share that starting view. A committed checkpoint preserves
 selected versions independently of its model-authored summary and the reset
 repeat series. Artifact-owned write semantics and bounds are ART-R147.
+The instrumentation plugin assigns operation numbers at tool admission and
+exposes eligible earlier observations to the next model response under TLS-R44.
+It records the call start and duration independently of the model, freezes
+approved projections under TLS-R48 and joins capture before tool settlement.
 
 **WRK-R205.** Runtime renders an exact start readCursor beside each named input
 ref in the task prompt. The cursor owner shares the logical invocation lifetime
@@ -2214,3 +2292,15 @@ accepted media type. Runtime places the reminder after effective context
 projection on the next admitted main request. A checkpoint preserves the
 pending reminder and the consumed repair allowance. A summary, deadline or
 budget stop before delivery keeps its ordinary outcome.
+
+### Current document completion
+
+**WRK-R209.** For ordinary Workers explicitly selecting document checks
+([TLS-R47](../tools/toolsets.md)), before accepting terminal text require a
+successful check of the selected output revision. While a check is pending,
+continue the same logical invocation with a tool-specific reminder. On
+exhaustion return `worker_result_missing`. These continuations share the
+existing session, accumulated usage, budget and deadline. They do not request
+a finalizer, extend a deadline, create another Stage or grant tools.
+[LIM-WRK-41](../platform/limits.md) bounds premature finishes. Ordinary tool
+turns, explicit Stage retry, summarization and escalation retain their limits.

@@ -359,11 +359,11 @@ def test_openapi_evidence_uses_current_project_not_stale_scratch(
                 MemoryArtifactClient(),
                 WorkerState(),
                 namespace="openapi",
+                builder=True,
                 project_workspace=session.reader_view(),
             )
             monkeypatch.setattr(openapi_module, "_run_vacuum", clean_vacuum)
             try:
-                await tools["initialize_openapi"](title="Current disk")
                 await tools["upsert_openapi_component"](
                     "schemas", "Response", {"type": "object"}, ["app.py"]
                 )
@@ -377,7 +377,7 @@ def test_openapi_evidence_uses_current_project_not_stale_scratch(
                 assert not validation["valid"]
                 assert any("does not exist" in error for error in validation["structuralErrors"])
                 await tools["upsert_openapi_component"](
-                    "schemas", "Response", {"type": "object"}, ["renamed.py"]
+                    "schemas", "Response", {"type": "object"}, ["renamed.py"], replace_evidence=True
                 )
                 assert (await tools["validate_openapi"]())["valid"]
                 assert str(tmp_path) not in json.dumps(validation)

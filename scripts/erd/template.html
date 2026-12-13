@@ -302,11 +302,11 @@ svg.focus .edge.dim { opacity: 0.08; }
       <ul class="legend" id="legend"></ul>
     </section>
     <section>
-      <h2>Нужны ли все</h2>
+      <h2>История сокращений</h2>
       <p class="verdict" id="verdict"></p>
     </section>
     <section>
-      <h2>Вердикты</h2>
+      <h2>Оценки из обзора 2026 года</h2>
       <ul class="audit" id="audit"></ul>
     </section>
     <section id="removedSection">
@@ -315,20 +315,20 @@ svg.focus .edge.dim { opacity: 0.08; }
     </section>
     <section>
       <h2>Как читать</h2>
-      <svg class="howto" width="236" height="58" viewBox="0 0 236 58" role="img" aria-label="Связь: вилка у таблицы с внешним ключом, черта у таблицы, на которую он ссылается">
-        <path class="ln" d="M22,16H150M30,10V22M140,16L150,9M140,16L150,23"/>
+      <svg class="howto" width="236" height="58" viewBox="0 0 236 58" role="img" aria-label="Стрелка ведёт от внешнего ключа к первичному или уникальному ключу">
+        <path class="ln" d="M22,16H150M31,11L22,16L31,21"/>
         <rect class="bx" x="2" y="6" width="20" height="20" rx="3"/>
         <rect class="bx" x="150" y="6" width="20" height="20" rx="3"/>
         <text class="lb" x="2" y="44">родитель</text>
         <text class="lb" x="122" y="44">с внешним ключом</text>
-        <text class="lk" x="2" y="56">PK</text>
-        <text class="lk" x="122" y="56">FK → PK родителя</text>
+        <text class="lk" x="2" y="56">PK или UNIQUE</text>
+        <text class="lk" x="122" y="56">FK</text>
       </svg>
     </section>
   </aside>
 
   <div class="stage" id="stage">
-    <svg id="svg" role="group" aria-label="Диаграмма связей 71 таблицы Contractor, сгруппированных по 8 подсистемам">
+    <svg id="svg" role="group" aria-labelledby="stats">
       <g id="world"></g>
     </svg>
     <div class="labels" id="labels"></div>
@@ -363,7 +363,7 @@ svg.focus .edge.dim { opacity: 0.08; }
     questionable: { cls: 'wo', label: 'спорная', title: 'Спорная', name: 'Спорные', note: 'Работает, но механизм можно заменить' },
     fold: { cls: 'fold', label: 'вобрала', title: 'Вобрала удалённые таблицы', name: 'Вобрали', note: 'Сюда перенесены данные удалённых таблиц' },
   };
-  const DEL = { a: 'нет действия', r: 'запрет', c: 'каскадное удаление', n: 'SET NULL', d: 'SET DEFAULT' };
+  const DEL = { a: 'NO ACTION', r: 'RESTRICT', c: 'CASCADE', n: 'SET NULL', d: 'SET DEFAULT' };
   const nCols = D.tables.reduce((s, t) => s + t.cols.length, 0);
 
   const $ = (id) => document.getElementById(id);
@@ -391,11 +391,8 @@ svg.focus .edge.dim { opacity: 0.08; }
     </button></li>`).join('');
 
   const byKind = (k) => Object.entries(D.flags).filter(([, f]) => f.kind === k).map(([n]) => n);
-  const nRemove = byKind('remove').length, nMerge = byKind('merge').length, nQ = byKind('questionable').length;
-  const nKeep = D.tables.length - nRemove - nMerge - nQ;
-  const nRemoved = Object.keys(D.removed).length, nFold = byKind('fold').length;
-  const candidates = `${nRemove} можно убрать, ${nMerge} слить${nMerge ? ' (отложено)' : ''}, ${nQ} спорные`;
-  $('verdict').innerHTML = !nRemoved ? `Нужны <b>${nKeep}</b> ${plural(nKeep, 'таблица', 'таблицы', 'таблиц')}; кандидаты: ${candidates}. Разбор — docs/research/2026-10-03-database-schema-review.md.` : `Сокращения схемы убрали <b>${nRemoved}</b> ${plural(nRemoved, 'таблицу', 'таблицы', 'таблиц')}; сейчас их <b>${D.tables.length}</b>. Мёртвые удалены, остальные перенесены в <b>${nFold}</b> ${plural(nFold, 'таблицу', 'таблицы', 'таблиц')} с пометкой «вобрала». Из оставшихся кандидатов ${candidates}. Разбор — docs/research/2026-10-03-database-schema-review.md, план — docs/plans/2026-10-04-schema-reduction.md.`;
+  const nRemoved = Object.keys(D.removed).length;
+  $('verdict').innerHTML = `При сокращении схемы удалили <b>${nRemoved}</b> ${plural(nRemoved, 'таблицу', 'таблицы', 'таблиц')}. Историю решений см. в docs/research/2026-10-03-database-schema-review.md и docs/plans/2026-10-04-schema-reduction.md.`;
   $('removedSection').hidden = !nRemoved;
   $('removed').innerHTML = Object.entries(D.removed).map(([n, w]) => `<li><code>${n}</code><br><span>${esc(w)}</span></li>`).join('');
 
@@ -443,15 +440,12 @@ svg.focus .edge.dim { opacity: 0.08; }
     const last = pts[pts.length - 1];
     return d + `L${last[0]},${last[1]}`;
   }
-  function endMarks(pts) {
-    // Crow's foot at the child end, a bar at the parent end.
-    const unit = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
-    const e = pts[pts.length - 1], [ux, uy] = unit(pts[pts.length - 2], e), [vx, vy] = [-uy, ux];
-    const b = [e[0] - ux * 10, e[1] - uy * 10];
-    const s = pts[0], [sx, sy] = unit(pts[1], s), [wx, wy] = [-sy, sx];
-    const c = [s[0] - sx * 7, s[1] - sy * 7];
-    return `M${b[0]},${b[1]}L${e[0] + vx * 5},${e[1] + vy * 5}M${b[0]},${b[1]}L${e[0] - vx * 5},${e[1] - vy * 5}` +
-      `M${c[0] + wx * 5},${c[1] + wy * 5}L${c[0] - wx * 5},${c[1] - wy * 5}`;
+  // ELK routes start at the referenced key. Only direction is universal.
+  function arrow([[x, y], [x1, y1]]) {
+    const length = Math.hypot(x1 - x, y1 - y) || 1;
+    const dx = (x1 - x) / length, dy = (y1 - y) / length;
+    const bx = x + dx * 9, by = y + dy * 9;
+    return `M${bx - dy * 5},${by + dx * 5}L${x},${y}L${bx + dy * 5},${by - dx * 5}`;
   }
 
   function render() {
@@ -475,9 +469,9 @@ svg.focus .edge.dim { opacity: 0.08; }
       const d = roundedPath(pts);
       el('path', { d, class: 'hit' }, g);
       el('path', { d }, g);
-      el('path', { d: endMarks(pts) }, g);
+      el('path', { d: arrow(pts) }, g);
       const tt = el('title', {}, g);
-      tt.textContent = `${fk.from}(${fk.fc.join(', ')}) → ${fk.to}(${fk.tc.join(', ')})`;
+      tt.textContent = `${fk.from}(${fk.fc.join(', ')}) → ${fk.to}(${fk.tc.join(', ')}) · ${relationDetails(fk)}`;
       g.addEventListener('click', (ev) => { ev.stopPropagation(); select(fk.from); });
       edgeEls[i] = g;
     });
@@ -595,11 +589,27 @@ svg.focus .edge.dim { opacity: 0.08; }
   }
 
   function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+  function relationDetails(f) {
+    const notes = [f.targetPK ? 'PK' : 'UNIQUE', `ON DELETE ${DEL[f.del]}`];
+    if (f.maxOne) notes.push('не более одной дочерней строки');
+    if (f.deferrable) notes.push(f.deferred ? 'проверка по умолчанию отложена' : 'проверку можно отложить');
+    return notes.join(' · ');
+  }
   function relItem(i, dir) {
     const f = D.fks[i];
     const other = dir === 'out' ? f.to : f.from;
-    const map = dir === 'out' ? `${f.fc.join(', ')} → ${f.tc.join(', ')}` : `${f.fc.join(', ')} → ${f.tc.join(', ')}`;
-    return `<li><button type="button" data-goto="${other}">${other}</button> <span class="map">${esc(map)}</span><br><span class="act">при удалении родителя: ${DEL[f.del] || f.del}</span></li>`;
+    const map = `${f.fc.join(', ')} → ${f.tc.join(', ')}`;
+    return `<li><button type="button" data-goto="${esc(other)}">${esc(other)}</button> <span class="map">${esc(map)}</span><br><span class="act">${esc(relationDetails(f))}</span></li>`;
+  }
+  function keyList(t) {
+    const keys = [];
+    if (t.pk.length) keys.push(`PK (${t.pk.join(', ')})`);
+    for (const cols of t.uniq) keys.push(`UNIQUE (${cols.join(', ')})`);
+    for (const idx of t.uniqueIndexes) {
+      const where = idx.predicate ? ` WHERE ${idx.predicate}` : '';
+      keys.push(`UNIQUE INDEX ${idx.name} (${idx.keys.join(', ')})${where}`);
+    }
+    return keys.length ? `<section><h3>Ключи и уникальные индексы</h3><ul class="rels">${keys.map((k) => `<li class="plain">${esc(k)}</li>`).join('')}</ul></section>` : '';
   }
   function showSheet(name) {
     const t = T[name], g = GR[t.group], fl = D.flags[name];
@@ -617,6 +627,7 @@ svg.focus .edge.dim { opacity: 0.08; }
       ${tags}
       <div class="facts"><span><b>${t.cols.length}</b> ${plural(t.cols.length, 'колонка', 'колонки', 'колонок')}</span><span><b>${o.length}</b> ссылок наружу</span><span><b>${i.length}</b> ссылок внутрь</span><span><b>${t.triggers.length}</b> ${plural(t.triggers.length, 'триггер', 'триггера', 'триггеров')}</span></div>
       <section><h3>Колонки</h3><table class="cols">${t.cols.map((c) => `<tr class="${c.pk || c.fk ? 'key' : ''}"><td class="k">${[c.pk ? 'PK' : '', c.fk ? 'FK' : ''].filter(Boolean).join(' ')}</td><td class="n">${c.n}</td><td class="t">${c.t}${c.nn ? '' : '?'}</td></tr>`).join('')}</table></section>
+      ${keyList(t)}
       <section><h3>Ссылается на</h3>${o.length ? `<ul class="rels">${o.map((x) => relItem(x, 'out')).join('')}</ul>` : '<p class="empty">Внешних ключей нет.</p>'}</section>
       <section><h3>На неё ссылаются</h3>${i.length ? `<ul class="rels">${i.map((x) => relItem(x, 'in')).join('')}</ul>` : '<p class="empty">Никто не ссылается.</p>'}</section>
       <section><h3>Где в коде</h3>${t.usage.length ? `<p class="plain">${t.usage.join('<br>')}</p>` : '<p class="empty">Ни один пакет не обращается к таблице в SQL.</p>'}</section>

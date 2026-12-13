@@ -201,7 +201,10 @@ func TestSharedPostgresEvalCompleteViewPublicationAndInterruptedProjection(t *te
 		}
 	}
 	// An incomplete candidate may not leak a partial page or denominator.
-	err := transaction(pool, func(st *Store) error { _, err := st.PublishView(ctx, scope, e.ID, claim, comparison, true); return err })
+	err := transaction(pool, func(st *Store) error {
+		_, err := publishTestView(ctx, st, scope, e.ID, claim, comparison, true)
+		return err
+	})
 	if !code(err, "eval_not_ready") {
 		t.Fatal("partial view published", err)
 	}
@@ -209,7 +212,7 @@ func TestSharedPostgresEvalCompleteViewPublicationAndInterruptedProjection(t *te
 	var first *View
 	mustTx(t, pool, func(st *Store) error {
 		var err error
-		first, err = st.PublishView(ctx, scope, e.ID, claim, comparison, true)
+		first, err = publishTestView(ctx, st, scope, e.ID, claim, comparison, true)
 		return err
 	})
 	if first == nil || first.Freshness != "current" || first.Summary.Counts["a"].Expected != 4 {
@@ -225,7 +228,7 @@ func TestSharedPostgresEvalCompleteViewPublicationAndInterruptedProjection(t *te
 	project(true)
 	interrupted := errors.New("fixture interrupted before publication commit")
 	err = transaction(pool, func(st *Store) error {
-		_, err := st.PublishView(ctx, scope, e.ID, claim, comparison, true)
+		_, err := publishTestView(ctx, st, scope, e.ID, claim, comparison, true)
 		if err != nil {
 			return err
 		}
@@ -238,7 +241,10 @@ func TestSharedPostgresEvalCompleteViewPublicationAndInterruptedProjection(t *te
 	if err != nil || stale.Snapshot != first.Snapshot || stale.Freshness != "stale" {
 		t.Fatal("uncommitted generation exposed", stale, err)
 	}
-	mustTx(t, pool, func(st *Store) error { _, err := st.PublishView(ctx, scope, e.ID, claim, comparison, true); return err })
+	mustTx(t, pool, func(st *Store) error {
+		_, err := publishTestView(ctx, st, scope, e.ID, claim, comparison, true)
+		return err
+	})
 	latest, err := reader.LatestView(ctx, e.OwnerID, e.ID)
 	if err != nil || latest.Snapshot == first.Snapshot || latest.Freshness != "current" {
 		t.Fatal("replacement view", latest, err)
@@ -268,10 +274,21 @@ func TestSharedPostgresEvalCompleteViewPublicationAndInterruptedProjection(t *te
 		t.Fatal(err)
 	}
 	project(false)
-	mustTx(t, pool, func(st *Store) error { _, err := st.PublishView(ctx, scope, e.ID, claim, comparison, true); return err })
+	mustTx(t, pool, func(st *Store) error {
+		_, err := publishTestView(ctx, st, scope, e.ID, claim, comparison, true)
+		return err
+	})
 	recovered, err := reader.LatestView(ctx, e.OwnerID, e.ID)
 	if err != nil || recovered.Snapshot == first.Snapshot || recovered.Generation <= latest.Generation || !recovered.CreatedAt.After(first.CreatedAt) {
 		t.Fatal("evidence recovery reused old publication", recovered, err)
 	}
 
+}
+
+// Tests that inspect the selected view read it through the ordinary reader.
+func publishTestView(ctx context.Context, st *Store, scope Scope, id string, claim Claim, comparison evaldomain.Comparison, verified bool) (*View, error) {
+	if err := st.PublishView(ctx, scope, id, claim, func() (evaldomain.Comparison, bool, error) { return comparison, verified, nil }); err != nil {
+		return nil, err
+	}
+	return st.LatestView(ctx, scope.OwnerID, id)
 }

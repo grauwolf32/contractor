@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/configload"
@@ -149,6 +150,29 @@ func TestPostgresCopyPreservesPinnedBytesAndReplaysOneRevision(t *testing.T) {
 	}
 }
 
+func TestPostgresCopyAndReplayWithoutTransferCapacity(t *testing.T) {
+	m, call, _, store := ownedCopy(t, true)
+	ctx := t.Context()
+	for range 4 {
+		_, release, err := m.storage.AcquireTransfer(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer release()
+	}
+	if _, err := store.Read(ctx, call.Inputs["source"]); !errors.Is(err, blob.ErrTransferCapacity) {
+		t.Fatalf("expected full payload reads to be blocked, got %v", err)
+	}
+	first, err := dispatch(t, m, ctx, call)
+	if err != nil {
+		t.Fatal(err)
+	}
+	replay, err := dispatch(t, m, ctx, call)
+	if err != nil || !first.Artifacts["copied"].SameExact(replay.Artifacts["copied"]) {
+		t.Fatalf("metadata replay changed the exact target: %+v %v", replay, err)
+	}
+}
+
 func TestPostgresCopyRejectsChangedAuthorityAndLifecycleBeforePublication(t *testing.T) {
 	for _, scenario := range []string{"foreign-source", "foreign-output", "claim-lost", "project-deleting", "cancelled", "collision"} {
 		t.Run(scenario, func(t *testing.T) {
@@ -201,5 +225,25 @@ func TestPostgresCopyRejectsChangedAuthorityAndLifecycleBeforePublication(t *tes
 				t.Fatalf("rejected copy wrote a revision: %d", revisions)
 			}
 		})
+	}
+}
+
+func TestPostgresCopyChecksClaimIdentityAcrossDelayedRenewal(t *testing.T) {
+	m, call, pool, _ := ownedCopy(t, true)
+	ctx := t.Context()
+	if _, err := pool.Exec(ctx, `UPDATE workflow_runs
+SET scheduler_claimed_at=clock_timestamp()-interval '10 minutes',
+    scheduler_claim_expires_at=clock_timestamp()-interval '1 minute'
+WHERE run_id=$1`, call.RunID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := dispatch(t, m, ctx, call); err != nil {
+		t.Fatalf("unchanged owner rejected after late renewal: %v", err)
+	}
+	if _, err := pool.Exec(ctx, `UPDATE workflow_runs SET scheduler_claim_id='replacement' WHERE run_id=$1`, call.RunID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := dispatch(t, m, ctx, call); !errors.Is(err, runstore.ErrConflict) {
+		t.Fatalf("replay by replaced owner returned %v", err)
 	}
 }

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/grauwolf32/contractor/internal/configtest"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -87,7 +88,7 @@ func TestPublicWorkflowPublicationValidationMessages(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		manager, _, err := configload.NewManager(config.ManagerOptions{OperatorRoot: publicCatalogFixture, ManagedRoot: managed})
+		manager, _, err := configload.NewManager(config.ManagerOptions{OperatorRoot: publicCatalogFixture, ManagedRoot: managed, PublicationKeys: &configtest.PublicationKeys{}})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -107,7 +108,7 @@ func TestPublicWorkflowPublicationValidationMessages(t *testing.T) {
 	})
 	t.Run("filesystem cause stays private", func(t *testing.T) {
 		managed := filepath.Join(t.TempDir(), "private-managed-root")
-		manager, _, err := configload.NewManager(config.ManagerOptions{OperatorRoot: publicCatalogFixture, ManagedRoot: managed})
+		manager, _, err := configload.NewManager(config.ManagerOptions{OperatorRoot: publicCatalogFixture, ManagedRoot: managed, PublicationKeys: &configtest.PublicationKeys{}})
 		if err != nil {
 			t.Fatal(err)
 		}

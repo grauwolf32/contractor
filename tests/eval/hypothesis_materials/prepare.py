@@ -153,8 +153,8 @@ def prepare(api, token_file, folder, release_file, trace_directory, development_
         ),
         "adapterBuildSha256": ContractorAdapter.build_digest(),
         "normalizer": {
-            "id": "contractor-output@5",
-            "implementationSha256": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308",
+            "id": "contractor-output@6",
+            "implementationSha256": "sha256:9cbaaf9107f39b8acbc4c55a22d1185553ce1b258804513d2dd8d0ae106f648f",
         },
         "budgets": {
             "memberMs": 4500000,

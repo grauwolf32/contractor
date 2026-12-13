@@ -1,0 +1,122 @@
+schema_version: "1.0"
+id: V541-005
+title: Suggest corroborated duplicates with differently worded titles
+milestone: finding-correlation-2026-10
+epic: findings
+kind: feature
+priority: P1
+status: completed
+depends_on: [V541-004]
+languages: [go]
+goal: >-
+  Analysts reviewing Check or Project findings can spot repeated claims whose
+  longer titles obscure the overlap, while retaining control of duplicate links.
+demonstration: >-
+  Publish independent claims with one matching classification and precise
+  location, then review their revisions. When each description independently
+  supports the other title, the response explains the group. A related claim
+  sharing only a location stays separate and no assessment is written.
+context:
+  specification: docs/spec/findings/findings.md#FND-R257
+  authority: >-
+    User request 2026-12-12 to improve finding deduplication. Agent proposal
+    within the existing analyst review boundary of FND-R256 through FND-R259.
+  decision: >-
+    In the saved 53-record review, some ungrouped observations share a classified
+    location and corroborate differently worded titles. Lowering Dice globally
+    would also promote incidental overlap. Use bounded descriptions only with
+    precise corroborating context and only after existing groups are formed.
+    Revisit thresholds with additional labelled examples of missed or unrelated
+    suggestions. Counts on unlabelled records cannot establish accuracy.
+scope:
+  in:
+    - Shared Check and Project duplicate review, reasons and policy in the findings domain.
+    - Shared labelled fixtures, real PostgreSQL review and deterministic group tests.
+  out:
+    - Automatic identity, candidate search tiers, export, original evidence, confirmation and deployments.
+    - New models, classification aliases, whole-project computation and public schema changes.
+requirements:
+  - id: R1
+    text: >-
+      Allow reciprocal title support from existing description excerpts only
+      for matching single CWE classifications and precise HTTP or source
+      locations. Require shared title words beyond the coordinate, compatible
+      subjects and independent extra support in both directions. Preserve
+      stricter file-exposure matching and reject omitted classifications.
+  - id: R2
+    text: >-
+      Preserve established groups, then consider remaining singletons against
+      every member. Explain each accepted anchor pair without echoing description
+      excerpts or query values in the additional reasons. Derive pair eligibility once.
+failure_outcomes:
+  - operation: Existing duplicate review read
+    permanent: Invalid selection 400, foreign or missing record 404, stale 409, oversized review 422.
+    retryable: Existing storage_transaction_conflict 503 and explicit retry.
+    ambiguous: Read only, repeat with the same revisions.
+    cancelled: Existing request context cancels database work. No new goroutines.
+    timeout: Existing request and database budgets. No new external calls.
+cardinality:
+  - collection: Explicit selection from a Project of any size
+    expected: 2 to 53 findings
+    maximum: 64 findings, 2016 unordered pairs
+    bound: LIM-FND-64 excerpts, at most four reasons per anchor pair and 256 KiB result.
+lifecycle:
+  - entity: Advisory candidate group
+    delete: Request-local, discarded after the response.
+    cascade: No new persisted state or references.
+    retention: Existing immutable sources and analyst approval history remain unchanged.
+acceptance_criteria:
+  - id: A1
+    given: Same classified operation or exact source span with reciprocal support and differently worded titles
+    when: An analyst reviews the selection through the service
+    then: Explained candidates are returned without an assessment or revision change.
+  - id: A2
+    given: Incidental coordinate terms, insufficient support, incompatible or missing classification, different methods or spans
+    when: The title rule fails
+    then: These pairs remain separate. Existing file-resource and title cases retain their outcomes.
+  - id: A3
+    given: A bridge or an earlier lexical singleton and a full 64-record selection
+    when: The input order changes
+    then: Existing groups survive, each member matches all peers directly and anchor explanations and order are stable.
+tests:
+  - command: go test -count=1 -json ./internal/auditdomain ./internal/auditservice
+    covers: [A1, A2, A3]
+  - command: cd ui && corepack pnpm exec vitest run src/routes/issues/duplicate-review.test.tsx
+    covers: [A1, A2]
+  - command: make verify-public-api
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+
+implementation_commit: 25280d9f12ef244fdf548d34d9a6a779f3fce861
+implementation_notes:
+  matching: >-
+    The bounded domain review keeps the ordinary complete-link groups first.
+    A singleton can then join only if it matches each member. The additional
+    rule requires two shared title terms, one independent of the coordinate,
+    and support for at least half the remaining terms on each side including
+    an extra term in each opposite description. It uses one precise site and
+    one matching CWE outside the strict file family. Host comparison retains
+    Unicode EqualFold semantics. The service and wire shape are unchanged.
+  regression: >-
+    Before implementation, both new positive pairs failed through the domain
+    and PostgreSQL review. All 26 labelled pairs now pass on both paths.
+    Negative cases cover one-sided support, incidental location terms, other
+    methods and spans, missing or compound classifications and conflicting
+    subjects. Order, complete-link grouping and 64-member bounds are covered.
+  offline_replay: >-
+    Replayed the saved 2026-12-09 selection of 53 first-source claims locally
+    using the review excerpt limits. All eight prior groups retained their
+    members. Six remained identical, groups of six and two each gained one
+    candidate, and 34 findings appeared in groups versus 32 previously.
+    Reversed input returned the same review. Across 1378 isolated pairs,
+    115 qualified with descriptions blank and nine additional pairs qualified
+    with descriptions. These are unlabelled suggestions, not confirmed links
+    or a precision or recall measurement. No live call or assessment occurred.
+verification_results:
+  go: 720 auditdomain and 188 auditservice passing results with disposable PostgreSQL 17, zero skips.
+  ui: All five duplicate-review component tests passed.
+  api: make verify-public-api and make verify-public-api-postgres passed.
+  lint: make lint passed after regenerating the specification dependency fingerprint with make docs-dependencies.
+  cleanup: The temporary database was dropped and its isolated server stopped and removed.
+  delivery: Local branch codex/finding-duplicate-review, pending user merge and deployment.

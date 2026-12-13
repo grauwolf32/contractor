@@ -1044,3 +1044,49 @@ def worker_policy() -> ResolvedModelPolicy:
         maxTotalTokens=32768,
         temperature=0.1,
     )
+
+
+def test_export_preflights_escaped_state_before_advancing_checkpoint() -> None:
+    async def scenario() -> None:
+        limits = WorkspaceLimits(
+            max_files=100,
+            max_expanded_bytes=4 << 20,
+            max_managed_text_bytes=1 << 20,
+            max_file_bytes=1 << 20,
+        )
+        provider = MemoryWorkspaceProvider(WorkspaceSettings(storage="memory", limits=limits))
+        session = OverlayWorkspaceSession(
+            storage=await provider.create("csv"),
+            limits=limits,
+            directories=set(),
+            text_files={},
+            binary_paths=set(),
+        )
+        client = MemoryArtifactClient()
+        exporter = make_exporter(session, client)
+        try:
+            # Equal raw byte counts. CSV quoting pushes only the second state over budget.
+            plain = ("a" * 15 + "\n") * 60_000
+            await session.write_text("table.csv", plain)
+            await exporter.export(worker_result())
+            saved = client.binding("workspace_state").data
+            assert decode_workspace_state(saved, session._source, limits).text_files == {
+                "table.csv": plain
+            }
+            client.calls.clear()
+            await session.write_text("table.csv", '"one","two","a"\n' * 60_000)
+            with pytest.raises(WorkspaceExportError) as rejected:
+                await exporter.export(worker_result())
+            assert rejected.value.cause == "workspace_limit_exceeded"
+            assert not client.calls
+            assert await session.rollback_changes()
+            assert await session.read_text("table.csv") == plain
+            # A larger diff is allowed when the cumulative state fits.
+            await session.write_text("table.csv", ("b" * 15 + "\n") * 60_000)
+            await exporter.export(worker_result())
+            assert len(client.binding("workspace_diff").data) > 2_000_000
+        finally:
+            await session.close()
+            await provider.cleanup(session.storage)
+
+    asyncio.run(scenario())

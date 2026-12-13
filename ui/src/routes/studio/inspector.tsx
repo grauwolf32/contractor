@@ -4,15 +4,18 @@ import { Dialog, DialogHeader } from "../../app/dialog";
 import { Button, Field } from "../../ui";
 import { DraftChoice, DraftField, DraftList } from "./advanced-fields";
 import {
+  OUTCOMES,
+  supportsConflict,
   at,
   record,
   textValue,
   uniqueName,
+  removeBlock,
   type Draft,
   type Path,
 } from "./document";
 import { nodeValue, type StudioNode } from "./graph";
-import { OUTCOMES } from "./validation";
+
 import { CatalogField, type CatalogKind } from "./catalog-picker";
 import { WorkspaceForm } from "./workspace-form";
 import {
@@ -185,13 +188,17 @@ export function Inspector({
               </Button>
               <h3>Outcome transitions</h3>
               {OUTCOMES.map((outcome) => {
+                if (outcome === "conflict" && !supportsConflict(value))
+                  return null;
                 const path = [...p, "on", outcome],
                   action = record(at(draft.value, path)),
                   type = Object.keys(action)[0] ?? "";
                 const options =
                   outcome === "succeeded"
                     ? ["next", "succeed"]
-                    : ["next", "retry", "escalate", "fail"];
+                    : outcome === "conflict"
+                      ? ["next", "fail"]
+                      : ["next", "retry", "escalate", "fail"];
                 return (
                   <div className="studio-group" key={outcome}>
                     <Field label={outcome} className="studio-field">
@@ -215,9 +222,7 @@ export function Inspector({
                                         maxAttempts: next === "retry" ? 2 : 1,
                                         ...(next === "escalate"
                                           ? {
-                                              executionConfig: {
-                                                ref: "execution@1",
-                                              },
+                                              executionConfig: {},
                                             }
                                           : {}),
                                         then: { fail: {} },
@@ -459,6 +464,20 @@ export function Inspector({
           {node.type === "input" || node.type === "output" ? (
             <>
               {check("Required", [...p, "required"])}
+              {node.type === "input" && draft.kind === "Workflow" && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={value.materialSet === true}
+                    onChange={(event) =>
+                      event.target.checked
+                        ? onPatch([...p, "materialSet"], true)
+                        : onReplace(removeBlock(draft, [...p, "materialSet"]))
+                    }
+                  />{" "}
+                  Material set
+                </label>
+              )}
               {node.type === "output"
                 ? check("Primary output", [...p, "primary"])
                 : null}

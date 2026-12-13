@@ -4,6 +4,8 @@ import type { Problem } from "./validation";
 
 const toolName = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 const bytes = (value: string) => new TextEncoder().encode(value).length;
+// WSP-R185 reserves one generated filename, including a longest extension.
+const setMemberSuffix = "/material-" + "0".repeat(64) + ".json";
 const mapping = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const bindingName = (value: unknown): value is string =>
@@ -39,7 +41,7 @@ function isWorkspaceTarget(target: string): boolean {
   );
 }
 
-/** Authored checks only; installed templates, tools and credentials require CLI resolution. */
+/** Check input shapes and form controls. The catalog resolves execution selections. */
 export function validateAdvanced(draft: Draft): Problem[] {
   const problems: Problem[] = [];
   const error = (path: Path, message: string) =>
@@ -54,16 +56,6 @@ export function validateAdvanced(draft: Draft): Problem[] {
   const selection = (value: unknown, path: Path, allowClear: boolean) => {
     if (!map(value, path)) return;
     const row = record(value);
-    if (
-      ![
-        "modelPolicy",
-        "summarizerModelPolicy",
-        "compactorModelPolicy",
-        "llmGateway",
-        "credential",
-      ].some((key) => Object.hasOwn(row, key))
-    )
-      error(path, "Select at least one execution field.");
     for (const key of [
       "modelPolicy",
       "summarizerModelPolicy",
@@ -91,30 +83,13 @@ export function validateAdvanced(draft: Draft): Problem[] {
           : "Use a credential ID or omit to inherit; null is escalation-only.",
       );
   };
-  const stageSelections = (
-    value: unknown,
-    path: Path,
-    agents: Record<string, unknown>,
-    allowClear: boolean,
-  ) => {
+  const stageSelections = (value: unknown, path: Path, allowClear: boolean) => {
     if (!map(value, path)) return;
     const row = record(value);
-    if (row.planner !== undefined)
+    if (Object.hasOwn(row, "planner"))
       selection(row.planner, [...path, "planner"], allowClear);
-    if (Object.hasOwn(row, "planner") && row.planner === undefined)
-      error([...path, "planner"], "Expected a mapping.");
     if (Object.hasOwn(row, "agents") && map(row.agents, [...path, "agents"])) {
-      if (allowClear && !Object.keys(record(row.agents)).length)
-        error(
-          [...path, "agents"],
-          "Inline escalation agents must not be empty.",
-        );
       for (const [name, value] of Object.entries(record(row.agents))) {
-        if (!Object.hasOwn(agents, name))
-          error(
-            [...path, "agents", name],
-            "This logical agent does not exist on the stage.",
-          );
         selection(value, [...path, "agents", name], allowClear);
       }
     }
@@ -136,17 +111,7 @@ export function validateAdvanced(draft: Draft): Problem[] {
         map(config.stages, [...configPath, "stages"])
       )
         for (const [name, value] of Object.entries(record(config.stages))) {
-          if (!Object.hasOwn(stages, name))
-            error(
-              [...configPath, "stages", name],
-              "This stage does not exist.",
-            );
-          stageSelections(
-            value,
-            [...configPath, "stages", name],
-            record(record(stages[name]).agents),
-            false,
-          );
+          stageSelections(value, [...configPath, "stages", name], false);
         }
     }
     for (const [name, value] of Object.entries(stages)) {
@@ -172,8 +137,14 @@ export function validateAdvanced(draft: Draft): Problem[] {
           Object.hasOwn(config, "planner") || Object.hasOwn(config, "agents");
         if (!inline)
           error(path, "Provide inline planner and/or agents selections.");
-        if (inline) stageSelections(config, path, record(stage.agents), true);
+        if (inline) stageSelections(config, path, true);
       }
+      const hasDocument = Object.hasOwn(context, "documents");
+      if (hasDocument && !Object.hasOwn(context, "workspace"))
+        error(
+          [...p, "context", "documents"],
+          "A prepared document requires a workspace.",
+        );
       if (
         !Object.hasOwn(context, "workspace") ||
         !map(workspace, [...p, "context", "workspace"])
@@ -186,13 +157,15 @@ export function validateAdvanced(draft: Draft): Problem[] {
       if (!["direct", "overlay"].includes(textValue(w.mode)))
         error([...path, "mode"], "Workspace mode must be direct or overlay.");
       if (
-        !Array.isArray(w.sources) ||
-        !w.sources.length ||
-        w.sources.length > 32
+        (w.sources !== undefined &&
+          (!Array.isArray(w.sources) || w.sources.length > 32)) ||
+        ![w.sources, w.files, w.sets].some(
+          (list) => Array.isArray(list) && list.length,
+        )
       )
         error(
           [...path, "sources"],
-          "Provide between 1 and 32 workspace sources.",
+          "Provide a source, file or material set. Use at most 32 ZIP sources.",
         );
       if (Array.isArray(w.sources))
         w.sources.slice(0, 32).forEach((source, index) => {
@@ -201,9 +174,9 @@ export function validateAdvanced(draft: Draft): Problem[] {
           if (!map(source, sp)) return;
           if (
             typeof s.artifact !== "string" ||
-            record(inputs[s.artifact]).required !== true
+            !Object.hasOwn(inputs, s.artifact)
           )
-            error([...sp, "artifact"], "Choose a required stage input alias.");
+            error([...sp, "artifact"], "Choose a declared stage input alias.");
           const target = s.target;
           if (typeof target !== "string" || !isWorkspaceTarget(target))
             error(
@@ -228,6 +201,122 @@ export function validateAdvanced(draft: Draft): Problem[] {
             targets.push(target);
           }
         });
+      if (
+        hasDocument ||
+        Object.hasOwn(w, "files") ||
+        Object.hasOwn(w, "sets")
+      ) {
+        const bindings = new Set<string>();
+        const checkInput = (alias: unknown, where: Path) => {
+          if (typeof alias !== "string" || !Object.hasOwn(inputs, alias)) {
+            error(where, "Choose a declared stage input alias.");
+            return;
+          }
+          const input = record(inputs[alias]);
+          const key = JSON.stringify([input.namespace, input.name]);
+          if (bindings.has(key))
+            error(
+              where,
+              "Use a different input for each source, state, file and document.",
+            );
+          bindings.add(key);
+        };
+        if (Array.isArray(w.sources))
+          w.sources
+            .slice(0, 32)
+            .forEach((source, i) =>
+              checkInput(record(source).artifact, [
+                ...path,
+                "sources",
+                i,
+                "artifact",
+              ]),
+            );
+        if (w.state !== undefined)
+          checkInput(record(w.state).artifact, [...path, "state", "artifact"]);
+        const paths: string[] = [];
+        const outputs = new Set<string>();
+        for (const group of ["files", "sets"] as const) {
+          if (!Object.hasOwn(w, group)) continue;
+          const files = w[group];
+          if (!Array.isArray(files) || !files.length || files.length > 32)
+            error([...path, group], "Provide between 1 and 32 entries.");
+          else {
+            files.forEach((value, i) => {
+              const file = record(value),
+                fp = [...path, group, i],
+                target = file.target;
+              checkInput(file.artifact, [...fp, "artifact"]);
+              if (Object.hasOwn(file, "output")) {
+                const output = textValue(file.output);
+                if (
+                  group !== "files" ||
+                  !bindingName(file.output) ||
+                  outputs.has(output) ||
+                  !Object.hasOwn(record(record(stage.result).artifacts), output)
+                )
+                  error(
+                    [...fp, "output"],
+                    "Choose a distinct stage result for this file.",
+                  );
+                outputs.add(output);
+              }
+              if (
+                typeof target !== "string" ||
+                !target ||
+                !isWorkspaceTarget(target)
+              )
+                error([...fp, "target"], "Use a nonempty relative file path.");
+              else if (
+                group === "sets" &&
+                !isWorkspaceTarget(target + setMemberSuffix)
+              )
+                error(
+                  [...fp, "target"],
+                  "Leave room for material filenames. Use at most 31 directories and 945 UTF-8 bytes.",
+                );
+              else {
+                if (
+                  paths.some(
+                    (other) =>
+                      other === target ||
+                      other.startsWith(target + "/") ||
+                      target.startsWith(other + "/"),
+                  )
+                )
+                  error(
+                    [...fp, "target"],
+                    "File and material set paths must be unique and non-overlapping.",
+                  );
+                paths.push(target);
+              }
+            });
+          }
+        }
+        if (hasDocument) {
+          const docs = context.documents,
+            dp = [...p, "context", "documents"];
+          if (!Array.isArray(docs) || docs.length !== 1)
+            error(dp, "Prepare one OpenAPI or LikeC4 document.");
+          else {
+            const doc = record(docs[0]);
+            checkInput(doc.artifact, [...dp, 0, "artifact"]);
+            if (!(
+              (doc.toolset === "openapi@1" && doc.target === "openapi") ||
+              (doc.toolset === "likec4@1" && doc.target === "architecture")
+            ))
+              error(
+                dp,
+                "Choose the openapi output for OpenAPI or architecture for LikeC4.",
+              );
+            if (outputs.has(textValue(doc.target)))
+              error(
+                dp,
+                "Use separate results for the document and editable files.",
+              );
+          }
+        }
+      }
       if (Object.hasOwn(w, "state") && map(w.state, [...path, "state"])) {
         const alias = record(w.state).artifact;
         if (typeof alias !== "string" || !Object.hasOwn(inputs, alias))
@@ -237,34 +326,9 @@ export function validateAdvanced(draft: Draft): Problem[] {
           );
       }
       if (Object.hasOwn(w, "export") && map(w.export, [...path, "export"])) {
-        const exports = record(w.export),
-          results = record(record(stage.result).artifacts);
-        if (w.mode !== "overlay")
-          error([...path, "export"], "Workspace export requires overlay mode.");
-        if (exports.state === exports.diff)
-          error(
-            [...path, "export"],
-            "Workspace state and diff outputs must be distinct.",
-          );
-        for (const [key, media] of [
-          ["state", "application/vnd.contractor.workspace-overlay+json"],
-          ["diff", "text/x-diff"],
-        ]) {
-          const name = exports[key!],
-            slot = typeof name === "string" ? record(results[name]) : {};
-          if (
-            typeof name !== "string" ||
-            !Object.hasOwn(results, name) ||
-            !Array.isArray(slot.mediaTypes) ||
-            slot.mediaTypes.length !== 1 ||
-            slot.mediaTypes[0] !== media ||
-            Object.hasOwn(slot, "from")
-          )
-            error(
-              [...path, "export", key!],
-              `Choose a runtime-owned result slot with only ${media} and no producer binding.`,
-            );
-        }
+        for (const key of ["state", "diff"])
+          if (!bindingName(record(w.export)[key]))
+            error([...path, "export", key], "Choose a result name.");
       }
     }
   } else if (draft.kind === "AgentTemplate") {

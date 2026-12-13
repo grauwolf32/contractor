@@ -28,7 +28,7 @@ acceptance_criteria:
 tests:
   - command: go test ./internal/persistence ./tests/e2e
     covers: [A1, A2]
-  - command: go test -c -tags=e2e -o /private/tmp/contractor-models-e2e.test ./tests/e2e
+  - command: go test -c -tags=e2e -o ${TMPDIR}/contractor-models-e2e.test ./tests/e2e
     covers: [A1]
   - command: make lint
     covers: [A2]

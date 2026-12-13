@@ -1,0 +1,41 @@
+schema_version: "1.0"
+id: V536-003
+title: "Refresh Eval cost at terminal transitions and settle pending prices"
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V497-026
+priority: P2
+status: completed
+depends_on: []
+languages: [typescript, makefile]
+goal: "An open experiment view shows final recorded cost after completion or cancellation and backs off on failed reads."
+context:
+  authority: "User 2026-12-03 authorizes the reviewed fixes and improvements in one pass; configuration idempotency must not create another table."
+  finding: "ui/src/routes/evals/cost.tsx:54 disables polling on terminal state without refreshing the separate cost query."
+  siblings: "The detail overview and list preview share EvalCost; both require the same final refresh and pending-price polling. The same V497-026 implementation added TestPublicEvalCostContract but omitted it from make verify-public-api."
+  boundary: "Server owns prices and pending status. Reuse shared query polling and invalidate the scoped cost key on the terminal transition; do not infer a final amount."
+scope:
+  in:
+    - "Query lifecycle regression on the real component with fake clock; reuse pollInterval and existing cost API; include its existing contract test in the required public API gate."
+  out:
+    - "Demo deployment, live model calls and unrelated user changes."
+acceptance_criteria:
+  - id: A1
+    text: "Running to finished or cancelled refreshes cost immediately and displays the returned final amount."
+  - id: A2
+    text: "A terminal response still pending continues polling; settled pricing stops, errors back off, and changing the experiment ID remains scoped."
+  - id: A3
+    text: "The regression fails on the original component; full UI verification and make lint pass."
+tests:
+  - command: make ui-verify
+    covers: [A1, A2, A3]
+  - command: make verify-public-api
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+
+verification:
+  date: "2026-12-03"
+  evidence: tasks/evidence/v536-003-review-fixes-20261203.json
+implementation_commit: e647fe043067ba57a08ea0b3381443f9ad2c9b05

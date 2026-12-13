@@ -17,6 +17,21 @@ import (
 )
 
 func TestWorkflowMaterialSetsAcrossProductionProcesses(t *testing.T) {
+	t.Run("vuln-scan-review", testVulnScanReview)
+	t.Run("browser-stream-review", testBrowserStreamReview)
+	t.Run("graphql-oidc-review", testGraphQLOIDCReview)
+	t.Run("http-boundary-review", testHTTPBoundaryReview)
+	t.Run("source-checklist-documents", testSourceChecklistDocuments)
+	t.Run("source-evidence-method", testSourceEvidenceMethod)
+	t.Run("source-leads", testSourceLeads)
+	t.Run("http-discovery", testHTTPDiscovery)
+	t.Run("source-standard-documents", testSourceStandardDocuments)
+	t.Run("workspace-documents", testWorkspaceDocuments)
+	t.Run("workspace-materials", testWorkspaceMaterials)
+	t.Run("investigation-documents", testInvestigationDocuments)
+	t.Run("analysis-documents", testAnalysisDocuments)
+	t.Run("skill-documents", testSkillDocuments)
+	t.Run("openapi-documents", testOpenAPIDocuments)
 	ordinary := domainGatewayStage{name: "ordinary-material-set", tools: []string{"read_artifact", "write_text_artifact"}}
 	ordinary.steps = materialSetReadSteps()
 	ordinary.steps = append(ordinary.steps, toolGatewayStep("write_text_artifact", fixedArguments(map[string]any{"name": "report", "media_type": "text/plain", "text": "Read exact members from one ordinary set"})), finalGatewayStep("Materials read", map[string]domainArtifactBinding{"report": {namespace: "reader", name: "report"}}))
@@ -69,7 +84,7 @@ func materialSetReadSteps() []domainGatewayStep {
 			if selected.ScopeKind != "run" || selected.Ref.Namespace != "material-inputs" {
 				return nil, fmt.Errorf("member lacks ordinary Run binding")
 			}
-			return map[string]any{"namespace": selected.Ref.Namespace, "name": selected.Ref.Name, "revision": *selected.Ref.Revision}, nil
+			return map[string]any{"namespace": selected.Ref.Namespace, "name": selected.Ref.Name}, nil
 		}))
 	}
 	return steps

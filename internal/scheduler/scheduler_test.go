@@ -283,6 +283,148 @@ func TestBindingRequirementsProjectExactWorkspacePinsForEveryWorker(t *testing.T
 	}
 }
 
+func TestOpenAPIPreparationUsesDeclaredStagePinOnlyForBuilder(t *testing.T) {
+	t.Parallel()
+	snapshot, _, err := configload.LoadUnionReadOnly(configtest.CopyWithPolicies(t, "../../testdata/configs"), filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	workflow, err := snapshot.Workflow("artifact-copy@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stage := workflow.Stages[workflow.EntryStage]
+	stage.Context.Artifacts = map[string]resolved.ContextArtifact{
+		"source":           {Namespace: "inputs", Name: "source", Required: true},
+		"existing_openapi": {Namespace: "inputs", Name: "contract"},
+	}
+	stage.Context.Workspace = &resolved.WorkspaceContext{
+		Mode: contracts.WorkspaceModeOverlay, Sources: []resolved.WorkspaceSource{{Artifact: "source"}},
+	}
+	builder := stage.Agents["builder"]
+	builder.Template.Toolsets = []contracts.ToolsetSelection{{
+		Ref: contracts.ToolsetRef{ToolsetID: "openapi", Version: "1"}, Tools: []string{"upsert_openapi_path"},
+	}}
+	stage.Agents["builder"] = builder
+	revision := "source-version"
+	ctx := runstore.StageContextSnapshot{Artifacts: map[string]runstore.PinnedContextArtifact{
+		"source": {Required: true, Artifact: &contracts.ArtifactRef{Namespace: "inputs", Name: "source", Revision: &revision}},
+	}}
+	if _, err := bindingRequirements(stage, nil, ctx); err == nil {
+		t.Fatal("missing snapshot entry accepted as explicit absence")
+	}
+	ctx.Artifacts["existing_openapi"] = runstore.PinnedContextArtifact{}
+	projection := func() *contracts.PreparedDocument {
+		t.Helper()
+		requirements, err := bindingRequirements(stage, nil, ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return requirements[0].PreparedDocument
+	}
+	if d := projection(); d == nil || d.Seed != nil {
+		t.Fatalf("explicit absence = %+v", d)
+	}
+	pin := "contract-version"
+	ctx.Artifacts["existing_openapi"] = runstore.PinnedContextArtifact{Artifact: &contracts.ArtifactRef{Namespace: "inputs", Name: "contract", Revision: &pin}}
+	d := projection()
+	if d == nil || d.Seed == nil || !d.Seed.SameExact(*ctx.Artifacts["existing_openapi"].Artifact) {
+		t.Fatalf("wrong pinned document = %+v", d)
+	}
+	*d.Seed.Revision = "changed"
+	if pin != "contract-version" {
+		t.Fatal("projection aliases persisted StageContext")
+	}
+	t.Run("explicit document and files", func(t *testing.T) {
+		stage := stage
+		stage.Context.Artifacts = map[string]resolved.ContextArtifact{
+			"source":   stage.Context.Artifacts["source"],
+			"baseline": stage.Context.Artifacts["existing_openapi"],
+			"notes":    {Namespace: "inputs", Name: "notes"},
+		}
+		stage.Context.Documents = []resolved.WorkspaceDocument{{Artifact: "baseline", Toolset: "openapi@1", Target: "openapi"}}
+		workspace := *stage.Context.Workspace
+		workspace.Files = []resolved.WorkspaceFile{{Artifact: "notes", Target: "docs/notes.md"}}
+		stage.Context.Workspace = &workspace
+		snapshot := runstore.StageContextSnapshot{Artifacts: map[string]runstore.PinnedContextArtifact{
+			"source": ctx.Artifacts["source"], "baseline": ctx.Artifacts["existing_openapi"],
+		}}
+		reject := func() {
+			t.Helper()
+			if _, err := bindingRequirements(stage, nil, snapshot); err == nil {
+				t.Fatal("invalid StageContext accepted")
+			}
+		}
+		reject()
+		snapshot.Artifacts["notes"] = runstore.PinnedContextArtifact{}
+		requirements, err := bindingRequirements(stage, nil, snapshot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !requirements[0].PreparedDocument.Seed.SameExact(*snapshot.Artifacts["baseline"].Artifact) ||
+			(*requirements[0].Workspace.Files)[0].Artifact != nil || (*requirements[0].Workspace.Files)[0].Target != "docs/notes.md" {
+			t.Fatal("wrong seed or missing reserved path")
+		}
+		ref := &contracts.ArtifactRef{Namespace: "inputs", Name: "notes"}
+		snapshot.Artifacts["notes"] = runstore.PinnedContextArtifact{Artifact: ref}
+		reject()
+		rev := "notes-version"
+		ref.Revision = &rev
+		requirements, err = bindingRequirements(stage, nil, snapshot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file := (*requirements[0].Workspace.Files)[0]
+		if !file.Artifact.SameExact(*ref) {
+			t.Fatal("wrong file pin")
+		}
+		*file.Artifact.Revision = "changed"
+		if rev != "notes-version" {
+			t.Fatal("aliased file revision")
+		}
+		ref.Name = "wrong"
+		reject()
+		stage.Context.Artifacts["notes"] = resolved.ContextArtifact{Namespace: "inputs", Name: "notes", Required: true}
+		snapshot.Artifacts["notes"] = runstore.PinnedContextArtifact{}
+		reject()
+	})
+	builder.Template.Toolsets[0].Tools = []string{"load_openapi", "validate_openapi"}
+	if projection() != nil {
+		t.Fatal("reader requested output creation")
+	}
+	builder.Template.Toolsets[0].Tools = []string{"load_openapi", "upsert_openapi_path"}
+	delete(stage.Context.Artifacts, "existing_openapi")
+	stage.Context.Artifacts["openapi_candidate"] = resolved.ContextArtifact{Namespace: "builder", Name: "openapi", Required: true}
+	if projection() != nil {
+		t.Fatal("candidate validator requested output creation")
+	}
+}
+
+func TestProjectAllocationWorkspaceOptionalSource(t *testing.T) {
+	t.Parallel()
+	workspace := &resolved.WorkspaceContext{
+		Mode: contracts.WorkspaceModeOverlay, Sources: []resolved.WorkspaceSource{{Artifact: "source"}},
+	}
+	snapshot := runstore.StageContextSnapshot{Artifacts: map[string]runstore.PinnedContextArtifact{}}
+	if _, err := projectAllocationWorkspace(workspace, snapshot); err == nil {
+		t.Fatal("missing entry was treated as explicit absence")
+	}
+	snapshot.Artifacts["source"] = runstore.PinnedContextArtifact{Required: true}
+	if _, err := projectAllocationWorkspace(workspace, snapshot); err == nil {
+		t.Fatal("required entry was treated as optional")
+	}
+	snapshot.Artifacts["source"] = runstore.PinnedContextArtifact{}
+	if got, err := projectAllocationWorkspace(workspace, snapshot); err != nil || got != nil {
+		t.Fatalf("absent optional source yielded %+v, %v", got, err)
+	}
+	revision := "rev-2"
+	snapshot.Artifacts["source"] = runstore.PinnedContextArtifact{Artifact: &contracts.ArtifactRef{Namespace: "inputs", Name: "source", Revision: &revision}}
+	got, err := projectAllocationWorkspace(workspace, snapshot)
+	if err != nil || got == nil || len(got.Sources) != 1 || *got.Sources[0].Artifact.Revision != revision {
+		t.Fatalf("present optional source yielded %+v, %v", got, err)
+	}
+}
+
 func TestProjectAllocationWorkspaceRejectsMissingRequiredSource(t *testing.T) {
 	t.Parallel()
 	workspace := &resolved.WorkspaceContext{
@@ -445,8 +587,8 @@ func TestSchedulerBuildsIndependentPinnedPlannerAndWorkerModelAccess(t *testing.
 	workerSelection.Credential = &workerCredential
 	stage.ExecutionConfig.Agents["builder"] = workerSelection
 
-	reservations := schedulerTestReservations(t, executionStage(stage))
-	workerSettings, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), harness.store.run, stage, reservations)
+	reservations := schedulerTestReservations(t, stage)
+	workerSettings, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), harness.store.run, reservations)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -467,13 +609,19 @@ func TestSchedulerBuildsIndependentPinnedPlannerAndWorkerModelAccess(t *testing.
 			t.Fatalf("Planner allocation route/timeout = %+v", settings)
 		}
 	}
-	plannerAccess, err := harness.scheduler.plannerModelAccess(t.Context(), stage)
+	var executor *controlplane.Reservation
+	for i := range reservations {
+		if reservations[i].AgentTemplate.Runtime.IsPlanner() {
+			executor = &reservations[i]
+		}
+	}
+	plannerAccess, err := plannerModelAccess(stage, executor)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if plannerAccess == nil || plannerAccess.ModelPolicy.Ref != plannerPolicy.Ref ||
 		plannerAccess.LLMGateway.Ref != plannerGateway.Ref ||
-		plannerAccess.Token.Reveal() != "planner-secret" ||
+		plannerAccess.Credential == stage.ExecutionConfig.Planner.Credential ||
 		plannerAccess.Credential == nil || *plannerAccess.Credential != plannerCredential {
 		t.Fatalf("Planner model access = %+v", plannerAccess)
 	}
@@ -482,7 +630,7 @@ func TestSchedulerBuildsIndependentPinnedPlannerAndWorkerModelAccess(t *testing.
 	) (contracts.SecretString, error) {
 		return contracts.SecretString{}, errors.New("provider leaked worker-secret")
 	})
-	if _, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), harness.store.run, stage, reservations); err == nil ||
+	if _, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), harness.store.run, reservations); err == nil ||
 		strings.Contains(err.Error(), "worker-secret") {
 		t.Fatalf("unsafe credential resolution error = %v", err)
 	}
@@ -565,7 +713,7 @@ func TestSchedulerMaterializesProjectOriginOnlyForHTTPRequestWorkerAndErasesIt(t
 		},
 	}}
 	reservations := schedulerTestReservations(t, stage)
-	settings, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), run, stage, reservations)
+	settings, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), run, reservations)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -581,7 +729,7 @@ func TestSchedulerMaterializesProjectOriginOnlyForHTTPRequestWorkerAndErasesIt(t
 
 	binding.Template.Toolsets[len(binding.Template.Toolsets)-1].Tools = []string{"http_history"}
 	stage.Agents["builder"] = binding
-	withoutHTTP, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), run, stage, reservations)
+	withoutHTTP, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), run, schedulerTestReservations(t, stage))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3048,6 +3196,21 @@ func (r *memoryArtifactResolver) SaveSummary(
 	return ref.Clone(), nil
 }
 
+func (r *memoryArtifactResolver) ResolveBatch(ctx context.Context, id string, refs []contracts.ArtifactRef) ([]*ResolvedArtifact, error) {
+	result := make([]*ResolvedArtifact, len(refs))
+	for i, ref := range refs {
+		value, err := r.Resolve(ctx, id, ref)
+		if errors.Is(err, artifacts.ErrArtifactNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		result[i] = &value
+	}
+	return result, nil
+}
+
 func (r *memoryArtifactResolver) Resolve(
 	_ context.Context, runID string, ref contracts.ArtifactRef,
 ) (ResolvedArtifact, error) {
@@ -3094,14 +3257,20 @@ func schedulerTestResolvedWorkerConfig(selection resolved.ResolvedConsumerExecut
 
 func schedulerTestReservations(t *testing.T, stage resolved.ResolvedStage) []controlplane.Reservation {
 	t.Helper()
-	reservations := make([]controlplane.Reservation, 0, len(stage.Agents))
-	for name, binding := range stage.Agents {
-		runtimeConfig, err := schedulerTestResolvedWorkerConfig(stage.ExecutionConfig.Agents[name], binding.Template.IsToolWorker())
+	bindings, err := bindingRequirements(stage, nil, runstore.StageContextSnapshot{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reservations := make([]controlplane.Reservation, 0, len(bindings))
+	for _, binding := range bindings {
+		name := binding.LogicalAgentName
+		runtimeConfig, err := schedulerTestResolvedWorkerConfig(*binding.RuntimeSelection, binding.AgentTemplate.IsToolWorker())
 		if err != nil {
 			t.Fatal(err)
 		}
 		reservations = append(reservations, controlplane.Reservation{
-			Grant: controlplane.AllocationGrant{LogicalAgentName: name}, ResolvedRuntimeConfig: &runtimeConfig,
+			Grant: controlplane.AllocationGrant{LogicalAgentName: name}, AgentTemplate: binding.AgentTemplate, ResolvedRuntimeConfig: &runtimeConfig,
+			ExecutionConfig: binding.ExecutionConfig,
 		})
 	}
 	return reservations
@@ -3207,6 +3376,8 @@ func (a *memoryAllocator) reservationForRequest(request controlplane.Reservation
 		ControlURL: "https://runtime.test", A2AURL: "https://runtime.test",
 		WorkerSessionMode: binding.WorkerSessionMode, ContextManagement: binding.ContextManagement.Clone(),
 		AgentTemplate: binding.AgentTemplate, ResolvedSkills: contracts.CloneResolvedSkills(binding.ResolvedSkills),
+		PreparedDocument:          binding.PreparedDocument.Clone(),
+		Workspace:                 contracts.CloneAllocationWorkspaceSpec(binding.Workspace),
 		RunMetadataLabels:         request.RunMetadataLabels.Clone(),
 		ProjectID:                 request.ProjectID,
 		ExecutionConfig:           binding.ExecutionConfig,
@@ -3231,7 +3402,7 @@ func (a *memoryAllocator) reservation(stageExecutionID string) (controlplane.Res
 			WorkerSessionMode: a.workflow.Stages[a.workflow.EntryStage].Session,
 			ContextManagement: contracts.EffectiveContextManagement(binding.ContextManagement, binding.Template),
 			ResolvedSkills:    []contracts.ResolvedSkill{},
-			ExecutionConfig:   allocationExecutionConfig(a.workflow.Stages[a.workflow.EntryStage], "builder"),
+			ExecutionConfig:   allocationExecutionConfig(selection),
 			RuntimeSelection:  &selection,
 		}},
 	})
@@ -3437,7 +3608,7 @@ func (r *memoryPlannerRegistry) Create(
 ) (planner.Planner, error) {
 	r.createCalls++
 	r.invocation = invocation
-	if ref != resolved.PassthroughPlanner && ref != resolved.StreamlinePlanner {
+	if ref != resolved.PassthroughPlanner && ref != resolved.StreamlinePlanner && ref != resolved.RouterPlanner {
 		return nil, errors.New("unexpected Planner ref")
 	}
 	return plannerFunc(func(context.Context) (stageresult.StageContentResult, error) {

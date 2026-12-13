@@ -22,7 +22,9 @@ from contractor_runtime.artifacts import (
 )
 from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
 from contractor_runtime.contracts.artifacts import PURPOSE_RESERVED_NAMESPACES
+from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.core.tool_metrics import RecordedToolCall, ToolMetrics
+from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.artifact_write import (
     ArtifactReconciliationFailed,
     definite_write_rejection,
@@ -32,10 +34,18 @@ from contractor_runtime.toolsets.common.artifacts import ArtifactClientFactory, 
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.memory_codec import (
     ARTIFACT_NAME_PREFIX,
+    MAXIMUM_DESCRIPTION_BYTES,
     MAXIMUM_EXACT_ORDINAL,
+    MAXIMUM_NAME_BYTES,
     MAXIMUM_PAYLOAD_BYTES,
+    MAXIMUM_TAG_BYTES,
+    MAXIMUM_TAGS,
     MEDIA_TYPE,
+    REASON_CONTENT,
+    REASON_DESCRIPTION,
+    REASON_NAME,
     REASON_PAYLOAD_TOO_LARGE,
+    REASON_TAGS,
     SCHEMA_VERSION,
     MemoryCodecError,
     StoredMemoryNote,
@@ -64,14 +74,35 @@ _MEMORY_ERROR_RETRYABILITY = MappingProxyType(
 )
 
 
-class MemoryToolError(RuntimeError):
+_TAG_FORMAT = (
+    f"Each tag must start with [a-z], use only [a-z0-9_-] and fit in {MAXIMUM_TAG_BYTES} bytes."
+)
+_SEARCH_TAGS = f"Supply 1 to {MAXIMUM_TAGS} unique tags per search. {_TAG_FORMAT}"
+_WRITE_TAGS = f"Supply up to {MAXIMUM_TAGS} distinct tags. {_TAG_FORMAT}"
+_INPUT_HINTS = MappingProxyType(
+    {
+        REASON_NAME: (
+            f"Use a snake_case name starting with [a-z], up to {MAXIMUM_NAME_BYTES} bytes."
+        ),
+        REASON_CONTENT: "Supply non-empty UTF-8 text for content.",
+        REASON_DESCRIPTION: f"Keep description within {MAXIMUM_DESCRIPTION_BYTES} UTF-8 bytes.",
+        REASON_TAGS: _WRITE_TAGS,
+        "search_tags": _SEARCH_TAGS,
+    }
+)
+
+
+class MemoryToolError(RuntimeError, ToolResultDiagnostic):
     """Bounded model-facing failure with no note body, description or tags."""
 
-    def __init__(self, code: str) -> None:
+    def __init__(self, code: str, *, reason: str = "") -> None:
         normalized = code if code in _MEMORY_ERROR_RETRYABILITY else "memory_unavailable"
         self.code = normalized
         self.retryable = _MEMORY_ERROR_RETRYABILITY[normalized]
         super().__init__(f"Memory operation failed ({normalized})")
+        self.reason = reason if normalized == "memory_invalid" and reason in _INPUT_HINTS else ""
+        self.diagnostic_message = _INPUT_HINTS.get(self.reason, str(self))
+        self.model_details = {}
 
 
 class MemoryToolsetFactory:
@@ -217,28 +248,27 @@ class _MemorySession:
 
     async def _load_all(self) -> list[_LoadedNote]:
         try:
-            refs = await self._client.list_artifact_prefix(
-                self._namespace, ARTIFACT_NAME_PREFIX, limit=MAXIMUM_NOTES + 1
+            values = await self._client.read_artifact_prefix(
+                self._namespace,
+                ARTIFACT_NAME_PREFIX,
+                limit=MAXIMUM_NOTES + 1,
+                max_bytes=MAXIMUM_PAYLOAD_BYTES,
             )
         except (ArtifactTransportError, ArtifactAPIError) as error:
             raise _mapped_client_error(error) from None
-        memory_refs = sorted(
-            (ref for ref in refs if ref.name.startswith(ARTIFACT_NAME_PREFIX)),
-            key=lambda ref: (ref.namespace, ref.name),
-        )
-        if len(memory_refs) > MAXIMUM_NOTES:
+        return await to_thread_until_done(self._decode_batch, values, name="memory-batch-decode")
+
+    def _decode_batch(self, values: Sequence[ArtifactValue]) -> list[_LoadedNote]:
+        if len(values) > MAXIMUM_NOTES:
             raise MemoryToolError("memory_unavailable")
         result: list[_LoadedNote] = []
-        seen: set[str] = set()
-        for ref in memory_refs:
-            if ref.namespace != self._namespace or ref.revision is not None or ref.name in seen:
+        previous = ""
+        for value in values:
+            name = value.artifact.name
+            if not name.startswith(ARTIFACT_NAME_PREFIX) or name <= previous:
                 raise MemoryToolError("memory_unavailable")
-            seen.add(ref.name)
-            try:
-                value = await self._client.read_artifact(ref, max_bytes=MAXIMUM_PAYLOAD_BYTES)
-            except (ArtifactTransportError, ArtifactAPIError) as error:
-                raise _mapped_client_error(error) from None
-            result.append(_decode_value(self._namespace, ref.name, value))
+            result.append(_decode_value(self._namespace, name, value))
+            previous = name
         if not _valid_ordinal_set(result):
             raise MemoryToolError("memory_unavailable")
         return result
@@ -372,7 +402,7 @@ class ReadMemoryTool(_BaseMemoryTool):
 
 class WriteMemoryTool(_BaseMemoryTool):
     name = "write_memory"
-    description = """Create or replace a shared memory note.
+    description = f"""Create or replace a shared memory note.
 
     Replacement overwrites content, description and tags. Use append_memory to
     extend a note while preserving metadata. Check existing notes to avoid duplicates.
@@ -382,8 +412,8 @@ class WriteMemoryTool(_BaseMemoryTool):
         name: Stable lowercase snake_case note name in the shared memory namespace.
         content: Non-empty note text; the complete encoded note is limited to 32 KiB.
         description: Preview summary, at most 512 UTF-8 bytes; defaults to empty.
-        tags: Up to 3 lowercase tags; defaults to an empty list. Use list_memory_tags
-            to reuse existing tags. Tags may contain letters, digits, _ and -.
+        tags: {_WRITE_TAGS} Defaults to an empty list. Use list_memory_tags
+            to reuse existing tags.
 
     Returns:
         The full stored note with tags, description, ordinal, created_at and updated_at.
@@ -430,12 +460,12 @@ class AppendMemoryTool(_BaseMemoryTool):
 
 class SearchMemoryTool(_BaseMemoryTool):
     name = "search_memory"
-    description = """Find shared memory note previews matching any supplied tag.
+    description = f"""Find shared memory note previews matching any supplied tag.
 
     Use read_memory only for matches whose full content is needed.
 
     Args:
-        tags: Tags to match with OR semantics and exact spelling and case.
+        tags: {_SEARCH_TAGS} Match any supplied tag exactly.
 
     Returns:
         Matching previews, most recently updated first, without note content.
@@ -451,10 +481,11 @@ class SearchMemoryTool(_BaseMemoryTool):
 
 class ListMemoryTagsTool(_BaseMemoryTool):
     name = "list_memory_tags"
-    description = """List unique tags currently used by shared memory notes.
+    description = f"""List unique tags currently used by shared memory notes.
 
     Returns:
         Tag strings in lexical order for reuse in search_memory or write_memory.
+        Split longer lists into groups of at most {MAXIMUM_TAGS} tags per search.
     """
 
     async def __call__(self) -> list[str]:
@@ -498,7 +529,7 @@ def _encode_input(
     ordinal: int,
 ) -> tuple[StoredMemoryNote, bytes]:
     if not isinstance(tags, (list, tuple)):
-        raise MemoryToolError("memory_invalid")
+        raise MemoryToolError("memory_invalid", reason=REASON_TAGS)
     try:
         note = normalize_note(
             StoredMemoryNote(
@@ -512,36 +543,34 @@ def _encode_input(
         )
         return note, encode_note(note)
     except MemoryCodecError as error:
-        reason = (
-            "memory_too_large" if error.reason == REASON_PAYLOAD_TOO_LARGE else "memory_invalid"
-        )
-        raise MemoryToolError(reason) from None
+        code = "memory_too_large" if error.reason == REASON_PAYLOAD_TOO_LARGE else "memory_invalid"
+        raise MemoryToolError(code, reason=error.reason) from None
     except TypeError:
-        raise MemoryToolError("memory_invalid") from None
+        raise MemoryToolError("memory_invalid", reason=REASON_TAGS) from None
 
 
 def _validated_artifact_name(name: str) -> str:
     try:
         return artifact_name(name)
     except MemoryCodecError:
-        raise MemoryToolError("memory_invalid") from None
+        raise MemoryToolError("memory_invalid", reason=REASON_NAME) from None
 
 
 def _validate_append_content(content: str) -> None:
     if type(content) is not str or not content:
-        raise MemoryToolError("memory_invalid")
+        raise MemoryToolError("memory_invalid", reason=REASON_CONTENT)
     try:
         content.encode("utf-8")
     except UnicodeEncodeError:
-        raise MemoryToolError("memory_invalid") from None
+        raise MemoryToolError("memory_invalid", reason=REASON_CONTENT) from None
 
 
 def _validate_search_tags(tags: Sequence[str]) -> set[str]:
     if not isinstance(tags, (list, tuple)):
-        raise MemoryToolError("memory_invalid") from None
+        raise MemoryToolError("memory_invalid", reason="search_tags") from None
     values = tuple(tags)
     if not values:
-        raise MemoryToolError("memory_invalid")
+        raise MemoryToolError("memory_invalid", reason="search_tags")
     try:
         note = normalize_note(
             StoredMemoryNote(
@@ -554,9 +583,9 @@ def _validate_search_tags(tags: Sequence[str]) -> set[str]:
             )
         )
     except MemoryCodecError:
-        raise MemoryToolError("memory_invalid") from None
+        raise MemoryToolError("memory_invalid", reason="search_tags") from None
     if len(note.tags) != len(values):
-        raise MemoryToolError("memory_invalid")
+        raise MemoryToolError("memory_invalid", reason="search_tags")
     return set(note.tags)
 
 
@@ -743,7 +772,7 @@ def _mapped_client_error(error: Exception) -> MemoryToolError:
 
 def _normalize_tool_error(error: Exception) -> MemoryToolError:
     if isinstance(error, MemoryToolError):
-        return MemoryToolError(error.code)
+        return MemoryToolError(error.code, reason=error.reason)
     return MemoryToolError("memory_unavailable")
 
 

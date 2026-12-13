@@ -112,6 +112,27 @@ def test_invalid_arguments_leave_collection_unchanged_without_echo(changes):
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("batch", [False, True])
+@pytest.mark.parametrize("verdict", [True, False, 1, [], {}, "private-invalid-verdict"])
+def test_verdict_feedback_repairs_scalar_and_batch_without_mutation(batch, verdict):
+    async def scenario():
+        expected, inputs = assigned()
+        collector, scalar, metrics = await tool_for(inputs)
+        tool = SubmitResultsTool(collector, metrics) if batch else scalar
+        valid = arguments(expected.items[0].value, keyed=True)
+        invalid = {**valid, "verdict": verdict}
+        response = await tool(CONTEXT, **({"items": [invalid]} if batch else invalid))
+        error = response["error"]
+        assert error["field"] == ("items[0].verdict" if batch else "verdict")
+        assert error["expected_type"] == "string"
+        assert all(value in error["message"] for value in ("supported", "refuted", "inconclusive"))
+        assert "private" not in json.dumps(response)
+        assert not (await collector.snapshot()).items
+        assert (await tool(CONTEXT, **({"items": [valid]} if batch else valid)))["complete"]
+
+    asyncio.run(scenario())
+
+
 def test_parallel_64_members_use_trusted_order_and_read_copies():
     async def scenario():
         expected, inputs = assigned(count=64)

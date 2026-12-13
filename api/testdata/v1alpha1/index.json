@@ -1,6 +1,14 @@
 {
   "description": "Every private wire fixture: the message type both languages decode it as, the JSON Schema that must accept or reject it, and for invalid fixtures whether the strict decoder rejects it and the private codec error class.",
   "valid": {
+    "allocation-spec-likec4.json": {
+      "type": "AllocationSpec",
+      "schema": "allocation.schema.json"
+    },
+    "allocation-spec-openapi.json": {
+      "type": "AllocationSpec",
+      "schema": "allocation.schema.json"
+    },
     "allocation-spec-engagement-metadata.json": {
       "type": "AllocationSpec",
       "schema": "allocation.schema.json"
@@ -256,6 +264,10 @@
     "stage-content-planner-request.json": {
       "schema": "stage-content.schema.json",
       "type": "StageContentRequest"
+    },
+    "allocation-spec-compact-two-calls.json": {
+      "type": "AllocationSpec",
+      "schema": "allocation.schema.json"
     }
   },
   "invalid": {
@@ -677,11 +689,6 @@
       "schema": "allocation.schema.json",
       "strict": true
     },
-    "allocation-spec-compact-two-calls.json": {
-      "type": "AllocationSpec",
-      "schema": "allocation.schema.json",
-      "strict": true
-    },
     "allocation-spec-compact-no-context-window.json": {
       "type": "AllocationSpec",
       "schema": "allocation.schema.json",
@@ -871,6 +878,11 @@
       "schema": "stage-content.schema.json",
       "strict": true,
       "type": "StageContentRequest"
+    },
+    "allocation-spec-compact-three-calls.json": {
+      "type": "AllocationSpec",
+      "schema": "allocation.schema.json",
+      "strict": true
     }
   }
 }

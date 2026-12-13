@@ -403,3 +403,15 @@ func evalCheckCapabilities() []map[string]any {
 	}
 	return checks
 }
+
+func (h *evalHandlers) getEvalCost(w http.ResponseWriter, r *http.Request) error {
+	if !evalExactQuery(w, r) {
+		return nil
+	}
+	value, err := h.Evals.ExperimentCost(r.Context(), principalUserID(r.Context()), r.PathValue("id"))
+	if err != nil {
+		return err
+	}
+	evalJSON(w, http.StatusOK, "ExperimentCost", value)
+	return nil
+}

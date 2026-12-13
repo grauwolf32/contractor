@@ -165,21 +165,13 @@ WHERE e.owner_id = $1 AND e.experiment_id = $2 AND q.generation IS NOT NULL
 	return &v, err
 }
 
-// PublishView holds only private Eval locks. All rows and summaries become
-// visible in one commit; failed/cancelled construction retains the old view.
-func (s *Store) PublishView(ctx context.Context, scope Scope, id string, claim Claim, comparison evaldomain.Comparison, pinsVerified bool) (*View, error) {
-	if _, err := s.project(ctx, scope, true); err != nil {
-		return nil, err
-	}
-	e, err := s.locked(ctx, scope, id)
+// PublishView reads the frozen comparison only for a new, fully projected
+// revision. load must use the current transaction. The queue lock keeps the
+// publication atomic and a failed construction leaves the previous view intact.
+func (s *Store) PublishView(ctx context.Context, scope Scope, id string, claim Claim, load func() (evaldomain.Comparison, bool, error)) error {
+	e, err := s.LockCollection(ctx, scope, id, claim)
 	if err != nil {
-		return nil, err
-	}
-	if err = s.checkClaim(ctx, id, claim); err != nil {
-		return nil, err
-	}
-	if e.DeletionRequestedAt != nil {
-		return nil, evaldomain.Failure("eval_project_deleting")
+		return err
 	}
 	var revision, published int64
 	var snapshot *string
@@ -190,10 +182,27 @@ WHERE experiment_id = $1
 FOR UPDATE
 `, id).Scan(&revision, &published, &snapshot)
 	if err != nil {
-		return nil, normalize(err)
+		return normalize(err)
 	}
 	if revision == published {
-		return s.LatestView(ctx, e.OwnerID, id)
+		return nil
+	}
+	// Probe the partial dirty index after locking the queue. Even a full last
+	// batch can publish immediately. Retain the document checks below.
+	var pending bool
+	if err = s.db.QueryRow(ctx, `
+SELECT EXISTS (
+    SELECT 1 FROM eval_member_projections
+    WHERE experiment_id = $1 AND revision <> projected_revision
+)`, id).Scan(&pending); err != nil {
+		return err
+	}
+	if pending {
+		return evaldomain.Failure("eval_not_ready")
+	}
+	comparison, pinsVerified, err := load()
+	if err != nil {
+		return err
 	}
 	rows, err := s.db.Query(ctx, `
 SELECT m.ordinal,m.pair_id,p.member_id,p.revision,p.projected_revision,p.document,p.collection_complete
@@ -204,7 +213,7 @@ ORDER BY m.ordinal
 LIMIT $2
 `, id, evaldomain.MaxMembers+1)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	members := []evaldomain.SelectedMember{}
 	sides := map[string]selectedSide{}
@@ -217,7 +226,7 @@ LIMIT $2
 		var complete bool
 		if err = rows.Scan(&ordinal, &pair, &member, &current, &projected, &document, &complete); err != nil {
 			rows.Close()
-			return nil, err
+			return err
 		}
 		if current != projected || document == nil {
 			dirty = true
@@ -226,7 +235,7 @@ LIMIT $2
 		var v evaldomain.MemberView
 		if err = json.Unmarshal(document, &v); err != nil {
 			rows.Close()
-			return nil, err
+			return err
 		}
 		members = append(members, evaldomain.SelectedMember{View: v, PairID: pair, CollectionComplete: complete})
 		sides[v.Member.ID] = selectedSide{ordinal: ordinal, complete: complete}
@@ -234,13 +243,13 @@ LIMIT $2
 	err = rows.Err()
 	rows.Close()
 	if err != nil {
-		return nil, err
+		return err
 	}
 	if dirty {
-		return nil, evaldomain.Failure("eval_not_ready")
+		return evaldomain.Failure("eval_not_ready")
 	}
 	if len(members) != e.Expected {
-		return nil, evaldomain.Failure("eval_member_conflict")
+		return evaldomain.Failure("eval_member_conflict")
 	}
 	// BuildComparison is a pure function of this content: a dirty event that
 	// changed no selected document only marks the current generation current.
@@ -260,19 +269,16 @@ WHERE experiment_id = $1
     AND snapshot_id = $2
 `, id, *snapshot, content).Scan(&unchanged)
 		if err != nil {
-			return nil, err
+			return err
 		}
 	}
 	if unchanged {
 		_, err = s.db.Exec(ctx, `UPDATE eval_projection_queue SET published_revision = $2 WHERE experiment_id = $1`, id, revision)
-		if err != nil {
-			return nil, err
-		}
-		return s.LatestView(ctx, e.OwnerID, id)
+		return err
 	}
 	comparisonView, err := evaldomain.BuildComparison(members, comparison, pinsVerified)
 	if err != nil {
-		return nil, err
+		return err
 	}
 	// The source revision makes evidence invalidation/recovery a new snapshot,
 	// even when the recovered selected documents equal an earlier generation.
@@ -290,10 +296,10 @@ WHERE experiment_id = $1
 RETURNING generation, published_at
 `, id, newSnapshot, revision, bytesOf(comparisonView.Summary), bytesOf(comparisonView.Suites), pinsVerified, content,
 	).Scan(&generation, &publishedAt); err != nil {
-		return nil, err
+		return err
 	}
 	if err = s.projectComparison(ctx, id, generation, comparisonView, sides, pinsVerified); err != nil {
-		return nil, err
+		return err
 	}
 	if e.StartedAt != nil {
 		_, err = s.db.Exec(ctx, `
@@ -301,15 +307,15 @@ INSERT INTO eval_progress_observations(experiment_id, counts, observed_at)
 VALUES($1,$2,$3)
 `, id, bytesOf(map[string]any{"a": comparisonView.Summary.Counts[comparison.Baseline].Terminal, "b": comparisonView.Summary.Counts[comparison.Candidate].Terminal, "suites": comparisonView.Suites}), publishedAt)
 		if err != nil {
-			return nil, err
+			return err
 		}
 	}
 	// Readers resolve the queue's snapshot inside one snapshot transaction, so
 	// no reader can reach a superseded generation once this commit is visible.
 	for _, table := range []string{"eval_view_pairs", "eval_view_charts"} {
 		if _, err = s.db.Exec(ctx, `DELETE FROM `+table+` WHERE experiment_id = $1 AND generation <> $2`, id, generation); err != nil {
-			return nil, err
+			return err
 		}
 	}
-	return s.LatestView(ctx, e.OwnerID, id)
+	return nil
 }

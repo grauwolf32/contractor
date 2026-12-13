@@ -1,0 +1,58 @@
+schema_version: '1.0'
+id: V563-006
+title: Settle archive file removal before propagating cancellation
+milestone: runtime-artifact-cache-2026-10
+epic: projects-artifacts
+kind: defect
+introduced_by: V413-001
+priority: P2
+status: completed
+depends_on: []
+languages:
+- python
+- markdown
+goal: Cancel during successful eviction on a real file and allow subsequent authorized reads to reuse bytes.
+context:
+  authority: User request 2026-12-13 to implement all eight findings of the third Server and Runtime review in
+    one pass.
+  review: Review of d9a54f84e, item 6
+  finding: runtime/src/contractor_runtime/archive_cache.py:354 discards successful removal on cancellation and
+    permanently disables all cache hits.
+  siblings: Cover admission pressure, expiry and failed fill cleanup. Retain the charge and disable on uncertain
+    removal. Join repeated cancellation before releasing ownership.
+scope:
+  in:
+  - Cancel during successful eviction on a real file and allow subsequent authorized reads to reuse bytes.
+  - Cover admission pressure, expiry and failed fill cleanup. Retain the charge and disable on uncertain removal.
+    Join repeated cancellation before releasing ownership.
+  out:
+  - Public API, deployment, live model calls and unrelated work.
+acceptance_criteria:
+- id: A1
+  text: Cancel during successful eviction on a real file and allow subsequent authorized reads to reuse bytes.
+- id: A2
+  text: Cover admission pressure, expiry and failed fill cleanup. Retain the charge and disable on uncertain removal.
+    Join repeated cancellation before releasing ownership.
+- id: A3
+  text: Exercise the original failing or redundant path on production code and compare the result after the change.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: 9b557d03bfef37ff0eaf8eb235a1bc40ec5f1855
+verification:
+  decision: Join file removal and reservation settlement as one owned operation on eviction, expiry and failed
+    fills. Disable reuse and keep the charge only when local removal is uncertain.
+  regression: After cancellation during a successful eviction the next three reads use one transfer and two hits.
+    Repeated cancellation, expiry, failed fills and uncertain removal have separate coverage.
+  checks: All listed commands passed, including make lint. The full Runtime gate with the V550-002 isolated toolchain
+    passed with 7384 tests and 193 skips. Both report verifiers passed. On the host, 904 focused tests passed.
+    The full host run had 7405 passes, 155 skips and the 17 previously documented failures in the unchanged test_ffuf_engagement.py.
+    Skipped external integrations are unverified.

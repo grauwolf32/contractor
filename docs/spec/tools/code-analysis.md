@@ -267,13 +267,12 @@ including imported overlay state and edits already committed by earlier tools
 in the allocation.
 
 **CAN-R19.** `code-analysis@1` is intentionally separate
-from `source-analysis@1`. `source-analysis@1` explicitly opens and searches one
-ZIP artifact and can be used without a hydrated project workspace;
-`code-analysis@1` never accepts an ArtifactRef and always analyzes the current
-effective workspace snapshot.
+from `source-analysis@1`. The latter reads the pinned original workspace
+sources prepared at allocation time (WSP-R179). Structural analysis uses the
+current effective workspace snapshot. Neither operation accepts a ZIP selection.
 
 **CAN-R20.** Adding structural tools does not change the
-behaviour or version of existing archive-oriented templates.
+behaviour of the read-only source tools.
 
 ### Snapshot semantics
 
@@ -407,11 +406,20 @@ coverage metadata of this shape:
 other v1 engine's source-extension registry but unsupported by the selected
 one. Unknown non-source files are ignored rather than counted.
 
-**CAN-R37.** `incomplete` is true when a file, byte, symbol or
-deadline ceiling or a parser error can make the answer omit otherwise
-supported source. Its sorted unique `reasons` are drawn from `file_limit`,
-`byte_limit`, `symbol_limit`, `symbol_name_limit`, `deadline` and
-`parse_errors`.
+**CAN-R37.** Set `incomplete` when a limit or parse error can omit
+otherwise eligible source. Report every observed cause once in `reasons`,
+sorted lexicographically. The allowed values are `byte_limit`, `deadline`,
+`file_limit`, `parse_errors`, `symbol_limit` and `symbol_name_limit`.
+
+In both shallow and graph results, `byte_limit` covers the aggregate
+byte budget (LIM-CAN-4) and the per-file ceiling (LIM-CAN-5). Each file
+skipped for exceeding the per-file ceiling increments `oversizedFiles`,
+even when aggregate capacity remains. This counter describes observed
+omissions. It makes no claim about files beyond a processing cutoff.
+
+For example, if one file exceeds the per-file ceiling and the file-count
+limit excludes another, the two reasons are `["byte_limit", "file_limit"]`.
+Increasing the file count alone would still leave the oversized file out.
 
 **CAN-R152.** Shallow `parseErrors` counts analyzed files whose Tree-sitter
 parse result contains an error or missing node; only a parse result reports
@@ -507,6 +515,13 @@ search_def(symbol, path="", language="", cursor="", limit=50)
 
 **CAN-R50.** `symbol` is mandatory and is matched against extracted
 definition names using exact and case-folded bare-name comparison.
+Both shallow tools enumerate each declared name, including JS, TS and TSX
+variable patterns and named generators, Go var and const lists and type
+aliases, Kotlin properties (including constructor properties and destructuring),
+C and C++ declarator lists and C++ structured bindings (including references
+and range-based loops). A binding pattern
+contributes the local names, excluding property keys and initializer expressions.
+Each name counts separately toward the symbol limit.
 
 **CAN-R51.** A C or C++ definition is named by its declarator below any
 pointer, reference, array or parenthesized wrapper. A qualified C++ name keeps
@@ -529,7 +544,11 @@ count in coverage only when the file contains the symbol.
 the compact-symbol ceiling (LIM-CAN-7), so results are identical with
 or without the cache.
 
-**CAN-R55.** Results are sorted by path, start line, column, name and
+**CAN-R55.** Search and unfiltered listing count each declaration once, using
+the defining node under JS, TS and TSX export and variable declarations or a
+Python decorator. Enclosing wrappers consume no extra symbol or page slots.
+Distinct definitions of the same name remain separate.
+Results are sorted by path, start line, column, name and
 node type. Each row contains `name`, `path`, `line`, `endLine`, `column`,
 `nodeType`, `language` and an optional definition preview capped at 12 lines
 and 4 KiB (LIM-CAN-21). A caller can use `filesystem@1/read_file` for
@@ -552,7 +571,10 @@ same location fields as `search_def` but no source preview. `language` and
 **CAN-R58.** `node_type` is empty or an exact parser node type. It is
 deliberately language-specific rather than pretending v1 has a lossless common
 symbol-kind taxonomy. A returned row's `nodeType` is a valid exact filter value
-for a subsequent call. Rows are sorted by path, start line, column, name and
+for a subsequent call. An explicit wrapper filter (`export_statement`,
+`lexical_declaration`, `variable_declaration` or `decorated_definition`)
+returns each directly wrapped binding at the wrapper's position with the
+requested node type. Rows are sorted by path, start line, column, name and
 node type.
 
 #### Parsing off the event loop
@@ -763,7 +785,7 @@ rather than a Toolset error.
 allocation-wide bounded cleanup task of [Workspace](workspace.md).
 
 **CAN-R88.** Failure to confirm child termination or mirror cleanup
-leaves the Runtime fenced; it cannot return an apparently clean slot
+keeps the affected slot fenced
 (FAIL-CAN-3). Release cannot make a slot reusable while an analysis
 child, mirror or source-bearing cache remains live.
 
@@ -774,11 +796,9 @@ initial source artifacts are equal.
 
 ### Bundled code-analysis Workflows and discovery template
 
-**CAN-R90.** The default catalog publishes only the current
-graph-backed workspace choices. The bundled `openapi-from-workspace@1`,
-`likec4-from-workspace@1` and `likec4-from-workspace-streamline@1` Workflows
-([Workflows](../configuration/workflows.md)) use the discovery AgentTemplate
-`workspace_source_graph_analyst@1`, which selects all eleven operations, so
+**CAN-R90.** The workspace builders with discovery listed in
+[Workflows](../configuration/workflows.md#WFL-R77) use the AgentTemplate
+`workspace_source_graph_analyst@2`, which selects all eleven operations, so
 each waits for complete local graph capacity.
 
 **CAN-R91.** Whether the built-in project Workflows may use the
@@ -786,8 +806,8 @@ shallow operations is defined in Workflows
 ([WFL-R79](../configuration/workflows.md)); this document's placement rule
 is CAN-R16, with no graph-to-shallow fallback (CAN-R146).
 
-**CAN-R92.** `workspace_source_graph_analyst@1` retains only
-bounded filesystem reads and explicit text-artifact read and write operations
+**CAN-R92.** `workspace_source_graph_analyst@2` selects bounded filesystem
+reads, explicit Artifact reads and text writes, Memory and Fact operations
 in addition to its exact `code-analysis@1` allowlist. It has no Edit or
 workspace-change tool authority.
 
@@ -1085,12 +1105,12 @@ annotation comments go through the structured surface. This is an
 AgentTemplate policy, not a hidden Runtime ban: another explicitly versioned
 template may select both Toolsets.
 
-**CAN-R132.** The checked-in `workspace_taint_analyst@1` template
+**CAN-R132.** The checked-in `workspace_taint_analyst@2` template
 selects the complete local graph surface, all three annotation operations,
 bounded filesystem reads, workspace change inspection and text-artifact reads
 and writes.
 
-**CAN-R133.** The one-Stage `taint-trace-from-workspace@1`
+**CAN-R133.** The one-Stage `taint-trace-from-workspace@3`
 Workflow supplies `target`, optional `objective` and `context` strings,
 hydrates one required source ZIP in overlay mode, and maps the evidence report
 plus the cumulative overlay state and text diff to Workflow outputs.
@@ -1160,7 +1180,11 @@ retryable engine failure.
 **CAN-R138.** Code-analysis errors contain a stable code,
 retryability and bounded structural counts. They never contain source text,
 query strings, relative or host paths, raw child stderr or arbitrary
-exceptions.
+exceptions. Not-found and stale-symbol errors additionally carry bounded static
+argument-repair guidance: re-resolve the name with a selected `find_symbol`, copy
+an exact returned ID, or inspect source through a granted reading tool. These
+hints contain no supplied argument or path, add no tool authority and do not
+change retryability or automatically repeat a rejected call.
 
 **CAN-R139.** The closed model-visible error vocabulary of
 `taint-annotations@1`, including which codes are retryable, is

@@ -48,7 +48,32 @@
         }
       }
     },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["inputTokens", "outputTokens", "totalTokens", "cachedTokens"],
+      "properties": {
+        "inputTokens": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+        "outputTokens": {"type": "integer", "minimum": 0, "maximum": 2147483647},
+        "totalTokens": {"type": "integer", "minimum": 1, "maximum": 2147483647},
+        "cachedTokens": {"type": "integer", "minimum": 0, "maximum": 2147483647}
+      }
+    },
     "operation": {
+      "allOf": [
+        {
+          "if": {"properties": {"name": {"enum": ["after_model", "after_compactor"]}}},
+          "then": {"properties": {"arguments": {
+            "required": ["usage"], "properties": {"usage": {"$ref": "#/$defs/usage"}}
+          }}}
+        },
+        {
+          "if": {"properties": {"name": {"const": "model_failed"}}},
+          "then": {"properties": {"arguments": {
+            "required": ["usage"], "properties": {"usage": {"anyOf": [{"type":"null"}, {"$ref": "#/$defs/usage"}]}}
+          }}}
+        }
+      ],
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -151,7 +176,10 @@
           "maximum": 16
         },
         "policy": {
-          "$ref": "common.schema.json#/$defs/workerCompactorModelPolicy"
+          "allOf": [
+            {"$ref": "common.schema.json#/$defs/workerCompactorModelPolicy"},
+            {"properties": {"maxModelCalls": {"const": 1}}}
+          ]
         }
       }
     }

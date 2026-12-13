@@ -182,10 +182,26 @@ func bindingRequirements(
 	snapshot []agentskills.RunSkillSnapshot,
 	context runstore.StageContextSnapshot,
 ) ([]controlplane.BindingRequirement, error) {
-	stage = executionStage(stage)
+	if stage.Context.UsesMaterials() {
+		for alias, declared := range stage.Context.Artifacts {
+			pinned, ok := context.Artifacts[alias]
+			if !ok || declared.Required != pinned.Required || declared.Required && pinned.Artifact == nil {
+				return nil, fmt.Errorf("material %q has no matching StageContext pin", alias)
+			}
+			if ref := pinned.Artifact; ref != nil && (ref.Namespace != declared.Namespace || ref.Name != declared.Name || ref.ValidateExact() != nil) {
+				return nil, fmt.Errorf("material %q has an invalid StageContext binding", alias)
+			}
+		}
+	}
 	workspace, err := projectAllocationWorkspace(stage.Context.Workspace, context)
 	if err != nil {
 		return nil, err
+	}
+	if stage.Context.UsesMaterials() && workspace == nil {
+		return nil, fmt.Errorf("material workspace is missing")
+	}
+	if stage.Context.UsesMaterials() && workspace.Files == nil {
+		workspace.Files = &[]contracts.AllocationWorkspaceFile{}
 	}
 	resolvedByName := make(map[string]contracts.ResolvedSkill, len(snapshot))
 	for _, skill := range snapshot {
@@ -202,13 +218,28 @@ func bindingRequirements(
 			Name: skill.Name, Artifact: artifact, PackageDigest: skill.PackageDigest,
 		}
 	}
-	names := make([]string, 0, len(stage.Agents))
+	// Sort names before checking individual Workers to preserve both placement
+	// order and the first reported error. The executor has no authored entry.
+	names := make([]string, 0, len(stage.Agents)+1)
 	for name := range stage.Agents {
 		names = append(names, name)
+	}
+	var executor controlplane.BindingRequirement
+	switch stage.Planner.Selector() {
+	case resolved.StreamlinePlanner, resolved.RouterPlanner:
+		executor, err = plannerRequirement(stage)
+		if err != nil {
+			return nil, err
+		}
+		names = append(names, executor.LogicalAgentName)
 	}
 	sort.Strings(names)
 	result := make([]controlplane.BindingRequirement, 0, len(names))
 	for _, name := range names {
+		if name == executor.LogicalAgentName {
+			result = append(result, executor)
+			continue
+		}
 		binding := stage.Agents[name]
 		selection := stage.ExecutionConfig.Agents[name]
 		resolvedSkills := make([]contracts.ResolvedSkill, 0, len(binding.Template.Skills))
@@ -222,22 +253,32 @@ func bindingRequirements(
 		if err := contracts.ValidateResolvedSkills(binding.Template, resolvedSkills); err != nil {
 			return nil, fmt.Errorf("resolve Skills for Agent %q: %w", name, err)
 		}
-		allocationWorkspace := contracts.CloneAllocationWorkspaceSpec(workspace)
-		sessionMode := stage.Session
-		if binding.Template.Runtime.IsPlanner() {
-			allocationWorkspace = nil
-			sessionMode = contracts.WorkerSessionIsolated
+		var document *contracts.PreparedDocument
+		alias, toolset := "existing_openapi", "openapi@1"
+		if len(stage.Context.Documents) > 0 {
+			alias, toolset = stage.Context.Documents[0].Artifact, stage.Context.Documents[0].Toolset
+		}
+		if input, declared := stage.Context.Artifacts[alias]; declared && (len(stage.Context.Documents) > 0 || binding.Template.AuthorsOpenAPI()) {
+			pinned, ok := context.Artifacts[alias]
+			if !ok || (input.Required && pinned.Artifact == nil) {
+				return nil, fmt.Errorf("%s has no StageContext pin", alias)
+			}
+			document = (&contracts.PreparedDocument{Toolset: toolset, Seed: pinned.Artifact}).Clone()
+			if err := document.Validate(binding.Template, workspace, binding.Namespace); err != nil {
+				return nil, err
+			}
 		}
 		result = append(result, controlplane.BindingRequirement{
 			LogicalAgentName:  name,
 			Namespace:         binding.Namespace,
-			WorkerSessionMode: sessionMode,
+			WorkerSessionMode: stage.Session,
 			ContextManagement: contracts.EffectiveContextManagement(binding.ContextManagement, binding.Template),
 			AgentTemplate:     binding.Template,
 			ResolvedSkills:    resolvedSkills,
-			ExecutionConfig:   allocationExecutionConfig(stage, name),
+			ExecutionConfig:   allocationExecutionConfig(selection),
 			RuntimeSelection:  &selection,
-			Workspace:         allocationWorkspace,
+			PreparedDocument:  document,
+			Workspace:         contracts.CloneAllocationWorkspaceSpec(workspace),
 		})
 	}
 	return result, nil
@@ -256,12 +297,44 @@ func projectAllocationWorkspace(
 	}
 	for _, source := range workspace.Sources {
 		pinned, exists := context.Artifacts[source.Artifact]
+		// An explicit optional absence is distinct from a missing snapshot pin.
+		if exists && !pinned.Required && pinned.Artifact == nil && workspace.AllowsOptionalSource() {
+			return nil, nil
+		}
 		if !exists || pinned.Artifact == nil {
 			return nil, fmt.Errorf("workspace source %q has no exact StageContext pin", source.Artifact)
 		}
 		result.Sources = append(result.Sources, contracts.AllocationWorkspaceSource{
 			Artifact: pinned.Artifact.Clone(), Target: source.Target,
 		})
+	}
+	for _, set := range workspace.Sets {
+		pinned, ok := context.Artifacts[set.Artifact]
+		if !ok || pinned.Artifact == nil && pinned.Required {
+			return nil, fmt.Errorf("workspace set %q has no StageContext pin", set.Artifact)
+		}
+		entry := contracts.AllocationWorkspaceFile{Target: set.Target}
+		if pinned.Artifact != nil {
+			ref := pinned.Artifact.Clone()
+			entry.Artifact = &ref
+		}
+		result.Sets = append(result.Sets, entry)
+	}
+	if workspace.Files != nil || len(workspace.Sets) > 0 {
+		files := make([]contracts.AllocationWorkspaceFile, 0, len(workspace.Files))
+		for _, file := range workspace.Files {
+			pinned, ok := context.Artifacts[file.Artifact]
+			if !ok || pinned.Artifact == nil && pinned.Required {
+				return nil, fmt.Errorf("workspace file %q has no StageContext pin", file.Artifact)
+			}
+			item := contracts.AllocationWorkspaceFile{Target: file.Target, Output: file.Output}
+			if pinned.Artifact != nil {
+				ref := pinned.Artifact.Clone()
+				item.Artifact = &ref
+			}
+			files = append(files, item)
+		}
+		result.Files = &files
 	}
 	if workspace.State != nil {
 		pinned, exists := context.Artifacts[workspace.State.Artifact]
@@ -285,11 +358,7 @@ func projectAllocationWorkspace(
 	return result, nil
 }
 
-func allocationExecutionConfig(
-	stage resolved.ResolvedStage,
-	logicalAgentName string,
-) controlplane.AllocationExecutionConfig {
-	selection := stage.ExecutionConfig.Agents[logicalAgentName]
+func allocationExecutionConfig(selection resolved.ResolvedConsumerExecutionConfig) controlplane.AllocationExecutionConfig {
 	result := controlplane.AllocationExecutionConfig{
 		ModelPolicy: selection.ModelPolicy.Ref,
 	}

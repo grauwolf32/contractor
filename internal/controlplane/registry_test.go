@@ -710,6 +710,11 @@ func TestRegistrationNeverAdoptsObservedAllocation(t *testing.T) {
 	if err != nil || (len(response.AllocationActions) != 1 || response.AllocationActions[0].Action != control.ActionRelease) || len(response.AllocationActions) == 0 || response.AllocationActions[0].AllocationID != orphan {
 		t.Fatalf("orphan reconciliation response = (%+v, %v)", response, err)
 	}
+	empty := heartbeat(registration.InstanceID, 2, 1)
+	empty.ObservedState = control.AgentFenced
+	if next, err := registry.Heartbeat(empty); err != nil || next.Action != control.ActionReregister {
+		t.Fatalf("after orphan release: %+v %v", next, err)
+	}
 }
 
 func TestRegistrationResponseLossRetryIsIdempotent(t *testing.T) {
@@ -1137,8 +1142,8 @@ func TestForeignPrincipalEndpointRegistrationDoesNotSupersedeLiveAgent(t *testin
 	if entry == nil || entry.superseded {
 		t.Fatal("foreign registration superseded the live victim process")
 	}
-	if blocked := registry.agents[intruder.InstanceID].blockedByInstanceID; blocked != nil {
-		t.Fatalf("foreign registration was linked to the victim process %q", *blocked)
+	if blocked := registry.agents[intruder.InstanceID].predecessors; blocked != nil {
+		t.Fatalf("foreign registration was linked to the victim process %v", blocked)
 	}
 }
 
@@ -1536,5 +1541,50 @@ func TestReservationReplayPinsProjectIdentity(t *testing.T) {
 	request.ProjectID = "project/path"
 	if _, err := registry.ReserveAll(request); !errors.Is(err, ErrInvalidRequest) {
 		t.Fatalf("invalid Project reservation = %v", err)
+	}
+}
+
+func TestEmptyLocalFenceRequestsFreshRegistration(t *testing.T) {
+	clock := newTestClock()
+	r := newTestRegistry(t, clock)
+	a := testRegistration("local-expiry")
+	registerReadyWith(t, r, a)
+	clock.Advance(59 * time.Second)
+	hb := heartbeat(a.InstanceID, 3, 2)
+	hb.ObservedState = control.AgentFenced
+	response, err := r.Heartbeat(hb)
+	if err != nil || response.Action != control.ActionReregister || len(response.AllocationActions) != 0 {
+		t.Fatalf("%+v %v", response, err)
+	}
+	a.ObservedState = control.AgentFenced
+	if _, err := r.Register(a); err != nil {
+		t.Fatal(err)
+	}
+	for i := uint64(4); i <= 5; i++ {
+		if _, err := r.Heartbeat(heartbeat(a.InstanceID, i, i-1)); err != nil {
+			t.Fatal(err)
+		}
+		if got := len(r.PlacementCandidates()); got != int(i-4) {
+			t.Fatalf("after heartbeat %d: %d candidates", i, got)
+		}
+	}
+}
+
+func TestPlacementChecksTimeInsideRegistryLock(t *testing.T) {
+	clock := newTestClock()
+	r := newTestRegistry(t, clock)
+	registerReady(t, r, "lock-time")
+	r.monotonicNow = func() time.Duration {
+		if r.mu.TryLock() {
+			r.mu.Unlock()
+			t.Fatal("sampled time before owning the registry")
+		}
+		return clock.MonotonicNow()
+	}
+	r.PlacementCandidates()
+	r.liveCandidates()
+	clock.Advance(time.Minute)
+	if _, err := r.ReserveAll(slotRequest(t, "expired", 1)); !errors.Is(err, ErrInsufficientCapacity) {
+		t.Fatalf("expired assignment: %v", err)
 	}
 }

@@ -225,7 +225,7 @@
     "tests.test_worker_summarizer::test_summary_document_charges_reasoning_against_its_total_bound": 1,
     "tests.test_worker_summarizer::test_summary_document_without_reasoning_is_unchanged_by_the_option": 1,
     "tests.test_worker_summarizer::test_summary_json_measure_rejects_values_the_document_cannot_encode": 1,
-    "tests.test_worker_summarizer::test_summary_sends_large_projection_without_local_context_trimming": 1,
+    "tests.test_worker_summarizer::test_summary_admits_complete_request_against_selected_context": 2,
     "tests.test_worker_summarizer::test_summary_text_bound_keeps_whole_characters_and_appends_its_marker": 1,
     "tests.test_worker_summarizer::test_summary_uses_literal_configured_instructions": 1,
     "tests.test_worker_summarizer::test_transcript_discards_unpaired_calls_and_responses": 1,

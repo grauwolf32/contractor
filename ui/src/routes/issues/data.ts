@@ -13,10 +13,14 @@ import {
   type IssueFilters,
   type StateFilter,
 } from "./links";
+import { visibleIssues, type IssueListView } from "./list-view";
 export interface IssueList {
   issues: CrossProjectIssue[];
-  counts: Readonly<Record<StateFilter, number | string | undefined>>;
+  review: CrossProjectIssue[];
+  reviewed: CrossProjectIssue[];
+  counts: Readonly<Record<StateFilter, number>>;
   pending: boolean;
+  partial: boolean;
   error: Error | null;
   errors: CrossProjectError[];
   truncated: boolean;
@@ -25,40 +29,49 @@ export interface IssueList {
   refetch: () => Promise<void>;
 }
 /** One bounded canonical list; counts and sorting describe only loaded rows. */
-export function useIssueList(filters: IssueFilters): IssueList {
+export function useIssueList(
+  filters: IssueFilters,
+  view: IssueListView,
+): IssueList {
   const read = useAllPossibleIssues(
     filters.severity === undefined ? {} : { severities: [filters.severity] },
   );
   const checks = useAllChecks({ states: WORKING_AUDIT_STATES });
   return useMemo(() => {
-    const scoped = read.issues.filter(
-      (issue) =>
-        filters.project === undefined ||
-        issue.project.projectId === filters.project,
+    const scoped = visibleIssues(
+      read.issues.filter(
+        (issue) =>
+          filters.project === undefined ||
+          issue.project.projectId === filters.project,
+      ),
+      view,
+      filters.state === "reviewed" || filters.state === "needs-review",
     );
-    const counts = {} as Record<StateFilter, number | string | undefined>;
+    const counts = {} as Record<StateFilter, number>;
+    const group = (state: StateFilter) =>
+      scoped.filter(({ finding }) =>
+        matchesIssueFilters(finding, { state, severity: filters.severity }),
+      );
+    const review = group("needs-review");
+    const reviewed = group("reviewed");
     for (const state of [
       ...FINDING_STATES,
       "unassessed",
-      "needs-review",
+      "info-only",
       "all",
-    ] as StateFilter[]) {
-      const n = scoped.filter((issue) =>
-        matchesIssueFilters(issue.finding, { ...filters, state }),
-      ).length;
-      counts[state] =
-        read.isPending && n === 0
-          ? undefined
-          : read.partial || read.truncated
-            ? `${n}+`
-            : n;
-    }
+    ] as StateFilter[])
+      counts[state] = group(state).length;
+    counts["needs-review"] = review.length;
+    counts.reviewed = reviewed.length;
     return {
-      issues: scoped.filter((issue) =>
-        matchesIssueFilters(issue.finding, filters),
+      review,
+      reviewed,
+      issues: scoped.filter(({ finding }) =>
+        matchesIssueFilters(finding, filters),
       ),
       counts,
       pending: read.isPending,
+      partial: read.partial || read.truncated,
       error: read.error,
       errors: read.errors,
       truncated: read.truncated,
@@ -72,5 +85,5 @@ export function useIssueList(filters: IssueFilters): IssueList {
         await Promise.all([read.refetch(), checks.refetch()]);
       },
     };
-  }, [read, checks, filters]);
+  }, [read, checks, filters, view]);
 }

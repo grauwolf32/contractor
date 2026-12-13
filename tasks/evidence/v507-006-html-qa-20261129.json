@@ -41,6 +41,6 @@
     }
   },
   "allHistoricalSourceSnapshotsPreserved": true,
-  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "report": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
   "originPush": false
 }

@@ -88,10 +88,9 @@ class FindingPublisher:
                 raise RuntimeError("Finding source preparation is unavailable")
             context = kwargs["context"]
             notices = NormalizationNotices()
-            refs, request_ids = await self.source_preparer.prepare_for_finding(
+            refs, request_ids, operations = await self.source_preparer.prepare_for_finding(
                 selected,
                 context.invocation_id,
-                call_client_key(context),
                 max_sources=4 if kwargs.get("_tool_name") == "fact" else 256,
                 additional_sources=int(kwargs.get("memory_name") is not None),
                 notices=notices,
@@ -101,6 +100,7 @@ class FindingPublisher:
             kwargs["_source_normalization"] = normalization.get("normalization")
             kwargs["evidence_refs"] = [ref.model_dump(exclude_none=True) for ref in refs]
             kwargs["request_ids"] = request_ids
+            kwargs["_operations"] = operations
         else:
             kwargs["evidence_refs"] = self._resolve_evidence_refs(kwargs.get("evidence_refs"))
         return kwargs
@@ -157,6 +157,7 @@ class FindingPublisher:
         _call: RecordedToolCall | None = None,
         _tool_name: str = "finding",
         _source_normalization=None,
+        _operations=(),
     ) -> dict[str, Any]:
         recording = (
             nullcontext(_call)
@@ -266,6 +267,9 @@ class FindingPublisher:
                 request["derived_anchors"] = await prepare_anchors(
                     self.artifacts, request, self.sources
                 )
+            if _operations:
+                records = await self.source_preparer.publish_operations(_operations)
+                request["operationRefs"] = [ref.model_dump(exclude_none=True) for ref in records]
             receipt = await self.client.submit(request)
             if audit_collector is not None:
                 await audit_collector.register_proposal(
@@ -315,9 +319,12 @@ def _bounded_finding_error(error: Exception) -> Exception:
     ):
         return error
     if isinstance(error, ValidationError):
-        # Field paths and error codes are useful for repair. Never include
-        # Pydantic's input or context, which may contain request secrets.
-        problem = error.errors(include_input=False, include_context=False)[0]
-        field = ".".join(str(part) for part in problem["loc"]) or "finding"
-        return ToolInputError(f"invalid {field}: {problem['type']}; check the tool schema")
+        # Only declared paths and authored ToolInputError text may escape Pydantic;
+        # never forward supplied extra keys or arbitrary validator exception text.
+        problem = error.errors(include_input=False)[0]
+        declared = {"file", "line", "range", "start_line", "end_line", "url", "method"}
+        field = ".".join(str(part) for part in problem["loc"] if part in declared) or "locations"
+        cause = problem.get("ctx", {}).get("error")
+        reason = str(cause) if isinstance(cause, ToolInputError) else problem["type"]
+        return ToolInputError(f"invalid {field}: {reason}; check the tool schema")
     return ToolInputError("invalid finding; check coordinates, classification and evidence")

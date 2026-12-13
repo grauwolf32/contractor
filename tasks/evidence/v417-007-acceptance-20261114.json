@@ -8,37 +8,37 @@
     {
       "command": "make test-runtime",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/runtime-007-final4.log"
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/runtime-007-final4.log"
     },
     {
       "command": "GOFLAGS=-p=1 make test-go",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/go-007-final2.log"
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/go-007-final2.log"
     },
     {
       "command": "make test-wire-cross-language verify-public-api generate-public-client-check ui-generate-check docs-dependencies-check",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/contracts-007-008-final.log"
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/contracts-007-008-final.log"
     },
     {
       "command": "make ui-verify",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/ui-007-final2.log"
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/ui-007-final2.log"
     },
     {
       "command": "make ui-browser-mocked",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/browser-007-final2.log"
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/browser-007-final2.log"
     },
     {
       "command": "make lint",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/lint-batch-final.log"
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/lint-batch-final.log"
     },
     {
       "command": "go test -tags=e2e -count=1 -timeout=12m ./tests/e2e -run '^TestWorkerCompactionContinuesIsolatedWorker$'",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/process-007-final5.log"
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/process-007-final5.log"
     }
   ],
   "counts": {
@@ -54,7 +54,7 @@
     "shared_python_tests": 280
   },
   "runtime_report": {
-    "path": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/runtime-007-passed-final4.xml",
+    "path": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/runtime-007-passed-final4.xml",
     "sha256": "df285b3c43c26e1c7677d34621cf383593cc5ea0d1baa8feaedb07c612b18608"
   },
   "simplification": [

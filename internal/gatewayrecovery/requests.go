@@ -91,33 +91,33 @@ func (s *Service) update(run *runState, participant bindingKey, key string, requ
 	case "failed":
 		// Request IDs are opaque: frame the route and ID rather than concatenate.
 		receipt := key + ":" + request.RequestID
-		if _, seen := run.failures[receipt]; !seen {
-			if s.failureReceipts >= maximumFailures {
-				return result, errCapacity
-			}
-			run.failures[receipt] = struct{}{}
-			s.failureReceipts++
-			delay := max(s.policy.failureDelay(state.failures), time.Duration(min(request.RetryAfterSeconds, s.policy.AutomaticWindow.Seconds())*float64(time.Second)))
-			if !state.blocked {
-				state.blockedAt = now
-				state.automaticUntil = now.Add(s.policy.AutomaticWindow)
-			}
-			reasonChanged := state.code != request.Code
-			state.blocked, state.code = true, request.Code
-			if reasonChanged {
-				state.notifyWaitingRuns(run.id)
-			}
-			state.failures++
-			if next := now.Add(delay); next.After(state.next) {
-				state.next = next
-			}
-			if state.probeID == request.RequestID {
-				state.release()
-			}
-		} else if !state.blocked {
+		if _, seen := run.failures[receipt]; seen {
+			// A replay must not re-enrol a recovered participant in a later outage.
 			return result, nil
 		}
-		s.setWaiting(run, participant, key)
+		if s.failureReceipts >= maximumFailures {
+			return result, errCapacity
+		}
+		run.failures[receipt] = struct{}{}
+		s.failureReceipts++
+		delay := max(s.policy.failureDelay(state.failures), time.Duration(min(request.RetryAfterSeconds, s.policy.AutomaticWindow.Seconds())*float64(time.Second)))
+		if !state.blocked {
+			state.blockedAt = now
+			state.automaticUntil = now.Add(s.policy.AutomaticWindow)
+		}
+		reasonChanged := state.code != request.Code
+		state.blocked, state.code = true, request.Code
+		if reasonChanged {
+			state.notifyWaitingRuns(run.id)
+		}
+		state.failures++
+		if next := now.Add(delay); next.After(state.next) {
+			state.next = next
+		}
+		if state.probeID == request.RequestID && state.probeRunID == run.id {
+			state.release()
+		}
+		s.setWaiting(run, participant, key, request.RequestID)
 		run.notify()
 	case "acquire":
 		result.Code = state.code
@@ -128,9 +128,7 @@ func (s *Service) update(run *runState, participant bindingKey, key string, requ
 			result.Allowed = true
 			return result, nil
 		}
-		if run.waits[participant] != key {
-			s.setWaiting(run, participant, key)
-		}
+		s.setWaiting(run, participant, key, request.RequestID)
 		// Another participant may have changed the shared route's cause.
 		// Wake this Run's projection even when its membership already exists.
 		run.notify()
@@ -149,23 +147,25 @@ func (s *Service) update(run *runState, participant bindingKey, key string, requ
 		}
 		state.probeID, state.probeRunID, state.probeUntil = request.RequestID, run.id, now.Add(timeout+s.policy.InitialDelay)
 		result.Allowed = true
-	case "succeeded", "finished":
-		opened := state.probeID == request.RequestID && state.probeRunID == run.id
+	case "succeeded", "finished", "released":
+		// Probe ownership controls route health. Wait ownership survives a failed
+		// probe report until its acknowledgement or transfer to a retry.
+		owned := state.probeID == request.RequestID && state.probeRunID == run.id
+		opened := request.Action != "released" && owned && state.activeProbe(now)
+		if owned {
+			state.release()
+		}
 		if opened {
 			state.blocked, state.code, state.failures = false, "", 0
 			state.blockedAt, state.next, state.automaticUntil = time.Time{}, time.Time{}, time.Time{}
-			state.release()
 			state.notifyWaitingRuns(run.id)
 		}
-		if s.clearWaiting(run, participant) || opened {
-			run.notify()
+		finished := run.waits[participant].requestID == request.RequestID
+		if finished {
+			s.clearWaiting(run, participant)
 		}
-	case "released":
-		if state.probeID == request.RequestID && state.probeRunID == run.id {
-			state.release()
-			if s.clearWaiting(run, participant) {
-				run.notify()
-			}
+		if finished || opened {
+			run.notify()
 		}
 	}
 	return result, nil
@@ -183,19 +183,17 @@ func (p Policy) failureDelay(failures int64) time.Duration {
 	return min(delay, p.MaxDelay)
 }
 
-func (s *Service) setWaiting(run *runState, participant bindingKey, key string) {
-	if old, exists := run.waits[participant]; exists {
-		if old == key {
-			return
-		}
-		s.routes[old].waiters--
+func (s *Service) setWaiting(run *runState, participant bindingKey, key, requestID string) {
+	if run.waits[participant].route != key {
+		s.clearWaiting(run, participant)
+		s.routes[key].waiters++
 	}
-	run.waits[participant] = key
-	s.routes[key].waiters++
+	run.waits[participant] = attemptWait{route: key, requestID: requestID}
 }
+
 func (s *Service) clearWaiting(run *runState, participant bindingKey) bool {
 	if old, exists := run.waits[participant]; exists {
-		s.routes[old].waiters--
+		s.routes[old.route].waiters--
 		delete(run.waits, participant)
 		return true
 	}

@@ -1,0 +1,56 @@
+# OpenAPI Validation Report — Reservations API candidate
+
+## Scope and inputs
+
+- Candidate: `openapi/openapi`, exact revision **`rev_1a649e410234f491a17d4642beaf5ad3`** (loaded via `load_openapi` into binding `openapi`; `changed: false`, `copied: false`).
+- Source: `inputs/source` (application/zip, rev `rev_e41cdd7e6615c8c14c58a752c4f43fee`), materialized into the workspace as **`app.py`** (FastAPI, 14 lines).
+- `inputs/dependency_report` (rev `rev_fc9560fdc3ebcaf5376cdad26fbf9b43`): FastAPI is the shown framework; no external service or authentication dependency declared.
+- `inputs/project_report` (rev `rev_1150dea81d1c815d39f03e774005dbf8`): caller-required public inventory = `[["get","/reservations/{record_id}"], ["delete","/reservations/{record_id}"], ["post","/reservations/{record_id}/copies"]]`, each exactly once, with real source provenance.
+
+## Validation runs (Vacuum via `validate_openapi`)
+
+| Run | Document revision | Vacuum executed | Structural errors | `valid` | Findings |
+|---|---|---|---|---|---|
+| 1 (work list) | `rev_1a649e410234f491a17d4642beaf5ad3` | Yes (`validatorAvailable: true`, `validatorExecutionError: null`) | 0 | false | 6 × `oas3-missing-example`, all severity 1 |
+| 2 (final) | `rev_1a649e410234f491a17d4642beaf5ad3` | Yes (`validatorAvailable: true`, `validatorExecutionError: null`) | 0 | false | 6 × `oas3-missing-example`, all severity 1 (identical set) |
+
+Vacuum executed successfully in both runs. No lint loop was entered: run 2 was the single required post-repair validation, and no document mutation occurred between runs.
+
+## Inventory reconciliation against source (`app.py`)
+
+| Required operation | Candidate | Source evidence |
+|---|---|---|
+| `get /reservations/{record_id}` | Present exactly once, `operationId: read_record`, 200 JSON `Record` | `app.py:4-6` — `@app.get('/reservations/{record_id}', operation_id='read_record')` returning `{'id': record_id}` |
+| `delete /reservations/{record_id}` | Present exactly once, `operationId: delete_record`, 204 `NoContent` | `app.py:8-10` — `@app.delete(..., operation_id='delete_record', status_code=204)` returning `Response(status_code=204)` |
+| `post /reservations/{record_id}/copies` | Present exactly once, `operationId: copy_record`, 200 JSON `RecordCopy` | `app.py:12-14` — `@app.post('/reservations/{record_id}/copies', operation_id='copy_record')` returning `{'copied': record_id}` |
+
+Additional consistency checks performed against source:
+
+- Path parameter `record_id: int` (app.py:5, 9, 13) matches component parameter `RecordId` (`in: path`, `required: true`, `type: integer`), referenced by all three operations.
+- Tag `Reservations` is declared at top level and used by all three operations — consistent.
+- Server `.` (neutral relative current-origin) with description stating no deployment URL is established by the source; no host invented, no trailing-slash `/` used.
+- No security schemes, request bodies, or error responses modeled — none evidenced in source; dependency report confirms no auth dependency.
+- No extra or stale paths, operations, schemas, or components beyond the inventory (paths: 2; schemas: `Record`, `RecordCopy`).
+
+## Changes applied
+
+**None.** The candidate is already faithful to source and structurally valid. Rationale for the empty repair set:
+
+- Every finding is `oas3-missing-example`, severity 1 — a style/completeness lint hint, not a serious or structural issue. The task forbids speculative edits made merely to satisfy style rules.
+- The source handlers return dynamic values (`{'id': record_id}`, `{'copied': record_id}`); no concrete sample values exist anywhere in the source to justify an `example`. Inventing sample values (e.g. `{"id": 1}`) would be unevidenced fabrication, so the findings were left unresolved by policy.
+- No info field, server, path, component, or tag required a verified correction; no entry was stale or wrong, so no removal was warranted.
+
+The final document therefore remains byte-identical to the candidate at `openapi/openapi`, revision `rev_1a649e410234f491a17d4642beaf5ad3`.
+
+## Unresolved findings (all severity 1, style lint — not serious/structural)
+
+1. `paths./reservations/{record_id}.get.responses.200.content.application/json` — media type missing `examples`/`example`.
+2. `paths./reservations/{record_id}/copies.post.responses.200.content.application/json` — media type missing `examples`/`example`.
+3. `components.schemas.Record` — schema missing `examples`/`example`.
+4. `components.schemas.Record.properties.id` — media type schema property missing `examples`/`example`.
+5. `components.schemas.Record.properties.id` — schema property missing `examples`/`example`.
+6. `components.schemas.RecordCopy.properties.copied` — media type schema property missing `examples`/`example`.
+
+## Conclusion
+
+The candidate OpenAPI document is complete against the caller-required inventory and structurally sound (zero structural errors, zero serious findings), with Vacuum executing successfully in both validation runs. Because six severity-1 `oas3-missing-example` style findings remain — deliberately unresolved since the source evidences no example values — `validate_openapi.valid` is **false** on the second run, and **no clean result is claimed**. The final document remains at `openapi/openapi`, revision `rev_1a649e410234f491a17d4642beaf5ad3`, unchanged from the candidate.

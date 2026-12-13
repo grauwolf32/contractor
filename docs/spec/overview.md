@@ -9,12 +9,10 @@ define reusable security checks and supporting analyses. An Audit is the
 higher-level abstraction that coordinates WorkflowRuns into a Project-bound
 assessment with shared scope, evidence, findings, coverage and review.
 
-This document owns the system-level view of Contractor: the split of
-responsibility between Workflows, the Workflow Scheduler, Planners and Workers;
-the generic execution core; the deployables and local/cloud topology; the
-trust boundaries between deployables; and the end-to-end path of one
-WorkflowRun, including the Stage aborting path and the race between Run
-cancellation and success.
+This overview describes the deployment and trust boundaries, the Run
+lifecycle and the division of work between the Scheduler, Server operations,
+Planners and Workers. It also covers Stage interruption and the race between
+Run cancellation and success.
 
 Other documents own the details:
 
@@ -33,6 +31,7 @@ Other documents own the details:
   release: [Control plane](execution/control-plane.md).
 - The Runtime process, its startup probes and its A2A endpoint:
   [Runtime Agent](execution/runtime-agent.md).
+- Direct Stage operations: [Server operations](execution/server-operations.md).
 - Planners and Planner tools: [Planners](execution/planners.md).
 - Worker results, observations, live state and session modes:
   [Worker](execution/worker.md).
@@ -109,26 +108,67 @@ flowchart LR
     subgraph HOST["One VM or one physical host"]
         S["Contractor Server / Control Plane (one active)"]
         PG[("PostgreSQL: authority for execution and artifact metadata")]
-        RA1["Runtime Agent 1: 1..4 slots, in-process Workers"]
+        RA1["Runtime Agent 1: 1..4 Planner or Worker slots"]
         RA2["Runtime Agent 2: optional additional capacity"]
         SB["Separate tool sandbox, where a tool requires it"]
     end
     B -->|"public UI origin, browser-session rules"| UI
     B -->|"public API origin, browser-session rules"| S
     S --> PG
-    S <-->|"control and A2A over private mTLS; artifact transport; may use loopback on the single VM"| RA1
-    S <-->|"control and A2A over private mTLS; artifact transport; may use loopback on the single VM"| RA2
+    S <-->|"gRPC over mTLS, including A2A and artifact streams"| RA1
+    S <-->|"gRPC over mTLS, including A2A and artifact streams"| RA2
     RA1 -.->|"tool execution"| SB
     RA2 -.->|"tool execution"| SB
 ```
 
-The figure below shows the same deployables in more detail: the Server's
-orchestration, Control Plane and artifact components, the capabilities of one
-Runtime allocation, and the optional infrastructure adapters that external
-traffic passes through. It illustrates the requirements; where the two differ,
-the requirements apply.
+### Architecture views
 
-[![Contractor architecture: control plane, Runtime Agents, allocations, and infrastructure adapters](../assets/architecture-overview.png)](../assets/architecture-overview.png)
+Open the [LikeC4 model](artitecture.likec4) with `likec4 start docs/spec`.
+Start at **System Context**. Follow a component link to inspect its
+responsibilities, or open a section directly from the view list.
+
+| Section | Start with | What to trace |
+| --- | --- | --- |
+| 01 Overview | Platform responsibilities | Which process owns a component and where durable state lives |
+| 02 Product and API | Browser and API | How review queues, report readers and Run analytics share data |
+| 03 Stage execution | Stage preparation | How a Run acquires inputs, uses slots and commits a Stage outcome |
+| 04 Runtime | Allocation lifecycle | How Planner and Worker slots, document sessions and context limits interact |
+| 05 Artifacts | Scopes and durable storage | How scopes, revision checks and retention govern shared documents |
+| 06 Audits and findings | Coordination and ordinary Runs | How Tasks, hypotheses, review decisions and exports relate |
+| 07 Evaluations | Managed Evals | How the Server tracks experiments and how portable evaluations run |
+| 08 Fleet and configuration | Runtime fleet | How Agents register and how placement differs from configuration |
+| 09 Operations | Execution reports and telemetry | Who reports usage, cost and performance, and who sets deadlines |
+
+To follow one Run, open **Stage preparation**, hover over **Run creation**
+and click the magnifying glass. On the next three diagrams, use the same
+control on **Run snapshot and queue**, **Run and Stage store** and
+**Scheduler transactions**, in that order. The first row below lists the
+views this opens.
+
+| Question | View path |
+| --- | --- |
+| How can I follow one Run across the Server and Runtime? | Run creation and pinned inputs → Placement and admission → Stage result and output binding → Stage recovery and release |
+| What does a Run keep when the catalog changes? | Stage preparation → Run creation and pinned inputs → Skill pinning and loading |
+| Why can a Stage wait before any Worker starts? | Stage preparation → Placement and admission → Model Gateway recovery |
+| Who chooses and invokes the Worker? | Stage preparation → Planner and Worker dispatch → Streamline and Router in Runtime |
+| What survives a restart after a Stage returns? | Stage preparation → Stage result and output binding → Stage recovery and release |
+| What happens when two Runs edit one document? | Direct Server operations → Shared document review and adoption |
+| When can a Worker edit an OpenAPI document? | Allocation lifecycle → Workspace and document preparation |
+| How does the Runtime measure a request before a model call? | Sessions and result paths → Context selection and admission |
+| Which tool result became evidence? | Trusted Worker completion → From tool call to retained evidence |
+| Why can Spend show tokens without a price? | Run analytics and Eval efficiency → LLM costs and token usage |
+| Which totals cover only a loaded page? | Inbox and report review → Run analytics and Eval efficiency |
+
+Read the arrows between processes as message directions. The Server sends
+A2A tasks to prepared allocations. A Runtime Planner calls back through
+`PlannerOperation` to update the plan or request a Worker. The Server checks
+that request and dispatches the Worker. Only the Server accesses PostgreSQL.
+
+For example, Router with three logical Workers needs four slots, possibly
+across several Agents. Passthrough with one Worker needs one slot. A direct
+Server operation uses a tool lane and zero Runtime slots.
+
+[![Go Server manages Runs and storage. Runtime Agents use separate Planner and Worker slots, call the inference Gateway and exchange tasks, callbacks and artifacts with the Server over mTLS.](../assets/architecture-overview.png)](../assets/architecture-overview.png)
 
 ### Single-VM baseline
 
@@ -138,57 +178,80 @@ The baseline deployment may use this layout (SYS-R14):
 one VM
   Contractor Server process
   PostgreSQL
-  Runtime Agent process 1 (1..4 slots, Workers execute in-process)
+  Runtime Agent process 1 (1..4 slots for Workers and model-backed Planners)
   Runtime Agent process 2 (optional additional capacity)
 ```
 
 ### End-to-end path of one Run
 
-Each WorkflowRun executes its selected Workflow along this path (SYS-R25):
+[Run creation](execution/runs.md#run-creation-transaction-and-snapshot)
+commits the resolved Workflow, Run configuration, exact input forks and
+Skill selections together. A replay with the same owner, key and request
+digest returns that Run. The Scheduler initializes any selected Skills
+before starting the first Stage.
 
-```text
-Workflow
-  -> Workflow Scheduler validates immutable parameters and forks exact UserScope or ProjectScope inputs and selected owner skills into RunArtifactSpace
-  -> selects a ready Stage
-  -> resolve its AgentTemplate bindings
-  -> Control Plane resolves pinned default/Run-selected Runtime labels plus Agent Runtime labels and prepares compatible Worker allocations
-  -> PlannerFactory creates the selected Stage-local Planner
-  -> Planner tools talk through WorkerInvoker/A2A to allocated Runtime Agents acting as Workers
-  -> Runtime validates one typed semantic Worker result and attaches deterministic observations
-  -> explicit Planner state tools may inspect safe live projections from that allocation
-  -> explicitly selected MemoryTools let Planner and each logical Worker share that Worker's Run-scoped notes
-  -> all participants exchange durable data through RunArtifactSpace
-  -> Planner returns one candidate StageResult
-  -> Workflow Scheduler persists finalizing, drains Workers and collects reports
-  -> Workflow Scheduler accepts the terminal result, binds outputs and releases allocations
-  -> an explicit successful Workflow transition freezes required outputs and commits Run success
-```
+A lane claims the Run and selects its active Stage (SYS-R25). For a Planner
+Stage, the Control Plane matches all roles to available slots. Run placement
+labels constrain the machines. [RuntimeConfig bindings](configuration/runtime-config.md)
+supply settings for each candidate. The Scheduler checks model routes before
+placement commits and rechecks the owner queue at admission before
+`Prepare`. If a pause wins this race, the Scheduler discards the placement.
 
-The same path by participant:
+Both execution paths use the same Stage result and output contracts.
 
 ```mermaid
 sequenceDiagram
-    participant S as Workflow Scheduler
+    participant S as Scheduler
+    participant O as Server operation
     participant C as Control Plane
-    participant P as Planner
-    participant W as Runtime Agent acting as Worker
-    participant A as RunArtifactSpace
-    S->>A: validate immutable parameters, fork exact UserScope or ProjectScope inputs and selected owner skills
-    Note over S: select a ready Stage, resolve its AgentTemplate bindings
-    Note over C: resolve pinned default/Run-selected and Agent Runtime labels, prepare compatible Worker allocations
-    Note over P: PlannerFactory creates the selected Stage-local Planner
-    P->>W: Planner tools, through WorkerInvoker/A2A
-    Note over W: Runtime validates one typed semantic Worker result and attaches deterministic observations
-    Note over P,W: explicit Planner state tools may inspect safe live projections from the allocation
-    Note over P,W: explicitly selected MemoryTools share the logical Worker's Run-scoped notes
-    P->>A: exchange durable data
-    W->>A: exchange durable data
-    P->>S: one candidate StageResult
-    Note over S: persist finalizing
-    S->>W: drain Workers, collect reports
-    Note over S: accept the terminal result, bind outputs, release allocations
-    Note over S: explicit successful Workflow transition freezes required outputs and commits Run success
+    participant P as Planner adapter (Server)
+    participant L as Planner slot (Runtime)
+    participant W as Worker slot (Runtime)
+    alt Operation Stage
+        S->>O: Invoke under the current claim and Stage deadline
+        O-->>S: Candidate from the domain operation
+    else Planner Stage
+        S->>C: Match the fixed set of roles
+        C->>S: Check candidate model routes before persisting placement
+        S-->>C: Admit routes
+        C-->>S: Return reserved slots
+        S->>S: Admit Stage, verify Planner route and resolve credentials
+        S->>C: Prepare reserved allocations
+        S->>P: Run the selected strategy
+        alt Streamline or Router
+            P->>L: A2A Planner invocation
+            loop For each dispatched subtask
+                L->>P: Request dispatch by PlannerOperation
+                P->>W: A2A task on a prepared handle
+                W-->>P: Completion
+                P-->>L: Bounded tool reply
+            end
+            L->>P: Request finish
+            P-->>L: Accepted, stop the loop
+            L-->>P: A2A completion
+        else Passthrough or scan-plan
+            P->>W: Dispatch one task or planned jobs
+            W-->>P: Worker completion per task
+        end
+        P-->>S: Candidate from the completed Planner session
+    end
+    Note over S: Validate candidate and persist finalizing with ID and deadline
+    opt Stage has allocations
+        S->>C: Finalize and collect available reports
+    end
+    Note over S: Commit result, output bindings and transition together
+    opt Stage has allocations
+        S->>C: Release allocations after commit
+    end
 ```
+
+This sequence shows the successful paths. [Server operations](execution/server-operations.md)
+run in the tool lane without a Runtime allocation. On the [Planner path](execution/planners.md#strategies),
+Passthrough and scan-plan coordinate Workers directly. Streamline and Router
+run the model loop in Runtime. The [callback sequence](execution/planners.md#model-backed-dispatch)
+shows who admits a turn and what happens when the Server rejects a tool call.
+An explicit successful Workflow transition freezes required outputs and
+commits Run success.
 
 ### Stage completion
 
@@ -199,11 +262,54 @@ machine is in [Scheduler](execution/scheduler.md).
 ```mermaid
 flowchart TD
     E["Stage before finalizing"]
-    E -->|"Planner returns one candidate StageResult"| F["finalizing: drain Workers, collect reports"]
-    F --> T["accept terminal result, bind outputs, release allocations"]
+    E -->|"Operation or Planner returns a candidate"| F["finalizing: drain any allocations and collect reports"]
+    F -->|"Run still active"| T["accept result, bind successful outputs and commit transition"]
+    F -->|"Run cancelling"| K["accept result without new output bindings or a successor"]
+    T --> L["release allocations after commit"]
+    K --> L
     E -->|"Scheduler-owned cancellation or interruption wins before finalizing"| AB["aborting: store StageTermination, fence writes, bounded best-effort drain"]
     AB --> R["cancelled or interrupted, without waiting for terminal A2A Task state"]
+    R -->|"Run cancelling"| L
+    R -->|"interrupted while Run is running"| H["Select the declared interruption action"]
+    H -->|"permanent document conflict with handler"| C["on.conflict"]
+    H -->|"otherwise"| I["on.interrupted"]
+    I --> L
+    C --> L
 ```
+
+A document conflict remains an interruption. Only the operations listed in
+[WFL-R100](configuration/workflows.md) can select a conflict handler.
+[Project document review](artifacts/projects.md#reviewing-a-shared-document)
+shows which revisions can change.
+
+For a successful Stage, the Scheduler binds the declared Workflow outputs
+in RunScope in the transaction that advances the Workflow.
+The Scheduler freezes those bindings when the Run ends. On success it can
+also publish eligible outputs to the Project. Replacing an existing shared
+document requires a separate operation with a revision check.
+
+The diagram shows the usual release order. If queue pause blocks a next
+Stage, retry or escalation, the Scheduler can release drained allocations
+while the stored candidate or termination awaits acceptance. Resuming the
+queue reuses that decision. A cleanup failure keeps the affected slot
+fenced. See [Allocation release](execution/scheduler.md#allocation-release).
+
+### Recovery after a Server restart
+
+The Scheduler reads the active StageExecution from PostgreSQL. Agents
+register again and report occupied slots. The Control Plane matches those
+slots by allocation ID. The Scheduler never adopts a reconnected Worker to
+resume a Planner conversation. The [recovery rules](execution/scheduler.md#recovery)
+distinguish these cases.
+
+| Durable record | Scheduler action |
+| --- | --- |
+| Running Planner Stage with a completed trusted summary | Check the Stage deadline and recover the summary before consulting live grants. No new model call is needed. |
+| Planner Stage that lost its allocations without a recoverable result | Record the interruption and drain remaining allocations. A retry gets a new StageExecution. |
+| Direct operation still running | Use the same Stage identity and deadline. The [operation contract](execution/server-operations.md) governs replay of committed effects. |
+| `finalizing` with a candidate | Reuse the finalization ID and deadline. Missing reports cannot discard the candidate. |
+| `aborting` with a termination | Reuse the abort ID, reason and deadline. Commit the recorded cancellation or interruption. |
+| Terminal Stage with outstanding allocations | Scheduler maintenance retries release outside the execution lanes. The committed transition stands. |
 
 ## Requirements
 
@@ -223,7 +329,10 @@ Audit as part of a broader assessment.
 **SYS-R4.** The Workflow Scheduler executes the Workflow graph and owns the
 Stage lifecycle.
 
-**SYS-R5.** The Planner owns decisions inside one prepared Stage.
+**SYS-R5.** For a Planner Stage, the Planner owns decisions within that Stage.
+The Server runs Passthrough and scan-plan. Streamline and Router split the
+decision loop from plan storage and dispatch under [PLN-R135](execution/planners.md).
+Only the Scheduler accepts a Stage result and advances the Workflow.
 
 **SYS-R6.** Worker runtimes and their heavy dependencies must remain outside
 the Server, Scheduler and Planner packages.
@@ -257,8 +366,10 @@ Remote Runtime processes preserve the same single-active-Server authority.
 **SYS-R11.** Each Runtime Agent has 1..4 allocation slots
 ([LIM-CTL-4](platform/limits.md), [CTL-R112](execution/control-plane.md)).
 
-**SYS-R12.** A Runtime Agent and its Worker runtime are one process: the Worker
-runtime executes in-process (LIM-SYS-5).
+**SYS-R12.** Each Runtime Agent executes its Worker runtimes in-process
+(LIM-SYS-5). Streamline and Router also run their model loops in-process
+in separate `planner@1` allocations ([CTL-R174](execution/control-plane.md)).
+The Server owns the plan, dispatch and result acceptance.
 
 **SYS-R13.** Tool execution may still use a separate sandbox where a tool
 requires it.
@@ -329,7 +440,7 @@ Registry entries owned by this document:
   single-VM baseline, with additional processes when needed (SYS-R10,
   SYS-R14).
 - [LIM-SYS-5](platform/limits.md): one process for a Runtime Agent and its
-  Worker runtime (SYS-R12).
+  in-process Worker and Planner executors (SYS-R12).
 - [FAIL-SYS-1](platform/failure-model.md): the Worker drain of a Stage whose
   cancellation or interruption wins before `finalizing` (SYS-R22); see also
   FAIL-SCH-6, FAIL-SCH-7.

@@ -41,7 +41,7 @@ func (s *Service) Admit(ctx context.Context, runID, stageID string, routes []Rou
 	}
 	if run == nil {
 		run = &runState{id: runID, stageID: stageID, ownerID: owner, routes: make(map[string]struct{}),
-			bindings: make(map[bindingKey]allocationRoute), waits: make(map[bindingKey]string),
+			bindings: make(map[bindingKey]allocationRoute), waits: make(map[bindingKey]attemptWait),
 			failures: make(map[string]struct{}), changed: make(chan struct{})}
 		s.runs[runID] = run
 	}

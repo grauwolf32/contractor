@@ -7,7 +7,7 @@ import { queryKeys } from "../../api/query-keys";
 
 export function useEvalViewRefresh(
   experiment: EvalExperiment,
-  view: "comparison" | "attempts",
+  view: "comparison" | "attempts" | "efficiency",
 ) {
   const cache = useQueryClient();
   const { pathname } = useLocation();
@@ -40,7 +40,7 @@ export function useEvalViewRefresh(
 
     const next = new URLSearchParams(context.params);
     next.delete("cursor");
-    if (view === "comparison") {
+    if (view !== "attempts") {
       const latest =
         cache.getQueryData<EvalExperiment>(experimentKey) ?? experiment;
       if (latest.viewSnapshot) next.set("viewSnapshot", latest.viewSnapshot);
@@ -54,7 +54,9 @@ export function useEvalViewRefresh(
     await Promise.all(
       (view === "comparison"
         ? (["pairs", "chart"] as const)
-        : (["members"] as const)
+        : view === "efficiency"
+          ? (["efficiency"] as const)
+          : (["members"] as const)
       ).map((projection) =>
         cache.invalidateQueries({
           queryKey: queryKeys.evals.projection(

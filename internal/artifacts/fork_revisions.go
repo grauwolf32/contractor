@@ -36,6 +36,43 @@ func (s ScopedStore) DescribeForkSources(ctx context.Context, namespace string, 
 	return s.service.repository.DescribeForkSources(ctx, s.scope, namespace, names, kind, false)
 }
 
+// LocalInputForks returns only frozen input bindings forked from this same Run.
+// Native inputs and inputs from another scope are ordinary independent
+// selections. The caller must match the selected exact target revision.
+func (s ScopedStore) LocalInputForks(ctx context.Context, names []string) ([]LineageEdge, error) {
+	if s.scope.Kind() != ScopeRun {
+		return nil, ErrInvalidScope
+	}
+	if err := ValidateForkRevisionSelection(s.scope, "inputs", names, LineageInputFork); err != nil {
+		return nil, err
+	}
+	if len(names) == 0 {
+		return []LineageEdge{}, nil
+	}
+	edges, err := s.service.repository.DescribeForkSources(ctx, s.scope, "inputs", names, LineageInputFork, true)
+	if err != nil {
+		return nil, err
+	}
+	refs := make([]ArtifactRef, 0, len(edges))
+	for _, edge := range edges {
+		refs = append(refs, edge.Target)
+	}
+	metas, err := s.ExactMetadata(ctx, refs)
+	if err != nil {
+		return nil, err
+	}
+	local := make([]LineageEdge, 0, len(edges))
+	for i, edge := range edges {
+		if metas[i] == nil {
+			return nil, blob.ErrIntegrity
+		}
+		if metas[i].Frozen && metas[i].Current && edge.SourceScope == ScopeRun && edge.SourceScopeID == s.scope.ID() {
+			local = append(local, edge)
+		}
+	}
+	return local, nil
+}
+
 func ValidateForkRevisionSelection(scope Scope, namespace string, names []string, kind string) error {
 	if err := ValidateScope(scope); err != nil {
 		return err

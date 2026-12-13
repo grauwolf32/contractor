@@ -118,12 +118,12 @@ an artifact under its separate contract.
 
 ```mermaid
 flowchart LR
-    M[Model] -->|http_request| HT[http-tools@1]
+    M[Model] -->|http_request| HT["http-tools@1"]
     HT -->|"tool-http route resolved (mandatory)"| P["http-proxy@1 forward proxy<br/>(for example Caido)"]
     HT -->|"no tool-http route"| D[Runtime-owned direct transport]
     P --> T[Application target]
     D --> T
-    M -->|"caido_* tool: variables only"| CT[caido@1]
+    M -->|"caido_* tool: variables only"| CT["caido@1"]
     CT -->|"execute(static operation, variables)"| A["caido-graphql@1<br/>handle caido-graphql-client"]
     A -->|"endpoint + /graphql"| C[Caido control GraphQL API]
     HT --> B[Recent exchange buffer]
@@ -1071,8 +1071,8 @@ handles (LIFE-HTP-4).
 **HTP-R116.** The checked-in `caido_analyst@1` template is a closed assignment.
 It selects all ten `caido@1` operations, the bounded `http_request`,
 `http_read_body` and `http_history` operations, text artifact read and write,
-and the versionless `skills/caido-stored-evidence` ref. `security-analysis@1` uses that
-template in one passthrough Stage.
+and the versionless `skills/caido-stored-evidence` ref. The shipped
+`security-analysis@6` uses `caido_analyst@3` in one passthrough Stage.
 
 **HTP-R117.** `http_explorer@1` is the reusable HTTP-only template; it selects
 all six `http-tools@1` operations without a Caido Skill or adapter requirement.
@@ -1639,3 +1639,64 @@ fields impose no engagement bound, not unlimited tool bodies. This fixed safe
 projection extends authorized scope without credentials, mutable rate state,
 a remaining-request count or another status tool. It is built with the tool;
 existing possibly-sent errors and their no-automatic-repeat advice are retained.
+
+
+### Optional allocation OpenVPN egress
+
+**HTP-R162.** Immutable operator startup configuration may select exact controlled
+HTTP origins for Linux IPv4 OpenVPN egress. It names one root-private inline
+profile, explicit IPv4 lab prefixes and bounded exact hostname aliases. The
+Runtime remains unprivileged; a sealed local helper owns TUN, private source
+routing, the output fence, OpenVPN and private copies. The helper is installed
+through the trusted deployment boundary, not from model-provided commands.
+Ordinary Server/Gateway clients and allocations without selected origins keep
+their ordinary networking. Global default routes and DNS/hosts never change.
+Sandbox profiles do not inherit this capability.
+
+**HTP-R163.** Prepare is passive. The first HTTP/scanner caller starts one shared
+allocation-owned startup with a separate bounded deadline clipped by the
+confirmed lease. One caller cancellation does not detach or stop the shared
+startup. Readiness requires OpenVPN management state, the owned interface/address,
+source route and output fence; no target request is a readiness probe.
+Before assigning the proposed source, the HTTP policy rejects any protected
+infrastructure address regardless of port; the helper also rejects existing
+host interface subnets and peers. This prevents a local-address route from
+redirecting ordinary infrastructure traffic. Native
+engine sockets bind the verified IPv4 source before connecting; canonical
+URL/Host/SNI, TLS verification, engagement scope and protected-service checks
+remain authoritative. Alias resolution is target-only and cannot replace
+protected-service resolution. Mixed assignments cannot bypass the selected
+egress. IPv6 VPN destinations are rejected before target writes.
+
+**HTP-R164.** Loss of VPN readiness is terminal for that allocation egress. New
+writes stop and active native exchanges/pools are closed and joined. Missing
+lab routes select an unreachable private-table default rather than main; an
+output fence rejects the VPN source outside its TUN. There is no reconnect or
+automatic replay of possibly sent writes. Ordinary allocation teardown joins
+HTTP/scanners/native pools before stopping OpenVPN, then removes only exact
+owned network objects and private copies. Failed cleanup retains handles/fencing
+for retry and cannot acknowledge release. Parent EOF and control-lease expiry
+independently stop the helper; kernel parent-death handling stops its client.
+Startup recovery reconciles only sealed recorded ownership.
+
+**HTP-R165.** A Runtime configured with OpenVPN accepts exactly one allocation
+slot; incompatible startup settings fail before registration. The operator assigns
+one Runtime host to each VPN client identity. Before network creation or VPN
+authentication, the sealed helper takes an exclusive host-local lock on the client
+certificate identity, also across copied profiles with different endpoints. A
+conflicting owner fails closed without dialing or disrupting the active owner.
+The lock remains held through joined cleanup; a failed cleanup does not unlock it
+while the owner remains alive. Dead-owner recovery precedes another attempt.
+Lock files are root-private stable identity handles and are not unlinked while
+other processes could refer to them. Multiple hosts using the same VPN identity
+remain an operator deployment error; shared cross-host VPN admission is not
+provided. Reopen this boundary when a concrete deployment needs multiple VPN
+identities or concurrent tunneled allocations on one Runtime.
+
+
+Boundary decision: source binding preserves native HTTP/TLS ownership. A
+namespace socket broker would replace network I/O and add a second transport
+mechanism; whole-host VPN would affect infrastructure clients. Reopen this
+choice only for a concrete IPv6/non-Linux or controlled-sandbox caller. Linux
+conformance requires real OpenVPN server/client, lab and normal-route observers,
+route loss and exact cleanup, under the explicit privileged integration gate.

@@ -420,7 +420,10 @@ ownership and CAS requirements ([Runs](../execution/runs.md),
 
 **API-R27.** Configuration publication, credential creation and deletion, and
 RuntimeConfig, label and Agent-label administrative commands require their own
-idempotency keys, revision preconditions where specified, and an audit actor.
+idempotency keys and revision preconditions where specified. Credential and
+Runtime administrative commands retain their audit actor. Configuration
+publication uses one durable global key binding (CAT-R59); it requires the
+existing administrative authorization but does not write an audit record.
 
 **API-R69.** Every operation that binds an `Idempotency-Key` (the OpenAPI
 `IdempotencyKey` parameter) takes exactly one such header of 1 to 128
@@ -523,6 +526,102 @@ owner, which this table only indexes:
 | `/v1/runs` | Runs, [RUN-R81](../execution/runs.md) |
 | Audits | Audits, [AUD-R203](../audits/audits.md) |
 | Managed Eval lists | Managed Evals, [EVM-R210 to EVM-R214](../evals/managed-evals.md) ([LIM-EVM-14, LIM-EVM-15](../platform/limits.md)) |
+
+### Run failure analytics
+
+`GET /v1/run-failures` returns the authenticated owner's terminal counts by
+UTC finish time, daily failures, primary causes and a keyset page of failed
+Runs. The window includes today and the preceding 6 or 29 days, plus counts
+for the previous window of equal length. Discovery defaults to ordinary Runs.
+`scope=eval` selects evaluation Runs. On Failures, Spend and Performance,
+`scope=all` combines both populations before aggregation. Optional `byScope`
+returns current per-source failure counts, spend totals or timing totals
+respectively for populated sources in this combined view. `projectId` narrows
+any scope and page cursors remain bound to that scope.
+The project picker lists up to 200 active projects in the window.
+
+Each retained failed Run contributes once to a cause, using its recorded
+terminal code or `unknown`. The top six causes are separate and `~other`
+holds the remaining causes. The optional `cause` and cursor affect the page
+only. The cursor binds the owner, filters and upper time boundary.
+Known LLM spend sums the existing Run totals in exact USD. The response
+counts partially priced and unpriced Runs separately. The amount is null
+when every failed Run lacks a price, and zero when no Run failed.
+
+### Run spend analytics
+
+`GET /v1/run-spend` compares the last 7 or 30 full UTC days before today
+with the preceding equal period by finish time. It includes retained terminal
+Runs of the authenticated owner, scoped as in failure analytics. The query
+reads existing LLM cost totals at one snapshot. Zero, missing and partial
+prices follow the same rules as failure analytics. Averages use fully priced
+Runs. Reported costs come from provider groups and estimates from gateway
+groups. The driver is the workflow with the largest positive change, falling
+back to highest known spend if pricing is incomplete or no workflow grew.
+
+The breakdown groups current activity by project, workflow name across versions,
+model or Run. Model and price source filters attribute only matching charges.
+Counts across models can overlap. Models show cost per priced call. Optional
+`usage` on current model and Run rows exposes exact known decimal integer
+input, output and provider total counts and independent `coverage` (complete,
+partial or unavailable). A price-only row may have no tokens. A usage-only
+row has no implied charge. A model drill selects only that model's usage
+and charges. A price source drill still shows whole-Run tokens. Retained
+legacy Stage counters contribute partial unattributed direct usage only
+when durable usage is absent. Group the 64 highest-spend named models for
+the current scope, breaking ties by identifier, and put the rest in `other`.
+The separate `unattributed` key never identifies a model. A signed cursor
+binds the owner, UTC boundary, filters and sort. The limit applies only to
+the breakdown, with at most 200 project choices returned independently.
+
+`GET /v1/review-analytics` and `GET /v1/check-efficiency` cover 7 or 30
+UTC calendar days. Both use active owner Projects and omit evaluations.
+Signed pages bind the owner, time, selection
+and order. Each read is a fresh statement, so later edits can change results.
+Project choices are capped at 200 including the selection. Charts show at
+most eight leading groups against the full denominator.
+
+Review counts canonical Issues by creation and latest final assessment.
+The first day starts at 00:00 UTC six or twenty-nine days before today.
+The final day includes events through `asOf`. The previous window shifts
+both bounds back seven or thirty days, comparing the same part of the last
+day. The daily series includes today's UTC date even when both counts are zero.
+The current open queue spans all ages. Unreviewed informational items are
+excluded. All is the union of incoming, decisions and open. A day selects
+the union of both series. Severity pairs require both levels and confirmation.
+Titles in the page stop at 4096 characters.
+
+Efficiency compares complete UTC days before today with the preceding equal
+period by finish time, including failed and cancelled Checks. A Check's
+inclusive USD ledger counts once. Assign each current outcome to its first
+receipt's linked Check, accepting a unique retained hold for a legacy receipt
+without a Check ID. Disclose ambiguous or missing assignments in the selected
+cohort and never infer from a later observation. The review cohort filter
+returns exactly the pending Issues attributed to these finished Checks.
+
+`GET /v1/run-performance` uses the same owner, discovery scope, UTC finish
+windows and project choices as Spend. Only ordered creation, first start
+and finish timestamps contribute to mean elapsed time, the before/after
+means and the discrete 90th percentile. All terminal outcomes count. P90
+drill-down includes ties. The driver has the largest positive mean increase
+among workflow names with at least three timed Runs in each window.
+Missing values sort last. Signed pages bind the owner, UTC boundary, filters,
+grouping and ordering. The daily series and driver are independent of paging.
+Times are milliseconds. Preparation can precede first start, and time after
+start can include waits and retries.
+
+`GET /v1/eval-experiments/{id}/efficiency` uses the same owner, selected view,
+signed cursor and snapshot checks as pair pages. It joins frozen member
+ordinals to their current parent ledgers in one read transaction. Audit
+totals already include child Runs. Each expected pair contributes once,
+including failed and unresolved cases. Pass follows end-to-end quality,
+with incomplete verdicts separate from known failures. Duration uses the
+discrete median of pairs with comparable wall measurements. Coverage counts
+only pairs with both final, complete prices. Known subtotals include partial
+charges. Cost per pass uses total spend divided by passed cases only when
+prices and outcomes are complete and passes are positive. Report totals over
+all suites, return up to 100 suite summaries (including the selected suite)
+and apply filters and pagination only to the ordinal-ordered case list.
 
 ### Live event WebSocket
 
@@ -910,3 +1009,13 @@ read projection; CAT-R83 through CAT-R87 own validation, immutable identities,
 capacity, request outcomes and lifecycle. It requires Operations capability,
 Idempotency-Key and normal session CSRF protection, and documents the existing
 retryable 503 storage_transaction_conflict from downstream invalidation.
+
+**API-R114.** `POST /v1/workflows/validate` uses the session, Operations
+capability, CSRF and strict JSON envelope of Workflow publication
+([CAT-R88](../configuration/catalog.md)), without an idempotency key.
+The only input is a nonempty string `manifestYaml` within LIM-API-1.
+An evaluated document returns 200 with `valid: true` alone or `valid: false`
+and one issue with code `invalid_workflow`, a safe message and an optional
+authored field path. Use only locations provided by the resolver. Omit a path
+if necessary to fit LIM-CAT-15. Transport and access errors keep the common
+envelope and [FAIL-CAT-3](../platform/failure-model.md) outcomes.

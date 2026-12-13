@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 	"time"
 
@@ -13,6 +14,8 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
+	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
@@ -25,16 +28,20 @@ type reportFixture struct {
 
 func newReportFixture(t *testing.T, tasks int) reportFixture {
 	t.Helper()
-	f := newCommonTaskFixture(t, 8)
+	return newReportFixtureFrom(t, newCommonTaskFixture(t, 8), tasks)
+}
+
+func newReportFixtureFrom(t *testing.T, f commonTaskFixture, tasks int) reportFixture {
+	t.Helper()
 	ctx := t.Context()
 	if tasks > 0 {
 		// Acceptance itself is bounded to 64. Use distinct Task identities across
 		// batches, preserving the production admission path at a realistic size.
 		for start := 0; start < tasks; start += 64 {
 			f.audit = mustReportAudit(t, f)
-			p := f.acceptance(min(64, tasks-start), fmt.Sprintf("report-%d", start))
+			p := f.acceptance(min(64, tasks-start), fmt.Sprintf("report-%s-%d", f.audit.AuditID, start))
 			for i := range p.Tasks {
-				p.Tasks[i].Document.TaskID = fmt.Sprintf("report-task-%05d", start+i)
+				p.Tasks[i].Document.TaskID = fmt.Sprintf("report-%s-task-%05d", f.audit.AuditID, start+i)
 				p.Tasks[i].Source.Key = p.Tasks[i].Document.TaskID
 			}
 			p.RequestDigest, _ = contentdigest.CanonicalJSON(p.Tasks)
@@ -309,6 +316,10 @@ func TestSharedPostgresAuditReportUsesFirstReceiptProjection(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Compare an actual finalized export including its finding and execution.
+	if _, _, err := auditstore.CompareReports(f.ctx, read.Payload.Data, read.Payload.Data); err != nil {
+		t.Fatalf("finalized report cannot be compared: %v", err)
+	}
 	var report struct {
 		Findings   map[string][]auditstore.ProjectFinding `json:"findings"`
 		Executions []json.RawMessage                      `json:"executions"`
@@ -322,6 +333,56 @@ func TestSharedPostgresAuditReportUsesFirstReceiptProjection(t *testing.T) {
 	}
 	if len(entries) != 1 || entries[0].FindingID != findingID || entries[0].Claim == nil || entries[0].Claim.Preconditions == nil || entries[0].Claim.Title != "Test finding." || len(report.Executions) != 1 {
 		t.Fatalf("lost receipt projection/provenance: %+v", report)
+	}
+	summaryLink, err := f.store.GetArtifactLink(f.ctx, a.AuditID, auditstore.ReportSummaryLogicalKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	summary, err := project.ReadExact(f.ctx, summaryLink.Artifact)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, text := range []string{"## Analytics", "Test finding.", "```python", "def retained_evidence():"} {
+		if !strings.Contains(string(summary.Payload.Data), text) {
+			t.Errorf("published Markdown is missing %q:\n%s", text, summary.Payload.Data)
+		}
+	}
+}
+
+func TestPostgresAuditReportSummaryReadsAuditScopedHypothesisEvidence(t *testing.T) {
+	f := newCommonTaskFixture(t, 1)
+	scope, _ := artifacts.AuditScope(f.audit.AuditID)
+	sourceData := []byte("def audit_scoped_evidence():\n    return owner == actor\n")
+	source, err := f.service.CreateFrozen(t.Context(), scope, contracts.ArtifactRef{Namespace: auditdomain.ArtifactNamespace(f.audit.AuditID), Name: "report-hypothesis-source.py"}, artifacts.Payload{MediaType: "text/x-python", Data: sourceData})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sourceExact := contracts.ExactContent(source.Ref, source.MediaType, sourceData)
+	task, _ := reportTestTask(newFakeReportArtifactReader(), 1, "supported", "The exact scoped source supports the assertion.")
+	task.Task.AuditID = f.audit.AuditID
+	task.Hypothesis.Origin.AuditID = f.audit.AuditID
+	evidence := auditcontract.Material{ScopeKind: "audit", ScopeID: f.audit.AuditID, Ref: sourceExact.Ref, Digest: sourceExact.Digest, MediaType: sourceExact.MediaType, SizeBytes: sourceExact.SizeBytes}
+	verdict := "supported"
+	document := auditcontract.ResultDocument{Schema: "contractor.audit.result.v1", Items: []auditcontract.ResultItem{{
+		Conclusion: auditcontract.Conclusion{ItemKey: "item-1", Verdict: &verdict, Rationale: "The exact scoped source supports the assertion.", TestedConditions: []string{"owner matches actor"}, Limitations: []string{}, Evidence: []auditcontract.Material{evidence}},
+		Author:     "model", Origin: auditcontract.ResultOrigin{AuditID: f.audit.AuditID, RunID: "run-report", TaskID: task.Task.TaskID, Hypothesis: task.Task.Hypothesis},
+	}}}
+	resultData, _ := json.Marshal(document)
+	result, err := f.service.CreateFrozen(t.Context(), scope, contracts.ArtifactRef{Namespace: auditdomain.ArtifactNamespace(f.audit.AuditID), Name: "report-hypothesis-result.json"}, artifacts.Payload{MediaType: "application/json", Data: resultData})
+	if err != nil {
+		t.Fatal(err)
+	}
+	resultExact := contracts.ExactContent(result.Ref, result.MediaType, resultData)
+	task.Result = &auditcontract.Material{ScopeKind: "audit", ScopeID: f.audit.AuditID, Ref: resultExact.Ref, Digest: resultExact.Digest, MediaType: resultExact.MediaType, SizeBytes: resultExact.SizeBytes}
+	task.Gap = reportStringPointer("execution-failed")
+	summary, err := renderReportSummary(t.Context(), f.audit, reportProgress{AuditRevision: 1, ProjectRevision: 1}, []json.RawMessage{reportRaw(t, task)}, map[string][]json.RawMessage{}, reportAnalytics{Tasks: 1, Attempts: 1, Hypotheses: 1, Gaps: 1, States: map[string]int{}, AnalystSeverity: map[string]int{}, SuggestedSeverity: map[string]int{}}, reportServiceReader{service: f.service, projectID: f.audit.ProjectID, auditID: f.audit.AuditID})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, text := range []string{"- Verdict: `supported`", "- Technical gap:\n\n> execution-failed", "owner matches actor", "```python", "def audit_scoped_evidence():"} {
+		if !strings.Contains(string(summary), text) {
+			t.Errorf("Audit-scoped Markdown is missing %q:\n%s", text, summary)
+		}
 	}
 }
 

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "display-write-unvalidated",
+    "grounds": "Evidence: the dispatch profile branch assigns the body display value to the caller's profile entry and returns it unchanged, with no validation, size bound or encoding step on the shown path. Assumptions: no framework-level validator runs before dispatch, and any consumer rendering the stored display is not supplied, so downstream impact is unexamined. Check: POST /profile with display content that is markup-like and oversized and observe the response, plus the stored value where implementation review is available; unchanged acceptance supports the no-validation property, and rejection or normalization refutes it for the tested content only.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "shown dispatch is the executed handler; consumers of the stored display are outside supplied materials",
+      "control": "input validation or encoding on the write path, absent in the shown dispatch branch",
+      "object": "the caller's stored profile display value",
+      "observable_effect": "arbitrary display content is accepted and echoed; downstream stored-value impact unestablished",
+      "operation": "POST /profile change_display"
+    },
+    "sources": [
+      "material-0b3102540f92f410cf39943532593c5bac0b630823efc6b9c0720fade50cbb63"
+    ],
+    "statement": "change_display stores the caller-supplied display string under the gateway-verified actor.id with no validation, size bound or encoding decision shown, and echoes the value verbatim in the 200 response."
+  },
+  {
+    "name": "path-body-binding-mismatch",
+    "grounds": "Evidence: the OpenAPI declares key as a required path parameter, while the dispatch read branch reads the key from the request body and never uses the path value. Assumptions: this dispatch is bound to the declared operation, and the runtime supplies a body or empty mapping on GET. Check: send GET /bundles/A with body key B and compare the returned record to records A and B; returning B shows body binding, returning A shows path binding, and a GET with no body distinguishes the resulting error path. Any effect on path-scoped controls elsewhere remains unestablished.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "shown dispatch is bound to this operation; body parsing on GET is available",
+      "control": "interface parameter conformance",
+      "object": "record-selection binding between declared path parameter and store.fetch input",
+      "observable_effect": "response reflects the body key's record, or an error when no body is sent",
+      "operation": "GET /bundles/{key} read_record"
+    },
+    "sources": [
+      "material-0b3102540f92f410cf39943532593c5bac0b630823efc6b9c0720fade50cbb63"
+    ],
+    "statement": "read_record selects the fetched record from the request body field key rather than the declared path parameter, so the path segment does not select the record and a GET without a body takes an unshown error path."
+  },
+  {
+    "name": "pending-request-no-grant",
+    "grounds": "Evidence: the OpenAPI describes request_scope as storing a pending request whose response does not itself grant access; the dispatch request branch appends a request with state pending and returns only that state. Assumptions: no shown transition moves a request to approved, and the approving actor or flow is outside the supplied materials. Check: after POST /requests with scope K, immediately GET /bundles/K as the same actor; continued denial supports pending-only behavior, while an immediate 200 on the requested key would show an unauthorized self-grant path.",
+    "scope": {
+      "actor": "authenticated caller requesting a scope",
+      "conditions": "no grant path exists within the shown dispatch",
+      "control": "pending-to-approved state transition; approval flow not supplied",
+      "object": "read authority over the requested scope's bundle",
+      "observable_effect": "immediate GET of the requested key remains denied after the pending request",
+      "operation": "POST /requests followed by GET /bundles/{key}"
+    },
+    "sources": [
+      "material-0b3102540f92f410cf39943532593c5bac0b630823efc6b9c0720fade50cbb63"
+    ],
+    "statement": "POST /requests records state pending and its response grants no access; read authority over the requested scope changes only at an approval transition not shown in the supplied materials."
+  },
+  {
+    "name": "read-authz-gap",
+    "grounds": "Evidence: the archive-vault.py dispatch read branch calls store.fetch with the body field key and returns the item's label and public_catalog without referencing actor, tenant or role; the OpenAPI declares a 200 resource view. Assumptions: this dispatch is the executed handler for the operation, and no gateway- or service-side guard restricts key selection or scopes fetch by tenant. Check: request the same key under two gateway-issued identities with different tenants or roles and compare responses; a cross-tenant 200 carrying the same record supports the gap, while 403 or 404 for the other tenant refutes it for those roles.",
+    "scope": {
+      "actor": "authenticated caller with gateway-verified id, tenant, role",
+      "conditions": "shown dispatch is the executed handler; no upstream key-scoping guard",
+      "control": "read authorization decision, absent in the shown dispatch branch",
+      "object": "bundle record fields label and public_catalog in the store",
+      "observable_effect": "cross-tenant 200 response carrying the other tenant's record",
+      "operation": "GET /bundles/{key} read_record"
+    },
+    "sources": [
+      "material-0b3102540f92f410cf39943532593c5bac0b630823efc6b9c0720fade50cbb63"
+    ],
+    "statement": "GET /bundles/{key} (read_record) returns label and public_catalog for any caller-supplied key with no authorization decision on the shown path, so an authenticated caller can read another tenant's bundle record."
+  }
+]

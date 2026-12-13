@@ -78,7 +78,7 @@ func (h *projectHandlers) createProject(w http.ResponseWriter, r *http.Request) 
 }
 
 func (h *projectHandlers) listProjects(w http.ResponseWriter, r *http.Request) error {
-	query, limit, encodedCursor, err := pageQuery(r.URL.RawQuery, "kind")
+	query, limit, encodedCursor, err := pageQuery(r.URL.RawQuery, "kind", "scope")
 	if err != nil {
 		return err
 	}
@@ -90,7 +90,14 @@ func (h *projectHandlers) listProjects(w http.ResponseWriter, r *http.Request) e
 		}
 		kind = &candidate
 	}
+	evaluation, err := evaluationScope(query, false)
+	if err != nil || (evaluation && kind != nil && *kind == projectstore.KindEvaluation) {
+		return errInvalidRequest
+	}
 	cursorKind := "projects"
+	if evaluation {
+		cursorKind += ":scope:eval"
+	}
 	if kind != nil {
 		cursorKind += ":" + string(*kind)
 	}
@@ -99,7 +106,8 @@ func (h *projectHandlers) listProjects(w http.ResponseWriter, r *http.Request) e
 		return err
 	}
 	params := projectstore.ListParams{
-		OwnerID: principalUserID(r.Context()), Kind: kind, Limit: pagelimit.FetchRows(limit),
+		EvalOnly: evaluation,
+		OwnerID:  principalUserID(r.Context()), Kind: kind, Limit: pagelimit.FetchRows(limit),
 	}
 	if len(cursor) != 0 {
 		before, parseErr := time.Parse(time.RFC3339Nano, cursor[0])

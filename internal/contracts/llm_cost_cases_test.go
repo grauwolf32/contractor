@@ -10,10 +10,13 @@ import (
 func TestSharedLLMCostReportCases(t *testing.T) {
 	var cases struct {
 		Reports []struct {
-			Name        string
-			Cost        json.RawMessage
-			Valid       bool
-			SchemaValid *bool
+			Name           string
+			Cost           json.RawMessage
+			ModelCalls     *int64
+			WithSummarizer bool
+			OmitDirect     bool
+			Valid          bool
+			SchemaValid    *bool
 		}
 	}
 	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "v1alpha1", "llm-cost-cases.json"), &cases); err != nil {
@@ -36,6 +39,18 @@ func TestSharedLLMCostReportCases(t *testing.T) {
 				t.Fatal(err)
 			}
 			doc := withValue(t, fixture, "/report/worker/metrics/llmCost", value)
+			for path, omit := range map[string]bool{"summarizer": !c.WithSummarizer, "modelCalls": c.OmitDirect} {
+				if omit {
+					var err error
+					doc, err = json.Marshal(withoutMember(t, doc, "/report/worker/metrics/"+path))
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			if c.ModelCalls != nil {
+				doc = withValue(t, doc, "/report/worker/metrics/modelCalls", *c.ModelCalls)
+			}
 			schemaValid := c.Valid
 			if c.SchemaValid != nil {
 				schemaValid = *c.SchemaValid

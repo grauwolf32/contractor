@@ -1,59 +1,117 @@
 # Contractor
 
-Contractor is an **Application Security orchestration platform** for defining,
-running and coordinating AI-assisted security checks.
+Contractor is an **application security orchestration platform**. Teams use it
+to run AI-assisted checks, review possible issues against the evidence, and
+compare different versions of a check on the same cases.
 
-**Workflows** define individual checks and supporting analyses: source security
-review, HTTP/Caido-assisted analysis, taint tracing, OpenAPI operation analysis
-and findings review. OpenAPI and LikeC4 generation provide supporting artifacts.
-The catalog is extensible through versioned Workflows, agent definitions, tools
-and Skills. Each Workflow declares its Stages, inputs, outputs and transitions;
-a **Run** is one execution of that definition.
-
-An **Audit** is a higher-level abstraction over Workflows. Within a Project, it
-coordinates WorkflowRuns against a shared baseline and scope, tracks coverage,
-collects evidence and findings, and supports review and reporting. A versioned
-AuditProfile selects the Workflows and assessment rules for a checklist, a
-standards-based review or another supported assessment program. Workflows can
-also run independently of an Audit.
-
-For an API implementation review, a source snapshot and an OpenAPI document
-become the pinned baseline. The review also defines its authorization context:
-credentials, access scope and execution constraints.
-The Audit builds a worklist from API operations,
-dispatches the Workflows selected by its profile, and gathers results into a
-coverage map and evidence set. Finding proposals and unresolved gaps remain
-available for human review and the final Audit report. See the
-[Audit walkthrough](docs/guides/audits.md) for a runnable example.
-
-[![Audit orchestration: project inputs and authorization, coordinated WorkflowRuns, evidence, coverage, and human review](docs/assets/audit-workflows.png)](docs/assets/audit-workflows.png)
-
-The Go Server schedules Stages, and each Stage's Planner coordinates Workers
-inside Python Runtime Agents. Versioned configuration and pinned artifact
-revisions keep each Run's inputs and execution settings explicit.
-
-The application can run on one host: Server, PostgreSQL, one or more Runtime
-Agents, and an optional independently built React UI served by Node. Model
-calls go through an external OpenAI-compatible Gateway. Artifact payloads use
-PostgreSQL by default or a configured filesystem backend.
-
-[![Contractor architecture: control plane, Runtime Agents, allocations, and infrastructure adapters](docs/assets/architecture-overview.png)](docs/assets/architecture-overview.png)
-
-The picture is a hand-maintained overview. The maintained architecture model is
-[docs/spec/artitecture.likec4](docs/spec/artitecture.likec4): 47 focused views
-kept in step with the specifications and validated by `make verify-architecture`.
-Explore it interactively with `likec4 start docs/spec`.
+[Get started](#get-started) · [Analytics](#analytics) · [How it works](#how-it-works) · [Architecture](#architecture) · [Documentation](#documentation)
 
 ## Get started
 
-Follow [deployment](docs/deployment.md) to install and run Contractor, or the
-[CLI guide](docs/guides/cli.md) to connect to an existing Server. To build from
-source, start with [development setup](docs/development.md).
+### From source
+
+On Linux or macOS, follow the [development setup](docs/development.md)
+to install dependencies and build the CLI. Use the
+[local walkthrough](docs/guides/local-stack.md) to start the Server and a
+Runtime Agent, run your first Workflow and
+[open the UI](docs/guides/local-stack.md#start-the-browser-ui)
+at `http://127.0.0.1:4173`.
+
+### Linux x86_64 package
+
+For a fresh installation, check that the latest
+[GitHub release](https://github.com/grauwolf32/contractor/releases)
+includes `install.sh`. Run the following in an empty directory as a regular
+user on a glibc-based distribution such as Ubuntu 24.04.
+
+```bash
+curl -fsSLO https://github.com/grauwolf32/contractor/releases/latest/download/install.sh && bash install.sh
+```
+
+The [Linux package](docs/deployment.md#local-linux-package) starts a private
+PostgreSQL database, the Server and one Runtime Agent. Set the local admin
+password when prompted. The API listens on `http://127.0.0.1:8080`. Press
+Ctrl-C to stop and run `./contractor/start.sh` to restart. Install the
+[UI](ui/README.md) and [model gateway](docs/deployment.md#llm-gateway) separately.
+
+## Analytics
+
+The screenshots below use sample data. Select an image to open it at full size.
+
+### Projects
+
+The **Portfolio overview** shows which projects need attention. Invoice Lab
+has the most issues awaiting review, while Customer Portal has the oldest.
+You can inspect the latest check, open a report or copy a team brief.
+
+[![Projects portfolio showing eight projects, six that need attention and three recent reports](docs/assets/analytics-projects.png)](docs/assets/analytics-projects.png)
+
+### Issues
+
+**Review analytics** shows how long decisions take and where analysts changed
+the suggested severity. Of the 70 decisions shown here, 6 were duplicates.
+Excluding them gives a confirmation rate of 68.8% (44 of 64).
+
+[![Issues review analytics with daily arrivals and decisions, severity changes and the age of the open backlog](docs/assets/analytics-issues.png)](docs/assets/analytics-issues.png)
+
+### Evals
+
+The **Leaderboard** compares Workflow or Audit variants on the same cases.
+Here, `doc-review@4` passed three more cases than its baseline and cost 17.4%
+less per pass. Open the paired results to see which cases improved or regressed.
+[Learn how to set up an experiment](docs/guides/evals.md).
+
+[![Evals leaderboard comparing six variants by pass rate and cost, with gains and regressions for the selected variant](docs/assets/analytics-evals.png)](docs/assets/analytics-evals.png)
+
+## How it works
+
+A **Project** stores revisions of source files, API specifications and other
+materials. A **Workflow** defines the stages, inputs, outputs and
+transitions for one check or supporting analysis. A **Run** executes one
+version of a Workflow. You can run Workflows independently to review source
+code, trace data flows, analyze HTTP traffic captured in Caido, generate
+OpenAPI or LikeC4 documents, or
+[compare and merge document revisions](docs/guides/project-workflows.md#merge-independent-document-edits).
+Extend the [catalog](configs/README.md) with versioned Workflows, agent
+templates, policies and Skills.
+
+An [**Audit**](docs/guides/audits.md), shown as a **Check** in the UI,
+coordinates Runs within a Project against a shared baseline and scope.
+Its versioned **AuditProfile** selects the Workflows and assessment rules.
+For example, an API review can pin a source snapshot and an OpenAPI document,
+track coverage by operation, and collect evidence for each possible issue.
+Reviewers can inspect the evidence and see unresolved gaps in the
+[Audit report](docs/spec/audits/review-and-reports.md#reports).
+
+[![An Audit coordinates Runs against shared inputs and scope, then collects evidence for review and reporting](docs/assets/audit-workflows.png)](docs/assets/audit-workflows.png)
+
+## Architecture
+
+The Go Server schedules each Stage. A Stage either runs a Server operation or
+uses a Planner to coordinate Workers. Python Runtime Agents host Workers and
+the model loops for the Streamline and Router [Planner strategies](docs/spec/execution/planners.md#strategies).
+Each Agent advertises one to four allocation slots and communicates with
+the Server over mutual TLS.
+
+The [single-host setup](docs/deployment.md) uses PostgreSQL for metadata and,
+by default, artifact payloads. A filesystem backend can store the payloads
+instead. Model calls use an external OpenAI-compatible gateway. Node serves the
+optional React UI, and the browser calls the Server API directly.
+
+[![Server, PostgreSQL, Runtime Agents, model gateway and browser UI with their communication paths](docs/assets/architecture-overview.png)](docs/assets/architecture-overview.png)
+
+Open the [LikeC4 model](docs/spec/artitecture.likec4) with
+`likec4 start docs/spec`. Start at **System Context** or use the
+[guide to the nine sections](docs/spec/overview.md#architecture-views)
+to trace a Run from [input selection](docs/spec/execution/runs.md#run-creation-transaction-and-snapshot)
+through [Stage completion and recovery](docs/spec/overview.md#stage-completion).
+`make verify-architecture` validates the model.
 
 ## Documentation
 
-[Guides and references](docs/README.md) · [Specification](docs/spec/README.md) ·
-[Configuration catalog](configs/README.md)
+[User guides](docs/guides/README.md) · [CLI](docs/guides/cli.md) ·
+[Configuration catalog](configs/README.md) · [Specification](docs/spec/README.md) ·
+[Testing](docs/testing/README.md) · [All documentation](docs/README.md)
 
 ## Repository map
 
@@ -67,7 +125,4 @@ source, start with [development setup](docs/development.md).
 | [`deploy/`](deploy/) | Deployment examples |
 | [`docs/`](docs/README.md) | Guides, specifications and research |
 | [`tests/`](tests/) and [`testdata/`](testdata/) | Integration tests, evaluations and fixtures |
-| [`tasks/`](tasks/index.yml) | Implementation status and verification evidence |
-
-The v2 [working specifications](docs/spec/README.md) define accepted contracts;
-individual task files record their implementation and verification status.
+| [`tasks/`](tasks/BACKLOG.md) | Implementation status and verification evidence |

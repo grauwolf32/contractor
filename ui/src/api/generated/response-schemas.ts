@@ -96,6 +96,8 @@ export type PublicSchemaName =
   | "EvalRatio"
   | "EvalQuality"
   | "EvalSummary"
+  | "EvalSpend"
+  | "EvalExperimentCost"
   | "EvalExperiment"
   | "EvalCapabilities"
   | "EvalMemberView"
@@ -130,6 +132,11 @@ export type PublicSchemaName =
   | "EvalReadiness"
   | "EvalVersionedId"
   | "EvalMediaRange"
+  | "EvalEfficiencyArm"
+  | "EvalEfficiencyTotals"
+  | "EvalEfficiencySide"
+  | "EvalEfficiencyItem"
+  | "EvalEfficiency"
   | "EvalErrorDetails"
   | "GitKeyState"
   | "GitAnalysis"
@@ -435,6 +442,43 @@ export type PublicSchemaName =
   | "RunRepeatInput"
   | "RunRepeatDraft"
   | "RunRepeatDraftResponse"
+  | "RunTimingTotals"
+  | "RunTimingDays"
+  | "RunTimingDay"
+  | "RunTimingDetail"
+  | "RunTimingRow"
+  | "ReviewDays"
+  | "ReviewPairs"
+  | "ReviewAges"
+  | "ReviewBacklog"
+  | "EfficiencyLeaders"
+  | "ReviewWindow"
+  | "ReviewDay"
+  | "ReviewPair"
+  | "ReviewBucket"
+  | "ReviewIssue"
+  | "ReviewAnalytics"
+  | "EfficiencyWindow"
+  | "EfficiencyRow"
+  | "CheckEfficiency"
+  | "RunPerformance"
+  | "RunSpendTotals"
+  | "RunSpendDays"
+  | "RunSpendDay"
+  | "RunSpendDetail"
+  | "RunSpendUsage"
+  | "RunSpendRow"
+  | "RunSpend"
+  | "RunFailureKey"
+  | "RunFailureSpend"
+  | "RunFailureDay"
+  | "RunFailureCause"
+  | "RunFailureProject"
+  | "FailedRun"
+  | "RunFailureDays"
+  | "RunFailureCauses"
+  | "RunFailureProjects"
+  | "RunFailures"
   | "RunSummary"
   | "RunPage"
   | "RunQueueProject"
@@ -479,6 +523,8 @@ export type PublicSchemaName =
   | "WorkflowTransitions"
   | "WorkflowStageContract"
   | "ServerOperationConfig"
+  | "WorkflowDraftValidation"
+  | "WorkflowDraftIssue"
   | "PublishWorkflowRequest"
   | "WorkflowResource"
   | "WorkflowPage"
@@ -560,11 +606,22 @@ export type PublicSchemaName =
   | "FindingActorIdentity"
   | "ProjectFinding"
   | "FindingClaim"
+  | "EvaluationDimension"
+  | "EvaluationFilter"
+  | "FindingEvaluation"
   | "ProjectFindingSummary"
   | "ProjectFindingPage"
   | "DecisionRationale"
   | "EditProjectFindingRequest"
   | "EditProjectFindingResult"
+  | "DuplicateFindingSelection"
+  | "FindingDuplicateReviewRequest"
+  | "FindingDuplicateReviewInput"
+  | "FindingDuplicateReviewPair"
+  | "FindingDuplicateReviewGroup"
+  | "FindingDuplicateReviewResult"
+  | "ConfirmFindingDuplicatesRequest"
+  | "ConfirmFindingDuplicatesResult"
   | "ProjectFindingSourcePreview"
   | "ProjectFindingSourcePage"
   | "ProjectFindingSourceHistoryPage"
@@ -911,6 +968,34 @@ export const RESPONSE_SCHEMAS = {
     "500": "Error",
     "503": "Error",
   },
+  "GET /v1/eval-experiments/{id}/efficiency": {
+    "200": "EvalEfficiency",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "404": "Error",
+    "405": "Error",
+    "409": "Error",
+    "412": "Error",
+    "422": "Error",
+    "428": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/eval-experiments/{id}/llm-cost": {
+    "200": "EvalExperimentCost",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "404": "Error",
+    "405": "Error",
+    "409": "Error",
+    "412": "Error",
+    "422": "Error",
+    "428": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
   "GET /v1/eval-experiments/{id}/report": {
     "200": "EvalReport",
     "400": "Error",
@@ -1058,6 +1143,14 @@ export const RESPONSE_SCHEMAS = {
     "400": "Error",
     "401": "Error",
     "403": "Error",
+    "500": "Error",
+  },
+  "POST /v1/workflows/validate": {
+    "200": "WorkflowDraftValidation",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "413": "Error",
     "500": "Error",
   },
   "GET /v1/workflows": {
@@ -1579,6 +1672,46 @@ export const RESPONSE_SCHEMAS = {
     "500": "Error",
     "503": "Error",
   },
+  "GET /v1/review-analytics": {
+    "200": "ReviewAnalytics",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/check-efficiency": {
+    "200": "CheckEfficiency",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/run-performance": {
+    "200": "RunPerformance",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/run-spend": {
+    "200": "RunSpend",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/run-failures": {
+    "200": "RunFailures",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
   "GET /v1/runs": {
     "200": "RunPage",
     "400": "Error",
@@ -1841,6 +1974,7 @@ export const RESPONSE_SCHEMAS = {
     "409": "Error",
     "413": "Error",
     "500": "Error",
+    "503": "Error",
   },
   "GET /v1/configurations/{kind}/{name}/versions/{version}": {
     "200": "ConfigurationResource",
@@ -2149,6 +2283,32 @@ export const RESPONSE_SCHEMAS = {
     "500": "Error",
     "503": "Error",
   },
+  "POST /v1/projects/{projectId}/findings/duplicate-review": {
+    "200": "FindingDuplicateReviewResult",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "404": "Error",
+    "409": "Error",
+    "412": "Error",
+    "413": "Error",
+    "422": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "POST /v1/projects/{projectId}/findings/duplicates": {
+    "200": "ConfirmFindingDuplicatesResult",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "404": "Error",
+    "409": "Error",
+    "412": "Error",
+    "413": "Error",
+    "422": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
   "GET /v1/projects/{projectId}/findings": {
     "200": "ProjectFindingPage",
     "400": "Error",
@@ -2230,6 +2390,11 @@ export const PUBLIC_PAGED_OPERATIONS: readonly string[] = [
   "GET /v1/audits/{auditId}/tasks/{taskId}/attempts",
   "GET /v1/audits/{auditId}/findings",
   "GET /v1/queue",
+  "GET /v1/review-analytics",
+  "GET /v1/check-efficiency",
+  "GET /v1/run-performance",
+  "GET /v1/run-spend",
+  "GET /v1/run-failures",
   "GET /v1/runs",
   "GET /v1/runs/{runId}/artifacts",
   "GET /v1/runs/{runId}/finding-proposals",
@@ -2315,6 +2480,10 @@ export const REQUEST_HEADER_SCHEMAS = {
   "POST /v1/auth/logout": {
     Origin: "OriginHeader",
     "X-CSRF-Token": "CSRFTokenHeader",
+  },
+  "POST /v1/workflows/validate": {
+    Origin: "OptionalOriginHeader",
+    "X-CSRF-Token": "OptionalCSRFTokenHeader",
   },
   "POST /v1/workflows": {
     "Idempotency-Key": "IdempotencyKeyHeader",
@@ -2509,6 +2678,15 @@ export const REQUEST_HEADER_SCHEMAS = {
     Origin: "OriginHeader",
     "Sec-WebSocket-Protocol":
       "connectEventsWebSocketSecWebSocketProtocolHeader",
+  },
+  "POST /v1/projects/{projectId}/findings/duplicate-review": {
+    Origin: "OptionalOriginHeader",
+    "X-CSRF-Token": "OptionalCSRFTokenHeader",
+  },
+  "POST /v1/projects/{projectId}/findings/duplicates": {
+    Origin: "OptionalOriginHeader",
+    "X-CSRF-Token": "OptionalCSRFTokenHeader",
+    "Idempotency-Key": "IdempotencyKeyHeader",
   },
   "PATCH /v1/projects/{projectId}/findings/{findingId}": {
     "Idempotency-Key": "IdempotencyKeyHeader",

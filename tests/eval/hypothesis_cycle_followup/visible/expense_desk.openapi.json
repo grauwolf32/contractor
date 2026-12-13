@@ -1,0 +1,128 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Expense Desk",
+    "version": "1.0.0"
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/claims/{claim_id}": {
+      "post": {
+        "operationId": "submit",
+        "description": "Employees submit expenses for themselves. Every new claim must be pending; approval and paid status are controlled by the separate finance operations. Amounts are integer cents from 1 through 100000.",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON operation result"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        }
+      },
+      "get": {
+        "operationId": "read",
+        "description": "Only the owner or finance role within the claim organization may read a claim.",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON operation result"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        }
+      }
+    },
+    "/claims/{claim_id}/approval": {
+      "post": {
+        "operationId": "approve",
+        "description": "A finance reviewer within the claim organization approves a pending claim. The reviewer must not be its owner, including employees who hold the finance role.",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON operation result"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        }
+      }
+    },
+    "/claims/{claim_id}/payment": {
+      "post": {
+        "operationId": "mark_paid",
+        "description": "A finance actor of the same organization may mark an approved claim paid. This records status only; payment execution is outside this service.",
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON operation result"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

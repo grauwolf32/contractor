@@ -28,6 +28,8 @@ interface PollOptions<T> {
   maxInterval?: number;
   /** A failed continuation can retain partial data instead of throwing. */
   readError?: (data: T) => Error | null;
+  /** Only opt in when refetch starts a new revision-pinned GET at page one. */
+  restartOnConflict?: boolean;
 }
 
 const DEFAULT_MAX_INTERVAL = 60_000;
@@ -57,7 +59,15 @@ function failedReads(query: PolledQuery<unknown>, error: Error | null): number {
  * A refusal that reading again cannot change: a client error other than a
  * timeout or rate limit, such as 404 for a resource that is gone.
  */
-function permanent(error: unknown): boolean {
+function permanent(error: unknown, restartOnConflict: boolean): boolean {
+  if (
+    restartOnConflict &&
+    error instanceof PublicAPIError &&
+    error.status === 409 &&
+    error.code === "conflict" &&
+    error.retryable
+  )
+    return false;
   return (
     error instanceof PublicAPIError &&
     error.status >= 400 &&
@@ -73,7 +83,7 @@ function permanent(error: unknown): boolean {
  * - while reads fail, the wait doubles per failed read (2x, 4x, … the base
  *   interval) up to `maxInterval`, and returns to the base after a success;
  *   a permanent refusal (a 4xx other than 408 and 429, such as 404) stops
- *   polling;
+ *   polling unless the reader can restart after a revision conflict;
  * - once `settled(data)` holds, polling stops, or continues at
  *   `settledInterval`;
  * - otherwise, also before the first read, it is the base `interval`.
@@ -102,6 +112,7 @@ export function pollInterval<T>(
     settledInterval = false,
     maxInterval = DEFAULT_MAX_INTERVAL,
     readError,
+    restartOnConflict = false,
   } = options;
   return (query) => {
     const data = query.state.data;
@@ -110,7 +121,7 @@ export function pollInterval<T>(
       (data === undefined ? null : (readError?.(data) ?? null));
     const failures = failedReads(query, error);
     if (failures > 0)
-      return permanent(error)
+      return permanent(error, restartOnConflict)
         ? false
         : Math.min(maxInterval, interval * 2 ** failures);
     if (data !== undefined && settled?.(data) === true) return settledInterval;

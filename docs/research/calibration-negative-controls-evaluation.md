@@ -2,7 +2,7 @@
 
 Measured on the existing demo on 2026-11-29; report completed 2026-11-30.
 Task: [V525-002](../../tasks/done/v525-002-calibration-negative-control-evals.yml) (historical calibration ID V512-001).
-[HTML report](/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-calibration-controls-2026-11-29/index.html).
+[Evidence and report inventory](evidence/calibration-negative-controls/README.md).
 
 All 96 fresh formal Runs finished and released with admission maximum/peak 8,
 debug enabled and the configured GLM5.3Flash model unchanged. There were 92

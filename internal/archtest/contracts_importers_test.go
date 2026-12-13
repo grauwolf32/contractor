@@ -31,11 +31,14 @@ const contractsKernel = "internal/contracts"
 // is added for such a symbol; a package that needs only a domain rule
 // imports the rule's owner instead.
 var contractsImporters = map[string][]string{
+	"internal/configtest":                         {"ValidIdempotencyKey", "ErrIdempotencyConflict", "ErrValidation"},
 	"internal/contracts/memorycontract":           {"ValidName", "Invalidf"},
 	"internal/memory":                             {"ArtifactRef"},
 	"internal/operations/memorysnapshot":          {"ArtifactRef", "APIVersion"},
 	"internal/operations/publishfindings":         {"ArtifactRef", "APIVersion", "TerminationError"},
 	"internal/operations/openapiwork":             {"ArtifactRef", "APIVersion"},
+	"internal/operations/transform":               {"ArtifactRef", "APIVersion"},
+	"internal/artifactops":                        {"ExactArtifact", "ValidName"},
 	"internal/operations/artifactcopy":            {"ArtifactRef", "APIVersion"},
 	"internal/configload/configloadtest":          {"ResolvedAgentTemplate"},
 	"internal/operations":                         {"ArtifactRef", "ValidResourceID"},
@@ -58,6 +61,7 @@ var contractsImporters = map[string][]string{
 	"internal/auditstandards":                     {"ArtifactRef", "ValidConfigVersion"},
 	"internal/auditstore":                         {"ExactArtifact", "ValidResourceID"},
 	"internal/auditstore/internal/pgstore":        {"ArtifactReadResult", "ValidResourceID"},
+	"internal/auditstrategy":                      {"MaterialDescriptor", "ValidResourceID"},
 	"internal/auth":                               {"ValidName"},
 	"internal/cli":                                {"ValidateArtifactName"},
 	"internal/config":                             {"ResolvedAgentTemplate", "ResolvedModelPolicy", "ToolsetSelection"},
@@ -81,6 +85,7 @@ var contractsImporters = map[string][]string{
 	"internal/evalstore":                          {"ArtifactRef", "ValidResourceID"},
 	"internal/findinganalysis":                    {"ArtifactRef"},
 	"internal/findingexport":                      {"ValidResourceID"},
+	"internal/observations":                       {"ArtifactRef", "ExactArtifact"},
 	"internal/findingintake":                      {"ArtifactRef", "ToolsetSelection"},
 	"internal/gitimport":                          {"MaxGitImportURLBytes"},
 	"internal/httpapi/privateartifacts":           {"ValidateArtifactListCursor"},
@@ -97,6 +102,7 @@ var contractsImporters = map[string][]string{
 	"internal/projectsitemap":                     {"ArtifactRef", "ExactArtifact"},
 	"internal/projectstore":                       {"ValidResourceID"},
 	"internal/runservice":                         {"AgentSkillNamespace", "ArtifactRef"},
+	"internal/runstore/runstoretest":              {"ModelPolicyRef"},
 	"internal/runstore":                           {"ArtifactRef", "ValidRuntimeAgentID", "WorkerCompletionContract"},
 	"internal/runtimewire":                        {"DecodePrivate", "DecodePrivateStrict", "Validatable"},
 	"internal/runtimeconfig":                      {"ResolvedModelPolicy", "ValidIdentifier"},

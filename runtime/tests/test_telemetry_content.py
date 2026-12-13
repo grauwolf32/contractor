@@ -147,12 +147,19 @@ def test_terminal_summarizer_captures_actual_adk_request_and_response(limited: b
         if limited:
             response.finish_reason = types.FinishReason.MAX_TOKENS
             response.error_code = "MAX_TOKENS"
+        summary_policy = policy().model_copy(
+            update={
+                "context_window_tokens": 131072,
+                "max_model_calls": 1,
+                "max_tool_calls": None,
+            }
+        )
         summarizer = TerminalSummarizer(
             model=scripted_model(
                 [response],
                 auto_result_finalizer=False,
             ),
-            policy=policy(),
+            policy=summary_policy,
             include_reasoning=False,
             instrumentation=adapter.handles.instrumentation,
         )

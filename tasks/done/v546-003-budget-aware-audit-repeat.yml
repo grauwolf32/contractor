@@ -1,0 +1,56 @@
+schema_version: '1.0'
+id: V546-003
+title: Repeat all eight narrow Audit pilot members with trusted budget context on the same model
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: completed
+implementation_commit: 707864e624bff0e4356903df6213b1916eec6e5b
+depends_on: [V546-001, V546-002]
+languages: [python, markdown, json]
+goal: Compare the existing control4 and candidate5 under the same budget-aware implementation without infrastructure censoring or replacement of original outcomes.
+context:
+  authority: User decision 2026-12-11 requests the complete pilot repeated on the same model after infrastructure and budget work. During R2 the user requires local Qwen concurrency1 and clarifies that a successful current series must not be restarted solely at1. Preserve all original R2 members and report the mid-series admission change.
+  proposal: docs/proposals/0064-narrow-audit-cycle-pilot.md
+  specification:
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/audits/hypotheses.md
+  boundary: Both arms receive the common infrastructure/contract repair; profile instructions remain4 versus5. This repeat does not identify an isolated effect of budget awareness against old binaries. Original Eval maxInFlight4 stays frozen; global model admission changed12 to1 at user steering, so R2 has mixed actual concurrency and is not a clean concurrency experiment.
+scope:
+  in:
+    - Deploy tested common code to the existing demo at an idle boundary, preserving data, model selection and immutable catalog identities.
+    - New frozen R2 identities, same two source+OpenAPI fixtures, two repeats/arm, concurrency4 and original Task/hypothesis/attempt/time limits.
+    - Debug delivery smoke and infrastructure qualification before formal dispatch.
+    - Preserve user-directed12-to1 model admission change and rejected cancellation; no successful-series replacement solely for concurrency. Leave future model admission at1.
+    - Collect all eight original members, exact outputs, source-based judgments, cost coverage, failures and traces; update report and Eval map.
+  out:
+    - New stand, model changes, tuned selective retries, live active testing, statistical superiority or default promotion.
+acceptance_criteria:
+  - id: A1
+    text: New protocol proves unchanged configured model, exact fixtures/profiles and common code before dispatch; smoke has received debug traces.
+  - id: A2
+    text: All eight selected members are terminal and released or explicitly retained as unsubmitted behind a recorded external blocker; all failures/cost coverage stay in denominators.
+  - id: A3
+    text: Source report and Eval map preserve R1 and distinguish measured R2 results, agent judgments, native unscored verdicts and unresolved limitations.
+tests:
+  - command: go test ./tests/eval/narrow_audit_pilot
+    covers: [A1]
+  - command: Existing demo source-only smoke and all eight original R2 members with unchanged model, frozen maxInFlight4 and user-directed model admission12-to1
+    covers: [A1, A2]
+  - command: python3 tests/eval/narrow_audit_pilot/verify_repeat.py .local/audit-budget-repeat-20261211
+    covers: [A1, A2, A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A3]
+
+verification:
+  report: docs/research/narrow-audit-budget-repeat-20261211.md
+  evidence: docs/research/narrow-audit-budget-repeat-20261211/verification.json
+  outcome: All8 original members completed/released;85/85 child Runs succeeded, full tokens/traces, same configured/effective model. All34 generators read trusted budget before submit, all saved packages fit counts; no intake gaps. Agent exact-claim correctness20/25 to24/26; known target coverage8/8 each; whole tokens6909411 to6914580. Native human unscored/inconclusive, no promotion. Admission12-to1 retained, no replacement series.
+  checks:
+    - Catalog parity Go package passed; native source-only smoke4/4 and formal85/85 Runs succeeded.
+    - verify_repeat.py passed for51 exact check judgments,41 publication records and74 private export digests.
+    - Eval map build/check passed; browser21/21 passed,0 skipped across390/760/1440px and light/dark/black.
+  limitations: Four familiar pairs and one agent reviewer; combined prompts and common code/transport repair; mixed actual admission. Eight recovered submit errors lack payloads for cause classification. No compaction calls, upstream weights/build/tool-docstrings unattested. Synthetic Gateway USD only.

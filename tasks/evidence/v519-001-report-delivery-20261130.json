@@ -61,7 +61,7 @@
     "exitCode": 0,
     "logSHA256": "sha256:edc43ccde2fbcf8f9388ead9f5943a4b1fa56da2c6a68828c33fcb49c18aed12"
   },
-  "retainedPrivateRoot": "/Users/ruslan/src/contractor/.local/eval-planner-worker-rerun-20261130",
+  "retainedPrivateRoot": "./.local/eval-planner-worker-rerun-20261130",
   "successorTask": "V519-002",
   "originPush": false,
   "localMainMerged": false

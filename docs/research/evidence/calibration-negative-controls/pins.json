@@ -1,6 +1,6 @@
 {
-  "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4",
-  "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4/runtime",
+  "serverRelease": "./.local/demo/releases/i1-m1-r2-676a42db2bc4",
+  "runtimeRelease": "./.local/demo/releases/i1-m1-r2-676a42db2bc4/runtime",
   "resources": [
     {
       "path": "/v1/configurations/agent-templates/eval_i1_graph/versions/2",

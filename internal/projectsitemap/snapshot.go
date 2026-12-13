@@ -14,7 +14,10 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
-const SnapshotMediaType = "application/vnd.contractor.project-sitemap-context+json"
+const (
+	SnapshotMediaType = "application/vnd.contractor.project-sitemap-context+json"
+	snapshotSchema    = "project-sitemap-context@1"
+)
 
 // SnapshotSelection selects only from the exact view the caller reviewed.
 type SnapshotSelection struct {
@@ -116,7 +119,7 @@ func (s *Service) SnapshotAllocation(ctx context.Context, access AllocationAcces
 			// Attachment rebinding may change evidence order.
 			canonicalize(&selected)
 			encoded, err := json.Marshal(snapshotDocument{
-				Schema: "project-sitemap-context@1", Source: ref,
+				Schema: snapshotSchema, Source: ref,
 				Inputs: inputs, Selection: selection, Document: selected,
 			})
 			if err != nil || len(encoded) > MaxDocumentBytes {

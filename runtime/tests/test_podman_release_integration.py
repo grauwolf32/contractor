@@ -30,15 +30,12 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.mark.parametrize("termination", ["finalize", "abort", "lease"])
 def test_real_input_required_reuse_and_concurrent_release(tmp_path, monkeypatch, termination):
-    import httpx
-    from a2a.client import ClientConfig, ClientFactory
     from a2a.server.tasks import TaskUpdater
     from a2a.types import AgentCard, Task, TaskState, TaskStatus
-    from a2a.utils.constants import TransportProtocol
     from fakes.model import scripted_model, text_result
     from fakes.podman_workflow import ArtifactPeer, sample_spec
     from google.protobuf.json_format import ParseDict
-    from test_a2a_server import data_request, send
+    from test_a2a_server import data_request, native_client, send
     from test_podman_allocation import finalization, release
     from test_projectfs_storage import local_settings
 
@@ -47,7 +44,6 @@ def test_real_input_required_reuse_and_concurrent_release(tmp_path, monkeypatch,
     from contractor_runtime.capabilities import discover_capabilities
     from contractor_runtime.contracts import API_VERSION, AbortAllocationRequest, TerminationError
     from contractor_runtime.factories import built_in_factories
-    from contractor_runtime.server import create_app
     from contractor_runtime.state import ProcessState, RuntimeState
 
     execute = ContractorAgentExecutor.execute
@@ -107,42 +103,30 @@ def test_real_input_required_reuse_and_concurrent_release(tmp_path, monkeypatch,
                     ExecutionRequest("printf retained > retained"), deadline=deadline()
                 )
             ).exit_code == 0
-            application = create_app(state, allocation_service=service, require_verified_peer=False)
-            async with httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=application), base_url="https://runtime.example"
-            ) as http_client:
-                client = ClientFactory(
-                    ClientConfig(
-                        streaming=False,
-                        httpx_client=http_client,
-                        supported_protocol_bindings=[TransportProtocol.JSONRPC],
+            card = ParseDict(prepared.worker_handle.agent_card, AgentCard())
+            async with native_client(service, card) as client:
+                responses = [
+                    response
+                    async for response in client.send_message(
+                        data_request(spec.allocation_id, message_id="ask")
                     )
-                ).create(ParseDict(prepared.worker_handle.agent_card, AgentCard()))
-                try:
-                    responses = [
-                        response
-                        async for response in client.send_message(
-                            data_request(spec.allocation_id, message_id="ask")
-                        )
-                    ]
-                    task = responses[-1].task
-                    assert task.status.state == TaskState.TASK_STATE_INPUT_REQUIRED
-                    assert next(iter(lifecycle._entries.values())).identity == identity
-                    resumed = data_request(spec.allocation_id, message_id="resume")
-                    resumed.message.task_id = task.id
-                    resumed.message.context_id = task.context_id
-                    assert (await send(client, resumed))["result"]["result"] == "first"
-                    assert (
-                        await send(client, data_request(spec.allocation_id, message_id="next"))
-                    )["result"]["result"] == "second"
-                    assert await service.prepare(spec) == prepared
-                    assert next(iter(lifecycle._entries.values())).identity == identity
-                    result = await context.execution.executor.execute(
-                        ExecutionRequest("cat retained"), deadline=deadline()
-                    )
-                    assert result.exit_code == 0 and result.stdout == "retained"
-                finally:
-                    await client.close()
+                ]
+                task = responses[-1].task
+                assert task.status.state == TaskState.TASK_STATE_INPUT_REQUIRED
+                assert next(iter(lifecycle._entries.values())).identity == identity
+                resumed = data_request(spec.allocation_id, message_id="resume")
+                resumed.message.task_id = task.id
+                resumed.message.context_id = task.context_id
+                assert (await send(client, resumed))["result"]["result"] == "first"
+                assert (await send(client, data_request(spec.allocation_id, message_id="next")))[
+                    "result"
+                ]["result"] == "second"
+                assert await service.prepare(spec) == prepared
+                assert next(iter(lifecycle._entries.values())).identity == identity
+                result = await context.execution.executor.execute(
+                    ExecutionRequest("cat retained"), deadline=deadline()
+                )
+                assert result.exit_code == 0 and result.stdout == "retained"
             if termination == "finalize":
                 await service.finalize(finalization(spec))
             elif termination == "abort":

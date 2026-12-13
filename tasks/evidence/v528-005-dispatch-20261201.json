@@ -1,0 +1,106 @@
+{
+  "task": "V528-005",
+  "experimentId": "experiment-b2305cf692c5ebb79df16aec1ec2696c",
+  "projectId": "project_6217e763c11fb0937294047fe5218ef5",
+  "planSha256": "sha256:e9a2fea2e76c34fecd73c8bbd290f42ac96188cef2b18a85841bd257dc11e5b1",
+  "stateAtDispatch": "running",
+  "startedAt": "2026-12-01T10:12:19.196363Z",
+  "deadlineAt": "2026-12-01T15:12:19.196363Z",
+  "expectedMembers": 8,
+  "maxInFlight": 4,
+  "memberIdentities": [
+    {
+      "memberId": "38c56d7ae3153439be1848cb8b9ac3c22a53d38082d45ceb64e74f1e7e17e37d",
+      "suiteId": "hypothesis-cycle-followup-v1",
+      "caseId": "case-vault-source-only",
+      "sample": 1,
+      "variantId": "repeat-a",
+      "caseSha256": "sha256:605b2a68bc7c13b6ded839b8ce72fa2ad88e61e4c48227c48ea4e61b7deb37b8",
+      "bindingSha256": "sha256:1013ae004ac5a07bf9ebe2df4b03b35519aee491d7d9597800f703dea0c05dad",
+      "eligibility": "eligible",
+      "reason": null
+    },
+    {
+      "memberId": "2ce93ae1a9b7c612977fd7fb4a433336094813ba40c153621b4855b124ed56fc",
+      "suiteId": "hypothesis-cycle-followup-v1",
+      "caseId": "case-vault-source-only",
+      "sample": 1,
+      "variantId": "repeat-b",
+      "caseSha256": "sha256:605b2a68bc7c13b6ded839b8ce72fa2ad88e61e4c48227c48ea4e61b7deb37b8",
+      "bindingSha256": "sha256:37e8756dfbb25f933d045d6706a722c4f0846d12b5f63d6a76697bd65886763c",
+      "eligibility": "eligible",
+      "reason": null
+    },
+    {
+      "memberId": "7f4f5f8c011db8202b6d9742cd301bb3b4dae4ace1c88099161a02f7801d67d0",
+      "suiteId": "hypothesis-cycle-followup-v1",
+      "caseId": "case-vault-with-materials",
+      "sample": 1,
+      "variantId": "repeat-a",
+      "caseSha256": "sha256:568b0d305462789a2c87e23dc2e81d053a69212479dc2aba76372968f10d20cc",
+      "bindingSha256": "sha256:1013ae004ac5a07bf9ebe2df4b03b35519aee491d7d9597800f703dea0c05dad",
+      "eligibility": "eligible",
+      "reason": null
+    },
+    {
+      "memberId": "ddc9ad04f12f72dd6820315e54114663b39f6587e6413f62e2815a5d4424f049",
+      "suiteId": "hypothesis-cycle-followup-v1",
+      "caseId": "case-vault-with-materials",
+      "sample": 1,
+      "variantId": "repeat-b",
+      "caseSha256": "sha256:568b0d305462789a2c87e23dc2e81d053a69212479dc2aba76372968f10d20cc",
+      "bindingSha256": "sha256:37e8756dfbb25f933d045d6706a722c4f0846d12b5f63d6a76697bd65886763c",
+      "eligibility": "eligible",
+      "reason": null
+    },
+    {
+      "memberId": "24e61967c33958194cec09ba89d7dad0c397ef5d90664eca8218b5d40f640eab",
+      "suiteId": "hypothesis-cycle-followup-v1",
+      "caseId": "expense-desk-source-only",
+      "sample": 1,
+      "variantId": "repeat-a",
+      "caseSha256": "sha256:435c3f37bc7665bf1546d3a4e24b14448e50c67745f4838b7511fc4f6d1bebf2",
+      "bindingSha256": "sha256:1013ae004ac5a07bf9ebe2df4b03b35519aee491d7d9597800f703dea0c05dad",
+      "eligibility": "eligible",
+      "reason": null
+    },
+    {
+      "memberId": "7f97718e2b7e900c155afe2738475e7d336467f8f8a3dca16706d800d4a49018",
+      "suiteId": "hypothesis-cycle-followup-v1",
+      "caseId": "expense-desk-source-only",
+      "sample": 1,
+      "variantId": "repeat-b",
+      "caseSha256": "sha256:435c3f37bc7665bf1546d3a4e24b14448e50c67745f4838b7511fc4f6d1bebf2",
+      "bindingSha256": "sha256:37e8756dfbb25f933d045d6706a722c4f0846d12b5f63d6a76697bd65886763c",
+      "eligibility": "eligible",
+      "reason": null
+    },
+    {
+      "memberId": "709f74f64eaee276be87ce59c3569335aaca71fb4cf01fc54018b23bb6de91c0",
+      "suiteId": "hypothesis-cycle-followup-v1",
+      "caseId": "expense-desk-with-materials",
+      "sample": 1,
+      "variantId": "repeat-a",
+      "caseSha256": "sha256:9a75ea90919c2666050cfeb258f5474e173020a92619bb78a1deea2a2df71b53",
+      "bindingSha256": "sha256:1013ae004ac5a07bf9ebe2df4b03b35519aee491d7d9597800f703dea0c05dad",
+      "eligibility": "eligible",
+      "reason": null
+    },
+    {
+      "memberId": "a80db4a4e67dda4fc24506729198d20c40bc82a396547b9a85ffa2546c505c81",
+      "suiteId": "hypothesis-cycle-followup-v1",
+      "caseId": "expense-desk-with-materials",
+      "sample": 1,
+      "variantId": "repeat-b",
+      "caseSha256": "sha256:9a75ea90919c2666050cfeb258f5474e173020a92619bb78a1deea2a2df71b53",
+      "bindingSha256": "sha256:37e8756dfbb25f933d045d6706a722c4f0846d12b5f63d6a76697bd65886763c",
+      "eligibility": "eligible",
+      "reason": null
+    }
+  ],
+  "profile": "hypothesis-source-cycle@3",
+  "debugPreflight": "tasks/evidence/v528-005-debug-proof-20261201.json",
+  "qualityProtocol": "Frozen native private rubric and reference digests remain as recorded in native setup. Later README clarification compares Worker spans with native Worker records; it changes no live input, scorer or quality criterion.",
+  "nativeHumanReview": "unscored until an authenticated human judgment; separate agent review does not modify it",
+  "mergedIntoMain": false
+}

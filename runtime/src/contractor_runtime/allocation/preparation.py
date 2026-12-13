@@ -153,8 +153,11 @@ class AllocationPreparation:
             )
             self.project_workspace = await hydrate_workspace(
                 provider=self._factories.workspace_provider,
+                podman=sandbox.ref in PODMAN_PROFILES,
                 spec=spec.workspace,
                 artifact_reader=artifact_reader,
+                run_id=spec.run_id,
+                namespace=spec.namespace,
                 allocation_id=spec.allocation_id,
                 timeout_seconds=remaining,
             )
@@ -355,6 +358,11 @@ class AllocationPreparation:
                     else {}
                 ),
                 **(
+                    {"prepared_document": spec.prepared_document}
+                    if spec.prepared_document is not None and ref == spec.prepared_document.toolset
+                    else {}
+                ),
+                **(
                     {"completion_contract": spec.completion_contract}
                     if ref == "audit-results@2"
                     else {}
@@ -437,6 +445,8 @@ class AllocationPreparation:
                     status_code=422,
                 ) from None
         if access == "read":
+            if factory.ref == "filesystem@1":
+                return workspace.filesystem_view()
             return workspace.reader_view()
         if access == "write":
             return workspace.writer_view()

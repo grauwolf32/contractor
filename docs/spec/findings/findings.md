@@ -1396,15 +1396,16 @@ inferred links or web previews.
 
 The configuration catalog provides these opt-in configurations:
 
-**FND-R147.** `openapi-operation-trace@1` binds
-`audit-openapi-operation-trace@1` and `audit_openapi_operation_tracer@1`. It
+**FND-R147.** `openapi-operation-trace@3` binds
+`audit-openapi-operation-trace@3` and `audit_openapi_operation_tracer@3`. It
 retains the structural graph and source tools, adds text evidence writing and
 `finding`, and uses human-required finding confirmation. Its canonical results
 carry the client keys of successful proposals; `operation-resolution`
 coverage keeps its existing meaning.
 
-**FND-R148.** `findings-review@1` uses `findings_analyst@1`, accepts only
-the required `findings` collection input and publishes a Markdown `report`.
+**FND-R148.** `findings-review@7` uses `findings_analyst@6`, requires a
+`findings` collection and publishes a Markdown `report`. Supporting `material`
+and `materials` are optional.
 It selects `list_findings`, `read_artifact` and text report writing. Its
 generic analysis requires no hypothesis, annotation, OpenAPI input or Audit
 origin.
@@ -1931,6 +1932,27 @@ current-state filters and Project-visibility checks. A page can contain no match
 hasMore is true; clients follow nextCursor until hasMore is false. No reader supplies a
 default missing revision or scans arbitrary foreign owners.
 
+The ordinary owner list (default or `scope=project`) returns one canonical
+Finding per identity with at least one ordinary source in an active regular
+Project outside managed execution Projects. The `eval` scope returns one
+observation per evaluation receipt, newest first by observation time then
+receipt ID, with the same current canonical summary. A mixed Finding appears
+in both scopes. Exact nonempty filters `evalId`, `variant`, `caseId`, `sample`
+and the registered-membership filter `managedOnly` apply only in the `eval`
+scope. An experiment ID restricts the indexed window before pagination.
+Cursors bind owner, scope and filters. Both lists enforce current
+Project authorization and lifecycle.
+
+On source admission the Server freezes registered membership or exact
+portable labels ([EVM-R15](../evals/managed-evals.md)) with the source.
+The authenticated Project owner bounds the observation index. Deleting a
+Run or Audit preserves attribution until source cleanup. An unregistered
+source without evaluation metadata at admission is ordinary. The one-time
+recovery from surviving metadata was retired with the pre-production
+migration chain ([PER-R30](../platform/persistence.md)).
+Neither observation visibility nor filtering changes canonical identity,
+revisions, assessment or cross-Project isolation.
+
 **FND-R218.** A frozen report captures one Project revision throughout resumable
 page assembly and checks it when publishing accepted links. A concurrent edit
 restarts the build rather than mixing states from different Project revisions.
@@ -2059,7 +2081,7 @@ hypothesis context document with matching system ID/revision, bounded by LIM-ACT
 The reader exposes its exact local descriptor as `hypothesis_snapshot`. Context is
 not proof evidence and survives through the collection's ordinary ownership.
 
-**FND-R229.** The ordinary `project-findings-review@1` Workflow selects the live
+**FND-R229.** The ordinary `project-findings-review@5` Workflow selects the live
 reader, canonical detail read, explicit selection and exact collection reader.
 It exposes its frozen `selected-findings` collection as the ordinary optional
 `selection` output for later exact input handoff/publication, writes an
@@ -2149,7 +2171,9 @@ regardless of producer facade. Needs review means an unassessed or explicitly
 reopened/proposed record whose presentation severity is not informational; unknown
 severity remains eligible. Project/Audit/owner lists, UI and workspace counts apply
 this same predicate. The API query is `verdict=needs_review` and workspace count is
-`needsReviewFindings`; neither is a persisted state or analyst verdict.
+`needsReviewFindings`; neither is a persisted state or analyst verdict. Where supported, severity
+and verdict filters intersect, including `needs_review`. A bounded page
+advances past examined candidates even if no record matches.
 
 
 **FND-R236.** For a new submission whose producer `severity_suggestion` is
@@ -2235,6 +2259,9 @@ one ordinary model-backed Worker and no Planner model; omitting it adds no hook.
 A report completing with zero selected observations is valid. An unusable blank
 model reply alone does not establish completion. Existing Worker budgets,
 cancellation, response recovery and result assembly remain authoritative.
+Opted-in document response recovery (WRK-R198, TPL-R119) keeps this logical
+invocation and its remaining quota across SDK Runner continuations; it neither
+replays accepted calls nor resets the eight-call ceiling.
 
 **FND-R240.** Finding/fact artifact selectors within `sources`, and
 read_finding_selection `collection_ref`, contain only namespace/name. Runtime resolves exact refs from
@@ -2247,8 +2274,44 @@ invocation exit clears them. No new retention or access grant is created.
 
 
 **FND-R241.** `finding` and `fact` use common typed sources (TLS-R43) with their
-existing independent Project intake, receipts and retention. The former
-model-facing `evidence_refs` and top-level `request_id` arguments are removed;
+existing independent Project intake, receipts and retention. Runtime resolves
+local operation selections (TLS-R44) before this intake. A selected call adds its exact Run record to the optional
+private submission header `operationRefs` under TLS-R48. This list, when present,
+is nonempty and contains unique exact record names in first selection order.
+It is bounded by the number of primary materials and LIM-TLS-10. It participates
+in request size and replay identity. The Server checks the allocating Worker
+namespace, exact metadata, size, media type and allocation/invocation-bound name.
+Server operations cannot submit Worker records. The Server forks each Run
+record once into frozen Project materials, reusing that exact version across
+receipts. One ordinary `contractor.finding.source-history.v1` record with kind
+`operations`, `receiptId`, `runId` and `operations` (exact Project materials)
+is retained atomically with the proposal. Invalid provenance aborts the write.
+The records describe the observation. They consume no primary evidence slots
+and do not alter FND-R236. Project ownership survives Run deletion and ends
+with Project purge. Reconsider grouping only if the product treats a repeated
+observation of identical content as a different fact.
+
+An observation is an exact Run material. The Server retains it through the
+same ArtifactStore fork for check evidence (AWC-R133), facts and Findings,
+including later Project retention of a selected source. Its stable name uses
+the existing Audit identity function with prefix `source`, the Run ID, original
+namespace, name and revision. A selected input alias resolves to its exact
+original within the Run. Each owner reuses one frozen binding per observation.
+A Project check and an independently published claim in that Project can
+therefore refer to the same exact Project revision. An Audit and a Project
+hold separate protected bindings to the same immutable version. Retention in
+one scope grants no visibility in the other. Each owner can purge its binding
+independently. A check alone never creates a Project Finding.
+
+Each publication still records the exact submitted selection, independent
+interpretation and receipt. Different original revisions with identical
+content retain distinct provenance. FND-R236 and FND-R237 group informational
+claims by content through ordinary Project Finding admission. Using that
+content key for retention would lose the distinction between historical and
+current material. Reject a duplicate original within a selection, including
+an alias supplied together with its original, before committing any receipt.
+
+The former model-facing `evidence_refs` and top-level `request_id` arguments are removed;
 internal normalized exact refs and HTTP/Caido intake envelopes remain exact.
 Multiple local HTTP exchanges may be selected per Finding/fact. Runtime resolves all
 selected HTTP IDs before submission and preserves each original capture invocation
@@ -2268,7 +2331,7 @@ statement. Its exact underlying sources can be selected for another claim with
 an explicit interpretation and preserved observation context. A summary or note
 is evidence that its author recorded a claim; it is not automatically primary
 observation of the asserted system property. No recursive source crawler or
-universal observation registry is introduced.
+durable observation registry is introduced.
 
 ### Facts collected during investigation
 
@@ -2476,3 +2539,117 @@ is unchanged. Original discovery is a historical claim, not a synthetic common
 checking conclusion. Its proposal/provenance and a new accepted source result
 form the explicit comparison, retained by ordinary Project bindings after Run
 purge. Reopen this narrowly supported family only for a concrete additional caller.
+
+## Analyst review of possible duplicates
+
+**FND-R256.** An owner may request duplicate review for an explicit selection of
+2–64 distinct Project Finding identities and expected revisions under LIM-FND-64.
+The read uses the existing Project correlation fence and immutable first-source
+report projections. A foreign or missing identity returns 404, a changed revision
+returns 409, and an oversized result uses `finding_correlation_item_too_large`.
+Already marked duplicates are excluded from review selection. The result states
+its selected count and Project revision. It describes only the explicit selection.
+
+**FND-R257.** Review derives advisory candidate groups from reported subjects,
+exact HTTP origin/path with query values omitted, source files, source standard
+references and shared title terms. It leaves unknown subjects unknown. Case-fold
+Unicode letter/number tokens in titles and description excerpts, omit tokens
+shorter than three bytes and the fixed common-word list, strip a trailing plural
+`s` from words longer than four bytes, and compare token sets. The ordinary
+title rule requires at least two shared terms and Dice similarity of at least
+0.45 when a coordinate or subject agrees. Text-only candidates additionally
+require four shared terms. Methods, source snapshots and issue context may
+differ and remain visible through exact source details.
+
+Before title matching, compare the complete sets of reported CWE identities. When
+both sets are nonempty they must agree, after normalizing CWE-530, CWE-538 and
+CWE-552 into one file-exposure family. Other standards and CWE versions do not
+change this advisory comparison. A compound classification does not match a
+subset; sharing one broad CWE is insufficient. An empty CWE set retains the title
+rule. Omitted oversized standard references cannot qualify a candidate.
+
+Two claims classified solely in the file-exposure family instead require exactly
+one GET/HEAD HTTP(S) location each, with equal scheme, case-folded host, escaped
+path and query (fragment excluded, credentials forbidden). This narrower resource
+rule replaces title similarity for that family; identical titles cannot merge
+different exposed resources. It is independent of filename and Project. Exact
+reported CWE identities remain available in the returned references; family and
+resource agreement are explanations, not confirmation of the underlying issue.
+
+When two titles share at least two terms but fall below the ordinary Dice
+threshold, reciprocal support in the existing description excerpts can qualify
+a pair under all of these conditions.
+
+- Both claims report the same single CWE outside the file-exposure family.
+  If both subjects are known, they agree.
+- Each claim has one location. HTTP locations have the same explicit method,
+  scheme, case-insensitive host including port and escaped path, ignoring query
+  and fragment. Source locations have the same case-sensitive file and exact
+  inclusive span. A line equals the corresponding one-line range. File alone
+  or partial overlap is insufficient.
+- Exclude terms from that location (method and origin/path or file and line
+  endpoints) when checking support. At least one shared title term remains.
+  For each title, the opposite description contains at least one additional
+  term absent from the opposite title. The opposite title and description
+  together cover at least half the remaining distinct terms of that title.
+  Reasons identify the classification, location, shared title terms and
+  reciprocal support without quoting description text or HTTP query values.
+
+In lexical Finding ID order, place each observation in the first group with
+a direct ordinary title or file-resource match to every member, or create a
+new group. Retain groups of two or more in creation order. Reconsider singletons
+in lexical order with the additional reciprocal rule enabled, again requiring
+a direct match to every member. Try retained groups before forming new ones.
+Evaluate each unordered pair at most once under LIM-FND-64. Return only groups
+with at least two members, with members and groups ordered by lexical Finding ID
+and explanations from each group's first member to the others. Original claims,
+exact evidence, analyst assessment and qualified automatic identities retain
+their existing owners.
+
+**FND-R258.** An explicit analyst duplicate-group command selects one retained
+same-Project target and 1–63 distinct members, each at an expected revision, plus
+rationale and one idempotency key, scoped to the owner, Project and group operation.
+The target is request content: changing it under the same key is an idempotency
+conflict. It uses the existing Project correlation fence,
+keyed mutation receipt, ordinary assessment operation and frozen analyst history
+in one transaction. Target revision and non-duplicate status are checked before
+member edits. Any stale member or invalid duplicate path rolls back every edit.
+Replay returns the recorded compact target/member revisions before current-state
+checks. Existing 400/404/409/412 and retryable `storage_transaction_conflict` 503
+classes apply. Ordinary single-Finding assessment can revise each duplicate link.
+
+**FND-R259.** Check and Project findings expose duplicate review for loaded rows,
+explicitly showing selected and loaded counts. Analysts can change the bounded
+selection, inspect each claim and evidence, choose the original Finding, exclude
+members and provide rationale before one group command. Failed ambiguous commands
+retain their exact body and key for retry; the submitted group fields remain
+frozen so the displayed decision agrees with that retry. An open review remains
+closable after confirmation leaves fewer than two eligible findings. A revision
+conflict requires refreshing and reviewing the group again. Rendering a candidate
+never changes a Finding.
+
+Boundary decision (user direction, 2026-12-09; implementation proposal): retain
+strict automatic equality and introduce analyst-approved advisory groups over
+existing report projections. The selected-input design provides bounded work for
+arbitrarily large Projects and historical null-subject findings. A simpler per-card
+candidate list would repeat review effort across duplicates. Whole-Project semantic
+comparison needs a separate measured execution design. Reopen candidate policy when
+labelled HTTP/code examples show missed duplicates or unrelated suggestions.
+
+Candidate-policy decision (2026-12-09, user request and implementation
+proposal): reported CWE sets guard incompatible issue kinds; the narrowly supported
+file-exposure family handles differently worded observations of one resource.
+Lowering the global lexical threshold would admit unrelated issues. This policy
+may miss duplicates classified under other different CWEs, or incomplete/mixed
+claims. The findings domain owns this bound and policy; shared labelled fixtures
+and a real-store regression detect drift. Reopen family normalization only with
+additional labelled examples; no claim of general semantic precision or recall.
+
+Candidate-policy decision (2026-12-12, implementation proposal following a
+user request to improve deduplication). Longer titles can dilute overlap even
+when each description corroborates the other title. Applying a lower threshold
+to all pairs would give incidental words more weight. The findings domain
+therefore uses reciprocal support only for precise, classified locations and
+preserves the first pass before considering these weaker matches. Truncated
+excerpts may miss support, and boilerplate may still suggest unrelated claims.
+Analysts control confirmation. Revisit the rule with labelled counterexamples.

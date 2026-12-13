@@ -9,7 +9,8 @@ import (
 
 // A keyed mutation is a request its caller may repeat under an idempotency
 // key: an owner's Audit or Project mutation, a managed Eval mutation or a
-// Runtime management operation. Each records one receipt in mutation_receipts in the
+// Runtime management operation or configuration publication intent. Each records
+// one receipt in mutation_receipts in the
 // transaction of its effect, through KeyedMutation (PER-R24): the key's
 // advisory lock first, then the replay of a stored receipt, then the effect
 // and the claim of the key with the new receipt.
@@ -52,6 +53,12 @@ func RuntimeManagementReceiptKey(keyDigest string) ReceiptKey {
 	return ReceiptKey{scope: []string{"runtime-management"}, key: keyDigest}
 }
 
+// ConfigurationReceiptKey binds all managed configuration kinds in one global
+// key space. The immutable receipt reserves publication intent before YAML I/O.
+func ConfigurationReceiptKey(key string) ReceiptKey {
+	return ReceiptKey{scope: []string{"configuration"}, key: key}
+}
+
 // ProjectReceiptKey binds a resource operation to its owner and Project. Its
 // receipt survives resource changes and leaves only in Project purge.
 func ProjectReceiptKey(ownerID, projectID, resourceID, operation, idempotencyKey string) ReceiptKey {
@@ -70,7 +77,7 @@ func DeleteProjectReceiptsBatch(ctx context.Context, tx pgx.Tx, projectID string
 	}
 	budget := CleanupBudget{RowLimit: CleanupBatchRows, ByteLimit: 64 << 20}
 	gone, err := DeleteWithinBudget(ctx, tx, &budget, BoundedDelete{Table: "mutation_receipts",
-		Filter: `project_id=$5 AND key_scope[1]='project'`, RowBytes: receiptRowBytes, RowCost: 1, Args: []any{projectID}})
+		Filter: `project_id=$5 AND key_scope[1]='project'`, RowBytes: receiptRowBytes, Args: []any{projectID}})
 	if err != nil {
 		return false, WrapError("purge Project mutation receipts", err)
 	}
@@ -233,7 +240,7 @@ func DeleteEvalReceiptsWithinBudget(
 ) (bool, error) {
 	gone, err := DeleteWithinBudget(ctx, db, budget, BoundedDelete{
 		Table: "mutation_receipts", Filter: `owner_id = $5 AND project_id = $6 AND key_scope[1] = 'eval'`,
-		RowBytes: receiptRowBytes, RowCost: 1, Args: []any{ownerID, projectID},
+		RowBytes: receiptRowBytes, Args: []any{ownerID, projectID},
 	})
 	if err != nil {
 		return false, WrapError("purge Eval mutation receipts", err)

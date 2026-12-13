@@ -49,6 +49,7 @@ or legacy data to protect.
 | Shipped Workflows, templates, policies, Skills | `configs/` (see `configs/README.md`) |
 | Architecture model | `docs/spec/artitecture.likec4` (`make verify-architecture`) |
 | Database schema picture | `docs/spec/database-erd.html` (`make docs-erd`) |
+| Conducted Evals, relationships and lessons | `docs/research/evals-map/index.html` (update procedure in `docs/research/evals-map/README.md`) |
 | UI language and layout | `docs/design/ui/README.md`, `ui/src/ui/README.md` |
 
 `docs/design/`, `docs/research/` and `docs/plans/` are non-normative. A
@@ -94,6 +95,14 @@ These are settled decisions. Do not reopen them without the user.
   or instruction path. `config lock` adds identities but refuses to rewrite
   existing digests; release validation requires the lock. Run snapshots and
   Eval pins remain exact.
+- **ZIP is an artifact storage and transfer format.** When an agent needs
+  files from an artifact, declare the pinned input in the Workflow workspace.
+  Runtime validates and extracts it during allocation preparation, before the
+  first model call. Agents use the prepared files. Never ask a model to open,
+  unpack, switch or repack ZIPs, or give it a tool for that purpose. Mount
+  multiple inputs at distinct paths. Runtime owns packaging on output and
+  workspace cleanup on allocation release. See WSP-R1 and WSP-R161–WSP-R166
+  in `docs/spec/tools/workspace.md`.
 - **No `assert` in production Python.** Use `if not cond: raise RuntimeError(...)`
   (Ruff `S101` enforces it outside `runtime/tests/`). In Go, never call
   `os.Exit` below `main`; honour context cancellation.
@@ -108,8 +117,45 @@ These are settled decisions. Do not reopen them without the user.
   Toolsets share code only through `toolsets.common`. Fix an upward import by
   inverting the dependency or moving the shared type down; a new package must
   be classified; delete a known violation once it is fixed.
+- **New iterative source-only Audits use the adopted narrow cycle.** User
+  decision 2026-12-11 after completed R2: select
+  `hypothesis-source-cycle@5` (checker Workflow10, generator Workflow4) for new
+  passive source hypothesis cycles. The profile is already published; use its
+  exact selection, without rewriting immutable identities or existing Audit/Eval
+  pins. This does not change standard-backed/HTTP profiles or authorize active
+  operations. Keep configured models and the local Qwen concurrency1 decision.
+  Evidence and limits: `docs/research/narrow-audit-budget-repeat-20261211.md`.
 - **Model choice in live runs is not yours to change.** Keep the project's
   configured model; if a live run is slow, raise the timeout instead.
+- **Local Qwen on the home GPU uses serial model admission.** User decision
+  2026-12-11: keep the existing demo's `maxConcurrentRuns` at `1` for the local
+  LM Studio Qwen route, including the `qwen4-orcarouter` catalog alias. Keep
+  the configured model. Plan new ordinary local-Qwen
+  Eval series at one in-flight member unless concurrency itself is explicitly
+  being tested. If an already running series succeeds, do not repeat it solely
+  to rerun at1; preserve its original outcomes and record any mid-series
+  admission change. Reopen this setting after an explicit GPU-capacity decision
+  or concurrency qualification.
+- **HTB audits use the cloud VPN Runtime.** User decision 2026-12-03:
+  create Hack The Box Audits and ordinary HTB Runs with
+  `labels: {cloud: "cloudru1/htb"}`. This selects the placement label
+  `cloud/cloudru1/htb`, currently advertised by cloudru1 with the sealed HTB
+  OpenVPN profile through kzvpn2. Use the existing placement mechanism:
+  `runtimeLabels` select RuntimeConfig and do not select a machine. Audit
+  baseline labels pass unchanged to every child Run (AUD-R229–AUD-R231 in
+  `docs/spec/audits/audits.md`). Keep this constraint when capacity is
+  unavailable; advertise the HTB label only on a Runtime whose VPN path has
+  been provisioned and verified. Before dispatch, provision the selected
+  machine's origins, CIDRs and aliases in the sealed operator VPN config; the
+  placement label does not grant network authority.
+- **Use the `$contractor-evals` Codex skill for every Contractor Eval.**
+  User decision 2026-12-13. Read and follow
+  `.agents/skills/contractor-evals/SKILL.md` before setting up, running,
+  resuming or repeating an Eval. Look for an existing series before creating
+  resources. For iterations of the same Workflow or AuditProfile on the same
+  projects, reuse the workspace, dataset revision and comparison settings.
+  Check Leaderboard compatibility before launch and verify the results there
+  after completion.
 - **Live evals and research use the demo stand.** User decision 2026-11-28:
   run them on the existing demo deployment; do not start separate Server,
   Runtime, PostgreSQL or catalog copies for an eval/research campaign. Create
@@ -120,6 +166,19 @@ These are settled decisions. Do not reopen them without the user.
   admission/capacity limits and freeze the chosen concurrency before dispatch.
   This does not change the disposable-database rule for deterministic tests
   or recoverable-backup verification.
+- **Maintain the Eval research map.** User decision 2026-12-02: after a new
+  Eval, repeat, interruption or analysis that changes a recorded outcome,
+  relationship, lesson or next question, update the source report/evidence and
+  `docs/research/evals-map/data.json` in the same change. Preserve historical
+  identities, denominators, failures, native verdicts, cost coverage and limits;
+  distinguish observed results from synthesis and unrun proposals. Add new
+  nodes to `historyOrder`, link their sources and predecessors, and update the
+  affected `overview` and snapshot date. Follow
+  `docs/research/evals-map/README.md`, run
+  `python3 docs/research/evals-map/build.py` and its `--check`, and commit the
+  generated `index.html` and `manifest.json`; never edit those outputs by hand.
+  Keep evidence links repository-relative. Check interactions and links after
+  updates, and 390/760/1440 px plus light/dark/black themes after layout changes.
 - **Do not touch the user's work.** The primary checkout often holds the
   user's uncommitted files. Never `git add -A`, `git stash`, `git reset --hard`
   or `git clean` there. Stage only the paths you changed.
@@ -531,9 +590,9 @@ Notes:
 - Migrations live in `internal/persistence/migrations/NNNNNN_name.sql`,
   numbered sequentially. A migration that moves or folds data has a
   `*_migration_test.go` in `internal/persistence/postgres`.
-  `000001_baseline.sql` is the whole schema as of 2026-11-23 (V480-001);
-  other stale ledgers fail drift; PER-R30 records the explicitly authorized
-  pre-production demo reset.
+  `000001_baseline.sql` folds the schema through 2026-12-13. Retired
+  ledgers fail drift even at version 1 (PER-R30). See the offline transfer
+  procedure in `docs/deployment.md` before updating an existing installation.
 - A table needs a named reader; a transaction-scoped lookup uses the
   transaction, never a second pool connection (nested acquisition deadlocked
   under `MaxConns=1`, V60-003, V60-015).

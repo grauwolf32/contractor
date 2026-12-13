@@ -116,6 +116,49 @@ function navigationFolder(route: string): string {
   const end = route.indexOf("/", 1);
   return end < 0 ? "/" : route.slice(0, end + 1);
 }
+// A concrete declaration can live apart from its member after grouping.
+// Match only saved fields. Never infer a route from a template.
+function selectionKey(group: Group) {
+  return JSON.stringify([
+    group.origin,
+    group.method,
+    group.structural.map(({ name, values }) => [name, values]),
+  ]);
+}
+function concreteRecords(groups: Group[]) {
+  const records = new Map<
+    string,
+    Map<string, { member: Member; route: string }>
+  >();
+  for (const group of groups) {
+    if (!group.members.length) continue;
+    const key = selectionKey(group);
+    let paths = records.get(key);
+    if (!paths) {
+      paths = new Map();
+      records.set(key, paths);
+    }
+    for (const member of group.members)
+      paths.set(member.path, { member, route: group.route });
+  }
+  return records;
+}
+
+function routeLabel(group: Group): string {
+  if (!group.structural.length) return group.route;
+  const query = new URLSearchParams();
+  const absent: string[] = [];
+  for (const { name, values } of group.structural) {
+    if (!values.length) absent.push(name);
+    for (const value of values) query.append(name, value);
+  }
+  return (
+    group.route +
+    (query.size ? "?" + query.toString() : "") +
+    (absent.length ? " · absent " + absent.join(", ") : "")
+  );
+}
+
 function statusTone(status: number): string {
   return status >= 500
     ? "danger"
@@ -151,6 +194,7 @@ export default function SitemapPreview({
     const suppressed = new Set(
       document.markers.flatMap((marker) => marker.members),
     );
+    const records = concreteRecords(document.groups);
     const rows = [...document.groups]
       .sort(
         (a, b) =>
@@ -158,32 +202,50 @@ export default function SitemapPreview({
           a.route.localeCompare(b.route) ||
           a.method.localeCompare(b.method),
       )
-      .map((group) => ({
-        group,
-        recorded: group.members.some((member) => member.summaries.length > 0),
-        suppressed: group.members.some((member) => suppressed.has(member.id)),
-        text: [
-          group.origin,
-          group.route,
-          group.method,
-          ...group.members.flatMap((member) => [
-            member.path,
-            ...member.summaries.flatMap((summary) => [
-              summary.provenance.kind,
-              ...summary.parameters,
+      .map((saved) => {
+        const linked =
+          !saved.members.length &&
+          saved.declarations.some(
+            (row) => !row.rule && row.provenance.kind === "manual",
+          )
+            ? records.get(selectionKey(saved))?.get(saved.route)
+            : undefined;
+        const group = linked ? { ...saved, members: [linked.member] } : saved;
+        return {
+          group,
+          linkedRoute: linked?.route,
+          recorded: group.members.some((member) => member.summaries.length > 0),
+          suppressed: group.members.some((member) => suppressed.has(member.id)),
+          text: [
+            group.origin,
+            routeLabel(group),
+            ...group.structural.flatMap(({ name, values }) => [
+              name,
+              ...values,
             ]),
-          ]),
-          ...group.declarations.flatMap((row) => row.parameters),
-        ]
-          .join(" ")
-          .toLowerCase(),
-      }));
+            group.method,
+            ...group.members.flatMap((member) => [
+              member.path,
+              ...member.summaries.flatMap((summary) => [
+                summary.provenance.kind,
+                ...summary.parameters,
+              ]),
+            ]),
+            ...group.declarations.flatMap((row) => row.parameters),
+          ]
+            .join(" ")
+            .toLowerCase(),
+        };
+      });
     return {
       rows,
       suppressed,
       hosts: new Set(rows.map((row) => row.group.origin)),
       methods: [...new Set(rows.map((row) => row.group.method))].sort(),
-      members: rows.reduce((count, row) => count + row.group.members.length, 0),
+      members: document.groups.reduce(
+        (count, group) => count + group.members.length,
+        0,
+      ),
     };
   }, [document]);
   const filtered = useMemo(
@@ -332,7 +394,7 @@ export default function SitemapPreview({
                           onClick={() => choose(group)}
                         >
                           <Method value={group.method} />
-                          <code>{group.route}</code>
+                          <code>{routeLabel(group)}</code>
                           <span className="sm-count" title="Concrete paths">
                             {group.members.length}
                           </span>
@@ -384,7 +446,7 @@ export default function SitemapPreview({
                 <div className="sm-row">
                   <h3>
                     <Method value={selected.method} />
-                    <code>{selected.route}</code>
+                    <code>{routeLabel(selected)}</code>
                   </h3>
                   <Pill tone={current?.recorded ? "info" : "neutral"}>
                     {current?.recorded
@@ -401,6 +463,11 @@ export default function SitemapPreview({
                     ? ` · ${formatNumber(selected.omitted)} omitted`
                     : ""}
                 </p>
+                {current?.linkedRoute ? (
+                  <p className="sm-muted">
+                    Concrete path saved under <code>{current.linkedRoute}</code>
+                  </p>
+                ) : null}
               </header>
               <section className="sm-section">
                 <h4>Concrete paths</h4>
@@ -481,7 +548,11 @@ export default function SitemapPreview({
                     layout="rows"
                     items={selected.structural.map((row) => ({
                       term: row.name,
-                      value: row.values.join(", "),
+                      value: row.values.length
+                        ? row.values
+                            .map((value) => JSON.stringify(value))
+                            .join(", ")
+                        : "Not supplied",
                     }))}
                   />
                 </section>

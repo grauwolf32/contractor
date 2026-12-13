@@ -185,3 +185,14 @@ WITH live_claim AS MATERIALIZED (
     RETURNING audit.audit_id, ` + submissionFailedEvents.appended() + `
 )
 SELECT `
+
+// runCreationIntentSQL reads the exact claim-bound execution and remaining
+// counters under the same Audit lock used by Run creation. No history is scanned.
+var runCreationIntentSQL = `
+SELECT audit.state, audit.dispatch_state, audit.deadline_at, audit.owner_id, audit.project_id, audit.baseline_snapshot->'labels', audit.baseline_snapshot->'requiredPlacementLabels', audit.profile_snapshot, audit.baseline_snapshot, (audit.state='active' AND audit.dispatch_state='open' AND (audit.deadline_at IS NULL OR audit.deadline_at>clock_timestamp())), audit.max_items_total, audit.max_rounds, audit.max_items_per_round, audit.max_submitted_runs, audit.task_count, audit.task_iteration, audit.iteration_task_count, audit.reserved_run_count, audit.hypothesis_count, audit.hypothesis_revision_count, audit.hypothesis_bytes, ` + profileRoleSQL("#>", "execution.workflow_role") + `, ` + ExecutionColumns("execution") + `
+  FROM audit_executions AS execution
+  JOIN audits AS audit USING (audit_id)
+  JOIN audit_controller_claims AS claim USING (audit_id)
+ WHERE execution.audit_id = $1 AND execution.execution_id = $4
+   AND ` + auditClaims.LiveCondition("claim", "$2", "$3") + `
+ FOR UPDATE OF claim, audit, execution`

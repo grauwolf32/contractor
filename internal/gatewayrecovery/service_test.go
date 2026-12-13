@@ -166,6 +166,46 @@ func TestMemoryRecoveryReleaseLeaseAndManualRetry(t *testing.T) {
 		t.Fatal("manual retry denied")
 	}
 }
+func TestMemoryRecoveryProbeExpiry(t *testing.T) {
+	for _, action := range []string{"succeeded", "finished"} {
+		for _, offset := range []time.Duration{-time.Nanosecond, 0, time.Second} {
+			t.Run(action+"/"+offset.String(), func(t *testing.T) {
+				f := memoryFixture(t)
+				replacement := f.participant(t, "other", f.route)
+				f.participant(t, "run", f.route)
+				if err := f.s.Bind(t.Context(), "worker", "run", "stage-run", f.route, false); err != nil {
+					t.Fatal(err)
+				}
+				p := &allocationParticipant{f.s, "worker", f.route.Model}
+				update(t, p, "initial", "failed")
+				state := f.s.routes[f.route.Key()]
+				f.now = state.next
+				if !update(t, p, "probe", "acquire").Allowed {
+					t.Fatal("probe denied")
+				}
+				f.now = state.probeUntil.Add(offset)
+				update(t, p, "probe", action)
+				if offset < 0 {
+					if state.blocked {
+						t.Fatal("live probe failed to reopen route")
+					}
+					return
+				}
+				if !state.blocked || state.failures != 1 || state.code != "model_unavailable" || state.waiters != 0 {
+					t.Fatalf("expired response changed route health or kept a wait: %+v", state)
+				}
+				if !update(t, replacement, "new", "acquire").Allowed {
+					t.Fatal("replacement probe denied")
+				}
+				update(t, p, "probe", action)
+				if !state.blocked || state.probeID != "new" || state.waiters != 1 {
+					t.Fatal("redelivered report changed the replacement probe")
+				}
+			})
+		}
+	}
+}
+
 func TestMemoryRecoveryBindingsUseWorkerLeaseAndFenceStage(t *testing.T) {
 	f := memoryFixture(t)
 	p := f.participant(t, "run", f.route)

@@ -382,7 +382,7 @@ def test_read_never_reports_a_later_line_as_partially_returned(tmp_path: Path) -
     asyncio.run(scenario())
 
 
-def test_read_likec4_keeps_its_prefix_only_long_line_interface(tmp_path: Path) -> None:
+def test_read_likec4_continues_long_lines_and_checks_revision(tmp_path: Path) -> None:
     async def scenario() -> None:
         tools = await make_tools(
             tmp_path, MemoryArtifactClient(), WorkerState(), namespace="architecture"
@@ -391,7 +391,23 @@ def test_read_likec4_keeps_its_prefix_only_long_line_interface(tmp_path: Path) -
         schema = _tools([types.Tool(function_declarations=[declaration])])[0]["function"][
             "parameters"
         ]
-        assert set(schema["properties"]) == {"max_lines", "start_line"}
+        assert set(schema["properties"]) == {"max_lines", "start_line", "cursor"}
+        text = "start\r\n" + "界🦊" * 52000 + "\r\nlast"
+        await tools["write_likec4"](text)
+        read = tools["read_likec4"]
+        page = await read(max_lines=1)
+        cursor = page["nextCursor"]
+        joined = page["text"]
+        while page["nextCursor"]:
+            page = await read(cursor=page["nextCursor"])
+            assert page["text"] and len(page["text"].encode()) <= 128 * 1024
+            joined += page["text"]
+        assert joined == text and not page["truncated"]
+        with pytest.raises(ValueError, match="cursor"):
+            await read(start_line=3, cursor=cursor)
+        await tools["append_likec4"]("more")
+        with pytest.raises(ValueError, match="cursor"):
+            await read(cursor=cursor)
 
     asyncio.run(scenario())
 
@@ -633,6 +649,7 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
         "append_likec4",
         "replace_likec4",
         "validate_likec4",
+        "check_likec4_views",
     }
 
 
@@ -945,3 +962,157 @@ class MemoryArtifactClient:
     def _remember(self, ref: ArtifactRef) -> None:
         assert ref.revision is not None
         self._known[(ref.namespace, ref.name, ref.revision)] = ref
+
+
+def test_replace_requires_explicit_count_for_overlapping_matches(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        tools = await make_tools(tmp_path, client, WorkerState(), namespace="architecture")
+        await tools["write_likec4"]("ababa")
+        writes = client.write_count
+        with pytest.raises(ValueError, match="ambiguous"):
+            await tools["replace_likec4"]("aba", "X")
+        assert client.write_count == writes
+        await tools["replace_likec4"]("aba", "X", count=1)
+        assert (await tools["read_likec4"]())["text"] == "Xba"
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        b'{"errors":[{"message":"failure"}],"errors":[]}',
+        b'Update [notice] available\n{"valid":false,"valid":true,"errors":[]}',
+        b'{"errors":[{"message":"failure"}]}\n{"errors":[]}',
+        b'{"errors":[{"message":"failure"}], "unclosed":{"errors":[]}',
+        b'{"errors":[\n{"errors":[]}',
+        b'[\n{"errors":[]}',
+        b'CLI\nnull\n{"errors":[]}',
+        b'{"errors": [],"stats":{"count":NaN}}',
+    ],
+)
+def test_likec4_rejects_ambiguous_validator_reports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, output: bytes
+) -> None:
+    async def scenario() -> None:
+        tools = await make_tools(
+            tmp_path, MemoryArtifactClient(), WorkerState(), namespace="architecture"
+        )
+        await tools["write_likec4"](BASE_DOCUMENT)
+        monkeypatch.setattr(likec4_module.shutil, "which", lambda _name: "/bin/likec4")
+        monkeypatch.setattr(
+            likec4_module,
+            "run_tool_command",
+            AsyncMock(return_value=subprocess.CompletedProcess([], 0, output, b"")),
+        )
+        result = await tools["validate_likec4"]()
+        assert result["valid"] is False
+        assert result["validatorExecutionError"] == "LikeC4 returned invalid JSON"
+
+    asyncio.run(scenario())
+
+
+def test_compiled_views_distinguish_replies_and_trivial_detail() -> None:
+    from contractor_runtime.toolsets.likec4.views import review_views
+
+    request = {"source": "client", "target": "catalog", "label": "read"}
+    response = {**request, "label": "200 result"}
+    detail = {"_type": "element", "nodes": [{}], "edges": []}
+    flow = {"_type": "dynamic", "nodes": [{}, {}], "edges": [request, response]}
+    doc = {"elements": {"client": {}, "catalog": {}}, "views": {"detail": detail, "flow": flow}}
+    report = review_views(doc)
+    assert [g["reason"] for g in report["gaps"]] == [
+        "no_visible_relationship",
+        "reply_repeats_request_direction",
+    ]
+    response.update(source="catalog", target="client")
+    detail.update(nodes=[{}, {}], edges=[request])
+    assert not review_views(doc)["gaps"]
+
+
+def test_checked_architecture_uses_export_and_invalidates_on_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        import contractor_runtime.toolsets.likec4.tools as module
+
+        tools = await make_tools(
+            tmp_path, MemoryArtifactClient(), WorkerState(), namespace="likec4"
+        )
+        await tools["write_likec4"](BASE_DOCUMENT)
+        check = tools["check_likec4_views"]
+        seen = []
+        monkeypatch.setattr(module.shutil, "which", lambda _: "/bin/likec4")
+        monkeypatch.setattr(
+            module,
+            "_likec4_report",
+            lambda *_: dict(
+                valid=True,
+                available=True,
+                executionError=None,
+                issues=[],
+                truncated=False,
+                stats={},
+            ),
+        )
+
+        async def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+            seen.append(command[1])
+            if command[1] == "export":
+                Path(command[command.index("--outfile") + 1]).write_text(
+                    '{"elements":{"a":{},"b":{}},"views":{"context":{"_type":"element","nodes":[{},{}],"edges":[{}]}}}'
+                )
+            return subprocess.CompletedProcess(command, 0, b"{}", b"")
+
+        monkeypatch.setattr(module, "run_tool_command", run)
+        assert (await check())["ready"] and check.document_ready()
+        assert seen == ["validate", "export"]
+        await tools["append_likec4"]("// additional source note\n")
+        assert not check.document_ready()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("seeded", [False, True])
+def test_prepared_likec4_resumes_current_and_restricts_load(tmp_path, seeded):
+    from test_openapi_toolset import MemoryArtifactClient as ExactClient
+
+    from contractor_runtime.contracts.allocation import PreparedDocument
+
+    async def scenario():
+        client = ExactClient()
+        factory = LikeC4ToolsetFactory(lambda *_: client)
+        seed = client.seed("inputs", "diagram", "text/plain", BASE_DOCUMENT.encode())
+        client.seed("inputs", "diagram", "text/plain", b"later")
+        document = PreparedDocument(toolset="likec4@1", **({"seed": seed} if seeded else {}))
+
+        async def open_session():
+            state = WorkerState()
+            tools = await factory.create_selected(
+                selected=["load_likec4", "read_likec4", "append_likec4", "replace_likec4"],
+                allocation_id="allocation-1",
+                run_id="run-1",
+                namespace="builder",
+                runtime_settings=runtime_settings(),
+                workspace=AllocationWorkspace(root=tmp_path.parent, path=tmp_path),
+                resources=state.resources,
+                prepared_document=document,
+            )
+            assert state.resources.prepared_document().name == "architecture"
+            return tools
+
+        tools = await open_session()
+        assert (await tools["read_likec4"]())["text"] == (BASE_DOCUMENT if seeded else "")
+        with pytest.raises(ToolInputError, match="Only reload"):
+            await tools["load_likec4"]("inputs", "diagram")
+        with pytest.raises(ToolInputError, match="Only reload"):
+            await tools["load_likec4"]("builder", "architecture", "another")
+        await tools["append_likec4"]("// saved\n")
+        resumed = await open_session()
+        assert (await resumed["read_likec4"]())["text"].endswith("// saved\n")
+        assert client.write_count == 2
+        await resumed["load_likec4"]("builder", "architecture")
+        assert client.write_count == 2
+
+    asyncio.run(scenario())

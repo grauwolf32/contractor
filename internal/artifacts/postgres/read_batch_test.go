@@ -90,3 +90,59 @@ func TestReadExactBatchPreservesScopeRevisionAndBlobIntegrity(t *testing.T) {
 		})
 	}
 }
+
+func TestExactMetadataPreservesMissingPositionsAndHistoricalRevisions(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedArtifactPool(t, ctx)
+	repo := artifactpgtest.NewStorage().Repository(pool)
+	scope, err := UserScope("metadata-owner")
+	if err != nil {
+		t.Fatal(err)
+	}
+	user, err := NewService(repo).User(scope.ID())
+	if err != nil {
+		t.Fatal(err)
+	}
+	name := ArtifactRef{Namespace: "documents", Name: "source"}
+	first, err := user.Write(ctx, name, Payload{MediaType: "text/plain", Data: []byte("original")}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	latest, err := user.Write(ctx, name, Payload{MediaType: "text/plain", Data: []byte("new")}, first.Ref.Revision)
+	if err != nil {
+		t.Fatal(err)
+	}
+	missing := first.Ref.Clone()
+	missing.Name = "missing"
+	refs := []ArtifactRef{latest.Ref, missing, first.Ref, first.Ref, missing}
+	values, err := user.ExactMetadata(ctx, refs)
+	if err != nil || len(values) != len(refs) {
+		t.Fatalf("metadata count=%d, error=%v", len(values), err)
+	}
+	for i, ref := range refs {
+		if ref.Name == missing.Name {
+			if values[i] != nil {
+				t.Fatalf("missing position %d filled", i)
+			}
+			continue
+		}
+		one, err := user.Metadata(ctx, ref)
+		if err != nil || !reflect.DeepEqual(&one, values[i]) {
+			t.Fatalf("metadata %d differs from single read: %v", i, err)
+		}
+	}
+	if values[2] == values[3] || values[2].Current || !values[0].Current {
+		t.Fatal("duplicate alias or incorrect current flag")
+	}
+	if _, err := user.ExactMetadata(ctx, []ArtifactRef{name}); !errors.Is(err, ErrExactRevisionRequired) {
+		t.Fatalf("alias: %v", err)
+	}
+	if _, err := repo.ExactMetadata(ctx, scope, make([]ArtifactRef, MaxExactReadBatchSize+1)); !errors.Is(err, blob.ErrTooLarge) {
+		t.Fatalf("batch limit: %v", err)
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if got, err := user.ExactMetadata(cancelled, refs); got != nil || !errors.Is(err, context.Canceled) {
+		t.Fatalf("cancelled read: %v, %v", got, err)
+	}
+}

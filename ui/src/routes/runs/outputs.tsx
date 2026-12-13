@@ -121,6 +121,7 @@ function RunOutputPreview({
         </div>
       </div>
       <ContextLink
+        contextState={{ resultPreview: true }}
         returnLabel="Run results"
         className="run-output-detail-link runs-result-link"
         aria-label={`Open ${exactRef} details`}
@@ -142,6 +143,7 @@ function RunOutputPreview({
           >
             {(data) => (
               <ArtifactPreviewPanel
+                result
                 archiveScope={{ kind: "run", id: runId }}
                 key={data.artifact.revision}
                 metadata={data}

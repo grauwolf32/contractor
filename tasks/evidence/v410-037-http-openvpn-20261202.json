@@ -1,0 +1,112 @@
+{
+  "taskId": "V410-037",
+  "date": "2026-12-02",
+  "implementationCommit": "40caa416c41bd0df27867f5c9bff51e311f948bc",
+  "deploymentCommit": "eb293764493453ce44cf40977384fb8743ba8f76",
+  "scope": "HTTP tools and scanners; sandbox deferred by user decision to V534-002",
+  "checks": [
+    {
+      "command": "make test-runtime",
+      "passed": 7227,
+      "skipped": 150,
+      "result": "passed including final report verifiers; skips are not passes"
+    },
+    {
+      "command": "make test-bridge-openvpn-linux",
+      "passed": 14,
+      "installerRegressionPassed": 1,
+      "skipped": 0,
+      "result": "passed on Linux with real OpenVPN, production native HTTP/1.1 + HTTP/2 and real ffuf"
+    },
+    {
+      "command": "make lint",
+      "result": "passed on deployment branch"
+    },
+    {
+      "command": "python3 scripts/check_spec.py",
+      "result": "passed"
+    },
+    {
+      "command": "cd runtime && uv run python ../scripts/check_tasks.py",
+      "result": "passed"
+    }
+  ],
+  "conformance": [
+    "passive prepare and local capability probe without target dial",
+    "one coalesced allocation VPN startup through caller cancellation",
+    "HTTP/1.1 reuse, TLS Host/SNI and verified HTTP/2 multiplexing over actual VPN",
+    "untrusted TLS and protected source rejected before HTTP bytes",
+    "one shared tunnel for HTTP tools and native ffuf",
+    "route/rule loss, lease expiry, helper death and scanner/H2 loss fail closed",
+    "retained exact cleanup ownership and successful repeated teardown",
+    "128-prefix bound and strict private profile/control validation"
+  ],
+  "live": {
+    "projectId": "project_14caeaf33da5287748957a36d4f48d5e",
+    "vpn": {
+      "observations": [
+        {
+          "token": "9340250c3f9a4676cf8651f01ff2c58c",
+          "interface": "cv9340250c3f9a",
+          "address": "10.10.15.74",
+          "table": 19650213,
+          "published": true,
+          "rx_bytes": 616,
+          "tx_bytes": 420,
+          "targetRoute": [
+            {
+              "dst": "10.129.160.229",
+              "from": "10.10.15.74",
+              "dev": "cv9340250c3f9a",
+              "table": "19650213",
+              "flags": [],
+              "uid": 0,
+              "cache": []
+            }
+          ],
+          "controlRoute": [
+            {
+              "dst": "10.77.0.10",
+              "dev": "wg-mesh",
+              "prefsrc": "10.77.0.11",
+              "flags": [],
+              "uid": 0,
+              "cache": []
+            }
+          ]
+        }
+      ],
+      "remainingOwnerships": 1
+    },
+    "packetMetadata": {
+      "interface": "cv3a77299273a2",
+      "packetMetadataCounts": {
+        "ICMP type=3 code=1 source=10.10.14.1 destination=10.10.15.74": 7,
+        "observer interface closed": 1
+      },
+      "remainingOwnerships": 1
+    },
+    "targetHttpReachable": false,
+    "targetFailure": "HTB router 10.10.14.1 returned ICMP destination host unreachable; no app security conclusion",
+    "nucleiRun": "run_22914966479409407a058a70d737e1cc",
+    "baselineRuns": [
+      "run_43d47ade72fd948700e36c04ae57efd7",
+      "run_a55c725294b8d98beec0f4aa6ae4dfbf"
+    ],
+    "scannerOutcome": "failed scan_request_failed",
+    "debugTraceDelivery": {
+      "flushSucceeded": true,
+      "failedOperations": 0,
+      "droppedSpans": 0
+    },
+    "finalCleanup": {
+      "ownershipRecords": 0,
+      "ownedTunInterfaces": 0,
+      "runtimeAvailableSlots": 4,
+      "pendingReleaseAllocations": 0
+    },
+    "modelSettingsChanged": false,
+    "schemaMigrations": [],
+    "modelExploration": "Task-owned unadmitted Runs cancelled; not counted as HTTP verification"
+  }
+}

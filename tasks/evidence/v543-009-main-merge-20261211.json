@@ -1,0 +1,21 @@
+{
+  "schema": "passive-api-identity-main-integration/v1",
+  "task": "V543-009",
+  "date": "2026-12-11",
+  "mergeCommit": "e8e4fdc6d18a3d9e1f8b6b23cee00fec8cc15ee4",
+  "featureHead": "5bf1daebe4b499402de7b80fed4f128cccfd6147",
+  "sameVerifiedTree": true,
+  "checks": {
+    "make test-config": "passed",
+    "go test -count=1 ./tests/eval/graphql_oidc_review ./tests/eval/http_boundary_review ./tests/eval/skill_documents ./tests/e2e": "passed",
+    "taskConsistency": "passed",
+    "dependencyGraph": "current"
+  },
+  "priorProcessAndLint": "Passed before merge; identical source tree, no repeated live-model execution or deployment. Four optional lint DB/storage skips remain explicit in the original evidence.",
+  "logs": {
+    "related-tests.log": "sha256:af803fe991b7f9cc359edbac78d6b8538d2534d5fd35f4218f7840626eb229eb",
+    "graph-check.log": "sha256:bc3e51ed52bb210989be63f904a2d0271f55d6f6f30c2041efc3fcff4e4c560d",
+    "test-config.log": "sha256:06a7043285fa20f29b1922db47437a3ad8b0d679315b48269695d96a82d106f3",
+    "task-check.log": "sha256:813884f60c3626413a7e4c06ab524aca19e6f19bb68558eb94a0719438d04741"
+  }
+}

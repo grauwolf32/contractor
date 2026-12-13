@@ -56,10 +56,10 @@ verification:
     and removed. Optional heavy I/O was not enabled.
   tested_revision: f769541f44426ab9607604f3825cb2e58e2469c1
   logs:
-    - /tmp/v513-008-before.log
-    - /tmp/v513-008-after.log
-    - /tmp/v513-fixes-packages.jsonl
-    - /tmp/v513-fixes-packages-summary.json
-    - /tmp/v513-fixes-lint.log
-    - /tmp/v513-fixes-cleanup.json
+    - ${TMPDIR}/v513-008-before.log
+    - ${TMPDIR}/v513-008-after.log
+    - ${TMPDIR}/v513-fixes-packages.jsonl
+    - ${TMPDIR}/v513-fixes-packages-summary.json
+    - ${TMPDIR}/v513-fixes-lint.log
+    - ${TMPDIR}/v513-fixes-cleanup.json
 implementation_commit: 097a6f8d62f8cf49555044a1a36746f6c56559ee

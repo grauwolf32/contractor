@@ -1,0 +1,81 @@
+schema_version: '1.0'
+id: V529-003
+title: Return safe corrective guidance after rejected graph handles
+milestone: code-analysis-tool-guidance-2026-10
+epic: code-analysis
+kind: defect
+introduced_by: V15-004
+priority: P2
+status: completed
+depends_on: []
+languages:
+- python
+- markdown
+- yaml
+goal: A rejected or stale graph symbol tells the Worker how to obtain a valid handle and continue source
+  analysis.
+context:
+  review: docs/research/short-studies-20261201/README.md
+  authority: User decision 2026-12-01 explicitly approves improvements 2,3,4,5,7 from the six-study review
+    and excludes 1 (ordinary result finalizer) and 6 (OpenAPI validation composition). Keep configured
+    models, existing demo/debug, finite concurrency8, immutable identities and historical scores. No origin
+    push; the separately paused V522 campaign remains paused.
+  boundary: Existing config/Skill owners carry general instructions; existing eval scorer owns report
+    grammar, Runtime code-analysis owns safe argument feedback, existing response-recovery owner retains
+    all budgets/receipt/cleanup semantics. No new backend, semantic security-truth filter, handle registry
+    or active target execution.
+  finding: runtime/src/contractor_runtime/toolsets/code_analysis/tools.py:110 returns only a code; one
+    short-study Run repeated four calls with five handles never returned by a successful tool. The current
+    diagnostic does not suggest argument repair.
+  siblings: CodeAnalysisError projections from shallow validation, Trailmark child/host, relationships,
+    paths and stale snapshots share this owner. Cursor semantics and handle encoding stay unchanged.
+  specification:
+  - docs/spec/tools/code-analysis.md#CAN-R74
+  - docs/spec/tools/code-analysis.md#CAN-R136
+  introduced_by_note: git history is squashed into the v2.1 baseline; earlier find_symbol tool guidance
+    owner V184-001 is the traceable related task, exact initial diagnostic owner is not recoverable from
+    current history.
+scope:
+  in:
+  - Keep existing symbol IDs, authentication, namespaces, snapshots, error codes and retryability unchanged.
+  - At the existing code-analysis error owner, append bounded static hints for not-found/stale symbols;
+    copy exact returned symbolId, re-resolve by name or inspect source using granted tools.
+  - Exercise malformed/forged/stale IDs on real graph relationship/path siblings followed by valid re-resolution;
+    prove no raw arguments or physical paths leak.
+  out:
+  - User-excluded result-finalizer and OpenAPI changes; changed models/defaults, active targets, separate
+    demo copies, rewritten historical selections, origin push.
+acceptance_criteria:
+- id: A1
+  text: A real rejected navigation exposes a stable corrective action and remains nonretryable for unchanged
+    arguments; a new valid find_symbol result can be used successfully.
+- id: A2
+  text: Malformed, forged, cross-snapshot and path/relationship siblings preserve authority and existing
+    failure codes; no new handle state or automatic replay exists.
+- id: A3
+  text: Full affected Runtime code-analysis suites, configured Ruff/lint and appropriate process boundary
+    checks pass.
+tests:
+- command: runtime/.venv/bin/python -m pytest runtime/tests/test_code_analysis_graph.py runtime/tests/test_code_analysis_shallow.py
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: 28def96cb4b02934eb6ac0ea220d8a3d413ea856
+delivery:
+  evidence: tasks/evidence/v529-003-verified-20261201.json
+  result: Bounded graph-handle guidance reaches the next real ADK Worker SDK request; opaque IDs and retry
+    semantics unchanged.
+  tests: All named owning suites passed; full Runtime7131passed/136declaredskips, lint and database-backed
+    cross-language gate pass. No heavy IO enabled. Real-store DB dropped after joined checks.
+  live_quality: Not claimed; V529-006 owns subsequent paired demo evidence.

@@ -6,6 +6,7 @@ import asyncio
 import os
 import time
 import uuid
+import zipfile
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 
@@ -85,6 +86,75 @@ def test_real_exec_uid_shell_cwd_utf8_large_command_and_disk_authority(tmp_path)
     asyncio.run(scenario())
 
 
+def _write_fixture_wheel(root):
+    """A local pure Python distribution with a console script and no dependencies."""
+    meta = "contractor_fixture-1.0.dist-info"
+    with zipfile.ZipFile(root / "contractor_fixture-1.0-py3-none-any.whl", "w") as wheel:
+        wheel.writestr("contractor_fixture.py", "def main(): print('fixture-ready')\n")
+        wheel.writestr(
+            f"{meta}/METADATA", "Metadata-Version: 2.1\nName: contractor-fixture\nVersion: 1.0\n"
+        )
+        wheel.writestr(
+            f"{meta}/WHEEL", "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
+        )
+        wheel.writestr(
+            f"{meta}/entry_points.txt", "[console_scripts]\nfixture-cli = contractor_fixture:main\n"
+        )
+        wheel.writestr(
+            f"{meta}/RECORD",
+            "".join(f"{name},,\n" for name in [*wheel.namelist(), f"{meta}/RECORD"]),
+        )
+
+
+def test_real_offline_user_install_survives_commands_but_not_release(tmp_path):
+    async def scenario():
+        async with allocation(tmp_path / "first") as (handle, session, root):
+            assert not handle.executor.networked
+            _write_fixture_wheel(root)
+            before = await session.snapshot()
+            missing = await handle.executor.execute(
+                ExecutionRequest("python3 -m pip install --user contractor-missing-fixture==0"),
+                deadline=deadline(),
+            )
+            assert missing.exit_code == 1 and missing.error_code is None, missing.observation()
+            install = await handle.executor.execute(
+                ExecutionRequest(
+                    'test "$PIP_NO_INDEX" = 1 && test "$PIP_FIND_LINKS" = /opt/contractor/wheels '
+                    "&& python3 -m pip install --user ./contractor_fixture-1.0-py3-none-any.whl"
+                ),
+                deadline=deadline(),
+            )
+            assert install.exit_code == 0, install.observation()
+            run = await handle.executor.execute(
+                ExecutionRequest(
+                    "command -v fixture-cli && fixture-cli && "
+                    "python3 -c 'import contractor_fixture as f; f.main()'",
+                    "src",
+                ),
+                deadline=deadline(),
+            )
+            assert run.exit_code == 0, run.observation()
+            assert run.stdout.splitlines() == [
+                "/tmp/.local/bin/fixture-cli",
+                "fixture-ready",
+                "fixture-ready",
+            ]
+            assert (await session.snapshot()).digest == before.digest
+
+        async with allocation(tmp_path / "second") as (handle, _, _root):
+            clean = await handle.executor.execute(
+                ExecutionRequest(
+                    "! command -v fixture-cli && python3 -c "
+                    "'import importlib.util as u; "
+                    'assert u.find_spec("contractor_fixture") is None\''
+                ),
+                deadline=deadline(),
+            )
+            assert clean.exit_code == 0, clean.observation()
+
+    asyncio.run(scenario())
+
+
 def test_real_network_profile_http_and_isolated_profile_denial(tmp_path):
     import shlex
 
@@ -119,6 +189,7 @@ def test_real_network_profile_http_and_isolated_profile_denial(tmp_path):
                 folder = tmp_path / profile.split("@")[0]
                 folder.mkdir()
                 async with allocation(folder, sandbox_profile=profile) as (handle, _session, _root):
+                    assert handle.executor.networked == (profile == PODMAN_NETWORK_PROFILE)
                     result = await handle.executor.execute(
                         ExecutionRequest("python3 -c " + shlex.quote(script)), deadline=deadline()
                     )
@@ -284,5 +355,109 @@ def test_real_four_allocations_share_one_owner_and_cleanup_preserves_neighbors(t
             assert await inspector.discover(deadline=time.monotonic() + 10) == ()
         finally:
             await inspector.close(deadline=time.monotonic() + 10)
+
+    asyncio.run(scenario())
+
+
+async def _interactive(handle, action, session_id="", **arguments):
+    return await handle.executor.execute(
+        ExecutionRequest(action=action, session_id=session_id, **arguments), deadline=deadline()
+    )
+
+
+async def _collect(handle, result, *, until=None):
+    """Wait for output or trusted completion under an independent test deadline."""
+    stdout, stderr = result.stdout, result.stderr
+    async with asyncio.timeout(15):
+        while result.session_id and (until is None or until not in stdout):
+            result = await _interactive(handle, "read", result.session_id)
+            stdout += result.stdout
+            stderr += result.stderr
+    return result, stdout, stderr
+
+
+def test_real_python_session_preserves_state_and_returns_workspace_after_eof(tmp_path):
+    async def scenario():
+        async with allocation(tmp_path) as (handle, workspace, _root):
+            opened = await _interactive(handle, "start", command="python3 -u -i", cwd="src")
+            token = opened.session_id
+            assert token and opened.status == "running", opened.observation()
+            busy = await _interactive(handle, "run", command="false")
+            assert busy.error_code == SandboxErrorCode.INVALID_COMMAND
+            stale = await _interactive(handle, "write", "0" * 32, stdin="broken\n")
+            assert stale.error_code == SandboxErrorCode.INVALID_COMMAND
+            ready = await _interactive(handle, "write", token, stdin="n = 6 * 7\nprint('ready')\n")
+            ready, out, _err = await _collect(handle, ready, until="ready")
+            assert ready.session_id == token and out == "ready\n"
+            updated = await _interactive(
+                handle,
+                "write",
+                token,
+                stdin="import sys\nprint('note', file=sys.stderr)\n"
+                "print(n)\n_ = open('answer', 'w').write(str(n))\n",
+            )
+            updated, out, err = await _collect(handle, updated, until="42")
+            assert updated.session_id == token
+            ended = await _interactive(handle, "eof", token)
+            ended, more, tail = await _collect(handle, ended)
+            assert ended.exit_code == 0, ended.observation()
+            assert out + more == "42\n" and "note" in err + tail
+            assert await workspace.read_text("src/answer") == "42"
+            after = await _interactive(handle, "run", command="cat src/answer")
+            assert after.exit_code == 0 and after.stdout == "42"
+            assert (await _interactive(handle, "read", token)).error_code == (
+                SandboxErrorCode.INVALID_COMMAND
+            )
+
+    asyncio.run(scenario())
+
+
+def test_real_interactive_stop_retires_container_and_release_joins_unfinished_session(tmp_path):
+    async def scenario():
+        async with allocation(tmp_path) as (handle, workspace, _root):
+            opened = await _interactive(
+                handle, "start", command="printf ready > marker; cat marker; exec sleep 120"
+            )
+            opened, output, _ = await _collect(handle, opened, until="ready")
+            assert output == "ready" and opened.session_id
+            stopped = await _interactive(handle, "stop", opened.session_id)
+            assert stopped.status == "stopped" and handle.stopped.is_set(), stopped.observation()
+            assert (await _interactive(handle, "run", command="true")).error_code == (
+                SandboxErrorCode.INVALID_COMMAND
+            )
+            assert await workspace.read_text("marker") == "ready"
+        async with allocation(tmp_path / "live") as (other, _, _root):
+            result = await _interactive(other, "start", command="cat")
+            assert result.session_id
+        assert other.removed and other.stopped.is_set()
+
+    asyncio.run(scenario())
+
+
+def test_real_session_deadline_needs_no_poll_and_output_limit_survives_reads(tmp_path):
+    async def scenario():
+        async with allocation(tmp_path) as (handle, workspace, _root):
+            opened = await _interactive(handle, "start", command="cat", timeout_seconds=6)
+            assert opened.session_id and workspace.execution_guard._lock.locked()
+            # No tool calls while the original command deadline expires.
+            await asyncio.wait_for(handle.stopped.wait(), timeout=12)
+            result = await _interactive(handle, "read", opened.session_id)
+            assert result.error_code == SandboxErrorCode.TIMEOUT, result.observation()
+            assert workspace.execution_guard.fenced
+
+        async with allocation(tmp_path / "output", preview_bytes=512, output_max_bytes=1024) as (
+            handle,
+            _,
+            _root,
+        ):
+            opened = await _interactive(handle, "start", command="cat")
+            token = opened.session_id
+            first = await _interactive(handle, "write", token, stdin="a" * 500)
+            first, out, _ = await _collect(handle, first, until="a" * 500)
+            assert first.session_id and len(out) == 500
+            result = await _interactive(handle, "write", token, stdin="b" * 600)
+            result, _, _ = await _collect(handle, result)
+            assert result.error_code == SandboxErrorCode.OUTPUT_LIMIT, result.observation()
+            assert handle.stopped.is_set()
 
     asyncio.run(scenario())

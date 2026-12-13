@@ -11,8 +11,10 @@ import (
 // InputMapping is reconstructed from persisted input bytes and fork lineage.
 // Source describes the accepted source; Local describes the actual Run revision.
 type InputMapping struct {
-	Local  contracts.ExactArtifact
-	Source contracts.MaterialDescriptor
+	// Members holds the verified original sources for a declared flat set.
+	Members []contracts.MaterialDescriptor
+	Local   contracts.ExactArtifact
+	Source  contracts.MaterialDescriptor
 }
 
 // DescribeInputMaterials verifies ordinary copies and declared flat-set views.
@@ -66,15 +68,16 @@ func (s *Service) DescribeInputMaterials(ctx context.Context, runID string, auth
 				return nil, err
 			}
 		}
+		var members []contracts.MaterialDescriptor
 		if !spec.Set {
 			if len(spec.MediaTypes) > 0 && !contracts.AcceptsMediaType(spec.MediaTypes, local.MediaType) || !local.Ref.SameExact(edge.Target) || local.Digest != initial[i].Digest || local.MediaType != initial[i].MediaType || local.SizeBytes != initial[i].SizeBytes {
 				return nil, fmt.Errorf("%w: ordinary input revision changed", blob.ErrIntegrity)
 			}
-		} else if err := s.verifyInputSetView(ctx, runScope, authority, spec, initial[i], local); err != nil {
+		} else if err := s.verifyInputSetView(ctx, runScope, authority, spec, initial[i], local, &members); err != nil {
 			return nil, err
 		}
 		source := contracts.MaterialDescriptor{ScopeKind: string(edge.SourceScope), ScopeID: edge.SourceScopeID, Ref: edge.Source, Digest: initial[i].Digest, MediaType: initial[i].MediaType, SizeBytes: initial[i].SizeBytes}
-		result[spec.Name] = InputMapping{Local: local, Source: source}
+		result[spec.Name] = InputMapping{Local: local, Source: source, Members: members}
 	}
 	return result, nil
 }
@@ -105,7 +108,7 @@ func (s *Service) inputForks(ctx context.Context, scope Scope, namespace string,
 	return result, nil
 }
 
-func (s *Service) verifyInputSetView(ctx context.Context, runScope Scope, authority MaterialAuthority, spec MaterialInput, initial, local contracts.ExactArtifact) error {
+func (s *Service) verifyInputSetView(ctx context.Context, runScope Scope, authority MaterialAuthority, spec MaterialInput, initial, local contracts.ExactArtifact, members *[]contracts.MaterialDescriptor) error {
 	if initial.MediaType != "application/json" || local.MediaType != "application/json" || initial.SizeBytes > contracts.MaxMaterialDescriptorBytes || local.SizeBytes > contracts.MaxMaterialDescriptorBytes {
 		return blob.ErrIntegrity
 	}
@@ -186,5 +189,6 @@ func (s *Service) verifyInputSetView(ctx context.Context, runScope Scope, author
 			return blob.ErrIntegrity
 		}
 	}
+	*members = originals
 	return nil
 }

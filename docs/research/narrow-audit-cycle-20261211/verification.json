@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "nativeMembers": 8,
+  "releasedAudits": 8,
+  "releasedChildRuns": 58,
+  "assignedChecks": 33,
+  "acceptedLinkedChecks": 32,
+  "agentReviewed": 32,
+  "strictCorrect": 31,
+  "traceCompleteRuns": 56,
+  "traceIncompleteRunIds": [
+    "run_dcbc4dc82f31a46222024dfc2c6321df",
+    "run_7b136309ee58b1b97c24a1910cf021dc"
+  ],
+  "modelSelectionsVerified": true,
+  "modelRevisionAttested": false,
+  "primaryConclusion": "inconclusive",
+  "completeTokenMembers": {
+    "control": 3,
+    "candidate": 1
+  },
+  "scope": "Integrity and accounting checks; semantic labels are explicit agent review, not human scores."
+}

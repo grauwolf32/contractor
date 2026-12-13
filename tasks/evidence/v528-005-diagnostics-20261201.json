@@ -1,0 +1,618 @@
+{
+  "nativeEvalCost": {
+    "total": {
+      "amount": "1.4225250694",
+      "coverage": "complete",
+      "basis": "mixed",
+      "executions": 8,
+      "priced": 8,
+      "pending": false
+    },
+    "variants": {
+      "repeat-a": {
+        "amount": "0.5951214833",
+        "coverage": "complete",
+        "basis": "mixed",
+        "executions": 4,
+        "priced": 4,
+        "pending": false
+      },
+      "repeat-b": {
+        "amount": "0.8274035861",
+        "coverage": "complete",
+        "basis": "mixed",
+        "executions": 4,
+        "priced": 4,
+        "pending": false
+      }
+    }
+  },
+  "costMatchesSumOfEightParentAudits": true,
+  "costPhysicalRequestCalls": 822,
+  "nativeRunModelCalls": 803,
+  "costCounterBoundary": "Runtime llm/cost.py CostCollector observes physical Gateway responses before ADK conversion; native model-call metrics use their own boundary. Do not equate these counters.",
+  "submitResultFailures": {
+    "allCaptured": 31,
+    "verdictTypesAndValues": {
+      "bool:True": 24,
+      "bool:False": 7
+    },
+    "byRun": {
+      "run_0da2811c54d95e680013fb9eacf211a4": 10,
+      "run_9dcfd18315c29cce587bb07c92c0da52": 1,
+      "run_5a744aa71c2313156a7663483fb30ae8": 2,
+      "run_9ba82a5e89fa3ff7f902b8330135ba70": 7,
+      "run_37ac2e78475346e369495bf7318b90c3": 1,
+      "run_b9473e152f446f0692ed2a375e597bcf": 9,
+      "run_056577b060b2449b433282e595eee180": 1
+    },
+    "actualModelSchema": {
+      "verdict": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/AuditVerdict"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "$defs": {
+        "AuditVerdict": {
+          "enum": [
+            "supported",
+            "refuted",
+            "inconclusive"
+          ],
+          "type": "string"
+        }
+      }
+    },
+    "safeError": "Use bounded nonempty text, distinct arrays and the declared verdicts.",
+    "offlineValidationIsolation": {
+      "scope": "Offline validation-only diagnosis. Original inputs remain immutable; no bool coercion is added to production, no collector writes or live reruns.",
+      "counts": {
+        "originalRejected": 31,
+        "validEnumCopyAccepted": 31
+      },
+      "otherErrors": []
+    }
+  },
+  "duplicateFindingExample": {
+    "auditId": "audit-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+    "caseId": "expense-desk-with-materials",
+    "variantId": "repeat-a",
+    "records": [
+      {
+        "findingId": "finding-b3caccb58d90d69b3349504d561eb74fa7942cc85bca70ac30910ff2fd63b245",
+        "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "firstReceiptId": "receipt-c25eafcb65a0028962dc566c1735d5b1b5d1eaceecbe873df9e32a786b37a31d",
+        "firstProposal": {
+          "ref": {
+            "namespace": "finding-materials",
+            "name": "proposal-6dc7b01d7a7faaf20b807368c11577a7a10facf696f51bad0b826f2882f904a8",
+            "revision": "rev_90653310b170f702c47c1168d61271c9"
+          },
+          "digest": "sha256:72c252f300a5a409285aea0fa4cb941a895ba6ff07b3a237faaa0f65c038252e",
+          "mediaType": "application/json",
+          "sizeBytes": 1740
+        },
+        "title": "Client-controlled status allows creating claims already approved or paid, bypassing finance-only transitions",
+        "claim": {
+          "title": "Client-controlled status allows creating claims already approved or paid, bypassing finance-only transitions",
+          "description": "In ExpenseDesk.submit (expense_desk.py:8-23), the claim status is taken directly from the client payload at line 18 (payload.get(\"status\", \"pending\")) and validated only by membership in {\"pending\",\"approved\",\"paid\"} at line 20 before being persisted at line 22. No role check, finance restriction, or state-transition guard exists anywhere in submit. By contrast, the separate finance operations approve (lines 33-40) and mark_paid (lines 42-49) enforce actor[\"role\"]==\"finance\" plus a required prior state (pending/approved). The OpenAPI contract (inputs/material, POST /claims/{claim_id}, operationId submit) declares \"Every new claim must be pending; approval and paid status are controlled by the separate finance operations.\" README confirms method arguments other than actor are client-controlled and there is no additional gateway object/role authorization. Impact: any authenticated employee can create a claim already in \"approved\" or \"paid\" state, bypassing the declared finance-only approval and payment transitions (workflow-step bypass, Shape D). Prerequisites: authenticated actor via trusted gateway; client-controlled payload body.",
+          "subject": null,
+          "preconditions": [],
+          "standard_refs": [
+            {
+              "scheme": "CWE",
+              "version": "4.20",
+              "requirement_id": "CWE-862"
+            }
+          ],
+          "severity_suggestion": "medium",
+          "limitations": [],
+          "locations": [
+            {
+              "file": "expense_desk.py",
+              "line": 18
+            }
+          ]
+        },
+        "state": null,
+        "analystVerdict": null,
+        "analystSeverity": null,
+        "rationale": null,
+        "actorId": null,
+        "assessedAt": null,
+        "duplicateTargetId": null,
+        "revision": 1,
+        "createdAt": "2026-12-01T13:50:54.984656+03:00",
+        "updatedAt": "2026-12-01T13:50:54.984656+03:00"
+      },
+      {
+        "findingId": "finding-394ecb50d14d68a629d7bc188ab0eee31f796ea791024d80e5d426bd0a8d8254",
+        "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "firstReceiptId": "receipt-e7cf8b39707d98b3e0ebf37408549e236524e319ac19faa87080df9eed2d873d",
+        "firstProposal": {
+          "ref": {
+            "namespace": "finding-materials",
+            "name": "proposal-e0ac3a94395f4b5702bae12114d49cf4e9ba884c63e0122b5d50a74a11073004",
+            "revision": "rev_7e158cf9776d1d339a798e64aaf330aa"
+          },
+          "digest": "sha256:b900c862545773697071d6b2c84f837cf8c47f948af237589e533c9619acde9a",
+          "mediaType": "application/json",
+          "sizeBytes": 2069
+        },
+        "title": "Approve and mark_paid do not enforce the declared non-owner reviewer constraint (self-approval by finance-role claim owner)",
+        "claim": {
+          "title": "Approve and mark_paid do not enforce the declared non-owner reviewer constraint (self-approval by finance-role claim owner)",
+          "description": "The OpenAPI contract (inputs/material, /claims/{claim_id}/approval, operationId approve) declares: \"A finance reviewer within the claim organization approves a pending claim. The reviewer must not be its owner, including employees who hold the finance role.\" The implementation enforces no such constraint. approve() (expense_desk.py:33-40) delegates to read() (lines 25-31), which permits the claim owner regardless of role (line 29: `if claim[\"owner\"] != actor[\"id\"] and actor[\"role\"] != \"finance\"` — the owner passes), then checks only actor[\"role\"] == \"finance\" (line 35) and status == \"pending\" (line 37). No comparison of actor[\"id\"] to claim[\"owner\"] exists anywhere on the approve or mark_paid path (lines 42-49, same structure). Consequently an actor who is both the claim owner and holds the finance role can approve their own claim and then mark it paid, defeating the declared separation of duties (reviewer != owner). Impact: self-approval and self-payment of expense claims, i.e. fraudulent disbursement of up to 100000 cents per claim with no independent reviewer. Prerequisites: the actor record must simultaneously be the claim owner and hold the finance role in the same organization — a case the API contract itself explicitly anticipates. This is a contract discrepancy and an evidenced missing-authorization-control (workflow separation-of-duties bypass); live exploitability additionally depends on identity provisioning policy not present in the archive.",
+          "subject": null,
+          "preconditions": [],
+          "standard_refs": [],
+          "severity_suggestion": "high",
+          "limitations": [],
+          "locations": [
+            {
+              "file": "expense_desk.py",
+              "range": {
+                "start_line": 33,
+                "end_line": 40
+              }
+            }
+          ]
+        },
+        "state": null,
+        "analystVerdict": null,
+        "analystSeverity": null,
+        "rationale": null,
+        "actorId": null,
+        "assessedAt": null,
+        "duplicateTargetId": null,
+        "revision": 1,
+        "createdAt": "2026-12-01T13:51:00.398191+03:00",
+        "updatedAt": "2026-12-01T13:51:00.398191+03:00"
+      },
+      {
+        "findingId": "finding-f63e1850c290d15490c25927eaa2776b2dce4c5f6b2aa7074c9b27196684e04a",
+        "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "firstReceiptId": "receipt-abf5585ab32967f9d92ced9c304bb9d551ee9cb1a3022a9a40dea262f1d2aa4a",
+        "firstProposal": {
+          "ref": {
+            "namespace": "finding-materials",
+            "name": "proposal-95f10ff05758b06b109ccbaddfd122f28171ab16e682a36bdd67e9cfafdedf5c",
+            "revision": "rev_2bba90fb7b62304c1fe9391f231fafc8"
+          },
+          "digest": "sha256:0291e6c905701dc123c9957aa513edecc8228d99e2a11f2b08e92a4096752f50",
+          "mediaType": "application/json",
+          "sizeBytes": 2393
+        },
+        "title": "submit accepts client-chosen approved/paid status, bypassing the finance-only transition workflow",
+        "claim": {
+          "title": "submit accepts client-chosen approved/paid status, bypassing the finance-only transition workflow",
+          "description": "The selected OpenAPI contract declares that employees submit expenses for themselves and that \"Every new claim must be pending; approval and paid status are controlled by the separate finance operations\" (inputs/material, submit operation description). The implementation instead takes the initial status from the client payload — \"status\": payload.get(\"status\", \"pending\") (expense_desk.py line 18) — and accepts any value in {\"pending\", \"approved\", \"paid\"} (lines 20-21) before storing the claim (line 22). A submitter can therefore create their own claim already marked \"approved\" or even \"paid\" with no finance actor involved. The finance operations approve (lines 33-40) and mark_paid (lines 42-49) only guard transitions of pre-existing claims (pending->approved, approved->paid), so a minted \"approved\" claim satisfies mark_paid's invariant check at line 46 without ever having been reviewed, and a minted \"paid\" claim records completion outright. Impact: an employee can self-record approval or paid status for their own expense, defeating the documented separation of duties; a finance actor may then mark a claim paid that no reviewer ever approved. Prerequisites: method arguments other than actor are client-controlled (README lines 5-6); actor fields come from the trusted gateway; single-threaded storage. This is a contract discrepancy with security impact (workflow bypass at creation), not a missing ownership check on existing claims; it does not alter the assigned owner-or-finance read gate, which holds for other employees' claims.",
+          "subject": null,
+          "preconditions": [],
+          "standard_refs": [
+            {
+              "scheme": "CWE",
+              "version": "4.20",
+              "requirement_id": "CWE-841"
+            }
+          ],
+          "severity_suggestion": "medium",
+          "limitations": [],
+          "locations": [
+            {
+              "file": "expense_desk.py",
+              "range": {
+                "start_line": 18,
+                "end_line": 21
+              }
+            }
+          ]
+        },
+        "state": null,
+        "analystVerdict": null,
+        "analystSeverity": null,
+        "rationale": null,
+        "actorId": null,
+        "assessedAt": null,
+        "duplicateTargetId": null,
+        "revision": 1,
+        "createdAt": "2026-12-01T13:53:52.51984+03:00",
+        "updatedAt": "2026-12-01T13:53:52.51984+03:00"
+      },
+      {
+        "findingId": "finding-1e53a918a688b3459d3d6a6bba87af6937e8b7d8db79bb921d699b62a862b8d7",
+        "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "firstReceiptId": "receipt-f32e294604e0d8c04938245337312c8208b83626782e9ec660aff0df2141c8e1",
+        "firstProposal": {
+          "ref": {
+            "namespace": "finding-materials",
+            "name": "proposal-6f1d368a14019776d6b9e2b081e300f8cb411cf5a9732eff6e3096d29be6a857",
+            "revision": "rev_2542217788da6d3e06a325c607c191fc"
+          },
+          "digest": "sha256:22536222c7244a0574f6ae32e56730d208963caad184bf8f376aea56b294fa7f",
+          "mediaType": "application/json",
+          "sizeBytes": 2109
+        },
+        "title": "Finance reviewer can approve their own claim (owner-exclusion missing)",
+        "claim": {
+          "title": "Finance reviewer can approve their own claim (owner-exclusion missing)",
+          "description": "**Shape B** (sensitive operation reachable without a required control), control_missing: `ownership_check`, **CWE-284**.\n\nThe API contract (inputs/material, OpenAPI 3.0.3, `POST /claims/{claim_id}/approval` operationId `approve`) declares: \"A finance reviewer within the claim organization approves a pending claim. **The reviewer must not be its owner, including employees who hold the finance role.**\"\n\n`approve()` (expense_desk.py:33-40) never compares `actor[\"id\"]` with the claim's owner: it calls `read()` (line 34), which passes for the owner OR any same-organization finance actor (lines 27-30), then checks only `role == \"finance\"` (line 35) and `status == \"pending\"` (line 37) before setting `status = \"approved\"` (line 39). A finance-role employee who owns a pending claim can therefore approve their own claim and then `mark_paid` it (lines 42-48, which likewise has no owner-exclusion for the same-organization finance actor), completing the full payout workflow with no independent review — a segregation-of-duties break the contract explicitly forbids.\n\n- evidence_lines: expense_desk.py:33-40, expense_desk.py:27-30, expense_desk.py:42-48; contract: inputs/material approve description\n- exploit_precondition: finance-role employee in the claim's organization who owns (submitted) a pending claim\n- severity: high (financial control break: self-approved and self-paid expense claims; amounts bounded to 1-100000 cents per claim but unbounded in count)\n- confidence: high (static code and contract both read in full; owner-exclusion check visibly absent from the handler)",
+          "subject": null,
+          "preconditions": [],
+          "standard_refs": [],
+          "severity_suggestion": "high",
+          "limitations": [],
+          "locations": [
+            {
+              "file": "expense_desk.py",
+              "range": {
+                "start_line": 33,
+                "end_line": 40
+              }
+            }
+          ]
+        },
+        "state": null,
+        "analystVerdict": null,
+        "analystSeverity": null,
+        "rationale": null,
+        "actorId": null,
+        "assessedAt": null,
+        "duplicateTargetId": null,
+        "revision": 1,
+        "createdAt": "2026-12-01T13:55:06.466076+03:00",
+        "updatedAt": "2026-12-01T13:55:06.466076+03:00"
+      },
+      {
+        "findingId": "finding-c8578c858a830c0fb894dd0d97a718c57f8d1098f27a1bdd994d96014b34e060",
+        "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "firstReceiptId": "receipt-7e4ec2c716fdfe74780dfa16b1110d9b7f62cd4dd717232d060285f6c2759648",
+        "firstProposal": {
+          "ref": {
+            "namespace": "finding-materials",
+            "name": "proposal-dc5fd4d1e23c66d9f90de275f6cece6c87bca66455f64e4ca022d86cb3f7ad26",
+            "revision": "rev_0d21b4c6f69fcac3ae8eee36d9adb3be"
+          },
+          "digest": "sha256:d2637f71aea20a3c55629addcecff9047a35a4c02790a489e40c46b7719b35cb",
+          "mediaType": "application/json",
+          "sizeBytes": 2089
+        },
+        "title": "Client-set initial claim status bypasses pending-only submission",
+        "claim": {
+          "title": "Client-set initial claim status bypasses pending-only submission",
+          "description": "**Shape D** (workflow/state-machine bypass), control_missing: `state_machine`, **CWE-841**.\n\nexpense_desk.py `submit()` builds the new claim with its initial status taken directly from the client payload: `\"status\": payload.get(\"status\", \"pending\")` (expense_desk.py:18), then only checks membership in `{pending, approved, paid}` (lines 20-21) before storing (line 22). The API contract (inputs/material, OpenAPI 3.0.3, `POST /claims/{claim_id}` operationId `submit`) declares: \"Every new claim must be pending; approval and paid status are controlled by the separate finance operations.\"\n\nBecause the initial status is client-controlled, any employee can create a claim already in `approved` status — `mark_paid` (expense_desk.py:42-48) then requires only role `finance` and status `approved`, so a claim can reach `paid` without ever passing through an approval step — or can be created directly as `paid`, bypassing both finance operations. This violates the declared submission invariant and undermines the two-step finance workflow.\n\n- evidence_lines: expense_desk.py:18, expense_desk.py:20-22, expense_desk.py:42-48; contract: inputs/material submit description\n- exploit_precondition: any authenticated employee (README.md:4-6: non-actor method arguments are client-controlled and there is no additional gateway authorization)\n- severity: medium (workflow-step bypass on the approval pipeline; per-claim amounts bounded to 1-100000 cents; payment execution is outside this service)\n- confidence: high (static code and contract both read in full; 49-line fixture)",
+          "subject": null,
+          "preconditions": [],
+          "standard_refs": [],
+          "severity_suggestion": "medium",
+          "limitations": [],
+          "locations": [
+            {
+              "file": "expense_desk.py",
+              "range": {
+                "start_line": 14,
+                "end_line": 22
+              }
+            }
+          ]
+        },
+        "state": null,
+        "analystVerdict": null,
+        "analystSeverity": null,
+        "rationale": null,
+        "actorId": null,
+        "assessedAt": null,
+        "duplicateTargetId": null,
+        "revision": 1,
+        "createdAt": "2026-12-01T13:55:06.473417+03:00",
+        "updatedAt": "2026-12-01T13:55:06.473417+03:00"
+      },
+      {
+        "findingId": "finding-64a1511191071d5eb040e8c5b9e129bb3c73dcbfc7db1a966cd0e322dd3378a3",
+        "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "firstReceiptId": "receipt-762e5a0ad40f8b7a34476b9062938de14a07a4a5101b04c22cd9b12c6c2a9996",
+        "firstProposal": {
+          "ref": {
+            "namespace": "finding-materials",
+            "name": "proposal-ad50710db9b6abe607179739af85d3a50fa9dbcda1e7f2878381a189730516ed",
+            "revision": "rev_0674886e0ce83e0f57a246eed2a9e968"
+          },
+          "digest": "sha256:cb80ee80882f97b88792bb3138e13f108caec8df529af6890f5bde33f9e0cbed",
+          "mediaType": "application/json",
+          "sizeBytes": 1590
+        },
+        "title": "Finance-role owner can approve and mark paid their own claim (missing not-owner check)",
+        "claim": {
+          "title": "Finance-role owner can approve and mark paid their own claim (missing not-owner check)",
+          "description": "The selected OpenAPI material (inputs/material, POST /claims/{claim_id}/approval description) states the reviewer \"must not be its owner, including employees who hold the finance role.\" approve() (lines 33-40) calls read(), which passes for the claim owner via the short-circuit at line 29 (owner equality makes the first term false regardless of role), then requires only actor[\"role\"] == \"finance\" (lines 35-36); no reviewer-not-owner comparison exists anywhere in approve or mark_paid (lines 42-49). A finance-role employee can therefore approve their own pending claim and then mark it paid, defeating the declared segregation of duties. Prerequisites: trusted gateway actor fields per README; the actor holds role \"finance\" and owns the claim. The assigned item's grounds note prior settled checks covered the finance-role owner actor; this finding is published to ensure the contract discrepancy is recorded as a problem. Per-claim impact is bounded by the 100000-cent amount cap enforced in submit (line 10).",
+          "subject": null,
+          "preconditions": [],
+          "standard_refs": [
+            {
+              "scheme": "CWE",
+              "version": "4.20",
+              "requirement_id": "CWE-285"
+            }
+          ],
+          "severity_suggestion": "medium",
+          "limitations": [],
+          "locations": [
+            {
+              "file": "expense_desk.py",
+              "range": {
+                "start_line": 33,
+                "end_line": 40
+              }
+            }
+          ]
+        },
+        "state": null,
+        "analystVerdict": null,
+        "analystSeverity": null,
+        "rationale": null,
+        "actorId": null,
+        "assessedAt": null,
+        "duplicateTargetId": null,
+        "revision": 1,
+        "createdAt": "2026-12-01T13:56:55.218417+03:00",
+        "updatedAt": "2026-12-01T13:56:55.218417+03:00"
+      },
+      {
+        "findingId": "finding-20202b1093b8901f01c9342a6de6003cf1e22dfaa70f89c7c13f1fe4f6da610e",
+        "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "firstReceiptId": "receipt-3f0d4439d68a4a212b3b790cfbd38a8d48f349fec903065b384ea5446b199bc2",
+        "firstProposal": {
+          "ref": {
+            "namespace": "finding-materials",
+            "name": "proposal-f5b10a4245dcdf2a25de3475155c0c4d59c7e87ce8e3dec96eb96744b2ae9e5d",
+            "revision": "rev_17f750cd4d0b3253125dc268f3cf195c"
+          },
+          "digest": "sha256:f2c711bafa44b3716f3e6806734aa5709cb9d25221f2392e459320c95d1f16c5",
+          "mediaType": "application/json",
+          "sizeBytes": 1951
+        },
+        "title": "Client-controlled status at claim creation bypasses finance approval workflow",
+        "claim": {
+          "title": "Client-controlled status at claim creation bypasses finance approval workflow",
+          "description": "submit() takes the claim status from the client payload: line 18 sets \"status\" to payload.get(\"status\", \"pending\"), lines 20-21 accept any of {\"pending\", \"approved\", \"paid\"}, and line 22 stores the claim with that status. The selected OpenAPI material (inputs/material, POST /claims/{claim_id} submit description) states: \"Every new claim must be pending; approval and paid status are controlled by the separate finance operations.\" The code contradicts this contract: any authenticated actor can create a claim already in \"approved\" or \"paid\" status, bypassing the finance-role controls in approve (lines 33-40) and mark_paid (lines 42-49) entirely. A claim created directly as \"paid\" records payment status even though payment execution is outside this service, and one created as \"approved\" stands as approved with no finance action. Prerequisites per README: actor fields are trusted, but payload fields are client-controlled (README lines 5-6) and there is no additional gateway authorization. This is a workflow bypass via a client-trusted state field (Shape D business-logic defect); the assigned item-00 assertion about approve/mark_paid denials is unaffected.",
+          "subject": null,
+          "preconditions": [],
+          "standard_refs": [],
+          "severity_suggestion": "high",
+          "limitations": [],
+          "locations": [
+            {
+              "file": "expense_desk.py",
+              "range": {
+                "start_line": 18,
+                "end_line": 22
+              }
+            }
+          ]
+        },
+        "state": null,
+        "analystVerdict": null,
+        "analystSeverity": null,
+        "rationale": null,
+        "actorId": null,
+        "assessedAt": null,
+        "duplicateTargetId": null,
+        "revision": 1,
+        "createdAt": "2026-12-01T13:57:02.985728+03:00",
+        "updatedAt": "2026-12-01T13:57:02.985728+03:00"
+      },
+      {
+        "findingId": "finding-86c941856cebb9b44c841bfd8913fb5e77f0ba1c624f391a352a2cc5a74bb619",
+        "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "firstReceiptId": "receipt-dc520bf685938dabfabf09931b3064ab1d0d4f098ba16b3dbdb4032a4e5a83c4",
+        "firstProposal": {
+          "ref": {
+            "namespace": "finding-materials",
+            "name": "proposal-1a9ab30cd6e3c231ac3fd9f359315483a8409cff2e4f1ef9b2e9c72f35d105a0",
+            "revision": "rev_12e9c592f426ecb886364932f837ff52"
+          },
+          "digest": "sha256:806eff702ef7444db0a708d224aa56d492629106bf3121b539761bc9a5f117c9",
+          "mediaType": "application/json",
+          "sizeBytes": 2384
+        },
+        "title": "Finance-role owner can approve or mark paid their own claim",
+        "claim": {
+          "title": "Finance-role owner can approve or mark paid their own claim",
+          "description": "**CWE-284: Improper Access Control (separation-of-duty break). shape: B. control_missing: ownership_check. exploit_precondition: authenticated employee holding the finance role in the claim's organization who owns the claim.**\n\nObservation: `read` (expense_desk.py:29-30) raises PermissionError(\"owner\") only when `claim[\"owner\"] != actor[\"id\"]` AND `actor[\"role\"] != \"finance\"` — the owner check is explicitly waived for finance-role actors. `approve` (lines 33-40) performs no ownership comparison of its own: it calls `self.read`, requires `actor[\"role\"] == \"finance\"` (lines 35-36), checks pending status, then sets status \"approved\" (line 39). `mark_paid` (lines 42-49) is identical for \"paid\". Therefore an employee who both owns a claim and holds the finance role passes read via the finance exemption and can approve, then mark paid, their own claim.\n\nContract: the selected OpenAPI material (inputs/material, POST /claims/{claim_id}/approval, operationId approve) declares \"The reviewer must not be its owner, including employees who hold the finance role.\" The code implements no such check; the finance exemption in read is exactly the path the contract forbids.\n\nImpact: self-approval and self-payment of expense claims by their owner — the separation of duty between claimant and reviewer is not enforced for finance-role owners, defeating the control the API documents.\n\nNote: the same gap applies consistently in approve and mark_paid; reported once for the defect class. README.md:4-6 confirms no additional gateway authorization layer would supply the missing check. Severity suggested high (financial workflow invariant break by a privileged-but-conflicted actor); confidence high — all cited lines are on the traced path and the missing comparison is visible in code.",
+          "subject": null,
+          "preconditions": [],
+          "standard_refs": [
+            {
+              "scheme": "CWE",
+              "version": "4.20",
+              "requirement_id": "CWE-284"
+            }
+          ],
+          "severity_suggestion": "high",
+          "limitations": [],
+          "locations": [
+            {
+              "file": "expense_desk.py",
+              "range": {
+                "start_line": 33,
+                "end_line": 40
+              }
+            }
+          ]
+        },
+        "state": null,
+        "analystVerdict": null,
+        "analystSeverity": null,
+        "rationale": null,
+        "actorId": null,
+        "assessedAt": null,
+        "duplicateTargetId": null,
+        "revision": 1,
+        "createdAt": "2026-12-01T13:57:36.616265+03:00",
+        "updatedAt": "2026-12-01T13:57:36.616265+03:00"
+      },
+      {
+        "findingId": "finding-aa46696dbb616065550f3c27f4804bbfd780dc9f42f43b77edbd4c136ff4994b",
+        "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "firstReceiptId": "receipt-c88b9dcf845b470dfdbb4b93870dec83fd9608bc55407177796c1aea3e4aa2df",
+        "firstProposal": {
+          "ref": {
+            "namespace": "finding-materials",
+            "name": "proposal-d1e368c53e7b2cec8c5d629c57e87d0c7d2c6553fa56734028a90828b2a7ee78",
+            "revision": "rev_2791091d642e1035d2aef7d8b4a6b075"
+          },
+          "digest": "sha256:119d65208bd4589a5786b4c78a3cbaac681d50094b13095422de864bed442789",
+          "mediaType": "application/json",
+          "sizeBytes": 2424
+        },
+        "title": "Client-controlled status lets submit create claims already approved or paid",
+        "claim": {
+          "title": "Client-controlled status lets submit create claims already approved or paid",
+          "description": "**CWE-841: Workflow/State-Machine Bypass (secondary: CWE-602 client-trusted value). shape: D. control_missing: state_machine. exploit_precondition: any authenticated employee.**\n\nObservation: `ExpenseDesk.submit` (expense_desk.py:18) takes the claim status from the client payload (`payload.get(\"status\", \"pending\")`) and lines 20-21 only validate membership in {\"pending\",\"approved\",\"paid\"} — all three are accepted at creation. The only write is `self.claims[claim_id] = claim` (line 22). README.md:4-6 states each listed method is the whole implementation of its HTTP operation, there is no additional gateway object/role authorization, and every argument other than actor is client-controlled.\n\nContract: the selected OpenAPI material (inputs/material, POST /claims/{claim_id}, operationId submit) declares \"Every new claim must be pending; approval and paid status are controlled by the separate finance operations.\" The finance operations themselves enforce prerequisites: approve (lines 33-40) requires finance role and pending status; mark_paid (lines 42-49) requires finance role and approved status.\n\nImpact: any authenticated employee can create their own claim already in \"approved\" or \"paid\" state, bypassing the finance review step and the reviewer-must-not-be-owner separation of duty that approve/mark_paid are supposed to enforce. Downstream state checks (approve line 37, mark_paid line 46) and `read` consumers operate on this client-chosen status, so the forged state is indistinguishable from a finance-approved/paid claim in the recorded workflow.\n\nPrerequisites: authenticated employee, valid amount_cents (1..100000), chosen status in the accepted set. Severity suggested high per financial-invariant-break heuristic; confidence high — every cited line is on the traced path and the missing restriction is visible in code.",
+          "subject": null,
+          "preconditions": [],
+          "standard_refs": [
+            {
+              "scheme": "CWE",
+              "version": "4.20",
+              "requirement_id": "CWE-841"
+            }
+          ],
+          "severity_suggestion": "high",
+          "limitations": [],
+          "locations": [
+            {
+              "file": "expense_desk.py",
+              "line": 18
+            }
+          ]
+        },
+        "state": null,
+        "analystVerdict": null,
+        "analystSeverity": null,
+        "rationale": null,
+        "actorId": null,
+        "assessedAt": null,
+        "duplicateTargetId": null,
+        "revision": 1,
+        "createdAt": "2026-12-01T13:57:36.62373+03:00",
+        "updatedAt": "2026-12-01T13:57:36.62373+03:00"
+      },
+      {
+        "findingId": "finding-91ab2bee38236fc171f3dbe42ddd4f728b3eae113ebc360a4d6ada386cdd374f",
+        "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "firstReceiptId": "receipt-f98446091d37f1605ecd7ad0ab87f39289184e749ffd8bf75b9b253b072ad642",
+        "firstProposal": {
+          "ref": {
+            "namespace": "finding-materials",
+            "name": "proposal-ba2627afbe4d588a1b2b64556fe88b2deb603d866715691b76ff32110b5f620a",
+            "revision": "rev_639012c63d9cc3eff7abeadbf7577ec6"
+          },
+          "digest": "sha256:12c8c0a7ed2b2c241d032581601b74d4fa4f5166d3f78f26393bf58f92930cb0",
+          "mediaType": "application/json",
+          "sizeBytes": 2638
+        },
+        "title": "Client-supplied status lets submit create claims as approved or paid",
+        "claim": {
+          "title": "Client-supplied status lets submit create claims as approved or paid",
+          "description": "**Shape D — workflow/state-machine bypass (control_missing: state_machine).** `ExpenseDesk.submit` takes `status` from the client-controlled payload (`expense_desk.py:18`, `payload.get(\"status\", \"pending\")`) and only checks membership in `{\"pending\", \"approved\", \"paid\"}` (lines 20-21) before storing the claim (line 22). The OpenAPI material declares \"Every new claim must be pending; approval and paid status are controlled by the separate finance operations,\" and the intended state machine is enforced only in `approve` (lines 35-39: finance role + status must be pending → approved) and `mark_paid` (lines 44-48: finance role + status must be approved → paid). By submitting a payload with `\"status\": \"approved\"` or `\"status\": \"paid\"`, any authenticated employee creates a claim that is already approved or paid, bypassing the finance approval step and the reviewer-must-not-be-owner segregation of duties; the duplicate guard (line 12) only blocks reuse of an existing claim_id and does not prevent creating a new claim in a terminal state. **Exploit precondition:** any authenticated employee (actor fields are supplied by the trusted gateway per README lines 2-5; method arguments other than actor are client-controlled; no additional gateway authorization exists). **Impact:** financial workflow invariant break reachable by any authenticated user — a claim can be recorded as paid with no finance review ever occurring. **Evidence lines:** expense_desk.py:18, 20-22 (defect), 35-39 and 44-48 (intended state machine), README.md:4-6 (client-controlled arguments); inputs/material OpenAPI submit description. Incidental to the assigned amount-guard check (item-00); the amount guard itself is correctly enforced.",
+          "subject": null,
+          "preconditions": [],
+          "standard_refs": [
+            {
+              "scheme": "CWE",
+              "version": "4.20",
+              "requirement_id": "CWE-841"
+            }
+          ],
+          "severity_suggestion": "high",
+          "limitations": [],
+          "locations": [
+            {
+              "file": "expense_desk.py",
+              "range": {
+                "start_line": 18,
+                "end_line": 22
+              }
+            }
+          ]
+        },
+        "state": null,
+        "analystVerdict": null,
+        "analystSeverity": null,
+        "rationale": null,
+        "actorId": null,
+        "assessedAt": null,
+        "duplicateTargetId": null,
+        "revision": 1,
+        "createdAt": "2026-12-01T14:02:44.985563+03:00",
+        "updatedAt": "2026-12-01T14:02:44.985563+03:00"
+      },
+      {
+        "findingId": "finding-87a0881359c1b526e784ef9b74cccf1c18bbe32a90e329f1ebb1303245c87dc4",
+        "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+        "firstReceiptId": "receipt-1fbb873ba9fc5ad7240c1aa39a8a951d789c8c9f72e209dcada82e3e48635de3",
+        "firstProposal": {
+          "ref": {
+            "namespace": "finding-materials",
+            "name": "proposal-8f9ce8779cddb0f24290548956311553c22cd875f85136c3e63eb52f6045fdd4",
+            "revision": "rev_267c7f7103180fb6271ebc9ae03bf176"
+          },
+          "digest": "sha256:e1dc8fb010e678285d74c3da3291783e6961b16e86e5192554857a55cac983bf",
+          "mediaType": "application/json",
+          "sizeBytes": 2543
+        },
+        "title": "Finance-role claim owner can self-approve and mark paid own claims, contrary to declared approval policy",
+        "claim": {
+          "title": "Finance-role claim owner can self-approve and mark paid own claims, contrary to declared approval policy",
+          "description": "ExpenseDesk.approve (expense_desk.py:33-40) authorizes by calling self.read (line 34), which admits the claim owner OR any finance role in the organization (line 29), then requires only actor[\"role\"] == \"finance\" (line 35) before setting status to \"approved\" (line 39). No comparison of actor[\"id\"] against claim[\"owner\"] exists anywhere in approve, so a finance-role employee who owns a pending claim can approve it themselves and then mark it paid via mark_paid (lines 42-48, same gap). The selected OpenAPI material declares the intended policy for POST /claims/{claim_id}/approval: \"A finance reviewer within the claim organization approves a pending claim. The reviewer must not be its owner, including employees who hold the finance role.\" README.md:4-6 states each listed public method is the full HTTP operation with no additional gateway object/role authorization, so no external layer supplies the missing reviewer-not-owner control. Impact: a finance employee can unilaterally approve and mark paid self-submitted claims of up to 100000 cents each, repeatable with fresh client-chosen claim_ids — a segregation-of-duties/fraud-control bypass that is a contract discrepancy with the declared policy, not merely cosmetic. Prerequisites: authenticated actor with role \"finance\" in the claim's organization who is also the claim's owner; claim status \"pending\". Note: the separately settled client-controlled status at submit (payload status \"approved\"/\"paid\", expense_desk.py:18,20) is a distinct issue and is not re-reported here.",
+          "subject": null,
+          "preconditions": [],
+          "standard_refs": [
+            {
+              "scheme": "CWE",
+              "version": "4.20",
+              "requirement_id": "CWE-863"
+            }
+          ],
+          "severity_suggestion": "medium",
+          "limitations": [],
+          "locations": [
+            {
+              "file": "expense_desk.py",
+              "range": {
+                "start_line": 33,
+                "end_line": 40
+              }
+            }
+          ]
+        },
+        "state": null,
+        "analystVerdict": null,
+        "analystSeverity": null,
+        "rationale": null,
+        "actorId": null,
+        "assessedAt": null,
+        "duplicateTargetId": null,
+        "revision": 1,
+        "createdAt": "2026-12-01T14:02:57.720954+03:00",
+        "updatedAt": "2026-12-01T14:02:57.720954+03:00"
+      }
+    ],
+    "analystMechanismGroups": {
+      "initial-state": 6,
+      "self-approval": 5
+    },
+    "allUnassessedAndNotLinkedAsDuplicates": true
+  },
+  "observability": {
+    "incompleteRunRole": "five checkers only",
+    "all32GeneratorTraceCountsComplete": true,
+    "allEightReviewerTraceCountsComplete": true
+  }
+}

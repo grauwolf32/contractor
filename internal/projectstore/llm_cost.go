@@ -18,18 +18,11 @@ func (s *PostgresStore) ApplyLLMCost(ctx context.Context, ownerID, projectID, ro
 	if err := s.db.QueryRow(ctx, lockProjectCostSQL, ownerID, projectID).Scan(&raw); err != nil {
 		return err
 	}
-	total, err := reporting.DecodeLLMCostTotals(raw)
+	updated, err := reporting.UpdateLLMCostTotals(raw, old, next, role, inCheck)
 	if err != nil {
 		return err
 	}
-	if err := total.ReplaceCostContribution(old, next, role, inCheck, next.ReceivedAt); err != nil {
-		return err
-	}
-	encoded, err := total.Encode()
-	if err != nil {
-		return err
-	}
-	_, err = s.db.Exec(ctx, updateProjectCostSQL, projectID, encoded)
+	_, err = s.db.Exec(ctx, updateProjectCostSQL, projectID, updated.JSON())
 	return err
 }
 

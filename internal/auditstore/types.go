@@ -2,6 +2,7 @@ package auditstore
 
 import (
 	"encoding/json"
+	"fmt"
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
@@ -130,6 +131,22 @@ type Limits struct {
 	MaxEvidenceBytes   int64 `json:"maxEvidenceBytes"`
 }
 
+func (value Limits) Validate() error {
+	if value.MaxRounds < 1 || value.MaxRounds > 32 || value.BatchSize < 1 || value.BatchSize > 64 ||
+		value.MaxItemsPerRound < 1 || value.MaxItemsPerRound > 10_000 ||
+		value.MaxItemsTotal < 1 || value.MaxItemsTotal > 100_000 ||
+		value.MaxSubmittedRuns < 1 || value.MaxSubmittedRuns > 1_000_000 ||
+		value.MaxItemRunAttempts < 1 || value.MaxItemRunAttempts > 10 ||
+		value.MaxEvidenceBytes < 1 || value.MaxEvidenceBytes > 1<<30 {
+		return fmt.Errorf("%w: Audit limits are invalid", ErrInvalid)
+	}
+	if value.BatchSize > value.MaxItemsPerRound || value.MaxItemsPerRound > value.MaxItemsTotal ||
+		value.MaxSubmittedRuns < (value.MaxItemsTotal+value.BatchSize-1)/value.BatchSize {
+		return fmt.Errorf("%w: Audit limits are inconsistent", ErrInvalid)
+	}
+	return nil
+}
+
 type ProfileIdentity struct {
 	Name    string
 	Version string
@@ -201,6 +218,7 @@ type ListParams struct {
 	// States filters by Audit state; nil lists every state.
 	States          []AuditState
 	VisibleProjects bool
+	EvalOnly        bool
 	ProfileName     *string
 	ProfileVersion  *string
 	BeforeCreatedAt *time.Time
@@ -325,6 +343,7 @@ type BindRunParams struct {
 // trusted Run Service. It contains no secret material and is never exposed by
 // the owner-facing repository or public API.
 type RunCreationIntent struct {
+	ProposalBudget          auditcontract.ProposalBudget
 	Observations            []ContinuationSource
 	CanDispatch             bool
 	Tasks                   []Task

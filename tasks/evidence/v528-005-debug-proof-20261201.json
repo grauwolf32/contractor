@@ -1,0 +1,110 @@
+{
+  "task": "V528-005",
+  "auditId": "audit_3837b5701ad947574ece1d0a5246a0cd",
+  "runs": 4,
+  "outcome": "all succeeded/released",
+  "checks": [
+    {
+      "runId": "run_de0dc0dbf6c596e008dee4468757b2c8",
+      "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+      "documentRead": true,
+      "policy": {
+        "policyId": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7",
+        "version": "2",
+        "digest": "sha256:373be6c3f37848a87efaedcb98db726c0c520f497ac4f10808768767940178f5"
+      },
+      "maxOutputTokens": 16384
+    },
+    {
+      "runId": "run_695f5e15fc6d65943d8d0f3748bb6651",
+      "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+      "documentRead": true,
+      "policy": {
+        "policyId": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7",
+        "version": "2",
+        "digest": "sha256:373be6c3f37848a87efaedcb98db726c0c520f497ac4f10808768767940178f5"
+      },
+      "maxOutputTokens": 16384
+    }
+  ],
+  "resultFeedback": [
+    {
+      "runId": "run_94fd3836cdf39cf81d3f3d951603412a",
+      "taskId": "task-27205f348cabc91c6c3786ee16b5204f2aa27023ecf3ace8a8c39f2fd3c093a8",
+      "verdict": "supported",
+      "exactRationaleExcerpt": true,
+      "truncatedFields": [
+        "tested_conditions"
+      ],
+      "nextOffset": null
+    },
+    {
+      "runId": "run_94fd3836cdf39cf81d3f3d951603412a",
+      "taskId": "task-f3ab684c4fbcc70d63e4af470aec6589d87bab75e35014cf5495d7cc4cbe1e77",
+      "verdict": "supported",
+      "exactRationaleExcerpt": true,
+      "truncatedFields": [
+        "tested_conditions"
+      ],
+      "nextOffset": null
+    }
+  ],
+  "modelSpans": 44,
+  "workerToolSpans": 58,
+  "traceCountsComplete": true,
+  "collectorGap": null,
+  "tokens": 984808,
+  "auditCost": {
+    "scope": "audit",
+    "scopeId": "audit_3837b5701ad947574ece1d0a5246a0cd",
+    "currency": "USD",
+    "amount": "0.0645791525",
+    "calls": "44",
+    "pricedCalls": "44",
+    "reports": "8",
+    "unknownReports": "0",
+    "basis": "reported",
+    "coverage": "complete",
+    "pending": false,
+    "historicalGap": false,
+    "asOf": "2026-12-01T10:10:56.598307Z",
+    "updatedAt": "2026-12-01T10:09:39.46644Z",
+    "checksAmount": "0.0645791525",
+    "standaloneAmount": "0",
+    "activity": [
+      {
+        "key": "finalization",
+        "label": "Finalization",
+        "calls": "2",
+        "amount": "0.00009888",
+        "basis": "reported"
+      },
+      {
+        "key": "worker",
+        "label": "Worker analysis",
+        "calls": "42",
+        "amount": "0.0644802725",
+        "basis": "reported"
+      }
+    ],
+    "models": [
+      {
+        "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+        "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/audit-completion-model",
+        "calls": "26",
+        "amount": "0.035016541",
+        "basis": "reported"
+      },
+      {
+        "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "calls": "18",
+        "amount": "0.0295626115",
+        "basis": "reported"
+      }
+    ],
+    "executions": []
+  },
+  "scope": "Operational four-Task proof; not formal quality evidence. Later generated work may exceed the explicit smoke Task budget.",
+  "formalStarted": false
+}

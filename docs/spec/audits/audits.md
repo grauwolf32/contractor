@@ -1262,7 +1262,11 @@ from a request body.
 
 **AUD-R202.** Nested route IDs must belong to the same Audit.
 
-**AUD-R203.** Filters apply before keyset pagination.
+**AUD-R203.** Filters apply before keyset pagination. Owner discovery across
+active regular Projects excludes checks in registered Eval execution Projects
+and checks labelled `purpose=eval` by default. The `eval` scope returns these
+checks, using the frozen baseline or the draft selection before freeze.
+Project-specific lists keep every check in that Project.
 
 **AUD-R204.** Safe errors and events contain no credential, raw provider
 response, package content or model transcript.
@@ -1664,7 +1668,7 @@ items:
 
 ### Top 10 risk assessment
 
-1. Owner selects `owasp-top10-2025-source-risk@3`, an exact source artifact,
+1. Owner selects `owasp-top10-2025-source-risk@7`, an exact source artifact,
    and scope. The Server pins the exact `owasp-web-top10@2025` package.
 2. `standard-mappings@1` creates the immutable ten-category denominator from
    package mappings; no duplicate checklist input or model expansion is used.
@@ -1684,7 +1688,7 @@ items:
 
 ### ASVS or custom checklist
 
-1. The curated `owasp-asvs-5-0-l1-source-review@3` profile pins
+1. The curated `owasp-asvs-5-0-l1-source-pilot@7` profile pins
    `owasp-asvs@5.0.0` and an explicit five-requirement Level 1 denominator. It
    does not claim to represent all ASVS requirements or certification.
 2. Each selected version-qualified requirement creates exactly one item. Four

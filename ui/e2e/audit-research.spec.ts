@@ -11,6 +11,91 @@ import {
   fulfillJSON,
   mockAPI,
 } from "./support/mock-api";
+import { installResearchAPI } from "./support/research-api";
+
+for (const state of ["active", "draft"] as const) {
+  test(`opening Scope preserves the ${state} research objective`, async ({
+    page,
+  }) => {
+    const { audit } = await installResearchAPI(page, state);
+    audit.state = state;
+    const scope = {
+      objective: "Review the uploaded documents and their references. ".repeat(
+        4,
+      ),
+      target: "collection-" + "a".repeat(80),
+      authorizationScope: "Only the selected collection is in scope. ".repeat(
+        6,
+      ),
+    };
+    audit.scope = scope;
+    await page.goto(
+      state === "draft"
+        ? `/projects/${RESEARCH_PROJECT}/audits/${RESEARCH_AUDIT}`
+        : `/checks?check=${RESEARCH_AUDIT}`,
+    );
+    const card = page.getByRole("region", { name: "Research objective" });
+    const objective = card.getByText(scope.objective.trim(), {
+      exact: true,
+    });
+    const details = card.locator("details");
+    const summary = details.locator("summary");
+    await expect(details).toHaveJSProperty("open", state === "draft");
+    if (state === "draft") await summary.click();
+    for (const width of [1440, 1024, 390, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const closed = await objective.boundingBox();
+      expect(closed).not.toBeNull();
+      await summary.focus();
+      await summary.press("Enter");
+      await expect(details).toHaveJSProperty("open", true);
+      await expect(
+        card.getByText(scope.authorizationScope.trim()),
+      ).toBeVisible();
+      expect(await objective.boundingBox()).toEqual(closed);
+      const target = card.locator(".ui-caption");
+      expect((await summary.boundingBox())!.y).toBeGreaterThanOrEqual(
+        await target.evaluate((node) => node.getBoundingClientRect().bottom),
+      );
+      expect(
+        await card.evaluate((node) => node.scrollWidth <= node.clientWidth),
+      ).toBe(true);
+      await summary.press("Enter");
+      await expect(details).toHaveJSProperty("open", false);
+    }
+  });
+}
+
+test("the check outcome and long timeline titles fit narrow screens", async ({
+  page,
+}) => {
+  const { tasks } = await installResearchAPI(page, "active");
+  const title = "Collection_" + "a".repeat(90);
+  for (const task of tasks) {
+    if (task.hypothesis_snapshot) task.hypothesis_snapshot.statement = title;
+    else task.document.objective = title;
+  }
+  await page.goto(`/checks?check=${RESEARCH_AUDIT}`);
+  const summary = page.getByRole("region", { name: "Check outcome" });
+  await expect(
+    page.getByRole("heading", { name: title }).first(),
+  ).toBeVisible();
+  await summary.getByRole("button", { name: "Team brief" }).click();
+  await expect(
+    summary.getByRole("button", { name: "Copy brief" }),
+  ).toBeVisible();
+  for (const width of [320, 390, 820, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    expect(
+      await summary.evaluate((node) => node.scrollWidth - node.clientWidth),
+    ).toBeLessThanOrEqual(1);
+  }
+  await summary.getByRole("link", { name: "Review issues" }).click();
+  await expect(page).toHaveURL(/findings/);
+});
 
 test("an off-page selected Task receives its final collected result", async ({
   page,

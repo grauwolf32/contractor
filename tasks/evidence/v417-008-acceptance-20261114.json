@@ -8,7 +8,7 @@
     {
       "command": "make test-context-compaction-eval-fixtures",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/eval-008-final4.log",
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/eval-008-final4.log",
       "python_tests": 19,
       "scored_recorded_samples": 90,
       "variants": 6,
@@ -18,18 +18,18 @@
     {
       "command": "go test -count=1 ./tests/eval/context_compaction",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/eval-008-catalog-final.log",
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/eval-008-catalog-final.log",
       "workflows": 5
     },
     {
       "command": "make lint",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/lint-014-final.log"
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/lint-014-final.log"
     },
     {
       "command": "go test -count=1 ./internal/evalservice ./internal/evalstore ./internal/evaldomain",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/eval-014-full.log",
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/eval-014-full.log",
       "database": "real owned disposable PostgreSQL17"
     }
   ],

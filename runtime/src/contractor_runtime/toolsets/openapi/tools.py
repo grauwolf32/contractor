@@ -22,6 +22,7 @@ from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import ArtifactClient
 from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.allocation import PreparedDocument
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.process import ProcessOutputLimitError, run_tool_command
 from contractor_runtime.probe import executable_responds
@@ -30,21 +31,26 @@ from contractor_runtime.projectfs.storage import (
     WorkspaceStorageError,
 )
 from contractor_runtime.redaction import runtime_secrets
-from contractor_runtime.strict_json import reject_json_constant, unique_json_object
+from contractor_runtime.strict_json import (
+    reject_json_constant,
+    strict_json_loads,
+    unique_json_object,
+)
 from contractor_runtime.threads import to_thread_until_done
+from contractor_runtime.toolsets.common.artifact_write import BINDING_FORMAT
 from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
     _unconfigured_client,
 )
+from contractor_runtime.toolsets.common.document_page import DocumentPage
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
-    validate_target_name,
 )
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import SessionArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
-from contractor_runtime.toolsets.openapi import yaml_scalars
+from contractor_runtime.toolsets.openapi import coverage, yaml_scalars
 from contractor_runtime.toolsets.openapi.models import (
     PathItem,
     RequestBody,
@@ -68,6 +74,11 @@ DOCUMENT_DEPTH_MESSAGE = "OpenAPI document exceeds the maximum nesting depth"
 DOCUMENT_NODES_MESSAGE = "OpenAPI document exceeds the node limit"
 MAX_TARGETED_RESULT_BYTES = 256 * 1024
 MAX_LIST_ITEMS = 500
+MAX_EVIDENCE_FILES = 100
+
+type _EvidenceMerge = Callable[[dict[str, Any], str], list[str]]
+type _PathChange = tuple[str, dict[str, Any], _EvidenceMerge]
+
 MAX_VACUUM_OUTPUT_BYTES = 1024 * 1024
 MAX_VALIDATION_ISSUES = 100
 VACUUM_TIMEOUT_SECONDS = 30
@@ -92,10 +103,15 @@ ALLOWED_COMPONENT_SECTIONS = OPENAPI_30_COMPONENT_SECTIONS | {"pathItems"}
 
 BASE_DOCUMENT: dict[str, Any] = {
     "openapi": "3.0.3",
-    "info": {"title": "", "description": "", "version": "1.0.0"},
+    "info": {"title": "API", "description": "", "version": "1.0.0"},
     "paths": {},
     "components": {section: {} for section in sorted(OPENAPI_30_COMPONENT_SECTIONS)},
 }
+
+
+def _blank_document() -> tuple[dict[str, Any], bytes]:
+    document = copy.deepcopy(BASE_DOCUMENT)
+    return document, _prepare_document(document)
 
 
 class OpenAPIToolsetFactory:
@@ -105,7 +121,6 @@ class OpenAPIToolsetFactory:
     exported_tools = frozenset(
         {
             "load_openapi",
-            "initialize_openapi",
             "get_openapi_info",
             "set_openapi_info",
             "list_openapi_servers",
@@ -115,6 +130,7 @@ class OpenAPIToolsetFactory:
             "list_openapi_paths",
             "get_openapi_path",
             "upsert_openapi_path",
+            "upsert_openapi_paths",
             "remove_openapi_path",
             "list_openapi_components",
             "get_openapi_component",
@@ -122,6 +138,7 @@ class OpenAPIToolsetFactory:
             "remove_openapi_component",
             "read_openapi_document",
             "validate_openapi",
+            "check_openapi_coverage",
         }
     )
     # Vacuum is local-only: no remote references, ambient config, or update checks.
@@ -134,6 +151,7 @@ class OpenAPIToolsetFactory:
         available = set(self.exported_tools)
         if not await executable_responds("vacuum", ("version",)):
             available.discard("validate_openapi")
+            available.discard("check_openapi_coverage")
         return frozenset(available)
 
     async def create_selected(
@@ -148,6 +166,7 @@ class OpenAPIToolsetFactory:
         resources: ToolResources,
         adapter_handles: AdapterHandles = EMPTY_ADAPTER_HANDLES,
         project_workspace: WorkspaceReader | None = None,
+        prepared_document: PreparedDocument | None = None,
     ) -> Mapping[str, Any]:
         del run_id, workspace, adapter_handles
         require_selected_tools(selected, self.exported_tools)
@@ -157,11 +176,19 @@ class OpenAPIToolsetFactory:
         client = ModelArtifacts(
             self._client_factory(allocation_id, runtime_settings), resources.selected_versions
         )
-        session = _OpenAPISession(client, namespace, project_workspace=project_workspace)
+        session = _OpenAPISession(
+            client,
+            namespace,
+            project_workspace=project_workspace,
+            protect_initialization="check_openapi_coverage" in selected,
+        )
+        if prepared_document is not None:
+            await session.prepare(DEFAULT_TARGET_NAME, prepared_document.seed, _blank_document)
+            resources.prepared_document = session.prepared_ref
         secrets = runtime_secrets(runtime_settings)
         constructors = {
+            "check_openapi_coverage": CheckOpenAPICoverageTool,
             "load_openapi": LoadOpenAPITool,
-            "initialize_openapi": InitializeOpenAPITool,
             "get_openapi_info": GetOpenAPIInfoTool,
             "set_openapi_info": SetOpenAPIInfoTool,
             "list_openapi_servers": ListOpenAPIServersTool,
@@ -171,6 +198,7 @@ class OpenAPIToolsetFactory:
             "list_openapi_paths": ListOpenAPIPathsTool,
             "get_openapi_path": GetOpenAPIPathTool,
             "upsert_openapi_path": UpsertOpenAPIPathTool,
+            "upsert_openapi_paths": UpsertOpenAPIPathsTool,
             "remove_openapi_path": RemoveOpenAPIPathTool,
             "list_openapi_components": ListOpenAPIComponentsTool,
             "get_openapi_component": GetOpenAPIComponentTool,
@@ -190,7 +218,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     read_tool = "read_openapi_document"
     seed_too_large_message = DOCUMENT_BYTES_MESSAGE
     seed_media_type_message = "OpenAPI seed media type must be application/yaml or application/json"
-    not_loaded_message = "load_openapi or initialize_openapi must be called first"
+    not_loaded_message = "load_openapi must be called first"
 
     def __init__(
         self,
@@ -198,9 +226,11 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         namespace: str,
         *,
         project_workspace: WorkspaceReader,
+        protect_initialization: bool,
     ) -> None:
-        super().__init__(client, namespace)
+        super().__init__(client, namespace, protect_initialization=protect_initialization)
         self._project_workspace = project_workspace
+        self._inventory: tuple[str, coverage.Inventory] | None = None
 
     def _decode_seed(self, data: bytes, media_type: str) -> dict[str, Any]:
         # _parse_document already checked the bounds and the JSON value types.
@@ -223,33 +253,13 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         del size
         return _document_state(artifact, target_name, changed=changed, copied=copied)
 
-    async def initialize(
-        self,
-        *,
-        title: str,
-        version: str,
-        description: str,
-        target_name: str,
-    ) -> dict[str, Any]:
-        _require_nonempty("title", title)
-        _require_nonempty("version", version)
-        expected_revision = self._client.versions.base(self._namespace, target_name)
-        validate_target_name(target_name)
-        document = copy.deepcopy(BASE_DOCUMENT)
-        document["info"] = {"title": title, "description": description, "version": version}
-        async with self._lock:
-            data = await self._prepare(_prepare_document, document)
-            written = await self._write(
-                data, target_name=target_name, expected_revision=expected_revision
-            )
-            self._remember(document, target_name, written.artifact)
-            return _document_state(written.artifact, target_name, changed=True, copied=False)
-
     async def get_info(self) -> dict[str, Any]:
         async with self._lock:
             document, artifact = self._require_document()
-            value = await self._prepare(_targeted_copy, document["info"])
-            return {"artifact": artifact.model_dump(by_alias=True), "info": value}
+            return await self._prepare(
+                _targeted_copy,
+                {"artifact": artifact.model_dump(by_alias=True), "info": document["info"]},
+            )
 
     async def set_info(
         self,
@@ -261,6 +271,9 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         code_language: str | None,
     ) -> dict[str, Any]:
         _require_nonempty("title", title)
+        for field, value in (("framework", framework), ("code_language", code_language)):
+            if value is not None and not isinstance(value, str):
+                raise ToolInputError(f"{field} must be a string")
 
         def modify(document: dict[str, Any]) -> None:
             info = document.setdefault("info", {})
@@ -280,8 +293,13 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     async def list_servers(self) -> dict[str, Any]:
         async with self._lock:
             document, artifact = self._require_document()
-            servers = await self._prepare(_targeted_copy, document.get("servers", []))
-            return {"artifact": artifact.model_dump(by_alias=True), "servers": servers}
+            return await self._prepare(
+                _targeted_copy,
+                {
+                    "artifact": artifact.model_dump(by_alias=True),
+                    "servers": document.get("servers", []),
+                },
+            )
 
     async def set_servers(self, servers: list[dict[str, Any]]) -> dict[str, Any]:
         async with self._lock:
@@ -294,8 +312,10 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     async def list_tags(self) -> dict[str, Any]:
         async with self._lock:
             document, artifact = self._require_document()
-            tags = await self._prepare(_targeted_copy, document.get("tags", []))
-            return {"artifact": artifact.model_dump(by_alias=True), "tags": tags}
+            return await self._prepare(
+                _targeted_copy,
+                {"artifact": artifact.model_dump(by_alias=True), "tags": document.get("tags", [])},
+            )
 
     async def set_tags(self, tags: list[dict[str, Any]]) -> dict[str, Any]:
         async with self._lock:
@@ -305,7 +325,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                 operation="set_tags",
             )
 
-    async def list_paths(self) -> dict[str, Any]:
+    async def list_paths(self, cursor: str) -> dict[str, Any]:
         async with self._lock:
             document, artifact = self._require_document()
             return await self._prepare(
@@ -313,6 +333,9 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                 {"artifact": artifact.model_dump(by_alias=True)},
                 "paths",
                 document["paths"],
+                self._cursors.page(
+                    cursor, {"artifact": artifact.model_dump(by_alias=True), "listing": "paths"}
+                ),
             )
 
     async def get_path(self, path: str) -> dict[str, Any]:
@@ -321,32 +344,76 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             document, artifact = self._require_document()
             if normalized not in document["paths"]:
                 raise ToolInputError("OpenAPI path is absent", code="openapi_path_not_found")
-            value = await self._prepare(_targeted_copy, document["paths"][normalized])
-            return {
-                "artifact": artifact.model_dump(by_alias=True),
-                "path": normalized,
-                "pathItem": value,
-            }
+            return await self._prepare(
+                _targeted_copy,
+                {
+                    "artifact": artifact.model_dump(by_alias=True),
+                    "path": normalized,
+                    "pathItem": document["paths"][normalized],
+                },
+            )
 
     async def upsert_path(
-        self, path: str, path_item: dict[str, Any], evidence_files: list[str]
+        self,
+        path: str,
+        path_item: dict[str, Any],
+        evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         normalized = _validate_api_path(path)
         if not isinstance(path_item, dict):
             raise ToolInputError("path_item must be an object")
-        evidence = await self._validate_patch(path_item, evidence_files)
+        evidence = await self._validate_patch(path_item, evidence_files, replace_evidence)
 
-        def modify(document: dict[str, Any]) -> None:
-            # The supplied object is a merge patch, not a standalone Path
-            # Item. The merged candidate is validated with the whole document.
-            current = document["paths"].get(normalized, {})
-            document["paths"][normalized] = _deep_merge(
-                current, {**path_item, "x-path-files": evidence}
-            )
-
-        result = await self._mutate(modify, operation="upsert_path")
+        result = await self._merge_paths([(normalized, path_item, evidence)], "upsert_path")
         result["path"] = normalized
         return result
+
+    async def _merge_paths(self, changes: list[_PathChange], operation: str) -> dict[str, Any]:
+        def modify(document: dict[str, Any]) -> None:
+            for path, patch, evidence in changes:
+                current = document["paths"].get(path, {})
+                document["paths"][path] = _deep_merge(
+                    current, {**patch, "x-path-files": evidence(current, "x-path-files")}
+                )
+
+        return await self._mutate(modify, operation=operation)
+
+    async def upsert_paths(self, entries: list[dict[str, Any]]) -> dict[str, Any]:
+        if not isinstance(entries, list) or not 1 <= len(entries) <= 8:
+            raise ToolInputError("entries must contain one through eight Path Item patches")
+        paths = await self._project_evidence_paths()
+
+        def prepare() -> list[_PathChange]:
+            _validate_json_tree(entries)
+            changes = []
+            seen = set()
+            for entry in entries:
+                if (
+                    not isinstance(entry, dict)
+                    or entry.keys() - {"replace_evidence"}
+                    != {"path", "path_item", "evidence_files"}
+                    or not isinstance(entry["path_item"], dict)
+                ):
+                    raise ToolInputError(
+                        "each entry requires path, path_item object and evidence_files"
+                    )
+                path = _validate_api_path(entry["path"])
+                if path in seen:
+                    raise ToolInputError("merge methods for each path into a single entry")
+                seen.add(path)
+                evidence = self._evidence_merge(
+                    entry["path_item"],
+                    entry["evidence_files"],
+                    entry.get("replace_evidence", False),
+                    paths,
+                )
+                changes.append((path, entry["path_item"], evidence))
+            return changes
+
+        async with self._lock:
+            changes = await self._prepare(prepare)
+        return await self._merge_paths(changes, "upsert_paths")
 
     async def remove_path(self, path: str) -> dict[str, Any]:
         normalized = _validate_api_path(path)
@@ -360,7 +427,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         result["path"] = normalized
         return result
 
-    async def list_components(self, section: str) -> dict[str, Any]:
+    async def list_components(self, section: str, cursor: str) -> dict[str, Any]:
         normalized = _validate_component_section(section)
         async with self._lock:
             document, artifact = self._require_document()
@@ -369,6 +436,14 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                 {"artifact": artifact.model_dump(by_alias=True), "section": normalized},
                 "components",
                 document.get("components", {}).get(normalized, {}),
+                self._cursors.page(
+                    cursor,
+                    {
+                        "artifact": artifact.model_dump(by_alias=True),
+                        "listing": "components",
+                        "section": normalized,
+                    },
+                ),
             )
 
     async def get_component(self, section: str, name: str) -> dict[str, Any]:
@@ -381,13 +456,15 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                 raise ToolInputError(
                     "OpenAPI component is absent", code="openapi_component_not_found"
                 )
-            value = await self._prepare(_targeted_copy, components[name])
-            return {
-                "artifact": artifact.model_dump(by_alias=True),
-                "section": normalized,
-                "name": name,
-                "component": value,
-            }
+            return await self._prepare(
+                _targeted_copy,
+                {
+                    "artifact": artifact.model_dump(by_alias=True),
+                    "section": normalized,
+                    "name": name,
+                    "component": components[name],
+                },
+            )
 
     async def upsert_component(
         self,
@@ -395,22 +472,23 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         name: str,
         component: dict[str, Any],
         evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         normalized = _validate_component_section(section)
         _validate_component_name(name)
         if not isinstance(component, dict):
             raise ToolInputError("component must be an object")
-        evidence = await self._validate_patch(component, evidence_files)
+        evidence = await self._validate_patch(component, evidence_files, replace_evidence)
 
         def modify(document: dict[str, Any]) -> None:
+            values = document.setdefault("components", {}).setdefault(normalized, {})
+            current = values.get(name, {})
             update = dict(component)
             # A 3.0 Reference Object cannot carry extension siblings. The
             # evidence is checked above, but the alias must stay a pure $ref.
             if not _reference_only_component(update, document["openapi"]):
-                update["x-component-files"] = evidence
-            # The merged candidate is validated with the whole document.
-            values = document.setdefault("components", {}).setdefault(normalized, {})
-            values[name] = _deep_merge(values.get(name, {}), update)
+                update["x-component-files"] = evidence(current, "x-component-files")
+            values[name] = _deep_merge(current, update)
 
         result = await self._mutate(modify, operation="upsert_component")
         result.update({"section": normalized, "name": name})
@@ -435,12 +513,48 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     async def read_document(self) -> dict[str, Any]:
         async with self._lock:
             document, artifact = self._require_document()
-            rendered = await self._prepare(_render_full_read, document)
-            return {
-                "artifact": artifact.model_dump(by_alias=True),
-                "mediaType": TARGET_MEDIA_TYPE,
-                "document": rendered,
-            }
+            return await self._prepare(_render_full_read, document, artifact)
+
+    async def coverage_check(self) -> dict[str, Any]:
+        async with self._lock:
+            self._checked = None
+            return await self._validating(self._coverage_current())
+
+    async def _coverage_current(self) -> dict[str, Any]:
+        document, artifact = self._require_document()
+        if self._target_name != DEFAULT_TARGET_NAME:
+            raise ToolInputError("Select the openapi output before checking coverage")
+        try:
+            snapshot = await self._project_workspace.snapshot()
+        except WorkspaceStorageError:
+            raise ValueError("project workspace is unavailable for OpenAPI coverage") from None
+        if self._inventory is None or self._inventory[0] != snapshot.digest:
+            self._inventory = snapshot.digest, await self._prepare(coverage.inventory, snapshot)
+        review = await self._prepare(coverage.compare, document, self._inventory[1])
+        result = {
+            "artifact": artifact.model_dump(by_alias=True),
+            "coverage": review,
+            "ready": False,
+        }
+        if review["gapCount"] or review["truncated"] or not review["operations"]:
+            return result
+        # Avoid executing Vacuum once per unfinished batch. Do not mask errors
+        # or CLI failures. Example-only lint is reported separately from validity.
+        lint_context = await self._prepare(coverage.lint_context, document, self._inventory[1])
+        validation = await self._validate_current(
+            await self._project_evidence_paths(), coverage_review=lint_context
+        )
+        result["validation"] = validation
+        if (
+            not validation["structuralErrors"]
+            and validation["validatorAvailable"]
+            and validation["validatorExecutionError"] is None
+            and not validation["issuesTruncated"]
+            and not validation["issues"]
+        ):
+            self._checked = artifact
+            result["ready"] = True
+        return result
 
     async def validate(self) -> dict[str, Any]:
         project_evidence_paths = await self._project_evidence_paths()
@@ -449,13 +563,16 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             return await self._validating(self._validate_current(project_evidence_paths))
 
     async def _validate_current(
-        self, project_evidence_paths: frozenset[str] | None
+        self,
+        project_evidence_paths: frozenset[str] | None,
+        *,
+        coverage_review: coverage.LintContext | None = None,
     ) -> dict[str, Any]:
         document, artifact = self._require_document()
         rendered, structural_errors = await self._prepare(
             self._validation_input, document, project_evidence_paths
         )
-        vacuum = await _run_vacuum(rendered)
+        vacuum = await _run_vacuum(rendered, coverage_review=coverage_review)
         valid = (
             not structural_errors
             and vacuum["available"]
@@ -471,6 +588,11 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             "validatorExecutionError": vacuum["executionError"],
             "issues": vacuum["issues"],
             "issuesTruncated": vacuum["truncated"],
+            **(
+                {"registeredSlashPairs": vacuum.get("registeredSlashPairs", 0)}
+                if coverage_review is not None
+                else {}
+            ),
         }
 
     def _validation_input(
@@ -512,16 +634,45 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             "operation": operation
         }
 
-    async def _validate_patch(self, patch: dict[str, Any], evidence_files: list[str]) -> list[str]:
-        """Check a merge patch, then its source evidence; return the evidence paths."""
-
+    async def _validate_patch(
+        self, patch: dict[str, Any], evidence_files: list[str], replace_evidence: bool
+    ) -> _EvidenceMerge:
+        """Validate once against the workspace, then merge against the locked document."""
         async with self._lock:
             await self._prepare(_validate_json_tree, patch)
-        project_evidence_paths = await self._project_evidence_paths()
+        paths = await self._project_evidence_paths()
         async with self._lock:
             return await self._prepare(
-                self._validate_evidence_from_paths, evidence_files, project_evidence_paths
+                self._evidence_merge, patch, evidence_files, replace_evidence, paths
             )
+
+    def _evidence_merge(
+        self,
+        patch: dict[str, Any],
+        evidence_files: list[str],
+        replace_evidence: bool,
+        project_evidence_paths: frozenset[str],
+    ) -> _EvidenceMerge:
+        if type(replace_evidence) is not bool:
+            raise ToolInputError("replace_evidence must be a boolean")
+        supplied = self._validate_evidence_from_paths(evidence_files, project_evidence_paths)
+
+        def merge(current: dict[str, Any], key: str) -> list[str]:
+            # _deep_merge replaces a reference in its entirety.
+            if replace_evidence or key not in current or "$ref" in current or "$ref" in patch:
+                return supplied
+            try:
+                previous = self._validate_evidence_from_paths(current[key], project_evidence_paths)
+            except ToolInputError:
+                raise ToolInputError(
+                    "Prior evidence is invalid. Supply all source files with replace_evidence=true."
+                ) from None
+            combined = list(dict.fromkeys([*previous, *supplied]))
+            if len(combined) > MAX_EVIDENCE_FILES:
+                raise ToolInputError("Combined source evidence exceeds the 100-file limit")
+            return combined
+
+        return merge
 
     async def _project_evidence_paths(self) -> frozenset[str]:
         try:
@@ -536,7 +687,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     ) -> list[str]:
         if not isinstance(evidence_files, list) or not evidence_files:
             raise ToolInputError("evidence_files must be a JSON array of at least one source path")
-        if len(evidence_files) > 100:
+        if len(evidence_files) > MAX_EVIDENCE_FILES:
             raise ToolInputError("source evidence exceeds the 100-file limit")
         result: list[str] = []
         seen: set[str] = set()
@@ -585,15 +736,16 @@ def _artifact_metric(result: Mapping[str, Any]) -> Mapping[str, Any]:
 
 class LoadOpenAPITool(_BaseOpenAPITool):
     name = "load_openapi"
-    description = """Load an OpenAPI YAML or JSON artifact into the current document session.
+    description = f"""Load an OpenAPI YAML or JSON artifact into the current document session.
 
     Copies the source into the Worker's namespace or resumes the same binding.
-    Call this or initialize_openapi before other OpenAPI operations.
+    Builders already have a document. Only reload their current output after a conflict.
 
     Args:
         namespace: Source artifact namespace.
         name: Source artifact binding name.
         target_name: Destination binding in the Worker's namespace; defaults to "openapi".
+            {BINDING_FORMAT}
 
     Returns:
         Exact current artifact reference, mediaType, targetName and changed/copied flags.
@@ -621,50 +773,9 @@ class LoadOpenAPITool(_BaseOpenAPITool):
         )
 
 
-class InitializeOpenAPITool(_BaseOpenAPITool):
-    name = "initialize_openapi"
-    description = """Create a minimal OpenAPI 3.0.3 YAML document in the Worker's namespace.
-
-    Initializes the current document session for subsequent OpenAPI operations.
-
-    Args:
-        title: Non-empty API title.
-        version: Non-empty API version; defaults to "1.0.0".
-        description: API description; defaults to an empty string.
-        target_name: Destination artifact binding; defaults to "openapi".
-
-    Returns:
-        Exact saved artifact reference, mediaType, targetName and changed/copied flags.
-    """
-
-    async def __call__(
-        self,
-        title: str,
-        version: str = "1.0.0",
-        description: str = "",
-        target_name: str = DEFAULT_TARGET_NAME,
-    ) -> dict[str, Any]:
-        arguments = {
-            "content": {"title": title, "version": version, "description": description},
-            "target_name": target_name,
-        }
-        return await self._call(
-            arguments,
-            self._session.initialize(
-                title=title,
-                version=version,
-                description=description,
-                target_name=target_name,
-            ),
-            _artifact_metric,
-        )
-
-
 class GetOpenAPIInfoTool(_BaseOpenAPITool):
     name = "get_openapi_info"
     description = """Read the current OpenAPI info object.
-
-    Load or initialize the document first.
 
     Returns:
         The info object and exact artifact reference.
@@ -682,7 +793,7 @@ class SetOpenAPIInfoTool(_BaseOpenAPITool):
     name = "set_openapi_info"
     description = """Update the current OpenAPI info object and save with a revision check.
 
-    Load or initialize the document first. Omitted optional fields are preserved.
+    Omitted optional fields are preserved.
 
     Args:
         title: Non-empty API title.
@@ -729,8 +840,6 @@ class ListOpenAPIServersTool(_BaseOpenAPITool):
     name = "list_openapi_servers"
     description = """Read the current OpenAPI server list.
 
-    Load or initialize the document first.
-
     Returns:
         Server objects and the exact artifact reference.
     """
@@ -746,8 +855,6 @@ class ListOpenAPIServersTool(_BaseOpenAPITool):
 class SetOpenAPIServersTool(_BaseOpenAPITool):
     name = "set_openapi_servers"
     description = """Replace the entire OpenAPI server list and save with a revision check.
-
-    Load or initialize the document first.
 
     Args:
         servers: Up to 100 server objects, each with a unique non-empty url and
@@ -767,8 +874,6 @@ class ListOpenAPITagsTool(_BaseOpenAPITool):
     name = "list_openapi_tags"
     description = """Read the current top-level OpenAPI tag declarations.
 
-    Load or initialize the document first.
-
     Returns:
         Tag objects and the exact artifact reference.
     """
@@ -784,8 +889,6 @@ class ListOpenAPITagsTool(_BaseOpenAPITool):
 class SetOpenAPITagsTool(_BaseOpenAPITool):
     name = "set_openapi_tags"
     description = """Replace all top-level OpenAPI tag declarations and save with a revision check.
-
-    Load or initialize the document first.
 
     Args:
         tags: Up to 100 objects with unique non-empty name, optional description,
@@ -803,18 +906,21 @@ class ListOpenAPIPathsTool(_BaseOpenAPITool):
     name = "list_openapi_paths"
     description = """List path keys in the current OpenAPI document.
 
-    Load or initialize the document first. Use get_openapi_path for one definition.
+    Use get_openapi_path for one definition.
+
+    Args:
+        cursor: Opaque nextCursor from the same document.
 
     Returns:
         Sorted path strings, total, truncated and the exact artifact reference.
         At most 500 paths are listed, fewer when long paths reach the output
-        limit; truncated then marks the omitted suffix.
+        limit. Use nextCursor until it is null.
     """
 
-    async def __call__(self) -> dict[str, Any]:
+    async def __call__(self, cursor: str = "") -> dict[str, Any]:
         return await self._call(
             {},
-            self._session.list_paths(),
+            self._session.list_paths(cursor),
             lambda result: {
                 "artifact": result["artifact"],
                 "total": result["total"],
@@ -827,8 +933,6 @@ class ListOpenAPIPathsTool(_BaseOpenAPITool):
 class GetOpenAPIPathTool(_BaseOpenAPITool):
     name = "get_openapi_path"
     description = """Read one Path Item from the current OpenAPI document.
-
-    Load or initialize the document first.
 
     Args:
         path: Exact API path key, such as "/users/{id}".
@@ -849,7 +953,7 @@ class UpsertOpenAPIPathTool(_BaseOpenAPITool):
     name = "upsert_openapi_path"
     description = """Create or merge an OpenAPI Path Item and save with a revision check.
 
-    Load or initialize the document first. Fields merge recursively; supplied
+    Fields merge recursively; supplied
     lists and reference objects replace existing values. Local $ref values must
     resolve. An OpenAPI 3.0 Path Item cannot itself be a $ref; inline its
     operations instead. Implementation-source evidence is required.
@@ -860,27 +964,51 @@ class UpsertOpenAPIPathTool(_BaseOpenAPITool):
             not a JSON string.
         evidence_files: Non-empty list of existing relative implementation source paths
             in the project workspace. Files ending in
-            .json, .yaml, .yml, .md or .c4 are rejected.
+            .json, .yaml, .yml, .md or .c4 are rejected. Merges retain existing sources
+            and add distinct paths, up to 100 files in total.
+        replace_evidence: Set true only when supplying the complete corrected file list.
 
     Returns:
         Exact saved artifact metadata, path, operation and changed flag.
     """
 
     async def __call__(
-        self, path: str, path_item: dict[str, Any], evidence_files: list[str]
+        self,
+        path: str,
+        path_item: dict[str, Any],
+        evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         return await self._call(
             {"path": path, "content": path_item, "evidence_files": evidence_files},
-            self._session.upsert_path(path, path_item, evidence_files),
+            self._session.upsert_path(path, path_item, evidence_files, replace_evidence),
             _artifact_metric,
+        )
+
+
+class UpsertOpenAPIPathsTool(_BaseOpenAPITool):
+    name = "upsert_openapi_paths"
+    description = """Merge one to eight distinct Path Items into the OpenAPI draft atomically.
+    Create referenced components before the batch.
+    Merge fields recursively as in upsert_openapi_path. Invalid input saves nothing.
+
+    Args:
+        entries: Array of objects with path, path_item and evidence_files.
+            Combine all methods for a path in one entry. Existing source paths are retained.
+            Set replace_evidence=true in an entry only to supply its full corrected file list.
+    Returns:
+        The selected document revision and whether it changed.
+    """
+
+    async def __call__(self, entries: list[dict[str, Any]]) -> dict[str, Any]:
+        return await self._call(
+            {"content": entries}, self._session.upsert_paths(entries), _artifact_metric
         )
 
 
 class RemoveOpenAPIPathTool(_BaseOpenAPITool):
     name = "remove_openapi_path"
     description = """Remove an existing OpenAPI path and save with a revision check.
-
-    Load or initialize the document first.
 
     Args:
         path: Exact API path key to remove, such as "/users/{id}".
@@ -897,22 +1025,22 @@ class ListOpenAPIComponentsTool(_BaseOpenAPITool):
     name = "list_openapi_components"
     description = """List component names in a section of the current OpenAPI document.
 
-    Load or initialize the document first.
-
     Args:
         section: schemas, responses, parameters, examples, requestBodies, headers,
             securitySchemes, links, callbacks, or pathItems for OpenAPI 3.1.
 
+        cursor: Opaque nextCursor from the same document and section.
+
     Returns:
         Sorted component names, section, total, truncated and exact artifact reference.
         At most 500 names are listed, fewer when long names reach the output
-        limit; truncated then marks the omitted suffix.
+        limit. Use nextCursor until it is null.
     """
 
-    async def __call__(self, section: str) -> dict[str, Any]:
+    async def __call__(self, section: str, cursor: str = "") -> dict[str, Any]:
         return await self._call(
             {"section": section},
-            self._session.list_components(section),
+            self._session.list_components(section, cursor),
             lambda result: {
                 "artifact": result["artifact"],
                 "section": result["section"],
@@ -926,8 +1054,6 @@ class ListOpenAPIComponentsTool(_BaseOpenAPITool):
 class GetOpenAPIComponentTool(_BaseOpenAPITool):
     name = "get_openapi_component"
     description = """Read one named component from the current OpenAPI document.
-
-    Load or initialize the document first.
 
     Args:
         section: schemas, responses, parameters, examples, requestBodies, headers,
@@ -954,7 +1080,7 @@ class UpsertOpenAPIComponentTool(_BaseOpenAPITool):
     name = "upsert_openapi_component"
     description = """Create or merge an OpenAPI component and save with a revision check.
 
-    Load or initialize the document first. Fields merge recursively; supplied
+    Fields merge recursively; supplied
     lists and reference objects replace existing values. Local $ref values must
     resolve. Implementation-source evidence is required.
 
@@ -965,7 +1091,9 @@ class UpsertOpenAPIComponentTool(_BaseOpenAPITool):
         component: Structured component object; pass an object, not a JSON string.
         evidence_files: Non-empty list of existing relative implementation source paths
             in the project workspace. Files ending in
-            .json, .yaml, .yml, .md or .c4 are rejected.
+            .json, .yaml, .yml, .md or .c4 are rejected. Merges retain existing sources
+            and add distinct paths, up to 100 files in total.
+        replace_evidence: Set true only when supplying the complete corrected file list.
 
     Returns:
         Exact saved artifact metadata, section, name, operation and changed flag.
@@ -977,6 +1105,7 @@ class UpsertOpenAPIComponentTool(_BaseOpenAPITool):
         name: str,
         component: dict[str, Any],
         evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         return await self._call(
             {
@@ -985,7 +1114,9 @@ class UpsertOpenAPIComponentTool(_BaseOpenAPITool):
                 "content": component,
                 "evidence_files": evidence_files,
             },
-            self._session.upsert_component(section, name, component, evidence_files),
+            self._session.upsert_component(
+                section, name, component, evidence_files, replace_evidence
+            ),
             _artifact_metric,
         )
 
@@ -994,7 +1125,7 @@ class RemoveOpenAPIComponentTool(_BaseOpenAPITool):
     name = "remove_openapi_component"
     description = """Remove an existing OpenAPI component and save with a revision check.
 
-    Load or initialize the document first. Remaining local references must resolve.
+    Remaining local references must resolve.
 
     Args:
         section: schemas, responses, parameters, examples, requestBodies, headers,
@@ -1017,7 +1148,7 @@ class ReadOpenAPIDocumentTool(_BaseOpenAPITool):
     name = "read_openapi_document"
     description = """Read the full canonical YAML of the current OpenAPI document for global review.
 
-    Load or initialize the document first. Prefer targeted list/get tools for
+    Prefer targeted list/get tools for
     individual paths or components; full reads have a model output size limit.
 
     Returns:
@@ -1036,12 +1167,34 @@ class ReadOpenAPIDocumentTool(_BaseOpenAPITool):
         )
 
 
+class CheckOpenAPICoverageTool(_BaseOpenAPITool):
+    name = "check_openapi_coverage"
+    description = """Compare the current openapi output to supported local source declarations.
+    Call after loading the draft and after every batch. Resolve the first gaps
+    and repeat until ready. Check other languages, mounts and dynamic routes
+    separately. Preserve the exact path spelling in source, including trailing
+    slashes. Do not add a normalized duplicate. Only cite declaring files that
+    support a path. Only Vacuum errors are returned. A verified slash pair
+    requires both registrations in one file.
+    Never reset the draft during repair. Reload the current binding to resume.
+
+    Returns:
+        Counts, the next gaps, validation when reconciled, and readiness.
+    """
+
+    def document_ready(self) -> bool:
+        return self._session.checked_current(DEFAULT_TARGET_NAME)
+
+    async def __call__(self) -> dict[str, Any]:
+        return await self._call({}, self._session.coverage_check(), _artifact_metric)
+
+
 class ValidateOpenAPITool(_BaseOpenAPITool):
     name = "validate_openapi"
     description = """Validate the current OpenAPI structure, local references and source provenance.
 
-    Load or initialize the document first. Also runs Vacuum to check serious
-    lint findings. Validation does not change the document.
+    Only Vacuum errors (severity 0)
+    are returned. Validation does not change the document.
 
     Returns:
         Exact artifact reference, valid, structuralErrors, bounded issues,
@@ -1152,6 +1305,13 @@ class _OpenAPIDumper(yaml.SafeDumper):
     A string is written plain only when the rule of yaml_scalars and YAML 1.1
     both read it as that string; every other string is quoted (SCN-R124).
     """
+
+    def represent_scalar(self, tag: str, value: str, style: str | None = None) -> yaml.ScalarNode:
+        # A literal NEL folds to whitespace even in single-quoted YAML.
+        # Double quotes make the emitter escape it in both keys and values.
+        if "\x85" in value:
+            style = '"'
+        return super().represent_scalar(tag, value, style)
 
     def ignore_aliases(self, data: Any) -> bool:
         del data
@@ -1360,6 +1520,8 @@ def _validate_structure(document: dict[str, Any], *, require_provenance: bool) -
         raise ToolInputError("OpenAPI info must be an object")
     _require_nonempty("info.title", info.get("title"))
     _require_nonempty("info.version", info.get("version"))
+    if "description" in info and not isinstance(info["description"], str):
+        raise ToolInputError("info.description must be a string")
     paths = document.get("paths")
     if not isinstance(paths, dict):
         raise ToolInputError("OpenAPI paths must be an object")
@@ -1451,23 +1613,53 @@ def _validate_reference_siblings(value: Any, version: str) -> None:
 def _validate_schema_shapes(document: dict[str, Any], version: str) -> None:
     """Validate high-value Schema Object invariants without a second CLI call."""
 
-    components = document.get("components", {})
-    schemas = components.get("schemas", {}) if isinstance(components, dict) else {}
-    if isinstance(schemas, dict):
-        for schema in schemas.values():
-            _validate_schema_shape(schema, version)
+    # Only parameters, headers and media types have a schema field. Follow
+    # their structural containers, never example payloads or extension data.
+    def visit(value: Any, kind: str) -> None:
+        if not isinstance(value, dict):
+            return
+        if kind == "schemas":
+            _validate_schema_shape(value, version)
+            return
+        if kind in {"parameters", "headers", "content"} and "schema" in value:
+            _validate_schema_shape(value["schema"], version)
+        if kind == "callbacks":
+            for expression, path_item in value.items():
+                if not expression.startswith("x-"):
+                    visit(path_item, "pathItems")
+            return
+        for key, child in value.items():
+            if key in {"get", "put", "post", "delete", "options", "head", "patch", "trace"}:
+                visit(child, "operation")
+            elif key == "requestBody":
+                visit(child, "requestBodies")
+            elif key == "parameters" and isinstance(child, list):
+                for parameter in child:
+                    visit(parameter, key)
+            elif key in {"responses", "headers", "content", "encoding", "callbacks"} and isinstance(
+                child, dict
+            ):
+                for name, entry in child.items():
+                    if key != "responses" or not name.startswith("x-"):
+                        visit(entry, key)
 
-    def visit(value: Any) -> None:
-        if isinstance(value, dict):
-            for key, child in value.items():
-                if key == "schema" and isinstance(child, dict):
-                    _validate_schema_shape(child, version)
-                visit(child)
-        elif isinstance(value, list):
-            for child in value:
-                visit(child)
-
-    visit(document)
+    for section, entries in document.get("components", {}).items():
+        if section in {
+            "schemas",
+            "parameters",
+            "headers",
+            "responses",
+            "requestBodies",
+            "callbacks",
+            "pathItems",
+        }:
+            for entry in entries.values():
+                visit(entry, section)
+    for section in ("paths", "webhooks"):
+        entries = document.get(section)
+        if isinstance(entries, dict):
+            for entry in entries.values():
+                visit(entry, "pathItems")
 
 
 def _validate_schema_shape(value: Any, version: str) -> None:
@@ -1535,8 +1727,8 @@ def _validate_local_refs(document: dict[str, Any]) -> None:
 
     def collect(value: Any) -> None:
         if isinstance(value, dict):
-            ref = value.get("$ref")
-            if ref is not None:
+            if "$ref" in value:
+                ref = value["$ref"]
                 if not isinstance(ref, str) or not ref.startswith("#/"):
                     raise ToolInputError("OpenAPI $ref must be a local JSON pointer")
                 refs.append(ref)
@@ -1643,6 +1835,23 @@ def _prepare_document(document: dict[str, Any]) -> bytes:
     return _dump_document(document)
 
 
+def _same_json(left: Any, right: Any) -> bool:
+    """Compare validated JSON values without treating booleans as 0 or 1."""
+    if isinstance(left, dict):
+        return (
+            isinstance(right, dict)
+            and left.keys() == right.keys()
+            and all(_same_json(value, right[key]) for key, value in left.items())
+        )
+    if isinstance(left, list):
+        return (
+            isinstance(right, list)
+            and len(left) == len(right)
+            and all(_same_json(a, b) for a, b in zip(left, right, strict=True))
+        )
+    return isinstance(left, bool) == isinstance(right, bool) and left == right
+
+
 def _prepare_mutation(
     document: dict[str, Any], modifier: Callable[[dict[str, Any]], None]
 ) -> tuple[dict[str, Any], bytes] | None:
@@ -1655,7 +1864,7 @@ def _prepare_mutation(
     working = copy.deepcopy(document)
     modifier(working)
     _validate_document(working, require_provenance=False)
-    if working == document:
+    if _same_json(working, document):
         return None
     return working, _dump_document(working)
 
@@ -1670,11 +1879,17 @@ def _checked_tags(value: Any) -> list[dict[str, Any]]:
     return _validate_tags(value)
 
 
-def _render_full_read(document: dict[str, Any]) -> str:
+def _render_full_read(document: dict[str, Any], artifact: ArtifactRef) -> dict[str, Any]:
     rendered = _dump_document(document)
     if len(rendered) > MAX_TARGETED_RESULT_BYTES:
         raise ToolInputError("OpenAPI document exceeds the full-read model output limit")
-    return rendered.decode("utf-8")
+    return _targeted_copy(
+        {
+            "artifact": artifact.model_dump(by_alias=True),
+            "mediaType": TARGET_MEDIA_TYPE,
+            "document": rendered.decode("utf-8"),
+        }
+    )
 
 
 def _dump_document(document: dict[str, Any]) -> bytes:
@@ -1746,8 +1961,8 @@ def _require_nonempty(field: str, value: Any) -> None:
         raise ToolInputError(f"{field} must be a non-empty string")
 
 
-def _targeted_copy(value: Any) -> Any:
-    """Return a copy of one document value that fits model output."""
+def _targeted_copy(value: dict[str, Any]) -> dict[str, Any]:
+    """Bound the complete model result, including JSON escaping and metadata."""
 
     if _encoded_size(value) > MAX_TARGETED_RESULT_BYTES:
         raise ToolInputError("targeted OpenAPI result exceeds the model output limit")
@@ -1759,24 +1974,42 @@ def _encoded_size(value: Any) -> int:
 
 
 def _bounded_name_listing(
-    envelope: dict[str, Any], field: str, keys: Iterable[str]
+    envelope: dict[str, Any],
+    field: str,
+    keys: Iterable[str],
+    page: DocumentPage,
 ) -> dict[str, Any]:
-    """Return the longest sorted prefix whose complete result fits model output."""
+    """Fit the entire sorted page including the signed continuation in the byte budget."""
 
     names = sorted(keys)
     selected: list[str] = []
-    # "truncated": false is the longer encoding, so the sized envelope never
-    # grows when the final flag is filled in.
-    result = {**envelope, field: selected, "total": len(names), "truncated": False}
+    result = {
+        **envelope,
+        field: selected,
+        "total": len(names),
+        "truncated": False,
+        "nextCursor": None,
+    }
     size = _encoded_size(result)
-    for name in names[:MAX_LIST_ITEMS]:
-        cost = _encoded_size(name) + (1 if selected else 0)
+    for name in names[page.offset : page.offset + MAX_LIST_ITEMS]:
+        cost = _encoded_size(name) + int(bool(selected))
         if size + cost > MAX_TARGETED_RESULT_BYTES:
             break
         selected.append(name)
         size += cost
-    result["truncated"] = len(selected) < len(names)
-    return result
+    if page.offset + len(selected) == len(names):
+        return result
+
+    result["truncated"] = True
+    # Account for replacing false/null by true/a signed cursor. Removing an
+    # item can shorten the offset, so sign the actual next position.
+    while selected:
+        cursor = page.cursor(page.offset + len(selected))
+        if size - 1 - len("null") + _encoded_size(cursor) <= MAX_TARGETED_RESULT_BYTES:
+            result["nextCursor"] = cursor
+            return result
+        size -= _encoded_size(selected.pop()) + int(bool(selected))
+    raise ToolInputError("OpenAPI name exceeds the model output limit")
 
 
 def _document_state(
@@ -1806,7 +2039,9 @@ def _require_internal_references(document: dict[str, Any]) -> None:
             pending.extend(value)
 
 
-async def _run_vacuum(source_text: str) -> dict[str, Any]:
+async def _run_vacuum(
+    source_text: str, *, coverage_review: coverage.LintContext | None = None
+) -> dict[str, Any]:
     executable = shutil.which("vacuum")
     if executable is None:
         return {
@@ -1861,11 +2096,17 @@ async def _run_vacuum(source_text: str) -> dict[str, Any]:
         process.returncode,
         process.stdout,
         source_text,
+        coverage_review,
         name="openapi-validator-output",
     )
 
 
-def _vacuum_report(returncode: int, stdout: bytes, source_text: str) -> dict[str, Any]:
+def _vacuum_report(
+    returncode: int,
+    stdout: bytes,
+    source_text: str,
+    coverage_review: coverage.LintContext | None = None,
+) -> dict[str, Any]:
     """Turn a finished Vacuum process into the bounded validator result."""
 
     if returncode not in {0, 1}:
@@ -1883,29 +2124,35 @@ def _vacuum_report(returncode: int, stdout: bytes, source_text: str) -> dict[str
             "truncated": False,
         }
     try:
-        parsed = json.loads(stdout)
-    except (UnicodeDecodeError, json.JSONDecodeError):
+        parsed = strict_json_loads(stdout)
+    except (ValueError, RecursionError):
         return {
             "available": True,
             "executionError": "Vacuum returned invalid JSON",
             "issues": [],
             "truncated": False,
         }
-    if not isinstance(parsed, list):
+    if not isinstance(parsed, list) or any(
+        not isinstance(item, dict)
+        or type(item.get("severity")) is not int
+        or item["severity"] not in {0, 1, 2, 3}
+        or not isinstance(item.get("message"), str)
+        or not item["message"].strip()
+        for item in parsed
+    ):
         return {
             "available": True,
             "executionError": "Vacuum returned an unexpected JSON shape",
             "issues": [],
             "truncated": False,
         }
-    serious = [
-        item
-        for item in parsed
-        if isinstance(item, dict)
-        and type(item.get("severity")) is int
-        and item["severity"] in {0, 1}
-    ]
-    serious.sort(key=lambda item: item["severity"])
+    # Apply the error threshold before building snippets or limiting the list.
+    serious = [item for item in parsed if item["severity"] == 0]
+    count = len(serious)
+    if coverage_review is not None:
+        serious = [
+            item for item in serious if not coverage.registered_slash_pair(item, coverage_review)
+        ]
     truncated = len(serious) > MAX_VALIDATION_ISSUES
     source_lines = source_text.splitlines()
     return {
@@ -1915,6 +2162,7 @@ def _vacuum_report(returncode: int, stdout: bytes, source_text: str) -> dict[str
             _issue_with_snippet(item, source_lines) for item in serious[:MAX_VALIDATION_ISSUES]
         ],
         "truncated": truncated,
+        **({"registeredSlashPairs": count - len(serious)} if coverage_review is not None else {}),
     }
 
 

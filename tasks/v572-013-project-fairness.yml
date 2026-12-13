@@ -1,0 +1,89 @@
+schema_version: "1.0"
+id: V572-013
+title: Bound queue starvation across Projects under sustained load
+milestone: contractor-scale-out
+epic: execution-core
+kind: feature
+priority: P2
+status: pending
+depends_on: [V572-010]
+languages: [go, sql, markdown]
+goal: Give short eligible Runs a predictable opportunity to start when one Project continuously refills the queue.
+demonstration: >-
+  Keep one Project busy while another submits a short Run. Count eligible admission
+  opportunities until it starts, with model and tool pools exercised independently.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R120
+    - docs/spec/execution/scheduler.md#SCH-R121
+    - docs/spec/execution/scheduler.md#SCH-R123
+    - docs/spec/execution/scheduler.md#SCH-R128
+    - docs/spec/execution/scheduler.md#SCH-R148
+    - docs/spec/execution/scheduler.md#SCH-R164
+    - docs/spec/audits/execution.md#AUX-R1
+    - docs/spec/execution/control-plane.md#CTL-R143
+    - docs/spec/platform/limits.md
+  finding: >-
+    SCH-R121 rotates capacity-deferred Runs within a tier. Scheduler offers no
+    per-Project fairness or quotas. A full Audit dispatch window is a separate producer limit.
+  decision_needed: >-
+    Ask the user to select a fairness unit, starvation bound and treatment of standalone
+    Runs and Evals after the V572-010 skew results. Prefer work-conserving rotation
+    between active Projects within each eligible tier. Compare current FIFO and hard
+    quotas, which can strand capacity. An operator quota needs separate API approval.
+scope:
+  in:
+    - Specify the chosen admission rule, eligible groups, ceiling in admission opportunities and rollback before changing queue ordering.
+    - Exercise the real indexed PostgreSQL claim query, both lane pools, Audit children, Eval, standalone Runs and incompatible labels.
+  out:
+    - Replacing existing Scheduler claims, raising lane limits, promising exact queue positions, partial Stage reservations or active replicas.
+requirements:
+  - id: R1
+    text: >-
+      Preserve cancellation and recovery priority, owner pause, capacity deferral and all-or-nothing
+      compatible placement. A group without eligible work cannot idle a usable lane indefinitely.
+      Do not reward splitting one Project into more Audits. State the cost of large Router reservations.
+  - id: R2
+    text: >-
+      Retain one durable claim per Run across retries and resizing. Bound discovery over large
+      ineligible backlogs. Document indexes and recovery of any added rotation state.
+failure_outcomes:
+  - operation: Select the next eligible Run
+    permanent: Preserve invalid-state rejection and surface invariant failures. Never admit a paused or incompatible Run.
+    retryable: Release and rotate on capacity shortage under existing backoff. Preserve storage_transaction_conflict for definite SQL conflicts.
+    ambiguous: Check the durable claim holder and epoch before dispatch. Never infer ownership from a lost reply.
+    cancelled: Prioritize cancellation and join cleanup before admitting a replacement.
+    timeout: Existing claim, lease renewal and placement attempt budgets apply. Never scan until the queue is empty.
+cardinality:
+  - collection: Runnable groups and candidates per lane class
+    expected: Two skewed Projects plus standalone work
+    maximum: Both pools within LIM-OPS-7 and LIM-OPS-34. Project and Run history may grow independently.
+    bound: Specify rows, bytes and statement budget per claim and prove indexed access with 10000 queued Runs and sparse eligible groups.
+lifecycle:
+  - entity: Scheduling group
+    delete: Project deletion or the last eligible Run removes active membership without losing pending cancellation.
+    cascade: Preserve existing Run and Audit ownership. A resumed owner competes again under the approved rule.
+    retention: Avoid permanent idle-group history. Specify restart and expiry for any cursor before introducing it.
+acceptance_criteria:
+  - id: A1
+    given: Skewed sustained arrivals, one large Stage and unrelated eligible small work
+    when: Compatible slots become free repeatedly
+    then: Eligible peers meet the chosen turn bound, large work progresses with adequate capacity and empty groups waste no lanes.
+  - id: A2
+    given: Paused or deleting owners, lost claims, blocked labels, mixed lane changes and a deep backlog
+    when: Claims race on PostgreSQL
+    then: No double admission or priority inversion. SQL work stays within budget and after-restart ordering is defined.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2]
+  - command: "go test -race -tags=integration -count=1 ./internal/runstore/... ./internal/scheduler/... ./internal/controlplane/..."
+    covers: [A1, A2]
+  - command: "make test-scheduler-concurrency-process"
+    covers: [A1, A2]
+  - command: "make measure-capacity"
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2]

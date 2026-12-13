@@ -44,14 +44,12 @@ func InvocationInstrumentation(invocation Invocation) telemetry.PlannerInstrumen
 	return invocation.Instrumentation
 }
 
-// ModelAccess is resolved from the immutable Run snapshot. Token is held only
-// for construction of this invocation's model client and is never persisted in
-// Planner state or events.
+// ModelAccess carries the non-secret selection verified against the Planner
+// allocation. Only the prepared Runtime executor receives the inference token.
 type ModelAccess struct {
 	ModelPolicy contracts.ResolvedModelPolicy
 	LLMGateway  llmgateway.ResolvedLLMGatewayConfig
 	Credential  *llmgateway.LLMCredentialRef
-	Token       contracts.SecretString
 }
 
 type ArtifactMetadata struct {

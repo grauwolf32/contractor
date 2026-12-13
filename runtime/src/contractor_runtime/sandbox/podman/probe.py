@@ -132,7 +132,8 @@ class PodmanProbe:
         await asyncio.to_thread(resources)
         self.phase = "execution"
         await asyncio.to_thread((root / "input").write_text, "from-host")
-        script = f"""import os
+        script = f"""import os,sys
+assert sys.version_info.major == 3
 assert os.getuid()=={os.getuid()} and os.getgid()=={os.getgid()} and os.getuid()!=0
 status=open('/proc/self/status').read()
 assert 'CapEff:\\t0000000000000000' in status
@@ -147,7 +148,12 @@ v=os.statvfs('/tmp'); assert v.f_blocks*v.f_frsize=={self.settings.tmpfs_bytes}
 assert open('/workspace/input').read()=='from-host'
 open('/workspace/output','w').write('from-container')
 """
-        result = await self._command(identity, "python3 -c " + shlex.quote(script), deadline)
+        if self.settings.workspace_limit is not None:
+            script += (
+                "v=os.statvfs('/workspace')\n"
+                f"assert 0 < v.f_blocks*v.f_frsize <= {self.settings.workspace_limit}\n"
+            )
+        result = await self._command(identity, "python3 -I -c " + shlex.quote(script), deadline)
         await CompletionGate(self.engine, identity, guardian).confirm(result, deadline=deadline)
         if await asyncio.to_thread((root / "output").read_text) != "from-container":
             raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)

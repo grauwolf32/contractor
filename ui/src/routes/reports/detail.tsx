@@ -8,21 +8,23 @@ import { getProject } from "../../api/projects";
 import { queryKeys } from "../../api/query-keys";
 import { ErrorNotice } from "../../app/error-notice";
 import { RecordedTime } from "../../app/recorded-time";
-import {
-  ButtonLink,
-  DetailHeader,
-  DetailPane,
-  EmptyState,
-  IdChip,
-} from "../../ui";
+import { ButtonLink, DetailPane, EmptyState, IdChip } from "../../ui";
 import { auditProfileLabel } from "../../modules/checks/labels";
+import { useCheckOutcome } from "../../modules/checks/outcome";
+import { CheckOutcome } from "../../widgets/check-outcome/view";
 import { useAuditReport } from "../../modules/checks/reports";
 import {
+  ReportDownloads,
   ReportContent,
   ReportStatusChip,
 } from "../../widgets/audit-report/view";
 
-import "./reports.css";
+import { Icon } from "../../app/icon";
+import { useReportStart } from "./reading-position";
+import { useProjections } from "./projections";
+import { BriefButton } from "./brief";
+import { Ratings } from "./ratings";
+import { categories, dateOf, notice, totals, count } from "./summary";
 import { checkPath, sectionPath } from "../../modules/checks/links";
 
 /** The detail pane when no report is selected. */
@@ -36,56 +38,138 @@ export function NoReportSelected() {
   );
 }
 
-function LoadedReport({ audit }: { audit: Audit }) {
+function LoadedReport({ audit, back }: { audit: Audit; back: string }) {
   const api = usePublicAPI();
+  const body = useReportStart();
   const query = useAuditReport(audit, api);
+  const { outcome } = useCheckOutcome(audit);
+  const work = sectionPath(audit.projectId, audit.auditId, "work");
   const project = useQuery({
     queryKey: queryKeys.projects.detail(audit.projectId),
     queryFn: () => getProject(api, audit.projectId),
   });
+  const ready = query.data?.status === "ready";
+  const { rows, retry } = useProjections(
+    ready
+      ? [{ audit, project: project.data ?? { name: audit.projectId } }]
+      : [],
+    outcome,
+  );
+  const row = rows[0];
+  const t = totals(rows);
+  const type = auditProfileLabel(audit);
+  const objective = audit.scope.objective?.trim();
   return (
-    <DetailPane
-      header={
-        <DetailHeader
-          title={auditProfileLabel(audit)}
-          status={
-            query.data === undefined ? undefined : (
-              <ReportStatusChip status={query.data.status} />
-            )
-          }
-          meta={
-            <>
-              <Link to={`/projects/${encodeURIComponent(audit.projectId)}`}>
-                {project.data?.name ?? "Project"}
-              </Link>
-              <span className="reports-meta-id">
-                Check ID <IdChip value={audit.auditId} label="check ID" />
-              </span>
-              <span>
-                Updated <RecordedTime value={audit.updatedAt} />
-              </span>
-            </>
-          }
-          actions={
+    <div ref={body} className="rp-body rp-reader">
+      <header className="rp-flex">
+        <div className="rp-flex rp-return">
+          <Link
+            className="rp-text rp-mobile"
+            aria-label="Back to reports"
+            to={back}
+            state={{ reportsList: true }}
+          >
+            <Icon name="list" size={16} />
+            Report list
+          </Link>
+          <Link className="rp-text" to={back}>
+            <Icon name="arrow-left" size={16} />
+            Overview
+          </Link>
+        </div>
+        {row && query.data && (
+          <div className="rp-acts">
+            <ReportDownloads
+              compact
+              auditId={audit.auditId}
+              report={query.data}
+            />
+            <BriefButton
+              reports={rows}
+              scope={row.name + " · " + dateOf(row, true)}
+              warning={query.isError ? "The last report refresh failed." : ""}
+            />
+          </div>
+        )}
+      </header>
+      <article>
+        <div className="rp-reader-title">
+          <div className="rp-sub">
+            {query.data && <ReportStatusChip status={query.data.status} />}
+            <Link to={"/projects/" + encodeURIComponent(audit.projectId)}>
+              {project.data?.name ?? "Project"}
+            </Link>
+            · <RecordedTime value={audit.finishedAt ?? audit.updatedAt} />
+          </div>
+          {objective && <h1>{objective}</h1>}
+          <div className="rp-flex">
+            {objective ? (
+              <h2 className="rp-source">{type}</h2>
+            ) : (
+              <h1>{type}</h1>
+            )}
+            <span className="reports-meta-id">
+              Check ID <IdChip value={audit.auditId} label="check ID" />
+            </span>
             <ButtonLink
               size="sm"
               to={checkPath(audit.projectId, audit.auditId)}
             >
               Open check
             </ButtonLink>
+          </div>
+        </div>
+        <ReportContent
+          review={
+            row && (
+              <>
+                {notice(t) && (
+                  <div className="rp-warn" role="status">
+                    <span>{notice(t)}</span>
+                    <button
+                      className="rp-btn"
+                      onClick={() => {
+                        retry();
+                        if (row.gaps === undefined) outcome.retry();
+                      }}
+                    >
+                      Retry totals
+                    </button>
+                  </div>
+                )}
+                <div className="rp-counts">
+                  {categories.slice(1).map((c) => (
+                    <div key={c.id}>
+                      <small>{c.title}</small>
+                      <b>{count(c.id === "all" ? t.all : t[c.id], t, c.id)}</b>
+                    </div>
+                  ))}
+                </div>
+                <Ratings t={t} />
+              </>
+            )
           }
+          audit={audit}
+          query={query}
+          links={{
+            taskResults: checkPath(audit.projectId, audit.auditId),
+            coverageGaps: work + "?work=gap",
+          }}
         />
-      }
-    >
-      <ReportContent
-        audit={audit}
-        query={query}
+      </article>
+      <CheckOutcome
+        {...outcome}
+        key={audit.auditId}
+        context="report"
+        project={project.data?.name}
+        report={query.isError ? undefined : query.data?.status}
         links={{
-          taskResults: checkPath(audit.projectId, audit.auditId),
-          coverageGaps: `${sectionPath(audit.projectId, audit.auditId, "work")}?work=gap`,
+          review: sectionPath(audit.projectId, audit.auditId, "findings"),
+          work,
+          gaps: work + "?work=gap",
         }}
       />
-    </DetailPane>
+    </div>
   );
 }
 
@@ -94,11 +178,13 @@ function LoadedReport({ audit }: { audit: Audit }) {
  * `check` is the check's read (useReportCheck), shared with the page title.
  */
 export function ReportDetail({
+  back,
   auditId,
   check,
 }: {
   auditId: string;
   check: UseQueryResult<Audit>;
+  back: string;
 }) {
   if (!AUDIT_ID_PATTERN.test(auditId))
     return (
@@ -136,5 +222,5 @@ export function ReportDetail({
       </DetailPane>
     );
   }
-  return <LoadedReport audit={check.data} />;
+  return <LoadedReport audit={check.data} back={back} />;
 }

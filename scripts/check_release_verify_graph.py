@@ -10,6 +10,7 @@ import shlex
 import subprocess
 from collections import Counter
 from dataclasses import dataclass
+from functools import cache
 from pathlib import Path
 
 from release_integration_tests import BUILD_TAG, EXCEPTIONS, TEST, discover, release_selection
@@ -48,6 +49,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestProjectSitemapToolsAcrossProductionProcesses",
     "TestProjectSitemapHTTPCollectionAcrossProductionProcesses",
     "TestProjectSitemapReportImportsAcrossProductionProcesses",
+    "TestDocumentMergeAcrossProjectRuns",
     "TestProjectSitemapServerOperationsAcrossProductionProcesses",
     "TestOpenAPIPreparedWorkServerOperation",
     "TestAuditProgramCatalogReplacementRestartsServer",
@@ -130,7 +132,7 @@ OPT_IN_E2E_TESTS = {
     ),
     "TestNucleiWebAcrossProductionProcesses": (
         "test-nuclei-web-installed",
-        "requires the real nuclei scanner on PATH",
+        "requires the real nuclei scanner and full pinned package via CONTRACTOR_TEST_NUCLEI_TEMPLATES_DIR",
     ),
     "TestAuditCompositionAcrossProductionProcesses": (
         "test-audit-composition-e2e",
@@ -220,7 +222,25 @@ def is_heavy(command: str) -> bool:
 
 
 def check_stage_order() -> list[str]:
-    stages = make_prerequisites("release-verify")
+    # Inspect the actual recursive invocations, including the process pool.
+    # The CI inventory is in canonical order, independent of local dispatch.
+    commands = dry_run("release-verify")
+    serial = shlex.split(commands[0]) if commands else []
+    if (
+        serial[:2] != ["python3", "scripts/run_release_verify.py"]
+        or serial[3:5] != ["--no-print-directory", "-j1"]
+        or serial[-1] != "release-local-process"
+    ):
+        raise SystemExit("release-verify must serialize local releases and their early stages")
+    pools = [shlex.split(line) for line in commands if " --no-print-directory -j2 " in line]
+    setup = ["require-database", "runtime-venv"]
+    pool = [serial[2], "--no-print-directory", "-j2", "-o", setup[0], "-o", setup[1]]
+    if (
+        len(pools) != 1 or pools[0][:len(pool)] != pool
+        or make_prerequisites("release-local-process") != setup
+    ):
+        raise SystemExit("release-verify must prepare the database and Runtime before the process pool")
+    stages = serial[5:-1] + sorted(pools[0][len(pool):])
     if tuple(stages[: len(FAST_STAGES)]) != FAST_STAGES:
         raise SystemExit(f"release-verify must start with {FAST_STAGES}, got {stages}")
     fast = [target for stage in FAST_STAGES for target in make_prerequisites(stage)]
@@ -230,7 +250,7 @@ def check_stage_order() -> list[str]:
     heavy = [command for command in fast_commands if is_heavy(command)]
     if heavy:
         raise SystemExit(f"fast release stages run heavy suites: {heavy}")
-    if dry_run("release-verify")[: len(fast_commands)] != fast_commands:
+    if commands[1:1 + len(fast_commands)] != fast_commands:
         raise SystemExit("release-verify no longer runs lint, unit and UI checks before other stages")
     return stages
 
@@ -1083,6 +1103,9 @@ def check_compaction_report_reuse(commands: list[str], focused: list[str]) -> No
 
 
 if __name__ == "__main__":
+    # Several checks inspect the same recursive release plan. Expand it once
+    # per CLI run. Tests that swap Makefiles keep independent dry runs.
+    dry_run = cache(dry_run)
     stages = check_stage_order()
     check_ci_workflow(stages, CI_WORKFLOW.read_text())
     check_documented_stages(stages, TESTING_GUIDE.read_text())

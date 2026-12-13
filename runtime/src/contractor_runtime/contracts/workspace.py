@@ -11,6 +11,7 @@ from pydantic import (
 
 from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.base import (
+    ARTIFACT_NAME_PATTERN,
     ID_PATTERN,
     MAX_EXACT_INTEGER,
     WireModel,
@@ -20,6 +21,9 @@ from contractor_runtime.contracts.base import (
     _require_workspace_target,
 )
 from contractor_runtime.shared_config import get_shared_config
+
+# WSP-R185 reserves a handle and the longest supported extension before hydration.
+_SET_MEMBER_SUFFIX = "/material-" + "0" * 64 + ".json"
 
 
 class WorkspaceObservationSummary(WireModel):
@@ -87,6 +91,25 @@ class AllocationWorkspaceSource(WireModel):
         return self
 
 
+class AllocationWorkspaceFile(WireModel):
+    output: str | None = Field(
+        default=None, pattern=ARTIFACT_NAME_PATTERN.pattern, exclude_if=lambda value: value is None
+    )
+    artifact: ArtifactRef | None = Field(default=None, exclude_if=lambda value: value is None)
+    target: str
+
+    @model_validator(mode="after")
+    def validate_file(self) -> Self:
+        if self.artifact is not None:
+            self.artifact.require_exact()
+        if self.output is not None and self.artifact is None:
+            raise ValueError("editable files require a supplied input")
+        if not self.target:
+            raise ValueError("workspace file target cannot be the root")
+        _require_workspace_target(self.target)
+        return self
+
+
 class AllocationWorkspaceState(WireModel):
     artifact: ArtifactRef
 
@@ -122,12 +145,34 @@ class AllocationWorkspaceSpec(WireModel):
     nullable_fields = frozenset({"state", "export"})
 
     mode: WorkspaceMode
-    sources: list[AllocationWorkspaceSource] = Field(min_length=1, max_length=32)
+    files: list[AllocationWorkspaceFile] | None = Field(
+        default=None, max_length=32, exclude_if=lambda value: value is None
+    )
+    sets: list[AllocationWorkspaceFile] | None = Field(
+        default=None, min_length=1, max_length=32, exclude_if=lambda value: value is None
+    )
+    sources: list[AllocationWorkspaceSource] = Field(max_length=32)
     state: AllocationWorkspaceState | None = None
     export: AllocationWorkspaceExport | None = None
 
     @model_validator(mode="after")
     def validate_workspace(self) -> Self:
+        if self.files is None and (not self.sources or self.sets is not None):
+            raise ValueError("workspace without sources or with sets requires restricted access")
+        if not self.sources and not self.files and not self.sets:
+            raise ValueError("workspace needs at least one source, file or set")
+        for group in self.sets or ():
+            _require_workspace_target(group.target + _SET_MEMBER_SUFFIX)
+            if group.output is not None or (
+                group.artifact is not None and group.artifact.namespace != "inputs"
+            ):
+                raise ValueError("invalid workspace material set")
+        paths = [file.target for file in [*(self.files or ()), *(self.sets or ())]]
+        for i, path in enumerate(paths):
+            if any(
+                path == p or path.startswith(p + "/") or p.startswith(path + "/") for p in paths[:i]
+            ):
+                raise ValueError("workspace file targets must be unique and non-overlapping")
         targets = [source.target for source in self.sources]
         for index, target in enumerate(targets):
             for other_index, other in enumerate(targets):

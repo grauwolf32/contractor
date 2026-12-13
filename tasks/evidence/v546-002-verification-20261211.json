@@ -1,0 +1,89 @@
+{
+  "status": "passed",
+  "implementationCommit": "9488965575506c4050fd353b3437637808c5fe13",
+  "go": {
+    "command": "go test -tags=integration -count=1 ./internal/auditcontroller ./internal/auditstore/... ./internal/runservice ./internal/auditservice ./internal/contracts/auditcontract",
+    "passed": true,
+    "realPostgreSQLProvided": true,
+    "heavyIODisabled": true,
+    "newRegressions": [
+      "TestPostgresProposalBudgetSnapshotDoesNotReserveAdmission",
+      "continuation snapshot accounts for producer and original check"
+    ]
+  },
+  "runtime": {
+    "command": "make test-runtime",
+    "passed": true,
+    "passedCases": 7307,
+    "skippedCases": 151,
+    "skipReasons": {
+      "OPS-R1: Linux byte-exact filename/long-path fixture; excluded from macOS acceptance": 2,
+      "run make test-interactsh-protocol for the pinned upstream server": 1,
+      "live LLM Gateway environment is not configured": 4,
+      "OPS-R1: the allocation-scoped Podman backend needs Linux host capabilities (AF_UNIX SOCK_SEQPACKET socket pairs, pidfd_open)": 94,
+      "explicit real-rootless startup capability gate": 2,
+      "explicit real-rootless deployment/workflow gate": 1,
+      "explicit real-rootless command execution gate": 13,
+      "explicit real-rootless owner-process gate": 3,
+      "explicit real Podman release gate": 5,
+      "explicit real gate: make test-podman-supervisor": 11,
+      "explicit owned Linux network fixture: make test-bridge-openvpn-linux": 15
+    },
+    "initialAttempt": {
+      "passed": 7286,
+      "failed": 17,
+      "skipped": 155,
+      "cause": "PATH selected Homebrew ffuf2.1.0-dev; conformance requires provisioned2.3.0"
+    },
+    "successfulEnvironment": "Existing demo tools/bin (ffuf2.3.0) precedes Homebrew; no source or model change",
+    "compactionSelectedCases": 628
+  },
+  "wire": {
+    "command": "make test-wire-cross-language",
+    "passed": true
+  },
+  "lint": {
+    "command": "make lint",
+    "passed": true,
+    "dependencyGraphPrerequisite": "V546-004"
+  },
+  "catalogParity": {
+    "command": "go test ./tests/eval/narrow_audit_pilot",
+    "passed": true
+  },
+  "testDatabase": {
+    "name": "contractor_v546_20261211",
+    "owned": true,
+    "dropped": true
+  },
+  "logs": {
+    "go-touched.log": "sha256:feac3d0f4f4093c304adb5519bfb446ed36f0f28735ad045447be53697a9998e",
+    "wire.log": "sha256:18a6f441573a60f629f27a32ac5ab891e951ee86ac15d54cbdba6aa65c1bfbee",
+    "lint-3.log": "sha256:ac8e9d70a9655ef0fceb4ec027de1804a8c1a81a3ea621064afbc024a029d50a",
+    "pilot-catalog.log": "sha256:22a13bac84c9fa48631cf47d38e1f5a7e119d8869221e443e0bb2ac03a82534a",
+    "runtime-full.log": "sha256:07b9a30e6b3172c914b827b2c17114604f30aa7a950a607acfc18dcdd998cb93",
+    "runtime-full-2.log": "sha256:cdb76c3adbae152093bf8a70c9ad2234549ad9b47f02022cda0f55fff6a12bac"
+  },
+  "runtimeSourceVerification": {
+    "status": "passed",
+    "sourceCommit": "9488965575506c4050fd353b3437637808c5fe13",
+    "runtimeSourceFiles": 336,
+    "sourceManifestSHA256": "sha256:37c1819deb59edd165a2fc693e9fa0ea99304fcd7ac54f622cc667ed9ff539d2",
+    "localSourceMatches": true,
+    "cloudSourcesMatch": {
+      "cloudru1": true,
+      "cloudru2": true
+    },
+    "activeProcessesVerified": [],
+    "active": false,
+    "serverBinarySHA256": "sha256:ca9b87acc3d1a9c45502171924ab72223a8fe96afb1aa0812a7d660b706bebd2",
+    "nativeBuildAttestationAvailable": false,
+    "scope": "Operator file hashes and actual executable paths; not native Runtime build attestation",
+    "observedAt": "2026-12-11T11:13:44.574671+00:00"
+  },
+  "limitations": [
+    "Frozen counts are not reservations; atomic intake rechecks concurrent usage.",
+    "Remaining Run capacity and final durable hypothesis bytes are informative; existing static byte bounds remain strict.",
+    "No live quality result is claimed by deterministic verification."
+  ]
+}

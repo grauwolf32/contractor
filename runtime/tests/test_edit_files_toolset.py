@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
+from fakes.model import text_result, tool_call
 from fakes.worker_state import WorkerState
+from test_adk_runtime import FeedbackModel, create_runtime, stage_request
 from test_projectfs_zip import archive, settings, workspace_inputs
 
 from contractor_runtime.contracts import RuntimeSettings
@@ -248,3 +251,127 @@ async def make_tools(
         project_workspace=writer,
     )
     return dict(result)
+
+
+@pytest.mark.parametrize(
+    ("storage", "mode"), [("memory", "overlay"), ("local", "direct"), ("memory", "direct")]
+)
+def test_edit_effects_come_from_the_writer(tmp_path: Path, storage: str, mode: str) -> None:
+    async def scenario() -> None:
+        session, provider = await hydrated_workspace(tmp_path, storage, mode, "effects")
+        try:
+            tools = await make_tools(
+                tmp_path,
+                session.writer_view(),
+                WorkerState(),
+                sorted(EditFilesToolsetFactory.exported_tools),
+            )
+
+            async def check(
+                name: str, *args: Any, paths: tuple[str, ...] = (), changed: bool = True
+            ) -> None:
+                result = await tools[name](*args)
+                assert result == {"changed": changed}
+                assert tools[name].contractor_observation({}, result).modified == paths
+
+            await check("write_file", "cafe\u0301.txt", "ababa", paths=("café.txt",))
+            with pytest.raises(FilesystemToolError, match="match_invalid"):
+                await tools["edit"]("café.txt", "aba", "X")
+            assert await session.read_text("café.txt") == "ababa"
+            await check("edit", "café.txt", "aba", "X", True, paths=("café.txt",))
+            await check("write_file", "café.txt", "Xba", changed=False)
+            await check("edit", "café.txt", "X", "X", changed=False)
+            await check("append_file", "café.txt", "", changed=False)
+            await check("mkdir", "empty", changed=False)
+            await check("rm", "empty")
+            await check("write_file", "tree/b", "second", paths=("tree/b",))
+            copy = ("copy/b", "copy/child/file.txt")
+            moved = ("moved/b", "moved/child/file.txt")
+            await check("cp", "tree", "copy", True, paths=copy)
+            await check("mv", "copy", "moved", paths=copy + moved)
+            await check("rm", "moved", True, paths=moved)
+        finally:
+            await provider.cleanup(session.storage)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("storage", "mode"), [("memory", "overlay"), ("local", "direct"), ("memory", "direct")]
+)
+def test_mixed_line_endings_target_only_exact_matches(
+    tmp_path: Path, storage: str, mode: str
+) -> None:
+    async def scenario() -> None:
+        session, provider = await hydrated_workspace(tmp_path, storage, mode, "mixed")
+        try:
+            tools = await make_tools(
+                tmp_path,
+                session.writer_view(),
+                WorkerState(),
+                ["write_file", "edit", "replace_range"],
+            )
+            path = "mixed.txt"
+            await tools["write_file"](path, "X\none\r\nX\r\n")
+            await tools["edit"](path, "X\r\n", "Y\r\n")
+            assert await session.read_text(path) == "X\none\r\nY\r\n"
+            assert not (await tools["replace_range"](path, 2, 2, "one"))["changed"]
+            assert not (await tools["replace_range"](path, 1, 2, "X\none\r\n"))["changed"]
+            await tools["replace_range"](path, 1, 2, "new")
+            assert await session.read_text(path) == "new\r\nY\r\n"
+            await tools["write_file"](path, "X\r\nX\nX\n")
+            with pytest.raises(FilesystemToolError, match="match_invalid"):
+                await tools["edit"](path, "X\n", "Y\n")
+            await tools["edit"](path, "X\n", "Y\n", True)
+            assert await session.read_text(path) == "X\r\nY\nY\n"
+            await tools["edit"]("crlf.txt", "one\ntwo", "first\nsecond")
+            assert await session.read_text("crlf.txt") == "first\r\nsecond\r\nthree"
+        finally:
+            await provider.cleanup(session.storage)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("storage", "mode"), [("memory", "overlay"), ("memory", "direct"), ("local", "direct")]
+)
+def test_worker_corrects_directory_destination(tmp_path: Path, storage: str, mode: str) -> None:
+    async def scenario() -> None:
+        session, provider = await hydrated_workspace(tmp_path, storage, mode, "transfer")
+        state = WorkerState()
+        tools = await make_tools(tmp_path, session.writer_view(), state, ["cp", "mv"])
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                tool_call(name, {"source": src, "destination": dst}, call_id=f"transfer-{i}")
+                for i, (name, src, dst) in enumerate(
+                    (
+                        ("cp", "crlf.txt", "empty"),
+                        ("cp", "crlf.txt", "empty/new.txt"),
+                        ("mv", "lf.txt", "empty"),
+                        ("mv", "lf.txt", "empty/new.txt"),
+                        ("mv", "lf.txt", "empty/moved.txt"),
+                        ("cp", "tree", "tree-copy"),
+                        ("mv", "duplicate.txt", "missing/file.txt"),
+                    )
+                )
+            ]
+            + [text_result("Done")],
+        )
+        runtime = await create_runtime(tmp_path, state, tools, model, max_model_calls=12)
+        try:
+            assert (await runtime.invoke(stage_request())).result is not None
+            for index in (1, 3, 4, 6, 7):
+                error = model.tool_responses[index][-1]["error"]
+                assert "destination" in error["message"] and "parent" in error["message"]
+                assert "crlf.txt" not in repr(error) and SECRET_CONTENT not in repr(error)
+                assert ("recursive=true" in error["message"]) == (index in (1, 6))
+            assert await session.read_text("empty/new.txt") == await session.read_text("crlf.txt")
+            assert SECRET_CONTENT in await session.read_text("empty/moved.txt")
+            assert "lf.txt" not in await session.file_paths()
+            assert await session.read_text("duplicate.txt") == "same same\n"
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
+            await provider.cleanup(session.storage)
+
+    asyncio.run(scenario())

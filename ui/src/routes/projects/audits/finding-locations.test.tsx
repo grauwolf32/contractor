@@ -63,7 +63,9 @@ describe("finding locations", () => {
       screen.getByText("Captured HTTP evidence · request 42"),
     ).toBeVisible();
     expect(screen.getByText("Attempt 1 of 2")).toBeVisible();
-    expect(screen.getByText("POST https://target.test/login")).toBeVisible();
+    const url = screen.getByText("https://target.test/login");
+    expect(url).toBeVisible();
+    expect(url.previousElementSibling).toHaveTextContent("POST");
     expect(screen.getByText("HTTP 302")).toBeVisible();
     expect(screen.getByText("Transport error")).toBeVisible();
     expect(screen.getByText("application/json")).toBeVisible();

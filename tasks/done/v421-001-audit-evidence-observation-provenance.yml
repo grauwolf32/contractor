@@ -179,8 +179,8 @@ verification:
     - make lint passed including strict specs, generated clients, layers, exports and release graph.
     - Clean-source make test-audit-completion-e2e passed 254 Go cases and 497 Runtime cases with no selected skips.
   evidence:
-    - /private/tmp/v421-001-verification.json
-    - /private/tmp/v421-001-final-completion.log
+    - ${TMPDIR}/v421-001-verification.json
+    - ${TMPDIR}/v421-001-final-completion.log
   notes: >-
     Trusted HTTP metadata comes from the allocation-owned live HTTP capture and the pinned
     optional deployment declaration. The observed time marks the first request-attempt start,

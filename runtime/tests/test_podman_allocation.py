@@ -47,10 +47,11 @@ async def service_for(
     source, reader = workspace_inputs([("source", "", archive({"src/main.py": b"ready\n"}))])
 
     class Provider(LocalWorkspaceProvider):
-        async def create(self, allocation_id):
+        async def create(self, allocation_id, *, podman=False):
+            assert podman
             assert fixture.backend.recovered
             events.append("hydrate")
-            return await super().create(allocation_id)
+            return await super().create(allocation_id, podman=podman)
 
         async def cleanup(self, storage):
             assert not fixture.cli.containers
@@ -433,17 +434,13 @@ def test_a2a_input_required_and_sequential_calls_keep_same_container(tmp_path, m
     # The current ADK executor completes requests directly. Inject only the
     # SDK's INPUT_REQUIRED event to test lifecycle independence of that state;
     # the resumed and following requests use the real production executor.
-    import httpx
-    from a2a.client import ClientConfig, ClientFactory
     from a2a.server.tasks import TaskUpdater
     from a2a.types import AgentCard, Task, TaskState, TaskStatus
-    from a2a.utils.constants import TransportProtocol
     from fakes.model import scripted_model, text_result
     from google.protobuf.json_format import ParseDict
-    from test_a2a_server import data_request, send
+    from test_a2a_server import data_request, native_client, send
 
     from contractor_runtime.a2a_server import ContractorAgentExecutor
-    from contractor_runtime.server import create_app
     from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
 
     execute = ContractorAgentExecutor.execute
@@ -466,48 +463,36 @@ def test_a2a_input_required_and_sequential_calls_keep_same_container(tmp_path, m
     async def scenario():
         async with owner(tmp_path) as fixture:
             model = scripted_model([text_result("first"), text_result("second")])
-            service, state, spec, _events, exits = await service_for(
+            service, _state, spec, _events, exits = await service_for(
                 tmp_path,
                 fixture,
                 runtime_factory=AdkWorkerRuntimeFactory(model_factory=lambda _: model),
             )
             prepared = await service.prepare(spec)
             identity = next(iter(fixture.lifecycle._entries.values())).identity
-            application = create_app(state, allocation_service=service, require_verified_peer=False)
-            async with httpx.AsyncClient(
-                transport=httpx.ASGITransport(app=application), base_url="https://runtime.example"
-            ) as http_client:
-                client = ClientFactory(
-                    ClientConfig(
-                        streaming=False,
-                        httpx_client=http_client,
-                        supported_protocol_bindings=[TransportProtocol.JSONRPC],
+            card = ParseDict(prepared.worker_handle.agent_card, AgentCard())
+            async with native_client(service, card) as client:
+                responses = [
+                    response
+                    async for response in client.send_message(
+                        data_request(spec.allocation_id, message_id="ask")
                     )
-                ).create(ParseDict(prepared.worker_handle.agent_card, AgentCard()))
-                try:
-                    responses = [
-                        response
-                        async for response in client.send_message(
-                            data_request(spec.allocation_id, message_id="ask")
-                        )
-                    ]
-                    task = responses[-1].task
-                    assert task.status.state == TaskState.TASK_STATE_INPUT_REQUIRED
-                    assert next(iter(fixture.lifecycle._entries.values())).identity == identity
-                    resumed = data_request(spec.allocation_id, message_id="resume")
-                    resumed.message.task_id = task.id
-                    resumed.message.context_id = task.context_id
-                    assert (await send(client, resumed))["result"]["result"] == "first"
-                    assert (
-                        await send(client, data_request(spec.allocation_id, message_id="next"))
-                    )["result"]["result"] == "second"
-                    assert await service.prepare(spec) == prepared
-                    assert (
-                        next(iter(fixture.lifecycle._entries.values())).identity == identity
-                        and fixture.cli.sequence == 1
-                    )
-                finally:
-                    await client.close()
+                ]
+                task = responses[-1].task
+                assert task.status.state == TaskState.TASK_STATE_INPUT_REQUIRED
+                assert next(iter(fixture.lifecycle._entries.values())).identity == identity
+                resumed = data_request(spec.allocation_id, message_id="resume")
+                resumed.message.task_id = task.id
+                resumed.message.context_id = task.context_id
+                assert (await send(client, resumed))["result"]["result"] == "first"
+                assert (await send(client, data_request(spec.allocation_id, message_id="next")))[
+                    "result"
+                ]["result"] == "second"
+                assert await service.prepare(spec) == prepared
+                assert (
+                    next(iter(fixture.lifecycle._entries.values())).identity == identity
+                    and fixture.cli.sequence == 1
+                )
             await service.finalize(finalization(spec))
             await service.release(release(spec))
             await service.confirm_release(spec.allocation_id)

@@ -41,28 +41,18 @@ def filesystem_tool_observation(
     return None
 
 
-def edit_tool_observation(
-    tool_name: str,
-    tool_args: Mapping[str, Any],
-    result: Any,
-) -> WorkspaceToolObservation | None:
-    document = _mapping(result)
-    if document.get("changed") is not True:
-        return WorkspaceToolObservation()
-    if tool_name in {"write_file", "append_file", "rm", "insert_line", "edit", "replace_range"}:
-        return WorkspaceToolObservation(modified=(_argument_path(tool_args, "path"),))
-    if tool_name == "cp":
-        return WorkspaceToolObservation(modified=(_argument_path(tool_args, "destination"),))
-    if tool_name == "mv":
-        return WorkspaceToolObservation(
-            modified=(
-                _argument_path(tool_args, "source"),
-                _argument_path(tool_args, "destination"),
-            )
-        )
-    if tool_name == "mkdir":
-        return WorkspaceToolObservation()
-    return None
+class WorkspaceChangeResult(dict[str, Any]):
+    """Keep the internal path list out of model responses and tool metrics."""
+
+    def __init__(self, document: Mapping[str, Any], modified: tuple[str, ...]) -> None:
+        super().__init__(document)
+        self.modified = modified
+
+
+def modified_observation(result: Any) -> WorkspaceToolObservation:
+    if not isinstance(result, WorkspaceChangeResult):
+        raise ValueError("missing workspace change information")
+    return WorkspaceToolObservation(modified=result.modified)
 
 
 def annotation_tool_observation(
@@ -74,14 +64,6 @@ def annotation_tool_observation(
     if document.get("changed") is not True:
         return WorkspaceToolObservation()
     return WorkspaceToolObservation(modified=(_result_path(document),))
-
-
-def workspace_changes_observation(
-    tool_args: Mapping[str, Any],
-    result: Any,
-) -> WorkspaceToolObservation:
-    del tool_args
-    return WorkspaceToolObservation(modified=_item_paths(_mapping(result), "changes"))
 
 
 def exact_observation_path(value: Any) -> str:
@@ -126,12 +108,3 @@ def _item_paths(document: Mapping[str, Any], field_name: str) -> tuple[str, ...]
 
 def _result_path(document: Mapping[str, Any]) -> str:
     return exact_observation_path(document.get("path"))
-
-
-def _argument_path(arguments: Mapping[str, Any], field_name: str) -> str:
-    if not isinstance(arguments, Mapping):
-        raise ValueError("tool observation arguments are invalid")
-    try:
-        return normalize_project_path(arguments.get(field_name), allow_root=False)
-    except ProjectPathError:
-        raise ValueError("workspace observation path is invalid") from None

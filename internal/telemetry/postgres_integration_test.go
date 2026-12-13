@@ -84,6 +84,13 @@ WHERE stage_execution_id = $1`, oldStage); err != nil {
 	}
 
 	activeStage := createTelemetryStage(t, ctx, runs, "stage-active", "allocation-active", "session-active")
+	if err := reports.RecordPlannerReport(ctx, plannerEnvelope(activeStage, "session-active", old)); err != nil {
+		t.Fatal(err)
+	}
+	pending, err := reports.RebuildStageMetrics(ctx, activeStage, contracts.APIVersion)
+	if err != nil || pending.Summary.ReportsComplete {
+		t.Fatalf("missing allocation report: %+v %v", pending.Summary, err)
+	}
 	placeholder := allocationEnvelope(activeStage, "allocation-active", old, false)
 	placeholder.Report.ReportID = "allocation-final-missing-allocation-active"
 	placeholder.Report.Worker.ReportID = "worker-missing-allocation-active"
@@ -98,6 +105,7 @@ WHERE stage_execution_id = $1`, oldStage); err != nil {
 	if err != nil || len(effective) != 1 || !effective[0].Report.Worker.Complete {
 		t.Fatalf("effective late report = (%+v, %v)", effective, err)
 	}
+
 	activeMetrics, err := reports.RebuildStageMetrics(ctx, activeStage, contracts.APIVersion)
 	if err != nil {
 		t.Fatal(err)

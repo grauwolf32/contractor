@@ -11,10 +11,16 @@ import { saveBlob } from "../../app/download";
 import { ErrorNotice } from "../../app/error-notice";
 import { formatBytes } from "../../app/format";
 import { Icon } from "../../app/icon";
-import { Button, IconButton, IdChip } from "../../ui";
+import { Button, IconButton, IdChip, TechnicalDetails } from "../../ui";
 import { artifactDetailPath } from "../../app/artifact-path";
 import { ArtifactPreviewPanel } from "../artifacts/preview";
-import { HTTP_EXCHANGE_MEDIA_TYPE } from "../../api/artifacts";
+import { EvidenceReader } from "./evidence-reader";
+import { formatLabel } from "../artifacts/kinds";
+import "./evidence-file.css";
+import {
+  canPreviewArtifact,
+  HTTP_EXCHANGE_MEDIA_TYPE,
+} from "../../api/artifacts";
 
 type Evidence = FindingProposalReceipt["evidence"][number];
 
@@ -71,19 +77,46 @@ export function EvidenceFile({
   label: string;
   caption?: string | undefined;
 }) {
-  return scope === undefined ? (
-    <div className="issues-evidence-file">
-      <EvidenceName evidence={evidence} label={label} caption={caption} />
-      <p className="ui-caption">Source is unavailable.</p>
+  const { namespace, name, revision } = evidence.ref;
+  const identifier = `${namespace}/${name}@${revision}`;
+  return (
+    <div className="issues-evidence-file" data-snippet={snippet || undefined}>
+      {scope === undefined ? (
+        <>
+          <div className="issues-evidence-toolbar">
+            <EvidenceName evidence={evidence} label={label} caption={caption} />
+            <p className="ui-caption">Source is unavailable.</p>
+          </div>
+        </>
+      ) : (
+        <AvailableEvidence
+          evidence={evidence}
+          scope={scope}
+          label={label}
+          caption={caption}
+          identifier={identifier}
+          snippet={snippet}
+        />
+      )}
+      <div className="issues-evidence-footer">
+        <TechnicalDetails summary="Details">
+          <code>{identifier}</code>
+          <div className="ui-caption">{evidence.mediaType}</div>
+        </TechnicalDetails>
+        {scope !== undefined && (
+          <Link
+            to={artifactDetailPath(scope, evidence.ref)}
+            aria-label={
+              evidence.mediaType === HTTP_EXCHANGE_MEDIA_TYPE
+                ? "Open HTTP exchange"
+                : `Open artifact for ${label}`
+            }
+          >
+            Open artifact →
+          </Link>
+        )}
+      </div>
     </div>
-  ) : (
-    <AvailableEvidence
-      evidence={evidence}
-      scope={scope}
-      label={label}
-      caption={caption}
-      snippet={snippet}
-    />
   );
 }
 function EvidenceName({
@@ -95,19 +128,28 @@ function EvidenceName({
   label: string;
   caption?: string | undefined;
 }) {
+  const format = formatLabel(evidence.mediaType);
+  const icon =
+    format === "HTTP exchange"
+      ? "api"
+      : format === "JSON"
+        ? "source"
+        : format === "Text" || format === "Markdown"
+          ? "docs"
+          : "document-code";
   return (
     <div className="issues-evidence-name">
-      <span className="issues-file-icon">
-        <Icon name="document-code" size={16} />
+      <span className="issues-file-icon" data-kind={icon}>
+        <Icon name={icon} size={18} />
       </span>
       <div>
         <strong>{label}</strong>
         <p className="ui-caption">
-          <code>
-            {evidence.ref.namespace}/{evidence.ref.name}@{evidence.ref.revision}
-          </code>{" "}
-          · {caption === undefined ? "" : `${caption} · `}
-          {evidence.mediaType} · {formatBytes(evidence.sizeBytes)}
+          <span title={evidence.mediaType}>
+            {format.includes("/") ? "File" : format}
+          </span>{" "}
+          · {formatBytes(evidence.sizeBytes)}
+          {caption && ` · ${caption}`}
         </p>
       </div>
     </div>
@@ -118,10 +160,12 @@ function AvailableEvidence({
   scope,
   label,
   caption,
+  identifier,
   snippet,
 }: {
   evidence: Evidence;
   scope: ArtifactArchiveScope;
+  identifier: string;
   snippet: boolean;
   label: string;
   caption?: string | undefined;
@@ -129,6 +173,7 @@ function AvailableEvidence({
   const api = usePublicAPI();
   const client = scopedArtifactAPI(api, scope);
   const cache = useQueryClient();
+  const [expanded, setExpanded] = useState(false);
   const [requested, setRequested] = useState(snippet);
   const [open, setOpen] = useState(snippet);
   const [explicit, setExplicit] = useState(false);
@@ -161,14 +206,14 @@ function AvailableEvidence({
       mediaType: data.mediaType,
       sizeBytes: data.size,
     });
-  const identifier = `${evidence.ref.namespace}/${evidence.ref.name}@${evidence.ref.revision}`;
   return (
-    <div className="issues-evidence-file" data-snippet={snippet || undefined}>
+    <>
       <div className="issues-evidence-toolbar">
         <EvidenceName evidence={evidence} label={label} caption={caption} />
         <div className="issues-evidence-actions">
           <Button
             size="xs"
+            icon={<Icon name={open ? "chevron-up" : "eye"} size={15} />}
             aria-expanded={open}
             onClick={() => {
               setRequested(true);
@@ -178,11 +223,22 @@ function AvailableEvidence({
           >
             {open ? "Hide preview" : "Preview"}
           </Button>
+          {open && data && canPreviewArtifact(data) && (explicit || inline) && (
+            <IconButton
+              size="xs"
+              variant="ghost"
+              label="Expand preview"
+              aria-haspopup="dialog"
+              icon={<Icon name="expand" size={17} />}
+              onClick={() => setExpanded(true)}
+            />
+          )}
           <span className="issues-evidence-copy">
             <IdChip value={identifier} label="artifact identifier" />
           </span>
           <IconButton
             size="xs"
+            variant="ghost"
             label={`Download ${label}`}
             icon={<Icon name="download" size={14} />}
             disabled={download.isPending}
@@ -192,7 +248,12 @@ function AvailableEvidence({
       </div>
       {download.error === null ? null : <ErrorNotice error={download.error} />}
       {!open ? null : (
-        <div className="issues-evidence-preview">
+        <EvidenceReader
+          expanded={expanded}
+          title={label}
+          caption={`${formatLabel(evidence.mediaType)} · ${formatBytes(evidence.sizeBytes)}`}
+          close={() => setExpanded(false)}
+        >
           {metadata.error !== null ? (
             <>
               <ErrorNotice error={metadata.error} />
@@ -206,6 +267,7 @@ function AvailableEvidence({
             </p>
           ) : (
             <ArtifactPreviewPanel
+              result
               compact={snippet && inline}
               archiveScope={scope}
               metadata={data}
@@ -218,20 +280,8 @@ function AvailableEvidence({
               unavailableCopy="This evidence cannot be previewed here. Download the exact revision to inspect it."
             />
           )}
-        </div>
+        </EvidenceReader>
       )}
-      <div className="issues-evidence-footer">
-        <Link
-          to={artifactDetailPath(scope, evidence.ref)}
-          aria-label={
-            evidence.mediaType === HTTP_EXCHANGE_MEDIA_TYPE
-              ? "Open HTTP exchange"
-              : `Details for ${identifier}`
-          }
-        >
-          details →
-        </Link>
-      </div>
-    </div>
+    </>
   );
 }

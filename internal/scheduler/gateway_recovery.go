@@ -9,7 +9,6 @@ import (
 	"slices"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/gatewayrecovery"
@@ -34,27 +33,32 @@ func reservationModelRoutes(ownerID string, reservation controlplane.Reservation
 	// Auxiliary consumers share the Worker route except for their model alias.
 	for _, auxiliary := range []*contracts.ResolvedModelPolicy{runtimeConfig.SummarizerModelPolicy, runtimeConfig.CompactorModelPolicy} {
 		if auxiliary == nil || slices.ContainsFunc(routes, func(existing gatewayrecovery.Route) bool {
-			return existing.Model == auxiliary.Model
+			return existing.Model == auxiliary.InferencePolicy().Model
 		}) {
 			continue
 		}
 		next := route
-		next.Model = auxiliary.Model
+		next.Model = auxiliary.InferencePolicy().Model
 		routes = append(routes, next)
 	}
 	return routes
 }
-func (s *Scheduler) admitModelRoutes(ctx context.Context, run runstore.WorkflowRun, stage resolved.ResolvedStage, stageID string, reservations []controlplane.Reservation) (bool, error) {
+
+// Admission and binding project the same reservations. The service coalesces
+// shared keys after checking its input bound. Keep each allocation's own lease.
+func admissionModelRoutes(owner string, reservations []controlplane.Reservation) []gatewayrecovery.Route {
+	var routes []gatewayrecovery.Route
+	for _, reservation := range reservations {
+		routes = append(routes, reservationModelRoutes(owner, reservation)...)
+	}
+	return routes
+}
+
+func (s *Scheduler) admitModelRoutes(ctx context.Context, run runstore.WorkflowRun, stageID string, reservations []controlplane.Reservation) (bool, error) {
 	if s.options.GatewayRecovery == nil {
 		return true, nil
 	}
-	var routes []gatewayrecovery.Route
-	if route := plannerModelRoute(run.OwnerID, stage); route != nil {
-		routes = append(routes, *route)
-	}
-	for _, reservation := range reservations {
-		routes = append(routes, reservationModelRoutes(run.OwnerID, reservation)...)
-	}
+	routes := admissionModelRoutes(run.OwnerID, reservations)
 	allowed, err := s.options.GatewayRecovery.Admit(ctx, run.RunID, stageID, routes)
 	if err != nil || allowed {
 		return allowed, err
@@ -80,18 +84,6 @@ func (s *Scheduler) bindModelRoutes(ctx context.Context, run runstore.WorkflowRu
 		}
 	}
 	return nil
-}
-
-func plannerModelRoute(ownerID string, stage resolved.ResolvedStage) *gatewayrecovery.Route {
-	selection := stage.ExecutionConfig.Planner
-	if selection == nil || selection.LLMGateway == nil {
-		return nil
-	}
-	route := gatewayrecovery.Route{OwnerID: ownerID, GatewayDigest: selection.LLMGateway.Ref.Digest, Model: selection.ModelPolicy.Model}
-	if selection.Credential != nil {
-		route.CredentialID = selection.Credential.CredentialID
-	}
-	return &route
 }
 
 // monitorModelWaits owns the durable projection during one live invocation.

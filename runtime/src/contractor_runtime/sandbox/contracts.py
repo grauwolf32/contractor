@@ -25,6 +25,7 @@ EXECUTION_TOOLSET = "code-execution@1"
 EXECUTION_TOOLS = frozenset({"exec_command"})
 EXECUTION_CHANNELS = MappingProxyType({"exec_command": frozenset({"sandbox-execution"})})
 MAX_COMMAND_BYTES = 64 << 10
+MAX_STDIN_BYTES = 64 << 10
 DEFAULT_COMMAND_SECONDS = 60
 
 
@@ -77,13 +78,40 @@ def validate_sandbox_selection(spec: AllocationSpec, storage: str | None) -> Non
         raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
 
 
+def valid_session_id(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{32}", value) is not None
+
+
 @dataclass(frozen=True, slots=True)
 class ExecutionRequest:
-    command: str = field(repr=False)
+    command: str = field(default="", repr=False)
     cwd: str = field(default="", repr=False)
     timeout_seconds: int = DEFAULT_COMMAND_SECONDS
+    action: str = "run"
+    session_id: str = field(default="", repr=False)
+    stdin: str = field(default="", repr=False)
 
     def __post_init__(self) -> None:
+        if not all(isinstance(v, str) for v in (self.action, self.session_id, self.stdin)):
+            raise SandboxContractError(SandboxErrorCode.INVALID_COMMAND)
+        if self.action in {"read", "write", "eof", "stop"}:
+            try:
+                size = len(self.stdin.encode("utf-8")) if len(self.stdin) <= MAX_STDIN_BYTES else -1
+            except UnicodeError:
+                size = -1
+            if (
+                self.command != ""
+                or self.cwd != ""
+                or type(self.timeout_seconds) is not int
+                or self.timeout_seconds != DEFAULT_COMMAND_SECONDS
+                or not valid_session_id(self.session_id)
+                or (not 0 < size <= MAX_STDIN_BYTES if self.action == "write" else size != 0)
+                or "\x00" in self.stdin
+            ):
+                raise SandboxContractError(SandboxErrorCode.INVALID_COMMAND)
+            return
+        if self.action not in {"run", "start"} or self.session_id or self.stdin:
+            raise SandboxContractError(SandboxErrorCode.INVALID_COMMAND)
         try:
             valid = (
                 isinstance(self.command, str)
@@ -106,6 +134,8 @@ class ExecutionRequest:
 
 
 class ExecutionStatus(StrEnum):
+    RUNNING = "running"
+    STOPPED = "stopped"
     COMPLETED = "completed"
     TIMED_OUT = "timed_out"
     OUTPUT_LIMIT_EXCEEDED = "output_limit_exceeded"
@@ -124,6 +154,7 @@ class ExecutionResult:
     error_code: SandboxErrorCode | None = None
     stdout_bytes: int = 0
     stderr_bytes: int = 0
+    session_id: str = field(default="", repr=False)
 
     def __post_init__(self) -> None:
         if not isinstance(self.status, ExecutionStatus) or (
@@ -134,7 +165,15 @@ class ExecutionResult:
             raise ValueError("invalid sandbox duration")
         if self.exit_code is not None and type(self.exit_code) is not int:
             raise ValueError("invalid sandbox exit code")
-        if self.status == ExecutionStatus.COMPLETED:
+        if self.status == ExecutionStatus.RUNNING:
+            if not valid_session_id(self.session_id):
+                raise ValueError("running command needs its session ID")
+        elif self.session_id != "":
+            raise ValueError("terminal command cannot have a session ID")
+        if self.status in {ExecutionStatus.RUNNING, ExecutionStatus.STOPPED}:
+            if self.exit_code is not None or self.error_code is not None:
+                raise ValueError("running and stopped commands have no exit code")
+        elif self.status == ExecutionStatus.COMPLETED:
             if self.exit_code is None or self.error_code is not None:
                 raise ValueError("completed sandbox result requires a trusted exit code")
         elif self.exit_code is not None or self.error_code is None:
@@ -153,6 +192,7 @@ class ExecutionResult:
     def observation(self) -> dict[str, object]:
         return {
             "status": self.status.value,
+            **({"sessionId": self.session_id} if self.session_id else {}),
             "exitCode": self.exit_code,
             "stdout": self.stdout,
             "stderr": self.stderr,
@@ -185,6 +225,11 @@ class SandboxIdentity:
 
 
 class SandboxExecutor(Protocol):
+    @property
+    def networked(self) -> bool:
+        """Whether this allocation selected the networked execution profile."""
+        ...
+
     async def execute(self, request: ExecutionRequest, *, deadline: datetime) -> ExecutionResult:
         """Includes guard wait, command and confirmed descendant cleanup; no replay."""
         ...

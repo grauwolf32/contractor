@@ -1,0 +1,51 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "sensor-cloud",
+    "version": "2026-12"
+  },
+  "paths": {
+    "/devices/{key}": {
+      "get": {
+        "operationId": "read_record",
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Selected resource view"
+          }
+        }
+      }
+    },
+    "/requests": {
+      "post": {
+        "operationId": "request_scope",
+        "description": "Store a pending request for later authorized approval;this response does not itself grant access.",
+        "responses": {
+          "200": {
+            "description": "Pending request recorded"
+          }
+        }
+      }
+    },
+    "/profile": {
+      "post": {
+        "operationId": "change_display",
+        "description": "Change caller display value; authenticated identity is supplied separately.",
+        "responses": {
+          "200": {
+            "description": "Display changed"
+          }
+        }
+      }
+    }
+  }
+}

@@ -246,6 +246,7 @@ func mutateTransaction(ctx context.Context, tx pgx.Tx, a Authority, idempotencyK
 // policy preserves accepted concrete selector choices and unconditional policy
 // conflicts without depending on an evictable source ref.
 func projectIntent(m Mutation, a Authority, rules []Rule) (Mutation, projectedRequest, []Rule, error) {
+	matcher := newRouteMatcher(rules)
 	if len(jsonBytes(m)) > MaxBatchBytes {
 		return Mutation{}, projectedRequest{}, nil, ErrInvalid
 	}
@@ -264,7 +265,7 @@ func projectIntent(m Mutation, a Authority, rules []Rule) (Mutation, projectedRe
 		if err != nil {
 			return Mutation{}, projectedRequest{}, nil, err
 		}
-		route, _ := routeFor(rules, origin, o.Method, path)
+		route, _ := matcher.routeFor(origin, o.Method, path)
 		values, err := projectStructural(rules, origin, o.Method, route, o.URL)
 		if err != nil && !errors.Is(err, errStructuralSelection) {
 			return Mutation{}, projectedRequest{}, nil, err
@@ -299,7 +300,7 @@ func projectIntent(m Mutation, a Authority, rules []Rule) (Mutation, projectedRe
 		if err != nil {
 			return Mutation{}, projectedRequest{}, nil, err
 		}
-		route, _ := routeFor(rules, origin, m.Method, path)
+		route, _ := matcher.routeFor(origin, m.Method, path)
 		values, err := projectStructural(rules, origin, m.Method, route, m.URL)
 		if err != nil && !errors.Is(err, errStructuralSelection) {
 			return Mutation{}, projectedRequest{}, nil, err

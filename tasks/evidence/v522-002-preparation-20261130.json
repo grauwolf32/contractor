@@ -9,7 +9,7 @@
   "sourceCommit": "50d20f8d7bbe10649719b2b9e75ffcc806142e7b",
   "offline": {
     "command": [
-      "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+      "./.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
       "-m",
       "unittest",
       "discover",

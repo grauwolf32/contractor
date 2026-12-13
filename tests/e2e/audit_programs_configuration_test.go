@@ -12,6 +12,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/configload/configloadtest"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func TestAuditProgramsE2EConfigurationLoads(t *testing.T) {
@@ -25,6 +26,18 @@ func TestAuditProgramsE2EConfigurationLoads(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	profile, err := snapshot.AuditProfile("web-ffuf-discovery@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	binding := profile.Program.Workflows["discover"]
+	workflow := profile.Workflows["discover"]
+	if binding.Ref != "ffuf-wordlist@2" || binding.Outputs["material"] != "report" ||
+		!workflow.Outputs["report"].Required || !workflow.Inputs["engagement"].Required ||
+		workflow.Stages["scan"].WorkflowOutputs["report"] != "report" {
+		t.Fatal("ffuf Audit must retain its published scoped report as material")
+	}
+
 }
 
 func TestAuditProgramCatalogRemovalConfigurationClosure(t *testing.T) {
@@ -53,13 +66,14 @@ func TestAuditProgramCatalogRemovalConfigurationClosure(t *testing.T) {
 			}
 		}
 	}
-	if removed != 8 || len(after.AuditProfiles()) != len(before.AuditProfiles())-removed {
+	if removed != len(removedAuditProgramProfiles) || len(after.AuditProfiles()) != len(before.AuditProfiles())-removed {
 		t.Fatalf("unexpected removed profile closure: removed=%d before=%d after=%d", removed, len(before.AuditProfiles()), len(after.AuditProfiles()))
 	}
 }
 
 func TestAuditInvestigationInstructionCatalog(t *testing.T) {
-	snapshot, _, err := configload.LoadUnionReadOnly(filepath.Join(repoRoot(t), "configs"), filepath.Join(t.TempDir(), "managed"))
+	root := catalogtest.WithHistory(t, filepath.Join(repoRoot(t), "configs"))
+	snapshot, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,10 +103,11 @@ func TestAuditInvestigationInstructionCatalog(t *testing.T) {
 	}
 }
 
-// The shipped Audit definitions must hydrate source before any model call.
+// The original @3 Audit definitions must hydrate source before any model call.
 // An archive opener otherwise fails on valid project names such as App::Identity.
 func TestAuditSourceWorkspaceCatalog(t *testing.T) {
-	snapshot, _, err := configload.LoadUnionReadOnly(filepath.Join(repoRoot(t), "configs"), filepath.Join(t.TempDir(), "managed"))
+	root := catalogtest.WithHistory(t, filepath.Join(repoRoot(t), "configs"))
+	snapshot, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}

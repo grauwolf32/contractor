@@ -90,14 +90,14 @@
   "publicationChecks": {
     "deployed-catalog": {
       "command": [
-        "/Users/ruslan/src/contractor/.local/demo/releases/planner-worker-rerun-6ff1baf1c878/bin/contractor",
+        "./.local/demo/releases/planner-worker-rerun-6ff1baf1c878/bin/contractor",
         "server",
         "config",
         "validate",
         "--root",
-        "/Users/ruslan/src/contractor/.local/demo/releases/main-cfe6a7217b3f/.local/operator-configs",
+        "./.local/demo/releases/main-cfe6a7217b3f/.local/operator-configs",
         "--managed-root",
-        "/Users/ruslan/src/contractor/.local/demo/releases/main-cfe6a7217b3f/.local/managed-configs",
+        "./.local/demo/releases/main-cfe6a7217b3f/.local/managed-configs",
         "--require-catalog-lock"
       ],
       "exitCode": 0,
@@ -105,11 +105,11 @@
     },
     "published-routes": {
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-output24k-20261130/runtime/.venv/bin/python",
-        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-output24k-20261130/deploy/hybrid/routes.py",
+        "./.local/worktrees/planner-worker-output24k-20261130/runtime/.venv/bin/python",
+        "./.local/worktrees/planner-worker-output24k-20261130/deploy/hybrid/routes.py",
         "check",
         "--file",
-        "/Users/ruslan/src/contractor/.local/demo/run/network-routes.json",
+        "./.local/demo/run/network-routes.json",
         "--sha256",
         "sha256:4fa68bb571ddc25af33cc36ac4fd6e9f9d338c18a3e53e25aaad56606e4a1f3a"
       ],

@@ -1,0 +1,74 @@
+schema_version: "1.0"
+id: V497-048
+title: Include today's Issue decisions in Review analytics
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 56836f3eeb80897bd12bb54cbc4261561b370834
+depends_on: [V497-046]
+languages: [go, typescript]
+goal: Show new review decisions without a manual refresh or a wait for midnight.
+demonstration: Observe today's severity comparison, inspect a cell and paginate the details.
+context:
+  authority: User requests on 2026-12-13 to include today in Review analytics and refresh dashboards frequently when inexpensive.
+  specification: docs/spec/ui/ui.md#UI-R102
+  decision: Compare equal elapsed UTC windows. Poll the visible first page only because signed continuations pin the cutoff.
+scope:
+  in: [Review analytics, daily chart, matrix, details, dashboard refresh, portfolio prices]
+  out: [Other dashboard windows, the finished Check cohort, changing the stored decisions]
+requirements:
+  - id: R1
+    text: Include the current UTC day through the query cutoff in 7 and 30 day views with equal prior exposure.
+  - id: R2
+    text: Refresh the first page every 20 seconds while visible and preserve the filters and signed page on continuations.
+  - id: R3
+    text: Refresh the first pages of Check efficiency and Completed, Failures, Spend and Performance in Runs. Recheck settled portfolio prices less often.
+failure_outcomes:
+  - operation: Read Review analytics
+    permanent: Existing filter and cursor errors stop automatic polling.
+    retryable: Shared exponential backoff up to 15 minutes with manual retry.
+    ambiguous: Read only.
+    cancelled: Propagate query cancellation.
+    timeout: Existing ten second SQL budget.
+cardinality:
+  - collection: Issue dates
+    expected: Seven
+    maximum: Thirty
+    bound: One statement and a signed page per refresh.
+lifecycle:
+  - entity: Review analytics
+    delete: The source controls visibility.
+    cascade: No new data.
+    retention: No new storage.
+acceptance_criteria:
+  - id: A1
+    given: Decisions today, at the boundary and in the preceding period
+    when: Selecting 7 or 30 days
+    then: Counts and daily rows align with the decision date, matrix and drill-down up to the pinned cutoff.
+  - id: A2
+    given: Review analytics is open
+    when: A new decision arrives
+    then: The first page updates automatically, filters remain and pagination pauses automatic refresh until resumed.
+  - id: A3
+    given: An open dashboard
+    when: Its poll interval elapses
+    then: Refresh the single active query, leaving pinned continuations, hidden tabs and fixed comparison snapshots alone.
+tests:
+  - command: make verify-public-api
+    covers: [A1]
+  - command: make ui-verify
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  result: >-
+    make lint, make verify-public-api and VITEST_MAX_WORKERS=5 make ui-verify passed.
+    The public PostgreSQL suite passed with a resolved TMPDIR. Auditstore,
+    pgstore, auditservice and publicclient tests passed. The review test
+    covers 7 and 30 dates, both elapsed periods, midnight, the cutoff and
+    a day drill-down. The disposable database was dropped. All 31 Chromium
+    scenarios passed, including visibility, page changes, auto-refresh
+    and resume. Three additional viewport checks used read-only demo
+    aggregates. No schedule or new storage.

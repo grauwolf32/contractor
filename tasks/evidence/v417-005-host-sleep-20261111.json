@@ -22,9 +22,9 @@
     ],
     "interpretation": "The host suspended while the deadline-based scenario was running; this attempt does not establish a code regression. No production or test deadline was changed."
   },
-  "retained_report": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-idle-sleep-interrupted.jsonl",
+  "retained_report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-idle-sleep-interrupted.jsonl",
   "report_sha256": "8be3d8b30ddd0ae6ed09f0e06795e6ed87f7a00cbb24bbe81b81b4bb3546a55b",
-  "log": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-full-process.log",
+  "log": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-full-process.log",
   "cleanup": {"owned_report_runner_tree_remaining": 0, "database_connections": 0},
   "rerun_setup": {"temporary_command": "/usr/bin/caffeinate -i -t 5400", "owned_pid": 54121, "session_id": 79056, "PreventUserIdleSystemSleep_assertion_verified": true, "permanent_settings_changed": false, "stop_owned_assertion_on_lane_cleanup": true, "scenario_selection_and_deadlines": "unchanged"}
 }

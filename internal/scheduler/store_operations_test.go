@@ -61,6 +61,11 @@ type budgetObservedArtifacts struct {
 	observed *operationBudgetObservations
 }
 
+func (r budgetObservedArtifacts) ResolveBatch(ctx context.Context, id string, refs []contracts.ArtifactRef) ([]*ResolvedArtifact, error) {
+	r.observed.record("artifact metadata", ctx)
+	return r.ArtifactResolver.ResolveBatch(ctx, id, refs)
+}
+
 func (r budgetObservedArtifacts) Resolve(ctx context.Context, id string, ref contracts.ArtifactRef) (ResolvedArtifact, error) {
 	r.observed.record("artifact metadata", ctx)
 	return r.ArtifactResolver.Resolve(ctx, id, ref)

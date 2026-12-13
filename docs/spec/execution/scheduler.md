@@ -62,12 +62,12 @@ document owns are:
 | --- | --- |
 | Workflow Scheduler | The Server component that claims WorkflowRuns and creates, progresses and durably records their StageExecutions; "Scheduler" for short. |
 | StageExecution | One attempt to execute one Stage, a reusable named node of a Workflow definition, in one WorkflowRun. There is no additional `StageAttempt` entity. |
-| StageContext | The immutable snapshot of exact artifact versions that one StageExecution pins before it requests any allocation. |
-| Candidate | The StageResult a Planner returns, before Scheduler validates, normalizes and stores it. |
-| StageResult | The normalized semantic result of one Planner invocation, with `StageOutcome` `succeeded` or `failed`. |
+| StageContext | The immutable snapshot of parameters, pinned artifact revisions, explicit optional absences and any summary continuation for one StageExecution. |
+| Candidate | The StageResult returned by a Planner or Server operation for Scheduler validation and storage. |
+| StageResult | The normalized semantic result of a Stage executor, with `StageOutcome` `succeeded` or `failed`. |
 | StageTermination | The durable Scheduler decision that an execution ends without an accepted semantic result, producing `cancelled` or `interrupted`. |
 | Transition decision | The immutable record, keyed by the source `stage_execution_id`, of the Workflow progression chosen for one Stage outcome. |
-| Finalization | The bounded `finalizing` path that drains Workers after a durable candidate, identified by `finalization_id`. |
+| Finalization | The bounded path from a durable candidate to acceptance, including drain and report collection for any allocations. |
 | Abort | The bounded `aborting` path for Scheduler-owned cancellation or interruption, identified by `abort_id`. |
 | Capacity deferral | Keeping a StageExecution `preparing`, with no slot reserved, while compatible Runtime capacity is missing. |
 | Run claim | The durable PostgreSQL claim through which one execution lane owns one WorkflowRun. |
@@ -105,9 +105,9 @@ stateDiagram-v2
 
 | State | Meaning |
 | --- | --- |
-| `preparing` | The StageContext artifact snapshot is pinned, exact templates are loaded and required allocations are prepared. |
+| `preparing` | Scheduler pins the StageContext. For a Planner Stage it uses the stored template selections and prepares the required allocations. |
 | `running` | The selected Planner invocation or Server operation is executing. |
-| `finalizing` | The executor has returned and its candidate plus exact artifact versions are durable; any Worker allocations are draining and reports are collected. |
+| `finalizing` | The executor has returned and its candidate plus exact artifact versions are durable; any Runtime allocations are draining and reports are collected. |
 | `aborting` | Scheduler has durably rejected semantic completion, stored the StageTermination and fenced further work; cancellation and drain are bounded by the recorded abort deadline. |
 | `succeeded`, `failed` | Terminal; contain an accepted StageResult. |
 | `cancelled`, `interrupted` | Terminal; contain a StageTermination. |
@@ -116,36 +116,31 @@ stateDiagram-v2
 
 `StageResult` and `StageTermination` represent different terminal facts:
 
-- `StageResult` is the normalized semantic result of a Planner invocation. It
+- A Planner or Server operation returns a candidate `StageResult`. Acceptance
   produces terminal execution state `succeeded` or `failed` and may reference
   exact result artifacts. `StageOutcome` is `succeeded` or `failed`.
 - `StageTermination` is a durable Scheduler decision that execution must end
   without an accepted semantic result; when it is recorded and what it produces
   is stated in SCH-R41.
 
-```python
-class StageError(BaseModel):
-    code: str
-    message: str
-    retryable: bool
+The Server stores a StageResult as
+[`StageContentResult`](../../../internal/stageresult/stage_result.go).
+It is internal to Server. The private Worker response uses
+[`WorkerCompletion`](worker.md).
 
+| Stored field | Contract |
+| --- | --- |
+| `apiVersion` | Required Contractor API version. |
+| `outcome` | `succeeded` or `failed`. |
+| `summary` | Required non-blank text bounded by [WRK-R37](worker.md). |
+| `artifacts` | Required map from Stage result names to exact revision-bearing refs. It can be empty. |
+| `error` | Required on failure and forbidden on success. A StageError (`TerminationError` in Go) contains `code`, `message` and `retryable`. |
+| `summarized` | True only for a trusted, non-retryable `worker_summarized` failure (SCH-R171). |
+| `summaryArtifact` | Exact ref attached when Scheduler saves that summary (SCH-R171). |
 
-class StageResult(BaseModel):
-    outcome: StageOutcome
-    artifacts: dict[str, ArtifactRef] = Field(default_factory=dict)  # revision required
-    content: StageContent | None = None
-    error: StageError | None = None
-```
-
-```python
-class StageTermination(BaseModel):
-    outcome: Literal["cancelled", "interrupted"]
-    code: str
-    message: str
-    retryable: bool
-    phase: Literal["preparing", "running"]
-    occurred_at: datetime
-```
+A [StageTermination](../../../internal/runstore/stage_types.go) records
+`outcome` (`cancelled` or `interrupted`), `code`, `message`, `retryable`,
+`phase` (`preparing` or `running`) and `occurredAt`.
 
 ### Owner queue control
 
@@ -168,7 +163,9 @@ flowchart TD
     K -->|model| M[model lanes]
     K -->|tool| T[tool lanes]
     M -->|bounded by maxConcurrentRuns| P[Runtime Agent placement/capacity]
-    T -->|bounded by maxConcurrentToolRuns| P
+    T -->|bounded by maxConcurrentToolRuns| E{Stage executor}
+    E -->|Model-free Planner with tool Workers| P
+    E -->|Server operation| O[Execute directly on Server]
 ```
 
 ## Requirements
@@ -230,33 +227,35 @@ digests, WorkerRuntime refs, Runtime Agent process identities and allocation
 IDs are recorded with the StageExecution for provenance; they are not
 duplicated inside presentation content.
 
-**SCH-R7.** Durable provenance records the exact AgentTemplate, Run-pinned
-Agent Skill artifact refs and digests, effective ModelPolicy, LLMGatewayConfig
-and non-secret credential refs, WorkerRuntimeRef, allocation ID and Runtime
-Agent process identity. It never records ephemeral access material or
+**SCH-R7.** Allocation provenance records the exact AgentTemplate,
+WorkerRuntimeRef, allocation ID and Runtime Agent process identity. It includes
+applicable Run-pinned Agent Skill artifact refs and digests, effective
+ModelPolicy, LLMGatewayConfig and non-secret credential refs. It never records ephemeral access material or
 secret-bearing RuntimeSettings values.
 
 **SCH-R8.** One StageExecution owns at most one root Planner instance, one
 Planner invocation and one durable Contractor Planner Session (LIM-SCH-2). An
 ADK-backed strategy also owns one live in-memory ADK conversation bound to that
-Session; deterministic `passthrough@1` does not.
+Session in its Planner allocation. Deterministic strategies have no ADK
+conversation. Server operations have no Planner instance, invocation or Session.
 
-**SCH-R9.** The Planner instance, invocation and Session do not exist until
-preparation succeeds and the fixed allocation set is ready; Workflow Scheduler
-then creates them and starts Planner. They are required from `running` onward
+**SCH-R9.** For a Planner Stage, Workflow Scheduler creates the Planner
+instance, invocation and Session only after preparation succeeds and the
+fixed allocation set is ready. They are required from `running` onward
 on the normal result path.
 
 **SCH-R10.** An allocation lives through Planner invocation and finalization
 and may serve multiple sequential A2A Tasks while running. A Worker handles at
 most one Task at a time ([LIM-CTL-6](../platform/limits.md)); different
-prepared Workers run on different allocated Runtime Agent processes and may
-execute concurrently.
+prepared Workers can execute concurrently in separate slots, including on
+the same process. A Runtime Planner executor has its own slot (CTL-R174).
 
 **SCH-R11.** Retry and escalation never reopen a StageExecution. Each creates a
 new StageExecution for the same Stage with the next attempt number and a
-`previous_execution_id` pointing to the prior attempt and, after successful
-preparation, new allocations, a new Planner instance and a new Planner Session
-and, for an ADK-backed strategy, a new live ADK conversation.
+`previous_execution_id` pointing to the prior attempt. A Planner Stage
+receives new allocations, a new Planner instance and a new Planner Session
+after successful preparation. An ADK-backed strategy starts a new live
+conversation. Server operations run under SCH-R183.
 
 **SCH-R12.** Cross-attempt state is explicit. A retry may receive Workflow
 context, accepted prior results and Run-scoped artifact refs selected by
@@ -268,21 +267,23 @@ pins.
 
 ### Normal execution sequence
 
-**SCH-R13.** For the normal, successfully prepared StageExecution path,
-Workflow Scheduler owns this sequence:
+**SCH-R13.** Scheduler selects the executor from the pinned Stage. A direct
+[Server operation](server-operations.md) follows SCH-R183. For a Planner
+Stage, Scheduler owns the following sequence:
 
 1. resolve and durably pin the StageContext artifact snapshot;
 2. load and verify every exact AgentTemplate dependency of the selected Stage;
 3. ask Control Plane to resolve pinned Run-selected Runtime labels plus
    candidate Agent Runtime labels, capability-match the resulting adapter
-   requirements and atomically prepare all required Worker allocations from
-   current live Runtime Agent registrations;
+   requirements and reserve the complete set of compatible slots atomically.
+   Prepare all Worker allocations and, for Streamline or Router, the separate
+   Planner allocation ([CTL-R174](control-plane.md));
 4. construct one Planner through the selected `PlannerFactory`;
 5. invoke the Planner once with the fixed prepared Worker set;
 6. validate and durably record the candidate `StageResult` plus exact
    referenced artifact versions, entering `finalizing`;
-7. ask Control Plane to drain the Workers and collect execution and runtime
-   reports;
+7. ask Control Plane to drain the allocations and collect execution and
+   runtime reports;
 8. atomically persist the terminal result and, only while the Run is still
    `running`, apply any declared Workflow output mapping and progression;
 9. release every Stage allocation.
@@ -298,17 +299,18 @@ partial WorkerHandle map or Planner subagent set.
 ### StageContext snapshot
 
 **SCH-R15.** Workflow artifact references are logical and contain no revision.
-When it creates each StageExecution, before requesting any allocation,
-Scheduler creates the immutable `StageContext`: it resolves every present
-context binding to an exact RunScope `ArtifactRef` at its current revision and
-records that version with the StageExecution, and it records explicit absence
-for each missing optional binding. The resolved artifact mapping passed to
-Planner omits the absent entries. The retained-version check is
-[ART-R81](../artifacts/artifact-store.md).
+Before dispatch, Scheduler pins the parameters and artifact bindings in
+the immutable `StageContext`. Each present binding records its exact current
+RunScope revision ([ART-R81](../artifacts/artifact-store.md)). A missing
+optional binding retains its alias with a nil ref in the snapshot and
+[Planner context](../../../internal/scheduler/planner_invocation.go).
+The [Server operation call](../../../internal/scheduler/server_operation.go)
+includes only present artifacts. Summary continuations follow SCH-R173.
 
-**SCH-R16.** Each concrete `AllocationSpec` carries its own copy of the
-workspace projection using the exact StageContext refs
-([Workspace](../tools/workspace.md)).
+**SCH-R16.** When a Stage declares a workspace, each Worker allocation
+receives its own projection using the exact StageContext refs
+([Workspace](../tools/workspace.md)). The Runtime Planner allocation
+receives no workspace ([CTL-R174](control-plane.md)).
 
 **SCH-R17.** A missing required binding is detected before allocation and
 enters the preparation abort path with
@@ -326,7 +328,9 @@ artifacts committed, by the previous attempt.
 
 `context.artifacts` is data dependency and provenance, not an authorization
 allowlist: Worker access remains governed by its allocation-bound RunScope
-tools and grants ([ART-R83](../artifacts/artifact-store.md)).
+tools and grants ([ART-R83](../artifacts/artifact-store.md)). For
+[WSP-R181](../tools/workspace.md) the allocation projects only the selected
+materials and requires the restricted tool selection.
 
 ### Preparation and capacity
 
@@ -337,6 +341,17 @@ reserved and Workflow Scheduler retries with bounded backoff until capacity
 appears, the execution deadline expires or cancellation is requested
 (FAIL-SCH-1). This covers both busy compatible agents and an environment
 capability that is not yet represented in the live fleet.
+
+**SCH-R187.** When Control Plane reports the all-candidate configuration
+rejection of [CTL-R179](control-plane.md), Scheduler ends preparation through
+the existing abort path with an interrupted StageTermination,
+`code="worker_execution_config_unavailable"`, `retryable=false` and
+`phase="preparing"`. The safe message states that live compatible Runtime
+Agents reject the selected Worker configuration. The rejection allocates no
+Worker and invokes no Planner/model; it applies before admission as well as
+during preparation. It consumes no additional Workflow attempt implicitly.
+Ordinary absent/busy capacity continues under SCH-R19; no separate queue
+deadline or lease is introduced.
 
 **SCH-R20.** Capacity backoff while preparing one attempt is an infrastructure
 concern and does not consume another Workflow attempt.
@@ -392,9 +407,8 @@ failure or retry policy.
 
 ### Candidate results
 
-**SCH-R25.** A normally completed Planner invocation produces one
-framework-neutral semantic result candidate, a `StageResult` (see [Terminal
-facts](#terminal-facts)).
+**SCH-R25.** A normally completed Planner invocation or Server operation
+returns one candidate [StageResult](#terminal-facts).
 
 **SCH-R26.** A successful candidate has no `error` and satisfies the Stage's
 required artifact contract.
@@ -402,13 +416,13 @@ required artifact contract.
 **SCH-R27.** A failed candidate has an `error`; failed results may retain
 useful partial content or artifacts.
 
-**SCH-R28.** Presentation `content` is bounded and excludes thoughts and
-function protocol.
+**SCH-R28.** The required `summary` is bounded, non-blank text. It excludes
+thoughts and function protocol ([WRK-R37](worker.md)).
 
 **SCH-R29.** Large or durable output is an `ArtifactRef`, never inline content.
 
 **SCH-R30.** Every result ref contains a revision and identifies the exact
-version selected by Planner.
+version returned by the Planner or Server operation.
 
 **SCH-R31.** Scheduler validates result refs in the current RunScope, never
 directly in UserScope, and never replaces their revision with the current
@@ -420,13 +434,12 @@ list position or by parsing an ArtifactRef.
 
 **SCH-R33.** Metrics are not part of StageResult and cannot change its outcome.
 
-**SCH-R34.** `StageContent` is a bounded Contractor presentation DTO. An ADK
-adapter may map to and from `google.genai.types.Content`, but the core result
-does not expose an ADK type. Its exact text and structured-part shape is an
-implementation decision.
+**SCH-R34.** The [StageResult](#terminal-facts) stores the summary as
+a string. Framework-specific message objects and structured ADK parts
+stay behind the executor boundary.
 
-**SCH-R35.** Workflow Scheduler validates the candidate with the same
-`StageResult` bounds the Planner applied ([WRK-R37](worker.md)) and stores it
+**SCH-R35.** Workflow Scheduler applies the common `StageResult` bounds
+([WRK-R37](worker.md)) to candidates from either executor and stores a valid one
 unchanged while entering `finalizing`; RunStore rejects, rather than repairs,
 a candidate that fails them. It may replace an invalid claimed success with a
 failed `result_contract_violation`. Final report collection may update
@@ -506,8 +519,8 @@ lifecycle state; Server operations instead follow SCH-R183:
   already started.
 
 **SCH-R183.** For a Server operation selected under WFL-R89, Scheduler uses
-all ordinary Stage states, the Run claim and `admittedAt` as the start of the
-existing admitted Stage deadline (`plannerTimeout` process setting). No
+the ordinary Stage states and Run claim. The Stage allowance starts at
+`admittedAt` and follows SCH-R186, including an explicit Workflow timeout. No
 Planner session/invocation/start timestamp or allocation exists in any state.
 `running`, `finalizing`, `succeeded` and `failed` require admission. Candidate,
 accepted result, finalization/abort identity, termination phase and terminal
@@ -560,9 +573,9 @@ may change the semantic result or its referenced artifact versions, and the
 private Artifact API rejects new writes even if a stale Worker Task remains
 active ([ART-R86, ART-R88](../artifacts/artifact-store.md)).
 
-**SCH-R49.** Workflow Scheduler's bounded `finalizing` path authoritatively
-stops the Worker allocations and collects their reports; Scheduler-owned
-cancellation or interruption instead uses the bounded `aborting` path.
+**SCH-R49.** Workflow Scheduler's bounded `finalizing` path stops any
+Worker and Planner allocations and collects their reports. Scheduler-owned
+cancellation or interruption uses the bounded `aborting` path.
 Candidate delivery by the Planner is specified in [Planners](planners.md).
 
 **SCH-R50.** Once `finalizing` is durable, the Stage result has won this
@@ -587,13 +600,16 @@ recorded nothing rebuilds nothing.
 **SCH-R178.** Report persistence removes from a live allocation's report the
 secret values of the RuntimeSettings that allocation was prepared with
 ([OBS-R30](../platform/observability.md)). The Scheduler keeps the values it
-materialized for a Stage's Worker preparation in process memory, only as
+materialized for the Stage's Workers and Planner executor in process memory, only as
 self-redacting values ([SEC-R88](../platform/security.md)), and the Stage's
 report persistence in the same process redacts with exactly those values
-instead of resolving and decrypting the pinned credentials again. The values
-are kept from that materialization, including when the preparation then fails,
-until the Stage's terminal release begins or terminal release recovery selects
-the Stage (LIFE-SCH-6), for at most LIM-SCH-19 Stages; beyond that the least
+instead of resolving and decrypting the pinned credentials again. Planner
+telemetry takes its masking values from the same source before capture.
+A missing entry for any current allocation disables that exporter. Delayed
+export uses the values selected at creation even after release. The Scheduler
+keeps the values from materialization, even if preparation then fails, until
+terminal release begins or recovery selects the Stage for terminal release
+(LIFE-SCH-6). The cache holds at most LIM-SCH-19 Stages. Beyond that the least
 recently stored Stage is evicted. A Stage without kept values, after a Server
 restart, an eviction or a recovery directly into `finalizing` or `aborting`,
 resolves its pinned credentials again; when that resolution fails, the report
@@ -744,7 +760,7 @@ operation ID and deadline. This does not authorize another Planner invocation
 or early result or output acceptance, and it preserves all normal teardown,
 fencing and release-acknowledgement requirements.
 
-**SCH-R69.** A release cleanup failure keeps the Runtime Agent fenced ([Control
+**SCH-R69.** A release cleanup failure keeps the affected slot fenced ([Control
 Plane](control-plane.md)) without rewriting the terminal Stage outcome
 (FAIL-SCH-9).
 
@@ -843,12 +859,15 @@ holds it in memory and erases it during release.
 
 ### Workflow progression
 
-**SCH-R75.** After a Planner terminates, Workflow Scheduler interprets the
-StageResult under the Workflow's declared Stage policy and, while the Run
-remains `running`, selects the next Stage, a retry or a configured escalation.
-When Scheduler records a StageTermination, Workflow policy makes the same outer
-progression decision without pretending that Planner returned a semantic
-result, again only while the Run is `running`.
+**SCH-R75.** After a Planner or Server operation returns a candidate,
+Workflow Scheduler interprets the accepted StageResult under the Workflow's
+declared Stage policy. While the Run remains `running` it selects the
+declared transition. A StageTermination also drives progression while the
+Run is `running`, without a semantic result. For an interrupted document
+operation, both initial progression and recovery select the declared
+`on.conflict` only from a persisted non-retryable `conflict` termination
+([WFL-R100](../configuration/workflows.md)). Other interruptions keep their
+ordinary action. This adds no Stage state or transition decision kind.
 
 **SCH-R76.** Workflow cancellation is not a graph edge: once the Run is
 `cancelling`, Stage cancellation does not evaluate `on` transitions
@@ -1037,12 +1056,13 @@ StageTermination with one of these codes:
 
 - `stage_deadline_exceeded` — the admitted Stage deadline passed before the
   Planner or Server operation completed; retryable;
-- `planner_execution_config_unavailable`,
-  `worker_execution_config_unavailable` — the model execution configuration
-  of the Planner or of the Workers, including a pinned credential, could not be
-  resolved; retryable only for a transient cause (an ended context or an
-  unavailable database), non-retryable for a missing, invalid or unreadable
-  credential or another unavailable configuration;
+- `planner_execution_config_unavailable` — the Planner model selection is
+  incomplete or differs from the executor allocation at preparation. This is
+  permanent and prevents credential materialization for the batch.
+- `worker_execution_config_unavailable` — execution settings for a Worker or
+  the Planner executor could not be materialized before Runtime preparation.
+  Only a transient cause (an ended lookup context or an unavailable database)
+  permits retry. A missing, invalid, empty or unreadable credential is permanent.
 - `allocation_preparation_failed` — a required allocation failed preparation;
   a missing, invalid or unreadable pinned credential is non-retryable, including
   an engagement credential deleted before manual continuation. Private
@@ -1060,8 +1080,11 @@ StageTermination with one of these codes:
 - `allocation_fence_failed` — the Stage's allocations could not be
   write-fenced before finalization; retryable.
 
-A Planner the Scheduler cannot create ends with `planner_initialization_failed`
-(PLN-R121).
+After preparation the Scheduler checks execution cancellation before Planner
+telemetry setup and again before Planner creation. A cancelled handoff returns
+the original cause to the execution supervisor without starting a Planner or
+recording a credential failure. A Planner the Scheduler cannot create ends
+with `planner_initialization_failed` (PLN-R121).
 
 ### Recovery
 
@@ -1189,6 +1212,10 @@ exact Stage and enters waiting only for a running Stage, or records the admissio
 reason of a pending Run. It coalesces wait notifications and retries failed or
 ambiguous writes from the latest memory snapshot on scheduler.pollInterval.
 Only currently blocked routes with waiting participants contribute a reason.
+Each binding tracks the current attempt ID with its wait. Retrying transfers
+the wait even before a probe is granted. Terminal updates clear only their own
+wait, independently of probe ownership. A duplicate failure never registers
+a wait again, including during another outage.
 A shared route's recovery wakes the waiting Runs so each can project any
 remaining blocked route or leave waiting.
 Model outcome delivery never waits for that transaction and never resends a
@@ -1286,12 +1313,14 @@ admitting work. Its production loop is a supervisor of two lane pools
 and at most `maxConcurrentToolRuns` lanes progress `tool` Runs (LIM-SCH-6).
 
 **SCH-R175.** Every StageExecution has a lane class derived from its pinned
-Stage spec by one rule: `tool` when its Planner is model-free (`passthrough@1`
-or `scan-plan@1`) and every Worker it binds runs on `tool@1`, otherwise
-`model`. Retries and escalations change only model selections, never the
-Planner or the Worker templates, so every attempt of a Stage has its Stage's
-class. A WorkflowRun stores the class of the StageExecution it progresses or
-will create next: Run creation writes its entry Stage's class, and the
+Stage spec. A Server operation uses the `tool` pool. A Planner Stage uses
+`tool` only when its Planner is model-free (`passthrough@1` or `scan-plan@1`)
+and all its Workers run on `tool@1`. Every other Stage uses `model`.
+Retries and model-only escalations preserve that class. A summary
+continuation (SCH-R171) switches from Passthrough with an ADK Worker to
+Streamline with the same Worker. Both use `model`, but Streamline also
+needs the Planner slot (CTL-R174). A WorkflowRun stores the class of the
+StageExecution it progresses or will create next: Run creation writes its entry Stage's class, and the
 statement that creates a StageExecution, including a manual resume, writes
 that execution's class in the same transaction. A lane claims only Runs of its
 pool's class. A lane whose attempt reaches a Stage of the other class releases
@@ -1699,9 +1728,9 @@ Limits ([registry](../platform/limits.md)):
 - LIM-SCH-1 — active StageExecutions per WorkflowRun: at most 1 (SCH-R114).
 - LIM-SCH-2 — root Planner instances, Planner invocations and Planner Sessions
   per StageExecution: at most 1 each, and exactly 1 Planner invocation and 1
-  Planner Session in `running` and normal `finalizing`; for an ADK-backed
-  strategy, live in-memory ADK conversations: at most 1 (SCH-R1, SCH-R8,
-  SCH-R43).
+  Planner Session in `running` and normal `finalizing` of a Planner Stage.
+  Server operations have neither. An ADK-backed strategy has at most one
+  live in-memory ADK conversation (SCH-R1, SCH-R8, SCH-R43).
 - LIM-SCH-4 — terminal facts per terminal StageExecution: exactly 1 accepted
   StageResult or StageTermination, never both (SCH-R1, SCH-R5, SCH-R43,
   SCH-R44).
@@ -1839,8 +1868,8 @@ These properties follow from the cited requirements, which are authoritative.
 1. One StageExecution is one attempt and owns at most one Planner invocation
    and one Planner Session; both are required only after Planner starts
    (SCH-R8, SCH-R9).
-2. Planner owns completion semantics; Workflow Scheduler is the only durable
-   StageExecution writer (SCH-R2).
+2. The Planner or Server operation supplies the candidate. Workflow Scheduler
+   is the only durable StageExecution writer (SCH-R2, SOP-R3).
 3. Every terminal StageExecution contains exactly one accepted StageResult or
    one StageTermination (SCH-R44).
 4. `finalizing` and `aborting` are mutually exclusive compare-and-set outcomes;
@@ -1874,15 +1903,16 @@ These properties follow from the cited requirements, which are authoritative.
     freezes the Run's output bindings in the same transaction, including the
     end of an unprogressable Run (SCH-R102) and of a cancelling Run without
     an active StageExecution ([ART-R92, ART-R94](../artifacts/artifact-store.md)).
-16. A `tool` placement never reserves an idle Runtime Agent that a `model`
-    Stage waiting for allocated capacity could use, and only the placement of
-    new `tool` Stages waits for such a hold (SCH-R176).
+16. A new `tool` placement skips all slots on a process held for a waiting
+    `model` Stage (SCH-R176). Direct Server operations need no placement.
 
 ## Examples
 
-With two compatible idle agents and `maxConcurrentRuns = 2`, two independent
-one-Worker Runs may execute together. A single two-Worker Stage may instead
-use both agents while consuming one Run lane.
+With two compatible free slots and `maxConcurrentRuns = 2`, two independent
+Run lanes can each progress a `passthrough@1` Stage with one model Worker.
+One `streamline@1` Stage with a single Worker uses both slots and one Run
+lane. The slots can belong to the same process. A direct Server operation
+uses one tool lane and no Runtime slots.
 
 With `maxConcurrentRuns = 1` and `maxConcurrentToolRuns = 2`, one Run with a
 `streamline@1` Stage and two Runs with `scan-plan@1` Stages over `tool@1`

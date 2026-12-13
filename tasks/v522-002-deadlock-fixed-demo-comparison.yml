@@ -6,21 +6,34 @@ epic: evals
 kind: chore
 introduced_by: V521-002
 priority: P1
-status: pending
+status: deferred
+deferral:
+  date: '2026-12-03'
+  previous_status: pending
+  paused_on: '2026-11-30'
+  reason: >-
+    Record the user's existing explicit pause in the task status. Verified
+    production prerequisites and idle demo capacity do not authorize the
+    unregistered formal comparison; all historical outcomes stay unchanged.
+  reactivate_when: >-
+    The user explicitly resumes this comparison. Revalidate deployed source,
+    configuration, model, debug delivery, network and capacity pins, then freeze
+    the exact current closure before any new registration or dispatch.
 depends_on: [V522-001, V522-003, V522-004]
 languages: [json, markdown]
 goal: Measure the two execution schemes on the existing demo after the verified deadlock and Worker recovery fixes are deployed, retaining every historical and new outcome.
 context:
   authority: >-
-    User2026-11-30 requests updating the existing demo and restarting the eval,
-    later selecting recovery for nonconsecutive output limits and termination
-    for consecutive limits. This supersedes the prior delegated unchanged-runtime
-    admission decision. V522-003/004 must be verified and deployed first.
-    Preserve concurrency12, configured models, debug, all historical outcomes
-    and no origin push. The user questioned65536; the successor keeps32768 to
-    measure the recovery correction without a simultaneous output-budget change.
-    Latest user decision2026-11-30 explicitly postpones the eval; no automatic
-    registration or dispatch until a new user instruction.
+    User2026-11-30 requests updating the existing demo and restarting the eval, later selecting
+    recovery for nonconsecutive output limits and termination for consecutive limits. This
+    supersedes the prior delegated unchanged-runtime admission decision. V522-003/004 must be
+    verified and deployed first. Preserve concurrency12, configured models, debug, all historical
+    outcomes and no origin push. The user questioned65536; the successor keeps32768 to measure the
+    recovery correction without a simultaneous output-budget change. Latest user decision2026-11-30
+    explicitly postpones the eval; no automatic registration or dispatch until a new user
+    instruction. User decision 2026-12-03: correct the tracker to deferred in accordance with the
+    recorded 2026-11-30 pause. This is a status correction, not a new experiment interruption or a
+    resumption; completed dependencies and free capacity cannot automatically start the comparison.
   design: tests/eval/planner_worker_comparison/README.md
   boundary: Existing release management, Playground authoring, native Eval receipts/selections, deterministic scoring and debug collector remain the owners. Production corrections belong to V522-001/003/004; this task integrates and measures them.
   successor_decision: Archive the unexecuted v9 protocol/lock. Use a new v10 protocol/scorer and exact deployed Runtime pin for the updated recovery semantics. Keep Worker/finalizer32768, configured model, original cases, thresholds and scorer logic; do not simultaneously raise output to the questioned65536. Retain both original32k pilots; new short debug delivery checks are separate overhead and do not replace their outcomes.

@@ -32,6 +32,10 @@ with independent evidence and ordinary Run execution.
 The [hypothesis-centered Audit proposal](proposals/0060-hypothesis-centered-audit-structure.md)
 describes goals as research roles, information and checking tasks, optional
 attack-path projections and bounded ranking over the existing execution model.
+The [research context quality proposal](proposals/0061-research-context-quality.md)
+uses synthetic-cycle results to propose evidence-aware context, scoped memory
+reuse and targeted reassessment, starting with a controlled comparison against
+simple loops and improved instructions.
 
 Accepted contracts belong in the specification; implementation status belongs
 in [task files](../tasks/) governed by [tasks/index.yml](../tasks/index.yml).
@@ -47,6 +51,8 @@ current readiness:
   [Audit redesign](plans/2026-10-31-audit-redesign.md) (common Audit model and V64),
   [schema reduction](plans/2026-10-04-schema-reduction.md) (V365)
   and [schema reduction, round two](plans/2026-10-23-schema-reduction-round-2.md) (analysis, no task yet).
-- [Research](research/README.md) holds dated reviews and experiment planning.
+- [Research](research/README.md) holds dated reviews and experiment planning;
+  the [Eval research map](research/evals-map/index.html) connects conducted
+  series, evidence, lessons and next questions.
 - [Historical documents](history/README.md) preserve completed proposals and
   superseded plans/reviews; original paths remain available for task references.

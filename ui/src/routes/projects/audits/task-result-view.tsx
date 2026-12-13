@@ -107,6 +107,7 @@ function ReadResult({
           </section>
         ) : (
           <LoadedArtifactPreview
+            result
             mediaType={data.mediaType}
             source={taskResultPreview(data.text, task.document.task_id)}
           />

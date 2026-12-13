@@ -131,8 +131,8 @@ func TestManagerRechecksBundlesBeforePublication(t *testing.T) {
 	writeFile(t, filepath.Join(root, "skills", "review", "SKILL.md"), "not a skill")
 	_, err = manager.Publish(t.Context(), config.PublicationRequest{
 		Kind: config.ConfigurationModelPolicies, Name: "ui-worker", Version: "2",
-		IdempotencyKey: "after-bundle-change", ActorID: "user-1",
-		ModelPolicy: &config.ModelPolicyPublication{Model: "qwen/new-model"},
+		IdempotencyKey: "after-bundle-change",
+		ModelPolicy:    &config.ModelPolicyPublication{Model: "qwen/new-model"},
 	})
 	if err == nil || !strings.HasPrefix(err.Error(), "reload configuration roots before publication: bundled skills: ") {
 		t.Fatalf("publication after a bundle became invalid: %v", err)

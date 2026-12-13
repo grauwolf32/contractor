@@ -23,6 +23,15 @@ func TestProjectSitemapServerOperationsAcrossProductionProcesses(t *testing.T) {
 	}
 	root := repoRoot(t)
 	h := startPlacementStackWithConfiguration(t, func(target string) {
+		for _, name := range []string{"sitemap_openapi_reconcile.yaml", "sitemap_openapi_apply.yaml"} {
+			shipped, err := os.ReadFile(filepath.Join(root, "configs", "workflows", name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(target, "workflows", name), shipped, 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
 		data, err := os.ReadFile(filepath.Join(root, "internal/config/testdata/server-operations/workflows/join.yaml"))
 		if err != nil {
 			t.Fatal(err)
@@ -116,5 +125,130 @@ func TestProjectSitemapServerOperationsAcrossProductionProcesses(t *testing.T) {
 				}
 			}
 		})
+	}
+	for _, scenario := range []struct {
+		name, mediaType, deployment, source string
+	}{
+		{"json", "application/json", "", `{"openapi":"3.1.0","paths":{"/items":{"get":{}}}}`},
+		{"yaml", "application/yaml", "staging", "openapi: 3.1.0\npaths:\n  /items:\n    get: {}\n"},
+	} {
+		t.Run("catalog-"+scenario.name, func(t *testing.T) {
+			testSitemapCatalogWorkflows(t, h, scenario.name, scenario.mediaType, scenario.deployment, scenario.source)
+		})
+	}
+}
+
+func testSitemapCatalogWorkflows(t *testing.T, h *placementProcessHarness, name, mediaType, deployment, source string) {
+	t.Helper()
+	var project projectResourceResponse
+	h.decode(t, h.operations.request(http.MethodPost, "/v1/projects", map[string]any{"kind": "project", "name": "Saved documents " + name, "description": "Catalog test"}, http.StatusCreated, map[string]string{"Idempotency-Key": "catalog-project-" + name}), &project)
+	base := "/v1/projects/" + project.ProjectID
+	var seed projectsitemap.Result
+	h.decode(t, h.operations.request(http.MethodPost, base+"/sitemap/mutations", map[string]any{"operation": "declare", "expectedRevision": "absent", "url": "https://example.test/api/items", "method": "GET"}, http.StatusOK, map[string]string{"Idempotency-Key": "seed-" + name}), &seed)
+	contract := uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, project.ProjectID, "contracts", "api", mediaType, []byte(source))
+	params := map[string]string{"origin": "https://example.test/api", "contract": "inventory"}
+	if deployment != "" {
+		params["deployment"] = deployment
+	}
+	liveRef := func() contracts.ArtifactRef {
+		t.Helper()
+		var metadata struct {
+			Artifact contracts.ArtifactRef `json:"artifact"`
+		}
+		h.decode(t, h.operations.request(http.MethodGet, base+"/artifacts/sitemap/map/metadata", nil, http.StatusOK, nil), &metadata)
+		return metadata.Artifact
+	}
+	checkMap := func(path string) {
+		t.Helper()
+		doc, err := projectsitemap.Decode(h.operations.request(http.MethodGet, path, nil, http.StatusOK, nil))
+		if err != nil || len(doc.Rules) != 1 || doc.Rules[0].Path != "/api/items" {
+			t.Fatalf("contract path missing: %+v %v", doc.Rules, err)
+		}
+		for _, src := range doc.Sources {
+			if src.Provenance.SourceID == doc.Rules[0].SourceID && src.Provenance.Kind == "openapi" && src.Provenance.Deployment == deployment {
+				return
+			}
+		}
+		t.Fatal("contract deployment was not retained")
+	}
+	// Same Project and revision, different kind of material. Even a selection
+	// covering every group must not be accepted as the complete map.
+	var selected projectsitemap.Document
+	h.decode(t, h.operations.request(http.MethodGet, base+"/artifacts/sitemap/map", nil, http.StatusOK, nil), &selected)
+	if len(selected.Groups) != 1 {
+		t.Fatalf("expected one saved group, got %d", len(selected.Groups))
+	}
+	snapshot, err := json.Marshal(map[string]any{
+		"schema": "project-sitemap-context@1", "source": seed.Ref, "inputs": []contracts.ExactArtifact{},
+		"selection": projectsitemap.SnapshotSelection{Revision: *seed.Ref.Revision, Groups: []string{selected.Groups[0].ID}},
+		"document":  selected,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	contextRef := uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, project.ProjectID, "documents", "selection", projectsitemap.SnapshotMediaType, snapshot)
+	current := seed.Ref
+	for _, step := range []struct {
+		key, workflow, report, state string
+		outputs                      int
+	}{
+		{"preview", "sitemap-openapi-reconcile@1", "sitemap_comparison", "succeeded", 2},
+		{"publish", "sitemap-openapi-apply@1", "sitemap_publication", "succeeded", 1},
+		{"stale", "sitemap-openapi-apply@1", "sitemap_publication", "failed", 0},
+	} {
+		key := name + "-" + step.key
+		request := func(ref contracts.ArtifactRef) map[string]any {
+			return map[string]any{"workflow": step.workflow, "parameters": params, "artifacts": map[string]any{"sitemap": ref, "openapi": contract}}
+		}
+		if step.state == "succeeded" {
+			// A rejected input must neither publish a revision nor claim the key.
+			var rejected struct {
+				Code string `json:"code"`
+			}
+			h.decode(t, h.operations.request(http.MethodPost, base+"/runs", request(contracts.ArtifactRef(contextRef)), http.StatusBadRequest, map[string]string{"Idempotency-Key": key}), &rejected)
+			if rejected.Code != "invalid_request" || !current.SameExact(liveRef()) {
+				t.Fatalf("%s rejected context incorrectly: %s", step.workflow, rejected.Code)
+			}
+		}
+		body, err := json.Marshal(request(seed.Ref))
+		if err != nil {
+			t.Fatal(err)
+		}
+		run := postProjectRun(t, h.operations.client, h.operations.baseURL, project.ProjectID, key, body, false)
+		status := h.terminal(t, run, step.state)
+		if len(status.Outputs) != step.outputs || len(status.Attempts) != 1 || status.Attempts[0].PlannerStartedAt != nil {
+			t.Fatalf("%s unexpected outputs or execution: %+v", step.key, status)
+		}
+		outputs := "/v1/runs/" + run + "/artifacts/outputs/"
+		live := liveRef()
+		if step.key == "stale" {
+			if !current.SameExact(live) {
+				t.Fatal("stale apply changed the published revision")
+			}
+			h.operations.request(http.MethodGet, outputs+step.report, nil, http.StatusNotFound, nil)
+			continue
+		}
+		var report struct {
+			Schema      string                     `json:"schema"`
+			Summary     projectsitemap.JoinSummary `json:"summary"`
+			Publication *contracts.ArtifactRef     `json:"publication"`
+		}
+		h.decode(t, h.operations.request(http.MethodGet, outputs+step.report, nil, http.StatusOK, nil), &report)
+		if report.Schema != "sitemap-openapi-comparison@1" || report.Summary.DeclaredOnly != 1 || report.Summary.Observed != 0 {
+			t.Fatalf("declaration was not reported accurately: %+v", report)
+		}
+		if step.key == "preview" {
+			if report.Publication != nil || !current.SameExact(live) {
+				t.Fatal("reconciliation published to the Project")
+			}
+			checkMap(outputs + "sitemap")
+		} else {
+			if report.Publication == nil || !report.Publication.SameExact(live) || current.SameExact(live) {
+				t.Fatal("apply did not report the actual new Project revision")
+			}
+			checkMap(base + "/artifacts/sitemap/map")
+			h.operations.request(http.MethodGet, outputs+"sitemap", nil, http.StatusNotFound, nil)
+			current = live
+		}
 	}
 }

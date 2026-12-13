@@ -169,8 +169,73 @@ def test_shared_tool_resolves_configured_roles_cas_and_cumulative_selections():
                 "object",
                 None,
             ),
-            ({private_alias: valid | {private_alias: private_value}}, [], None, None, None),
+            (
+                {private_alias: valid | {private_alias: private_value}},
+                [],
+                "hypotheses_json[<name>]",
+                None,
+                None,
+            ),
         ]
+        check = {
+            "key": "check-candidate",
+            "workflow": "inspect",
+            "objective": "Check selected assertion",
+            "hypothesis": "candidate",
+        }
+        binding_errors = [
+            (check | {"workflow": private_alias}, "work_json[<item>].workflow", "workflow alias"),
+            (
+                check | {"hypothesis": private_alias},
+                "work_json[<item>].hypothesis",
+                "local hypothesis",
+            ),
+            (
+                check | {"inputs": {"context": "generated-material"}},
+                "work_json[<item>].inputs[<slot>]",
+                "system-owned",
+            ),
+            (
+                check | {"inputs": {private_alias: "generated-material"}},
+                "work_json[<item>].inputs[<slot>]",
+                "input slots",
+            ),
+            (
+                check | {"inputs": {"source": private_alias}},
+                "work_json[<item>].inputs[<slot>]",
+                "material handle",
+            ),
+            (
+                check | {"inputs": {"source": {private_alias: private_value}}},
+                "work_json[<item>].inputs[<slot>]",
+                "opaque material handle",
+            ),
+            (
+                check | {"inputs": {"source": "/private/source.py"}},
+                "work_json[<item>].inputs[<slot>]",
+                "opaque material handle",
+            ),
+        ]
+        for item, field, hint in binding_errors:
+            with pytest.raises(ToolInputError) as rejected:
+                await tool(json.dumps({"candidate": valid}), json.dumps([item]))
+            response = _safe_tool_response(tool.name, rejected.value)
+            assert response["error"]["code"] == "tool_input_invalid"
+            assert response["error"]["field"] == field
+            assert hint in response["error"]["message"]
+            assert not response["error"]["retryable"]
+            assert client.writes == 0
+            assert private_alias not in json.dumps(response)
+            assert private_value not in json.dumps(response)
+            assert len(json.dumps(response).encode()) < 512
+        for sources in ([private_alias], [{private_alias: private_value}], ["/private/source.py"]):
+            with pytest.raises(ToolInputError) as rejected:
+                await tool(json.dumps({"candidate": valid | {"sources": sources}}), "[]")
+            response = _safe_tool_response(tool.name, rejected.value)
+            assert response["error"]["field"].startswith("hypotheses_json[<name>].sources")
+            assert private_alias not in json.dumps(response)
+            assert private_value not in json.dumps(response)
+            assert client.writes == 0
         for hypotheses, work, field, expected, actual in invalid:
             calls_before = len(tool._metrics.tool_calls)
             with pytest.raises(ToolInputError) as rejected:
@@ -185,7 +250,10 @@ def test_shared_tool_resolves_configured_roles_cas_and_cumulative_selections():
             assert len(json.dumps(response).encode()) < 512
             if field is not None:
                 assert response["error"]["field"] == field
-                assert response["error"]["expected_type"] == expected
+                if expected is not None:
+                    assert response["error"]["expected_type"] == expected
+                else:
+                    assert "expected_type" not in response["error"]
                 if actual is not None:
                     assert response["error"]["actual_type"] == actual
                 else:
@@ -202,11 +270,85 @@ def test_shared_tool_resolves_configured_roles_cas_and_cumulative_selections():
             assert private_alias not in json.dumps(response)
             assert private_value not in json.dumps(response)
             assert client.writes == 0
+        # A syntax error used to become an opaque rejection. Exercise the real
+        # callable and model-visible response, before any metadata/write side effect.
+        malformed_arguments = [
+            ("hypotheses_json", '{"PRIVATE_ALIAS_SENTINEL":{} "other":{}}', "line 1"),
+            ("work_json", '[{"key":"PRIVATE_VALUE_SENTINEL" "workflow":"inspect"}]', "line 1"),
+            ("selected_materials_json", '{"PRIVATE_ALIAS_SENTINEL":{} "other":{}}', "line 1"),
+            (
+                "hypotheses_json",
+                '{"PRIVATE_ALIAS_SENTINEL":{},"PRIVATE_ALIAS_SENTINEL":{}}',
+                "duplicate",
+            ),
+            ("work_json", '[{"PRIVATE_ALIAS_SENTINEL":1,"PRIVATE_ALIAS_SENTINEL":2}]', "duplicate"),
+            (
+                "selected_materials_json",
+                '{"PRIVATE_ALIAS_SENTINEL":{},"PRIVATE_ALIAS_SENTINEL":{}}',
+                "duplicate",
+            ),
+            ("hypotheses_json", '{"PRIVATE_ALIAS_SENTINEL":NaN}', "non-standard"),
+            ("work_json", '[{"PRIVATE_ALIAS_SENTINEL":Infinity}]', "non-standard"),
+            ("selected_materials_json", '{"PRIVATE_ALIAS_SENTINEL":-Infinity}', "non-standard"),
+        ]
+        for field, malformed, hint in malformed_arguments:
+            arguments = {
+                "hypotheses_json": "{}",
+                "work_json": "[]",
+                "selected_materials_json": "{}",
+            }
+            arguments[field] = malformed
+            calls_before = len(tool._metrics.tool_calls)
+            with pytest.raises(ToolInputError) as rejected:
+                await tool(**arguments)
+            response = _safe_tool_response(tool.name, rejected.value)
+            assert response["error"]["code"] == "tool_input_invalid"
+            assert response["error"]["field"] == field
+            assert hint in response["error"]["message"]
+            assert "submit_hypothesis_proposals again" in response["error"]["message"]
+            assert "Expecting" not in response["error"]["message"]
+            assert not response["error"]["retryable"]
+            assert client.writes == 0
+            assert len(tool._metrics.tool_calls) == calls_before + 1
+            assert private_alias not in json.dumps(response)
+            assert private_value not in json.dumps(response)
+            assert len(json.dumps(response).encode()) < 512
+        with pytest.raises(ToolInputError, match="Remove identical work"):
+            await tool(
+                json.dumps(seed),
+                json.dumps([check, check | {"key": "renamed"}]),
+                selected_materials_json=json.dumps(refs),
+            )
+        assert client.writes == 0
+        # Two individually valid, distinct records still cannot fit a snapshot
+        # with one slot. Every rejection precedes the ordinary output write.
+        original_budget = dict(context["remaining_budget"])
+        for field in ("tasks", "hypotheses", "hypothesis_revisions"):
+            context["remaining_budget"] = original_budget | {field: 1}
+            hypotheses = {"candidate": valid}
+            work = [check]
+            if field == "tasks":
+                work.append(check | {"key": "different", "objective": "Check another condition"})
+            else:
+                hypotheses[private_alias] = valid | {"statement": private_value}
+            with pytest.raises(ToolInputError) as rejected:
+                await tool(json.dumps(hypotheses), json.dumps(work))
+            response = _safe_tool_response(tool.name, rejected.value)
+            assert response["error"]["field"] == (
+                "work_json" if field == "tasks" else "hypotheses_json"
+            )
+            assert "at most 1" in response["error"]["message"]
+            assert private_alias not in json.dumps(response)
+            assert private_value not in json.dumps(response)
+            assert len(json.dumps(response).encode()) < 512
+            assert client.writes == 0
+        context["remaining_budget"] = original_budget
         # A fresh ordinary tool call corrects the rejected content. No automatic
         # retry, relaxed schema, alternate write or synthetic success is involved.
-        first = await tool(json.dumps(seed), "[]", selected_materials_json=json.dumps(refs))
+        corrected = json.dumps([check | {"inputs": {"source": "generated-material"}}])
+        first = await tool(json.dumps(seed), corrected, selected_materials_json=json.dumps(refs))
         assert first["artifact"]["name"] == "drafts"
-        await tool(json.dumps(seed), "[]", selected_materials_json=json.dumps(refs))
+        await tool(json.dumps(seed), corrected, selected_materials_json=json.dumps(refs))
         assert client.writes == 1
         one = {"choice-30": {"namespace": "explorer", "name": "snapshot-30"}}
         await tool("{}", "[]", selected_materials_json=json.dumps(one))

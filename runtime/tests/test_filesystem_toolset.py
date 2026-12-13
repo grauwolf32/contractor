@@ -51,6 +51,8 @@ def test_factory_exposes_only_selected_tools_and_requires_narrow_workspace(
         "ls",
         "glob",
         "read_file",
+        "save_file",
+        "view_image",
         "grep",
     }
 
@@ -242,10 +244,11 @@ def test_grep_dense_maximum_file_has_bounded_auxiliary_memory():
             (file,),
             "",
             paths_module.compile_project_glob("**"),
-            lambda s: True,
+            lambda s: (0, 0),
             0,
             0,
             1,
+            False,
             threading.Event(),
         )
         _, peak = tracemalloc.get_traced_memory()
@@ -264,13 +267,18 @@ def test_grep_oversized_line_is_explicit_and_later_lines_are_reachable(monkeypat
     monkeypatch.setattr(filesystem_module, "MAX_GREP_BYTES", 32)
     text = "é" * 40 + ending + ("needle\n" if ending else "")
     file = WorkspaceTextFile(path="long.txt", text=text, size=len(text.encode()))
-    args = ((file,), "", paths_module.compile_project_glob("**"), lambda s: "needle" in s)
-    page = filesystem_module._scan_grep(*args, 0, 0, 100, threading.Event())
+    args = (
+        (file,),
+        "",
+        paths_module.compile_project_glob("**"),
+        filesystem_module._grep_matcher("needle", False, True),
+    )
+    page = filesystem_module._scan_grep(*args, 0, 0, 100, False, threading.Event())
     assert page.incomplete and page.scanned_bytes == 32
     if ending:
         assert page.stopped and page.line_index == 1
         last = filesystem_module._scan_grep(
-            *args, page.file_index, page.line_index, 100, threading.Event()
+            *args, page.file_index, page.line_index, 100, False, threading.Event()
         )
         assert [m["line"] for m in last.matches] == [2]
         assert last.scanned_bytes == 7 and last.file_index == 1
@@ -301,7 +309,7 @@ def test_grep_cancellation_stops_between_lines_and_joins_the_scan(
                 entered.set()
                 if not release.wait(5):
                     raise AssertionError("test did not release the active line")
-                return True
+                return (0, 1)
 
             return match
 
@@ -805,6 +813,46 @@ class _SnapshotReader:
         return self.snapshot_value
 
 
+@pytest.mark.parametrize(
+    ("name", "query", "key"), [("ls", "docs", "entries"), ("glob", "docs/*.md", "matches")]
+)
+def test_listing_full_page_skips_unrelated_tail_within_budget(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, name: str, query: str, key: str
+) -> None:
+    async def scenario() -> None:
+        for count in (10, 11):
+            paths = [f"docs/{index:02}.md" for index in range(count)]
+            reader = _SnapshotReader(
+                WorkspaceSnapshot(
+                    directories=("docs",),
+                    binary_paths=(),
+                    digest="snapshot",
+                    files=tuple(WorkspaceTextFile(path, "hit", 3) for path in [*paths, "other.py"]),
+                )
+            )
+            tools = await create_tools(
+                FilesystemToolsetFactory(), reader, WorkerState(), tmp_path, [name]
+            )
+            first = await tools[name](query, "", 10)
+            assert [item["path"] for item in first[key]] == paths[:10]
+            assert first["truncated"] == (count == 11)
+            assert first["scanned"] == 12
+            if count == 10:
+                assert first["nextCursor"] is None
+            else:
+                second = await tools[name](query, first["nextCursor"], 10)
+                assert [item["path"] for item in second[key]] == paths[10:]
+                assert second["nextCursor"] is None
+        monkeypatch.setattr(filesystem_module, "MAX_SCAN_PATHS", 11)
+        limited = await tools[name](query, "", 10)
+        assert limited["scanned"] == 11 and limited["truncated"]
+        tail = await tools[name](query, limited["nextCursor"], 10)
+        assert [item["path"] for item in tail[key]] == ["docs/10.md"]
+        assert tail["nextCursor"] is None
+
+    asyncio.run(scenario())
+
+
 def _large_snapshot(digest: str = "large-snapshot") -> WorkspaceSnapshot:
     packages = [f"pkg{package:03d}" for package in range(40)]
     modules = [f"{package}/mod{module:02d}" for package in packages for module in range(10)]
@@ -828,16 +876,15 @@ def _reference_pages(paths: list[str], pattern: str, limit: int) -> list[tuple[l
     pages: list[tuple[list[str], int]] = []
     index = 0
     while True:
-        page: list[str] = []
-        scanned = 0
-        while (
-            index < len(paths) and scanned < filesystem_module.MAX_SCAN_PATHS and len(page) < limit
-        ):
-            if reference_glob_matches(paths[index], pattern):
-                page.append(paths[index])
-            index += 1
-            scanned += 1
-        pages.append((page, scanned))
+        window = paths[index : index + filesystem_module.MAX_SCAN_PATHS]
+        hits = [i for i, path in enumerate(window) if reference_glob_matches(path, pattern)]
+        page = [window[i] for i in hits[:limit]]
+        if len(hits) > limit:
+            pages.append((page, hits[limit] + 1))
+            index += hits[limit]
+        else:
+            pages.append((page, len(window)))
+            index += len(window)
         if index >= len(paths):
             return pages
 
@@ -897,3 +944,71 @@ def workspace_limits() -> WorkspaceLimits:
         max_managed_text_bytes=1 << 20,
         max_file_bytes=1 << 20,
     )
+
+
+def test_falsy_values_are_not_fresh_cursors(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        session = await workspace("overlay", "cursor-types")
+        queries = {"glob": {"pattern": "**/*"}, "ls": {}, "grep": {"pattern": "a", "regex": False}}
+        tools = await create_tools(
+            FilesystemToolsetFactory(),
+            session.reader_view(),
+            WorkerState(),
+            tmp_path,
+            list(queries),
+        )
+        for name, query in queries.items():
+            for bad in (False, 0, None, [], {}):
+                with pytest.raises(FilesystemToolError, match="cursor_invalid"):
+                    await tools[name](cursor=bad, **query)
+
+    asyncio.run(scenario())
+
+
+def test_grep_does_not_invent_line_end_and_reports_original_columns(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        session = await workspace("overlay", "long-hits")
+        content = "x" * 65532 + "goodyes\n" + "ß" * 700 + "BLUEberry" + "z" * 800 + "\ngood\n"
+        await session.write_text("long.txt", content)
+        tools = await create_tools(
+            FilesystemToolsetFactory(), session.reader_view(), WorkerState(), tmp_path, ["grep"]
+        )
+        for pattern in ("good$", r"good\b", "good(?!yes)"):
+            hits = await tools["grep"](pattern, regex=True, path="long.txt")
+            assert hits["incomplete"] and [row["line"] for row in hits["matches"]] == [3]
+        literal = await tools["grep"]("good", regex=False, path="long.txt")
+        assert literal["matches"][0]["excerpt"].endswith("good")
+        for regex in (True, False):
+            (hit,) = (
+                await tools["grep"]("blueberry", regex=regex, case_sensitive=False, path="long.txt")
+            )["matches"]
+            assert hit["column"] == 701 and hit["excerptTruncated"]
+            assert len(hit["excerpt"]) == 500
+            assert hit["excerpt"][701 - hit["excerptStartColumn"] :][:9] == "BLUEberry"
+
+    asyncio.run(scenario())
+
+
+def test_workspace_glob_and_grep_share_literal_routes_and_extensions(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        good = ["app/[id]/a.ts", "app/[id]/b.tsx"]
+        paths = [*good, "app/d/a.ts", "app/[id]/c.js"]
+        reader = _SnapshotReader(
+            WorkspaceSnapshot(
+                directories=("app", "app/[id]", "app/d"),
+                binary_paths=(),
+                digest="snapshot",
+                files=tuple(WorkspaceTextFile(path, "hit", 3) for path in paths),
+            )
+        )
+        tools = await create_tools(
+            FilesystemToolsetFactory(), reader, WorkerState(), tmp_path, ["glob", "grep"]
+        )
+        pattern = "app/[id]/*.{ts,tsx}"
+        listed = await tools["glob"](pattern)
+        found = await tools["grep"]("hit", regex=False, glob=pattern)
+        assert [row["path"] for row in listed["matches"]] == good
+        assert [row["path"] for row in found["matches"]] == good
+        await tools["glob"].close()
+
+    asyncio.run(scenario())

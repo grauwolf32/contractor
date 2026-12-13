@@ -121,9 +121,11 @@ function CheckTypeSuggestions({
 export function CheckComposer({
   project,
   materials,
+  compact = false,
 }: {
   project: Project;
   materials: readonly ArtifactMetadata[];
+  compact?: boolean;
 }) {
   const navigate = useNavigate();
   const label = useId();
@@ -139,6 +141,7 @@ export function CheckComposer({
   return (
     <form
       className="projects-composer"
+      data-compact={compact || undefined}
       aria-labelledby={label}
       onSubmit={submit}
     >
@@ -148,9 +151,13 @@ export function CheckComposer({
       <div className="projects-composer-field">
         <textarea
           id={field}
-          rows={2}
+          rows={compact && !objective ? 1 : 2}
           maxLength={MAXIMUM_OBJECTIVE_LENGTH}
-          placeholder="Describe it in plain words, for example: can one customer see another customer's orders?"
+          placeholder={
+            compact
+              ? "Describe the next check in plain words"
+              : "Describe it in plain words, for example: can one customer see another customer's orders?"
+          }
           aria-keyshortcuts="Control+Enter Meta+Enter"
           value={objective}
           onChange={(event) => setObjective(event.target.value)}
@@ -165,7 +172,11 @@ export function CheckComposer({
           <Link to={startCheckPath(project.projectId, objective)}>
             <Icon name="catalog" size={14} /> Choose check type
           </Link>
-          <Button type="submit" variant="primary" size="sm">
+          <Button
+            type="submit"
+            variant={compact ? "secondary" : "primary"}
+            size="sm"
+          >
             Start a check <Icon name="arrow-right" size={15} />
           </Button>
         </div>

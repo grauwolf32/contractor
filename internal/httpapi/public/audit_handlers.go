@@ -19,6 +19,8 @@ import (
 )
 
 type AuditManagement interface {
+	ReviewFindingDuplicates(context.Context, string, string, []auditservice.DuplicateFindingSelection) (auditservice.DuplicateReviewResult, error)
+	ConfirmFindingDuplicates(context.Context, auditservice.ConfirmFindingDuplicatesParams) (auditservice.ConfirmFindingDuplicatesResult, error)
 	Materials(context.Context, auditstore.MaterialListParams) (auditstore.MaterialPage, error)
 	TaskAttempts(context.Context, auditstore.TaskAttemptListParams) (auditstore.TaskAttemptPage, error)
 	WriteHypothesis(context.Context, auditservice.HypothesisMutationParams) (auditstore.HypothesisAcceptance, bool, error)
@@ -35,6 +37,8 @@ type AuditManagement interface {
 	FindingCandidates(context.Context, auditservice.FindingCandidatesParams) (auditservice.FindingCandidatesPage, error)
 	CompareFindings(context.Context, auditservice.FindingComparisonParams) (auditservice.FindingComparisonPage, error)
 	ListEventsPage(context.Context, auditstore.EventListParams) (auditservice.EventPage, error)
+	ReviewAnalytics(context.Context, auditstore.AnalyticsQuery) (auditstore.ReviewAnalytics, error)
+	CheckEfficiency(context.Context, auditstore.AnalyticsQuery) (auditstore.CheckEfficiency, error)
 	ListOwnerFindings(context.Context, auditstore.OwnerFindingListParams) (auditstore.FindingWindow, error)
 	GetWorkspace(context.Context, string, string) (auditstore.WorkspaceSummary, error)
 	ListFindingsPage(context.Context, auditstore.FindingListParams) (auditservice.FindingPage, error)
@@ -182,7 +186,7 @@ func (h *auditHandlers) listProjectAudits(w http.ResponseWriter, r *http.Request
 			return err
 		}
 	}
-	query, limit, encodedCursor, err := pageQuery(r.URL.RawQuery, "state", "profile")
+	query, limit, encodedCursor, err := pageQuery(r.URL.RawQuery, "state", "profile", "scope")
 	if err != nil {
 		return err
 	}
@@ -213,16 +217,23 @@ func (h *auditHandlers) listProjectAudits(w http.ResponseWriter, r *http.Request
 		profileSelector = selector.String()
 		profileName, profileVersion = &selector.ID, &selector.Version
 	}
+	evaluation, err := evaluationScope(query, projectID != "")
+	if err != nil {
+		return err
+	}
 	cursorKind := "project-audits:" + projectID + ":" + auditStateKey(states) + ":" + profileSelector
 	if projectID == "" {
 		cursorKind = "owner-audits:" + principalUserID(r.Context()) + ":" + auditStateKey(states) + ":" + profileSelector
+	}
+	if evaluation {
+		cursorKind += ":scope:eval"
 	}
 	cursor, err := h.cursors.decodePageCursor(encodedCursor, cursorKind, 2)
 	if err != nil {
 		return err
 	}
 	params := auditstore.ListParams{
-		OwnerID: principalUserID(r.Context()), States: states, VisibleProjects: projectID == "",
+		OwnerID: principalUserID(r.Context()), States: states, VisibleProjects: projectID == "", EvalOnly: evaluation,
 		ProfileName: profileName, ProfileVersion: profileVersion, Limit: pagelimit.FetchRows(limit),
 	}
 	if projectID != "" {

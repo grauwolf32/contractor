@@ -104,12 +104,12 @@ verification:
     and Runtime test bytes match the final code. Later changes only fix sibling Go process fixtures
     and isolate cold-cache dependency setup from JSON reports.
   reports:
-    before_socket: /private/tmp/v411004-evidence/redirect-socket-before-fix.log
-    before_process: /private/tmp/v411004-evidence/redirect-process-before-fix.log
-    runtime_wire_and_http: /private/tmp/v411004-evidence/runtime-final.log
-    runtime_junit: /private/tmp/v411004-evidence/runtime.xml
-    process_gate: /private/tmp/v411004-evidence/focused-gate-final.log
-    lint: /private/tmp/v411004-evidence/lint-code-final.log
+    before_socket: ${TMPDIR}/v411004-evidence/redirect-socket-before-fix.log
+    before_process: ${TMPDIR}/v411004-evidence/redirect-process-before-fix.log
+    runtime_wire_and_http: ${TMPDIR}/v411004-evidence/runtime-final.log
+    runtime_junit: ${TMPDIR}/v411004-evidence/runtime.xml
+    process_gate: ${TMPDIR}/v411004-evidence/focused-gate-final.log
+    lint: ${TMPDIR}/v411004-evidence/lint-code-final.log
   integration_recheck:
     source: bc99bfa8e9f64144a0ab0c41bd0b21904d3e29cf
     main: 08a6b8310213283269da338536ea49bcf64e6153
@@ -120,6 +120,6 @@ verification:
       cases with zero selected skips. The original action gate, ordinary HTTP/Caido process gate,
       public API and full lint passed. The redirect implementation itself is unchanged.
     reports:
-      runtime_wire_and_http: /private/tmp/v411004-evidence/integrated-runtime.log
-      runtime_junit: /private/tmp/v411004-evidence/integrated-runtime-reports/runtime.xml
-      lint: /private/tmp/v411004-evidence/integrated-lint.log
+      runtime_wire_and_http: ${TMPDIR}/v411004-evidence/integrated-runtime.log
+      runtime_junit: ${TMPDIR}/v411004-evidence/integrated-runtime-reports/runtime.xml
+      lint: ${TMPDIR}/v411004-evidence/integrated-lint.log

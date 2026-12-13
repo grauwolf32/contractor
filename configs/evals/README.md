@@ -1,5 +1,10 @@
 # Local evaluation configurations
 
+Historical comparison tests explicitly stage [retired manifests](../../tests/internal/catalogtest/)
+together with the current catalog. Check the exact selectors of a comparison
+before running it. An entry in `catalog.lock.json` alone cannot provide a
+missing Workflow or AuditProfile.
+
 These opt-in manifests are outside the default catalog. Publish a selected
 ModelPolicy through the Configuration API and select its exact identity in
 `executionConfig.workers.modelPolicy` for an individual Run.

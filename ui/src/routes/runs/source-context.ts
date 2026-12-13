@@ -1,3 +1,6 @@
+import type { PerformanceFilters } from "../../api/run-performance";
+import type { SpendFilters } from "../../api/run-spend";
+import type { FailureFilters } from "../../api/run-failures";
 import { createContext } from "react";
 import { PROJECT_ID_PATTERN, type listProjectRuns } from "../../api/projects";
 import {
@@ -19,6 +22,9 @@ type RunListSource = Polling &
         label: "Queue";
         options: NonNullable<Parameters<typeof listRunQueue>[1]>;
       }
+    | { kind: "performance"; label: "Performance"; options: PerformanceFilters }
+    | { kind: "spend"; label: "Spend"; options: SpendFilters }
+    | { kind: "failures"; label: "Failures"; options: FailureFilters }
     | {
         kind: "completed";
         label: "Completed";
@@ -101,6 +107,79 @@ export function readRunListOrigin(value: unknown) {
     if (
       options.membership !== undefined &&
       !QUEUE_MEMBERSHIPS.some((membership) => membership === options.membership)
+    )
+      return undefined;
+  } else if (source.kind === "spend" || source.kind === "performance") {
+    if (
+      pathname !== "/runs" ||
+      source.label !==
+        (source.kind === "performance" ? "Performance" : "Spend") ||
+      !only(options, [
+        "scope",
+        "days",
+        "group",
+        "order",
+        "facet",
+        "value",
+        "projectId",
+        "cursor",
+        "limit",
+      ]) ||
+      (options.scope !== "project" &&
+        options.scope !== "eval" &&
+        options.scope !== "all") ||
+      (options.days !== 7 && options.days !== 30) ||
+      options.limit !== 25 ||
+      options.group !== "run" ||
+      (source.kind === "performance"
+        ? !["elapsed", "before", "after"].some((v) => v === options.order)
+        : options.order !== "spend" && options.order !== "latest") ||
+      (options.projectId !== undefined &&
+        (typeof options.projectId !== "string" ||
+          !PROJECT_ID_PATTERN.test(options.projectId))) ||
+      (options.facet === undefined
+        ? options.value !== undefined
+        : !(
+            source.kind === "performance"
+              ? ["timing", "day", "workflow", "project"]
+              : [
+                  "state",
+                  "coverage",
+                  "day",
+                  "source",
+                  "model",
+                  "workflow",
+                  "project",
+                ]
+          ).some((v) => v === options.facet) ||
+          typeof options.value !== "string" ||
+          !options.value ||
+          options.value.length > 262)
+    )
+      return undefined;
+  } else if (source.kind === "failures") {
+    if (
+      pathname !== "/runs" ||
+      source.label !== "Failures" ||
+      !only(options, [
+        "scope",
+        "days",
+        "cause",
+        "projectId",
+        "cursor",
+        "limit",
+      ]) ||
+      (options.scope !== "project" &&
+        options.scope !== "eval" &&
+        options.scope !== "all") ||
+      (options.days !== 7 && options.days !== 30) ||
+      options.limit !== 25 ||
+      (options.projectId !== undefined &&
+        (typeof options.projectId !== "string" ||
+          !PROJECT_ID_PATTERN.test(options.projectId))) ||
+      (options.cause !== undefined &&
+        (typeof options.cause !== "string" ||
+          !/^(~other|[a-z][a-z0-9_]{0,127})$/.test(options.cause)))
     )
       return undefined;
   } else if (source.kind === "completed") {

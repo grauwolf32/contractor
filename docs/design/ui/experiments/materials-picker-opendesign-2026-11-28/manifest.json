@@ -1,8 +1,8 @@
 {
   "files": {
     "README.md": {
-      "sha256": "1e1dfbec653951539064eca738cb3b7762864503f4641e5ed4f8569c8faa64a9",
-      "bytes": 4466
+      "sha256": "58963029ceee58a05769b7a4cd6ec05e8dc6e7bfc95b5ec40cf4e3552eaa6bb5",
+      "bytes": 4450
     },
     "contractor-logo.png": {
       "sha256": "351b5909f13d131d50d7e75c64e55fbd822499dc425daae2708e91adfa115f6d",
@@ -61,12 +61,12 @@
       "bytes": 728
     },
     "preservation.json": {
-      "sha256": "0da4a9f7ac6b0d3e900b4ab7a20c5ff0a6cb5d455ac43b4fe766b43048dcb995",
-      "bytes": 1194
+      "sha256": "2b275fc2e02a72a955abf3f9d763abbb50a3775461ec61c7c82e174665659972",
+      "bytes": 1190
     },
     "production/README.md": {
-      "sha256": "f4dac973f8ef836219e98960559bc1a3dee79b1ecba9e68808d4d92d86448041",
-      "bytes": 3885
+      "sha256": "8e2dcf8357fe929ef287d530260cf0a7b55b97794b85796b89ce1b7b6cd13921",
+      "bytes": 3869
     },
     "production/check-dark-390.png": {
       "sha256": "020c45efdd60248606d1817f6c8fbd986d03e6cd3f01e9a1f571dcc0e1093cc8",
@@ -101,8 +101,8 @@
       "bytes": 981
     },
     "provenance.json": {
-      "sha256": "20f04d635f135166c113d5a068036e74e9b8fb11f1a56dd547e8f32a17253d71",
-      "bytes": 1140
+      "sha256": "f54d60a18b5b3c8720d7c31f4af09ca35262f7e8ec312ae52eed133ca8661771",
+      "bytes": 1108
     },
     "reference/app.js": {
       "sha256": "fea3ac8aad4061d27ea797cc729855ba6fd2a8e613636e641d421f30715eefc8",

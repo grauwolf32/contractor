@@ -19,6 +19,11 @@ async function installAPI(page: Page): Promise<void> {
     updatedAt: "2026-09-05T08:01:00Z",
   });
   await mockAPI(page, async (route, _request, url) => {
+    if (url.pathname === "/v1/eval-experiments")
+      return fulfillJSON(route, {
+        items: [],
+        page: { hasMore: false, nextCursor: null },
+      });
     if (url.pathname === "/v1/projects") {
       await fulfillJSON(route, {
         items:
@@ -153,6 +158,13 @@ for (const width of [390, 1280]) {
           exact: true,
         }),
       ).toBeVisible();
+      await expect(
+        page.getByRole("link", { name: "Browser evaluation", exact: true }),
+      ).toBeVisible();
+      await page.screenshot({
+        path: info.outputPath(`workspaces-${width}-${theme}.png`),
+        fullPage: true,
+      });
       await page
         .getByRole("button", { name: "New workspace", exact: true })
         .click();

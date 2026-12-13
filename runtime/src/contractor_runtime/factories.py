@@ -30,16 +30,22 @@ from contractor_runtime.contracts import (
     WorkerSessionMode,
     WorkerSummarizerConfig,
 )
+from contractor_runtime.contracts.registration import MAX_ALLOCATION_SLOTS
 from contractor_runtime.contracts.settings import AgentTemplateRef
 from contractor_runtime.contracts.tool_execution import ToolExecutionConfig
 from contractor_runtime.core.target_policy import TargetPolicyConfig
+from contractor_runtime.llm.cost import CostObserver
 from contractor_runtime.llm.factory import ModelFactory
 from contractor_runtime.planner.runtime import PlannerRuntimeFactory
 from contractor_runtime.projectfs import WorkspaceProvider, build_workspace_provider
 from contractor_runtime.projectfs.config import WorkspaceSettings
 from contractor_runtime.sandbox.contracts import PODMAN_NETWORK_PROFILE
 from contractor_runtime.sandbox.lifecycle import ExecutionLifecycle
-from contractor_runtime.toolsets.audit_results.proposals import AuditProposalsToolsetFactory
+from contractor_runtime.sandbox.podman.volumes import WorkspaceVolumes
+from contractor_runtime.toolsets.audit_results.proposals import (
+    AuditProposalsToolsetFactory,
+    QualifiedProposalsToolsetFactory,
+)
 from contractor_runtime.toolsets.audit_results.v2 import AuditResultsToolsetFactory
 from contractor_runtime.toolsets.browser.tools import BrowserToolsetFactory
 from contractor_runtime.toolsets.caido.tools import CaidoToolsetFactory
@@ -120,9 +126,7 @@ class WorkerBuildContext:
     a2a_base_url: str
     runtime_settings: RuntimeSettings = field(repr=False)
     gateway_recovery: GatewayRecoveryClient | None = field(default=None, repr=False)
-    cost_observer: Callable[[str, Mapping[str, str], bytes], None] | None = field(
-        default=None, repr=False
-    )
+    cost_observer: CostObserver | None = field(default=None, repr=False)
     execution: ToolExecutionConfig | None = None
     template_ref: AgentTemplateRef | None = None
     summarizer: WorkerSummarizerConfig | None = None
@@ -249,9 +253,11 @@ def built_in_factories(
     workspace_settings: WorkspaceSettings | None = None,
     execution_lifecycle: ExecutionLifecycle | None = None,
     target_policy: TargetPolicyConfig | None = None,
+    http_vpn_config: Path | None = None,
+    allocation_slots: int = MAX_ALLOCATION_SLOTS,
 ) -> FactoryRegistry:
     runtime = AdkWorkerRuntimeFactory(model_factory, artifact_client_factory)
-    filesystem_toolset = FilesystemToolsetFactory()
+    filesystem_toolset = FilesystemToolsetFactory(artifact_client_factory)
     http_toolset = HTTPToolsetFactory(
         target_policy=target_policy, artifact_client_factory=artifact_client_factory
     )
@@ -269,15 +275,21 @@ def built_in_factories(
     likec4_toolset = LikeC4ToolsetFactory(artifact_client_factory)
     memory_toolset = MemoryToolsetFactory(artifact_client_factory)
     openapi_toolset = OpenAPIToolsetFactory(artifact_client_factory)
-    source_toolset = SourceAnalysisToolsetFactory(artifact_client_factory)
+    source_toolset = SourceAnalysisToolsetFactory()
     scan_toolset = ScanToolsetFactory(artifact_client_factory, target_policy=target_policy)
     taint_annotations_toolset = TaintAnnotationsToolsetFactory()
     text_toolset = TextArtifactsToolsetFactory(artifact_client_factory)
     sandbox = LocalWorkdirFactory(work_root)
     before_initialize = None
+    volumes = None
     if execution_lifecycle is not None and workspace_settings is not None:
         project_root = workspace_settings.work_root
         if project_root is not None:
+            policy = execution_lifecycle.settings
+            if policy.workspace_limit is not None:
+                if policy.owner is None:
+                    raise ValueError("Podman volumes require an owner")
+                volumes = WorkspaceVolumes(policy.workspace_limit, allocation_slots, policy.owner)
 
             async def before_initialize():
                 await execution_lifecycle.prepare_root(project_root)
@@ -322,6 +334,9 @@ def built_in_factories(
             sitemap_toolset.ref: sitemap_toolset,
             audit_results_toolset.ref: audit_results_toolset,
             AuditProposalsToolsetFactory.ref: AuditProposalsToolsetFactory(artifact_client_factory),
+            QualifiedProposalsToolsetFactory.ref: QualifiedProposalsToolsetFactory(
+                artifact_client_factory
+            ),
             GeneralFindingsToolsetFactory.ref: GeneralFindingsToolsetFactory(
                 artifact_client_factory
             ),
@@ -368,7 +383,7 @@ def built_in_factories(
         },
         runtime_adapters=runtime_adapters,
         workspace_provider=build_workspace_provider(
-            workspace_settings, before_initialize=before_initialize
+            workspace_settings, before_initialize=before_initialize, volumes=volumes
         ),
         artifact_client_factory=artifact_client_factory,
         execution_lifecycle=execution_lifecycle,
@@ -376,6 +391,7 @@ def built_in_factories(
             HTTPTransportFactory(
                 protected_urls=target_policy.protected_urls if target_policy else (),
                 resolver=target_policy.resolver if target_policy else None,
+                vpn_config=http_vpn_config,
             )
             if artifact_client_factory is not None
             else None

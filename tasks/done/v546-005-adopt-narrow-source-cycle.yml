@@ -1,0 +1,52 @@
+schema_version: '1.0'
+id: V546-005
+title: Adopt the measured narrow source-cycle profile for new source-only Audits
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: chore
+priority: P1
+status: completed
+implementation_commit: c0c6fd4fb91e4e9de9c86b748d9b69e04c178f25
+depends_on: [V545-001, V546-001, V546-002, V546-003]
+languages: [markdown, json]
+goal: New iterative source-only Audits use the measured hypothesis-source-cycle5 selection, with unchanged models and serial local Qwen admission.
+context:
+  authority: User decision 2026-12-11 says to apply the changes after reviewing completed R2. This adopts the measured combined profile for new source-only cycles; it does not assert universal superiority or authorize active operations.
+  proposal: docs/proposals/0064-narrow-audit-cycle-pilot.md
+  review: docs/research/narrow-audit-budget-repeat-20261211.md
+  boundary: Profile5 and its checker10/generator4 closure are already immutable, published and executed on the existing demo. UI selects the newest published version in a family; no separate global default setting exists. Adoption changes operator/agent selection guidance, not frozen programs, catalog content or existing Audit selections.
+  alternatives: A new unchanged profile6 or a new default registry adds identity/authority without a missing caller. Use the existing exact profile5 and UI family selection.
+scope:
+  in:
+    - Record the user adoption decision, exact selectors and bounds in the Audit guide, catalog guide, proposal and agent instructions.
+    - Verify live published profile5 matches the measured program and checker10/generator4 links, and local Qwen admission remains1.
+    - Preserve historical R1/R2 native outcomes and record adoption separately in the research map.
+  out:
+    - New immutable content, new default API/registry, model changes, restart of successful R2, mutation of existing Audits, broader active/standard-profile rollout or another live-model series.
+acceptance_criteria:
+  - id: A1
+    text: Current source-cycle instructions select hypothesis-source-cycle5 and document the existing UI newest-version behavior; live exact program equals the measured R2 selection.
+  - id: A2
+    text: The configured model and Scheduler1/8 settings are preserved, no new series is created, and adoption is attributed to the user separately from unscored native quality.
+  - id: A3
+    text: Source/report links and task metadata validate; historical Eval identities, metrics and native conclusions remain intact.
+tests:
+  - command: go test ./tests/eval/narrow_audit_pilot
+    covers: [A1]
+  - command: pnpm --dir ui exec vitest run src/routes/checks/start/check-types.test.ts
+    covers: [A1]
+  - command: Existing demo read-only verification of published profile5 against R2 program/model snapshots and Scheduler1/8
+    covers: [A1, A2]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A3]
+  - command: python3 scripts/check_tasks.py
+    covers: [A3]
+
+verification:
+  evidence: docs/research/narrow-source-cycle-adoption-20261211.json
+  outcome: Published profile5 equals shipped R2 program; all4 measured candidate Audit selectors and Workflow refs match. Model selection unchanged, Scheduler1/8, no new model series or restart. Catalog and resolved Audit digests are different identity levels because model-default freezing recomputes the latter; equality between those digests is not claimed.
+  checks:
+    - Catalog parity Go package passed.
+    - UI preferred-version test file4/4 passed; no new tests or runtime code required.
+    - Live read-only profile/program/model/Scheduler verification passed; no model calls created.
+    - Eval map build/check and task metadata check passed.

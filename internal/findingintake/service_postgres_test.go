@@ -26,9 +26,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/contracts/llmgateway"
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
-	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
@@ -36,7 +34,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runstore/runstoretest"
-	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -151,7 +148,7 @@ func TestPostgresFindingReceiptAuditImportDirectVerificationAndRunDeletion(t *te
 		RuntimeAgentID: runtimeAgentID, RuntimeAgentInstanceID: runtimeInstanceID,
 		RuntimeAgentLabelRevision:         1,
 		RuntimeConfigurationSchemaVersion: runstore.AllocationRuntimeConfigurationSchemaVersion,
-		RuntimeConfiguration:              findingRuntimeConfiguration(),
+		RuntimeConfiguration:              runstoretest.WorkerRuntimeConfiguration(),
 		PerformanceCollectionPolicy:       reporting.PerformanceCollectionDisabled,
 	}); err != nil {
 		t.Fatal(err)
@@ -582,33 +579,6 @@ SELECT count(*) FROM audit_artifact_links
 		if _, err := projectArtifacts.Read(ctx, ref); err != nil {
 			t.Fatalf("retained %s after Run deletion: %v", name, err)
 		}
-	}
-}
-
-func findingRuntimeConfiguration() *runstore.AllocationRuntimeConfiguration {
-	gateway := llmgateway.LLMGatewayConfigRef{
-		GatewayID: "local-litellm", Version: "1", Digest: "sha256:" + strings.Repeat("b", 64),
-	}
-	return &runstore.AllocationRuntimeConfiguration{
-		ModelPolicy: contracts.ModelPolicyRef{
-			PolicyID: "worker", Version: "1", Digest: "sha256:" + strings.Repeat("c", 64),
-		},
-		Origins: runtimeconfig.ResolvedRuntimeConfigOrigins{
-			LLMGateway: &runtimeconfig.RuntimeFieldOrigin{Layer: runtimeconfig.LayerWorkflow},
-		},
-		Provenance: runtimesettings.ResolvedRuntimeConfigProvenance{
-			Default: runtimesettings.RuntimeLabelBindingProvenance{
-				Label: "default", BindingRevision: 1,
-				Config: runtimesettings.RuntimeConfigRef{
-					Name: runtimeconfig.BuiltInName, Version: runtimeconfig.BuiltInVersion,
-					Digest: runtimeconfig.BuiltInDigest,
-				},
-			},
-			RunLabels:       []runtimesettings.RuntimeLabelBindingProvenance{},
-			AgentLabels:     []runtimesettings.RuntimeLabelBindingProvenance{},
-			RuntimeAdapters: []runtimesettings.RuntimeAdapterRef{}, LLMGatewayConfig: &gateway,
-			RuntimeCredentialRefs: []runtimesettings.RuntimeCredentialRef{},
-		},
 	}
 }
 

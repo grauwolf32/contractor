@@ -135,10 +135,10 @@ verification:
       result: Passed; 341 indexed entries resolved to unique matching task IDs, and all printed V37/V38/V39/V40/V41/V53 statuses were checked against the changed assertions.
     - command: git diff --check
       result: Passed.
-    - command: One-off parsed-index and text-diff comparison with /tmp/contractor-v57-002-before.
+    - command: One-off parsed-index and text-diff comparison with ${TMPDIR}/contractor-v57-002-before.
       result: Execution policy, indexed task references, queue ranks/order and unrelated planning are preserved. The Audit completion summary was renamed without semantic changes and its adjacent model-output description now says implemented opt-in rather than planned.
   boundaries:
     - Only tasks/index.yml, three specification overview files and this task's own lifecycle/evidence were edited; no other task status, commit, dependency, priority or ownership was changed.
-    - Existing uncommitted planning, research and Runtime memory changes were preserved; pre-edit copies of all five touched files are retained under /tmp/contractor-v57-002-before.
+    - Existing uncommitted planning, research and Runtime memory changes were preserved; pre-edit copies of all five touched files are retained under ${TMPDIR}/contractor-v57-002-before.
     - No model, database, browser, release gate or deployment was executed; referenced historical verification was read rather than rerun.
     - Three-way text merge previews of tasks/index.yml, docs/spec/README.md and docs/spec/ui/journeys.md against feat/v38-managed-evals at 859852cf were clean; the V38 status is deliberately not hardcoded in the new current summary.

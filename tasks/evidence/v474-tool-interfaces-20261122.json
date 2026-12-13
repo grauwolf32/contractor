@@ -73,7 +73,7 @@
       "passed": 6446,
       "declaredSkipped": 135,
       "compactionPassed": 577,
-      "log": "/private/tmp/contractor-v474-vision-runtime-final.log"
+      "log": "${TMPDIR}/contractor-v474-vision-runtime-final.log"
     },
     "contracts": {
       "command": "make test-config verify-public-api test-wire-cross-language",
@@ -82,13 +82,13 @@
       "goSharedTests": 455,
       "pythonSharedTests": 287,
       "optionalHeavySkipped": 1,
-      "log": "/private/tmp/contractor-v474-vision-contracts-final.log"
+      "log": "${TMPDIR}/contractor-v474-vision-contracts-final.log"
     },
     "go": {
       "command": "go test -count=1 ./internal/config/... ./internal/contracts/... ./internal/httpapi/public ./internal/operations/...",
       "status": "passed",
       "realPostgres": true,
-      "log": "/private/tmp/contractor-v474-vision-go.log"
+      "log": "${TMPDIR}/contractor-v474-vision-go.log"
     },
     "ui": {
       "command": "VITEST_MAX_WORKERS=2 make ui-format ui-verify",
@@ -96,7 +96,7 @@
       "testFiles": 228,
       "passed": 2581,
       "expectedFailures": 1,
-      "log": "/private/tmp/contractor-v474-vision-ui.log"
+      "log": "${TMPDIR}/contractor-v474-vision-ui.log"
     },
     "browser": {
       "command": "runBrowserGate(v474-image-policy, operations-forms.spec.ts)",
@@ -108,14 +108,14 @@
         "dark",
         "black"
       ],
-      "log": "/private/tmp/contractor-v474-vision-browser-final.log"
+      "log": "${TMPDIR}/contractor-v474-vision-browser-final.log"
     },
     "process": {
       "command": "make test-e2e RELEASE_REPORTS=reports/v474-final",
       "status": "passed",
       "database": "contractor_v474_fixtures",
-      "log": "/private/tmp/contractor-v474-final-process.log",
-      "report": "/Users/ruslan/src/contractor-wt/v474-tools/reports/v474-final/go-process.jsonl",
+      "log": "${TMPDIR}/contractor-v474-final-process.log",
+      "report": "${SOURCES_ROOT}/contractor-wt/v474-tools/reports/v474-final/go-process.jsonl",
       "passedRoots": 61,
       "passedCasesIncludingParents": 169,
       "skippedCases": 0,
@@ -133,7 +133,7 @@
     "lint": {
       "command": "make lint",
       "status": "passed",
-      "log": "/private/tmp/contractor-v474-final-lint.log",
+      "log": "${TMPDIR}/contractor-v474-final-lint.log",
       "importContractsKept": 4
     }
   },
@@ -213,16 +213,16 @@
     "stagedDiffSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "verifiedUnchangedAtCompletion": true
   },
-  "catalog": "/Users/ruslan/.codex/visualizations/2026/11/21/01a1fd37-ac3e-74c2-857c-1bb2be70e646/contractor-llm-tools.html",
+  "catalog": "${HOME}/.codex/visualizations/2026/11/21/01a1fd37-ac3e-74c2-857c-1bb2be70e646/contractor-llm-tools.html",
   "failedAttempts": [
     {
       "revision": "6edd1e50aea1418aaaa03925df753b8115da75f3",
       "status": "failed_and_cancelled",
       "failure": "TestAuditCompactionPreservesTrustedCompletionAcrossProcesses",
       "cause": "Stale initial_work replacement after the report-producer migration; repaired by V474-011",
-      "report": "/Users/ruslan/src/contractor-wt/v474-tools/reports/v474-attempt-1-go-process.jsonl",
+      "report": "${SOURCES_ROOT}/contractor-wt/v474-tools/reports/v474-attempt-1-go-process.jsonl",
       "reportSha256": "83f5396edf49dcd0688b7a568eb8950698c7e68382345bf2434909dad23d4301",
-      "log": "/private/tmp/contractor-v474-combined-process-attempt-1.log",
+      "log": "${TMPDIR}/contractor-v474-combined-process-attempt-1.log",
       "countsAreNotAcceptanceCoverage": true
     },
     {
@@ -234,9 +234,9 @@
         "TestFindingsCollectionsRetainOrdinaryAndAuditReceipts"
       ],
       "cause": "Two remaining custom scalar callbacks omitted item_key; repaired by V474-012 and passed in targeted and final runs",
-      "report": "/Users/ruslan/src/contractor-wt/v474-tools/reports/v474-attempt-2-go-process.jsonl",
+      "report": "${SOURCES_ROOT}/contractor-wt/v474-tools/reports/v474-attempt-2-go-process.jsonl",
       "reportSha256": "75788cf9b96116571c8cc5660ce3b62ab888d313231ac9040f7ea20944ac26df",
-      "log": "/private/tmp/contractor-v474-combined-process-attempt-2.log",
+      "log": "${TMPDIR}/contractor-v474-combined-process-attempt-2.log",
       "countsAreNotAcceptanceCoverage": true
     }
   ],
@@ -262,7 +262,7 @@
           "tests": 228,
           "skipped": 0,
           "command": "runtime/.venv/bin/python -m pytest -q -W error runtime/tests/test_finding_facades.py runtime/tests/test_security_findings_toolset.py runtime/tests/test_http_capture.py runtime/tests/test_local_http_requests.py runtime/tests/test_http_selected_evidence.py runtime/tests/test_caido_read_tools.py runtime/tests/test_http_toolset.py runtime/tests/test_audit_result_collector.py",
-          "log": "/private/tmp/contractor-v474-origin-focused-runtime.log"
+          "log": "${TMPDIR}/contractor-v474-origin-focused-runtime.log"
         },
         "intake": {
           "status": "passed",
@@ -271,21 +271,21 @@
           "encoding": "UTF8",
           "seconds": 94.681,
           "heavyIOEnabled": false,
-          "log": "/private/tmp/contractor-v474-origin-go.log"
+          "log": "${TMPDIR}/contractor-v474-origin-go.log"
         },
         "process": {
           "status": "passed",
           "roots": 2,
           "seconds": 149.257,
           "command": "go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^(TestHTTPAndCaidoAcrossHeterogeneousRuntimeProcesses|TestProjectSitemapHTTPCollectionAcrossProductionProcesses)$'",
-          "log": "/private/tmp/contractor-v474-origin-process.log"
+          "log": "${TMPDIR}/contractor-v474-origin-process.log"
         },
         "ui": {
           "status": "passed",
           "files": 3,
           "tests": 93,
           "command": "vitest run src/api/http-exchange.test.ts src/routes/runs/http-materials.test.tsx src/routes/artifacts/previews/http-exchange.test.tsx --maxWorkers=2",
-          "log": "/private/tmp/contractor-v474-origin-ui.log"
+          "log": "${TMPDIR}/contractor-v474-origin-ui.log"
         },
         "static": {
           "status": "passed",
@@ -303,19 +303,19 @@
           "gate": "Initial intake run",
           "status": "failed",
           "reason": "Owned cluster was initialized as SQL_ASCII; read-budget tests require UTF8. An empty-origin case also read code compiled before the final pair-presence check. Final component run above used UTF8 and final code.",
-          "log": "/private/tmp/contractor-v474-origin-go-attempt-1.log"
+          "log": "${TMPDIR}/contractor-v474-origin-go-attempt-1.log"
         },
         {
           "gate": "Full Runtime",
           "status": "interrupted",
           "reason": "Stopped when the user restricted verification to changed components; not full-suite acceptance.",
-          "log": "/private/tmp/contractor-v474-origin-runtime.log"
+          "log": "${TMPDIR}/contractor-v474-origin-runtime.log"
         },
         {
           "gate": "Full lint",
           "status": "interrupted",
           "reason": "Stopped when the user restricted verification to changed components; focused static checks above passed.",
-          "log": "/private/tmp/contractor-v474-origin-lint.log"
+          "log": "${TMPDIR}/contractor-v474-origin-lint.log"
         }
       ],
       "cleanup": "Owned test database dropped and PostgreSQL cluster stopped and removed."

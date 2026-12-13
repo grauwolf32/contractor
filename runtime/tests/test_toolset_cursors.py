@@ -15,7 +15,7 @@ from contractor_runtime.toolsets.code_analysis import ids
 from contractor_runtime.toolsets.code_analysis.tools import CodeAnalysisError, _CodeAnalysisSession
 from contractor_runtime.toolsets.common.filesystem_errors import FilesystemToolError
 from contractor_runtime.toolsets.filesystem.tools import _FilesystemSession
-from contractor_runtime.toolsets.workspace_changes.tools import _ChangesSession
+from contractor_runtime.toolsets.workspace_changes.tools import _ChangesSession, _cursor_document
 
 KEY = bytes(range(32))
 LS_QUERY = "sha256:f1ae7bfcbbe2ad4b62702b314c4f8068cad24b781b48c68b3bf30db6433333be"
@@ -81,13 +81,16 @@ def test_workspace_changes_cursor_wire_format_is_stable() -> None:
     fingerprint = "sha256:" + "b" * 64
     cursor = _ChangesSession._encode_cursor(session, DIFF_QUERY, fingerprint, 42)
     assert cursor == CHANGES_CURSOR
-    assert _ChangesSession._decode_cursor(session, cursor, DIFF_QUERY, fingerprint) == 42
+    assert _cursor_document(session._key, cursor, DIFF_QUERY) == {
+        "query": DIFF_QUERY,
+        "fingerprint": fingerprint,
+        "offset": 42,
+    }
     for invalid in _tampered(cursor):
         with pytest.raises(FilesystemToolError, match="workspace_cursor_invalid"):
-            _ChangesSession._decode_cursor(session, invalid, DIFF_QUERY, fingerprint)
-    for query, other in [(LS_QUERY, fingerprint), (DIFF_QUERY, "sha256:" + "c" * 64)]:
-        with pytest.raises(FilesystemToolError, match="workspace_cursor_invalid"):
-            _ChangesSession._decode_cursor(session, cursor, query, other)
+            _cursor_document(session._key, invalid, DIFF_QUERY)
+    with pytest.raises(FilesystemToolError, match="workspace_cursor_invalid"):
+        _cursor_document(session._key, cursor, LS_QUERY)
 
 
 def test_code_analysis_cursor_wire_format_is_stable() -> None:

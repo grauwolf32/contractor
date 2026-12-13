@@ -7,9 +7,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/auditstore"
+	"github.com/grauwolf32/contractor/internal/contracts"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/jackc/pgx/v5"
@@ -121,6 +123,22 @@ func insertAuditChildFinding(
 	if err != nil {
 		t.Fatal(err)
 	}
+	service := artifacts.NewService(artifactpgtest.NewStorage().Repository(f.pool))
+	scope, _ := artifacts.ProjectScope(f.project.ProjectID)
+	proposalData := []byte(`{"retained":"proposal"}`)
+	evidenceData := []byte("def retained_evidence():\n    return True\n")
+	proposalWritten, err := service.CreateFrozen(f.ctx, scope, contracts.ArtifactRef{Namespace: auditdomain.ArtifactNamespace(f.audit.AuditID), Name: receiptID + "-retained-proposal"}, artifacts.Payload{MediaType: "application/json", Data: proposalData})
+	if err != nil {
+		t.Fatal(err)
+	}
+	evidenceWritten, err := service.CreateFrozen(f.ctx, scope, contracts.ArtifactRef{Namespace: auditdomain.ArtifactNamespace(f.audit.AuditID), Name: receiptID + "-retained-evidence.py"}, artifacts.Payload{MediaType: "text/x-python", Data: evidenceData})
+	if err != nil {
+		t.Fatal(err)
+	}
+	projectProposal := contracts.ExactContent(proposalWritten.Ref, proposalWritten.MediaType, proposalData)
+	projectEvidence := []contracts.ExactArtifact{contracts.ExactContent(evidenceWritten.Ref, evidenceWritten.MediaType, evidenceData)}
+	projectProposalJSON, _ := json.Marshal(projectProposal)
+	projectEvidenceJSON, _ := json.Marshal(projectEvidence)
 	if _, err := f.pool.Exec(f.ctx, `
 INSERT INTO finding_proposal_receipts (
     receipt_id, proposal_id, allocation_id, runtime_agent_id,
@@ -134,15 +152,15 @@ INSERT INTO finding_proposal_receipts (
 , checks_projection) VALUES (
     $1, $1 || '-proposal', $1 || '-allocation', 'runtime-agent', 'runtime-instance',
     'stage-execution', 'worker', 'invocation', $1 || '-submission', 'candidate', $2,
-    $3, $4, $5, $6, $7, $13,
+    $3, $4, $5, $6, $7, $14,
     'audit-check', '1', 'contractor/v1alpha1',
     '{"name":"audit-check","version":"1"}'::jsonb, $8,
-    $9::jsonb, $10, 'application/json', $11, '[]'::jsonb, true, $12::jsonb, jsonb_build_array($12::jsonb), 'project-held',
+    $9::jsonb, $10, 'application/json', $11, '[]'::jsonb, true, $12::jsonb, $13::jsonb, 'project-held',
     '{"description":"Test finding.","limitations":[],"preconditions":[],"severity_suggestion":"","standard_refs":[],"subject":null,"title":"Test finding."}'
 , json_build_object('schema','contractor.audit.finding-checks-projection.v1','proposal_digest',($10)::text,'size_bytes',($11)::bigint,'discarded',false,'subject',NULL,'limitations',NULL,'checks','[]'::json))`,
 		receiptID, testDigest("d"), *f.execution.RunID, f.audit.OwnerID, f.project.ProjectID,
 		f.execution.ExecutionID, f.audit.AuditID, testDigest("e"),
-		proposalRefJSON, proposal.Digest, proposal.SizeBytes, proposalJSON, f.itemID,
+		proposalRefJSON, proposal.Digest, proposal.SizeBytes, projectProposalJSON, projectEvidenceJSON, f.itemID,
 	); err != nil {
 		t.Fatal(err)
 	}

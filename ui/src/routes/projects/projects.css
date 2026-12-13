@@ -434,14 +434,16 @@
   z-index: 3;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  gap: 0 var(--space-3);
   padding: 0 var(--ui-pad-end, 1.75rem) 0 var(--ui-pad-start, 1.75rem);
   border-bottom: 1px solid var(--line);
   background: var(--surface);
 }
 
 .projects-tabs {
-  flex: 1 1 0;
+  flex: 1 1 auto;
+  max-width: 100%;
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -449,6 +451,7 @@
 }
 
 .projects-tabs-list {
+  min-width: 100%;
   display: flex;
   align-items: center;
   gap: var(--space-4);
@@ -459,18 +462,20 @@
 }
 
 .projects-tab-divider {
+  margin-left: auto;
   padding-left: var(--space-4);
   border-left: 1px solid var(--line);
 }
 
 .projects-tab {
+  gap: 0.375rem;
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
   border-bottom: 2px solid transparent;
   color: var(--muted);
-  font-size: var(--text-md);
-  font-weight: 700;
+  font-size: var(--text-sm);
+  font-weight: 650;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -516,6 +521,50 @@
 /* The bar is as tall as the tabs: section buttons there are compact. */
 .projects-section-actions :is(button, a.ui-btn) {
   min-height: 2rem;
+}
+
+/* Let section actions wrap below the tabs before they can displace them. */
+@container (max-width: 52rem) {
+  .projects-tabs-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .projects-section-actions {
+    max-width: 100%;
+  }
+}
+
+@container (max-width: 38rem) {
+  .projects-tabs-bar {
+    position: static;
+    padding-inline: var(--space-2);
+  }
+
+  .projects-tabs-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 100%;
+    gap: 0;
+  }
+
+  .projects-tab-divider {
+    margin-left: 0;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .projects-tab {
+    justify-content: center;
+    width: 100%;
+    min-height: 2.375rem;
+    font-size: var(--text-xs);
+  }
+
+  .projects-section-actions {
+    padding-inline: var(--space-2);
+  }
 }
 
 /* Sections owned by other areas keep today's flat look inside the pane. */
@@ -614,8 +663,13 @@
   background: var(--background);
 }
 
-.projects-workspace .projects-tab[aria-current="page"] {
-  background: var(--sel);
+.projects-tab[aria-current="page"] svg {
+  color: var(--info);
+}
+@container (max-width:49rem) {
+  .projects-tab svg {
+    display: none;
+  }
 }
 
 .projects-overview {
@@ -825,6 +879,27 @@
   resize: vertical;
 }
 
+.projects-outcome-choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+}
+.projects-inline-field.projects-outcome-choice select {
+  min-width: 0;
+  max-width: min(27rem, 100%);
+  min-height: 2.25rem;
+  flex: 1 1 auto;
+  text-overflow: ellipsis;
+}
+.projects-composer[data-compact] textarea {
+  min-height: 2.75rem;
+  padding: var(--space-2-5) var(--space-3);
+}
 .projects-composer textarea::placeholder {
   color: var(--muted);
   opacity: 1;
@@ -1324,6 +1399,14 @@
 }
 
 @media (max-width: 820px) {
+  .ui-panes-back
+    + .projects-workspace
+    > .ui-detail-pane
+    > .ui-detail-header
+    > .ui-breadcrumb {
+    display: none;
+  }
+
   .projects-search input {
     width: 100%;
   }

@@ -79,21 +79,38 @@ RETURNING *
 )
 SELECT `
 
-// listRunsSQL returns one keyset page of an owner's Runs, newest first, with
+// Keep the Project equality visible to the planner even when prepared
+// statements switch to generic plans. Both forms share the same parameters.
+var listRunsSQL = runPageSQL("$8::text IS NULL")
+
+// Explicit discovery is separate from the generic label inventory and
+// Project-scoped reads. Workspaces and managed Audit children need no labels.
+const evalRunPredicate = `(
+   contractor_eval_labels(metadata_labels)
+   OR EXISTS (SELECT 1 FROM projects p WHERE p.project_id=workflow_runs.project_id
+     AND p.owner_id=workflow_runs.owner_id AND (p.kind='evaluation'
+       OR contractor_managed_eval_project(p.owner_id,p.project_id)))
+   )`
+
+var listScopedRunsSQL = runPageSQL(`$8::text IS NULL AND ` + evalRunPredicate + `=$10::boolean`)
+var listProjectRunsSQL = runPageSQL("project_id = $8")
+
+// runPageSQL returns one keyset page of an owner's Runs, newest first, with
 // optional state, Project, lifecycle (active/terminal) and all-labels-match
 // filters; the labels filter is a containment match on the Run's labels.
 // Each row carries the metadata labels as a JSON object.
 // internal/rundeletion reports which listed Runs are deletable.
 // Used by PostgresStore.ListRuns.
-var listRunsSQL = `
+func runPageSQL(projectPredicate string) string {
+	return `
 WITH page AS (
     SELECT run_id, project_id, workflow_name, workflow_version, state, created_at, updated_at, finished_at,
            metadata_labels
     FROM workflow_runs
     WHERE owner_id = $1
       AND ($2::text IS NULL OR state = $2)
-      AND ($3::timestamptz IS NULL OR (created_at, run_id) < ($3, $4))
-      AND ($8::text IS NULL OR project_id = $8)
+      AND (created_at, run_id) < (COALESCE($3::timestamptz, 'infinity'), $4)
+      AND ` + projectPredicate + `
       AND (
           $9::text IS NULL
           OR ($9 = 'active' AND state IN ('initializing', 'pending', 'running', 'waiting', 'cancelling'))
@@ -118,6 +135,7 @@ SELECT run_id, project_id, workflow_name, workflow_version, state,
        created_at, updated_at, finished_at, metadata_labels
 FROM page
 ORDER BY created_at DESC, run_id DESC`
+}
 
 // transitionRunSQL moves a Run from expected state $2 to $3 (state CAS) and
 // records the reason. started_at is set on first entry to running; finished_at

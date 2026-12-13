@@ -25,15 +25,47 @@ export interface CheckResultItem {
   };
 }
 
-/** Both actual owners display the same Server-assembled common result. */
-export function readCheckResult(text: string): CheckResultItem[] {
-  if (new TextEncoder().encode(text).length > auditSchema["x-maxEncodedBytes"])
+type ProposedHypothesis = {
+  statement: string;
+  scope: Record<string, string>;
+  grounds: string;
+  sources?: string[];
+};
+export interface AuditProposals {
+  hypotheses: Record<string, ProposedHypothesis>;
+  work: {
+    key: string;
+    workflow: string;
+    objective: string;
+    hypothesis?: string;
+    inputs?: Record<string, string>;
+  }[];
+  selected_materials?: Record<
+    string,
+    components["schemas"]["ExactArtifactRef"]
+  >;
+}
+export type AuthoredConclusion = Omit<CheckResultItem, "author" | "origin">;
+type AuditDocuments = {
+  result: { items: CheckResultItem[] };
+  proposals: AuditProposals;
+  conclusions: { items: AuthoredConclusion[] };
+};
+
+export function readAuditDocument<K extends keyof AuditDocuments>(
+  source: string,
+  kind: K,
+  parsed?: unknown,
+): AuditDocuments[K] {
+  if (
+    new TextEncoder().encode(source).length > auditSchema["x-maxEncodedBytes"]
+  )
     throw new Error("The saved check result exceeds the document size limit");
-  const value: unknown = JSON.parse(text);
+  const value: unknown = parsed === undefined ? JSON.parse(source) : parsed;
   if (
     !validate(
       value,
-      { $ref: `${auditSchema.$id}#/$defs/result` },
+      { $ref: `${auditSchema.$id}#/$defs/${kind}` },
       "2020-12",
       lookup,
       true,
@@ -42,5 +74,9 @@ export function readCheckResult(text: string): CheckResultItem[] {
     throw new Error(
       "The saved check result violates its shared document contract",
     );
-  return (value as { items: CheckResultItem[] }).items;
+  return value as AuditDocuments[K];
+}
+
+export function readCheckResult(text: string): CheckResultItem[] {
+  return readAuditDocument(text, "result").items;
 }

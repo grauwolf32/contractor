@@ -40,7 +40,7 @@ export function taskResultPreview(text: string, taskId: string): string {
   try {
     value = JSON.parse(text);
   } catch {
-    return text.slice(0, 32768);
+    return text;
   }
   if (
     typeof value !== "object" ||
@@ -50,7 +50,7 @@ export function taskResultPreview(text: string, taskId: string): string {
     !("items" in value) ||
     !Array.isArray(value.items)
   ) {
-    return text.slice(0, 32768);
+    return text;
   }
   const items = value.items.filter(
     (item: unknown) =>

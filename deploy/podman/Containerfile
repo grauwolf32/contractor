@@ -1,5 +1,14 @@
-# Provision explicitly; allocation prepare must never build or pull this image.
-FROM docker.io/library/python@sha256:bd55e06128e2743d526738dd5cf5db924e49ead66d4fe2ad15f2aac8ad86aae9
+# Python 3.13 Slim multi-platform index. Provision this digest before offline builds.
+FROM docker.io/library/python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
+RUN set -eu; \
+    python3 -I -B -c 'import sys; sys.exit(sys.version_info[:2] != (3, 13))'; \
+    python3 -I -B -m pip --version; \
+    for cmd in sh bash awk grep sed find xargs diff sort cut tr wc head tail cat \
+               ls cp mv rm mkdir du df tar gzip sha256sum; do \
+        command -v "$cmd" >/dev/null || exit 1; \
+    done
+# Only optional wheel files and a Git placeholder enter this directory.
+COPY wheels/ /opt/contractor/wheels/
 COPY --chmod=0555 init.py /usr/local/lib/contractor-init.py
 LABEL io.contractor.sandbox.supervisor="cgroup-guardian-v1"
 ENTRYPOINT ["/usr/local/bin/python3", "-I", "-B", "/usr/local/lib/contractor-init.py"]

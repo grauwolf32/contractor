@@ -70,6 +70,13 @@ func WorkflowSkillSets(workflow ResolvedWorkflow) [][]string {
 	return result
 }
 
+// AllowsOptionalSource reports when omitting an absent source leaves no
+// other inputs, imported state, or exports to prepare. Stage validation also
+// checks that every consumer can run without a workspace.
+func (w WorkspaceContext) AllowsOptionalSource() bool {
+	return w.Mode == contracts.WorkspaceModeOverlay && len(w.Sources) == 1 && w.State == nil && w.Export == nil && len(w.Files) == 0 && len(w.Sets) == 0
+}
+
 // ValidateStageWorkspace checks a Stage's workspace against the registered
 // descriptors of its Agents' templates: the SandboxProfile a Toolset requires,
 // the workspace mode a SandboxProfile needs, the workspace that
@@ -82,6 +89,7 @@ func ValidateStageWorkspace(
 ) error {
 	registered := registeredDescriptors()
 	workspaceToolsets := false
+	readsSources := false
 	overlayToolset := ""
 	for _, agent := range agents {
 		if err := sandboxToolCompatibility(registered, agent.Template); err != nil {
@@ -89,6 +97,7 @@ func ValidateStageWorkspace(
 		}
 		profile := agent.Template.SandboxProfile.SandboxProfileID + "@" + agent.Template.SandboxProfile.Version
 		required := registered.SandboxProfiles[profile]
+		workspaceToolsets = workspaceToolsets || required.WorkspaceMode != ""
 		if required.WorkspaceMode != "" && (context.Workspace == nil || context.Workspace.Mode != required.WorkspaceMode) {
 			return fmt.Errorf("SandboxProfile %s requires context.workspace.mode %s", profile, required.WorkspaceMode)
 		}
@@ -97,16 +106,28 @@ func ValidateStageWorkspace(
 			if registered.Toolsets[ref].RequiresWorkspace {
 				workspaceToolsets = true
 			}
-			if ref == "workspace-changes@1" || ref == "security-findings-trace@1" {
+			switch ref {
+			case "source-analysis@1":
+				readsSources = true
+				overlayToolset = ref
+			case "workspace-changes@1", "security-findings-trace@1":
 				overlayToolset = ref
 			}
 		}
 	}
-	if workspaceToolsets && context.Workspace == nil {
+	if (workspaceToolsets || readsSources) && context.Workspace == nil {
 		return fmt.Errorf("workspace-dependent Toolsets require context.workspace")
 	}
 	if overlayToolset != "" && context.Workspace != nil && context.Workspace.Mode != contracts.WorkspaceModeOverlay {
 		return fmt.Errorf("%s requires context.workspace.mode overlay", overlayToolset)
+	}
+	if workspace := context.Workspace; workspace != nil {
+		for _, source := range workspace.Sources {
+			binding, exists := context.Artifacts[source.Artifact]
+			if exists && !binding.Required && (!workspace.AllowsOptionalSource() || !readsSources || workspaceToolsets) {
+				return fmt.Errorf("optional workspace source requires a source reader and no mandatory workspace consumers")
+			}
+		}
 	}
 	if context.Workspace == nil || context.Workspace.Export == nil {
 		return nil
@@ -114,7 +135,7 @@ func ValidateStageWorkspace(
 	export := context.Workspace.Export
 	state, stateExists := result.Artifacts[export.State]
 	diff, diffExists := result.Artifacts[export.Diff]
-	if !stateExists || len(state.MediaTypes) != 1 || state.MediaTypes[0] != "application/vnd.contractor.workspace-overlay+json" {
+	if !stateExists || len(state.MediaTypes) != 1 || state.MediaTypes[0] != contracts.OverlayMediaType {
 		return fmt.Errorf("context.workspace.export.state must name a result slot with exact workspace overlay media type")
 	}
 	if !diffExists || len(diff.MediaTypes) != 1 || diff.MediaTypes[0] != "text/x-diff" {
@@ -166,10 +187,37 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		if err := stage.Session.Validate(); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
+		if err := validateStageMaterials(stage); err != nil {
+			return fmt.Errorf("Stage %q: %w", name, err)
+		}
+		if w := stage.Context.Workspace; w != nil {
+			for _, set := range w.Sets {
+				slot := stage.Context.Artifacts[set.Artifact].Name
+				if !workflow.Inputs[slot].MaterialSet {
+					return fmt.Errorf("Stage %q directory requires materialSet input %q", name, slot)
+				}
+			}
+			for _, file := range w.Files {
+				alias := stage.Context.Artifacts[file.Artifact]
+				if alias.Namespace == "inputs" && workflow.Inputs[alias.Name].MaterialSet {
+					return fmt.Errorf("material sets mount only as directories")
+				}
+			}
+		}
 		if err := ValidateStageExecutor(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
 		if stage.Operation != nil {
+			if stage.Operation.Ref == contracts.MaterialSetMerge {
+				for _, input := range stage.Context.Artifacts {
+					if !workflow.Inputs[input.Name].MaterialSet {
+						return fmt.Errorf("material merge requires declared material sets")
+					}
+				}
+				if stage.Context.Artifacts["left"].Name == stage.Context.Artifacts["right"].Name {
+					return fmt.Errorf("material merge requires distinct input slots")
+				}
+			}
 			for _, binding := range stage.Operation.Arguments {
 				if binding.Source == "parameter" {
 					parameter, exists := workflow.Parameters[binding.Name]
@@ -186,6 +234,8 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			allowed := map[TransitionKind]bool{TransitionNext: true, TransitionRetry: true, TransitionEscalate: true, TransitionFail: true}
 			if check.Outcome == "succeeded" {
 				allowed = map[TransitionKind]bool{TransitionNext: true, TransitionSucceed: true, TransitionFail: true}
+			} else if check.Outcome == "conflict" {
+				allowed = map[TransitionKind]bool{TransitionNext: true, TransitionFail: true}
 			} else if check.Outcome == "summarized" {
 				allowed = map[TransitionKind]bool{TransitionEscalate: true}
 			}

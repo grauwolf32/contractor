@@ -86,6 +86,17 @@ for (const theme of ["light", "dark", "black"]) {
       .getByRole("combobox", { name: "Default model", exact: true })
       .selectOption("beta");
     await page.getByText("Models by role · all use default").click();
+    await expect(
+      section.getByText(
+        "Uses each Worker’s selected model and context window.",
+      ),
+    ).toBeVisible();
+    await expect(
+      section.getByRole("combobox", { name: "Summarizer model", exact: true }),
+    ).toHaveValue("");
+    await section.screenshot({
+      path: join(tmpdir(), `contractor-model-inheritance-${theme}.png`),
+    });
     await page
       .getByRole("combobox", { name: "Summarizer model", exact: true })
       .selectOption("alpha");

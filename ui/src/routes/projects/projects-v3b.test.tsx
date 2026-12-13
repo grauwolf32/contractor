@@ -1,10 +1,12 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   ARTIFACT_STORAGE_TIMESTAMPS,
+  workspace,
   findingSummary,
 } from "../../test/builders";
 import { deferred } from "../../test/deferred";
+import { costFixture } from "../../test/llm-cost-fixtures";
 import { ownerListResponse } from "../../test/owner-lists";
 
 import type { ArtifactMetadata } from "../../api/artifacts";
@@ -17,9 +19,10 @@ import { createApplicationQueryClient } from "../../app/query-client";
 import { renderApplication } from "../../test/application";
 import { stageContract } from "../../test/builders-execution";
 import { fakeServer } from "../../test/fake-server";
-import { testAPI, testSession } from "../../test/render";
+import { renderWithAPI, testAPI, testSession } from "../../test/render";
 import {
   bytes,
+  conflict,
   failure,
   json,
   page,
@@ -27,6 +30,7 @@ import {
 } from "../../test/responses";
 import { auditFixture, projectFixture } from "../../test/shell-harness";
 import { makeFinding } from "../decisions/test-support";
+import { OVERVIEW_POLL_MS, usePossibleIssuesToReview } from "./overview-data";
 import { groupMaterialsByKind } from "../artifacts/kinds";
 
 const DIGEST = `sha256:${"a".repeat(64)}`;
@@ -122,7 +126,10 @@ const workflow: WorkflowSummary = {
 };
 
 interface FakeServer {
+  price?: (projectId: string) => Response;
   projects: Project[];
+  projectPage?: (url: URL) => Response;
+  ownerFindings?: (url: URL) => Response;
   audits?: Record<string, Audit[]>;
   /** Checks of a project have a further page. */
   moreAudits?: boolean;
@@ -152,6 +159,14 @@ function serve(server: FakeServer) {
     fakeServer({}, async (request, url) => {
       requests.push(request.clone());
       const path = url.pathname;
+      if (path === "/v1/eval-experiments")
+        return json({ items: [], page: { hasMore: false, nextCursor: null } });
+      if (
+        server.price &&
+        path.startsWith("/v1/projects/") &&
+        path.endsWith("/llm-cost")
+      )
+        return server.price(path.split("/")[3]!);
       if (
         path.startsWith("/v1/runs/") &&
         path.includes("/artifacts/") &&
@@ -160,6 +175,8 @@ function serve(server: FakeServer) {
         return server.outputRead(request, url);
       if (path === "/v1/audits" && server.holdAudits?.())
         await new Promise(() => {});
+      if (path === "/v1/findings" && server.ownerFindings)
+        return server.ownerFindings(url);
       if (path === "/v1/findings")
         await Promise.all(
           Object.keys(server.findings ?? {}).map((id) =>
@@ -178,7 +195,8 @@ function serve(server: FakeServer) {
           throw new Error("unexpected POST /v1/projects");
         return server.createProject(request);
       }
-      if (path === "/v1/projects") return json(page(server.projects));
+      if (path === "/v1/projects")
+        return server.projectPage?.(url) ?? json(page(server.projects));
       let match = /^\/v1\/projects\/([^/]+)$/.exec(path);
       if (match !== null && request.method === "PATCH") {
         if (server.updateProject === undefined)
@@ -213,6 +231,23 @@ function serve(server: FakeServer) {
         if (server.mutateAudit === undefined)
           throw new Error(`unexpected POST ${path}`);
         return server.mutateAudit(match[1]!, match[2]!);
+      }
+      match = /^\/v1\/audits\/([^/]+)\/workspace$/.exec(path);
+      if (match !== null) {
+        const auditId = match[1];
+        const audit = Object.values(server.audits ?? {})
+          .flat()
+          .find((item) => item.auditId === auditId);
+        return audit
+          ? json(
+              workspace(audit, {
+                totalTasks: 1,
+                completedTasks: 1,
+                findings: 1,
+                needsReviewFindings: 1,
+              }),
+            )
+          : failure(404);
       }
       match = /^\/v1\/audits\/([^/]+)$/.exec(path);
       if (match !== null && request.method === "GET") {
@@ -345,7 +380,151 @@ const projectA = projectFixture("project_a", {
 const projectB = projectFixture("project_b", { name: "Project B" });
 const projectC = projectFixture("project_c", { name: "Project C" });
 
+describe("Project portfolio", () => {
+  it("keeps precise sub-cent amounts, missing data and explicit zero distinct", async () => {
+    const prices = new Map([
+      ["project_a", "0.006"],
+      ["project_b", "0.006"],
+      ["project_c", "0"],
+    ]);
+    const { user } = renderAt(
+      {
+        projects: [
+          projectA,
+          projectB,
+          projectC,
+          projectFixture("project_d", { name: "Unpriced" }),
+        ],
+        price: (id) => {
+          const amount = prices.get(id);
+          if (amount === undefined)
+            return failure(503, "storage_transaction_conflict");
+          const value = costFixture("project", id);
+          return json({
+            ...value,
+            amount,
+            checksAmount: amount,
+            standaloneAmount: "0",
+            basis: id === "project_b" ? "estimated" : "reported",
+            activity: [{ ...value.activity[0], amount }],
+            models: [{ ...value.models[0], amount }],
+          });
+        },
+      },
+      "/projects",
+    );
+    const area = within(
+      await screen.findByRole("region", { name: "Project portfolio" }),
+    );
+    const spend = await area.findByRole("button", {
+      name: /LLM spend.*0.01.*Partial.*Mixed sources.*3 of 4/,
+    });
+    await user.click(spend);
+    expect(area.getAllByText("<$0.01")).toHaveLength(2);
+    expect(area.getByText("$0.00")).toBeVisible();
+    expect(area.getByText("Unavailable")).toBeVisible();
+    expect(area.getByRole("button", { name: "Retry prices" })).toBeEnabled();
+  });
+  it("keeps an incomplete empty inventory distinct from a new account", async () => {
+    renderAt(
+      {
+        projects: [],
+        projectPage: () => failure(503, "storage_transaction_conflict"),
+      },
+      "/projects",
+    );
+    expect(
+      await screen.findByText(/Project inventory unavailable/),
+    ).toBeVisible();
+    expect(screen.queryByText("Create your first project")).toBeNull();
+  });
+});
+
 describe("Projects list pane", () => {
+  it.each([true, false])(
+    "keeps truncated counts visible even for empty windows (match %s)",
+    async (match) => {
+      renderAt(
+        {
+          projects: [projectA],
+          ownerFindings: (url) => {
+            const index = Number(url.searchParams.get("cursor") ?? 0);
+            return json(
+              page(
+                match
+                  ? [
+                      findingSummary(
+                        finding("project_a", "id_" + index, "Item"),
+                      ),
+                    ]
+                  : [],
+                String(index + 1),
+              ),
+            );
+          },
+        },
+        "/projects",
+      );
+      expect(
+        await screen.findByText(/Only some activity was loaded/),
+      ).toBeVisible();
+      const row = screen
+        .getByRole("link", { name: "Project A" })
+        .closest("li")!;
+      if (match) expect(row).toHaveTextContent("20+ possible issues to review");
+      else expect(row).not.toHaveTextContent("0 possible issues");
+    },
+  );
+
+  it("restarts the Overview from the head after a stale continuation and replaces the old revision", async () => {
+    // Control the observer's poll clock only. Network promises and React
+    // notifications must settle independently of that clock.
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      const cursors: (string | null)[] = [];
+      const server = fakeServer({
+        "GET /v1/projects/{projectId}/findings": ({ url }) => {
+          cursors.push(url.searchParams.get("cursor"));
+          if (cursors.length === 2) return conflict();
+          const first = cursors.length === 1;
+          return json({
+            ...page(
+              [
+                findingSummary(
+                  finding("project_a", first ? "old" : "new", "Item"),
+                ),
+              ],
+              first ? "stale" : undefined,
+            ),
+            projectRevision: first ? 1 : 2,
+          });
+        },
+      });
+      function Count() {
+        const data = usePossibleIssuesToReview("project_a");
+        return (
+          <p>
+            {data.partial ? "partial" : "complete"}{" "}
+            {data.items.map((v) => v.findingId).join(",")}
+          </p>
+        );
+      }
+      const view = renderWithAPI(<Count />, { server });
+      expect(await screen.findByText("partial old")).toBeVisible();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(OVERVIEW_POLL_MS);
+      });
+      expect(cursors).toEqual([null, "stale"]);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(OVERVIEW_POLL_MS);
+      });
+      expect(await screen.findByText("complete new")).toBeVisible();
+      expect(cursors).toEqual([null, "stale", null]);
+      view.unmount();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("counts a project's possible issues as its overview does", async () => {
     const { router } = renderAt(
       {
@@ -493,6 +672,23 @@ describe("Projects list pane", () => {
     await waitFor(() => expect(listReads()).toBeGreaterThan(before));
   });
 
+  it("distinguishes generated names and keeps the full value searchable", async () => {
+    const name = `eval-${"a".repeat(24)}bcdef012${"b".repeat(32)}`;
+    const { user } = renderAt(
+      { projects: [projectFixture("project_eval", { name }), projectA] },
+      "/projects",
+    );
+    const link = await screen.findByRole("link", { name });
+    expect(within(link).getByTitle(name)).toBeVisible();
+    expect(within(link).getByText("eval-aaaaaaa…bbbbbbbb")).toBeVisible();
+    await user.type(
+      screen.getByRole("searchbox", { name: "Filter projects" }),
+      "bcdef012",
+    );
+    expect(await screen.findByRole("link", { name })).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Project A" })).toBeNull();
+  });
+
   it("filters the loaded projects by name", async () => {
     const { user } = renderAt(
       { projects: [projectA, projectB, projectC] },
@@ -538,7 +734,7 @@ describe("New project", () => {
     expect(router.state.historyAction).toBe("REPLACE");
     expect(screen.queryByRole("dialog")).toBeNull();
     await act(() => router.navigate(-1));
-    expect(await screen.findByText("Choose a project")).toBeVisible();
+    expect(await screen.findByText("Portfolio overview")).toBeVisible();
     expect(router.state.location.pathname).toBe("/projects");
     expect(router.state.location.search).toBe("");
     expect(screen.queryByRole("dialog", { name: "New project" })).toBeNull();
@@ -791,6 +987,50 @@ describe("Project overview", () => {
     ],
   };
 
+  it("reads just the selected outcome and keeps the new objective on switch", async () => {
+    const { user, requests } = renderAt(overviewServer, "/projects/project_a");
+    const panel = within(
+      await screen.findByRole("region", { name: "Check outcome" }),
+    );
+    expect(await panel.findByText("1 issue needs a decision")).toBeVisible();
+    expect(reads(requests, "/v1/audits/audit_done/workspace")).toBe(0);
+    const objective = screen.getByRole("textbox", {
+      name: "What do you want to check?",
+    });
+    await user.type(objective, "Draft");
+    await user.click(panel.getByRole("button", { name: "Team brief" }));
+    await user.selectOptions(
+      panel.getByRole("combobox", { name: "Recent checks" }),
+      "audit_done",
+    );
+    expect(
+      await panel.findByRole("link", { name: "Review issues" }),
+    ).toHaveAttribute("href", "/projects/project_a/audits/audit_done/findings");
+    expect(panel.getByRole("link", { name: "View report" })).toHaveAttribute(
+      "href",
+      "/reports/audit_done",
+    );
+    expect(panel.queryByRole("button", { name: "Copy brief" })).toBeNull();
+    expect(objective).toHaveValue("Draft");
+    expect(reads(requests, "/v1/audits/audit_done/workspace")).toBe(1);
+    expect(reads(requests, "/v1/audits/audit_wait/workspace")).toBe(0);
+  });
+
+  it("keeps the composer first for draft-only projects", async () => {
+    renderAt(
+      {
+        projects: [projectA],
+        audits: { project_a: [check("project_a", "audit_draft", "draft")] },
+      },
+      "/projects/project_a",
+    );
+    expect(
+      await screen.findByRole("textbox", {
+        name: "What do you want to check?",
+      }),
+    ).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Check outcome" })).toBeNull();
+  });
   it("counts possible issues of every listed check and links each cell", async () => {
     renderAt(overviewServer, "/projects/project_a");
     const glance = await screen.findByRole("region", { name: "At a glance" });
@@ -1462,6 +1702,71 @@ describe("Evaluation workspaces", () => {
   const evaluation = projectFixture("evaluation_a", {
     kind: "evaluation",
     name: "Regression eval",
+  });
+
+  it("retries an incomplete workspace search and finds the second page", async () => {
+    const other = projectFixture("evaluation_b", {
+      kind: "evaluation",
+      name: "Payments",
+    });
+    let unavailable = true;
+    const { user } = renderAt(
+      {
+        projects: [evaluation, other],
+        projectPage: (url) => {
+          if (!url.searchParams.has("cursor"))
+            return json(page([evaluation], "second"));
+          return unavailable
+            ? failure(503, "storage_transaction_conflict", "Try later")
+            : json(page([other]));
+        },
+      },
+      "/evals/workspaces",
+    );
+    await screen.findByRole("link", { name: "Regression eval" });
+    const search = screen.getByRole("searchbox", { name: "Search workspaces" });
+    await user.type(search, "Payments");
+    const retry = await screen.findByRole("button", { name: "Try again" });
+    expect(screen.queryByText(/No matching workspaces/)).toBeNull();
+    unavailable = false;
+    await user.click(retry);
+    expect(await screen.findByRole("link", { name: "Payments" })).toBeVisible();
+    await user.clear(search);
+    expect(
+      await screen.findByRole("link", { name: "Regression eval" }),
+    ).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Payments" })).toBeNull();
+  });
+
+  it("finds workspaces by name, description or ID and restores browsing on clear", async () => {
+    const other = projectFixture("evaluation_b", {
+      kind: "evaluation",
+      name: "Payments",
+      description: "Nightly samples",
+    });
+    const { user } = renderAt(
+      { projects: [evaluation, other] },
+      "/evals/workspaces",
+    );
+    const search = await screen.findByRole("searchbox", {
+      name: "Search workspaces",
+    });
+    await screen.findByRole("link", { name: "Regression eval" });
+    for (const term of ["PAYMENTS", "Nightly", "evaluation_b"]) {
+      await user.clear(search);
+      await user.type(search, term);
+      expect(await screen.findByText("1 of 2")).toBeVisible();
+      expect(screen.getByRole("link", { name: "Payments" })).toBeVisible();
+      expect(
+        screen.queryByRole("link", { name: "Regression eval" }),
+      ).toBeNull();
+    }
+    await user.type(search, "_missing");
+    expect(await screen.findByText(/No matching workspaces/)).toBeVisible();
+    await user.clear(search);
+    expect(
+      await screen.findByRole("link", { name: "Regression eval" }),
+    ).toBeVisible();
   });
 
   it("keep their list, sections and wording", async () => {

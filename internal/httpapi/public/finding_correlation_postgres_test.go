@@ -44,10 +44,7 @@ func TestPublicFindingCorrelationReadsUseOwnedRetainedObservations(t *testing.T)
 		}
 		dependencies.Audits = service
 	})
-	revision := "1"
-	source := contracts.ExactContent(contracts.ArtifactRef{Namespace: "inputs", Name: "source", Revision: &revision}, "application/zip", []byte("source"))
-	report := contracts.ExactContent(contracts.ArtifactRef{Namespace: "inputs", Name: "report", Revision: &revision}, "application/sarif+json", []byte("report"))
-	fp := auditdomain.FindingFingerprint{Schema: auditdomain.FindingFingerprintSchema, Availability: "available", Algorithm: "contractor/producer-issue/v1", Value: strings.Repeat("a", 64), Adapter: "pinned-sarif-native/v1", RuleID: "rule/test", Repository: "https://example.test/repo.git", Commit: strings.Repeat("a", 40), SourceDigest: source.Digest, Source: &source, Report: &report, RecordLocator: "/runs/0/results/0"}
+	fp := publicCorrelationFingerprint()
 	first := seedPublicPaginationFinding(t, ctx, pool, owner, project, "public-correlation-a", "public-correlation-first", fp)
 	second := seedPublicPaginationFinding(t, ctx, pool, owner, project, "public-correlation-b", "public-correlation-second", fp)
 	router, err := gorillamux.NewRouter(loadPublicOpenAPI(t))
@@ -73,4 +70,11 @@ func TestPublicFindingCorrelationReadsUseOwnedRetainedObservations(t *testing.T)
 	contractCall(t, router, fixture.handler, jsonContractRequest(http.MethodGet, candidatePath+"?sourceReceiptId=receipt-public-correlation-second", ""), http.StatusOK)
 	contractCall(t, router, fixture.handler, jsonContractRequest(http.MethodGet, candidatePath+"?sourceReceiptId=receipt-foreign", ""), http.StatusNotFound)
 	contractCall(t, router, fixture.handler, jsonContractRequest(http.MethodGet, candidatePath+"?limit=101", ""), http.StatusBadRequest)
+}
+
+func publicCorrelationFingerprint() auditdomain.FindingFingerprint {
+	revision := "1"
+	source := contracts.ExactContent(contracts.ArtifactRef{Namespace: "inputs", Name: "source", Revision: &revision}, "application/zip", []byte("source"))
+	report := contracts.ExactContent(contracts.ArtifactRef{Namespace: "inputs", Name: "report", Revision: &revision}, "application/sarif+json", []byte("report"))
+	return auditdomain.FindingFingerprint{Schema: auditdomain.FindingFingerprintSchema, Availability: "available", Algorithm: "contractor/producer-issue/v1", Value: strings.Repeat("a", 64), Adapter: "pinned-sarif-native/v1", RuleID: "rule/test", Repository: "https://example.test/repo.git", Commit: strings.Repeat("a", 40), SourceDigest: source.Digest, Source: &source, Report: &report, RecordLocator: "/runs/0/results/0"}
 }

@@ -2,6 +2,32 @@
 
 [Documentation index](../README.md)
 
+[Eval research map](evals-map/index.html) connects conducted experiments,
+repeats, observed lessons and next checks. Its [maintenance guide](evals-map/README.md)
+identifies editable inputs and the build command. The map is a non-normative
+synthesis; original reports and evidence retain their native conclusions.
+The [December 1 short-study summary](short-studies-20261201.md) preserves the
+imported external results with source digests.
+
+[Исследовательские циклы до v31, 13 декабря 2026](research-cycle-program.md) ·
+[Сводные данные серий](evals-map/evidence/research-cycles-20261213.json).
+Сравнение с простым циклом на синтетических задачах и отдельные проверки на демо.
+
+[Один источник для evidence, fact и finding, 13 декабря 2026](operation-publication-20261213.md) ·
+[Результаты 24 запусков](operation-publication-20261213/results.json).
+
+[OpenAPI и LikeC4 по коду ownCloud, 13 декабря 2026](ocis-documentation-20261213/README.md) ·
+[Как измеряли покрытие](ocis-documentation-20261213/method.md).
+Сравнение двух версий Workflow на Go-коде без готовых схем.
+
+[Серверные операции и качество OpenAPI и LikeC4, 13 декабря 2026](server-operations-20261213/README.md) ·
+[Разбор документов по исходникам](server-operations-20261213/quality.md).
+Четыре A/B на Widget Service и отдельная проверка десяти операций Server.
+
+[Длинные циклы и память, 12 декабря 2026](trace-accounting-20261212/README.md) ·
+[Результаты по четырём профилям](trace-accounting-20261212/results.md).
+Автономная проверка воспроизводит восемь позиций и 203 Run по числовому журналу.
+
 Dated reviews that open or deferred tasks still cite as context, and the
 backlog of planned experiments. They are
 non-normative: accepted contracts belong in the [specification](../spec/README.md)
@@ -28,3 +54,9 @@ task owns it. The findings below that section describe the reviewed revision.
 Evaluation methodology lives in the [portable evaluation specification](../spec/evals/format.md),
 the [instruction-evaluation fixtures](../../tests/eval/agent_instructions/README.md)
 and the [live-model evaluation commands](../testing/live-models.md).
+
+- [Пилот узкого checker и продолжения Audit, 11 декабря 2026](narrow-audit-cycle-evaluation-20261211.md):@4/@5 на той же Qwen,8 released members;inconclusive из-за инфраструктуры и неполного учёта.
+- [Атрибуция прерываний и квалификация повтора, 11 декабря 2026](narrow-audit-infrastructure-20261211.md): все5 отказов R1 на cloudru2; отдельный4/4 smoke с бюджетом и received traces.
+- [R2 с бюджетным контекстом, 11 декабря 2026](narrow-audit-budget-repeat-20261211.md): все8 исходных участников и85/85 Runs завершены;24/26 против20/25 корректных выводов при почти равных полных tokens. Смешанный admission12→1 сохранён; нового повтора нет.
+
+- [Длинный source cycle и compaction, 11 декабря 2026](long-source-cycle-evaluation-20261211.md): два multi-file проекта, общий checkpoint32k, тот же Qwen/concurrency1; квалификация8/8, formal protocol закреплён до dispatch.

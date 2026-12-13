@@ -26,6 +26,7 @@ from contractor_runtime.toolsets.audit_results.collector import (
 from contractor_runtime.toolsets.audit_results.contracts import (
     MAX_ITEMS,
     MAX_VALUES,
+    VERDICTS,
     AuditVerdict,
     NormalizedAuditItem,
 )
@@ -57,6 +58,14 @@ def _normalize(key, value, notices, path=""):
             expected_type="string",
             actual_type=json_type(value.get("rationale")),
         )
+    verdict = value.get("verdict")
+    if verdict is not None and (not isinstance(verdict, str) or verdict not in VERDICTS):
+        raise AuditArgumentError(
+            path + "verdict",
+            "Use a JSON string: " + ", ".join(sorted(VERDICTS)) + "; omit for exploration.",
+            expected_type="string",
+            actual_type=json_type(verdict),
+        )
     try:
         return NormalizedAuditItem(
             item_key=key,
@@ -64,7 +73,7 @@ def _normalize(key, value, notices, path=""):
             limitations=tuple(
                 array_argument(path + "limitations", value.get("limitations"), MAX_VALUES, notices)
             ),
-            verdict=value.get("verdict"),
+            verdict=verdict,
         )
     except AuditArgumentError:
         raise
@@ -103,7 +112,8 @@ class ReadAuditTaskTool:
         Returns tasks with item_key, objectives, optional hypotheses and selected
         ground materials. Read actual sources and call evidence during work to
         associate them with a check; a supplied ground is not automatically check
-        evidence. Exploration omits verdict. Each assigned task needs a result.
+        evidence. Each task includes verdict_required: true requires a verdict;
+        false means exploration and forbids verdict. Each assigned task needs a result.
         """
 
     @property
@@ -156,7 +166,9 @@ class SubmitResultTool:
     inspect its persistence response. Runtime freezes only those accepted notes
     for this item. Reading a source or publishing an unrelated Finding does not
     record check evidence. Supported/refuted require accepted evidence and tested
-    conditions; inconclusive requires a limitation. Exploration omits verdict.
+    conditions; inconclusive requires a limitation. Inspect the assigned task's
+    verdict_required: when true supply verdict; when false omit verdict entirely.
+    Hypothesis and Finding validation require it; exploratory investigation does not.
     Publish evidenced problems through finding, including incidental discoveries,
     and inspect receipts before final submission. The last recorded item can end
     this Worker without another model turn. Reuse exact sources without replaying
@@ -167,7 +179,9 @@ class SubmitResultTool:
         item_key: Assigned item key, including for a single-item assignment.
         rationale: Bounded explanation of the conclusion.
         limitations: Remaining limitations, as a native or once-serialized JSON array, including [].
-        verdict: Hypothesis conclusion; omit for exploration.
+        verdict: JSON string supported, refuted or inconclusive; never a boolean.
+            Required only when read_audit_task says verdict_required=true.
+            When verdict_required=false omit this argument, even after finding a problem.
 
     Do not supply evidence, tested conditions, request IDs, revisions or provenance
     in this call. Conditions and sources come from earlier accepted evidence.
@@ -261,7 +275,8 @@ class SubmitResultsTool(SubmitResultTool):
         items: Complete JSON array of conclusions, native or serialized once.
             Declared arrays inside each conclusion also accept one serialized array.
             Each requires item_key, rationale and limitations. Supply verdict
-            only for a hypothesis. Sources and conditions come from earlier
+            exactly when that task's verdict_required is true; omit when false.
+            Sources and conditions come from earlier
             accepted evidence; do not send a final evidence inventory.
 
     Returns:

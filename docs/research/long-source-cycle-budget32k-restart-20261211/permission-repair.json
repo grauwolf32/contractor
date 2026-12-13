@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-11T15:55:59.940839+00:00",
+  "oldCredential": "cloud-llm-qwen4-20261209",
+  "newCredential": "cloud-llm-qwen4-compactor32k-20261211",
+  "binding": {
+    "label": "cloud-llm",
+    "config": {
+      "name": "cloud-llm",
+      "version": "qwen4-compactor32k-20261211",
+      "digest": "sha256:9120e4acea99812e0eeca692776e3122f528ec8916f7f75c6d08f3607d9e521d"
+    },
+    "revision": "3",
+    "createdBy": "local-admin",
+    "createdAt": "2026-11-23T17:41:54.637122+03:00",
+    "updatedBy": "local-admin",
+    "updatedAt": "2026-12-11T18:55:59.930221+03:00"
+  },
+  "addedPolicy": {
+    "policyId": "eval_long_source_compactor_32k",
+    "version": "1",
+    "digest": "sha256:19768335a64520f984277d6dd77c6d284a8a7f33a9a3c88b553023b3c5e600f5"
+  },
+  "modelAliasesUnchanged": true,
+  "modelsUnchanged": true,
+  "schedulerUnchanged": true,
+  "maxParallelRequests": 1,
+  "serverRestarted": false,
+  "migrations": [],
+  "task": "V547-002",
+  "authority": "User2026-12-11 requests permission repair and continuation with unchanged Qwen/concurrency1.",
+  "reason": "cloudru2 Agent label overrides the Workflow credential; the previous managed credential allowed the old exact compactor policy but not eval_long_source_compactor_32k@1.",
+  "oldBinding": {
+    "label": "cloud-llm",
+    "config": {
+      "name": "cloud-llm",
+      "version": "qwen4-20261209",
+      "digest": "sha256:d7995d5076f363975f7e5cc102bd83121846e34c9ac15aeef44a65a7e64421e5"
+    },
+    "revision": "2",
+    "createdBy": "local-admin",
+    "createdAt": "2026-11-23T17:41:54.637122+03:00",
+    "updatedBy": "local-admin",
+    "updatedAt": "2026-12-09T01:02:50.869131+03:00"
+  },
+  "effectiveChanges": {
+    "addedModelPolicies": [
+      {
+        "policyId": "eval_long_source_compactor_32k",
+        "version": "1",
+        "digest": "sha256:19768335a64520f984277d6dd77c6d284a8a7f33a9a3c88b553023b3c5e600f5"
+      }
+    ],
+    "modelAliases": 0,
+    "parallelLimit": 0,
+    "gateway": 0,
+    "sampling": 0
+  },
+  "managementForward": "Restored the previously used localhost-only management forward; reconciled the failed create with the same idempotency key.",
+  "currentRunId": "run_fcf42d8246af842dca993947bdb1000b",
+  "currentRunContinuedWithoutReplacement": true,
+  "preparationDefectTask": "V547-004"
+}

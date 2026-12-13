@@ -158,7 +158,7 @@ func Decode(data, context []byte) ([]byte, error) {
 			return nil, errInvalid
 		}
 		program := trusted["program"].(map[string]any)
-		if !validProposalMaterialCount(value, trusted) || !validProposals(value, program, trusted["materials"].(map[string]any)) {
+		if !validProposalBudget(value, trusted) || !validProposalMaterialCount(value, trusted) || !validProposals(value, program, trusted["materials"].(map[string]any)) {
 			return nil, errInvalid
 		}
 	case "contractor.audit.context.v1":
@@ -422,6 +422,13 @@ func validProgram(v map[string]any) bool {
 }
 
 func validProposalContext(value map[string]any) bool {
+	remaining := value["remaining_budget"].(map[string]any)
+	limits := value["program"].(map[string]any)["limits"].(map[string]any)
+	for field, limit := range map[string]string{"tasks": "max_tasks", "hypotheses": "max_hypotheses", "hypothesis_revisions": "max_hypothesis_revisions", "hypothesis_bytes": "max_hypothesis_bytes", "submitted_runs": "max_submitted_runs"} {
+		if remaining[field].(float64) > limits[limit].(float64) {
+			return false
+		}
+	}
 	materials := value["materials"].(map[string]any)
 	originals := value["input_sources"].(map[string]any)
 	if len(materials) != len(originals) {
@@ -440,14 +447,42 @@ func validProposalContext(value map[string]any) bool {
 		}
 	}
 	tasks := map[string]bool{}
+	origins := map[string]ObservationOrigin{}
+	revisions := map[int]ObservationOrigin{}
 	if observations, ok := value["observations"].([]any); ok {
 		for _, raw := range observations {
 			item := raw.(map[string]any)
+			bindings := value["program"].(map[string]any)["workflows"].(map[string]any)
+			binding, found := bindings[item["workflow"].(string)].(map[string]any)
+			if !found {
+				return false
+			}
+			if _, hypothesis := item["hypothesis"]; hypothesis {
+				if _, result := binding["outputs"].(map[string]any)["result"]; !result {
+					return false
+				}
+			}
 			key, task := item["key"].(string), item["task_id"].(string)
 			if tasks[task] {
 				return false
 			}
 			tasks[task] = true
+			if candidates, ok := item["direct_inputs"].(map[string]any); ok {
+				if _, checking := binding["outputs"].(map[string]any)["result"]; !checking || materials[key] == nil {
+					return false
+				}
+				for handle, candidate := range candidates {
+					fields := candidate.(map[string]any)
+					origin := ObservationOrigin{Binding: int(fields["binding"].(float64)), Revision: int(fields["revision"].(float64)), CreatedUS: int64(fields["created_us"].(float64))}
+					if prior, found := origins[handle]; found && prior != origin {
+						return false
+					}
+					if prior, found := revisions[origin.Revision]; found && prior != origin {
+						return false
+					}
+					origins[handle], revisions[origin.Revision] = origin, origin
+				}
+			}
 			if _, found := value["materials"].(map[string]any)[key]; !found {
 				if _, gap := item["gap"]; !gap {
 					return false
@@ -461,6 +496,12 @@ func validProposalContext(value map[string]any) bool {
 	}
 	_, err = Decode(data, nil)
 	return err == nil
+}
+
+func validProposalBudget(value, context map[string]any) bool {
+	remaining := context["remaining_budget"].(map[string]any)
+	return len(value["work"].([]any)) <= int(remaining["tasks"].(float64)) &&
+		len(value["hypotheses"].(map[string]any)) <= int(min(remaining["hypotheses"].(float64), remaining["hypothesis_revisions"].(float64)))
 }
 
 func validInputSelections(task, binding, inputs, materials map[string]any) bool {
@@ -577,6 +618,7 @@ func validProposals(v, program, materials map[string]any) bool {
 		}
 	}
 	seen := map[string]bool{}
+	contents := map[string]bool{}
 	for _, raw := range work {
 		task := raw.(map[string]any)
 		key := task["key"].(string)
@@ -598,6 +640,21 @@ func validProposals(v, program, materials map[string]any) bool {
 				return false
 			}
 		}
+		var assertion any = task["hypothesis"]
+		if alias, ok := assertion.(string); ok {
+			if seed, local := seeds[alias]; local {
+				assertion = []any{"local", seed}
+			}
+		}
+		inputs, ok := task["inputs"]
+		if !ok {
+			inputs = map[string]any{}
+		}
+		content, err := strictjson.Canonical([]any{task["workflow"], task["objective"], inputs, assertion})
+		if err != nil || contents[string(content)] {
+			return false
+		}
+		contents[string(content)] = true
 	}
 	return true
 }

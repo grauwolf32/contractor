@@ -148,6 +148,8 @@ interface ListPaneProps {
    * and shrink with it, so a select with long options needs no width cap.
    */
   actions?: ReactNode;
+  /** View links on their own row below the title and its actions. */
+  navigation?: ReactNode;
   /** Replaces the title block, e.g. a DetailHeader with a breadcrumb. */
   header?: ReactNode;
   /** Under the title, e.g. FilterChips or a filter field. */
@@ -167,6 +169,7 @@ export function ListPane({
   titleRef,
   subtitle,
   actions,
+  navigation,
   header,
   toolbar,
   footer,
@@ -197,6 +200,9 @@ export function ListPane({
           </div>
           {actions === undefined ? null : (
             <div className="ui-list-pane-actions">{actions}</div>
+          )}
+          {navigation !== undefined && (
+            <div className="ui-list-pane-navigation">{navigation}</div>
           )}
         </header>
       ) : null}

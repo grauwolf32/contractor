@@ -168,7 +168,7 @@ class WorkflowRunCancellation(BaseModel):
 
 | Field | Shape | Meaning | Owner |
 | --- | --- | --- | --- |
-| `workflow` | Workflow selector, for example `likec4-from-workspace@1` | Selects the exact Workflow document | [Configuration catalog](../configuration/catalog.md) |
+| `workflow` | Workflow selector, for example `likec4-from-workspace@6` | Selects the exact Workflow document | [Configuration catalog](../configuration/catalog.md) |
 | `parameters` | string-to-string map | Workflow parameters | this document |
 | `artifacts` | Workflow input slot to `ArtifactRef` | Input bindings in the source scope of the endpoint | [Artifact store](../artifacts/artifact-store.md) (ART-R74) |
 | `runtimeLabels` | optional sorted unique array of names | Runtime-label selection | this document for the field; [RuntimeConfig](../configuration/runtime-config.md) for resolution |
@@ -496,7 +496,10 @@ are not replayed (FAIL-RUN-3). The recovery gate itself is specified in
 
 **RUN-R32.** Public `RunStatus.recovery` contains a safe cause and
 timing and whether a manual retry is required. It is a live process snapshot for
-the exact active Stage, and is reset on Server restart (SCH-R169).
+the exact active Stage, and is reset on Server restart (SCH-R169). Pending
+admission considers all required routes. Once the invocation is active, status
+and manual retry consider only its blocked routes with current waits. Among
+these, an expired automatic window takes priority over an automatic retry.
 
 **RUN-R33.** `POST /v1/runs/{runId}/retry-gateway` is
 owner-scoped and preserves the current invocation. Local recovery settings are
@@ -755,7 +758,11 @@ managed eval membership are specified in
 **RUN-R76.** The UI's label key/value editor and exact filters never
 share controls with RuntimeConfig selection. Conventional `eval.*` shortcuts
 are presentation over the generic label query and do not create an eval-only
-Server execution path.
+Server execution path. On the owner Run inventory, omitting `scope` preserves
+all Runs. Explicit `scope=eval` selects Runs with the exact `purpose=eval`
+label, Runs in evaluation workspaces and Runs in registered execution
+Projects. Explicit `scope=project` selects the remaining Runs. Scope applies
+before pagination and binds the cursor. Queue and admission are unchanged.
 
 **RUN-R77.** Planner and Worker traces may carry metadata labels
 as bounded attributes. The UI therefore treats label values as
@@ -1114,14 +1121,14 @@ artifacts:
 A create-Run body selecting Runtime labels:
 
 ```json
-{"workflow":"likec4-from-workspace@1","runtimeLabels":["caido","debug"],"labels":{"purpose":"eval"},"parameters":{},"artifacts":{}}
+{"workflow":"likec4-from-workspace@6","runtimeLabels":["caido","debug"],"labels":{"purpose":"eval"},"parameters":{},"artifacts":{}}
 ```
 
 A create-Run body with both label domains:
 
 ```json
 {
-  "workflow": "openapi-from-workspace@1",
+  "workflow": "openapi-from-workspace@7",
   "runtimeLabels": ["debug"],
   "labels": {
     "purpose": "eval",

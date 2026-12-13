@@ -503,6 +503,21 @@ explicit package pin; custom rulepacks retain their exact Artifact source.
 Native filtering reads private inert copies containing only original ID/info
 and a normal HTTP placeholder. Original variables and DSL never reach native
 selection: variable unmarshalling may evaluate helpers even without a target.
+A bounded non-constructing YAML event scan projects root `id`/`info` and
+recognizes the HTTP section, stopping before request bodies when those fields
+are known. Nested helper keys are not template identities. YAML helper resources
+without a root template identity remain copied and hashed in the full package
+but do not enter inert metadata. The projection uses the common rule-file byte,
+depth and syntax-work budgets and the existing preparation deadline; original
+request bodies do not consume the metadata construction budget. Projected ID/info
+still pass the common strict YAML reader. Every selected execution/custom rulepack
+passes the existing whole-rule parser, including its unchanged 1 MiB limit,
+alias/duplicate rejection and supported-feature admission. An oversized or
+unsupported unselected body does not make an otherwise valid installed package
+unselectable and cannot become executable through this projection.
+The shared native listing reader recognizes the supported engine's optional
+catalog-version banner before its paths; all returned paths still resolve only
+inside the verified snapshot. Duplicate, misplaced or unknown listing lines fail.
 The adapter maps selected paths back into the verified original package and
 keeps its ordinary source manifest/digests. Controlled invocations publish
 create-only manifests under distinct ordinary binding names, so explicit

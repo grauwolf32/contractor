@@ -2,11 +2,10 @@
  * The Inbox reads: the cross-project lists (src/api/cross-project.ts) with
  * the Inbox check states, so they match the rail badge and share its reads;
  * the owner's Runs (failed, succeeded and active, first page each); the
- * workspace counters of listed checks; the reports of checks that finished
- * in the last 7 days; the work items waiting for a decision; and queue
- * admission.
+ * workspace counters of listed checks; a window of report statuses for
+ * checks that finished in the last 7 days; and queue admission.
  *
- * Per-check reads (workspace counters, reports, work items) are pinned to the
+ * Per-check reads (workspace counters and reports) are pinned to the
  * check's revision like the cross-project reads: the polled check pages
  * decide when they change. Run lists and queue admission are polled on the
  * same 20 s interval. Failures never throw: they are counted for the page's
@@ -17,7 +16,6 @@ import {
   useQuery,
   useQueryClient,
   type Query,
-  type QueryClient,
   type QueryKey,
   type UseQueryResult,
 } from "@tanstack/react-query";
@@ -27,6 +25,8 @@ import { getAuditWorkspace, type AuditWorkspace } from "../../api/audits";
 import { usePublicAPI } from "../../api/context";
 import {
   CROSS_PROJECT_LIMITS,
+  REPORT_WINDOW_SIZE,
+  cachedRevisions,
   useAllChecks,
   useAllPossibleIssues,
   useInboxSummary,
@@ -34,7 +34,6 @@ import {
   type AllChecks,
   type AllPossibleIssues,
   type CrossProjectCheck,
-  type CrossProjectReport,
   type InboxSummary,
 } from "../../api/cross-project";
 import {
@@ -96,27 +95,6 @@ export function pinned<T>() {
   };
 }
 
-/**
- * The newest cached data under a per-check key prefix (the key without its
- * revision), so a check's previous counts stay shown while its new revision
- * loads.
- */
-export function newestCached<T>(
-  queryClient: QueryClient,
-  prefix: QueryKey,
-): T | undefined {
-  let newest: { revision: number; data: T } | undefined;
-  for (const [key, data] of queryClient.getQueriesData<T>({
-    queryKey: prefix,
-  })) {
-    const revision = key.at(-1);
-    if (data === undefined || typeof revision !== "number") continue;
-    if (newest === undefined || revision > newest.revision)
-      newest = { revision, data };
-  }
-  return newest?.data;
-}
-
 function uniqueBy<T>(items: readonly T[], key: (item: T) => string): T[] {
   const seen = new Set<string>();
   return items.filter((item) => {
@@ -146,28 +124,26 @@ interface PerCheck<T> {
 
 function usePerCheckReads<T>(
   checks: readonly CrossProjectCheck[],
+  scope: QueryKey,
   keyOf: (auditId: string, revision: number) => QueryKey,
   load: (auditId: string, signal: AbortSignal) => Promise<T>,
 ): PerCheck<T> {
   const queryClient = useQueryClient();
-  const queries = useMemo(
-    () =>
-      checks.map((check) => {
-        const { auditId, revision } = check.audit;
-        const key = keyOf(auditId, revision);
-        const placeholder = newestCached<T>(queryClient, key.slice(0, -1));
-        return {
-          queryKey: key,
-          queryFn: ({ signal }: { signal: AbortSignal }) =>
-            load(auditId, signal),
-          ...pinned<T>(),
-          ...(placeholder === undefined
-            ? {}
-            : { placeholderData: placeholder }),
-        };
-      }),
-    [checks, keyOf, load, queryClient],
-  );
+  const queries = useMemo(() => {
+    if (!checks.length) return [];
+    const previous = cachedRevisions(queryClient, scope);
+    return checks.map((check) => {
+      const { auditId, revision } = check.audit;
+      const key = keyOf(auditId, revision);
+      const placeholder = previous<T>(key.slice(0, -1));
+      return {
+        queryKey: key,
+        queryFn: ({ signal }: { signal: AbortSignal }) => load(auditId, signal),
+        ...pinned<T>(),
+        ...(placeholder === undefined ? {} : { placeholderData: placeholder }),
+      };
+    });
+  }, [checks, scope, keyOf, load, queryClient]);
   const combine = useCallback(
     (results: UseQueryResult<T>[]): PerCheck<T> => {
       const byCheck = new Map<string, T>();
@@ -207,38 +183,25 @@ export interface RunList {
   recent: Shown<RunSummary>;
 }
 
-/** Ready reports of the checks that finished in the last 7 days. */
-interface ReadyReports {
-  /** Newest check first. */
-  reports: CrossProjectReport[];
-  /** Some of those reports have not been read yet. */
-  pending: boolean;
-  /** Reports that could not be read. */
-  failed: number;
-}
-
 export interface InboxData {
   now: number;
   model: InboxModel;
   summary: InboxSummary;
   issues: AllPossibleIssues;
   checks: AllChecks;
-  reports: ReadyReports;
+  /** A read window ended before the complete list. */
+  limited: Record<InboxSectionId, boolean>;
+  moreReportCandidates: boolean;
   failedRuns: RunList;
   succeededRuns: RunList;
   activeRuns: UseQueryResult<RunPage>;
-  /** Active Runs on the first page, "50+" when it is full; undefined while loading. */
-  activeRunCount: string | undefined;
   /** Project names by ID, for Runs that belong to a project. */
   projectNames: Map<string, string>;
   runStatuses: RunStatuses;
   /** Declared outputs by "name@version"; absent while loading. */
   workflowOutputs: Map<string, WorkflowOutputs>;
   workspaces: PerCheck<AuditWorkspace>;
-  /**
-   * Work items that wait for a decision, by check ID, for checks with
-   * canonical Project Finding annotations.
-   */
+  /** Owner queue admission. */
   queue: UseQueryResult<OwnerQueueControl>;
   /** A section's reads have not settled yet. */
   pending: Record<InboxSectionId, boolean>;
@@ -281,11 +244,13 @@ export function useInboxData(): InboxData {
     [checks.checks],
   );
   const loadWorkspace = useCallback(
-    (auditId: string) => getAuditWorkspace(api, auditId),
+    (auditId: string, signal: AbortSignal) =>
+      getAuditWorkspace(api, auditId, signal),
     [api],
   );
   const workspaces = usePerCheckReads(
     counted,
+    queryKeys.inbox.all,
     queryKeys.inbox.workspace,
     loadWorkspace,
   );
@@ -297,30 +262,22 @@ export function useInboxData(): InboxData {
     () => checks.checks.filter((check) => finishedRecently(check, now)),
     [checks.checks, now],
   );
+  const reportWindow = useMemo(
+    () => finished.slice(0, REPORT_WINDOW_SIZE),
+    [finished],
+  );
+  const moreReportCandidates = finished.length > reportWindow.length;
   const loadReport = useCallback(
     (auditId: string, signal: AbortSignal) =>
       loadReportAvailability(api, auditId, signal),
     [api],
   );
   const reportReads = usePerCheckReads(
-    finished,
+    reportWindow,
+    queryKeys.crossProject.all,
     reportAvailabilityKey,
     loadReport,
   );
-  const readyReports = useMemo(
-    () =>
-      finished.flatMap((check): CrossProjectReport[] => {
-        const report = reportReads.byCheck.get(check.audit.auditId);
-        // Only ready reports provide retained report content.
-        return report === undefined ||
-          report === null ||
-          report.status !== "ready"
-          ? []
-          : [{ project: check.project, audit: check.audit, report }];
-      }),
-    [finished, reportReads.byCheck],
-  );
-
   const failed = useQuery({
     queryKey: queryKeys.runs.list("failed", undefined),
     queryFn: () => listRuns(api, { state: "failed" }),
@@ -450,7 +407,7 @@ export function useInboxData(): InboxData {
         now,
         issues: issues.issues,
         checks: checks.checks,
-        reports: readyReports,
+        availability: reportReads.byCheck,
         workspaces: workspaces.byCheck,
         failedRuns: failedRecent,
         succeededRuns: succeededRecent,
@@ -462,7 +419,7 @@ export function useInboxData(): InboxData {
       failedRecent,
       issues.issues,
       now,
-      readyReports,
+      reportReads.byCheck,
       runStatuses.byRun,
       succeededRecent,
       waiting,
@@ -489,6 +446,7 @@ export function useInboxData(): InboxData {
       indexFailed ||
       failed.isError ||
       active.isError ||
+      waiting.some((run) => runStatuses.failed.has(run.runId)) ||
       workspaces.failed > 0,
     ready:
       checks.partial ||
@@ -496,6 +454,20 @@ export function useInboxData(): InboxData {
       reportReads.failed > 0 ||
       succeeded.isError,
     running: checks.partial || indexFailed || active.isError,
+  };
+  // Runs sort by creation time. No finish time on page one can rule out a
+  // recent completion later in the list.
+  const limited = {
+    decide: issues.truncated,
+    unblock:
+      checks.truncated ||
+      !!active.data?.page.hasMore ||
+      !!failed.data?.page.hasMore,
+    ready:
+      checks.truncated ||
+      moreReportCandidates ||
+      !!succeeded.data?.page.hasMore,
+    running: checks.truncated,
   };
   const incomplete =
     summary.partial ||
@@ -532,18 +504,11 @@ export function useInboxData(): InboxData {
     summary,
     issues,
     checks,
-    reports: {
-      reports: readyReports,
-      pending: reportReads.pending,
-      failed: reportReads.failed,
-    },
+    moreReportCandidates,
+    limited,
     failedRuns: { query: failed, recent: failedRecent },
     succeededRuns: { query: succeeded, recent: succeededRecent },
     activeRuns: active,
-    activeRunCount:
-      active.data === undefined
-        ? undefined
-        : `${active.data.items.length}${active.data.page.hasMore ? "+" : ""}`,
     projectNames,
     runStatuses,
     workflowOutputs,

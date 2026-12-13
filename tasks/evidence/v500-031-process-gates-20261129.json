@@ -44,7 +44,7 @@
       "skippedCases": [],
       "seconds": 1236.08,
       "reportSHA256": "sha256:16edbbf5f9b4117e0e512342ca333fd919537ae00d7e3d47d87c458ed983120a",
-      "logPath": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/shard-a-frozen.log",
+      "logPath": "./.local/eval-followups-demo-20261129/shard-a-frozen.log",
       "logSHA256": "sha256:b356d17ebf21c6bb6fbed7c296510bd8177396ff30648e2eceac54a68b97915a",
       "owningPostValidators": "All make recipe validators passed; completion exit checked separately"
     },
@@ -72,7 +72,7 @@
       "skippedCases": [],
       "seconds": 1061.832,
       "reportSHA256": "sha256:42f62a5950a9cea5b545c1750027bf8fe3a267e7735baf2977418c61e717b1da",
-      "logPath": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/shard-b-frozen.log",
+      "logPath": "./.local/eval-followups-demo-20261129/shard-b-frozen.log",
       "logSHA256": "sha256:ded7c886dfc7023132626f652429ba9b11d09b54f25ae413df1a69d996606936",
       "owningPostValidators": "All make recipe validators passed; completion exit checked separately"
     },
@@ -118,7 +118,7 @@
       "skippedCases": [],
       "seconds": 2702.66,
       "reportSHA256": "sha256:1e8dd7c36f69eda663a0dcd63e77507015799b8fdc945becfec781e8f4ad7941",
-      "logPath": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/shard-c.log",
+      "logPath": "./.local/eval-followups-demo-20261129/shard-c.log",
       "logSHA256": "sha256:8887e6dea0e221c9e31d4af4809bdddf6d1e1dbff17bb9e976cb32f244e4882f",
       "owningPostValidators": "All make recipe validators passed; completion exit checked separately"
     }

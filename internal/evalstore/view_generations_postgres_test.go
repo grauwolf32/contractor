@@ -68,7 +68,7 @@ func TestSharedPostgresEvalViewPublicationSkipsUnchangedAndPrunesSuperseded(t *t
 		var v *View
 		mustTx(t, pool, func(st *Store) error {
 			var err error
-			v, err = st.PublishView(ctx, scope, e.ID, claim, comparison, true)
+			v, err = publishTestView(ctx, st, scope, e.ID, claim, comparison, true)
 			return err
 		})
 		if v == nil || v.Freshness != "current" {

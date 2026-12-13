@@ -1,0 +1,72 @@
+schema_version: "1.0"
+id: V570-011
+title: Separate completed research from current Eval catalog checks
+milestone: release-gate-test-dedup-2026-10
+epic: quality
+kind: chore
+introduced_by: V568-010
+priority: P1
+status: completed
+implementation_commit: e9e4a03a44d6e676c9aa29edcc477f5433c731c6
+depends_on: []
+languages: [go, python, markdown, yaml]
+goal: Keep current catalog regressions actionable and verify completed research offline after Git history consolidation.
+context:
+  authority: >-
+    User 2026-12-13 approved retiring the validation pilot and finished Workflow comparison
+    from routine verification, keeping long-cycle regressions and checking original Fact
+    and discovery dependencies against archived data. Merge into local main after checks.
+  review: tasks/evidence/v570-001-release-review.md
+  finding: >-
+    At eecc96f51 seven Go tests fail across five Eval packages. V568-010 changed workspace
+    requirements and dependency digests. V568-013 retired initialization and updated further
+    pins. V563-108 already retains the retired manifests but cannot restore prior contents
+    of still-shipped files. The old validation pilot and V544-009 are completed studies.
+  decision: >-
+    Retain the completed inputs and compare their exact file sets and bytes separately.
+    Current catalog validation stays mandatory. Use distinct private test identities for
+    the current workspace regression. Archive changed originals independently of current
+    checks and never derive expected bytes from the checkout under test. Revisit only
+    for a separately versioned study or an explicit catalog migration.
+scope:
+  in:
+    - Test fixtures, focused replay checks, opt-in archive verification and their documentation.
+  out:
+    - Production behavior, published identities, catalog lock edits, original result data, running experiments or closing other tasks.
+acceptance_criteria:
+  - id: A1
+    text: The completed overlays stay outside current catalog resolution. Offline verification detects an edited, missing or extra archived file without Git history.
+  - id: A2
+    text: All three long-cycle comparisons resolve current private test versions with explicit workspaces and unchanged original research bytes. An omitted workspace is rejected.
+  - id: A3
+    text: The original 51 Fact files, 203 prior pins and eight discovery digests are checked. Current contract tests and catalog locking remain active. No skip or exclusion hides a failing test.
+tests:
+  - command: make test-eval-history
+    covers: [A1, A2]
+  - command: go test -count=1 ./tests/e2e ./tests/eval/... ./tests/internal/...
+    covers: [A1, A2, A3]
+  - command: make test-context-compaction-eval-fixtures test-config test-release-config-fixtures
+    covers: [A1, A2, A3]
+  - command: python3 scripts/check_release_verify_graph.py
+    covers: [A1, A2, A3]
+  - command: runtime/.venv/bin/python scripts/check_tasks.py
+    covers: [A1, A2, A3]
+verification:
+  date: "2026-12-13"
+  result: >-
+    The original five packages reproduced seven failures at eecc96f51. The Go selection
+    passed 321 tests with a private PostgreSQL 17 database. Only the live-model test
+    skipped. The compaction gate passed 72 Python cases and both Go packages. The
+    current catalog, lock and 13 configuration fixtures passed. The release graph,
+    tracker, spec, dependency graph, Eval map and Ruff checks passed.
+  archive: >-
+    The inventory matched 38 original files, including all six moved Workflow
+    comparison files. An isolated copy rejected altered, missing and additional
+    files. A Go test overlay without the workspace failed all three comparisons.
+    Edits to either archived dependency set and to a pin transition failed their
+    respective checks. The final unmodified tests passed.
+  additional: >-
+    All 24 long-cycle Python tests passed. The eight archived adapter tests require
+    the external provider and schema registry. They passed on a private copy of
+    security-playground fefe64e8273f7c18683e2ba266ff808b5c41cfd1 with the three
+    recorded patches in order. No live study or full release verification ran.

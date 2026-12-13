@@ -16,6 +16,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/configload/configloadtest"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 type upgrade struct {
@@ -40,7 +41,7 @@ type upgradeManifest struct {
 func load(t *testing.T) (string, upgradeManifest, *config.Snapshot) {
 	t.Helper()
 	_, source, _, _ := runtime.Caller(0)
-	root := filepath.Clean(filepath.Join(filepath.Dir(source), "../../.."))
+	root := filepath.Dir(catalogtest.WithHistory(t, filepath.Join(filepath.Dir(source), "../../../configs")))
 	data, err := os.ReadFile(filepath.Join(filepath.Dir(source), "testdata/upgrades.json"))
 	if err != nil {
 		t.Fatal(err)
@@ -192,8 +193,22 @@ func TestAuditCallersSelectGuidanceWithoutChangingProgramAuthority(t *testing.T)
 
 func TestPublishedFactVersionsAndAllPreviousLockPinsStayExact(t *testing.T) {
 	root, manifest, _ := load(t)
+	_, file, _, _ := runtime.Caller(0)
+	fixtures := filepath.Join(filepath.Dir(file), "testdata")
+	if len(manifest.Originals) != 51 || len(manifest.PreviousLockEntries) != 203 {
+		t.Fatal("incomplete original Fact catalog")
+	}
 	for path, expected := range manifest.Originals {
-		data, err := os.ReadFile(filepath.Join(root, path))
+		// The three originals replaced during workspace preparation no longer
+		// exist in the current + retired union. Never shadow the live loader.
+		source := filepath.Join(root, path)
+		switch path {
+		case "configs/agent-templates/source_findings_reviewer.yaml",
+			"configs/instructions/source-findings-reviewer.md",
+			"configs/workflows/source_findings_review.yaml":
+			source = filepath.Join(fixtures, "before-workspace", strings.TrimPrefix(path, "configs/"))
+		}
+		data, err := os.ReadFile(source)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -212,7 +227,29 @@ func TestPublishedFactVersionsAndAllPreviousLockPinsStayExact(t *testing.T) {
 	if err := strictjson.Decode(data, &lock); err != nil {
 		t.Fatal(err)
 	}
+	// Verify both sides of the two reviewed migrations. Every other pin
+	// must still match the original manifest directly.
+	raw, err := os.ReadFile(filepath.Join(fixtures, "catalog-transitions.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var changes map[string]struct {
+		Before string `json:"before"`
+		After  string `json:"after"`
+	}
+	if err := strictjson.Decode(raw, &changes); err != nil || len(changes) != 24 {
+		t.Fatal("invalid reviewed catalog transitions", err)
+	}
+	for id, change := range changes {
+		if change.Before == "" || change.Before != manifest.PreviousLockEntries[id] ||
+			change.After == "" || change.After == change.Before {
+			t.Fatalf("invalid transition for %s", id)
+		}
+	}
 	for id, expected := range manifest.PreviousLockEntries {
+		if change, ok := changes[id]; ok {
+			expected = change.After
+		}
 		if lock.Entries[id] != expected {
 			t.Fatalf("published catalog pin changed: %s", id)
 		}

@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
@@ -153,5 +154,47 @@ func TestPostgresSitemapRetainsCredentialNamedMetadata(t *testing.T) {
 	}
 	if bytes.Contains(data, []byte("excluded-query-value")) {
 		t.Fatal("non-structural query value persisted")
+	}
+}
+
+func TestPostgresSitemapSourceNotesMergeIndependentWrites(t *testing.T) {
+	ctx := t.Context()
+	pool := sitemapPool(t)
+	createSitemapRun(t, ctx, pool, "producer")
+	service := NewService(pool, artifactpgtest.NewStorage())
+	access, err := service.AllocationAccess(ctx, "producer", "research", readerPolicy())
+	if err != nil {
+		t.Fatal(err)
+	}
+	write := func(key, note string) Result {
+		t.Helper()
+		row := observation("/items")
+		row.Note = note
+		result, err := service.CollectAllocation(ctx, access, key, CollectionIngress{Kind: "catalog", Observations: []Observation{row}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return result
+	}
+	first := write("first", "alpha\nbeta")
+	same := write("second", "alpha\nbeta")
+	if !first.Changed || same.Changed || same.Replayed || !same.Ref.SameExact(first.Ref) {
+		t.Fatal("independent identical observations published duplicate text")
+	}
+	combined := write("overlap", "beta\ngamma")
+	if again := write("overlap-again", "beta\ngamma"); again.Changed || !again.Ref.SameExact(combined.Ref) {
+		t.Fatal("overlapping facts were not stable")
+	}
+	write("overflow", strings.Repeat("x", MaxNoteBytes))
+	current, err := readSitemap(service, ctx, "project", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	notes := current.Document.Groups[0].Members[0].Annotations
+	if len(notes) != 1 || notes[0].Note != "alpha\nbeta\ngamma" {
+		t.Fatalf("unexpected note merge: %+v", notes)
+	}
+	if gaps := current.Document.Gaps; len(gaps) != 1 || gaps[0].Reason != "projection" || gaps[0].Count != 1 {
+		t.Fatalf("incorrect omission: %+v", gaps)
 	}
 }

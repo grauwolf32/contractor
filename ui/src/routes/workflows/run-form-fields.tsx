@@ -321,6 +321,13 @@ export function InputFields({
     }
   }
 
+  const [showOptional, setShowOptional] = useState(false);
+  const optionalCount = Object.entries(workflow.inputs).filter(
+    ([name, input]) =>
+      !input.required &&
+      !artifactSelections[name] &&
+      !unresolvedStored.has(name),
+  ).length;
   let slots: ReactNode;
   if (Object.entries(workflow.inputs).length === 0) {
     slots = (
@@ -332,6 +339,13 @@ export function InputFields({
     slots = (
       <div className="run-field-grid">
         {Object.entries(workflow.inputs)
+          .filter(
+            ([name, slot]) =>
+              showOptional ||
+              slot.required ||
+              artifactSelections[name] ||
+              unresolvedStored.has(name),
+          )
           .sort(
             ([left, leftSlot], [right, rightSlot]) =>
               (presentation === "drawer"
@@ -544,6 +558,17 @@ export function InputFields({
           ),
       )}
       {slots}
+      {optionalCount > 0 && (
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-expanded={showOptional}
+          onClick={() => setShowOptional(!showOptional)}
+        >
+          {showOptional ? "Hide" : "Show"} additional {inputNouns} (
+          {optionalCount})
+        </Button>
+      )}
       {inventories.artifactInventories.map(
         ({ projectId: scopeProjectId, query }) => {
           const nouns = scopeProjectId === undefined ? "files" : "materials";

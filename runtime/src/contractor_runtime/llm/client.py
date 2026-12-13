@@ -6,7 +6,6 @@ import asyncio
 import contextlib
 import uuid
 from asyncio import sleep
-from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from email.utils import mktime_tz, parsedate_tz
 from math import isfinite
@@ -24,12 +23,14 @@ from contractor_runtime.contracts.settings import (
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.diagnostics import bind_correlation, correlation_fields, event, phase
 from contractor_runtime.http_body import BOUNDED_ACCEPT_ENCODING, BodyTooLarge, read_limited_body
+from contractor_runtime.llm.cost import CostObserver, ProviderCost, decode_provider_response
 from contractor_runtime.llm.errors import GatewayFailure, classify_response
 from contractor_runtime.llm.recovery import (
     TERMINAL_RECOVERY_ACTIONS,
     GatewayRecoveryClient,
     RecoveryStoppedError,
 )
+from contractor_runtime.llm.request import encode_request
 from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.threads import consume_task_exception, to_thread_until_done
 
@@ -82,6 +83,12 @@ class GatewayRequestError(RuntimeError):
         super().__init__(f"LLM gateway request failed ({provider_error_type})")
 
 
+@dataclass(frozen=True, slots=True, repr=False)
+class _EncodedRequest:
+    model: str
+    content: bytes
+
+
 @dataclass(slots=True)
 class GatewayClientHandle:
     """Send non-streaming Chat Completions over one allocation's HTTP route."""
@@ -94,7 +101,7 @@ class GatewayClientHandle:
     operation_timeout_seconds: float
     max_retries: int = GATEWAY_MAX_RETRIES
     recovery: GatewayRecoveryClient | None = None
-    cost_observer: Callable[[str, Mapping[str, str], bytes], None] | None = None
+    cost_observer: CostObserver | None = None
     failure_signatures: GatewayFailureSignatures = field(
         default_factory=default_gateway_failure_signatures
     )
@@ -114,10 +121,21 @@ class GatewayClientHandle:
         """Return one response after a bounded series of physical attempts."""
 
         with bind_correlation(callId=correlation_fields().get("callId") or uuid.uuid4().hex):
+            if self.closed:
+                raise GatewayClientClosedError("LLM Gateway client is closed")
+            # Validate before acquiring a recovery probe. Rebuild only the
+            # attempt-specific HTTP metadata after a transport failure.
+            model = payload["model"] if self.recovery is not None else str(payload.get("model", ""))
+            encoded = _EncodedRequest(
+                model,
+                await to_thread_until_done(
+                    encode_request, payload, name="gateway-request-encoding"
+                ),
+            )
             if self.recovery is not None:
-                return await self._complete_with_recovery(payload)
+                return await self._complete_with_recovery(encoded)
             return await self._complete_transport(
-                payload, self.max_retries, self.request_timeout_seconds
+                encoded, self.max_retries, self.request_timeout_seconds
             )
 
     async def _complete_transport(self, payload, max_retries, request_timeout_seconds):
@@ -126,14 +144,13 @@ class GatewayClientHandle:
             url = self._completion_url
             if client is None or url is None:
                 raise GatewayClientClosedError("LLM Gateway client is closed")
-            # Build before the transport boundary: an invalid local payload is
-            # not a connection failure and must not be sent repeatedly.
             credential = self._api_key
             request = client.build_request(
                 "POST",
                 url,
-                json=payload,
+                content=payload.content,
                 headers={
+                    "content-type": "application/json",
                     "authorization": f"Bearer {credential}",
                     "accept": "application/json",
                     "x-stainless-retry-count": str(attempt),
@@ -194,15 +211,29 @@ class GatewayClientHandle:
                 )
             if response is not None:
                 try:
-                    await self._observe_cost(payload, response, body)
-                    if error is not None:
-                        pass
-                    elif response.is_success:
+                    combined = (
+                        error is None
+                        and response.is_success
+                        and self.cost_observer is not None
+                        and payload.model.startswith("openrouter/")
+                    )
+                    if not combined:
+                        await self._observe_cost(payload, response, body)
+                    if error is None and response.is_success:
                         try:
                             with phase("response_decode", attempt=attempt + 1):
-                                decoded = await to_thread_until_done(
-                                    strict_json_loads, body, name="gateway-response-json"
-                                )
+                                if combined:
+                                    decoded = await to_thread_until_done(
+                                        self._decode_priced_response,
+                                        payload.model,
+                                        self._cost_headers(response),
+                                        body,
+                                        name="gateway-response-json",
+                                    )
+                                else:
+                                    decoded = await to_thread_until_done(
+                                        strict_json_loads, body, name="gateway-response-json"
+                                    )
                                 with contextlib.suppress(Exception):
                                     event(
                                         "response_decode",
@@ -221,7 +252,7 @@ class GatewayClientHandle:
                                 "InvalidGatewayResponse", retryable=False, response_received=True
                             )
                         should_retry = False
-                    else:
+                    elif error is None:
                         with phase("response_decode", attempt=attempt + 1):
                             failure = await to_thread_until_done(
                                 _classify_error_response,
@@ -262,30 +293,45 @@ class GatewayClientHandle:
                 await sleep(_retry_delay(attempt, retry_after))
         raise RuntimeError("LLM gateway retry limit is invalid")
 
-    async def _observe_cost(self, payload, response, body) -> None:
-        if self.cost_observer is None:
-            return
-        headers = {
+    def _decode_priced_response(self, model, headers, body):
+        # The same owned thread settles the attempt even if its caller is
+        # cancelled during decoding. Invalid envelopes retain header evidence.
+        cost = ProviderCost()
+        try:
+            document, cost = decode_provider_response(body)
+            return document
+        finally:
+            with contextlib.suppress(Exception), phase("cost_observation"):
+                if self.cost_observer is not None:
+                    self.cost_observer(model, headers, cost)
+
+    @staticmethod
+    def _cost_headers(response: httpx.Response | None) -> dict[str, str]:
+        return {
             name: response.headers[name]
             for name in ("llm_provider-x-litellm-response-cost", "x-litellm-response-cost")
             if response is not None and name in response.headers
         }
+
+    async def _observe_cost(self, payload, response, body) -> None:
+        if self.cost_observer is None:
+            return
         # Accounting must never fail or retry an inference request.
         with contextlib.suppress(Exception), phase("cost_observation"):
             await to_thread_until_done(
                 self.cost_observer,
-                str(payload.get("model", "")),
-                headers,
+                payload.model,
+                self._cost_headers(response),
                 body,
                 name="gateway-cost-observation",
             )
 
-    async def _complete_with_recovery(self, payload: dict[str, Any]) -> Any:
+    async def _complete_with_recovery(self, payload: _EncodedRequest) -> Any:
         """Keep one logical model call alive; previously executed tools never replay."""
         recovery = self.recovery
         if recovery is None:
             raise RuntimeError("model recovery requires an authority client")
-        model = payload["model"]
+        model = payload.model
         request_id = uuid.uuid4().hex
         attempt = 0
         try:
