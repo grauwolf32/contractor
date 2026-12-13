@@ -925,6 +925,7 @@ class _CodeAnalysisSession:
                 break
             if item.size > MAX_SOURCE_FILE_BYTES:
                 coverage.oversized_files += 1
+                coverage.reasons.add("byte_limit")
                 continue
             if coverage.analyzed_bytes + item.size > MAX_SOURCE_BYTES:
                 coverage.reasons.add("byte_limit")

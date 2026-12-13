@@ -940,7 +940,7 @@ def test_coverage_reports_binary_unsupported_oversized_and_parse_errors(
         assert coverage["oversizedFiles"] == 1
         assert coverage["parseErrors"] == 1
         assert coverage["incomplete"]
-        assert coverage["reasons"] == ["parse_errors"]
+        assert coverage["reasons"] == ["byte_limit", "parse_errors"]
 
     asyncio.run(scenario())
 
@@ -1450,3 +1450,23 @@ def test_each_binding_counts_towards_the_symbol_budget() -> None:
     parsed = parse_symbols(load_parser(language), b"const [a,b,c] = items;", "a.ts", language, 2)
     assert [r.name for r in parsed.symbols] == ["a", "b"]
     assert parsed.symbol_limit_reached
+
+
+def test_oversized_source_alone_marks_both_tools_incomplete(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        text = "export function render() {}\n//" + "x" * code_analysis.MAX_SOURCE_FILE_BYTES
+        tools, _ = await _tools(MutableReader({"generated.ts": text}), tmp_path)
+        try:
+            for result in (await tools["search_def"]("render"), await tools["list_symbols"]()):
+                assert result["items"] == []
+                coverage = result["coverage"]
+                assert coverage["analyzedFiles"] == 0
+                assert coverage["oversizedFiles"] == 1
+                assert coverage["incomplete"]
+                assert coverage["reasons"] == ["byte_limit"]
+            filtered = await tools["list_symbols"](language="python")
+            assert not filtered["coverage"]["incomplete"]
+        finally:
+            await tools["list_symbols"].close()
+
+    asyncio.run(scenario())

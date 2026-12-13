@@ -980,7 +980,7 @@ def _admit_snapshot(
         else:
             supported.append(item)
 
-    reasons: set[str] = set()
+    reasons: set[str] = {"byte_limit"} if oversized else set()
     if len(supported) > MAX_GRAPH_FILES:
         reasons.add("file_limit")
         supported = supported[:MAX_GRAPH_FILES]

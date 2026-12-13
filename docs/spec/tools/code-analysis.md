@@ -409,7 +409,10 @@ one. Unknown non-source files are ignored rather than counted.
 
 **CAN-R37.** `incomplete` is true when a file, byte, symbol or
 deadline ceiling or a parser error can make the answer omit otherwise
-supported source. Its sorted unique `reasons` are drawn from `file_limit`,
+supported source. In both shallow and graph results, skipping an otherwise
+eligible file above the per-file byte limit contributes to `oversizedFiles`
+and adds `byte_limit` even when the aggregate budget is not exhausted.
+Its sorted unique `reasons` are drawn from `file_limit`,
 `byte_limit`, `symbol_limit`, `symbol_name_limit`, `deadline` and
 `parse_errors`.
 
