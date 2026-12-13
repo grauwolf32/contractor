@@ -236,11 +236,20 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         version: str,
         description: str,
         target_name: str,
+        replace_existing: bool,
     ) -> dict[str, Any]:
         _require_nonempty("title", title)
         _require_nonempty("version", version)
-        expected_revision = self._client.versions.base(self._namespace, target_name)
         validate_target_name(target_name)
+        if type(replace_existing) is not bool:
+            raise ToolInputError("replace_existing must be a boolean")
+        expected_revision = self._client.versions.base(self._namespace, target_name)
+        if expected_revision is not None and not replace_existing:
+            raise ToolInputError(
+                "OpenAPI document already exists. Use load_openapi to resume or "
+                "set_openapi_info to edit metadata. Only use replace_existing=true "
+                "to discard the document and start over."
+            )
         document = copy.deepcopy(BASE_DOCUMENT)
         document["info"] = {"title": title, "description": description, "version": version}
         async with self._lock:
@@ -679,13 +688,14 @@ class InitializeOpenAPITool(_BaseOpenAPITool):
     name = "initialize_openapi"
     description = """Create a minimal OpenAPI 3.0.3 YAML document in the Worker's namespace.
 
-    Initializes the current document session for subsequent OpenAPI operations.
+    Creates a new document. Use load_openapi to resume or set_openapi_info to update metadata.
 
     Args:
         title: Non-empty API title.
         version: Non-empty API version; defaults to "1.0.0".
         description: API description; defaults to an empty string.
         target_name: Destination artifact binding; defaults to "openapi".
+        replace_existing: Set true only to discard all contents of a selected document.
 
     Returns:
         Exact saved artifact reference, mediaType, targetName and changed/copied flags.
@@ -697,10 +707,12 @@ class InitializeOpenAPITool(_BaseOpenAPITool):
         version: str = "1.0.0",
         description: str = "",
         target_name: str = DEFAULT_TARGET_NAME,
+        replace_existing: bool = False,
     ) -> dict[str, Any]:
         arguments = {
             "content": {"title": title, "version": version, "description": description},
             "target_name": target_name,
+            "replace_existing": replace_existing,
         }
         return await self._call(
             arguments,
@@ -709,6 +721,7 @@ class InitializeOpenAPITool(_BaseOpenAPITool):
                 version=version,
                 description=description,
                 target_name=target_name,
+                replace_existing=replace_existing,
             ),
             _artifact_metric,
         )

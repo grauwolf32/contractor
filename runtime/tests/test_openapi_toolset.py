@@ -1203,7 +1203,7 @@ def test_validation_checks_seed_provenance_and_never_treats_missing_vacuum_as_cl
         assert not invalid["valid"]
         assert "does not exist" in invalid["structuralErrors"][0]
 
-        await tools["initialize_openapi"]("Replacement")
+        await tools["initialize_openapi"]("Replacement", replace_existing=True)
         monkeypatch.setattr(
             openapi_module,
             "_run_vacuum",
@@ -2581,10 +2581,12 @@ def test_openapi_reads_bound_complete_encoded_results(tmp_path: Path, monkeypatc
             ("read_openapi_document", "\\" * 140000),
             ("get_openapi_info", "x" * (limit - 94)),
         ):
-            await tools["initialize_openapi"]("Example", description=description)
+            await tools["initialize_openapi"](
+                "Example", description=description, replace_existing=True
+            )
             with pytest.raises(ToolInputError, match="model output limit"):
                 await tools[method]()
-        await tools["initialize_openapi"]("Example")
+        await tools["initialize_openapi"]("Example", replace_existing=True)
         for method in (
             "get_openapi_info",
             "read_openapi_document",
@@ -2833,5 +2835,39 @@ def test_worker_rejects_nontext_openapi_info_before_saving(tmp_path: Path) -> No
             assert saved["info"]["description"] == "Catalog"
         finally:
             await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
+
+    asyncio.run(scenario())
+
+
+def test_initialize_openapi_preserves_work_without_explicit_replacement(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="api",
+            project_workspace=StaticWorkspaceReader({"books.py": "pass"}),
+        )
+        initialize = tools["initialize_openapi"]
+        await initialize("Books")
+        await tools["upsert_openapi_path"]("/books", valid_path_item(), ["books.py"])
+        saved = client.bindings[("api", "openapi")]
+        writes = client.write_count
+        with pytest.raises(ToolInputError, match="already"):
+            await initialize("Books")
+        with pytest.raises(ToolInputError, match="replace_existing"):
+            await initialize("Books", replace_existing="true")
+        assert client.write_count == writes
+        assert client.bindings[("api", "openapi")] == saved
+        assert (await tools["list_openapi_paths"]())["paths"] == ["/books"]
+        await initialize("Other", target_name="other")
+        with pytest.raises(ToolInputError, match="already"):
+            await initialize("Books")
+        assert (await tools["get_openapi_info"]())["info"]["title"] == "Other"
+        await initialize("Replacement", replace_existing=True)
+        assert not (await tools["list_openapi_paths"]())["paths"]
+        assert client.bindings[("api", "openapi")].revision != saved.revision
+        await initialize.close()
 
     asyncio.run(scenario())

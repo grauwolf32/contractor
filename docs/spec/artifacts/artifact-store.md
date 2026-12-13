@@ -1767,6 +1767,11 @@ Successful results retain the actual revision. Raw removed arguments are
 rejected by the model-tool boundary, including null values. Server/private API
 preconditions remain explicit and strict (ART-R58).
 
+Repeated OpenAPI initialization must preserve the selected document and its
+revision unless the caller explicitly requests discard with
+`replace_existing=true`. Discard requires the same selected base and CAS as any
+other replacement. Initialization of an unselected target remains create-only.
+
 Downloading or caching bytes does not select a base. The tool selects after
 validating the requested window, image, archive or document. A failed or
 cancelled read leaves the previous base intact. A first in-place conversion
