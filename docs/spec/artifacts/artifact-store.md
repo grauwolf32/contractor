@@ -46,7 +46,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | Term | Meaning here |
 | --- | --- |
 | ArtifactStore | The one physical artifact store of Contractor. |
-| Scope | The structural context of a store operation: `UserScope`, `ProjectScope` or `RunScope`. |
+| Scope | The structural context of a store operation: `UserScope`, `ProjectScope`, `AuditScope` or `RunScope`. |
 | RunArtifactSpace | The RunScope of one WorkflowRun, seen as the shared data plane of its Stages. |
 | ArtifactRef | The public artifact address `(namespace, name, revision?)`. |
 | Binding | The logical, mutable `(scope, namespace, name)` entry that points at one current immutable version. |
@@ -54,7 +54,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | Namespace | The first component of artifact addressing and the fixed scope of domain tools. |
 | Stage Agent Namespace | The Namespace resolved for one Stage Agent from its Stage binding. |
 | Fork | A new independent binding with a lineage edge to an exact source version. |
-| Publication | A controlled fork of an exact Run output version into UserScope (explicit, on request) or ProjectScope (on Project Run success). |
+| Publication | A controlled fork of an exact version into UserScope or ProjectScope. Automatic output publication is create-only. Explicit document adoption checks the reviewed Project revision (ART-R99). |
 | Write fence | The Server-side rejection of an allocation's Artifact writes once its StageExecution enters `finalizing` or `aborting`. |
 | Allocation grant | The Server-side record that authorizes one Runtime Agent process to use the private Artifact API for one allocation. |
 | Frozen binding | A binding that can no longer advance: for example a Run `outputs` binding once the Run is terminal (manual continuation of an eligible failed Run unfreezes it without changing its revision, ART-R97), or an Audit-managed `audit-*` Project binding, which is created frozen ([Review and reports](../audits/review-and-reports.md)). |
@@ -67,7 +67,7 @@ Terms are defined once in the [glossary](../glossary.md).
 | --- | --- |
 | `UserScope(user_id)` | The user's durable artifact library. |
 | `ProjectScope(project_id)` | The owner's long-lived reusable workspace for one [Project](projects.md). |
-| `AuditScope(audit_id)` | Selected immutable ordinary Run outputs retained for the owning Audit and explicit material handoff/publication. |
+| `AuditScope(audit_id)` | Frozen selected inputs, accepted Run outputs and retained evidence for the owning Audit (ART-R136–138). |
 | `RunScope(run_id)` | The `RunArtifactSpace` of one Workflow Run: durable Stage outputs and the data plane for concurrent Worker collaboration. |
 
 `RunArtifactSpace` is a scoped view of `ArtifactStore`, not another storage
@@ -92,7 +92,7 @@ A Namespace is:
 
 - part of artifact addressing;
 - the fixed scope of specialized domain tools;
-- unique only within its UserScope, ProjectScope or RunScope;
+- unique only within its UserScope, ProjectScope, AuditScope or RunScope;
 - not a security boundary against explicitly granted current-Run tools.
 
 Reserved Namespaces and name prefixes:
@@ -139,7 +139,7 @@ ArtifactStore
 
 ### Scope forks
 
-An input fork moves an exact source version into a Run:
+An ordinary input fork binds an exact source version in a Run and preserves the source.
 
 ```text
 UserScope(user_id) or ProjectScope(project_id): <source namespace>/<source name>
@@ -159,13 +159,18 @@ flowchart LR
         O["outputs/output-slot"]
     end
     U["UserScope versionless ref"]
-    P["ProjectScope"]
+    P["ProjectScope outputs"]
+    T["Mutable Project document"]
+    A["AuditScope"]
+    A -->|"admitted exact material"| I
     S -->|"input fork at Run creation, before the Run is schedulable"| I
     K -->|"Skill fork, Scheduler, same initialization"| SK
     I -->|"exact StageResult revision, output_bind"| O
     W -->|"exact StageResult revision, output_bind"| O
     O -->|"explicit publication, CAS"| U
-    O -->|"Project Run success, project_output_publish"| P
+    O -->|"ordinary Project Run success, create only"| P
+    O -->|"explicit document adoption, CAS"| T
+    O -->|"accepted Audit output"| A
 ```
 
 ## Requirements
@@ -782,10 +787,10 @@ is owned by [Retention and deletion](retention-and-deletion.md).
 
 **ART-R122.** Every logical binding, identified by scope kind, scope ID,
 Namespace and name, has its own bounded retained history in every
-UserScope, ProjectScope and RunScope. The policy applies automatically,
+UserScope, ProjectScope, AuditScope and RunScope. The policy applies automatically,
 without registration and without branches on name, Namespace, media type or
 producer. A fork target or a separately named binding has its own budget;
-there is no aggregate budget per scope, Project, User or Run, and a later
+there is no aggregate budget per scope, Project, User, Audit or Run, and a later
 write to the same identity never resets the history it retains.
 
 **ART-R123.** One binding retains at most 2,000 revisions and 1 GiB of full
@@ -976,6 +981,8 @@ StageContext. Snapshot and retry semantics are owned by
 **ART-R83.** `context.artifacts` is data dependency and
 provenance, not an authorization allowlist: Worker access remains governed by
 the allocation-bound RunScope tools and grants of this document.
+[WFL-R101](../configuration/workflows.md) restricts those tools at
+construction. Generic Artifact access remains unchanged in other Stages.
 
 ### Stage results and the write fence
 
@@ -1096,7 +1103,7 @@ create-only; replacing an existing one requires its current opaque revision as
 a separate CAS precondition. Publication records lineage and may reuse the
 existing blob.
 
-**ART-R99.** A successful Project Run additionally performs the
+**ART-R99.** A successful ordinary Project Run additionally performs the
 create-only `outputs/<slot>` publication contract of [Projects](projects.md);
 it never silently replaces an existing Project binding or changes the semantic
 Run outcome. The successful cross-scope lineage edge has kind
@@ -1122,12 +1129,14 @@ are never sent through A2A; A2A normally carries refs.
 carries exact refs and digests, and Runtime reads the bytes through the private
 Artifact API ([Skills](../tools/skills.md)).
 
-**ART-R113.** Workspace source and state bytes follow ART-R100: their exact
+**ART-R113.** Workspace source, file and state bytes follow ART-R100: their exact
 refs are private construction data, while ordinary Stage task content remains
 A2A ([Workspace](../tools/workspace.md)).
 
 **ART-R101.** Private A2A task input carries exact input refs plus
-Server-declared versionless result bindings. A private A2A input may still
+Server-declared versionless result bindings. Under [WSP-R181](../tools/workspace.md)
+only the result bindings cross A2A and the input-ref map is empty.
+A private A2A input may still
 carry a versionless ArtifactRef when it deliberately means "read current"; this
 is unrelated to the catalog instruction-resource refs used by Workflow and
 AgentTemplate configuration.

@@ -6,9 +6,20 @@ import (
 	"strings"
 	"testing"
 
+	"go.yaml.in/yaml/v4"
+
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
+
+func TestMaterialDeclarationsRejectNullAndUnknownFields(t *testing.T) {
+	for _, input := range []string{"documents: null", "workspace: {files: null}", "workspace: {files: [{unknown: true}]}", "documents: [{unknown: true}]"} {
+		var context stageContextSource
+		if err := yaml.Load([]byte(input), &context); err == nil {
+			t.Fatalf("accepted %q", input)
+		}
+	}
+}
 
 func TestResolveWorkspaceContextAndExportContract(t *testing.T) {
 	t.Parallel()

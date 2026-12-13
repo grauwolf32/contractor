@@ -118,12 +118,12 @@ an artifact under its separate contract.
 
 ```mermaid
 flowchart LR
-    M[Model] -->|http_request| HT[http-tools@1]
+    M[Model] -->|http_request| HT["http-tools@1"]
     HT -->|"tool-http route resolved (mandatory)"| P["http-proxy@1 forward proxy<br/>(for example Caido)"]
     HT -->|"no tool-http route"| D[Runtime-owned direct transport]
     P --> T[Application target]
     D --> T
-    M -->|"caido_* tool: variables only"| CT[caido@1]
+    M -->|"caido_* tool: variables only"| CT["caido@1"]
     CT -->|"execute(static operation, variables)"| A["caido-graphql@1<br/>handle caido-graphql-client"]
     A -->|"endpoint + /graphql"| C[Caido control GraphQL API]
     HT --> B[Recent exchange buffer]

@@ -105,7 +105,7 @@ stateDiagram-v2
 
 | State | Meaning |
 | --- | --- |
-| `preparing` | Scheduler pins the StageContext. For a Planner Stage it also loads templates and prepares the required allocations. |
+| `preparing` | Scheduler pins the StageContext. For a Planner Stage it uses the stored template selections and prepares the required allocations. |
 | `running` | The selected Planner invocation or Server operation is executing. |
 | `finalizing` | The executor has returned and its candidate plus exact artifact versions are durable; any Runtime allocations are draining and reports are collected. |
 | `aborting` | Scheduler has durably rejected semantic completion, stored the StageTermination and fenced further work; cancellation and drain are bounded by the recorded abort deadline. |
@@ -328,7 +328,9 @@ artifacts committed, by the previous attempt.
 
 `context.artifacts` is data dependency and provenance, not an authorization
 allowlist: Worker access remains governed by its allocation-bound RunScope
-tools and grants ([ART-R83](../artifacts/artifact-store.md)).
+tools and grants ([ART-R83](../artifacts/artifact-store.md)). For
+[WSP-R181](../tools/workspace.md) the allocation projects only the selected
+materials and requires the restricted tool selection.
 
 ### Preparation and capacity
 
@@ -857,12 +859,11 @@ holds it in memory and erases it during release.
 
 ### Workflow progression
 
-**SCH-R75.** After a Planner terminates, Workflow Scheduler interprets the
-StageResult under the Workflow's declared Stage policy and, while the Run
-remains `running`, selects the next Stage, a retry or a configured escalation.
-When Scheduler records a StageTermination, Workflow policy makes the same outer
-progression decision without pretending that Planner returned a semantic
-result, again only while the Run is `running`. For an interrupted document
+**SCH-R75.** After a Planner or Server operation returns a candidate,
+Workflow Scheduler interprets the accepted StageResult under the Workflow's
+declared Stage policy. While the Run remains `running` it selects the
+declared transition. A StageTermination also drives progression while the
+Run is `running`, without a semantic result. For an interrupted document
 operation, both initial progression and recovery select the declared
 `on.conflict` only from a persisted non-retryable `conflict` termination
 ([WFL-R100](../configuration/workflows.md)). Other interruptions keep their

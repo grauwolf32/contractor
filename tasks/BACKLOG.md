@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-90 open tasks: 24 in progress, 46 pending, 2 partial, 18 deferred. 2136 finished: 2112 completed, 24 archived.
+91 open tasks: 25 in progress, 46 pending, 2 partial, 18 deferred. 2138 finished: 2114 completed, 24 archived.
 
 ## In progress
 
@@ -32,6 +32,7 @@ the epics are in [epics.yml](epics.yml).
 | [V567-014](v567-014-auxiliary-policy-defaults.yml) | workflows | chore | P3 | Teach Workflow authors when canonical auxiliary policy overrides can be omitted |
 | [V567-015](v567-015-validate-workflow-draft.yml) | workflows | feature | P2 | Check an applied Workflow draft against the installed catalog without publishing |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
+| [V568-015](v568-015-workflow-materials.yml) | workflows | feature | P1 | Mount pinned files and isolate the prepared OpenAPI document in a Workflow |
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
@@ -198,7 +199,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 54 | 37 | 26 | 57 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 55 | 37 | 26 | 57 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |
@@ -207,4 +208,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 3 | 24 | 69 | 18 | 48 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
-| Quality, CI and process (`quality`) | 13 | 2 | 40 | 170 | 34 |
+| Quality, CI and process (`quality`) | 13 | 2 | 40 | 172 | 34 |

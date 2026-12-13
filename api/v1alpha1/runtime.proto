@@ -339,6 +339,14 @@ message AllocationWorkspace {
   ListOfWorkspaceSource sources = 2;
   NullableWorkspaceState state = 3;
   NullableWorkspaceExport export = 4;
+  // Presence selects restricted access even when every optional file is absent.
+  ListOfWorkspaceFile files = 5;
+}
+message ListOfWorkspaceFile { repeated WorkspaceFile values = 1; }
+message WorkspaceFile {
+  // A missing artifact reserves the path of an absent optional input.
+  ArtifactRef artifact = 1;
+  optional string target = 2;
 }
 message WorkspaceSource {
   ArtifactRef artifact = 1;

@@ -3430,6 +3430,14 @@
           "maxLength": 2048
         },
         {
+          "pointer": "/workspace/files/0/artifact/name",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/workspace/files/0/artifact/namespace",
+          "maxLength": 128
+        },
+        {
           "pointer": "/workspace/sources/0/artifact/name",
           "maxLength": 128
         },
@@ -3511,6 +3519,16 @@
           "verdict": "reject"
         },
         {
+          "pointer": "/workspace/files/0/artifact/name",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/workspace/files/0/artifact/namespace",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
           "pointer": "/workspace/sources/0/artifact/name",
           "maxLength": 128,
           "verdict": "reject"
@@ -3570,6 +3588,9 @@
         "/runtimeSettings",
         "/workspace",
         "/workspace/export",
+        "/workspace/files/0",
+        "/workspace/files/0/artifact",
+        "/workspace/files/1",
         "/workspace/sources/0",
         "/workspace/sources/0/artifact",
         "/workspace/sources/1",
@@ -3607,6 +3628,9 @@
         "/runtimeSettings",
         "/workspace",
         "/workspace/export",
+        "/workspace/files/0",
+        "/workspace/files/0/artifact",
+        "/workspace/files/1",
         "/workspace/sources/0",
         "/workspace/sources/0/artifact",
         "/workspace/sources/1",

@@ -74,7 +74,7 @@ func WorkflowSkillSets(workflow ResolvedWorkflow) [][]string {
 // other inputs, imported state, or exports to prepare. Stage validation also
 // checks that every consumer can run without a workspace.
 func (w WorkspaceContext) AllowsOptionalSource() bool {
-	return w.Mode == contracts.WorkspaceModeOverlay && len(w.Sources) == 1 && w.State == nil && w.Export == nil
+	return w.Mode == contracts.WorkspaceModeOverlay && len(w.Sources) == 1 && w.State == nil && w.Export == nil && len(w.Files) == 0
 }
 
 // ValidateStageWorkspace checks a Stage's workspace against the registered
@@ -185,6 +185,9 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			return err
 		}
 		if err := stage.Session.Validate(); err != nil {
+			return fmt.Errorf("Stage %q: %w", name, err)
+		}
+		if err := validateStageMaterials(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
 		}
 		if err := ValidateStageExecutor(stage); err != nil {

@@ -99,12 +99,17 @@ values are Stage result slot names.
 WorkspaceContext
   mode: direct | overlay
   sources: 1..32 WorkspaceSource
+  files?: 1..32 WorkspaceFile
   state?: WorkspaceStateInput
   export?: WorkspaceExport
 
 WorkspaceSource
   artifact: context artifact alias
   target: normalized relative directory, or "" for the workspace root
+
+WorkspaceFile
+  artifact: context artifact alias
+  target: normalized relative file path
 
 WorkspaceStateInput
   artifact: context artifact alias
@@ -224,11 +229,11 @@ read-only source view can be empty under the optional-source rule below.
 
 **WSP-R11.** `context.workspace` has the `WorkspaceContext` shape of
 [Workspace context](#workspace-context): a `mode`, 1 to 32 sources (LIM-WSP-1),
-an optional `state` input and an optional `export`.
+optional reference `files` (WSP-R181), an optional `state` input and an optional `export`.
 
 **WSP-R12.** Every source alias and the optional state alias exist in
 `context.artifacts`. Source aliases must be required except for a single
-overlay source with no state or export, a `source-analysis@1` reader, and
+overlay source with no state, export or materials, a `source-analysis@1` reader, and
 no Toolset or sandbox requiring workspace availability. Only explicit absence
 of that optional pin omits the allocation workspace. List and search then
 return no files and reads report a missing path. A missing snapshot entry
@@ -291,6 +296,53 @@ filesystem state.
 **WSP-R24.** Changes from Worker A become visible to Worker B
 only if a later StageExecution explicitly consumes A's persisted overlay state.
 
+### Read-only reference files and prepared documents
+
+**WSP-R181.** Declaring `context.workspace.files` or `context.documents`
+selects a restricted Stage ([WFL-R101](../configuration/workflows.md)).
+Each file names one declared alias and a nonempty file target under WSP-R13.
+Reject null, empty lists, duplicate or ancestor file targets and excess
+entries (LIM-WSP-19). A reference can live under a source directory.
+After ZIP hydration and optional state import, reject a target already
+occupied by a file or directory or below a file in either tree. Reserve even
+absent paths, so the ZIP cannot supply a substitute for an omitted report.
+
+**WSP-R182.** Scheduler projects ordered `workspace.files` entries with
+`target` and an exact `artifact` for each supplied input. Omit only the
+`artifact` member for an explicitly absent optional input. A missing pin,
+a mismatched binding or a missing required file fails construction. The
+private list is present and empty for a document-only profile. Its presence
+selects the same tool and binding checks on both sides of allocation.
+The prepared document uses the separate `openapiDocument` projection
+([TLS-R21](toolsets.md)).
+
+**WSP-R183.** During preparation Runtime reads metadata and bytes by the
+same exact revision, in order, within the hydration deadline. Check size
+before transfer and verify the returned binding, revision, size and media
+type. Accept NUL-free UTF-8 `text/*`, JSON, YAML, `+json`, `+yaml` and
+`image/svg+xml` as text. Validate single-frame PNG and JPEG under
+LIM-ART-15. File extensions have no authority. Apply the operator's entry,
+expanded byte, managed text and per-file budgets to the combined view
+including new directories. Reject malformed files and collisions as
+`workspace_source_invalid`. Preserve Artifact retryability and use the
+existing placement failure for insufficient workspace capacity. Join
+off-loop work and release the entire private view on failure, cancellation
+or normal close. Never retry a read against a newer binding.
+
+**WSP-R184.** Only the filesystem reader merges reference paths into its
+allocation-private view, in both modes and storage backends. List and glob
+include pictures. Text reads and searches skip binary content or return
+the existing binary read error. `view_image` admits only mounted PNG/JPEG
+through the ordinary native image budget (LIM-ART-16). A route without
+confirmed image support returns metadata with `imageDelivery: unavailable`.
+History and replay retain metadata only. Reopen the path to view it again.
+
+Reference bytes stay in allocation memory. The source index, code evidence,
+document coverage, sandbox tree, edits, rollback, state and diff exports
+use the underlying tree. A read of a reference cannot certify source lines.
+A single shared writable tree would lose this separation. Revisit this
+reader boundary only for a consumer requiring another scoped operation.
+
 ### Allocation manifest
 
 **WSP-R25.** The private v2 allocation manifest (`AllocationSpec`) adds
@@ -301,11 +353,13 @@ one optional `workspace` value, shaped as in
 content. `StageContentRequest` carries the objective, Planner instructions,
 string parameters and exact context artifact refs; workspace refs are
 duplicated intentionally in the private construction manifest so the Runtime
-can be fully ready before exposing the A2A Worker.
+can be fully ready before exposing the A2A Worker. Under WSP-R181 the
+Planner still validates all pins, then sends an empty input-ref mapping to
+the Worker. Construction refs are exclusive to the private manifest.
 
 **WSP-R27.** Every hydrated input in AllocationSpec is an exact RunScope
 ArtifactRef: every source in `AllocationSpec.workspace` is exact, and the
-optional state is either absent or exact.
+optional state and each supplied file are exact.
 
 **WSP-R28.** Export destinations are logical Stage result slot names
 and therefore have no revision before the Runtime writes them. The allocation
@@ -861,6 +915,7 @@ more segments.
 |---|---|
 | `ls(path="", cursor="", limit=100)` | Sorted immediate entries with type and text size; bounded cursor pagination. |
 | `glob(pattern, cursor="", limit=100)` | Sorted relative path matches; bounded scan and pagination. |
+| `view_image(path)` | Open one mounted PNG or JPEG under WSP-R184. |
 | `read_file(path, start_line=1, max_lines=200, with_line_numbers=False, cursor="")` | Read UTF-8 lines with their original line endings and an optional absolute `N \| ` display prefix. A fresh read at `start_line == totalLines + 1` returns an empty page. Larger values fail with `workspace_line_invalid`. |
 | `grep(pattern, regex, path="", glob="**/*", case_sensitive=true, cursor="", limit=100)` | Bounded text matches with line and truncated excerpt. Required `regex` explicitly selects regular expressions (`true`) or literal text (`false`); no implicit mode or syntax inference. Successful results include the effective `regex` and `caseSensitive` booleans, including empty results. |
 
@@ -1200,7 +1255,7 @@ stable code, retryability and bounded safe context.
 ### AllocationSpec workspace value
 
 The optional `workspace` value of the private allocation manifest carries exact
-source and state refs and logical export slot names. Schema:
+source, file and state refs and logical export slot names. Schema:
 [`allocation.schema.json`](../../../api/v1alpha1/allocation.schema.json).
 
 ```json
@@ -1315,6 +1370,7 @@ versioned JSON is:
 Limits ([registry](../platform/limits.md)):
 
 - LIM-WSP-1 — 1 to 32 sources per workspace (WSP-R11).
+- LIM-WSP-19 — reference files and prepared documents (WSP-R181 to WSP-R184).
 - LIM-WSP-2 — at most 32 components per source target (WSP-R13).
 - LIM-WSP-3 — at most 1024 UTF-8 bytes per source target (WSP-R13).
 - LIM-WSP-4 to LIM-WSP-7 — the operator-configured `maxFiles`,

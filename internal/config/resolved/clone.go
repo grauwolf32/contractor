@@ -74,8 +74,10 @@ func cloneStage(source ResolvedStage) ResolvedStage {
 	for name, artifact := range source.Context.Artifacts {
 		result.Context.Artifacts[name] = artifact
 	}
+	result.Context.Documents = append([]WorkspaceDocument(nil), source.Context.Documents...)
 	if source.Context.Workspace != nil {
 		workspace := *source.Context.Workspace
+		workspace.Files = append([]WorkspaceSource(nil), source.Context.Workspace.Files...)
 		workspace.Sources = append([]WorkspaceSource(nil), source.Context.Workspace.Sources...)
 		if source.Context.Workspace.State != nil {
 			state := *source.Context.Workspace.State

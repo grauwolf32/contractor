@@ -154,7 +154,7 @@ func normalizeReservationRequest(request ReservationRequest) (string, []BindingR
 		if request.ModelFree && !binding.AgentTemplate.IsToolWorker() {
 			return "", nil, fmt.Errorf("%w: a model-free Stage binds only tool Workers", ErrInvalidRequest)
 		}
-		if err := binding.OpenAPIDocument.Validate(binding.AgentTemplate, binding.Workspace); err != nil {
+		if err := binding.OpenAPIDocument.Validate(binding.AgentTemplate, binding.Workspace, binding.Namespace); err != nil {
 			return "", nil, fmt.Errorf("%w: invalid OpenAPI document for %q: %v", ErrInvalidRequest, binding.LogicalAgentName, err)
 		}
 		if binding.Workspace != nil {

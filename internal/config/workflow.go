@@ -449,6 +449,10 @@ func resolveStageContext(source *stageContextSource) (resolved.StageContext, err
 	if err != nil {
 		return resolved.StageContext{}, err
 	}
+	if source.Documents != nil && len(source.Documents) != 1 {
+		return resolved.StageContext{}, fmt.Errorf("context.documents requires one OpenAPI document")
+	}
+	result.Documents = source.Documents
 	result.Workspace = workspace
 	return result, nil
 }
@@ -468,6 +472,12 @@ func resolveWorkspaceContext(
 		return nil, fmt.Errorf("context.workspace.sources must contain from 1 through 32 entries")
 	}
 	result := &resolved.WorkspaceContext{Mode: mode, Sources: make([]resolved.WorkspaceSource, len(source.Sources))}
+	if source.Files != nil && (len(source.Files) == 0 || len(source.Files) > contracts.MaxWorkspaceFiles) {
+		return nil, fmt.Errorf("context.workspace.files requires 1 through %d files", contracts.MaxWorkspaceFiles)
+	}
+	for _, file := range source.Files {
+		result.Files = append(result.Files, resolved.WorkspaceSource{Artifact: file.Artifact, Target: file.Target})
+	}
 	for index, candidate := range source.Sources {
 		if err := resolved.ValidateMapKey("context.workspace.sources artifact alias", candidate.Artifact); err != nil {
 			return nil, err
