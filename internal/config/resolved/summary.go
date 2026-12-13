@@ -52,6 +52,9 @@ func (t StageTransitions) Actions() []NamedTransition {
 		{Outcome: "failed", Action: t.Failed},
 		{Outcome: "interrupted", Action: t.Interrupted},
 	}
+	if t.Conflict != nil {
+		result = append(result, NamedTransition{Outcome: "conflict", Action: *t.Conflict})
+	}
 	if t.Summarized != nil {
 		result = append(result, NamedTransition{Outcome: "summarized", Action: *t.Summarized})
 	}

@@ -155,6 +155,12 @@ func workflowResourceReadModel(workflow resolved.ResolvedWorkflow) workflowResou
 				Interrupted: workflowTransitionReadModel(stage.On.Interrupted),
 			},
 		}
+		if stage.On.Conflict != nil {
+			response := result.Stages[name]
+			action := workflowTransitionReadModel(*stage.On.Conflict)
+			response.On.Conflict = &action
+			result.Stages[name] = response
+		}
 		if stage.On.Summarized != nil {
 			response := result.Stages[name]
 			action := workflowTransitionReadModel(*stage.On.Summarized)

@@ -12110,6 +12110,16 @@
         "interrupted": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowFailureTransition"
         },
+        "conflict": {
+          "oneOf": [
+            {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowNextTransition"
+            },
+            {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowFailTransition"
+            }
+          ]
+        },
         "summarized": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowSummaryTransition"
         }
@@ -12223,7 +12233,10 @@
             "artifact-archive@1",
             "workspace-overlay-merge@1",
             "analysis-provenance-check@1",
-            "document-merge@1"
+            "document-merge@1",
+            "document-merge@2",
+            "document-rebase@1",
+            "document-apply@1"
           ]
         },
         "arguments": {

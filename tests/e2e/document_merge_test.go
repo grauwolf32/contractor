@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	publicapi "github.com/grauwolf32/contractor/internal/publicclient/generated"
 )
 
 // Exercise the shipped Workflow through the public API without a Runtime or
@@ -21,15 +23,55 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	}
 	root := repoRoot(t)
 	h := startPlacementStackWithConfiguration(t, func(target string) {
-		const name = "document_merge.yaml"
-		data, err := os.ReadFile(filepath.Join(root, "configs", "workflows", name))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(target, "workflows", name), data, 0600); err != nil {
-			t.Fatal(err)
+		for _, name := range []string{"document_merge.yaml", "document_merge_v2.yaml", "document_apply.yaml", "document_rebase.yaml"} {
+			data, err := os.ReadFile(filepath.Join(root, "configs", "workflows", name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(target, "workflows", name), data, 0600); err != nil {
+				t.Fatal(err)
+			}
+			if name == "document_merge_v2.yaml" {
+				handler := strings.Replace(string(data), "name: document-merge", "name: document-handler", 1)
+				handler = strings.Replace(handler, "conflict: {fail: {}}", "conflict: {next: inspect}", 1)
+				handler += `    inspect:
+      objective: Collect the exact conflict report
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {namespace: merge, name: report, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: inspect, name: received}
+      workflowOutputs: {}
+      on:
+        succeeded: {fail: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+`
+				if err := os.WriteFile(filepath.Join(target, "workflows", "document_handler.yaml"), []byte(handler), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
 		}
 	})
+	// Reading this via the generated public client exercises the optional
+	// branch independently of the scheduler's private persisted snapshot.
+	var definition publicapi.WorkflowResource
+	if err := json.Unmarshal(h.operations.request(http.MethodGet, "/v1/workflows/document-handler/versions/2", nil, http.StatusOK, nil), &definition); err != nil {
+		t.Fatal(err)
+	}
+	branch := definition.Stages["merge"].On.Conflict
+	if branch == nil {
+		t.Fatal("missing public conflict handler")
+	}
+	next, err := branch.AsWorkflowNextTransition()
+	if err != nil || next.NextStage != "inspect" {
+		t.Fatal("wrong public conflict handler", err)
+	}
 	var project projectResourceResponse
 	h.decode(t, h.operations.request(http.MethodPost, "/v1/projects", map[string]any{
 		"kind": "project", "name": "Documents", "description": "Independent edits",
@@ -136,5 +178,139 @@ func TestDocumentMergeAcrossProjectRuns(t *testing.T) {
 	h.operations.request(http.MethodGet, "/v1/runs/"+conflict+"/artifacts/merge/document", nil, http.StatusNotFound, nil)
 	if got := h.operations.request(http.MethodGet, path, nil, http.StatusOK, nil); string(got) != both {
 		t.Fatal("conflict changed the shared document")
+	}
+
+	// Two proposals are still frozen in their producing Runs even when
+	// create-only publication of outputs/merged_document was already taken.
+	base = upload("guide", "alpha\nmiddle\nomega\n")
+	proposalB := upload("alt-b", b)
+	proposalC := upload("alt-c", "other\nmiddle\nomega\n")
+	submit := func(key, workflow string, arguments map[string]string, inputs map[string]artifactRef) string {
+		t.Helper()
+		raw, err := json.Marshal(map[string]any{"workflow": workflow, "parameters": arguments, "artifacts": inputs})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return postProjectRun(t, h.operations.client, h.operations.baseURL, project.ProjectID, key, raw, false)
+	}
+	merge := func(key, wf string, left, right artifactRef) string {
+		t.Helper()
+		return submit(key, wf, map[string]string{}, map[string]artifactRef{"base": base, "left": left, "right": right})
+	}
+	startA := merge("first-v2", "document-merge@2", base, proposalA)
+	startB := merge("second-v2", "document-merge@2", base, proposalB)
+	startC := merge("third-v2", "document-merge@2", base, proposalC)
+	source := func(id, name string) map[string]string {
+		t.Helper()
+		status := h.terminal(t, id, "succeeded")
+		r := status.Outputs[name]
+		if r.Revision == nil {
+			t.Fatal("missing exact output", name)
+		}
+		return map[string]string{"source_run": id, "source_output": name, "source_revision": *r.Revision}
+	}
+	aSource, bSource, cSource := source(startA, "merged_document"), source(startB, "merged_document"), source(startC, "merged_document")
+	if !strings.Contains(output(startA, "merge_report"), `"status":"clean"`) {
+		t.Fatal("missing clean review")
+	}
+	apply := func(key string, current artifactRef, proposal map[string]string) string {
+		t.Helper()
+		return submit(key, "document-apply@1", proposal, map[string]artifactRef{"current": current})
+	}
+	published := func(id string, expected artifactRef) artifactRef {
+		t.Helper()
+		h.terminal(t, id, "succeeded")
+		var report struct{ Previous, Published artifactRef }
+		if err := json.Unmarshal([]byte(output(id, "apply_report")), &report); err != nil {
+			t.Fatal(err)
+		}
+		if report.Previous.Revision == nil || *report.Previous.Revision != *expected.Revision || report.Published.Name != expected.Name || report.Published.Revision == nil || *report.Published.Revision == *expected.Revision {
+			t.Fatal("invalid application receipt")
+		}
+		return report.Published
+	}
+	head := published(apply("apply-a", base, aSource), base)
+	failed := func(id, code string) {
+		t.Helper()
+		status := h.terminal(t, id, "failed")
+		stages, err := h.store.ListStageExecutions(h.ctx, id)
+		if err != nil || len(stages) != 1 || stages[0].Termination == nil || stages[0].Termination.Code != code || stages[0].Termination.Retryable || len(status.OutputPublications) != 0 {
+			t.Fatalf("want permanent %s without publication, got %+v %v", code, status.Attempts, err)
+		}
+	}
+	failed(apply("stale-head", base, bSource), "conflict")
+	failed(apply("stale-proposal", head, bSource), "conflict")
+	rebase := func(key string, proposal map[string]string) string {
+		t.Helper()
+		return submit(key, "document-rebase@1", proposal, map[string]artifactRef{"current": head})
+	}
+	// Require an explicit slot only when the producer had multiple different
+	// versions of the target. An arbitrary slot in that Run is insufficient.
+	ambiguous := source(merge("many-bases", "document-merge@2", head, proposalB), "merged_document")
+	failed(rebase("ambiguous", ambiguous), "invalid_request")
+	ambiguous["base_input"] = "right"
+	failed(rebase("wrong-slot", ambiguous), "invalid_request")
+	ambiguous["base_input"] = "left"
+	resolved := rebase("chosen-slot", ambiguous)
+	h.terminal(t, resolved, "succeeded")
+	if output(resolved, "rebased_document") != both {
+		t.Fatal("wrong explicit base")
+	}
+
+	var other projectResourceResponse
+	h.decode(t, h.operations.request(http.MethodPost, "/v1/projects", map[string]any{"kind": "project", "name": "Other documents", "description": "Separate Project"}, http.StatusCreated, map[string]string{"Idempotency-Key": "other-merge-project"}), &other)
+	otherDoc := uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, other.ProjectID, "docs", "guide", media, []byte("separate\n"))
+	for _, wf := range []string{"document-apply@1", "document-rebase@1"} {
+		raw, err := json.Marshal(map[string]any{"workflow": wf, "parameters": bSource, "artifacts": map[string]artifactRef{"current": otherDoc}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		failed(postProjectRun(t, h.operations.client, h.operations.baseURL, other.ProjectID, "foreign-"+strings.Split(wf, "@")[0], raw, false), "invalid_request")
+	}
+	if got := h.operations.request(http.MethodGet, "/v1/projects/"+other.ProjectID+"/artifacts/docs/guide", nil, http.StatusOK, nil); string(got) != "separate\n" {
+		t.Fatal("foreign target was changed")
+	}
+	reconciled := rebase("rebase-b", bSource)
+	accepted := source(reconciled, "rebased_document")
+	if output(reconciled, "rebased_document") != both || !strings.Contains(output(reconciled, "rebase_patch"), "+OMEGA") {
+		t.Fatal("lost independent proposal")
+	}
+	conflicted := rebase("rebase-c", cSource)
+	failed(conflicted, "conflict")
+	checkConflict := func(id, stage string) []byte {
+		t.Helper()
+		prefix := "/v1/runs/" + id + "/artifacts/" + stage + "/"
+		data := h.operations.request(http.MethodGet, prefix+"report", nil, http.StatusOK, nil)
+		var report struct {
+			Status    string
+			Conflicts []struct {
+				Left, Right struct {
+					Text      string
+					StartLine int
+				}
+			}
+		}
+		if err := json.Unmarshal(data, &report); err != nil || report.Status != "conflict" || len(report.Conflicts) != 1 || report.Conflicts[0].Left.Text != "ALPHA\n" || report.Conflicts[0].Right.Text != "other\n" || report.Conflicts[0].Left.StartLine != 1 {
+			t.Fatalf("invalid conflict report %s: %v", data, err)
+		}
+		h.operations.request(http.MethodGet, prefix+"document", nil, http.StatusNotFound, nil)
+		return data
+	}
+	checkConflict(conflicted, "rebase")
+	overlap := merge("merge-conflict", "document-merge@2", head, proposalC)
+	failed(overlap, "conflict")
+	checkConflict(overlap, "merge")
+	handler := merge("handle", "document-handler@2", head, proposalC)
+	handled := h.terminal(t, handler, "failed")
+	if len(handled.Attempts) != 2 || handled.Attempts[1].Stage != "inspect" {
+		t.Fatal("conflict edge was not followed")
+	}
+	if data := checkConflict(handler, "merge"); !bytes.Equal(data, h.operations.request(http.MethodGet, "/v1/runs/"+handler+"/artifacts/inspect/received", nil, http.StatusOK, nil)) {
+		t.Fatal("handler did not receive exact report")
+	}
+	failed(merge("invalid", "document-handler@2", head, upload("binary", "invalid\x00")), "invalid_request")
+	published(apply("adopt-rebase", head, accepted), head)
+	if got := h.operations.request(http.MethodGet, "/v1/projects/"+project.ProjectID+"/artifacts/docs/guide", nil, http.StatusOK, nil); string(got) != both {
+		t.Fatalf("wrong final document %q", got)
 	}
 }

@@ -12,6 +12,7 @@ func (s *stageTransitionsSource) UnmarshalYAML(node *yaml.Node) error {
 	if err := node.Load((*plain)(s), yaml.WithKnownFields(), yaml.WithUniqueKeys()); err != nil {
 		return err
 	}
+	s.conflictPresent = yamlMappingHasKey(node, "conflict")
 	s.summarizedPresent = yamlMappingHasKey(node, "summarized")
 	return nil
 }

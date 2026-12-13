@@ -1101,6 +1101,11 @@ create-only `outputs/<slot>` publication contract of [Projects](projects.md);
 it never silently replaces an existing Project binding or changes the semantic
 Run outcome. The successful cross-scope lineage edge has kind
 `project_output_publish`, distinct from the Run-internal `output_bind` edge.
+Explicit [document adoption](../execution/server-operations.md) uses the same
+lineage kind and may advance a mutable, ordinary Project target by exact CAS.
+This fork requires the frozen exact output of an ordinary successful member
+Run. It reuses the immutable version and the same history admission and
+retention checks as a payload replacement. No generic replacement API follows.
 
 ### Deletion
 

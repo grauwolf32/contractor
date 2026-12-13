@@ -175,7 +175,8 @@ verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
 input sets and work beyond [LIM-SOP-1 through LIM-SOP-3](../platform/limits.md)
 fail permanently. Outputs use ordinary Run
-retention and publication. A reference inside a document conveys no authority.
+retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
+Run-local diagnostic on an unsuccessful comparison.
 See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 
 | Operation | Exact inputs | Results |
@@ -186,6 +187,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
 | `document-merge@1` | `base`, `left`, `right` documents of one type | Merged `document` of that type |
+| `document-merge@2` | `base`, `left`, `right` as in v1 | `document` and JSON `report` on success, Run-local `report` only on conflict |
 | `document-compose@1` | Named Markdown sections | Markdown `document` |
 | `material-set-merge@1` | `left`, `right` from distinct declared material-set inputs | JSON `materials` |
 | `artifact-archive@1` | Named artifacts | ZIP `archive` |
@@ -268,3 +270,63 @@ Project Runs the caller selects exact revisions under [PRJ-R23](../artifacts/pro
 Automatic publication remains create-only under [PRJ-R53](../artifacts/projects.md).
 Adopting the result over a shared version requires a separate conditional
 write against the reviewed revision. A stale write requires a fresh decision.
+
+### Review, rebase and adoption
+
+**SOP-R24.** `document-merge@2` uses the line and type rules of SOP-R21–R22.
+It adds a required JSON `report`. On success the shipped Workflow returns
+`merge_report`, `merged_document` and `merge_patch`. On incompatible edits,
+the operation commits only the Run-local report at the declared Stage binding,
+then returns permanent `conflict`. No StageResult is accepted and no partial
+document, patch or Workflow output is bound. The shipped Stage uses
+`merge/report` and `on.conflict: {fail: {}}`. A custom handler can select the
+report under [WFL-R100](../configuration/workflows.md). Invalid inputs,
+exhausted budgets and binding collisions do not select this handler.
+
+**SOP-R25.** The `contractor.document-review.v1` report has `status` of
+`clean` or `conflict`, exact `base`, `left` and `right` descriptors,
+`conflictCount` and bounded `conflicts` ([LIM-SOP-4](../platform/limits.md)).
+Merge uses Run-local descriptors. Rebase identifies Project base and left,
+and `sourceRun` for the right output. Each `overlap` includes both edits.
+Each side uses one-based `startLine` in the base, `deleteLines` (zero for
+insertion), `insertLines`, UTF-8 replacement `text` and `truncated`.
+For `ambiguous_alignment` or `unterminated_line` show both documents as
+whole-document replacements because a unique conflicting edit is unavailable.
+Only this artifact may contain excerpts. Error messages and summaries
+carry no input text. The count includes omitted conflict pairs.
+
+**SOP-R26.** `document-rebase@1` and `document-apply@1` require an ordinary
+Project Run, a single exact `current` context input from its original
+`inputs` fork and four string parameter bindings. `source_run`, `source_output`
+and `source_revision` name one exact frozen `outputs/<slot>` revision of an
+ordinary successful Run of the same owner and Project. `base_input` selects
+an original source Run input slot and can default to the empty string.
+Validate bindings against the persisted Stage and source ownership before
+reading the output. The target is the original Project binding of `current`.
+Reject edited working copies, reserved or hidden targets and cross-Project
+references. From the producer's original input forks select only that same
+Project binding, restricted to the named slot when supplied. Require one
+distinct revision, collapsing duplicates. Reject absent or ambiguous
+ancestry. No artifact body, user-supplied scope or history search grants
+authority. The fork proves an input was selected, not how the producer used it.
+
+**SOP-R27.** Rebase compares the exact retained Project ancestor, selected
+Project revision and proposed Run output as base, left and right under
+SOP-R24–R25. Check all three descriptor sizes and types before payload
+reads and revalidate the selection before publication. The shipped Workflow
+returns `rebased_document`, `rebase_report` and `rebase_patch` relative to
+`current`, or leaves only `rebase/report` on conflict. It never advances
+the selected shared binding.
+
+**SOP-R28.** Apply requires the selected ancestor, the `current` fork's
+original revision and the actual mutable Project head to agree. Check type,
+size and proposed document text under SOP-R21. Atomically replace by exact
+CAS under [ART-R99](../artifacts/artifact-store.md), create the Run-local
+`contractor.document-apply.v1` report with `sourceRun`, exact `source`,
+`previous` and `published` references, and claim the Project keyed mutation
+for this Stage execution. Replay verifies the same intent excluding the
+renewable claim and reads the original exact report even if the head moved.
+The shipped Workflow returns `apply_report`. Stale application returns
+permanent `conflict` without changes or an edit report. A committed adoption
+survives later cancellation, failed Workflow progression and source deletion.
+Ordinary revision retention and Project receipt cleanup apply.

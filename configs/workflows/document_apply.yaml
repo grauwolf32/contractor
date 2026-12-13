@@ -1,0 +1,46 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: document-apply
+  version: '1'
+spec:
+  parameters:
+    source_run: {required: true}
+    source_output: {required: true}
+    source_revision: {required: true}
+    base_input: {required: false}
+  inputs:
+    current:
+      required: true
+      mediaTypes: [text/markdown, text/plain, text/vnd.likec4, application/yaml, application/json]
+  outputs:
+    apply_report:
+      required: true
+      mediaTypes: [application/json]
+      primary: true
+  entryStage: apply
+  stages:
+    apply:
+      objective: Adopt a reviewed Run output against its exact Project revision
+      operation:
+        ref: document-apply@1
+        arguments:
+          source_run: {source: parameter, name: source_run}
+          source_output: {source: parameter, name: source_output}
+          source_revision: {source: parameter, name: source_revision}
+          base_input: {source: parameter, name: base_input, default: ""}
+      context:
+        artifacts:
+          current: {namespace: inputs, name: current, required: true}
+      result:
+        artifacts:
+          report:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: apply, name: report}
+      workflowOutputs: {apply_report: report}
+      on:
+        succeeded: {succeed: {}}
+        conflict: {fail: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
