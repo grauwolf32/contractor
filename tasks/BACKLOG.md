@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-111 open tasks: 27 in progress, 65 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
+112 open tasks: 28 in progress, 65 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
 
 ## In progress
 
@@ -38,6 +38,7 @@ the epics are in [epics.yml](epics.yml).
 | [V568-009](v568-009-history.yml) | planner-worker | defect | P3 | Explain an empty Worker context archive |
 | [V568-010](v568-010-workspace-catalog.yml) | workflows | feature | P1 | Declare pinned project workspaces for existing source readers |
 | [V568-011](v568-011-optional-workspace.yml) | workspaces | feature | P1 | Preserve optional source input when projecting a read-only workspace |
+| [V568-012](v568-012-catalog-removal-fixture.yml) | workflows | defect | P2 | Keep staged catalog removal consistent with all standard consumers |
 
 ## Pending
 
@@ -219,7 +220,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 16 | 46 | 33 | 25 | 51 |
+| Workflow catalog and document workflows (`workflows`) | 17 | 46 | 34 | 25 | 52 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 11 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 13 | 30 | 72 | 72 | 89 |

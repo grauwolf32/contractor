@@ -1,0 +1,44 @@
+schema_version: "1.0"
+id: V568-012
+title: Keep staged catalog removal consistent with all standard consumers
+milestone: audit-workflow-composition
+epic: workflows
+kind: defect
+introduced_by: V542-003
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go]
+goal: Load a consistent replacement catalog when testing removal of two shared standard packages.
+context:
+  authority: Verification prerequisite found during the user-requested template correction on 2026-12-13.
+  specification: docs/spec/configuration/catalog.md#CAT-R74
+  severity: medium
+  finding: >-
+    tests/e2e/audit_programs_process_test.go:177 removes two standards from the
+    staged root but leaves versions 5 through 7 of their dependent profiles.
+    TestAuditProgramCatalogRemovalConfigurationClosure fails even before V568-005.
+    The same catalog gate in tests/e2e/production_memory_configuration_test.go:192
+    still counts only 16/36 compaction paths from V508-001. A clean pre-change
+    checkout resolves and validates 32/80 across all published versions.
+  siblings: >-
+    Both the configuration assertion and the process fixture use this staged removal
+    list. Keep the public absence assertion and the exact unrelated-profile comparison.
+scope:
+  in:
+    - Remove every dependent version from the temporary root and assert the resulting set.
+    - Refresh the exact Planner coverage totals for all catalog versions without weakening per-path validation.
+  out:
+    - Production behavior, published data, shipped standard and profile content.
+acceptance_criteria:
+  - id: A1
+    text: The staged root loads with all fourteen intended profiles removed and unrelated profiles retained unchanged.
+  - id: A2
+    text: The same exact selected identities drive the staged public availability assertions.
+  - id: A3
+    text: All 32 direct and 80 continuation paths retain their explicit compactor policy.
+tests:
+  - command: make test-release-config-fixtures
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
