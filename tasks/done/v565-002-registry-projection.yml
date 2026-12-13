@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V487-004
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -38,3 +38,13 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 806e61db6dbc7638898f802a0af862afb24b49f4
+verification:
+  decision: >-
+    Prefer live observations, then use a stable time and instance ordering. Reuse matching scratch for
+    a single search across the same candidate graph.
+  regression: >-
+    The 4000-binding probe allocated 163840 bytes instead of 294979456. Four bindings with 128
+    toolsets took 114 allocations instead of 660. The current process remained visible after a late
+    observation.
+  checks: All listed commands passed on this branch.
