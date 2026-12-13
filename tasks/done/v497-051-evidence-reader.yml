@@ -5,7 +5,8 @@ epic: ui
 kind: feature
 milestone: ui-journey-usability
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: e3a1e24f4f091a24c0f05ece546045d7ab412664
 depends_on: [V497-050]
 languages: [typescript]
 goal: Let readers inspect a long attachment in a larger window without losing the inline reading state.
@@ -59,3 +60,12 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    make -j4 lint and VITEST_MAX_WORKERS=5 make ui-verify passed. Vitest reported
+    2775 passes and one expected failure. All 17 static server tests passed.
+    The built UI passed 69 Chromium scenarios with mocked data across
+    issue-review-design, artifact-preview, code-evidence-preview, project-facts
+    and screenshot-polish. The new reader tests at 320, 390 and 1440 px
+    check focus, single-read expansion, disclosure state, JSON indentation,
+    line wrapping and overflow. Separate local examples use synthetic data.
