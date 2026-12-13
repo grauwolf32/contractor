@@ -5,7 +5,7 @@ milestone: podman-allocation-execution
 epic: sandbox
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V566-021]
 languages: [python]
 goal: >-
@@ -47,3 +47,12 @@ tests:
     covers: [A1, A2]
   - command: python3 scripts/check_spec.py
     covers: [A1]
+implementation_commit: c079cf737e235dce12cdc6ed97ebaec3c4150b13
+verification:
+  date: '2026-12-13'
+  result: >-
+    The pinned index contains amd64 and arm64 manifests. Linux arm64 rootless
+    Podman built offline with an empty directory and again with a fixture
+    wheel. A nonzero UID executed Python 3.13, pip and the required commands.
+    A non-wheel file stayed outside the image. A user install by name with
+    no index ran the fixture function. scripts/check_spec.py passed.
