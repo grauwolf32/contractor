@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { Button } from "../../ui";
+import { formattedJSON, jsonTokens } from "./json-display";
 import { sourceLines } from "./source-lines";
 import "./preview.css";
 import "./source-preview.css";
@@ -14,23 +15,48 @@ import "./source-preview.css";
 // newline-heavy one MiB payloads.
 export function SourcePreview({
   source,
+  json = false,
   startLine = 1,
   selection,
   highlightedLines,
   label = "Source",
 }: {
   source: string;
+  json?: boolean;
   startLine?: number | undefined;
   selection?: { startLine: number; endLine: number } | undefined;
   highlightedLines?: readonly ReactNode[] | undefined;
   label?: string | undefined;
 }) {
   const [wrap, setWrap] = useState(true);
-  const lines = useMemo(() => sourceLines(source), [source]);
+  const [formatted, setFormatted] = useState(false);
+  const pretty = useMemo(
+    () => (json ? formattedJSON(source) : undefined),
+    [json, source],
+  );
+  const text = formatted && pretty !== undefined ? pretty : source;
+  const lines = useMemo(() => sourceLines(text), [text]);
+  const syntax = useMemo(
+    () =>
+      pretty === undefined || !lines || lines.length > 400
+        ? undefined
+        : lines.map((line) => jsonTokens(line.text)),
+    [pretty, lines],
+  );
   return (
     <div className="materials-source-reader">
       <div className="materials-source-tools">
         <span>{label}</span>
+        {pretty !== undefined && pretty !== source && (
+          <Button
+            size="xs"
+            variant="ghost"
+            aria-pressed={formatted}
+            onClick={() => setFormatted(!formatted)}
+          >
+            Format JSON
+          </Button>
+        )}
         <Button
           size="xs"
           variant="ghost"
@@ -53,7 +79,7 @@ export function SourcePreview({
         tabIndex={0}
       >
         {lines === undefined
-          ? source
+          ? text
           : lines.map((line, index) => (
               <Fragment key={index}>
                 <span
@@ -67,7 +93,7 @@ export function SourcePreview({
                       : undefined
                   }
                 >
-                  {highlightedLines?.[index] ?? line.text}
+                  {highlightedLines?.[index] ?? syntax?.[index] ?? line.text}
                 </span>
                 {line.ending}
               </Fragment>

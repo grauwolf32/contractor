@@ -22,7 +22,7 @@
   font-size: var(--text-sm);
 }
 .code-evidence .materials-source-tools > span {
-  visibility: visible;
+  display: flex;
 }
 .code-evidence-details {
   display: grid;

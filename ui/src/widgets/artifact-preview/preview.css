@@ -280,3 +280,54 @@
 .output-fields > .ui-toolbar {
   margin-top: var(--space-2);
 }
+
+/* A narrow reader stacks each label above its value. Wider readers align keys. */
+.result-fields {
+  container: json-fields / inline-size;
+  font-size: var(--text-sm);
+  line-height: 1.55;
+}
+.result-fields > header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.result-fields > header h3 {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.result-fields > header .ui-caption {
+  font-size: var(--text-xs);
+  padding: var(--space-0-5) var(--space-2);
+  background: var(--chrome);
+  border-radius: var(--radius-full);
+}
+.result-fields .output-field dt {
+  color: var(--link);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+.result-fields .output-field dd {
+  font-weight: 400;
+}
+.result-fields dl > :last-child {
+  border-bottom: 0;
+}
+.result-fields .output-group > dt > button {
+  font-size: var(--text-sm);
+}
+.result-fields .output-group > dd {
+  border-color: var(--accent-line);
+}
+@container json-fields (min-width: 32rem) {
+  .result-fields > .output-fields > dl > .output-field {
+    display: grid;
+    grid-template-columns: minmax(0, 23%) minmax(0, 1fr);
+    gap: var(--space-3);
+    align-items: baseline;
+    padding-block: var(--space-2-5);
+  }
+  .result-fields > .output-fields > dl > .output-field dd {
+    margin: 0;
+  }
+}

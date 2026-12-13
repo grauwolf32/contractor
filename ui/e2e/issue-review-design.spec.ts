@@ -395,3 +395,108 @@ for (const theme of ["light", "dark", "black"]) {
     });
   }
 }
+
+for (const width of [1440, 390, 320]) {
+  test(
+    "Attachment reader preserves the open document at " + width + "px",
+    async ({ page }, info) => {
+      const data = issueReviewFixtures();
+      const finding = data.findings[0]!;
+      const file = data.evidence[0]!;
+      const receipt = data.sources[0]!;
+      const text = JSON.stringify({
+        summary:
+          "The December catalog contains a new edition of the design guide. The illustrations are unchanged.",
+        edition: "Winter 2026",
+        language: "English",
+        published: true,
+        documentOwner: "Publishing team",
+        attachments: [
+          { title: "Illustrations", pages: 16 },
+          { title: "Index", pages: 4 },
+        ],
+        publishingNotes:
+          "The cover and the contents page were updated for the winter issue. All page numbers refer to the printed edition.",
+      });
+      file.text = text;
+      file.metadata.size = receipt.projectEvidence![0]!.sizeBytes =
+        new TextEncoder().encode(text).length;
+      receipt.document.evidence_ids[0] = "catalog-review.json";
+      await page.setViewportSize({ width, height: 900 });
+      await page.addInitScript(() =>
+        localStorage.setItem("contractor.theme", "dark"),
+      );
+      const { payloads } = await install(page, data);
+      await page.goto(findingPath(finding));
+      await page.getByRole("tab", { name: /^Evidence/ }).click();
+      const card = page.locator(".issues-evidence-file").first();
+      await expect(card).toBeVisible();
+      expect(payloads).toHaveLength(0);
+      await card.getByRole("button", { name: "Preview", exact: true }).click();
+      await expect(
+        card.getByText("Winter 2026", { exact: true }),
+      ).toBeVisible();
+      await card.evaluate((node) => node.scrollIntoView({ block: "center" }));
+      await card.screenshot({
+        path: info.outputPath("inline-" + width + ".png"),
+      });
+      const expand = card.getByRole("button", { name: "Expand preview" });
+      await expand.click();
+      const dialog = page.getByRole("dialog", { name: /catalog-review.json/ });
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole("button", { name: /Attachments/ }).click();
+      await expect(
+        dialog.getByText("Illustrations", { exact: true }).first(),
+      ).toBeVisible();
+      await page.screenshot({
+        path: info.outputPath("reader-" + width + ".png"),
+      });
+      await dialog.getByRole("tab", { name: "Source", exact: true }).click();
+      await expect(dialog.locator(".json-key").first()).toHaveText('"summary"');
+      const format = dialog.getByRole("button", { name: "Format JSON" });
+      await format.click();
+      await expect(format).toHaveAttribute("aria-pressed", "true");
+      expect(await dialog.locator("pre").textContent()).toBe(
+        JSON.stringify(JSON.parse(text), null, 2),
+      );
+      await dialog.screenshot({
+        path: info.outputPath("json-" + width + ".png"),
+      });
+      const wrap = dialog.getByRole("button", { name: "Wrap lines" });
+      await wrap.click();
+      await expect(wrap).toHaveAttribute("aria-pressed", "false");
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(expand).toBeFocused();
+      await expect(
+        card.getByRole("button", { name: "Format JSON" }),
+      ).toHaveAttribute("aria-pressed", "true");
+      await expect(
+        card.getByRole("tab", { name: "Source", exact: true }),
+      ).toHaveAttribute("aria-selected", "true");
+      await expect(
+        card.getByRole("button", { name: "Wrap lines" }),
+      ).toHaveAttribute("aria-pressed", "false");
+      await expand.click();
+      await dialog.getByRole("tab", { name: "Rendered" }).click();
+      await expect(
+        dialog.getByRole("button", { name: /Attachments/ }),
+      ).toHaveAttribute("aria-expanded", "true");
+      await dialog
+        .getByRole("button", { name: "Close expanded preview" })
+        .click();
+      await expect(expand).toBeFocused();
+      await expect(card.getByRole("tab", { name: "Rendered" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      expect(payloads).toHaveLength(1);
+      expect(
+        await card.evaluate((node) => node.scrollWidth - node.clientWidth),
+      ).toBeLessThanOrEqual(1);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(width);
+    },
+  );
+}

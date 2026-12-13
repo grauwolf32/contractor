@@ -1,0 +1,61 @@
+schema_version: "1.0"
+id: V497-051
+title: Make retained document previews readable at narrow widths
+epic: ui
+kind: feature
+milestone: ui-journey-usability
+priority: P2
+status: in_progress
+depends_on: [V497-050]
+languages: [typescript]
+goal: Let readers inspect a long attachment in a larger window without losing the inline reading state.
+demonstration: Open a saved document, select Source, expand and return with Escape on desktop and mobile.
+context:
+  authority: User requested a clearer Evidence preview.
+  specification: docs/spec/ui/ui.md#UI-R223
+  decision: Keep one mounted document reader for inline and expanded display.
+scope:
+  in: [File card presentation, preview layout, shared JSON syntax colours and indentation, saved message typography, accessible expanded reading]
+  out: [New file formats, network actions, additional data requests, server changes]
+requirements:
+  - id: R1
+    text: Keep filename, format, size and actions readable on narrow screens.
+  - id: R2
+    text: Preserve source selection and wrap settings across expansion without additional reads.
+  - id: R3
+    text: Colour JSON tokens and provide reversible whitespace-only formatting in the shared file viewer.
+failure_outcomes:
+  - operation: Expand a loaded attachment
+    permanent: Preserve unavailable state and exact file details.
+    retryable: Keep the existing preview retry control.
+    cancelled: Close the dialog and restore focus.
+    timeout: Keep the existing read timeout.
+    ambiguous: No writes.
+cardinality:
+  - collection: Mounted previews per card
+    expected: One when opened
+    maximum: One
+    bound: The same reader moves between hosts.
+lifecycle:
+  - entity: Expanded view
+    delete: Dispose with the owning attachment.
+    cascade: No new data.
+    retention: In memory for the open preview.
+acceptance_criteria:
+  - id: A1
+    given: A long attachment name on desktop or mobile
+    when: Displaying the card
+    then: Actions fit the available space and the full reference remains available in Details.
+  - id: A2
+    given: An open preview
+    when: Expanding and returning with Escape
+    then: No additional reads occur and the selected mode, wrap state and focus are preserved.
+  - id: A3
+    given: JSON with repeated keys, escaped text and large numbers
+    when: Switching between formatted and original views
+    then: Token values and order remain literal and over-budget files fall back to plain text.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

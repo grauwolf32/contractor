@@ -6,9 +6,11 @@ import {
   type HTTPHeader,
   type HTTPMessage,
 } from "../../../api/http-exchange";
+import { Icon } from "../../../app/icon";
 import { saveBlob } from "../../../app/download";
 import { formatBytes, formatTimestamp } from "../../../app/format";
-import { Button, MethodChip, TechnicalDetails } from "../../../ui";
+import { Button, IconButton, MethodChip, TechnicalDetails } from "../../../ui";
+import { formattedJSON, jsonTokens, looksLikeJSON } from "../json-display";
 import { PanelTabs } from "../tabs";
 import "./http-exchange.css";
 
@@ -30,7 +32,9 @@ function Headers({ rows }: { rows: HTTPHeader[] }) {
   const start = page * HEADERS_PER_PAGE;
   return (
     <section aria-label="Headers">
-      <h4>Headers</h4>
+      <h4>
+        Headers <span className="http-evidence-count">{rows.length}</span>
+      </h4>
       {rows.length === 0 ? (
         <p className="ui-caption">No headers.</p>
       ) : (
@@ -85,25 +89,30 @@ function Body({
   } catch {
     text = undefined;
   }
-  let display = text;
-  if (
-    text !== undefined &&
-    (text.trimStart().startsWith("{") || text.trimStart().startsWith("["))
-  ) {
-    try {
-      display = JSON.stringify(JSON.parse(text), null, 2);
-    } catch {
-      /* Keep source text. */
-    }
-  }
+  const pretty =
+    text !== undefined && looksLikeJSON(text) ? formattedJSON(text) : undefined;
+  const display = pretty ?? text;
   const characters = display === undefined ? [] : Array.from(display);
   const truncated = characters.length > BODY_PREVIEW_CHARACTERS;
+  const visible = truncated
+    ? characters.slice(0, BODY_PREVIEW_CHARACTERS).join("")
+    : display;
   return (
     <section aria-label={label}>
       <div className="http-evidence-actions">
-        <h4>{label}</h4>
+        <h4>
+          {label}{" "}
+          {data.length > 0 && (
+            <span className="http-evidence-count">
+              {formatBytes(data.length)}
+            </span>
+          )}
+        </h4>
         {data.length === 0 ? null : (
-          <Button
+          <IconButton
+            label={`Download ${label.toLowerCase()}`}
+            icon={<Icon name="download" size={15} />}
+            variant="ghost"
             size="xs"
             onClick={() =>
               saveBlob(
@@ -112,9 +121,7 @@ function Body({
                   (text === undefined ? ".bin" : ".txt"),
               )
             }
-          >
-            Download {label.toLowerCase()}
-          </Button>
+          />
         )}
       </div>
       {data.length === 0 ? (
@@ -125,7 +132,7 @@ function Body({
         </p>
       ) : (
         <pre className="artifact-preview" tabIndex={0}>
-          {characters.slice(0, BODY_PREVIEW_CHARACTERS).join("")}
+          {pretty !== undefined && !truncated ? jsonTokens(pretty) : visible}
         </pre>
       )}
       {!truncated ? null : (
@@ -235,6 +242,9 @@ function Attempt({
   return (
     <PanelTabs
       label="HTTP message"
+      note={
+        response && <span className="http-status">HTTP {response.status}</span>
+      }
       tabs={[
         {
           id: "request",
@@ -295,7 +305,7 @@ export default function HTTPExchangePreview({
         <code>{attempt.request.url}</code>
       </div>
       {capture.observed_at === undefined ? null : (
-        <p className="ui-caption">
+        <p className="ui-caption http-evidence-time">
           Request attempt started {formatTimestamp(capture.observed_at)}
         </p>
       )}

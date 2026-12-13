@@ -69,6 +69,14 @@ function Field({
               <summary>{value.slice(0, 120)}…</summary>
               <pre className="artifact-preview">{value}</pre>
             </details>
+          ) : typeof value === "number" || typeof value === "boolean" ? (
+            <span
+              className={
+                typeof value === "number" ? "json-number" : "json-literal"
+              }
+            >
+              {String(value)}
+            </span>
           ) : (
             String(value)
           )}
@@ -167,7 +175,10 @@ export function ResultFields({
 
 export default function StructuredOutput({ value }: { value: Collection }) {
   return (
-    <section className="result-preview saved-output" aria-label="Result fields">
+    <section
+      className="result-preview saved-output result-fields"
+      aria-label="Result fields"
+    >
       <header>
         <h3>Result fields</h3>
         <span className="ui-caption">{count(value)}</span>
