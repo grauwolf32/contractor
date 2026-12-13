@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: audits
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, python]
 goal: Let reviewers see which observations Audit selected and which share a ground without changing continuation decisions.
@@ -44,3 +44,18 @@ tests:
   - {command: make test-audit-iterative-e2e, covers: [A1, A2, A3, A4, A5]}
   - {command: make test-runtime, covers: [A1, A2, A3]}
   - {command: make lint, covers: [A1, A2, A3, A4, A5]}
+implementation_commit: a44fd272fd31dc666f20376802b1fdab5cf5bce4
+verification:
+  selection: >-
+    Four original PostgreSQL continuation cases passed before and after extraction.
+    The collected table case verifies two judgments on one revision and a selected
+    later revision despite a third unselected edit. Shared fixtures cover ties,
+    independent equal bytes, missing links and contradictions.
+  gates: >-
+    Passed make lint, test-wire-cross-language, the two iterative gates, ordinary
+    process continuation with both initial states, the listed Go tests and
+    integration suites of affected Go packages. One opt-in heavy fixture was skipped.
+    With the isolated V550-002 toolchain make test-runtime passed with 7385 passes,
+    193 skips and both report verifiers. No external engine coverage inferred.
+    On the host the unchanged test_ffuf_engagement.py had the same 17 failures
+    recorded in V548-001, with 7406 passes and 155 skips.
