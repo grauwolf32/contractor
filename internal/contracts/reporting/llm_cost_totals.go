@@ -150,7 +150,7 @@ func (c CostContribution) Validate() error {
 		return contracts.Invalidf("cost contribution identity is invalid")
 	}
 	if c.Cost != nil {
-		return c.Cost.validateCoverage(&c.ModelCalls)
+		return c.Cost.validateCoverage(c.ModelCalls)
 	}
 	return nil
 }

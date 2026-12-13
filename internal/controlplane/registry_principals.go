@@ -123,10 +123,20 @@ func (r *InMemoryRegistry) PrincipalRuntimeObservations(ids []string) map[string
 			continue
 		}
 		r.expireEntry(entry, now)
-		if len(entry.allocationIDs) == 0 && !principalInstanceIsLive(entry, now) {
+		live := principalInstanceIsLive(entry, now)
+		if len(entry.allocationIDs) == 0 && !live {
 			continue
 		}
-		if prior == nil || prior.lastSeenAt.Before(entry.lastSeenAt) {
+		// Late observations from a retiring owner do not replace the live
+		// process. Use recency only between observations of the same class.
+		if prior != nil && principalInstanceIsLive(prior, now) != live {
+			if live {
+				selected[id] = entry
+			}
+			continue
+		}
+		if prior == nil || prior.lastSeenAt.Before(entry.lastSeenAt) ||
+			(prior.lastSeenAt.Equal(entry.lastSeenAt) && prior.registration.InstanceID < entry.registration.InstanceID) {
 			selected[id] = entry
 		}
 	}

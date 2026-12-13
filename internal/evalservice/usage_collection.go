@@ -3,7 +3,6 @@ package evalservice
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"maps"
 	"slices"
@@ -12,38 +11,16 @@ import (
 
 	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/evaldomain"
 	"github.com/grauwolf32/contractor/internal/evalstore"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	pg "github.com/grauwolf32/contractor/internal/persistence/postgres"
 )
 
-// metricReport is one report of the stage metrics projection that
-// MetricSnapshots reads (metricSnapshotsQuery): the report's completeness
-// flags and its metrics, whose optional counters stay absent instead of
-// becoming telemetry's display-summary zeros.
-type metricReport struct {
-	Complete  bool                       `json:"complete" strictjson:"required"`
-	Truncated bool                       `json:"truncated" strictjson:"required"`
-	Metrics   reporting.ExecutionMetrics `json:"metrics" strictjson:"required"`
-}
+type metricReport = evalstore.MetricReport
+type metricSnapshot = evalstore.MetricProjection
 
-// metricSnapshot is the whole projection of one StageMetrics document. Every
-// member it names is always written; the Planner is null for a Stage without
-// a Planner report.
-type metricSnapshot struct {
-	Planner *metricReport           `json:"planner" strictjson:"required,nullable"`
-	Workers map[string]metricReport `json:"workers" strictjson:"required"`
-	Runtime map[string]struct {
-		Complete bool `json:"complete" strictjson:"required"`
-	} `json:"runtime" strictjson:"required"`
-}
-
-// errStoredMetrics marks a stored StageMetrics projection that fails the
-// rules its reports were validated against on write (OBS-R110, OBS-R111): a
-// data-integrity failure of the member's collection, never a missing counter.
-var errStoredMetrics = errors.New("stored StageMetrics violate their contract")
+var errStoredMetrics = evalstore.ErrStoredMetrics
 
 // decodeMetricSnapshot decodes a projection as strictly as its reports were
 // decoded on write and applies their metric rules, so a duplicate or unknown
@@ -78,7 +55,7 @@ func decodeMetricSnapshot(raw []byte) (metricSnapshot, error) {
 // the Planner: a model-free Planner's report, or the Scheduler's placeholder
 // for it, states its zero model counters (EVM-R81), and a counter absent by
 // contract leaves its counter incomplete.
-func attemptMetrics(run, stage string, raw []byte, expectedWorkers int) (evaldomain.AttemptObservation, error) {
+func attemptMetrics(run, stage string, raw []byte, expectedWorkers int, plannerStarted bool) (evaldomain.AttemptObservation, error) {
 	out := evaldomain.AttemptObservation{RunID: run, StageExecutionID: stage, SourceSHA256: evaldomain.Digest(raw), Metrics: map[string]int64{}, ReportsComplete: true}
 	snap, err := decodeMetricSnapshot(raw)
 	if err != nil {
@@ -91,7 +68,7 @@ func attemptMetrics(run, stage string, raw []byte, expectedWorkers int) (evaldom
 	for _, name := range slices.Sorted(maps.Keys(snap.Workers)) {
 		participants = append(participants, snap.Workers[name])
 	}
-	if len(participants) == 0 || len(snap.Workers) != expectedWorkers || len(snap.Runtime) != expectedWorkers {
+	if (plannerStarted && snap.Planner == nil) || len(participants) == 0 || len(snap.Workers) != expectedWorkers || len(snap.Runtime) != expectedWorkers {
 		out.ReportsComplete = false
 	}
 	for _, r := range snap.Runtime {
@@ -220,7 +197,7 @@ func observedUsage(ctx context.Context, db pg.DBTX, owner, member string, execut
 			observation.Missing = append(observation.Missing, "Stage metrics are unavailable or exceed the payload bound.")
 			continue
 		}
-		attempt, err := attemptMetrics(snapshot.RunID, snapshot.StageExecutionID, snapshot.Document, snapshot.ExpectedWorkers)
+		attempt, err := attemptMetrics(snapshot.RunID, snapshot.StageExecutionID, snapshot.Document, snapshot.ExpectedWorkers, snapshot.PlannerStarted)
 		if err != nil {
 			return evaldomain.Usage{}, err
 		}

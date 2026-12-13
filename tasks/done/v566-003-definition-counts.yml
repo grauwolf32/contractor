@@ -1,0 +1,48 @@
+schema_version: "1.0"
+id: V566-003
+title: Count a declaration once across parser wrappers
+milestone: code-analysis-symbol-names-2026-10
+epic: code-analysis
+kind: defect
+introduced_by: V15-002
+priority: P2
+status: completed
+implementation_commit: 0e1a249cdd081e53038ce67fc8637c3da91753b9
+depends_on: []
+languages: [python, markdown]
+goal: Return one row per definition for search and ordinary listings, preserving distinct declarations and exact node_type filtering.
+context:
+  authority: User requested all six reviewed Runtime tool corrections together on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/code-analysis.md#CAN-R57
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/code_analysis/languages.py:356 records both wrappers and their child. An exported TypeScript constant yields three matches and a decorated Python function yields two.
+  siblings: >-
+    JS, TS, TSX exports and variable wrappers and Python decorators share the shallow parser. Count canonical rows before paging and cache admission.
+scope:
+  in:
+    - Count a declaration once across parser wrappers and update the owning contract and regression coverage.
+  out:
+    - Live execution, deployment, external services and changes to published configurations.
+acceptance_criteria:
+  - id: A1
+    text: Return one row per definition for search and ordinary listings, preserving distinct declarations and exact node_type filtering.
+  - id: A2
+    text: Verify separate same-name definitions, explicit wrapper filters and cached continuations on real parser output.
+  - id: A3
+    text: Reproduce the reported failure before implementation and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_code_analysis_shallow.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  regression: >-
+    An exported TypeScript declaration and a decorated Python function previously
+    occupied multiple rows. Tests page same-name definitions in distinct scopes and
+    select each wrapper explicitly without consuming extra symbol slots.
+  checks: >-
+    The listed suite and make lint passed on macOS. The wider Runtime run passed
+    1011 tests with one Linux-only filesystem skip. The full code-analysis suite
+    after the C++ reference check passed 180 tests with the same skip. The six
+    scripted Worker reproductions also passed after integrating main at 42ff664b0.

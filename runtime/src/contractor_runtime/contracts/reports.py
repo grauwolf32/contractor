@@ -196,6 +196,11 @@ class RuntimeAdapterMetrics(WireModel):
         return self
 
 
+def logical_model_calls(direct: int | None, summary: WorkerSummarizerMetrics | None) -> int:
+    """Minimum known calls including independent terminal summarization (OBS-R120)."""
+    return min(MAX_EXACT_INTEGER, (direct or 0) + (summary.model_calls if summary else 0))
+
+
 class ExecutionMetrics(WireModel):
     model_phases: WorkerModelPhases | None = None
     llm_cost: LLMCost | None = None
@@ -210,7 +215,9 @@ class ExecutionMetrics(WireModel):
 
     @model_validator(mode="after")
     def validate_cost_coverage(self) -> Self:
-        if self.llm_cost is not None and self.llm_cost.calls < (self.model_calls or 0):
+        if self.llm_cost is not None and self.llm_cost.calls < logical_model_calls(
+            self.model_calls, self.summarizer
+        ):
             raise ValueError("LLM cost omits logical model calls")
         return self
 

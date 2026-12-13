@@ -15,6 +15,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/llmgateway"
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/telemetry"
@@ -387,9 +388,18 @@ func TestPostgresStageEndReportPersistence(t *testing.T) {
 			var (
 				scheduler    *Scheduler
 				stageID      string
-				atFinalizing map[string]telemetry.StageMetricsRecord
+				atFinalizing reporting.StageMetrics
 				observeErr   error
 			)
+			// Inspect the full persisted document at both boundaries. Run detail
+			// deliberately projects away participant reports.
+			storedMetrics := func() (reporting.StageMetrics, error) {
+				var data []byte
+				if err := h.pool.QueryRow(ctx, `SELECT metrics FROM stage_metrics WHERE stage_execution_id=$1`, stageID).Scan(&data); err != nil {
+					return reporting.StageMetrics{}, err
+				}
+				return reporting.DecodeStoredStageMetrics(data)
+			}
 			workers := stageEndWorkers{memoryWorkers: h.workers, secrets: []string{workerToken}, beforeFinalize: func() {
 				execution, err := h.store.GetActiveStageExecution(ctx, "run-1")
 				if err != nil {
@@ -397,7 +407,7 @@ func TestPostgresStageEndReportPersistence(t *testing.T) {
 					return
 				}
 				stageID = execution.StageExecutionID
-				atFinalizing, observeErr = repository.GetStageMetricsBatch(ctx, []string{stageID})
+				atFinalizing, observeErr = storedMetrics()
 				if test.loseSecrets {
 					scheduler.preparedSecrets.forget(stageID)
 				}
@@ -414,7 +424,7 @@ func TestPostgresStageEndReportPersistence(t *testing.T) {
 			}
 
 			requireRunState(t, ctx, h, runstore.RunSucceeded)
-			if observeErr != nil || atFinalizing[stageID].Metrics.Planner == nil {
+			if observeErr != nil || atFinalizing.Planner == nil {
 				t.Fatalf("metrics when finalization began = (%+v, %v), want the completed Planner's", atFinalizing, observeErr)
 			}
 			if credentials.calls != test.resolutions {
@@ -429,8 +439,8 @@ func TestPostgresStageEndReportPersistence(t *testing.T) {
 				t.Fatalf("persisted allocation reports = (%d, %v)", len(stored), err)
 			}
 			requireStageEndRedaction(t, stored[0].Report, []string{workerToken})
-			metrics, err := repository.GetStageMetricsBatch(ctx, []string{stageID})
-			if err != nil || metrics[stageID].Metrics.Planner == nil || len(metrics[stageID].Metrics.Workers) != 1 {
+			metrics, err := storedMetrics()
+			if err != nil || metrics.Planner == nil || len(metrics.Workers) != 1 {
 				t.Fatalf("final StageMetrics = (%+v, %v), want the Planner and the Worker", metrics, err)
 			}
 			requireNoPreparedSecrets(t, scheduler)

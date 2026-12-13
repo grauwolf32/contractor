@@ -16,7 +16,7 @@ from pathlib import Path
 
 from contractor_runtime.sandbox.contracts import SandboxErrorCode, SandboxIdentity
 from contractor_runtime.sandbox.podman.io import local_engine_environment, remaining
-from contractor_runtime.sandbox.podman.settings import PodmanSettings
+from contractor_runtime.sandbox.podman.settings import IMAGE_PATH, USER_BASE, PodmanSettings
 
 
 @dataclass(frozen=True, repr=False)
@@ -114,9 +114,13 @@ class PodmanCommand:
                 "--privileged=false",
                 "--detach-keys=",
                 f"--user={os.getuid()}:{os.getgid()}",
-                "--env=PATH=/usr/local/bin:/usr/bin:/bin",
+                # Only workloads search the allocation's writable bin, after image tools.
+                f"--env=PATH={IMAGE_PATH}:{USER_BASE}/bin",
                 "--env=HOME=/tmp",
                 "--env=LANG=C.UTF-8",
+                f"--env=PYTHONUSERBASE={USER_BASE}",
+                "--env=PIP_NO_CACHE_DIR=1",
+                "--env=PIP_DISABLE_PIP_VERSION_CHECK=1",
                 "--workdir=/workspace" + ("/" + cwd if cwd else ""),
                 identity.container_id,
                 "/bin/sh",

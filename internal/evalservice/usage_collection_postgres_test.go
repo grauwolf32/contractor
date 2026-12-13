@@ -80,7 +80,7 @@ func TestEvalObservedUsageReadsPlannerCountersAsReported(t *testing.T) {
 			t.Fatal(err)
 		}
 		if _, err := pool.Exec(t.Context(), `INSERT INTO stage_metrics(stage_execution_id,metrics_schema_version,metrics,summary)
-VALUES($1,$2,'{"planner":{"complete":true,"truncated":false,"metrics":{"tools":{}}},"workers":{},"runtime":{}}','{}')`, planner, contracts.APIVersion); err != nil {
+VALUES($1,$2,'{"planner":{"reportId":"planner","toolCalls":[],"errors":[],"complete":true,"truncated":false,"metrics":{"tools":{}}},"workers":{},"runtime":{}}','{}')`, planner, contracts.APIVersion); err != nil {
 			t.Fatal(err)
 		}
 		usage, err := observedRunUsage(t, pool, planner)
@@ -164,13 +164,13 @@ func TestEvalObservedUsageRejectsStoredMetricsThatBreakTheirContract(t *testing.
 	pool := serviceTestPool(t)
 	runs := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
 	for index, document := range []string{
-		`{"planner":{"complete":true,"truncated":false,"metrics":{"modelCalls":-1,"tools":{}}},"workers":{},"runtime":{}}`,
-		`{"planner":{"complete":true,"truncated":false,"metrics":{"totalTokens":9007199254740992,"tools":{}}},"workers":{},"runtime":{}}`,
-		`{"planner":{"complete":true,"truncated":false,"metrics":{"tools":{"read":{"calls":-1}}}},"workers":{},"runtime":{}}`,
-		`{"planner":{"complete":true,"truncated":false,"metrics":{"cachedTokens":1,"tools":{}}},"workers":{},"runtime":{}}`,
-		`{"planner":{"complete":true,"truncated":false,"metrics":{"tools":{"read":{"calls":1,"retries":0}}}},"workers":{},"runtime":{}}`,
-		`{"planner":{"complete":true,"metrics":{"tools":{}}},"workers":{},"runtime":{}}`,
-		`{"workers":{"builder":{"complete":true,"truncated":false,"metrics":{}}},"runtime":{"builder":{"complete":true}}}`,
+		`{"planner":{"reportId":"planner","toolCalls":[],"errors":[],"complete":true,"truncated":false,"metrics":{"modelCalls":-1,"tools":{}}},"workers":{},"runtime":{}}`,
+		`{"planner":{"reportId":"planner","toolCalls":[],"errors":[],"complete":true,"truncated":false,"metrics":{"totalTokens":9007199254740992,"tools":{}}},"workers":{},"runtime":{}}`,
+		`{"planner":{"reportId":"planner","toolCalls":[],"errors":[],"complete":true,"truncated":false,"metrics":{"tools":{"read":{"calls":-1}}}},"workers":{},"runtime":{}}`,
+		`{"planner":{"reportId":"planner","toolCalls":[],"errors":[],"complete":true,"truncated":false,"metrics":{"cachedTokens":1,"tools":{}}},"workers":{},"runtime":{}}`,
+		`{"planner":{"reportId":"planner","toolCalls":[],"errors":[],"complete":true,"truncated":false,"metrics":{"tools":{"read":{"calls":1,"retries":0}}}},"workers":{},"runtime":{}}`,
+		`{"planner":{"reportId":"planner","toolCalls":[],"errors":[],"complete":true,"metrics":{"tools":{}}},"workers":{},"runtime":{}}`,
+		`{"workers":{"builder":{"reportId":"worker","toolCalls":[],"errors":[],"complete":true,"truncated":false,"metrics":{}}},"runtime":{"builder":{"complete":true,"adapters":{}}}}`,
 		`{"workers":{},"runtime":{"builder":{}}}`,
 	} {
 		run := fmt.Sprintf("corrupt-%d", index)
@@ -249,7 +249,7 @@ func TestSharedEvalObservedAuditUsageCountsStagesOnceAndKeepsParentDuration(t *t
 			"tools": map[string]any{},
 		}
 		document, err := json.Marshal(map[string]any{
-			"planner": map[string]any{"complete": true, "truncated": false, "metrics": metrics, "prompt": "PRIVATE_PROMPT"},
+			"planner": map[string]any{"complete": true, "truncated": false, "metrics": metrics, "reportId": "PRIVATE_PROMPT", "toolCalls": []any{}, "errors": []any{}},
 			"workers": map[string]any{}, "runtime": map[string]any{},
 		})
 		if err != nil {
@@ -337,9 +337,9 @@ func TestSharedPostgresEvalOverflowingUsageRecollectsWithoutNewRecords(t *testin
 		t.Fatal(err)
 	}
 	documents := []string{
-		`{"planner":{"complete":true,"truncated":false,"metrics":{"modelCalls":1,"inputTokens":100,` +
+		`{"planner":{"reportId":"planner","toolCalls":[],"errors":[],"complete":true,"truncated":false,"metrics":{"modelCalls":1,"inputTokens":100,` +
 			`"outputTokens":20,"totalTokens":120,"tools":` + string(encodedTools) + `}},"workers":{},"runtime":{}}`,
-		`{"planner":{"complete":true,"truncated":false,"metrics":{"modelCalls":1,"inputTokens":200,` +
+		`{"planner":{"reportId":"planner","toolCalls":[],"errors":[],"complete":true,"truncated":false,"metrics":{"modelCalls":1,"inputTokens":200,` +
 			`"outputTokens":0,"totalTokens":200,"tools":{"read":{"calls":1024,"failed":1024}}}},"workers":{},"runtime":{}}`,
 	}
 	runs := runstore.NewPostgresStore(h.pool, artifactpgtest.NewStorage())

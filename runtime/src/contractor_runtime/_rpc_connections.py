@@ -69,7 +69,7 @@ class RPCConnections:
         self._clock = clock
         self._bulk = bulk
         self._permits = asyncio.Semaphore(MAX_CHANNELS)
-        self._lock = asyncio.Lock()
+        self._opening = 0
         self._connections: list[_Connection] = []
         self._tasks: set[asyncio.Task] = set()
         self._closed = False
@@ -152,29 +152,37 @@ class RPCConnections:
             raise ArtifactTransportError("allocation RPC transport failed") from None
 
     async def _borrow(self, origin, limit):
-        async with self._lock:
-            if self._closed:
-                raise ArtifactTransportError("allocation RPC connections are closed")
+        if self._closed:
+            raise ArtifactTransportError("allocation RPC connections are closed")
+        now = self._clock()
+        key = (origin, limit)
+        idle = expired = None
+        for connection in self._connections:
+            if connection.busy:
+                continue
+            idle = connection
+            if (
+                now - connection.created >= LIFETIME_SECONDS
+                or now - connection.last_used >= IDLE_SECONDS
+            ):
+                expired = connection
+            elif connection.key == key:
+                connection.busy = True
+                return connection
+
+        # This pool belongs to one event loop. Reserve capacity before the
+        # first await, including the time spent retiring the previous channel.
+        if len(self._connections) + self._opening == MAX_CHANNELS:
+            expired = expired or idle
+            if expired is None:
+                raise RuntimeError("allocation RPC admission invariant failed")
+        if expired is not None:
+            self._connections.remove(expired)
+        self._opening += 1
+        try:
+            if expired is not None:
+                await expired.close()
             now = self._clock()
-            key = (origin, limit)
-            for connection in self._connections:
-                if connection.busy or connection.key != key:
-                    continue
-                if (
-                    now - connection.created < LIFETIME_SECONDS
-                    and now - connection.last_used < IDLE_SECONDS
-                ):
-                    connection.busy = True
-                    return connection
-                self._connections.remove(connection)
-                await connection.close()
-                break
-            if len(self._connections) == MAX_CHANNELS:
-                idle = next((item for item in self._connections if not item.busy), None)
-                if idle is None:
-                    raise RuntimeError("allocation RPC admission invariant failed")
-                self._connections.remove(idle)
-                await idle.close()
             directory = tempfile.TemporaryDirectory(
                 prefix="ct-bulk-rpc-" if self._bulk else "ct-allocation-rpc-", dir="/tmp"
             )
@@ -211,13 +219,20 @@ class RPCConnections:
             self._connections.append(connection)
             return connection
 
+        finally:
+            self._opening -= 1
+
     async def _release(self, connection, healthy):
-        async with self._lock:
-            connection.busy = False
+        if healthy:
             connection.last_used = self._clock()
-            if not healthy:
-                self._connections.remove(connection)
-                await connection.close()
+            connection.busy = False
+            return
+        # Remain busy and counted until close settles. Other leases can
+        # return or reuse their channels independently.
+        try:
+            await connection.close()
+        finally:
+            self._connections.remove(connection)
 
     async def aclose(self):
         self._closed = True
@@ -227,14 +242,13 @@ class RPCConnections:
             for task in tasks:
                 task.cancel()
             await asyncio.gather(*tasks, return_exceptions=True)
-            async with self._lock:
-                connections, self._connections = self._connections, []
-                outcomes = await asyncio.gather(
-                    *(item.close() for item in connections), return_exceptions=True
-                )
-                for outcome in outcomes:
-                    if isinstance(outcome, BaseException):
-                        raise outcome
+            connections, self._connections = self._connections, []
+            outcomes = await asyncio.gather(
+                *(item.close() for item in connections), return_exceptions=True
+            )
+            for outcome in outcomes:
+                if isinstance(outcome, BaseException):
+                    raise outcome
 
         owner = asyncio.create_task(cleanup(), name="allocation-rpc-close")
         interrupted = await join_owned_task(owner)

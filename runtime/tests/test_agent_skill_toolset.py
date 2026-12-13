@@ -16,6 +16,7 @@ from fakes.model import scripted_model, text_result, tool_call
 from fakes.worker_state import WorkerState
 from google.adk.tools.base_tool import BaseTool
 from google.adk.tools.skill_toolset import SkillDiscoveryMode
+from test_adk_runtime import FeedbackModel
 
 import contractor_runtime.agent_skills.runtime as skill_runtime
 from contractor_runtime.agent_skills import MEDIA_TYPE
@@ -978,3 +979,51 @@ def worker_policy() -> ResolvedModelPolicy:
         maxTotalTokens=32768,
         temperature=0.1,
     )
+
+
+def test_missing_skill_resources_do_not_stop_the_worker(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        paths = ["references/overview.md", "references/layout.md", "references/guide.md"]
+        selected, value = resolved_value(skill_package(instructions="See " + ", ".join(paths)))
+        client = FakeSkillClient({"demo": value})
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                tool_call("load_skill", {"skill_name": "demo"}, call_id="load"),
+                *(
+                    tool_call(
+                        "load_skill_resource",
+                        {"skill_name": "demo", "file_path": path},
+                        call_id=f"resource-{i}",
+                    )
+                    for i, path in enumerate(paths)
+                ),
+                text_result("Done"),
+            ],
+        )
+        state = WorkerState()
+        context = build_context(tmp_path, state, selected)
+        runtime = await AdkWorkerRuntimeFactory(lambda _: model, lambda *_: client).create(context)
+        try:
+            owner = runtime._agent_skills
+            assert owner is not None
+            result = await runtime.invoke(stage_request())
+            assert result.result is not None
+            assert paths[-1] in model.tool_responses[1][-1]["resources"]
+            misses = [model.tool_responses[i][-1] for i in (2, 3)]
+            assert [reply["error_code"] for reply in misses] == ["RESOURCE_NOT_FOUND"] * 2
+            assert misses[0] == misses[1]
+            message = misses[0]["error"]
+            assert "load_skill" in message and "stop" not in message.lower()
+            assert all(path not in message for path in paths)
+            assert model.tool_responses[4][-1]["content"] == "Reference contents."
+            assert [
+                call.error.code if call.error else None for call in state.metrics.tool_calls
+            ] == [None, "RESOURCE_NOT_FOUND", "RESOURCE_NOT_FOUND", None]
+            assert owner.disclosure.used == owner.charge_for("load_skill", "demo") + sum(
+                owner.charge_for("load_skill_resource", "demo", path) for path in paths
+            )
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
+
+    asyncio.run(scenario())

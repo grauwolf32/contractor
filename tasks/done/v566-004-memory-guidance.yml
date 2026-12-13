@@ -1,0 +1,48 @@
+schema_version: "1.0"
+id: V566-004
+title: Explain Memory tag limits and invalid arguments to the Worker
+milestone: shared-memory-production-correctness
+epic: memory
+kind: defect
+introduced_by: V9-002
+priority: P2
+status: completed
+implementation_commit: dcd26a83afc502e0b9c890f366c1bee9ce6a0b8e
+depends_on: []
+languages: [python, markdown]
+goal: Show the existing note and search rules in Worker declarations and return actionable, value-free Memory validation diagnostics.
+context:
+  authority: User requested all six reviewed Runtime tool corrections together on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/memory.md#MEM-R43
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/memory/tools.py:431 omits the one to three unique tag limit. At line 539 the fourth tag fails without a repair hint. The write description also omits tag syntax.
+  siblings: >-
+    Cover read, write, append, tag search and list guidance. Retain the codec, error codes, original retryability and Planner contract.
+scope:
+  in:
+    - Explain Memory tag limits and invalid arguments to the Worker and update the owning contract and regression coverage.
+  out:
+    - Live execution, deployment, external services and changes to published configurations.
+acceptance_criteria:
+  - id: A1
+    text: Show the existing note and search rules in Worker declarations and return actionable, value-free Memory validation diagnostics.
+  - id: A2
+    text: Check next-model feedback after four tags and an invalid tag, then a corrected query. No rejected mutation reaches the store.
+  - id: A3
+    text: Reproduce the reported failure before implementation and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_memory_toolset.py tests/test_memory.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  regression: >-
+    A Worker previously received a class name for a four-tag query. A scripted Worker
+    now receives tag limits and a corrected query returns the matching preview.
+    Invalid write, read and append arguments receive bounded static guidance.
+  checks: >-
+    The listed suite and make lint passed on macOS. The wider Runtime run passed
+    1011 tests with one Linux-only filesystem skip. The full code-analysis suite
+    after the C++ reference check passed 180 tests with the same skip. The six
+    scripted Worker reproductions also passed after integrating main at 42ff664b0.

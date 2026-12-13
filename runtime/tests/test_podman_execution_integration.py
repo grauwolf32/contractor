@@ -6,6 +6,7 @@ import asyncio
 import os
 import time
 import uuid
+import zipfile
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 
@@ -85,6 +86,75 @@ def test_real_exec_uid_shell_cwd_utf8_large_command_and_disk_authority(tmp_path)
     asyncio.run(scenario())
 
 
+def _write_fixture_wheel(root):
+    """A local pure Python distribution with a console script and no dependencies."""
+    meta = "contractor_fixture-1.0.dist-info"
+    with zipfile.ZipFile(root / "contractor_fixture-1.0-py3-none-any.whl", "w") as wheel:
+        wheel.writestr("contractor_fixture.py", "def main(): print('fixture-ready')\n")
+        wheel.writestr(
+            f"{meta}/METADATA", "Metadata-Version: 2.1\nName: contractor-fixture\nVersion: 1.0\n"
+        )
+        wheel.writestr(
+            f"{meta}/WHEEL", "Wheel-Version: 1.0\nRoot-Is-Purelib: true\nTag: py3-none-any\n"
+        )
+        wheel.writestr(
+            f"{meta}/entry_points.txt", "[console_scripts]\nfixture-cli = contractor_fixture:main\n"
+        )
+        wheel.writestr(
+            f"{meta}/RECORD",
+            "".join(f"{name},,\n" for name in [*wheel.namelist(), f"{meta}/RECORD"]),
+        )
+
+
+def test_real_offline_user_install_survives_commands_but_not_release(tmp_path):
+    async def scenario():
+        async with allocation(tmp_path / "first") as (handle, session, root):
+            assert not handle.executor.networked
+            _write_fixture_wheel(root)
+            before = await session.snapshot()
+            missing = await handle.executor.execute(
+                ExecutionRequest("python3 -m pip install --user contractor-missing-fixture==0"),
+                deadline=deadline(),
+            )
+            assert missing.exit_code == 1 and missing.error_code is None, missing.observation()
+            install = await handle.executor.execute(
+                ExecutionRequest(
+                    'test "$PIP_NO_INDEX" = 1 && test "$PIP_FIND_LINKS" = /opt/contractor/wheels '
+                    "&& python3 -m pip install --user ./contractor_fixture-1.0-py3-none-any.whl"
+                ),
+                deadline=deadline(),
+            )
+            assert install.exit_code == 0, install.observation()
+            run = await handle.executor.execute(
+                ExecutionRequest(
+                    "command -v fixture-cli && fixture-cli && "
+                    "python3 -c 'import contractor_fixture as f; f.main()'",
+                    "src",
+                ),
+                deadline=deadline(),
+            )
+            assert run.exit_code == 0, run.observation()
+            assert run.stdout.splitlines() == [
+                "/tmp/.local/bin/fixture-cli",
+                "fixture-ready",
+                "fixture-ready",
+            ]
+            assert (await session.snapshot()).digest == before.digest
+
+        async with allocation(tmp_path / "second") as (handle, _, _root):
+            clean = await handle.executor.execute(
+                ExecutionRequest(
+                    "! command -v fixture-cli && python3 -c "
+                    "'import importlib.util as u; "
+                    'assert u.find_spec("contractor_fixture") is None\''
+                ),
+                deadline=deadline(),
+            )
+            assert clean.exit_code == 0, clean.observation()
+
+    asyncio.run(scenario())
+
+
 def test_real_network_profile_http_and_isolated_profile_denial(tmp_path):
     import shlex
 
@@ -119,6 +189,7 @@ def test_real_network_profile_http_and_isolated_profile_denial(tmp_path):
                 folder = tmp_path / profile.split("@")[0]
                 folder.mkdir()
                 async with allocation(folder, sandbox_profile=profile) as (handle, _session, _root):
+                    assert handle.executor.networked == (profile == PODMAN_NETWORK_PROFILE)
                     result = await handle.executor.execute(
                         ExecutionRequest("python3 -c " + shlex.quote(script)), deadline=deadline()
                     )

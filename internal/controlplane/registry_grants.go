@@ -198,11 +198,17 @@ func (r *InMemoryRegistry) removeAllocationAuthorityLocked(allocationID string, 
 	delete(entry.allocationIDs, allocationID)
 	delete(r.allocations, allocationID)
 	r.allocationKeys = nil
-	for _, candidate := range r.agents {
-		if len(entry.allocationIDs) == 0 && candidate.blockedByInstanceID != nil && *candidate.blockedByInstanceID == entry.registration.InstanceID {
-			candidate.blockedByInstanceID = nil
-			candidate.reconciliationRequired = r.entryNeedsReconciliationLocked(candidate)
-			r.recordOperationsChangeLocked(OperationsRuntimeAgent, candidate.registration.InstanceID)
+	if len(entry.allocationIDs) == 0 && entry.superseded {
+		for _, candidate := range r.agents {
+			if _, blocked := candidate.predecessors[entry.registration.InstanceID]; !blocked {
+				continue
+			}
+			delete(candidate.predecessors, entry.registration.InstanceID)
+			if len(candidate.predecessors) == 0 {
+				candidate.predecessors = nil
+				candidate.reconciliationRequired = r.entryNeedsReconciliationLocked(candidate)
+				r.recordOperationsChangeLocked(OperationsRuntimeAgent, candidate.registration.InstanceID)
+			}
 		}
 	}
 	r.recordOperationsChangeLocked(OperationsAllocation, allocationID)

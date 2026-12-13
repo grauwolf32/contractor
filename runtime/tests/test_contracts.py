@@ -241,6 +241,10 @@ def test_shared_llm_cost_cases() -> None:
         report = json.loads((FIXTURES / "valid" / filename).read_text())
         metrics = report["report"]["worker"]["metrics"]
         metrics["llmCost"] = case["cost"]
+        if not case.get("withSummarizer"):
+            del metrics["summarizer"]
+        if case.get("omitDirect"):
+            del metrics["modelCalls"]
         if "modelCalls" in case:
             metrics["modelCalls"] = case["modelCalls"]
         try:

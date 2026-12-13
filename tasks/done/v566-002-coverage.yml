@@ -1,0 +1,48 @@
+schema_version: "1.0"
+id: V566-002
+title: Mark skipped oversized sources as incomplete
+milestone: workspace-code-analysis-mvp
+epic: code-analysis
+kind: defect
+introduced_by: V15-002
+priority: P1
+status: completed
+implementation_commit: 7ba08f0eb678ed65ed821ba81afbdc7f562a2f46
+depends_on: []
+languages: [python, markdown]
+goal: Report byte_limit whenever the per-file byte limit omits eligible source, retaining exact analyzed and oversized counts.
+context:
+  authority: User requested all six reviewed Runtime tool corrections together on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/code-analysis.md#CAN-R37
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/code_analysis/tools.py:926 counts oversized files but omits their byte limit from coverage reasons. A lookup can appear complete with zero analyzed files.
+  siblings: >-
+    Apply the existing reason to shallow lookup and graph coverage. Unrelated or filtered files remain outside coverage.
+scope:
+  in:
+    - Mark skipped oversized sources as incomplete and update the owning contract and regression coverage.
+  out:
+    - Live execution, deployment, external services and changes to published configurations.
+acceptance_criteria:
+  - id: A1
+    text: Report byte_limit whenever the per-file byte limit omits eligible source, retaining exact analyzed and oversized counts.
+  - id: A2
+    text: Verify both shallow tools and graph admission with a skipped file alone and with supported files or other reasons.
+  - id: A3
+    text: Reproduce the reported failure before implementation and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_code_analysis_shallow.py tests/test_code_analysis_traversal.py tests/test_code_analysis_graph.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  regression: >-
+    An otherwise eligible generated file above 4 MiB previously left incomplete false.
+    Both shallow operations and graph admission now add byte_limit. Other reasons and
+    filtered or excluded files are covered separately.
+  checks: >-
+    The listed suite and make lint passed on macOS. The wider Runtime run passed
+    1011 tests with one Linux-only filesystem skip. The full code-analysis suite
+    after the C++ reference check passed 180 tests with the same skip. The six
+    scripted Worker reproductions also passed after integrating main at 42ff664b0.

@@ -10,11 +10,10 @@ const (
 	// common result/conclusions validation. Digest: native_checks.go + auditcontract/codec.go at cutover.
 	nativePolicyV2SHA256 = "sha256:8694fa9204632b1ad79072d685d20c6e14cbcfcda21179ce013f14d0a728b17e"
 
-	// Version 5 retains known subtotals and consumes direct phase unavailable
-	// flags (EVM-R75). Its fixed digest hashes output_collection.go,
-	// usage_collection.go and evaldomain/usage.go, concatenated at cutover.
-	// Version 4 added terminal summarizer usage; its digest was
-	// sha256:7795f7ddecc4c22f0420da944b3cf7b1a10959849b3a4eb83baaedb37db4baaa.
-	normalizerID       = "contractor-output@5"
-	normalizerV5SHA256 = "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308"
+	// Version 6 validates full reports and counts missing started Planners.
+	// Its fixed digest hashes output_collection.go, usage_collection.go
+	// and evaldomain/usage.go, concatenated at cutover. Version 5 added
+	// direct partial usage, version 4 added separate summarizer usage.
+	normalizerID       = "contractor-output@6"
+	normalizerV6SHA256 = "sha256:9cbaaf9107f39b8acbc4c55a22d1185553ce1b258804513d2dd8d0ae106f648f"
 )

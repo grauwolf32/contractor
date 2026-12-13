@@ -61,8 +61,8 @@ type savepointStageMetrics struct {
 
 func (m savepointStageMetrics) GetStageMetricsBatch(
 	ctx context.Context, ids []string,
-) (map[string]telemetry.StageMetricsRecord, error) {
-	var result map[string]telemetry.StageMetricsRecord
+) (map[string]telemetry.AttemptMetrics, error) {
+	var result map[string]telemetry.AttemptMetrics
 	err := pgx.BeginFunc(ctx, m.tx, func(savepoint pgx.Tx) error {
 		var err error
 		result, err = telemetry.NewRepository(savepoint).GetStageMetricsBatch(ctx, ids)

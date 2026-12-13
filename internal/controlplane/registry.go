@@ -95,7 +95,7 @@ type agentEntry struct {
 	principalClaimDeadline  time.Duration
 	leaseExpired            bool
 	superseded              bool
-	blockedByInstanceID     *string
+	predecessors            map[string]struct{}
 	issuedAcks              map[uint64]struct{}
 	heartbeatResponses      map[uint64]control.HeartbeatResponse
 	heartbeatOrder          []uint64
@@ -189,7 +189,7 @@ func (entry *agentEntry) authoritativeIDs() []string {
 }
 
 func (entry *agentEntry) availableSlots() int {
-	if entry.leaseExpired || entry.superseded || entry.principalMissing || entry.blockedByInstanceID != nil ||
+	if entry.confirmedLeaseDeadline == 0 || entry.leaseExpired || entry.superseded || entry.principalMissing || entry.predecessors != nil ||
 		entry.registration.ObservedState == control.AgentFenced || entry.registration.ObservedState == control.AgentDraining {
 		return 0
 	}

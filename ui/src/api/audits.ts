@@ -1,4 +1,5 @@
 import { requireAuditComposition } from "./audit-composition";
+import { loadAllPages } from "./pages";
 import type { PublicAPI } from "./client";
 import { RESOURCE_ID } from "./contract";
 import { invalidAPIResponse, PublicAPIError, requireData } from "./error";
@@ -469,6 +470,62 @@ async function readReportWithCapacity<T>(
     if (next === undefined) queue.active--;
     else next();
   }
+}
+
+/** Bound the extra reads for the visible report page, including each continuation. */
+export function getReportWorkspace(
+  api: PublicAPI,
+  auditId: string,
+  signal: AbortSignal,
+) {
+  return readReportWithCapacity(
+    api,
+    () => getAuditWorkspace(api, auditId, signal),
+    signal,
+  );
+}
+
+export async function getReportFindings(
+  api: PublicAPI,
+  audit: Audit,
+  signal: AbortSignal,
+) {
+  const { auditId, projectId, revision } = audit;
+  requireAuditID(auditId);
+  let projectRevision: number | undefined;
+  return loadAllPages<ProjectFindingSummary>(
+    async (cursor) => {
+      const result = await readReportWithCapacity(
+        api,
+        () =>
+          api.request((client) =>
+            client.GET("/v1/audits/{auditId}/findings", {
+              signal,
+              params: {
+                path: { auditId },
+                query: {
+                  limit: AUDIT_PAGE_SIZE,
+                  ...(cursor ? { cursor } : { auditRevision: revision }),
+                },
+              },
+            }),
+          ),
+        signal,
+      );
+      const page = requireData(result);
+      if (
+        page.auditRevision !== revision ||
+        (projectRevision !== undefined &&
+          projectRevision !== page.projectRevision) ||
+        page.items.some((item) => item.projectId !== projectId)
+      ) {
+        throw invalidAuditResponse(result.response.status);
+      }
+      projectRevision = page.projectRevision;
+      return page;
+    },
+    { signal },
+  );
 }
 
 export async function getAuditReport(

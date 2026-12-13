@@ -39,7 +39,7 @@ func TestRunStatusExposesCompletionAsPublicationNotAuditAcceptance(t *testing.T)
 				completion.FailureCode = "audit_result_publication_conflict"
 			}
 			report := reporting.ExecutionReport{ReportID: "private-report-id", Complete: true, Metrics: reporting.ExecutionMetrics{Tools: map[string]reporting.ToolMetrics{}}, ToolCalls: []reporting.ToolCallRecord{}, Errors: []reporting.ExecutionError{}, Completion: completion}
-			fixture.metrics.records["stage-completion"] = telemetry.StageMetricsRecord{StageExecutionID: "stage-completion", Metrics: reporting.StageMetrics{Workers: map[string]reporting.ExecutionReport{"checker": report}, Runtime: map[string]reporting.RuntimeReport{}}}
+			fixture.metrics.records["stage-completion"] = telemetry.AttemptMetrics{Diagnostics: telemetry.ProjectAttemptDiagnostics(reporting.StageMetrics{Workers: map[string]reporting.ExecutionReport{"checker": report}, Runtime: map[string]reporting.RuntimeReport{}})}
 			response := httptest.NewRecorder()
 			fixture.handler.ServeHTTP(response, authenticatedRequest(http.MethodGet, "/v1/runs/run-completion", bytes.NewReader(nil)))
 			if response.Code != http.StatusOK {

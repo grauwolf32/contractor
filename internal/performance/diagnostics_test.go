@@ -354,3 +354,89 @@ func TestObserveOwnsFrames(t *testing.T) {
 		t.Fatal("retained borrowed pointer")
 	}
 }
+
+func TestDiagnosticCoverageUsesScheduledSlots(t *testing.T) {
+	for _, delay := range []time.Duration{0, time.Millisecond, 200 * time.Millisecond} {
+		clock := newFakeClock()
+		start := clock.Now()
+		backend := &diagnosticFake{}
+		round := 0
+		backend.database = func(context.Context) (Database, Reason) {
+			if round == 0 {
+				clock.advance(delay)
+			}
+			if round == 1 {
+				return Database{}, DatabaseUnavailable
+			}
+			return counterDatabase(uint64(round+1) * 60), ""
+		}
+		d := NewDiagnostics(DiagnosticOptions{Clock: clock, Open: func(context.Context) (DiagnosticBackend, error) { return backend, nil }})
+		sizes := []int{}
+		for ; round <= 6; round++ {
+			clock.advance(start.Add(time.Duration(round) * time.Minute).Sub(clock.Now()))
+			before := backend.sizes.Load()
+			d.Cycle(t.Context())
+			if before < backend.sizes.Load() {
+				sizes = append(sizes, round)
+			}
+			if round == 2 {
+				db := d.Snapshot().Database
+				if db == nil || db.Rates == nil {
+					t.Fatal("missing DB")
+				}
+				if db.Freshness.Status != Partial || db.Freshness.Coverage.ExpectedSamples != 2 || db.Freshness.Coverage.ObservedSamples != 1 || db.Rates.IntervalSeconds != (2*time.Minute-delay).Seconds() {
+					t.Fatalf("firstQuery=%s failureAt=60s recoveredAt=120s duration=%.3fs expected=%d observed=%d status=%s", delay, db.Rates.IntervalSeconds, db.Freshness.Coverage.ExpectedSamples, db.Freshness.Coverage.ObservedSamples, db.Freshness.Status)
+				}
+			}
+		}
+		if len(sizes) != 2 || sizes[0] != 0 || sizes[1] != 5 {
+			t.Fatalf("firstQuery=%s readSizeAtMinutes=%v", delay, sizes)
+		}
+	}
+}
+
+func TestPostgresMinutePeakAfterSamplingGap(t *testing.T) {
+	for _, delay := range []time.Duration{-time.Millisecond, 0, time.Millisecond} {
+		clock := newFakeClock()
+		start := clock.Now()
+		d := NewDiagnostics(DiagnosticOptions{Clock: clock})
+		next := testProcess(0)
+		c := New(Options{Clock: clock, Diagnostics: d, ReadProcess: func() (Process, Reason) { return next, "" }, ReadPool: func() (Pool, Reason) { return testPool(), "" }})
+		for _, tick := range []time.Duration{0, 15 * time.Second, 30 * time.Second, 45 * time.Second, 120*time.Second + delay, 135 * time.Second, 150 * time.Second, 165 * time.Second, 180 * time.Second} {
+			clock.advance(start.Add(tick).Sub(clock.Now()))
+			next = testProcess(tick.Seconds())
+			if tick > 119*time.Second && tick < 121*time.Second {
+				next.RSSBytes = ptr(uint64(99999))
+			}
+			c.Collect()
+		}
+		if c.Snapshot().RejectedSamples != 0 {
+			t.Fatal("sample rejected")
+		}
+		pool, backend, _ := databaseFixture(t)
+		d.backend = backend
+		d.flush(t.Context())
+		if v := d.Snapshot(); v.WriteReason != nil || v.PendingMinutes != 0 {
+			t.Fatalf("flush %v", v.WriteReason)
+		}
+		history, err := NewHistoryRepository(pool, clock.Now).Read(t.Context(), start, start.Add(4*time.Minute), time.Minute)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var minutes []int
+		peak := float64(0)
+		for _, m := range history {
+			minutes = append(minutes, int(m.MinuteStart.Sub(start)/time.Minute))
+			if m.Process.RSSBytes != nil {
+				peak = max(peak, m.Process.RSSBytes.Max)
+			}
+		}
+		var fine uint64
+		for _, s := range c.History(start, start.Add(4*time.Minute)) {
+			fine = max(fine, *s.Process.RSSBytes)
+		}
+		if fine != 99999 || peak != 99999 || d.Snapshot().DroppedMinutes != 0 || (delay <= 0 && len(minutes) != 3) || (delay > 0 && len(minutes) != 2) {
+			t.Fatalf("gapEnd=%s fineMax=%d minuteMax=%.0f starts=%v skipped=%d dropped=%d", 120*time.Second+delay, fine, peak, minutes, d.Snapshot().SkippedMinutes, d.Snapshot().DroppedMinutes)
+		}
+	}
+}

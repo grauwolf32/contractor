@@ -1,0 +1,48 @@
+schema_version: "1.0"
+id: V566-001
+title: Return each declared name in structural symbol lookup
+milestone: code-analysis-symbol-names-2026-10
+epic: code-analysis
+kind: defect
+introduced_by: V15-002
+priority: P1
+status: completed
+implementation_commit: 441be07f30d56ded483eb040035ae4960fb5cfb6
+depends_on: []
+languages: [python, markdown]
+goal: Expose actual local bindings for object and array destructuring, multi-name Go and C-family declarations and Kotlin properties. Cover named JS generators and Go aliases from the review.
+context:
+  authority: User requested all six reviewed Runtime tool corrections together on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/code-analysis.md#CAN-R50
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/common/source_names.py:38 takes only the first matching field. At line 214 it treats a JS binding pattern as one name. Kotlin properties are missed at line 119.
+  siblings: >-
+    Use the same bounded traversal for search_def and list_symbols, including JS, TS, TSX, Go, C, C++ and Kotlin. Keep unrelated annotation and graph consumers unchanged.
+scope:
+  in:
+    - Return each declared name in structural symbol lookup and update the owning contract and regression coverage.
+  out:
+    - Live execution, deployment, external services and changes to published configurations.
+acceptance_criteria:
+  - id: A1
+    text: Expose actual local bindings for object and array destructuring, multi-name Go and C-family declarations and Kotlin properties. Cover named JS generators and Go aliases from the review.
+  - id: A2
+    text: Test nested patterns, renaming, initializers, functions, search before and after listing, paging and symbol bounds on real parsers.
+  - id: A3
+    text: Reproduce the reported failure before implementation and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_code_analysis_shallow.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  regression: >-
+    Real JS, TS, TSX, Go, C, C++ and Kotlin parsers missed local bindings. Search and
+    listing now agree across cold and cached calls, including a C++ reference in a
+    range-based loop. The per-binding ceiling still stops enumeration.
+  checks: >-
+    The listed suite and make lint passed on macOS. The wider Runtime run passed
+    1011 tests with one Linux-only filesystem skip. The full code-analysis suite
+    after the C++ reference check passed 180 tests with the same skip. The six
+    scripted Worker reproductions also passed after integrating main at 42ff664b0.

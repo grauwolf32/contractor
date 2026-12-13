@@ -80,7 +80,7 @@ SELECT $1, metrics_schema_version, metrics, summary FROM stage_metrics WHERE sta
 		}
 		t.Fatalf("StageMetrics batch holds %s, want only the healthy row", strings.Join(keys, ", "))
 	}
-	if !reflect.DeepEqual(read.Metrics, rebuilt.Metrics) || read.Summary != rebuilt.Summary ||
+	if !reflect.DeepEqual(read.Diagnostics, telemetry.ProjectAttemptDiagnostics(rebuilt.Metrics)) || read.Summary != rebuilt.Summary ||
 		read.Summary.ModelCalls != 5 || read.Summary.ToolCalls != 1 {
 		t.Fatalf("healthy row = %+v, want the rebuilt %+v", read, rebuilt)
 	}

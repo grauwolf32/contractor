@@ -15,7 +15,6 @@ import type { DetailContext } from "./detail-parts";
 import { InboxList } from "./list";
 import {
   distinctCount,
-  inboxSearch,
   inboxSubtitle,
   nextToDecide,
   parseRefKey,
@@ -27,7 +26,15 @@ import {
 } from "./model";
 import { rowPage } from "./present";
 
+import {
+  projectQueue,
+  readScope,
+  scopedSearch,
+  type Scope,
+} from "./today-model";
+import { Back, Today } from "./today";
 import "./inbox.css";
+import "./today.css";
 
 /** The overview, where focus requests and announcements name no item. */
 const OVERVIEW = "";
@@ -61,13 +68,15 @@ function listing(ref: InboxRef, data: InboxData): boolean {
  */
 export function InboxRoute() {
   useDocumentTitle("Inbox");
-  const data = useInboxData();
-  const { model } = data;
+  const source = useInboxData();
   // Selection follows decisions that answer late: only while the user is
   // still on the Inbox.
   const navigate = useGuardedNavigate();
   const location = useLocation();
   const [params] = useSearchParams();
+  const scope = readScope(params);
+  const data = projectQueue(source, scope);
+  const { model } = data;
   const selected = parseRefKey(params.get("item"));
   const selectedKey = selected === undefined ? undefined : refKey(selected);
   // The URL names the item. A check listed twice (stuck and running) is
@@ -82,7 +91,7 @@ export function InboxRoute() {
           choice?.key === selectedKey ? choice.section : undefined,
         );
   const row = index < 0 ? undefined : model.order[index];
-  const position = row?.section === "decide" ? model.decide.indexOf(row) : -1;
+  const position = row?.type === "issue" ? model.decide.indexOf(row) : -1;
 
   // Where the page is: the selected item, or the overview.
   const place = selectedKey ?? OVERVIEW;
@@ -138,12 +147,15 @@ export function InboxRoute() {
       void navigate(
         {
           pathname: "/",
-          search: target === undefined ? "" : inboxSearch(target.ref),
+          search: scopedSearch(
+            readScope(new URLSearchParams(pageNow()?.search)),
+            target,
+          ),
         },
         { replace: options.replace ?? false },
       );
     },
-    [navigate],
+    [navigate, pageNow],
   );
   // A move by the user: the last decision's message no longer applies.
   const move = useCallback(
@@ -216,44 +228,18 @@ export function InboxRoute() {
     },
   });
 
-  // Consume initial selection once: explicit links and mobile Back always win.
-  const initialEntry = useRef(false);
-  useLayoutEffect(() => {
-    if (initialEntry.current) return;
-    if (params.has("item") || window.innerWidth <= 820) {
-      initialEntry.current = true;
-      return;
-    }
-    // A decision is usable as soon as its section settles. Lower-priority
-    // sections may finish later without replacing the user's selection.
-    const first = model.order[0];
-    const sections: InboxSectionId[] = [
-      "decide",
-      "unblock",
-      "ready",
-      "running",
-    ];
-    const through =
-      first === undefined
-        ? sections
-        : sections.slice(0, sections.indexOf(first.section) + 1);
-    if (through.some((section) => data.pending[section])) return;
-    initialEntry.current = true;
-    if (first !== undefined)
-      void navigate(
-        { pathname: "/", search: inboxSearch(first.ref) },
-        { replace: true },
-      );
-  }, [
-    params,
-    data.pending,
-    data.incomplete,
-    data.summary.truncated,
-    model.order,
-    navigate,
-  ]);
-
-  const decideCount = data.summary.needsDecision ?? model.decide.length;
+  function change(patch: Partial<Scope>, replace = false) {
+    clear();
+    setChoice(undefined);
+    void navigate(
+      { pathname: "/", search: scopedSearch({ ...scope, ...patch }) },
+      { replace },
+    );
+  }
+  const filtered = !!(scope.project || scope.query || scope.group);
+  const decideCount = filtered
+    ? model.decide.length
+    : (data.summary.needsDecision ?? model.decide.length);
   const settled =
     model.order.length > 0 || !Object.values(data.pending).some(Boolean);
   const subtitle = settled
@@ -290,27 +276,39 @@ export function InboxRoute() {
         {recorded}
       </p>
       <PaneLayout
-        className="inbox-workspace"
+        className="inbox-workspace td"
         listLabel="Inbox"
         detailLabel="Selected item"
-        showDetail={selected !== undefined}
-        backLink={{ to: "/", label: "Inbox" }}
+        showDetail={selected !== undefined || !scope.queue}
+        backLink={
+          selected
+            ? { to: "/" + scopedSearch(scope), label: "Inbox" }
+            : undefined
+        }
         list={
           <InboxList
             data={data}
             subtitle={subtitle}
+            change={change}
             selected={row}
             onChoose={choose}
             containerProps={containerProps}
           />
         }
         detail={
-          <InboxDetail
-            selected={selected}
-            row={row}
-            loading={selected !== undefined && listing(selected, data)}
-            context={context}
-          />
+          selected === undefined ? (
+            <Today data={data} context={context} change={change} />
+          ) : (
+            <>
+              <Back scope={scope} />
+              <InboxDetail
+                selected={selected}
+                row={row}
+                loading={listing(selected, data)}
+                context={context}
+              />
+            </>
+          )
         }
       />
     </>

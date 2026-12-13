@@ -940,7 +940,7 @@ def test_coverage_reports_binary_unsupported_oversized_and_parse_errors(
         assert coverage["oversizedFiles"] == 1
         assert coverage["parseErrors"] == 1
         assert coverage["incomplete"]
-        assert coverage["reasons"] == ["parse_errors"]
+        assert coverage["reasons"] == ["byte_limit", "parse_errors"]
 
     asyncio.run(scenario())
 
@@ -1353,3 +1353,189 @@ def test_real_four_mib_parse_runs_on_a_worker_in_bounded_yielding_chunks(
     assert parser.chunks and len(yields) == len(parser.chunks) and set(yields) == {0}
     assert all(size <= PARSE_CHUNK_BYTES for _, size in parser.chunks)
     assert {offset + size for offset, size in parser.chunks if size} >= {len(source)}
+
+
+@pytest.mark.parametrize("ext", ["js", "ts", "tsx"])
+def test_destructured_names_are_searchable_through_the_tools(tmp_path: Path, ext: str) -> None:
+    text = (
+        "const {title, subtitle: hint, nested: {id}, [key]: label,\n"
+        "       author = guest, ...extra} = page;\n"
+        "const [count, , setCount, [inner = fallback]] = slots;\n"
+        "export function* pages() { yield 1; }\n"
+    )
+
+    async def scenario() -> None:
+        tools, _ = await _tools(MutableReader({f"book.{ext}": text}), tmp_path)
+        try:
+            cold = await tools["search_def"]("hint")
+            assert [r["name"] for r in cold["items"]] == ["hint"]
+            listed = await tools["list_symbols"](node_type="variable_declarator")
+            assert [r["name"] for r in listed["items"]] == [
+                "title",
+                "hint",
+                "id",
+                "label",
+                "author",
+                "extra",
+                "count",
+                "setCount",
+                "inner",
+            ]
+            assert listed["items"][4]["line"] == 2
+            assert not listed["coverage"]["incomplete"]
+            assert await tools["search_def"]("hint") == cold
+            for name in ("count", "setCount", "pages"):
+                assert (await tools["search_def"](name))["observedTotal"] == 1
+            for name in ("subtitle", "nested", "key", "guest", "fallback", "slots"):
+                assert not (await tools["search_def"](name))["items"]
+        finally:
+            await tools["list_symbols"].close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("path", "text", "names"),
+    [
+        (
+            "page.go",
+            "package page\nvar left, right int\nconst maxW, maxH = 10, 20\n"
+            "var _, width = dimensions()\ntype ID = string\n",
+            ["left", "right", "maxW", "maxH", "width", "ID"],
+        ),
+        (
+            "page.c",
+            "int width = 4, height = 6, *sizes[2];\ntypedef int Key, *Value;\n",
+            ["width", "height", "sizes", "Key", "Value"],
+        ),
+        (
+            "page.cpp",
+            "int width = 4, height = 6;\nauto [left, right] = point;\n"
+            "const auto& [x, y] = center;\n"
+            "void render() { for (const auto& [key, value] : options) use(value); }\n",
+            ["width", "height", "left", "right", "x", "y", "render", "key", "value"],
+        ),
+        (
+            "Page.kt",
+            'class Book(val title: String, other: String) {\n val subtitle = "OK"\n'
+            " fun render() { val (text, count) = parts() }\n}\n",
+            ["Book", "title", "subtitle", "render", "text", "count"],
+        ),
+    ],
+)
+def test_all_declared_names_survive_paging(
+    tmp_path: Path, path: str, text: str, names: list[str]
+) -> None:
+    async def scenario() -> None:
+        tools, _ = await _tools(MutableReader({path: text}), tmp_path)
+        try:
+            assert (await tools["search_def"](names[-1]))["observedTotal"] == 1
+            rows = []
+            cursor = ""
+            while True:
+                page = await tools["list_symbols"](cursor=cursor, limit=2)
+                assert not page["coverage"]["incomplete"]
+                rows.extend(row["name"] for row in page["items"])
+                cursor = page["nextCursor"]
+                if not cursor:
+                    break
+            assert rows == names
+            for name in names:
+                assert (await tools["search_def"](name))["observedTotal"] == 1
+        finally:
+            await tools["list_symbols"].close()
+
+    asyncio.run(scenario())
+
+
+def test_each_binding_counts_towards_the_symbol_budget() -> None:
+    language = Language.TYPESCRIPT
+    parsed = parse_symbols(load_parser(language), b"const [a,b,c] = items;", "a.ts", language, 2)
+    assert [r.name for r in parsed.symbols] == ["a", "b"]
+    assert parsed.symbol_limit_reached
+
+
+def test_oversized_source_alone_marks_both_tools_incomplete(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        text = "export function render() {}\n//" + "x" * code_analysis.MAX_SOURCE_FILE_BYTES
+        tools, _ = await _tools(MutableReader({"generated.ts": text}), tmp_path)
+        try:
+            for result in (await tools["search_def"]("render"), await tools["list_symbols"]()):
+                assert result["items"] == []
+                coverage = result["coverage"]
+                assert coverage["analyzedFiles"] == 0
+                assert coverage["oversizedFiles"] == 1
+                assert coverage["incomplete"]
+                assert coverage["reasons"] == ["byte_limit"]
+            filtered = await tools["list_symbols"](language="python")
+            assert not filtered["coverage"]["incomplete"]
+        finally:
+            await tools["list_symbols"].close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("path", "text", "node_type", "wrappers"),
+    [
+        (
+            f"pages.{suffix}",
+            "export const\ncaption = () => 1;\nfunction page() { const caption = 2; }\n",
+            "variable_declarator",
+            {"export_statement": [1], "lexical_declaration": [1, 3]},
+        )
+        for suffix in ["js", "ts", "tsx"]
+    ]
+    + [
+        (
+            "pages.js",
+            "export var caption = 1;\nfunction page() { var caption = 2; }\n",
+            "variable_declarator",
+            {"export_statement": [1], "variable_declaration": [1, 2]},
+        ),
+        (
+            "pages.py",
+            "@cache\ndef caption(): pass\n"
+            "class Book:\n    @staticmethod\n    def caption(): pass\n",
+            "function_definition",
+            {"decorated_definition": [1, 4]},
+        ),
+    ],
+)
+def test_declaration_wrappers_do_not_multiply_definitions(
+    tmp_path: Path, path: str, text: str, node_type: str, wrappers: dict[str, list[int]]
+) -> None:
+    async def scenario() -> None:
+        tools, _ = await _tools(MutableReader({path: text}), tmp_path)
+        try:
+            first = await tools["search_def"]("caption", limit=1)
+            assert first["observedTotal"] == 2
+            second = await tools["search_def"]("caption", cursor=first["nextCursor"], limit=1)
+            assert not second["nextCursor"]
+            items = first["items"] + second["items"]
+            assert [row["nodeType"] for row in items] == [node_type, node_type]
+            assert items[0]["line"] < items[1]["line"]
+            for wrapper, lines in wrappers.items():
+                listed = await tools["list_symbols"](node_type=wrapper)
+                assert [(row["nodeType"], row["line"]) for row in listed["items"]] == [
+                    (wrapper, line) for line in lines
+                ]
+            listed = await tools["list_symbols"]()
+            assert [row["nodeType"] for row in listed["items"] if row["name"] == "caption"] == [
+                node_type,
+                node_type,
+            ]
+            assert await tools["search_def"]("caption", limit=1) == first
+        finally:
+            await tools["list_symbols"].close()
+
+    asyncio.run(scenario())
+
+
+def test_wrappers_do_not_consume_the_symbol_budget() -> None:
+    language = Language.TYPESCRIPT
+    parsed = parse_symbols(
+        load_parser(language), b"export const {title, subtitle: hint} = page;", "a.ts", language, 2
+    )
+    assert [r.name for r in parsed.symbols] == ["title", "hint"]
+    assert not parsed.symbol_limit_reached

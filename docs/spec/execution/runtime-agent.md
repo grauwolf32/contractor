@@ -4,11 +4,10 @@ Requirement prefix: `RTA` · [Specification index](../README.md)
 
 ## Purpose and scope
 
-A Runtime Agent is the long-running process that hosts the Worker of one
-allocation at a time. This document owns:
+A Runtime Agent is a long-running process. Each occupied slot hosts one
+Worker or a separate Planner executor. This document owns:
 
-- the Runtime Agent process, its one exclusive slot and its in-process Worker
-  runtime factories;
+- process admission, allocation slots and in-process runtime factories;
 - startup capability discovery: the enabled local FactoryRegistry, the probe
   semantics of each factory kind, the probe budgets and the RuntimeAdapter
   allowlist;
@@ -65,8 +64,8 @@ It leaves to other documents:
 Terms are defined once in [the glossary](../glossary.md); the ones this
 document owns are:
 
-- **Runtime Agent.** One long-running process with 1..4 allocation slots whose
-  code implements both the Runtime Agent and the Worker behaviour.
+- **Runtime Agent.** One process with bounded allocation capacity, shared
+  service owners and private per-allocation execution state (RTA-R1).
 - **Worker runtime factory.** An in-process factory, known by an exact
   WorkerRuntime ref such as `adk@1`, that creates the Worker instance of an
   allocation.
@@ -87,20 +86,17 @@ document owns are:
   environment of `tool-subprocess`.
 - **Local watchdog.** The Runtime Agent's monotonic timer over the confirmed
   control lease.
-- **`draining`.** The slot state in which the Runtime rejects new A2A work
-  while its Worker stops and after it has exited; the allocation remains
-  reserved until the private release after its terminal StageExecution, or
-  local lease loss, moves the slot to `fenced`.
-- **`fenced`.** The slot state in which the Runtime rejects all work and keeps
-  the old allocation identity until release is authoritatively acknowledged.
-- **Shutdown grace.** The bound within which the Runtime stops and destroys its
-  Worker after lease loss, and the common budget for graceful process cleanup
+- **`draining`.** The allocation rejects new A2A work while its executor
+  stops and remains reserved pending release.
+- **`fenced`.** An allocation retains its identity for release reconciliation
+  and rejects work. A process fence additionally closes all local admission.
+- **Shutdown grace.** The bound within which Runtime stops its executors
+  after lease loss, and the common budget for graceful process cleanup
   across all resource owners, before forced termination.
 - **`AllocationFinalReport`.** The report that finalization or abort produces,
   cached with the allocation until release.
-- **Allocation-scoped A2A endpoint.** The Runtime Agent's one stable
-  authenticated A2A address, configured from the active AgentTemplate while
-  the slot is allocated.
+- **Allocation-scoped A2A endpoint.** An allocation-specific handler and
+  Agent Card reached through the process address and allocation tenant.
 - **Measured interval.** The window during which the Runtime samples the
   resource metrics of one allocation.
 
@@ -111,30 +107,34 @@ release in [Control Plane](control-plane.md); SandboxProfile in
 
 ## Model
 
-### Slot states
+### Process admission and allocation states
 
-A Runtime Agent reports process admission and an addressed list of allocation
-states in every heartbeat ([Control Plane](control-plane.md)). On the
-Runtime side each slot moves as follows (process lease loss fences admission
-for all slots until an empty re-registration establishes a fresh lease):
+A Runtime Agent announces its slot count at registration. Its single
+heartbeat stream reports the process state and a list keyed by allocation ID
+([CTL-R172](control-plane.md)). A private preparation consumes capacity
+immediately. It enters the list only after local commit. During ordinary
+operation this Runtime reports `allocated` while the list is nonempty and
+`idle` otherwise. A process fence stops admission across all slots.
+
+Each allocation has its own lifecycle. The diagram distinguishes the
+local reservation from the phases visible to the Server.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> startup
-    startup --> [*] : no WorkerRuntime or no SandboxProfile passes, or Podman probe cleanup is unconfirmed, so startup readiness fails and no idle slot is registered
-    startup --> idle : probes complete, marked orphan allocation directories removed, idle slot registered
-    idle --> allocated : slot reserved for an AllocationSpec
-    idle --> fenced : local watchdog expires with no allocation
-    allocated --> draining : finalize, abort or drain
-    allocated --> draining : local watchdog expires
-    draining --> fenced : watchdog path, Worker destroyed within the shutdown grace, report cached
-    draining --> fenced : private release after the terminal Stage outcome
-    draining --> [*] : Worker stop cannot be guaranteed, process exits
-    fenced --> fenced : release cleanup fails, release retry repeats cleanup
-    fenced --> idle : heartbeat release action after acknowledged cleanup
-    fenced --> idle : after watchdog expiry, release action, then a re-registration response re-arms the watchdog
-    fenced --> idle : no allocation existed; a confirmed response establishes that the authoritative slot is unallocated and re-arms the watchdog
+    [*] --> preparing: reserve a free slot for this ID
+    preparing --> [*]: confirmed rollback
+    preparing --> allocated: commit preparation and publish the ID
+    allocated --> draining: finalize, abort, drain or lease expiry
+    draining --> fenced: private release or watchdog cleanup
+    draining --> [*]: process exits if termination is uncertain
+    fenced --> fenced: cleanup retry
+    fenced --> [*]: addressed release action clears this ID
 ```
+
+A confirmed rollback frees local capacity. After private release, Server
+capacity remains reserved until the matching acknowledgement is echoed
+without the ID ([CTL-R124](control-plane.md)). Lease loss has a separate
+process-wide recovery condition (RTA-R31).
 
 ### Allocation resources
 
@@ -150,7 +150,7 @@ created and removed:
 | Loaded Skill objects and extracted allocation-local skill files | Preparation step 5 | Removed at release |
 | Contractor State, instrumentation reducers, selected Toolsets, native ADK SkillToolset | Preparation step 6 | Toolsets closed by finalization or abort; State removed at release |
 | Worker runtime instance | Preparation step 6 | Destroyed by finalization, abort or lease loss |
-| A2A Server and Agent Card | Preparation step 7 | Deactivated during finalization, abort, release and local lease loss (RTA-R26) |
+| Allocation A2A handler and Agent Card | Preparation step 7 | Deactivated during finalization, abort, release and local lease loss (RTA-R26) |
 | RuntimeSettings | Received in `AllocationSpec` | Erased at release |
 | Access tokens | Held for the allocation | Erased at release |
 | Allocation identity and cached report | Report built by finalization or abort, or snapshotted after local lease loss (RTA-R23, RTA-R26) | Cleared after the heartbeat `release` action |
@@ -163,7 +163,7 @@ sequenceDiagram
     participant RA as Runtime Agent
     participant W as Worker runtime (same process)
     CP->>RA: finalize(finalization_id, deadline)
-    RA->>RA: enter draining, reject new A2A Tasks
+    RA->>RA: drain this allocation and reject new Tasks for its tenant
     RA->>W: request local cancellation of active work
     RA->>W: destroy the Worker runtime instance
     RA->>RA: close Toolsets, confirm Podman container stopped, bounded flush and destroy adapters
@@ -172,19 +172,21 @@ sequenceDiagram
     CP->>RA: release (idempotent)
     RA->>RA: confirm Toolset cleanup and Podman removal, remove allocation files, State, secrets and profile workspace
     RA-->>CP: cleanup acknowledged, slot still fenced
-    CP->>RA: heartbeat ack with release action
-    RA->>RA: clear retained identity and report, become idle
+    CP->>RA: heartbeat ack with release action for this ID
+    RA->>RA: discard this identity and cached report
+    RA->>CP: echo ack and omit the released ID
+    CP->>CP: remove this slot from pending release
 ```
 
 ## Requirements
 
 ### Process and Worker runtime
 
-**RTA-R1.** A Runtime Agent is one long-running process with 1..4
-allocation slots, configured by `--allocation-slots` (default 4; LIM-CTL-4). Runtime Agent and Worker behaviour are implemented by the same
-code and execute in that same process. `Worker` names the temporary
-allocation-scoped role and runtime instance, not another service, daemon,
-subprocess or container.
+**RTA-R1.** A Runtime Agent runs its allocations in one process. The
+`--allocation-slots` setting fixes capacity at startup (LIM-CTL-4).
+Each Worker is an allocation-scoped runtime instance. A Streamline or
+Router model loop occupies its own slot (RTA-R128). Slots share the
+process control lease but have separate lifecycle locks and A2A routes.
 
 **RTA-R2.** There is no separate domain `WorkerImplementation` or
 `WorkerImplementationCatalog`, and Control Plane does not select an executable
@@ -384,12 +386,12 @@ watchdog over the confirmed control lease. If 60 seconds (LIM-CTL-2) pass
 without a new valid ack, the agent performs steps RTA-R22 to RTA-R26 in order
 (FAIL-RTA-2).
 
-**RTA-R22.** Step 1 after local lease expiry: the Runtime Agent rejects new
-A2A Tasks and enters `draining`.
+**RTA-R22.** On local lease expiry the Runtime Agent fences process
+admission and drains the allocations concurrently. It rejects new A2A Tasks
+and joins the cleanup work of all allocation owners.
 
-**RTA-R23.** Step 2 after local lease expiry: the Runtime Agent asks its
-active in-process Worker runtime to abort and snapshots the accumulated report
-without further semantic work.
+**RTA-R23.** For each active allocation the Runtime Agent requests abort
+and snapshots its accumulated report without further semantic work.
 
 **RTA-R24.** Step 3 after local lease expiry: the Runtime Agent stops and
 destroys that Worker instance within the configured shutdown grace,
@@ -414,22 +416,23 @@ It never waits for an exporter beyond the remaining local grace deadline, and
 the Runtime Agent remains fenced even when telemetry cannot be delivered
 (FAIL-RTA-9).
 
-**RTA-R28.** A fenced agent continues registration and heartbeat
-retries. It cannot accept another allocation until Control Plane explicitly
-acknowledges release of the old allocation.
+**RTA-R28.** A process fenced by lease loss continues registration and
+heartbeat retries. It remains unavailable until all retained allocations
+are cleared and registration restores admission (RTA-R31).
 
 **RTA-R29.** If no allocation existed when the local lease
-expired, the agent still remains fenced until a confirmed response establishes
-that the authoritative slot is unallocated.
+expired, the process still needs a successful allocation-free registration
+that re-arms the watchdog.
 
 **RTA-R30.** A lost release response is safe: the agent continues
 reporting the old allocation as fenced, and Control Plane repeats the
 idempotent release action ([CTL-R48](control-plane.md)) (FAIL-RTA-5).
 
-**RTA-R31.** After local watchdog expiry, a `release` action
-clears the old allocation but keeps the slot fenced. The agent re-registers,
-and only a successful response that re-arms the watchdog permits `idle`. That
-allocation-free re-registration starts a fresh Control Plane claim deadline
+**RTA-R31.** After local watchdog expiry, each `release` action clears
+one allocation and leaves the process fenced. Once the last ID is gone,
+the agent re-registers. Only a response that re-arms the watchdog permits
+`idle`. That allocation-free re-registration starts a fresh Control Plane
+claim deadline
 ([CTL-R49](control-plane.md)), so the Runtime's new local deadline cannot
 outlive Server authority.
 
@@ -442,11 +445,14 @@ and delete the WorkspaceSession is specified in
 **RTA-R32.** For one allocation the Runtime Agent performs preparation
 steps RTA-R33 to RTA-R41 in order.
 
-**RTA-R33.** Preparation step 1: the Runtime Agent reserves its only slot and
-validates `AllocationSpec` against its frozen startup runtime, Toolset/tool,
-SandboxProfile and RuntimeAdapter capability snapshot, including the effective
-digest-bearing ModelPolicy, the exact `resolvedSkills` manifest and the
-mandatory `workerSessionMode`.
+**RTA-R33.** For a new allocation ID the Runtime Agent reserves one free
+slot under the process admission lock. A retry addresses the existing
+owner. Under that owner's lock, Runtime validates `AllocationSpec` against
+the frozen startup capabilities, including the selected runtime, tools,
+sandbox, adapters, applicable model policies, exact `resolvedSkills` and
+mandatory `workerSessionMode`. A confirmed preparation rollback removes
+only that reservation. Uncertain teardown follows the process exit rule
+([CTL-R142](control-plane.md)).
 
 **RTA-R34.** Preparation step 2: the Runtime Agent constructs the selected
 allocation-scoped infrastructure adapters and validates their typed handle set
@@ -552,8 +558,8 @@ allocation directory for another allocation.
 
 **RTA-R51.** `local-workdir@1` keeps the allocation directory until release,
 then acknowledges release only after its contents are removed; a cleanup
-failure leaves the Runtime Agent fenced and unavailable for placement, so that
-the slot cannot reuse dirty state (FAIL-RTA-5).
+failure keeps the affected allocation fenced and its slot unavailable
+(FAIL-RTA-5). Healthy slots remain eligible unless the process is fenced.
 
 **RTA-R52.** `local-workdir@1` removes recognized orphan allocation
 directories below its dedicated work root on Runtime Agent startup, before the
@@ -633,7 +639,12 @@ output-limit breach is reported by that tool as it would be without a proxy.
 
 **RTA-R63.** Only failing to prepare, launch or clean up the
 route is an adapter failure, `proxy_subprocess_failed`, and it counts as a
-failed adapter operation (FAIL-RTA-7).
+failed adapter operation (FAIL-RTA-7). On macOS a group containing only
+exiting children can report `EPERM` during shutdown. The bounded launcher
+allows up to LIM-RTA-17 for the child watcher to reap the leader in this
+case. It preserves the child outcome only after joining the child and
+verifying that the process group no longer exists. Unconfirmed cleanup
+still fails.
 
 **RTA-R64.** Each child runs in a task the launcher owns.
 Cancelling the calling tool stops the child before the call ends. Closing the
@@ -682,15 +693,14 @@ handling and the bounded flush and close of telemetry senders are in
 
 ### Allocation-scoped A2A endpoint
 
-**RTA-R71.** The Runtime Agent itself exposes one stable
-authenticated A2A address (LIM-RTA-7). While its slot is allocated, the same
-process configures its A2A Server and external Agent Card from the active
-AgentTemplate.
+**RTA-R71.** The process exposes one stable authenticated A2A address
+(LIM-RTA-7). Each prepared allocation has its own handler and Agent Card
+derived from its template. The process routes each request by tenant.
 
-**RTA-R72.** An opaque allocation routing key may be carried in the
-[`AgentInterface.tenant`](https://a2a-protocol.org/v1.0.0/specification) field
-defined by A2A 1.0, which leaves its routing semantics opaque. It is not an
-authentication credential.
+**RTA-R72.** Contractor requires the allocation ID in the A2A 1.0
+[`AgentInterface.tenant`](https://a2a-protocol.org/v1.0.0/specification) field.
+A missing, invalid or inactive tenant cannot select a handler. The tenant
+is a routing key. Peer authentication is specified by RTA-R74 and RTA-R75.
 
 **RTA-R73.** The Agent Card exposes one strict Contractor
 stage-content skill (LIM-RTA-8). Its input mode is
@@ -714,24 +724,24 @@ an authority with an allocation tenant. No JSON-RPC fallback is advertised.
 **RTA-R76.** The A2A endpoint validates that `tenant` matches the active
 allocation and lease.
 
-**RTA-R77.** The A2A endpoint delivers every A2A operation and stream to the
-current in-process Worker runtime.
+**RTA-R77.** The A2A endpoint delivers each operation and stream to the
+in-process executor for the addressed allocation.
 
 **RTA-R78.** The A2A endpoint rejects stale, expired or released allocations.
 
-**RTA-R79.** The A2A endpoint is deactivated during finalization, abort and
-release.
+**RTA-R79.** Finalization, abort and release deactivate the affected
+allocation route. Other active tenants keep using the process endpoint.
 
 **RTA-R107.** The A2A endpoint has no responsibilities beyond RTA-R75 to
 RTA-R79.
 
 **RTA-R80.** The transport layer does not plan work or assemble
-results. The in-process Worker runtime owns Task semantics, including every
-A2A Task under the allocation, while the surrounding Runtime Agent owns
+results. The addressed Worker or Planner executor owns Task semantics
+under its allocation (RTA-R128). The surrounding Runtime Agent owns
 transport, allocation and lease checks.
 
 **RTA-R81.** A2A owns interaction with a Runtime Agent's already
-prepared Worker instance: messages and streams, Task state and continuation,
+prepared executor: messages and streams, Task state and continuation,
 cancellation, progress and artifact refs. How normal durable artifact bytes,
 Agent Skill package bytes and workspace source and state bytes stay out of
 A2A is [ART-R100, ART-R112 and ART-R113](../artifacts/artifact-store.md).
@@ -766,9 +776,9 @@ Task at a time, and draining and fenced allocations reject work
 **RTA-R84.** Finalization and abort enter through the Runtime Agent's
 existing private control endpoint.
 
-**RTA-R108.** Finalization and abort perform no new semantic work: the same
-process stops its current Worker runtime, converts accumulated metrics to
-`ExecutionReport` and returns the report.
+**RTA-R108.** Finalization and abort perform no new semantic work.
+Runtime stops the addressed executor and returns that allocation's report
+from the accumulated metrics.
 
 **RTA-R109.** Neither finalization nor abort is exposed as an A2A skill or
 waits for A2A cancellation to reach a terminal Task state.
@@ -783,8 +793,8 @@ finalization does not wait for the A2A protocol to report a terminal state.
 `WorkerCompletion`, the Runtime closes the matching observation snapshot and
 performs any declared overlay auto export ([Workspace](../tools/workspace.md)).
 
-**RTA-R87.** On finalization or abort, the Runtime rejects new Tasks,
-requests cancellation of active work, destroys the Worker runtime instance,
+**RTA-R87.** On finalization or abort, Runtime rejects new Tasks for the
+addressed allocation, requests cancellation of its active work, stops its executor,
 closes every selected Toolset, confirms that the Podman execution container
 stopped when present, bounded-flushes and destroys allocation adapters and
 serializes the report (LIFE-RTA-4). Graceful process shutdown
@@ -953,10 +963,10 @@ failure keeps the slot unavailable, and an idempotent release retry repeats
 cleanup. A lost RPC response is therefore safe: neither side can infer an
 idle slot (FAIL-RTA-5).
 
-**RTA-R92.** After Control Plane has removed its authority, a
-subsequent heartbeat `release` action confirms that edge; only then does the
-Runtime Agent clear the retained identity and report, become `idle` and free
-the slot (LIFE-RTA-5).
+**RTA-R92.** After Control Plane removes its authority, an addressed
+heartbeat `release` action lets Runtime clear that allocation's identity
+and report (LIFE-RTA-5). Other active allocations stay in the heartbeat.
+Server capacity follows [CTL-R124](control-plane.md).
 
 The allocation-wide cleanup task (run off the event-loop thread, awaited under
 one finite cleanup deadline, joined rather than duplicated by a retry) and the
@@ -1042,6 +1052,7 @@ Startup configuration:
 
 | Setting | Form | Meaning |
 | --- | --- | --- |
+| Allocation capacity | `--allocation-slots` | Fixed at startup under LIM-CTL-4. The HTTP VPN configuration requires one slot. |
 | RuntimeAdapter allowlist | Repeated `--runtime-adapter <ref>` flags or the comma-separated `CONTRACTOR_RUNTIME_ADAPTERS` value; absent means every installed built-in adapter | Narrows the probed and advertised adapters (RTA-R7) |
 | Shutdown grace | `CONTRACTOR_SHUTDOWN_GRACE_SECONDS`, default 10 seconds | Worker stop after lease loss (RTA-R24), and one budget for all graceful process cleanup (RTA-R87) |
 | Work root | Operator configuration; a dedicated directory | Parent of allocation directories (RTA-R49); probes create resources below a Runtime-owned probe or work root (RTA-R17) |
@@ -1191,16 +1202,15 @@ The security model, mutual TLS and the trust boundary are specified in
 
 ## Invariants
 
-1. The Runtime Agent owns transport and allocation checks; its current Worker
-   runtime owns every A2A Task under the allocation (RTA-R80).
+1. The Runtime Agent owns transport and allocation checks. Each executor
+   owns the A2A Tasks under its allocation (RTA-R80).
 2. Worker finalization and abort cannot perform model or tool calls or
    artifact mutations, wait indefinitely for A2A Task cancellation, or exceed
    their durable control deadline (RTA-R85, RTA-R88, RTA-R108,
    RTA-R109).
-3. Local lease expiry drains and destroys the Worker, then leaves the Runtime
-   Agent fenced with the old allocation identity until explicit release is
-   acknowledged; it never silently becomes idle (RTA-R21 to
-   RTA-R26, RTA-R28).
+3. Lease expiry fences the process and drains every allocation. Admission
+   resumes only after release reconciliation and successful allocation-free
+   registration (RTA-R21 to RTA-R31).
 4. A slot whose allocation cleanup failed stays fenced and cannot reuse dirty
    state (RTA-R51, RTA-R91).
 5. A Toolset document session does its document work off the event-loop
@@ -1227,7 +1237,7 @@ The security model, mutual TLS and the trust boundary are specified in
    and `test_adk_type_hint_cache_retains_an_allocation_captured_by_a_tool_function`,
    in [runtime/tests/test_allocation.py](../../../runtime/tests/test_allocation.py).
 
-The invariants on bounded slots and one Worker per allocation, immutability of the
+The invariants on bounded slots and one executor per allocation, immutability of the
 process environment, label changes, proxy bypass and identity separation are
 listed in [Control Plane](control-plane.md#invariants); those on the
 `finalizing`/`aborting` race and the durable deadlines in
@@ -1245,8 +1255,9 @@ external Agent Card
   supportedInterfaces[0].protocolVersion = 1.0
   supportedInterfaces[0].tenant = allocation-123
 
-Runtime Agent active slot
-  allocation-123 -> in-process Worker runtime created from AgentTemplate
+Runtime Agent routes at the same address
+  allocation-123 -> Worker created from its AgentTemplate
+  allocation-124 -> separate planner@1 executor
 ```
 
 ## Non-goals
