@@ -1,0 +1,103 @@
+schema_version: "1.0"
+id: V571-001
+title: Include findings and checked hypotheses in aggregate Audit reports
+milestone: server-runtime-review-2026-10
+epic: audits
+kind: feature
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go]
+goal: >-
+  An owner reading the mechanically assembled report.md sees useful analytics
+  first, the title, description and compact evidence of retained Findings
+  within the existing Markdown budget, and checked-hypothesis outcomes in a
+  final section.
+demonstration: >-
+  Finalize an Audit report from immutable Task, Finding and exact result pages.
+  The published Markdown starts with work/Finding analytics, includes all six
+  Finding assessment groups with their first-receipt descriptions, and ends
+  with scoped hypothesis statements, verdicts, rationales, tested conditions,
+  limitations, and truthful stop/gap outcomes. The same frozen pages produce
+  byte-identical output without a model call.
+context:
+  authority: >-
+    User request 2026-12-13: improve mechanical Audit reporting in a separate
+    branch from current main by putting analytics at the top, including all
+    Finding descriptions, and listing checked hypotheses at the end. The
+    follow-up requests compact fenced code/request evidence excerpts as well.
+  specification:
+    - docs/spec/audits/review-and-reports.md#REV-R71
+    - docs/spec/audits/review-and-reports.md#REV-R79
+    - docs/spec/audits/review-and-reports.md#REV-R194
+    - docs/spec/audits/review-and-reports.md#REV-R195
+    - docs/spec/audits/hypotheses.md#HG-R12
+  decision: >-
+    Keep deterministic Server-owned result assembly and contractor.audit.report.v3.
+    Render from already prepared Finding and Task pages; read only exact common
+    hypothesis results and receipt/result-linked evidence Artifacts needed by
+    the bounded Markdown sections. Format source/text and HTTP excerpts with
+    dynamically sized fenced code blocks; never fetch live Runs or targets.
+    Preserve the 64 KiB report.md ceiling with explicit omission counts and a
+    pointer to report.json rather than silently dropping entries. Reuse frozen
+    Artifact reads and existing finalization failure/replay behavior; introduce
+    no model call, current assessment inference, public endpoint or new store.
+scope:
+  in:
+    - Header analytics for work, Finding state, analyst severity, producer severity and checked-hypothesis totals.
+    - Ordered Finding titles/descriptions and captured assessment/severity for unreviewed, confirmed, proposed, rejected, duplicate and needs-evidence entries.
+    - First-receipt exact evidence descriptors in report pages and compact source/text/HTTP fenced excerpts for Findings and checked hypotheses.
+    - Final checked-hypothesis details from exact common results and retained stop/gap metadata.
+    - Deterministic section/read budgets, omission reporting, unit regressions and real PostgreSQL report coverage.
+  out:
+    - Model-generated prose, semantic reinterpretation, new public API fields, report schema migration, live inference, demo deployment and configured-model changes.
+requirements:
+  - id: R1
+    text: Analytics precede Finding details; Finding details contain the first-receipt title, description, locations and compact request/source evidence for every entry that fits the bounded Markdown, with an exact omission count otherwise.
+  - id: R2
+    text: The final section lists hypothesis-bound Tasks in ordinal order with the exact checked revision, accepted verdict/rationale/tested conditions/limitations, compact linked evidence, or an explicit stop/gap without inventing a semantic verdict.
+  - id: R3
+    text: Report generation remains deterministic and bounded to 64 KiB, at most 200 unique result/evidence Artifact reads and 8 MiB of unique hydrated bytes across both detail sections; shared exact Artifacts are read once and each excerpt is at most 1024 bytes and 20 lines.
+  - id: R4
+    text: Invalid exact result/evidence membership or content fails report finalization instead of publishing a fabricated or partial judgment/evidence excerpt; existing storage retry/replay behavior remains unchanged.
+failure_outcomes:
+  - operation: Read an exact hypothesis result and publish the report pair
+    permanent: Malformed result/evidence JSON, mismatched Task/hypothesis membership, absent accepted verdict or exact-data integrity failure follows the existing report-invalid path with no public partial pair.
+    retryable: Existing controller storage conflicts and transient Artifact reads retain their bounded retry and operation deadline.
+    ambiguous: The existing frozen build identity, artifact links and completed-state CAS reconcile replay without changing report bytes.
+    cancelled: The enclosing finalization transaction rolls back; previously committed pages remain owned by the Audit and no detached read survives context cancellation.
+    timeout: The existing controller operation context bounds page/result reads and publication; a later pass resumes from the durable report cursor.
+cardinality:
+  - collection: Findings in prepared report pages
+    expected: Tens to hundreds
+    maximum: 100000 within the 64 MiB machine report
+    bound: Existing ordered pages; at most 40 KiB of Finding details in Markdown plus an explicit omission count.
+  - collection: Finding evidence and hypothesis-bound Tasks with shared exact results/evidence
+    expected: A few compact evidence records per Finding/Task with small shared or per-Task result documents
+    maximum: Existing per-proposal/result evidence ceilings and Audit Task ceiling; each common result at most 8 MiB
+    bound: Separate 100-read/4 MiB caches for Finding and hypothesis sections (200 reads/8 MiB total); ordinal/ID order, 40 KiB Finding and 16 KiB hypothesis Markdown, 1024-byte/20-line excerpts and omission markers.
+lifecycle:
+  - entity: Report Markdown and transient result-read cache
+    delete: No new durable entity is created; ordinary Audit purge still removes published and abandoned report Artifacts.
+    cascade: Existing report pair/link and Audit completion transaction is unchanged.
+    retention: Published bytes remain immutable; the result cache lives only for one publication call and never becomes current Finding or hypothesis authority.
+acceptance_criteria:
+  - id: A1
+    given: A report containing Findings in every assessment section and hypothesis-bound Tasks with supported, refuted, inconclusive and stopped/gap outcomes
+    when: The production Markdown builder assembles the report
+    then: Analytics are first, retained Finding descriptions, checked-hypothesis details and compact fenced evidence appear in stable order when within budget, and checked hypotheses are the final section.
+  - id: A2
+    given: More or longer Finding/hypothesis content than the Markdown/read budgets can retain
+    when: The builder reaches a section or unique-result budget
+    then: Output stays within 64 KiB, stops further result hydration, reports exact omitted entry counts and points to report.json.
+  - id: A3
+    given: An exact result is malformed or does not identify exactly one accepted model item for the Task and hypothesis revision, or retained evidence violates its declared common format
+    when: The production publication path reads it
+    then: Finalization fails through report-invalid without publishing a report pair or inferred verdict.
+tests:
+  - command: go test -race -count=1 -timeout 30m ./internal/auditstore/internal/pgstore
+    covers: [A1, A2, A3]
+  - command: go test -race -tags=integration -count=1 -timeout 30m ./internal/auditstore/internal/pgstore
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

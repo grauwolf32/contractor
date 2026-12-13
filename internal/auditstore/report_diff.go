@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/auditdomain"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
@@ -110,7 +111,7 @@ func summarizeExport(ctx context.Context, data []byte) (reportSummary, error) {
 			if err := ctx.Err(); err != nil {
 				return result, err
 			}
-			var f ProjectFinding
+			var f ReportFindingEntry
 			if strictjson.Decode(raw, &f) != nil || f.Validate() != nil || f.Claim == nil || f.ProjectID != r.ProjectID || ids[f.FindingID] {
 				return result, bad
 			}
@@ -169,6 +170,35 @@ func CompareReports(ctx context.Context, before, after []byte) ([]byte, []byte, 
 		"limitsChanged": a.Limits != b.Limits, "limitationsChanged": !slices.Equal(a.Limitations, b.Limitations),
 	})
 	return data, []byte(md.String()), err
+}
+
+// ReportFindingEntry adds the first receipt's exact retained evidence to the
+// canonical Finding snapshot. The descriptors make Markdown evidence hydration
+// independent of source Run lifetime; they do not become current assessment.
+type ReportFindingEntry struct {
+	ProjectFinding
+	Evidence []ExactArtifact `json:"evidence" strictjson:"required"`
+}
+
+func (f ReportFindingEntry) Validate() error {
+	if f.ProjectFinding.Validate() != nil {
+		return ErrInvalid
+	}
+	return ValidateReportFindingEvidence(f.Evidence)
+}
+
+// ValidateReportFindingEvidence checks the exact Project-retained evidence
+// selected by the first accepted proposal receipt.
+func ValidateReportFindingEvidence(evidence []ExactArtifact) error {
+	if len(evidence) == 0 || len(evidence) > auditdomain.MaximumEvidencePerItem {
+		return ErrInvalid
+	}
+	for _, exact := range evidence {
+		if !exact.HasMetadata() || exact.Validate() != nil {
+			return ErrInvalid
+		}
+	}
+	return nil
 }
 
 // ReportTaskEntry projects the existing retained Task contract. It does not derive

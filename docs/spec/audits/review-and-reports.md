@@ -401,7 +401,9 @@ stored pair or an integrity/storage failure remains an error. The reader still
 represents an absent terminal report as unavailable; it never invents one.
 
 **REV-R71.** The human-readable report is `report.md` with media type
-`text/markdown`, headings, and coverage, finding and attempt tables.
+`text/markdown`, leading analytics, Finding descriptions and compact evidence,
+and a final checked-hypothesis section, in addition to its coverage, finding
+and attempt information.
 
 **REV-R72.** The machine-readable report remains `report.json`.
 
@@ -437,8 +439,11 @@ receipt's `claim` projection. The report includes the pinned baseline scope,
 profile and standard versions, limits and reproducible provenance. Technical
 Task counts and gaps do not infer semantic coverage or compliance. Semantic
 conclusions, exclusions and evidence limitations remain in the exact retained
-Task results. The Markdown report gives bounded work/attempt and Finding-state
-counts and points to the machine report for the full snapshot.
+Task results. The Markdown report starts with bounded work/attempt,
+Finding-state and separate analyst/producer severity analytics, then includes
+ordered Finding descriptions and compact evidence, and ends with checked
+hypotheses as specified by REV-R206. It points to the machine report for the
+complete snapshot.
 
 **REV-R80.** Any ASVS statement is limited to the selected version, level,
 scope and evidence policy; partial automation is not described as complete
@@ -456,7 +461,8 @@ and needs-evidence sections of `report.json` includes required `preconditions`,
 with the exact original strings in order and `[]` for no conditions. Human
 verdicts and later contributions do not replace the first receipt's conditions.
 The conditions count in existing projection, page and complete report byte
-budgets. The Markdown report retains its bounded summary/counts contract.
+budgets. The Markdown report retains its bounded detailed-summary contract
+(REV-R206).
 Previously accepted report bytes remain immutable; the retained
 projection contract is defined by [PER-R43](../platform/persistence.md#PER-R43).
 
@@ -502,6 +508,44 @@ remain until ordinary Audit purge. This bounds work; it does not guarantee a
 report under continuous input changes. The counters charge repeated immutable
 page identities even when ordinary blob storage deduplicates equal payloads.
 A same committed page/cursor or publication replay is not a new identity.
+
+**REV-R206.** The deterministic Markdown report needs no model call. Its
+`Analytics` block precedes all detail sections and reports settled Tasks,
+technical gaps, attempts, checked hypotheses, Finding assessment counts, and
+analyst severity separately from producer severity suggestions. The Finding
+section preserves REV-R79 section/ID order and includes every assessment
+section; each rendered entry contains its canonical ID, captured assessment,
+first-receipt title and description, separate captured severity fields, typed
+locations, selected HTTP requests/responses and compact exact-evidence
+excerpts. Each machine-report Finding also carries the first receipt's ordered
+exact Project evidence descriptors, counted in existing page/report budgets.
+These descriptors and Audit-scoped Task results/evidence are read through
+their exact owning scopes; report assembly never fetches a live source Run or
+target.
+
+The final section is `Checked hypotheses`. It follows Task ordinal order and
+shows the exact checked hypothesis statement/revision, accepted verdict,
+rationale, tested conditions, limitations and compact linked evidence. A
+result Artifact must contain exactly one accepted model item matching the
+Task and exact hypothesis revision; malformed content, ambiguous membership
+or an absent verdict is `report-invalid`. A retained stop or technical gap is
+shown explicitly without inventing a semantic verdict. Common evidence
+records may hydrate their exact Audit/Project source materials, including
+source text and structured/raw HTTP exchanges. Dynamic-length fenced blocks
+keep excerpt content from terminating its fence. Binary evidence is identified
+but not inserted as text.
+
+REV-R194's 64 KiB Markdown ceiling is enforced with at most 40 KiB of Finding
+details and 16 KiB of checked-hypothesis details. Finding and hypothesis
+assembly each hydrate at most 100 unique Artifacts and 4 MiB of unique bytes,
+for a total of 200 reads and 8 MiB; repeated exact references within one
+section share a cache entry. Each evidence excerpt contains at most 1,024
+UTF-8 bytes and 20 lines, including its truncation marker. Content beyond an
+excerpt, section or hydration budget produces an explicit truncation,
+non-hydration or omitted-entry marker; Finding and hypothesis omission lines
+state exact remaining entry counts and point to `report.json`. These bounds
+never turn omitted details into an empty Finding or successful hypothesis
+claim (LIM-REV-12).
 
 ### Finding backtrace and offline attribution
 
