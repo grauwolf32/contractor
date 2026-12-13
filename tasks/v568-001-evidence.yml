@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V568-001
+title: Keep source evidence across incremental OpenAPI edits
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V2-003
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Keep source evidence across incremental OpenAPI edits.
+context:
+  authority: User requested the nine reviewed Runtime tool corrections on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/artifacts/artifact-store.md#ART-R147
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/openapi/tools.py:362 and 439 replace the
+    evidence list while retaining operations and fields contributed by earlier files.
+  siblings: >-
+    Merge distinct paths in stable order for incremental edits. Allow deliberate evidence
+    correction and enforce the existing limit on the combined set. Retain pure reference
+    semantics.
+scope:
+  in:
+    - Keep source evidence across incremental OpenAPI edits. Update the owning specification and regression coverage.
+  out:
+    - Live execution, deployment and external services.
+acceptance_criteria:
+  - id: A1
+    text: Merge distinct paths in stable order for incremental edits. Allow deliberate evidence correction and enforce the existing limit on the combined set. Retain pure reference semantics.
+  - id: A2
+    text: Reload a saved path and a schema with two contributors. Duplicate, replacement and over-limit edits must leave a consistent revision.
+  - id: A3
+    text: Reproduce the reported symptom before the fix and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_openapi_toolset.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

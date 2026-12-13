@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V568-007
+title: Explain workspace copy and move destinations
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-008
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Explain workspace copy and move destinations.
+context:
+  authority: User requested the nine reviewed Runtime tool corrections on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/workspace.md#WSP-R133
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/edit_files/tools.py:250 and 272 omit the
+    required new destination name and surface a generic conflict when given an existing
+    folder.
+  siblings: >-
+    Describe the full destination, parent and recursive copy rules and give safe model
+    guidance on failure. Keep the no-overwrite contract for all storage backends.
+scope:
+  in:
+    - Explain workspace copy and move destinations. Update the owning specification and regression coverage.
+  out:
+    - Live execution, deployment and external services.
+acceptance_criteria:
+  - id: A1
+    text: Describe the full destination, parent and recursive copy rules and give safe model guidance on failure. Keep the no-overwrite contract for all storage backends.
+  - id: A2
+    text: Check real direct and overlay writes and a Worker correction from a directory to a new child name without changing existing contents.
+  - id: A3
+    text: Reproduce the reported symptom before the fix and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_edit_files_toolset.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

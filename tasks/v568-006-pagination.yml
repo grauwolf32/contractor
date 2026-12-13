@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V568-006
+title: Avoid empty trailing pages in workspace listings
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-007
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Avoid empty trailing pages in workspace listings.
+context:
+  authority: User requested the nine reviewed Runtime tool corrections on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/workspace.md#WSP-R132
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/filesystem/tools.py:365 and 594 emit a
+    continuation for a full page followed only by unrelated paths.
+  siblings: >-
+    Look ahead for another matching entry within the existing scan budget for ls and glob.
+    Preserve forward progress without skipping hits at the bound.
+scope:
+  in:
+    - Avoid empty trailing pages in workspace listings. Update the owning specification and regression coverage.
+  out:
+    - Live execution, deployment and external services.
+acceptance_criteria:
+  - id: A1
+    text: Look ahead for another matching entry within the existing scan budget for ls and glob. Preserve forward progress without skipping hits at the bound.
+  - id: A2
+    text: Test an exact page, a real continuation and exhaustion of the scan ceiling with nonmatching tails.
+  - id: A3
+    text: Reproduce the reported symptom before the fix and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_filesystem_toolset.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

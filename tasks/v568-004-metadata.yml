@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V568-004
+title: Validate OpenAPI info text before publication
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V2-003
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Validate OpenAPI info text before publication.
+context:
+  authority: User requested the nine reviewed Runtime tool corrections on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/artifacts/artifact-store.md#ART-R147
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/openapi/tools.py:279 can persist an array
+    as the info description through the ADK Worker.
+  siblings: >-
+    Check initialization, targeted info changes and loaded info before publication. Keep the
+    existing omitted-field and empty-string semantics.
+scope:
+  in:
+    - Validate OpenAPI info text before publication. Update the owning specification and regression coverage.
+  out:
+    - Live execution, deployment and external services.
+acceptance_criteria:
+  - id: A1
+    text: Check initialization, targeted info changes and loaded info before publication. Keep the existing omitted-field and empty-string semantics.
+  - id: A2
+    text: Wrong field types return a bounded actionable tool error and no write. A subsequent correction succeeds with the original base.
+  - id: A3
+    text: Reproduce the reported symptom before the fix and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_openapi_toolset.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

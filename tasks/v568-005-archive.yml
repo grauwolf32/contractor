@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V568-005
+title: Identify the active source archive after an unsuccessful switch
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V2-002
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Identify the active source archive after an unsuccessful switch.
+context:
+  authority: User requested the nine reviewed Runtime tool corrections on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/workspace.md#WSP-R179
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/source_analysis/tools.py:173 loses the
+    cause of an unsupported media type and subsequent pages silently refer to the prior tree.
+  siblings: >-
+    Keep the previous selection on a failed open. Give static input guidance and identify the
+    owning archive on list, search and read pages.
+scope:
+  in:
+    - Identify the active source archive after an unsuccessful switch. Update the owning specification and regression coverage.
+  out:
+    - Live execution, deployment and external services.
+acceptance_criteria:
+  - id: A1
+    text: Keep the previous selection on a failed open. Give static input guidance and identify the owning archive on list, search and read pages.
+  - id: A2
+    text: Exercise a failed second open and a valid subsequent switch through the Worker. Retain cancellation, operation limits and exact-version semantics.
+  - id: A3
+    text: Reproduce the reported symptom before the fix and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_source_analysis_toolset.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

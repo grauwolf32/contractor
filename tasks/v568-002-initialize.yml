@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V568-002
+title: Prevent accidental reinitialization of OpenAPI documents
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V2-003
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Prevent accidental reinitialization of OpenAPI documents.
+context:
+  authority: User requested the nine reviewed Runtime tool corrections on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/artifacts/artifact-store.md#ART-R147
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/openapi/tools.py:243 writes a blank
+    document on a repeated initialization after successful edits.
+  siblings: >-
+    Protect the current and previously selected destinations. Unknown targets must remain
+    create-only under CAS. No implicit reset on retry.
+scope:
+  in:
+    - Prevent accidental reinitialization of OpenAPI documents. Update the owning specification and regression coverage.
+  out:
+    - Live execution, deployment and external services.
+acceptance_criteria:
+  - id: A1
+    text: Protect the current and previously selected destinations. Unknown targets must remain create-only under CAS. No implicit reset on retry.
+  - id: A2
+    text: A repeat after adding paths must preserve both bytes and revision. A different new destination can still be created.
+  - id: A3
+    text: Reproduce the reported symptom before the fix and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_openapi_toolset.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

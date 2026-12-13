@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V568-008
+title: Give portable binding guidance for document tools
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V2-003
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Give portable binding guidance for document tools.
+context:
+  authority: User requested the nine reviewed Runtime tool corrections on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/artifacts/artifact-store.md#ART-R147
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/common/document_session.py:210 defers bad
+    target names to Pydantic so the Worker reports only a ValidationError.
+  siblings: >-
+    Share portable-name validation with the generic writers across OpenAPI and LikeC4 loads
+    and creation. Keep visibility and version checks.
+scope:
+  in:
+    - Give portable binding guidance for document tools. Update the owning specification and regression coverage.
+  out:
+    - Live execution, deployment and external services.
+acceptance_criteria:
+  - id: A1
+    text: Share portable-name validation with the generic writers across OpenAPI and LikeC4 loads and creation. Keep visibility and version checks.
+  - id: A2
+    text: Reject paths before I/O, expose field-specific static hints to ADK, and accept corrected bindings without a leaked reservation.
+  - id: A3
+    text: Reproduce the reported symptom before the fix and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_openapi_toolset.py tests/test_likec4_toolset.py tests/test_run_artifacts_toolset.py tests/test_text_artifacts_toolset.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
