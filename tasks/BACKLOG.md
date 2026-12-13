@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-99 open tasks: 17 in progress, 62 pending, 2 partial, 18 deferred. 2114 finished: 2090 completed, 24 archived.
+100 open tasks: 18 in progress, 62 pending, 2 partial, 18 deferred. 2114 finished: 2090 completed, 24 archived.
 
 ## In progress
 
@@ -24,6 +24,7 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
+| [V553-005](v553-005-document-review-cycle.yml) | workflows | feature | P0 | Rebase and apply a reviewed Run document and route structured merge conflicts |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
@@ -207,7 +208,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 52 | 36 | 25 | 54 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 53 | 36 | 25 | 54 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |

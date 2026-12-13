@@ -16,6 +16,9 @@ const (
 	ArtifactTextDiff             = "artifact-text-diff@1"
 	DocumentCompose              = "document-compose@1"
 	DocumentMerge                = "document-merge@1"
+	DocumentMergeReview          = "document-merge@2"
+	DocumentRebase               = "document-rebase@1"
+	DocumentApply                = "document-apply@1"
 	MaterialSetMerge             = "material-set-merge@1"
 	ArtifactArchive              = "artifact-archive@1"
 	WorkspaceOverlayMerge        = "workspace-overlay-merge@1"
@@ -36,7 +39,7 @@ type TransformShape struct {
 	Outputs map[string][]string
 }
 
-// ArtifactTransforms defines the argument-free operations. The result media
+// ArtifactTransforms defines the registered artifact transformations. The result media
 // declarations drive both config validation and transactional publication.
 func ArtifactTransforms() map[string]TransformShape {
 	pair := map[string]bool{"before": true, "after": true}
@@ -46,6 +49,18 @@ func ArtifactTransforms() map[string]TransformShape {
 		DocumentMerge: {
 			Inputs:  map[string]bool{"base": true, "left": true, "right": true},
 			Outputs: map[string][]string{"document": DocumentMergeMediaTypes()},
+		},
+		DocumentMergeReview: {
+			Inputs:  map[string]bool{"base": true, "left": true, "right": true},
+			Outputs: map[string][]string{"document": DocumentMergeMediaTypes(), "report": {"application/json"}},
+		},
+		DocumentRebase: {
+			Inputs:  map[string]bool{"current": true},
+			Outputs: map[string][]string{"document": DocumentMergeMediaTypes(), "report": {"application/json"}},
+		},
+		DocumentApply: {
+			Inputs:  map[string]bool{"current": true},
+			Outputs: map[string][]string{"report": {"application/json"}},
 		},
 		OpenAPIDiff:             {baseline, comparison},
 		SourceDiff:              {pair, map[string][]string{"diff": {"application/json"}, "patch": {"text/x-diff"}}},

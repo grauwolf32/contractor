@@ -7,6 +7,23 @@ import {
   type Document,
 } from "yaml";
 
+export const OUTCOMES = [
+  "succeeded",
+  "failed",
+  "interrupted",
+  "conflict",
+] as const;
+export function writesConflictReport(stage: unknown): boolean {
+  return ["document-merge@2", "document-rebase@1"].includes(
+    textValue(record(record(stage).operation).ref),
+  );
+}
+export function supportsConflict(stage: unknown): boolean {
+  return (
+    writesConflictReport(stage) ||
+    record(record(stage).operation).ref === "document-apply@1"
+  );
+}
 export const KINDS = ["Workflow", "AuditProfile", "AgentTemplate"] as const;
 type Kind = (typeof KINDS)[number];
 export type Path = (string | number)[];
@@ -155,7 +172,7 @@ export function renameBlock(draft: Draft, path: Path, name: string): Draft {
           "stages",
           section === "stages" && stageName === old ? name : stageName,
         ];
-      for (const outcome of ["succeeded", "failed", "interrupted"]) {
+      for (const outcome of OUTCOMES) {
         const action = record(record(stage.on)[outcome]);
         for (const nested of [[], ["retry", "then"], ["escalate", "then"]]) {
           if (section === "stages" && at(action, [...nested, "next"]) === old)

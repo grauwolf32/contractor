@@ -638,6 +638,18 @@ func (l *loader) resolveTransitions(source *stageTransitionsSource, stages map[s
 		return resolved.StageTransitions{}, err
 	}
 	result := resolved.StageTransitions{Succeeded: succeeded, Failed: failed, Interrupted: interrupted}
+	if source.conflictPresent && source.Conflict == nil {
+		return resolved.StageTransitions{}, fmt.Errorf("on.conflict must not be null")
+	}
+	if source.Conflict != nil {
+		action, err := l.resolveTransitionAction("on.conflict", source.Conflict, stages, map[resolved.TransitionKind]bool{
+			resolved.TransitionNext: true, resolved.TransitionFail: true,
+		})
+		if err != nil {
+			return resolved.StageTransitions{}, err
+		}
+		result.Conflict = &action
+	}
 	if source.summarizedPresent && source.Summarized == nil {
 		return resolved.StageTransitions{}, fmt.Errorf("on.summarized must not be null")
 	}

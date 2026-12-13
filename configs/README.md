@@ -964,7 +964,7 @@ context and pre-save validation. Other profile families are not changed.
 
 ## Compare and package exact documents
 
-The following standalone Workflows run on Server without a Runtime or model.
+The following Workflows run on Server without a Runtime or model. Document rebase and apply require a Project.
 Each name also selects the corresponding Stage operation. Select exact input
 artifacts through ordinary Run creation.
 
@@ -976,6 +976,9 @@ artifacts through ordinary Run creation.
 | `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Exact content manifest |
 | `artifact-text-diff@1` | `before` and `after` text | Unified patch |
 | [`document-merge@1`](../docs/guides/project-workflows.md#merge-independent-document-edits) | Exact common `base`, current `left` and proposed `right` | `merged_document` with the input media type and `merge_patch` against `left`, or a conflict |
+| [`document-merge@2`](../docs/guides/project-workflows.md#review-and-apply-run-outputs) | Same inputs as v1 | Merged document, patch and JSON report, or a Run-local conflict report |
+| `document-rebase@1` | `current` Project document and an exact contribution from another Run | Rebased document, review patch and report, or a Run-local conflict report |
+| `document-apply@1` | `current` Project document and the reviewed exact Run output | Conditional replacement with lineage and an application report |
 | `document-compose@1` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
 | `material-set-merge@1` | Exact material sets `left` and `right` | Reusable selection with duplicates collapsed |
 | `artifact-archive@1` | `source`, optionally `document`, `report`, `changes` | ZIP with a manifest and files named by slot |

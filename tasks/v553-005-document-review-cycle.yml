@@ -1,0 +1,87 @@
+schema_version: "1.0"
+id: V553-005
+title: Rebase and apply a reviewed Run document and route structured merge conflicts
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P0
+status: in_progress
+depends_on: [V553-004]
+languages: [go, yaml, typescript, markdown, sql]
+goal: Accept an exact contribution without downloading it and safely reconcile another Run against the new head.
+demonstration: >-
+  Two Project Runs start from one document. Apply the first exact output.
+  Reject stale adoption, rebase the second contribution onto the new revision
+  and adopt the reviewed result. Route a conflicting edit to a handling Stage
+  with a structured report and leave the shared version unchanged.
+context:
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R21
+    - docs/spec/artifacts/projects.md#PRJ-R23
+    - docs/spec/artifacts/artifact-store.md#ART-R72
+  authority: >-
+    User 2026-12-13 selected document-apply, structured document-merge v2
+    and document-rebase and suggested on.conflict. Agent proposal uses an
+    optional next/fail branch on document operations, with terminal failure
+    in the shipped Workflows and explicit review before any replacement.
+  decision: >-
+    Use the original Project input fork for the target, require a frozen
+    successful same-Project Run output, and resolve unique matching source
+    inputs or an explicit source input name. Reject missing or ambiguous
+    ancestry. Keep ordinary create-only publication separate. Store replacement
+    through ArtifactStore CAS and Project receipts. The existing interrupted
+    termination code selects the conflict branch on recovery. Revisit automatic
+    ancestry or format-specific validation only with a concrete producer.
+scope:
+  in:
+    - Three registered operations and Workflows, exact selections, review patches, lineage, conflict reports and optional conflict edges through Studio, API and Scheduler.
+  out:
+    - Automatic acceptance, semantic merges, a review UI, new stores, external deployment and model calls.
+requirements:
+  - id: R1
+    text: Keep v1 pinned. Merge v2 and rebase produce a document and report on success or a Run-local JSON report with both edits and no partial document on conflict.
+  - id: R2
+    text: Rebase uses exact Run output and original base against the selected current Project input. Apply stales fail without replacing newer work. Replays reconcile the original result.
+  - id: R3
+    text: Route only conflict through on.conflict. Preserve ordinary failure paths, cancellation, deadline and recovery. Update OpenAPI, generated clients and shared fixtures.
+failure_outcomes:
+  - operation: Select, reconcile or publish a document
+    permanent: Invalid selection, budgets or unavailable source fail permanently. Content conflicts and stale CAS yield permanent conflict.
+    retryable: Use existing transient store classification and Stage budgets.
+    ambiguous: Reconcile Run bindings by content and Project changes through KeyedMutation scoped to the Stage.
+    cancelled: Synchronous work with Project and Stage fences, committed results retained.
+    timeout: Existing operation and Stage deadlines, no independent retry loop.
+cardinality:
+  - collection: Documents and report
+    expected: Three document inputs and one report per comparison.
+    maximum: LIM-SOP-3, one selected source Run and its bounded input slots, one bounded report.
+    bound: No history traversal. Check descriptor limits before payloads and cap conflict details.
+lifecycle:
+  - entity: Ordinary artifacts and Project mutation receipt
+    delete: Existing Project and Run owners.
+    cascade: Existing Project receipt purge and artifact retention.
+    retention: No new pins. Project revisions survive producer deletion under ordinary lineage rules.
+acceptance_criteria:
+  - id: A1
+    given: Distinct proposals and conflicting line changes
+    when: Merged or rebased
+    then: A clean result preserves media and produces a review patch. Conflicts expose both sides without a partial result.
+  - id: A2
+    given: A frozen output and a pinned Project document
+    when: Applied, retried or raced
+    then: One conditional replacement with lineage, no stale overwrite or foreign source.
+  - id: A3
+    given: A Workflow with a conflict handler
+    when: A merge conflicts
+    then: The declared branch runs with the report. Other failures follow their own path. Reject unsupported handlers.
+tests:
+  - command: go test -count=1 ./internal/artifactops ./internal/operations/transform ./internal/config/resolved ./internal/config ./internal/contracts ./internal/artifacts
+    covers: [A1, A2, A3]
+  - command: go test -tags=e2e -count=1 -run '^TestDocumentMergeAcrossProjectRuns$' ./tests/e2e
+    covers: [A1, A2, A3]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A2, A3]
+  - command: make verify-public-api
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]

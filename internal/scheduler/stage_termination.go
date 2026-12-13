@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/grauwolf32/contractor/internal/apierror"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/controlplane"
@@ -203,12 +204,18 @@ func (s *Scheduler) resumeAborting(
 		_ = s.releaseTerminal(execution.StageExecutionID, reservations)
 		return nil
 	}
+	// The stored interruption is authoritative on recovery as well as on
+	// the initial attempt. A handler can inspect the committed Run report.
+	action := workflow.stage.On.Interrupted
+	if workflow.stage.On.Conflict != nil && execution.Termination.Code == apierror.Conflict.Code() && !execution.Termination.Retryable {
+		action = *workflow.stage.On.Conflict
+	}
 	progression, err := s.buildProgression(
 		commitContext,
 		run,
 		workflow,
 		execution,
-		workflow.stage.On.Interrupted,
+		action,
 		execution.Termination.Retryable,
 		execution.Termination.Code,
 		runstore.StageExecutionConfigInterruptedEscalation,

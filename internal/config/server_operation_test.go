@@ -106,3 +106,36 @@ func TestServerOperationRejectsConflictingOrUnboundConfiguration(t *testing.T) {
 		})
 	}
 }
+
+func TestSharedDocumentTransitions(t *testing.T) {
+	var defs map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &defs); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, ref, from, to string
+		valid               bool
+	}{
+		{"default", "document-merge@2", "        conflict: {fail: {}}\n", "", true},
+		{"valid", "document-rebase@1", "", "", true},
+		{"unknown target", "document-apply@1", "conflict: {fail: {}}", "conflict: {next: missing}", false},
+		{"retry", "document-rebase@1", "conflict: {fail: {}}", "conflict: {retry: {maxAttempts: 2, then: {fail: {}}}}", false},
+		{"null", "document-merge@2", "conflict: {fail: {}}", "conflict: null", false},
+		{"cycle", "document-merge@2", "conflict: {fail: {}}", "conflict: {next: merge}", false},
+		{"unsupported", "document-merge@1", "        interrupted:", "        conflict: {fail: {}}\n        interrupted:", false},
+		{"literal", "document-apply@1", "{source: parameter, name: source_run}", "{source: literal, value: id}", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := copyCoreFixture(t)
+			doc := defs[tc.ref]
+			if doc == "" || !strings.Contains(doc, tc.from) {
+				t.Fatal("fixture drift")
+			}
+			writeFile(t, filepath.Join(root, "workflows", "document.yaml"), []byte(strings.Replace(doc, tc.from, tc.to, 1)))
+			_, err := LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+			if (err == nil) != tc.valid {
+				t.Fatalf("valid=%t, want %t: %v", err == nil, tc.valid, err)
+			}
+		})
+	}
+}

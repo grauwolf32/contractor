@@ -25,6 +25,14 @@ func IsModelFreeStage(stage ResolvedStage) bool {
 // ValidateStageExecutor closes the two mutually exclusive execution paths.
 // Operation identifiers are registered code contracts, never executable input.
 func ValidateStageExecutor(stage ResolvedStage) error {
+	if action := stage.On.Conflict; action != nil {
+		if stage.Operation == nil || (stage.Operation.Ref != contracts.DocumentMergeReview && stage.Operation.Ref != contracts.DocumentRebase && stage.Operation.Ref != contracts.DocumentApply) {
+			return fmt.Errorf("on.conflict requires a document review, rebase or apply operation")
+		}
+		if action.Retry != nil || action.Escalate != nil || !(action.Kind == TransitionNext && contracts.ValidName(action.NextStage) || action.Kind == TransitionFail && action.NextStage == "") {
+			return fmt.Errorf("on.conflict requires next or fail")
+		}
+	}
 	if stage.Operation == nil {
 		return ValidatePlannerAgents(stage.Planner, len(stage.Agents))
 	}
