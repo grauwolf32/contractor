@@ -1165,8 +1165,8 @@ test("operates the real single-VM stack without crossing secret boundaries", asy
     .click();
   await expect(
     page
-      .locator("article.runtime-binding-card")
-      .filter({ hasText: "ui-stack-debug" }),
+      .locator("article.runtime-binding-card > header")
+      .getByText("ui-stack-debug", { exact: true }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Close Runtime bindings" }).click();
