@@ -15,6 +15,8 @@ context:
     On 2026-12-13 the user required Runtime to unpack ZIPs during allocation setup and
     explicitly requested correcting existing templates in place. This supersedes the
     proposal to keep an agent-selected archive and improve switch diagnostics.
+    User decision 2026-12-13 to record the general rule in the repository. ZIP is
+    an artifact storage and transfer format. Agents work with extracted content.
   specification: docs/spec/tools/workspace.md#WSP-R179
   severity: medium
   finding: >-
@@ -32,6 +34,7 @@ context:
 scope:
   in:
     - Remove archive opening from the tool surface, factory, descriptors, tests and guidance.
+    - Record the ZIP boundary, workspace lifetime and separate archive cache in the repository guide and specification.
     - Reject undeclared or incompatible workspaces. Explicit optional absence yields an empty read-only view. Preserve bounded pagination and evidence.
   out:
     - External services, deployment and unrelated non-model ZIP consumers.

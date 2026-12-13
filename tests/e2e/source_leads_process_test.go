@@ -101,10 +101,9 @@ func testSemgrepReviewLeads(t *testing.T) {
 	const matched = "def allowed(value):\n    if value != '2 + 2':\n        raise ValueError('not allowlisted')\n    return eval(value)\n\ndef unrestricted(value):\n    return eval(value)\n"
 	const empty = "def allowed(value):\n    return str(value)\n"
 	reviewer := func(wantMatches int, code string) domainGatewayStage {
-		stage := domainGatewayStage{name: fmt.Sprint("semgrep-review/", wantMatches), tools: []string{"fact", "open_source_archive", "list_source_files", "read_source", "search_source", "finding", "write_text_artifact", "read_artifact", "list_skills", "load_skill", "load_skill_resource"}}
+		stage := domainGatewayStage{name: fmt.Sprint("semgrep-review/", wantMatches), tools: []string{"fact", "list_source_files", "read_source", "search_source", "finding", "write_text_artifact", "read_artifact", "list_skills", "load_skill", "load_skill_resource"}}
 		stage.steps = []domainGatewayStep{
 			toolGatewayStep("read_artifact", stageReadArguments("scan_report", nil)),
-			toolGatewayStep("open_source_archive", fixedArguments(map[string]any{"namespace": "inputs", "name": "source"})),
 			toolGatewayStep("read_source", fixedArguments(map[string]any{"path": "app.py", "start_line": 1, "max_lines": 30})),
 			toolGatewayStep("write_text_artifact", func(request map[string]any) (map[string]any, error) {
 				reads := findingsToolResponses(request, "read_artifact")

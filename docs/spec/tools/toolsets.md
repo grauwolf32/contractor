@@ -506,7 +506,7 @@ HTTP envelopes and code proofs share an aggregate 8 MiB preparation allowance
 (LIM-TLS-9). Referenced artifact payloads keep their owning consumer quotas.
 Unavailable HTTP selectors are safe source-argument errors, distinct from an
 adapter/schema failure. Code ranges contain 1–400 lines. The code adapter
-captures an exact pinned archive region, or verifies an available workspace
+captures an exact region in the prepared original source tree, or verifies an available workspace
 mapping and retains its proof and original source. HTTP adapters select actual
 captures without target replay. Named artifact selectors resolve only through the
 existing private selected-version owner, including its visibility, scope and

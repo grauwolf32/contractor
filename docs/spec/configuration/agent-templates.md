@@ -1202,7 +1202,6 @@ spec:
         - list_memory_tags
     - ref: source-analysis@1
       tools:
-        - open_source_archive
         - list_source_files
         - search_source
         - read_source

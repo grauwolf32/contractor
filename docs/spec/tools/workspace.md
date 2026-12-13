@@ -169,6 +169,14 @@ stateDiagram-v2
 logical workspace and which workspace results are expected, and selects
 `direct` or `overlay` semantics.
 
+ZIP is the storage and transfer format for artifact packages. When an agent
+needs their files, Runtime validates and extracts the pinned inputs into
+the private workspace during allocation preparation, before the first model
+request. The agent works with the extracted content. No model-visible
+operation or instruction may require the model to open, unpack, switch or
+assemble a ZIP. Runtime owns packaging of generated artifact files. Separate
+inputs use disjoint targets (WSP-R13).
+
 **WSP-R2.** Scheduler pins exact Run artifacts for the workspace
 ([Scheduler](../execution/scheduler.md)), and the Control Plane sends one
 immutable construction manifest to each allocation.
@@ -210,14 +218,21 @@ the workspace (`filesystem@1`, `edit-files@1`, `workspace-changes@1`,
 `code-analysis@1`, `taint-annotations@1` or `code-execution@1`, the Toolsets
 whose shared descriptor declares a workspace need,
 [TLS-R38](toolsets.md)) is invalid for a Stage without `context.workspace`; a
-workspace without these Toolsets is valid.
+workspace without these Toolsets is valid. A Stage selecting
+`source-analysis@1` also declares a workspace, always in overlay mode. The
+read-only source view can be empty under the optional-source rule below.
 
 **WSP-R11.** `context.workspace` has the `WorkspaceContext` shape of
 [Workspace context](#workspace-context): a `mode`, 1 to 32 sources (LIM-WSP-1),
 an optional `state` input and an optional `export`.
 
 **WSP-R12.** Every source alias and the optional state alias exist in
-`context.artifacts`. Source aliases must be required. State requiredness is
+`context.artifacts`. Source aliases must be required except for a single
+overlay source with no state or export, a `source-analysis@1` reader, and
+no Toolset or sandbox requiring workspace availability. Only explicit absence
+of that optional pin omits the allocation workspace. List and search then
+return no files and reads report a missing path. A missing snapshot entry
+or an invalid supplied source fails preparation. State requiredness is
 inherited from its artifact entry, so an optional absent state stays absent
 from AllocationSpec.
 
@@ -761,27 +776,32 @@ A pure OpenAPI 3.0 reference remains free of sibling fields.
 by Server configuration validation and Runtime allocation preparation. OpenAPI
 provenance never reads allocation-private scratch or a separately opened archive.
 
-The allocation-private `source-analysis@1` reader uses the Server-selected
-`RuntimeSettings.sourceArchiveLimits` admission budgets
-([GIT-R93](../artifacts/git-import.md)). Project workspace storage limits and
-code-analysis parser budgets remain independent.
+**WSP-R179.** The Scheduler projects exact workspace sources. Runtime
+hydrates them during allocation preparation before creating the Worker.
+`source-analysis@1` exposes only `list_source_files`, `search_source` and
+`read_source`. The model cannot select or switch an archive. An invalid
+source fails the entire preparation under FAIL-WSP-1. Two sources can contain
+the same member name under disjoint targets. Paths in tool results include the
+target prefix. Captured original evidence retains the exact originating
+artifact and its member path without the mount prefix.
 
-**WSP-R179.** The allocation-private `source-analysis@1` reader selects the
-paths of `list_source_files` and `search_source` off the asyncio event-loop
-thread (WSP-R74). It validates the pattern, page and search arguments on the
-calling task first and rejects them with the existing input errors. Under the
-session lock it takes the opened archive's immutable file table, which holds
-up to `sourceArchiveLimits.maxEntries` paths
-([LIM-GIT-16](../platform/limits.md)). One worker-thread step of the session's
-operation guard then compiles the glob once, matches every path, sorts the
-matches and selects the list page, or selects the search's files and scans
-their contents. Cancelling the call does not let `close` remove the extracted
-tree until that thread returns (WSP-R75, FAIL-WSP-3); the guard's operation
-deadline bounds the step and fences the session when it expires. Results,
-ordering, totals and truncation do not depend on where the step runs.
+The source reader receives the immutable original text tree from the overlay
+owner, before imported state or edits. It omits dependency and build trees,
+VCS metadata and known binary extensions by original member path. It never
+fetches ZIP bytes or extracts a second copy into allocation scratch. Use the
+ordinary filesystem reader when edits must be visible. Revisit this boundary
+only if a caller needs to compare original and effective text in one operation.
+
+Workspace limits bound the complete tree and the index. Runtime builds the
+index off the event loop and reuses the original strings. The calling task
+validates pattern, page and search arguments. Under the session guard one
+worker thread compiles the glob once, matches paths, sorts matches and selects
+the list page or scans the selected files (WSP-R74). Cancellation keeps the
+operation owned through cleanup. A deadline fences the session (WSP-R75,
+FAIL-WSP-3). Release closes the reader before removing the workspace.
 
 `search_source` pages in path and line order. A signed `nextCursor` binds the
-exact archive, query, glob, case and regex options to the first unread file
+allocation source snapshot, query, glob, case and regex options to the first unread file
 and line, including its character offset to avoid recounting the prefix.
 Changing the page size is allowed. Invalid or mismatched cursors
 fail before scanning. A full page looks ahead for another match within the
@@ -790,7 +810,7 @@ the requested count is complete. A time or byte boundary resumes at the first
 unscanned position, with at least one line of forward progress on a nonempty
 first member after relocation. The session guard still owns the deadline.
 
-Files are verified whole. A member larger than the entire scan budget is
+Files are charged in full. A member larger than the entire scan budget is
 counted in `skippedFiles` and skipped so later files remain reachable. A page
 reports `truncated` if it skipped files or has a continuation. A null cursor
 ends pagination. For omitted members use `list_source_files` and `read_source`.
@@ -826,7 +846,7 @@ snapshot boundary; neither its Tree-sitter operations nor its local-only
 Trailmark allocation child receives the provider's physical root
 ([CAN-R5 and CAN-R6](code-analysis.md)).
 
-**WSP-R132.** Workspace listing and search and the archive tools
+**WSP-R132.** Workspace listing and search and the source tools
 `list_source_files` and `search_source` share one path matcher. A segment
 allows one group of 2 to 16 nonempty alternatives such as `*.{ts,tsx}`.
 Alternatives compile per segment without expanding combinations across the path.
@@ -1109,9 +1129,12 @@ private session (LIFE-WSP-1).
 but retains workspace data until release, for idempotent finalization and
 replay (LIFE-WSP-1).
 
-**WSP-R163.** Release closes handles and deletes the private local
-directory or memory namespace, then makes the one Runtime slot idle
-(LIFE-WSP-1).
+**WSP-R163.** Each workspace belongs to one allocation. Release closes
+handles and deletes the private local directory or memory namespace before
+the slot becomes idle (LIFE-WSP-1). An allocation may finish while its Run
+continues. The workspace lifetime is independent of stored artifact retention
+and the optional process cache of encoded ZIP bytes (RTA-R119). A later
+allocation always receives a freshly prepared tree.
 
 **WSP-R164.** Abort or lease loss blocks new workspace operations, cancels
 work, performs no export and deletes the session (LIFE-WSP-1).

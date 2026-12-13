@@ -53,7 +53,7 @@ func testAuditInterruptedRetention(t *testing.T, withJudgment, browser bool) {
 	stage := basicConclusionStage(false)
 	stage.tools = append(stage.tools, "http_request")
 	if browser {
-		stage.tools = append(stage.tools, "open_source_archive", "read_source")
+		stage.tools = append(stage.tools, "read_source")
 	}
 	stage.steps = stage.steps[:2]
 	for _, path := range []string{"/control", "/test"} {
@@ -86,7 +86,6 @@ func testAuditInterruptedRetention(t *testing.T, withJudgment, browser bool) {
 		stage.steps = append(stage.steps, recordSources(1))
 		if browser {
 			stage.steps = append(stage.steps,
-				toolGatewayStep("open_source_archive", fixedArguments(map[string]any{"namespace": "inputs", "name": "source"})),
 				toolGatewayStep("read_source", fixedArguments(map[string]any{"path": "app.py", "start_line": 1, "max_lines": 100})),
 				toolGatewayStep("finding", func(request map[string]any) (map[string]any, error) {
 					exchanges := findingsToolResponses(request, "http_request")
@@ -135,7 +134,7 @@ func testAuditInterruptedRetention(t *testing.T, withJudgment, browser bool) {
 		installBasicAuditProgram(t, root)
 		template := strings.Replace(basicCheckTemplate, "  sandboxProfile:", "    - {ref: http-tools@1, tools: [http_request]}\n  sandboxProfile:", 1)
 		if browser {
-			template = strings.Replace(template, "  sandboxProfile:", "    - {ref: source-analysis@1, tools: [open_source_archive, read_source]}\n  sandboxProfile:", 1)
+			template = strings.Replace(template, "  sandboxProfile:", "    - {ref: source-analysis@1, tools: [read_source]}\n  sandboxProfile:", 1)
 		}
 		if err := os.WriteFile(filepath.Join(root, "agent-templates/basic_check.yaml"), []byte(template), 0600); err != nil {
 			t.Fatal(err)

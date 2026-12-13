@@ -1777,7 +1777,7 @@ revision unless the caller explicitly requests discard with
 other replacement. Initialization of an unselected target remains create-only.
 
 Downloading or caching bytes does not select a base. The tool selects after
-validating the requested window, image, archive or document. A failed or
+validating the requested window, image or document. A failed or
 cancelled read leaves the previous base intact. A first in-place conversion
 of a supported seed format may use the exact revision validated in that load
 when no frozen or sibling selection exists. It writes with that precondition
@@ -1840,7 +1840,8 @@ description clears the text.
 
 Named task input metadata includes a Runtime-issued start readCursor alongside
 its informational exact ref. This cursor reads the admitted input even after a
-current alias changes. Source archive and OpenAPI/LikeC4 seed selection uses
+current alias changes. Workspace source projection always uses exact allocation
+pins (WSP-R179) and selects no model write base. OpenAPI/LikeC4 seed selection uses
 trusted exact input roles first, then the privately selected content version,
 then an initial metadata resolution. Ambiguous same-address input versions fail.
 Explicitly resuming a document's own editable target reads current and requires

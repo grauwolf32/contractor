@@ -62,6 +62,11 @@ spec:
           template: audit_hypothesis_source_generator@4
           namespace: generator
       context:
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: source
+              target: ""
         artifacts:
           material:
             namespace: inputs

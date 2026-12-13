@@ -46,7 +46,7 @@ func testAnalysisDocuments(t *testing.T) {
 					stages[i].tools = slices.DeleteFunc(stages[i].tools, func(name string) bool {
 						return slices.Contains([]string{"changed_paths", "diff", "rollback_changes", "ls", "glob", "grep", "read_file"}, name)
 					})
-					stages[i].tools = append(stages[i].tools, "open_source_archive", "search_source", "read_source")
+					stages[i].tools = append(stages[i].tools, "search_source", "read_source")
 				}
 				stages[0].tools = append(stages[0].tools, "list_source_files")
 				stages = []domainGatewayStage{likeC4BuildGatewayStage(stages[0].tools), likeC4ValidateGatewayStage(stages[1].tools)}

@@ -269,7 +269,7 @@ def built_in_factories(
     likec4_toolset = LikeC4ToolsetFactory(artifact_client_factory)
     memory_toolset = MemoryToolsetFactory(artifact_client_factory)
     openapi_toolset = OpenAPIToolsetFactory(artifact_client_factory)
-    source_toolset = SourceAnalysisToolsetFactory(artifact_client_factory)
+    source_toolset = SourceAnalysisToolsetFactory()
     scan_toolset = ScanToolsetFactory(artifact_client_factory, target_policy=target_policy)
     taint_annotations_toolset = TaintAnnotationsToolsetFactory()
     text_toolset = TextArtifactsToolsetFactory(artifact_client_factory)

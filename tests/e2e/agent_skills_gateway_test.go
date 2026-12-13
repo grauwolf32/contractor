@@ -22,12 +22,12 @@ type agentSkillMVPFixture struct {
 
 func agentSkillGatewayStages(fixture agentSkillMVPFixture) []domainGatewayStage {
 	likeC4BuilderTools := []string{
-		"append_likec4", "list_source_files", "load_likec4", "open_source_archive",
+		"append_likec4", "list_source_files", "load_likec4",
 		"read_likec4", "read_source", "read_artifact", "replace_likec4",
 		"search_source", "validate_likec4", "write_likec4",
 	}
 	likeC4ValidatorTools := []string{
-		"append_likec4", "load_likec4", "open_source_archive", "read_likec4", "read_source",
+		"append_likec4", "load_likec4", "read_likec4", "read_source",
 		"read_artifact", "replace_likec4", "search_source", "validate_likec4",
 		"write_likec4", "write_text_artifact",
 	}

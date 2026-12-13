@@ -437,7 +437,6 @@
     "source-analysis@1": {
       "tools": [
         "list_source_files",
-        "open_source_archive",
         "read_source",
         "search_source"
       ],
