@@ -6,7 +6,8 @@ epic: execution-core
 kind: chore
 introduced_by: MVP-014
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: d79cf80ab690983516cbc0aff77e61a5e7a80264
 depends_on: [V567-004]
 languages: [go]
 goal: >-
@@ -17,8 +18,8 @@ context:
     with periodic integration from local main. Preserve the existing task boundaries.
   dependency_exception: >-
     On 2026-12-13 the user authorized dependent implementation after focused
-    checks pass while unrelated aggregate failures remain. Preserve depends_on
-    and all acceptance checks. Leave affected tasks open.
+    checks passed while aggregate failures remained. Tasks stayed open until
+    the subsequent closure decision recorded below.
   review: >-
     See B5 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     Recheck the named production paths before implementation.
@@ -100,3 +101,9 @@ transition_matrix:
   - Lost claim or unresolved conflict returns the original error without releasing.
   - Irrecoverable state follows failInvalidRunState. Only finalization counts transient output publication failures.
   - Expired deadlines skip drain. Missing reports use existing persistence rules. Only abort repeats the write fence, including missing live reservations.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The terminal recovery
+  selection passed 51 tests and subtests. Both the scheduler concurrency process gate and the
+  lifecycle gate passed after the workspace fixture repair.

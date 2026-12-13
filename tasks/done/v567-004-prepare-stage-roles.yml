@@ -6,7 +6,8 @@ epic: execution-core
 kind: chore
 introduced_by: V488-002
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: e4ca54133d5d2c508eba62b28cddd38d09ec10e0
 depends_on: []
 languages: [go]
 goal: >-
@@ -104,3 +105,9 @@ verification_notes:
     and rejection both leave two durable allocation rows, no Planner start,
     no model dispatch and idle reusable slots. The subsequent ordinary Runs
     verify Worker rosters, separate execution, usage and release.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The preparation barrier,
+  cancellation, rejection and routing checks passed. The scheduler, Control Plane and RunStore
+  race suite passed 1,179 tests and subtests.
