@@ -257,6 +257,7 @@ def test_plugin_correlates_every_callback_path_without_double_counting(
             error=failure,
         )
         assert safe_error == {
+            "operationId": 3,
             "ok": False,
             "error": {
                 "code": "synthetic_tool_failure",
@@ -461,6 +462,7 @@ def test_raised_tool_exception_is_a_bounded_failed_tool_result(
 
         class_name = type(error).__name__
         assert response == {
+            "operationId": 1,
             "ok": False,
             "error": {
                 "code": code,
@@ -852,11 +854,12 @@ def test_sdk_turns_keep_one_logical_state_budget_and_tool_identity() -> None:
             assert pending.invocation_id == logical
             assert pending.correlation_id == f"{logical}:tool:{budget.tool_calls}"
             result = {"ok": True, "exact": "result"}
-            await plugin.after_tool_callback(
+            response = await plugin.after_tool_callback(
                 tool=tool, tool_args={}, tool_context=tool_context, result=result
             )
-            assert history.completions[-1] == (tool_context, result)
-            assert history.completions[-1][1] is result
+            assert response == {**result, "operationId": budget.tool_calls}
+            assert history.completions[-1] == (tool_context, response)
+            assert history.completions[-1][1] is response
         with pytest.raises(RuntimeError, match="cannot continue"):
             plugin.prepare_continuation(invocation_id=logical, sdk_invocation_id=logical)
         await plugin.before_result_finalizer_call(invocation_id=logical)
@@ -1550,5 +1553,48 @@ def test_auxiliary_role_measurement_uses_injected_clock_and_counts_once() -> Non
         assert phases.finalization.model_calls == phases.finalization.token_usage_unavailable == 1
         assert phases.finalization.duration_ms == 250
         assert phases.main.model_calls == phases.compaction.model_calls == 0
+
+    asyncio.run(scenario())
+
+
+def test_operation_ids_follow_admission_even_when_completions_are_reversed():
+    async def scenario():
+        state = WorkerStateStore()
+        history = RecordingHistory()
+        plugin = WorkerInstrumentationPlugin(
+            state=state,
+            execution=state.resources.execution,
+            budget=lambda: None,
+            instrumentation=None,
+            model_alias="model",
+            observe_artifacts=lambda *_: None,
+            allowed_tool_names=frozenset({"probe"}),
+            history=history,
+            operation_sources=state.resources.operation_sources,
+        )
+        history.plugin = plugin
+        first = FakeContext("parallel", function_call_id="z")
+        second = FakeContext("parallel", session=first.session, function_call_id="a")
+        plugin.prepare_invocation(invocation_id=first.invocation_id, subtask_id="0")
+        await plugin.before_run_callback(invocation_context=first)
+        tool = FakeTool("probe", FakeOwner())
+        for context in (first, second):
+            assert (
+                await plugin.before_tool_callback(tool=tool, tool_args={}, tool_context=context)
+                is None
+            )
+        for context, raw, expected in (
+            (second, ["text"], {"result": ["text"], "operationId": 2}),
+            (first, {"operationId": 999}, {"operationId": 1}),
+        ):
+            assert (
+                await plugin.after_tool_callback(
+                    tool=tool, tool_args={}, tool_context=context, result=raw
+                )
+                == expected
+            )
+            assert history.completions[-1] == (context, expected)
+        await plugin.complete_invocation(invocation_id=first.invocation_id, phase="succeeded")
+        await plugin.close()
 
     asyncio.run(scenario())

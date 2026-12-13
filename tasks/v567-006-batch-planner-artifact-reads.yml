@@ -1,0 +1,76 @@
+schema_version: '1.0'
+id: V567-006
+title: Batch exact result metadata reads for Planner candidates
+milestone: architecture-simplification-2026-12
+epic: planner-worker
+kind: chore
+introduced_by: MVP-013
+priority: P2
+status: pending
+depends_on: [V567-005]
+languages: [go]
+goal: Verify a multi-artifact candidate without issuing one metadata query per output.
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
+    is an agent proposal for planning only. Existing delivery priorities remain in force.
+  review: >-
+    See A6 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/execution/planners.md#PLN-R118
+    - docs/spec/execution/scheduler.md#SCH-R177
+    - docs/spec/artifacts/artifact-store.md
+    - docs/spec/platform/limits.md
+  finding: >-
+    internal/planner/result.go:66 calls Inspect inside a loop. internal/planner/artifact_inspector.go:31
+    reads one revision. internal/scheduler/artifacts.go:28 already adapts RunScope.ResolveBindings to
+    batch metadata.
+  boundary: >-
+    ArtifactStore owns exact reads. The shared rules from A5 consume ordered results. Keep the existing
+    single-reference reader for actual single-reference callers. Measure database statements as well
+    as adapter calls.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Characterize ResolveBindings for missing, historical, duplicate and foreign-scope refs. Reuse its
+      bounded path with one entry per requested slot, preserving name order, original revision and nil
+      semantics.
+    - >-
+      Count calls and SQL statements on a disposable PostgreSQL instance before and after. Use empty,
+      singleton, typical multi-output and largest legal fixtures within result bytes and repository batch
+      limits.
+  out:
+    - >-
+      Payload downloads, cross-candidate caching, unbounded SQL arrays, removal of Scheduler revalidation
+      or a new storage interface without a concrete caller.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      No reads for an empty result. Within a supported batch size the metadata query count is independent
+      of slot count. Above it the measured count grows by bounded chunks only. Include the measured sizes
+      and counts.
+  - id: A2
+    text: >-
+      Missing and duplicate refs, advanced current binding with intact historic revision, mismatched
+      type and several bad slots keep the first failing slot and feedback. A storage outage is never
+      reported as a missing item.
+  - id: A3
+    text: >-
+      Cancel in flight and exercise completion recovery without partial acceptance. If batch-wide failure
+      erases a required earlier rejection, preserve the current path until the store can report the necessary
+      distinction.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/planner/... ./internal/httpapi/privateartifacts
+      ./internal/scheduler
+    covers: [A1, A2, A3]
+  - command: go test -race -tags=integration -count=1 ./internal/artifacts/... ./internal/runstore
+    covers: [A1, A2, A3]
+  - command: make test-e2e
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

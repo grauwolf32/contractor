@@ -1,0 +1,117 @@
+schema_version: '1.0'
+id: V567-009
+title: Explain auxiliary input-capacity rejections using measured numeric facts
+milestone: architecture-simplification-2026-12
+epic: planner-worker
+kind: feature
+priority: P2
+status: pending
+depends_on: [V567-008]
+languages: [python, markdown]
+goal: >-
+  Let an operator distinguish an oversized mandatory input, a document limit and a full model request
+  that exceeds the selected budget.
+demonstration: >-
+  Exercise one terminal summary and both checkpoint callers in real Runtime fixtures with a counting
+  scripted Gateway. Compare exactly fitting and overflowing requests in the existing diagnostic reader
+  (A1 and A2).
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
+    is an agent proposal for planning only. Existing delivery priorities remain in force.
+  review: >-
+    See B3 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/execution/planners.md#PLN-R128
+    - docs/spec/execution/worker.md#WRK-R147
+    - docs/spec/execution/worker.md#WRK-R186
+    - docs/spec/execution/worker.md#WRK-R194
+    - docs/spec/platform/observability.md#OBS-R130
+    - docs/spec/platform/security.md
+    - docs/spec/platform/limits.md
+  finding: >-
+    runtime/src/contractor_runtime/llm/context_capacity.py computes remaining bytes while the callers
+    can also reject before measurement. Their current failure reason alone cannot distinguish the final
+    encoded request from the history budget.
+  boundary: >-
+    Use the existing local JSON journal in log.py and core/diagnostics.py under OBS-R130. V420-004 owns
+    retained Planner counters and technical details. V473-003 owns recovery reporting. Limit this slice
+    to the local auxiliary decision.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      At the first definitive rejection emit a single bounded diagnostic with the phase, measured scope,
+      limiting rule and known numeric inputs. Distinguish an estimated body from an encoded request and
+      a zero-dispatch rejection from Gateway failure.
+    - >-
+      Use the B2 measurement and existing event vocabulary. Update the observable contract, field allowlist,
+      limits and failure documentation together.
+  out:
+    - >-
+      Public DTO changes, dashboards, per-message events, new storage, model estimates presented as measured
+      tokens or additional raw content.
+requirements:
+  - id: R1
+    text: >-
+      Use existing correlation and at most three closed labels for phase, rule and measurement scope.
+      Record at most eight nonnegative integers for input bytes, messages, framing, reserved output,
+      effective ceiling, excess bytes, document size and dispatch count. Use existing integer bounds.
+      Reuse the admission result without re-encoding history.
+failure_outcomes:
+  - operation: Emit one local auxiliary admission diagnostic
+    permanent: Invalid values are omitted by the closed projection. Preserve the actual failure.
+    retryable: No new retries or model calls on journal failure.
+    ambiguous: No second emission after an uncertain log write.
+    cancelled: Do not start a detached task. Preserve the active cancellation owner.
+    timeout: Use existing logging and invocation deadlines without extending either.
+cardinality:
+  - collection: Diagnostics per auxiliary admission attempt
+    expected: Zero on success, one on local rejection.
+    maximum: >-
+      One event with at most eleven new scalar values per rejected attempt, bounded by existing invocation
+      call limits.
+    bound: >-
+      Proposed additional encoded fields, including keys, fit in 1 KiB of compact UTF-8 JSON. Test maximum
+      values and the actual journal allowlist. Keep closed enums, no arbitrary reason strings.
+lifecycle:
+  - entity: Existing correlated Runtime diagnostic
+    delete: Existing telemetry owner and cleanup apply.
+    cascade: No durable child or new Run binding.
+    retention: Existing local journal retention only. No transcript retained.
+acceptance_criteria:
+  - id: A1
+    given: A scripted process with narrow capacity for each of the three roles
+    when: the request cannot fit locally
+    then: >-
+      One correlated diagnostic identifies the responsible limit and zero dispatch. Where measured, bytes,
+      message count, framing, output reserve, effective ceiling and deficit reconcile to the shared formula.
+  - id: A2
+    given: An early builder rejection, an exact fit and a provider-side context error
+    when: the operator examines the three outcomes
+    then: >-
+      Unmeasured fields stay absent. Exact fit reaches the provider. A Gateway error retains its original
+      class and never becomes a local overflow.
+  - id: A3
+    given: Unavailable OTLP, a cancelled call and an input carrying private test sentinels
+    when: the failure path runs repeatedly
+    then: >-
+      No prompt, reasoning, summary, secret or arbitrary label enters the diagnostic. The original code,
+      charges, retention and cancellation outcome remain unchanged.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make test-worker-summarizer-e2e
+    covers: [A1, A2]
+  - command: make test-worker-compaction-e2e
+    covers: [A1, A2]
+  - command: make test-e2e
+    covers: [A1, A2, A3]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

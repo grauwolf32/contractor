@@ -1051,8 +1051,9 @@ scenarios without a mandatory plan document, endpoint counter or planner tool.
 **AWC-R133.** `audit-results@2` also exports `evidence(item_key, sources,
 interpretation, tested_conditions=[], limitations=[])`. It records an explicit
 check-specific interpretation of selected actual sources during investigation,
-without settling the check or publishing a Finding. Runtime uses TLS-R43 source
-adapters; the model selects only a real assigned item key. Server derives Audit,
+without settling the check or publishing a Finding. Runtime resolves local
+operation selections under TLS-R44 through the TLS-R43 source adapters before
+submission. The model selects only a real assigned item key. Server derives Audit,
 Task, exact hypothesis, execution, Run, Stage, allocation and agent origin from
 the authenticated allocation and accepted execution membership. An annotation
 keeps interpretation, actual tested conditions and uncertainty separate from
@@ -1067,7 +1068,7 @@ annotation material, retained Audit sources, frozen ordinary Run input aliases
 for reusing those immutable aliases in Finding/fact. Source forks, annotation,
 Audit links, byte accounting and the receipt commit in one owner transaction,
 using existing Artifact bindings/lineage and Audit links. No evidence table,
-new journal, universal handle registry or target replay is added.
+new journal, durable handle registry or target replay is added.
 
 The natural receipt identity includes allocation, invocation and tool call.
 Identical retries replay before source reads, including under an authenticated
