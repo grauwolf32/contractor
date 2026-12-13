@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-016]
 languages: [python]
 goal: >-
@@ -44,3 +44,23 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A3]
+implementation_commit: bd29e20e7c4227961dcf7cb847c1a9e1d1687ca0
+verification:
+  report: docs/research/research-cycle-prose-code-20261213.md
+  measurements: docs/research/evals-map/evidence/research-cycles-l05.json
+  results: >-
+    After eight questions the extracted paths reached 106/128 correct
+    facts on prose and 123/128 on Python. Respectively the original paths
+    had 96 and 120, notes 22 and 64. On common attempts extracts lost
+    five facts on prose and one on Python. Extra questions added 15 and
+    four correct facts. Nine capped notes blocked 72 questions.
+  gates: >-
+    Checked all 307 physical calls, 48 Go decisions, 128 distinct facts,
+    72 prefix summaries and limits. Offline smoke tests, Go strategy
+    replay tests, eight Python adapter tests, make lint, task validator,
+    map build check, 21 browser tests, L05 links and the interactive
+    report at three widths passed.
+  limits: >-
+    One trajectory per condition. Selected technical prose and normalized
+    Python excerpts. Reused facts across roles. The common-attempt
+    breakdown is descriptive. No deployment or product change.
