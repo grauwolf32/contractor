@@ -1,3 +1,5 @@
+import { analyticsScope } from "./analytics-params";
+import { ScopeBreakdown } from "./analytics-scope";
 import { duration, jumpTo } from "../../ui/analytics-helpers";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
@@ -112,7 +114,7 @@ export function RunPerformancePanel() {
     table = useRef<HTMLElement>(null);
   const jump = () => jumpTo(table.current);
   const pages = useURLCursorStack({ onChange: jump });
-  const scope = params.get("scope") === "eval" ? "eval" : "project",
+  const scope = analyticsScope(params),
     days = params.get("days") === "30" ? 30 : 7,
     projectId = params.get("projectId") ?? "";
   const group = groups.find((g) => g === params.get("group")) ?? "workflow";
@@ -218,6 +220,7 @@ export function RunPerformancePanel() {
       {!data && !error && <p role="status">Loading Run performance…</p>}
       {data && (
         <>
+          <ScopeBreakdown split={data.byScope} />
           {data.moreProjects && (
             <small>
               The picker shows up to 200 projects. Totals include all matching

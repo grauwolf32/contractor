@@ -19,6 +19,9 @@ export function RunsRoute() {
   const [searchParams] = useSearchParams();
   const titleId = useId();
   const requestedView = searchParams.get("view");
+  const scope = searchParams.get("scope");
+  const keepScope =
+    scope === "eval" || scope === "all" ? "&scope=" + scope : "";
   const requestedState = searchParams.get("state");
   const terminalStateDeepLink = TERMINAL_RUN_STATES.some(
     (state) => state === requestedState,
@@ -77,21 +80,21 @@ export function RunsRoute() {
             Completed
           </Link>
           <Link
-            to="/runs?view=failures"
+            to={"/runs?view=failures" + keepScope}
             className="runs-view-link"
             aria-current={failures ? "page" : undefined}
           >
             Failures
           </Link>
           <Link
-            to="/runs?view=spend"
+            to={"/runs?view=spend" + keepScope}
             className="runs-view-link"
             aria-current={spend ? "page" : undefined}
           >
             Spend
           </Link>
           <Link
-            to="/runs?view=performance"
+            to={"/runs?view=performance" + keepScope}
             className="runs-view-link"
             aria-current={performance ? "page" : undefined}
           >

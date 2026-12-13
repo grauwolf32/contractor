@@ -56,12 +56,16 @@ func TestPostgresRunSpend(t *testing.T) {
 		t.Fatal("day/project")
 	}
 	q.ProjectID = ""
-	q.Eval = true
+	q.Scope = "eval"
 	q.Days = 30
 	if eval := read(); eval.Current.Count != 1 || len(eval.Daily) != 30 || eval.Items[0].Key != "run-11" {
 		t.Fatal("eval window")
 	}
-	q.Eval = false
+	q.Scope, q.Days = "all", 7
+	if v := read(); v.Current.Count != 7 || v.ByScope["project"].Count != 6 || v.ByScope["eval"].Count != 1 {
+		t.Fatalf("combined cohort: %+v", v)
+	}
+	q.Scope = "project"
 	q.Days = 7
 	q.Facet, q.Value = "", ""
 	q.Group = "model"

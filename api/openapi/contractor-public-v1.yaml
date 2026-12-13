@@ -5517,7 +5517,7 @@ paths:
         excluded from averages and nearest-rank P90. Timing filters are missing
         and p90 (current P90 and above). Cursors bind filters, owner and window.
       parameters:
-        - $ref: '#/components/parameters/DiscoveryScope'
+        - $ref: '#/components/parameters/RunAnalyticsScope'
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
         - name: days
@@ -5565,7 +5565,7 @@ paths:
         attribute only matching charges, even in a Run with several models.
         Signed cursors bind the owner, windows, scope, grouping, filter and order.
       parameters:
-        - $ref: '#/components/parameters/DiscoveryScope'
+        - $ref: '#/components/parameters/RunAnalyticsScope'
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
         - name: days
@@ -5612,7 +5612,7 @@ paths:
         scope. Cause and cursor affect only the failure page. One primary reason per failure.
         Amounts are exact known USD decimals. Missing amounts are not zero.
       parameters:
-        - $ref: '#/components/parameters/DiscoveryScope'
+        - $ref: '#/components/parameters/RunAnalyticsScope'
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
         - name: days
@@ -7915,6 +7915,11 @@ components:
       description: Secure HttpOnly browser session. Loopback development uses a separately named cookie.
 
   parameters:
+    RunAnalyticsScope:
+      name: scope
+      in: query
+      description: Project Runs by default, evaluation Runs only, or both in one aggregate.
+      schema: {type: string, enum: [project, eval, all]}
     DiscoveryScope:
       name: scope
       in: query
@@ -18428,6 +18433,13 @@ components:
       additionalProperties: false
       required: [current, previous, selected, daily, projects, moreProjects, items, page]
       properties:
+        byScope:
+          type: object
+          description: Current window by source when scope is all. Missing sources have no Runs.
+          additionalProperties: false
+          properties:
+            project: {$ref: '#/components/schemas/RunTimingTotals'}
+            eval: {$ref: '#/components/schemas/RunTimingTotals'}
         current: {$ref: '#/components/schemas/RunTimingTotals'}
         previous: {$ref: '#/components/schemas/RunTimingTotals'}
         selected: {type: integer, minimum: 0, format: int64}
@@ -18507,6 +18519,13 @@ components:
       additionalProperties: false
       required: [current, previous, failed, selection, reported, estimated, daily, projects, moreProjects, items, page]
       properties:
+        byScope:
+          type: object
+          description: Current window by source when scope is all. Missing sources have no Runs.
+          additionalProperties: false
+          properties:
+            project: {$ref: '#/components/schemas/RunSpendTotals'}
+            eval: {$ref: '#/components/schemas/RunSpendTotals'}
         current: {$ref: '#/components/schemas/RunSpendTotals'}
         previous: {$ref: '#/components/schemas/RunSpendTotals'}
         failed: {$ref: '#/components/schemas/RunSpendTotals'}
@@ -18595,6 +18614,13 @@ components:
       additionalProperties: false
       required: [succeeded, failed, cancelled, previousFailed, previousSucceeded, affectedProjects, projectCount, spend, daily, causes, projects, moreProjects, items, page]
       properties:
+        byScope:
+          type: object
+          description: Current window by source when scope is all. Missing sources have no Runs.
+          additionalProperties: false
+          properties:
+            project: {type: integer, minimum: 0, format: int64}
+            eval: {type: integer, minimum: 0, format: int64}
         succeeded: {type: integer, minimum: 0, format: int64}
         failed: {type: integer, minimum: 0, format: int64}
         cancelled: {type: integer, minimum: 0, format: int64}

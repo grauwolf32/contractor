@@ -53,6 +53,8 @@ export function ProjectArtifactRegion({ projectId }: { projectId: string }) {
   const addOpen = filters.get(ADD_PARAM) === ADD_VALUE;
   const namespace = filters.get(NAMESPACE_PARAM) || undefined;
   const category = materialCategory(filters.get("materialsKind"));
+  const order = filters.get("materialsSort");
+  const sort = order === "size" || order === "name" ? order : "recent";
   const search = filters.get("materialsSearch") ?? "";
   const pages = useURLCursorStack({
     param: CURSOR_PARAM,
@@ -166,9 +168,12 @@ export function ProjectArtifactRegion({ projectId }: { projectId: string }) {
       <div className="materials-region-head">
         <div className="materials-library-heading">
           <h2>Materials</h2>
-          <p className="ui-caption">
-            Source code, API specs and supporting files for your checks.
-          </p>
+          {query.data && (
+            <span className="materials-total">
+              {query.data.items.length}
+              {cursor || query.data.page.hasMore ? " on page" : ""}
+            </span>
+          )}
         </div>
         <div className="ui-toolbar">
           <Button
@@ -207,9 +212,18 @@ export function ProjectArtifactRegion({ projectId }: { projectId: string }) {
           namespace={namespace}
           onNamespace={setNamespaceFilter}
           noun="materials"
-          advancedFilter
-          controls={
+          controls={(namespaceForm) => (
             <MaterialLibraryFilters
+              namespaceForm={namespaceForm}
+              namespace={namespace}
+              onNamespace={setNamespaceFilter}
+              sort={sort}
+              onSort={(value) =>
+                changeFilters((next) => {
+                  if (value === "recent") next.delete("materialsSort");
+                  else next.set("materialsSort", value);
+                }, true)
+              }
               items={query.data?.items ?? []}
               category={category}
               search={search}
@@ -229,7 +243,7 @@ export function ProjectArtifactRegion({ projectId }: { projectId: string }) {
                 }, true)
               }
             />
-          }
+          )}
           empty={{
             title: "No materials yet",
             text: "Add source code, an API spec, an architecture model or docs so checks have something to read.",
@@ -242,13 +256,19 @@ export function ProjectArtifactRegion({ projectId }: { projectId: string }) {
             // Groups come from one page: their counts are totals only when
             // every material fits on it.
             const onePage = cursor === undefined && !data.page.hasMore;
-            const matches = matchingMaterials(data.items, category, search);
+            const matches = matchingMaterials(
+              data.items,
+              category,
+              search,
+              sort,
+            );
             return (
               <>
                 {onePage ? null : (
                   <p className="ui-caption materials-page-note">
-                    Search, categories and counts apply to this page. Use Next
-                    to browse more materials, ordered by kind.
+                    Search, categories and counts apply to this page. Sorting
+                    also applies within this page. Use Next to browse more
+                    materials, ordered by kind.
                   </p>
                 )}
                 {matches.length === 0 ? (

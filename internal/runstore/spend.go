@@ -11,7 +11,7 @@ import (
 
 type SpendQuery struct {
 	OwnerID, ProjectID, Group, Order, Facet, Value string
-	Eval                                           bool
+	Scope                                          string
 	Days, Limit                                    int
 	End                                            time.Time
 	BeforeScore, BeforeTie                         string
@@ -63,17 +63,18 @@ type SpendRow struct {
 	Tie      string       `json:"-"`
 }
 type SpendOverview struct {
-	Current      SpendTotals      `json:"current"`
-	Previous     SpendTotals      `json:"previous"`
-	Failed       SpendTotals      `json:"failed"`
-	Selection    SpendTotals      `json:"selection"`
-	Reported     *string          `json:"reported"`
-	Estimated    *string          `json:"estimated"`
-	Daily        []SpendDay       `json:"daily"`
-	Driver       *SpendRow        `json:"driver,omitempty"`
-	Projects     []FailureProject `json:"projects"`
-	MoreProjects bool             `json:"moreProjects"`
-	Items        []SpendRow       `json:"items"`
+	Current      SpendTotals            `json:"current"`
+	Previous     SpendTotals            `json:"previous"`
+	Failed       SpendTotals            `json:"failed"`
+	Selection    SpendTotals            `json:"selection"`
+	Reported     *string                `json:"reported"`
+	Estimated    *string                `json:"estimated"`
+	ByScope      map[string]SpendTotals `json:"byScope,omitempty"`
+	Daily        []SpendDay             `json:"daily"`
+	Driver       *SpendRow              `json:"driver,omitempty"`
+	Projects     []FailureProject       `json:"projects"`
+	MoreProjects bool                   `json:"moreProjects"`
+	Items        []SpendRow             `json:"items"`
 }
 
 // RunSpend reads both windows, the driver and a single breakdown page at
@@ -89,7 +90,7 @@ func (s *PostgresStore) RunSpend(ctx context.Context, p SpendQuery) (SpendOvervi
 	defer cancel()
 	var raw []byte
 	var scores, ties []string
-	err := s.db.QueryRow(ctx, spendSQL, p.OwnerID, p.Eval, p.End.UTC(), p.Days, p.ProjectID, p.Group, p.Order, p.Facet, p.Value, p.BeforeScore, p.BeforeTie, p.Limit).Scan(&raw, &scores, &ties)
+	err := s.db.QueryRow(ctx, spendSQL, p.OwnerID, p.Scope, p.End.UTC(), p.Days, p.ProjectID, p.Group, p.Order, p.Facet, p.Value, p.BeforeScore, p.BeforeTie, p.Limit).Scan(&raw, &scores, &ties)
 	if err != nil {
 		return SpendOverview{}, fmt.Errorf("read Run spend: %w", err)
 	}

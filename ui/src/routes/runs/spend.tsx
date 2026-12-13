@@ -1,3 +1,5 @@
+import { analyticsScope } from "./analytics-params";
+import { ScopeBreakdown } from "./analytics-scope";
 import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
 import { useSearchParams } from "react-router";
@@ -20,7 +22,7 @@ import { AnalyticsControls } from "../../ui/analytics-controls";
 export function RunSpendPanel() {
   const api = usePublicAPI();
   const [params, setParams] = useSearchParams();
-  const scope = params.get("scope") === "eval" ? "eval" : "project";
+  const scope = analyticsScope(params);
   const days = params.get("days") === "30" ? 30 : 7;
   const projectId = params.get("projectId") ?? "";
   const view = parseSpendView(params);
@@ -113,6 +115,7 @@ export function RunSpendPanel() {
       {!data && !error && <p role="status">Loading Run spend…</p>}
       {data && (
         <>
+          <ScopeBreakdown split={data.byScope} />
           {data.moreProjects && (
             <small>
               The picker shows up to 200 projects. Totals include all matching

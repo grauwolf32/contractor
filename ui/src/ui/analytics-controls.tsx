@@ -17,19 +17,7 @@ export function AnalyticsControls({
     projectId && !data?.projects.some((p) => p.projectId === projectId);
   return (
     <div className="controls">
-      {scope && (
-        <label className="picker">
-          <select
-            aria-label="Scope"
-            value={scope}
-            onChange={(e) => filter("scope", e.target.value)}
-          >
-            <option value="project">Projects</option>
-            <option value="eval">Evals</option>
-          </select>
-          <Icon name="chevron-down" size={14} />
-        </label>
-      )}
+      {scope && <RunScopePicker scope={scope} filter={filter} />}
       <label className="picker">
         <Icon name="projects" size={15} />
         <select
@@ -63,6 +51,37 @@ export function AnalyticsControls({
         </select>
         <Icon name="chevron-down" size={14} />
       </label>
+    </div>
+  );
+}
+
+export function RunScopePicker({
+  scope,
+  filter,
+}: {
+  scope: string;
+  filter: (key: string, value: string) => void;
+}) {
+  return (
+    <div role="group" aria-label="Run scope" className="runs-scope-picker">
+      {(
+        [
+          ["all", "All"],
+          ["project", "Projects"],
+          ["eval", "Evals"],
+        ] as const
+      ).map(([id, label]) => (
+        <button
+          type="button"
+          key={id}
+          aria-pressed={scope === id}
+          onClick={() => {
+            if (scope !== id) filter("scope", id);
+          }}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }

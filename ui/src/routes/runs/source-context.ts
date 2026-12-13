@@ -125,7 +125,9 @@ export function readRunListOrigin(value: unknown) {
         "cursor",
         "limit",
       ]) ||
-      (options.scope !== "project" && options.scope !== "eval") ||
+      (options.scope !== "project" &&
+        options.scope !== "eval" &&
+        options.scope !== "all") ||
       (options.days !== 7 && options.days !== 30) ||
       options.limit !== 25 ||
       options.group !== "run" ||
@@ -167,7 +169,9 @@ export function readRunListOrigin(value: unknown) {
         "cursor",
         "limit",
       ]) ||
-      (options.scope !== "project" && options.scope !== "eval") ||
+      (options.scope !== "project" &&
+        options.scope !== "eval" &&
+        options.scope !== "all") ||
       (options.days !== 7 && options.days !== 30) ||
       options.limit !== 25 ||
       (options.projectId !== undefined &&

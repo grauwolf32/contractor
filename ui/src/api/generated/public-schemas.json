@@ -11512,6 +11512,18 @@
         "page"
       ],
       "properties": {
+        "byScope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project": {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingTotals"
+            },
+            "eval": {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingTotals"
+            }
+          }
+        },
         "current": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingTotals"
         },
@@ -11699,6 +11711,18 @@
         "page"
       ],
       "properties": {
+        "byScope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project": {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendTotals"
+            },
+            "eval": {
+              "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendTotals"
+            }
+          }
+        },
         "current": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendTotals"
         },
@@ -11884,6 +11908,14 @@
         "page"
       ],
       "properties": {
+        "byScope": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "project": { "type": "integer", "minimum": 0, "format": "int64" },
+            "eval": { "type": "integer", "minimum": 0, "format": "int64" }
+          }
+        },
         "succeeded": { "type": "integer", "minimum": 0, "format": "int64" },
         "failed": { "type": "integer", "minimum": 0, "format": "int64" },
         "cancelled": { "type": "integer", "minimum": 0, "format": "int64" },

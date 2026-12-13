@@ -76,11 +76,15 @@ export function MaterialRow({
             ? "File"
             : formatLabel(item.mediaType)}
         </span>,
-        <span key="namespace" className="materials-ns">
-          {identity.namespace}
-        </span>,
+        previewOnOpen ? null : (
+          <span key="namespace" className="materials-ns">
+            {identity.namespace}
+          </span>
+        ),
         formatBytes(item.size),
-        <RecordedTime key="created" value={item.createdAt} />,
+        previewOnOpen ? null : (
+          <RecordedTime key="created" value={item.createdAt} />
+        ),
         item.gitSource === undefined ? null : (
           <GitCommitChip key="commit" commit={item.gitSource.resolvedCommit} />
         ),
@@ -93,7 +97,14 @@ export function MaterialRow({
       ]}
       trailing={
         previewOnOpen ? (
-          <Icon name="chevron-right" size={16} />
+          <span className="materials-row-data">
+            <span>
+              <Icon name="projects" size={14} />
+              {identity.namespace}
+            </span>
+            <RecordedTime value={item.createdAt} />
+            <Icon name="chevron-right" size={16} />
+          </span>
         ) : (
           <ContextLink
             className="materials-row-preview"

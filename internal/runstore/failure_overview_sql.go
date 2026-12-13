@@ -17,12 +17,14 @@ const failureSpendSQL = `jsonb_build_object(
 const failureOverviewSQL = `
 WITH bounds AS (
  SELECT (($3::timestamptz AT TIME ZONE 'UTC')::date + 1 - $4::int)::timestamp AT TIME ZONE 'UTC' AS lo
-), visible AS MATERIALIZED (
- SELECT run_id,project_id,state,finished_at,finished_at>=lo AS current_period
+), by_source AS (
+ SELECT CASE WHEN ` + evalRunPredicate + ` THEN 'eval' ELSE 'project' END AS run_scope,
+ run_id,project_id,state,finished_at,finished_at>=lo AS current_period
  FROM workflow_runs CROSS JOIN bounds
  WHERE owner_id=$1 AND state IN ('failed','cancelled','succeeded')
    AND finished_at>=lo-$4::int*interval '24 hours' AND finished_at<=$3
-   AND ` + evalRunPredicate + `=$2::boolean
+), visible AS MATERIALIZED (
+ SELECT * FROM by_source WHERE $2::text='all' OR run_scope=coalesce(nullif($2,''),'project')
 ), scoped AS (
  SELECT * FROM visible WHERE ($5::text='' OR project_id=$5)
 ), available_projects AS (
@@ -79,6 +81,8 @@ SELECT jsonb_build_object(
  'spend',(SELECT ` + failureSpendSQL + ` FROM classified),
  'projects',coalesce((SELECT jsonb_agg(jsonb_build_object('projectId',project_id,'name',name) ORDER BY name,project_id)
  FROM (SELECT * FROM available_projects ORDER BY (project_id=$5) DESC,name,project_id LIMIT 200) choices),'[]'),
+ 'byScope',CASE WHEN $2='all' THEN (SELECT jsonb_object_agg(run_scope,stats)
+ FROM (SELECT run_scope,count(*) FILTER(WHERE state='failed') AS stats FROM scoped WHERE current_period GROUP BY run_scope) split) END,
  'moreProjects',(SELECT count(*)>200 FROM available_projects),
  'daily',(SELECT jsonb_agg(jsonb_build_object('day',c.day,'failed',coalesce(d.n,0)) ORDER BY c.day)
  FROM calendar c LEFT JOIN daily d USING(day)),

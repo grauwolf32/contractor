@@ -1,9 +1,14 @@
+import { Icon } from "../../app/icon";
+import { listEvalExperiments } from "../../api/evals";
+import { experimentPath, evalStateLabel } from "../evals/labels";
+import { rates } from "../evals/experiment-filters";
+import { rate } from "../evals/efficiency-data";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Link } from "react-router";
 
 import { usePublicAPI } from "../../api/context";
-import { listProjects } from "../../api/projects";
+import { listProjects, type Project } from "../../api/projects";
 import { queryKeys } from "../../api/query-keys";
 import { compactId } from "../../app/format";
 import { CursorControls } from "../../app/cursor-controls";
@@ -39,6 +44,7 @@ export function EvaluationListRoute() {
   const api = usePublicAPI();
   const navigate = useGuardedNavigate();
   const pages = useCursorStack();
+  const [active, setActive] = useState("");
   const [createOpen, setCreateOpen] = useState(false);
   const cursor = pages.cursor;
   const search = useProjectSearch(
@@ -141,59 +147,36 @@ export function EvaluationListRoute() {
           )
         }
       >
-        {(items) => (
-          <div className="project-card-grid">
-            {items.map((project) => {
-              const path = `/evals/workspaces/${encodeURIComponent(project.projectId)}`;
-              return (
-                <article
-                  className={`ui-panel project-card ${project.lifecycle === "deleting" ? "is-deleting" : ""}`}
-                  key={project.projectId}
-                >
-                  <div>
-                    <p className="eyebrow project-card-eyebrow">
-                      {project.lifecycle === "deleting" ? (
-                        <span>Deletion in progress</span>
-                      ) : null}
-                    </p>
-                    <h3>
-                      <Link to={path}>{project.name}</Link>
-                    </h3>
-                    <p className="project-card-description">
-                      {project.description === ""
-                        ? "No description provided."
-                        : project.description}
-                    </p>
-                  </div>
-                  <EvaluationActivity projectId={project.projectId} />
-                  <dl className="project-card-meta">
-                    <div>
-                      <dt>Updated</dt>
-                      <dd>
-                        <RecordedTime value={project.updatedAt} />
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>ID</dt>
-                      <dd>
-                        <code title={project.projectId}>
-                          {compactId(project.projectId)}
-                        </code>
-                      </dd>
-                    </div>
-                  </dl>
-                  <div className="project-card-actions">
-                    <Link className="project-card-open" to={path}>
-                      {project.lifecycle === "deleting"
-                        ? "View deletion status →"
-                        : "Open workspace →"}
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+        {(items) => {
+          const selected =
+            items.find((item) => item.projectId === active) ?? items[0];
+          return (
+            <div className="workspace-shelf">
+              <div className="workspace-names">
+                {items.map((item) => (
+                  <button
+                    type="button"
+                    aria-pressed={selected === item}
+                    onClick={() => setActive(item.projectId)}
+                    key={item.projectId}
+                  >
+                    <Icon name="projects" size={16} />
+                    <span>
+                      {item.name}
+                      {item.lifecycle === "deleting" && (
+                        <small>Deletion in progress</small>
+                      )}
+                    </span>
+                    <Icon name="chevron-right" size={14} />
+                  </button>
+                ))}
+              </div>
+              {selected && (
+                <WorkspacePreview key={selected.projectId} project={selected} />
+              )}
+            </div>
+          );
+        }}
       </QueryView>
 
       {search.searching ? (
@@ -205,5 +188,99 @@ export function EvaluationListRoute() {
         />
       )}
     </section>
+  );
+}
+
+function WorkspacePreview({ project }: { project: Project }) {
+  const { projectId, lifecycle, name } = project;
+  const api = usePublicAPI();
+  const query = { projectId, limit: 5 };
+  const experiments = useQuery({
+    enabled: lifecycle === "active",
+    queryKey: queryKeys.evals.list(query),
+    queryFn: ({ signal }) => listEvalExperiments(api, query, signal),
+    retry: false,
+    staleTime: 30000,
+  });
+  const path = "/evals/workspaces/" + encodeURIComponent(projectId);
+  return (
+    <article className="workspace-current">
+      <div className="workspace-summary">
+        <div>
+          <h3>
+            <Link to={path}>{name}</Link>
+          </h3>
+          {project.description && <p>{project.description}</p>}
+          <small>
+            Updated <RecordedTime value={project.updatedAt} /> ·{" "}
+            <code title={projectId}>{compactId(projectId)}</code>
+          </small>
+        </div>
+        <Link to={path}>
+          {lifecycle === "deleting"
+            ? "View deletion status →"
+            : "Open workspace →"}
+        </Link>
+      </div>
+      {lifecycle === "active" && (
+        <>
+          <div className="workspace-links">
+            <Link
+              to={
+                "/evals/datasets?" + new URLSearchParams({ project: projectId })
+              }
+            >
+              <Icon name="dataset" size={14} /> Datasets
+            </Link>
+            <Link
+              to={"/evals/new?" + new URLSearchParams({ project: projectId })}
+            >
+              <Icon name="plus" size={14} /> New experiment here
+            </Link>
+          </div>
+          <EvaluationActivity projectId={projectId} />
+          <header className="workspace-summary">
+            <h4>Recent experiments</h4>
+            <Link to={"/evals?" + new URLSearchParams({ projectId })}>
+              Open list →
+            </Link>
+          </header>
+          <QueryView
+            query={experiments}
+            errorContext="Could not load experiments"
+            isEmpty={(page) => page.items.length === 0}
+            empty={<p>No experiments here yet.</p>}
+          >
+            {(page) =>
+              page.items.map((item) => {
+                const stats = rates(item);
+                return (
+                  <Link
+                    key={item.experimentId}
+                    className="workspace-experiment"
+                    to={experimentPath(
+                      item.experimentId,
+                      item.state === "draft" ? "setup" : "efficiency",
+                    )}
+                  >
+                    <Icon name="evals" size={15} />
+                    <span>
+                      {item.name}
+                      <small>{item.datasetId}</small>
+                    </span>
+                    <b>
+                      {stats
+                        ? rate(stats.pass) + "% pass · B"
+                        : evalStateLabel(item.state).label}
+                    </b>
+                    <Icon name="chevron-right" size={13} />
+                  </Link>
+                );
+              })
+            }
+          </QueryView>
+        </>
+      )}
+    </article>
   );
 }

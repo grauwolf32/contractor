@@ -25,11 +25,11 @@ func (h *runHandlers) runPerformance(w http.ResponseWriter, r *http.Request) err
 	if err != nil {
 		return err
 	}
-	eval, err := evaluationScope(q, false)
+	scope, err := runAnalyticsScope(q)
 	if err != nil {
 		return err
 	}
-	p := runstore.PerformanceQuery{OwnerID: principalUserID(r.Context()), Eval: eval, Days: 7, End: h.Now().UTC().Truncate(24 * time.Hour),
+	p := runstore.PerformanceQuery{OwnerID: principalUserID(r.Context()), Scope: scope, Days: 7, End: h.Now().UTC().Truncate(24 * time.Hour),
 		ProjectID: q.Get("projectId"), Group: q.Get("group"), Order: q.Get("order"), Facet: q.Get("facet"), Value: q.Get("value"), Limit: pagelimit.FetchRows(limit)}
 	if q.Get("days") == "30" {
 		p.Days = 30
@@ -57,7 +57,7 @@ func (h *runHandlers) runPerformance(w http.ResponseWriter, r *http.Request) err
 	default:
 		return errInvalidRequest
 	}
-	kind := fmt.Sprintf("run-performance:%q:%t:%d:%q:%q:%q:%q:%q", p.OwnerID, p.Eval, p.Days, p.ProjectID, p.Group, p.Order, p.Facet, p.Value)
+	kind := fmt.Sprintf("run-performance:%q:%s:%d:%q:%q:%q:%q:%q", p.OwnerID, p.Scope, p.Days, p.ProjectID, p.Group, p.Order, p.Facet, p.Value)
 	cursor, err := h.cursors.decodePageCursor(encoded, kind, 3)
 	if err != nil {
 		return err

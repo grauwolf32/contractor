@@ -159,6 +159,8 @@ function serve(server: FakeServer) {
     fakeServer({}, async (request, url) => {
       requests.push(request.clone());
       const path = url.pathname;
+      if (path === "/v1/eval-experiments")
+        return json({ items: [], page: { hasMore: false, nextCursor: null } });
       if (
         server.price &&
         path.startsWith("/v1/projects/") &&

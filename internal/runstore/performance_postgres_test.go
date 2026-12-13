@@ -56,9 +56,13 @@ func TestPostgresRunPerformance(t *testing.T) {
 	if len(seen) != 5 {
 		t.Fatal(seen)
 	}
-	q = PerformanceQuery{OwnerID: "owner", End: q.End, Days: 30, Group: "project", Limit: 10, Eval: true}
+	q = PerformanceQuery{OwnerID: "owner", End: q.End, Days: 30, Group: "project", Limit: 10, Scope: "eval"}
 	if v = read(); v.Current.Count != 1 || len(v.Daily) != 30 || v.Items[0].Key != "~standalone" {
 		t.Fatalf("scope %+v", v)
+	}
+	q.Scope, q.Days = "all", 7
+	if v := read(); v.Current.Count != 7 || v.ByScope["project"].Count != 6 || v.ByScope["eval"].Count != 1 {
+		t.Fatalf("combined cohort: %+v", v)
 	}
 }
 
