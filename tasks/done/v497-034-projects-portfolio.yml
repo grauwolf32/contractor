@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: e295a15dee4bcb3018b37d552e356a6976e73397
 depends_on: []
 languages: [typescript]
 goal: Compare projects needing decisions, paused checks, recent results and known spend at a glance.
@@ -51,3 +52,11 @@ tests:
     covers: [A1, A2]
   - command: cd ui && corepack pnpm exec playwright test project-portfolio.spec.ts
     covers: [A1, A2]
+verification:
+  result: >-
+    The Projects route suite and 31 Chromium tests passed against the compiled
+    UI with contract-checked fixtures. UI generation, formatting, lint, type
+    checks, CSS, exports, spec checks, 17 static server tests and build passed.
+    The full parallel Vitest invocation timed out in two suites. All 65 tests
+    in the three suites affected across attempts passed serially with their
+    normal timeouts. One unrelated expected failure remains in the suite.
