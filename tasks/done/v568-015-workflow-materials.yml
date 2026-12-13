@@ -5,7 +5,8 @@ milestone: project-workflows-mvp
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: ce8c4a81b3d0916218ce11d3b6e01d1313ea7f3f
 depends_on: [V568-013]
 languages: [go, python, yaml, markdown, protobuf, typescript]
 goal: A builder opens reference text and images by path and edits a prepared OpenAPI document using only scoped operations.
@@ -90,10 +91,11 @@ verification:
     fixtures, one optional disk-heavy test skipped), make lint and make ui-verify
     passed. The 13 Studio browser cases passed, including form round trips and
     layout checks at 320, 390 and 1440 pixels across three themes. The focused
-    Runtime suite passed 543 tests. The full run before that merge included
-    ce8c4a81b3d0916218ce11d3b6e01d1313ea7f3f and the real file reader test.
-  remaining: >-
-    Keep in_progress until make test-runtime succeeds. The latest full macOS run
-    reported 7591 passed, 161 skipped and 17 failures, all in test_ffuf_engagement.py.
-    The same group is recorded on main in V458-021 and on earlier baselines in
-    V566-010. No scanner changes or test exclusions were made.
+    Runtime suite passed 543 tests. The observation regression now uses an
+    initialized reader for the source path and exercises the material filter.
+  final_verification: >-
+    Merged into local main at e0afdf44b. On 2026-12-13 make lint and the full
+    make test-runtime passed with the local demo tools directory first on PATH.
+    Runtime reported 7615 passed and 157 skipped on macOS. This resolved the
+    earlier 17 failures without changing the Runtime, excluding tests or
+    increasing timeouts. Skipped tests do not count as passing coverage.
