@@ -33,6 +33,7 @@ from contractor_runtime.contracts import (
 from contractor_runtime.contracts.settings import AgentTemplateRef
 from contractor_runtime.contracts.tool_execution import ToolExecutionConfig
 from contractor_runtime.core.target_policy import TargetPolicyConfig
+from contractor_runtime.llm.cost import CostObserver
 from contractor_runtime.llm.factory import ModelFactory
 from contractor_runtime.planner.runtime import PlannerRuntimeFactory
 from contractor_runtime.projectfs import WorkspaceProvider, build_workspace_provider
@@ -120,9 +121,7 @@ class WorkerBuildContext:
     a2a_base_url: str
     runtime_settings: RuntimeSettings = field(repr=False)
     gateway_recovery: GatewayRecoveryClient | None = field(default=None, repr=False)
-    cost_observer: Callable[[str, Mapping[str, str], bytes], None] | None = field(
-        default=None, repr=False
-    )
+    cost_observer: CostObserver | None = field(default=None, repr=False)
     execution: ToolExecutionConfig | None = None
     template_ref: AgentTemplateRef | None = None
     summarizer: WorkerSummarizerConfig | None = None

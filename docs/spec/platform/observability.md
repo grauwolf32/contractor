@@ -450,7 +450,11 @@ retried and received-but-rejected responses. Auxiliary calls belong to the
 existing allocation or Planner report. Cost metadata must not change model
 selection, inference success, cancellation, limits or retry policy. No model
 call is repeated to recover accounting. Only the closed metadata above is
-retained; credentials, raw headers, prompts and responses are excluded.
+retained. Credentials, raw headers, prompts and responses are excluded.
+A successful OpenRouter response shares the strict inference decode with
+cost observation. Use the original decimal price before binary rounding.
+A malformed price still contributes one attempt without a known amount.
+A rejected envelope can still supply an independent header observation.
 
 **OBS-R123.** Durable cost uses compact fields on existing records, with no
 additional tables. A new parent stores the compact known-empty object `{}`;

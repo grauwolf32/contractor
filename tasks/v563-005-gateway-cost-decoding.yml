@@ -1,0 +1,56 @@
+schema_version: '1.0'
+id: V563-005
+title: Account for each attempt while decoding successful responses once
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: defect
+introduced_by: V458-001
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- python
+- markdown
+goal: Count an unrepresentable cost on a retried 503 as an unpriced attempt. Parse a normal OpenRouter body once
+  through the real HTTP client with mock transport.
+context:
+  authority: User request 2026-12-13 to implement all eight findings of the third Server and Runtime review in
+    one pass.
+  review: Review of d9a54f84e, item 5 and 7
+  finding: runtime/src/contractor_runtime/llm/cost.py:72,104 can lose an attempt on Decimal failure. llm/client.py:214,221
+    parses successful OpenRouter bodies twice.
+  siblings: Preserve exact money, adapter JSON types, strict duplicate and constant handling, headers and rejected
+    response observations. Keep cancellation and inference independent of price.
+scope:
+  in:
+  - Count an unrepresentable cost on a retried 503 as an unpriced attempt. Parse a normal OpenRouter body once
+    through the real HTTP client with mock transport.
+  - Preserve exact money, adapter JSON types, strict duplicate and constant handling, headers and rejected response
+    observations. Keep cancellation and inference independent of price.
+  out:
+  - Public API, deployment, live model calls and unrelated work.
+acceptance_criteria:
+- id: A1
+  text: Count an unrepresentable cost on a retried 503 as an unpriced attempt. Parse a normal OpenRouter body
+    once through the real HTTP client with mock transport.
+- id: A2
+  text: Preserve exact money, adapter JSON types, strict duplicate and constant handling, headers and rejected
+    response observations. Keep cancellation and inference independent of price.
+- id: A3
+  text: Exercise the original failing or redundant path on production code and compare the result after the change.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make test-wire-cross-language
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3

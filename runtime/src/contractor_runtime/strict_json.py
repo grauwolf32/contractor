@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from typing import Any, NoReturn
 
 
@@ -29,7 +30,7 @@ def reject_json_constant(_value: str) -> NoReturn:
     raise NonStandardJSONConstant
 
 
-def strict_json_loads(data: str | bytes) -> Any:
+def strict_json_loads(data: str | bytes, *, parse_float: Callable[[str], float] = float) -> Any:
     """Decode JSON, raising a ValueError for duplicate keys, NaN or Infinity.
 
     Callers map ValueError, UnicodeDecodeError and RecursionError to their own
@@ -37,5 +38,8 @@ def strict_json_loads(data: str | bytes) -> Any:
     """
 
     return json.loads(
-        data, object_pairs_hook=unique_json_object, parse_constant=reject_json_constant
+        data,
+        object_pairs_hook=unique_json_object,
+        parse_constant=reject_json_constant,
+        parse_float=parse_float,
     )
