@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V490-005
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -34,3 +34,12 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 1290e06f6075555d6ac356e2496703203000fc3a
+verification:
+  decision: >-
+    Each pool owns its state on one event loop. Retirement and opening count against the existing
+    channel limit until settled.
+  regression: >-
+    Both pools returned a healthy response before a delayed sibling closed. Four consecutive calls
+    reused the healthy channel in either ordering. All 44 RPC tests passed.
+  checks: All listed commands passed on this branch.

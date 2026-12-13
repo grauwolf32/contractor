@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-81 open tasks: 19 in progress, 43 pending, 1 partial, 18 deferred. 2062 finished: 2040 completed, 22 archived.
+80 open tasks: 18 in progress, 43 pending, 1 partial, 18 deferred. 2063 finished: 2041 completed, 22 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
-| [V565-003](v565-003-rpc-retirement.yml) | execution-core | defect | P2 | Isolate RPC retirement and prefer reusable channels |
 | [V565-004](v565-004-sample-coverage.yml) | operations | defect | P2 | Preserve scheduled coverage and minute boundary observations |
 | [V565-005](v565-005-transcript-budget.yml) | planner-worker | defect | P2 | Separate evidence retention from reasoning eviction |
 | [V565-006](v565-006-summary-cost.yml) | operations | defect | P2 | Include terminal model work in cost coverage |
@@ -179,7 +178,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 5 | 55 | 92 | 58 | 129 |
+| Run execution core (`execution-core`) | 4 | 55 | 92 | 58 | 129 |
 | Planners and the Worker model boundary (`planner-worker`) | 8 | 58 | 79 | 59 | 124 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
