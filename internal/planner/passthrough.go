@@ -305,9 +305,13 @@ func stageRequest(invocation Invocation) (contracts.StageContentRequest, error) 
 		parameters[name] = value
 	}
 	artifacts := make(map[string]contracts.ArtifactRef, len(invocation.Context.Artifacts))
-	for name, ref := range invocation.Context.Artifacts {
-		if ref != nil {
-			artifacts[name] = ref.Clone()
+	// The Planner validates all pins. Explicit material profiles provide
+	// Worker inputs exclusively through the private allocation manifest.
+	if !invocation.Stage.Context.UsesMaterials() {
+		for name, ref := range invocation.Context.Artifacts {
+			if ref != nil {
+				artifacts[name] = ref.Clone()
+			}
 		}
 	}
 	resultArtifacts := make(map[string]contracts.ArtifactRef)

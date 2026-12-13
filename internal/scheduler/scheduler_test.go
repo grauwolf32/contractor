@@ -335,6 +335,59 @@ func TestOpenAPIPreparationUsesDeclaredStagePinOnlyForBuilder(t *testing.T) {
 	if pin != "contract-version" {
 		t.Fatal("projection aliases persisted StageContext")
 	}
+	t.Run("explicit document and files", func(t *testing.T) {
+		stage := stage
+		stage.Context.Artifacts = map[string]resolved.ContextArtifact{
+			"source":   stage.Context.Artifacts["source"],
+			"baseline": stage.Context.Artifacts["existing_openapi"],
+			"notes":    {Namespace: "inputs", Name: "notes"},
+		}
+		stage.Context.Documents = []resolved.WorkspaceDocument{{Artifact: "baseline", Toolset: "openapi@1", Target: "openapi"}}
+		workspace := *stage.Context.Workspace
+		workspace.Files = []resolved.WorkspaceSource{{Artifact: "notes", Target: "docs/notes.md"}}
+		stage.Context.Workspace = &workspace
+		snapshot := runstore.StageContextSnapshot{Artifacts: map[string]runstore.PinnedContextArtifact{
+			"source": ctx.Artifacts["source"], "baseline": ctx.Artifacts["existing_openapi"],
+		}}
+		reject := func() {
+			t.Helper()
+			if _, err := bindingRequirements(stage, nil, snapshot); err == nil {
+				t.Fatal("invalid StageContext accepted")
+			}
+		}
+		reject()
+		snapshot.Artifacts["notes"] = runstore.PinnedContextArtifact{}
+		requirements, err := bindingRequirements(stage, nil, snapshot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !requirements[0].OpenAPIDocument.Seed.SameExact(*snapshot.Artifacts["baseline"].Artifact) ||
+			(*requirements[0].Workspace.Files)[0].Artifact != nil || (*requirements[0].Workspace.Files)[0].Target != "docs/notes.md" {
+			t.Fatal("wrong seed or missing reserved path")
+		}
+		ref := &contracts.ArtifactRef{Namespace: "inputs", Name: "notes"}
+		snapshot.Artifacts["notes"] = runstore.PinnedContextArtifact{Artifact: ref}
+		reject()
+		rev := "notes-version"
+		ref.Revision = &rev
+		requirements, err = bindingRequirements(stage, nil, snapshot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file := (*requirements[0].Workspace.Files)[0]
+		if !file.Artifact.SameExact(*ref) {
+			t.Fatal("wrong file pin")
+		}
+		*file.Artifact.Revision = "changed"
+		if rev != "notes-version" {
+			t.Fatal("aliased file revision")
+		}
+		ref.Name = "wrong"
+		reject()
+		stage.Context.Artifacts["notes"] = resolved.ContextArtifact{Namespace: "inputs", Name: "notes", Required: true}
+		snapshot.Artifacts["notes"] = runstore.PinnedContextArtifact{}
+		reject()
+	})
 	builder.Template.Toolsets[0].Tools = []string{"load_openapi", "validate_openapi"}
 	if projection() != nil {
 		t.Fatal("reader requested output creation")

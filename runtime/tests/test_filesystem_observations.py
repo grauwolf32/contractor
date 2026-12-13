@@ -29,7 +29,6 @@ from contractor_runtime.toolsets.code_analysis.tools import SearchDefinitionTool
 from contractor_runtime.toolsets.edit_files.tools import EditTextTool
 from contractor_runtime.toolsets.filesystem.tools import (
     FilesystemToolsetFactory,
-    ReadWorkspaceFileTool,
 )
 from contractor_runtime.toolsets.taint_annotations.tools import AnnotateTraceTool
 from contractor_runtime.toolsets.workspace_changes.tools import ChangedPathsTool
@@ -116,16 +115,29 @@ class AnalyzerWithoutWorkspaceExtractor:
     pass
 
 
-def test_only_reviewed_workspace_tools_expose_observation_extractors() -> None:
-    read = object.__new__(ReadWorkspaceFileTool)
+def test_only_reviewed_workspace_tools_expose_observation_extractors(tmp_path: Path) -> None:
+    async def read_observation():
+        project = await workspace("overlay", "source-observation")
+        try:
+            tools = await create_tools(
+                FilesystemToolsetFactory(),
+                project.filesystem_view(),
+                WorkerState(),
+                tmp_path,
+                ["read_file"],
+            )
+            read = tools["read_file"]
+            result = await read("src/a.py")
+            return read.contractor_observation({"path": "src/a.py"}, result)
+        finally:
+            await project.close()
+
+    assert asyncio.run(read_observation()) == WorkspaceToolObservation(read=("src/a.py",))
     edit = object.__new__(EditTextTool)
     annotation = object.__new__(AnnotateTraceTool)
     changes = object.__new__(ChangedPathsTool)
     analyzer = object.__new__(SearchDefinitionTool)
 
-    assert read.contractor_observation({}, {"path": "a.py"}) == WorkspaceToolObservation(
-        read=("a.py",)
-    )
     assert edit.contractor_observation(
         {"path": "b.py", "old": SECRET, "new": "safe"},
         WorkspaceChangeResult({"changed": True}, ("b.py",)),

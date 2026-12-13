@@ -253,6 +253,8 @@ receives typed settings and never interprets label names.
 AgentTemplate behavioral instructions, the Planner-supplied objective and task
 instructions, the exact opaque `subtask_id`, immutable string parameters and
 named exact input ArtifactRefs, and its explicitly selected tools and skills.
+The restricted profile in [WSP-R181](../tools/workspace.md) supplies no
+named input refs. It exposes files by path and document operations by tool.
 It also receives the bounded Runtime-authored current call facts of WRK-R203.
 It sees no Contractor result schema or lifecycle envelope.
 

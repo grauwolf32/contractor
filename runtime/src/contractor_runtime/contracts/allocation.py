@@ -11,7 +11,7 @@ from pydantic import (
     model_validator,
 )
 
-from contractor_runtime.contracts.artifacts import ArtifactRef
+from contractor_runtime.contracts.artifacts import ArtifactRef, is_model_hidden_binding
 from contractor_runtime.contracts.base import (
     ARTIFACT_NAME_PATTERN,
     NAME_PATTERN,
@@ -186,8 +186,49 @@ class AllocationSpec(VersionedWireModel):
     def validate_run_metadata_labels(cls, value: dict[str, str]) -> dict[str, str]:
         return normalize_run_metadata_labels(value)
 
+    def _validate_materials(self, workspace: AllocationWorkspaceSpec) -> None:
+        template = self.agent_template
+        profile = template.sandbox_profile
+        if (
+            template.runtime.runtime_id,
+            template.runtime.version,
+            profile.sandbox_profile_id,
+            profile.version,
+        ) != ("adk", "1", "local-workdir", "1"):
+            raise ValueError("workspace materials require a local-workdir ADK Worker")
+        for selection in template.toolsets:
+            ref = f"{selection.ref.toolset_id}@{selection.ref.version}"
+            if ref in {"filesystem@1", "workspace-changes@1"}:
+                continue
+            if ref == "text-artifacts@1" and set(selection.tools) == {"write_report"}:
+                continue
+            if (
+                ref == "openapi@1"
+                and self.openapi_document is not None
+                and "read_openapi_document" not in selection.tools
+            ):
+                continue
+            raise ValueError("incompatible material tool selection")
+        refs = [source.artifact for source in workspace.sources]
+        refs.extend(file.artifact for file in workspace.files or () if file.artifact is not None)
+        if workspace.state is not None:
+            refs.append(workspace.state.artifact)
+        seen = {(self.namespace, "report")}
+        if self.openapi_document is not None:
+            seen.add((self.namespace, "openapi"))
+            if self.openapi_document.seed is not None:
+                refs.append(self.openapi_document.seed)
+        for ref in refs:
+            if (ref.namespace, ref.name) in seen or is_model_hidden_binding(
+                ref.namespace, ref.name
+            ):
+                raise ValueError("workspace materials require distinct permitted bindings")
+            seen.add((ref.namespace, ref.name))
+
     @model_validator(mode="after")
     def validate_spec(self) -> Self:
+        if self.workspace is not None and self.workspace.files is not None:
+            self._validate_materials(self.workspace)
         if self.openapi_document is not None and (
             self.workspace is None
             or self.agent_template.runtime.runtime_id != "adk"

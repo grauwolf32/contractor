@@ -29,16 +29,19 @@ from contractor_runtime.contracts import (
     ArtifactWriteResult,
     RuntimeSettings,
 )
+from contractor_runtime.core.images import (
+    IMAGE_MEDIA_TYPES,
+    MAX_IMAGE_BYTES,
+    MAX_IMAGE_DIMENSION,
+    MAX_IMAGE_PIXELS,
+    validate_image,
+)
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_metrics import ToolMetrics
 from contractor_runtime.llm.image_parts import (
     ARTIFACT_IMAGE_PART,
-    IMAGE_MEDIA_TYPES,
     MAX_CONTEXT_IMAGE_BYTES,
     MAX_CONTEXT_IMAGES,
-    MAX_IMAGE_BYTES,
-    MAX_IMAGE_DIMENSION,
-    MAX_IMAGE_PIXELS,
 )
 from contractor_runtime.projectfs.storage import WorkspaceReader, WorkspaceStorageError
 from contractor_runtime.redaction import runtime_secrets
@@ -47,7 +50,6 @@ from contractor_runtime.toolsets.common.artifact_cursors import ArtifactReadCurs
 from contractor_runtime.toolsets.common.artifact_images import (
     ImageInputBudget,
     ImageReservation,
-    validate_image,
 )
 from contractor_runtime.toolsets.common.artifact_media import is_binary_media_type
 from contractor_runtime.toolsets.common.artifact_read_cache import (

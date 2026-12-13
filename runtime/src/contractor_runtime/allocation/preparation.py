@@ -443,6 +443,8 @@ class AllocationPreparation:
                     status_code=422,
                 ) from None
         if access == "read":
+            if factory.ref == "filesystem@1":
+                return workspace.filesystem_view()
             return workspace.reader_view()
         if access == "write":
             return workspace.writer_view()

@@ -27,6 +27,7 @@ func TestWorkflowMaterialSetsAcrossProductionProcesses(t *testing.T) {
 	t.Run("http-discovery", testHTTPDiscovery)
 	t.Run("source-standard-documents", testSourceStandardDocuments)
 	t.Run("workspace-documents", testWorkspaceDocuments)
+	t.Run("workspace-materials", testWorkspaceMaterials)
 	t.Run("investigation-documents", testInvestigationDocuments)
 	t.Run("analysis-documents", testAnalysisDocuments)
 	t.Run("skill-documents", testSkillDocuments)

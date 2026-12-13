@@ -136,6 +136,35 @@ for (const width of [1440, 390, 320]) {
         path: testInfo.outputPath(`studio-routing-${theme}-${width}.png`),
       });
     }
+    await select("openapi_build");
+    await page.getByRole("button", { name: "Add reference file" }).click();
+    await page.getByLabel("Reference file 1").selectOption("dependency_report");
+    await page.getByLabel("File 1 path").fill(".materials/dependencies.md");
+    await page.getByLabel("File 1 path").press("Tab");
+    await page
+      .getByRole("button", { name: "Prepare OpenAPI document" })
+      .click();
+    await page.getByLabel("OpenAPI input").selectOption("existing_openapi");
+    const context = expected.spec.stages.openapi_build.context;
+    context.workspace.files = [
+      { artifact: "dependency_report", target: ".materials/dependencies.md" },
+    ];
+    context.documents = [
+      { artifact: "existing_openapi", toolset: "openapi@1", target: "openapi" },
+    ];
+    for (const theme of ["light", "dark", "black"]) {
+      await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme;
+      }, theme);
+      await expect(page.getByLabel("OpenAPI input")).toHaveValue(
+        "existing_openapi",
+      );
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    }
     const source = await exported();
     expect(source).toContain("# Advanced form note");
     expect(parse(source)).toEqual(expected);

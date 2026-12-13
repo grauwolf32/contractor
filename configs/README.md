@@ -34,6 +34,13 @@ The current user-facing Workflow set is:
   retains the scanner report as coverage material, without a vulnerability verdict.
 - `audit-web-nuclei-scan@1` for the `web-scan@1` AuditProfile: one explicit
   target with installed or exact custom rules; see [scanner setup](../runtime/README.md#cli-scanners);
+- Select [`openapi-from-materials@1`](workflows/openapi_from_materials.yaml)
+  for a checked OpenAPI document with read-only reference files. Supply
+  `source` as ZIP and optionally `dependency_report`, `project_report`,
+  `requirements`, `architecture` (PNG or JPEG) and `existing_openapi`.
+  Only image-capable routes receive the picture. The builder reads reports
+  by path and edits a private working copy through targeted OpenAPI tools.
+  The only Workflow output is `openapi`.
 - Select `openapi-from-workspace@7` or `likec4-from-workspace@6` to build one
   document from a source ZIP. Both accept an optional seed and optional
   Markdown `project_report` and `dependency_report` independently. Neither

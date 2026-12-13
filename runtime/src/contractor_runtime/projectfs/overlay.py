@@ -572,6 +572,7 @@ class OverlayWorkspaceSession(DirectWorkspaceSession):
             self._diff_cache = None
             self._change_cache = None
             self._source_origins.clear()
+            self.materials.clear()
             for tree in (self._tree, self._source, self._checkpoint):
                 tree.directories.clear()
                 tree.text_files.clear()

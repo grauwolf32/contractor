@@ -807,7 +807,7 @@
         ],
         stages: [
           "Внутри Workflow",
-          "Граф этапов, привязки Worker и Planner, next и варианты escalation.",
+          "Операции Server, Planner и Worker, переходы между этапами и эскалации.",
         ],
       };
       const state = {
@@ -1402,7 +1402,7 @@
           panel.append(
             el(
               "p",
-              "AuditProfile выбирает роли Workflows. Audit фиксирует их точные версии и создаёт обычные Runs. Workflow задаёт этапы, Planner и шаблоны Worker.",
+              "AuditProfile выбирает роли Workflows. Audit фиксирует их точные версии и создаёт обычные Runs. Для каждого этапа Workflow выбирает операцию Server или Planner с заданными Worker.",
               "hint",
             ),
           );
