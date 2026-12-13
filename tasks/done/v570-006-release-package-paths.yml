@@ -6,7 +6,7 @@ epic: operations
 kind: defect
 introduced_by: V486-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [shell, python]
 goal: Build a portable Runtime without recording the builder's temporary wheel location.
@@ -51,3 +51,15 @@ tests:
     covers: [A2, A3]
   - command: make lint
     covers: [A3]
+implementation_commit: 15aba3f848f72431782e444558f1b4b29276083b
+verification:
+  date: "2026-12-13"
+  results:
+    - Both Git patterns matched at the root and in nested paths. No tracked files matched.
+    - The new archive check rejected the previous Linux build at its Runtime direct_url.json.
+    - Both local branch and simulated tag builds passed. Verified revision, archive digest and installer binding, and inspected 13089 files per archive for builder paths.
+    - Both installers rejected corruption and an occupied directory. Registration, shutdown and state-preserving restart passed in isolated, offline Linux amd64 containers as an unprivileged user.
+    - make lint and Ruff check and format verification of the smoke test passed.
+  limits: >-
+    The interpreter's upstream pip metadata is separate from the Runtime distribution.
+    No publication, real tag, model, demo or remote workflow was used.
