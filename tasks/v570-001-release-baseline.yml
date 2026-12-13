@@ -1,0 +1,62 @@
+schema_version: "1.0"
+id: V570-001
+title: Fold the pre-production release schema and verify the release delta
+milestone: hub-audit-defects-2026-10
+epic: persistence
+kind: chore
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go, sql, markdown, yaml]
+goal: Install the release schema in one migration and document upgrade constraints and release readiness.
+context:
+  authority: >-
+    User 2026-12-13 requested a migration squash and release review. This is a
+    pre-production fold only. No demo change, catalog reset, history rewrite,
+    deployment or new release tag was requested.
+  review: tasks/evidence/v570-001-release-review.md
+  evidence: tasks/evidence/v570-001-schema-equivalence.json
+  integration: >-
+    Included main 07656f870 for its catalog retirement. It changed no migrations.
+    Keep V563-108 and the historical Eval failures open. This task does not
+    qualify a full release or alter any other task's acceptance.
+  specification:
+    - docs/spec/platform/persistence.md#PER-R30
+    - docs/spec/platform/persistence.md#PER-R33
+  decision: >-
+    Compare the final PostgreSQL objects and seeds of main 587f6af73 against one
+    fresh baseline. Concatenation would retain transient backfills and superseded
+    objects. Keep the existing migrator and its strict checksum refusal. Rehearse
+    data preservation offline on synthetic fixtures before recommending a cutover.
+    Reopen if in-place upgrades are required or the migration inventory changes.
+scope:
+  in:
+    - Fold 000001 through 000010, retire upgrade-only tests and preserve checks of current writes.
+    - Refresh the schema diagram and active contracts. Record the comparison with release/v.2.2.
+  out:
+    - Changes to runtime migration handling, live data, model selection or published identities.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The production migrator installs one migration and replays none on PostgreSQL.
+      Schema and initial rows match the original chain except ledger and installation time.
+      Old ledgers are rejected without mutation. A populated disposable copy retains its data.
+  - id: A2
+    text: >-
+      Current receipt, claim, attribution, generated token and eviction tests exercise the
+      installed schema. The ERD, persistence suite, backup rehearsal and lint pass.
+  - id: A3
+    text: >-
+      A release review identifies its base and candidate, user changes, risks, refactoring
+      priorities and verification limits. Existing deployments have an explicit stop condition.
+tests:
+  - command: go test -tags=integration -count=1 ./internal/persistence/...
+    covers: [A1, A2]
+  - command: go test -tags=integration -count=1 ./internal/httpapi/public
+    covers: [A2]
+  - command: make test-backup-restore
+    covers: [A2]
+  - command: make docs-erd
+    covers: [A2]
+  - command: make lint
+    covers: [A2, A3]

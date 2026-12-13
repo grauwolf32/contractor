@@ -58,34 +58,6 @@ func TestPostgresRejectsPartialClaimsAndRequestKeys(t *testing.T) {
 	}
 }
 
-func TestPostgresIncompleteRunBlocksUpgradeAtomically(t *testing.T) {
-	ctx := t.Context()
-	pool, _ := isolatedPools(t, ctx, storageReviewDatabaseURL(t))
-	versions, err := loadMigrations()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(versions) < 8 || versions[7].version != 8 {
-		t.Fatal("missing bounded cleanup migration")
-	}
-	if _, err = applyMigrations(ctx, pool, MigrationBudgets{}, versions[:7]); err != nil {
-		t.Fatal(err)
-	}
-	if _, err = pool.Exec(ctx, insertClaimRunSQL, "run", builtInRunRuntimeSnapshot, "key", nil); err != nil {
-		t.Fatal(err)
-	}
-	_, err = applyMigrations(ctx, pool, MigrationBudgets{}, versions[:8])
-	assertSQLState(t, err, SQLStateCheckViolation)
-	var ok bool
-	err = pool.QueryRow(ctx, `SELECT
- (SELECT max(version) FROM contractor_schema_migrations)=7
- AND NOT EXISTS(SELECT 1 FROM pg_constraint WHERE conrelid='projects'::regclass AND conname='projects_deletion_claim_shape')
- AND EXISTS(SELECT 1 FROM workflow_runs WHERE run_id='run' AND request_idempotency_key='key' AND request_digest IS NULL)`).Scan(&ok)
-	if err != nil || !ok {
-		t.Fatalf("upgrade changed data or schema: %v, %v", ok, err)
-	}
-}
-
 // A foreign-key probe runs once per eviction. Counting the referencing table
 // catches an owner-wide prefix scan even if the DELETE itself is indexed.
 func TestPostgresHistoryEvictionSeeksExactPublicationTarget(t *testing.T) {
