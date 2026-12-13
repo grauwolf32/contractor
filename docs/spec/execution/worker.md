@@ -1655,7 +1655,15 @@ applied, and a Skill tool response (`list_skills`, `load_skill`,
 `load_skill_resource`) replaced by a fixed notice so history cannot bypass the
 Skill disclosure budget. A checkpoint selects the longest prefix of
 uncompacted groups that leaves the newest `keepRecentGroups` untouched and
-fits the compactor input bound. Bounds and their outcomes
+fits both the document bound and the remaining encoded request budget.
+Runtime measures the ADK envelope with the fixed preamble as in WRK-R148,
+including the compactor instructions and schema. Selection accounts for
+the checkpoint header, group wrappers, separators and Gateway string escaping.
+Only the selected prefix advances the checkpoint. All later groups remain
+available to the main model and eligible for future selection once outside
+the protected tail. If the header and first eligible evidence group fit the
+document bound but exceed request capacity, WRK-R186 applies before any call.
+Bounds and their outcomes
 (`worker_context_limit_exceeded` unless stated):
 
 - at most `maxCompactions` checkpoints per invocation (LIM-WFL-9) and 32 per
@@ -1673,7 +1681,8 @@ tagged provider-reasoning parts of WRK-R181 and WRK-R182, and the compactor
 instruction receives the fixed clause of WRK-R183. Evidence is selected first:
 reasoning bytes do not count against LIM-WRK-31, the input bound reserves
 LIM-WRK-29 for reasoning, and reasoning is admitted newest group first within
-that budget. The checkpoint header then carries `reasoningTruncated`, true
+that budget and the encoded space left after evidence selection. The
+checkpoint header then carries `reasoningTruncated`, true
 when any reasoning was omitted or cut. With `includeReasoning: false`,
 reasoning is neither retained nor sent. The main model never sees reasoning
 from compacted or retained groups.

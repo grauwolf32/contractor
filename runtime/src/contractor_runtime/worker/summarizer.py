@@ -33,7 +33,11 @@ from contractor_runtime.contracts import (
     WorkerModelResult,
     WorkerObservations,
 )
-from contractor_runtime.llm.context_capacity import measure_auxiliary_request
+from contractor_runtime.llm.context_capacity import (
+    encoded_content_size,
+    fill_auxiliary_prompt,
+    measure_auxiliary_request,
+)
 from contractor_runtime.llm.image_parts import image_response_metadata
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
 from contractor_runtime.llm.usage import project_token_usage
@@ -302,17 +306,14 @@ class TerminalSummarizer:
             if self._check_admission is not None:
                 self._check_admission()
             if callable(prompt):
-                # ADK has now supplied the actual instructions, schema and generation
-                # options. Size that envelope with just the fixed user preamble,
-                # then fill its single text part before the one admission check.
-                parts = llm_request.contents[-1].parts if llm_request.contents else None
-                if not parts or len(parts) != 1 or parts[0].text != _DOCUMENT_PREAMBLE:
-                    raise SummarizerFailure("execution_failed")
-                envelope = await measure_auxiliary_request(self._model.model, llm_request)
-                parts[0].text = await threads.to_thread_until_done(
-                    prompt,
-                    envelope.remaining_bytes(self._policy),
-                    name="terminal-summary-projection",
+                await fill_auxiliary_prompt(
+                    self._model.model,
+                    llm_request,
+                    self._policy,
+                    _DOCUMENT_PREAMBLE,
+                    lambda available: threads.to_thread_until_done(
+                        prompt, available, name="terminal-summary-projection"
+                    ),
                 )
             capacity = await measure_auxiliary_request(self._model.model, llm_request)
             if not capacity.fits(self._policy):
@@ -459,7 +460,7 @@ def build_summarizer_prompt(
     document_left = (
         MAX_SUMMARIZER_INPUT_BYTES - len(_DOCUMENT_PREAMBLE.encode()) - len(base.encode())
     )
-    wire_left = encoded_bytes - _encoded_content_size(base) if encoded_bytes is not None else None
+    wire_left = encoded_bytes - encoded_content_size(base) if encoded_bytes is not None else None
     if wire_left is not None and wire_left < 0:
         raise SummarizerFailure("input_capacity", retryable=False)
 
@@ -472,7 +473,7 @@ def build_summarizer_prompt(
     def select(index: int, group: Sequence[Mapping[str, Any]]) -> bool:
         nonlocal document_left, wire_left
         text = _compact_json(group)
-        raw, encoded = len(text.encode()), _encoded_content_size(text)
+        raw, encoded = len(text.encode()), encoded_content_size(text)
         comma = int(bool(chosen) and index not in chosen)
         previous_raw, previous_encoded = sizes.get(index, (0, 0))
         extra_raw = raw - previous_raw + comma
@@ -714,12 +715,6 @@ def _usage_projection(usage: Any | None) -> SummarizerUsage:
 
 def _document_size(payload: Mapping[str, Any]) -> int:
     return len(_DOCUMENT_PREAMBLE.encode("utf-8")) + _json_size(payload)
-
-
-def _encoded_content_size(text: str) -> int:
-    # A compact JSON document travels as a string within the Gateway JSON.
-    # Exclude the two surrounding quotes already counted in the envelope.
-    return len(json.dumps(text, ensure_ascii=False).encode()) - 2
 
 
 def _json_size(value: Any) -> int:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
 from google.adk.models.llm_request import LlmRequest
@@ -52,3 +54,25 @@ async def measure_auxiliary_request(model: str, request: LlmRequest) -> RequestC
         return RequestCapacity(size, len(payload["messages"]))
 
     return await to_thread_until_done(measure, name="auxiliary-context-admission")
+
+
+def encoded_content_size(text: str) -> int:
+    # A compact JSON document travels as a string within the Gateway JSON.
+    # Exclude the two surrounding quotes already counted in the envelope.
+    return len(json.dumps(text, ensure_ascii=False).encode()) - 2
+
+
+async def fill_auxiliary_prompt(
+    model: str,
+    request: LlmRequest,
+    policy: ResolvedModelPolicy,
+    preamble: str,
+    build: Callable[[int], Awaitable[str]],
+) -> None:
+    """Size the actual ADK envelope and fill its one user part before admission."""
+
+    parts = request.contents[-1].parts if request.contents else None
+    if not parts or len(parts) != 1 or parts[0].text != preamble:
+        raise RuntimeError("Unexpected auxiliary request envelope")
+    envelope = await measure_auxiliary_request(model, request)
+    parts[0].text = await build(envelope.remaining_bytes(policy))
