@@ -182,6 +182,7 @@ for (const width of [320, 390, 840, 1440]) {
         /^2026-12-13,/,
       );
       await expect(panel.locator(".kpi").first()).toContainText("66.7%");
+      await expect(panel).toContainText("1 of 2 matched");
       await capture("review");
       await panel
         .getByRole("button", { name: /AI High to analyst Medium/ })

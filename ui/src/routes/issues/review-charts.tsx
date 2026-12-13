@@ -236,8 +236,8 @@ function Matrix({ data: d, drill }: Props) {
         <span>
           {total ? (
             <>
-              <b>{Math.round((100 * matches) / total)}%</b> match · {matches} of{" "}
-              {total} confirmed
+              <b>{Math.round((100 * matches) / total)}%</b> · {nf(matches)} of{" "}
+              {nf(total)} matched
             </>
           ) : d.current.confirmed ? (
             "No comparable ratings"
