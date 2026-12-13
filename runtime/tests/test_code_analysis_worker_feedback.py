@@ -5,29 +5,11 @@ from __future__ import annotations
 import asyncio
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
 
 from fakes.model import text_result, tool_call
 from fakes.worker_state import WorkerState
-from pydantic import Field
-from test_adk_runtime import CapturingScriptedLlm, create_runtime, stage_request
+from test_adk_runtime import FeedbackModel, create_runtime, stage_request
 from test_code_analysis_graph import MutableReader, _close, _tools
-
-
-class FeedbackModel(CapturingScriptedLlm):
-    tool_responses: list[list[dict[str, Any]]] = Field(default_factory=list, exclude=True)
-
-    async def generate_content_async(self, llm_request, stream=False):
-        self.tool_responses.append(
-            [
-                part.function_response.response
-                for content in llm_request.contents
-                for part in content.parts or []
-                if part.function_response is not None
-            ]
-        )
-        async for response in super().generate_content_async(llm_request, stream=stream):
-            yield response
 
 
 def test_graph_rejection_guides_actual_worker_to_reresolve_and_continue(tmp_path: Path):
