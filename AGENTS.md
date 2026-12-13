@@ -660,22 +660,23 @@ Notes:
 
 ### Release history — user decision 2026-12-14
 
-After each release, `main` must contain **exactly one root commit**. Keep
-release history on the `release/v.<version>` branches. The one-task-per-commit
-rule in section 4.2 applies during development.
+**Squash only `main` at release time.** Each `release/v.<version>` branch
+preserves the full development history for that release, including individual
+commits and merges. Development then continues on `main` from one root commit.
+The one-task-per-commit rule in section 4.2 applies during development.
 
-1. Pin the previous release tip and the source `main` commit. Preserve the
-   latter on a local backup branch before moving `main`.
-2. Create the new release branch with one commit whose only parent is the
-   previous release tip. Leave all earlier release branches unchanged.
-3. Create a separate root commit with no parents for `main`. Both new commits
-   must use the exact tree of the pinned source. Verify the trees and parents
-   before moving `main`. Stop if `main` has advanced.
-4. Publish only as authorized by the user. When replacing remote `main`, use
-   `--force-with-lease` pinned to the reviewed remote commit. Stop on a
-   mismatch. Verify each published tip against its intended commit and check
-   that `git rev-list --count origin/main` returns `1`.
-5. For branches based on pre-squash history, squash only their outstanding
+1. Pin the source `main` commit and preserve it on a local backup branch.
+   Create the new release branch at that exact commit before moving `main`.
+   Keep its original ancestry and leave earlier release branches unchanged.
+2. Create a parentless commit for `main` using the pinned source tree. Verify
+   that the release tip still equals the pinned commit, both trees match and
+   the new root has no parents. Stop if `main` has advanced.
+3. Publish only as authorized by the user. Publish the release branch before
+   replacing remote `main`, or push both refs atomically. Use an explicit
+   `--force-with-lease` pinned to the reviewed remote tip for any authorized
+   rewrite. Stop on a mismatch. Verify both published tips and check that
+   `git rev-list --count origin/main` returns `1` immediately after release.
+4. For branches based on pre-squash history, squash only their outstanding
    changes onto the new `main`. Never merge the old ancestry back into `main`.
 
 ## 8. Before you say "done"
