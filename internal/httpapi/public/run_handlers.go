@@ -23,6 +23,7 @@ import (
 const maxCancellationReasonBytes = 4096
 
 type RunReader interface {
+	RunSpend(context.Context, runstore.SpendQuery) (runstore.SpendOverview, error)
 	RunFailures(context.Context, runstore.FailureQuery) (runstore.FailureOverview, error)
 	GetRun(context.Context, string) (runstore.WorkflowRun, error)
 	ListRuns(context.Context, runstore.ListRunsParams) ([]runstore.WorkflowRunSummary, error)

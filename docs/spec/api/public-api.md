@@ -544,6 +544,24 @@ Known LLM spend sums the existing Run totals in exact USD. The response
 counts partially priced and unpriced Runs separately. The amount is null
 when every failed Run lacks a price, and zero when no Run failed.
 
+### Run spend analytics
+
+`GET /v1/run-spend` compares the last 7 or 30 full UTC days before today
+with the preceding equal period by finish time. It includes retained terminal
+Runs of the authenticated owner, scoped as in failure analytics. The query
+reads existing LLM cost totals at one snapshot. Zero, missing and partial
+prices follow the same rules as failure analytics. Averages use fully priced
+Runs. Reported costs come from provider groups and estimates from gateway
+groups. The driver is the workflow with the largest positive change, falling
+back to highest known spend if pricing is incomplete or no workflow grew.
+
+The breakdown groups current activity by project, workflow name across versions,
+model or Run. Model and price source filters attribute only matching charges.
+Counts across models can overlap. Models show cost per priced call. Optional
+Run token counts cover retained direct stage metrics only. A signed cursor
+binds the owner, UTC boundary, filters and sort. The limit applies only to
+the breakdown, with at most 200 project choices returned independently.
+
 ### Live event WebSocket
 
 #### Endpoint and authentication

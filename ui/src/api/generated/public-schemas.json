@@ -10990,6 +10990,181 @@
         }
       }
     },
+    "RunSpendTotals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "amount",
+        "completeAmount",
+        "partial",
+        "unavailable",
+        "pricedCalls"
+      ],
+      "properties": {
+        "count": { "type": "integer", "minimum": 0, "format": "int64" },
+        "amount": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NullableUSDAmount"
+        },
+        "completeAmount": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/USDAmount"
+        },
+        "partial": { "type": "integer", "minimum": 0, "format": "int64" },
+        "unavailable": { "type": "integer", "minimum": 0, "format": "int64" },
+        "pricedCalls": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CostCounter"
+        }
+      }
+    },
+    "RunSpendDays": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 30,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendDay"
+      }
+    },
+    "RunSpendDay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "day",
+        "count",
+        "amount",
+        "previous",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ],
+      "properties": {
+        "day": { "type": "string", "format": "date" },
+        "count": { "type": "integer", "minimum": 0, "format": "int64" },
+        "amount": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NullableUSDAmount"
+        },
+        "previous": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NullableUSDAmount"
+        },
+        "succeeded": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NullableUSDAmount"
+        },
+        "failed": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NullableUSDAmount"
+        },
+        "cancelled": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NullableUSDAmount"
+        }
+      }
+    },
+    "RunSpendDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "workflow",
+        "projectName",
+        "finishedAt",
+        "state",
+        "model",
+        "basis"
+      ],
+      "properties": {
+        "workflow": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Selector"
+        },
+        "projectName": { "type": "string", "maxLength": 160 },
+        "finishedAt": { "type": "string", "format": "date-time" },
+        "state": {
+          "type": "string",
+          "enum": ["succeeded", "failed", "cancelled"]
+        },
+        "model": { "type": "string", "minLength": 1, "maxLength": 262 },
+        "basis": {
+          "type": "string",
+          "enum": ["reported", "estimated", "mixed", "none"]
+        },
+        "inputTokens": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CostCounter"
+        },
+        "outputTokens": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CostCounter"
+        }
+      }
+    },
+    "RunSpendRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "current", "previous"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 262 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 262 },
+        "current": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendTotals"
+        },
+        "previous": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendTotals"
+        },
+        "run": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendDetail"
+        }
+      }
+    },
+    "RunSpend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current",
+        "previous",
+        "failed",
+        "selection",
+        "reported",
+        "estimated",
+        "daily",
+        "projects",
+        "moreProjects",
+        "items",
+        "page"
+      ],
+      "properties": {
+        "current": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendTotals"
+        },
+        "previous": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendTotals"
+        },
+        "failed": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendTotals"
+        },
+        "selection": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendTotals"
+        },
+        "reported": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NullableUSDAmount"
+        },
+        "estimated": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NullableUSDAmount"
+        },
+        "daily": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendDays"
+        },
+        "driver": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendRow"
+        },
+        "projects": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureProjects"
+        },
+        "moreProjects": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendRow"
+          }
+        },
+        "page": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PageInfo"
+        }
+      }
+    },
     "RunFailureKey": {
       "type": "string",
       "pattern": "^(~other|[a-z][a-z0-9_]{0,127})$",

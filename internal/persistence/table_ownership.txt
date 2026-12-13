@@ -200,6 +200,9 @@ internal/projectstore project_finding_sources Project discovery checks retained 
 internal/projectsitemap      projects                       Sitemap access checks owner and active lifecycle; mutations fence
     Project deletion FOR SHARE in the same transaction as Artifact publication and receipt writes.
 
+internal/runstore            stage_metrics                  Run spend shows retained input and output token totals only for
+    the owner-scoped page of finished Runs.
+
 internal/runstore            projects                       The Run queue shows the Project of each Run; resumption checks
     that it is active and fences its deletion FOR SHARE. Accepted upward read PER-UR-4.
 
