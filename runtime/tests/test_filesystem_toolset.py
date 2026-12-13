@@ -946,3 +946,28 @@ def test_grep_does_not_invent_line_end_and_reports_original_columns(tmp_path: Pa
             assert hit["excerpt"][701 - hit["excerptStartColumn"] :][:9] == "BLUEberry"
 
     asyncio.run(scenario())
+
+
+def test_workspace_glob_and_grep_share_literal_routes_and_extensions(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        good = ["app/[id]/a.ts", "app/[id]/b.tsx"]
+        paths = [*good, "app/d/a.ts", "app/[id]/c.js"]
+        reader = _SnapshotReader(
+            WorkspaceSnapshot(
+                directories=("app", "app/[id]", "app/d"),
+                binary_paths=(),
+                digest="snapshot",
+                files=tuple(WorkspaceTextFile(path, "hit", 3) for path in paths),
+            )
+        )
+        tools = await create_tools(
+            FilesystemToolsetFactory(), reader, WorkerState(), tmp_path, ["glob", "grep"]
+        )
+        pattern = "app/[id]/*.{ts,tsx}"
+        listed = await tools["glob"](pattern)
+        found = await tools["grep"]("hit", regex=False, glob=pattern)
+        assert [row["path"] for row in listed["matches"]] == good
+        assert [row["path"] for row in found["matches"]] == good
+        await tools["glob"].close()
+
+    asyncio.run(scenario())

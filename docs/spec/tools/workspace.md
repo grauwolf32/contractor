@@ -826,7 +826,16 @@ snapshot boundary; neither its Tree-sitter operations nor its local-only
 Trailmark allocation child receives the provider's physical root
 ([CAN-R5 and CAN-R6](code-analysis.md)).
 
-**WSP-R132.** `filesystem@1` provides these tools:
+**WSP-R132.** Workspace listing and search and the archive tools
+`list_source_files` and `search_source` share one path matcher. A segment
+allows one group of 2 to 16 nonempty alternatives such as `*.{ts,tsx}`.
+Alternatives compile per segment without expanding combinations across the path.
+A complete named route segment such as `[id]`, `[...slug]` or `[[...slug]]`
+is literal. Ranges, negated classes and classes inside filenames such as
+`file[ab].ts` retain fnmatch semantics. A standalone `**` matches zero or
+more segments.
+
+`filesystem@1` provides these tools:
 
 | Tool | Contract |
 |---|---|

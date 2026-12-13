@@ -181,3 +181,16 @@ def reference_glob_matches(path: str, pattern: str) -> bool:
         )
 
     return match(0, 0)
+
+
+def test_glob_route_segments_and_bounded_alternatives() -> None:
+    for folder in ("[id]", "[...slug]", "[[...slug]]"):
+        pattern = compile_project_glob(f"app/{folder}/page.{{ts,tsx}}")
+        assert pattern.matches(f"app/{folder}/page.tsx")
+        assert not pattern.matches("app/i/page.tsx")
+    assert compile_project_glob("app/[a-z]/page.[tj]s").matches("app/i/page.js")
+    assert compile_project_glob("{src,test}/**/{*.ts,*.tsx}").matches("test/a.tsx")
+    assert compile_project_glob("api/{id}").matches("api/{id}")
+    for invalid in ("*.{js,}", "{a,b}{c,d}", "*.{" + ",".join(map(str, range(17))) + "}"):
+        with pytest.raises(ProjectPathError):
+            compile_project_glob(invalid)

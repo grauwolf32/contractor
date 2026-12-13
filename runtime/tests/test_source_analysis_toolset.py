@@ -545,6 +545,7 @@ def test_search_deadline_is_checked_between_lines(
         ("**/*.py", ["main.py", "src/a.py", "src/x/a.py"]),
         ("src/**/*.py", ["src/a.py", "src/x/a.py"]),
         ("src/*.py", ["src/a.py"]),
+        ("app/[id]/*.{ts,tsx}", ["app/[id]/a.ts", "app/[id]/b.tsx"]),
     ],
 )
 def test_source_globs_treat_double_star_as_recursive(
@@ -564,7 +565,16 @@ def test_source_globs_treat_double_star_as_recursive(
             "inputs",
             "source",
             "application/zip",
-            make_zip({"main.py": "hit\n", "src/a.py": "hit\n", "src/x/a.py": "hit\n"}),
+            make_zip(
+                {
+                    "main.py": "hit\n",
+                    "src/a.py": "hit\n",
+                    "src/x/a.py": "hit\n",
+                    "app/[id]/a.ts": "hit",
+                    "app/[id]/b.tsx": "hit",
+                    "app/d/a.ts": "hit",
+                }
+            ),
         )
         tools = await make_tools(tmp_path, client, WorkerState())
         await tools["open_source_archive"]("inputs", "source")

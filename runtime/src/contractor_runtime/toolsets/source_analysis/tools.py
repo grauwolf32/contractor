@@ -502,7 +502,9 @@ class ListSourceFilesTool(_BaseSourceTool):
     description = """List files in the archive opened by open_source_archive.
 
     Args:
-        pattern: Archive-relative path glob where ** spans directories; defaults to "**/*".
+        pattern: Archive-relative glob, default "**/*". ** spans directories.
+            Use *.{ts,tsx} for alternatives (one group of up to 16 per segment).
+            Whole [id] route segments are literal.
         offset: Zero-based pagination offset; defaults to 0.
         limit: Maximum files per page, from 1 to 200; defaults to 200.
 
@@ -537,8 +539,8 @@ class SearchSourceTool(_BaseSourceTool):
 
     Args:
         query: Non-empty literal string or regular expression, at most 512 characters.
-        path_pattern: Archive-relative file glob where ** spans directories; defaults
-            to "**/*".
+        path_pattern: Archive-relative glob, default "**/*". ** spans directories.
+            Use *.{ts,tsx} for alternatives. Whole [id] route segments are literal.
         regex: Interpret query as a regular expression; defaults to false.
         case_sensitive: Match letter case; defaults to false.
         max_results: Maximum matches to return, from 1 to 100; defaults to 100.

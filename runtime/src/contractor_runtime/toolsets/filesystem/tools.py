@@ -431,7 +431,8 @@ class GlobWorkspaceTool(_BaseFilesystemTool):
 
     Args:
         pattern: Project-relative glob, such as "src/**/*.py". A single * matches
-            within a path segment; ** matches across directories.
+            within one segment and ** spans directories. Use *.{ts,tsx} for alternatives
+            (one group of up to 16 per segment). Whole [id] route segments are literal.
         cursor: Opaque nextCursor from the same query; empty starts a new search.
             Restart after workspace changes invalidate the cursor.
         limit: Maximum matches per page, from 1 to 100; defaults to 100.
@@ -499,7 +500,8 @@ class GrepWorkspaceTool(_BaseFilesystemTool):
         pattern: Non-empty search text or expression, at most 512 characters.
         regex: Required matching mode: true for regex, false for literal text.
         path: Project-relative file or subtree; empty means the workspace root.
-        glob: Project-relative file glob; defaults to "**/*".
+        glob: Project-relative file glob, default "**/*". Use *.{ts,tsx} for alternatives.
+            Whole [id] route segments are literal.
         case_sensitive: Match letter case; defaults to true.
         cursor: Opaque nextCursor from the same query; empty starts a new search.
             Restart after workspace changes invalidate the cursor.
