@@ -1,4 +1,4 @@
-import { ARTIFACT_STORAGE_TIMESTAMPS } from "../src/test/builders";
+import { ARTIFACT_STORAGE_TIMESTAMPS, project } from "../src/test/builders";
 import { expect, test, type Page } from "@playwright/test";
 
 import {
@@ -8,6 +8,7 @@ import {
 } from "../src/test/builders-execution";
 import {
   fulfillContent,
+  fulfillError,
   fulfillEmptyPageOrNotFound,
   fulfillJSON,
   mockAPI,
@@ -455,4 +456,157 @@ test("Failures keeps the period totals and source page when drilling into a caus
   await expect(panel.getByText("No failed runs in this period.")).toBeVisible();
   expect(reads.at(-1)?.searchParams.has("projectId")).toBe(false);
   expect(reads.at(-1)?.searchParams.has("cause")).toBe(false);
+});
+
+test("Completed shows page outcomes, elapsed time and removable exact filters", async ({
+  page,
+}, testInfo) => {
+  await page.addInitScript(() =>
+    localStorage.setItem("contractor.theme", "dark"),
+  );
+  const list = ["succeeded", "failed", "cancelled", "succeeded"].map(
+    (state, i) => ({
+      runId: "run_0123456789abcdef0123456789abcde" + i,
+      projectId: "project-billing",
+      workflow: [
+        "invoice-processing@1",
+        "delivery-status@2",
+        "invoice-processing@2",
+        "order-summary@1",
+      ][i],
+      state,
+      deletable: true,
+      labels: {
+        team: "checkout",
+        purpose: "eval",
+        "eval.id": "sample=01",
+        "eval.leg": "a",
+      },
+      createdAt: "2026-12-13T10:00:00Z",
+      updatedAt: "2026-12-13T10:0" + (i + 1) + ":00Z",
+      finishedAt: "2026-12-13T10:0" + (i + 1) + ":00Z",
+    }),
+  );
+  await mockAPI(page, async (route, _request, url) => {
+    if (url.pathname === "/v1/queue/control")
+      return fulfillJSON(route, { paused: false, revision: "0" }, 200, {
+        etag: '"0"',
+      });
+    if (url.pathname === "/v1/projects")
+      return fulfillJSON(route, {
+        items: [project("project-billing", { name: "Billing examples" })],
+        page: { hasMore: false },
+      });
+    if (url.pathname === "/v1/runs")
+      return fulfillJSON(route, {
+        items: list.filter(
+          (x) =>
+            !url.searchParams.has("state") ||
+            url.searchParams.get("state") === x.state,
+        ),
+        page: { hasMore: false },
+      });
+    return fulfillEmptyPageOrNotFound(route);
+  });
+  await page.goto("/runs?view=completed");
+  const overview = page.getByRole("region", {
+    name: "Completed Runs on this page",
+  });
+  await expect(overview).toContainText("4 runs on this page");
+  await expect(overview).toContainText("2m 30s");
+  await expect(overview).toContainText(/Workflows\s*3/);
+  await expect(overview).toContainText(/Succeeded\s*2/);
+  await expect(overview).toContainText(/Cancelled\s*1/);
+  await expect(overview).toContainText(/Failed\s*1/);
+  const toggle = page.getByRole("button", { name: /Metadata & eval filters/ });
+  await expect(page.getByText("Billing examples").first()).toBeVisible();
+  expect((await overview.boundingBox())!.y).toBeLessThan(
+    (await toggle.boundingBox())!.y,
+  );
+  await toggle.click();
+  await expect(page.getByLabel("Eval name")).toBeHidden();
+  const key = page.getByLabel("Label key");
+  const add = page.getByRole("button", { name: "Add filter", exact: true });
+  await key.fill("team");
+  await page.getByLabel("Label value").fill("checkout");
+  expect((await key.boundingBox())!.height).toEqual(
+    (await add.boundingBox())!.height,
+  );
+  await add.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    page.getByRole("button", { name: "Remove filter team:checkout" }),
+  ).toBeVisible();
+  await toggle.click();
+  await page.getByRole("button", { name: "Evaluation", exact: true }).click();
+  await page.getByLabel("Eval ID").fill("sample=01");
+  for (const width of [1440, 760, 390, 320]) {
+    await page.setViewportSize({ width, height: 1000 });
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+    await page.screenshot({
+      path: testInfo.outputPath("completed-" + width + ".png"),
+    });
+  }
+  await page.getByRole("button", { name: "Apply eval filters" }).click();
+  await expect(page).toHaveURL(/label=eval.id%3Dsample%3D01/);
+  await expect(page).toHaveURL(/label=team%3Dcheckout/);
+  await page
+    .getByRole("button", { name: "Remove filter team:checkout" })
+    .click();
+  await expect(page).not.toHaveURL(/label=team/);
+  await page
+    .getByRole("group", { name: "State" })
+    .getByRole("button", { name: "Failed" })
+    .click();
+  await expect(overview).toContainText("1 run on this page");
+  await expect(overview).toContainText(/Succeeded\s*0/);
+  await page.getByRole("button", { name: "Clear metadata filters" }).click();
+  await expect(page).toHaveURL(/view=completed&state=failed$/);
+});
+
+test("Completed keeps a usable page with unavailable project names and missing timings", async ({
+  page,
+}) => {
+  const projectId = "project-fallback";
+  let projectReads = 0;
+  await mockAPI(page, async (route, _request, url) => {
+    if (url.pathname === "/v1/queue/control")
+      return fulfillJSON(route, { paused: false, revision: "0" }, 200, {
+        etag: '"0"',
+      });
+    if (url.pathname === "/v1/projects") {
+      projectReads++;
+      return fulfillError(route, 500, "internal_error");
+    }
+    if (url.pathname === "/v1/runs")
+      return fulfillJSON(route, {
+        page: { hasMore: false },
+        items: Array.from({ length: 50 }, (_, i) => ({
+          projectId,
+          runId: "run-example-" + i,
+          workflow: "billing@1",
+          state: "succeeded",
+          labels: {},
+          deletable: false,
+          createdAt: "2026-12-13T10:00:00Z",
+          updatedAt: "2026-12-13T10:00:48Z",
+          ...(i === 0 ? { finishedAt: "2026-12-13T10:00:48Z" } : {}),
+        })),
+      });
+    return fulfillEmptyPageOrNotFound(route);
+  });
+  const unavailable = page.waitForResponse(
+    (r) => new URL(r.url()).pathname === "/v1/projects" && r.status() === 500,
+  );
+  await page.goto("/runs?view=completed");
+  await unavailable;
+  await expect(page.getByText(projectId, { exact: true })).toHaveCount(50);
+  const summary = page.getByRole("region", {
+    name: "Completed Runs on this page",
+  });
+  await expect(summary).toContainText("1 of 50 timed");
+  await expect(summary).toContainText("48s");
+  expect(projectReads).toBe(1);
 });

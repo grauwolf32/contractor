@@ -904,6 +904,10 @@ optional Project display context.
 **UI-R104.** Completed uses the ordinary newest-first `/v1/runs` collection
 with an additive `lifecycle=terminal` filter. The Server applies the filter
 before keyset pagination; filtering one browser page is incorrect.
+Above the filters, a page summary shows outcomes, distinct workflow names
+across versions and median elapsed time from creation to finish including
+queue time. It covers only the filtered page and indicates missing timings.
+Active labels remain visible and removable when the filter form is closed.
 
 **UI-R105.** Exact `state` and metadata label filters may be combined with the
 lifecycle filter by intersection, and all filters are bound into the cursor

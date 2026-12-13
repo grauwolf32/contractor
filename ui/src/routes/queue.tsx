@@ -22,7 +22,7 @@ import { QueryView } from "../app/query-view";
 import { EmptyState } from "../ui";
 import { RunMetadataLabelChips, RunStateChip } from "./runs/components";
 import { RunListSourceContext } from "./runs/source-context";
-import { RunIdLink, RunsFilter } from "./runs/list-parts";
+import { RunIdentity, RunsFilter } from "./runs/list-parts";
 import { MEMBERSHIP_LABELS } from "./runs/run-state";
 import { RUN_STATE_LABELS } from "../app/vocabulary";
 
@@ -199,7 +199,7 @@ export function QueuePanel() {
         refreshMs: QUEUE_POLL_MS,
       }}
     >
-      <div className="runs-view">
+      <div className="runs-view runs-queue">
         <div className="runs-toolbar">
           <div className="runs-filters">
             <RunsFilter
@@ -223,6 +223,9 @@ export function QueuePanel() {
           />
         </div>
         <p className="runs-note">
+          {query.data?.items.length ? (
+            <strong>{query.data.items.length} on this page · </strong>
+          ) : null}
           Oldest first. Position here is not Scheduler priority.
         </p>
 
@@ -245,8 +248,7 @@ export function QueuePanel() {
               <table className="runs-table">
                 <thead>
                   <tr>
-                    <th scope="col">Run</th>
-                    <th scope="col">Workflow</th>
+                    <th scope="col">Workflow / Run</th>
                     <th scope="col">State</th>
                     <th scope="col">Context</th>
                     <th scope="col">Labels</th>
@@ -259,13 +261,11 @@ export function QueuePanel() {
                     const unlabelled = Object.keys(item.labels).length === 0;
                     return (
                       <tr key={item.runId}>
-                        <td className="run-list-id-cell">
-                          <RunIdLink runId={item.runId} returnLabel="Queue" />
-                        </td>
-                        <td className="run-list-workflow-cell">
-                          <span className="runs-cell-label">Workflow</span>
-                          <code>{item.workflow}</code>
-                        </td>
+                        <RunIdentity
+                          runId={item.runId}
+                          workflow={item.workflow}
+                          returnLabel="Queue"
+                        />
                         <td className="run-list-state-cell">
                           <RunStateChip state={item.state} />
                         </td>

@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V497-042
+title: Make Runs easier to browse and filter
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V497-041]
+languages: [typescript]
+goal: Let owners find a Run by workflow, status or exact label and see its outcome quickly.
+demonstration: Browse Queue and Completed, apply and remove an Eval or metadata filter, open the Run and return.
+context:
+  authority: User request and screenshot of the expanded Completed filter on 2026-12-13.
+  decision: Keep exact URL selectors, server paging and existing action eligibility.
+  presentation: Put the page summary above the status and metadata filters.
+  data: Observe the shell project index without an extra fetch for context and fall back to compact IDs if unavailable.
+scope:
+  in: [Queue, Completed, Run detail, UI deployment]
+  out: [API changes, workflow behavior, extra per-row reads]
+requirements:
+  - id: R1
+    text: Keep filters compact, active values visible, exact and individually removable.
+  - id: R2
+    text: Prioritize workflow, state, time and output over identifiers and technical detail.
+  - id: R3
+    text: Show the outcome distribution, workflow count and median elapsed time on the visible page.
+acceptance_criteria:
+  - id: A1
+    given: Completed Runs with labels
+    when: Editing exact labels or the Eval filters
+    then: The URL retains state, resets paging and keeps unrelated labels.
+  - id: A2
+    given: Desktop and narrow layouts
+    when: Opening Runs and inspecting a Run
+    then: The Run, its metadata, source and results remain accessible.
+  - id: A3
+    given: A filtered page with mixed outcomes and incomplete timing data
+    when: Inspecting the summary above the filters
+    then: Status counts add up to visible rows, workflow versions count once and the median uses only timed Runs.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
