@@ -102,6 +102,7 @@ from contractor_runtime.worker.failures import (
     _compaction_failure,
     _failure,
     _gateway_worker_failure,
+    _session_failure,
 )
 from contractor_runtime.worker.function_tools import ContractorFunctionTool
 from contractor_runtime.worker.guidance import capacity_content
@@ -394,7 +395,7 @@ class AdkWorkerRuntime:
     ) -> WorkerCompletion:
         """Create a bounded Runtime-owned failure for an A2A adapter rejection."""
 
-        return await self._untracked_failure_completion(code, message, retryable)
+        return await self._untracked_failure_completion(_failure(code, message, retryable))
 
     async def _invoke(
         self, request: StageContentRequest
@@ -402,73 +403,59 @@ class AdkWorkerRuntime:
         if self._resources.execution.failure is not None:
             self._accepting = False
             return (
-                await self._untracked_failure_completion(
-                    self._resources.execution.failure.value, "Sandbox execution failed", False
+                await self.failure_completion(
+                    self._resources.execution.failure.value, "Sandbox execution failed"
                 ),
                 {},
             )
         if not self._accepting:
             return (
-                await self._untracked_failure_completion(
-                    "worker_draining", "Worker is no longer accepting A2A work", True
+                await self.failure_completion(
+                    "worker_draining", "Worker is no longer accepting A2A work", retryable=True
                 ),
                 {},
             )
         if self._invocation.lock.locked():
             return (
-                await self._untracked_failure_completion(
-                    "worker_busy", "Worker already has an active A2A invocation", True
+                await self.failure_completion(
+                    "worker_busy", "Worker already has an active A2A invocation", retryable=True
                 ),
                 {},
             )
         encoded_request = request.model_dump_json(by_alias=True, exclude_none=True).encode("utf-8")
         if len(encoded_request) > MAX_STAGE_REQUEST_JSON_BYTES:
             return (
-                await self._untracked_failure_completion(
+                await self.failure_completion(
                     "stage_content_too_large",
                     "StageContentRequest exceeds the Worker limit",
-                    False,
                 ),
                 {},
             )
         completion: WorkerCompletion | None = None
-        attributes: dict[str, int] = {}
         try:
             async with self._invocation.own() as (session_id, budget):
                 completion, attributes = await self._execute_invocation(request, session_id, budget)
             return completion, attributes
         except WorkerSessionLifecycleError as error:
             self._accepting = False
-            if completion is not None:
-                # Cleanup failure replaces success, but retains the invocation
-                # identity. Publish the corrected completion diagnostics as a new
-                # State revision without completing the invocation twice.
-                failure = completion.failure or _failure(
-                    "worker_session_lifecycle_failed",
-                    f"Worker session lifecycle failed ({error.code})",
-                    True,
-                )
-                revision = completion.state_revision
-                if self._completion is not None:
-                    await self._completion.record_phase("failed", failure.code)
-                    revision = (await self._worker_state.snapshot())["stateRevision"]
-                return (
-                    completion.model_copy(
-                        update={
-                            "result": None,
-                            "failure": failure,
-                            "state_revision": revision,
-                        }
-                    ),
-                    attributes,
-                )
+            failure = _session_failure(error)
+            if completion is None:
+                return await self._untracked_failure_completion(failure), {}
+            if completion.failure is not None:
+                return completion, attributes
+            snapshot = await self._worker_state.fail_completed_invocation(completion.invocation_id)
+            if self._completion is not None:
+                await self._completion.record_phase("failed", failure.code)
+                snapshot = await self._worker_state.snapshot()
             return (
-                await self._untracked_failure_completion(
-                    "worker_session_lifecycle_failed",
-                    f"Worker session lifecycle failed ({error.code})",
-                    True,
+                completion.model_copy(
+                    update={
+                        "result": None,
+                        "failure": failure,
+                        "state_revision": snapshot["stateRevision"],
+                    }
                 ),
-                {},
+                attributes,
             )
 
     async def _execute_invocation(
@@ -543,11 +530,7 @@ class AdkWorkerRuntime:
                 outcome = _failure(sandbox_failure.value, "Sandbox execution failed", False)
             elif (session_error := _chained_error(error, WorkerSessionLifecycleError)) is not None:
                 self._accepting = False
-                outcome = _failure(
-                    "worker_session_lifecycle_failed",
-                    f"Worker session lifecycle failed ({session_error.code})",
-                    session_error.code == "tool_history_unavailable",
-                )
+                outcome = _session_failure(session_error)
             elif gateway_error is not None:
                 outcome = _gateway_worker_failure(gateway_error)
             elif (tool_error := _chained_error(error, ToolExecutionError)) is not None:
@@ -577,13 +560,13 @@ class AdkWorkerRuntime:
                 )
             except WorkerSessionLifecycleError as error:
                 self._accepting = False
-                if invocation_phase != "cancelled":
-                    state_snapshot = await self._worker_state.snapshot()
-                    outcome = _failure(
-                        "worker_session_lifecycle_failed",
-                        f"Worker session lifecycle failed ({error.code})",
-                        True,
+                if invocation_phase == "succeeded":
+                    outcome = _session_failure(error)
+                    state_snapshot = await self._worker_state.fail_completed_invocation(
+                        invocation_id
                     )
+                elif invocation_phase == "failed":
+                    state_snapshot = await self._worker_state.snapshot()
             except Exception:
                 # State teardown must never replace cancellation with an error
                 # or a successful completion.
@@ -1394,14 +1377,12 @@ class AdkWorkerRuntime:
             raise asyncio.CancelledError
         return task.result()
 
-    async def _untracked_failure_completion(
-        self, code: str, message: str, retryable: bool
-    ) -> WorkerCompletion:
+    async def _untracked_failure_completion(self, failure: WorkerFailure) -> WorkerCompletion:
         self._metrics.record_outcome("failed")
         snapshot = await self._worker_state.sync_metrics()
         return WorkerCompletion(
             apiVersion=API_VERSION,
-            failure=_failure(code, message, retryable),
+            failure=failure,
             invocationId=f"worker-rejected-{uuid.uuid4().hex}",
             stateRevision=snapshot["stateRevision"],
         )

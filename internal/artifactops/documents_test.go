@@ -116,6 +116,10 @@ func TestSourceAndDocumentDifferences(t *testing.T) {
 func TestSourcePatchAppliesMixedEmptyFileChanges(t *testing.T) {
 	base := map[string]string{"b removed": "", "c.md": "first\nold\nlast\n", "d": "text"}
 	next := map[string]string{"a added": "", "c.md": "first\nnew\nlast\n", "d": "", "e": ""}
+	for _, suffix := range []string{"a\u00a0b", "a\u200bb", "a\"b", "a\u2028b"} {
+		base["removed-"+suffix] = ""
+		next["added-"+suffix] = ""
+	}
 	_, patch, err := SourceDiff(t.Context(), archive(t, base), archive(t, next))
 	if err != nil {
 		t.Fatal(err)
@@ -136,8 +140,13 @@ func TestSourcePatchAppliesMixedEmptyFileChanges(t *testing.T) {
 			t.Fatalf("wrong result for %q: %q, %v", name, raw, err)
 		}
 	}
-	if _, err := os.Stat(filepath.Join(dir, "b removed")); !os.IsNotExist(err) {
-		t.Fatalf("deleted empty file remains: %v", err)
+	for name := range base {
+		if _, retained := next[name]; retained {
+			continue
+		}
+		if _, err := os.Stat(filepath.Join(dir, name)); !os.IsNotExist(err) {
+			t.Fatalf("deleted empty file %q remains: %v", name, err)
+		}
 	}
 }
 

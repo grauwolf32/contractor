@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V561-003
+title: Reject expired Gateway probe success
+milestone: run-admission-gateway-recovery
+epic: execution-core
+kind: defect
+introduced_by: V451-002
+priority: P2
+status: completed
+depends_on: []
+languages: [go]
+goal: Only a currently leased probe can reopen a blocked route.
+context:
+  authority: User decision 2026-12-13 to fix the five functional defects in the Server and Runtime review in one pass.
+  review: Server and Runtime review of b3c9677d6, finding 3
+  specification: docs/spec/execution/scheduler.md#SCH-R106
+  severity: medium
+  finding: >-
+    internal/gatewayrecovery/requests.go:153 accepts matching request and Run IDs after the probe expires and resets the route before another probe is issued.
+  siblings: >-
+    Worker and Planner reports share succeeded and finished handling. Expired acknowledgements must not affect a newer probe or erase its wait.
+scope:
+  in:
+    - Check the active lease at the transition under the existing route lock.
+    - Exercise the original failure through the production path.
+  out:
+    - Performance work from the review, changes to public contracts, live dispatch and deployment.
+acceptance_criteria:
+  - id: A1
+    text: Only a currently leased probe can reopen a blocked route.
+  - id: A2
+    text: Fresh success still opens the route. Expired reports keep the failure history and do not release a replacement probe.
+  - id: A3
+    text: Exercise both reports with a controlled clock before, at and after expiry on the production recovery service.
+tests:
+  - command: go test -count=1 ./internal/gatewayrecovery
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+implementation_commit: c5b8d6e1dd7e309dc01a64b711d356c4edc93379
+verification:
+  decision: >-
+    Probe freshness is a property of the existing process-local route under its mutex. Keep failure history until a live probe answers, even if an expired response still owns the stored IDs.
+  regression: >-
+    Both terminal outcomes incorrectly reset blocked state at and after expiry on the original code. Controlled clock cases now distinguish a live probe, the exact expiry boundary, delayed delivery and another probe after expiry.
+  checks: >-
+    The listed Go packages and make lint passed.

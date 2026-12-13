@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V561-005
+title: Quote Unicode paths in empty file changes for Git
+milestone: audit-workflow-composition
+epic: workflows
+kind: defect
+introduced_by: V553-002
+priority: P3
+status: completed
+depends_on: []
+languages: [go]
+goal: Git can apply empty file creations and deletions containing valid Unicode path characters.
+context:
+  authority: User decision 2026-12-13 to fix the five functional defects in the Server and Runtime review in one pass.
+  review: Server and Runtime review of b3c9677d6, finding 5
+  specification: docs/spec/execution/server-operations.md#SOP-R16
+  severity: low
+  finding: >-
+    internal/artifactops/diff.go:180 uses Go string escapes for Git paths. Git rejects mode records containing backslash-u escapes for U+00A0 or U+200B.
+  siblings: >-
+    Creation and deletion share one branch. Runtime projectfs/overlay.py:931 already preserves UTF-8. Nonempty files use tab-delimited unified headers.
+scope:
+  in:
+    - Write Git-compatible quoted paths for the explicit mode records and check the exact files after git apply.
+    - Exercise the original failure through the production path.
+  out:
+    - Performance work from the review, changes to public contracts, live dispatch and deployment.
+acceptance_criteria:
+  - id: A1
+    text: Git can apply empty file creations and deletions containing valid Unicode path characters.
+  - id: A2
+    text: Retain deterministic ordering, the patch byte bound, escaping of quotes and mixed nonempty changes.
+  - id: A3
+    text: Use the production source transform and a Git process in a temporary directory to demonstrate the failing baseline and the corrected result.
+tests:
+  - command: go test -count=1 ./internal/artifactops ./internal/operations/transform
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+implementation_commit: b46e1bdd3d2d6d3b479f718645f568286f66470a
+verification:
+  decision: >-
+    RelativePathProblem excludes backslashes and ASCII control characters from the path. Git mode headers therefore need only quote escaping while preserving the original UTF-8 bytes. Revisit if the accepted path grammar changes.
+  regression: >-
+    Git returned exit 128 on the original mixed patch. Applying the new patch creates and removes names with U+00A0, U+200B, U+2028 and embedded quotes while preserving ordinary edits.
+  checks: >-
+    The listed Go packages and make lint passed. Database fixtures used an isolated PostgreSQL 17 cluster.

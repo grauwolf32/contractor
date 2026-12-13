@@ -10,18 +10,8 @@ import (
 // loss and Stage progression. Callers retain both locks until their mutation
 // commits. All reads use this transaction; no connection is acquired beside it.
 func (s *PostgresTxStore) LockStageOperation(ctx context.Context, runID, stageID, claimID string) (StageExecution, error) {
-	if validateOpaque("claimID", claimID) != nil {
-		return StageExecution{}, ErrInvalid
-	}
-	if _, err := s.LockRunState(ctx, runID, RunRunning); err != nil {
+	if _, err := s.LockClaimedRunState(ctx, runID, claimID, RunRunning); err != nil {
 		return StageExecution{}, err
-	}
-	var owned bool
-	if err := s.tx.QueryRow(ctx, `SELECT COALESCE(scheduler_claim_id=$2 AND scheduler_claim_expires_at>clock_timestamp(),false) FROM workflow_runs WHERE run_id=$1`, runID, claimID).Scan(&owned); err != nil {
-		return StageExecution{}, err
-	}
-	if !owned {
-		return StageExecution{}, ErrConflict
 	}
 	if _, err := s.LockStageState(ctx, runID, stageID, StagePreparing, StageRunning); err != nil {
 		return StageExecution{}, err
