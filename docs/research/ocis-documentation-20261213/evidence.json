@@ -1,0 +1,3836 @@
+{
+  "date": "2026-12-13",
+  "primaryServerAndLocalRuntime": "a5a5803eb648a99756473e9e9f0a97ef7c096084",
+  "followUpDemoRelease": "3a4548495141b67d310aa14378fe1962ef3c04ac",
+  "discoverySmoke": {
+    "auditId": "audit_cad42a53baf591b06a34fe18c5d72eb0",
+    "workflow": "project-discovery@1",
+    "sourceSHA256": "716b14f3a60c4194aa05295d7c2fd9a86546c3a3f4f9fd9bb2d830376e8c716a",
+    "reportDigest": "sha256:d3d10c9ce14b0450f5d8b67f0a1ec1fcd3e51f75690afd960133ed447cf2df25",
+    "reportBytes": 6368,
+    "published": {
+      "namespace": "analysis",
+      "name": "project",
+      "revision": "rev_5817ca59d1df5ff048f0b40a7ab630eb"
+    },
+    "runId": "run_8fd01fb6c521fd18c33b0f3a1beb26ce",
+    "taskCount": 1,
+    "submittedRuns": 1,
+    "traceStages": 1,
+    "builders": [
+      {
+        "runId": "run_8631d91ff654e6df55ef0c61d12ae950",
+        "workflow": "openapi-from-workspace@6",
+        "outcome": "succeeded",
+        "stages": [
+          "openapi_build",
+          "record_document",
+          "compare_document"
+        ],
+        "sameReport": true,
+        "traceStages": 1,
+        "digest": "sha256:aea50c9a223f910d28acd37ab588f98a047fbb48cd5adc46c9ebeb22b9a9bde9",
+        "cost": {
+          "basis": "estimated",
+          "currency": "USD",
+          "calls": "32",
+          "pricedCalls": "32",
+          "amount": "0.0572138",
+          "coverage": "complete",
+          "pending": false
+        },
+        "totalTokensFromStages": 540712,
+        "wallMs": 83186.245,
+        "modelIds": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+        ]
+      },
+      {
+        "runId": "run_1023900e8b2c4f603eead901074b37cf",
+        "workflow": "likec4-from-workspace@6",
+        "outcome": "succeeded",
+        "stages": [
+          "likec4_build",
+          "record_document",
+          "compare_document"
+        ],
+        "sameReport": true,
+        "traceStages": 1,
+        "digest": "sha256:812808bb203adf21cf47d3f45ae3e07a1e3e494c97ee407f2e68d4654a0d44e9",
+        "cost": {
+          "basis": "estimated",
+          "currency": "USD",
+          "calls": "24",
+          "pricedCalls": "24",
+          "amount": "0.0427719",
+          "coverage": "complete",
+          "pending": false
+        },
+        "totalTokensFromStages": 404283,
+        "wallMs": 64997.714,
+        "modelIds": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+        ]
+      }
+    ],
+    "cost": {
+      "basis": "estimated",
+      "currency": "USD",
+      "calls": "5",
+      "pricedCalls": "5",
+      "amount": "0.0024692",
+      "coverage": "complete",
+      "pending": false
+    },
+    "totalTokensFromStages": 19456,
+    "wallMs": 14444.411,
+    "modelIds": [
+      "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+    ]
+  },
+  "runtimeCodeCommit": "a8c42e0d3127c83ee9872eca0b452456f33f7bbc",
+  "managedWorkflowSourceCommit": "f8e28147653e186d283180c407eefd4bbe8fe893",
+  "managedWorkflows": {
+    "openapi-from-workspace@6": {
+      "manifestSHA256": "579b13bf9d40f16458d837a0ce1134976fb96798a1f7a949f8e610be91696a38",
+      "source": "configs/workflows/openapi_from_workspace_v6.yaml",
+      "catalog": "managed",
+      "checked": "2026-12-13T09:02:30.229137+00:00"
+    },
+    "likec4-from-workspace@6": {
+      "manifestSHA256": "c3eb5bcaeb5df01b8aa224a0ef3306da0db92f1e13838993ccf5c1d3df8c8942",
+      "source": "configs/workflows/likec4_from_workspace_v6.yaml",
+      "catalog": "managed",
+      "checked": "2026-12-13T09:02:30.882475+00:00"
+    },
+    "openapi-from-workspace@7": {
+      "manifestSHA256": "398b1829e9336d82c43623731b52cb1adc8c6ea531920e3aaad390af93f22b12",
+      "source": "configs/workflows/openapi_from_workspace_v7.yaml",
+      "catalog": "managed",
+      "checked": "2026-12-13T10:32:10.975260+00:00"
+    }
+  },
+  "source": {
+    "repository": "https://github.com/owncloud/ocis",
+    "revision": "a5f4a273180998648b794c5aa2fb7cfc79d2d1ba",
+    "archiveSHA256": "95e793aa8840c04a8fd49e66e35a061dbd617fcd4fbd4f387a456046f6364ca3",
+    "archiveBytes": 1445035,
+    "expandedBytes": 4144825,
+    "goFiles": 1177
+  },
+  "reference": {
+    "goServices": 43,
+    "distinctMethodsAndPaths": 131,
+    "templates": 93,
+    "registrationFiles": 15,
+    "fixed": 116,
+    "relative": 15,
+    "unresolvedConstructs": 45,
+    "heldOutSchemas": 14,
+    "heldOutOperations": 37,
+    "fixedOverlap": {
+      "exact": 0,
+      "parameterNamesIgnored": 0
+    }
+  },
+  "preflight": [
+    {
+      "runId": "run_ebeb24dec06956a5e919d630e24a8c22",
+      "workflow": "openapi-from-workspace@5",
+      "state": "succeeded",
+      "documentSha256": "sha256:31ed6d7f976280e2cb5451f450a71403f7e572dcdda9aadd6b3a83131b41371d",
+      "tracedStages": 3,
+      "uniqueSpans": 107,
+      "wallMs": 111814.927,
+      "workerTraces": {
+        "openapi_build": {
+          "modelCalls": 25,
+          "inputTokens": 422401,
+          "outputTokens": 9674,
+          "tools": {
+            "check_openapi_coverage": 3,
+            "glob": 1,
+            "initialize_openapi": 1,
+            "list_memories": 1,
+            "list_skills": 1,
+            "load_skill": 1,
+            "read_artifact": 1,
+            "read_file": 1,
+            "set_openapi_info": 1,
+            "set_openapi_servers": 2,
+            "set_openapi_tags": 2,
+            "upsert_openapi_component": 10,
+            "upsert_openapi_paths": 3,
+            "write_memory": 1,
+            "write_text_artifact": 1
+          }
+        },
+        "dependency_discovery": {
+          "modelCalls": 8,
+          "inputTokens": 81478,
+          "outputTokens": 3519,
+          "tools": {
+            "fact": 1,
+            "glob": 1,
+            "graph_summary": 1,
+            "ls": 1,
+            "read_artifact": 1,
+            "read_file": 3,
+            "write_text_artifact": 1
+          }
+        },
+        "project_discovery": {
+          "modelCalls": 7,
+          "inputTokens": 90576,
+          "outputTokens": 5299,
+          "tools": {
+            "attack_surface": 1,
+            "fact": 2,
+            "glob": 1,
+            "graph_summary": 1,
+            "ls": 1,
+            "read_artifact": 3,
+            "read_file": 3,
+            "write_text_artifact": 1
+          }
+        }
+      },
+      "quality": {
+        "paths": 2,
+        "operations": 2,
+        "specificSuccessSchemas": 2,
+        "warnings": 10,
+        "errors": 0,
+        "missingPathParameters": 0,
+        "runtimeGaps": 0
+      },
+      "cost": {
+        "basis": "estimated",
+        "currency": "USD",
+        "calls": "40",
+        "pricedCalls": "40",
+        "amount": "0.0649931",
+        "coverage": "complete",
+        "pending": false
+      },
+      "totalTokensFromStages": 612947,
+      "modelIds": [
+        "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+      ]
+    },
+    {
+      "runId": "run_6db2778441731d4e356cb019b0b37afe",
+      "workflow": "likec4-from-workspace@5",
+      "state": "succeeded",
+      "documentSha256": "sha256:3fd10f7864f4b82196798528c85aea8bf15ff74c2d65d203f2080aa9a497b897",
+      "tracedStages": 3,
+      "uniqueSpans": 91,
+      "wallMs": 92601.488,
+      "workerTraces": {
+        "project_discovery": {
+          "modelCalls": 8,
+          "inputTokens": 100894,
+          "outputTokens": 5481,
+          "tools": {
+            "attack_surface": 1,
+            "fact": 3,
+            "graph_summary": 1,
+            "ls": 1,
+            "read_artifact": 2,
+            "read_file": 3,
+            "write_text_artifact": 1
+          }
+        },
+        "dependency_discovery": {
+          "modelCalls": 7,
+          "inputTokens": 67967,
+          "outputTokens": 2502,
+          "tools": {
+            "fact": 1,
+            "graph_summary": 1,
+            "ls": 1,
+            "read_artifact": 1,
+            "read_file": 3,
+            "write_text_artifact": 1
+          }
+        },
+        "likec4_build": {
+          "modelCalls": 18,
+          "inputTokens": 269287,
+          "outputTokens": 8587,
+          "tools": {
+            "check_likec4_views": 4,
+            "list_skills": 1,
+            "load_likec4": 1,
+            "load_skill": 1,
+            "ls": 1,
+            "read_artifact": 4,
+            "read_file": 3,
+            "read_likec4": 1,
+            "replace_likec4": 4,
+            "write_likec4": 1,
+            "write_memory": 1,
+            "write_text_artifact": 1
+          }
+        }
+      },
+      "quality": {
+        "elements": 5,
+        "relationships": 3,
+        "views": 4,
+        "withEdges": 4,
+        "connected": 4,
+        "dynamic": 0,
+        "gapCount": 0,
+        "valid": true
+      },
+      "cost": {
+        "basis": "estimated",
+        "currency": "USD",
+        "calls": "33",
+        "pricedCalls": "33",
+        "amount": "0.0487858",
+        "coverage": "complete",
+        "pending": false
+      },
+      "totalTokensFromStages": 454718,
+      "modelIds": [
+        "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+      ]
+    }
+  ],
+  "widgetReplay": [
+    {
+      "source": "openapi",
+      "key": "WA1",
+      "runId": "run-eval-e2fdf012f881a27f9681abba81c56f2552fb15c3ade0bc85061de493df7d683f",
+      "digest": "sha256:c066acde2f4ef196327f84dc39088da750ebf404f048b83d01082f3063444fef",
+      "gaps": {}
+    },
+    {
+      "source": "openapi",
+      "key": "WB1",
+      "runId": "run-eval-e56810e9d38a645d401f353ccd6cbf2b86411a020a54867d09dc934df04df6e2",
+      "digest": "sha256:e056a3517389b99f68e166e033a6267e0811e2d9fedd5f955d5c6499f0e9e064",
+      "gaps": {}
+    },
+    {
+      "source": "openapi",
+      "key": "WA2",
+      "runId": "run-eval-5e6052b053f0e4a85bd3f13a85c425d7a3b29d3873bcc65d33b00381519b28ed",
+      "digest": "sha256:9105dc1405f69295fc8e2d0633a7ebec74a6b85f211085221abc3f3e56ab25ee",
+      "gaps": {}
+    },
+    {
+      "source": "openapi",
+      "key": "WB2",
+      "runId": "run-eval-e331bb625bea09e812150a8e37567a1ef812aef6de86c71808ac97d34c4efec6",
+      "digest": "sha256:e368017b7a2edf856a5deff986f97cda972fb5c414a4a9f3624d4c6614b2e6db",
+      "gaps": {
+        "missing_required_fields": 1
+      }
+    },
+    {
+      "source": "openapi",
+      "key": "RA1",
+      "runId": "run-eval-934878cea476d33b9fe392f3ff547ebe1fa7d714cd1e0406f2bf38b47dc1b91a",
+      "digest": "sha256:5051728efca82ad7f6e3502ee559b7d3e02af80f35f336101ba8a07defa999e6",
+      "gaps": {}
+    },
+    {
+      "source": "openapi",
+      "key": "RB1",
+      "runId": "run-eval-2ff57bbff0202396629cbae20f879456d66c7f9cb7c07075b2e24a84b976c81f",
+      "digest": "sha256:878cfdb08622b954ed699d4771d1e68a30e932c42b627bf56518be04e66a8ecd",
+      "gaps": {}
+    },
+    {
+      "source": "openapi",
+      "key": "RA2",
+      "runId": "run-eval-547c5755f9e01d1a753b29afd162d7de43640c3b7b5d0f8a9d177b365962a687",
+      "digest": "sha256:9c29c88bafcc7f6b3103072025db5d3ccfdb6b19aedf4638aaefeae4bcc82f84",
+      "gaps": {}
+    },
+    {
+      "source": "openapi",
+      "key": "RB2",
+      "runId": "run-eval-2ebcda5456a4807da9ead40580355ed426001ea1623aaead00da28f2e76d7b20",
+      "digest": "sha256:705af08bec8a6400c39ba14fda7c40c4acfe228c0b2e52e2cf49691dc2f08b01",
+      "gaps": {
+        "missing_required_fields": 2
+      }
+    },
+    {
+      "source": "likec4",
+      "key": "RA1",
+      "runId": "run-eval-5b29828fffbdc6431061f342387eff71e8c7269d14fedfc6c454b94f6366b752",
+      "digest": "sha256:7ab404eab789b9dcfe8e59112c23abeec3ecc73aeeac8d5d192e82aa1c6a1960",
+      "gaps": {
+        "reply_repeats_request_direction": 1
+      }
+    },
+    {
+      "source": "likec4",
+      "key": "RB1",
+      "runId": "run-eval-236603f9d70971903322ab79577a7f6871078125d99a544d37de1ee804c95b99",
+      "digest": "sha256:c6325fb0ebf90104b6818434e4a5b0ba247a1c0468e4ffd192a61358cb16c8d3",
+      "gaps": {
+        "reply_repeats_request_direction": 2
+      }
+    },
+    {
+      "source": "likec4",
+      "key": "RA2",
+      "runId": "run-eval-c9a71894732da91cb015dd2eef43c21732092e234d0145bde1ae02f92d6a7595",
+      "digest": "sha256:67deffef4dd462b21524de221027363ea95ef6b8bfc710f62a01c6259821918c",
+      "gaps": {}
+    },
+    {
+      "source": "likec4",
+      "key": "RB2",
+      "runId": "run-eval-c5445bff8f7a6b9e5aaac0a7837c36e7fab86b7f6e148c39975e698b74c28d7b",
+      "digest": "sha256:c93a5075792940774d6a5d1156918381fa91afa31bd6d212099796f06cb6159c",
+      "gaps": {
+        "no_visible_relationship": 1
+      }
+    },
+    {
+      "source": "likec4",
+      "key": "WA1",
+      "runId": "run-eval-f321500869b00dd29f5f5e81a2e7c5880a786e5e7aef43307ad99c5dee822161",
+      "digest": "sha256:fe353b9a59f73713c8c78c9efb573670245c5a09f5dae574398f9c359d562aa4",
+      "gaps": {}
+    },
+    {
+      "source": "likec4",
+      "key": "WB1",
+      "runId": "run-eval-dede62d1e123a595003e465946cc3d6407afa59c9bb5283f4d3c2b2c911daf76",
+      "digest": "sha256:2e2904f3391232e14d8a45887cb82263c75badf30216eab286af4b3b75802fce",
+      "gaps": {
+        "reply_repeats_request_direction": 1
+      }
+    },
+    {
+      "source": "likec4",
+      "key": "WA2",
+      "runId": "run-eval-159bcdb27d8c53c9888c376aa87623075ee3332dfcf39188cb6b241ba177ae0a",
+      "digest": "sha256:706f2dca59880b9394df5bf7f1483b244701a03a721510005a0a1cc3ab4c39fe",
+      "gaps": {}
+    },
+    {
+      "source": "likec4",
+      "key": "WB2",
+      "runId": "run-eval-942142d8d3faa64c179b68d4da2d4a83be38ab13164f330638b26d0f4274bd9d",
+      "digest": "sha256:f9ad18c6cc9bc0c8faee5b6a8cf44276ea635028a1f8c7eba4bc376925d6eac1",
+      "gaps": {
+        "no_visible_relationship": 1
+      }
+    }
+  ],
+  "experiments": {
+    "openapi": {
+      "id": "openapi",
+      "experimentId": "experiment-fe5a5efe34871972858d1a50e6e9e1b4",
+      "state": "finished",
+      "planSha256": "sha256:724043027c4d7c7081f7bc7aa9e6da5e1dca1ca2b4b661694f6bbcefff77ae39",
+      "diagnostics": [],
+      "task": {
+        "kind": "documentation",
+        "objective": "Document the supplied Go implementation of ownCloud Infinite Scale from code. Work offline. Cover all implemented inbound HTTP methods and paths that can be evidenced, including nested groups, version prefixes and all verbs sharing a path. Include request and response schemas, mandatory fields and source citations. Describe uncertain mounts and any omissions.",
+        "parameters": {}
+      },
+      "observedTokens": 40869379,
+      "setup": {
+        "dataset": {
+          "id": "v563-ocis-openapi",
+          "revision": "revision-490f1c632aa6d8d7e2a681bd82db6a55"
+        },
+        "caseIds": [
+          "ocis"
+        ],
+        "variants": [
+          {
+            "id": "control",
+            "kind": "workflow",
+            "selector": "openapi-from-workspace@4",
+            "runtimeLabels": [
+              "facts-ab-debug"
+            ],
+            "parameters": {
+              "objective": "$task.objective"
+            }
+          },
+          {
+            "id": "candidate",
+            "kind": "workflow",
+            "selector": "openapi-from-workspace@5",
+            "runtimeLabels": [
+              "facts-ab-debug"
+            ],
+            "parameters": {
+              "objective": "$task.objective"
+            }
+          }
+        ],
+        "repetitions": 2,
+        "order": {
+          "kind": "alternating"
+        },
+        "checks": [
+          {
+            "id": "media-openapi",
+            "evaluator": "media-type@1",
+            "required": true,
+            "parameters": {
+              "output": "openapi",
+              "mediaType": "application/yaml"
+            }
+          },
+          {
+            "id": "media-openapi-validation-report",
+            "evaluator": "media-type@1",
+            "required": true,
+            "parameters": {
+              "output": "openapi_validation_report",
+              "mediaType": "text/markdown"
+            }
+          }
+        ],
+        "comparison": {
+          "baseline": "control",
+          "candidate": "candidate",
+          "gates": {
+            "minCandidateEndToEndPass": 1,
+            "maxQualityDrop": 0
+          },
+          "requiredEqual": [
+            "source",
+            "tasks",
+            "scorers"
+          ],
+          "allowedDifferences": [
+            "workflow"
+          ]
+        },
+        "budgets": {
+          "maxMembers": 4,
+          "maxInFlight": 1,
+          "wallMs": 43200000,
+          "maxObservedTotalTokens": 100000000
+        }
+      },
+      "pins": {
+        "execution": "different",
+        "expected": "equal",
+        "instructions": "different",
+        "model-revision": "unavailable",
+        "models": "different",
+        "runtime-build": "unavailable",
+        "runtime-config": "equal",
+        "sampling": "different",
+        "scorers": "equal",
+        "skills": "different",
+        "source": "equal",
+        "standards": "equal",
+        "tasks": "equal",
+        "tool-docstrings": "unavailable",
+        "tools": "different",
+        "workflow": "unavailable"
+      },
+      "sourceDigests": {
+        "source": "sha256:95e793aa8840c04a8fd49e66e35a061dbd617fcd4fbd4f387a456046f6364ca3"
+      },
+      "native": {
+        "counts": {
+          "candidate": {
+            "expected": 2,
+            "eligible": 2,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 2,
+            "terminal": 2,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 0,
+            "scored": 0,
+            "qualityPassed": 0,
+            "executionSucceeded": 0,
+            "endToEndPassed": 0
+          },
+          "control": {
+            "expected": 2,
+            "eligible": 2,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 2,
+            "terminal": 2,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 0,
+            "scored": 0,
+            "qualityPassed": 0,
+            "executionSucceeded": 0,
+            "endToEndPassed": 0
+          }
+        },
+        "quality": {
+          "candidate": {
+            "executionSuccess": {
+              "numerator": 0,
+              "denominator": 2,
+              "value": 0
+            },
+            "endToEndPass": {
+              "numerator": 0,
+              "denominator": 2,
+              "value": 0
+            },
+            "conditionalQuality": {
+              "numerator": 0,
+              "denominator": 0,
+              "value": null
+            }
+          },
+          "control": {
+            "executionSuccess": {
+              "numerator": 0,
+              "denominator": 2,
+              "value": 0
+            },
+            "endToEndPass": {
+              "numerator": 0,
+              "denominator": 2,
+              "value": 0
+            },
+            "conditionalQuality": {
+              "numerator": 0,
+              "denominator": 0,
+              "value": null
+            }
+          }
+        },
+        "terminalPairs": 2,
+        "completeQualityPairs": 0,
+        "completeTokenPairs": 1,
+        "conclusion": "inconclusive"
+      },
+      "cost": {
+        "total": {
+          "amount": "4.175402499999999852",
+          "coverage": "complete",
+          "basis": "estimated",
+          "executions": 4,
+          "priced": 4,
+          "pending": false
+        },
+        "variants": {
+          "candidate": {
+            "amount": "2.872362899999999899",
+            "coverage": "complete",
+            "basis": "estimated",
+            "executions": 2,
+            "priced": 2,
+            "pending": false
+          },
+          "control": {
+            "amount": "1.303039599999999953",
+            "coverage": "complete",
+            "basis": "estimated",
+            "executions": 2,
+            "priced": 2,
+            "pending": false
+          }
+        }
+      },
+      "members": [
+        {
+          "memberId": "6156e0b34e12d05fd1f918147a74f367087041bdce1c29d9f6e8355ef2aacbbd",
+          "sample": 1,
+          "arm": "control",
+          "assessment": "incomplete",
+          "state": "failed",
+          "executionStart": "2026-12-13T08:48:56.371123Z",
+          "executionEnd": "2026-12-13T08:53:05.250377Z",
+          "runId": "run-eval-6ecbc3fba5532240e084f710b9c4017ab9a2b5aabcecb8319bb41720da275464",
+          "workflow": "openapi-from-workspace@4",
+          "outcome": "failed",
+          "modelIds": [
+            "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+          ],
+          "cost": {
+            "basis": "estimated",
+            "currency": "USD",
+            "calls": "64",
+            "pricedCalls": "64",
+            "amount": "0.690702499999999971",
+            "coverage": "complete",
+            "pending": false
+          },
+          "debug": {
+            "modelStages": 2,
+            "tracedStages": 2,
+            "uniqueSpans": 207
+          },
+          "stages": [
+            {
+              "name": "dependency_discovery",
+              "state": "succeeded",
+              "ms": 96728.717,
+              "code": null,
+              "modelCalls": 16,
+              "totalTokens": 634716
+            },
+            {
+              "name": "project_discovery",
+              "state": "failed",
+              "ms": 152103.41,
+              "code": "worker_summarization_failed",
+              "modelCalls": 48,
+              "totalTokens": 6203705
+            }
+          ],
+          "workerTraces": {
+            "project_discovery": {
+              "modelCalls": 48,
+              "inputTokens": 6187445,
+              "outputTokens": 16260,
+              "tools": {
+                "attack_surface": 1,
+                "fact": 3,
+                "glob": 13,
+                "graph_summary": 1,
+                "grep": 17,
+                "list_memories": 1,
+                "ls": 15,
+                "read_artifact": 2,
+                "read_file": 47
+              }
+            },
+            "dependency_discovery": {
+              "modelCalls": 16,
+              "inputTokens": 616674,
+              "outputTokens": 18042,
+              "tools": {
+                "fact": 4,
+                "glob": 3,
+                "graph_summary": 1,
+                "grep": 12,
+                "ls": 3,
+                "read_artifact": 1,
+                "read_file": 7,
+                "write_text_artifact": 1
+              }
+            }
+          },
+          "costActivities": [
+            {
+              "key": "finalization",
+              "label": "Finalization",
+              "calls": "1",
+              "amount": "0.0002196",
+              "basis": "estimated"
+            },
+            {
+              "key": "worker",
+              "label": "Worker analysis",
+              "calls": "63",
+              "amount": "0.690482899999999971",
+              "basis": "estimated"
+            }
+          ],
+          "serverStageMs": 0,
+          "wallMeasuredMs": 248834.565,
+          "outputDigests": {
+            "dependency_report": "sha256:0a9a4338abffc68dc9cc4b7d5f4775758c3ecb7f058a9d15676e899d42359193"
+          },
+          "failures": [
+            {
+              "stage": "project_discovery",
+              "code": "worker_summarization_failed",
+              "retryable": false,
+              "reason": "input_capacity"
+            }
+          ],
+          "usage": {
+            "inputTokens": 6804119,
+            "outputTokens": 34302,
+            "totalTokens": 6838421,
+            "cachedInputTokens": null,
+            "modelCalls": 64,
+            "toolCalls": 136,
+            "toolFailures": 12,
+            "wallMs": 248879
+          },
+          "incompleteUsage": [
+            "cachedInputTokens"
+          ],
+          "usageCompleteness": {
+            "inputTokens": "complete",
+            "outputTokens": "complete",
+            "totalTokens": "complete",
+            "cachedInputTokens": "unavailable",
+            "modelCalls": "complete",
+            "toolCalls": "complete",
+            "toolFailures": "complete",
+            "wallMs": "complete"
+          },
+          "tokenCoverageNotes": [],
+          "traceMatchesObserved": {
+            "modelCalls": true,
+            "inputTokens": true,
+            "outputTokens": true,
+            "totalTokens": true
+          },
+          "modelStagesWithoutTrace": [],
+          "serverStagesWithoutMetrics": []
+        },
+        {
+          "memberId": "8442a86750e4931d99c56d162fda3ef3d72227d0fe39d37530d6885b3991e52c",
+          "sample": 1,
+          "arm": "candidate",
+          "assessment": "incomplete",
+          "state": "failed",
+          "executionStart": "2026-12-13T08:53:06.486854Z",
+          "executionEnd": "2026-12-13T09:04:10.380142Z",
+          "runId": "run-eval-3cf8e4c4cefec741d872299d186deea8f272d573e52608c24b9623bee613e5d3",
+          "workflow": "openapi-from-workspace@5",
+          "outcome": "failed",
+          "modelIds": [
+            "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+          ],
+          "cost": {
+            "basis": "estimated",
+            "currency": "USD",
+            "calls": "79",
+            "pricedCalls": "79",
+            "amount": "0.69971179999999998",
+            "coverage": "complete",
+            "pending": false
+          },
+          "debug": {
+            "modelStages": 2,
+            "tracedStages": 2,
+            "uniqueSpans": 253
+          },
+          "stages": [
+            {
+              "name": "dependency_discovery",
+              "state": "succeeded",
+              "ms": 502198.322,
+              "code": null,
+              "modelCalls": 34,
+              "totalTokens": 1262057
+            },
+            {
+              "name": "project_discovery",
+              "state": "failed",
+              "ms": 161643.238,
+              "code": "worker_summarization_failed",
+              "modelCalls": 44,
+              "totalTokens": 5653707
+            }
+          ],
+          "workerTraces": {
+            "project_discovery": {
+              "modelCalls": 44,
+              "inputTokens": 5635524,
+              "outputTokens": 18183,
+              "tools": {
+                "attack_surface": 1,
+                "glob": 8,
+                "graph_summary": 1,
+                "grep": 34,
+                "list_memories": 1,
+                "ls": 9,
+                "read_artifact": 2,
+                "read_file": 45,
+                "write_memory": 1
+              }
+            },
+            "dependency_discovery": {
+              "modelCalls": 34,
+              "inputTokens": 1239563,
+              "outputTokens": 22494,
+              "tools": {
+                "fact": 2,
+                "glob": 3,
+                "graph_summary": 1,
+                "grep": 46,
+                "ls": 3,
+                "read_artifact": 1,
+                "read_file": 5,
+                "write_text_artifact": 1
+              }
+            }
+          },
+          "costActivities": [
+            {
+              "key": "finalization",
+              "label": "Finalization",
+              "calls": "1",
+              "amount": "0.0002839",
+              "basis": "estimated"
+            },
+            {
+              "key": "worker",
+              "label": "Worker analysis",
+              "calls": "78",
+              "amount": "0.69942789999999998",
+              "basis": "estimated"
+            }
+          ],
+          "serverStageMs": 0,
+          "wallMeasuredMs": 663840.635,
+          "outputDigests": {
+            "dependency_report": "sha256:cf63e501af40f280ca8453969e8e74710bff3fead10105806e9c6522d081894f"
+          },
+          "failures": [
+            {
+              "stage": "project_discovery",
+              "code": "worker_summarization_failed",
+              "retryable": false,
+              "reason": "input_capacity"
+            }
+          ],
+          "usage": {
+            "inputTokens": 6875087,
+            "outputTokens": 40677,
+            "totalTokens": 6915764,
+            "cachedInputTokens": null,
+            "modelCalls": 78,
+            "toolCalls": 168,
+            "toolFailures": 5,
+            "wallMs": 663893
+          },
+          "incompleteUsage": [
+            "cachedInputTokens"
+          ],
+          "usageCompleteness": {
+            "inputTokens": "complete",
+            "outputTokens": "complete",
+            "totalTokens": "complete",
+            "cachedInputTokens": "unavailable",
+            "modelCalls": "complete",
+            "toolCalls": "complete",
+            "toolFailures": "complete",
+            "wallMs": "complete"
+          },
+          "tokenCoverageNotes": [],
+          "traceMatchesObserved": {
+            "modelCalls": true,
+            "inputTokens": true,
+            "outputTokens": true,
+            "totalTokens": true
+          },
+          "modelStagesWithoutTrace": [],
+          "serverStagesWithoutMetrics": []
+        },
+        {
+          "memberId": "5892b48444a7789d4ad010bbf7681ec1fc56c71aa2f7a49848e283f2bcb7bdbe",
+          "sample": 2,
+          "arm": "control",
+          "assessment": "incomplete",
+          "state": "failed",
+          "executionStart": "2026-12-13T09:04:11.458626Z",
+          "executionEnd": "2026-12-13T09:08:32.047457Z",
+          "runId": "run-eval-8d327ac1963ded3aa68278796724f5f26ef60cec0d6edae6643566e40a00488b",
+          "workflow": "openapi-from-workspace@4",
+          "outcome": "failed",
+          "modelIds": [
+            "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+          ],
+          "cost": {
+            "basis": "estimated",
+            "currency": "USD",
+            "calls": "68",
+            "pricedCalls": "68",
+            "amount": "0.612337099999999982",
+            "coverage": "complete",
+            "pending": false
+          },
+          "debug": {
+            "modelStages": 2,
+            "tracedStages": 2,
+            "uniqueSpans": 254
+          },
+          "stages": [
+            {
+              "name": "dependency_discovery",
+              "state": "succeeded",
+              "ms": 109051.688,
+              "code": null,
+              "modelCalls": 23,
+              "totalTokens": 707921
+            },
+            {
+              "name": "project_discovery",
+              "state": "failed",
+              "ms": 151495.794,
+              "code": "worker_summarization_failed",
+              "modelCalls": 45,
+              "totalTokens": 5341056
+            }
+          ],
+          "workerTraces": {
+            "project_discovery": {
+              "modelCalls": 45,
+              "inputTokens": 5323798,
+              "outputTokens": 17258,
+              "tools": {
+                "attack_surface": 1,
+                "glob": 11,
+                "graph_summary": 1,
+                "grep": 37,
+                "list_memories": 1,
+                "ls": 9,
+                "read_artifact": 2,
+                "read_file": 49
+              }
+            },
+            "dependency_discovery": {
+              "modelCalls": 23,
+              "inputTokens": 687982,
+              "outputTokens": 19939,
+              "tools": {
+                "fact": 3,
+                "glob": 3,
+                "graph_summary": 1,
+                "grep": 49,
+                "ls": 2,
+                "read_artifact": 1,
+                "read_file": 4,
+                "write_text_artifact": 1
+              }
+            }
+          },
+          "costActivities": [
+            {
+              "key": "finalization",
+              "label": "Finalization",
+              "calls": "1",
+              "amount": "0.0001828",
+              "basis": "estimated"
+            },
+            {
+              "key": "worker",
+              "label": "Worker analysis",
+              "calls": "67",
+              "amount": "0.612154299999999982",
+              "basis": "estimated"
+            }
+          ],
+          "serverStageMs": 0,
+          "wallMeasuredMs": 260550.598,
+          "outputDigests": {
+            "dependency_report": "sha256:b0e4447c992688b901de1a544abb90064ce65a7d8337bd92f5807e39a1f1e6bf"
+          },
+          "failures": [
+            {
+              "stage": "project_discovery",
+              "code": "worker_summarization_failed",
+              "retryable": false,
+              "reason": "input_capacity"
+            }
+          ],
+          "usage": {
+            "inputTokens": 6011780,
+            "outputTokens": 37197,
+            "totalTokens": 6048977,
+            "cachedInputTokens": null,
+            "modelCalls": 68,
+            "toolCalls": 179,
+            "toolFailures": 9,
+            "wallMs": 260588
+          },
+          "incompleteUsage": [
+            "cachedInputTokens"
+          ],
+          "usageCompleteness": {
+            "inputTokens": "complete",
+            "outputTokens": "complete",
+            "totalTokens": "complete",
+            "cachedInputTokens": "unavailable",
+            "modelCalls": "complete",
+            "toolCalls": "complete",
+            "toolFailures": "complete",
+            "wallMs": "complete"
+          },
+          "tokenCoverageNotes": [],
+          "traceMatchesObserved": {
+            "modelCalls": true,
+            "inputTokens": true,
+            "outputTokens": true,
+            "totalTokens": true
+          },
+          "modelStagesWithoutTrace": [],
+          "serverStagesWithoutMetrics": []
+        },
+        {
+          "memberId": "a2c1d4890e4952a74f7c7f242e6821c454e5961d0b4fed92a8ba687c9e36c284",
+          "sample": 2,
+          "arm": "candidate",
+          "assessment": "incomplete",
+          "state": "failed",
+          "executionStart": "2026-12-13T09:08:33.539966Z",
+          "executionEnd": "2026-12-13T09:40:21.452922Z",
+          "runId": "run-eval-d54fc98b099417dc6753cfb0cbc1d5c3680fa034d3ca406e555c7169e3a9bf76",
+          "workflow": "openapi-from-workspace@5",
+          "outcome": "failed",
+          "modelIds": [
+            "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+          ],
+          "cost": {
+            "basis": "estimated",
+            "currency": "USD",
+            "calls": "209",
+            "pricedCalls": "209",
+            "amount": "2.172651099999999919",
+            "coverage": "complete",
+            "pending": false
+          },
+          "debug": {
+            "modelStages": 3,
+            "tracedStages": 3,
+            "uniqueSpans": 546
+          },
+          "stages": [
+            {
+              "name": "dependency_discovery",
+              "state": "succeeded",
+              "ms": 113453.677,
+              "code": null,
+              "modelCalls": 25,
+              "totalTokens": 949573
+            },
+            {
+              "name": "project_discovery",
+              "state": "succeeded",
+              "ms": 165184.754,
+              "code": null,
+              "modelCalls": 44,
+              "totalTokens": 3925467
+            },
+            {
+              "name": "record_analysis",
+              "state": "succeeded",
+              "ms": 680.847,
+              "code": null,
+              "modelCalls": null,
+              "totalTokens": null
+            },
+            {
+              "name": "openapi_build",
+              "state": "failed",
+              "ms": 1628535.292,
+              "code": "worker_summarization_failed",
+              "modelCalls": 140,
+              "totalTokens": 16191177
+            }
+          ],
+          "workerTraces": {
+            "openapi_build": {
+              "modelCalls": 140,
+              "inputTokens": 15904781,
+              "outputTokens": 286396,
+              "tools": {
+                "append_memory": 1,
+                "check_openapi_coverage": 8,
+                "get_openapi_path": 3,
+                "grep": 7,
+                "initialize_openapi": 2,
+                "list_memories": 1,
+                "list_skills": 1,
+                "load_openapi": 1,
+                "load_skill": 1,
+                "ls": 1,
+                "read_artifact": 7,
+                "read_file": 22,
+                "set_openapi_servers": 1,
+                "set_openapi_tags": 2,
+                "upsert_openapi_component": 22,
+                "upsert_openapi_path": 34,
+                "upsert_openapi_paths": 49,
+                "write_memory": 1
+              }
+            },
+            "project_discovery": {
+              "modelCalls": 44,
+              "inputTokens": 3901502,
+              "outputTokens": 23965,
+              "tools": {
+                "attack_surface": 1,
+                "fact": 2,
+                "glob": 4,
+                "graph_summary": 1,
+                "grep": 40,
+                "ls": 5,
+                "read_artifact": 3,
+                "read_file": 32,
+                "write_text_artifact": 1
+              }
+            },
+            "dependency_discovery": {
+              "modelCalls": 25,
+              "inputTokens": 929787,
+              "outputTokens": 19786,
+              "tools": {
+                "fact": 2,
+                "glob": 3,
+                "graph_summary": 1,
+                "grep": 46,
+                "ls": 5,
+                "read_file": 10,
+                "write_text_artifact": 1
+              }
+            }
+          },
+          "costActivities": [
+            {
+              "key": "finalization",
+              "label": "Finalization",
+              "calls": "2",
+              "amount": "0.0004529",
+              "basis": "estimated"
+            },
+            {
+              "key": "worker",
+              "label": "Worker analysis",
+              "calls": "207",
+              "amount": "2.172198199999999919",
+              "basis": "estimated"
+            }
+          ],
+          "serverStageMs": 680.847,
+          "wallMeasuredMs": 1907867.869,
+          "outputDigests": {
+            "analysis_manifest": "sha256:82df704e6e7a541f330b768bc4da540658214d8e654577653aa8f6fa582b0b0a",
+            "dependency_report": "sha256:6e332a850cad2863e4b58859e86833ee203567eacd05924e52d89cfd84b13bdd",
+            "project_report": "sha256:2945b3d834821a5bc8fcc9412dfcd3e443db6c2d45698237e865128f97ed84be"
+          },
+          "lastDraft": {
+            "published": false,
+            "sha256": "sha256:40ec9ebd09b8b7987fcb69b934e80e91501730732cb8d015604f63b140d59882",
+            "revision": "rev_2d52bf92e682cc27cc7d3f1d35d15be9",
+            "size": 1886,
+            "quality": {
+              "evidence": {
+                "cited": 4,
+                "existing": 4,
+                "lineRefs": 4,
+                "inRange": 4,
+                "serviceDirsCited": 2
+              },
+              "reportEvidence": {
+                "cited": 0,
+                "existing": 0,
+                "lineRefs": 0,
+                "inRange": 0,
+                "serviceDirsCited": 0
+              },
+              "errors": 0,
+              "warnings": 4,
+              "warningsExceptMissingExample": 4,
+              "heldOutOverlap": {
+                "exact": 0,
+                "parameterNamesIgnored": 0
+              },
+              "specificSuccessSchemas": 0,
+              "templatedOperations": 0,
+              "missingPathParameters": 0,
+              "withDescription": 0,
+              "withSourceAtRegistration": 0,
+              "paths": 0,
+              "operations": 0,
+              "fixed": 0,
+              "relative": 0,
+              "matches": 0,
+              "otherOperations": 0,
+              "completeRegistrationFiles": 0,
+              "schemaComponents": 0,
+              "withSuccessSchema": 0,
+              "withErrorResponse": 0,
+              "withRequestSchema": 0,
+              "pathsWithEvidence": 0,
+              "runtimeGaps": 131,
+              "nonObjectOperationValues": 0,
+              "withOperationId": 0,
+              "uniqueOperationIds": 0,
+              "repeatedOperationIds": 0
+            }
+          },
+          "failures": [
+            {
+              "stage": "openapi_build",
+              "code": "worker_summarization_failed",
+              "retryable": false,
+              "reason": "input_capacity"
+            }
+          ],
+          "usage": {
+            "inputTokens": 20736070,
+            "outputTokens": 330147,
+            "totalTokens": 21066217,
+            "cachedInputTokens": null,
+            "modelCalls": 209,
+            "toolCalls": 327,
+            "toolFailures": 44,
+            "wallMs": 1907912
+          },
+          "incompleteUsage": [
+            "inputTokens",
+            "outputTokens",
+            "totalTokens",
+            "cachedInputTokens",
+            "modelCalls",
+            "toolCalls",
+            "toolFailures"
+          ],
+          "usageCompleteness": {
+            "inputTokens": "partial",
+            "outputTokens": "partial",
+            "totalTokens": "partial",
+            "cachedInputTokens": "unavailable",
+            "modelCalls": "partial",
+            "toolCalls": "partial",
+            "toolFailures": "partial",
+            "wallMs": "complete"
+          },
+          "tokenCoverageNotes": [
+            "Stage metrics are unavailable or exceed the payload bound."
+          ],
+          "traceMatchesObserved": {
+            "modelCalls": true,
+            "inputTokens": true,
+            "outputTokens": true,
+            "totalTokens": true
+          },
+          "modelStagesWithoutTrace": [],
+          "serverStagesWithoutMetrics": [
+            "record_analysis"
+          ],
+          "draftHistory": {
+            "versions": 74,
+            "last": {
+              "revision": "rev_2d52bf92e682cc27cc7d3f1d35d15be9",
+              "bytes": 1886,
+              "ops": 0,
+              "matched": 0,
+              "digest": "sha256:40ec9ebd09b8b7987fcb69b934e80e91501730732cb8d015604f63b140d59882"
+            },
+            "best": {
+              "revision": "rev_382d69c0daae764ac941c5a8ed964c4c",
+              "bytes": 183332,
+              "ops": 214,
+              "matched": 131,
+              "digest": "sha256:f97985b425ece91a28f49e0a9820b5db349874b4baab83fd6235019d0cee7701"
+            },
+            "lastAtBestCoverage": {
+              "evidence": {
+                "cited": 29,
+                "existing": 29,
+                "lineRefs": 168,
+                "inRange": 168,
+                "serviceDirsCited": 15
+              },
+              "reportEvidence": {
+                "cited": 0,
+                "existing": 0,
+                "lineRefs": 0,
+                "inRange": 0,
+                "serviceDirsCited": 0
+              },
+              "errors": 70,
+              "warnings": 479,
+              "warningsExceptMissingExample": 234,
+              "heldOutOverlap": {
+                "exact": 0,
+                "parameterNamesIgnored": 1
+              },
+              "specificSuccessSchemas": 29,
+              "templatedOperations": 137,
+              "missingPathParameters": 0,
+              "withDescription": 213,
+              "withSourceAtRegistration": 131,
+              "paths": 133,
+              "operations": 214,
+              "fixed": 116,
+              "relative": 15,
+              "matches": 131,
+              "otherOperations": 83,
+              "completeRegistrationFiles": 15,
+              "schemaComponents": 8,
+              "withSuccessSchema": 182,
+              "withErrorResponse": 12,
+              "withRequestSchema": 68,
+              "pathsWithEvidence": 133,
+              "runtimeGaps": 0,
+              "nonObjectOperationValues": 1,
+              "withOperationId": 213,
+              "uniqueOperationIds": 213,
+              "repeatedOperationIds": 0
+            },
+            "drops": [
+              [
+                131,
+                0
+              ]
+            ],
+            "firstAtPeak": 44,
+            "coverageByRevision": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              6,
+              9,
+              11,
+              18,
+              21,
+              24,
+              26,
+              28,
+              29,
+              38,
+              46,
+              48,
+              48,
+              58,
+              59,
+              59,
+              59,
+              59,
+              59,
+              59,
+              60,
+              64,
+              81,
+              97,
+              110,
+              123,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              131,
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    "likec4": {
+      "id": "likec4",
+      "experimentId": "experiment-a1ae512e19a56acc91e4c257c2f6169c",
+      "state": "finished",
+      "planSha256": "sha256:b8a76a972a5570ff1ca0f2d7e237397b88bc144699f025b999ec39d5aff473e8",
+      "diagnostics": [],
+      "task": {
+        "kind": "documentation",
+        "objective": "Document the supplied Go implementation of ownCloud Infinite Scale from code. Work offline. Model the major systems and services, their ownership, storage and integrations with source citations. Provide connected overview and detail views with correct request and response directions. State uncertainties.",
+        "parameters": {}
+      },
+      "observedTokens": 24559612,
+      "setup": {
+        "dataset": {
+          "id": "v563-ocis-likec4",
+          "revision": "revision-2443cd45dab624ffa53ca6313f4a5357"
+        },
+        "caseIds": [
+          "ocis"
+        ],
+        "variants": [
+          {
+            "id": "control",
+            "kind": "workflow",
+            "selector": "likec4-from-workspace@4",
+            "runtimeLabels": [
+              "facts-ab-debug"
+            ],
+            "parameters": {
+              "objective": "$task.objective"
+            }
+          },
+          {
+            "id": "candidate",
+            "kind": "workflow",
+            "selector": "likec4-from-workspace@5",
+            "runtimeLabels": [
+              "facts-ab-debug"
+            ],
+            "parameters": {
+              "objective": "$task.objective"
+            }
+          }
+        ],
+        "repetitions": 2,
+        "order": {
+          "kind": "alternating"
+        },
+        "checks": [
+          {
+            "id": "media-likec4",
+            "evaluator": "media-type@1",
+            "required": true,
+            "parameters": {
+              "output": "likec4",
+              "mediaType": "text/vnd.likec4"
+            }
+          },
+          {
+            "id": "media-likec4-validation-report",
+            "evaluator": "media-type@1",
+            "required": true,
+            "parameters": {
+              "output": "likec4_validation_report",
+              "mediaType": "text/markdown"
+            }
+          }
+        ],
+        "comparison": {
+          "baseline": "control",
+          "candidate": "candidate",
+          "gates": {
+            "minCandidateEndToEndPass": 1,
+            "maxQualityDrop": 0
+          },
+          "requiredEqual": [
+            "source",
+            "tasks",
+            "scorers"
+          ],
+          "allowedDifferences": [
+            "workflow"
+          ]
+        },
+        "budgets": {
+          "maxMembers": 4,
+          "maxInFlight": 1,
+          "wallMs": 43200000,
+          "maxObservedTotalTokens": 100000000
+        }
+      },
+      "pins": {
+        "execution": "different",
+        "expected": "equal",
+        "instructions": "different",
+        "model-revision": "unavailable",
+        "models": "different",
+        "runtime-build": "unavailable",
+        "runtime-config": "equal",
+        "sampling": "different",
+        "scorers": "equal",
+        "skills": "different",
+        "source": "equal",
+        "standards": "equal",
+        "tasks": "equal",
+        "tool-docstrings": "unavailable",
+        "tools": "different",
+        "workflow": "unavailable"
+      },
+      "sourceDigests": {
+        "source": "sha256:95e793aa8840c04a8fd49e66e35a061dbd617fcd4fbd4f387a456046f6364ca3"
+      },
+      "native": {
+        "counts": {
+          "candidate": {
+            "expected": 2,
+            "eligible": 2,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 2,
+            "terminal": 2,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 2,
+            "scored": 2,
+            "qualityPassed": 2,
+            "executionSucceeded": 2,
+            "endToEndPassed": 2
+          },
+          "control": {
+            "expected": 2,
+            "eligible": 2,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 2,
+            "terminal": 2,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 1,
+            "scored": 1,
+            "qualityPassed": 1,
+            "executionSucceeded": 1,
+            "endToEndPassed": 1
+          }
+        },
+        "quality": {
+          "candidate": {
+            "executionSuccess": {
+              "numerator": 2,
+              "denominator": 2,
+              "value": 1
+            },
+            "endToEndPass": {
+              "numerator": 2,
+              "denominator": 2,
+              "value": 1
+            },
+            "conditionalQuality": {
+              "numerator": 2,
+              "denominator": 2,
+              "value": 1
+            }
+          },
+          "control": {
+            "executionSuccess": {
+              "numerator": 1,
+              "denominator": 2,
+              "value": 0.5
+            },
+            "endToEndPass": {
+              "numerator": 1,
+              "denominator": 2,
+              "value": 0.5
+            },
+            "conditionalQuality": {
+              "numerator": 1,
+              "denominator": 1,
+              "value": 1
+            }
+          }
+        },
+        "terminalPairs": 2,
+        "completeQualityPairs": 1,
+        "completeTokenPairs": 0,
+        "conclusion": "inconclusive"
+      },
+      "cost": {
+        "total": {
+          "amount": "2.50050239999999994",
+          "coverage": "complete",
+          "basis": "estimated",
+          "executions": 4,
+          "priced": 4,
+          "pending": false
+        },
+        "variants": {
+          "candidate": {
+            "amount": "1.090805899999999984",
+            "coverage": "complete",
+            "basis": "estimated",
+            "executions": 2,
+            "priced": 2,
+            "pending": false
+          },
+          "control": {
+            "amount": "1.409696499999999956",
+            "coverage": "complete",
+            "basis": "estimated",
+            "executions": 2,
+            "priced": 2,
+            "pending": false
+          }
+        }
+      },
+      "members": [
+        {
+          "memberId": "fc79d6b9eb5386438046dbdc80496fa159e71847121674713443a004784a3f62",
+          "sample": 1,
+          "arm": "control",
+          "assessment": "incomplete",
+          "state": "failed",
+          "executionStart": "2026-12-13T09:40:34.530863Z",
+          "executionEnd": "2026-12-13T09:44:15.480723Z",
+          "runId": "run-eval-9788ed1db51fd41f6f1ebcacbc7f4c00e878e2bb2d9003b3e5a4465b110745c1",
+          "workflow": "likec4-from-workspace@4",
+          "outcome": "failed",
+          "modelIds": [
+            "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+          ],
+          "cost": {
+            "basis": "estimated",
+            "currency": "USD",
+            "calls": "62",
+            "pricedCalls": "62",
+            "amount": "0.481237599999999988",
+            "coverage": "complete",
+            "pending": false
+          },
+          "debug": {
+            "modelStages": 2,
+            "tracedStages": 2,
+            "uniqueSpans": 235
+          },
+          "stages": [
+            {
+              "name": "dependency_discovery",
+              "state": "succeeded",
+              "ms": 116093.62,
+              "code": null,
+              "modelCalls": 26,
+              "totalTokens": 1029906
+            },
+            {
+              "name": "project_discovery",
+              "state": "failed",
+              "ms": 104776.291,
+              "code": "worker_summarization_failed",
+              "modelCalls": 36,
+              "totalTokens": 3722508
+            }
+          ],
+          "workerTraces": {
+            "project_discovery": {
+              "modelCalls": 36,
+              "inputTokens": 3712775,
+              "outputTokens": 9733,
+              "tools": {
+                "attack_surface": 1,
+                "glob": 23,
+                "graph_summary": 1,
+                "grep": 3,
+                "ls": 8,
+                "read_artifact": 3,
+                "read_file": 56
+              }
+            },
+            "dependency_discovery": {
+              "modelCalls": 26,
+              "inputTokens": 1009658,
+              "outputTokens": 20248,
+              "tools": {
+                "fact": 3,
+                "glob": 3,
+                "graph_summary": 1,
+                "grep": 47,
+                "ls": 4,
+                "read_artifact": 1,
+                "read_file": 7,
+                "write_text_artifact": 1
+              }
+            }
+          },
+          "costActivities": [
+            {
+              "key": "finalization",
+              "label": "Finalization",
+              "calls": "1",
+              "amount": "0.0002108",
+              "basis": "estimated"
+            },
+            {
+              "key": "worker",
+              "label": "Worker analysis",
+              "calls": "61",
+              "amount": "0.481026799999999988",
+              "basis": "estimated"
+            }
+          ],
+          "serverStageMs": 0,
+          "wallMeasuredMs": 220867.109,
+          "outputDigests": {
+            "dependency_report": "sha256:c5926398372457869230046ac1c064e02bf3a92faf2be2421ea470691c86357b"
+          },
+          "failures": [
+            {
+              "stage": "project_discovery",
+              "code": "worker_summarization_failed",
+              "retryable": false,
+              "reason": "input_capacity"
+            }
+          ],
+          "usage": {
+            "inputTokens": 4722433,
+            "outputTokens": 29981,
+            "totalTokens": 4752414,
+            "cachedInputTokens": null,
+            "modelCalls": 62,
+            "toolCalls": 166,
+            "toolFailures": 9,
+            "wallMs": 220949
+          },
+          "incompleteUsage": [
+            "cachedInputTokens"
+          ],
+          "usageCompleteness": {
+            "inputTokens": "complete",
+            "outputTokens": "complete",
+            "totalTokens": "complete",
+            "cachedInputTokens": "unavailable",
+            "modelCalls": "complete",
+            "toolCalls": "complete",
+            "toolFailures": "complete",
+            "wallMs": "complete"
+          },
+          "tokenCoverageNotes": [],
+          "traceMatchesObserved": {
+            "modelCalls": true,
+            "inputTokens": true,
+            "outputTokens": true,
+            "totalTokens": true
+          },
+          "modelStagesWithoutTrace": [],
+          "serverStagesWithoutMetrics": []
+        },
+        {
+          "memberId": "d90c8322cd4f16b91436533d290772abf0bb08886b76f756f39b3f559be43b8f",
+          "sample": 1,
+          "arm": "candidate",
+          "assessment": "pass",
+          "state": "succeeded",
+          "executionStart": "2026-12-13T09:44:17.0947Z",
+          "executionEnd": "2026-12-13T09:50:06.964006Z",
+          "runId": "run-eval-0f4f2aa36930c281a91a1d61fb9eb80f303152d547a3010cd08c0216fb64d7f3",
+          "workflow": "likec4-from-workspace@5",
+          "outcome": "succeeded",
+          "modelIds": [
+            "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+          ],
+          "cost": {
+            "basis": "estimated",
+            "currency": "USD",
+            "calls": "88",
+            "pricedCalls": "88",
+            "amount": "0.558896299999999992",
+            "coverage": "complete",
+            "pending": false
+          },
+          "debug": {
+            "modelStages": 3,
+            "tracedStages": 3,
+            "uniqueSpans": 279
+          },
+          "stages": [
+            {
+              "name": "dependency_discovery",
+              "state": "succeeded",
+              "ms": 109312.082,
+              "code": null,
+              "modelCalls": 24,
+              "totalTokens": 888081
+            },
+            {
+              "name": "project_discovery",
+              "state": "succeeded",
+              "ms": 128481.182,
+              "code": null,
+              "modelCalls": 40,
+              "totalTokens": 3636684
+            },
+            {
+              "name": "record_analysis",
+              "state": "succeeded",
+              "ms": 884.713,
+              "code": null,
+              "modelCalls": null,
+              "totalTokens": null
+            },
+            {
+              "name": "likec4_build",
+              "state": "succeeded",
+              "ms": 110267.055,
+              "code": null,
+              "modelCalls": 24,
+              "totalTokens": 950020
+            },
+            {
+              "name": "compare_document",
+              "state": "succeeded",
+              "ms": 807.777,
+              "code": null,
+              "modelCalls": null,
+              "totalTokens": null
+            }
+          ],
+          "workerTraces": {
+            "dependency_discovery": {
+              "modelCalls": 24,
+              "inputTokens": 868662,
+              "outputTokens": 19419,
+              "tools": {
+                "fact": 2,
+                "glob": 3,
+                "graph_summary": 1,
+                "grep": 54,
+                "ls": 3,
+                "read_artifact": 1,
+                "read_file": 2,
+                "write_text_artifact": 1
+              }
+            },
+            "project_discovery": {
+              "modelCalls": 40,
+              "inputTokens": 3619782,
+              "outputTokens": 16902,
+              "tools": {
+                "attack_surface": 1,
+                "fact": 2,
+                "glob": 4,
+                "graph_summary": 1,
+                "grep": 7,
+                "ls": 18,
+                "read_artifact": 2,
+                "read_file": 41,
+                "write_text_artifact": 1
+              }
+            },
+            "likec4_build": {
+              "modelCalls": 24,
+              "inputTokens": 929252,
+              "outputTokens": 20768,
+              "tools": {
+                "check_likec4_views": 3,
+                "list_memories": 1,
+                "list_skills": 1,
+                "load_skill": 1,
+                "ls": 1,
+                "read_artifact": 3,
+                "read_file": 8,
+                "read_likec4": 3,
+                "replace_likec4": 8,
+                "write_likec4": 1,
+                "write_memory": 1,
+                "write_text_artifact": 1
+              }
+            }
+          },
+          "costActivities": [
+            {
+              "key": "finalization",
+              "label": "Finalization",
+              "calls": "3",
+              "amount": "0.0006688",
+              "basis": "estimated"
+            },
+            {
+              "key": "worker",
+              "label": "Worker analysis",
+              "calls": "85",
+              "amount": "0.558227499999999992",
+              "basis": "estimated"
+            }
+          ],
+          "serverStageMs": 1692.49,
+          "wallMeasuredMs": 349780.706,
+          "outputDigests": {
+            "analysis_manifest": "sha256:4df63e2c3edad8afe39560dd01f4a44a538968dcc438e29f6154a3ebda3982dc",
+            "dependency_report": "sha256:c0b5f7bd66c3a9660790399d38eaa2b75dc4b55dd0193e19694be90f46263909",
+            "likec4": "sha256:5252ba1f257c99570c9027e7ae88ee7e1572559924ec7a8e78593d472e4e9392",
+            "likec4_change_patch": "sha256:6f2100f89c98016b1c963b7f81d391d23062c572a685c35a8e2d887ac92a6e0a",
+            "likec4_validation_report": "sha256:d524248429a3f94111738b858677bd1b058b03afb89b32d4719bb1214eae72e4",
+            "project_report": "sha256:c22ac69efe89a8676dc331c94f31bca73461d23aa4c5385e77f42a2d104fc14d"
+          },
+          "quality": {
+            "evidence": {
+              "cited": 34,
+              "existing": 34,
+              "lineRefs": 43,
+              "inRange": 43,
+              "serviceDirsCited": 20
+            },
+            "reportEvidence": {
+              "cited": 12,
+              "existing": 12,
+              "lineRefs": 15,
+              "inRange": 15,
+              "serviceDirsCited": 7
+            },
+            "valid": true,
+            "elements": 43,
+            "relationships": 46,
+            "views": 7,
+            "connected": 7,
+            "withEdges": 7,
+            "dynamic": 0,
+            "gapCount": 0,
+            "firstGaps": {},
+            "serviceNameMatches": 28,
+            "reviewedRelationships": {
+              "notificationsUsesSMTP": true,
+              "sseConsumesEvents": true,
+              "postprocessingConsumesEvents": false
+            }
+          },
+          "evidenceVerified": true,
+          "failures": [],
+          "usage": {
+            "inputTokens": 5417696,
+            "outputTokens": 57089,
+            "totalTokens": 5474785,
+            "cachedInputTokens": null,
+            "modelCalls": 88,
+            "toolCalls": 182,
+            "toolFailures": 8,
+            "wallMs": 349869
+          },
+          "incompleteUsage": [
+            "inputTokens",
+            "outputTokens",
+            "totalTokens",
+            "cachedInputTokens",
+            "modelCalls",
+            "toolCalls",
+            "toolFailures"
+          ],
+          "usageCompleteness": {
+            "inputTokens": "partial",
+            "outputTokens": "partial",
+            "totalTokens": "partial",
+            "cachedInputTokens": "unavailable",
+            "modelCalls": "partial",
+            "toolCalls": "partial",
+            "toolFailures": "partial",
+            "wallMs": "complete"
+          },
+          "tokenCoverageNotes": [
+            "Stage metrics are unavailable or exceed the payload bound."
+          ],
+          "traceMatchesObserved": {
+            "modelCalls": true,
+            "inputTokens": true,
+            "outputTokens": true,
+            "totalTokens": true
+          },
+          "modelStagesWithoutTrace": [],
+          "serverStagesWithoutMetrics": [
+            "record_analysis",
+            "compare_document"
+          ]
+        },
+        {
+          "memberId": "d4a24fc04d7005187f5d99f28750301ceb87d3088b7cbba7536b5d6b48395dcc",
+          "sample": 2,
+          "arm": "control",
+          "assessment": "pass",
+          "state": "succeeded",
+          "executionStart": "2026-12-13T09:50:08.240411Z",
+          "executionEnd": "2026-12-13T09:58:30.610403Z",
+          "runId": "run-eval-e0d82ede948068e977aa55106b155c5f9647e3abdf2768f53466736600e7f34d",
+          "workflow": "likec4-from-workspace@4",
+          "outcome": "succeeded",
+          "modelIds": [
+            "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+          ],
+          "cost": {
+            "basis": "estimated",
+            "currency": "USD",
+            "calls": "122",
+            "pricedCalls": "122",
+            "amount": "0.928458899999999968",
+            "coverage": "complete",
+            "pending": false
+          },
+          "debug": {
+            "modelStages": 4,
+            "tracedStages": 4,
+            "uniqueSpans": 369
+          },
+          "stages": [
+            {
+              "name": "dependency_discovery",
+              "state": "succeeded",
+              "ms": 87184.773,
+              "code": null,
+              "modelCalls": 20,
+              "totalTokens": 653685
+            },
+            {
+              "name": "project_discovery",
+              "state": "succeeded",
+              "ms": 179253.814,
+              "code": null,
+              "modelCalls": 52,
+              "totalTokens": 5771416
+            },
+            {
+              "name": "record_analysis",
+              "state": "succeeded",
+              "ms": 624.475,
+              "code": null,
+              "modelCalls": null,
+              "totalTokens": null
+            },
+            {
+              "name": "likec4_build",
+              "state": "succeeded",
+              "ms": 211970.486,
+              "code": null,
+              "modelCalls": 42,
+              "totalTokens": 2551322
+            },
+            {
+              "name": "likec4_validate",
+              "state": "succeeded",
+              "ms": 22386.901,
+              "code": null,
+              "modelCalls": 8,
+              "totalTokens": 149064
+            },
+            {
+              "name": "compare_document",
+              "state": "succeeded",
+              "ms": 834.393,
+              "code": null,
+              "modelCalls": null,
+              "totalTokens": null
+            }
+          ],
+          "workerTraces": {
+            "project_discovery": {
+              "modelCalls": 52,
+              "inputTokens": 5750721,
+              "outputTokens": 20695,
+              "tools": {
+                "attack_surface": 1,
+                "fact": 2,
+                "glob": 6,
+                "graph_summary": 1,
+                "grep": 9,
+                "ls": 42,
+                "read_artifact": 2,
+                "read_file": 48,
+                "write_memory": 1,
+                "write_text_artifact": 1
+              }
+            },
+            "likec4_build": {
+              "modelCalls": 42,
+              "inputTokens": 2510738,
+              "outputTokens": 40584,
+              "tools": {
+                "append_likec4": 1,
+                "list_memories": 1,
+                "list_skills": 1,
+                "load_skill": 1,
+                "load_skill_resource": 3,
+                "ls": 1,
+                "read_artifact": 5,
+                "read_file": 8,
+                "read_likec4": 1,
+                "replace_likec4": 15,
+                "validate_likec4": 7,
+                "write_likec4": 3,
+                "write_memory": 1
+              }
+            },
+            "dependency_discovery": {
+              "modelCalls": 20,
+              "inputTokens": 638538,
+              "outputTokens": 15147,
+              "tools": {
+                "fact": 3,
+                "glob": 3,
+                "graph_summary": 1,
+                "grep": 39,
+                "ls": 5,
+                "read_artifact": 1,
+                "read_file": 4,
+                "write_text_artifact": 1
+              }
+            },
+            "likec4_validate": {
+              "modelCalls": 8,
+              "inputTokens": 145939,
+              "outputTokens": 3125,
+              "tools": {
+                "list_memories": 1,
+                "load_likec4": 1,
+                "read_artifact": 3,
+                "read_memory": 1,
+                "validate_likec4": 2,
+                "write_text_artifact": 1
+              }
+            }
+          },
+          "costActivities": [
+            {
+              "key": "finalization",
+              "label": "Finalization",
+              "calls": "4",
+              "amount": "0.0009219",
+              "basis": "estimated"
+            },
+            {
+              "key": "worker",
+              "label": "Worker analysis",
+              "calls": "118",
+              "amount": "0.927536999999999968",
+              "basis": "estimated"
+            }
+          ],
+          "serverStageMs": 1458.868,
+          "wallMeasuredMs": 502305.221,
+          "outputDigests": {
+            "analysis_manifest": "sha256:909606ebcd7d2a0bd1f9dadf77a6e54f1876f0d78820af31bb54e0a80945570b",
+            "dependency_report": "sha256:e955ebf6f191cd75bffa566b046e7537d7f03b3b9c834fc34c00773e6b1c24cd",
+            "likec4": "sha256:03b52f1fddaa41fd0d21d2dd1a396de65cd9ca9a9c0dd9a40c06d393a154e8ff",
+            "likec4_change_patch": "sha256:6f2100f89c98016b1c963b7f81d391d23062c572a685c35a8e2d887ac92a6e0a",
+            "likec4_validation_report": "sha256:1e736f9fdfcdfbfe1abf125192ffdc3ee2edc2d357afda6c32e64d445c16ff88",
+            "project_report": "sha256:000ad832e5515ad3c16c74e4258901a384af3375eacaecc647b3795d86349b40"
+          },
+          "quality": {
+            "evidence": {
+              "cited": 47,
+              "existing": 47,
+              "lineRefs": 68,
+              "inRange": 68,
+              "serviceDirsCited": 20
+            },
+            "reportEvidence": {
+              "cited": 1,
+              "existing": 1,
+              "lineRefs": 1,
+              "inRange": 1,
+              "serviceDirsCited": 0
+            },
+            "valid": true,
+            "elements": 50,
+            "relationships": 31,
+            "views": 6,
+            "connected": 3,
+            "withEdges": 4,
+            "dynamic": 2,
+            "gapCount": 2,
+            "firstGaps": {
+              "no_visible_relationship": 2
+            },
+            "serviceNameMatches": 24,
+            "reviewedRelationships": {
+              "notificationsUsesSMTP": true,
+              "sseConsumesEvents": false,
+              "postprocessingConsumesEvents": false
+            }
+          },
+          "evidenceVerified": true,
+          "failures": [],
+          "usage": {
+            "inputTokens": 9045936,
+            "outputTokens": 79551,
+            "totalTokens": 9125487,
+            "cachedInputTokens": null,
+            "modelCalls": 122,
+            "toolCalls": 235,
+            "toolFailures": 10,
+            "wallMs": 502369
+          },
+          "incompleteUsage": [
+            "inputTokens",
+            "outputTokens",
+            "totalTokens",
+            "cachedInputTokens",
+            "modelCalls",
+            "toolCalls",
+            "toolFailures"
+          ],
+          "usageCompleteness": {
+            "inputTokens": "partial",
+            "outputTokens": "partial",
+            "totalTokens": "partial",
+            "cachedInputTokens": "unavailable",
+            "modelCalls": "partial",
+            "toolCalls": "partial",
+            "toolFailures": "partial",
+            "wallMs": "complete"
+          },
+          "tokenCoverageNotes": [
+            "Stage metrics are unavailable or exceed the payload bound."
+          ],
+          "traceMatchesObserved": {
+            "modelCalls": true,
+            "inputTokens": true,
+            "outputTokens": true,
+            "totalTokens": true
+          },
+          "modelStagesWithoutTrace": [],
+          "serverStagesWithoutMetrics": [
+            "record_analysis",
+            "compare_document"
+          ]
+        },
+        {
+          "memberId": "faafc5d0f23a996870c53df7544bd8162f5781e82f952598c7fa3cfee94d63c0",
+          "sample": 2,
+          "arm": "candidate",
+          "assessment": "pass",
+          "state": "succeeded",
+          "executionStart": "2026-12-13T09:58:32.623781Z",
+          "executionEnd": "2026-12-13T10:04:25.9295Z",
+          "runId": "run-eval-ca32fb7b95c5b3a10ce1253fed8c565b3e956a847139059bfc9a304b7ccd9dea",
+          "workflow": "likec4-from-workspace@5",
+          "outcome": "succeeded",
+          "modelIds": [
+            "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+          ],
+          "cost": {
+            "basis": "estimated",
+            "currency": "USD",
+            "calls": "80",
+            "pricedCalls": "80",
+            "amount": "0.531909599999999992",
+            "coverage": "complete",
+            "pending": false
+          },
+          "debug": {
+            "modelStages": 3,
+            "tracedStages": 3,
+            "uniqueSpans": 272
+          },
+          "stages": [
+            {
+              "name": "dependency_discovery",
+              "state": "succeeded",
+              "ms": 114034.434,
+              "code": null,
+              "modelCalls": 22,
+              "totalTokens": 798692
+            },
+            {
+              "name": "project_discovery",
+              "state": "succeeded",
+              "ms": 136557.276,
+              "code": null,
+              "modelCalls": 39,
+              "totalTokens": 3797611
+            },
+            {
+              "name": "record_analysis",
+              "state": "succeeded",
+              "ms": 536.524,
+              "code": null,
+              "modelCalls": null,
+              "totalTokens": null
+            },
+            {
+              "name": "likec4_build",
+              "state": "succeeded",
+              "ms": 101938.683,
+              "code": null,
+              "modelCalls": 19,
+              "totalTokens": 610623
+            },
+            {
+              "name": "compare_document",
+              "state": "succeeded",
+              "ms": 145.391,
+              "code": null,
+              "modelCalls": null,
+              "totalTokens": null
+            }
+          ],
+          "workerTraces": {
+            "dependency_discovery": {
+              "modelCalls": 22,
+              "inputTokens": 778618,
+              "outputTokens": 20074,
+              "tools": {
+                "fact": 3,
+                "glob": 3,
+                "graph_summary": 1,
+                "grep": 49,
+                "list_memories": 1,
+                "ls": 9,
+                "read_artifact": 1,
+                "read_file": 8,
+                "write_text_artifact": 1
+              }
+            },
+            "likec4_build": {
+              "modelCalls": 19,
+              "inputTokens": 590868,
+              "outputTokens": 19755,
+              "tools": {
+                "check_likec4_views": 4,
+                "glob": 1,
+                "list_memories": 1,
+                "list_skills": 1,
+                "load_skill": 1,
+                "ls": 1,
+                "read_artifact": 4,
+                "read_file": 4,
+                "read_likec4": 3,
+                "replace_likec4": 2,
+                "write_likec4": 2,
+                "write_memory": 2,
+                "write_text_artifact": 1
+              }
+            },
+            "project_discovery": {
+              "modelCalls": 39,
+              "inputTokens": 3781355,
+              "outputTokens": 16256,
+              "tools": {
+                "attack_surface": 1,
+                "fact": 2,
+                "glob": 9,
+                "graph_summary": 1,
+                "grep": 11,
+                "list_memories": 1,
+                "ls": 5,
+                "read_artifact": 3,
+                "read_file": 40,
+                "write_text_artifact": 1
+              }
+            }
+          },
+          "costActivities": [
+            {
+              "key": "finalization",
+              "label": "Finalization",
+              "calls": "3",
+              "amount": "0.0007662",
+              "basis": "estimated"
+            },
+            {
+              "key": "worker",
+              "label": "Worker analysis",
+              "calls": "77",
+              "amount": "0.531143399999999992",
+              "basis": "estimated"
+            }
+          ],
+          "serverStageMs": 681.915,
+          "wallMeasuredMs": 353250.336,
+          "outputDigests": {
+            "analysis_manifest": "sha256:89138914bcb0eecaebaa0e60f0b54a7ebbd4d0ae23db2238c05d62659d4d668d",
+            "dependency_report": "sha256:b2385f931f5e49f230a1cbc0374fb7b6cc4b11b411dd88b12901559ac1432b64",
+            "likec4": "sha256:60c7849f90f7dbb65ce150cf0e339414d21f74a1bca3965559a64cc3051ef2ba",
+            "likec4_change_patch": "sha256:6f2100f89c98016b1c963b7f81d391d23062c572a685c35a8e2d887ac92a6e0a",
+            "likec4_validation_report": "sha256:75059d6d09b3b6c5099c22d630b456a261af76fd8b5352ce8134584e77349797",
+            "project_report": "sha256:afac98d294f6b7f895ab36517b2350596e5b67383ecbcdaefc71b1c3ab53ff11"
+          },
+          "quality": {
+            "evidence": {
+              "cited": 33,
+              "existing": 33,
+              "lineRefs": 46,
+              "inRange": 46,
+              "serviceDirsCited": 22
+            },
+            "reportEvidence": {
+              "cited": 4,
+              "existing": 4,
+              "lineRefs": 5,
+              "inRange": 5,
+              "serviceDirsCited": 3
+            },
+            "valid": true,
+            "elements": 47,
+            "relationships": 28,
+            "views": 5,
+            "connected": 1,
+            "withEdges": 5,
+            "dynamic": 0,
+            "gapCount": 0,
+            "firstGaps": {},
+            "serviceNameMatches": 23,
+            "reviewedRelationships": {
+              "notificationsUsesSMTP": true,
+              "sseConsumesEvents": true,
+              "postprocessingConsumesEvents": false
+            }
+          },
+          "evidenceVerified": true,
+          "failures": [],
+          "usage": {
+            "inputTokens": 5150841,
+            "outputTokens": 56085,
+            "totalTokens": 5206926,
+            "cachedInputTokens": null,
+            "modelCalls": 80,
+            "toolCalls": 183,
+            "toolFailures": 10,
+            "wallMs": 353305
+          },
+          "incompleteUsage": [
+            "inputTokens",
+            "outputTokens",
+            "totalTokens",
+            "cachedInputTokens",
+            "modelCalls",
+            "toolCalls",
+            "toolFailures"
+          ],
+          "usageCompleteness": {
+            "inputTokens": "partial",
+            "outputTokens": "partial",
+            "totalTokens": "partial",
+            "cachedInputTokens": "unavailable",
+            "modelCalls": "partial",
+            "toolCalls": "partial",
+            "toolFailures": "partial",
+            "wallMs": "complete"
+          },
+          "tokenCoverageNotes": [
+            "Stage metrics are unavailable or exceed the payload bound."
+          ],
+          "traceMatchesObserved": {
+            "modelCalls": true,
+            "inputTokens": true,
+            "outputTokens": true,
+            "totalTokens": true
+          },
+          "modelStagesWithoutTrace": [],
+          "serverStagesWithoutMetrics": [
+            "record_analysis",
+            "compare_document"
+          ]
+        }
+      ]
+    }
+  },
+  "followUp": {
+    "openapi": [
+      {
+        "runId": "run_768862860947bf25ddfd0851c98063be",
+        "workflow": "openapi-from-workspace@6",
+        "outcome": "failed",
+        "modelIds": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+        ],
+        "cost": {
+          "basis": "estimated",
+          "currency": "USD",
+          "calls": "49",
+          "pricedCalls": "49",
+          "amount": "0.352088499999999987",
+          "coverage": "complete",
+          "pending": false
+        },
+        "debug": {
+          "modelStages": 1,
+          "tracedStages": 1,
+          "uniqueSpans": 121
+        },
+        "stages": [
+          {
+            "name": "openapi_build",
+            "state": "failed",
+            "ms": 209338.517,
+            "code": "worker_compaction_failed",
+            "modelCalls": 49,
+            "totalTokens": 3449851
+          }
+        ],
+        "workerTraces": {
+          "openapi_build": {
+            "modelCalls": 49,
+            "inputTokens": 3414334,
+            "outputTokens": 35517,
+            "tools": {
+              "append_memory": 1,
+              "check_openapi_coverage": 3,
+              "glob": 2,
+              "grep": 11,
+              "initialize_openapi": 1,
+              "list_memories": 1,
+              "list_skills": 1,
+              "load_openapi": 1,
+              "load_skill": 1,
+              "ls": 5,
+              "read_artifact": 1,
+              "read_file": 17,
+              "set_openapi_tags": 1,
+              "upsert_openapi_component": 11,
+              "upsert_openapi_paths": 7,
+              "write_memory": 1
+            }
+          }
+        },
+        "costActivities": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "49",
+            "amount": "0.352088499999999987",
+            "basis": "estimated"
+          }
+        ],
+        "serverStageMs": 0,
+        "wallMeasuredMs": 209332.417,
+        "outputDigests": {},
+        "lastDraft": {
+          "published": false,
+          "sha256": "sha256:55a868430f6ef1eb2d59bc58af98af95e7c3b5943efdd00602dc699b540b6629",
+          "revision": "rev_251068cc91df0f32b5f100e18a8c5566",
+          "size": 76464,
+          "quality": {
+            "evidence": {
+              "cited": 21,
+              "existing": 21,
+              "lineRefs": 0,
+              "inRange": 0,
+              "serviceDirsCited": 4
+            },
+            "reportEvidence": {
+              "cited": 0,
+              "existing": 0,
+              "lineRefs": 0,
+              "inRange": 0,
+              "serviceDirsCited": 0
+            },
+            "errors": 55,
+            "warnings": 204,
+            "warningsExceptMissingExample": 27,
+            "heldOutOverlap": {
+              "exact": 0,
+              "parameterNamesIgnored": 0
+            },
+            "specificSuccessSchemas": 18,
+            "templatedOperations": 29,
+            "missingPathParameters": 0,
+            "withDescription": 52,
+            "withSourceAtRegistration": 10,
+            "paths": 31,
+            "operations": 52,
+            "fixed": 10,
+            "relative": 0,
+            "matches": 10,
+            "otherOperations": 42,
+            "completeRegistrationFiles": 3,
+            "schemaComponents": 7,
+            "withSuccessSchema": 41,
+            "withErrorResponse": 52,
+            "withRequestSchema": 15,
+            "pathsWithEvidence": 31,
+            "runtimeGaps": 121,
+            "nonObjectOperationValues": 0,
+            "withOperationId": 0,
+            "uniqueOperationIds": 0,
+            "repeatedOperationIds": 0
+          }
+        },
+        "failures": [
+          {
+            "stage": "openapi_build",
+            "code": "worker_compaction_failed",
+            "retryable": false,
+            "reason": "input_capacity"
+          }
+        ],
+        "arm": "direct",
+        "sample": 1,
+        "state": "failed",
+        "usage": {
+          "totalTokens": 3449851,
+          "modelCalls": 49
+        },
+        "usageBasis": "sum of reported Stage metrics, ordinary Run",
+        "traceMatchesObserved": {
+          "modelCalls": true,
+          "totalTokens": true
+        },
+        "draftHistory": {
+          "versions": 14,
+          "last": {
+            "revision": "rev_251068cc91df0f32b5f100e18a8c5566",
+            "bytes": 76464,
+            "ops": 52,
+            "matched": 10,
+            "digest": "sha256:55a868430f6ef1eb2d59bc58af98af95e7c3b5943efdd00602dc699b540b6629"
+          },
+          "best": {
+            "revision": "rev_251068cc91df0f32b5f100e18a8c5566",
+            "bytes": 76464,
+            "ops": 52,
+            "matched": 10,
+            "digest": "sha256:55a868430f6ef1eb2d59bc58af98af95e7c3b5943efdd00602dc699b540b6629"
+          },
+          "lastAtBestCoverage": {
+            "evidence": {
+              "cited": 21,
+              "existing": 21,
+              "lineRefs": 0,
+              "inRange": 0,
+              "serviceDirsCited": 4
+            },
+            "reportEvidence": {
+              "cited": 0,
+              "existing": 0,
+              "lineRefs": 0,
+              "inRange": 0,
+              "serviceDirsCited": 0
+            },
+            "errors": 55,
+            "warnings": 204,
+            "warningsExceptMissingExample": 27,
+            "heldOutOverlap": {
+              "exact": 0,
+              "parameterNamesIgnored": 0
+            },
+            "specificSuccessSchemas": 18,
+            "templatedOperations": 29,
+            "missingPathParameters": 0,
+            "withDescription": 52,
+            "withSourceAtRegistration": 10,
+            "paths": 31,
+            "operations": 52,
+            "fixed": 10,
+            "relative": 0,
+            "matches": 10,
+            "otherOperations": 42,
+            "completeRegistrationFiles": 3,
+            "schemaComponents": 7,
+            "withSuccessSchema": 41,
+            "withErrorResponse": 52,
+            "withRequestSchema": 15,
+            "pathsWithEvidence": 31,
+            "runtimeGaps": 121,
+            "nonObjectOperationValues": 0,
+            "withOperationId": 0,
+            "uniqueOperationIds": 0,
+            "repeatedOperationIds": 0
+          },
+          "drops": [],
+          "firstAtPeak": 8,
+          "coverageByRevision": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            4,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10,
+            10
+          ]
+        }
+      },
+      {
+        "runId": "run_ce84e5b8aea73114dbb20d44beaa5510",
+        "workflow": "openapi-from-workspace@6",
+        "outcome": "failed",
+        "modelIds": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+        ],
+        "cost": {
+          "basis": "estimated",
+          "currency": "USD",
+          "calls": "50",
+          "pricedCalls": "50",
+          "amount": "0.365485499999999984",
+          "coverage": "complete",
+          "pending": false
+        },
+        "debug": {
+          "modelStages": 1,
+          "tracedStages": 1,
+          "uniqueSpans": 125
+        },
+        "stages": [
+          {
+            "name": "openapi_build",
+            "state": "failed",
+            "ms": 394134.598,
+            "code": "worker_compaction_failed",
+            "modelCalls": 50,
+            "totalTokens": 3501303
+          }
+        ],
+        "workerTraces": {
+          "openapi_build": {
+            "modelCalls": 50,
+            "inputTokens": 3424527,
+            "outputTokens": 76776,
+            "tools": {
+              "append_memory": 1,
+              "check_openapi_coverage": 3,
+              "grep": 14,
+              "initialize_openapi": 1,
+              "list_memories": 1,
+              "list_skills": 1,
+              "load_skill": 1,
+              "ls": 6,
+              "read_artifact": 1,
+              "read_file": 17,
+              "set_openapi_tags": 1,
+              "upsert_openapi_component": 8,
+              "upsert_openapi_paths": 12,
+              "write_memory": 1
+            }
+          }
+        },
+        "costActivities": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "50",
+            "amount": "0.365485499999999984",
+            "basis": "estimated"
+          }
+        ],
+        "serverStageMs": 0,
+        "wallMeasuredMs": 394132.274,
+        "outputDigests": {},
+        "lastDraft": {
+          "published": false,
+          "sha256": "sha256:c5738a849c32211ec785687b318237caf5645c09f54f00ccaba412c6f9ab84fb",
+          "revision": "rev_e4b23727cc62393c69d5b92459831b05",
+          "size": 130889,
+          "quality": {
+            "evidence": {
+              "cited": 26,
+              "existing": 26,
+              "lineRefs": 98,
+              "inRange": 98,
+              "serviceDirsCited": 4
+            },
+            "reportEvidence": {
+              "cited": 0,
+              "existing": 0,
+              "lineRefs": 0,
+              "inRange": 0,
+              "serviceDirsCited": 0
+            },
+            "errors": 105,
+            "warnings": 418,
+            "warningsExceptMissingExample": 88,
+            "heldOutOverlap": {
+              "exact": 0,
+              "parameterNamesIgnored": 0
+            },
+            "specificSuccessSchemas": 28,
+            "templatedOperations": 69,
+            "missingPathParameters": 0,
+            "withDescription": 102,
+            "withSourceAtRegistration": 68,
+            "paths": 61,
+            "operations": 102,
+            "fixed": 68,
+            "relative": 0,
+            "matches": 68,
+            "otherOperations": 34,
+            "completeRegistrationFiles": 3,
+            "schemaComponents": 4,
+            "withSuccessSchema": 71,
+            "withErrorResponse": 102,
+            "withRequestSchema": 37,
+            "pathsWithEvidence": 61,
+            "runtimeGaps": 63,
+            "nonObjectOperationValues": 0,
+            "withOperationId": 0,
+            "uniqueOperationIds": 0,
+            "repeatedOperationIds": 0
+          }
+        },
+        "failures": [
+          {
+            "stage": "openapi_build",
+            "code": "worker_compaction_failed",
+            "retryable": false,
+            "reason": "input_capacity"
+          }
+        ],
+        "arm": "direct",
+        "sample": 2,
+        "state": "failed",
+        "usage": {
+          "totalTokens": 3501303,
+          "modelCalls": 50
+        },
+        "usageBasis": "sum of reported Stage metrics, ordinary Run",
+        "traceMatchesObserved": {
+          "modelCalls": true,
+          "totalTokens": true
+        },
+        "draftHistory": {
+          "versions": 17,
+          "last": {
+            "revision": "rev_e4b23727cc62393c69d5b92459831b05",
+            "bytes": 130889,
+            "ops": 102,
+            "matched": 68,
+            "digest": "sha256:c5738a849c32211ec785687b318237caf5645c09f54f00ccaba412c6f9ab84fb"
+          },
+          "best": {
+            "revision": "rev_e4b23727cc62393c69d5b92459831b05",
+            "bytes": 130889,
+            "ops": 102,
+            "matched": 68,
+            "digest": "sha256:c5738a849c32211ec785687b318237caf5645c09f54f00ccaba412c6f9ab84fb"
+          },
+          "lastAtBestCoverage": {
+            "evidence": {
+              "cited": 26,
+              "existing": 26,
+              "lineRefs": 98,
+              "inRange": 98,
+              "serviceDirsCited": 4
+            },
+            "reportEvidence": {
+              "cited": 0,
+              "existing": 0,
+              "lineRefs": 0,
+              "inRange": 0,
+              "serviceDirsCited": 0
+            },
+            "errors": 105,
+            "warnings": 418,
+            "warningsExceptMissingExample": 88,
+            "heldOutOverlap": {
+              "exact": 0,
+              "parameterNamesIgnored": 0
+            },
+            "specificSuccessSchemas": 28,
+            "templatedOperations": 69,
+            "missingPathParameters": 0,
+            "withDescription": 102,
+            "withSourceAtRegistration": 68,
+            "paths": 61,
+            "operations": 102,
+            "fixed": 68,
+            "relative": 0,
+            "matches": 68,
+            "otherOperations": 34,
+            "completeRegistrationFiles": 3,
+            "schemaComponents": 4,
+            "withSuccessSchema": 71,
+            "withErrorResponse": 102,
+            "withRequestSchema": 37,
+            "pathsWithEvidence": 61,
+            "runtimeGaps": 63,
+            "nonObjectOperationValues": 0,
+            "withOperationId": 0,
+            "uniqueOperationIds": 0,
+            "repeatedOperationIds": 0
+          },
+          "drops": [],
+          "firstAtPeak": 17,
+          "coverageByRevision": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            10,
+            10,
+            10,
+            10,
+            17,
+            25,
+            36,
+            45,
+            52,
+            60,
+            68
+          ]
+        }
+      }
+    ],
+    "likec4": [
+      {
+        "runId": "run_12006d0f4cde696a5f96cc277a01c21b",
+        "workflow": "likec4-from-workspace@6",
+        "outcome": "succeeded",
+        "modelIds": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+        ],
+        "cost": {
+          "basis": "estimated",
+          "currency": "USD",
+          "calls": "70",
+          "pricedCalls": "70",
+          "amount": "0.472369599999999985",
+          "coverage": "complete",
+          "pending": false
+        },
+        "debug": {
+          "modelStages": 1,
+          "tracedStages": 1,
+          "uniqueSpans": 189
+        },
+        "stages": [
+          {
+            "name": "likec4_build",
+            "state": "succeeded",
+            "ms": 262112.408,
+            "code": null,
+            "modelCalls": 70,
+            "totalTokens": 4640320
+          },
+          {
+            "name": "record_document",
+            "state": "succeeded",
+            "ms": 380.852,
+            "code": null,
+            "modelCalls": null,
+            "totalTokens": null
+          },
+          {
+            "name": "compare_document",
+            "state": "succeeded",
+            "ms": 26.276,
+            "code": null,
+            "modelCalls": null,
+            "totalTokens": null
+          }
+        ],
+        "workerTraces": {
+          "likec4_build": {
+            "modelCalls": 70,
+            "inputTokens": 4598632,
+            "outputTokens": 41688,
+            "tools": {
+              "append_likec4": 1,
+              "append_memory": 3,
+              "check_likec4_views": 13,
+              "glob": 8,
+              "grep": 45,
+              "list_skills": 1,
+              "load_skill": 1,
+              "ls": 5,
+              "read_artifact": 1,
+              "read_file": 15,
+              "read_likec4": 5,
+              "replace_likec4": 10,
+              "write_likec4": 4,
+              "write_memory": 1,
+              "write_text_artifact": 1
+            }
+          }
+        },
+        "costActivities": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0004205",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "69",
+            "amount": "0.471949099999999985",
+            "basis": "estimated"
+          }
+        ],
+        "serverStageMs": 407.128,
+        "wallMeasuredMs": 262546.805,
+        "outputDigests": {
+          "document_manifest": "sha256:4eba36613283c39cfc96c42d3f40a9bc95fc2b7ed453caef18bd3f99736ee419",
+          "likec4": "sha256:7c4e6979510ddf9bd8c2550c5a652e18f88f93b70f947783f2fdbc8b5bd91da8",
+          "likec4_change_patch": "sha256:6f2100f89c98016b1c963b7f81d391d23062c572a685c35a8e2d887ac92a6e0a",
+          "likec4_validation_report": "sha256:5907105e59b24d7bead83c8e03cb2ef403ac1b8b519b682bcd16fae7e4f77485"
+        },
+        "quality": {
+          "evidence": {
+            "cited": 49,
+            "existing": 49,
+            "lineRefs": 78,
+            "inRange": 78,
+            "serviceDirsCited": 39
+          },
+          "reportEvidence": {
+            "cited": 13,
+            "existing": 13,
+            "lineRefs": 13,
+            "inRange": 13,
+            "serviceDirsCited": 10
+          },
+          "valid": true,
+          "elements": 45,
+          "relationships": 44,
+          "views": 7,
+          "connected": 7,
+          "withEdges": 7,
+          "dynamic": 0,
+          "gapCount": 0,
+          "firstGaps": {},
+          "serviceNameMatches": 41,
+          "reviewedRelationships": {
+            "notificationsUsesSMTP": false,
+            "sseConsumesEvents": true,
+            "postprocessingConsumesEvents": true
+          }
+        },
+        "evidenceVerified": true,
+        "failures": [],
+        "arm": "direct",
+        "sample": 1,
+        "state": "succeeded",
+        "usage": {
+          "totalTokens": 4640320,
+          "modelCalls": 70
+        },
+        "usageBasis": "sum of reported Stage metrics, ordinary Run",
+        "traceMatchesObserved": {
+          "modelCalls": true,
+          "totalTokens": true
+        },
+        "matchesMedia": true
+      },
+      {
+        "runId": "run_f9cb0216a8d8f183ce91a165829fcf6d",
+        "workflow": "likec4-from-workspace@6",
+        "outcome": "succeeded",
+        "modelIds": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+        ],
+        "cost": {
+          "basis": "estimated",
+          "currency": "USD",
+          "calls": "66",
+          "pricedCalls": "66",
+          "amount": "0.390355699999999996",
+          "coverage": "complete",
+          "pending": false
+        },
+        "debug": {
+          "modelStages": 1,
+          "tracedStages": 1,
+          "uniqueSpans": 151
+        },
+        "stages": [
+          {
+            "name": "likec4_build",
+            "state": "succeeded",
+            "ms": 140925.865,
+            "code": null,
+            "modelCalls": 66,
+            "totalTokens": 3863489
+          },
+          {
+            "name": "record_document",
+            "state": "succeeded",
+            "ms": 126.022,
+            "code": null,
+            "modelCalls": null,
+            "totalTokens": null
+          },
+          {
+            "name": "compare_document",
+            "state": "succeeded",
+            "ms": 19.124,
+            "code": null,
+            "modelCalls": null,
+            "totalTokens": null
+          }
+        ],
+        "workerTraces": {
+          "likec4_build": {
+            "modelCalls": 66,
+            "inputTokens": 3843455,
+            "outputTokens": 20034,
+            "tools": {
+              "append_memory": 4,
+              "check_likec4_views": 10,
+              "glob": 7,
+              "grep": 3,
+              "list_memories": 1,
+              "list_skills": 1,
+              "load_likec4": 1,
+              "load_skill": 1,
+              "ls": 5,
+              "read_artifact": 1,
+              "read_file": 16,
+              "read_likec4": 4,
+              "replace_likec4": 23,
+              "write_likec4": 1,
+              "write_memory": 1,
+              "write_text_artifact": 1
+            }
+          }
+        },
+        "costActivities": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0002917",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "65",
+            "amount": "0.390063999999999996",
+            "basis": "estimated"
+          }
+        ],
+        "serverStageMs": 145.146,
+        "wallMeasuredMs": 141085.942,
+        "outputDigests": {
+          "document_manifest": "sha256:ebba4c269b0a7b13ca7766638f442440c60e48e0eaedeafe5cea1af3f5b7aa00",
+          "likec4": "sha256:6cba27f45c9c7138fbddeee7cc53ee94d85950977ba5064a2426361038e73116",
+          "likec4_change_patch": "sha256:6f2100f89c98016b1c963b7f81d391d23062c572a685c35a8e2d887ac92a6e0a",
+          "likec4_validation_report": "sha256:428c3be96932c4a31037edef9c56ab97f47588c7e000085712c0ef58bbc35d46"
+        },
+        "quality": {
+          "evidence": {
+            "cited": 14,
+            "existing": 14,
+            "lineRefs": 35,
+            "inRange": 35,
+            "serviceDirsCited": 6
+          },
+          "reportEvidence": {
+            "cited": 7,
+            "existing": 7,
+            "lineRefs": 7,
+            "inRange": 7,
+            "serviceDirsCited": 5
+          },
+          "valid": true,
+          "elements": 35,
+          "relationships": 30,
+          "views": 7,
+          "connected": 5,
+          "withEdges": 7,
+          "dynamic": 0,
+          "gapCount": 0,
+          "firstGaps": {},
+          "serviceNameMatches": 18,
+          "reviewedRelationships": {
+            "notificationsUsesSMTP": false,
+            "sseConsumesEvents": false,
+            "postprocessingConsumesEvents": false
+          }
+        },
+        "evidenceVerified": true,
+        "failures": [],
+        "arm": "direct",
+        "sample": 2,
+        "state": "succeeded",
+        "usage": {
+          "totalTokens": 3863489,
+          "modelCalls": 66
+        },
+        "usageBasis": "sum of reported Stage metrics, ordinary Run",
+        "traceMatchesObserved": {
+          "modelCalls": true,
+          "totalTokens": true
+        },
+        "matchesMedia": true
+      }
+    ]
+  },
+  "earlyCheckpoints": [
+    {
+      "runId": "run_fd8549825929aa6c259a768a568b35f6",
+      "workflow": "openapi-from-workspace@7",
+      "outcome": "failed",
+      "modelIds": [
+        "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+      ],
+      "cost": {
+        "basis": "estimated",
+        "currency": "USD",
+        "calls": "201",
+        "pricedCalls": "201",
+        "amount": "0.579604599999999998",
+        "coverage": "complete",
+        "pending": false
+      },
+      "debug": {
+        "modelStages": 2,
+        "tracedStages": 2,
+        "uniqueSpans": 486
+      },
+      "stages": [
+        {
+          "name": "openapi_build",
+          "state": "failed",
+          "ms": 741128.73,
+          "code": "worker_compaction_failed",
+          "modelCalls": 88,
+          "totalTokens": 2365875
+        },
+        {
+          "name": "openapi_build",
+          "state": "failed",
+          "ms": 630491.4,
+          "code": "worker_compaction_failed",
+          "modelCalls": 113,
+          "totalTokens": 2873817
+        }
+      ],
+      "workerTraces": {
+        "openapi_build": {
+          "modelCalls": 201,
+          "inputTokens": 4961515,
+          "outputTokens": 278177,
+          "tools": {
+            "append_memory": 7,
+            "check_openapi_coverage": 13,
+            "get_openapi_component": 5,
+            "get_openapi_path": 3,
+            "glob": 6,
+            "grep": 56,
+            "initialize_openapi": 1,
+            "list_memories": 2,
+            "list_openapi_components": 4,
+            "list_skills": 2,
+            "load_openapi": 6,
+            "load_skill": 3,
+            "ls": 5,
+            "read_artifact": 2,
+            "read_file": 74,
+            "read_memory": 2,
+            "upsert_openapi_component": 32,
+            "upsert_openapi_path": 4,
+            "upsert_openapi_paths": 26,
+            "write_memory": 1
+          }
+        }
+      },
+      "costActivities": [
+        {
+          "key": "compaction",
+          "label": "Context compaction",
+          "calls": "19",
+          "amount": "0.090225799999999998",
+          "basis": "estimated"
+        },
+        {
+          "key": "worker",
+          "label": "Worker analysis",
+          "calls": "182",
+          "amount": "0.4893788",
+          "basis": "estimated"
+        }
+      ],
+      "serverStageMs": 0,
+      "wallMeasuredMs": 1371595.947,
+      "outputDigests": {},
+      "lastDraft": {
+        "published": false,
+        "sha256": "sha256:b39b8a830be50df088eabf03153f0ae74705674ef030657560c382b5b65024dc",
+        "revision": "rev_5f0d2e548d211bc682e515915d566a62",
+        "size": 145326,
+        "quality": {
+          "evidence": {
+            "cited": 32,
+            "existing": 32,
+            "lineRefs": 31,
+            "inRange": 31,
+            "serviceDirsCited": 7
+          },
+          "reportEvidence": {
+            "cited": 0,
+            "existing": 0,
+            "lineRefs": 0,
+            "inRange": 0,
+            "serviceDirsCited": 0
+          },
+          "errors": 1,
+          "warnings": 431,
+          "warningsExceptMissingExample": 288,
+          "heldOutOverlap": {
+            "exact": 0,
+            "parameterNamesIgnored": 0
+          },
+          "specificSuccessSchemas": 47,
+          "templatedOperations": 70,
+          "missingPathParameters": 0,
+          "withDescription": 116,
+          "withSourceAtRegistration": 116,
+          "paths": 79,
+          "operations": 116,
+          "fixed": 116,
+          "relative": 0,
+          "matches": 116,
+          "otherOperations": 0,
+          "completeRegistrationFiles": 7,
+          "schemaComponents": 25,
+          "withSuccessSchema": 80,
+          "withErrorResponse": 49,
+          "withRequestSchema": 36,
+          "pathsWithEvidence": 79,
+          "runtimeGaps": 15,
+          "nonObjectOperationValues": 0,
+          "withOperationId": 116,
+          "uniqueOperationIds": 116,
+          "repeatedOperationIds": 0
+        }
+      },
+      "failures": [
+        {
+          "stage": "openapi_build",
+          "code": "worker_compaction_failed",
+          "retryable": true,
+          "reason": "summary_too_large"
+        },
+        {
+          "stage": "openapi_build",
+          "code": "worker_compaction_failed",
+          "retryable": true,
+          "reason": "ineffective"
+        }
+      ],
+      "arm": "early",
+      "sample": 1,
+      "state": "failed",
+      "usage": {
+        "totalTokens": 5239692,
+        "modelCalls": 201
+      },
+      "usageBasis": "sum of reported Stage metrics, ordinary Run",
+      "traceMatchesObserved": {
+        "modelCalls": true,
+        "totalTokens": true
+      },
+      "draftHistory": {
+        "versions": 47,
+        "last": {
+          "revision": "rev_5f0d2e548d211bc682e515915d566a62",
+          "bytes": 145326,
+          "ops": 116,
+          "matched": 116,
+          "digest": "sha256:b39b8a830be50df088eabf03153f0ae74705674ef030657560c382b5b65024dc"
+        },
+        "best": {
+          "revision": "rev_5f0d2e548d211bc682e515915d566a62",
+          "bytes": 145326,
+          "ops": 116,
+          "matched": 116,
+          "digest": "sha256:b39b8a830be50df088eabf03153f0ae74705674ef030657560c382b5b65024dc"
+        },
+        "lastAtBestCoverage": {
+          "evidence": {
+            "cited": 32,
+            "existing": 32,
+            "lineRefs": 31,
+            "inRange": 31,
+            "serviceDirsCited": 7
+          },
+          "reportEvidence": {
+            "cited": 0,
+            "existing": 0,
+            "lineRefs": 0,
+            "inRange": 0,
+            "serviceDirsCited": 0
+          },
+          "errors": 1,
+          "warnings": 431,
+          "warningsExceptMissingExample": 288,
+          "heldOutOverlap": {
+            "exact": 0,
+            "parameterNamesIgnored": 0
+          },
+          "specificSuccessSchemas": 47,
+          "templatedOperations": 70,
+          "missingPathParameters": 0,
+          "withDescription": 116,
+          "withSourceAtRegistration": 116,
+          "paths": 79,
+          "operations": 116,
+          "fixed": 116,
+          "relative": 0,
+          "matches": 116,
+          "otherOperations": 0,
+          "completeRegistrationFiles": 7,
+          "schemaComponents": 25,
+          "withSuccessSchema": 80,
+          "withErrorResponse": 49,
+          "withRequestSchema": 36,
+          "pathsWithEvidence": 79,
+          "runtimeGaps": 15,
+          "nonObjectOperationValues": 0,
+          "withOperationId": 116,
+          "uniqueOperationIds": 116,
+          "repeatedOperationIds": 0
+        },
+        "drops": [],
+        "firstAtPeak": 47,
+        "coverageByRevision": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          10,
+          10,
+          10,
+          12,
+          15,
+          17,
+          20,
+          25,
+          30,
+          35,
+          37,
+          38,
+          49,
+          49,
+          49,
+          49,
+          49,
+          49,
+          49,
+          59,
+          59,
+          59,
+          59,
+          67,
+          67,
+          67,
+          67,
+          67,
+          67,
+          75,
+          75,
+          75,
+          75,
+          84,
+          91,
+          102,
+          110,
+          110,
+          110,
+          110,
+          110,
+          116
+        ]
+      }
+    },
+    {
+      "runId": "run_059e51590d8f6ce86d655725526fd033",
+      "workflow": "openapi-from-workspace@7",
+      "outcome": "failed",
+      "modelIds": [
+        "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model"
+      ],
+      "cost": {
+        "basis": "estimated",
+        "currency": "USD",
+        "calls": "112",
+        "pricedCalls": "112",
+        "amount": "0.339783499999999991",
+        "coverage": "complete",
+        "pending": false
+      },
+      "debug": {
+        "modelStages": 2,
+        "tracedStages": 2,
+        "uniqueSpans": 288
+      },
+      "stages": [
+        {
+          "name": "openapi_build",
+          "state": "failed",
+          "ms": 1041703.938,
+          "code": "worker_compaction_failed",
+          "modelCalls": 49,
+          "totalTokens": 1189428
+        },
+        {
+          "name": "openapi_build",
+          "state": "failed",
+          "ms": 748339.135,
+          "code": "worker_compaction_failed",
+          "modelCalls": 63,
+          "totalTokens": 1773897
+        }
+      ],
+      "workerTraces": {
+        "openapi_build": {
+          "modelCalls": 112,
+          "inputTokens": 2746070,
+          "outputTokens": 217255,
+          "tools": {
+            "append_memory": 3,
+            "check_openapi_coverage": 8,
+            "get_openapi_path": 1,
+            "glob": 4,
+            "grep": 41,
+            "initialize_openapi": 1,
+            "list_memories": 2,
+            "list_openapi_components": 1,
+            "list_openapi_paths": 1,
+            "list_openapi_servers": 1,
+            "list_openapi_tags": 1,
+            "list_skills": 2,
+            "load_openapi": 4,
+            "load_skill": 2,
+            "ls": 4,
+            "read_artifact": 1,
+            "read_file": 52,
+            "read_memory": 1,
+            "upsert_openapi_component": 9,
+            "upsert_openapi_paths": 9,
+            "write_memory": 2
+          }
+        }
+      },
+      "costActivities": [
+        {
+          "key": "compaction",
+          "label": "Context compaction",
+          "calls": "14",
+          "amount": "0.070015499999999995",
+          "basis": "estimated"
+        },
+        {
+          "key": "worker",
+          "label": "Worker analysis",
+          "calls": "98",
+          "amount": "0.269767999999999996",
+          "basis": "estimated"
+        }
+      ],
+      "serverStageMs": 0,
+      "wallMeasuredMs": 1790055.572,
+      "outputDigests": {},
+      "lastDraft": {
+        "published": false,
+        "sha256": "sha256:4a8fe434c01bd7a3ea23c9775a6b6e3a9de088a5d0dca5b36feedc9238bd2861",
+        "revision": "rev_757e4b7f085969ba0613576a7289578f",
+        "size": 51723,
+        "quality": {
+          "evidence": {
+            "cited": 18,
+            "existing": 18,
+            "lineRefs": 32,
+            "inRange": 32,
+            "serviceDirsCited": 4
+          },
+          "reportEvidence": {
+            "cited": 0,
+            "existing": 0,
+            "lineRefs": 0,
+            "inRange": 0,
+            "serviceDirsCited": 0
+          },
+          "errors": 2,
+          "warnings": 135,
+          "warningsExceptMissingExample": 85,
+          "heldOutOverlap": {
+            "exact": 0,
+            "parameterNamesIgnored": 0
+          },
+          "specificSuccessSchemas": 11,
+          "templatedOperations": 31,
+          "missingPathParameters": 0,
+          "withDescription": 49,
+          "withSourceAtRegistration": 46,
+          "paths": 30,
+          "operations": 49,
+          "fixed": 46,
+          "relative": 0,
+          "matches": 46,
+          "otherOperations": 3,
+          "completeRegistrationFiles": 3,
+          "schemaComponents": 4,
+          "withSuccessSchema": 40,
+          "withErrorResponse": 16,
+          "withRequestSchema": 4,
+          "pathsWithEvidence": 30,
+          "runtimeGaps": 85,
+          "nonObjectOperationValues": 0,
+          "withOperationId": 49,
+          "uniqueOperationIds": 49,
+          "repeatedOperationIds": 0
+        }
+      },
+      "failures": [
+        {
+          "stage": "openapi_build",
+          "code": "worker_compaction_failed",
+          "retryable": true,
+          "reason": "ineffective"
+        },
+        {
+          "stage": "openapi_build",
+          "code": "worker_compaction_failed",
+          "retryable": true,
+          "reason": "summary_too_large"
+        }
+      ],
+      "arm": "early",
+      "sample": 2,
+      "state": "failed",
+      "usage": {
+        "totalTokens": 2963325,
+        "modelCalls": 112
+      },
+      "usageBasis": "sum of reported Stage metrics, ordinary Run",
+      "traceMatchesObserved": {
+        "modelCalls": true,
+        "totalTokens": true
+      },
+      "draftHistory": {
+        "versions": 14,
+        "last": {
+          "revision": "rev_757e4b7f085969ba0613576a7289578f",
+          "bytes": 51723,
+          "ops": 49,
+          "matched": 46,
+          "digest": "sha256:4a8fe434c01bd7a3ea23c9775a6b6e3a9de088a5d0dca5b36feedc9238bd2861"
+        },
+        "best": {
+          "revision": "rev_757e4b7f085969ba0613576a7289578f",
+          "bytes": 51723,
+          "ops": 49,
+          "matched": 46,
+          "digest": "sha256:4a8fe434c01bd7a3ea23c9775a6b6e3a9de088a5d0dca5b36feedc9238bd2861"
+        },
+        "lastAtBestCoverage": {
+          "evidence": {
+            "cited": 18,
+            "existing": 18,
+            "lineRefs": 32,
+            "inRange": 32,
+            "serviceDirsCited": 4
+          },
+          "reportEvidence": {
+            "cited": 0,
+            "existing": 0,
+            "lineRefs": 0,
+            "inRange": 0,
+            "serviceDirsCited": 0
+          },
+          "errors": 2,
+          "warnings": 135,
+          "warningsExceptMissingExample": 85,
+          "heldOutOverlap": {
+            "exact": 0,
+            "parameterNamesIgnored": 0
+          },
+          "specificSuccessSchemas": 11,
+          "templatedOperations": 31,
+          "missingPathParameters": 0,
+          "withDescription": 49,
+          "withSourceAtRegistration": 46,
+          "paths": 30,
+          "operations": 49,
+          "fixed": 46,
+          "relative": 0,
+          "matches": 46,
+          "otherOperations": 3,
+          "completeRegistrationFiles": 3,
+          "schemaComponents": 4,
+          "withSuccessSchema": 40,
+          "withErrorResponse": 16,
+          "withRequestSchema": 4,
+          "pathsWithEvidence": 30,
+          "runtimeGaps": 85,
+          "nonObjectOperationValues": 0,
+          "withOperationId": 49,
+          "uniqueOperationIds": 49,
+          "repeatedOperationIds": 0
+        },
+        "drops": [],
+        "firstAtPeak": 14,
+        "coverageByRevision": [
+          0,
+          0,
+          0,
+          4,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          21,
+          35,
+          46
+        ]
+      }
+    }
+  ],
+  "earlyWorkflowCommit": "d1d76b2761f84329d320b73ddc2e092a260d8e5d",
+  "plannedEarlyRuns": 2,
+  "continuation": [],
+  "interruption": "Queue paused 2026-12-13 13:50:33 MSK before second @7 submission. Resumed 14:03:58 MSK at user request. Same release and admission, first result retained, no duplicate control runs. A subsequent pause at 14:22:39 MSK occurred while the second Run was executing. Both Runs finished on the same release. The separate rollout to 42ff664b0c19764133114fa5d1927fda2c505599 resumed the queue at 14:35:46 MSK after both outcomes. The two candidate builders were no longer selectable. No seeded continuation submitted.",
+  "relationshipReview": {
+    "method": "Manual review of three facts chosen after the runs. True means an explicit relationship with the same meaning. A component name or comment alone does not count.",
+    "sources": {
+      "notificationsUsesSMTP": [
+        {
+          "file": "services/notifications/pkg/channels/channels.go",
+          "sha256": "91ae011c6d3a00f992e9b48f8aee93d257c48b212e0eb3c299774032dd7cee35",
+          "lines": [
+            [
+              54,
+              56
+            ],
+            [
+              113,
+              129
+            ]
+          ]
+        }
+      ],
+      "sseConsumesEvents": [
+        {
+          "file": "services/sse/pkg/server/http/server.go",
+          "sha256": "461d5d96ff820fd03d76207ca08dcc24a8c201bfbe46617b522126a633033e1d",
+          "lines": [
+            [
+              70,
+              75
+            ]
+          ]
+        },
+        {
+          "file": "services/sse/pkg/service/service.go",
+          "sha256": "c5af85d0fcdee709203d9a3ec46975e6c8e36247208c1deeb8249e166bd75ca8",
+          "lines": [
+            [
+              51,
+              59
+            ]
+          ]
+        }
+      ],
+      "postprocessingConsumesEvents": [
+        {
+          "file": "services/postprocessing/pkg/service/service.go",
+          "sha256": "61e47c4a9e244966e835c0c44b6b8e4bfb97ba55564ccc45d3a4ceced7805408",
+          "lines": [
+            [
+              47,
+              54
+            ]
+          ]
+        }
+      ]
+    }
+  }
+}

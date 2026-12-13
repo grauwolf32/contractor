@@ -33,7 +33,7 @@ Project.
 
 The **Recommended Workflows** panel enables only Workflows whose required input
 media types can be satisfied by current Project bindings. Select
-`openapi-from-workspace@1` or `likec4-from-workspace@1`, review the exact
+`openapi-from-workspace@7` or `likec4-from-workspace@6`, review the exact
 revision chosen for each input, and start the Project Run. While it is active,
 the same Run appears in the top-level **Queue** with its safe Project identity.
 Queue is a lifecycle read model, not a second scheduler or a promise of numeric
@@ -100,15 +100,16 @@ See [RUN-R112–115](../spec/execution/runs.md#RUN-R112) and the
 
 ## OpenAPI from a standalone Run workspace
 
-`openapi-from-workspace@1` runs four serial Stages: graph-backed dependency
-discovery, graph-backed project discovery, incremental OpenAPI construction,
-and final validation/repair. Each Stage gets its own allocation and reconstructs
-one private workspace from the exact source and cumulative overlay state. The
-reports, document and workspace state move between Stages as exact RunScope
-artifact revisions rather than model memory or a shared directory.
-
-The catalog also includes `openapi-from-workspace-streamline@1` with a modeled
-`streamline@1` Planner in each Stage and the same artifact contracts.
+Use `openapi-from-workspace@7` for fresh generation and for revising a seed.
+One isolated builder reads the supplied code. It edits groups of up to eight
+paths, checks the current revision and continues through remaining gaps.
+The builder starts compacting at one eighth of the context window.
+Checkpoints preserve the current draft and recent work. The original token
+and time budgets still bound the Run. If a Run fails, inspect the exact
+`openapi/openapi` binding and its revision history. A reviewed draft can
+be selected as `existing_openapi` in another Run on the same source.
+A draft has no successful validation guarantee. No discovery task is required.
+[Project reports](#reusing-explicit-analysis-reports) are optional inputs.
 
 The Runtime Agent host must have `vacuum` on its `PATH`:
 
@@ -166,7 +167,7 @@ RUN_ID="$(jq -n \
   --argjson source "$SOURCE_REF" \
   --argjson seed "$OPENAPI_SEED_REF" \
   --arg objective 'Document the implemented public HTTP API' \
-  '{workflow:"openapi-from-workspace@1",parameters:{objective:$objective},artifacts:{source:$source,existing_openapi:$seed}}' | \
+  '{workflow:"openapi-from-workspace@7",parameters:{objective:$objective},artifacts:{source:$source,existing_openapi:$seed}}' | \
   curl --fail --silent --show-error \
     -H "Authorization: Bearer $CONTRACTOR_API_TOKEN" \
     -H "Idempotency-Key: openapi-run-$(date +%s)" \
@@ -191,27 +192,22 @@ curl --fail --silent --show-error \
   --output /tmp/openapi-validation-report.md
 ```
 
-Intermediate Run bindings are `analysis/dependencies`, `analysis/project`,
-the per-namespace cumulative `workspace_state`/checkpoint `workspace_diff`,
-`openapi/openapi`, and `openapi/validation-report`. The Workflow succeeds only
-when the final `validate_openapi` call reports a structurally clean document and
-no serious Vacuum findings. Missing Vacuum is an explicit failed validation,
-never an implicit pass.
+The builder writes `openapi/openapi` and `openapi/validation-report`.
+The final coverage check must pass on the delivered revision. It reports
+only Vacuum errors. A missing or malfunctioning validator cannot certify the
+document. Review unsupported routing constructs and uncertain prefixes in
+the report. Static matching alone cannot prove full coverage. The Server
+records the selected source, document and report in `document_manifest` and
+computes `openapi_change_diff` and `openapi_change_report`.
 
 ### Runtime workspace requirements
 
-Every Stage receives a new isolated workspace reconstructed from the exact
-source ref and, after the first Stage, the exact cumulative state exported by
-its predecessor. With no imported state, the overlay is the canonical empty
-delta over the hydrated source. An unchanged Stage still exports an identity
-state and an empty diff; there is no implicit join or live workspace sharing.
-
-Workspace support is an immutable Runtime startup capability. The shipped
-four-Stage Workflows require **local** storage and the complete Trailmark graph
-capability. Their validators additionally require `vacuum` for OpenAPI or
-`likec4` for LikeC4 on the Runtime's startup `PATH`. The locked Runtime
-environment includes Trailmark; inspect Operations to confirm the positive
-startup probes before submitting a Run.
+Each builder receives a private workspace hydrated from the exact selected
+source revision. It exports workspace state and a diff for lineage.
+The subsequent manifest and comparison operations run on the Server.
+Use a Runtime with local workspace storage and the corresponding CLI,
+`vacuum` or `likec4`, available at startup. The direct builders do not
+require a general project graph or a discovery Run.
 
 Enable local storage by adding these flags to the complete Runtime command in
 the [local-stack guide](local-stack.md#start-a-runtime-agent). Memory storage is
@@ -325,17 +321,10 @@ separate Project materials.
 
 ## LikeC4 from a standalone Run workspace
 
-`likec4-from-workspace@1` reuses the same graph-backed dependency and project
-discovery contracts as the OpenAPI Workflow, then builds and repair-validates
-one single-file architecture model. Reports, the model and cumulative overlay
-state cross Stage boundaries as exact artifact revisions; no Worker relies on
-another allocation's memory or live workspace. The final Run freezes
-`likec4`, `likec4_validation_report`, `workspace_state`, and `workspace_diff`.
-
-`likec4-from-workspace-streamline@1` has the same artifact and Stage contract,
-but each Stage uses a modeled `streamline@1` Planner. Use it when explicit
-subtask decomposition is useful; the `likec4-from-workspace@1` passthrough Workflow is the simpler
-default.
+Use `likec4-from-workspace@6` for either a new model or an existing draft.
+The builder works by subsystem and checks the compiled views after edits.
+Select a [project report](#reusing-explicit-analysis-reports) for orientation
+when one is available. The only required input is the source ZIP.
 
 Install the LikeC4 CLI directly on every Runtime Agent host and make it visible
 on `PATH`. The Runtime never invokes `npx` or downloads a validator while a Run
@@ -367,7 +356,7 @@ RUN_ID="$(jq -n \
   --argjson source "$SOURCE_REF" \
   --argjson seed "$LIKEC4_SEED_REF" \
   --arg objective 'Model the implemented architecture and trust boundaries' \
-  '{workflow:"likec4-from-workspace@1",parameters:{objective:$objective},artifacts:{source:$source,existing_likec4:$seed}}' | \
+  '{workflow:"likec4-from-workspace@6",parameters:{objective:$objective},artifacts:{source:$source,existing_likec4:$seed}}' | \
   curl --fail --silent --show-error \
     -H "Authorization: Bearer $CONTRACTOR_API_TOKEN" \
     -H "Idempotency-Key: likec4-run-$(date +%s)" \
@@ -391,54 +380,40 @@ curl --fail --silent --show-error \
   --output /tmp/likec4-validation-report.md
 ```
 
-Intermediate bindings are `analysis/dependencies`, `analysis/project`,
-`likec4/architecture`, and `likec4/validation-report`. The supported MVP is one
-self-contained file: includes, multi-file projects, rendering, and layout
-artifacts are outside this workflow. It succeeds only after direct
-`likec4 validate` reports a clean model. A missing or failed CLI is an explicit
-retryable validation failure, never an implicit pass.
+The builder writes `likec4/architecture` and `likec4/validation-report`.
+One self-contained file must validate and its compiled views must pass
+the check on the current revision. Review the direction of interactions
+and any omitted subsystems. The Server also returns `document_manifest`
+and `likec4_change_patch`.
 
 ## Reusing explicit analysis reports
 
-`openapi-from-analysis@1` and `likec4-from-analysis@1` are two-Stage variants
-for callers that already have reviewed dependency and project reports. They do
-not search prior Runs or choose a current artifact implicitly. The caller must
-upload exact `text/markdown` reports to UserScope and select their revisions
-together with the exact source revision. Run creation copies them to
-`inputs/dependency_report` and `inputs/project_report`; Workers may mutate only
-RunScope artifacts and the uploaded values remain unchanged.
+1. When a project overview is useful, start the **project-discovery@1**
+   AuditProfile on the exact Project `source` ZIP. Its single supporting
+   Task runs `project-discovery@1` and retains one Markdown `project_report`.
+   It does not submit OpenAPI or LikeC4 work. You can skip this Audit.
+2. Review the overview. Publish the exact accepted Audit material to its
+   Project with `POST /v1/projects/{projectId}/audit-material-publications`.
+   Select the source Audit ID, exact retained material descriptor and a
+   destination such as `analysis/project`. Use a fresh idempotency key and
+   `If-None-Match: *` for creation. Replacing a prior publication requires
+   its exact target revision in `If-Match`. Publication preserves the source
+   material after Audit deletion.
+3. For each desired Project Run, select the same source revision, then
+   optionally bind the published Markdown revision as `project_report`.
+   A separate `dependency_report` may be supplied independently. Neither
+   builder searches previous Runs, selects a latest report or launches
+   discovery. Verify the report belongs to the source you selected.
+
+For example, with `SOURCE_REF` and `REPORT_REF` set to the chosen Project
+bindings (namespace, name and revision), the following constructs the Run
+request for OpenAPI. Change the selector to `likec4-from-workspace@6` for
+a model. Omit the report entry for source-only generation.
 
 ```shell
-DEPENDENCY_REPORT_REF="$(curl --fail --silent --show-error -X PUT \
-  -H "Authorization: Bearer $CONTRACTOR_API_TOKEN" \
-  -H 'Content-Type: text/markdown' -H 'If-None-Match: *' \
-  --data-binary '@/absolute/path/to/dependency-report.md' \
-  http://127.0.0.1:8080/v1/artifacts/projects/dependency-report | jq -c .artifact)"
-
-PROJECT_REPORT_REF="$(curl --fail --silent --show-error -X PUT \
-  -H "Authorization: Bearer $CONTRACTOR_API_TOKEN" \
-  -H 'Content-Type: text/markdown' -H 'If-None-Match: *' \
-  --data-binary '@/absolute/path/to/project-report.md' \
-  http://127.0.0.1:8080/v1/artifacts/projects/project-report | jq -c .artifact)"
-
-RUN_ID="$(jq -n \
-  --argjson source "$SOURCE_REF" \
-  --argjson dependencies "$DEPENDENCY_REPORT_REF" \
-  --argjson project "$PROJECT_REPORT_REF" \
-  '{workflow:"openapi-from-analysis@1",parameters:{},artifacts:{source:$source,dependency_report:$dependencies,project_report:$project}}' | \
-  curl --fail --silent --show-error \
-    -H "Authorization: Bearer $CONTRACTOR_API_TOKEN" \
-    -H "Idempotency-Key: openapi-analysis-run-$(date +%s)" \
-    -H 'Content-Type: application/json' --data-binary @- \
-    http://127.0.0.1:8080/v1/runs | jq -r .runId)"
+jq -n --argjson source "$SOURCE_REF" --argjson report "$REPORT_REF" \
+  '{workflow:"openapi-from-workspace@7",parameters:{},artifacts:{source:$source,project_report:$report}}'
 ```
-
-Use `likec4-from-analysis@1` in the same request to produce LikeC4. Optional
-`existing_openapi` and `existing_likec4` inputs retain the contracts described
-above. Contractor v1alpha1 does not prove that a report revision was derived
-from the selected source revision; the caller owns that compatibility decision.
-A future provenance/cache policy can automate it without changing these
-explicit workflow contracts.
 
 ## Worker invocation budgets
 
