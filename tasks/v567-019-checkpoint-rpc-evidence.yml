@@ -1,0 +1,88 @@
+schema_version: '1.0'
+id: V567-019
+title: Measure the checkpoint confirmation boundary before proposing an RPC change
+milestone: architecture-simplification-2026-12
+epic: planner-worker
+kind: chore
+priority: P3
+status: pending
+depends_on: [V567-007]
+languages: [go, python, markdown]
+goal: >-
+  Decide from reproducible traces whether a combined checkpoint confirmation could remove material work
+  while preserving accounting and publication order.
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
+    is an agent proposal for planning only. Existing delivery priorities remain in force.
+  review: >-
+    See B1a in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation. V517-004 covers an ordinary main-model
+    turn. Use complete compactor traces for this separate decision.
+  specification:
+    - docs/spec/execution/planners.md#PLN-R127
+    - docs/spec/execution/planners.md#PLN-R128
+    - docs/spec/execution/planners.md#PLN-R130
+    - docs/spec/execution/planners.md#PLN-R136
+    - docs/spec/execution/planners.md#PLN-R137
+    - docs/spec/platform/failure-model.md
+    - docs/spec/platform/observability.md
+    - docs/spec/platform/limits.md
+  finding: >-
+    runtime/src/contractor_runtime/planner/compaction.py:199 currently issues context, before_compactor,
+    after_compactor and checkpoint, with optional model_content. A response may exist when ADK subsequently
+    raises. V517-004 retained the ordinary main turn protocol after measuring that different operation
+    sequence.
+  boundary: >-
+    Keep the production protocol unchanged. Compare the four-operation path with an offline model of
+    three operations. Never count the whole cost of validation, charging or the durable marker as removable
+    transport.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Collect deterministic repeated complete checkpoint traces with scripted provider, native Server,
+      Runtime and disposable PostgreSQL. Separate payload bytes, codec cost, transport, Server validation,
+      usage charge and durable marker time.
+    - >-
+      Simulate loss of each reply, invalid or missing usage, rejected summary, late SDK error with response,
+      cancellation, concurrent dispatch, marker write failure and restart. Identify which facts are available
+      before and after each call.
+  out:
+    - >-
+      No production RPC or schema changes, synthetic production latency claim, new cached result, extra
+      retry, change to ordinary tool turns or live-model test.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Record exact sample counts and sizes for Streamline and Router, empty and large histories, debug
+      capture on and off, retry counts and all excluded/incomplete traces. Keep measurements separate
+      from deterministic assertions.
+  - id: A2
+    text: >-
+      Show where usage is charged exactly once even when confirmation is forbidden. Document the maximum
+      retained bytes, generation, replay key, failure code and visibility of each marker in both paths.
+  - id: A3
+    text: >-
+      Publish a retain or propose decision with measured upper bound on removable work, implementation
+      cost and reversal condition. Keep the split if any required fact comes too late or evidence is
+      inconclusive. A wire change would need its own reviewed task.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/planner/... ./internal/httpapi/privateartifacts
+      ./internal/scheduler
+    covers: [A2]
+  - command: make test-runtime
+    covers: [A2]
+  - command: make test-e2e
+    covers: [A1, A2]
+  - command: make test-wire-cross-language
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2, A3]
+manual_checks:
+  - >-
+    Attach the reproducible command, revision, scripted scenario matrix, sanitized numeric aggregates
+    and decision to the task. Reconcile operation and charge counts against the emitted process evidence.

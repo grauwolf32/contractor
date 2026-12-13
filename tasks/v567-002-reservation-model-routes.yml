@@ -1,0 +1,77 @@
+schema_version: '1.0'
+id: V567-002
+title: Derive Planner recovery admission and binding from the same reservation
+milestone: architecture-simplification-2026-12
+epic: execution-core
+kind: chore
+introduced_by: V488-002
+priority: P2
+status: pending
+depends_on: []
+languages: [go]
+goal: >-
+  Use one source for the route identity checked at admission and bound to a prepared Planner allocation.
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
+    is an agent proposal for planning only. Existing delivery priorities remain in force.
+  review: >-
+    See A2 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R105
+    - docs/spec/execution/scheduler.md#SCH-R106
+    - docs/spec/execution/scheduler.md#SCH-R185
+    - docs/spec/execution/planners.md#PLN-R135
+    - docs/spec/execution/control-plane.md
+    - docs/spec/configuration/runtime-config.md
+  finding: >-
+    internal/scheduler/gateway_recovery.go:47 adds plannerModelRoute from the Stage and also calls reservationModelRoutes
+    for each candidate. Bind uses only reservations. internal/gatewayrecovery/admission.go:11 checks
+    the raw count before deduplicating route keys.
+  boundary: >-
+    The Control Plane resolves the independent Planner selection. Scheduler projects routes, Gateway
+    Recovery owns admission, blocked membership and probes. A duplicate input is not evidence of duplicate
+    charges.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Compare owner, Gateway digest, credential identity, model and applicable transport digest before
+      and after placement, retry, re-admission and escalation. Verify ForPlanner filtering and auxiliary
+      selection.
+    - >-
+      Use one reservation projection in Admit and Bind. Remove plannerModelRoute and unused Stage arguments
+      once equivalence is proven. Preserve separate bindings and timeouts for allocations sharing a key.
+  out:
+    - >-
+      Moving admission after durable placement, changing recovery windows, enabling recovery for Planner
+      compaction or deduplicating across owners.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      A modeled Stage contributes one main Planner route before service deduplication. Model-free operations
+      contribute none. Distinct Worker auxiliary models still participate.
+  - id: A2
+    text: >-
+      Use a blocked route, shared alias, distinct credentials, Worker proxy routing, saturated binding
+      cap and a replacement candidate. Denial pins no slots and a stale probe cannot revive an earlier
+      membership.
+  - id: A3
+    text: >-
+      After reply loss or cancellation, replay of the same binding is harmless. Verify one probe owner
+      and the correct per-role timeout through the real Scheduler. Stop and report any intentional difference
+      in route identity before removing a path.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/scheduler ./internal/controlplane/...
+      ./internal/runstore
+    covers: [A1, A2, A3]
+  - command: go test -race -count=1 ./internal/gatewayrecovery/... ./internal/runtimeconfig/...
+    covers: [A1, A2]
+  - command: make test-scheduler-concurrency-process
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
