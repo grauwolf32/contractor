@@ -23,6 +23,7 @@ from contractor_runtime.probe import executable_responds
 from contractor_runtime.redaction import runtime_secrets
 from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.threads import to_thread_until_done
+from contractor_runtime.toolsets.common.artifact_write import BINDING_FORMAT, validate_model_binding
 from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
     _unconfigured_client,
@@ -30,13 +31,13 @@ from contractor_runtime.toolsets.common.artifacts import (
 from contractor_runtime.toolsets.common.document_page import DocumentPage
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
-    validate_target_name,
 )
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.line_window import bounded_line_window
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import SessionArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
+from contractor_runtime.toolsets.likec4.views import read_views
 from contractor_runtime.workspace import AllocationWorkspace
 
 MAX_DOCUMENT_UTF8_BYTES = 1024 * 1024
@@ -65,10 +66,14 @@ class LikeC4ToolsetFactory:
             "append_likec4",
             "replace_likec4",
             "validate_likec4",
+            "check_likec4_views",
         }
     )
     infrastructure_channels = MappingProxyType(
-        {"validate_likec4": frozenset({"runtime-subprocess-launcher"})}
+        {
+            name: frozenset({"runtime-subprocess-launcher"})
+            for name in ("validate_likec4", "check_likec4_views")
+        }
     )
 
     def __init__(self, client_factory: ArtifactClientFactory | None = None) -> None:
@@ -78,6 +83,7 @@ class LikeC4ToolsetFactory:
         available = set(self.exported_tools)
         if not await executable_responds("likec4", ("version",)):
             available.discard("validate_likec4")
+            available.discard("check_likec4_views")
         return frozenset(available)
 
     async def create_selected(
@@ -105,6 +111,7 @@ class LikeC4ToolsetFactory:
         session = _LikeC4Session(client, namespace, workspace.path, launcher)
         secrets = runtime_secrets(runtime_settings)
         constructors = {
+            "check_likec4_views": CheckLikeC4ViewsTool,
             "load_likec4": LoadLikeC4Tool,
             "write_likec4": WriteLikeC4Tool,
             "read_likec4": ReadLikeC4Tool,
@@ -155,8 +162,8 @@ class _LikeC4Session(DocumentSession[str]):
         content: str,
         target_name: str,
     ) -> dict[str, Any]:
+        validate_model_binding(self._namespace, target_name, name_field="target_name")
         expected_revision = self._client.versions.base(self._namespace, target_name)
-        validate_target_name(target_name)
         async with self._lock:
             data = await self._prepare(_validate_document, content)
             written = await self._write(
@@ -228,13 +235,15 @@ class _LikeC4Session(DocumentSession[str]):
             )
             return result
 
-    async def validate(self) -> dict[str, Any]:
+    async def validate(self, *, views: bool = False) -> dict[str, Any]:
         async with self._lock:
             content, artifact = self._require_document()
+            if views:
+                self._checked = None
             validation = await self._validating(
-                _run_likec4(content, self._workspace, self._launcher)
+                _run_likec4(content, self._workspace, self._launcher, views=views)
             )
-            return {
+            result = {
                 "artifact": artifact.model_dump(by_alias=True),
                 "valid": validation["valid"],
                 "validator": "likec4",
@@ -244,6 +253,18 @@ class _LikeC4Session(DocumentSession[str]):
                 "issuesTruncated": validation["truncated"],
                 "stats": validation["stats"],
             }
+            if views:
+                review = validation.get("review")
+                ready = (
+                    self._target_name == DEFAULT_TARGET_NAME
+                    and validation["valid"]
+                    and review is not None
+                    and not review["gapCount"]
+                )
+                if ready:
+                    self._checked = artifact
+                result.update(ready=ready, review=review)
+            return result
 
     async def _commit_current(self, candidate: str, data: bytes) -> dict[str, Any]:
         """Write a prepared candidate and its validated encoding over the current target."""
@@ -275,7 +296,7 @@ def _artifact_metric(result: Mapping[str, Any]) -> Mapping[str, Any]:
 
 class LoadLikeC4Tool(_BaseLikeC4Tool):
     name = "load_likec4"
-    description = """Load a LikeC4 artifact into the Worker's current document session.
+    description = f"""Load a LikeC4 artifact into the Worker's current document session.
 
     Copies the source into the Worker's namespace or resumes the same binding.
     Call this or write_likec4 before reading, editing or validating the document.
@@ -284,6 +305,7 @@ class LoadLikeC4Tool(_BaseLikeC4Tool):
         namespace: Source artifact namespace.
         name: Source artifact binding name.
         target_name: Destination binding in the Worker's namespace; default "architecture".
+            {BINDING_FORMAT}
 
     Returns:
         Exact current artifact reference, document size and changed/copied flags.
@@ -313,7 +335,7 @@ class LoadLikeC4Tool(_BaseLikeC4Tool):
 
 class WriteLikeC4Tool(_BaseLikeC4Tool):
     name = "write_likec4"
-    description = """Create or replace the current UTF-8 LikeC4 document.
+    description = f"""Create or replace the current UTF-8 LikeC4 document.
 
     Writes in the Worker's namespace with revision checks. Use validate_likec4
     after editing to check the document syntax.
@@ -321,6 +343,7 @@ class WriteLikeC4Tool(_BaseLikeC4Tool):
     Args:
         content: Complete LikeC4 source text.
         target_name: Destination binding; defaults to "architecture".
+            {BINDING_FORMAT}
 
     Returns:
         Exact saved artifact reference, document size and changed/copied flags.
@@ -463,10 +486,29 @@ class ValidateLikeC4Tool(_BaseLikeC4Tool):
         )
 
 
+class CheckLikeC4ViewsTool(_BaseLikeC4Tool):
+    name = "check_likec4_views"
+    description = """Validate architecture and inspect the compiled views for this revision.
+    Call after loading or editing architecture. Fix missing visible relationships
+    and reversed replies using the reported view and step, then repeat.
+
+    Returns:
+        Validation, bounded view diagnostics and ready for the current document.
+    """
+
+    def document_ready(self) -> bool:
+        return self._session.checked_current(DEFAULT_TARGET_NAME)
+
+    async def __call__(self) -> dict[str, Any]:
+        return await self._call({}, self._session.validate(views=True), _artifact_metric)
+
+
 async def _run_likec4(
     content: str,
     workspace: Path,
     launcher: ProxySubprocessLauncher | None = None,
+    *,
+    views: bool = False,
 ) -> dict[str, Any]:
     executable = shutil.which("likec4")
     if executable is None:
@@ -509,6 +551,36 @@ async def _run_likec4(
                 timeout=VALIDATE_TIMEOUT_SECONDS,
                 max_output_bytes=2 * MAX_VALIDATOR_OUTPUT_BYTES,
             )
+            result = await to_thread_until_done(
+                _likec4_report, process.returncode, process.stdout, name="likec4-validator-output"
+            )
+            if views and result["valid"]:
+                output = project / "model.json"
+                export = await run_tool_command(
+                    [
+                        executable,
+                        "export",
+                        "json",
+                        "--skip-layout",
+                        "--outfile",
+                        str(output),
+                        str(project),
+                    ],
+                    launcher=launcher,
+                    cwd=project,
+                    env=environment,
+                    timeout=VALIDATE_TIMEOUT_SECONDS,
+                    max_output_bytes=MAX_VALIDATOR_OUTPUT_BYTES,
+                )
+                if export.returncode:
+                    return _validation_failure(True, "LikeC4 view export failed")
+                try:
+                    result["review"] = await to_thread_until_done(
+                        read_views, output, name="likec4-view-review"
+                    )
+                except (KeyError, TypeError, ValueError, RecursionError, AttributeError):
+                    return _validation_failure(True, "LikeC4 view export was invalid or oversized")
+            return result
         finally:
             if temporary is not None:
                 await to_thread_until_done(temporary.cleanup, name="likec4-filesystem")
@@ -518,12 +590,6 @@ async def _run_likec4(
         return _validation_failure(True, "LikeC4 returned oversized output")
     except OSError:
         return _validation_failure(True, "LikeC4 could not be executed")
-
-    # Banner-tolerant JSON extraction may decode the output many times; a
-    # cancelled caller still waits for the thread.
-    return await to_thread_until_done(
-        _likec4_report, process.returncode, process.stdout, name="likec4-validator-output"
-    )
 
 
 def _likec4_report(returncode: int, stdout: bytes) -> dict[str, Any]:

@@ -65,7 +65,6 @@ func findingCheckStage(target string, retest, source bool) gatewayStage {
 	}
 	if source {
 		steps = append(steps,
-			toolGatewayStep("open_source_archive", fixedArguments(map[string]any{"namespace": "inputs", "name": "source"})),
 			toolGatewayStep("read_source", fixedArguments(map[string]any{"path": "app.py", "start_line": 1, "max_lines": 2})),
 			toolGatewayStep("evidence", func(request map[string]any) (map[string]any, error) {
 				expected, found := findingSourceCode, false
@@ -81,7 +80,7 @@ func findingCheckStage(target string, retest, source bool) gatewayStage {
 			toolGatewayStep("submit_result", assigned(map[string]any{"verdict": verdict, "rationale": "The actual selected source and retained baseline establish the scoped code conclusion", "limitations": []string{"This archive does not identify the live deployment"}})),
 			finalGatewayStep("Source check recorded", nil),
 		)
-		return gatewayStage{name: "finding-source-" + deployment, tools: []string{"open_source_archive", "list_source_files", "read_source", "search_source", "read_audit_task", "evidence", "submit_result", "submit_results", "read_artifact"}, steps: steps}
+		return gatewayStage{name: "finding-source-" + deployment, tools: []string{"list_source_files", "read_source", "search_source", "read_audit_task", "evidence", "submit_result", "submit_results", "read_artifact"}, steps: steps}
 	}
 	steps = append(steps,
 		toolGatewayStep("http_request", fixedArguments(map[string]any{"url": target + "/finding-target/control", "follow_redirects": false})),

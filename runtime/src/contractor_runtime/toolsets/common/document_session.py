@@ -11,6 +11,7 @@ from contractor_runtime.contracts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
+from contractor_runtime.toolsets.common.artifact_write import validate_model_binding
 from contractor_runtime.toolsets.common.document_page import DocumentCursors
 from contractor_runtime.toolsets.common.document_write import write_document_exact
 
@@ -35,7 +36,10 @@ class DocumentSession[D]:
     not_loaded_message: str
     not_loaded_code: str | None = None
 
-    def __init__(self, client: ArtifactClient, namespace: str) -> None:
+    def __init__(
+        self, client: ArtifactClient, namespace: str, *, protect_initialization: bool = False
+    ) -> None:
+        self._protect_initialization = protect_initialization
         self._client = client
         self._namespace = namespace
         self._lock = asyncio.Lock()
@@ -44,6 +48,16 @@ class DocumentSession[D]:
         self._document: D | None = None
         self._target_name: str | None = None
         self._revision: str | None = None
+        self._checked: ArtifactRef | None = None
+
+    def checked_current(self, target: str) -> bool:
+        """Only a successful check of the selected output revision permits finish."""
+        return (
+            self._checked is not None
+            and self._target_name == target
+            and self._checked.revision == self._revision
+            and self._client.versions.current(self._namespace, target) == self._checked
+        )
 
     def _decode_seed(self, data: bytes, media_type: str) -> D:
         """Decode and completely validate seed bytes; runs in a worker thread."""
@@ -62,6 +76,13 @@ class DocumentSession[D]:
 
         raise NotImplementedError
 
+    def _require_initial_target(self, name: str) -> None:
+        if self._protect_initialization and self._client.versions.current(self._namespace, name):
+            raise ToolInputError(
+                f"Document already exists. Use {self.reload_tool} on the current output "
+                "and continue editing it. Do not initialize again or copy a new seed."
+            )
+
     async def load(
         self,
         *,
@@ -69,10 +90,9 @@ class DocumentSession[D]:
         name: str,
         target_name: str,
     ) -> dict[str, Any]:
+        validate_model_binding(self._namespace, target_name, name_field="target_name")
+        validate_model_binding(namespace, name)
         expected_revision = self._client.versions.base(self._namespace, target_name)
-        validate_target_name(target_name)
-        require_model_visible_binding(namespace, name)
-        require_model_visible_binding(self._namespace, target_name)
         source_ref = (
             ArtifactRef(namespace=namespace, name=name)
             if namespace == self._namespace and name == target_name
@@ -80,6 +100,8 @@ class DocumentSession[D]:
         )
         revision = source_ref.revision
         async with self._lock:
+            if namespace != self._namespace or name != target_name:
+                self._require_initial_target(target_name)
             try:
                 value = await self._client.read_artifact(source_ref, max_bytes=self.max_bytes)
             except ArtifactResponseLimitError:
@@ -148,6 +170,7 @@ class DocumentSession[D]:
             self._validation_task = None
 
     def _remember(self, document: D, target_name: str, artifact: ArtifactRef) -> None:
+        self._checked = None
         self._document = document
         self._target_name = target_name
         self._revision = artifact.require_exact().revision
@@ -205,8 +228,3 @@ class DocumentSession[D]:
         )
         self._client.versions.observe(result.artifact)
         return result
-
-
-def validate_target_name(value: str) -> None:
-    # The namespace only satisfies the model; the name grammar is what is checked.
-    ArtifactRef(namespace="documents", name=value)

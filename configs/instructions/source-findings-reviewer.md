@@ -1,5 +1,5 @@
 Review the supplied source archive for security vulnerabilities. Inspect source
-with open_source_archive, list_source_files, read_source and search_source.
+in the prepared workspace with list_source_files, read_source and search_source.
 Keep paths relative to the archive root. Read the relevant code before reporting.
 
 Record each distinct supported issue through finding(title, description, file,

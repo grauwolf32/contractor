@@ -357,7 +357,7 @@ class SourcePreparer:
         else:
             capture = self.resources.source_evidence
             if capture is None:
-                raise ToolInputError("sources: open a pinned source archive before selecting code")
+                raise ToolInputError("sources: no pinned source workspace is available")
             proof = await capture(source.file, source.start_line, source.end_line)
         if source.workspace:
             if expected_digest is not None and proof["workspace"]["digest"] != expected_digest:

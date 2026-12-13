@@ -1,3 +1,4 @@
+import type { FailureFilters } from "./run-failures";
 import type { ArtifactArchiveScope } from "./artifact-archive";
 import type { CostScope } from "./llm-cost";
 
@@ -278,6 +279,24 @@ export const queryKeys = {
     toolCallSelection: (runId: string, stageExecutionId: string) =>
       ["attempt-tool-call-selection", runId, stageExecutionId] as const,
     all: ["runs"] as const,
+    failures: ({
+      scope,
+      days,
+      projectId,
+      cause,
+      cursor,
+      limit,
+    }: FailureFilters) =>
+      [
+        "runs",
+        "failures",
+        scope,
+        days,
+        projectId ?? "",
+        cause ?? "",
+        cursor ?? null,
+        limit,
+      ] as const,
     list: (
       state: string | undefined,
       cursor: string | undefined,

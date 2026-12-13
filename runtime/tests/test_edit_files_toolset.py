@@ -1,11 +1,14 @@
 from __future__ import annotations
 
 import asyncio
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
+from fakes.model import text_result, tool_call
 from fakes.worker_state import WorkerState
+from test_adk_runtime import FeedbackModel, create_runtime, stage_request
 from test_projectfs_zip import archive, settings, workspace_inputs
 
 from contractor_runtime.contracts import RuntimeSettings
@@ -324,6 +327,51 @@ def test_mixed_line_endings_target_only_exact_matches(
             await tools["edit"]("crlf.txt", "one\ntwo", "first\nsecond")
             assert await session.read_text("crlf.txt") == "first\r\nsecond\r\nthree"
         finally:
+            await provider.cleanup(session.storage)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("storage", "mode"), [("memory", "overlay"), ("memory", "direct"), ("local", "direct")]
+)
+def test_worker_corrects_directory_destination(tmp_path: Path, storage: str, mode: str) -> None:
+    async def scenario() -> None:
+        session, provider = await hydrated_workspace(tmp_path, storage, mode, "transfer")
+        state = WorkerState()
+        tools = await make_tools(tmp_path, session.writer_view(), state, ["cp", "mv"])
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                tool_call(name, {"source": src, "destination": dst}, call_id=f"transfer-{i}")
+                for i, (name, src, dst) in enumerate(
+                    (
+                        ("cp", "crlf.txt", "empty"),
+                        ("cp", "crlf.txt", "empty/new.txt"),
+                        ("mv", "lf.txt", "empty"),
+                        ("mv", "lf.txt", "empty/new.txt"),
+                        ("mv", "lf.txt", "empty/moved.txt"),
+                        ("cp", "tree", "tree-copy"),
+                        ("mv", "duplicate.txt", "missing/file.txt"),
+                    )
+                )
+            ]
+            + [text_result("Done")],
+        )
+        runtime = await create_runtime(tmp_path, state, tools, model, max_model_calls=12)
+        try:
+            assert (await runtime.invoke(stage_request())).result is not None
+            for index in (1, 3, 4, 6, 7):
+                error = model.tool_responses[index][-1]["error"]
+                assert "destination" in error["message"] and "parent" in error["message"]
+                assert "crlf.txt" not in repr(error) and SECRET_CONTENT not in repr(error)
+                assert ("recursive=true" in error["message"]) == (index in (1, 6))
+            assert await session.read_text("empty/new.txt") == await session.read_text("crlf.txt")
+            assert SECRET_CONTENT in await session.read_text("empty/moved.txt")
+            assert "lf.txt" not in await session.file_paths()
+            assert await session.read_text("duplicate.txt") == "same same\n"
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
             await provider.cleanup(session.storage)
 
     asyncio.run(scenario())

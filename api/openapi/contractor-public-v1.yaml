@@ -5232,6 +5232,42 @@ paths:
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/StorageTransactionConflict'}
 
+  /v1/run-failures:
+    get:
+      operationId: getRunFailures
+      summary: Read retained terminal Run counts and known failed Run LLM spend
+      description: >
+        Owner-scoped UTC finish days including today and the preceding comparison period.
+        Ordinary discovery excludes evaluation Runs. Project narrows the selected discovery
+        scope. Cause and cursor affect only the failure page. One primary reason per failure.
+        Amounts are exact known USD decimals. Missing amounts are not zero.
+      parameters:
+        - $ref: '#/components/parameters/DiscoveryScope'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - name: days
+          in: query
+          schema: {type: integer, enum: [7, 30], default: 7}
+        - name: projectId
+          in: query
+          schema: {$ref: '#/components/schemas/ResourceId'}
+        - name: cause
+          in: query
+          description: A cause key from the overview, including the tail group ~other.
+          schema: {$ref: '#/components/schemas/RunFailureKey'}
+      responses:
+        '200':
+          description: Failure overview and selected Run page
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RunFailures'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/StorageTransactionConflict'}
   /v1/runs:
     post:
       operationId: createRun
@@ -17552,6 +17588,96 @@ components:
           type: array
           maxItems: 256
           items: {$ref: '#/components/schemas/RunRepeatDraftNotice'}
+    RunFailureKey:
+      type: string
+      pattern: '^(~other|[a-z][a-z0-9_]{0,127})$'
+      maxLength: 128
+    RunFailureSpend:
+      type: object
+      additionalProperties: false
+      required: [amount, basis, partial, unavailable]
+      properties:
+        amount: {$ref: '#/components/schemas/NullableUSDAmount'}
+        basis: {type: string, enum: [reported, estimated, mixed, none]}
+        partial: {type: integer, minimum: 0, format: int64}
+        unavailable: {type: integer, minimum: 0, format: int64}
+    RunFailureDay:
+      type: object
+      additionalProperties: false
+      required: [day, failed]
+      properties:
+        day: {type: string, format: date}
+        failed: {type: integer, minimum: 0, format: int64}
+    RunFailureCause:
+      type: object
+      additionalProperties: false
+      required: [key, failed, spend]
+      properties:
+        key: {$ref: '#/components/schemas/RunFailureKey'}
+        topProject:
+          type: object
+          additionalProperties: false
+          required: [name, failed]
+          properties:
+            name: {type: string, maxLength: 160}
+            failed: {type: integer, minimum: 1, format: int64}
+        failed: {type: integer, minimum: 0, format: int64}
+        spend: {$ref: '#/components/schemas/RunFailureSpend'}
+    RunFailureProject:
+      type: object
+      additionalProperties: false
+      required: [projectId, name]
+      properties:
+        projectId: {$ref: '#/components/schemas/ResourceId'}
+        name: {type: string, maxLength: 160}
+    FailedRun:
+      type: object
+      additionalProperties: false
+      required: [runId, workflow, projectName, finishedAt, code, stage, amount, basis, coverage]
+      properties:
+        runId: {$ref: '#/components/schemas/ResourceId'}
+        workflow: {$ref: '#/components/schemas/Selector'}
+        projectName: {type: string, maxLength: 160}
+        finishedAt: {type: string, format: date-time}
+        code: {$ref: '#/components/schemas/RunFailureKey'}
+        stage: {type: string}
+        amount: {$ref: '#/components/schemas/NullableUSDAmount'}
+        basis: {type: string, enum: [reported, estimated, mixed, none]}
+        coverage: {type: string, enum: [complete, partial, unavailable]}
+    RunFailureDays:
+      type: array
+      maxItems: 30
+      items: {$ref: '#/components/schemas/RunFailureDay'}
+    RunFailureCauses:
+      type: array
+      maxItems: 7
+      items: {$ref: '#/components/schemas/RunFailureCause'}
+    RunFailureProjects:
+      type: array
+      maxItems: 200
+      items: {$ref: '#/components/schemas/RunFailureProject'}
+    RunFailures:
+      type: object
+      additionalProperties: false
+      required: [succeeded, failed, cancelled, previousFailed, previousSucceeded, affectedProjects, projectCount, spend, daily, causes, projects, moreProjects, items, page]
+      properties:
+        succeeded: {type: integer, minimum: 0, format: int64}
+        failed: {type: integer, minimum: 0, format: int64}
+        cancelled: {type: integer, minimum: 0, format: int64}
+        previousFailed: {type: integer, minimum: 0, format: int64}
+        previousSucceeded: {type: integer, minimum: 0, format: int64}
+        affectedProjects: {type: integer, minimum: 0, format: int64}
+        projectCount: {type: integer, minimum: 0, format: int64}
+        spend: {$ref: '#/components/schemas/RunFailureSpend'}
+        daily: {$ref: '#/components/schemas/RunFailureDays'}
+        causes: {$ref: '#/components/schemas/RunFailureCauses'}
+        projects: {$ref: '#/components/schemas/RunFailureProjects'}
+        moreProjects: {type: boolean}
+        items:
+          type: array
+          maxItems: 200
+          items: {$ref: '#/components/schemas/FailedRun'}
+        page: {$ref: '#/components/schemas/PageInfo'}
     RunSummary:
       type: object
       additionalProperties: false

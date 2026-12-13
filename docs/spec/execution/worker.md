@@ -1737,7 +1737,11 @@ one bounded fragment of one group with its position, a completion flag and
 the next position. Zero starts a group. A returned nonzero position can be
 replayed for the same group within the invocation. A group outside the
 compacted range, a position that is not a returned continuation, or a call
-from another invocation is a tool input error. The tool returns the same redacted projection the compactor saw, without
+from another invocation is a tool input error. Before the first checkpoint in
+the current invocation, the tool reports `invalid_history_group` and explains
+that no groups have been compacted yet. It offers no numeric range until
+there is at least one group.
+The tool returns the same redacted projection the compactor saw, without
 reasoning unless it was selected, and with the Skill notice in place of Skill
 content.
 
@@ -2284,3 +2288,15 @@ accepted media type. Runtime places the reminder after effective context
 projection on the next admitted main request. A checkpoint preserves the
 pending reminder and the consumed repair allowance. A summary, deadline or
 budget stop before delivery keeps its ordinary outcome.
+
+### Current document completion
+
+**WRK-R209.** For ordinary Workers explicitly selecting document checks
+([TLS-R47](../tools/toolsets.md)), before accepting terminal text require a
+successful check of the selected output revision. While a check is pending,
+continue the same logical invocation with a tool-specific reminder. On
+exhaustion return `worker_result_missing`. These continuations share the
+existing session, accumulated usage, budget and deadline. They do not request
+a finalizer, extend a deadline, create another Stage or grant tools.
+[LIM-WRK-41](../platform/limits.md) bounds premature finishes. Ordinary tool
+turns, explicit Stage retry, summarization and escalation retain their limits.

@@ -1767,8 +1767,19 @@ Successful results retain the actual revision. Raw removed arguments are
 rejected by the model-tool boundary, including null values. Server/private API
 preconditions remain explicit and strict (ART-R58).
 
+OpenAPI and LikeC4 loads and writes validate source and target bindings
+against the same portable name grammar as generic writes before selection
+or I/O. Invalid model input identifies the field without echoing its value.
+
+Repeated OpenAPI initialization must preserve the selected document and its
+revision unless the caller explicitly requests discard with
+`replace_existing=true`. Discard requires the same selected base and CAS as any
+other replacement. A protected document cycle always requires resuming
+existing work, even if discard was requested (TLS-R45). Initialization of an
+unselected target remains create-only.
+
 Downloading or caching bytes does not select a base. The tool selects after
-validating the requested window, image, archive or document. A failed or
+validating the requested window, image or document. A failed or
 cancelled read leaves the previous base intact. A first in-place conversion
 of a supported seed format may use the exact revision validated in that load
 when no frozen or sibling selection exists. It writes with that precondition
@@ -1823,9 +1834,16 @@ and missing artifacts return bounded Runtime-authored correction guidance. A
 not-found read retains `artifact_not_found`; it neither becomes an empty document
 nor retries against a guessed namespace or a different revision.
 
+OpenAPI document creation, loading and mutation validate `info.description`
+as text when present before selecting or publishing the document.
+`set_openapi_info` accepts only string values for supplied framework and
+code language updates. Omitted optional fields are preserved and an empty
+description clears the text.
+
 Named task input metadata includes a Runtime-issued start readCursor alongside
 its informational exact ref. This cursor reads the admitted input even after a
-current alias changes. Source archive and OpenAPI/LikeC4 seed selection uses
+current alias changes. Workspace source projection always uses exact allocation
+pins (WSP-R179) and selects no model write base. OpenAPI/LikeC4 seed selection uses
 trusted exact input roles first, then the privately selected content version,
 then an initial metadata resolution. Ambiguous same-address input versions fail.
 Explicitly resuming a document's own editable target reads current and requires

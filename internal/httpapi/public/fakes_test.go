@@ -907,6 +907,7 @@ func fakeLineageLess(left, right artifacts.LineageEdge) bool {
 }
 
 type fakeRunStore struct {
+	failureRead        func(runstore.FailureQuery) (runstore.FailureOverview, error)
 	resumptions        map[string]runstore.ResumeRunResult
 	runs               map[string]runstore.WorkflowRun
 	executions         map[string][]runstore.StageExecution
@@ -1519,3 +1520,15 @@ var _ artifacts.Repository = (*fakeArtifactRepository)(nil)
 var _ RunReader = (*fakeRunStore)(nil)
 var _ RunWriter = (*fakeRunStore)(nil)
 var _ UnitOfWork = (*fakeUnitOfWork)(nil)
+
+func (f *fakeRunStore) RunFailures(_ context.Context, q runstore.FailureQuery) (runstore.FailureOverview, error) {
+	if f.failureRead != nil {
+		return f.failureRead(q)
+	}
+	zero := "0"
+	value := runstore.FailureOverview{Spend: runstore.FailureSpend{Amount: &zero, Basis: "none"}, Causes: []runstore.FailureCause{}, Items: []runstore.FailedRun{}, Projects: []runstore.FailureProject{}}
+	for i := 1 - q.Days; i <= 0; i++ {
+		value.Daily = append(value.Daily, runstore.FailureDay{Day: q.AsOf.AddDate(0, 0, i).Format(time.DateOnly)})
+	}
+	return value, nil
+}

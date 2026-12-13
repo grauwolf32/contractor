@@ -18,6 +18,7 @@ import pytest
 from fakes.allocation import allocation_context, allocation_snapshot
 from fakes.model import scripted_model, text_result, tool_call
 from fakes.spec import allocation_spec
+from test_adk_runtime import FeedbackModel
 from test_projectfs_zip import REVISION, archive, settings
 from test_workspace_auto_export import MemoryArtifactClient, StoredArtifact
 
@@ -280,6 +281,55 @@ def test_router_siblings_with_multiple_sources_are_isolated_until_exact_state_im
         imported_result = await invoke(imported, imported_spec)
         assert imported_result.result is not None
         await terminate_and_release(imported, imported_spec.allocation_id)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("storage", ["local", "memory"])
+def test_worker_reads_prepared_sources_after_artifact_access_ends(
+    tmp_path: Path, storage: str
+) -> None:
+    async def scenario() -> None:
+        artifacts = multi_source_artifacts()
+        artifacts.bindings["frontend"] = StoredArtifact(
+            REVISION, "application/zip", archive({"app.py": b"after\n"})
+        )
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                tool_call("read_source", {"path": "backend/app.py"}, call_id="before"),
+                tool_call("read_source", {"path": "frontend/app.py"}, call_id="after"),
+                text_result("Done"),
+            ],
+        )
+        state, service = await make_service(
+            tmp_path / storage, storage, artifacts, model, "prepared-source"
+        )
+        spec = workspace_spec("prepared-files", "stage-prepared", multiple_sources=True)
+        spec.workspace.export = None
+        spec.agent_template.toolsets = [
+            ToolsetSelection(
+                ref=ToolsetRef(toolsetId="source-analysis", version="1"), tools=["read_source"]
+            )
+        ]
+        spec.agent_template.ref.digest = _agent_template_digest(spec.agent_template)
+        await service.prepare(spec)
+        try:
+            context = allocation_context(service)
+            assert context is not None and context.worker is not None
+            assert context.project_workspace is not None
+            assert not model.tool_responses
+            # The model cannot download either ZIP. Its first read uses the pinned
+            # original even if another tool has already edited the effective tree.
+            artifacts.bindings.clear()
+            await context.project_workspace.write_text("backend/app.py", "edited\n")
+            completed = await context.worker.invoke(stage_request())
+            assert completed.result is not None
+            assert model.tool_responses[1][-1]["text"] == "before\n"
+            assert model.tool_responses[2][-1]["text"] == "after\n"
+        finally:
+            await terminate_and_release(service, spec.allocation_id)
+        assert (await state.snapshot()).process_state is ProcessState.IDLE
 
     asyncio.run(scenario())
 

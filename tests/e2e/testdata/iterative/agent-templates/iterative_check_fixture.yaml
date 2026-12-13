@@ -13,5 +13,5 @@ spec:
     - ref: run-artifacts@1
       tools: [read_artifact]
     - ref: source-analysis@1
-      tools: [open_source_archive, read_source]
+      tools: [read_source]
   sandboxProfile: local-workdir@1

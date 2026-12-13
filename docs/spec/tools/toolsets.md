@@ -506,7 +506,7 @@ HTTP envelopes and code proofs share an aggregate 8 MiB preparation allowance
 (LIM-TLS-9). Referenced artifact payloads keep their owning consumer quotas.
 Unavailable HTTP selectors are safe source-argument errors, distinct from an
 adapter/schema failure. Code ranges contain 1–400 lines. The code adapter
-captures an exact pinned archive region, or verifies an available workspace
+captures an exact region in the prepared original source tree, or verifies an available workspace
 mapping and retains its proof and original source. HTTP adapters select actual
 captures without target replay. Named artifact selectors resolve only through the
 existing private selected-version owner, including its visibility, scope and
@@ -556,3 +556,59 @@ never reused within an allocation, even with shared conversation history.
 An explicit Run artifact carries material to another Worker. The cache
 has no cross-Worker ownership or recovery role. Reconsider broader retention
 only if a consumer requires a cross-Worker observation absent from Run artifacts.
+
+## Source documentation
+
+**TLS-R47.** An explicit selection of `check_openapi_coverage` or
+`check_likec4_views` adds a readiness condition to ordinary Worker completion
+([WRK-R209](../execution/worker.md)). Each check binds only the canonical
+current document in the Worker namespace. Loading or updating the document
+invalidates its check. A changed selected revision cannot use a prior pass.
+Checks read the hydrated workspace and current document without executing
+application code or contacting the service. They never write the document.
+Ordinary validation tools retain their existing contract.
+
+**TLS-R45.** `upsert_openapi_paths` accepts a bounded array of distinct
+`path`, `path_item`, `evidence_files` entries. Each entry may set the boolean
+`replace_evidence` for a complete correction (WSP-R129). The entire batch uses the same
+source verification, merge semantics, structure checks, single conditional
+Artifact write and reconciliation as a single operation. Reject the entire
+batch on an invalid entry. Reconciliation checks supported Python application
+decorators and Go method registrations against the current document. Report
+literal response keys that must be present in both properties and required.
+For a configured mount, require the literal suffix, method and declaring file
+without inferring the base. Report unresolved constructs separately. The
+inventory describes a static subset. Unsupported languages and dynamic
+registrations require explicit review and cannot establish exhaustive coverage.
+
+A truncated inventory, empty contract, missing documented declarations or
+fields, structural error, unavailable validator, incomplete process output or
+an unresolved error prevent readiness. Both OpenAPI tools and independent
+project Workflow validation consider only Vacuum severity 0 (errors). Validate
+the entire bounded report before filtering. Levels 1–3 do not appear in tool
+feedback, contribute to truncation, or block completion. Return details for
+at most 100 errors. Invalid reports fail validation.
+
+Source coverage separately reports `registeredSlashPairs` for severity-zero
+`no-ambiguous-paths` messages naming two exact paths differing by one final
+slash, the same method twice, and one of the two paths as the issue location.
+Both literal registrations must be present in one declaring file, cited on
+both paths with responses. Relative mounts, unknown messages, unsupported
+pairs and every other severity-zero issue still block. Keep the two distinct
+registrations in the document and report their ambiguity. Ordinary validation
+and independent scoring lack this source context and retain the error.
+
+With `check_openapi_coverage` selected, initialization and copying a different
+seed cannot overwrite a selected target. Reloading the same binding and
+revision-checked edits remain available. Unchecked editors retain their
+explicit replacement behavior.
+Avoid executing Vacuum for a batch with known missing operations.
+
+**TLS-R46.** After successful ordinary LikeC4 validation, compile that exact
+document locally using the same supervised command path and temporary project.
+Reject failed, malformed or oversized output, absent views, empty views,
+multi-element models with disconnected single-node or edgeless views, and
+recognized replies repeating the direction of an earlier request with no
+reverse request. Use the compiled source and target. Labels are a heuristic,
+so the Worker must still review semantics. See
+[LIM-TLS-11](../platform/limits.md) for all document check bounds.

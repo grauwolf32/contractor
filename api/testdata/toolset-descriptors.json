@@ -251,6 +251,7 @@
     "likec4@1": {
       "tools": [
         "append_likec4",
+        "check_likec4_views",
         "load_likec4",
         "read_likec4",
         "replace_likec4",
@@ -258,6 +259,9 @@
         "write_likec4"
       ],
       "infrastructureChannels": {
+        "check_likec4_views": [
+          "runtime-subprocess-launcher"
+        ],
         "validate_likec4": [
           "runtime-subprocess-launcher"
         ]
@@ -290,6 +294,7 @@
     },
     "openapi@1": {
       "tools": [
+        "check_openapi_coverage",
         "get_openapi_component",
         "get_openapi_info",
         "get_openapi_path",
@@ -307,6 +312,7 @@
         "set_openapi_tags",
         "upsert_openapi_component",
         "upsert_openapi_path",
+        "upsert_openapi_paths",
         "validate_openapi"
       ],
       "infrastructureChannels": {},
@@ -451,7 +457,6 @@
     "source-analysis@1": {
       "tools": [
         "list_source_files",
-        "open_source_archive",
         "read_source",
         "search_source"
       ],

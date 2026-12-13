@@ -437,6 +437,16 @@ export type PublicSchemaName =
   | "RunRepeatInput"
   | "RunRepeatDraft"
   | "RunRepeatDraftResponse"
+  | "RunFailureKey"
+  | "RunFailureSpend"
+  | "RunFailureDay"
+  | "RunFailureCause"
+  | "RunFailureProject"
+  | "FailedRun"
+  | "RunFailureDays"
+  | "RunFailureCauses"
+  | "RunFailureProjects"
+  | "RunFailures"
   | "RunSummary"
   | "RunPage"
   | "RunQueueProject"
@@ -1606,6 +1616,14 @@ export const RESPONSE_SCHEMAS = {
     "500": "Error",
     "503": "Error",
   },
+  "GET /v1/run-failures": {
+    "200": "RunFailures",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
   "GET /v1/runs": {
     "200": "RunPage",
     "400": "Error",
@@ -2284,6 +2302,7 @@ export const PUBLIC_PAGED_OPERATIONS: readonly string[] = [
   "GET /v1/audits/{auditId}/tasks/{taskId}/attempts",
   "GET /v1/audits/{auditId}/findings",
   "GET /v1/queue",
+  "GET /v1/run-failures",
   "GET /v1/runs",
   "GET /v1/runs/{runId}/artifacts",
   "GET /v1/runs/{runId}/finding-proposals",

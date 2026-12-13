@@ -357,3 +357,107 @@ def test_real_four_allocations_share_one_owner_and_cleanup_preserves_neighbors(t
             await inspector.close(deadline=time.monotonic() + 10)
 
     asyncio.run(scenario())
+
+
+async def _interactive(handle, action, session_id="", **arguments):
+    return await handle.executor.execute(
+        ExecutionRequest(action=action, session_id=session_id, **arguments), deadline=deadline()
+    )
+
+
+async def _collect(handle, result, *, until=None):
+    """Wait for output or trusted completion under an independent test deadline."""
+    stdout, stderr = result.stdout, result.stderr
+    async with asyncio.timeout(15):
+        while result.session_id and (until is None or until not in stdout):
+            result = await _interactive(handle, "read", result.session_id)
+            stdout += result.stdout
+            stderr += result.stderr
+    return result, stdout, stderr
+
+
+def test_real_python_session_preserves_state_and_returns_workspace_after_eof(tmp_path):
+    async def scenario():
+        async with allocation(tmp_path) as (handle, workspace, _root):
+            opened = await _interactive(handle, "start", command="python3 -u -i", cwd="src")
+            token = opened.session_id
+            assert token and opened.status == "running", opened.observation()
+            busy = await _interactive(handle, "run", command="false")
+            assert busy.error_code == SandboxErrorCode.INVALID_COMMAND
+            stale = await _interactive(handle, "write", "0" * 32, stdin="broken\n")
+            assert stale.error_code == SandboxErrorCode.INVALID_COMMAND
+            ready = await _interactive(handle, "write", token, stdin="n = 6 * 7\nprint('ready')\n")
+            ready, out, _err = await _collect(handle, ready, until="ready")
+            assert ready.session_id == token and out == "ready\n"
+            updated = await _interactive(
+                handle,
+                "write",
+                token,
+                stdin="import sys\nprint('note', file=sys.stderr)\n"
+                "print(n)\n_ = open('answer', 'w').write(str(n))\n",
+            )
+            updated, out, err = await _collect(handle, updated, until="42")
+            assert updated.session_id == token
+            ended = await _interactive(handle, "eof", token)
+            ended, more, tail = await _collect(handle, ended)
+            assert ended.exit_code == 0, ended.observation()
+            assert out + more == "42\n" and "note" in err + tail
+            assert await workspace.read_text("src/answer") == "42"
+            after = await _interactive(handle, "run", command="cat src/answer")
+            assert after.exit_code == 0 and after.stdout == "42"
+            assert (await _interactive(handle, "read", token)).error_code == (
+                SandboxErrorCode.INVALID_COMMAND
+            )
+
+    asyncio.run(scenario())
+
+
+def test_real_interactive_stop_retires_container_and_release_joins_unfinished_session(tmp_path):
+    async def scenario():
+        async with allocation(tmp_path) as (handle, workspace, _root):
+            opened = await _interactive(
+                handle, "start", command="printf ready > marker; cat marker; exec sleep 120"
+            )
+            opened, output, _ = await _collect(handle, opened, until="ready")
+            assert output == "ready" and opened.session_id
+            stopped = await _interactive(handle, "stop", opened.session_id)
+            assert stopped.status == "stopped" and handle.stopped.is_set(), stopped.observation()
+            assert (await _interactive(handle, "run", command="true")).error_code == (
+                SandboxErrorCode.INVALID_COMMAND
+            )
+            assert await workspace.read_text("marker") == "ready"
+        async with allocation(tmp_path / "live") as (other, _, _root):
+            result = await _interactive(other, "start", command="cat")
+            assert result.session_id
+        assert other.removed and other.stopped.is_set()
+
+    asyncio.run(scenario())
+
+
+def test_real_session_deadline_needs_no_poll_and_output_limit_survives_reads(tmp_path):
+    async def scenario():
+        async with allocation(tmp_path) as (handle, workspace, _root):
+            opened = await _interactive(handle, "start", command="cat", timeout_seconds=6)
+            assert opened.session_id and workspace.execution_guard._lock.locked()
+            # No tool calls while the original command deadline expires.
+            await asyncio.wait_for(handle.stopped.wait(), timeout=12)
+            result = await _interactive(handle, "read", opened.session_id)
+            assert result.error_code == SandboxErrorCode.TIMEOUT, result.observation()
+            assert workspace.execution_guard.fenced
+
+        async with allocation(tmp_path / "output", preview_bytes=512, output_max_bytes=1024) as (
+            handle,
+            _,
+            _root,
+        ):
+            opened = await _interactive(handle, "start", command="cat")
+            token = opened.session_id
+            first = await _interactive(handle, "write", token, stdin="a" * 500)
+            first, out, _ = await _collect(handle, first, until="a" * 500)
+            assert first.session_id and len(out) == 500
+            result = await _interactive(handle, "write", token, stdin="b" * 600)
+            result, _, _ = await _collect(handle, result)
+            assert result.error_code == SandboxErrorCode.OUTPUT_LIMIT, result.observation()
+            assert handle.stopped.is_set()
+
+    asyncio.run(scenario())

@@ -12,6 +12,14 @@ imported external results with source digests.
 [Один источник для evidence, fact и finding, 13 декабря 2026](operation-publication-20261213.md) ·
 [Результаты 24 запусков](operation-publication-20261213/results.json).
 
+[OpenAPI и LikeC4 по коду ownCloud, 13 декабря 2026](ocis-documentation-20261213/README.md) ·
+[Как измеряли покрытие](ocis-documentation-20261213/method.md).
+Сравнение двух версий Workflow на Go-коде без готовых схем.
+
+[Серверные операции и качество OpenAPI и LikeC4, 13 декабря 2026](server-operations-20261213/README.md) ·
+[Разбор документов по исходникам](server-operations-20261213/quality.md).
+Четыре A/B на Widget Service и отдельная проверка десяти операций Server.
+
 [Длинные циклы и память, 12 декабря 2026](trace-accounting-20261212/README.md) ·
 [Результаты по четырём профилям](trace-accounting-20261212/results.md).
 Автономная проверка воспроизводит восемь позиций и 203 Run по числовому журналу.

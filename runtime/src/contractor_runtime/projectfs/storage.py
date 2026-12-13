@@ -95,7 +95,17 @@ class WorkspaceSourceFile:
     current: str = field(repr=False)
 
 
+@dataclass(frozen=True, slots=True)
+class WorkspaceSourceEntry(WorkspaceTextFile):
+    """Original text and its exact origin, before imported state or edits."""
+
+    source_path: str
+    source_ref: ArtifactRef
+
+
 class WorkspaceSourceReader(Protocol):
+    async def source_files(self) -> tuple[WorkspaceSourceEntry, ...]: ...
+
     async def capture_source_file(self, path: str) -> WorkspaceSourceFile: ...
 
 
@@ -104,6 +114,9 @@ class WorkspaceSourceView:
 
     def __init__(self, reader: WorkspaceSourceReader) -> None:
         self.__reader = reader
+
+    async def source_files(self) -> tuple[WorkspaceSourceEntry, ...]:
+        return await self.__reader.source_files()
 
     async def capture_source_file(self, path: str) -> WorkspaceSourceFile:
         return await self.__reader.capture_source_file(path)
