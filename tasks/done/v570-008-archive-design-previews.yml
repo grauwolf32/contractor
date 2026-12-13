@@ -6,7 +6,7 @@ epic: ui
 kind: chore
 introduced_by: V497-037
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V497-038, V497-040]
 languages: [typescript, javascript, css, markdown]
 goal: Remove the standalone comparisons without changing the shipped Inbox and Reports pages.
@@ -45,3 +45,9 @@ archive:
   sha256: 5a78383cd2372129904663bddb6718f41ddf255161a1058ae79b9cf26685ff88
   files: 29
   uncompressed_bytes: 141678
+implementation_commit: ca9cff32a053335e9c246d5a894c20340767fa94
+verification: >-
+  Verified each extracted file against the original Git blob and checked ZIP integrity before
+  removing the two directories. Only completed task records retain the original commands. No
+  changes to the product pages, lockfile or tests. All 72 tests in the five selected Inbox and
+  Reports test files passed without skips. The tracker check passed.
