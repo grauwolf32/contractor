@@ -1,0 +1,39 @@
+schema_version: '1.0'
+id: V565-008
+title: Retain only validated attempt projections in Run detail
+milestone: sql-review-2026-10
+epic: execution-core
+kind: chore
+introduced_by: V409-011
+priority: P3
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Retain only validated attempt projections in Run detail.
+context:
+  authority: User request 2026-12-13 to fix both Server and Runtime reviews together.
+  review: Server and Runtime review 4.9
+  finding: internal/telemetry/metrics_batch.go:15 retains full diagnostic records across all attempts until internal/httpapi/public/run_handlers.go:467.
+  siblings: Project validated summaries and diagnostics row by row with the existing savepoint and per-row failure
+    semantics.
+scope:
+  in:
+  - Project validated summaries and diagnostics row by row with the existing savepoint and per-row failure semantics.
+  - Keep full error evidence in the Scheduler and project Workflow tests via strict single-row reads.
+  - Exercise the production path with deterministic regression coverage.
+  out:
+  - Deployment and live model traffic.
+acceptance_criteria:
+- id: A1
+  text: Run detail returns unchanged summaries and diagnostics without retaining full Worker reports.
+- id: A2
+  text: PostgreSQL coverage preserves healthy attempts and durable Run state on missing or malformed metrics.
+tests:
+- command: go test -count=1 ./internal/telemetry ./internal/runservice ./internal/httpapi/public ./internal/scheduler
+  covers:
+  - A1
+  - A2
+- command: go test -count=1 -skip '^TestLiveProjectWorkflows$' ./tests/eval/project_workflows
+  covers:
+  - A1

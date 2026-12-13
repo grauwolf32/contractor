@@ -475,10 +475,8 @@ func stageAttemptsReadModel(detail runservice.RunDetail) ([]stageAttemptResponse
 		var metrics *telemetry.Summary
 		var diagnostics *telemetry.AttemptDiagnostics
 		if record, ok := detail.Metrics[execution.StageExecutionID]; ok {
-			value := record.Summary
-			metrics = &value
-			diagnosticValue := telemetry.ProjectAttemptDiagnostics(record.Metrics)
-			diagnostics = &diagnosticValue
+			metrics = &record.Summary
+			diagnostics = &record.Diagnostics
 		}
 		var plan *planner.PlannerPlanProjection
 		if loaded, ok := detail.Plans[execution.StageExecutionID]; ok {
