@@ -1,0 +1,89 @@
+schema_version: "1.0"
+id: V572-009
+title: Bound simultaneous Artifact transfers by bytes and operation count
+milestone: contractor-single-server-scale
+epic: projects-artifacts
+kind: feature
+priority: P1
+status: pending
+depends_on: [V572-007, V572-008]
+languages: [go, python, markdown]
+goal: Protect Server memory under mixed file sizes while admitting more useful work when measured headroom permits.
+demonstration: >-
+  Mix small HTTP and Runtime reads with a large upload and Git import.
+  Hold a budget at its boundary, observe prompt refusal and then reclaim it on close.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R60
+    - docs/spec/artifacts/blob-storage.md#BLB-R23
+    - docs/spec/artifacts/blob-storage.md#BLB-R24
+    - docs/spec/artifacts/blob-storage.md#BLB-R25
+    - docs/spec/artifacts/blob-storage.md#BLB-R26
+    - docs/spec/artifacts/blob-storage.md#BLB-R27
+    - docs/spec/artifacts/blob-storage.md#BLB-R30
+    - docs/spec/execution/control-plane.md#CTL-R177
+    - docs/spec/platform/limits.md
+  finding: >-
+    internal/artifacts/blob/runtime.go:29 uses four tokens across public,
+    private and trusted callers. One token can represent very different buffer costs.
+  decision_needed: >-
+    Use the V572-002 measurements and V572-007/008 buffer bounds to choose with the user
+    between retaining the four-operation cap and adding a process memory budget with
+    a separately bounded operation ceiling. Recommend changing admission only if small
+    requests are measurably refused with memory headroom. Freeze values before coding.
+scope:
+  in:
+    - Replace the shared admission implementation once. Cover every existing transfer path including trusted nested calls and Git.
+    - Update limits, errors, startup validation and operations guidance together. Verify mixed load and control-plane progress.
+  out:
+    - Unbounded wait queues, arbitrary per-client tuning, extra retries, larger Artifact payloads or a promise to cap total RSS.
+requirements:
+  - id: R1
+    text: >-
+      Reserve an operation and conservative live bytes before buffering. For unknown lengths and
+      buffers account for the worst legal case. Include headers, overlapping copies, inline fallback
+      and nested operations. Use a single lease with checked growth or refuse before allocation.
+  - id: R2
+    text: >-
+      Preserve metadata and fork exemption. A Git import holds capacity from before fetch.
+      Keep separate Runtime channel limits. Expose bounded usage and refusal counters without IDs.
+failure_outcomes:
+  - operation: Acquire, increase and release admission
+    permanent: Reject invalid startup budgets that cannot fit a supported maximum operation. Reject oversize bodies as 413 artifact_too_large.
+    retryable: Return 503 artifact_transfer_capacity or the equivalent RPC error immediately on either exhausted budget.
+    ambiguous: Reconcile the original write under ART-R60. A lost reply never transfers ownership of a lease.
+    cancelled: The outer owner joins nested work and refunds both counters exactly once.
+    timeout: No wait for permits. Existing transport and store deadlines govern admitted work.
+cardinality:
+  - collection: Process-wide concurrent transfer leases
+    expected: Current limit of four at baseline
+    maximum: Two finite approved limits for operation count and charged bytes, including in-flight growth
+    bound: No body queue. Check arithmetic overflow and test both boundaries plus one using synthetic counters.
+lifecycle:
+  - entity: In-memory transfer lease
+    delete: Outermost caller releases once after every active nested call ends.
+    cascade: Failures unwind all associated charges including reservations without a body.
+    retention: Active operation only. No durable admission state.
+acceptance_criteria:
+  - id: A1
+    given: Mixed sizes, unknown lengths, nested reads and Git imports
+    when: Each budget is saturated independently
+    then: Measured peak charges stay within bounds, excess work fails promptly and control calls progress.
+  - id: A2
+    given: Simultaneous cancellation, backend failure and lost responses
+    when: Handlers exit
+    then: Both counters return to baseline without leaks, double refunds or duplicate publication.
+tests:
+  - command: "make test-artifact-blob-backends"
+    covers: [A1, A2]
+  - command: "make test-git-artifacts"
+    covers: [A1, A2]
+  - command: "make test-wire-cross-language"
+    covers: [A1]
+  - command: "make measure-capacity"
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2]
