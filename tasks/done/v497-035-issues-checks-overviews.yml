@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: c6f2530268b7e8865702cea5f41b40b74ed1a2fc
 depends_on: [V497-034]
 languages: [typescript]
 goal: Give team leads a consistent view of the review backlog and check delivery by project.
@@ -57,3 +58,13 @@ acceptance_criteria:
 tests:
   - command: cd ui && corepack pnpm test --run src/routes/issues src/routes/checks src/routes/projects
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    UI-R255. The full UI verification passed with three workers after a
+    Catalog timing failure. 2757 Vitest tests passed with one expected
+    failure and 17 static server tests passed. After extracting shared
+    rating helpers, the type checks, UI gates, production build, 333
+    targeted tests and 45 mocked Chromium tests passed. Browser coverage
+    included 320, 390, 821 and 1440 px, list filters, rating drill-down,
+    team briefs and mobile return links. Repository lint passed and the
+    final specification and task index were checked separately.
