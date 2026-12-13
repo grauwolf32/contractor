@@ -1,0 +1,34 @@
+schema_version: "1.0"
+id: V564-019
+title: Refresh the catalog documentation fingerprint after the release and report merges
+milestone: research-context-2026-12
+epic: workflows
+kind: chore
+introduced_by: V571-001
+priority: P2
+status: in_progress
+depends_on: []
+languages: [markdown]
+goal: "Allow the unchanged dependency check to verify the merged research baseline."
+context:
+  review: "L05 verification on 27440219a, make lint failed at docs-dependencies-check."
+  finding: >-
+    The graph selected by merge 03a055eb6 came from 89044345e. The combined
+    checkout also included the configs/README.md edit from V570-007, the only
+    differing generator input. The HTML built from this checkout differs only
+    in the 12-character fingerprint. V571-001 remains independently owned.
+scope:
+  in:
+    - "Run make docs-dependencies on the actual merged inputs. Check that removing the fingerprint leaves identical output."
+  out:
+    - "No edits to generator, catalogs, configuration, graph contents or another task's state."
+acceptance_criteria:
+  - id: A1
+    text: "The generated page checks cleanly and the only diff inside that page is its fingerprint."
+  - id: A2
+    text: "The tracker reflects the verification correction independently of the L05 experiment."
+tests:
+  - command: make docs-dependencies-check
+    covers: [A1]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A2]

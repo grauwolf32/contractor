@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-112 open tasks: 25 in progress, 67 pending, 2 partial, 18 deferred. 2164 finished: 2140 completed, 24 archived.
+113 open tasks: 26 in progress, 67 pending, 2 partial, 18 deferred. 2164 finished: 2140 completed, 24 archived.
 
 ## In progress
 
@@ -29,6 +29,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V564-018](v564-018-compare-prose-and-code-readings.yml) | evals | chore | P2 | Measure whether Qwen4 fragment gains transfer from tables to prose and code |
+| [V564-019](v564-019-refresh-merged-catalog-fingerprint.yml) | workflows | chore | P2 | Refresh the catalog documentation fingerprint after the release and report merges |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -235,9 +236,9 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 56 | 37 | 27 | 57 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 56 | 37 | 28 | 57 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
-| Audits (`audits`) | 14 | 90 | 115 | 50 | 201 |
+| Audits (`audits`) | 14 | 90 | 115 | 50 | 202 |
 | Evaluations (`evals`) | 17 | 35 | 72 | 74 | 91 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 77 | 99 | 55 | 105 |
