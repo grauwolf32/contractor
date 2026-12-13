@@ -2,6 +2,7 @@ package runservice
 
 import (
 	"context"
+	"fmt"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
@@ -32,5 +33,12 @@ func checkWorkflowInputs(ctx context.Context, s *artifacts.Service, workflow res
 		}
 		selected = append(selected, input)
 	}
-	return s.CheckInputMaterials(ctx, authority, selected, budget)
+	checked, err := s.CheckInputMaterials(ctx, authority, selected, budget)
+	if err != nil {
+		return nil, err
+	}
+	if err := workflow.ValidateWorkspaceSetCounts(checked.SetMemberCounts()); err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrInvalid, err)
+	}
+	return checked, nil
 }

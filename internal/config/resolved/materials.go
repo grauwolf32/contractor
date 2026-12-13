@@ -26,6 +26,29 @@ func (c StageContext) UsesMaterials() bool {
 	return c.Documents != nil || c.Workspace != nil && (c.Workspace.Files != nil || c.Workspace.Sets != nil)
 }
 
+// ValidateWorkspaceSetCounts checks the per-workspace path limit separately
+// from the Run-wide limit on distinct source materials.
+func (w *ResolvedWorkflow) ValidateWorkspaceSetCounts(counts map[string]int) error {
+	if len(counts) == 0 {
+		return nil
+	}
+	for _, stage := range w.Stages {
+		workspace := stage.Context.Workspace
+		if workspace == nil {
+			continue
+		}
+		mounted := 0
+		for _, set := range workspace.Sets {
+			slot := stage.Context.Artifacts[set.Artifact].Name
+			mounted += counts[slot]
+			if mounted > contracts.MaxSelectedMaterials {
+				return fmt.Errorf("workspace sets exceed %d mounted members", contracts.MaxSelectedMaterials)
+			}
+		}
+	}
+	return nil
+}
+
 func validateStageMaterials(stage ResolvedStage) error {
 	c := stage.Context
 	if !c.UsesMaterials() {

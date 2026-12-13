@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V568-018
+title: Reject too many mounted set members before Run dispatch
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V568-016
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go]
+goal: "Reject a Stage mounting 33 entries from 32 unique sources before dispatch."
+context:
+  authority: User requested the three pre-release review fixes on 2026-12-13 with focused verification.
+  severity: medium
+  finding: "internal/contracts/material_set.go:132 counts unique Run sources. runtime/src/contractor_runtime/projectfs/hydrate.py:306 counts all file paths. Two sets of 17 and 16 sharing one source fail only during allocation."
+  siblings: "ART-R143 deduplicates Run sources. LIM-WSP-19 and WSP-R185 limit paths per Stage. Check public Runs, Audit Runs and task intake using exact checked member counts without additional reads. Keep Runtime enforcement."
+scope:
+  in:
+    - "Reject too many mounted set members before Run dispatch"
+    - Regression coverage for the reported production path and neighboring cases.
+  out:
+    - Changes to public contracts, stored schemas, model selection or deployment.
+acceptance_criteria:
+  - id: A1
+    text: "Reject a Stage mounting 33 entries from 32 unique sources before dispatch."
+  - id: A2
+    text: "Accept 32 paths and independent workspaces in different Stages. Ignore absent sets and unrelated inputs, using resolved alias bindings."
+  - id: A3
+    text: "Verify the checked input path against real PostgreSQL and retain the Runtime aggregate limit."
+tests:
+  - command: "go test -count=1 -tags integration -v ./internal/runservice ./internal/config/resolved ./internal/auditservice -run '^Test(PostgresMaterialSets|SharedPostgresRetainedSingleton|SharedPostgresCommonTaskCreates|SharedPostgresCommonTaskBatch|SharedCommonTaskService|SharedAuditLaunchParameters|MaterialDeclarations|LikeC4MaterialOutputs|WorkspaceSetCounts)'"
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run --locked python -m pytest -p no:cacheprovider tests/test_workspace_materials.py"
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run --locked python ../scripts/check_spec.py"
+    covers: [A1, A2, A3]

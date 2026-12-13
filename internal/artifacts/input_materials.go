@@ -50,6 +50,18 @@ func (p PreparedInputs) Refs() map[string]contracts.ArtifactRef {
 	return refs
 }
 
+// SetMemberCounts counts the entries in each normalized Run-local selection.
+// A source retained once can still appear in more than one mounted directory.
+func (p *CheckedInputs) SetMemberCounts() map[string]int {
+	counts := make(map[string]int)
+	for _, input := range p.inputs {
+		if input.spec.Set {
+			counts[input.spec.Name] = len(input.members)
+		}
+	}
+	return counts
+}
+
 // SetMembers returns the exact physical members which admission must retain.
 // Descriptor inputs themselves remain ordinary caller-owned input retentions.
 func (p *CheckedInputs) SetMembers() []contracts.MaterialDescriptor {
