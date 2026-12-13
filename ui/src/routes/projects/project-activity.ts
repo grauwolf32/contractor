@@ -9,7 +9,12 @@ export interface ProjectActivity {
   states: Partial<Record<AuditState, number>>;
   /** Counts cover the loaded window. Incomplete results are lower bounds. */
   checksIncomplete: boolean;
-  possibleIssues: { count: number; more: boolean; settled: boolean };
+  possibleIssues: {
+    count: number;
+    oldest?: string;
+    more: boolean;
+    settled: boolean;
+  };
   /** The project's most recently updated check. */
   latest: Audit | undefined;
 }
@@ -41,8 +46,19 @@ export function useProjectActivity() {
       current.latest ??= audit;
       current.states[audit.state] = (current.states[audit.state] ?? 0) + 1;
     }
-    for (const issue of issues.issues)
-      activity(issue.project.projectId).possibleIssues.count++;
-    return { byProject, incomplete };
+    for (const issue of issues.issues) {
+      // The owner list already orders canonical records newest first.
+      const bucket = activity(issue.project.projectId).possibleIssues;
+      bucket.count++;
+      bucket.oldest = issue.finding.createdAt;
+    }
+    return {
+      byProject,
+      incomplete,
+      settled,
+      checks: checks.checks,
+      checksIncomplete,
+      issuesIncomplete: issues.partial || issues.truncated,
+    };
   }, [checks, issues]);
 }

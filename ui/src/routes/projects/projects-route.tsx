@@ -1,15 +1,10 @@
 import { useCallback, useState } from "react";
-import { useLocation, useParams, useSearchParams } from "react-router";
+import { Link, useLocation, useParams, useSearchParams } from "react-router";
 
-import { useDocumentTitle } from "../../app/document-title";
 import { useGuardedNavigate } from "../../app/page-location";
-import {
-  Button,
-  ButtonLink,
-  DetailPane,
-  EmptyState,
-  PaneLayout,
-} from "../../ui";
+import { PaneLayout } from "../../ui";
+import { useProjectActivity } from "./project-activity";
+import { ProjectPortfolio } from "./portfolio";
 import { NewProjectDialog } from "./new-project-dialog";
 import { useNewProjectKeys } from "./new-project-keys";
 import { ProjectDraftsContext } from "./project-drafts";
@@ -19,34 +14,6 @@ import { ProjectWorkspace } from "./project-workspace";
 
 import "./projects.css";
 
-/** The detail pane on /projects, before a project is chosen. */
-function ProjectsStart({ onNewProject }: { onNewProject: () => void }) {
-  useDocumentTitle("Projects");
-  return (
-    <DetailPane>
-      <EmptyState
-        title="Choose a project"
-        action={
-          <div className="ui-toolbar">
-            <Button variant="primary" size="sm" onClick={onNewProject}>
-              New project
-            </Button>
-            <ButtonLink size="sm" to="/checks/new">
-              Start a check
-            </ButtonLink>
-          </div>
-        }
-      >
-        <p>
-          A project keeps your materials (source code, API specs, documents),
-          the checks you run on them and their results together. Choose one from
-          the list, or create one and add its materials.
-        </p>
-      </EmptyState>
-    </DetailPane>
-  );
-}
-
 /**
  * /projects and /projects/:projectId (with its sections) in one component,
  * so choosing a project keeps the list pane mounted. The selected project is
@@ -54,6 +21,7 @@ function ProjectsStart({ onNewProject }: { onNewProject: () => void }) {
  */
 export function ProjectsRoute() {
   const { projectId } = useParams();
+  const activity = useProjectActivity();
   const { pathname } = useLocation();
   const navigate = useGuardedNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -91,20 +59,36 @@ export function ProjectsRoute() {
   return (
     <ProjectDraftsContext value={reportDraft}>
       <PaneLayout
+        className={projectId === undefined ? "pf-panes" : ""}
         listLabel="Projects"
-        detailLabel={projectId === undefined ? "Getting started" : "Project"}
-        showDetail={projectId !== undefined}
-        backLink={{ to: "/projects", label: "Back to projects" }}
+        detailLabel={projectId === undefined ? "Project portfolio" : "Project"}
+        showDetail={projectId !== undefined || !searchParams.has("list")}
+        backLink={
+          projectId === undefined
+            ? { to: "/projects?list=1", label: "Project list" }
+            : { to: "/projects", label: "Back to projects" }
+        }
         list={
-          <ProjectListPane
-            selectedId={projectId}
-            keyboard={keyboard}
-            onNewProject={() => setCreating(true)}
-          />
+          <>
+            {projectId === undefined && (
+              <Link className="pf-back" to="/projects">
+                ← Portfolio
+              </Link>
+            )}
+            <ProjectListPane
+              activity={activity}
+              selectedId={projectId}
+              keyboard={keyboard}
+              onNewProject={() => setCreating(true)}
+            />
+          </>
         }
         detail={
           projectId === undefined ? (
-            <ProjectsStart onNewProject={() => setCreating(true)} />
+            <ProjectPortfolio
+              activity={activity}
+              onNewProject={() => setCreating(true)}
+            />
           ) : (
             <ProjectWorkspace key={projectId} projectId={projectId} />
           )

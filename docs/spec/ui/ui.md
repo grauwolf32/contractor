@@ -921,6 +921,23 @@ failed continuations and the inventory cap remain visible; partial searches
 report their loaded scope. Projects in deletion remain discoverable and poll
 while deletion progresses.
 
+**UI-R254.** With no selected Project, the Projects landing page summarises
+active ordinary Projects. The original searchable list remains available,
+including in the one-pane layout. Shared owner-wide reads supply the latest
+Check, paused Check count and canonical review queue. The oldest date is the
+creation time of a still-undecided record. A Project appears once in the
+attention list even when both criteria apply. Filters and sorting operate on
+loaded rows before displaying groups of twelve. Incomplete inventories and
+counts remain qualified in the view and its copyable team brief.
+
+Only the three latest completed Checks resolve report availability. A ready
+report links to its reader and the other states link to the Check. The UI
+initially requests at most eight retained Project price summaries in inventory
+order. Each explicit load requests up to eight more. The known lifetime
+subtotal uses exact units from Project summaries only (UI-R232). It states
+coverage when incomplete, distinguishes known zero from missing data and
+keeps pricing source separate from pending or partial reporting.
+
 **UI-R115.** Recent results resolve exact successful Run outputs and published
 Workflow output roles; missing or unavailable primary outputs are not replaced
 with guessed results. Run and Recent results cards use the same bounded preview
