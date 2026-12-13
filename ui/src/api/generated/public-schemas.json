@@ -11233,6 +11233,271 @@
         }
       }
     },
+    "ReviewDays": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ReviewDay"
+      }
+    },
+    "ReviewPairs": {
+      "type": "array",
+      "maxItems": 25,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ReviewPair"
+      }
+    },
+    "ReviewAges": {
+      "type": "array",
+      "maxItems": 5,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ReviewBucket"
+      }
+    },
+    "ReviewBacklog": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ReviewBucket"
+      }
+    },
+    "EfficiencyLeaders": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EfficiencyRow"
+      }
+    },
+    "ReviewWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["incoming", "confirmed", "rejected", "duplicate", "timed"],
+      "properties": {
+        "incoming": { "type": "integer", "minimum": 0, "format": "int64" },
+        "confirmed": { "type": "integer", "minimum": 0, "format": "int64" },
+        "rejected": { "type": "integer", "minimum": 0, "format": "int64" },
+        "duplicate": { "type": "integer", "minimum": 0, "format": "int64" },
+        "timed": { "type": "integer", "minimum": 0, "format": "int64" },
+        "medianSeconds": { "type": "number", "minimum": 0 }
+      }
+    },
+    "ReviewDay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "incoming", "reviewed"],
+      "properties": {
+        "date": { "type": "string", "format": "date" },
+        "incoming": { "type": "integer", "minimum": 0, "format": "int64" },
+        "reviewed": { "type": "integer", "minimum": 0, "format": "int64" }
+      }
+    },
+    "ReviewPair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suggested", "analyst", "count"],
+      "properties": {
+        "suggested": { "type": "string", "maxLength": 262 },
+        "analyst": { "type": "string", "maxLength": 262 },
+        "count": { "type": "integer", "minimum": 0, "format": "int64" }
+      }
+    },
+    "ReviewBucket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "review", "evidence"],
+      "properties": {
+        "key": { "type": "string", "maxLength": 262 },
+        "name": { "type": "string", "maxLength": 262 },
+        "review": { "type": "integer", "minimum": 0, "format": "int64" },
+        "evidence": { "type": "integer", "minimum": 0, "format": "int64" }
+      }
+    },
+    "ReviewIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "projectId",
+        "projectName",
+        "state",
+        "suggested",
+        "analyst",
+        "createdAt"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
+        },
+        "title": { "type": "string", "maxLength": 4096 },
+        "projectId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
+        },
+        "projectName": { "type": "string", "maxLength": 262 },
+        "state": { "type": "string", "maxLength": 262 },
+        "suggested": { "type": "string", "maxLength": 262 },
+        "analyst": { "type": "string", "maxLength": 262 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "decidedAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ReviewAnalytics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asOf",
+        "current",
+        "previous",
+        "review",
+        "evidence",
+        "aged",
+        "priority",
+        "cohortOpen",
+        "daily",
+        "matrix",
+        "ages",
+        "backlog",
+        "projects",
+        "moreProjects",
+        "selected",
+        "items",
+        "page"
+      ],
+      "properties": {
+        "asOf": { "type": "string", "format": "date-time" },
+        "current": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ReviewWindow"
+        },
+        "previous": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ReviewWindow"
+        },
+        "review": { "type": "integer", "minimum": 0, "format": "int64" },
+        "evidence": { "type": "integer", "minimum": 0, "format": "int64" },
+        "aged": { "type": "integer", "minimum": 0, "format": "int64" },
+        "priority": { "type": "integer", "minimum": 0, "format": "int64" },
+        "cohortOpen": { "type": "integer", "minimum": 0, "format": "int64" },
+        "daily": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ReviewDays"
+        },
+        "matrix": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ReviewPairs"
+        },
+        "ages": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ReviewAges"
+        },
+        "backlog": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ReviewBacklog"
+        },
+        "projects": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureProjects"
+        },
+        "moreProjects": { "type": "boolean" },
+        "selected": { "type": "integer", "minimum": 0, "format": "int64" },
+        "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ReviewIssue"
+          }
+        },
+        "page": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PageInfo"
+        }
+      }
+    },
+    "EfficiencyWindow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checks",
+        "amount",
+        "partial",
+        "unavailable",
+        "confirmed",
+        "reviewed",
+        "review",
+        "evidence",
+        "estimated",
+        "contributors"
+      ],
+      "properties": {
+        "contributors": { "type": "integer", "minimum": 0, "format": "int64" },
+        "checks": { "type": "integer", "minimum": 0, "format": "int64" },
+        "amount": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NullableUSDAmount"
+        },
+        "partial": { "type": "integer", "minimum": 0, "format": "int64" },
+        "unavailable": { "type": "integer", "minimum": 0, "format": "int64" },
+        "confirmed": { "type": "integer", "minimum": 0, "format": "int64" },
+        "reviewed": { "type": "integer", "minimum": 0, "format": "int64" },
+        "review": { "type": "integer", "minimum": 0, "format": "int64" },
+        "evidence": { "type": "integer", "minimum": 0, "format": "int64" },
+        "estimated": { "type": "integer", "minimum": 0, "format": "int64" }
+      }
+    },
+    "EfficiencyRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name", "projectName", "state", "totals"],
+      "properties": {
+        "key": { "type": "string", "maxLength": 262 },
+        "name": { "type": "string", "maxLength": 262 },
+        "projectName": { "type": "string", "maxLength": 262 },
+        "state": { "type": "string", "maxLength": 262 },
+        "finishedAt": { "type": "string", "format": "date-time" },
+        "totals": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EfficiencyWindow"
+        }
+      }
+    },
+    "CheckEfficiency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asOf",
+        "current",
+        "previous",
+        "unattributed",
+        "types",
+        "byProject",
+        "projects",
+        "moreProjects",
+        "selected",
+        "items",
+        "page"
+      ],
+      "properties": {
+        "asOf": { "type": "string", "format": "date-time" },
+        "current": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EfficiencyWindow"
+        },
+        "previous": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EfficiencyWindow"
+        },
+        "unattributed": { "type": "integer", "minimum": 0, "format": "int64" },
+        "types": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EfficiencyLeaders"
+        },
+        "byProject": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EfficiencyLeaders"
+        },
+        "projects": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureProjects"
+        },
+        "moreProjects": { "type": "boolean" },
+        "selected": { "type": "integer", "minimum": 0, "format": "int64" },
+        "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EfficiencyRow"
+          }
+        },
+        "page": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PageInfo"
+        }
+      }
+    },
     "RunPerformance": {
       "type": "object",
       "additionalProperties": false,

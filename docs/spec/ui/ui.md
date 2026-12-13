@@ -902,7 +902,16 @@ Runtime Agent configuration are owned by
 
 ### Runs surface
 
-**UI-R102.** The navigation rail has one **Runs** destination, in its secondary
+**UI-R102.** Issues → Review analytics and Checks → Efficiency provide
+project and period filters and paged details. Review shows incoming Issues,
+latest final decisions, median elapsed time, severity changes and live
+backlog. Confirmation rate excludes duplicates. Check efficiency shows
+attributed confirmations and review coverage by type, Project or Check.
+Incomplete spend is a known subtotal only. Suppress incomplete cost ratios
+and comparisons, and distinguish missing prices from zero. The pending link
+preserves the Project and period and opens the corresponding review queue.
+
+The navigation rail has one **Runs** destination, in its secondary
 group. Its views are Queue (default), Completed, Failures, Spend and Performance.
 
 **UI-R103.** Queue renders the owner-scoped `/v1/queue` read projection of
@@ -1485,6 +1494,8 @@ public API conventions are in [Public API](../api/public-api.md).
 | `/v1/queue` | Queue view | UI-R103 |
 | `/v1/run-failures` | Failures view | UI-R102 |
 | `/v1/run-spend` | Spend view | UI-R102 |
+| `/v1/review-analytics` | Issues review analytics | UI-R102 |
+| `/v1/check-efficiency` | Checks efficiency | UI-R102 |
 | `/v1/run-performance` | Performance view | UI-R102 |
 | `/v1/runs` with `lifecycle=terminal` | Completed view | UI-R104, UI-R105 |
 | `GET /v1/audits/{auditId}/workspace` | Audit workspace snapshot | UI-R143, UI-R144 |

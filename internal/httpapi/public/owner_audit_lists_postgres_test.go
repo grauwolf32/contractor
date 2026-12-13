@@ -211,6 +211,44 @@ func TestPublicOwnerAuditLists(t *testing.T) {
 		t.Fatalf("owner-bound cursor=%v", err)
 	}
 
+	t.Run("review analytics", func(t *testing.T) {
+		get := func(path string, dest any) {
+			res := serveAndValidatePublicContract(t, router, fixture.handler, newPublicContractRequest(http.MethodGet, path, nil), true)
+			if res.Code != 200 || json.Unmarshal(res.Body.Bytes(), dest) != nil {
+				t.Fatalf("%s: %d %.240s", path, res.Code, res.Body)
+			}
+		}
+		var first, second struct {
+			auditstore.ReviewAnalytics
+			Page pageInfoResponse `json:"page"`
+		}
+		get("/v1/review-analytics?limit=200", &first)
+		if first.Selected != 201 || first.Priority != 201 || len(first.Items) != 200 || first.Page.NextCursor == nil {
+			t.Fatalf("open %d priority %d rows %d", first.Selected, first.Priority, len(first.Items))
+		}
+		cursor := url.QueryEscape(*first.Page.NextCursor)
+		get("/v1/review-analytics?limit=200&cursor="+cursor, &second)
+		if len(second.Items) != 1 || !second.AsOf.Equal(first.AsOf) {
+			t.Fatalf("missing continuation rows %d cutoff %s vs %s", len(second.Items), second.AsOf, first.AsOf)
+		}
+		for _, row := range first.Items {
+			if row.ID == second.Items[0].ID {
+				t.Fatal("repeated row")
+			}
+		}
+		for _, path := range []string{"/v1/review-analytics?days=30&cursor=" + cursor, "/v1/review-analytics?group=age&value=bad", "/v1/review-analytics?group=cell&value=low", "/v1/check-efficiency?days=1", "/v1/check-efficiency?facet=type", "/v1/check-efficiency?group=check&facet=type&value="} {
+			rec := httptest.NewRecorder()
+			fixture.handler.ServeHTTP(rec, newPublicContractRequest(http.MethodGet, path, nil))
+			if rec.Code != 400 {
+				t.Fatalf("accepted %s", path)
+			}
+		}
+		var costs auditstore.CheckEfficiency
+		get("/v1/check-efficiency", &costs)
+		if costs.Current.Checks != 0 || costs.Current.Amount != nil {
+			t.Fatal("draft checks included")
+		}
+	})
 	t.Run("evaluation discovery", func(t *testing.T) {
 		runtime, err := json.Marshal(runtimeconfigtest.BuiltInRunSnapshot())
 		if err != nil {
@@ -330,5 +368,38 @@ VALUES ($1,$2,$3,'fixture','1','v1','{}','{}',$4::jsonb,
 			}
 		}
 
+	})
+	t.Run("review cohort and attribution", func(t *testing.T) {
+		for _, stmt := range []string{
+			`UPDATE audits SET baseline_snapshot=input_selection,state='completed', started_at=now(),finished_at=now(),llm_cost='{"currency":"USD","amount":"10.25","pricedCalls":"1","calls":"1","unknownReports":"0","historicalGap":false}' WHERE audit_id IN ('audit-owner-00','audit-foreign','audit-eval-1')`,
+			`UPDATE audits SET baseline_snapshot=input_selection,state='failed',started_at=now(),finished_at=now(),llm_cost='{"currency":"USD","amount":"2","pricedCalls":"1","calls":"2","unknownReports":"0","historicalGap":false}' WHERE audit_id='audit-owner-01'`,
+			`UPDATE project_findings SET analyst_verdict='true_positive',state='confirmed',analyst_severity='medium',assessed_at=created_at+interval '1 hour',actor_id='reviewer',rationale='test',revision=revision+1 WHERE finding_id='finding-owner-000'`,
+		} {
+			if _, err := pool.Exec(ctx, stmt); err != nil {
+				t.Fatal(err)
+			}
+		}
+		q := auditstore.AnalyticsQuery{OwnerID: owner, AsOf: time.Now().UTC().Add(48 * time.Hour), Days: 7, Group: "cell", Value: "high:medium", Order: "latest", Limit: 2}
+		review, err := service.ReviewAnalytics(ctx, q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if review.Selected != 1 || review.Current.Confirmed != 1 || review.Current.MedianSeconds == nil || *review.Current.MedianSeconds != 3600 || review.CohortOpen != 200 || len(review.Matrix) != 1 {
+			t.Fatalf("review %+v open %d selected %d", review.Current, review.CohortOpen, review.Selected)
+		}
+		q.Group, q.Value, q.Order = "check", "", "spend"
+		cost, err := service.CheckEfficiency(ctx, q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c := cost.Current
+		if c.Checks != 2 || c.Review != 200 || c.Confirmed != 1 || c.Partial != 1 || c.Amount == nil || *c.Amount != "12.25" || len(cost.Items) != 2 || cost.Items[0].Key != "audit-owner-00" {
+			t.Fatalf("cost %+v items %+v", c, cost.Items)
+		}
+		q.BeforeScore, q.BeforeTie = cost.Continuation.Score, cost.Continuation.Tie
+		next, err := service.CheckEfficiency(ctx, q)
+		if err != nil || len(next.Items) != 1 || next.Items[0].Key != "audit-owner-01" {
+			t.Fatalf("numeric cursor: %v %+v", err, next.Items)
+		}
 	})
 }
