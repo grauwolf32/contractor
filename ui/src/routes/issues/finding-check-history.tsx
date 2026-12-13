@@ -5,7 +5,7 @@ import { getProjectFindingSource } from "../../api/audits";
 import { SourceEvidence } from "./evidence-panel";
 import type { ArtifactMetadata, ExactArtifactRef } from "../../api/artifacts";
 import { usePublicAPI } from "../../api/context";
-import { schemaViolation } from "../../api/contract";
+import { conformsTo, schemaViolation } from "../../api/contract";
 import type { components } from "../../api/generated/public";
 import { isRecord } from "../../api/json-guards";
 import { isTerminalRunState } from "../../api/runs";
@@ -74,6 +74,22 @@ export function FindingCheckHistoryRecord({
   );
 }
 
+type ExactMaterial = components["schemas"]["FindingExactArtifact"];
+
+function isMaterial(value: unknown): value is ExactMaterial {
+  return conformsTo("FindingExactArtifact", value);
+}
+
+function isOperationRecord(value: unknown): value is ExactMaterial {
+  return (
+    isMaterial(value) &&
+    value.ref.namespace === "finding-materials" &&
+    value.mediaType === "application/vnd.contractor.operation+json" &&
+    value.sizeBytes > 0 &&
+    value.sizeBytes <= 256 * 1024
+  );
+}
+
 function ReadRecord({
   artifact,
   ...context
@@ -98,6 +114,40 @@ function ReadRecord({
           return (
             <p role="alert">This record is unavailable as source history.</p>
           );
+        if (value.kind === "operations") {
+          const operations: unknown = value.operations;
+          if (
+            !Array.isArray(operations) ||
+            operations.length === 0 ||
+            operations.length > 256 ||
+            !operations.every(isOperationRecord) ||
+            operations.reduce((size, item) => size + item.sizeBytes, 0) >
+              4 * 1024 * 1024 ||
+            new Set(operations.map((item) => item.ref.name)).size !==
+              operations.length
+          )
+            return <p role="alert">The saved tool records are incomplete.</p>;
+          return (
+            <section aria-label="Tool calls">
+              <h5>Tool calls</h5>
+              <p>These calls supplied the materials for this report.</p>
+              <ul>
+                {operations.map((item, index) => (
+                  <li key={item.ref.name}>
+                    <Link
+                      to={artifactDetailPath(
+                        { kind: "project", id: context.projectId },
+                        item.ref,
+                      )}
+                    >
+                      Open saved call {index + 1}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        }
         if (value.kind === "judgment")
           return <AcceptedResult {...context} artifact={artifact} />;
         if (value.kind === "evidence") {

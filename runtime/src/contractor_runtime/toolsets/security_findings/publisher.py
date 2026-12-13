@@ -88,7 +88,7 @@ class FindingPublisher:
                 raise RuntimeError("Finding source preparation is unavailable")
             context = kwargs["context"]
             notices = NormalizationNotices()
-            refs, request_ids = await self.source_preparer.prepare_for_finding(
+            refs, request_ids, operations = await self.source_preparer.prepare_for_finding(
                 selected,
                 context.invocation_id,
                 call_client_key(context),
@@ -101,6 +101,7 @@ class FindingPublisher:
             kwargs["_source_normalization"] = normalization.get("normalization")
             kwargs["evidence_refs"] = [ref.model_dump(exclude_none=True) for ref in refs]
             kwargs["request_ids"] = request_ids
+            kwargs["_operations"] = operations
         else:
             kwargs["evidence_refs"] = self._resolve_evidence_refs(kwargs.get("evidence_refs"))
         return kwargs
@@ -157,6 +158,7 @@ class FindingPublisher:
         _call: RecordedToolCall | None = None,
         _tool_name: str = "finding",
         _source_normalization=None,
+        _operations=(),
     ) -> dict[str, Any]:
         recording = (
             nullcontext(_call)
@@ -266,6 +268,9 @@ class FindingPublisher:
                 request["derived_anchors"] = await prepare_anchors(
                     self.artifacts, request, self.sources
                 )
+            if _operations:
+                records = await self.source_preparer.publish_operations(_operations)
+                request["operationRefs"] = [ref.model_dump(exclude_none=True) for ref in records]
             receipt = await self.client.submit(request)
             if audit_collector is not None:
                 await audit_collector.register_proposal(

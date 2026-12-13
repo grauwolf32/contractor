@@ -209,6 +209,9 @@ def test_finding_stream_freezes_documents_and_uses_named_order(pki):
             "apiVersion": "contractor/v1alpha1",
             "invocationId": "invocation-1",
             "submissionId": "submission-1",
+            "operationRefs": [
+                {"namespace": "worker", "name": "operation-" + "a" * 64, "revision": "r1"}
+            ],
             "evidenceRefs": [],
             "proposal": {"description": "x" * (BULK_CHUNK_BYTES + 3)},
             "derived_anchors": {"anchors": []},
@@ -222,6 +225,7 @@ def test_finding_stream_freezes_documents_and_uses_named_order(pki):
         }
         prepared = prepare_finding_submission(source, 64 << 20, 8 << 20)
         source["proposal"]["description"] = "changed"
+        source["operationRefs"][0]["revision"] = "changed"
         service = Payloads()
         server, origin = await serve(pki, Operations(), bulk=service)
         owner = RPCConnections(runtime_context(pki), bulk=True)
@@ -229,6 +233,7 @@ def test_finding_stream_freezes_documents_and_uses_named_order(pki):
             await BulkRPC(owner, origin, "runtime-1", 5).submit_finding("allocation-1", prepared)
             frames = service.submissions[0]
             assert frames[0].header.proposal_size == len(prepared.documents[0][1])
+            assert frames[0].header.operation_refs.values[0].revision == "r1"
             kinds = [frame.chunk.document for frame in frames[1:]]
             assert kinds == [pb.FINDING_DOCUMENT_PROPOSAL] * 2 + [
                 pb.FINDING_DOCUMENT_DERIVED_ANCHORS,

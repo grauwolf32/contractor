@@ -1247,7 +1247,21 @@ class HTTPRequestTool(_HTTPTool):
                 }
             )
             return ObservedResult(
-                notices.attach(result), CapturedRequest(request_id=result["request_id"])
+                notices.attach(result),
+                CapturedRequest(request_id=result["request_id"]),
+                toolset=HTTPToolsetFactory.ref,
+                arguments=safe_arguments,
+                output={
+                    k: result[k]
+                    for k in (
+                        "request_id",
+                        "status",
+                        "body_kind",
+                        "content_length",
+                        "redirects",
+                        "retries",
+                    )
+                },
             )
 
 

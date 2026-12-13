@@ -48,6 +48,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestProjectSitemapToolsAcrossProductionProcesses",
     "TestProjectSitemapHTTPCollectionAcrossProductionProcesses",
     "TestProjectSitemapReportImportsAcrossProductionProcesses",
+    "TestDocumentMergeAcrossProjectRuns",
     "TestProjectSitemapServerOperationsAcrossProductionProcesses",
     "TestOpenAPIPreparedWorkServerOperation",
     "TestAuditProgramCatalogReplacementRestartsServer",

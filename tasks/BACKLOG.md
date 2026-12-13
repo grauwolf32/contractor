@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-98 open tasks: 29 in progress, 49 pending, 2 partial, 18 deferred. 2115 finished: 2091 completed, 24 archived.
+99 open tasks: 30 in progress, 49 pending, 2 partial, 18 deferred. 2116 finished: 2092 completed, 24 archived.
 
 ## In progress
 
@@ -27,6 +27,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
+| [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-001](v567-001-planner-tool-dispatch.yml) | planner-worker | chore | P3 | Remove obsolete Go adapters from Planner Memory and State dispatch |
 | [V567-003](v567-003-planner-model-access.yml) | execution-core | chore | P2 | Remove the duplicate Planner credential read when admission guarantees permit it |
 | [V567-004](v567-004-prepare-stage-roles.yml) | execution-core | chore | P2 | Build the Stage allocation requirements once and preserve each role through preparation |
@@ -197,7 +198,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 8 | 55 | 93 | 64 | 134 |
-| Planners and the Worker model boundary (`planner-worker`) | 17 | 60 | 82 | 66 | 135 |
+| Planners and the Worker model boundary (`planner-worker`) | 18 | 61 | 82 | 66 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
@@ -206,7 +207,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 51 | 36 | 26 | 56 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 52 | 36 | 26 | 56 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |

@@ -975,6 +975,7 @@ artifacts through ordinary Run creation.
 | `audit-report-diff@1` | Two exported same-Project `report.json` documents as `before` and `after` | Technical progress comparison in JSON and Markdown |
 | `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Exact content manifest |
 | `artifact-text-diff@1` | `before` and `after` text | Unified patch |
+| [`document-merge@1`](../docs/guides/project-workflows.md#merge-independent-document-edits) | Exact common `base`, current `left` and proposed `right` | `merged_document` with the input media type and `merge_patch` against `left`, or a conflict |
 | `document-compose@1` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
 | `material-set-merge@1` | Exact material sets `left` and `right` | Reusable selection with duplicates collapsed |
 | `artifact-archive@1` | `source`, optionally `document`, `report`, `changes` | ZIP with a manifest and files named by slot |

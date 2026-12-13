@@ -125,3 +125,37 @@ func TestFindingTransferTimeoutReleasesAllSlots(t *testing.T) {
 		t.Fatal("partial finding reached intake")
 	}
 }
+
+func TestFindingHeaderCarriesExactOperationRecords(t *testing.T) {
+	operation := &pb.ArtifactRef{Namespace: proto.String("builder"), Name: proto.String("operation-" + strings.Repeat("a", 64)), Revision: proto.String("saved")}
+	header := &pb.FindingSubmissionHeader{ApiVersion: proto.String("contractor/v1alpha1"), InvocationId: proto.String("invocation-1"), SubmissionId: proto.String("submission-1"), EvidenceRefs: &pb.ListOfArtifactRef{Values: []*pb.ArtifactRef{{Namespace: proto.String("inputs"), Name: proto.String("document"), Revision: proto.String("r1")}}}, ProposalSize: proto.Uint64(2)}
+	for _, tc := range []struct {
+		name  string
+		refs  *pb.ListOfArtifactRef
+		valid bool
+	}{
+		{"absent", nil, true},
+		{"explicit empty", &pb.ListOfArtifactRef{}, false},
+		{"exact", &pb.ListOfArtifactRef{Values: []*pb.ArtifactRef{operation}}, true},
+		{"duplicate", &pb.ListOfArtifactRef{Values: []*pb.ArtifactRef{operation, operation}}, false},
+		{"current", &pb.ListOfArtifactRef{Values: []*pb.ArtifactRef{{Namespace: operation.Namespace, Name: operation.Name}}}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			header.OperationRefs = tc.refs
+			var decoded findingStreamHeader
+			if err := runtimewire.DecodeDomain(header, &decoded, runtimewire.BulkHeaderBytes, runtimewire.BulkFrameBytes); err != nil {
+				if tc.valid {
+					t.Fatal(err)
+				}
+				return
+			}
+			submitted, _, err := decoded.submission()
+			if (err == nil) != tc.valid {
+				t.Fatalf("header validation: %v", err)
+			}
+			if tc.valid && tc.refs != nil && (len(submitted.OperationRefs) != 1 || *submitted.OperationRefs[0].Revision != "saved" || len(submitted.EvidenceRefs) != 1) {
+				t.Fatal("header lost operation provenance or counted it as primary evidence")
+			}
+		})
+	}
+}

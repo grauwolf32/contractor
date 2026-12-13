@@ -607,7 +607,7 @@ instead of repeating it.
 
 | ID | Operation | Success | Permanent | Retryable / ambiguous | Cancelled / timeout | Owner |
 | --- | --- | --- | --- | --- | --- | --- |
-| `FAIL-SOP-1` | Compare, verify, merge or package exact Run artifacts | Publish all declared results atomically | Invalid selection, malformed data, incompatible input, limit, merge or binding conflict. No partial output | Existing transient store and Stage retry budget. After a lost acknowledgement reconcile each exact binding by media, size and verified content | Synchronous cancellation and admitted Stage deadline. Check lifecycle and claim in the publication transaction. Already committed results survive | [SOP-R14](../execution/server-operations.md) |
+| `FAIL-SOP-1` | Compare, verify, merge or package exact Run artifacts | Publish all declared results atomically | Invalid selection, malformed data, incompatible input, limit, merge or binding conflict. Document merge returns permanent `conflict` for incompatible edits and `invalid_request` for invalid inputs or work limits. No partial output | Existing transient store and Stage retry budget. After a lost acknowledgement reconcile each exact binding by media, size and verified content | Synchronous cancellation and admitted Stage deadline. Check lifecycle and claim in the publication transaction. Already committed results survive | [SOP-R14](../execution/server-operations.md) |
 
 ## Common Audit document validation
 

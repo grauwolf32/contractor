@@ -145,9 +145,11 @@ class TraceFindingPublisher(FindingPublisher):
             {
                 key: value
                 for key, value in kwargs.items()
-                if key != "context" and key != "_source_normalization"
+                if key not in {"context", "_source_normalization", "_operations"}
             }
         )
+        if kwargs.get("_operations"):
+            request["operationNames"] = [operation.name for operation in kwargs["_operations"]]
         request_digest = await threads.to_thread_until_done(
             lambda: sha256_digest(jcs.canonicalize(request)), name="trace-request-digest"
         )
