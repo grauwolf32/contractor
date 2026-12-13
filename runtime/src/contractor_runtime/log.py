@@ -29,6 +29,7 @@ LOG_EXTRA_FIELDS = frozenset(
         "durationMs",
         "instanceId",
         "podmanBindDiskQuotaEnforced",
+        "podmanWorkspaceBytes",
         "podmanCPUs",
         "podmanImageDigest",
         "podmanMemoryBytes",

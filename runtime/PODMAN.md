@@ -50,7 +50,7 @@ The resource tests verify effective cgroup CPU/memory/PID limits, actual CPU
 throttling and exhaustion termination, a bounded `/tmp`, network `none`,
 read-only image files, nonzero workload UID, dropped capabilities and seccomp.
 Default policy remains 2 CPUs, 2 GiB RAM, 256 PIDs and 256 MiB `/tmp`; exhaustion
-tests also exercise smaller explicit limits. There is **no bind disk quota**.
+tests also exercise smaller explicit limits. That run used the default unbounded bind.
 Command/output limits and cancellation/descendant cleanup are tested separately.
 The Go scenario verifies placement, edit → container command → explicit exact
 artifact publication, authoritative release, and container/file disposal.
@@ -131,12 +131,14 @@ For example, `--podman-command-max-seconds` is
 | CLI option | Default | Accepted bound/policy |
 |---|---|---|
 | `--podman-enabled` | `false` | Explicit `true` or `false` |
-| `--podman-image` | unset | Required when enabled; at most 512 characters, `repository@sha256:` plus 64 lowercase hex digits |
+| `--podman-image` | unset | One approved Python 3 image required when enabled, at most 512 characters, `repository@sha256:` plus 64 lowercase hex digits |
 | `--podman-owner` | unset | Required when enabled; stable unique service ID, `[a-z0-9][a-z0-9_-]{0,62}` |
 | `--podman-cpus` | 2 | Finite positive number, at most 64 |
 | `--podman-memory-bytes` | 2147483648 | Positive integer, at most 64 GiB |
 | `--podman-pids` | 256 | Positive integer, at most 4096 |
 | `--podman-tmpfs-bytes` | 268435456 | Positive integer, at most 4 GiB and no larger than memory |
+| `--podman-workspace-quota` | `false` | Explicit `true` requires one bounded filesystem per slot |
+| `--podman-workspace-bytes` | 2147483648 | Positive integer up to 64 GiB. Explicit values require the quota switch |
 | `--podman-command-max-seconds` | 300 | Integer, 60–3600; accommodates the tool's fixed 60-second default. `exec_command` advertises it and rejects larger `timeout_seconds` |
 | `--podman-prepare-max-seconds` | 30 | Positive integer, at most 120 |
 | `--podman-stop-grace-seconds` | 5 | Positive integer, at most 30 |
@@ -156,8 +158,24 @@ Network is fixed to `none` for `podman@1` and `pasta` for `podman-network@1`;
 engine access is local rootless Podman, shell is
 `/bin/sh -c`, and mounts/user mapping are operator-owned implementation policy.
 No remote engine, host socket, arbitrary mount, host environment inheritance,
-privileged mode or skill-script mount is introduced. The workspace bind has no
-per-allocation hard disk quota; API acquisition limits do not enforce disk quota.
+privileged mode or skill-script mount is introduced.
+
+## Workspace quota
+
+Without opt-in the project bind has no Runtime-enforced quota. To enable it,
+[prepare the slot volumes](../deploy/podman/README.md#workspace-volumes) and set
+`CONTRACTOR_PODMAN_WORKSPACE_QUOTA=true`. The default maximum is 2 GiB per
+slot. The filesystem enforces the aggregate bound from hydration through release.
+A smaller filesystem is valid. Its free space may be lower than the ceiling.
+The workspace API limits and private `/tmp` budget remain independent.
+
+Discovery checks all slots after service recovery. Both profiles are withheld
+if any slot is unavailable, oversized or on a shared device. Existing ordinary
+workspaces still use the parent directory. For Podman the provider reserves a
+slot, creates a fresh marked workspace and checks the volume identity before
+cleanup. The owner checks the pinned bind and the probe checks the filesystem
+seen inside the container. A full volume can leave partial writes. The command
+may delete its own files to free space. Only confirmed cleanup permits reuse.
 
 ## Python packages and user commands
 
@@ -173,7 +191,7 @@ Workload exec sets `PYTHONUSERBASE=/tmp/.local`, appends its `bin` to PATH
 and disables pip's cache and version check by default. These files compete
 with other temporary files for the allocation's tmpfs and memory budgets.
 They disappear at teardown. A larger tmpfs still shares the memory limit.
-The separate writable project bind has no such quota.
+The separate writable project bind follows the [workspace policy](#workspace-quota).
 
 The offline container sets `PIP_NO_INDEX=1` and
 `PIP_FIND_LINKS=/opt/contractor/wheels`. A local wheel path also works.
@@ -534,9 +552,9 @@ the immutable process/storage configuration, not dynamically re-probed during an
 allocation. Profile-only selection still grants no model-visible execution tool.
 
 Successful diagnostics contain only the image digest, verified numeric resource
-bounds, network `none`, and `podmanBindDiskQuotaEnforced=false`. They contain no
-host path, owner identity, repository name, command, output or credential. The
-bind has **no per-allocation disk quota**. Failed diagnostics use fixed probe-phase
+bounds, network mode and `podmanBindDiskQuotaEnforced`. A verified quota also
+includes `podmanWorkspaceBytes`. They contain no host path, owner identity,
+repository name, command, output or credential. Failed diagnostics use fixed probe-phase
 identifiers; uncertain cleanup is a content-free startup error.
 
 `make test-podman-supervisor` now includes the full startup capability test, the

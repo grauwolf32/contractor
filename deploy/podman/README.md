@@ -78,7 +78,7 @@ opt-in and require local/direct storage. Default limits are 2 CPUs, 2 GiB memory
 256 PIDs, 256 MiB `/tmp`, 300 seconds maximum command duration (60 seconds when a
 tool call omits its timeout), 30 seconds prepare, 5 seconds stop grace, 32 KiB
 preview per stream and 1 MiB combined command output. Scope swap has a verified
-finite upper bound; these numbers do not impose a bind disk quota. Each selected
+finite upper bound. The [workspace quota](#workspace-volumes) is optional. Each selected
 allocation gets one container after hydration; it is stopped during finalization
 and removed before workspace cleanup/release. Run `make test-podman-release`
 with both `CONTRACTOR_TEST_PODMAN_IMAGE` and `CONTRACTOR_TEST_DATABASE_URL` set
@@ -86,6 +86,44 @@ for the mandatory real-container and PostgreSQL evidence. Neither prerequisites
 nor real checks are skipped by that gate. See the [verification record](../../runtime/PODMAN.md#release-verification-v31-008);
 Both that gate and repository-wide `make verify` passed for V31-008; rerun
 them when changing the implementation or validating a deployment host.
+
+## Workspace volumes
+
+Use the approved Python 3 image selected by `CONTRACTOR_PODMAN_IMAGE` for both
+Podman profiles. The workspace quota is off by default. To enable it for a
+Runtime with two concurrent allocations, prepare **two** dedicated filesystems
+and pass `--allocation-slots 2` to the Runtime. With the default four slots,
+prepare four filesystems.
+
+1. Stop the Runtime and finish owner recovery before changing mounts. Use the
+   existing dedicated local `CONTRACTOR_WORKSPACE_WORK_ROOT`. Mount one private,
+   fixed-size Linux filesystem (for example ext4) directly under it for each
+   slot. Name the mounts `podman-slot-1`, `podman-slot-2` and so on. Use distinct
+   devices and keep the parent on a different device. Give each mounted root
+   to the Runtime service UID with mode `0700`. Keep scratch storage separate.
+2. Provision 2 GiB per slot by default. Allow space for inputs, filesystem
+   metadata and temporary writes. The Runtime checks total filesystem capacity
+   (`f_blocks × f_frsize`), so free space on a larger disk cannot satisfy the
+   check. Never share, resize, replace or unmount these filesystems while
+   running. Host provisioning stays outside the rootless Runtime.
+3. Set `CONTRACTOR_PODMAN_WORKSPACE_QUOTA=true` before starting the service.
+   For a different ceiling set `CONTRACTOR_PODMAN_WORKSPACE_BYTES` as well.
+   Confirm `podmanBindDiskQuotaEnforced=true` and the expected
+   `podmanWorkspaceBytes` in the successful startup diagnostic. Missing or
+   unsuitable volumes withhold both Podman profiles. With the switch off,
+   Runtime imposes no quota on this bind.
+
+For an isolated verification, prepare a separate disposable test root with
+two 16 MiB ext4 mounts using the same names. Set
+`CONTRACTOR_TEST_PODMAN_VOLUME_ROOT` to that root, set
+`CONTRACTOR_TEST_PODMAN_IMAGE` to the approved digest and run from `runtime/`:
+
+```sh
+CONTRACTOR_RUN_PODMAN_SUPERVISOR_GATE=1 uv run --locked pytest -W error tests/test_podman_volumes.py
+```
+
+The test fills one volume and verifies sibling writes and clean reuse. Use
+only dedicated test mounts. The operator owns their removal after the test.
 
 ## Offline Python wheels
 
