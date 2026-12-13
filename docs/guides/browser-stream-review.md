@@ -1,9 +1,8 @@
 # Review retained browser and stream evidence
 
-`findings-review@6` selects `findings_analyst@5`, adding two separate native
-Skills to the passive collection/material reviewer. Existing tools, models,
-budgets, collection inventory, report and transitions remain those of `@5`.
-Earlier identities and Skill packages remain exact.
+`findings-review@7` selects `findings_analyst@6`. Two separate Skills support
+passive review of browser and stream evidence in the selected collection
+and its optional materials.
 
 | Skill | Comparison | On-demand references |
 | --- | --- | --- |
@@ -29,7 +28,7 @@ reader capability, and the synthetic process proof below uses text/JSON only.
 
 ```json
 {
-  "workflow": "findings-review@6",
+  "workflow": "findings-review@7",
   "artifacts": {
     "findings": {"namespace": "selected", "name": "collection", "revision": "<exact-revision>"},
     "material": {"namespace": "observations", "name": "browser-stream", "revision": "<exact-revision>"}

@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/configload"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func TestExactDocumentsPreserveSourceChecklistBudgets(t *testing.T) {
@@ -25,6 +26,7 @@ func TestExactDocumentsPreserveSourceChecklistBudgets(t *testing.T) {
 		t.Fatal(err)
 	}
 	managed := filepath.Join(t.TempDir(), "managed")
+	catalogtest.AddHistory(t, root)
 	if _, err := configload.UpdateCatalogLock(root, managed); err != nil {
 		t.Fatal(err)
 	}
@@ -93,7 +95,7 @@ func TestExactDocumentsPreserveSourceChecklistBudgets(t *testing.T) {
 		t.Fatal(err)
 	}
 	for p, want := range pins {
-		raw, err = os.ReadFile(filepath.Join(repo, p))
+		raw, err = os.ReadFile(filepath.Join(filepath.Dir(root), p))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -112,6 +114,7 @@ func TestQwen32KChecklistComparisonKeepsMatchedBudgets(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	catalogtest.AddHistory(t, root)
 	if _, err := configload.UpdateCatalogLock(root, managed); err != nil {
 		t.Fatal(err)
 	}

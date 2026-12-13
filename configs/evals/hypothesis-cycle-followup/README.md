@@ -1,8 +1,8 @@
 # Hypothesis-cycle follow-up callers
 
-This opt-in overlay is excluded from the default catalog. Copy its manifests and
-instruction into a staged union with the ordinary catalog, run `config lock` and
-validate that union before adding the new immutable identities to the demo.
+This opt-in overlay is excluded from the default catalog. The formal comparison
+requires the retired profile in the [historical fixtures](../../../tests/internal/catalogtest/).
+Its original version remains pinned for that comparison.
 
 `eval-cycle-followup-smoke@1` selects the exact production generator/checker from
 `hypothesis-source-cycle@3` with four-Task smoke limits. The formal Eval selects

@@ -1,9 +1,8 @@
 # Review recorded HTTP/cache claims
 
-`findings-review@4` is an opt-in passive successor to `findings-review@3`.
-It selects `findings_analyst@3`, retaining the existing collection inventory,
-Artifact readers, report output, Memory, model policies and transition budgets.
-The new `http-boundary-review` Skill supplies two optional references:
+`findings-review@7` selects `findings_analyst@6` for passive review of an
+exact collection and optional supporting observations.
+The `http-boundary-review` Skill supplies two optional references.
 
 - `cache-evidence.md`: effective key/variant compatibility, actual recipients,
   private ownership, retained bodies, correlation and counterevidence.
@@ -25,7 +24,7 @@ Create an ordinary Project Run using the existing API and exact selected refs:
 
 ```json
 {
-  "workflow": "findings-review@4",
+  "workflow": "findings-review@7",
   "artifacts": {
     "findings": {"namespace": "selected", "name": "collection", "revision": "<exact-revision>"},
     "material": {"namespace": "observations", "name": "http-records", "revision": "<exact-revision>"}

@@ -13,13 +13,13 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/configload"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 	"go.yaml.in/yaml/v4"
 )
 
 // stageE2EConfiguration creates an immutable config root before Server starts.
-// It changes only the test Gateway endpoint. Role-specific development
-// credentials remain authored in the source Workflow manifests so the tests
-// exercise the same executionConfig that the demo deployment loads.
+// Full-catalog scenarios include the original versions used in process tests.
+// The test Gateway endpoint changes while Workflow executionConfig stays exact.
 func stageE2EConfiguration(t *testing.T, source, target, gatewayURL string) string {
 	t.Helper()
 	if _, err := os.Lstat(filepath.Join(source, "catalog.lock.json")); err == nil {
@@ -83,6 +83,8 @@ func stageE2EConfiguration(t *testing.T, source, target, gatewayURL string) stri
 	// Root-catalog Worker scenarios use this private authored-report Workflow.
 	// The shipped artifact-copy Workflow intentionally executes without a model.
 	if _, err := os.Stat(filepath.Join(source, "model-selection.json")); err == nil {
+		// Process regressions include exact comparisons with versions outside the default catalog.
+		catalogtest.AddHistory(t, target)
 		fixture, err := os.ReadFile(filepath.Join(repoRoot(t), "tests/e2e/testdata/production-memory/workflow.yaml"))
 		if err != nil {
 			t.Fatal(err)

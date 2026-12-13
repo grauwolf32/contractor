@@ -1,9 +1,8 @@
 # Review recorded GraphQL and federated identity claims
 
-`findings-review@5` selects `findings_analyst@4` for passive review of an exact
-Finding collection and optional supporting observations. It preserves the
-`@4` tools, Memory, model policies, budgets, outputs and transitions, adding
-two native Skills alongside the existing chaining and HTTP boundary methods:
+`findings-review@7` selects `findings_analyst@6` for passive review of an exact
+Finding collection and optional supporting observations. Two Skills cover
+GraphQL and federated identity alongside the chaining and HTTP boundary methods.
 
 | Skill | Question | Optional references |
 | --- | --- | --- |
@@ -25,7 +24,7 @@ supporting context, not a substitute for observed deployment behavior.
 
 ```json
 {
-  "workflow": "findings-review@5",
+  "workflow": "findings-review@7",
   "artifacts": {
     "findings": {"namespace": "selected", "name": "collection", "revision": "<exact-revision>"},
     "material": {"namespace": "observations", "name": "api-identity", "revision": "<exact-revision>"}

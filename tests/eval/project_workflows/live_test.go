@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 	"io"
 	"maps"
 	"net"
@@ -267,7 +268,8 @@ func startLiveStack(t *testing.T, settings liveSettings) *liveStack {
 	setupContext, cancelSetup := context.WithTimeout(context.Background(), 2*time.Minute)
 	t.Cleanup(cancelSetup)
 	configRoot := filepath.Join(temporaryRoot, "configs")
-	modelSelections, err := copyLiveConfiguration(t, repositoryRoot, configRoot, settings)
+	source := catalogtest.WithHistory(t, filepath.Join(repositoryRoot, "configs"))
+	modelSelections, err := copyLiveConfiguration(t, source, configRoot, settings)
 	if err != nil {
 		t.Fatal(err)
 	}

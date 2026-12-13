@@ -796,11 +796,9 @@ initial source artifacts are equal.
 
 ### Bundled code-analysis Workflows and discovery template
 
-**CAN-R90.** The default catalog publishes only the current
-graph-backed workspace choices. The bundled `openapi-from-workspace@1`,
-`likec4-from-workspace@1` and `likec4-from-workspace-streamline@1` Workflows
-([Workflows](../configuration/workflows.md)) use the discovery AgentTemplate
-`workspace_source_graph_analyst@1`, which selects all eleven operations, so
+**CAN-R90.** The workspace builders with discovery listed in
+[Workflows](../configuration/workflows.md#WFL-R77) use the AgentTemplate
+`workspace_source_graph_analyst@2`, which selects all eleven operations, so
 each waits for complete local graph capacity.
 
 **CAN-R91.** Whether the built-in project Workflows may use the
@@ -808,8 +806,8 @@ shallow operations is defined in Workflows
 ([WFL-R79](../configuration/workflows.md)); this document's placement rule
 is CAN-R16, with no graph-to-shallow fallback (CAN-R146).
 
-**CAN-R92.** `workspace_source_graph_analyst@1` retains only
-bounded filesystem reads and explicit text-artifact read and write operations
+**CAN-R92.** `workspace_source_graph_analyst@2` selects bounded filesystem
+reads, explicit Artifact reads and text writes, Memory and Fact operations
 in addition to its exact `code-analysis@1` allowlist. It has no Edit or
 workspace-change tool authority.
 
@@ -1107,12 +1105,12 @@ annotation comments go through the structured surface. This is an
 AgentTemplate policy, not a hidden Runtime ban: another explicitly versioned
 template may select both Toolsets.
 
-**CAN-R132.** The checked-in `workspace_taint_analyst@1` template
+**CAN-R132.** The checked-in `workspace_taint_analyst@2` template
 selects the complete local graph surface, all three annotation operations,
 bounded filesystem reads, workspace change inspection and text-artifact reads
 and writes.
 
-**CAN-R133.** The one-Stage `taint-trace-from-workspace@1`
+**CAN-R133.** The one-Stage `taint-trace-from-workspace@3`
 Workflow supplies `target`, optional `objective` and `context` strings,
 hydrates one required source ZIP in overlay mode, and maps the evidence report
 plus the cumulative overlay state and text diff to Workflow outputs.

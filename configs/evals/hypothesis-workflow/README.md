@@ -8,8 +8,8 @@ candidate composes ordinary @2 with stride-grounded-v2. A short separate Stage
 instruction avoids repeating the mandatory candidate Worker instruction.
 
 The ordinary Workflow preserves selected Findings, Task results, material sets,
-empty decisions and allowed nonempty work. hypothesis-research-grounded@1
-retains source-check capabilities of the existing source-required Program.
+empty decisions and allowed nonempty work. The historical comparison uses the retired
+`hypothesis-research-grounded@1` fixture. It retains source-check capabilities of the existing source-required Program.
 hypothesis-research-documents@1 is a source-free, generation-only caller over a
 single material or native material set; its declared limits belong to that
 Program, not to the general Worker instructions. Existing profiles stay pinned.

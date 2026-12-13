@@ -13,6 +13,7 @@ import { useSearchParams } from "react-router";
 import { usePublicAPI } from "../../api/context";
 import { useProjectsIndex } from "../../api/cross-project";
 import { queryKeys } from "../../api/query-keys";
+import { dashboardPolling } from "../../app/dashboard-polling";
 import {
   normalizeRunMetadataLabelSelectors,
   type RunMetadataLabelSelector,
@@ -559,7 +560,8 @@ export function CompletedRunsPanel() {
   };
   const query = useQuery({
     queryKey: queryKeys.runs.list(state, cursor, selectorTokens, "terminal"),
-    queryFn: () => listRuns(api, options),
+    queryFn: ({ signal }) => listRuns(api, options, signal),
+    ...dashboardPolling(cursor, deleteTarget !== undefined),
     enabled: decoded.error === undefined,
   });
   // Observe the shell's project index without starting another fetch or poll.
