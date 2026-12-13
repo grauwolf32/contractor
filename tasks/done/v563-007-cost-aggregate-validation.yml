@@ -6,7 +6,7 @@ epic: operations
 kind: chore
 introduced_by: V458-002
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -58,3 +58,11 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 3275743c18502c31f52abdaaac7f4e2a41521755
+verification:
+  decision: Keep the aggregate local during mutation, validate both boundaries once and reuse the immutable Run
+    JSON in Audit execution. Independent reads still validate, and failed updates roll back.
+  regression: For 1, 16 and 48 groups, AllocsPerRun over 25 iterations changed from 426, 1805 and 4663 to 274,
+    1007 and 2517. A 100-iteration benchmark corroborated these allocation counts. Invalid input and counter overflow
+    fail. PostgreSQL covers the parent stores and rollback.
+  checks: All listed commands passed, including make lint. Database checks used disposable PostgreSQL 17.
