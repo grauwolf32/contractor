@@ -11,7 +11,14 @@ depends_on: [V566-002]
 languages: [python]
 goal: Keep the full Runtime gate consistent with the accepted oversized file contract.
 context:
-  authority: Agent follow-up to the integrated Runtime verification on 2026-12-13.
+  authority: >-
+    Agent follow-up to integrated verification. On 2026-12-13 the user
+    requested a check of the contract itself and revision where warranted.
+  decision: >-
+    Preserve both observed causes. Removing the file-count limit alone
+    would still leave the oversized file out. Keep the existing byte reason
+    and use the existing counter to indicate per-file omissions. No caller
+    needs a new reason or a scan beyond the processing boundary.
   specification: docs/spec/tools/code-analysis.md#CAN-R37
   finding: >-
     runtime/tests/test_trailmark_child.py:286 expects only file_limit despite
@@ -19,7 +26,7 @@ context:
     isolated main snapshot fecb10fea. Other graph and shallow expectations
     already cover the new reason.
 scope:
-  in: [One stale test assertion in the combined file and byte limit case]
+  in: [One stale test assertion in the combined file and byte limit case, clarify CAN-R37]
   out: [Production code, admission limits, changes to other gates]
 acceptance_criteria:
   - {id: A1, text: The child fixture requires both sorted reasons and all previous counters.}
