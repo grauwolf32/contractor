@@ -190,6 +190,7 @@ type resolvedStageExecutionConfigResponse struct {
 type workflowTransitionsResponse struct {
 	Succeeded   workflowTransitionResponse  `json:"succeeded"`
 	Failed      workflowTransitionResponse  `json:"failed"`
+	Conflict    *workflowTransitionResponse `json:"conflict,omitempty"`
 	Interrupted workflowTransitionResponse  `json:"interrupted"`
 	Summarized  *workflowTransitionResponse `json:"summarized,omitempty"`
 }

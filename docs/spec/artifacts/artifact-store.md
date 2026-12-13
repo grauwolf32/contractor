@@ -1101,6 +1101,11 @@ create-only `outputs/<slot>` publication contract of [Projects](projects.md);
 it never silently replaces an existing Project binding or changes the semantic
 Run outcome. The successful cross-scope lineage edge has kind
 `project_output_publish`, distinct from the Run-internal `output_bind` edge.
+Explicit [document adoption](../execution/server-operations.md) uses the same
+lineage kind and may advance a mutable, ordinary Project target by exact CAS.
+This fork requires the frozen exact output of an ordinary successful member
+Run. It reuses the immutable version and the same history admission and
+retention checks as a payload replacement. No generic replacement API follows.
 
 ### Deletion
 
@@ -1771,12 +1776,12 @@ OpenAPI and LikeC4 loads and writes validate source and target bindings
 against the same portable name grammar as generic writes before selection
 or I/O. Invalid model input identifies the field without echoing its value.
 
-Repeated OpenAPI initialization must preserve the selected document and its
-revision unless the caller explicitly requests discard with
-`replace_existing=true`. Discard requires the same selected base and CAS as any
-other replacement. A protected document cycle always requires resuming
-existing work, even if discard was requested (TLS-R45). Initialization of an
-unselected target remains create-only.
+Runtime prepares the OpenAPI builder's binding before the first invocation
+([TLS-R21](../tools/toolsets.md)). Creating a blank document or copying its
+exact seed is create-only. A resumed YAML document retains its bytes and
+revision. Each invocation starts with the session's last confirmed output
+revision as its private base. No other previous invocation selections carry over.
+A stale base still conflicts. Preparation never authorizes a model reset.
 
 Downloading or caching bytes does not select a base. The tool selects after
 validating the requested window, image or document. A failed or

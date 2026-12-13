@@ -236,6 +236,17 @@ func bindingRequirements(
 		if err := contracts.ValidateResolvedSkills(binding.Template, resolvedSkills); err != nil {
 			return nil, fmt.Errorf("resolve Skills for Agent %q: %w", name, err)
 		}
+		var document *contracts.OpenAPIDocument
+		if input, declared := stage.Context.Artifacts["existing_openapi"]; declared && binding.Template.AuthorsOpenAPI() {
+			pinned, ok := context.Artifacts["existing_openapi"]
+			if !ok || (input.Required && pinned.Artifact == nil) {
+				return nil, fmt.Errorf("existing_openapi has no StageContext pin")
+			}
+			document = (&contracts.OpenAPIDocument{Seed: pinned.Artifact}).Clone()
+			if err := document.Validate(binding.Template, workspace); err != nil {
+				return nil, err
+			}
+		}
 		result = append(result, controlplane.BindingRequirement{
 			LogicalAgentName:  name,
 			Namespace:         binding.Namespace,
@@ -245,6 +256,7 @@ func bindingRequirements(
 			ResolvedSkills:    resolvedSkills,
 			ExecutionConfig:   allocationExecutionConfig(selection),
 			RuntimeSelection:  &selection,
+			OpenAPIDocument:   document,
 			Workspace:         contracts.CloneAllocationWorkspaceSpec(workspace),
 		})
 	}

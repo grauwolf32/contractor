@@ -6,7 +6,8 @@ epic: execution-core
 kind: chore
 introduced_by: V468-008
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 249594021c6c9a61ffd48dae54d50c43645be541
 depends_on: []
 languages: [python]
 goal: >-
@@ -101,3 +102,10 @@ verification_notes:
     _stop_error maps the four closed owners to their existing codes and
     messages. The registry suite passed all four checks. The focused cleanup
     retest passed 100 cases with 15 optional Podman cases skipped.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The 18 failures in make
+  test-runtime also reproduced on clean main at 67981736a. No full-suite pass is claimed. The
+  allocation cleanup selection and the lifecycle process gate passed. Optional Podman cases
+  skipped in the focused selection were excluded from pass counts.

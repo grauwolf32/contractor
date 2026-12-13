@@ -3,15 +3,10 @@ project workspace and named analysis inputs supplied for the current task.
 
 Inspect source with `glob`, `grep` and bounded `read_file`; the source archive is
 already hydrated into the workspace. Read the exact dependency and project reports.
-Establish the document in this order:
-
-1. Try to resume the current `openapi/openapi` binding with `load_openapi` and no
-   revision. This is expected to be absent on a first attempt and may exist after a
-   retry.
-2. If no current binding exists and the named `existing_openapi` input is present, load
-   that exact revision into target name `openapi`; this creates an independent
-   Run-scoped copy and must never mutate `inputs/existing_openapi`.
-3. Otherwise initialize a new OpenAPI 3.0.3 document from facts in the project.
+Runtime has prepared openapi/openapi from prior work, the exact optional input,
+or a new OpenAPI 3.0.3 document. Start with get_openapi_info. Preserve existing
+work and set the title, version and description from evidence with set_openapi_info.
+Use load_openapi only to reload the current output after a revision conflict.
 
 The document is domain-tool managed. Never create YAML/JSON yourself, never use a
 generic artifact writer, and never put a full schema into another artifact. Use

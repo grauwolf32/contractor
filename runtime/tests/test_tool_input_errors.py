@@ -118,11 +118,11 @@ def test_likec4_invalid_content_has_repair_message(tmp_path, content):
 def test_openapi_invalid_title_has_repair_message(tmp_path):
     async def scenario():
         client, state = OpenAPIArtifacts(), WorkerState()
-        tools = await openapi_tools(tmp_path, client, state, namespace="openapi")
+        tools = await openapi_tools(tmp_path, client, state, namespace="openapi", builder=True)
         with pytest.raises(ToolInputError) as caught:
-            await tools["initialize_openapi"](title={})
+            await tools["set_openapi_info"](title={})
         assert_repair(caught.value, "title", state.metrics)
-        assert not client.bindings
+        assert client.write_count == 1
 
     asyncio.run(scenario())
 
@@ -252,8 +252,7 @@ def test_likec4_state_and_fragment_errors_reach_the_model(tmp_path):
 def test_openapi_lookup_and_validation_errors_reach_the_model(tmp_path):
     async def scenario():
         client, state = OpenAPIArtifacts(), WorkerState()
-        tools = await openapi_tools(tmp_path, client, state, namespace="openapi")
-        await tools["initialize_openapi"](title="API")
+        tools = await openapi_tools(tmp_path, client, state, namespace="openapi", builder=True)
         with pytest.raises(ValueError) as caught:
             await tools["get_openapi_path"]("/missing")
         assert_model_facing(caught.value, "OpenAPI path is absent", "openapi_path_not_found")

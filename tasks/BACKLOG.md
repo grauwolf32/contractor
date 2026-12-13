@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-100 open tasks: 31 in progress, 49 pending, 2 partial, 18 deferred. 2116 finished: 2092 completed, 24 archived.
+91 open tasks: 22 in progress, 49 pending, 2 partial, 18 deferred. 2133 finished: 2109 completed, 24 archived.
 
 ## In progress
 
@@ -29,19 +29,10 @@ the epics are in [epics.yml](epics.yml).
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
-| [V567-001](v567-001-planner-tool-dispatch.yml) | planner-worker | chore | P3 | Remove obsolete Go adapters from Planner Memory and State dispatch |
-| [V567-003](v567-003-planner-model-access.yml) | execution-core | chore | P2 | Remove the duplicate Planner credential read when admission guarantees permit it |
-| [V567-004](v567-004-prepare-stage-roles.yml) | execution-core | chore | P2 | Build the Stage allocation requirements once and preserve each role through preparation |
-| [V567-005](v567-005-stage-result-rules.yml) | planner-worker | chore | P2 | Share Stage candidate rules while preserving independent acceptance checks |
-| [V567-006](v567-006-batch-planner-artifact-reads.yml) | planner-worker | chore | P2 | Batch exact result metadata reads for Planner candidates |
-| [V567-007](v567-007-planner-operation-phases.yml) | planner-worker | chore | P2 | Make the legal Planner host transitions explicit |
-| [V567-008](v567-008-auxiliary-inference.yml) | planner-worker | chore | P2 | Share final request admission and one-shot response handling across auxiliary calls |
-| [V567-009](v567-009-capacity-diagnostics.yml) | planner-worker | feature | P2 | Explain auxiliary input-capacity rejections using measured numeric facts |
-| [V567-010](v567-010-allocation-cleanup-steps.yml) | execution-core | chore | P2 | Consolidate repeated cleanup mechanics within one Runtime allocation |
-| [V567-011](v567-011-scheduler-terminal-recovery.yml) | execution-core | chore | P2 | Share terminal Stage recovery mechanics and retain outcome-specific commits |
-| [V567-012](v567-012-worker-completion-authority.yml) | execution-core | chore | P2 | Share completion authority checks for Audit Runs and ordinary Finding checks |
-| [V567-019](v567-019-checkpoint-rpc-evidence.yml) | planner-worker | chore | P3 | Measure the checkpoint confirmation boundary before proposing an RPC change |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
+| [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
+| [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
+| [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 
 ## Pending
 
@@ -157,7 +148,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-014](v425-014-runtime-tests-fail-on-macos.yml) | chore | P3 | — | Make the Runtime process-liveness assertions able to fail on macOS |
 | [V433-005](v433-005-runtime-resource-bounds-gate.yml) | chore | P3 | — | Verify the Runtime resource-bound fixes and reconcile the review dispositions |
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
-| [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | V567-001, V567-003, V567-004, V567-005, V567-006, V567-007, V567-008, V567-009, V567-010, V567-011, V567-012, V567-013, V567-014 | Verify the consolidated execution paths and document remaining product decisions |
+| [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | V567-013, V567-014 | Verify the consolidated execution paths and document remaining product decisions |
 
 ## Partial (non-blocking)
 
@@ -198,8 +189,8 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 8 | 55 | 93 | 64 | 134 |
-| Planners and the Worker model boundary (`planner-worker`) | 18 | 61 | 82 | 66 | 135 |
+| Run execution core (`execution-core`) | 3 | 55 | 93 | 64 | 134 |
+| Planners and the Worker model boundary (`planner-worker`) | 11 | 62 | 82 | 66 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
@@ -207,14 +198,14 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 19 | 3 | 25 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
-| Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 52 | 36 | 26 | 56 |
+| Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 54 | 37 | 26 | 57 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |
-| Podman sandbox (`sandbox`) | 4 | 16 | 2 | 5 | 7 |
-| Web UI (`ui`) | 3 | 74 | 97 | 50 | 101 |
-| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 47 |
+| Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
+| Web UI (`ui`) | 4 | 74 | 97 | 51 | 101 |
+| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 48 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
-| Quality, CI and process (`quality`) | 12 | 2 | 40 | 169 | 34 |
+| Quality, CI and process (`quality`) | 13 | 2 | 40 | 170 | 34 |

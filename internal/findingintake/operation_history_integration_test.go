@@ -73,6 +73,13 @@ func TestPostgresOperationHistorySurvivesRunAndKeepsFactIdentity(t *testing.T) {
 		if i > 0 && *got.FindingID != *receipts[0].FindingID {
 			t.Fatal("execution identity changed grouping")
 		}
+		if i > 0 {
+			for j, material := range got.ProjectEvidence {
+				if !material.Ref.SameExact(receipts[0].ProjectEvidence[j].Ref) {
+					t.Fatalf("duplicate retained material for source %d", j)
+				}
+			}
+		}
 		receipts = append(receipts, got)
 	}
 	if _, _, err := intake.Submit(ctx, grant, submit("one", second)); !errors.Is(err, ErrConflict) {
@@ -94,6 +101,12 @@ func TestPostgresOperationHistorySurvivesRunAndKeepsFactIdentity(t *testing.T) {
 	retained, _ := store.Project(project)
 	var original contracts.ArtifactRef
 	for i, receipt := range receipts {
+		for j, exact := range receipt.ProjectEvidence {
+			item, err := retained.ReadExact(ctx, exact)
+			if err != nil || string(item.Payload.Data) != fmt.Sprintf("document-%d", j) {
+				t.Fatalf("missing shared material %d after Run deletion: %v", j, err)
+			}
+		}
 		page, err := intake.ListProjectSourceHistory(ctx, owner, project, receipt.ReceiptID, "", 2, nil)
 		if err != nil || len(page.Items) != 1 || !page.Items[0].Frozen {
 			t.Fatalf("history count %d: %v", len(page.Items), err)

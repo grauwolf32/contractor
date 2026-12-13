@@ -5,7 +5,7 @@ import cases from "../../../../api/testdata/server-operation-stage-cases.json";
 import snapshot from "../../../../api/testdata/server-operation-memory-snapshot.json";
 import copied from "../../../../api/testdata/server-operation-artifact-copy.json";
 import prepared from "../../../../api/testdata/server-operation-openapi-work.json";
-import { patchDraft, readDraft } from "./document";
+import { at, patchDraft, readDraft, renameBlock } from "./document";
 import { buildGraph } from "./graph";
 import { validateDraft } from "./validation";
 
@@ -78,5 +78,35 @@ describe("shared explicit Memory snapshot contract", () => {
         (node) => node.type === "stage",
       )?.subtitle,
     ).toContain("memory-snapshot@1");
+  });
+});
+
+describe("document conflict transitions", () => {
+  const branch = ["spec", "stages", "merge", "on", "conflict"];
+  it("draws and renames a conflict handler", () => {
+    const draft = patchDraft(
+      readDraft(transforms["document-merge@2"]),
+      branch,
+      { next: "review" },
+    );
+    expect(
+      buildGraph(draft).edges.some((edge) => edge.label === "conflict"),
+    ).toBe(true);
+    const renamed = renameBlock(draft, ["spec", "stages", "review"], "resolve");
+    expect(at(renamed.value, branch)).toEqual({ next: "resolve" });
+  });
+  it.each([
+    ["document-merge@1", { fail: {} }],
+    ["document-merge@2", { retry: { maxAttempts: 2, then: { fail: {} } } }],
+    ["document-merge@2", { succeed: {} }],
+    ["document-merge@2", { next: "missing" }],
+  ] as const)("rejects an invalid conflict branch on %s", (ref, action) => {
+    const draft = patchDraft(readDraft(transforms[ref]), branch, action);
+    expect(
+      validateDraft(draft).some(
+        (problem) =>
+          problem.severity === "error" && problem.path.includes("conflict"),
+      ),
+    ).toBe(true);
   });
 });

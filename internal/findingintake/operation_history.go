@@ -69,6 +69,7 @@ func retainOperationHistory(ctx context.Context, service *artifacts.Service, run
 		return err
 	}
 	var total int64
+	selected := make([]ExactArtifact, 0, len(metadata))
 	for _, meta := range metadata {
 		if meta == nil {
 			return ErrAccessDenied
@@ -78,16 +79,13 @@ func retainOperationHistory(ctx context.Context, service *artifacts.Service, run
 			meta.Ref.Name != operationName(grant.AllocationID, input.InvocationID, meta.Digest) {
 			return ErrInvalid
 		}
+		selected = append(selected, meta.Exact())
 	}
-	history := operationHistory{Schema: auditdomain.FindingSourceHistorySchema, Kind: "operations", ReceiptID: receiptID, RunID: grant.RunID}
-	for _, meta := range metadata {
-		name := deterministicID("operation", grant.RunID, meta.Ref.Namespace, meta.Ref.Name, *meta.Ref.Revision)
-		retained, err := retainFindingArtifact(ctx, service, grant.RunID, projectID, artifactpolicy.FindingMaterialsNamespace, name, meta.Exact())
-		if err != nil {
-			return err
-		}
-		history.Operations = append(history.Operations, retained)
+	retained, err := retainProjectObservations(ctx, service, grant.RunID, projectID, selected)
+	if err != nil {
+		return err
 	}
+	history := operationHistory{Schema: auditdomain.FindingSourceHistorySchema, Kind: "operations", ReceiptID: receiptID, RunID: grant.RunID, Operations: retained}
 	data, err := strictjson.Canonical(history)
 	if err != nil {
 		return err

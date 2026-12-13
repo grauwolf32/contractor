@@ -6,7 +6,8 @@ epic: planner-worker
 kind: chore
 introduced_by: MVP-013
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 304d148cce92cd09ad50d5e666bfcc425cd337f7
 depends_on: []
 languages: [go]
 goal: >-
@@ -96,3 +97,9 @@ verification_notes:
     candidate by one byte. EnterFinalizing returns ErrInvalid and the Stage stays
     running without a candidate. The same transaction path accepts the original
     and publishes the full summary and pinned revision unchanged.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The shared slot, exact
+  encoded boundary and PostgreSQL publication tests passed. The independent final read remains
+  mandatory.

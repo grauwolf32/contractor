@@ -47,6 +47,7 @@ func (c *RuntimeControlClient) Prepare(
 		SummarizerModelPolicy:           settings.SummarizerModelPolicy,
 		CompactorModelPolicy:            settings.CompactorModelPolicy,
 		ResolvedRuntimeConfigProvenance: settings.ResolvedRuntimeConfigProvenance,
+		OpenAPIDocument:                 reservation.OpenAPIDocument.Clone(),
 		Workspace:                       contracts.CloneAllocationWorkspaceSpec(reservation.Workspace),
 		PerformanceMetrics:              clonePerformanceMetricsRequest(reservation.PerformanceMetrics),
 	}

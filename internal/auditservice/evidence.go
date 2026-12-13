@@ -3,6 +3,7 @@ package auditservice
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"reflect"
 	"slices"
 
@@ -14,6 +15,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	"github.com/grauwolf32/contractor/internal/observations"
 	postgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/jackc/pgx/v5"
@@ -86,43 +88,42 @@ func (s *Service) RecordEvidence(ctx context.Context, grant controlplane.Allocat
 		sources, selectedSources := []auditcontract.Material{}, []auditcontract.Material{}
 		links := []auditstore.ArtifactLink{}
 		var sourceBytes int64
-		for _, ref := range input.Sources {
-			meta, err := runStore.Metadata(ctx, ref)
-			if err != nil {
-				return err
-			}
-			sourceBytes += meta.Size
+		selected, err := runStore.DescribeExact(ctx, input.Sources)
+		if err != nil {
+			return err
+		}
+		for _, item := range selected {
+			sourceBytes += item.SizeBytes
 			if sourceBytes > auditcontract.MaximumDocumentBytes {
 				return auditstore.ErrEvidenceBudgetExhausted
 			}
-			name := evidenceSourceName(run.RunID, ref)
-			outputKind, inputKind := artifacts.LineageAuditOutput, artifacts.LineageAuditInput
-			if o.audit == nil {
-				outputKind = artifacts.LineageProjectOutputPublish
-				inputKind = artifacts.LineageInputFork
-			}
-			fork, err := o.artifacts.Fork(ctx, artifacts.Fork{Source: sourceScope, SourceRef: ref, Target: o.scope, TargetRef: contracts.ArtifactRef{Namespace: o.namespace, Name: name}, Frozen: true, Replay: true, Kind: outputKind})
-			if err != nil {
-				return err
-			}
-			exact := meta.Exact()
-			exact.Ref = fork.TargetRef
+		}
+		retained, originals, err := observations.Retain(ctx, o.artifacts, run.RunID, o.scope, selected)
+		if errors.Is(err, observations.ErrDuplicate) {
+			return ErrInvalid
+		}
+		if err != nil {
+			return err
+		}
+		for i, exact := range retained {
 			material := auditcontract.Material{ScopeKind: string(o.scope.Kind()), ScopeID: o.scope.ID(), Ref: exact.Ref, Digest: exact.Digest, MediaType: exact.MediaType, SizeBytes: exact.SizeBytes}
 			sources = append(sources, material)
-			alias, err := auditcontract.EvidenceSnapshotRef(ref)
+			alias, err := auditcontract.EvidenceSnapshotRef(input.Sources[i])
 			if err != nil {
 				return err
 			}
-			frozen, err := o.artifacts.Fork(ctx, artifacts.Fork{Source: o.scope, SourceRef: material.Ref, Target: sourceScope, TargetRef: alias, Frozen: true, Replay: true, Kind: inputKind})
+			// A re-selected alias still points directly to its original.
+			// Neither the check owner nor a receipt enters observation identity.
+			frozen, err := o.artifacts.Fork(ctx, artifacts.Fork{Source: sourceScope, SourceRef: originals[i], Target: sourceScope, TargetRef: alias, Frozen: true, Replay: true, Kind: artifacts.LineageInputFork})
 			if err != nil {
 				return err
 			}
-			selected := material
-			selected.ScopeKind = "run"
-			selected.ScopeID = run.RunID
-			selected.Ref = frozen.TargetRef
-			selectedSources = append(selectedSources, selected)
-			links = append(links, auditstore.ArtifactLink{Scope: o.scope.Kind(), LogicalKey: "evidence-source/" + name, Artifact: exact, SourceProvenance: []byte(`{"kind":"selected-source"}`)})
+			snapshot := material
+			snapshot.ScopeKind = "run"
+			snapshot.ScopeID = run.RunID
+			snapshot.Ref = frozen.TargetRef
+			selectedSources = append(selectedSources, snapshot)
+			links = append(links, auditstore.ArtifactLink{Scope: o.scope.Kind(), LogicalKey: "evidence-source/" + exact.Ref.Name, Artifact: exact, SourceProvenance: []byte(`{"kind":"selected-source"}`)})
 		}
 		request, _ := strictjson.Canonical(input)
 		record := auditcontract.EvidenceRecord{Schema: "contractor.audit.evidence.v1", RequestDigest: auditdomain.DigestBytes(request), Origin: o.origin(grant.AllocationID, grant.StageExecutionID, grant.LogicalAgentName, input.InvocationID, input.SubmissionID, input.ItemKey), Sources: sources, SelectedSources: selectedSources, Interpretation: input.Interpretation, TestedConditions: input.TestedConditions, Limitations: input.Limitations}
@@ -153,10 +154,6 @@ func (s *Service) RecordEvidence(ctx context.Context, grant controlplane.Allocat
 		return nil
 	})
 	return receipt, err
-}
-
-func evidenceSourceName(runID string, ref contracts.ArtifactRef) string {
-	return auditdomain.DeterministicID("source", runID, ref.Namespace, ref.Name, *ref.Revision)
 }
 
 func replayEvidence(ctx context.Context, o *resultOwner, grant controlplane.AllocationGrant, input auditcontract.EvidenceSubmission) (auditcontract.EvidenceReceipt, bool, error) {

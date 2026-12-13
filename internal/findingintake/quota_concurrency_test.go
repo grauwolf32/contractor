@@ -323,7 +323,7 @@ func quotaSubmissionGrantWithInputs(
 		RuntimeAgentID: runtimeAgentID, RuntimeAgentInstanceID: "quota-instance",
 		RuntimeAgentLabelRevision:         1,
 		RuntimeConfigurationSchemaVersion: runstore.AllocationRuntimeConfigurationSchemaVersion,
-		RuntimeConfiguration:              findingRuntimeConfiguration(),
+		RuntimeConfiguration:              runstoretest.WorkerRuntimeConfiguration(),
 		PerformanceCollectionPolicy:       reporting.PerformanceCollectionDisabled,
 	}); err != nil {
 		t.Fatal(err)

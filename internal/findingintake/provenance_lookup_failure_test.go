@@ -28,6 +28,7 @@ import (
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runstore"
+	"github.com/grauwolf32/contractor/internal/runstore/runstoretest"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -343,7 +344,7 @@ func auditSubmissionGrantWithWorkflow(t *testing.T, ctx context.Context, pool *p
 		RuntimeAgentID: runtimeAgentID, RuntimeAgentInstanceID: "audit-instance",
 		RuntimeAgentLabelRevision:         1,
 		RuntimeConfigurationSchemaVersion: runstore.AllocationRuntimeConfigurationSchemaVersion,
-		RuntimeConfiguration:              findingRuntimeConfiguration(),
+		RuntimeConfiguration:              runstoretest.WorkerRuntimeConfiguration(),
 		PerformanceCollectionPolicy:       reporting.PerformanceCollectionDisabled,
 	}); err != nil {
 		t.Fatal(err)

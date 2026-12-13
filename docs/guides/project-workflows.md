@@ -9,6 +9,7 @@ root; the HTTP examples also need `curl`, `jq` and Git.
 
 - [Reusable Project workspace](#project-workspace-walkthrough)
 - [Merge independent document edits](#merge-independent-document-edits)
+- [Review and apply Run outputs](#review-and-apply-run-outputs)
 - [Engagement for an ordinary Run](#engagement-policy-for-an-ordinary-run)
 - [OpenAPI from source](#openapi-from-a-standalone-run-workspace)
 - [Runtime prerequisites](#runtime-workspace-requirements)
@@ -56,6 +57,8 @@ query state.
 
 ## Merge independent document edits
 
+If you already have a successful Run output, you can [use it directly](#review-and-apply-run-outputs). The example below covers three documents already in the Project.
+
 Two Runs start from the same revision of `docs/shared`. The first changes
 the introduction. You accept it as the new revision. The second changes the
 conclusion. Use `document-merge@1` to keep both edits and review the change
@@ -98,6 +101,95 @@ YAML and JSON as UTF-8 text. Distinct changes to one line or insertions at the
 same position can conflict. The failed Run reports `conflict` without writing
 a partial document. Resolve the conflicting edits before submitting a new
 proposal. See [document merge rules and limits](../spec/execution/server-operations.md#document-and-artifact-transformations).
+
+## Review and apply Run outputs
+
+Suppose Runs A and B started with the same Project artifact `docs/guide`.
+You reviewed A and accepted it. B finished later with an independent change.
+You can now rebase B directly from its frozen output, even if its automatic
+publication says `already_present`. No download or upload is needed.
+
+1. Get B's successful Run with `GET /v1/runs/{runId}`. Use its Run ID and
+   the name and revision under `outputs`. Use the **Run output revision**,
+   which can differ from the Project publication revision.
+2. Select the current revision of `docs/guide` and start a Project Run with
+   `POST /v1/projects/{projectId}/runs` and a fresh `Idempotency-Key`.
+   Substitute your IDs, output name and exact revisions in this example.
+
+   ```json
+   {
+     "workflow": "document-rebase@1",
+     "parameters": {
+       "source_run": "run-b",
+       "source_output": "merged_document",
+       "source_revision": "run-b-output-revision"
+     },
+     "artifacts": {
+       "current": {"namespace": "docs", "name": "guide", "revision": "head-after-a"}
+     }
+   }
+   ```
+
+3. Review `outputs/rebase_patch` and `outputs/rebased_document` on this Run.
+   The patch shows what would change relative to `head-after-a`. Check the
+   document with its own format validator when appropriate. For an empty
+   patch, there is nothing to adopt.
+4. To accept, start another Project Run with a new key. Keep the exact same
+   `current` revision and select the **rebase Run's output**.
+
+   ```json
+   {
+     "workflow": "document-apply@1",
+     "parameters": {
+       "source_run": "rebase-run",
+       "source_output": "rebased_document",
+       "source_revision": "rebased-output-revision"
+     },
+     "artifacts": {
+       "current": {"namespace": "docs", "name": "guide", "revision": "head-after-a"}
+     }
+   }
+   ```
+
+5. Read `outputs/apply_report` for the previous and published Project
+   revisions and the exact source. You can apply an original contribution
+   directly if its base is still current. If the head moves, the apply Run
+   fails with `conflict`. Rebase and review against the new head before
+   trying again. An accepted write persists even if a later Stage fails.
+
+Both operations require a successful ordinary Run in the same Project.
+The Server looks up the original Project input with the target namespace
+and name. If the source used multiple distinct revisions, set the parameter
+`base_input` to the input slot that the proposal builds on. For instance,
+choose `"base_input": "left"` when applying the result of a three-way merge
+that used both `base` and a newer `left` revision of the same document.
+If there is no matching original input, use an explicit three-way merge.
+
+### Handle conflicting edits
+
+`document-merge@2` accepts the same inputs as v1 and returns an additional
+`merge_report`. It and `document-rebase@1` stop on content conflicts. Read the
+failed Run's report with `GET /v1/runs/{runId}/artifacts/merge/report` or
+`GET /v1/runs/{runId}/artifacts/rebase/report`. The report lists conflict
+locations and both replacements. Compare `conflictCount` with the length of
+`conflicts` and check each side's `truncated` flag before using the previews.
+
+In a custom Workflow, you can route this outcome to a handling Stage.
+
+```yaml
+on:
+  succeeded: {next: review}
+  conflict: {next: resolve}
+  failed: {fail: {}}
+  interrupted: {fail: {}}
+```
+
+For a merge Stage using the shipped bindings, select
+`{namespace: merge, name: report, required: true}` as context in `resolve`.
+The handling path must provide any required Workflow outputs before success.
+A stale `document-apply@1` can also use `on.conflict`, but has no edit report.
+Without a handler the ordinary interrupted action runs. See the
+[operation contracts](../spec/execution/server-operations.md#review-rebase-and-adoption).
 
 ## Engagement policy for an ordinary Run
 

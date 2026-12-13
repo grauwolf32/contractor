@@ -1,0 +1,41 @@
+schema_version: "1.0"
+id: V569-004
+title: Pin the Ansible test controller to the repository Python
+milestone: project-review-v60
+epic: quality
+kind: chore
+introduced_by: V402-001
+priority: P2
+status: in_progress
+depends_on: []
+languages: [shell]
+goal: Make the locked Ansible verification gate select the same supported Python major-minor as the repository instead of an arbitrary newer interpreter.
+context:
+  authority: User request 2026-12-13 to fix ffuf and the other failing tests on main.
+  review: Local make verify failure on the integrated main fca57d59f.
+  finding: >-
+    deploy/ansible/tests/run.sh:13-15 pins ansible-core and ansible-lint but
+    lets uvx select its default interpreter. On this host it selects Python
+    3.15 and ansible-core 2.21.5 fails during import because dataclasses no
+    longer provides _is_type. The repository .python-version is 3.13 and the
+    same pinned Ansible packages pass their preflight with Python 3.13.16.
+  siblings: >-
+    Runtime dependency installation already uses the repository Python.
+    Only the three Ansible controller invocations need an explicit selection;
+    package versions, playbooks and deployment behavior remain unchanged.
+scope:
+  in:
+    - Pass Python 3.13 to each uvx invocation in the Ansible test runner.
+    - Verify the runner without a UV_PYTHON environment override.
+  out:
+    - Ansible package upgrades, playbook changes, Runtime behavior and global interpreter configuration.
+acceptance_criteria:
+  - id: A1
+    text: Syntax checking, offline lint and controller resolution tests all run with Python 3.13 while retaining their exact package pins.
+  - id: A2
+    text: deploy/ansible/tests/run.sh succeeds without UV_PYTHON and make lint reaches a successful completion.
+tests:
+  - command: sh deploy/ansible/tests/run.sh
+    covers: [A1]
+  - command: make lint
+    covers: [A2]

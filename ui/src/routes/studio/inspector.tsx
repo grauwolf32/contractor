@@ -4,6 +4,8 @@ import { Dialog, DialogHeader } from "../../app/dialog";
 import { Button, Field } from "../../ui";
 import { DraftChoice, DraftField, DraftList } from "./advanced-fields";
 import {
+  OUTCOMES,
+  supportsConflict,
   at,
   record,
   textValue,
@@ -12,7 +14,7 @@ import {
   type Path,
 } from "./document";
 import { nodeValue, type StudioNode } from "./graph";
-import { OUTCOMES } from "./validation";
+
 import { CatalogField, type CatalogKind } from "./catalog-picker";
 import { WorkspaceForm } from "./workspace-form";
 import {
@@ -185,13 +187,17 @@ export function Inspector({
               </Button>
               <h3>Outcome transitions</h3>
               {OUTCOMES.map((outcome) => {
+                if (outcome === "conflict" && !supportsConflict(value))
+                  return null;
                 const path = [...p, "on", outcome],
                   action = record(at(draft.value, path)),
                   type = Object.keys(action)[0] ?? "";
                 const options =
                   outcome === "succeeded"
                     ? ["next", "succeed"]
-                    : ["next", "retry", "escalate", "fail"];
+                    : outcome === "conflict"
+                      ? ["next", "fail"]
+                      : ["next", "retry", "escalate", "fail"];
                 return (
                   <div className="studio-group" key={outcome}>
                     <Field label={outcome} className="studio-field">

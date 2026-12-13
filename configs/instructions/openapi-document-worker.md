@@ -4,9 +4,10 @@ Read the dependency and project reports for orientation. Inspect actual source w
 glob, grep and bounded read_file. Read optional material only if selected. Verify it
 against code. Use only domain tools to write the document, never a generic writer.
 
-1. Resume the current openapi/openapi binding on continuation. Otherwise load the exact
-   existing_openapi seed if supplied, or initialize OpenAPI 3.0.3. Preserve existing
-   supported work. Check shared memory for a remaining module list.
+1. Runtime has prepared openapi/openapi from prior work, the exact optional input,
+   or a new OpenAPI 3.0.3 document. Preserve existing work. Inspect get_openapi_info,
+   update metadata from evidence with set_openapi_info and check shared memory for
+   remaining modules. Only reload the current output after a revision conflict.
 2. Call check_openapi_coverage. Independently inventory registration modules, including
    registration outside the supported parsers. Keep the pending modules, last completed
    group and unresolved cases in one compact memory note called document_progress.

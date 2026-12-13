@@ -10,7 +10,21 @@ import (
 
 func validateTransform(stage ResolvedStage, shape contracts.TransformShape) error {
 	inputs, outputs := stage.Context.Artifacts, stage.Result.Artifacts
-	if len(stage.Operation.Arguments) != 0 || len(inputs) == 0 || len(inputs) > contracts.MaxSelectedMaterials || len(outputs) != len(shape.Outputs) {
+	if stage.Operation.Ref == contracts.DocumentApply || stage.Operation.Ref == contracts.DocumentRebase {
+		args := stage.Operation.Arguments
+		if len(args) != 4 || inputs["current"].Namespace != "inputs" {
+			return fmt.Errorf("document operation requires a Project input and an exact Run selection")
+		}
+		for _, name := range []string{"source_run", "source_output", "source_revision", "base_input"} {
+			b := args[name]
+			if b.Source != "parameter" || b.Parse != "" || b.Optional || b.Default != nil && (name != "base_input" || b.Default != "") {
+				return fmt.Errorf("document operation requires string parameter %q", name)
+			}
+		}
+	} else if len(stage.Operation.Arguments) != 0 {
+		return fmt.Errorf("unexpected artifact operation arguments")
+	}
+	if len(inputs) == 0 || len(inputs) > contracts.MaxSelectedMaterials || len(outputs) != len(shape.Outputs) {
 		return fmt.Errorf("invalid artifact operation arguments or slot count")
 	}
 	required := false

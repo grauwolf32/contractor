@@ -17,6 +17,11 @@ var replaceForkSourceSQL = `
     WHERE revision.scope_kind = $1 AND revision.scope_id = $2
       AND revision.namespace = $3 AND revision.name = $4
       AND revision.revision = COALESCE($5::text, binding.current_revision)
+      AND ($1::text <> 'run' OR EXISTS (
+          SELECT 1 FROM workflow_runs AS run
+          WHERE run.run_id=$2 AND run.project_id=$7 AND run.state='succeeded'
+            AND run.publication_mode='ordinary'
+      ))
       AND (NOT $8::boolean OR (binding.frozen AND binding.current_revision=revision.revision))
 
 ` + auditForkMembershipSQL + `

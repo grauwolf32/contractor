@@ -207,6 +207,7 @@ type EscalateTransition struct {
 type StageTransitions struct {
 	Succeeded   TransitionAction  `json:"succeeded"`
 	Failed      TransitionAction  `json:"failed"`
+	Conflict    *TransitionAction `json:"conflict,omitempty"`
 	Interrupted TransitionAction  `json:"interrupted"`
 	Summarized  *TransitionAction `json:"summarized,omitempty"`
 }

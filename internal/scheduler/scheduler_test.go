@@ -283,6 +283,70 @@ func TestBindingRequirementsProjectExactWorkspacePinsForEveryWorker(t *testing.T
 	}
 }
 
+func TestOpenAPIPreparationUsesDeclaredStagePinOnlyForBuilder(t *testing.T) {
+	t.Parallel()
+	snapshot, _, err := configload.LoadUnionReadOnly(configtest.CopyWithPolicies(t, "../../testdata/configs"), filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	workflow, err := snapshot.Workflow("artifact-copy@1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	stage := workflow.Stages[workflow.EntryStage]
+	stage.Context.Artifacts = map[string]resolved.ContextArtifact{
+		"source":           {Namespace: "inputs", Name: "source", Required: true},
+		"existing_openapi": {Namespace: "inputs", Name: "contract"},
+	}
+	stage.Context.Workspace = &resolved.WorkspaceContext{
+		Mode: contracts.WorkspaceModeOverlay, Sources: []resolved.WorkspaceSource{{Artifact: "source"}},
+	}
+	builder := stage.Agents["builder"]
+	builder.Template.Toolsets = []contracts.ToolsetSelection{{
+		Ref: contracts.ToolsetRef{ToolsetID: "openapi", Version: "1"}, Tools: []string{"upsert_openapi_path"},
+	}}
+	stage.Agents["builder"] = builder
+	revision := "source-version"
+	ctx := runstore.StageContextSnapshot{Artifacts: map[string]runstore.PinnedContextArtifact{
+		"source": {Required: true, Artifact: &contracts.ArtifactRef{Namespace: "inputs", Name: "source", Revision: &revision}},
+	}}
+	if _, err := bindingRequirements(stage, nil, ctx); err == nil {
+		t.Fatal("missing snapshot entry accepted as explicit absence")
+	}
+	ctx.Artifacts["existing_openapi"] = runstore.PinnedContextArtifact{}
+	projection := func() *contracts.OpenAPIDocument {
+		t.Helper()
+		requirements, err := bindingRequirements(stage, nil, ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return requirements[0].OpenAPIDocument
+	}
+	if d := projection(); d == nil || d.Seed != nil {
+		t.Fatalf("explicit absence = %+v", d)
+	}
+	pin := "contract-version"
+	ctx.Artifacts["existing_openapi"] = runstore.PinnedContextArtifact{Artifact: &contracts.ArtifactRef{Namespace: "inputs", Name: "contract", Revision: &pin}}
+	d := projection()
+	if d == nil || d.Seed == nil || !d.Seed.SameExact(*ctx.Artifacts["existing_openapi"].Artifact) {
+		t.Fatalf("wrong pinned document = %+v", d)
+	}
+	*d.Seed.Revision = "changed"
+	if pin != "contract-version" {
+		t.Fatal("projection aliases persisted StageContext")
+	}
+	builder.Template.Toolsets[0].Tools = []string{"load_openapi", "validate_openapi"}
+	if projection() != nil {
+		t.Fatal("reader requested output creation")
+	}
+	builder.Template.Toolsets[0].Tools = []string{"load_openapi", "upsert_openapi_path"}
+	delete(stage.Context.Artifacts, "existing_openapi")
+	stage.Context.Artifacts["openapi_candidate"] = resolved.ContextArtifact{Namespace: "builder", Name: "openapi", Required: true}
+	if projection() != nil {
+		t.Fatal("candidate validator requested output creation")
+	}
+}
+
 func TestProjectAllocationWorkspaceOptionalSource(t *testing.T) {
 	t.Parallel()
 	workspace := &resolved.WorkspaceContext{
@@ -3252,6 +3316,8 @@ func (a *memoryAllocator) reservationForRequest(request controlplane.Reservation
 		ControlURL: "https://runtime.test", A2AURL: "https://runtime.test",
 		WorkerSessionMode: binding.WorkerSessionMode, ContextManagement: binding.ContextManagement.Clone(),
 		AgentTemplate: binding.AgentTemplate, ResolvedSkills: contracts.CloneResolvedSkills(binding.ResolvedSkills),
+		OpenAPIDocument:           binding.OpenAPIDocument.Clone(),
+		Workspace:                 contracts.CloneAllocationWorkspaceSpec(binding.Workspace),
 		RunMetadataLabels:         request.RunMetadataLabels.Clone(),
 		ProjectID:                 request.ProjectID,
 		ExecutionConfig:           binding.ExecutionConfig,

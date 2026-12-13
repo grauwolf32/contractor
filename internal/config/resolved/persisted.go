@@ -80,7 +80,7 @@ func DecodeResolvedStageSnapshot(data []byte) (ResolvedStage, error) {
 	if err := ValidateScanPlanStage(stage); err != nil {
 		return ResolvedStage{}, err
 	}
-	if stage.Operation != nil {
+	if stage.Operation != nil || stage.On.Conflict != nil {
 		if err := ValidateStageExecutor(stage); err != nil {
 			return ResolvedStage{}, err
 		}
