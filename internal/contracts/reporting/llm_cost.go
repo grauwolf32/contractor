@@ -58,16 +58,21 @@ func (c LLMCost) Validate() error {
 	return nil
 }
 
-func validCostGroup(g LLMCostGroup) bool {
-	if g.Model == "" || strings.TrimSpace(g.Model) != g.Model || !utf8.ValidString(g.Model) || len(g.Model) > 256 {
+// ValidModelName is the shared boundary for observed model identifiers.
+func ValidModelName(model string) bool {
+	if model == "" || strings.TrimSpace(model) != model || !utf8.ValidString(model) || len(model) > 256 {
 		return false
 	}
-	for _, r := range g.Model {
+	for _, r := range model {
 		if unicode.IsControl(r) {
 			return false
 		}
 	}
-	if g.Source != "provider" && g.Source != "gateway" {
+	return true
+}
+
+func validCostGroup(g LLMCostGroup) bool {
+	if !ValidModelName(g.Model) || (g.Source != "provider" && g.Source != "gateway") {
 		return false
 	}
 	switch g.Phase {

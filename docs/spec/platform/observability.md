@@ -128,6 +128,7 @@ class WorkerBudgetMetrics(BaseModel):
 
 
 class ExecutionMetrics(BaseModel):
+    phase_models: dict[str, str] | None = None
     duration_ms: int | None = None
     model_calls: int | None = None
     input_tokens: int | None = None
@@ -424,6 +425,25 @@ bounded LLM error path (FAIL-OBS-2).
 **OBS-R18.** ModelPolicy call and token ceilings remain
 independently enforced, because they bound one Planner or Worker execution
 rather than account consumption.
+
+**OBS-R133.** Optional `phaseModels` binds each observed model phase to the
+selected inference model for that participant. The four phases and model
+name limits follow OBS-R120 and OBS-R121. Omit unobserved, ambiguous or
+unrepresentable selections. A supplied map must be nonempty and refer only
+to phases with calls. This measurement makes no claim about provider routing.
+A logical response contributes its known input, output and provider total
+once, even without price. Direct phase sums must reconcile to direct counters
+before splitting them. Otherwise retain the original known subtotals without
+model attribution. Count independent summarization exactly once. A missing
+usage bundle, missing participant, or unknown attribution leaves a visible
+gap. Preserve measured zero and do not infer missing values from cost.
+
+The participant observation and Run token breakdown follow the transaction,
+replacement and lifetime rules of OBS-R123 and OBS-R124. Keep up to 64 named
+model slots per Run, reserving their identities across replacements, plus
+separate overflow and unattributed groups. Per-field known counts distinguish
+missing data after reversals. Parent monetary rollups remain unchanged.
+Older records need no backfill. This attribution never changes budgets.
 
 **OBS-R120.** Execution metrics may contain `llmCost`: USD monetary
 observations from the existing Gateway transport, separate from token and

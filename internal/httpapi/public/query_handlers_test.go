@@ -908,4 +908,11 @@ func TestRunSpendScopeAndKeyset(t *testing.T) {
 	if r := serveQuery(t, fixture.handler, path+filters+cursor); r.Code != 200 || len(reads) != 2 || reads[1].BeforeScore != "0.15" || reads[1].BeforeTie != "first" || !reads[1].End.Equal(q.End) {
 		t.Fatalf("second: %d %+v", r.Code, reads)
 	}
+	unknown := path + strings.Replace(filters, "model:abc", "unattributed", 1)
+	if r := serveQuery(t, fixture.handler, unknown); r.Code != 200 || reads[len(reads)-1].Value != "unattributed" {
+		t.Fatalf("unattributed tokens: %d %+v", r.Code, reads)
+	}
+	if r := serveQuery(t, fixture.handler, unknown+cursor); r.Code != 400 {
+		t.Fatal("cursor for named model reused for unattributed usage")
+	}
 }

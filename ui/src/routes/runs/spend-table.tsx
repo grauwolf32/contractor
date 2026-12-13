@@ -1,3 +1,4 @@
+import { SpendTokens } from "./spend-tokens";
 import { groups, sortOptions } from "./spend-view";
 import { useState, type ReactNode } from "react";
 import type { Spend, SpendFilters } from "../../api/run-spend";
@@ -49,7 +50,11 @@ function filterName(query: SpendFilters, data: Spend) {
           ? "Unpriced"
           : "Partial";
     case "model":
-      return value === "other" ? "Other models" : value.slice(6);
+      return value === "other"
+        ? "Other models"
+        : value === "unattributed"
+          ? "Unattributed"
+          : value.slice(6);
     case "workflow":
       return value;
     default:
@@ -93,6 +98,7 @@ function GroupRow({
         </i>
         <span>
           {row.name}
+          {model && <SpendTokens usage={row.usage} />}
           {!complete(t) && (
             <small className="row-status">
               {nf(full(t))} of {nf(t.count)} fully priced
@@ -213,12 +219,24 @@ function RunRow({
             </ContextLink>,
           )}
           {detail(
-            "Retained run input tokens",
-            run.inputTokens ? nf(BigInt(run.inputTokens)) : "—",
-          )}
-          {detail(
-            "Retained run output tokens",
-            run.outputTokens ? nf(BigInt(run.outputTokens)) : "—",
+            query.facet === "model" ? "Model tokens" : "Run tokens",
+            <SpendTokens
+              usage={
+                row.usage ??
+                (query.facet !== "model" &&
+                (run.inputTokens || run.outputTokens)
+                  ? {
+                      coverage: "partial",
+                      ...(run.inputTokens !== undefined
+                        ? { inputTokens: run.inputTokens }
+                        : {}),
+                      ...(run.outputTokens !== undefined
+                        ? { outputTokens: run.outputTokens }
+                        : {}),
+                    }
+                  : undefined)
+              }
+            />,
           )}
           {detail("Price source", basis)}
           {detail("Run coverage", coverage)}
@@ -302,7 +320,8 @@ export function SpendTable({
       </div>
       {model && (
         <div className="selection">
-          Each model includes its own charges. A run can use several models.
+          A run can use several models. Token counts include calls without a
+          price. Unattributed tokens have no reliable model match.
         </div>
       )}
       {loading ? (
@@ -373,7 +392,7 @@ export function SpendTable({
           {!items.length && (
             <div className="no-rows">
               {model
-                ? "No model charges recorded."
+                ? "No model usage or charges recorded."
                 : "No matching runs in this period."}
             </div>
           )}

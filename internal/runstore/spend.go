@@ -43,7 +43,17 @@ type SpendDetail struct {
 	InputTokens  *string   `json:"inputTokens,omitempty"`
 	OutputTokens *string   `json:"outputTokens,omitempty"`
 }
+
+// SpendUsage contains exact known subtotals for this row's current window.
+type SpendUsage struct {
+	Input    *string `json:"inputTokens,omitempty"`
+	Output   *string `json:"outputTokens,omitempty"`
+	Total    *string `json:"totalTokens,omitempty"`
+	Coverage string  `json:"coverage"`
+}
+
 type SpendRow struct {
+	Usage    *SpendUsage  `json:"usage,omitempty"`
 	Key      string       `json:"key"`
 	Name     string       `json:"name"`
 	Current  SpendTotals  `json:"current"`

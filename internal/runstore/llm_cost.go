@@ -80,7 +80,7 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 	if !result.Changed {
 		return result, nil
 	}
-	result.RunTotal, err = reporting.UpdateLLMCostTotals(total, result.Previous, &result.Next, result.Role, result.AuditExecutionID != nil)
+	result.RunTotal, err = reporting.UpdateRunLLMCostTotals(total, result.Previous, &result.Next, result.Role, result.AuditExecutionID != nil)
 	if err != nil {
 		return result, err
 	}

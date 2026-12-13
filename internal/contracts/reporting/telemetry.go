@@ -50,6 +50,7 @@ type WorkerSummarizerMetrics struct {
 }
 
 type ExecutionMetrics struct {
+	PhaseModels  map[string]string        `json:"phaseModels,omitempty"`
 	ModelPhases  *WorkerModelPhases       `json:"modelPhases,omitempty"`
 	LLMCost      *LLMCost                 `json:"llmCost,omitempty"`
 	DurationMS   *int64                   `json:"durationMs,omitempty"`
@@ -425,6 +426,16 @@ func (r ExecutionReport) validate(received bool) error {
 // between 0 and 2^53-1 (OBS-R111), and the Worker budget and the summarizer
 // aggregate are consistent.
 func (m ExecutionMetrics) Validate() error {
+	if m.PhaseModels != nil {
+		if len(m.PhaseModels) == 0 || m.ModelPhases == nil {
+			return contracts.Invalidf("missing model phases")
+		}
+		for phase, name := range m.PhaseModels {
+			if !ValidModelName(name) || m.ModelPhases.usage(phase).ModelCalls == 0 {
+				return contracts.Invalidf("selected model must identify an observed phase")
+			}
+		}
+	}
 	if m.ModelPhases != nil {
 		if err := m.ModelPhases.Validate(); err != nil {
 			return err

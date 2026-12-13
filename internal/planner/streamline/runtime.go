@@ -105,7 +105,8 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 		if h.planner.finishRecovery {
 			h.planner.finishRecoveryCallStarted = true
 		}
-		if failure := h.state.beforeModel("main"); failure != nil {
+		selected := h.planner.invocation.ModelAccess.ModelPolicy.InferencePolicy().Model
+		if failure := h.state.beforeModel("main", selected); failure != nil {
 			return reply, failure
 		}
 		h.operation = operationState{phase: mainInFlight}
@@ -113,7 +114,7 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 		if err != nil {
 			return reply, invalidRuntimeOperation()
 		}
-		capture := h.startModel("model.generate", h.planner.invocation.ModelAccess.ModelPolicy.Model)
+		capture := h.startModel("model.generate", selected)
 		value = map[string]any{"guidance": guidance, "plan": planView(h.planner.plan.Snapshot()), "captureContent": capture}
 	case "after_model":
 		var args struct {

@@ -1241,3 +1241,26 @@
     max-width: none;
   }
 }
+
+#analytics .token-usage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 450;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#analytics .token-usage b {
+  color: var(--text);
+  font-weight: 550;
+}
+#analytics .token-usage .token-gap {
+  color: var(--warning);
+}
+#analytics .run-reader .token-usage {
+  margin-top: 0;
+}
