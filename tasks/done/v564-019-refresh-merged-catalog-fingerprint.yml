@@ -6,7 +6,7 @@ epic: workflows
 kind: chore
 introduced_by: V571-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [markdown]
 goal: "Allow the unchanged dependency check to verify the merged research baseline."
@@ -32,3 +32,9 @@ tests:
     covers: [A1]
   - command: "cd runtime && uv run python ../scripts/check_tasks.py"
     covers: [A2]
+implementation_commit: 6420463ab6d91dbd96b59cfcdd0db1c341036e07
+verification:
+  result: >-
+    make docs-dependencies and make docs-dependencies-check passed. Comparing
+    both pages with the 12-character fingerprint removed gave identical bytes.
+    The task validator passed. No catalog or generator edits.
