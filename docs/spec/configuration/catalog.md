@@ -220,9 +220,10 @@ Stage selects a Planner the registry does not contain is invalid on read. The
 Server composes exactly one PlannerFactory for each descriptor and does not
 start when a descriptor has no factory or a factory has no descriptor. Code
 that applies a rule to one Planner names it through the registry's Planner
-selectors, never through a string literal. The Studio applies the same
-single-Agent and result-source facts, and `api/testdata/planner-fact-cases.json`
-holds both sides to the registry.
+selectors, never through a string literal. The Server applies the single-Agent
+and result-source facts for both draft checks and publication.
+`api/testdata/planner-fact-cases.json` holds the resolver to the registry.
+Studio checks selector syntax locally under [UI-R259](../ui/ui.md).
 
 ### Manifest files
 
@@ -839,3 +840,12 @@ persisted closure; the shipped operator lock protects shipped dependencies.
 Offline edits in an unlocked custom root do not gain cross-restart dependency
 reproducibility. Revisit closure packaging when standalone portable packages are
 required. Already created Run snapshots retain their full guarantee.
+
+**CAT-R88.** An Operations user may check one applied draft against a single
+installed snapshot through [API-R114](../api/public-api.md). Validation shares
+the publication decoder, resolver, resolved size checks and canonical round trip.
+It neither reloads the roots nor checks availability of an identity or capacity.
+It takes no receipt or publication lock, makes no inference or credential calls,
+and creates no file, event, version or reservation. Publish always rechecks
+under CAT-R83 through CAT-R87 regardless of any earlier verdict. A check
+answers only for the snapshot captured by that request.

@@ -20,6 +20,7 @@ const workflowPageCursorKind = "workflows"
 // configuration. Both a bootstrap Snapshot and the managed configuration
 // Manager implement it.
 type CatalogReader interface {
+	ValidateWorkflowDraft(string) (*config.WorkflowDraftIssue, error)
 	WorkflowDiscovery() (config.WorkflowDiscovery, error)
 	Workflow(string) (resolved.ResolvedWorkflow, error)
 	ConfigurationDiscovery(config.ConfigurationKind) (config.ConfigurationDiscovery, error)

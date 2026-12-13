@@ -35,14 +35,13 @@ matrix and flow views), the node studio was chosen on 2026-10-04.
   state restoration and runtime-owned state/diff exports. Adding exports is one
   undo entry and creates compatible result slots when needed. Workflow execution
   defaults and stage overrides edit their native `spec.executionConfig` paths;
-  unset fields inherit rather than copying resolved values. Escalation chooses
-  an exact published configuration or inline selections, with credential clearing
-  available only inline. Tool-agent execution has typed argument bindings,
+  unset fields inherit. Escalation edits inline selections and can explicitly
+  clear an inherited credential. Tool-agent execution has typed argument bindings,
   result names and deadlines. Removing a nested setting keeps its parent selected.
   Advanced settings remain editable through block YAML and whole-document YAML.
   Renaming mapped blocks updates their explicit structural references.
 - Agent template references, Check type Workflow references and Agent/summarizer
-  model policies, LLM gateways and escalation configurations can be chosen from
+  model policies and LLM gateways can be chosen from
   the published catalog. Credential controls accept IDs, never credential values.
   The shared Dialog
   searches on the Server and reads 50 versions per page on demand. Selecting
@@ -51,16 +50,23 @@ matrix and flow views), the node studio was chosen on 2026-10-04.
   offline. Failed continuations keep loaded choices, searches reset cursors,
   duplicate versions are merged, and missing/repeated cursors stop continuation.
   A view is bounded to 20 pages; narrow the search for remaining versions.
-- Problems, unapplied YAML and Diff since import have distinct states. Local
-  checks cover graph cycles/reachability, outcome contracts, required output
-  flow at joins, role dependency cycles, selectors and common structural rules.
-  Advanced checks cover workspace aliases, bounded non-overlapping targets,
-  export slots, execution inheritance/null rules and tool argument contracts.
-  Reads of a known later artifact are warnings: runtime/project namespaces can
-  supply files that are absent from authored stage declarations. They cannot
-  truthfully be treated as definite read-before-write errors without that context.
-  Installed selectors, instruction files and runtime compatibility still require
-  `contractor server config validate --root <bundle>`; the UI says so explicitly.
+- Problems, unapplied YAML and Diff since import have distinct states.
+  Local Workflow checks cover YAML, form inputs, file paths, aliases and
+  selector syntax. Graph edits check the entry stage, transition destinations,
+  cycles and reachability, including retry and escalation continuations.
+  An advisory warning flags a possible read before an authored producer.
+  A project can already contain that file. Check types and Agent templates
+  keep their own local checks.
+- A clean graph can still fail Validate or Publish. The catalog checks Planner
+  and Worker combinations, operation support, context management and execution
+  settings. It also checks workspace eligibility, result bindings, media
+  compatibility and required outputs across branches. For example, an optional
+  source can work for a source reader. The catalog determines whether the
+  selected tools permit it.
+- For Operations users, **Validate** checks one applied Workflow against the
+  installed catalog. A failed check links to the field when the resolver can
+  locate it. Editing clears the result immediately. Use the CLI to check a
+  complete bundle offline or to resolve other document kinds.
 - Undo/redo is bounded in memory. Navigation, replacement and removal use the
   shared Dialog; reload warns about unsaved work. Drafts and imported YAML never
   go into localStorage or sessionStorage. Export can retain structurally incomplete
@@ -101,8 +107,9 @@ core while retaining Audit's check, evidence and review semantics.
 ## Scope decisions
 
 - **Draft locally, export YAML.** The editor shows a graph and keeps a local
-  draft in the browser; the user exports YAML. Operations users may also publish a Workflow referencing installed dependencies
-  through POST /v1/workflows; publication performs definitive Server validation.
+  draft in the browser. Operations users can check it through
+  `POST /v1/workflows/validate` before publishing. `POST /v1/workflows`
+  always performs its own definitive validation.
 - **Audits: definition and live state.** Audits show both the AuditProfile
   definition and a live overlay of a running Audit.
 - **Authored YAML is the source.** The public `WorkflowResource` is a lossy

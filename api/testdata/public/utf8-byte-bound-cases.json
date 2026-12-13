@@ -8,6 +8,15 @@
   ],
   "fields": [
     {
+      "schema": "WorkflowDraftIssue",
+      "path": [
+        "properties",
+        "message"
+      ],
+      "maxBytes": 512,
+      "rule": "LIM-CAT-14"
+    },
+    {
       "schema": "CancelRunRequest",
       "path": [
         "properties",

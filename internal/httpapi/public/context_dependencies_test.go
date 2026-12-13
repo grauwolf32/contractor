@@ -22,7 +22,7 @@ import (
 var contextFiles = map[string][]string{
 	"sessionHandlers": {"auth_handlers.go", "event_handlers.go"},
 	"catalogHandlers": {
-		"workflow_handlers.go", "configuration_handlers.go", "agent_instructions.go",
+		"workflow_handlers.go", "workflow_validation.go", "configuration_handlers.go", "agent_instructions.go",
 		"agent_template_usage.go", "catalog_discovery.go",
 	},
 	"costHandlers":      {"llm_cost_handlers.go"},

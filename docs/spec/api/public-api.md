@@ -1005,3 +1005,13 @@ read projection; CAT-R83 through CAT-R87 own validation, immutable identities,
 capacity, request outcomes and lifecycle. It requires Operations capability,
 Idempotency-Key and normal session CSRF protection, and documents the existing
 retryable 503 storage_transaction_conflict from downstream invalidation.
+
+**API-R114.** `POST /v1/workflows/validate` uses the session, Operations
+capability, CSRF and strict JSON envelope of Workflow publication
+([CAT-R88](../configuration/catalog.md)), without an idempotency key.
+The only input is a nonempty string `manifestYaml` within LIM-API-1.
+An evaluated document returns 200 with `valid: true` alone or `valid: false`
+and one issue with code `invalid_workflow`, a safe message and an optional
+authored field path. Use only locations provided by the resolver. Omit a path
+if necessary to fit LIM-CAT-15. Transport and access errors keep the common
+envelope and [FAIL-CAT-3](../platform/failure-model.md) outcomes.
