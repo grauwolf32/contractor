@@ -350,50 +350,26 @@ func clearWorkerExecutionSettings(settings map[string]runtimesettings.WorkerExec
 	}
 }
 
-func (s *Scheduler) plannerModelAccess(
-	ctx context.Context,
-	stage resolved.ResolvedStage,
-) (*planner.ModelAccess, error) {
-	if stage.ExecutionConfig.Planner == nil {
+// verifyReservations matched each allocation to its resolved Runtime config.
+// A Planner executor, unlike a Worker, must also use the exact Stage route.
+// Check the references before opening credentials for the batch.
+func plannerModelAccess(stage resolved.ResolvedStage, executor *controlplane.Reservation) (*planner.ModelAccess, error) {
+	selection := stage.ExecutionConfig.Planner
+	if selection == nil && executor == nil {
 		return nil, nil
 	}
-	selection := *stage.ExecutionConfig.Planner
-	if selection.LLMGateway == nil {
-		return nil, fmt.Errorf("Planner has no complete LLM Gateway route")
+	if selection == nil || selection.LLMGateway == nil || executor == nil || !executor.AgentTemplate.Runtime.IsPlanner() {
+		return nil, errors.New("Planner allocation has no complete model selection")
 	}
-	token, err := s.resolveCredential(ctx, selection)
-	if err != nil {
-		return nil, err
+	route := allocationExecutionConfig(*selection)
+	if !sameAllocationExecutionConfig(executor.ExecutionConfig, route) {
+		return nil, errors.New("Planner allocation differs from the selected model route")
 	}
-	result := &planner.ModelAccess{
+	return &planner.ModelAccess{
 		ModelPolicy: selection.ModelPolicy.Clone(),
-		LLMGateway:  *selection.LLMGateway,
-		Token:       token,
-	}
-	if selection.Credential != nil {
-		credential := *selection.Credential
-		result.Credential = &credential
-	}
-	return result, nil
-}
-
-func (s *Scheduler) resolveCredential(
-	ctx context.Context,
-	selection resolved.ResolvedConsumerExecutionConfig,
-) (contracts.SecretString, error) {
-	if selection.Credential == nil {
-		return contracts.NewSecretString(""), nil
-	}
-	if selection.LLMGateway == nil {
-		return contracts.SecretString{}, fmt.Errorf("selected LLM credential has no Gateway")
-	}
-	token, err := s.resolveLLMCredential(
-		ctx, *selection.Credential, selection.LLMGateway.Ref,
-	)
-	if err := resolvedCredentialError(token, err); err != nil {
-		return contracts.SecretString{}, err
-	}
-	return token, nil
+		LLMGateway:  selection.LLMGateway.Clone(),
+		Credential:  route.Credential,
+	}, nil
 }
 
 var errEmptyCredential = errors.New("credential material is empty")

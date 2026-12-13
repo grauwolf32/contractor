@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-90 open tasks: 21 in progress, 49 pending, 2 partial, 18 deferred. 2135 finished: 2111 completed, 24 archived.
+91 open tasks: 22 in progress, 49 pending, 2 partial, 18 deferred. 2134 finished: 2110 completed, 24 archived.
 
 ## In progress
 
@@ -28,6 +28,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
+| [V567-003](v567-003-planner-model-access.yml) | execution-core | chore | P2 | Remove the duplicate Planner credential read when admission guarantees permit it |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
@@ -147,7 +148,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-014](v425-014-runtime-tests-fail-on-macos.yml) | chore | P3 | — | Make the Runtime process-liveness assertions able to fail on macOS |
 | [V433-005](v433-005-runtime-resource-bounds-gate.yml) | chore | P3 | — | Verify the Runtime resource-bound fixes and reconcile the review dispositions |
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
-| [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | V567-013, V567-014 | Verify the consolidated execution paths and document remaining product decisions |
+| [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | V567-003, V567-013, V567-014 | Verify the consolidated execution paths and document remaining product decisions |
 
 ## Partial (non-blocking)
 
@@ -188,7 +189,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 93 | 64 | 134 |
+| Run execution core (`execution-core`) | 4 | 55 | 93 | 64 | 134 |
 | Planners and the Worker model boundary (`planner-worker`) | 11 | 62 | 82 | 66 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |

@@ -202,12 +202,7 @@ func validateModelAccess(access planner.ModelAccess) error {
 		return err
 	}
 	if access.Credential != nil {
-		if err := access.Credential.Validate(); err != nil {
-			return err
-		}
-		if access.Token.Reveal() == "" {
-			return fmt.Errorf("selected Planner credential resolved to an empty token")
-		}
+		return access.Credential.Validate()
 	}
 	return nil
 }

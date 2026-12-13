@@ -556,13 +556,19 @@ func TestSchedulerBuildsIndependentPinnedPlannerAndWorkerModelAccess(t *testing.
 			t.Fatalf("Planner allocation route/timeout = %+v", settings)
 		}
 	}
-	plannerAccess, err := harness.scheduler.plannerModelAccess(t.Context(), stage)
+	var executor *controlplane.Reservation
+	for i := range reservations {
+		if reservations[i].AgentTemplate.Runtime.IsPlanner() {
+			executor = &reservations[i]
+		}
+	}
+	plannerAccess, err := plannerModelAccess(stage, executor)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if plannerAccess == nil || plannerAccess.ModelPolicy.Ref != plannerPolicy.Ref ||
 		plannerAccess.LLMGateway.Ref != plannerGateway.Ref ||
-		plannerAccess.Token.Reveal() != "planner-secret" ||
+		plannerAccess.Credential == stage.ExecutionConfig.Planner.Credential ||
 		plannerAccess.Credential == nil || *plannerAccess.Credential != plannerCredential {
 		t.Fatalf("Planner model access = %+v", plannerAccess)
 	}
@@ -3211,6 +3217,7 @@ func schedulerTestReservations(t *testing.T, stage resolved.ResolvedStage) []con
 		}
 		reservations = append(reservations, controlplane.Reservation{
 			Grant: controlplane.AllocationGrant{LogicalAgentName: name}, AgentTemplate: binding.AgentTemplate, ResolvedRuntimeConfig: &runtimeConfig,
+			ExecutionConfig: binding.ExecutionConfig,
 		})
 	}
 	return reservations

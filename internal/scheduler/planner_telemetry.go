@@ -55,9 +55,6 @@ func (s *Scheduler) newPlannerTelemetry(
 	// The exporter may capture content immediately or after release. Resolve
 	// the complete masking set before creating it or opening its own headers.
 	knownCredentials := []contracts.SecretString{}
-	if modelAccess != nil && modelAccess.Token.Reveal() != "" {
-		knownCredentials = append(knownCredentials, modelAccess.Token)
-	}
 	for _, reservation := range reservations {
 		values, ok := s.preparedSecrets.lookup(execution.StageExecutionID, reservation.Grant.AllocationID)
 		if !ok {

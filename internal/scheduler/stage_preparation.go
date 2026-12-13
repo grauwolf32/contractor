@@ -159,10 +159,12 @@ type preparedStageWorkers struct {
 	reservations []controlplane.Reservation
 	workers      map[string]contracts.WorkerHandle
 	executor     *contracts.WorkerHandle
+	modelAccess  *planner.ModelAccess
 }
 
 func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution, stageDeadline time.Time) (*preparedStageWorkers, error) {
-	reservations, fresh, err := s.liveOrNewReservations(ctx, run, workflow, execution)
+	placed, err := s.liveOrNewReservations(ctx, run, workflow, execution)
+	reservations := placed.reservations
 	if errors.Is(err, controlplane.ErrConfigurationRejected) {
 		return nil, s.beginAbort(ctx, run, workflow, execution, nil, planner.Failure{
 			Code: "worker_execution_config_unavailable", Message: "Live compatible Runtime Agents reject the selected Worker configuration", Retryable: false,
@@ -218,9 +220,16 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 		stageDeadline = s.stageDeadline(execution, workflow.stage)
 	}
 
+	modelAccess, err := plannerModelAccess(workflow.stage, placed.executor)
+	if err != nil {
+		return nil, s.beginAbort(ctx, run, workflow, execution, reservations, s.credentialFailure(
+			run, execution, "planner_execution_config_unavailable", "Planner execution configuration is unavailable", err,
+		))
+	}
+
 	// Placement pinned the durable allocation rows before it exposed the
 	// reservations, so the Scheduler records none itself.
-	if fresh || admitting {
+	if placed.fresh || admitting {
 		if err := s.bindModelRoutes(ctx, run, reservations); err != nil {
 			return nil, s.beginAbort(ctx, run, workflow, execution, reservations, planner.Failure{Code: "model_route_binding_failed", Message: "Model recovery route could not be bound", Retryable: true})
 		}
@@ -260,6 +269,7 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 	if err != nil {
 		return nil, s.beginAbort(ctx, run, workflow, execution, reservations, infrastructureFailure("allocation_preparation_failed", "Invalid prepared allocation set", err))
 	}
+	prepared.modelAccess = modelAccess
 	return prepared, nil
 }
 

@@ -324,9 +324,13 @@ Contractor credential master key and are never returned by any read API.
 **SEC-R84.** Managed LiteLLM credentials keep their own create and delete
 lifecycle and Gateway binding ([RCF-R116](../configuration/runtime-config.md)).
 
-**SEC-R28.** The Server decrypts only the credentials required for a Planner
-invocation or a selected allocation, and only after non-secret resolution and
-placement succeed.
+**SEC-R28.** After non-secret resolution and placement succeed, the Server
+decrypts only credentials required for the selected allocations and adapters.
+The Planner inference token is materialized for its Runtime executor at
+preparation. Server Planner construction receives no token. Planner telemetry
+uses the prepared redaction inputs and resolves its own header credential
+separately ([RCF-R46](../configuration/runtime-config.md),
+[SCH-R178](../execution/scheduler.md)).
 
 **SEC-R85.** The active-binding, Run and allocation deletion fence applies to
 both LLM and adapter credentials ([RCF-R54](../configuration/runtime-config.md)).
@@ -338,7 +342,7 @@ mTLS control channel.
 
 **SEC-R30.** RuntimeSettings secret values remain in memory and are retained for
 the active allocation (LIFE-SEC-1). On the Server, the values materialized for a
-Stage's Worker preparation are also kept in memory, as self-redacting values
+Stage's allocation preparation are also kept in memory, as self-redacting values
 (SEC-R88), until that Stage's terminal release begins, so its report
 persistence redacts with them ([SCH-R178](../execution/scheduler.md),
 LIFE-SCH-6).

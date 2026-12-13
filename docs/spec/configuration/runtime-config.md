@@ -433,10 +433,15 @@ owner Git key answers the same condition with `git_key_unavailable`
 configuration error and never falls back to plaintext, another credential or an
 unauthenticated request (FAIL-RCF-3).
 
-**RCF-R46.** Planner construction and Control Plane allocation preparation
-decrypt exactly the credential ID pinned by the Run or by the durable
-allocation-config snapshot, just in time; so does a Stage's report persistence
-when it has no values kept from that Stage's preparation
+**RCF-R46.** Each preparation of a credentialed allocation resolves and
+decrypts its pinned inference credential once, just before Runtime preparation.
+This includes the separate Planner executor. An allocation without a selected
+credential requires no inference credential lookup. The Server constructs the
+Planner from the verified non-secret selection. It performs no second check
+of credential availability or revocation at invocation. A later store outage
+does not invalidate a prepared executor. Gateway rejection still follows
+[PLN-R90](../execution/planners.md). Report persistence resolves the pinned
+credentials again when preparation values are unavailable
 ([SCH-R178](../execution/scheduler.md)). The token is never copied into
 WorkflowRun, StageExecution, Planner Session, audit rows or metrics.
 
