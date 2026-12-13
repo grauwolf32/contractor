@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V564-009
+title: Detail the architecture from Run creation through Stage recovery
+milestone: architecture-layers-2026-10
+epic: quality
+kind: chore
+priority: P3
+status: in_progress
+depends_on: [V564-008]
+languages: [likec4, markdown, png]
+goal: >-
+  Help a reader follow a Run across the Server and Runtime boundary, find
+  the durable decisions and understand how work resumes after interruption.
+context:
+  authority: User 2026-12-13 requested more detail in the updated architecture.
+  sources:
+    - internal/scheduler
+    - internal/controlplane
+    - runtime/src/contractor_runtime
+    - api/v1alpha1
+    - docs/spec/execution
+scope:
+  in:
+    - Expand the overview illustration with private calls, allocation roles, storage and model access.
+    - Detail the execution paths in LikeC4 and connect the new views to the architecture guide.
+  out:
+    - Runtime or Server behavior, API changes, deployment and catalog changes.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The overview distinguishes Server operations, Planner and Worker slots,
+      callback ownership and persistence. Readers can identify which inputs
+      are pinned and what happens to an interrupted Stage.
+  - id: A2
+    text: >-
+      Retain existing view IDs, link the new views from the existing model
+      and verify the guide, navigation and rendered diagrams.
+tests:
+  - command: make verify-architecture
+    covers: [A1, A2]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2]
+  - command: make docs-dependencies-check
+    covers: [A2]
+  - command: make lint
+    covers: [A2]

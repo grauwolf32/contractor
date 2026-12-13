@@ -442,6 +442,10 @@ model {
         #contractor
       }
 
+      stagePersistence = component 'Scheduler PostgreSQL transactions — lock the claimed Run and Stage, persist the decision and advance the Workflow' {
+        #contractor
+      }
+
       schedulerMaintenance = component 'Scheduler Maintenance — bounded loss polling and terminal release recovery outside Run lanes' {
         #contractor
       }
@@ -751,7 +755,6 @@ model {
     productSurface.publicApi -> workspaceLifecycle.runStore 'Page Runs and aggregate Failures, Spend and Performance over scoped finish windows'
     productSurface.publicApi -> workspaceLifecycle.runDeletion 'Report deletability and delete released terminal Runs'
     productSurface.publicApi -> workspaceLifecycle.ownerQueueGate 'Read or CAS-update the owner pause state'
-    productSurface.publicApi -> identityConfiguration.runtimeConfigService 'Pin default + explicit Run-selected Runtime labels'
     productSurface.userArtifactApi -> artifactPlane.artifactService 'Authenticated UserScope and ProjectScope history / upload / download'
     productSurface.eventApi -> workspaceLifecycle.runStore 'Replay ordered committed Run lifecycle events'
     productSurface.eventApi -> orchestration.plannerSessionService 'Stream only committed redacted Planner facts'
@@ -812,6 +815,12 @@ model {
     auditCoordination.auditService -> auditCoordination.observationRetention 'Retain admitted evidence in the owning scope'
     auditCoordination.findingIntake -> auditCoordination.observationRetention 'Retain exact Project materials for facts and Findings'
     auditCoordination.observationRetention -> artifactPlane.artifactService 'Fork immutable versions under separate owner bindings and verify original lineage on replay'
+    orchestration.workflowScheduler -> orchestration.stagePersistence 'Record the candidate or termination, then commit the accepted outcome and progression'
+    orchestration.stagePersistence -> workspaceLifecycle.runStore 'Lock the claim and Stage, accept the outcome and select the successor or terminal Run state'
+    orchestration.stagePersistence -> workspaceLifecycle.ownerQueueGate 'Serialize admission of a successor with owner pause'
+    orchestration.stagePersistence -> artifactPlane.artifactService 'Bind exact successful outputs and freeze or publish them at Run completion in the progression transaction'
+    orchestration.workflowScheduler -> orchestration.plannerSessionService 'Check for an already completed trusted summary before consulting live grants'
+    orchestration.schedulerMaintenance -> workspaceLifecycle.runStore 'Page terminal attempts with outstanding releases and record release progress by allocation ID'
     orchestration.workflowScheduler -> orchestration.plannerFactories 'Select the declared factory for a Planner Stage'
     orchestration.workflowScheduler -> artifactPlane.artifactService 'Fork exact inputs; freeze Run outputs; publish ordinary Project outputs; audit-managed skips outputs/<slot>'
     orchestration.workflowScheduler -> runtimeOperations.telemetry 'Assemble bounded StageMetrics while finalizing or aborting'
@@ -1273,6 +1282,7 @@ model {
   apiClient -> server.productSurface.sitemapApi 'Submit keyed Project map mutations'
   apiClient -> server.productSurface.findingApi 'Read Project findings and request Audit exports'
   server.orchestration.artifactOperations -> artifactDatabase.mutationReceipts 'Reconcile document-apply by Stage identity and exact intent in the same transaction'
+  server.workspaceLifecycle.runStore -> artifactDatabase.allocationPolicy 'Recover the recorded allocation identities and track release attempts and acknowledgements'
   runtimeAgent.workerExecution.plannerHost -> server.runtimeOperations.allocationRpc 'PlannerOperation on the current allocation'
   runtimeAgent.allocationCapabilities.artifactClient -> server.runtimeOperations.allocationRpc 'List, check access, validate results and read metadata'
   runtimeAgent.allocationCapabilities.artifactClient -> server.runtimeOperations.artifactRpc 'Read, ReadPrefixBatch and Write payload streams'
@@ -1852,6 +1862,7 @@ views '01 Overview' {
     }
     include artifactDatabase.runState with {
       title 'Run / Stage / Queue State'
+      navigateTo stageRecovery
     }
     include server.workspaceLifecycle.runStore with {
       title 'Run / Stage Store'
@@ -1862,6 +1873,7 @@ views '01 Overview' {
     }
     include artifactDatabase.plannerSessions with {
       title 'Planner Session Records'
+      navigateTo runtimePlanner
     }
     include server.identityConfiguration.runtimeConfigService with {
       title 'Runtime Configs & Labels'
@@ -2531,7 +2543,7 @@ views '03 Stage execution' {
     }
     include server.orchestration.runService with {
       title 'Run creation'
-      navigateTo runtimeConfiguration
+      navigateTo runSnapshot
     }
     include server.orchestration.workflowCatalog with {
       title 'Workflow catalog'
@@ -2539,11 +2551,11 @@ views '03 Stage execution' {
     }
     include server.orchestration.workflowScheduler with {
       title 'Scheduler'
-      navigateTo schedulerConcurrency
+      navigateTo stageAdmission
     }
     include server.workspaceLifecycle.runStore with {
       title 'Run and Stage store'
-      navigateTo workspaceLifecycle
+      navigateTo stageCommit
     }
     include server.orchestration.serverOperations with {
       title 'Server operations'
@@ -2621,6 +2633,179 @@ views '03 Stage execution' {
     global predicate withoutContextOnly
 
     autoLayout TopBottom 100 70
+  }
+
+  view runSnapshot {
+    title 'Run creation and pinned inputs'
+    description 'A matching create request returns its stored Run. A new Run commits its snapshot, input forks and Skill selections together. If Skills are selected, the Run stays initializing until the Scheduler prepares the packages.'
+
+    include server.productSurface.publicApi with {
+      title 'Create Run'
+      navigateTo productSurface
+    }
+    include server.orchestration.runService with {
+      title 'Run service'
+      navigateTo stageExecution
+    }
+    include server.workspaceLifecycle.projectStore with {
+      title 'Optional Project'
+      navigateTo workspaceLifecycle
+    }
+    include server.orchestration.workflowCatalog with {
+      title 'Workflow selection'
+      navigateTo catalog
+    }
+    include server.orchestration.agentTemplateCatalog with {
+      title 'AgentTemplates'
+      navigateTo catalog
+    }
+    include server.identityConfiguration.executionConfigService with {
+      title 'Execution settings'
+      navigateTo bootstrapSecrets
+    }
+    include server.identityConfiguration.runtimeConfigService with {
+      title 'RuntimeConfig'
+      navigateTo runtimeConfiguration
+    }
+    include server.workspaceLifecycle.runStore with {
+      title 'Run snapshot and queue'
+      navigateTo stageAdmission
+    }
+    include server.orchestration.skillCatalog with {
+      title 'Skill sources'
+      navigateTo agentSkills
+    }
+    include server.artifactPlane.artifactService with {
+      title 'RunScope inputs'
+      navigateTo artifacts
+    }
+    include server.orchestration.workflowScheduler with {
+      title 'Scheduler'
+      navigateTo stageExecution
+    }
+
+    exclude * -> *
+    include server.productSurface.publicApi -> server.orchestration.runService with {
+      title 'Idempotency key and digest'
+    }
+    include server.orchestration.runService -> server.workspaceLifecycle.projectStore with {
+      title 'Check owner and lifecycle'
+    }
+    include server.orchestration.runService -> server.orchestration.workflowCatalog with {
+      title 'Resolve exact version'
+    }
+    include server.orchestration.workflowCatalog -> server.orchestration.agentTemplateCatalog with {
+      title 'Resolve Worker bindings'
+    }
+    include server.orchestration.workflowCatalog -> server.identityConfiguration.executionConfigService with {
+      title 'Resolve model settings'
+    }
+    include server.orchestration.runService -> server.identityConfiguration.runtimeConfigService with {
+      title 'Pin runtimeLabels'
+    }
+    include server.orchestration.runService -> server.workspaceLifecycle.runStore with {
+      title 'Replay or pin snapshot'
+    }
+    include server.orchestration.runService -> server.orchestration.skillCatalog with {
+      title 'Select exact revisions'
+    }
+    include server.orchestration.runService -> server.artifactPlane.artifactService with {
+      title 'Fork validated inputs'
+    }
+    include server.orchestration.runService -> server.orchestration.workflowScheduler with {
+      title 'Wake after commit'
+    }
+    include server.orchestration.workflowScheduler -> server.orchestration.skillCatalog with {
+      title 'Initialize pinned packages'
+    }
+    global predicate withoutContextOnly
+
+    autoLayout TopBottom 90 45
+  }
+
+  view stageAdmission {
+    title 'Placement and admission'
+    description 'For a new Planner Stage, the Scheduler checks model routes before placement commits. If the owner pauses before admission, the Scheduler discards the unadmitted placement. Direct operations skip placement and Prepare.'
+
+    include server.orchestration.schedulerSupervisor with {
+      title 'Run claim'
+      navigateTo schedulerConcurrency
+    }
+    include server.orchestration.workflowScheduler with {
+      title 'Scheduler'
+      navigateTo stageExecution
+    }
+    include server.workspaceLifecycle.ownerQueueGate with {
+      title 'Owner queue'
+      navigateTo workspaceLifecycle
+    }
+    include server.runtimeOperations.gatewayRecovery with {
+      title 'Model route gate'
+      navigateTo modelRecovery
+    }
+    include server.runtimeOperations.controlPlane with {
+      title 'Control Plane'
+      navigateTo controlPlane
+    }
+    include server.runtimeOperations.placement with {
+      title 'Complete allocation set'
+      navigateTo controlPlane
+    }
+    include server.runtimeOperations.runtimeRegistry with {
+      title 'Live Agent slots'
+      navigateTo controlPlane
+    }
+    include server.identityConfiguration.runtimeConfigService with {
+      title 'Effective configuration'
+      navigateTo runtimeConfiguration
+    }
+    include server.workspaceLifecycle.runStore with {
+      title 'Run and Stage store'
+      navigateTo stageCommit
+    }
+    include server.identityConfiguration.executionConfigService with {
+      title 'Credential resolution'
+      navigateTo bootstrapSecrets
+    }
+    include runtimeAgent.agentControl.controlEndpoint with {
+      title 'RuntimeLifecycle'
+      navigateTo runtimeLifecycle
+    }
+
+    exclude * -> *
+    include server.orchestration.schedulerSupervisor -> server.orchestration.workflowScheduler with {
+      title 'Model or tool lane'
+    }
+    include server.orchestration.workflowScheduler -> server.workspaceLifecycle.ownerQueueGate with {
+      title 'Recheck pause at admission'
+    }
+    include server.orchestration.workflowScheduler -> server.runtimeOperations.controlPlane with {
+      title 'Request Stage roles'
+    }
+    include server.runtimeOperations.controlPlane -> server.runtimeOperations.placement with {
+      title 'Match all roles'
+    }
+    include server.runtimeOperations.placement -> server.runtimeOperations.runtimeRegistry with {
+      title 'Labels, capabilities and capacity'
+    }
+    include server.runtimeOperations.placement -> server.identityConfiguration.runtimeConfigService with {
+      title 'Overlay Agent bindings'
+    }
+    include server.orchestration.workflowScheduler -> server.runtimeOperations.gatewayRecovery with {
+      title 'Check routes before pinning'
+    }
+    include server.runtimeOperations.placement -> server.workspaceLifecycle.runStore with {
+      title 'Persist selected slots'
+    }
+    include server.orchestration.workflowScheduler -> server.identityConfiguration.executionConfigService with {
+      title 'Resolve after admission'
+    }
+    include server.runtimeOperations.controlPlane -> runtimeAgent.agentControl.controlEndpoint with {
+      title 'Prepare each role'
+    }
+    global predicate withoutContextOnly
+
+    autoLayout TopBottom 90 45
   }
 
   view serverOperations {
@@ -2974,6 +3159,7 @@ views '03 Stage execution' {
     }
     include server.orchestration.workflowScheduler with {
       title 'Bounded Run Progression'
+      navigateTo stageAdmission
     }
     include server.workspaceLifecycle.runStore with {
       title 'Exclusive Renewable Run Claims'
@@ -2987,6 +3173,7 @@ views '03 Stage execution' {
     }
     include server.orchestration.schedulerMaintenance with {
       title 'Independent Maintenance'
+      navigateTo stageRecovery
     }
     include server.auditCoordination.auditController with {
       title 'Audit Submission Backpressure'
@@ -3032,6 +3219,179 @@ views '03 Stage execution' {
     }
 
     autoLayout LeftRight 100 70
+  }
+
+  view stageCommit {
+    title 'Stage result and output binding'
+    description 'The Scheduler saves the candidate or termination before collecting reports. The outcome, output bindings and transition commit together. When pause defers the next Stage, drained slots can be released before that commit.'
+
+    include server.orchestration.workflowScheduler with {
+      title 'Scheduler'
+      navigateTo stageExecution
+    }
+    include server.runtimeOperations.controlPlane with {
+      title 'Allocation control'
+      navigateTo stageRecovery
+    }
+    include server.runtimeOperations.telemetry with {
+      title 'Execution reports'
+      navigateTo executionTelemetry
+    }
+    include runtimeAgent.agentControl.controlEndpoint with {
+      title 'RuntimeLifecycle'
+      navigateTo runtimeLifecycle
+    }
+    include server.orchestration.stagePersistence with {
+      title 'Scheduler transactions'
+      navigateTo stageRecovery
+    }
+    include server.workspaceLifecycle.ownerQueueGate with {
+      title 'Queue admission'
+      navigateTo schedulerConcurrency
+    }
+    include server.workspaceLifecycle.runStore with {
+      title 'Run and Stage store'
+      navigateTo durableState
+    }
+    include artifactDatabase.runState with {
+      title 'Results and transitions'
+      navigateTo stageRecovery
+    }
+    include server.artifactPlane.artifactService with {
+      title 'ArtifactStore'
+      navigateTo sharedDocuments
+    }
+    include server.artifactPlane.artifactRegistry with {
+      title 'Scoped bindings'
+      navigateTo artifacts
+    }
+    include artifactDatabase.artifactVersions with {
+      title 'Versions and lineage'
+      navigateTo artifactBackends
+    }
+
+    exclude * -> *
+    include server.orchestration.workflowScheduler -> server.orchestration.stagePersistence with {
+      title 'Persist, then accept'
+    }
+    include server.orchestration.workflowScheduler -> server.runtimeOperations.controlPlane with {
+      title 'Drain and release'
+    }
+    include server.runtimeOperations.controlPlane -> runtimeAgent.agentControl.controlEndpoint with {
+      title 'Finalize or Abort, then Release'
+    }
+    include server.runtimeOperations.controlPlane -> server.runtimeOperations.telemetry with {
+      title 'Collect available reports'
+    }
+    include server.orchestration.stagePersistence -> server.workspaceLifecycle.ownerQueueGate with {
+      title 'Check successor admission'
+    }
+    include server.orchestration.stagePersistence -> server.workspaceLifecycle.runStore with {
+      title 'Check claim and lock Stage'
+    }
+    include server.workspaceLifecycle.runStore -> artifactDatabase.runState with {
+      title 'Accept and advance atomically'
+    }
+    include server.orchestration.stagePersistence -> server.artifactPlane.artifactService with {
+      title 'Bind successful outputs'
+    }
+    include server.artifactPlane.artifactService -> server.artifactPlane.artifactRegistry with {
+      title 'Freeze and publish if eligible'
+    }
+    include server.artifactPlane.artifactRegistry -> artifactDatabase.artifactVersions with {
+      title 'Keep exact revision'
+    }
+    global predicate withoutContextOnly
+
+    autoLayout LeftRight 90 45
+  }
+
+  view stageRecovery {
+    title 'Stage recovery and release'
+    description 'The active Stage record determines which work may resume. A trusted summary can survive loss of a live Planner. Finalize and Abort reuse stored IDs and deadlines. A retry creates a fresh attempt. Release recovery runs outside the Run lanes.'
+
+    include server.orchestration.workflowScheduler with {
+      title 'Scheduler'
+      navigateTo stageExecution
+    }
+    include server.orchestration.plannerSessionService with {
+      title 'Planner session'
+      navigateTo runtimePlanner
+    }
+    include artifactDatabase.plannerSessions with {
+      title 'Stored completion'
+      navigateTo durableState
+    }
+    include server.workspaceLifecycle.runStore with {
+      title 'Run and Stage store'
+      navigateTo stageCommit
+    }
+    include artifactDatabase.runState with {
+      title 'Candidate or termination'
+      navigateTo durableState
+    }
+    include artifactDatabase.allocationPolicy with {
+      title 'Allocation records'
+      navigateTo controlPlane
+    }
+    include server.orchestration.schedulerMaintenance with {
+      title 'Release recovery'
+      navigateTo schedulerConcurrency
+    }
+    include server.runtimeOperations.controlPlane with {
+      title 'Control Plane'
+      navigateTo controlPlane
+    }
+    include server.runtimeOperations.runtimeRegistry with {
+      title 'Live grants'
+      navigateTo controlPlane
+    }
+    include runtimeAgent.agentControl.controlEndpoint with {
+      title 'RuntimeLifecycle'
+      navigateTo privateTransport
+    }
+    include runtimeAgent.agentControl.slotManager with {
+      title 'Allocation slots'
+      navigateTo runtimeLifecycle
+    }
+
+    exclude * -> *
+    include server.orchestration.workflowScheduler -> server.workspaceLifecycle.runStore with {
+      title 'Read active attempt'
+    }
+    include server.workspaceLifecycle.runStore -> artifactDatabase.runState with {
+      title 'Recover ID and deadline'
+    }
+    include server.orchestration.workflowScheduler -> server.orchestration.plannerSessionService with {
+      title 'Read summary before grants'
+    }
+    include server.orchestration.plannerSessionService -> artifactDatabase.plannerSessions with {
+      title 'Read saved result'
+    }
+    include server.orchestration.workflowScheduler -> server.runtimeOperations.controlPlane with {
+      title 'Reissue Finalize or Abort'
+    }
+    include server.orchestration.schedulerMaintenance -> server.workspaceLifecycle.runStore with {
+      title 'Find unreleased terminal work'
+    }
+    include server.workspaceLifecycle.runStore -> artifactDatabase.allocationPolicy with {
+      title 'Track release by ID'
+    }
+    include server.orchestration.schedulerMaintenance -> server.runtimeOperations.controlPlane with {
+      title 'Retry terminal release'
+    }
+    include server.runtimeOperations.controlPlane -> server.runtimeOperations.runtimeRegistry with {
+      title 'Reconcile occupied slots'
+    }
+    include server.runtimeOperations.controlPlane -> runtimeAgent.agentControl.controlEndpoint with {
+      title 'Address exact allocation'
+    }
+    include runtimeAgent.agentControl.controlEndpoint -> runtimeAgent.agentControl.slotManager with {
+      title 'Drain before reuse'
+    }
+    global predicate withoutContextOnly
+
+    autoLayout LeftRight 100 60
   }
 
   view modelRecovery {
@@ -3104,6 +3464,7 @@ views '04 Runtime' {
 
     include server.runtimeOperations.controlPlane with {
       title 'Control Plane'
+      navigateTo stageRecovery
     }
     include runtimeAgent.agentControl.controlEndpoint with {
       title 'Private Control Endpoint'
@@ -5386,6 +5747,7 @@ views '08 Fleet and configuration' {
 
     include server.runtimeOperations.placement with {
       title 'Placement allocator'
+      navigateTo stageAdmission
     }
     include server.workspaceLifecycle.runStore with {
       title 'Pinned Run and allocations'
@@ -5527,6 +5889,7 @@ views '08 Fleet and configuration' {
     }
     include server.identityConfiguration.runtimeConfigService with {
       title 'Runtime Configs & Labels'
+      navigateTo runSnapshot
     }
     include server.productSurface.publicApi with {
       title 'Projects / Runs / Queue API'
@@ -5568,8 +5931,11 @@ views '08 Fleet and configuration' {
     include server.runtimeOperations.operationsApi -> server.identityConfiguration.runtimeConfigService with {
       title 'Configs / bindings / Agent labels'
     }
-    include server.productSurface.publicApi -> server.identityConfiguration.runtimeConfigService with {
-      title 'Pin default / selected Run labels'
+    include server.productSurface.publicApi -> server.orchestration.runService with {
+      title 'Create Run'
+    }
+    include server.orchestration.runService -> server.identityConfiguration.runtimeConfigService with {
+      title 'Pin default and selected labels'
     }
     include server.orchestration.runService -> server.identityConfiguration.executionConfigService with {
       title 'Pin executionConfig'
@@ -5872,6 +6238,7 @@ views '09 Operations' {
     }
     include server.orchestration.workflowScheduler with {
       title 'Workflow Scheduler'
+      navigateTo stageCommit
     }
     include artifactDatabase.executionReports with {
       title 'Reports & StageMetrics'

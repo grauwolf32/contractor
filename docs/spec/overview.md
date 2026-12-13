@@ -131,7 +131,7 @@ responsibilities, or open a section directly from the view list.
 | --- | --- | --- |
 | 01 Overview | Platform responsibilities | Which process owns a component and where durable state lives |
 | 02 Product and API | Browser and API | How review queues, report readers and Run analytics share data |
-| 03 Stage execution | Stage preparation | How the Scheduler chooses a Server operation or a Planner |
+| 03 Stage execution | Stage preparation | How a Run acquires inputs, uses slots and commits a Stage outcome |
 | 04 Runtime | Allocation lifecycle | How Planner and Worker slots, document sessions and context limits interact |
 | 05 Artifacts | Scopes and durable storage | How scopes, revision checks and retention govern shared documents |
 | 06 Audits and findings | Coordination and ordinary Runs | How Tasks, hypotheses, review decisions and exports relate |
@@ -143,18 +143,27 @@ For a specific question, follow these paths in the viewer.
 
 | Question | View path |
 | --- | --- |
+| How can I follow one Run across the Server and Runtime? | Run creation and pinned inputs → Placement and admission → Stage result and output binding → Stage recovery and release |
+| What does a Run keep when the catalog changes? | Stage preparation → Run creation and pinned inputs → Skill pinning and loading |
+| Why can a Stage wait before any Worker starts? | Stage preparation → Placement and admission → Model Gateway recovery |
 | Who chooses and invokes the Worker? | Stage preparation → Planner and Worker dispatch → Streamline and Router in Runtime |
+| What survives a restart after a Stage returns? | Stage preparation → Stage result and output binding → Stage recovery and release |
 | What happens when two Runs edit one document? | Direct Server operations → Shared document review and adoption |
 | When can a Worker edit an OpenAPI document? | Allocation lifecycle → Workspace and document preparation |
 | How does the Runtime measure a request before a model call? | Sessions and result paths → Context selection and admission |
 | Which tool result became evidence? | Trusted Worker completion → From tool call to retained evidence |
 | Which totals cover only a loaded page? | Inbox and report review → Run analytics and Eval efficiency |
 
-The illustration shows the two roles a Runtime slot can serve. A Stage with
-a model-backed Planner needs a separate slot for each Worker and one more
-for the Planner. These slots can belong to different processes.
+Read the arrows between processes as message directions. The Server sends
+A2A tasks to prepared allocations. A Runtime Planner calls back through
+`PlannerOperation` to update the plan or request a Worker. The Server checks
+that request and dispatches the Worker. Only the Server accesses PostgreSQL.
 
-[![Contractor architecture with a Go Server, Python Runtime Agents, separate Planner and Worker slots, and a shared inference Gateway](../assets/architecture-overview.png)](../assets/architecture-overview.png)
+For example, Router with three logical Workers needs four slots, possibly
+across several Agents. Passthrough with one Worker needs one slot. A direct
+Server operation uses a tool lane and zero Runtime slots.
+
+[![Go Server manages Runs and storage. Runtime Agents use separate Planner and Worker slots, call the inference Gateway and exchange tasks, callbacks and artifacts with the Server over mTLS.](../assets/architecture-overview.png)](../assets/architecture-overview.png)
 
 ### Single-VM baseline
 
@@ -170,9 +179,20 @@ one VM
 
 ### End-to-end path of one Run
 
-Run creation pins exact inputs and configuration. The Scheduler selects a
-ready Stage and admits it under the Run claim (SYS-R25). The Stage selects
-one execution path. Both paths use the same Stage result and output contracts.
+[Run creation](execution/runs.md#run-creation-transaction-and-snapshot)
+commits the resolved Workflow, Run configuration, exact input forks and
+Skill selections together. A replay with the same owner, key and request
+digest returns that Run. The Scheduler initializes any selected Skills
+before starting the first Stage.
+
+A lane claims the Run and selects its active Stage (SYS-R25). For a Planner
+Stage, the Control Plane matches all roles to available slots. Run placement
+labels constrain the machines. [RuntimeConfig bindings](configuration/runtime-config.md)
+supply settings for each candidate. The Scheduler checks model routes before
+placement commits and rechecks the owner queue at admission before
+`Prepare`. If a pause wins this race, the Scheduler discards the placement.
+
+Both execution paths use the same Stage result and output contracts.
 
 ```mermaid
 sequenceDiagram
@@ -186,8 +206,11 @@ sequenceDiagram
         S->>O: Invoke under the current claim and Stage deadline
         O-->>S: Candidate from the domain operation
     else Planner Stage
-        S->>C: Reserve slots for the fixed set of roles
-        S->>S: Verify Planner route and resolve selected allocation credentials
+        S->>C: Match the fixed set of roles
+        C->>S: Check candidate model routes before persisting placement
+        S-->>C: Admit routes
+        C-->>S: Return reserved slots
+        S->>S: Admit Stage, verify Planner route and resolve credentials
         S->>C: Prepare reserved allocations
         S->>P: Run the selected strategy
         alt Streamline or Router
@@ -207,8 +230,14 @@ sequenceDiagram
         end
         P-->>S: Candidate from the completed Planner session
     end
-    Note over S: Validate candidate, persist finalizing and drain allocations
-    Note over S: Accept result, bind outputs and release allocations
+    Note over S: Validate candidate and persist finalizing with ID and deadline
+    opt Stage has allocations
+        S->>C: Finalize and collect available reports
+    end
+    Note over S: Commit result, output bindings and transition together
+    opt Stage has allocations
+        S->>C: Release allocations after commit
+    end
 ```
 
 This sequence shows the successful paths. [Server operations](execution/server-operations.md)
@@ -229,18 +258,53 @@ machine is in [Scheduler](execution/scheduler.md).
 flowchart TD
     E["Stage before finalizing"]
     E -->|"Operation or Planner returns a candidate"| F["finalizing: drain any allocations and collect reports"]
-    F --> T["accept terminal result, bind outputs, release allocations"]
+    F -->|"Run still active"| T["accept result, bind successful outputs and commit transition"]
+    F -->|"Run cancelling"| K["accept result without new output bindings or a successor"]
+    T --> L["release allocations after commit"]
+    K --> L
     E -->|"Scheduler-owned cancellation or interruption wins before finalizing"| AB["aborting: store StageTermination, fence writes, bounded best-effort drain"]
     AB --> R["cancelled or interrupted, without waiting for terminal A2A Task state"]
+    R -->|"Run cancelling"| L
     R -->|"interrupted while Run is running"| H["Select the declared interruption action"]
     H -->|"permanent document conflict with handler"| C["on.conflict"]
     H -->|"otherwise"| I["on.interrupted"]
+    I --> L
+    C --> L
 ```
 
 A document conflict remains an interruption. Only the operations listed in
 [WFL-R100](configuration/workflows.md) can select a conflict handler.
 [Project document review](artifacts/projects.md#reviewing-a-shared-document)
 shows which revisions can change.
+
+For a successful Stage, the Scheduler binds the declared Workflow outputs
+in RunScope in the transaction that advances the Workflow.
+The Scheduler freezes those bindings when the Run ends. On success it can
+also publish eligible outputs to the Project. Replacing an existing shared
+document requires a separate operation with a revision check.
+
+The diagram shows the usual release order. If queue pause blocks a next
+Stage, retry or escalation, the Scheduler can release drained allocations
+while the stored candidate or termination awaits acceptance. Resuming the
+queue reuses that decision. A cleanup failure keeps the affected slot
+fenced. See [Allocation release](execution/scheduler.md#allocation-release).
+
+### Recovery after a Server restart
+
+The Scheduler reads the active StageExecution from PostgreSQL. Agents
+register again and report occupied slots. The Control Plane matches those
+slots by allocation ID. The Scheduler never adopts a reconnected Worker to
+resume a Planner conversation. The [recovery rules](execution/scheduler.md#recovery)
+distinguish these cases.
+
+| Durable record | Scheduler action |
+| --- | --- |
+| Running Planner Stage with a completed trusted summary | Check the Stage deadline and recover the summary before consulting live grants. No new model call is needed. |
+| Planner Stage that lost its allocations without a recoverable result | Record the interruption and drain remaining allocations. A retry gets a new StageExecution. |
+| Direct operation still running | Use the same Stage identity and deadline. The [operation contract](execution/server-operations.md) governs replay of committed effects. |
+| `finalizing` with a candidate | Reuse the finalization ID and deadline. Missing reports cannot discard the candidate. |
+| `aborting` with a termination | Reuse the abort ID, reason and deadline. Commit the recorded cancellation or interruption. |
+| Terminal Stage with outstanding allocations | Scheduler maintenance retries release outside the execution lanes. The committed transition stands. |
 
 ## Requirements
 
