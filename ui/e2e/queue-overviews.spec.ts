@@ -29,6 +29,43 @@ const findings = projects.map((p, i) =>
   ),
 );
 
+findings.push(
+  finding(
+    "project_a",
+    "finding_note",
+    {},
+    {
+      title: "Reference note",
+      severity_suggestion: "informational",
+    },
+  ),
+  finding(
+    "project_b",
+    "finding_not_issue",
+    {
+      state: "rejected",
+      analystVerdict: "false_positive",
+    },
+    { title: "Reviewed note", severity_suggestion: "informational" },
+  ),
+  finding(
+    "project_b",
+    "finding_context",
+    { state: "needs-evidence", analystVerdict: "needs_evidence" },
+    { title: "Missing context", severity_suggestion: "informational" },
+  ),
+  finding(
+    "project_b",
+    "finding_duplicate",
+    {
+      state: "duplicate",
+      analystVerdict: "duplicate",
+      duplicateTargetId: "finding_1",
+    },
+    { title: "Repeated entry" },
+  ),
+);
+
 for (const [width, theme] of [
   [1440, "dark"],
   [821, "light"],
@@ -83,7 +120,7 @@ for (const [width, theme] of [
               node,
               ...Array.from(
                 node.querySelectorAll(
-                  ".pf-panel,.pf-top,.pf-stat,.pf-grid,.pf-entry,.issues-ratings button",
+                  ".pf-panel,.pf-top,.pf-stat,.pf-grid,.pf-entry,.issues-ratings button,.issues-included,.issues-included button",
                 ),
               ),
             ].every((e) => e.scrollWidth <= e.clientWidth + 1),
@@ -97,8 +134,44 @@ for (const [width, theme] of [
         await expect(
           page.getByRole("dialog", { name: "Team brief" }),
         ).toContainText(issues ? "AI suggested severity" : "Check status");
+        if (issues) {
+          const brief = page.getByRole("dialog", { name: "Team brief" });
+          for (const text of [
+            "Needs review · 2",
+            "Needs evidence · 1",
+            "Confirmed · 0",
+            "Informational (unreviewed) · 1",
+            "Not an issue · 1",
+            "Duplicate · 1",
+            "All issues · 6",
+          ]) {
+            await expect(brief).toContainText(text);
+          }
+        }
         await page.keyboard.press("Escape");
         if (issues) {
+          const included = pane.getByRole("group", { name: "Also in total" });
+          await expect(
+            pane.getByRole("button", { name: /^All issues 6 / }),
+          ).toBeVisible();
+          await expect(
+            included.getByRole("button", { name: "Not an issue 1" }),
+          ).toBeVisible();
+          await expect(
+            included.getByRole("button", { name: "Duplicate 1" }),
+          ).toBeVisible();
+          await included
+            .getByRole("button", { name: /^Informational .* 1$/ })
+            .click();
+          await expect(page).toHaveURL(/state=info-only/);
+          await expect(pane.locator(".pf-entry")).toHaveCount(1);
+          await expect(pane.locator(".pf-entry")).toContainText(
+            "Reference note",
+          );
+          await expect(pane.locator(".pf-entry")).toHaveAttribute(
+            "href",
+            "/issues/project_a/finding_note?state=info-only",
+          );
           const group = pane.getByRole("region", {
             name: "AI suggested severity",
           });

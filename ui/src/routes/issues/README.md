@@ -34,6 +34,10 @@ opens History. These preserve the finding identity and independent review.
 - `useIssueList(filters, view)` (`data.ts`) reads the bounded owner list.
   Search, project and severity constrain both the state chips and the overview.
   State selects the project comparison and up to five records by severity.
+  The overview and brief show the remaining groups alongside the headline
+  counts. `state=info-only` opens informational records without a current
+  decision, including reopened ones. A reviewed record belongs to its
+  decision state regardless of its original suggestion.
   The two rating panels separate the original suggestions awaiting review
   from current decisions (`state=reviewed`). A `rating` filter selects a
   level or `unset` in one group. An absent analyst rating stays unset.

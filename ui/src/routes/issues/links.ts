@@ -10,14 +10,36 @@ import type {
   FindingSeverity,
   FindingState,
 } from "../../api/audits";
+import { findingStateLabel } from "../../app/vocabulary";
 import {
   isFindingSeverity,
   isFindingState,
 } from "../projects/audits/finding-options";
 
-/** A finding state, or every state. */
+/** Review groups and local filters do not change the stored finding state. */
 export type ReviewGroup = "needs-review" | "reviewed";
-export type StateFilter = FindingState | ReviewGroup | "unassessed" | "all";
+export type StateFilter =
+  FindingState | ReviewGroup | "unassessed" | "info-only" | "all";
+
+export function issueFilterLabel(state: StateFilter): string {
+  switch (state) {
+    case "all":
+      return "All issues";
+    case "needs-review":
+      return "Needs review";
+    case "reviewed":
+      return "Human review";
+    case "unassessed":
+      return "Not assessed";
+    case "info-only":
+      return "Informational (unreviewed)";
+    case "proposed":
+      return "Reopened";
+    default:
+      return findingStateLabel(state).label;
+  }
+}
+
 export type Rating = FindingSeverity | "unset";
 type Assessment = Pick<
   ProjectFinding,
@@ -64,6 +86,7 @@ export function readIssueFilters(params: URLSearchParams): IssueFilters {
       state === "all" ||
       state === "reviewed" ||
       state === "unassessed" ||
+      state === "info-only" ||
       state === "needs-review"
         ? state
         : state !== null && isFindingState(state)
@@ -118,6 +141,9 @@ export function matchesIssueFilters(
       reviewRating(finding) === filters.rating) &&
     (filters.state === "all" ||
       (filters.state === "reviewed" && humanReviewed(finding)) ||
+      (filters.state === "info-only" &&
+        !humanReviewed(finding) &&
+        findingSeverity(finding) === "informational") ||
       (filters.state === "needs-review" && findingNeedsReview(finding)) ||
       (filters.state === "unassessed"
         ? finding.state === null

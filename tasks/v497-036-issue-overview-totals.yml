@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V497-036
+title: Account for every record in the Issues overview
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+introduced_by: V497-035
+priority: P1
+status: in_progress
+depends_on: [V497-035]
+languages: [typescript]
+goal: Let users reconcile and open every group represented in All issues.
+context:
+  authority: User reported the mismatch on 2026-12-13.
+  severity: medium
+  finding: >-
+    ui/src/routes/issues/issues-overview.tsx:84 shows 180 awaiting review,
+    zero needing evidence and two confirmed out of 208 records. The remaining
+    26 informational records are invisible in the totals breakdown.
+  siblings: >-
+    The brief uses the same incomplete tiles. Rejected decisions and duplicates
+    also need explicit counts. Keep the queue predicate in api/audits.ts and
+    the current analyst rating rule. Checks already accounts for drafts.
+scope:
+  in: [Issues overview, filtered list, Team brief, responsive browser regression]
+  out: [Changing decisions or queue semantics, API, persistence, deployment]
+acceptance_criteria:
+  - id: A1
+    text: Every scoped record belongs to exactly one visible group in the overview and brief.
+  - id: A2
+    text: Opening informational records without a current decision excludes assessed records and preserves list context.
+  - id: A3
+    text: Regression coverage includes the reported totals, other decisions, filtered and narrow layouts, and partial counts.
+tests:
+  - command: cd ui && corepack pnpm test --run src/routes/issues
+    covers: [A1, A2, A3]
+  - command: cd ui && corepack pnpm exec playwright test e2e/queue-overviews.spec.ts
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

@@ -38,6 +38,7 @@ export function RatingPanel({
       </p>
       {rows.map(({ level, label, count }) => {
         const selected = filters.state === state && filters.rating === level;
+        const outsideQueue = !human && level === "informational" && !count;
         return (
           <button
             key={level}
@@ -49,11 +50,17 @@ export function RatingPanel({
               change({ state, rating: selected ? undefined : level })
             }
           >
-            <span>{label}</span>
-            <span aria-hidden="true">
-              <span style={{ width: (100 * count) / max + "%" }} />
-            </span>
-            <b>{loadedCount(count, group.partial)}</b>
+            <span>{label}</span>{" "}
+            {outsideQueue ? (
+              <small>Outside review queue</small>
+            ) : (
+              <>
+                <span aria-hidden="true">
+                  <span style={{ width: (100 * count) / max + "%" }} />
+                </span>
+                <b>{loadedCount(count, group.partial)}</b>
+              </>
+            )}
           </button>
         );
       })}

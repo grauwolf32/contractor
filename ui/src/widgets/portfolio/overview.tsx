@@ -111,6 +111,7 @@ export function Overview({
   scope,
   filter,
   tiles,
+  totalsFooter,
   pending,
   partial,
   retry,
@@ -125,6 +126,7 @@ export function Overview({
   scope: string;
   filter: string;
   tiles: Tile[];
+  totalsFooter?: ReactNode;
   pending: boolean;
   partial: boolean;
   retry: () => Promise<void>;
@@ -227,6 +229,7 @@ export function Overview({
               {tiles.map(({ value, ...tile }) => (
                 <Metric key={tile.heading} {...tile} number={count(value)} />
               ))}
+              {totalsFooter}
             </div>
             {"panels" in breakdown && breakdown.panels}
             <div

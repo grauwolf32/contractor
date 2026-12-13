@@ -179,10 +179,12 @@ describe("Issues", () => {
     const human = within(screen.getByRole("region", { name: "Human review" }));
     expect(human.getByRole("button", { name: /^Critical/ })).toBeDisabled();
     expect(
-      suggested.getByRole("button", { name: /^Informational/ }),
+      suggested.getByRole("button", {
+        name: "Informational Outside review queue",
+      }),
     ).toBeDisabled();
     expect(human.getByRole("button", { name: /^High/ })).toHaveTextContent(
-      "High1",
+      "High 1",
     );
     await user.click(human.getByRole("button", { name: /^Human review/ }));
     expect(router.state.location.search).toBe("?state=reviewed");
@@ -205,6 +207,62 @@ describe("Issues", () => {
     await user.click(suggested.getByRole("button", { name: /^Critical/ }));
     expect(rowTitles()).toHaveLength(3);
   });
+  it("accounts for all 208 records across pages and opens the 26 informational notes", async () => {
+    const findings = Array.from({ length: 208 }, (_, i) =>
+      build.finding(
+        shop.projectId,
+        "finding_" + i,
+        i < 180
+          ? {}
+          : i < 182
+            ? {
+                state: "confirmed",
+                analystVerdict: "true_positive",
+                analystSeverity: "high",
+              }
+            : i === 182
+              ? { state: "proposed", analystVerdict: "reopen" }
+              : {},
+        {
+          title: "Record " + i,
+          severity_suggestion: i < 180 ? "medium" : "informational",
+        },
+      ),
+    );
+    const { user, router } = renderIssues(
+      issuesServer({ projects: [shop], audits: [], findings }),
+      "/issues?project=project_shop&q=Record&summary=1",
+    );
+    const area = within(
+      await screen.findByRole("region", { name: "Issues overview" }),
+    );
+    expect(
+      await area.findByRole("button", { name: /^All issues 208 / }),
+    ).toBeVisible();
+    for (const name of [
+      /^Needs review 180 /,
+      /^Needs evidence 0 /,
+      /^Confirmed 2 /,
+    ]) {
+      expect(area.getByRole("button", { name })).toBeVisible();
+    }
+    await user.click(
+      area.getByRole("button", { name: /^Informational .* 26$/ }),
+    );
+    expect(router.state.location.search).toContain(
+      "state=info-only&project=project_shop",
+    );
+    expect(router.state.location.search).toContain("q=Record");
+    expect(rowTitles()).toHaveLength(26);
+    expect(rowTitles()).toContain("Record 182");
+    expect(rowTitles()).not.toContain("Record 181");
+    await user.click(area.getByRole("button", { name: "Team brief" }));
+    const brief = screen.getByRole("dialog", { name: "Team brief" });
+    expect(brief).toHaveTextContent("Informational (unreviewed) · 26");
+    expect(brief).toHaveTextContent("All issues · 208");
+    expect(brief).toHaveTextContent("Human review (2) · High 2");
+  });
+
   it("uses the same search and project for the overview, list, brief and detail link", async () => {
     const { user, router } = renderIssues(
       twoProjects(),
@@ -835,6 +893,9 @@ describe("Issues", () => {
     expect(
       overview.getByRole("button", { name: /^Needs review/ }),
     ).toHaveTextContent("—");
+    expect(
+      overview.getByRole("group", { name: "Also in total" }),
+    ).toHaveTextContent("Informational (unreviewed) —");
     expect(overview.queryByRole("button", { name: "Team brief" })).toBeNull();
     server.failing.clear();
     await userEvent
