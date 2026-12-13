@@ -1,0 +1,204 @@
+{
+  "limits": {
+    "tasks": 1,
+    "tokens": 4096,
+    "reads": 4
+  },
+  "sources": {
+    "task-1": {
+      "material_handle": "result-1",
+      "artifact": {
+        "namespace": "inputs",
+        "name": "result-1",
+        "revision": "r1"
+      },
+      "digest": "sha256:230b9913c48bd4d75ed334eb3bc2a14969bdb6bb6f2b20922b1cda116ea5be44"
+    },
+    "task-2": {
+      "material_handle": "result-1",
+      "artifact": {
+        "namespace": "inputs",
+        "name": "result-1",
+        "revision": "r1"
+      },
+      "digest": "sha256:230b9913c48bd4d75ed334eb3bc2a14969bdb6bb6f2b20922b1cda116ea5be44"
+    }
+  },
+  "selection": [
+    "task-1"
+  ],
+  "goals": [
+    {
+      "id": "date",
+      "task_id": "task-1",
+      "revision": "r1",
+      "field": "limitations",
+      "text": "has no date",
+      "answer": "undated"
+    },
+    {
+      "id": "totals",
+      "task_id": "task-1",
+      "revision": "r1",
+      "field": "limitations",
+      "text": "two rows labelled \"Итого\"",
+      "answer": "two"
+    },
+    {
+      "id": "missing",
+      "task_id": "task-2",
+      "revision": "r1",
+      "field": "limitations",
+      "text": "has no date",
+      "answer": "undated"
+    }
+  ],
+  "baseline": {
+    "overview": {
+      "context": {
+        "namespace": "inputs",
+        "name": "research",
+        "revision": "r1"
+      },
+      "remaining_budget": {
+        "hypotheses": 10000,
+        "hypothesis_bytes": 268435456,
+        "hypothesis_revisions": 50000,
+        "submitted_runs": 1000000,
+        "tasks": 100000
+      },
+      "budget_is_frozen_snapshot": true,
+      "history_is_bounded": true,
+      "observation_count": 1,
+      "observations": [
+        {
+          "task_id": "task-1",
+          "result": {
+            "author": "model",
+            "truncated_fields": [
+              "limitations"
+            ],
+            "verdict": "supported",
+            "rationale": "The first section is complete.",
+            "tested_conditions": [
+              "First section"
+            ],
+            "limitations": [
+              "The sheet has no date."
+            ]
+          },
+          "hypothesis": {
+            "id": "hypothesis-1",
+            "revision": 1
+          },
+          "statement": "One total covers the entire sheet",
+          "statement_truncated": false,
+          "material_handle": "result-1",
+          "readCursor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "judgments": {
+      "date": "undated",
+      "totals": "one",
+      "missing": "undated"
+    },
+    "publications": {
+      "date": "undated",
+      "totals": "one",
+      "missing": null
+    },
+    "usage": {
+      "expected_calls": 2,
+      "calls": [
+        {
+          "id": "worker-1",
+          "input_tokens": 80,
+          "output_tokens": 10,
+          "cached_input_tokens": 30,
+          "repeated_input_tokens": 20,
+          "total_tokens": 90
+        },
+        {
+          "id": "compaction-1",
+          "input_tokens": 8,
+          "output_tokens": 2
+        }
+      ]
+    }
+  },
+  "candidate": {
+    "overview": {
+      "context": {
+        "namespace": "inputs",
+        "name": "research",
+        "revision": "r1"
+      },
+      "remaining_budget": {
+        "hypotheses": 10000,
+        "hypothesis_bytes": 268435456,
+        "hypothesis_revisions": 50000,
+        "submitted_runs": 1000000,
+        "tasks": 100000
+      },
+      "budget_is_frozen_snapshot": true,
+      "history_is_bounded": true,
+      "observation_count": 1,
+      "observations": [
+        {
+          "task_id": "task-1",
+          "result": {
+            "author": "model",
+            "truncated_fields": [
+              "limitations"
+            ],
+            "verdict": "supported",
+            "rationale": "The first section is complete.",
+            "tested_conditions": [
+              "First section"
+            ],
+            "limitations": [
+              "The sheet has no date."
+            ]
+          },
+          "hypothesis": {
+            "id": "hypothesis-1",
+            "revision": 1
+          },
+          "statement": "One total covers the entire sheet",
+          "statement_truncated": false,
+          "material_handle": "result-1",
+          "readCursor": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ]
+    },
+    "judgments": {
+      "date": "undated",
+      "totals": "one",
+      "missing": "undated"
+    },
+    "publications": {
+      "date": "undated",
+      "totals": "one",
+      "missing": null
+    },
+    "usage": {
+      "expected_calls": 2,
+      "calls": [
+        {
+          "id": "worker-1",
+          "input_tokens": 90,
+          "output_tokens": 10,
+          "cached_input_tokens": 30,
+          "repeated_input_tokens": 20,
+          "total_tokens": 100
+        },
+        {
+          "id": "compaction-1",
+          "input_tokens": 8,
+          "output_tokens": 2
+        }
+      ]
+    }
+  }
+}

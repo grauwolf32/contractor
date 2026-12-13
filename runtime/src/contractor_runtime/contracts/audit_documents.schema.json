@@ -1029,6 +1029,40 @@
           "items": {
             "additionalProperties": false,
             "properties": {
+              "direct_inputs": {
+                "additionalProperties": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "binding": {
+                      "maximum": 32,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "created_us": {
+                      "maximum": 9007199254740991,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "revision": {
+                      "maximum": 32,
+                      "minimum": 1,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "binding",
+                    "revision",
+                    "created_us"
+                  ],
+                  "type": "object"
+                },
+                "maxProperties": 32,
+                "minProperties": 1,
+                "propertyNames": {
+                  "pattern": "^material-[a-f0-9]{64}$"
+                },
+                "type": "object"
+              },
               "gap": {
                 "maxLength": 512,
                 "type": "string"
