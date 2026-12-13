@@ -901,8 +901,8 @@ advances at least one line before returning its continuation.
 | `append_file(path, content)` | Append text preserving existing newline style. |
 | `mkdir(path, parents=false)` | Create a directory. |
 | `rm(path, recursive=false)` | Remove a file or explicit tree. |
-| `cp(source, destination, recursive=false)` | Copy within the one workspace root. |
-| `mv(source, destination)` | Move within the one workspace root. |
+| `cp(source, destination, recursive=false)` | Supply a new full destination path under an existing parent. Copying a directory requires `recursive=true`. |
+| `mv(source, destination)` | Supply a new full destination path under an existing parent. An existing directory alone is invalid. |
 | `insert_line(path, line, content)` | Insert at a 1-based line boundary. |
 | `edit(path, old, new, replace_all=false)` | Require exactly one match unless `replace_all`; no fuzzy edits. |
 | `replace_range(path, start_line, end_line, content)` | Replace an inclusive 1-based line range. |
