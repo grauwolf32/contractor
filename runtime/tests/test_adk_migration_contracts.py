@@ -127,7 +127,7 @@ def test_runner_terminal_empty_response_has_finite_outcome_and_known_usage(
         elif phase == "finalizer":
             responses = [text_result("Completed ordinary work"), response]
         else:
-            responses = [response]
+            responses = [response, response.model_copy(deep=True)]
         model = scripted_model(responses, auto_result_finalizer=False)
         runtime = await create_runtime(
             tmp_path,
@@ -141,14 +141,14 @@ def test_runner_terminal_empty_response_has_finite_outcome_and_known_usage(
             completion = await runtime.invoke(stage_request())
             assert completion.result is None and completion.failure is not None
             assert completion.failure.retryable
-            missing = kind in {"absent", "thought"}
+            missing = phase == "ordinary" or kind in {"absent", "thought"}
             expected = "worker_result_missing" if missing else "worker_result_invalid"
             if limited:
                 expected = "worker_output_limit_exceeded"
             if phase == "summarizer":
                 expected = "worker_summarization_failed"
             assert completion.failure.code == expected
-            expected_main_calls = 2 if phase == "finalizer" else 1
+            expected_main_calls = 1 if phase == "summarizer" else 2
             assert len(model.requests) == expected_main_calls
             snapshot = await state.snapshot()
             assert snapshot["currentInvocation"] is None

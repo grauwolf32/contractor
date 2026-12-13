@@ -754,7 +754,7 @@ internal finalizer boundary failure uses `worker_result_finalizer_failed`
 finalizer uses retryable `worker_output_limit_exceeded`, not
 `worker_result_missing`. Runtime accounts the consumed tokens but does not
 accept the truncated text (even valid-looking JSON), call the finalizer on it,
-or start an unbudgeted continuation. The document opt-in in WRK-R198 permits
+or start an unbudgeted continuation. WRK-R198 permits
 one budgeted main call for a complete shorter response after a Worker
 main-model output limit. Its allowance is shared with empty-response recovery
 and renews only after a usable main reply, as defined by WRK-R198.
@@ -766,11 +766,11 @@ binding violations are non-retryable.
 
 **WRK-R172.** Empty, whitespace-only or thought-only `STOP` output cannot
 authorize a successful result. The ordinary completion path returns its missing or invalid result failure.
-The document opt-in in WRK-R198 permits one additional main call after explicit
+WRK-R198 permits one additional main call after explicit
 STOP with no usable answer. A missing or blank candidate never reaches the finalizer. An empty result-finalizer response
-fails its existing result validation without repair. The Audit completion
-boundary still decides from its trusted submitted results: it may finish or
-issue only its existing bounded incomplete-result reminder. Known usage is
+fails its existing result validation without repair. After a usable reply the Audit completion
+boundary decides from its trusted submitted results. Two consecutive unusable
+replies stop the invocation without a separate completion reminder (AWC-R71). Known usage is
 accounted even when the SDK reports `MODEL_RETURNED_NO_CONTENT`; output-limit
 and provider safety failures keep their own classification and precedence.
 
@@ -2150,7 +2150,7 @@ detail coverage is marked truncated. Model cleanup and span settlement always ru
 a diagnostic failure cannot skip cleanup or become the model failure.
 
 
-**WRK-R198.** A template selecting responseRecovery document@1 may recover once
+**WRK-R198.** Every model-backed Worker recovers once
 per consecutive sequence of unusable main replies inside an ordinary logical
 invocation, from an admitted explicit STOP with
 absent, blank or thought-only output, or explicit MAX_TOKENS from the main
@@ -2159,16 +2159,31 @@ Provider refusal, filtering, malformed envelopes and arguments, absent choices,
 and missing or unknown finish metadata cannot authorize this recovery.
 
 The Runtime joins the stopped Runner and seals its tool history before adding
-one fixed document continuation in the same session. It consumes the allowance
+one fixed task continuation in the same session. It consumes the allowance
 before admission and keeps it across Runner continuations and compaction. Every
 received rejected reply and additional call is accounted through the normal
 instrumented model path. Existing budgets and deadlines have precedence.
-Exhaustion returns the owning failure. Template authority is defined in TPL-R119.
+Exhaustion returns the owning failure. The rule applies independently of template tools (TPL-R119).
 The fixed corrective instruction uses invocation-private pending feedback,
 projected once after compaction into the next admitted main request. A checkpoint
 between rejection and that request cannot drop or consume the feedback; auxiliary
 model requests do not receive it. Historical user events need not be retained.
 
+
+A recovery turn uses the existing tool results. The rejected reply contributes
+no executable calls. Prior requests are never resubmitted by the Runner. For the
+first usable main response after recovery, Runtime additionally refuses a call
+matching an earlier admission in this logical invocation, including a parallel
+sibling, before invoking the tool. A match uses the exact tool name and JSON
+arguments with sorted object keys, independently of provider call ID.
+Return `tool_call_not_executed` without claiming success or repeating an
+uncertain operation. One SHA-256 digest per distinct admission is bounded by
+the invocation's tool history call limit (LIM-WRK-22). Clear it with that history,
+including on cancellation. Keep it through compaction. This check also covers
+reads in the corrective batch. Ordinary turns can intentionally repeat an
+action. Domain receipts still govern operations expressed with different
+arguments and reconciliation after lost acknowledgements. Auxiliary model
+calls and model-free tools receive no extra turns.
 
 For WRK-R198, an explicit output-limit response contributes usage and no accepted
 text or executable call. The additional request asks for a complete shorter

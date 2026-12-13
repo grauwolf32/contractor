@@ -1412,7 +1412,13 @@ Errors ([registry](../platform/errors.md)):
 **PLN-R132.** A document review may recover one unusable main model reply
 after all planned work has settled, at least one Worker has succeeded, and
 validated Worker results contain each required result binding. Every prepared
-Worker template must select TPL-R119 document@1. The response must have an
+Worker must use adk@1 without Skills and select only document tools. At least
+one tool is required per Worker. Eligible version 1 selections are memory-tools,
+run-artifacts.read_artifact, text-artifacts.write_text_artifact or write_report,
+and security-findings.fact, list_project_findings, read_project_finding,
+select_project_findings or read_finding_selection. Planner checks these
+capabilities directly. Worker recovery does not authorize more Planner work.
+The response must have an
 explicit STOP with no usable text or function call, or an explicit length
 finish. Required usage must be valid in either case. The single allowance is
 shared across both reasons. A length reply contributes no executable calls,

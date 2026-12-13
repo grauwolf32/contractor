@@ -2,27 +2,35 @@ package contracts_test
 
 import (
 	"encoding/json"
-	"strings"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 )
 
-func TestSharedDocumentResponsePolicy(t *testing.T) {
-	var cases []struct {
-		Mode, Runtime, Ref string
-		Tools              []string
-		Valid              bool
-	}
-	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "document-response-policy.json"), &cases); err != nil {
+func TestSharedRemovedWorkerRecoveryField(t *testing.T) {
+	var cases []map[string]any
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "worker-recovery-template.json"), &cases); err != nil || len(cases) == 0 {
 		t.Fatal(err)
 	}
-	for _, c := range cases {
-		ref := strings.Split(c.Ref, "@")
-		template := contracts.ResolvedAgentTemplate{ResponseRecovery: c.Mode, Runtime: contracts.WorkerRuntimeRef{RuntimeID: c.Runtime, Version: "1"}, Toolsets: []contracts.ToolsetSelection{{Ref: contracts.ToolsetRef{ToolsetID: ref[0], Version: ref[1]}, Tools: c.Tools}}}
-		if err := template.ValidateResponseRecovery(); (err == nil) != c.Valid {
-			t.Fatalf("%+v: %v", c, err)
+	template := contracts.ResolvedAgentTemplate{Toolsets: []contracts.ToolsetSelection{}}
+	raw, err := json.Marshal(template)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = json.Unmarshal(raw, &template); err != nil {
+		t.Fatal(err)
+	}
+	for _, fields := range cases {
+		if err := json.Unmarshal(raw, &fields); err != nil {
+			t.Fatal(err)
+		}
+		value, err := json.Marshal(fields)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if json.Unmarshal(value, &template) == nil {
+			t.Fatalf("removed recovery option accepted: %s", value)
 		}
 	}
 }

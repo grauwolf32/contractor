@@ -1,7 +1,7 @@
 apiVersion: contractor/v1alpha1
 kind: Workflow
 metadata:
-  name: project-findings-review
+  name: review-fixture
   version: '3'
 spec:
   parameters: {}
@@ -44,7 +44,7 @@ spec:
       planner: passthrough@1
       agents:
         analyst:
-          template: project_findings_analyst@1
+          template: review_fixture@1
           namespace: findings-review
       context:
         artifacts:

@@ -532,10 +532,12 @@ and bounded continuation then fails the invocation. Duplicate calls can occur.
 **AWC-R70.** Accepted collection, published artifact and importer-accepted
 Audit coverage remain three different facts.
 
-**AWC-R71.** At each normal model finish, including empty or meaningless
-terminal text, the common completion boundary dispatches to the pinned
-strategy. The Audit-check strategy consults accepted collector state, not
-terminal prose.
+**AWC-R71.** At each normal model finish, including meaningless terminal
+prose, the common completion boundary dispatches to the pinned strategy.
+The Audit-check strategy consults accepted collector state. An unusable
+main response subject to [WRK-R198](../execution/worker.md) first consumes
+the common correction allowance. A second consecutive rejected response
+fails the invocation without triggering a separate Audit reminder.
 
 **AWC-R72.** If items are missing, Runtime supplies a deterministic reminder
 naming the missing trusted item keys and instructing the model to use

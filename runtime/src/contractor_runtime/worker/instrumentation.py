@@ -74,6 +74,8 @@ class ToolHistory(Protocol):
 
     def admitted(self, tool_context: Any) -> None: ...
 
+    def reserve_action(self, tool_context: Any, *, recovering: bool) -> bool: ...
+
     async def completed(self, tool_context: Any, result: Any) -> None: ...
 
     async def failed(self, tool_context: Any, result: Any, *, cancelled: bool = False) -> None: ...
@@ -156,7 +158,6 @@ class WorkerInstrumentationPlugin(BasePlugin):
         observation_private: tuple[str, ...] = (),
         workspace_observation_source: WorkspaceObservationSource | None = None,
         summarizer_enabled: bool = False,
-        response_recovery: bool = False,
         compaction: CompactionTrigger | None = None,
         completion_ready: Callable[[], Awaitable[bool]] | None = None,
         clock: Callable[[], float] = time.monotonic,
@@ -183,7 +184,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._observation_private = observation_private
         self._workspace_observation_source = workspace_observation_source
         self._summarizer_enabled = summarizer_enabled
-        self._response_recovery = response_recovery
+        self._recovery_batch = False
         self._response_recovery_used = False
         self._compaction = compaction
         self._completion_ready = completion_ready
@@ -247,7 +248,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
 
     def consume_response_recovery(self) -> bool:
         """Consume recovery after the Runner joins; only a usable main reply renews it."""
-        if not self._response_recovery or self._response_recovery_used:
+        if self._response_recovery_used:
             return False
         self._response_recovery_used = True
         return True
@@ -286,6 +287,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 raise RuntimeError("Worker instrumentation invocation is not prepared")
             self._prepared = None
             self._response_recovery_used = False
+            self._recovery_batch = False
             self._model_output_limited = False
             self._tool_cancellation_observed = False
             self._active_invocation_id = prepared[0]
@@ -395,7 +397,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 self._require_reducer().record_model_usage(usage)
             attributes = usage_attributes(usage)
             limited = output_limit_reached(llm_response)
-            empty = self._response_recovery and empty_stop_response(llm_response)
+            empty = empty_stop_response(llm_response)
             failure = WorkerModelResponseError() if model_response_failed(llm_response) else None
             self._model_output_limited = self._model_output_limited or limited
             if limited:
@@ -417,16 +419,16 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 budget = self._budget()
                 if budget is not None:
                     budget.after_model_response(usage)
-                if self._response_recovery and limited:
+                if limited:
                     raise WorkerResponseRecovery("length")
                 if empty:
                     raise WorkerResponseRecovery("empty")
                 if (
-                    not limited
-                    and failure is None
+                    failure is None
                     and not getattr(llm_response, "partial", False)
                     and has_usable_content(llm_response)
                 ):
+                    self._recovery_batch = self._response_recovery_used
                     self._response_recovery_used = False
                 if budget is not None and self._compaction is not None and failure is None:
                     # Stops before this response's tools are dispatched.
@@ -491,7 +493,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
             finally:
                 await self._publish_locked(callback_context, compaction_prompt=compaction_prompt)
 
-        if self._response_recovery and isinstance(error, GatewayModelError) and error.empty_stop:
+        if isinstance(error, GatewayModelError) and error.empty_stop:
             raise WorkerResponseRecovery("empty") from None
 
     async def before_result_finalizer_call(self, *, invocation_id: str) -> None:
@@ -734,7 +736,24 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 if self._tool_rejected is not None:
                     self._tool_rejected()
             await self._publish_locked(tool_context)
-            return _safe_tool_response(pending.name, rejection) if rejection is not None else None
+            if rejection is not None:
+                return _safe_tool_response(pending.name, rejection)
+            if (
+                self._history is not None
+                and known
+                and not self._history.reserve_action(tool_context, recovering=self._recovery_batch)
+            ):
+                if self._tool_rejected is not None:
+                    self._tool_rejected()
+                return {
+                    "ok": False,
+                    "error": {
+                        "code": "tool_call_not_executed",
+                        "message": "Duplicate on recovery. Use the prior result.",
+                        "retryable": False,
+                    },
+                }
+            return None
 
     async def after_tool_callback(
         self,

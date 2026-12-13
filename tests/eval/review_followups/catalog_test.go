@@ -51,9 +51,6 @@ func TestReviewCallersResolveWithExplicitSkillAndPreservedAuthority(t *testing.T
 		!reflect.DeepEqual(left.ExecutionConfig, right.ExecutionConfig) {
 		t.Fatal("Evidence guidance changed tool, input, result or model authority")
 	}
-	if lc.Template.ResponseRecovery != "" || rc.Template.ResponseRecovery != "" {
-		t.Fatal("Skill/format successors must not implicitly select response recovery")
-	}
 	ordinary, err := snapshot.Workflow("source-findings-review@3")
 	if err != nil {
 		t.Fatal(err)

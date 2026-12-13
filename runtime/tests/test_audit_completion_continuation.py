@@ -202,7 +202,7 @@ def test_shared_empty_stop_cannot_bypass_missing_audit_results(tmp_path, absent_
 
     async def scenario():
         responses = []
-        for _ in range(3):
+        for _ in range(2):
             response = text_result("")
             response.finish_reason = types.FinishReason.STOP
             if absent_content:
@@ -213,21 +213,18 @@ def test_shared_empty_stop_cannot_bypass_missing_audit_results(tmp_path, absent_
         )
         try:
             result = await runtime.invoke(stage_request())
-            assert result.result is None and result.failure.code == "audit_result_incomplete"
+            assert result.result is None and result.failure.code == "worker_result_missing"
             assert result.failure.retryable
             assert not client.writes
-            assert len(model.requests) == 3
-            assert (
-                sum(
-                    "Runtime completion reminder" in request["contentText"]
-                    for request in model.requests
-                )
-                == 2
+            assert len(model.requests) == 2
+            assert "Do not repeat previous actions" in model.requests[1]["contentText"]
+            assert all(
+                "Runtime completion reminder" not in req["contentText"] for req in model.requests
             )
             assert state.begins == state.completions == 1
             metrics = (await state.snapshot())["lastCompletedInvocation"]["metrics"]
-            assert metrics["modelCalls"] == 3 and metrics["toolCalls"] == 0
-            assert metrics["totalTokens"] == 30
+            assert metrics["modelCalls"] == 2 and metrics["toolCalls"] == 0
+            assert metrics["totalTokens"] == 20
         finally:
             await runtime.abort(datetime.now(UTC) + timedelta(seconds=2))
 

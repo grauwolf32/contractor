@@ -257,7 +257,6 @@ class AdkWorkerRuntime:
         self._plugin = WorkerInstrumentationPlugin(
             tool_rejected=self._repeats.interrupt,
             tool_settled=self._repeats.settled,
-            response_recovery=context.response_recovery == "document@1",
             state=self._worker_state,
             compactor_model_alias=(
                 context.compactor_model_policy.inference_policy.model
@@ -759,22 +758,11 @@ class AdkWorkerRuntime:
                                     ), False
                                 if completion is not None and model_response_failed(event):
                                     self._raise_observed_tool_failure()
-                                    if self._compaction is not None:
-                                        # ADK 2.13 emits a generic error event
-                                        # before propagating callback exceptions.
-                                        # Actual error responses have already
-                                        # been rejected before tool dispatch by
-                                        # the after-model callback.
-                                        # Classify the actual exception chain after
-                                        # the Runner joins; event text is not a
-                                        # trusted completion/compaction signal.
-                                        turn_model_error = True
-                                        continue
-                                    return _failure(
-                                        "worker_execution_failed",
-                                        "Worker model returned an error",
-                                        True,
-                                    ), False
+                                    # ADK can emit an error event before propagating a
+                                    # callback exception. Wait for the joined cause so
+                                    # completion Workers can recover a rejected reply.
+                                    turn_model_error = True
+                                    continue
                                 text = candidate_text(event)
                                 if text is not None:
                                     candidate = text
@@ -788,10 +776,9 @@ class AdkWorkerRuntime:
                         if _chained_error(error, WorkerSessionLifecycleError) is not None:
                             raise
                         self._raise_observed_tool_failure()
-                        if self._context.response_recovery == "document@1":
-                            exhausted = _chained_error(error, WorkerBudgetExceeded)
-                            if exhausted is not None:
-                                raise exhausted from None
+                        exhausted = _chained_error(error, WorkerBudgetExceeded)
+                        if exhausted is not None:
+                            raise exhausted from None
                         recovery = _chained_error(error, WorkerResponseRecovery)
                         if recovery is not None:
                             recovery_allowed = self._plugin.consume_response_recovery()
@@ -809,18 +796,19 @@ class AdkWorkerRuntime:
                                 ), False
                             sdk_invocation_id = self._start_continuation(invocation_id)
                             prompt = (
-                                "Continue the original document task using the accepted material "
-                                "and tool results. Provide a usable answer or complete tool call."
+                                "Continue the original task using the accepted material "
+                                "and tool results. Do not repeat previous actions. "
+                                "Provide a usable answer or complete tool call."
                             )
                             if recovery.reason == "length":
                                 prompt = (
                                     "The previous response reached its output limit. Return a "
                                     "complete shorter answer or complete tool call for the "
-                                    "original document task, using accepted material "
-                                    "and tool results."
+                                    "original task, using accepted material "
+                                    "and tool results. Do not repeat previous actions."
                                 )
                             self._pending_feedback = prompt
-                            prompt = "Continue the original document task."
+                            prompt = "Continue the original task."
                             continue
                         if self._plugin.model_output_limited:
                             return _failure(
@@ -846,10 +834,8 @@ class AdkWorkerRuntime:
                             _chained_error(error, WorkerCompletionRequested) is not None
                         )
                         compaction_error = _chained_error(error, WorkerCompactionError)
-                        budget_error = _chained_error(error, WorkerBudgetExceeded)
                         if (
                             compaction_error is None
-                            and budget_error is None
                             and self._compaction is not None
                             and _chained_error(error, WorkerCompactionRequested) is not None
                         ):
@@ -857,33 +843,18 @@ class AdkWorkerRuntime:
                                 await self._compact(invocation_id, sdk_invocation_id, session_id)
                             except WorkerCompactionError as failure:
                                 compaction_error = failure
-                            except WorkerBudgetExceeded as exhausted:
-                                # Cumulative token admission still applies to
-                                # the compactor; exhaustion keeps its own code.
-                                budget_error = exhausted
                             else:
                                 compacted = True
                         if compaction_error is not None:
                             return _compaction_failure(compaction_error), False
                         if not compacted and not completion_requested:
-                            if budget_error is None:
-                                if turn_model_error:
-                                    return _failure(
-                                        "worker_execution_failed",
-                                        "Worker model returned an error",
-                                        True,
-                                    ), False
-                                raise
-                            self._metrics.record_worker_budget_exhausted(budget_error.dimension)
-                            return (
-                                _failure(
-                                    "worker_budget_exhausted",
-                                    "Worker invocation budget exhausted "
-                                    f"({budget_error.dimension})",
+                            if turn_model_error:
+                                return _failure(
+                                    "worker_execution_failed",
+                                    "Worker model returned an error",
                                     True,
-                                ),
-                                False,
-                            )
+                                ), False
+                            raise
                     if compacted and self._compaction is not None:
                         # The same logical invocation continues in a new SDK
                         # turn whose requests carry the checkpoint (WRK-R192).

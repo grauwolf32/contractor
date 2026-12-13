@@ -85,7 +85,7 @@ func TestPostgresComparisonAcceptsStructuredLedgerWithoutWeakeningResult(t *test
 			if rejected := planner.ValidateCandidate(ctx, runID, old.Stages["analyze"].Result.Artifacts, candidate, inspector); rejected == nil || rejected.Code != "result_contract_violation" || !strings.Contains(rejected.Message, `"progress"`) {
 				t.Fatalf("old contract must reproduce the observed rejection: %v", rejected)
 			}
-			current, err := snapshot.Workflow("planner-worker-eval-" + arm + "@" + protocol.StudyConfigVersion)
+			current, err := snapshot.Workflow("recovery-fixture-" + arm + "@" + protocol.StudyConfigVersion)
 			if err != nil {
 				t.Fatal(err)
 			}

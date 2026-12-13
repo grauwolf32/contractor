@@ -793,6 +793,11 @@ class RecordingHistory:
     def admitted(self, context: FakeContext) -> None:
         self.admissions.append(context)
 
+    def reserve_action(self, context: FakeContext, *, recovering: bool) -> bool:
+        assert context in self.admissions
+        assert not recovering
+        return True
+
     async def completed(self, context: FakeContext, result: Any) -> None:
         assert self.plugin is not None and not self.plugin._lock.locked()
         self.completions.append((context, result))
@@ -1453,10 +1458,13 @@ def test_rejected_run_callback_cannot_clear_owned_output_limit_evidence() -> Non
         plugin.prepare_invocation(invocation_id=context.invocation_id, subtask_id="0")
         await plugin.before_run_callback(invocation_context=context)
         await plugin.before_model_callback(callback_context=context, llm_request=PROMPT)
-        await plugin.after_model_callback(
-            callback_context=context,
-            llm_response=SimpleNamespace(usage_metadata=None, finish_reason="MAX_TOKENS"),
-        )
+        from contractor_runtime.llm.response import WorkerResponseRecovery
+
+        with pytest.raises(WorkerResponseRecovery):
+            await plugin.after_model_callback(
+                callback_context=context,
+                llm_response=SimpleNamespace(usage_metadata=None, finish_reason="MAX_TOKENS"),
+            )
         assert plugin.model_output_limited
         with pytest.raises(RuntimeError, match="not prepared"):
             await plugin.before_run_callback(invocation_context=FakeContext("foreign"))

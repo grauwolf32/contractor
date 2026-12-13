@@ -70,6 +70,7 @@ class AdkTurnRunner:
                 async for event in events:
                     # Runner yields only after SessionService accepted this event.
                     self._tool_history.persisted(event)
+                    await self._tool_history.prepare_actions(event)
                     if self._compaction is not None:
                         await self._compaction.observe(event)
                     yield event

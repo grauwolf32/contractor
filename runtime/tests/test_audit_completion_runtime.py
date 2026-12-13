@@ -351,7 +351,8 @@ def test_audit_completion_reports_output_limit_and_discards_collection(
         limited = thought_result("unfinished") if thought_only else text_result("Done")
         limited.finish_reason = types.FinishReason.MAX_TOKENS
         limited.error_code = "MAX_TOKENS"
-        responses = [submit(expected.items[0].value), limited] if after_submission else [limited]
+        responses = [submit(expected.items[0].value)] if after_submission else []
+        responses += [limited, limited.model_copy(deep=True)]
         runtime, model, client, state, _ = await runtime_for(tmp_path, responses)
 
         result = await runtime.invoke(stage_request())
@@ -811,6 +812,27 @@ def test_unknown_correction_cannot_publish_old_result_through_runner(tmp_path):
             assert lost == 2 and len(client.writes) == 1
             assert json.loads(client.writes[0])["items"][0]["rationale"] == correction.rationale
             assert client.transport.items[first.item_key][0] == 2
+        finally:
+            await runtime.abort(datetime.now(UTC) + timedelta(seconds=2))
+
+    asyncio.run(scenario())
+
+
+def test_explicit_completion_recovers_in_one_invocation_without_repeating_submission(tmp_path):
+    async def scenario():
+        expected, _ = assigned()
+        blank = thought_result()
+        blank.finish_reason = types.FinishReason.STOP
+        runtime, model, client, state, _ = await runtime_for(
+            tmp_path, [submit(expected.items[0].value), blank, text_result("Done")]
+        )
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.failure is None
+            assert len(model.requests) == 3
+            assert "Do not repeat previous actions" in model.requests[-1]["contentText"]
+            assert len(client.writes) == 1
+            assert state.begins == state.completions == 1
         finally:
             await runtime.abort(datetime.now(UTC) + timedelta(seconds=2))
 

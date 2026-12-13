@@ -23,6 +23,8 @@ context:
     Retain the single shared consecutive allowance of V522-003. The agent
     proposes exact call matching inside the existing tool admission path and
     keeping Planner recovery restricted to document work.
+    The shared contract gate also required registering the existing UI reader
+    of workspace-set-target-cases.json alongside Go and Python in readers.json.
   specification:
     - docs/spec/execution/worker.md#WRK-R198
     - docs/spec/configuration/agent-templates.md#TPL-R119
@@ -78,6 +80,12 @@ tests:
     covers: [A1, A2]
   - command: go test ./internal/config ./internal/contracts ./internal/planner/streamline
     covers: [A2, A3]
+  - command: cd runtime && uv run pytest -q tests/test_adk_runtime_history.py tests/test_adk_migration_contracts.py tests/test_audit_completion_continuation.py tests/test_adk_gateway_conformance.py
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=e2e -timeout 33m -run '^TestFactResponseRecoveryAcrossProcesses$/^replay$' ./tests/e2e
+    covers: [A1]
+  - command: go test -count=1 -tags=e2e -timeout 33m -run '^TestWorkerSessionModesAcrossProductionProcesses$' ./tests/e2e
+    covers: [A1, A2]
   - command: make verify-public-api
     covers: [A3]
   - command: make test-wire-cross-language

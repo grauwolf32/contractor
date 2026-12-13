@@ -1,5 +1,4 @@
 import asyncio
-from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -35,10 +34,7 @@ def test_usable_main_reply_renews_document_recovery(tmp_path, checkpoint, reason
 
         effects = []
         state = WorkerState()
-        context = replace(
-            compact_context(tmp_path, state, {"step": recording_step(effects)}),
-            response_recovery="document@1",
-        )
+        context = compact_context(tmp_path, state, {"step": recording_step(effects)})
         model = scripted_model(
             [
                 step("one", 100),
@@ -95,10 +91,7 @@ def test_compactor_alone_does_not_renew_response_recovery(tmp_path):
 
         effects = []
         state = WorkerState()
-        context = replace(
-            compact_context(tmp_path, state, {"step": recording_step(effects)}),
-            response_recovery="document@1",
-        )
+        context = compact_context(tmp_path, state, {"step": recording_step(effects)})
         model = scripted_model([step("one", 100), step("two", 100), limited(500), limited(100)])
         compactor = scripted_model([summary("Two steps recorded.")], model=COMPACTOR_MODEL)
         runtime = await AdkWorkerRuntimeFactory(
@@ -140,7 +133,7 @@ def test_document_worker_recovers_once(tmp_path, kind, repeated):
 
         model = scripted_model([blank(), blank() if repeated else text_result("Complete document")])
         state = WorkerState()
-        runtime = await create_runtime(tmp_path, state, {}, model, response_recovery="document@1")
+        runtime = await create_runtime(tmp_path, state, {}, model)
         try:
             result = await runtime.invoke(stage_request())
             if repeated:
@@ -165,9 +158,7 @@ def test_document_recovery_honors_original_model_budget(tmp_path):
         blank.finish_reason = types.FinishReason.STOP
         model = scripted_model([blank])
         state = WorkerState()
-        runtime = await create_runtime(
-            tmp_path, state, {}, model, response_recovery="document@1", max_model_calls=1
-        )
+        runtime = await create_runtime(tmp_path, state, {}, model, max_model_calls=1)
         try:
             result = await runtime.invoke(stage_request())
             assert result.failure.code == "worker_budget_exhausted"
@@ -236,9 +227,7 @@ def test_document_recovery_cancellation_joins_second_call(tmp_path):
         blank.finish_reason = types.FinishReason.STOP
         model = scripted_model([blank, text_result("blocked")])
         model.block_call_number = 2
-        runtime = await create_runtime(
-            tmp_path, WorkerState(), {}, model, response_recovery="document@1"
-        )
+        runtime = await create_runtime(tmp_path, WorkerState(), {}, model)
         try:
             task = asyncio.create_task(runtime.invoke(stage_request()))
             await asyncio.wait_for(model.blocked.wait(), 3)
@@ -252,7 +241,7 @@ def test_document_recovery_cancellation_joins_second_call(tmp_path):
     asyncio.run(scenario())
 
 
-def test_shared_document_response_policy():
+def test_shared_removed_recovery_option_is_forbidden():
     import json
     from pathlib import Path
 
@@ -262,22 +251,14 @@ def test_shared_document_response_policy():
 
     cases = json.loads(
         (
-            Path(__file__).parents[2] / "api" / "testdata" / "document-response-policy.json"
+            Path(__file__).parents[2] / "api" / "testdata" / "worker-recovery-template.json"
         ).read_text()
     )
     for case in cases:
         value = allocation_spec().agent_template.model_dump(by_alias=True, exclude_none=True)
-        toolset, version = case["ref"].split("@")
-        value.update(
-            responseRecovery=case["mode"],
-            toolsets=[{"ref": {"toolsetId": toolset, "version": version}, "tools": case["tools"]}],
-        )
-        value["runtime"]["runtimeId"] = case["runtime"]
-        if case["valid"]:
-            ResolvedAgentTemplate.model_validate(value)
-        else:
-            with pytest.raises(ValueError):
-                ResolvedAgentTemplate.model_validate(value)
+        ResolvedAgentTemplate.model_validate(value)
+        with pytest.raises(ValueError, match="responseRecovery"):
+            ResolvedAgentTemplate.model_validate({**value, **case})
 
 
 @pytest.mark.parametrize(
@@ -296,7 +277,7 @@ def test_output_limit_shares_the_empty_response_allowance(tmp_path, sequence):
             responses.append(text_result("Complete shorter document"))
         model = scripted_model(responses)
         state = WorkerState()
-        runtime = await create_runtime(tmp_path, state, {}, model, response_recovery="document@1")
+        runtime = await create_runtime(tmp_path, state, {}, model)
         try:
             result = await runtime.invoke(stage_request())
             if len(sequence) == 1:
@@ -326,9 +307,7 @@ def test_output_limit_cumulative_budget_precedes_recovery(tmp_path):
         reply = text_result("partial")
         reply.finish_reason = types.FinishReason.MAX_TOKENS
         model = scripted_model([reply])
-        runtime = await create_runtime(
-            tmp_path, WorkerState(), {}, model, response_recovery="document@1", max_total_tokens=9
-        )
+        runtime = await create_runtime(tmp_path, WorkerState(), {}, model, max_total_tokens=9)
         try:
             result = await runtime.invoke(stage_request())
             assert result.failure.code == "worker_budget_exhausted"
@@ -344,13 +323,179 @@ def test_valid_stop_at_output_token_cap_has_no_recovery(tmp_path):
         reply = text_result("Complete document")
         reply.finish_reason = types.FinishReason.STOP
         model = scripted_model([reply])
-        runtime = await create_runtime(
-            tmp_path, WorkerState(), {}, model, response_recovery="document@1", max_output_tokens=3
-        )
+        runtime = await create_runtime(tmp_path, WorkerState(), {}, model, max_output_tokens=3)
         try:
             result = await runtime.invoke(stage_request())
             assert result.failure is None
             assert len(model.requests) == 2
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("reason", ["empty", "length"])
+@pytest.mark.parametrize("different_id", [False, True])
+def test_recovery_does_not_repeat_actions_in_a_parallel_batch(tmp_path, reason, different_id):
+    from fakes.model import tool_call
+    from test_adk_runtime import FeedbackModel
+
+    async def scenario():
+        effects = []
+
+        async def append_line(label: str, index: int) -> dict:
+            """Append one numbered line."""
+            effects.append((label, index))
+            return {"written": index}
+
+        def write(index, call_id, *, reverse=False):
+            args = (
+                {"index": index, "label": "line"} if reverse else {"label": "line", "index": index}
+            )
+            return tool_call("append_line", args, call_id=call_id)
+
+        rejected = thought_result() if reason == "empty" else write(9, "partial")
+        rejected.finish_reason = (
+            types.FinishReason.STOP if reason == "empty" else types.FinishReason.MAX_TOKENS
+        )
+        batch = write(1, "retry" if different_id else "one", reverse=True)
+        for call in [write(3, "new"), write(3, "parallel-duplicate")]:
+            batch.content.parts.extend(call.content.parts)
+        model = FeedbackModel(
+            model="deterministic-fake",
+            responses=[write(1, "one"), write(2, "two"), rejected, batch, text_result("Done")],
+        )
+        runtime = await create_runtime(tmp_path, WorkerState(), {"append_line": append_line}, model)
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.failure is None
+            assert effects == [("line", 1), ("line", 2), ("line", 3)]
+            responses = model.tool_responses[4]
+            assert (
+                sum(r.get("error", {}).get("code") == "tool_call_not_executed" for r in responses)
+                == 2
+            )
+            assert len(responses) == 5
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
+
+
+def test_duplicate_guard_is_limited_to_the_corrective_batch(tmp_path):
+    from fakes.model import tool_call
+
+    async def scenario():
+        reads = []
+
+        async def read_value(key: str) -> dict:
+            """Read the current version of a value."""
+            reads.append(key)
+            return {"version": len(reads)}
+
+        rejected = thought_result()
+        rejected.finish_reason = types.FinishReason.STOP
+        calls = [
+            tool_call("read_value", {"key": "x"}, call_id=call_id)
+            for call_id in ("initial", "correction", "later")
+        ]
+        model = scripted_model([calls[0], rejected, calls[1], calls[2], text_result("Done")])
+        runtime = await create_runtime(tmp_path, WorkerState(), {"read_value": read_value}, model)
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.failure is None
+            assert reads == ["x", "x"]
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
+
+
+def test_recovery_keeps_prior_admissions_through_compaction(tmp_path):
+    from test_worker_compaction import (
+        COMPACTOR_MODEL,
+        compact_context,
+        recording_step,
+        step,
+        summary,
+        usage,
+    )
+
+    from contractor_runtime.worker.factory import AdkWorkerRuntimeFactory
+
+    async def scenario():
+        effects = []
+        context = compact_context(tmp_path, WorkerState(), {"step": recording_step(effects)})
+        rejected = usage(thought_result(), 500)
+        rejected.finish_reason = types.FinishReason.MAX_TOKENS
+        model = scripted_model(
+            [
+                step("earlier", 100),
+                step("recent", 100),
+                rejected,
+                step("earlier", 100, call_id="new-id"),
+                text_result("Done"),
+            ]
+        )
+        compactor = scripted_model([summary("Two completed operations.")], model=COMPACTOR_MODEL)
+        runtime = await AdkWorkerRuntimeFactory(
+            lambda build: compactor if build.model_policy.model == COMPACTOR_MODEL else model
+        ).create(context)
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.failure is None
+            assert len(compactor.requests) == 1
+            assert "complete shorter answer" in model.requests[3]["contentText"]
+            assert effects == ["earlier", "recent"]
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
+
+
+def test_prior_indeterminate_action_is_not_replayed_and_new_invocation_is_independent(tmp_path):
+    from fakes.model import tool_call
+    from test_adk_runtime import FeedbackModel
+
+    async def scenario():
+        effects = []
+
+        async def submit(value: str) -> dict:
+            """Record a value, losing the first acknowledgement."""
+            effects.append(value)
+            if len(effects) == 1:
+                raise TimeoutError("acknowledgement lost")
+            return {"ok": True}
+
+        def write(call_id):
+            return tool_call("submit", {"value": "test"}, call_id=call_id)
+
+        def rejected():
+            response = thought_result()
+            response.finish_reason = types.FinishReason.STOP
+            return response
+
+        model = FeedbackModel(
+            model="deterministic-fake",
+            responses=[
+                write("first"),
+                rejected(),
+                write("retry"),
+                text_result("Unconfirmed"),
+                rejected(),
+                write("next-invocation"),
+                text_result("Done"),
+            ],
+        )
+        runtime = await create_runtime(tmp_path, WorkerState(), {"submit": submit}, model)
+        try:
+            first = await runtime.invoke(stage_request())
+            assert first.failure is None
+            assert effects == ["test"]
+            assert model.tool_responses[3][-1]["error"]["code"] == "tool_call_not_executed"
+            second = await runtime.invoke(stage_request())
+            assert second.failure is None
+            assert effects == ["test", "test"]
         finally:
             await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
 

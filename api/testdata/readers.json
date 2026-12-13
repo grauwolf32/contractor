@@ -112,7 +112,8 @@
     "v1alpha1/runtime-capability-cases.json": {"readers": ["go", "python", "ui"]},
     "v1alpha1/runtime-label-set-cases.json": {"readers": ["go", "python", "ui"]},
     "v1alpha1/workspace-path-cases.json": {"readers": ["go", "python", "ui"]},
-    "document-response-policy.json": {"readers": ["go", "python"]},
+    "v1alpha1/workspace-set-target-cases.json": {"readers": ["go", "python", "ui"]},
+    "worker-recovery-template.json": {"readers": ["go", "python"]},
     "model-response-recovery.json": {"readers": ["python"], "reason": "Planner and Worker Gateway response decoding both execute in Runtime after P3; Server receives only the normalized operation contract."},
     "request-guidance.json": {"readers": ["go", "python"]},
     "auxiliary-context-capacity.json": {"readers": ["go", "python"]}

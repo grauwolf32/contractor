@@ -113,8 +113,8 @@ func projectFindingsReview(t *testing.T, responseFailure string) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		workflow := strings.Replace(string(source), "name: project-findings-review", "name: project-findings-seed", 1)
-		workflow = strings.Replace(workflow, "template: project_findings_analyst@1", "template: project_findings_seed@1", 1)
+		workflow := strings.Replace(string(source), "name: review-fixture", "name: project-findings-seed", 1)
+		workflow = strings.Replace(workflow, "template: review_fixture@1", "template: project_findings_seed@1", 1)
 		if err := os.WriteFile(filepath.Join(root, "workflows", "project_findings_seed.yaml"), []byte(workflow), 0600); err != nil {
 			t.Fatal(err)
 		}
@@ -122,10 +122,8 @@ func projectFindingsReview(t *testing.T, responseFailure string) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		template := strings.Replace(string(source), "name: project_findings_analyst", "name: project_findings_seed", 1)
+		template := strings.Replace(string(source), "name: review_fixture", "name: project_findings_seed", 1)
 		template = strings.Replace(template, "tools: [list_project_findings, read_project_finding, select_project_findings, read_finding_selection]", "tools: [finding]", 1)
-		// This seed authors findings; the reader's document-only recovery does not apply.
-		template = strings.Replace(template, "  responseRecovery: document@1\n", "", 1)
 		if err := os.WriteFile(filepath.Join(root, "agent-templates", "project_findings_seed.yaml"), []byte(template), 0600); err != nil {
 			t.Fatal(err)
 		}
@@ -138,10 +136,7 @@ func projectFindingsReview(t *testing.T, responseFailure string) {
 	seedRun := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "project-seed", seedBody, false)
 	waitForFindingsRun(t, h, seedRun, "succeeded")
 	negative := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "results", "negative", "application/json", []byte(`{"verdict":"refuted","tested_conditions":["selected baseline"],"finding":null}`))
-	workflowRef := "project-findings-review@1"
-	if recoverResponse {
-		workflowRef = "project-findings-review@1"
-	}
+	const workflowRef = "review-fixture@1"
 	body, _ := json.Marshal(map[string]any{"workflow": workflowRef, "artifacts": map[string]any{"check_results": negative}})
 	run := postProjectRun(t, h.client, h.baseURL, project.ProjectID, "project-review", body, false)
 	status := waitForFindingsRun(t, h, run, "succeeded")

@@ -53,7 +53,6 @@ def test_fact_recovery_preserves_publication_and_quota(tmp_path, reason, outcome
             state,
             {"fact": fact},
             model,
-            response_recovery="document@1",
             max_model_calls=4 if outcome == "budget" else 16,
         )
         request = stage_request().model_copy(

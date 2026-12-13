@@ -41,6 +41,7 @@ class _Call:
     isolation_scope: str | None
     node_path: str
     metadata_bytes: int
+    signature: bytes | None = None
     persisted: bool = False
     admitted: bool = False
     cancelled: bool = False
@@ -48,7 +49,9 @@ class _Call:
 
 
 class ToolHistory:
-    """Retain only unresolved calls/results of the current logical invocation.
+    """Retain unresolved calls/results and invocation-local admission digests.
+
+    After settlement only the admission digest remains for recovery checks.
 
     ``observe_event`` runs before the SDK appends a finalized event. The Runtime
     calls ``persisted`` only after Runner yields it, which acknowledges append.
@@ -85,6 +88,8 @@ class ToolHistory:
         self._sdk_id: str | None = None
         self._session_id: str | None = None
         self._turn_ids: set[str] = set()
+        # Only digests survive a settled call. Raw inputs stay in the ADK session.
+        self._admissions: set[bytes] = set()
         self._observed_calls = 0
         self._calls: dict[str, _Call] = {}
         self._retained_bytes = 0
@@ -119,6 +124,7 @@ class ToolHistory:
             self._fail("invalid_tool_history")
         if logical_invocation_id != self._logical_id:
             self._turn_ids.clear()
+            self._admissions.clear()
             self._observed_calls = 0
         elif session_id != self._session_id:
             self._fail("invalid_tool_history")
@@ -209,11 +215,37 @@ class ToolHistory:
             self._check_scope(pending, event.branch, event.isolation_scope)
             self._remove(pending)
 
+    async def prepare_actions(self, event: Event) -> None:
+        """Hash a persisted batch before ADK starts scheduling parallel tools."""
+        if event.partial or not (calls := event.get_function_calls()):
+            return
+        signatures = await to_thread_until_done(
+            _action_signatures, calls, name="worker-tool-signatures"
+        )
+        for call, signature in zip(calls, signatures, strict=True):
+            self._calls[call.id].signature = signature
+
     def admitted(self, tool_context: Any) -> None:
         pending = self._for_context(tool_context)
         if not pending.persisted or pending.admitted:
             self._fail("invalid_tool_history")
         pending.admitted = True
+
+    def reserve_action(self, tool_context: Any, *, recovering: bool) -> bool:
+        """Reserve before dispatch, including parallel and uncertain outcomes.
+
+        Called under the instrumentation lock after history admission. Its
+        invocation-wide call bound also limits the number of retained digests.
+        Ordinary turns may intentionally repeat a call.
+        """
+        pending = self._for_context(tool_context)
+        signature = pending.signature
+        if not pending.admitted or signature is None:
+            self._fail("invalid_tool_history")
+        if recovering and signature in self._admissions:
+            return False
+        self._admissions.add(signature)
+        return True
 
     async def completed(self, tool_context: Any, result: Any) -> None:
         await self._record_result(tool_context, result, cancelled=False)
@@ -345,6 +377,7 @@ class ToolHistory:
         self._retained_bytes = 0
         self._observed_calls = 0
         self._turn_ids.clear()
+        self._admissions.clear()
         self._logical_id = self._sdk_id = self._session_id = None
 
     async def _reload(self, service: BaseSessionService) -> Session:
@@ -514,6 +547,16 @@ class ToolHistory:
     def _remove(self, pending: _Call) -> None:
         if self._calls.pop(pending.call_id, None) is pending:
             self._retained_bytes -= pending.metadata_bytes + len(pending.result or b"")
+
+
+def _action_signatures(calls: list[types.FunctionCall]) -> list[bytes]:
+    # This private fingerprint never crosses a wire. Leave argument validation
+    # (including rejection of non-finite numbers) to the owning tool.
+    signatures = []
+    for call in calls:
+        payload = json.dumps([call.name, call.args or {}], sort_keys=True, separators=(",", ":"))
+        signatures.append(hashlib.sha256(payload.encode()).digest())
+    return signatures
 
 
 def _metadata_size(*values: str | None) -> int:

@@ -2259,7 +2259,7 @@ one ordinary model-backed Worker and no Planner model; omitting it adds no hook.
 A report completing with zero selected observations is valid. An unusable blank
 model reply alone does not establish completion. Existing Worker budgets,
 cancellation, response recovery and result assembly remain authoritative.
-Opted-in document response recovery (WRK-R198, TPL-R119) keeps this logical
+Worker response recovery (WRK-R198, TPL-R119) keeps this logical
 invocation and its remaining quota across SDK Runner continuations; it neither
 replays accepted calls nor resets the eight-call ceiling.
 
@@ -2446,7 +2446,7 @@ after its producer fails, is cancelled or is purged, subject to these same bound
 `finding_http_validator@1` to `finding-http-retest@1` with
 `finding_http_validator@2`; an accepted retest from that pair may itself be
 selected. Both use one isolated passthrough Worker. Template runtime, tools,
-skills, sandbox, response recovery and context policy must match the retained
+skills, sandbox and context policy must match the retained
 executor; only its explicit version/identity and instructions change. Repeated
 retest requires the same exact v2 template digest. Resolve the selected current
 profile through ordinary catalog/model/credential admission; no latest version,
@@ -2532,7 +2532,7 @@ if the closure cannot fit, the Finding remains publishable but discovery retest
 is unsupported. Admission requires this protected record, matching source archive,
 receipt/proposal/evidence and executor provenance. A ref/digest alone or a missing
 record cannot reconstruct an executor from current configuration or a deleted
-Run. Original source reading tools, Skills, runtime, response recovery and sandbox
+Run. Original source reading tools, Skills, runtime and sandbox
 must match; discovery publication tools and terminal summarization are replaced
 by the explicitly bounded common result/evidence interface. The source method
 is unchanged. Original discovery is a historical claim, not a synthetic common
