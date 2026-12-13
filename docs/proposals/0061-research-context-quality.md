@@ -367,8 +367,8 @@ Server, Runtime, ArtifactStore и учёт расходов. Детермини�
 recall и +2,59 п.п. precision. В v11 при 6,25× переход по каждой цели с возвратом
 и непрерывный AB дали близкие результаты по recall (81,91% и 81,80%)
 и precision (93,81% и 93,83%).
-Источники в Git — `92cedd2ba:docs/research/research-cycle-joint-20261213.md`
-и `821d90532:docs/research/research-cycle-async-20261213.md`. В v10 связи
+[Данные сравнения](../research/evals-map/evidence/research-cycles-20261213.json)
+сохранены в разделах `cycle10` и `cycle11`. В v10 связи
 оценивали по ответам. В Contractor сначала проверяем явные ссылки.
 Величину выигрыша на реальные данные переносить нельзя.
 
