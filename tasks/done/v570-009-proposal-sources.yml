@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 introduced_by: V543-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [markdown]
 goal: Keep one copy of each identical document and preserve the original proposal attribution.
@@ -36,3 +36,9 @@ tests:
   - command: runtime/.venv/bin/python scripts/check_tasks.py
     covers: [A1, A2]
 original_tree: 14af798b2ef3ad85e284d3d2231c0ed1f5adb9f2
+implementation_commit: 3fa789a2fc9c3a1d8967785101eb36f55445ab37
+verification: >-
+  All seven shared files matched byte for byte. The original eight-file draft has the same Git
+  tree ID when reconstructed using its retained provenance. All affected links resolve, the
+  historical ZIP digest is unchanged and no file under configs changed in this task. Tracker
+  checks passed.
