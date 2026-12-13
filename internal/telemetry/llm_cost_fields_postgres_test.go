@@ -61,6 +61,7 @@ func TestPostgresCostFieldsKeepExactProjectSpendThroughReplayRetentionAndDeletio
 	partial := allocationEnvelope(stage, "allocation-cost", when.Add(-time.Minute), false)
 	partial.Report.ReportID = "allocation-partial-cost"
 	partial.Report.Worker.ReportID = "worker-partial-cost"
+	*partial.Report.Worker.Metrics.ModelCalls = 1
 	partial.Report.Worker.Metrics.LLMCost = &reporting.LLMCost{Currency: "USD", Calls: 1, Groups: []reporting.LLMCostGroup{{Model: "worker-model", Phase: "main", Source: "provider", Calls: 1, Amount: "0.05"}}}
 	if err := reports.RecordAllocationReport(ctx, partial); err != nil {
 		t.Fatal(err)

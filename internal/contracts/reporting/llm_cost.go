@@ -31,6 +31,13 @@ type LLMCost struct {
 	Groups   []LLMCostGroup `json:"groups" strictjson:"required"`
 }
 
+func (c LLMCost) validateCoverage(modelCalls *int64) error {
+	if modelCalls != nil && c.Calls < *modelCalls {
+		return contracts.Invalidf("LLM cost omits logical model calls")
+	}
+	return c.Validate()
+}
+
 func (c LLMCost) Validate() error {
 	if c.Currency != "USD" || !metricIntegerInRange(c.Calls) || c.Groups == nil || len(c.Groups) > MaxLLMCostGroups {
 		return contracts.Invalidf("LLM cost shape is invalid")

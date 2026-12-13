@@ -1,6 +1,7 @@
 package reporting
 
 import (
+	"encoding/json"
 	"fmt"
 	"testing"
 	"time"
@@ -155,5 +156,28 @@ func TestLLMCostSummaryDoesNotFabricateMissingHistoryOrRoundSmallCosts(t *testin
 	total.Amount = "0"
 	if err := total.Validate(); err == nil {
 		t.Fatal("inconsistent aggregate accepted")
+	}
+}
+
+func TestCountedContributionCannotLoseLogicalCalls(t *testing.T) {
+	c := costTestContribution("cost", "0.1", true)
+	c.ModelCalls = 7
+	raw, err := json.Marshal(c)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := DecodeCostContribution(raw); err == nil {
+		t.Fatal("stored contribution hid six calls")
+	}
+	totals := NewLLMCostTotals(false)
+	if err := totals.ReplaceCostContribution(nil, c, "worker", false, c.ReceivedAt); err == nil {
+		t.Fatal("invalid contribution applied")
+	}
+	c.Cost.Calls = 7
+	if err := totals.ReplaceCostContribution(nil, c, "worker", false, c.ReceivedAt); err != nil {
+		t.Fatal(err)
+	}
+	if totals.Calls != "7" || totals.PricedCalls != "1" {
+		t.Fatal(totals)
 	}
 }

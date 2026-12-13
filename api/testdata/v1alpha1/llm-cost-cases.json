@@ -57,7 +57,11 @@
   "reports": [
     {"name":"normalized Gateway estimates","cost":{"currency":"USD","calls":7,"groups":[{"model":"worker-model","phase":"main","source":"gateway","calls":5,"amount":"0.0009861"},{"model":"worker-model","phase":"compaction","source":"gateway","calls":1,"amount":"0.0001978"},{"model":"worker-model","phase":"finalization","source":"gateway","calls":1,"amount":"0.0000592"}]},"valid":true},
     {"name":"Gateway report does not accept a serialization tail","cost":{"currency":"USD","calls":1,"groups":[{"model":"worker-model","phase":"compaction","source":"gateway","calls":1,"amount":"0.00019779999999999998"}]},"valid":false},
-    {"name":"no calls", "cost":{"currency":"USD","calls":0,"groups":[]}, "valid":true},
+    {"name":"zero attempts for seven calls","modelCalls":7,"cost":{"currency":"USD","calls":0,"groups":[]},"valid":false,"schemaValid":true},
+    {"name":"priced subset cannot hide missing attempts","modelCalls":7,"cost":{"currency":"USD","calls":2,"groups":[{"model":"worker","phase":"main","source":"provider","calls":2,"amount":"0.02"}]},"valid":false,"schemaValid":true},
+    {"name":"logical floor with unpriced calls","modelCalls":7,"cost":{"currency":"USD","calls":7,"groups":[{"model":"worker","phase":"main","source":"provider","calls":2,"amount":"0.02"}]},"valid":true},
+    {"name":"physical retries","modelCalls":1,"cost":{"currency":"USD","calls":3,"groups":[]},"valid":true},
+    {"name":"no calls","modelCalls":0, "cost":{"currency":"USD","calls":0,"groups":[]}, "valid":true},
     {"name":"unpriced calls", "cost":{"currency":"USD","calls":2,"groups":[]}, "valid":true},
     {"name":"partial paid and free", "cost":{"currency":"USD","calls":3,"groups":[{"model":"worker-model","phase":"main","source":"provider","calls":1,"amount":"0.00000625"},{"model":"worker-model","phase":"compaction","source":"gateway","calls":1,"amount":"0"}]}, "valid":true},
     {"name":"currency unsupported", "cost":{"currency":"EUR","calls":0,"groups":[]}, "valid":false},

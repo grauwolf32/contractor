@@ -12,6 +12,7 @@ func TestSharedLLMCostReportCases(t *testing.T) {
 		Reports []struct {
 			Name        string
 			Cost        json.RawMessage
+			ModelCalls  *int64
 			Valid       bool
 			SchemaValid *bool
 		}
@@ -36,6 +37,9 @@ func TestSharedLLMCostReportCases(t *testing.T) {
 				t.Fatal(err)
 			}
 			doc := withValue(t, fixture, "/report/worker/metrics/llmCost", value)
+			if c.ModelCalls != nil {
+				doc = withValue(t, doc, "/report/worker/metrics/modelCalls", *c.ModelCalls)
+			}
 			schemaValid := c.Valid
 			if c.SchemaValid != nil {
 				schemaValid = *c.SchemaValid
