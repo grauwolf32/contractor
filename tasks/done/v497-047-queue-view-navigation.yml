@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: defect
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 7dc2d278303fe245c3caee5577558fd40bbe71c5
 introduced_by: V497-046
 depends_on: [V497-046]
 languages: [typescript]
@@ -54,3 +55,8 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  result: >-
+    make lint and make ui-verify passed. Four Chromium queue overview scenarios
+    verified both headers at 320, 390, 821 and 1440 pixels. Checked the
+    separate row, primary action, scoped links and one-pane return.
