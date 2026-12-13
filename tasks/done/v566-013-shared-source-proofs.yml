@@ -5,7 +5,8 @@ milestone: model-tool-interfaces-2026-11
 epic: planner-worker
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: "9da13a064acaeb8401d8aa51bbd9c2328200509c"
 depends_on: [V481-002]
 languages: [python, markdown]
 goal: >-
@@ -29,6 +30,13 @@ context:
     This applies with or without a tool record and is independent of Server
     retention. A range-only identity could substitute a different original.
     Reopen if proofs acquire publication-specific content.
+  verification_2026_12_13: >-
+    The listed nine Runtime modules passed 213 tests with warnings treated
+    as errors. A broader run of 35 modules including those nine passed
+    1036 tests after integration with main. The scripted ADK check reused
+    the same read and exact proof across evidence and fact. The suite
+    also covered changed ranges, changed originals and conflict handling.
+    make lint passed. No live model or deployment was used.
 scope:
   in: [Worker source preparation, private callers and fixtures, claim selection tests]
   out: [Changing claim receipts, merging separate read operation records, new stores, live rollout]

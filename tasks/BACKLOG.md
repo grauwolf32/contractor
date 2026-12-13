@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-103 open tasks: 34 in progress, 49 pending, 2 partial, 18 deferred. 2119 finished: 2095 completed, 24 archived.
+102 open tasks: 33 in progress, 49 pending, 2 partial, 18 deferred. 2120 finished: 2096 completed, 24 archived.
 
 ## In progress
 
@@ -28,7 +28,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
-| [V566-013](v566-013-shared-source-proofs.yml) | planner-worker | feature | P1 | Reuse an identical file selection proof across Worker claims |
 | [V567-001](v567-001-planner-tool-dispatch.yml) | planner-worker | chore | P3 | Remove obsolete Go adapters from Planner Memory and State dispatch |
 | [V567-003](v567-003-planner-model-access.yml) | execution-core | chore | P2 | Remove the duplicate Planner credential read when admission guarantees permit it |
 | [V567-004](v567-004-prepare-stage-roles.yml) | execution-core | chore | P2 | Build the Stage allocation requirements once and preserve each role through preparation |
@@ -202,7 +201,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 8 | 55 | 93 | 64 | 134 |
-| Planners and the Worker model boundary (`planner-worker`) | 19 | 62 | 82 | 66 | 135 |
+| Planners and the Worker model boundary (`planner-worker`) | 18 | 62 | 82 | 66 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
