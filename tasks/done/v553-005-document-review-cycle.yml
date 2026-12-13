@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P0
-status: in_progress
+status: completed
 depends_on: [V553-004]
 languages: [go, yaml, typescript, markdown, sql]
 goal: Accept an exact contribution without downloading it and safely reconcile another Run against the new head.
@@ -85,3 +85,17 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 2ac5283383b1ef37887711b09586235e1c1bcf96
+verification:
+  result: >-
+    The process test applied A, refused stale B, rebased B against A and applied
+    the exact reviewed result. A conflicting merge ran its declared handler
+    with both edits in the report. Bad input bypassed that handler. Conflicting
+    rebases and foreign Run outputs left the document unchanged.
+  checks: >-
+    All listed commands passed with disposable PostgreSQL for store and
+    process tests. Additional checks passed for the scheduler, ArtifactStore
+    PostgreSQL package, public HTTP handlers, race-enabled document suites and
+    selected publication regressions, verify-public-api-postgres, UI generation,
+    type checking, Studio and Workflow tests (428) and production UI build.
+    No live model or deployment was needed.
