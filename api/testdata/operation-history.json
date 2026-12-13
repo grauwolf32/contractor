@@ -1,0 +1,51 @@
+{
+  "record": {
+    "schema": "contractor.operation.v1",
+    "allocationId": "allocation-example",
+    "invocationId": "invocation-example",
+    "operationId": 2,
+    "startedAt": "2026-12-13T00:00:00Z",
+    "durationUs": 124,
+    "tool": "list_artifacts",
+    "toolset": "run-artifacts@1",
+    "arguments": {
+      "namespace": "inputs",
+      "continued": false
+    },
+    "result": {
+      "artifacts": [
+        {
+          "namespace": "inputs",
+          "name": "document"
+        }
+      ],
+      "hasMore": false
+    }
+  },
+  "runRef": {
+    "namespace": "worker",
+    "name": "operation-1ea389f4a6d63e0b23ff04e34bdf7633ffeba0cdbe09265b2fdedffef65c253d",
+    "revision": "op-r1"
+  },
+  "history": {
+    "schema": "contractor.finding.source-history.v1",
+    "kind": "operations",
+    "receiptId": "receipt-example",
+    "runId": "run-example",
+    "operations": [
+      {
+        "ref": {
+          "namespace": "finding-materials",
+          "name": "operation-example",
+          "revision": "retained-r1"
+        },
+        "digest": "sha256:dda300199112c486e071221fc6ccb7e4b9c27007d2ddc710ba98173994827e54",
+        "sizeBytes": 363,
+        "mediaType": "application/vnd.contractor.operation+json"
+      }
+    ]
+  },
+  "maxRecordBytes": 262144,
+  "maxHistoryBytes": 4194304,
+  "maxOperations": 256
+}

@@ -32,7 +32,12 @@ from contractor_runtime.toolsets.common.http_publication import (
     HTTPSelectionLimitError,
     HTTPSelectionUnavailableError,
 )
-from contractor_runtime.toolsets.common.operations import CapturedRequest, WorkspaceWindow
+from contractor_runtime.toolsets.common.operations import (
+    CapturedRequest,
+    Snapshot,
+    WorkspaceWindow,
+    publish_bytes,
+)
 from contractor_runtime.toolsets.common.trace_source import trace_source
 from contractor_runtime.toolsets.common.versions import MaterialSelector
 
@@ -59,7 +64,7 @@ class CodeSource(BaseModel):
 
 
 class OperationSelection(BaseModel):
-    """Cite a prior successful read_file, read_artifact or http_request in this invocation.
+    """Cite a prior successful read_file, read_artifact, http_request, ls, glob or list_artifacts.
 
     Copy operationId from its result. Only read_file allows optional inclusive lines
     [start, end] within its complete returned lines. Omit lines for the whole window.
@@ -177,18 +182,21 @@ class SourcePreparer:
     def _resolve(self, selected, notices, *, allow_empty=False):
         values = parse_sources(selected, notices, allow_empty=allow_empty)
         resolved = []
+        operations = {}
         seen = set()
         for index, value in enumerate(values):
             digest = None
             if isinstance(value, OperationSelection):
-                observed = self.resources.operation_sources.lookup(value.operationId)
+                observation = self.resources.operation_sources.lookup(value.operationId)
                 field = f"sources[{index}]"
-                if observed is None:
+                if observation is None:
                     raise SourceArgumentError(
                         field + ".operationId",
-                        "Select a prior read_file, read_artifact or http_request result "
-                        "from this invocation.",
+                        "Select a prior read_file, read_artifact, http_request, ls, glob "
+                        "or list_artifacts result from this invocation.",
                     )
+                operations[value.operationId] = observation
+                observed = observation.source
                 if isinstance(observed, WorkspaceWindow):
                     start, end = value.lines or (observed.start, observed.end)
                     if not observed.start <= start <= end <= observed.end:
@@ -210,6 +218,8 @@ class SourcePreparer:
                     digest = observed.digest
                 elif value.lines:
                     raise SourceArgumentError(field + ".lines", "Only read_file supports lines.")
+                elif isinstance(observed, Snapshot):
+                    value = observed
                 elif isinstance(observed, CapturedRequest):
                     value = HTTPSource(kind="http", request_id=observed.request_id)
                 else:
@@ -222,12 +232,18 @@ class SourcePreparer:
                     )
                 except ToolInputError as error:
                     raise SourceArgumentError("sources", str(error)) from None
-            key = value.model_dump_json()
+            key = value.data if isinstance(value, Snapshot) else value.model_dump_json()
             if key in seen:
                 raise SourceArgumentError("sources", "Remove duplicate source selectors.")
             seen.add(key)
             resolved.append((value, digest))
-        return resolved
+        return resolved, list(operations.values())
+
+    async def publish_operations(self, operations):
+        return [
+            await observation.publication.publish(self.client, self.namespace, observation)
+            for observation in operations
+        ]
 
     async def prepare_for_finding(
         self,
@@ -239,7 +255,7 @@ class SourcePreparer:
         additional_sources=0,
         notices=None,
     ):
-        values = self._resolve(selected, notices, allow_empty=True)
+        values, operations = self._resolve(selected, notices, allow_empty=True)
         http = [source.request_id for source, _ in values if isinstance(source, HTTPSource)]
         other = [
             (source, digest) for source, digest in values if not isinstance(source, HTTPSource)
@@ -248,21 +264,29 @@ class SourcePreparer:
         if remaining < 0:
             raise SourceArgumentError("sources", "Selected sources exceed the claim source limit.")
         refs = await self._prepare(other, invocation_id, call_id, remaining)
-        return refs, http
+        return refs, http, operations
 
     async def prepare(self, selected, invocation_id, call_id, *, max_sources=256, notices=None):
-        sources = self._resolve(selected, notices)
-        return await self._prepare(sources, invocation_id, call_id, max_sources)
+        sources, operations = self._resolve(selected, notices)
+        refs = await self._prepare(sources, invocation_id, call_id, max_sources - len(operations))
+        return [*refs, *await self.publish_operations(operations)]
 
     async def _prepare(self, sources, invocation_id, call_id, max_sources):
         refs = []
         observed = []
         # Resolve all selectors before publishing any prepared bytes.
-        prepared: list[_PreparedHTTPSource | _PreparedCodeSource] = []
+        prepared: list[_PreparedHTTPSource | _PreparedCodeSource | Snapshot] = []
         prepared_bytes = 0
         for index, (source, digest) in enumerate(sources):
             if isinstance(source, ArtifactRef):
                 refs.append(source)
+            elif isinstance(source, Snapshot):
+                prepared_bytes += len(source.data)
+                if prepared_bytes > MAX_PREPARED_SOURCE_BYTES:
+                    raise SourceArgumentError(
+                        "sources", "Selected source bytes exceed the preparation budget."
+                    )
+                prepared.append(source)
             elif isinstance(source, HTTPSource):
                 capture = await self._prepare_http(
                     source, invocation_id, index, MAX_PREPARED_SOURCE_BYTES - prepared_bytes
@@ -284,7 +308,15 @@ class SourcePreparer:
             raise SourceArgumentError("sources", "Selected sources exceed the claim source limit.")
         # Citing an earlier read must never move a current write base backwards.
         for source in prepared:
-            if isinstance(source, _PreparedHTTPSource):
+            if isinstance(source, Snapshot):
+                published = await publish_bytes(
+                    self.client,
+                    self.namespace,
+                    "observation-" + hashlib.sha256(source.data).hexdigest(),
+                    source.data,
+                    "application/json",
+                )
+            elif isinstance(source, _PreparedHTTPSource):
                 from contractor_runtime.strict_json import strict_json_loads
 
                 material = strict_json_loads(

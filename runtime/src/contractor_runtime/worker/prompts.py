@@ -80,17 +80,19 @@ def _exposes_private_value(text: str, context: WorkerBuildContext) -> bool:
     return contains_private_value(text, runtime_secrets(context.runtime_settings))
 
 
+def _private_workspace_paths(context: WorkerBuildContext) -> tuple[str, ...]:
+    """Protect host paths in both observations and summaries, excluding the root slash."""
+    paths = (str(context.workspace.path), str(context.workspace.root))
+    return tuple(path for path in paths if len(path) > 1)
+
+
 def _summarizer_secrets(context: WorkerBuildContext) -> tuple[str, ...]:
     """Return allocation-private values that must not enter summarizer input."""
 
     candidates = (
         _gateway_token(context),
         *substring_values(runtime_setting_values(context.runtime_settings)),
-        str(context.workspace.path),
-        str(context.workspace.root),
+        *_private_workspace_paths(context),
     )
-    # Replacing '/' would destroy every path-like value rather than protect a
-    # useful host path, so only non-root concrete paths are admitted. Short
-    # settings values (for example a proxy username) are not replaced inside
-    # ordinary transcript text for the same reason.
+    # Avoid replacing short settings inside ordinary transcript text.
     return tuple(dict.fromkeys(value for value in candidates if len(value) > 1))

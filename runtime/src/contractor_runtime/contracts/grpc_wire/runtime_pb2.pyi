@@ -1463,7 +1463,7 @@ class ArtifactWriteFrame(_message.Message):
     def __init__(self, header: _Optional[_Union[ArtifactWriteHeader, _Mapping]] = ..., chunk: _Optional[bytes] = ...) -> None: ...
 
 class FindingSubmissionHeader(_message.Message):
-    __slots__ = ("api_version", "invocation_id", "submission_id", "incidental", "item_key", "evidence_refs", "proposal_size", "derived_anchors_size", "http_evidence_size")
+    __slots__ = ("api_version", "invocation_id", "submission_id", "incidental", "item_key", "evidence_refs", "proposal_size", "derived_anchors_size", "http_evidence_size", "operation_refs")
     API_VERSION_FIELD_NUMBER: _ClassVar[int]
     INVOCATION_ID_FIELD_NUMBER: _ClassVar[int]
     SUBMISSION_ID_FIELD_NUMBER: _ClassVar[int]
@@ -1473,6 +1473,7 @@ class FindingSubmissionHeader(_message.Message):
     PROPOSAL_SIZE_FIELD_NUMBER: _ClassVar[int]
     DERIVED_ANCHORS_SIZE_FIELD_NUMBER: _ClassVar[int]
     HTTP_EVIDENCE_SIZE_FIELD_NUMBER: _ClassVar[int]
+    OPERATION_REFS_FIELD_NUMBER: _ClassVar[int]
     api_version: str
     invocation_id: str
     submission_id: str
@@ -1482,7 +1483,8 @@ class FindingSubmissionHeader(_message.Message):
     proposal_size: int
     derived_anchors_size: int
     http_evidence_size: int
-    def __init__(self, api_version: _Optional[str] = ..., invocation_id: _Optional[str] = ..., submission_id: _Optional[str] = ..., incidental: _Optional[bool] = ..., item_key: _Optional[str] = ..., evidence_refs: _Optional[_Union[ListOfArtifactRef, _Mapping]] = ..., proposal_size: _Optional[int] = ..., derived_anchors_size: _Optional[int] = ..., http_evidence_size: _Optional[int] = ...) -> None: ...
+    operation_refs: ListOfArtifactRef
+    def __init__(self, api_version: _Optional[str] = ..., invocation_id: _Optional[str] = ..., submission_id: _Optional[str] = ..., incidental: _Optional[bool] = ..., item_key: _Optional[str] = ..., evidence_refs: _Optional[_Union[ListOfArtifactRef, _Mapping]] = ..., proposal_size: _Optional[int] = ..., derived_anchors_size: _Optional[int] = ..., http_evidence_size: _Optional[int] = ..., operation_refs: _Optional[_Union[ListOfArtifactRef, _Mapping]] = ...) -> None: ...
 
 class FindingDocumentChunk(_message.Message):
     __slots__ = ("document", "data")

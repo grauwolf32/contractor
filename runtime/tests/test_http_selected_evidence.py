@@ -30,6 +30,7 @@ from contractor_runtime.worker.instrumentation import _safe_tool_response
 class EvidenceTransport(AllocationRPCFixture):
     def __init__(self, *, lose_reply=False):
         self.values = {}
+        self.media_types = {}
         self.requests = []
         self.lose_reply = lose_reply
         self.receipts = {}
@@ -54,7 +55,9 @@ class EvidenceTransport(AllocationRPCFixture):
                     "scope_id": "audit-1",
                     "ref": {**ref, "namespace": "audit-fixture"},
                     "digest": sha256_digest(raw),
-                    "media_type": "application/vnd.contractor.http-exchange+json",
+                    "media_type": self.media_types.get(
+                        key, "application/vnd.contractor.http-exchange+json"
+                    ),
                     "size_bytes": len(raw),
                 }
                 sources.append(material)
@@ -107,6 +110,7 @@ class EvidenceTransport(AllocationRPCFixture):
                     },
                 )
             self.values[path] = body
+            self.media_types[path] = headers["Content-Type"]
             if self.lose_reply:
                 self.lose_reply = False
                 raise ArtifactTransportError("committed response lost")
@@ -124,7 +128,9 @@ class EvidenceTransport(AllocationRPCFixture):
         return ArtifactHTTPResponse(
             200,
             {
-                "content-type": "application/vnd.contractor.http-exchange+json",
+                "content-type": self.media_types.get(
+                    path, "application/vnd.contractor.http-exchange+json"
+                ),
                 "etag": '"r1"',
                 **TIMESTAMP_HEADERS,
             },
