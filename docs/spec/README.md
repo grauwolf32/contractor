@@ -170,7 +170,7 @@ Operations settings, performance metrics, profiling, PKI, deployment and the com
 | [`api/openapi/contractor-public-v1.yaml`](../../api/openapi/contractor-public-v1.yaml) | Public HTTP contract |
 | [`api/events/`](../../api/events/) | Public WebSocket event schemas |
 | [`api/v1alpha1/`](../../api/v1alpha1/) | Server ↔ Runtime wire contract and shared fixtures |
-| [Architecture model](artitecture.likec4) | Interactive component map and focused views (`likec4 start docs/spec`, `make verify-architecture`) |
+| [Architecture model](artitecture.likec4) | [View guide](overview.md#architecture-views) and interactive diagrams (`likec4 start docs/spec`, `make verify-architecture`) |
 | [Database ERD](database-erd.html) | Interactive PostgreSQL schema: tables, keys, purpose and the processes that use them (`make docs-erd`) |
 | [Audit and Workflow dependencies](audit-workflow-dependencies.html) | Offline interactive architecture, shipped configuration dependencies and Workflow Stages (`make docs-dependencies`) |
 | [`configs/`](../../configs/README.md) | Shipped Workflows, templates, policies and Skills |

@@ -121,13 +121,29 @@ flowchart LR
     RA2 -.->|"tool execution"| SB
 ```
 
+### Architecture views
+
 Open the [LikeC4 model](artitecture.likec4) with `likec4 start docs/spec`.
-From **System Context**, follow **Contractor Server** to the Stage paths,
-**Runtime Agent** to allocation ownership or **PostgreSQL** to durable state.
-In **Browser and API**, open **Web UI** to see how Projects, Checks and
-Issues share cached data. In **Sessions and Result Paths**, open **Context
-checkpoint** or **Terminal summary** to trace the selection of complete
-event groups and the capacity check before a model call.
+Start at **System Context**. Follow a component link to inspect its
+responsibilities, or open a section directly from the view list.
+
+| Section | Start with | What to trace |
+| --- | --- | --- |
+| 01 Overview | Platform responsibilities | Which process owns a component and where durable state lives |
+| 02 Product and API | Browser and API | How Projects, Checks and Issues share data and refresh it |
+| 03 Stage execution | Stage preparation | How the Scheduler chooses a Server operation or a Planner |
+| 04 Runtime | Allocation lifecycle | How slots, sessions, tools and context limits affect a Worker |
+| 05 Artifacts | Scopes and durable storage | How Project inputs become Run artifacts and when storage is released |
+| 06 Audits and findings | Coordination and ordinary Runs | How Tasks, hypotheses, review decisions and exports relate |
+| 07 Evaluations | Managed Evals | How the Server tracks experiments and how portable evaluations run |
+| 08 Fleet and configuration | Runtime fleet | How Agents register and how placement differs from configuration |
+| 09 Operations | Execution reports and telemetry | Who reports usage, cost and performance, and who sets deadlines |
+
+To investigate a Worker context limit, open **Sessions and result paths**,
+then **Context checkpoint** or **Terminal summary**. Both lead to
+**Context selection and admission**, which shows where the Runtime
+measures the encoded request before a model call.
+
 The separate illustration below gives a high-level view of one allocation.
 
 [![Contractor architecture: control plane, Runtime Agents, allocations, and infrastructure adapters](../assets/architecture-overview.png)](../assets/architecture-overview.png)
