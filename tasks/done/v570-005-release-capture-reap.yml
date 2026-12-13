@@ -6,7 +6,7 @@ epic: quality
 kind: defect
 introduced_by: V62-013
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: Preserve the original test capture error only when cleanup of the owned group is confirmed.
@@ -50,3 +50,9 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: c122def84925843b2cda7828946387d094e3dbae
+verification: >-
+  Controlled Darwin probes observed EPERM before reap and ESRCH afterwards five times. The new
+  real-command regression and negative checks failed against the previous helper. All 5 capture
+  and 22 report tests passed after the change. Fifty repeats of both the original and new limit
+  cases passed, 100 in all with no skips. The full scripts suite ran as part of make lint.
