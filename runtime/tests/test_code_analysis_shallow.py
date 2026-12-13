@@ -1399,8 +1399,9 @@ def test_destructured_names_are_searchable_through_the_tools(tmp_path: Path, ext
     [
         (
             "page.go",
-            "package page\nvar left, right int\nconst maxW, maxH = 10, 20\ntype ID = string\n",
-            ["left", "right", "maxW", "maxH", "ID"],
+            "package page\nvar left, right int\nconst maxW, maxH = 10, 20\n"
+            "var _, width = dimensions()\ntype ID = string\n",
+            ["left", "right", "maxW", "maxH", "width", "ID"],
         ),
         (
             "page.c",
@@ -1409,8 +1410,10 @@ def test_destructured_names_are_searchable_through_the_tools(tmp_path: Path, ext
         ),
         (
             "page.cpp",
-            "int width = 4, height = 6;\nauto [left, right] = point;\n",
-            ["width", "height", "left", "right"],
+            "int width = 4, height = 6;\nauto [left, right] = point;\n"
+            "const auto& [x, y] = center;\n"
+            "void render() { for (const auto& [key, value] : options) use(value); }\n",
+            ["width", "height", "left", "right", "x", "y", "render", "key", "value"],
         ),
         (
             "Page.kt",

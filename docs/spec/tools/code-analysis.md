@@ -512,8 +512,9 @@ search_def(symbol, path="", language="", cursor="", limit=50)
 definition names using exact and case-folded bare-name comparison.
 Both shallow tools enumerate each declared name, including JS, TS and TSX
 variable patterns and named generators, Go var and const lists and type
-aliases, Kotlin properties (including constructor properties and destructuring)
-and C and C++ declarator lists and structured bindings. A binding pattern
+aliases, Kotlin properties (including constructor properties and destructuring),
+C and C++ declarator lists and C++ structured bindings (including references
+and range-based loops). A binding pattern
 contributes the local names, excluding property keys and initializer expressions.
 Each name counts separately toward the symbol limit.
 

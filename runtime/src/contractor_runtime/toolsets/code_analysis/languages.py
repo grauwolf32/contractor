@@ -215,6 +215,7 @@ NODE_SPECS = MappingProxyType(
             NodeSpec("enum_specifier", "name"),
             NodeSpec("template_declaration", ""),
             NodeSpec("namespace_definition", "name"),
+            NodeSpec("structured_binding_declarator", ""),
             NodeSpec("type_definition", "declarator"),
             NodeSpec("alias_declaration", "name"),
         ),
@@ -400,12 +401,13 @@ def _definitions(
         "type_alias",
         "type_spec",
     }:
-        for binding in node.children_by_field_name("name"):
-            if binding.type not in {"identifier", "type_identifier"}:
-                continue
-            name = source[binding.start_byte : binding.end_byte].decode()
-            if name and name != "_":
-                yield name, binding
+        # The Go grammar also gives some commas the repeated name field.
+        bindings = node.children_by_field_name("name")
+        for binding in bindings:
+            if binding.type in {"identifier", "type_identifier"}:
+                name = source[binding.start_byte : binding.end_byte].decode()
+                if name and name != "_":
+                    yield name, binding if len(bindings) > 1 else node
         return
     if language is Language.KOTLIN and node.type in {"property_declaration", "class_parameter"}:
         for binding in _kotlin_properties(node):
@@ -413,15 +415,16 @@ def _definitions(
             if name and name != "_":
                 yield name, binding
         return
+    if node.type == "structured_binding_declarator":
+        # Match the binding itself, including references and range-based loops.
+        for binding in node.named_children:
+            if binding.type == "identifier":
+                yield source[binding.start_byte : binding.end_byte].decode(), binding
+        return
     if language in {Language.C, Language.CPP} and node.type in {"declaration", "type_definition"}:
         declarators = node.children_by_field_name("declarator")
         for declarator in declarators:
-            inner = declarator.child_by_field_name("declarator") or declarator
-            if inner.type == "structured_binding_declarator":
-                for binding in inner.named_children:
-                    if binding.type == "identifier":
-                        yield source[binding.start_byte : binding.end_byte].decode(), binding
-            elif name := c_declarator_name(declarator, source):
+            if name := c_declarator_name(declarator, source):
                 yield name, declarator if len(declarators) > 1 else node
         return
     if name := extract_node_name(node, source, spec.name_field):

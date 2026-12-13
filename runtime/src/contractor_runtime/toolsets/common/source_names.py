@@ -169,7 +169,7 @@ def c_declarator_name(node: Node, source: bytes) -> str | None:
                 None,
             )
         current = inner
-    if current is None:
+    if current is None or current.type == "structured_binding_declarator":
         return None
     if current.type == "qualified_identifier":
         return _cpp_qualified_name(current, source)
