@@ -936,6 +936,11 @@ estimated charges, shows pricing coverage and suppresses monetary changes for a 
 with incomplete pricing in either period. Selecting a day, state, coverage,
 source or group opens matching Runs without changing the overview. The same
 filtered page and return link accompany a Run opened from Spend.
+Model rows show known input, output and provider total tokens even without
+a price. Expanded Runs show the same counters for the selected model when
+drilling into one, otherwise for the Run. Label partial and missing usage
+independently of price coverage, preserving known zero. Other models
+collects overflow. Unattributed means no reliable model match.
 
 Performance at `/runs?view=performance` uses the Spend time windows and scopes.
 It shows mean elapsed time split at first start, P90, daily bars, timing

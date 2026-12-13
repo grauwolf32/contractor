@@ -269,7 +269,7 @@ func receiptTime(at time.Time) time.Time {
 
 func reportCostContribution(id string, receivedAt time.Time, report reporting.ExecutionReport) reporting.CostContribution {
 	calls := report.Metrics.LogicalModelCalls()
-	return reporting.CostContribution{ReportID: id, ReceivedAt: receivedAt, Complete: report.Complete, ModelCalls: calls, Cost: report.Metrics.LLMCost}
+	return reporting.CostContribution{ReportID: id, ReceivedAt: receivedAt, Complete: report.Complete, ModelCalls: calls, Cost: report.Metrics.LLMCost, Usage: report.Metrics.TokenContribution()}
 }
 
 func (r *Repository) RebuildStageMetrics(

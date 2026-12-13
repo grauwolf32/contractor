@@ -11376,6 +11376,26 @@
         }
       }
     },
+    "RunSpendUsage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coverage"],
+      "properties": {
+        "coverage": {
+          "type": "string",
+          "enum": ["complete", "partial", "unavailable"]
+        },
+        "inputTokens": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CostCounter"
+        },
+        "outputTokens": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CostCounter"
+        },
+        "totalTokens": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/CostCounter"
+        }
+      }
+    },
     "RunSpendRow": {
       "type": "object",
       "additionalProperties": false,
@@ -11391,6 +11411,9 @@
         },
         "run": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendDetail"
+        },
+        "usage": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunSpendUsage"
         }
       }
     },

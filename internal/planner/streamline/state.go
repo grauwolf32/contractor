@@ -3,6 +3,7 @@ package streamline
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"sync"
 	"time"
 
@@ -31,6 +32,7 @@ type executionState struct {
 
 	modelCalls   int64
 	modelPhases  reporting.WorkerModelPhases
+	phaseModels  map[string]string
 	activeUsage  *reporting.WorkerModelUsage
 	inputTokens  int64
 	outputTokens int64
@@ -57,7 +59,7 @@ func newExecutionState(limits Limits) *executionState {
 	return &executionState{limits: limits, toolMetrics: map[string]toolCounters{}}
 }
 
-func (s *executionState) beforeModel(phase string) *planner.Error {
+func (s *executionState) beforeModel(phase, model string) *planner.Error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.failure != nil {
@@ -80,6 +82,16 @@ func (s *executionState) beforeModel(phase string) *planner.Error {
 	s.activeUsage = &s.modelPhases.Main
 	if phase == "compaction" {
 		s.activeUsage = &s.modelPhases.Compaction
+	}
+	// Never attribute an entire phase to its last call if a future route
+	// changes models within a Planner execution.
+	if s.phaseModels == nil {
+		s.phaseModels = make(map[string]string)
+	}
+	if reporting.ValidModelName(model) && (s.activeUsage.ModelCalls == 0 || s.phaseModels[phase] == model) {
+		s.phaseModels[phase] = model
+	} else {
+		delete(s.phaseModels, phase)
 	}
 	s.activeUsage.ModelCalls++
 	s.activeUsage.TokenUsageUnavailable++
@@ -307,11 +319,16 @@ func (s *executionState) report(
 		cost = &value
 	}
 	phases := s.modelPhases
+	var selected map[string]string
+	if len(s.phaseModels) > 0 {
+		selected = maps.Clone(s.phaseModels)
+	}
 	report := reporting.ExecutionReport{
 		ReportID: reportID, Complete: true,
 		Metrics: reporting.ExecutionMetrics{
 			LLMCost:     cost,
 			ModelPhases: &phases,
+			PhaseModels: selected,
 			DurationMS:  &durationMS, ModelCalls: &modelCalls,
 			InputTokens: &inputTokens, OutputTokens: &outputTokens,
 			TotalTokens: &totalTokens, Tools: tools,

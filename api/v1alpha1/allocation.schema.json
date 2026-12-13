@@ -185,6 +185,13 @@
             "$ref": "#/$defs/toolMetrics"
           }
         },
+        "phaseModels": {
+          "description": "Selected model for each observed phase. Report validators enforce nonzero phase calls and the 256 UTF-8 byte name bound.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"enum": ["main", "compaction", "finalization", "summarization"]},
+          "additionalProperties": {"type": "string", "minLength": 1, "maxLength": 256}
+        },
         "modelPhases": {
           "$ref": "worker-compaction.schema.json#/$defs/WorkerModelPhases"
         }

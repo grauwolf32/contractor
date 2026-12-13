@@ -16,13 +16,13 @@ func TestPlannerMixedUsageRetainsKnownSubtotalAndPendingPhase(t *testing.T) {
 		for _, outcome := range []string{"pending", "provider-failure", "known-rejected", "known-budget"} {
 			t.Run(phase+"/"+outcome, func(t *testing.T) {
 				state := newExecutionState(Limits{MaxModelCalls: 10, MaxTokens: 1000})
-				if err := state.beforeModel("main"); err != nil {
+				if err := state.beforeModel("main", "primary"); err != nil {
 					t.Fatal(err)
 				}
 				if _, err := state.afterModel(&modelUsage{PromptTokenCount: 8, CandidatesTokenCount: 5, TotalTokenCount: 15}, nil, nil); err != nil {
 					t.Fatal(err)
 				}
-				if err := state.beforeModel(phase); err != nil {
+				if err := state.beforeModel(phase, map[string]string{"main": "primary", "compaction": "small"}[phase]); err != nil {
 					t.Fatal(err)
 				}
 				switch outcome {
@@ -37,6 +37,9 @@ func TestPlannerMixedUsageRetainsKnownSubtotalAndPendingPhase(t *testing.T) {
 					}
 				}
 				report := state.report("usage-coverage", time.Second, nil)
+				if report.Metrics.PhaseModels["main"] != "primary" || (phase == "compaction" && report.Metrics.PhaseModels[phase] != "small") {
+					t.Fatalf("selected models missing: %+v", report.Metrics.PhaseModels)
+				}
 				want, missing := int64(15), uint64(1)
 				if outcome == "known-rejected" || outcome == "known-budget" {
 					want, missing = 19, 0
@@ -77,14 +80,14 @@ func TestSharedPlannerUsage(t *testing.T) {
 func TestPlannerTotalBudgetUsesProviderTotal(t *testing.T) {
 	for _, total := range []int32{9999, 10000, 10001} {
 		s := newExecutionState(Limits{MaxModelCalls: 3, MaxTokens: 10000})
-		if err := s.beforeModel("main"); err != nil {
+		if err := s.beforeModel("main", "primary"); err != nil {
 			t.Fatal(err)
 		}
 		_, err := s.afterModel(&modelUsage{PromptTokenCount: 9000, CandidatesTokenCount: 64, TotalTokenCount: total}, nil, nil)
 		if (err != nil) != (total > 10000) {
 			t.Fatalf("total=%d after model: %v", total, err)
 		}
-		if got := s.beforeModel("main"); (got != nil) != (total >= 10000) {
+		if got := s.beforeModel("main", "primary"); (got != nil) != (total >= 10000) {
 			t.Fatalf("total=%d before model: %v", total, got)
 		}
 		m := s.report("total", time.Second, nil).Metrics

@@ -21,7 +21,7 @@ func validSpendFacet(facet, value string) bool {
 		return contracts.ValidName(value)
 	case "model":
 		m, ok := strings.CutPrefix(value, "model:")
-		return value == "other" || ok && len(m) > 0 && utf8.RuneCountInString(m) <= 256 && utf8.ValidString(m) && strings.TrimSpace(m) == m && strings.IndexFunc(m, unicode.IsControl) < 0
+		return value == "other" || value == "unattributed" || ok && len(m) > 0 && utf8.RuneCountInString(m) <= 256 && utf8.ValidString(m) && strings.TrimSpace(m) == m && strings.IndexFunc(m, unicode.IsControl) < 0
 	case "day":
 		_, err := time.Parse(time.DateOnly, value)
 		return err == nil

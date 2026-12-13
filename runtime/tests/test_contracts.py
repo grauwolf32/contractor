@@ -226,6 +226,19 @@ def test_shared_execution_metric_integer_bounds() -> None:
         assert (schema.is_valid(report), accepted) == (case["valid"], case["valid"]), case["name"]
 
 
+def test_shared_model_token_usage() -> None:
+    from contractor_runtime.contracts import ExecutionMetrics
+
+    fixture = json.loads((FIXTURES.parent / "llm-model-usage.json").read_text())
+    for case in fixture["cases"]:
+        metrics = {**fixture["metrics"], "phaseModels": case["models"]}
+        if case["valid"]:
+            assert ExecutionMetrics.model_validate(metrics).phase_models == case["models"]
+        else:
+            with pytest.raises(ValidationError):
+                ExecutionMetrics.model_validate(metrics)
+
+
 def test_shared_llm_cost_cases() -> None:
     from contractor_runtime.llm.cost import normalize_usd, response_cost
 

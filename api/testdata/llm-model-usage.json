@@ -1,0 +1,102 @@
+{
+  "metrics": {
+    "tools": {},
+    "modelCalls": 2,
+    "inputTokens": 1000,
+    "outputTokens": 120,
+    "totalTokens": 1120,
+    "modelPhases": {
+      "main": {
+        "modelCalls": 1,
+        "inputTokens": 900,
+        "outputTokens": 100,
+        "totalTokens": 1000,
+        "tokenUsageUnavailable": 0
+      },
+      "compaction": {
+        "modelCalls": 1,
+        "inputTokens": 100,
+        "outputTokens": 20,
+        "totalTokens": 120,
+        "tokenUsageUnavailable": 0
+      },
+      "finalization": {
+        "modelCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "tokenUsageUnavailable": 0
+      },
+      "summarization": {
+        "modelCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0,
+        "tokenUsageUnavailable": 0
+      }
+    },
+    "llmCost": {
+      "currency": "USD",
+      "calls": 2,
+      "groups": [
+        {
+          "model": "A",
+          "phase": "main",
+          "source": "provider",
+          "calls": 1,
+          "amount": "0.2"
+        }
+      ]
+    }
+  },
+  "cases": [
+    {
+      "models": {
+        "main": "A",
+        "compaction": "B"
+      },
+      "valid": true
+    },
+    {
+      "models": {
+        "main": "A",
+        "compaction": "A"
+      },
+      "valid": true
+    },
+    {
+      "models": {
+        "main": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+      },
+      "valid": true
+    },
+    {
+      "models": {
+        "main": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "valid": false
+    },
+    {
+      "models": {
+        "main": "bad\nname"
+      },
+      "valid": false
+    },
+    {
+      "models": {
+        "unused": "C"
+      },
+      "valid": false
+    },
+    {
+      "models": {
+        "summarization": "X"
+      },
+      "valid": false
+    },
+    {
+      "models": {},
+      "valid": false
+    }
+  ]
+}

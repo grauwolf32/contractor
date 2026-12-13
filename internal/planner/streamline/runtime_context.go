@@ -61,11 +61,12 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 		if args.Retained+c.retainedLocked()+2*args.Input > maxCompactionPeakBytes {
 			return nil, nil, compactionLimit("peak")
 		}
-		if failure := h.state.beforeModel("compaction"); failure != nil {
+		selected := policy.InferencePolicy().Model
+		if failure := h.state.beforeModel("compaction", selected); failure != nil {
 			return nil, nil, failure
 		}
 		h.operation = operationState{phase: compactorInFlight}
-		return map[string]any{"captureContent": h.startModel("model.compact", policy.InferencePolicy().Model)}, nil, nil
+		return map[string]any{"captureContent": h.startModel("model.compact", selected)}, nil, nil
 	case "after_compactor":
 		var args struct {
 			Usage   modelUsage         `json:"usage" strictjson:"required"`
