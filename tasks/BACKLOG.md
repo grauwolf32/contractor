@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-81 open tasks: 16 in progress, 46 pending, 1 partial, 18 deferred. 2074 finished: 2052 completed, 22 archived.
+80 open tasks: 15 in progress, 46 pending, 1 partial, 18 deferred. 2075 finished: 2053 completed, 22 archived.
 
 ## In progress
 
@@ -26,7 +26,6 @@ the epics are in [epics.yml](epics.yml).
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
-| [V566-003](v566-003-macos-child-reaping.yml) | execution-core | defect | P2 | Preserve bounded command outcomes when macOS reports a zombie-only group |
 
 ## Pending
 
@@ -179,7 +178,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 4 | 55 | 93 | 58 | 131 |
+| Run execution core (`execution-core`) | 3 | 55 | 93 | 58 | 131 |
 | Planners and the Worker model boundary (`planner-worker`) | 9 | 58 | 81 | 59 | 126 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |

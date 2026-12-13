@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V60-013
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: Preserve a short Python validator's output-limit outcome when its process exits during cleanup.
@@ -51,3 +51,21 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 4b8d240954978985809d0a9ec2e1ac8f14123b51
+verification:
+  date: '2026-12-13'
+  macos: >-
+    The process module passed 17 cases. All 70 repeats of the unchanged
+    output-limit regression passed, including child and temporary root cleanup.
+    A denied signal with a live leader expires on the controlled test clock,
+    and successful or denied group lookup after leader exit still fails cleanup.
+  gates: >-
+    make lint passed after regenerating the workflow graph. At ff1471635,
+    make test-runtime with the isolated toolchain passed 7404 tests with
+    194 skips and both report verifiers. A transient failure in the HTTP
+    shared-session retry check during a preceding run did not repeat in the
+    focused 21-case run or the complete integrated Runtime gate.
+  limits: >-
+    The first host run also encountered 17 optional external engine failures.
+    The isolated toolchain does not demonstrate that coverage. No external
+    programs, external checks or release verification selections were changed.
