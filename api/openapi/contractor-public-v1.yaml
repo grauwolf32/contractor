@@ -2783,6 +2783,168 @@ paths:
       }
     }
   }
+  /v1/eval-experiments/{id}/efficiency: {
+    "get": {
+      "operationId": "listEvalEfficiency",
+      "tags": [
+        "Evals"
+      ],
+      "summary": "listEvalEfficiency",
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "$ref": "#/components/schemas/EvalOpaque"
+          }
+        },
+        {
+          "name": "limit",
+          "in": "query",
+          "schema": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25
+          }
+        },
+        {
+          "name": "cursor",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8192,
+            "pattern": "^[A-Za-z0-9_-]+$"
+          }
+        },
+        {
+          "name": "viewSnapshot",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        {
+          "name": "suiteId",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        {
+          "name": "filter",
+          "in": "query",
+          "schema": {
+            "type": "string",
+            "enum": [
+              "all",
+              "both",
+              "lost",
+              "gain",
+              "miss",
+              "unresolved",
+              "gaps"
+            ],
+            "x-enum-varnames": [
+              "EvalListevalefficiencyFilterAll",
+              "EvalListevalefficiencyFilterBoth",
+              "EvalListevalefficiencyFilterLost",
+              "EvalListevalefficiencyFilterGain",
+              "EvalListevalefficiencyFilterMiss",
+              "EvalListevalefficiencyFilterUnresolved",
+              "EvalListevalefficiencyFilterGaps"
+            ]
+          }
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "Owner-scoped evaluation response",
+          "headers": {
+            "X-Contractor-API-Version": {
+              "$ref": "#/components/headers/ContractorAPIVersion"
+            },
+            "X-Request-ID": {
+              "$ref": "#/components/headers/RequestId"
+            },
+            "Cache-Control": {
+              "$ref": "#/components/headers/NoStore"
+            },
+            "Idempotency-Replayed": {
+              "$ref": "#/components/headers/IdempotencyReplayed"
+            }
+          },
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EvalEfficiency"
+              }
+            }
+          }
+        },
+        "400": {
+          "$ref": "#/components/responses/Error400"
+        },
+        "401": {
+          "$ref": "#/components/responses/Error401"
+        },
+        "403": {
+          "$ref": "#/components/responses/Error403"
+        },
+        "404": {
+          "$ref": "#/components/responses/Error404"
+        },
+        "409": {
+          "$ref": "#/components/responses/Error409"
+        },
+        "412": {
+          "$ref": "#/components/responses/Error412"
+        },
+        "422": {
+          "$ref": "#/components/responses/Error422"
+        },
+        "500": {
+          "$ref": "#/components/responses/Error500"
+        },
+        "405": {
+          "description": "Method is not allowed",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "428": {
+          "description": "Evaluation revision precondition is required",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        },
+        "503": {
+          "description": "Evaluation service is unavailable or a database transaction conflict requires retry",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Error"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
   /v1/eval-experiments/{id}/llm-cost: {
     "get": {
       "operationId": "getEvalCost",
@@ -5232,6 +5394,52 @@ paths:
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/StorageTransactionConflict'}
 
+  /v1/run-performance:
+    get:
+      operationId: getRunPerformance
+      summary: Compare Run timings over equal full UTC windows by finish time
+      description: >
+        Owner and scope apply to both periods. Missing or inconsistent starts are
+        excluded from averages and nearest-rank P90. Timing filters are missing
+        and p90 (current P90 and above). Cursors bind filters, owner and window.
+      parameters:
+        - $ref: '#/components/parameters/DiscoveryScope'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - name: days
+          in: query
+          schema: {type: integer, enum: [7, 30], default: 7}
+        - name: projectId
+          in: query
+          schema: {$ref: '#/components/schemas/ResourceId'}
+        - name: group
+          in: query
+          schema: {type: string, enum: [project, workflow, run], default: workflow}
+        - name: order
+          in: query
+          description: Groups accept elapsed, count, p90 and change. Runs accept elapsed, before and after.
+          schema: {type: string, enum: [elapsed, before, after, count, p90, change], default: elapsed}
+        - name: facet
+          in: query
+          description: Only for group run. Supply a matching value.
+          schema: {type: string, enum: [project, workflow, timing, day]}
+        - name: value
+          in: query
+          description: Group key, UTC date, missing or p90.
+          schema: {type: string, minLength: 1, maxLength: 262}
+      responses:
+        '200':
+          description: Performance overview and selected breakdown page
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RunPerformance'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/StorageTransactionConflict'}
   /v1/run-spend:
     get:
       operationId: getRunSpend
@@ -13422,6 +13630,294 @@ components:
         }
       ]
     }
+    EvalEfficiencyArm: {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variantId",
+        "passed",
+        "amount",
+        "medianMs"
+      ],
+      "properties": {
+        "variantId": {
+          "$ref": "#/components/schemas/EvalId"
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "amount": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,42})(\\.[0-9]{0,17}[1-9])?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "medianMs": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+    EvalEfficiencyTotals: {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suiteId",
+        "count",
+        "priced",
+        "timed",
+        "reported",
+        "estimated",
+        "both",
+        "lost",
+        "gain",
+        "miss",
+        "unresolved",
+        "gaps",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "suiteId": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "priced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "timed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "reported": {
+          "type": "boolean"
+        },
+        "estimated": {
+          "type": "boolean"
+        },
+        "both": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "lost": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "gain": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "miss": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "gaps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "a": {
+          "$ref": "#/components/schemas/EvalEfficiencyArm"
+        },
+        "b": {
+          "$ref": "#/components/schemas/EvalEfficiencyArm"
+        }
+      }
+    }
+    EvalEfficiencySide: {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pass",
+        "amount",
+        "priced",
+        "durationMs"
+      ],
+      "properties": {
+        "pass": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "amount": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,42})(\\.[0-9]{0,17}[1-9])?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "priced": {
+          "type": "boolean"
+        },
+        "durationMs": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+    EvalEfficiencyItem: {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ordinal",
+        "pairId",
+        "caseId",
+        "sample",
+        "suiteId",
+        "outcome",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "pairId": {
+          "$ref": "#/components/schemas/EvalMemberID"
+        },
+        "caseId": {
+          "$ref": "#/components/schemas/EvalId"
+        },
+        "sample": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "suiteId": {
+          "$ref": "#/components/schemas/EvalId"
+        },
+        "outcome": {
+          "enum": [
+            "lost",
+            "gain",
+            "miss",
+            "both",
+            "unresolved"
+          ],
+          "type": "string",
+          "x-enum-varnames": [
+            "EvalEfficiencyItemPropertiesOutcomeLost",
+            "EvalEfficiencyItemPropertiesOutcomeGain",
+            "EvalEfficiencyItemPropertiesOutcomeMiss",
+            "EvalEfficiencyItemPropertiesOutcomeBoth",
+            "EvalEfficiencyItemPropertiesOutcomeUnresolved"
+          ]
+        },
+        "a": {
+          "$ref": "#/components/schemas/EvalEfficiencySide"
+        },
+        "b": {
+          "$ref": "#/components/schemas/EvalEfficiencySide"
+        }
+      }
+    }
+    EvalEfficiency: {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "viewSnapshot",
+        "freshness",
+        "total",
+        "suites",
+        "moreSuites",
+        "filteredCount",
+        "items",
+        "page"
+      ],
+      "properties": {
+        "viewSnapshot": {
+          "$ref": "#/components/schemas/EvalOpaque"
+        },
+        "freshness": {
+          "enum": [
+            "current",
+            "stale"
+          ],
+          "type": "string",
+          "x-enum-varnames": [
+            "EvalEfficiencyPropertiesFreshnessCurrent",
+            "EvalEfficiencyPropertiesFreshnessStale"
+          ]
+        },
+        "total": {
+          "$ref": "#/components/schemas/EvalEfficiencyTotals"
+        },
+        "suites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EvalEfficiencyTotals"
+          },
+          "maxItems": 100
+        },
+        "moreSuites": {
+          "type": "boolean"
+        },
+        "filteredCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/EvalEfficiencyItem"
+          },
+          "maxItems": 100
+        },
+        "page": {
+          "$ref": "#/components/schemas/EvalPage"
+        }
+      }
+    }
     EvalErrorDetails: {
       "type": "object",
       "additionalProperties": false,
@@ -17636,6 +18132,66 @@ components:
           type: array
           maxItems: 256
           items: {$ref: '#/components/schemas/RunRepeatDraftNotice'}
+    RunTimingTotals:
+      type: object
+      additionalProperties: false
+      required: [count, timed, beforeMs, afterMs, elapsedMs, p90Ms]
+      properties:
+        count: {type: integer, minimum: 0, format: int64}
+        timed: {type: integer, minimum: 0, format: int64}
+        beforeMs: {oneOf: [{type: number, minimum: 0}, {type: 'null'}]}
+        afterMs: {oneOf: [{type: number, minimum: 0}, {type: 'null'}]}
+        elapsedMs: {oneOf: [{type: number, minimum: 0}, {type: 'null'}]}
+        p90Ms: {oneOf: [{type: number, minimum: 0}, {type: 'null'}]}
+    RunTimingDays:
+      type: array
+      minItems: 7
+      maxItems: 30
+      items: {$ref: '#/components/schemas/RunTimingDay'}
+    RunTimingDay:
+      type: object
+      additionalProperties: false
+      required: [day, stats]
+      properties:
+        day: {type: string, format: date}
+        stats: {$ref: '#/components/schemas/RunTimingTotals'}
+    RunTimingDetail:
+      type: object
+      additionalProperties: false
+      required: [createdAt, finishedAt, state, projectName]
+      properties:
+        createdAt: {type: string, format: date-time}
+        startedAt: {type: string, format: date-time}
+        finishedAt: {type: string, format: date-time}
+        state: {type: string, enum: [succeeded, failed, cancelled]}
+        projectName: {type: string, maxLength: 160}
+    RunTimingRow:
+      type: object
+      additionalProperties: false
+      required: [key, name]
+      properties:
+        key: {type: string, minLength: 1, maxLength: 262}
+        name: {type: string, maxLength: 262}
+        current: {$ref: '#/components/schemas/RunTimingTotals'}
+        previous: {$ref: '#/components/schemas/RunTimingTotals'}
+        run: {$ref: '#/components/schemas/RunTimingDetail'}
+    RunPerformance:
+      type: object
+      additionalProperties: false
+      required: [current, previous, selected, daily, projects, moreProjects, items, page]
+      properties:
+        current: {$ref: '#/components/schemas/RunTimingTotals'}
+        previous: {$ref: '#/components/schemas/RunTimingTotals'}
+        selected: {type: integer, minimum: 0, format: int64}
+        daily: {$ref: '#/components/schemas/RunTimingDays'}
+        driver: {$ref: '#/components/schemas/RunTimingRow'}
+        projects: {$ref: '#/components/schemas/RunFailureProjects'}
+        moreProjects: {type: boolean}
+        items:
+          type: array
+          maxItems: 200
+          items: {$ref: '#/components/schemas/RunTimingRow'}
+        page: {$ref: '#/components/schemas/PageInfo'}
     RunSpendTotals:
       type: object
       additionalProperties: false

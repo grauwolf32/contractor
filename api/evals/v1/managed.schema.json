@@ -475,8 +475,20 @@
       ],
       "allOf": [
         {
-          "if": {"properties": {"evaluator": {"const": "human-review@1"}}},
-          "then": {"properties": {"parameters": {"maxProperties": 0}}}
+          "if": {
+            "properties": {
+              "evaluator": {
+                "const": "human-review@1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "parameters": {
+                "maxProperties": 0
+              }
+            }
+          }
         }
       ],
       "additionalProperties": false
@@ -3823,6 +3835,281 @@
           "$ref": "#/$defs/Media"
         }
       ]
+    },
+    "EfficiencyArm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "variantId",
+        "passed",
+        "amount",
+        "medianMs"
+      ],
+      "properties": {
+        "variantId": {
+          "$ref": "#/$defs/Id"
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "amount": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,42})(\\.[0-9]{0,17}[1-9])?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "medianMs": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "EfficiencyTotals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suiteId",
+        "count",
+        "priced",
+        "timed",
+        "reported",
+        "estimated",
+        "both",
+        "lost",
+        "gain",
+        "miss",
+        "unresolved",
+        "gaps",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "suiteId": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "priced": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "timed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "reported": {
+          "type": "boolean"
+        },
+        "estimated": {
+          "type": "boolean"
+        },
+        "both": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "lost": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "gain": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "miss": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "unresolved": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "gaps": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "a": {
+          "$ref": "#/$defs/EfficiencyArm"
+        },
+        "b": {
+          "$ref": "#/$defs/EfficiencyArm"
+        }
+      }
+    },
+    "EfficiencySide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pass",
+        "amount",
+        "priced",
+        "durationMs"
+      ],
+      "properties": {
+        "pass": {
+          "oneOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "amount": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,42})(\\.[0-9]{0,17}[1-9])?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "priced": {
+          "type": "boolean"
+        },
+        "durationMs": {
+          "oneOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "EfficiencyItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ordinal",
+        "pairId",
+        "caseId",
+        "sample",
+        "suiteId",
+        "outcome",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "ordinal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "pairId": {
+          "$ref": "#/$defs/MemberID"
+        },
+        "caseId": {
+          "$ref": "#/$defs/Id"
+        },
+        "sample": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "suiteId": {
+          "$ref": "#/$defs/Id"
+        },
+        "outcome": {
+          "enum": [
+            "lost",
+            "gain",
+            "miss",
+            "both",
+            "unresolved"
+          ]
+        },
+        "a": {
+          "$ref": "#/$defs/EfficiencySide"
+        },
+        "b": {
+          "$ref": "#/$defs/EfficiencySide"
+        }
+      }
+    },
+    "Efficiency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "viewSnapshot",
+        "freshness",
+        "total",
+        "suites",
+        "moreSuites",
+        "filteredCount",
+        "items",
+        "page"
+      ],
+      "properties": {
+        "viewSnapshot": {
+          "$ref": "#/$defs/Opaque"
+        },
+        "freshness": {
+          "enum": [
+            "current",
+            "stale"
+          ]
+        },
+        "total": {
+          "$ref": "#/$defs/EfficiencyTotals"
+        },
+        "suites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EfficiencyTotals"
+          },
+          "maxItems": 100
+        },
+        "moreSuites": {
+          "type": "boolean"
+        },
+        "filteredCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EfficiencyItem"
+          },
+          "maxItems": 100
+        },
+        "page": {
+          "$ref": "#/$defs/Page"
+        }
+      }
     }
   }
 }

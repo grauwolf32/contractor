@@ -6,6 +6,7 @@ import { TERMINAL_RUN_STATES } from "../../api/runs";
 import { useDocumentTitle } from "../../app/document-title";
 import { QueuePanel } from "../queue";
 import { useQueueAdmission } from "./admission";
+import { RunPerformancePanel } from "./performance";
 import { RunSpendPanel } from "./spend";
 import { RunFailuresPanel } from "./failures";
 import { CompletedRunsPanel } from "./list";
@@ -22,19 +23,22 @@ export function RunsRoute() {
   const terminalStateDeepLink = TERMINAL_RUN_STATES.some(
     (state) => state === requestedState,
   );
+  const performance = requestedView === "performance";
   const spend = requestedView === "spend";
   const failures = requestedView === "failures";
   const completed =
     requestedView === "completed" ||
     (requestedView === null && terminalStateDeepLink);
   useDocumentTitle(
-    spend
-      ? "Spend · Runs"
-      : failures
-        ? "Failures · Runs"
-        : completed
-          ? "Completed · Runs"
-          : "Queue · Runs",
+    performance
+      ? "Performance · Runs"
+      : spend
+        ? "Spend · Runs"
+        : failures
+          ? "Failures · Runs"
+          : completed
+            ? "Completed · Runs"
+            : "Queue · Runs",
   );
   const admission = useQueueAdmission();
 
@@ -59,7 +63,9 @@ export function RunsRoute() {
           <Link
             to="/runs"
             className="runs-view-link"
-            aria-current={completed || failures || spend ? undefined : "page"}
+            aria-current={
+              completed || failures || spend || performance ? undefined : "page"
+            }
           >
             Queue
           </Link>
@@ -84,8 +90,17 @@ export function RunsRoute() {
           >
             Spend
           </Link>
+          <Link
+            to="/runs?view=performance"
+            className="runs-view-link"
+            aria-current={performance ? "page" : undefined}
+          >
+            Performance
+          </Link>
         </nav>
-        {spend ? (
+        {performance ? (
+          <RunPerformancePanel />
+        ) : spend ? (
           <RunSpendPanel />
         ) : failures ? (
           <RunFailuresPanel />

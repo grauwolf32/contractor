@@ -2197,6 +2197,51 @@ func (e EvalDiagnosticRecovery) Valid() bool {
 	}
 }
 
+// Defines values for EvalEfficiencyFreshness.
+const (
+	EvalEfficiencyPropertiesFreshnessCurrent EvalEfficiencyFreshness = "current"
+	EvalEfficiencyPropertiesFreshnessStale   EvalEfficiencyFreshness = "stale"
+)
+
+// Valid indicates whether the value is a known member of the EvalEfficiencyFreshness enum.
+func (e EvalEfficiencyFreshness) Valid() bool {
+	switch e {
+	case EvalEfficiencyPropertiesFreshnessCurrent:
+		return true
+	case EvalEfficiencyPropertiesFreshnessStale:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for EvalEfficiencyItemOutcome.
+const (
+	EvalEfficiencyItemPropertiesOutcomeBoth       EvalEfficiencyItemOutcome = "both"
+	EvalEfficiencyItemPropertiesOutcomeGain       EvalEfficiencyItemOutcome = "gain"
+	EvalEfficiencyItemPropertiesOutcomeLost       EvalEfficiencyItemOutcome = "lost"
+	EvalEfficiencyItemPropertiesOutcomeMiss       EvalEfficiencyItemOutcome = "miss"
+	EvalEfficiencyItemPropertiesOutcomeUnresolved EvalEfficiencyItemOutcome = "unresolved"
+)
+
+// Valid indicates whether the value is a known member of the EvalEfficiencyItemOutcome enum.
+func (e EvalEfficiencyItemOutcome) Valid() bool {
+	switch e {
+	case EvalEfficiencyItemPropertiesOutcomeBoth:
+		return true
+	case EvalEfficiencyItemPropertiesOutcomeGain:
+		return true
+	case EvalEfficiencyItemPropertiesOutcomeLost:
+		return true
+	case EvalEfficiencyItemPropertiesOutcomeMiss:
+		return true
+	case EvalEfficiencyItemPropertiesOutcomeUnresolved:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for EvalErrorDetailsKind.
 const (
 	EvalErrorDetailsKindEval EvalErrorDetailsKind = "eval"
@@ -4738,6 +4783,27 @@ func (e RunSpendDetailState) Valid() bool {
 	}
 }
 
+// Defines values for RunTimingDetailState.
+const (
+	RunTimingDetailStateCancelled RunTimingDetailState = "cancelled"
+	RunTimingDetailStateFailed    RunTimingDetailState = "failed"
+	RunTimingDetailStateSucceeded RunTimingDetailState = "succeeded"
+)
+
+// Valid indicates whether the value is a known member of the RunTimingDetailState enum.
+func (e RunTimingDetailState) Valid() bool {
+	switch e {
+	case RunTimingDetailStateCancelled:
+		return true
+	case RunTimingDetailStateFailed:
+		return true
+	case RunTimingDetailStateSucceeded:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RuntimeAdapterDiagnosticLastErrorCode.
 const (
 	CloseFailed    RuntimeAdapterDiagnosticLastErrorCode = "close_failed"
@@ -6514,6 +6580,39 @@ func (e GetEvalChartParamsSort) Valid() bool {
 	}
 }
 
+// Defines values for ListEvalEfficiencyParamsFilter.
+const (
+	EvalListevalefficiencyFilterAll        ListEvalEfficiencyParamsFilter = "all"
+	EvalListevalefficiencyFilterBoth       ListEvalEfficiencyParamsFilter = "both"
+	EvalListevalefficiencyFilterGain       ListEvalEfficiencyParamsFilter = "gain"
+	EvalListevalefficiencyFilterGaps       ListEvalEfficiencyParamsFilter = "gaps"
+	EvalListevalefficiencyFilterLost       ListEvalEfficiencyParamsFilter = "lost"
+	EvalListevalefficiencyFilterMiss       ListEvalEfficiencyParamsFilter = "miss"
+	EvalListevalefficiencyFilterUnresolved ListEvalEfficiencyParamsFilter = "unresolved"
+)
+
+// Valid indicates whether the value is a known member of the ListEvalEfficiencyParamsFilter enum.
+func (e ListEvalEfficiencyParamsFilter) Valid() bool {
+	switch e {
+	case EvalListevalefficiencyFilterAll:
+		return true
+	case EvalListevalefficiencyFilterBoth:
+		return true
+	case EvalListevalefficiencyFilterGain:
+		return true
+	case EvalListevalefficiencyFilterGaps:
+		return true
+	case EvalListevalefficiencyFilterLost:
+		return true
+	case EvalListevalefficiencyFilterMiss:
+		return true
+	case EvalListevalefficiencyFilterUnresolved:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListEvalMembersParamsMeasurementScope.
 const (
 	EvalListevalmembersMeasurementscopeAudit    ListEvalMembersParamsMeasurementScope = "audit"
@@ -6829,6 +6928,117 @@ func (e GetRunFailuresParamsDays) Valid() bool {
 	}
 }
 
+// Defines values for GetRunPerformanceParamsScope.
+const (
+	GetRunPerformanceParamsScopeEval    GetRunPerformanceParamsScope = "eval"
+	GetRunPerformanceParamsScopeProject GetRunPerformanceParamsScope = "project"
+)
+
+// Valid indicates whether the value is a known member of the GetRunPerformanceParamsScope enum.
+func (e GetRunPerformanceParamsScope) Valid() bool {
+	switch e {
+	case GetRunPerformanceParamsScopeEval:
+		return true
+	case GetRunPerformanceParamsScopeProject:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetRunPerformanceParamsDays.
+const (
+	GetRunPerformanceParamsDaysN30 GetRunPerformanceParamsDays = 30
+	GetRunPerformanceParamsDaysN7  GetRunPerformanceParamsDays = 7
+)
+
+// Valid indicates whether the value is a known member of the GetRunPerformanceParamsDays enum.
+func (e GetRunPerformanceParamsDays) Valid() bool {
+	switch e {
+	case GetRunPerformanceParamsDaysN30:
+		return true
+	case GetRunPerformanceParamsDaysN7:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetRunPerformanceParamsGroup.
+const (
+	GetRunPerformanceParamsGroupProject  GetRunPerformanceParamsGroup = "project"
+	GetRunPerformanceParamsGroupRun      GetRunPerformanceParamsGroup = "run"
+	GetRunPerformanceParamsGroupWorkflow GetRunPerformanceParamsGroup = "workflow"
+)
+
+// Valid indicates whether the value is a known member of the GetRunPerformanceParamsGroup enum.
+func (e GetRunPerformanceParamsGroup) Valid() bool {
+	switch e {
+	case GetRunPerformanceParamsGroupProject:
+		return true
+	case GetRunPerformanceParamsGroupRun:
+		return true
+	case GetRunPerformanceParamsGroupWorkflow:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetRunPerformanceParamsOrder.
+const (
+	GetRunPerformanceParamsOrderAfter   GetRunPerformanceParamsOrder = "after"
+	GetRunPerformanceParamsOrderBefore  GetRunPerformanceParamsOrder = "before"
+	GetRunPerformanceParamsOrderChange  GetRunPerformanceParamsOrder = "change"
+	GetRunPerformanceParamsOrderCount   GetRunPerformanceParamsOrder = "count"
+	GetRunPerformanceParamsOrderElapsed GetRunPerformanceParamsOrder = "elapsed"
+	GetRunPerformanceParamsOrderP90     GetRunPerformanceParamsOrder = "p90"
+)
+
+// Valid indicates whether the value is a known member of the GetRunPerformanceParamsOrder enum.
+func (e GetRunPerformanceParamsOrder) Valid() bool {
+	switch e {
+	case GetRunPerformanceParamsOrderAfter:
+		return true
+	case GetRunPerformanceParamsOrderBefore:
+		return true
+	case GetRunPerformanceParamsOrderChange:
+		return true
+	case GetRunPerformanceParamsOrderCount:
+		return true
+	case GetRunPerformanceParamsOrderElapsed:
+		return true
+	case GetRunPerformanceParamsOrderP90:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetRunPerformanceParamsFacet.
+const (
+	GetRunPerformanceParamsFacetDay      GetRunPerformanceParamsFacet = "day"
+	GetRunPerformanceParamsFacetProject  GetRunPerformanceParamsFacet = "project"
+	GetRunPerformanceParamsFacetTiming   GetRunPerformanceParamsFacet = "timing"
+	GetRunPerformanceParamsFacetWorkflow GetRunPerformanceParamsFacet = "workflow"
+)
+
+// Valid indicates whether the value is a known member of the GetRunPerformanceParamsFacet enum.
+func (e GetRunPerformanceParamsFacet) Valid() bool {
+	switch e {
+	case GetRunPerformanceParamsFacetDay:
+		return true
+	case GetRunPerformanceParamsFacetProject:
+		return true
+	case GetRunPerformanceParamsFacetTiming:
+		return true
+	case GetRunPerformanceParamsFacetWorkflow:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetRunSpendParamsScope.
 const (
 	GetRunSpendParamsScopeEval    GetRunSpendParamsScope = "eval"
@@ -6891,25 +7101,25 @@ func (e GetRunSpendParamsGroup) Valid() bool {
 
 // Defines values for GetRunSpendParamsOrder.
 const (
-	Average GetRunSpendParamsOrder = "average"
-	Change  GetRunSpendParamsOrder = "change"
-	Count   GetRunSpendParamsOrder = "count"
-	Latest  GetRunSpendParamsOrder = "latest"
-	Spend   GetRunSpendParamsOrder = "spend"
+	GetRunSpendParamsOrderAverage GetRunSpendParamsOrder = "average"
+	GetRunSpendParamsOrderChange  GetRunSpendParamsOrder = "change"
+	GetRunSpendParamsOrderCount   GetRunSpendParamsOrder = "count"
+	GetRunSpendParamsOrderLatest  GetRunSpendParamsOrder = "latest"
+	GetRunSpendParamsOrderSpend   GetRunSpendParamsOrder = "spend"
 )
 
 // Valid indicates whether the value is a known member of the GetRunSpendParamsOrder enum.
 func (e GetRunSpendParamsOrder) Valid() bool {
 	switch e {
-	case Average:
+	case GetRunSpendParamsOrderAverage:
 		return true
-	case Change:
+	case GetRunSpendParamsOrderChange:
 		return true
-	case Count:
+	case GetRunSpendParamsOrderCount:
 		return true
-	case Latest:
+	case GetRunSpendParamsOrderLatest:
 		return true
-	case Spend:
+	case GetRunSpendParamsOrderSpend:
 		return true
 	default:
 		return false
@@ -9193,6 +9403,70 @@ type EvalDraft struct {
 type EvalDraftUpdate struct {
 	Draft EvalDraft `json:"draft"`
 	Name  string    `json:"name"`
+}
+
+// EvalEfficiency defines model for EvalEfficiency.
+type EvalEfficiency struct {
+	FilteredCount int                     `json:"filteredCount"`
+	Freshness     EvalEfficiencyFreshness `json:"freshness"`
+	Items         []EvalEfficiencyItem    `json:"items"`
+	MoreSuites    bool                    `json:"moreSuites"`
+	Page          EvalPage                `json:"page"`
+	Suites        []EvalEfficiencyTotals  `json:"suites"`
+	Total         EvalEfficiencyTotals    `json:"total"`
+	ViewSnapshot  EvalOpaque              `json:"viewSnapshot"`
+}
+
+// EvalEfficiencyFreshness defines model for EvalEfficiency.Freshness.
+type EvalEfficiencyFreshness string
+
+// EvalEfficiencyArm defines model for EvalEfficiencyArm.
+type EvalEfficiencyArm struct {
+	Amount    nullable.Nullable[string]  `json:"amount"`
+	MedianMs  nullable.Nullable[float32] `json:"medianMs"`
+	Passed    int                        `json:"passed"`
+	VariantId EvalId                     `json:"variantId"`
+}
+
+// EvalEfficiencyItem defines model for EvalEfficiencyItem.
+type EvalEfficiencyItem struct {
+	A       EvalEfficiencySide        `json:"a"`
+	B       EvalEfficiencySide        `json:"b"`
+	CaseId  EvalId                    `json:"caseId"`
+	Ordinal int                       `json:"ordinal"`
+	Outcome EvalEfficiencyItemOutcome `json:"outcome"`
+	PairId  EvalMemberID              `json:"pairId"`
+	Sample  int                       `json:"sample"`
+	SuiteId EvalId                    `json:"suiteId"`
+}
+
+// EvalEfficiencyItemOutcome defines model for EvalEfficiencyItem.Outcome.
+type EvalEfficiencyItemOutcome string
+
+// EvalEfficiencySide defines model for EvalEfficiencySide.
+type EvalEfficiencySide struct {
+	Amount     nullable.Nullable[string]  `json:"amount"`
+	DurationMs nullable.Nullable[float32] `json:"durationMs"`
+	Pass       nullable.Nullable[bool]    `json:"pass"`
+	Priced     bool                       `json:"priced"`
+}
+
+// EvalEfficiencyTotals defines model for EvalEfficiencyTotals.
+type EvalEfficiencyTotals struct {
+	A          EvalEfficiencyArm `json:"a"`
+	B          EvalEfficiencyArm `json:"b"`
+	Both       int               `json:"both"`
+	Count      int               `json:"count"`
+	Estimated  bool              `json:"estimated"`
+	Gain       int               `json:"gain"`
+	Gaps       int               `json:"gaps"`
+	Lost       int               `json:"lost"`
+	Miss       int               `json:"miss"`
+	Priced     int               `json:"priced"`
+	Reported   bool              `json:"reported"`
+	SuiteId    string            `json:"suiteId"`
+	Timed      int               `json:"timed"`
+	Unresolved int               `json:"unresolved"`
 }
 
 // EvalErrorDetails defines model for EvalErrorDetails.
@@ -11593,6 +11867,19 @@ type RunPage struct {
 	Page  PageInfo     `json:"page"`
 }
 
+// RunPerformance defines model for RunPerformance.
+type RunPerformance struct {
+	Current      RunTimingTotals    `json:"current"`
+	Daily        RunTimingDays      `json:"daily"`
+	Driver       *RunTimingRow      `json:"driver,omitempty"`
+	Items        []RunTimingRow     `json:"items"`
+	MoreProjects bool               `json:"moreProjects"`
+	Page         PageInfo           `json:"page"`
+	Previous     RunTimingTotals    `json:"previous"`
+	Projects     RunFailureProjects `json:"projects"`
+	Selected     int64              `json:"selected"`
+}
+
 // RunQueueItem defines model for RunQueueItem.
 type RunQueueItem struct {
 	CreatedAt   time.Time   `json:"createdAt"`
@@ -11834,6 +12121,46 @@ type RunSummary struct {
 	State     WorkflowRunState  `json:"state"`
 	UpdatedAt time.Time         `json:"updatedAt"`
 	Workflow  Selector          `json:"workflow"`
+}
+
+// RunTimingDay defines model for RunTimingDay.
+type RunTimingDay struct {
+	Day   openapi_types.Date `json:"day"`
+	Stats RunTimingTotals    `json:"stats"`
+}
+
+// RunTimingDays defines model for RunTimingDays.
+type RunTimingDays = []RunTimingDay
+
+// RunTimingDetail defines model for RunTimingDetail.
+type RunTimingDetail struct {
+	CreatedAt   time.Time            `json:"createdAt"`
+	FinishedAt  time.Time            `json:"finishedAt"`
+	ProjectName string               `json:"projectName"`
+	StartedAt   *time.Time           `json:"startedAt,omitempty"`
+	State       RunTimingDetailState `json:"state"`
+}
+
+// RunTimingDetailState defines model for RunTimingDetail.State.
+type RunTimingDetailState string
+
+// RunTimingRow defines model for RunTimingRow.
+type RunTimingRow struct {
+	Current  *RunTimingTotals `json:"current,omitempty"`
+	Key      string           `json:"key"`
+	Name     string           `json:"name"`
+	Previous *RunTimingTotals `json:"previous,omitempty"`
+	Run      *RunTimingDetail `json:"run,omitempty"`
+}
+
+// RunTimingTotals defines model for RunTimingTotals.
+type RunTimingTotals struct {
+	AfterMs   nullable.Nullable[float32] `json:"afterMs"`
+	BeforeMs  nullable.Nullable[float32] `json:"beforeMs"`
+	Count     int64                      `json:"count"`
+	ElapsedMs nullable.Nullable[float32] `json:"elapsedMs"`
+	P90Ms     nullable.Nullable[float32] `json:"p90Ms"`
+	Timed     int64                      `json:"timed"`
 }
 
 // RuntimeAdapterDiagnostic defines model for RuntimeAdapterDiagnostic.
@@ -13760,6 +14087,18 @@ type CommandEvalExperimentParams struct {
 	IfMatch        RequiredIfMatch `json:"If-Match"`
 }
 
+// ListEvalEfficiencyParams defines parameters for ListEvalEfficiency.
+type ListEvalEfficiencyParams struct {
+	Limit        *int                            `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor       *string                         `form:"cursor,omitempty" json:"cursor,omitempty"`
+	ViewSnapshot *string                         `form:"viewSnapshot,omitempty" json:"viewSnapshot,omitempty"`
+	SuiteId      *string                         `form:"suiteId,omitempty" json:"suiteId,omitempty"`
+	Filter       *ListEvalEfficiencyParamsFilter `form:"filter,omitempty" json:"filter,omitempty"`
+}
+
+// ListEvalEfficiencyParamsFilter defines parameters for ListEvalEfficiency.
+type ListEvalEfficiencyParamsFilter string
+
 // ListEvalMembersParams defines parameters for ListEvalMembers.
 type ListEvalMembersParams struct {
 	Limit            *int                                   `form:"limit,omitempty" json:"limit,omitempty"`
@@ -14404,6 +14743,41 @@ type GetRunFailuresParamsScope string
 
 // GetRunFailuresParamsDays defines parameters for GetRunFailures.
 type GetRunFailuresParamsDays int
+
+// GetRunPerformanceParams defines parameters for GetRunPerformance.
+type GetRunPerformanceParams struct {
+	// Scope Owner-wide discovery scope. Project-specific lists retain all activity.
+	Scope     *GetRunPerformanceParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+	Limit     *Limit                        `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor    *Cursor                       `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Days      *GetRunPerformanceParamsDays  `form:"days,omitempty" json:"days,omitempty"`
+	ProjectId *ResourceId                   `form:"projectId,omitempty" json:"projectId,omitempty"`
+	Group     *GetRunPerformanceParamsGroup `form:"group,omitempty" json:"group,omitempty"`
+
+	// Order Groups accept elapsed, count, p90 and change. Runs accept elapsed, before and after.
+	Order *GetRunPerformanceParamsOrder `form:"order,omitempty" json:"order,omitempty"`
+
+	// Facet Only for group run. Supply a matching value.
+	Facet *GetRunPerformanceParamsFacet `form:"facet,omitempty" json:"facet,omitempty"`
+
+	// Value Group key, UTC date, missing or p90.
+	Value *string `form:"value,omitempty" json:"value,omitempty"`
+}
+
+// GetRunPerformanceParamsScope defines parameters for GetRunPerformance.
+type GetRunPerformanceParamsScope string
+
+// GetRunPerformanceParamsDays defines parameters for GetRunPerformance.
+type GetRunPerformanceParamsDays int
+
+// GetRunPerformanceParamsGroup defines parameters for GetRunPerformance.
+type GetRunPerformanceParamsGroup string
+
+// GetRunPerformanceParamsOrder defines parameters for GetRunPerformance.
+type GetRunPerformanceParamsOrder string
+
+// GetRunPerformanceParamsFacet defines parameters for GetRunPerformance.
+type GetRunPerformanceParamsFacet string
 
 // GetRunSpendParams defines parameters for GetRunSpend.
 type GetRunSpendParams struct {
@@ -19647,6 +20021,11 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/eval-experiments/{id}/commands/{commandId} (the `GetEvalCommand` operationId).
 	GetEvalCommand(ctx context.Context, id EvalOpaque, commandId EvalOpaque, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ListEvalEfficiency listEvalEfficiency
+	//
+	// Corresponds with GET /v1/eval-experiments/{id}/efficiency (the `ListEvalEfficiency` operationId).
+	ListEvalEfficiency(ctx context.Context, id EvalOpaque, params *ListEvalEfficiencyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetEvalCost getEvalCost
 	//
 	// Corresponds with GET /v1/eval-experiments/{id}/llm-cost (the `GetEvalCost` operationId).
@@ -20385,6 +20764,13 @@ type ClientInterface interface {
 	//
 	// Corresponds with GET /v1/run-failures (the `GetRunFailures` operationId).
 	GetRunFailures(ctx context.Context, params *GetRunFailuresParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// GetRunPerformance Compare Run timings over equal full UTC windows by finish time
+	//
+	// Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
+	//
+	// Corresponds with GET /v1/run-performance (the `GetRunPerformance` operationId).
+	GetRunPerformance(ctx context.Context, params *GetRunPerformanceParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetRunSpend Compare known LLM spend for retained finished Runs
 	//
@@ -21841,6 +22227,21 @@ func (c *Client) CommandEvalExperiment(ctx context.Context, id EvalOpaque, param
 // Corresponds with GET /v1/eval-experiments/{id}/commands/{commandId} (the `GetEvalCommand` operationId).
 func (c *Client) GetEvalCommand(ctx context.Context, id EvalOpaque, commandId EvalOpaque, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetEvalCommandRequest(c.Server, id, commandId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ListEvalEfficiency listEvalEfficiency
+//
+// Corresponds with GET /v1/eval-experiments/{id}/efficiency (the `ListEvalEfficiency` operationId).
+func (c *Client) ListEvalEfficiency(ctx context.Context, id EvalOpaque, params *ListEvalEfficiencyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewListEvalEfficiencyRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -23640,6 +24041,23 @@ func (c *Client) PutOwnerQueueControl(ctx context.Context, params *PutOwnerQueue
 // Corresponds with GET /v1/run-failures (the `GetRunFailures` operationId).
 func (c *Client) GetRunFailures(ctx context.Context, params *GetRunFailuresParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetRunFailuresRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetRunPerformance Compare Run timings over equal full UTC windows by finish time
+//
+// Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
+//
+// Corresponds with GET /v1/run-performance (the `GetRunPerformance` operationId).
+func (c *Client) GetRunPerformance(ctx context.Context, params *GetRunPerformanceParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRunPerformanceRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -28302,6 +28720,115 @@ func NewGetEvalCommandRequest(server string, id EvalOpaque, commandId EvalOpaque
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewListEvalEfficiencyRequest constructs an http.Request for the ListEvalEfficiency method
+func NewListEvalEfficiencyRequest(server string, id EvalOpaque, params *ListEvalEfficiencyParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithOptions("simple", false, "id", id, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationPath, Type: "string", Format: ""})
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/eval-experiments/%s/efficiency", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ViewSnapshot != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "viewSnapshot", *params.ViewSnapshot, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.SuiteId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "suiteId", *params.SuiteId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Filter != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "filter", *params.Filter, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -34209,6 +34736,156 @@ func NewGetRunFailuresRequest(server string, params *GetRunFailuresParams) (*htt
 	return req, nil
 }
 
+// NewGetRunPerformanceRequest constructs an http.Request for the GetRunPerformance method
+func NewGetRunPerformanceRequest(server string, params *GetRunPerformanceParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/run-performance")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Scope != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "scope", *params.Scope, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ProjectId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "projectId", *params.ProjectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Group != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group", *params.Group, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Order != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "order", *params.Order, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Facet != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "facet", *params.Facet, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Value != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "value", *params.Value, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetRunSpendRequest constructs an http.Request for the GetRunSpend method
 func NewGetRunSpendRequest(server string, params *GetRunSpendParams) (*http.Request, error) {
 	var err error
@@ -36799,6 +37476,13 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with GET /v1/eval-experiments/{id}/commands/{commandId} (the `GetEvalCommand` operationId).
 	GetEvalCommandWithResponse(ctx context.Context, id EvalOpaque, commandId EvalOpaque, reqEditors ...RequestEditorFn) (*GetEvalCommandResponse, error)
 
+	// ListEvalEfficiencyWithResponse listEvalEfficiency
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/eval-experiments/{id}/efficiency (the `ListEvalEfficiency` operationId).
+	ListEvalEfficiencyWithResponse(ctx context.Context, id EvalOpaque, params *ListEvalEfficiencyParams, reqEditors ...RequestEditorFn) (*ListEvalEfficiencyResponse, error)
+
 	// GetEvalCostWithResponse getEvalCost
 	//
 	// Returns a wrapper object for the known response body format(s).
@@ -37647,6 +38331,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/run-failures (the `GetRunFailures` operationId).
 	GetRunFailuresWithResponse(ctx context.Context, params *GetRunFailuresParams, reqEditors ...RequestEditorFn) (*GetRunFailuresResponse, error)
+
+	// GetRunPerformanceWithResponse Compare Run timings over equal full UTC windows by finish time
+	//
+	// Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/run-performance (the `GetRunPerformance` operationId).
+	GetRunPerformanceWithResponse(ctx context.Context, params *GetRunPerformanceParams, reqEditors ...RequestEditorFn) (*GetRunPerformanceResponse, error)
 
 	// GetRunSpendWithResponse Compare known LLM spend for retained finished Runs
 	//
@@ -46415,6 +47108,192 @@ func (r GetEvalCommandResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetEvalCommandResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// ListEvalEfficiencyResponse200Headers the declared response headers of an HTTP 200 response for ListEvalEfficiency
+type ListEvalEfficiencyResponse200Headers struct {
+	CacheControl          string
+	IdempotencyReplayed   *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// ListEvalEfficiencyResponse400Headers the declared response headers of an HTTP 400 response for ListEvalEfficiency
+type ListEvalEfficiencyResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalEfficiencyResponse401Headers the declared response headers of an HTTP 401 response for ListEvalEfficiency
+type ListEvalEfficiencyResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// ListEvalEfficiencyResponse403Headers the declared response headers of an HTTP 403 response for ListEvalEfficiency
+type ListEvalEfficiencyResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalEfficiencyResponse404Headers the declared response headers of an HTTP 404 response for ListEvalEfficiency
+type ListEvalEfficiencyResponse404Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalEfficiencyResponse409Headers the declared response headers of an HTTP 409 response for ListEvalEfficiency
+type ListEvalEfficiencyResponse409Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalEfficiencyResponse412Headers the declared response headers of an HTTP 412 response for ListEvalEfficiency
+type ListEvalEfficiencyResponse412Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalEfficiencyResponse422Headers the declared response headers of an HTTP 422 response for ListEvalEfficiency
+type ListEvalEfficiencyResponse422Headers struct {
+	XRequestID RequestId
+}
+
+// ListEvalEfficiencyResponse500Headers the declared response headers of an HTTP 500 response for ListEvalEfficiency
+type ListEvalEfficiencyResponse500Headers struct {
+	XRequestID RequestId
+}
+
+type ListEvalEfficiencyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *EvalEfficiency
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *Error400
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Error401
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Error403
+	// JSON404 the response for an HTTP 404 `application/json` response
+	JSON404 *Error404
+	// JSON405 the response for an HTTP 405 `application/json` response
+	JSON405 *Error
+	// JSON409 the response for an HTTP 409 `application/json` response
+	JSON409 *Error409
+	// JSON412 the response for an HTTP 412 `application/json` response
+	JSON412 *Error412
+	// JSON422 the response for an HTTP 422 `application/json` response
+	JSON422 *Error422
+	// JSON428 the response for an HTTP 428 `application/json` response
+	JSON428 *Error
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *Error500
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *Error
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ListEvalEfficiencyResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ListEvalEfficiencyResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *ListEvalEfficiencyResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *ListEvalEfficiencyResponse403Headers
+	// Headers404 the parsed response headers for an HTTP 404 response
+	Headers404 *ListEvalEfficiencyResponse404Headers
+	// Headers409 the parsed response headers for an HTTP 409 response
+	Headers409 *ListEvalEfficiencyResponse409Headers
+	// Headers412 the parsed response headers for an HTTP 412 response
+	Headers412 *ListEvalEfficiencyResponse412Headers
+	// Headers422 the parsed response headers for an HTTP 422 response
+	Headers422 *ListEvalEfficiencyResponse422Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *ListEvalEfficiencyResponse500Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON200() *EvalEfficiency {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON400() *Error400 {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON401() *Error401 {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON403() *Error403 {
+	return r.JSON403
+}
+
+// GetJSON404 returns the response for an HTTP 404 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON404() *Error404 {
+	return r.JSON404
+}
+
+// GetJSON405 returns the response for an HTTP 405 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON405() *Error {
+	return r.JSON405
+}
+
+// GetJSON409 returns the response for an HTTP 409 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON409() *Error409 {
+	return r.JSON409
+}
+
+// GetJSON412 returns the response for an HTTP 412 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON412() *Error412 {
+	return r.JSON412
+}
+
+// GetJSON422 returns the response for an HTTP 422 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON422() *Error422 {
+	return r.JSON422
+}
+
+// GetJSON428 returns the response for an HTTP 428 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON428() *Error {
+	return r.JSON428
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON500() *Error500 {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r ListEvalEfficiencyResponse) GetJSON503() *Error {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r ListEvalEfficiencyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ListEvalEfficiencyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ListEvalEfficiencyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ListEvalEfficiencyResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -58390,6 +59269,126 @@ func (r GetRunFailuresResponse) ContentType() string {
 	return ""
 }
 
+// GetRunPerformanceResponse200Headers the declared response headers of an HTTP 200 response for GetRunPerformance
+type GetRunPerformanceResponse200Headers struct {
+	XRequestID RequestId
+}
+
+// GetRunPerformanceResponse400Headers the declared response headers of an HTTP 400 response for GetRunPerformance
+type GetRunPerformanceResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// GetRunPerformanceResponse401Headers the declared response headers of an HTTP 401 response for GetRunPerformance
+type GetRunPerformanceResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// GetRunPerformanceResponse403Headers the declared response headers of an HTTP 403 response for GetRunPerformance
+type GetRunPerformanceResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// GetRunPerformanceResponse500Headers the declared response headers of an HTTP 500 response for GetRunPerformance
+type GetRunPerformanceResponse500Headers struct {
+	XRequestID RequestId
+}
+
+// GetRunPerformanceResponse503Headers the declared response headers of an HTTP 503 response for GetRunPerformance
+type GetRunPerformanceResponse503Headers struct {
+	XRequestID RequestId
+}
+
+type GetRunPerformanceResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunPerformance
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *StorageTransactionConflict
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetRunPerformanceResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetRunPerformanceResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetRunPerformanceResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetRunPerformanceResponse403Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *GetRunPerformanceResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetRunPerformanceResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRunPerformanceResponse) GetJSON200() *RunPerformance {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetRunPerformanceResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetRunPerformanceResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetRunPerformanceResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetRunPerformanceResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetRunPerformanceResponse) GetJSON503() *StorageTransactionConflict {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRunPerformanceResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRunPerformanceResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRunPerformanceResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRunPerformanceResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetRunSpendResponse200Headers the declared response headers of an HTTP 200 response for GetRunSpend
 type GetRunSpendResponse200Headers struct {
 	XRequestID RequestId
@@ -62986,6 +63985,19 @@ func (c *ClientWithResponses) GetEvalCommandWithResponse(ctx context.Context, id
 	return ParseGetEvalCommandResponse(rsp)
 }
 
+// ListEvalEfficiencyWithResponse listEvalEfficiency
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/eval-experiments/{id}/efficiency (the `ListEvalEfficiency` operationId).
+func (c *ClientWithResponses) ListEvalEfficiencyWithResponse(ctx context.Context, id EvalOpaque, params *ListEvalEfficiencyParams, reqEditors ...RequestEditorFn) (*ListEvalEfficiencyResponse, error) {
+	rsp, err := c.ListEvalEfficiency(ctx, id, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseListEvalEfficiencyResponse(rsp)
+}
+
 // GetEvalCostWithResponse getEvalCost
 //
 // Returns a wrapper object for the known response body format(s).
@@ -64469,6 +65481,21 @@ func (c *ClientWithResponses) GetRunFailuresWithResponse(ctx context.Context, pa
 		return nil, err
 	}
 	return ParseGetRunFailuresResponse(rsp)
+}
+
+// GetRunPerformanceWithResponse Compare Run timings over equal full UTC windows by finish time
+//
+// Owner and scope apply to both periods. Missing or inconsistent starts are excluded from averages and nearest-rank P90. Timing filters are missing and p90 (current P90 and above). Cursors bind filters, owner and window.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/run-performance (the `GetRunPerformance` operationId).
+func (c *ClientWithResponses) GetRunPerformanceWithResponse(ctx context.Context, params *GetRunPerformanceParams, reqEditors ...RequestEditorFn) (*GetRunPerformanceResponse, error) {
+	rsp, err := c.GetRunPerformance(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRunPerformanceResponse(rsp)
 }
 
 // GetRunSpendWithResponse Compare known LLM spend for retained finished Runs
@@ -75474,6 +76501,237 @@ func ParseGetEvalCommandResponse(rsp *http.Response) (*GetEvalCommandResponse, e
 		response.Headers422 = &headers
 	case rsp.StatusCode == 500:
 		var headers GetEvalCommandResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseListEvalEfficiencyResponse parses an HTTP response from a ListEvalEfficiencyWithResponse call
+func ParseListEvalEfficiencyResponse(rsp *http.Response) (*ListEvalEfficiencyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ListEvalEfficiencyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest EvalEfficiency
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest Error400
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Error401
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Error403
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest Error404
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 405:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON405 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest Error409
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 412:
+		var dest Error412
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON412 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 422:
+		var dest Error422
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON422 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 428:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON428 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest Error500
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest Error
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ListEvalEfficiencyResponse200Headers
+		if values := rsp.Header.Values("Cache-Control"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Cache-Control", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.CacheControl = value
+		}
+		if values := rsp.Header.Values("Idempotency-Replayed"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "Idempotency-Replayed", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.IdempotencyReplayed = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers ListEvalEfficiencyResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers ListEvalEfficiencyResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers ListEvalEfficiencyResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 404:
+		var headers ListEvalEfficiencyResponse404Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers404 = &headers
+	case rsp.StatusCode == 409:
+		var headers ListEvalEfficiencyResponse409Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers409 = &headers
+	case rsp.StatusCode == 412:
+		var headers ListEvalEfficiencyResponse412Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers412 = &headers
+	case rsp.StatusCode == 422:
+		var headers ListEvalEfficiencyResponse422Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers422 = &headers
+	case rsp.StatusCode == 500:
+		var headers ListEvalEfficiencyResponse500Headers
 		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
 			var value RequestId
 			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
@@ -90161,6 +91419,144 @@ func ParseGetRunFailuresResponse(rsp *http.Response) (*GetRunFailuresResponse, e
 		response.Headers500 = &headers
 	case rsp.StatusCode == 503:
 		var headers GetRunFailuresResponse503Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetRunPerformanceResponse parses an HTTP response from a GetRunPerformanceWithResponse call
+func ParseGetRunPerformanceResponse(rsp *http.Response) (*GetRunPerformanceResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRunPerformanceResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunPerformance
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest StorageTransactionConflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetRunPerformanceResponse200Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetRunPerformanceResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetRunPerformanceResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetRunPerformanceResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 500:
+		var headers GetRunPerformanceResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetRunPerformanceResponse503Headers
 		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
 			var value RequestId
 			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {

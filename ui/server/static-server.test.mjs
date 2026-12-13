@@ -166,6 +166,7 @@ test("known client routes get no-store index and a derived CSP", async (t) => {
     "/evals/experiments/experiment-1",
     "/evals/experiments/experiment-1/setup",
     "/evals/experiments/experiment-1/comparison",
+    "/evals/experiments/experiment-1/efficiency",
     "/evals/experiments/experiment-1/attempts",
     "/evals/experiments/experiment-1/pairs/" + "a".repeat(64),
     "/evals/workspaces/evaluation_example",

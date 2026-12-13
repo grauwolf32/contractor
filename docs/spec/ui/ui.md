@@ -468,6 +468,14 @@ separately from creating an experiment; both workspace entry points reuse the
 same creation form. Ordinary Run and Audit execution and recorded materials
 remain inspectable, with shared Project editing and confirmed deletion.
 
+The Efficiency section at `/evals/experiments/:experimentId/efficiency`
+compares baseline A with candidate B. It shows expected-pair pass rates,
+median comparable duration, known LLM spend and cost per end-to-end pass
+for the experiment and individual suites. Outcome filters open the matching
+pairs and link to their selected evidence. Labels distinguish unresolved
+results, incomplete prices, estimates and stale projections. No savings are
+inferred from incomplete prices.
+
 Evals links to `/evals/findings`, with adjacent Projects, Runs and Checks
 pages for evaluation activity. The Findings list supports experiment ID,
 variant, case, sample and managed-only filters. A link from an experiment
@@ -895,7 +903,7 @@ Runtime Agent configuration are owned by
 ### Runs surface
 
 **UI-R102.** The navigation rail has one **Runs** destination, in its secondary
-group. Its views are Queue (default), Completed, Failures and Spend.
+group. Its views are Queue (default), Completed, Failures, Spend and Performance.
 
 **UI-R103.** Queue renders the owner-scoped `/v1/queue` read projection of
 [Projects](../artifacts/projects.md) (PRJ-R89 to PRJ-R94), including its
@@ -928,6 +936,13 @@ estimated charges, shows pricing coverage and suppresses monetary changes for a 
 with incomplete pricing in either period. Selecting a day, state, coverage,
 source or group opens matching Runs without changing the overview. The same
 filtered page and return link accompany a Run opened from Spend.
+
+Performance at `/runs?view=performance` uses the Spend time windows and scopes.
+It shows mean elapsed time split at first start, P90, daily bars, timing
+coverage and the largest comparable workflow slowdown. A day, Project,
+workflow, missing start or P90 selection opens matching Runs with their
+original list and return link. Runs missing a usable start retain their
+individual elapsed time when available.
 
 **UI-R106.** The Queue and Completed views need not use the same endpoint.
 
@@ -1465,6 +1480,7 @@ public API conventions are in [Public API](../api/public-api.md).
 | `/v1/queue` | Queue view | UI-R103 |
 | `/v1/run-failures` | Failures view | UI-R102 |
 | `/v1/run-spend` | Spend view | UI-R102 |
+| `/v1/run-performance` | Performance view | UI-R102 |
 | `/v1/runs` with `lifecycle=terminal` | Completed view | UI-R104, UI-R105 |
 | `GET /v1/audits/{auditId}/workspace` | Audit workspace snapshot | UI-R143, UI-R144 |
 | `POST /v1/runs/{runId}/resume` | Continue from failed stage | [Runs](../execution/runs.md) RUN-R55 to RUN-R57 |

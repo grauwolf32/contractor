@@ -1546,3 +1546,11 @@ func (f *fakeRunStore) RunSpend(_ context.Context, q runstore.SpendQuery) (runst
 	}
 	return value, nil
 }
+
+func (f *fakeRunStore) RunPerformance(_ context.Context, q runstore.PerformanceQuery) (runstore.PerformanceOverview, error) {
+	v := runstore.PerformanceOverview{Projects: []runstore.FailureProject{}, Items: []runstore.TimingRow{}}
+	for i := -q.Days; i < 0; i++ {
+		v.Daily = append(v.Daily, runstore.TimingDay{Day: q.End.AddDate(0, 0, i).Format(time.DateOnly)})
+	}
+	return v, nil
+}

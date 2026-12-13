@@ -1,0 +1,725 @@
+/* Paired comparisons and Run timings share the overview and drill-down layout. */
+#analytics:is(.timing, .efficiency) {
+  --cool: color-mix(in srgb, var(--success) 63%, var(--info));
+  --baseline: var(--muted);
+  --fresh: var(--info);
+  outline: none;
+  .charts {
+    outline: none;
+    scroll-margin-top: 16px;
+  }
+  .more-pairs {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    color: var(--muted);
+    padding: 12px;
+    font-size: 12px;
+  }
+  .suite-label,
+  .variants,
+  .focusname,
+  .pair-values,
+  .trade p,
+  .legend,
+  .selection .chip,
+  .experiment {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .legend,
+  .variants,
+  .tabletitle,
+  .tabletitle .tabs {
+    flex-wrap: wrap;
+  }
+  .suite-list {
+    max-height: 345px;
+    overflow: auto;
+  }
+  .experiment .picker,
+  .tabletitle .picker {
+    max-width: min(36vw, 300px);
+  }
+  .experiment h2 {
+    flex: none;
+  }
+  .tabletitle .tabs {
+    max-width: 100%;
+  }
+  .pair-values {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+  .variant {
+    min-width: 0;
+  }
+  .variant i {
+    flex: none;
+  }
+  .outcome-grid button.unresolved,
+  .dot.unresolved {
+    background: var(--surface-raised);
+    box-shadow: inset 0 0 0 1px var(--muted);
+  }
+  .outcome-grid button {
+    min-height: 0;
+  }
+  .timebar {
+    width: 100%;
+  }
+  .driver .tag,
+  .result {
+    white-space: nowrap;
+  }
+  .driverstats strong {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  .run-reader a {
+    overflow-wrap: anywhere;
+  }
+  .barline {
+    min-width: 0;
+  }
+  .tabletitle select {
+    max-width: 100%;
+  }
+  .muted {
+    color: var(--muted);
+  }
+  .bad {
+    color: var(--warning);
+  }
+  .good {
+    color: var(--success);
+  }
+  .ic.teal {
+    background: color-mix(in srgb, var(--cool) 12%, transparent);
+    color: var(--cool);
+  }
+  .ic.gold {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+  .legend > span,
+  .experiment,
+  .variants,
+  .variant,
+  .pair-values,
+  .result,
+  .outcomes button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend small {
+    margin-left: auto;
+  }
+  .quick {
+    margin-top: 10px;
+  }
+  .plot {
+    margin-left: 48px;
+  }
+  .gridline span {
+    white-space: normal;
+  }
+  .hovercard {
+    width: 181px;
+  }
+  .driverstats strong {
+    font-size: 17px;
+  }
+  .barline {
+    grid-template-columns: 58px 1fr 54px;
+  }
+  .barline small {
+    color: var(--muted-strong);
+  }
+  .driverstats {
+    margin-block: 17px;
+  }
+  .timebar {
+    display: flex;
+    align-items: stretch;
+    height: 8px;
+    gap: 0;
+  }
+  .timebar i + i {
+    box-shadow: inset 1px 0 var(--surface);
+  }
+  .before {
+    background: var(--cool);
+  }
+  .after {
+    background: var(--fresh);
+  }
+  .perfrow,
+  .evrow,
+  .runitem {
+    display: grid;
+    align-items: center;
+    gap: 16px;
+    text-align: right;
+  }
+  .perfrow {
+    grid-template-columns:
+      minmax(155px, 1.65fr)
+      0.4fr 0.93fr 0.7fr 0.72fr 1.4fr 14px;
+  }
+  .evrow {
+    grid-template-columns: 1.55fr 1fr 1.1fr 1.15fr 0.9fr 14px;
+  }
+  .runitem {
+    grid-template-columns: 1.5fr 0.8fr 0.9fr 0.9fr 0.7fr 14px;
+  }
+  .perfrow .timebar {
+    height: 6px;
+  }
+  .runitem .rname small {
+    font-weight: 470;
+  }
+  .kpi small strong {
+    margin-right: 2px;
+  }
+  .kpi small {
+    font-weight: 470;
+  }
+  .experiment {
+    gap: 14px;
+  }
+  .variants {
+    gap: 14px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .variant {
+    color: var(--muted-strong);
+    font-weight: 600;
+    gap: 7px;
+  }
+  .variant-a {
+    background: var(--baseline);
+  }
+  .variant-b {
+    background: var(--fresh);
+  }
+  .variant i {
+    font-style: normal;
+    font-weight: 720;
+    font-size: 11px;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    display: inline-grid;
+    place-items: center;
+  }
+  .variant .variant-a {
+    background: color-mix(in srgb, var(--baseline) 16%, transparent);
+    color: var(--muted-strong);
+  }
+  .variant .variant-b {
+    background: var(--info-bg);
+    color: var(--info);
+  }
+  .suite-chart .tabs button {
+    padding: 4px 9px;
+  }
+  .suite-chart {
+    scroll-margin-top: 16px;
+    outline: none;
+  }
+  .suite-chart .legend {
+    margin-top: 13px;
+  }
+  .suite-list {
+    display: grid;
+    flex: 1;
+    margin: 7px -8px -8px;
+  }
+  .suite-bar {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(99px, 1fr) 2.8fr 58px 12px;
+    gap: 14px;
+    padding: 8px;
+    border-radius: 6px;
+    text-align: left;
+  }
+  .suite-bar:hover,
+  .outcomes button:hover {
+    background: var(--surface-hover);
+  }
+  .suite-bar > svg {
+    color: var(--muted);
+  }
+  .suite-label {
+    display: grid;
+  }
+  .suite-label small {
+    font-size: 11px !important;
+  }
+  .paired {
+    display: grid;
+    gap: 4px;
+  }
+  .paired-bar {
+    display: grid;
+    align-items: center;
+    grid-template-columns: 1fr 58px;
+    font-size: 12px;
+    text-align: right;
+  }
+  .paired-bar:first-child {
+    color: var(--muted);
+  }
+  .paired-bar:first-child b {
+    font-weight: 530;
+  }
+  .paired-bar .track {
+    height: 7px;
+    background: var(--surface-raised);
+  }
+  .paired-bar .track i {
+    display: block;
+    height: 100%;
+    border-radius: 8px;
+  }
+  .suite-change {
+    text-align: right;
+    font-size: 12px;
+  }
+  .trade .focusname {
+    margin-bottom: 0;
+  }
+  .trade p {
+    padding-bottom: 12px;
+  }
+  .outcome-grid {
+    display: grid;
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    gap: 4px;
+    margin-top: auto;
+  }
+  .outcome-grid button {
+    height: 11px;
+    border-radius: 2px;
+  }
+  .both {
+    background: color-mix(in srgb, var(--fresh) 62%, var(--surface));
+  }
+  .miss {
+    background: color-mix(in srgb, var(--muted) 32%, var(--surface));
+  }
+  .lost {
+    background: var(--warning);
+  }
+  .gain {
+    background: var(--success);
+  }
+  .outcomes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px 12px;
+    margin: 9px -5px 12px;
+  }
+  .outcomes button {
+    padding: 4px 5px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.35;
+    border-radius: 5px;
+  }
+  .outcomes b {
+    color: var(--text);
+  }
+  .outcomes .dot {
+    margin-right: 1px;
+  }
+  .pair-values {
+    justify-content: flex-end;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .pair-values b {
+    color: var(--text);
+  }
+  .result {
+    gap: 2px;
+    font-weight: 600;
+  }
+  .result.pass {
+    color: var(--success);
+  }
+  .result.fail {
+    color: var(--warning);
+  }
+  .tag.outcome-lost {
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+  .tag.outcome-gain {
+    background: var(--success-bg);
+    color: var(--success);
+  }
+  .tag.outcome-both {
+    background: var(--info-bg);
+    color: var(--info);
+  }
+  .run-reader .variant {
+    margin-bottom: 5px;
+  }
+  .inset-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    margin: auto;
+    padding: 30px 10%;
+    color: var(--muted);
+  }
+  .inset-empty b {
+    font-size: 15px;
+    color: var(--text);
+  }
+  .explain p {
+    font-weight: 450;
+  }
+  @container (max-width:1020px) {
+    .suite-bar {
+      grid-template-columns: 1fr 1.5fr 54px 12px;
+      gap: 7px;
+    }
+    .suite-chart .tabs button {
+      font-size: 11px;
+      padding-inline: 5px;
+    }
+    .suite-chart .title {
+      flex-wrap: wrap;
+    }
+    .perfrow,
+    .evrow,
+    .runitem {
+      gap: 10px;
+    }
+    .perfrow {
+      grid-template-columns: 1.65fr 0.4fr 1fr 0.75fr 0.8fr 1fr 12px;
+    }
+    .evrow {
+      grid-template-columns: 1.2fr 1fr 1fr 1.15fr 0.9fr 12px;
+    }
+    .pair-values {
+      gap: 4px;
+      white-space: normal;
+    }
+    .paired-bar {
+      grid-template-columns: 1fr 51px;
+    }
+    .suite-label {
+      font-size: 12px;
+    }
+    .variants {
+      gap: 8px;
+    }
+  }
+  @container (max-width:810px) {
+    .suite-chart .tabs button {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+    .suite-bar {
+      grid-template-columns: 1fr 2fr 65px 12px;
+    }
+    .outcome-grid {
+      gap: 5px;
+    }
+    .outcome-grid button {
+      height: 14px;
+    }
+    .outcomes {
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .perfrow {
+      grid-template-columns: 1.6fr 0.42fr 1.1fr 0.75fr 0.75fr 1fr 12px;
+    }
+    .perfrow.columnhead,
+    .evrow.columnhead,
+    .runitem.columnhead {
+      font-size: 10px;
+    }
+    .data-row {
+      font-size: 12px;
+    }
+    .variants {
+      margin-block: 4px;
+    }
+    .evrow {
+      grid-template-columns: 1fr 1fr 1fr 1.1fr 0.9fr 10px;
+      gap: 7px;
+    }
+    .evrow .tag {
+      font-size: 11px;
+    }
+  }
+  @container (max-width:640px) {
+    .perfrow {
+      grid-template-columns: 0.6fr 1fr 1fr 0.9fr;
+    }
+    .perfrow .timebar {
+      grid-column: 1/-1;
+    }
+    .evrow {
+      grid-template-columns: 1fr 1fr;
+    }
+    .evrow .rname {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .evrow .verdicts {
+      grid-column: 1/-1;
+      grid-row: 2;
+    }
+    .evrow .pair-tag {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      padding-right: 16px;
+    }
+    .evrow .verdicts .mobile-label,
+    .evrow .pair-tag .mobile-label,
+    .runitem .cell:nth-child(2) .mobile-label {
+      display: none;
+    }
+    .runitem {
+      grid-template-columns: 1.05fr 1fr 0.9fr;
+    }
+    .runitem .rname {
+      grid-column: 1/3;
+      grid-row: 1;
+    }
+    .runitem .cell:nth-child(2) {
+      grid-column: 3;
+      grid-row: 1;
+      padding-right: 18px;
+      justify-self: end;
+    }
+    .outcomes {
+      grid-template-columns: 1fr 1fr;
+    }
+    .suite-chart .title {
+      display: grid;
+      gap: 10px;
+    }
+    .suite-chart .tabs button {
+      padding-inline: 3px;
+      font-size: 11px;
+    }
+    .suite-bar {
+      grid-template-columns: 0.95fr 1.3fr 51px 9px;
+      gap: 7px;
+    }
+    .suite-chart .legend small {
+      font-size: 10px;
+    }
+    .suite-label {
+      font-size: 11px;
+    }
+    .paired-bar,
+    .suite-change {
+      font-size: 11px;
+    }
+    .paired-bar {
+      grid-template-columns: 1fr 47px;
+    }
+    .paired-bar .track {
+      height: 6px;
+    }
+    .outcome-grid {
+      gap: 3px;
+    }
+    .outcome-grid button {
+      height: 11px;
+    }
+    .experiment,
+    .variants {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .experiment {
+      gap: 5px;
+    }
+    .variants {
+      font-size: 11px;
+      gap: 4px;
+      margin: 3px 0 0;
+    }
+    .variants .variant {
+      gap: 4px;
+    }
+    .k-label {
+      gap: 5px;
+    }
+    .plot {
+      margin-left: 37px;
+    }
+    .pricing > span {
+      padding-left: 21px;
+    }
+  }
+  @container (max-width:395px) {
+    .k-label {
+      font-size: 11.5px;
+    }
+    .experiment h2 {
+      font-size: 16px;
+    }
+    .evrow .pair-values {
+      font-size: 11px;
+    }
+    .tabletitle .picker {
+      max-width: 122px;
+    }
+  }
+  @container (max-width:365px) {
+    .variants {
+      font-size: 10px;
+    }
+    .variants .variant i {
+      width: 15px;
+      height: 16px;
+      font-size: 10px;
+    }
+    .tabletitle {
+      grid-template-columns: 1fr;
+    }
+    .tabletitle .picker {
+      margin: 0;
+      max-width: none;
+    }
+    .suite-chart .tabs button {
+      font-size: 10px;
+    }
+    .suite-bar {
+      grid-template-columns: 1fr auto 12px;
+    }
+    .suite-bar .paired {
+      grid-row: 2;
+      grid-column: 1/-1;
+    }
+    .suite-label {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .driverstats strong {
+      font-size: 14px;
+    }
+    .runitem .rname {
+      grid-column: 1/-1;
+    }
+    .runitem .cell:nth-child(2) {
+      grid-row: 2;
+      grid-column: 1/-1;
+      justify-self: start;
+    }
+    .outcomes button {
+      font-size: 11px;
+    }
+    .experiment .picker svg:first-child {
+      display: none;
+    }
+    .experiment .picker select {
+      padding-left: 8px;
+    }
+    .suite-chart .legend small {
+      display: none;
+    }
+  }
+
+  @container (max-width:640px) {
+    .breakdown .columnhead {
+      display: none;
+    }
+    .suite-chart .title {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .suite-chart .tabs button {
+      min-height: 30px;
+    }
+    .tabs button {
+      min-height: 31px;
+    }
+    .driver footer .go {
+      min-height: 26px;
+    }
+    .outcomes button {
+      min-height: 30px;
+    }
+  }
+  @container (max-width:365px) {
+    .suite-chart .tabs button {
+      font-size: 11px;
+    }
+  }
+
+  .outcome-grid button.both {
+    background: color-mix(in srgb, var(--fresh) 62%, var(--surface));
+  }
+  .outcome-grid button.miss {
+    background: color-mix(in srgb, var(--muted) 32%, var(--surface));
+  }
+  .outcome-grid button.lost {
+    background: var(--warning);
+  }
+  .outcome-grid button.gain {
+    background: var(--success);
+  }
+  .outcome-grid button:is(:hover, :focus-visible) {
+    outline: 1.5px solid var(--text);
+    outline-offset: 1px;
+  }
+
+  @container (max-width:640px) {
+    .experiment .picker {
+      max-width: 55%;
+    }
+    .tabletitle .picker {
+      max-width: 130px;
+    }
+    .tabletitle .tabs {
+      gap: 2px;
+    }
+    .paired-bar {
+      grid-template-columns: minmax(0, 1fr) minmax(44px, auto);
+    }
+  }
+  @container (max-width:365px) {
+    .tabletitle .picker {
+      max-width: 100%;
+    }
+  }
+}
+@container (max-width:480px) {
+  .runs-page .runs-views {
+    padding-inline: 4px;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .runs-page .runs-view-link {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .runs-page .runs-view-link[aria-current="page"]:after {
+    left: 4px;
+    right: 4px;
+  }
+}
+@container (max-width:365px) {
+  .runs-page .runs-view-link {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+}

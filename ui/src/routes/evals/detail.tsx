@@ -14,6 +14,7 @@ import { MobileSectionPicker } from "../../app/mobile-section-picker";
 import { QueryView } from "../../app/query-view";
 import { Button, ButtonLink, FilterChips, IdChip } from "../../ui";
 import { ArmKey, EvalError, EvalFrame, EvalStateChip } from "./common";
+import { EvalEfficiency } from "./efficiency";
 import { EvalComparison } from "./comparison";
 import { EvalControls } from "./controls";
 import { EvalCost } from "./cost";
@@ -309,7 +310,9 @@ export function EvalDetailRoute() {
             ) : (
               <>
                 <EvalControls key={data.experimentId} experiment={data} />
-                {section === "comparison" ? (
+                {section === "efficiency" ? (
+                  <EvalEfficiency key={data.experimentId} experiment={data} />
+                ) : section === "comparison" ? (
                   <EvalComparison experiment={data} />
                 ) : section === "attempts" ? (
                   <Attempts experiment={data} />

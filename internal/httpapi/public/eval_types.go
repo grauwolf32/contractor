@@ -10,6 +10,7 @@ import (
 )
 
 type EvalManagement interface {
+	Efficiency(context.Context, evalservice.MemberPageParams) (evalservice.Efficiency, error)
 	ExperimentCost(context.Context, string, string) (evalstore.ExperimentCost, error)
 	Get(context.Context, string, string) (evalservice.ExperimentView, error)
 	List(context.Context, evalstore.SummaryPageParams) (evalstore.SummaryPage, error)

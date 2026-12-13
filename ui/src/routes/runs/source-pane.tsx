@@ -1,3 +1,4 @@
+import { getRunPerformance, type Performance } from "../../api/run-performance";
 import { getRunSpend, type Spend } from "../../api/run-spend";
 import { getRunFailures, type FailureOverview } from "../../api/run-failures";
 import { useQuery } from "@tanstack/react-query";
@@ -18,7 +19,11 @@ import { RunStateChip } from "./components";
 import type { RunListOrigin } from "./source-context";
 
 type SourcePage =
-  Spend | FailureOverview | RunPage | Awaited<ReturnType<typeof listRunQueue>>;
+  | Performance
+  | Spend
+  | FailureOverview
+  | RunPage
+  | Awaited<ReturnType<typeof listRunQueue>>;
 
 /** The same one page that supplied the clicked Run, with no view switcher. */
 function SourceRunList({
@@ -31,41 +36,45 @@ function SourceRunList({
   const api = usePublicAPI();
   const source = origin.runSource;
   const queryKey =
-    source.kind === "spend"
-      ? queryKeys.runs.spend(source.options)
-      : source.kind === "failures"
-        ? queryKeys.runs.failures(source.options)
-        : source.kind === "queue"
-          ? queryKeys.queue.list(
-              source.options.state,
-              source.options.membership,
-              source.options.cursor,
-            )
-          : source.kind === "completed"
-            ? queryKeys.runs.list(
+    source.kind === "performance"
+      ? queryKeys.runs.performance(source.options)
+      : source.kind === "spend"
+        ? queryKeys.runs.spend(source.options)
+        : source.kind === "failures"
+          ? queryKeys.runs.failures(source.options)
+          : source.kind === "queue"
+            ? queryKeys.queue.list(
                 source.options.state,
+                source.options.membership,
                 source.options.cursor,
-                (source.options.labelSelectors ?? []).map(
-                  ({ key, value }) => `${key}=${value}`,
-                ),
-                "terminal",
               )
-            : queryKeys.projects.runView(source.projectId, source.options);
+            : source.kind === "completed"
+              ? queryKeys.runs.list(
+                  source.options.state,
+                  source.options.cursor,
+                  (source.options.labelSelectors ?? []).map(
+                    ({ key, value }) => `${key}=${value}`,
+                  ),
+                  "terminal",
+                )
+              : queryKeys.projects.runView(source.projectId, source.options);
   const query = useQuery<SourcePage>({
     queryKey,
     queryFn: ({ signal }) =>
-      source.kind === "spend"
-        ? getRunSpend(api, source.options, signal)
-        : source.kind === "failures"
-          ? getRunFailures(api, source.options, signal)
-          : source.kind === "queue"
-            ? listRunQueue(api, source.options)
-            : source.kind === "completed"
-              ? listRuns(api, source.options)
-              : listProjectRuns(api, {
-                  projectId: source.projectId,
-                  ...source.options,
-                }),
+      source.kind === "performance"
+        ? getRunPerformance(api, source.options, signal)
+        : source.kind === "spend"
+          ? getRunSpend(api, source.options, signal)
+          : source.kind === "failures"
+            ? getRunFailures(api, source.options, signal)
+            : source.kind === "queue"
+              ? listRunQueue(api, source.options)
+              : source.kind === "completed"
+                ? listRuns(api, source.options)
+                : listProjectRuns(api, {
+                    projectId: source.projectId,
+                    ...source.options,
+                  }),
     refetchInterval:
       source.refreshMs === undefined
         ? false
@@ -118,9 +127,11 @@ function SourceRunList({
       >
         {(data) => {
           const rows =
-            "selection" in data
+            "selection" in data || "selected" in data
               ? data.items.flatMap((row) =>
-                  row.run ? [{ ...row.run, runId: row.key }] : [],
+                  row.run
+                    ? [{ workflow: row.name, ...row.run, runId: row.key }]
+                    : [],
                 )
               : data.items;
           return (

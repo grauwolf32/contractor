@@ -1,3 +1,4 @@
+import type { PerformanceFilters } from "../../api/run-performance";
 import type { SpendFilters } from "../../api/run-spend";
 import type { FailureFilters } from "../../api/run-failures";
 import { createContext } from "react";
@@ -21,6 +22,7 @@ type RunListSource = Polling &
         label: "Queue";
         options: NonNullable<Parameters<typeof listRunQueue>[1]>;
       }
+    | { kind: "performance"; label: "Performance"; options: PerformanceFilters }
     | { kind: "spend"; label: "Spend"; options: SpendFilters }
     | { kind: "failures"; label: "Failures"; options: FailureFilters }
     | {
@@ -107,10 +109,11 @@ export function readRunListOrigin(value: unknown) {
       !QUEUE_MEMBERSHIPS.some((membership) => membership === options.membership)
     )
       return undefined;
-  } else if (source.kind === "spend") {
+  } else if (source.kind === "spend" || source.kind === "performance") {
     if (
       pathname !== "/runs" ||
-      source.label !== "Spend" ||
+      source.label !==
+        (source.kind === "performance" ? "Performance" : "Spend") ||
       !only(options, [
         "scope",
         "days",
@@ -126,21 +129,27 @@ export function readRunListOrigin(value: unknown) {
       (options.days !== 7 && options.days !== 30) ||
       options.limit !== 25 ||
       options.group !== "run" ||
-      (options.order !== "spend" && options.order !== "latest") ||
+      (source.kind === "performance"
+        ? !["elapsed", "before", "after"].some((v) => v === options.order)
+        : options.order !== "spend" && options.order !== "latest") ||
       (options.projectId !== undefined &&
         (typeof options.projectId !== "string" ||
           !PROJECT_ID_PATTERN.test(options.projectId))) ||
       (options.facet === undefined
         ? options.value !== undefined
-        : ![
-            "state",
-            "coverage",
-            "day",
-            "source",
-            "model",
-            "workflow",
-            "project",
-          ].some((v) => v === options.facet) ||
+        : !(
+            source.kind === "performance"
+              ? ["timing", "day", "workflow", "project"]
+              : [
+                  "state",
+                  "coverage",
+                  "day",
+                  "source",
+                  "model",
+                  "workflow",
+                  "project",
+                ]
+          ).some((v) => v === options.facet) ||
           typeof options.value !== "string" ||
           !options.value ||
           options.value.length > 262)

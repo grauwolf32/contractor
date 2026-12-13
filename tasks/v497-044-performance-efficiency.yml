@@ -1,0 +1,59 @@
+schema_version: "1.0"
+id: V497-044
+title: Compare Run timings and paired Eval efficiency
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V497-043]
+languages: [go, typescript]
+goal: Locate slowdowns and compare quality against time and LLM spend.
+demonstration: Open the slowest changed workflow and inspect cases where a cheaper Eval variant lost quality.
+context:
+  authority: User request on 2026-12-13 to implement the approved Performance and Efficiency previews with server aggregation, merge and deploy.
+  specification: docs/spec/ui/ui.md#UI-R102
+  decision: Use existing Run times and paired Eval observations with parent ledger costs. No new storage.
+scope:
+  in: [Server projections, authenticated API, Runs, Eval experiment detail, desktop and phone, demo]
+  out: [Changing collection or scoring, new executions, billing changes]
+requirements:
+  - id: R1
+    text: Compare equal UTC periods, distinguish preparation from elapsed time after first start and surface missing times.
+  - id: R2
+    text: Compare matched variants across all expected pairs, preserve incomplete outcomes, hide savings when prices are incomplete.
+failure_outcomes:
+  - operation: Read analytics
+    permanent: Reject invalid Run requests with 400, invalid Eval filters with 422 and honor Eval snapshot errors.
+    retryable: Existing API transient errors and explicit retry.
+    ambiguous: Read only.
+    cancelled: Propagate request cancellation.
+    timeout: Ten second query budget.
+cardinality:
+  - collection: Owner terminal Runs
+    expected: Hundreds
+    maximum: Two windows of thirty complete UTC days
+    bound: One statement and a signed page of results with capped project choices.
+  - collection: Retained evaluation pairs
+    expected: Dozens
+    maximum: One experiment matrix
+    bound: One retained generation and one signed page, summary over scalar measurements.
+lifecycle:
+  - entity: Analytics
+    delete: Retained source records govern visibility.
+    cascade: No new materialized state.
+    retention: Follow existing Runs and Eval retention.
+acceptance_criteria:
+  - id: A1
+    given: Multiple owners, incomplete times and multiple windows
+    when: Selecting day, workflow or slow runs
+    then: Counts and timings match each selection and page.
+  - id: A2
+    given: Paired Eval variants with missing prices or outcomes
+    when: Reviewing both dashboards
+    then: Aggregate and detail views reconcile and disclose missing measurements.
+tests:
+  - command: make verify-public-api
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

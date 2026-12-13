@@ -4,7 +4,7 @@ export function ComparisonLine({
   percentages,
 }: {
   className: string;
-  percentages: number[];
+  percentages: (number | null)[];
 }) {
   return (
     <svg
@@ -13,19 +13,26 @@ export function ComparisonLine({
       preserveAspectRatio="none"
       aria-hidden="true"
     >
-      <polyline
-        points={percentages
-          .map(
-            (value, i) =>
-              ((i + 0.5) * 1000) / percentages.length + "," + (200 - 2 * value),
-          )
-          .join(" ")}
-        fill="none"
-        stroke="currentColor"
-        strokeDasharray="4 4"
-        strokeWidth="1.6"
-        vectorEffect="non-scaling-stroke"
-      />
+      {percentages
+        .map((value, i) =>
+          value === null
+            ? ""
+            : ((i + 0.5) * 1000) / percentages.length + "," + (200 - 2 * value),
+        )
+        .join(" ")
+        .split(/  +/)
+        .filter(Boolean)
+        .map((points) => (
+          <polyline
+            key={points}
+            points={points}
+            fill="none"
+            stroke="currentColor"
+            strokeDasharray="4 4"
+            strokeWidth="1.6"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
     </svg>
   );
 }

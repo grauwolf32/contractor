@@ -132,6 +132,11 @@ export type PublicSchemaName =
   | "EvalReadiness"
   | "EvalVersionedId"
   | "EvalMediaRange"
+  | "EvalEfficiencyArm"
+  | "EvalEfficiencyTotals"
+  | "EvalEfficiencySide"
+  | "EvalEfficiencyItem"
+  | "EvalEfficiency"
   | "EvalErrorDetails"
   | "GitKeyState"
   | "GitAnalysis"
@@ -437,6 +442,12 @@ export type PublicSchemaName =
   | "RunRepeatInput"
   | "RunRepeatDraft"
   | "RunRepeatDraftResponse"
+  | "RunTimingTotals"
+  | "RunTimingDays"
+  | "RunTimingDay"
+  | "RunTimingDetail"
+  | "RunTimingRow"
+  | "RunPerformance"
   | "RunSpendTotals"
   | "RunSpendDays"
   | "RunSpendDay"
@@ -928,6 +939,20 @@ export const RESPONSE_SCHEMAS = {
   },
   "GET /v1/eval-experiments/{id}/charts/{chart}": {
     "200": "EvalChart",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "404": "Error",
+    "405": "Error",
+    "409": "Error",
+    "412": "Error",
+    "422": "Error",
+    "428": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/eval-experiments/{id}/efficiency": {
+    "200": "EvalEfficiency",
     "400": "Error",
     "401": "Error",
     "403": "Error",
@@ -1619,6 +1644,14 @@ export const RESPONSE_SCHEMAS = {
     "403": "Error",
     "412": "Error",
     "413": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/run-performance": {
+    "200": "RunPerformance",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
     "500": "Error",
     "503": "Error",
   },
@@ -2316,6 +2349,7 @@ export const PUBLIC_PAGED_OPERATIONS: readonly string[] = [
   "GET /v1/audits/{auditId}/tasks/{taskId}/attempts",
   "GET /v1/audits/{auditId}/findings",
   "GET /v1/queue",
+  "GET /v1/run-performance",
   "GET /v1/run-spend",
   "GET /v1/run-failures",
   "GET /v1/runs",

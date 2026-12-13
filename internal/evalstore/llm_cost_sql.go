@@ -3,9 +3,9 @@ package evalstore
 // Read the owner's frozen matrix and its unique parent submission per member.
 // The parent Audit already includes its child Runs. Grouping sets return the
 // experiment and both arms in one snapshot, independent of view pagination.
-const evalCostSQL = `
+const memberCostsSQL = `
 WITH parent AS (
-  SELECT m.variant_id, sub.state AS submission, sub.execution_id,
+  SELECT m.ordinal,m.case_id,m.sample,m.variant_id, sub.state AS submission, sub.execution_id,
          COALESCE(r.llm_cost, a.llm_cost) AS cost,
          CASE WHEN r.run_id IS NOT NULL THEN
               EXISTS (SELECT 1 FROM stage_executions s WHERE s.run_id = r.run_id)
@@ -21,7 +21,7 @@ WITH parent AS (
     LEFT JOIN audits a ON m.execution_kind = 'audit' AND a.audit_id = sub.execution_id AND a.owner_id = e.owner_id
    WHERE e.owner_id=$1 AND e.experiment_id=$2
 ), amounts AS (
-  SELECT variant_id, (execution_id IS NOT NULL OR submission = 'intent') AS started, pending,
+  SELECT ordinal,case_id,sample,variant_id, (execution_id IS NOT NULL OR submission = 'intent') AS started, pending,
          CASE WHEN cost IS NULL THEN NULL
               WHEN COALESCE(cost->>'pricedCalls','0') <> '0' THEN (cost->>'amount')::numeric
               WHEN COALESCE(cost->>'historicalGap','false') = 'false'
@@ -33,7 +33,10 @@ WITH parent AS (
           OR cost->>'calls' <> cost->>'pricedCalls') AS partial,
          cost->>'providerCalls' <> '0' AS reported, cost->>'gatewayCalls' <> '0' AS estimated
     FROM parent
-)
+)`
+
+// Aggregate all parent ledgers before any pagination.
+const evalCostSQL = memberCostsSQL + `
 SELECT variant_id, count(*) FILTER (WHERE started) AS executions,
        count(amount) AS priced, CASE WHEN count(*) FILTER (WHERE started) = 0 THEN '0'
          ELSE trim_scale(sum(amount))::text END AS amount,
