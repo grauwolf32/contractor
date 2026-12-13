@@ -30,10 +30,9 @@ func TestRuntimePlannerAndWorkerShareLogicalMemoryNamespace(t *testing.T) {
 	p := current.(*streamlinePlanner)
 	defer p.stateViews.Close()
 	state := newExecutionState(p.limits)
-	tool := &plannerMemoryTool{planner: p, state: state, operation: plannermemory.ToolWriteMemory, bindings: p.memoryBindings(plannermemory.ToolWriteMemory)}
-	result, err := tool.run(t.Context(), map[string]any{"name": "shared_note", "content": "Planner observation", "description": "Shared note", "tags": []any{"test"}})
-	if err != nil || result["error"] != nil {
-		t.Fatalf("write: %v %v", result, err)
+	result := p.callMemoryTool(t.Context(), state, plannermemory.ToolWriteMemory, p.memoryBindings(plannermemory.ToolWriteMemory), map[string]any{"name": "shared_note", "content": "Planner observation", "description": "Shared note", "tags": []any{"test"}})
+	if result["error"] != nil {
+		t.Fatalf("write: %v", result)
 	}
 	worker, err := plannermemory.NewNamespace(store, plannermemory.Binding{RunID: invocation.RunID, StageExecutionID: invocation.StageExecutionID, Namespace: binding.Namespace})
 	if err != nil {
@@ -46,11 +45,9 @@ func TestRuntimePlannerAndWorkerShareLogicalMemoryNamespace(t *testing.T) {
 	if _, err := worker.AppendMemory(t.Context(), "shared_note", "Worker observation"); err != nil {
 		t.Fatal(err)
 	}
-	tool.operation = plannermemory.ToolReadMemory
-	tool.bindings = p.memoryBindings(tool.operation)
-	result, err = tool.run(t.Context(), map[string]any{"name": "shared_note"})
-	if err != nil || result["content"] != "Planner observation\nWorker observation" {
-		t.Fatalf("Planner read: %v %v", result, err)
+	result = p.callMemoryTool(t.Context(), state, plannermemory.ToolReadMemory, p.memoryBindings(plannermemory.ToolReadMemory), map[string]any{"name": "shared_note"})
+	if result["content"] != "Planner observation\nWorker observation" {
+		t.Fatalf("Planner read: %v", result)
 	}
 }
 

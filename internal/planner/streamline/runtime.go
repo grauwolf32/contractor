@@ -263,9 +263,9 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 				return reply, invalidRuntimeOperation()
 			}
 			if bindings := p.memoryBindings(request.Name); len(bindings) > 0 {
-				value, _ = (&plannerMemoryTool{planner: p, state: state, operation: request.Name, bindings: bindings, router: p.profile.routesWorkers}).run(ctx, args)
+				value = p.callMemoryTool(ctx, state, request.Name, bindings, args)
 			} else {
-				value, _ = (&plannerStateTool{planner: p, state: state, operation: request.Name, bindings: p.stateBindings(request.Name), router: p.profile.routesWorkers}).run(ctx, args)
+				value = p.callStateTool(ctx, state, request.Name, args)
 			}
 		}
 		event = h.activity()
