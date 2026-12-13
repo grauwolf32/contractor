@@ -1,0 +1,48 @@
+schema_version: '1.0'
+id: V563-006
+title: Settle archive file removal before propagating cancellation
+milestone: runtime-artifact-cache-2026-10
+epic: projects-artifacts
+kind: defect
+introduced_by: V413-001
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- python
+- markdown
+goal: Cancel during successful eviction on a real file and allow subsequent authorized reads to reuse bytes.
+context:
+  authority: User request 2026-12-13 to implement all eight findings of the third Server and Runtime review in
+    one pass.
+  review: Review of d9a54f84e, item 6
+  finding: runtime/src/contractor_runtime/archive_cache.py:354 discards successful removal on cancellation and
+    permanently disables all cache hits.
+  siblings: Cover admission pressure, expiry and failed fill cleanup. Retain the charge and disable on uncertain
+    removal. Join repeated cancellation before releasing ownership.
+scope:
+  in:
+  - Cancel during successful eviction on a real file and allow subsequent authorized reads to reuse bytes.
+  - Cover admission pressure, expiry and failed fill cleanup. Retain the charge and disable on uncertain removal.
+    Join repeated cancellation before releasing ownership.
+  out:
+  - Public API, deployment, live model calls and unrelated work.
+acceptance_criteria:
+- id: A1
+  text: Cancel during successful eviction on a real file and allow subsequent authorized reads to reuse bytes.
+- id: A2
+  text: Cover admission pressure, expiry and failed fill cleanup. Retain the charge and disable on uncertain removal.
+    Join repeated cancellation before releasing ownership.
+- id: A3
+  text: Exercise the original failing or redundant path on production code and compare the result after the change.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3

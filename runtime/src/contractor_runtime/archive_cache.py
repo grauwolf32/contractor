@@ -33,6 +33,7 @@ from contractor_runtime.artifacts import (
     ArtifactValue,
 )
 from contractor_runtime.contracts import ArtifactMetadataResult, ArtifactRef
+from contractor_runtime.core.async_tasks import join_owned_tasks
 from contractor_runtime.shared_config import artifact_payload_max_bytes
 from contractor_runtime.threads import consume_task_exception, to_thread_until_done
 
@@ -258,18 +259,7 @@ class ImmutableArchiveCache:
             return value
         finally:
             if not promoted:
-                removed = False
-                try:
-                    removed = await to_thread_until_done(
-                        self._files.remove, stem, name="archive-cache-fill-cleanup"
-                    )
-                finally:
-                    if removed:
-                        self._charged -= metadata.size + MAX_ENTRY_METADATA_BYTES
-                        self._metadata -= MAX_ENTRY_METADATA_BYTES
-                        self._slots -= 1
-                    else:
-                        self._disabled = True  # Keep the entire reservation charged.
+                await join_owned_tasks(self._discard(stem, metadata.size, MAX_ENTRY_METADATA_BYTES))
 
     async def _fetch(
         self, client: ArtifactClient, metadata: ArtifactMetadataResult
@@ -349,21 +339,28 @@ class ImmutableArchiveCache:
             return
         entry.retired = True
         entry.removing = True
+        try:
+            await join_owned_tasks(self._discard(entry.stem, entry.size, len(entry.metadata)))
+        finally:
+            entry.removing = False
+
+    async def _discard(self, stem: str, size: int, metadata_size: int) -> None:
+        # The fill or retiring entry owns this stem until the caller joins us.
+        # Settle the file result and its charge together, even on cancellation.
         removed = False
         try:
             removed = await to_thread_until_done(
-                self._files.remove, entry.stem, name="archive-cache-eviction"
+                self._files.remove, stem, name="archive-cache-removal"
             )
         finally:
-            entry.removing = False
-            if removed:
-                self._entries.pop(entry.stem, None)
-                self._expiry.pop(entry.stem, None)
-                self._charged -= entry.size + len(entry.metadata)
-                self._metadata -= len(entry.metadata)
-                self._slots -= 1
-            else:
-                self._disabled = True
+            if not removed:
+                self._disabled = True  # Unknown local state retains the full charge.
+        if removed:
+            self._entries.pop(stem, None)
+            self._expiry.pop(stem, None)
+            self._charged -= size + metadata_size
+            self._metadata -= metadata_size
+            self._slots -= 1
 
     async def expire(self) -> None:
         for entry in list(islice(self._expiry.values(), MAINTENANCE_ENTRIES)):
