@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V568-003
+title: Support extension alternatives and literal route folders in model globs
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-007
+priority: P1
+status: completed
+implementation_commit: 3529978790fa8e8ed5336e10c4635a9997dd3398
+depends_on: []
+languages: [python, markdown]
+goal: Support extension alternatives and literal route folders in model globs.
+context:
+  authority: User requested the nine reviewed Runtime tool corrections on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/workspace.md#WSP-R132
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, projectfs/paths.py:156 interprets [id] as a
+    character class and treats *.{ts,tsx} as a literal suffix, yielding misleading results.
+  siblings: >-
+    Share bounded component matching across workspace and archive list and search. Preserve
+    recursive globs, conventional wildcard classes and cursor identity.
+scope:
+  in:
+    - Support extension alternatives and literal route folders in model globs. Update the owning specification and regression coverage.
+  out:
+    - Live execution, deployment and external services.
+acceptance_criteria:
+  - id: A1
+    text: Share bounded component matching across workspace and archive list and search. Preserve recursive globs, conventional wildcard classes and cursor identity.
+  - id: A2
+    text: Real tool calls must select both extensions and the literal route folder, omit unrelated files and reject over-budget alternatives before scans.
+  - id: A3
+    text: Reproduce the reported symptom before the fix and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_projectfs_paths.py tests/test_filesystem_toolset.py tests/test_source_analysis_toolset.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

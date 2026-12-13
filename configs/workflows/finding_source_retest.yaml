@@ -27,6 +27,11 @@ spec:
       agents:
         validator: {template: source_findings_reviewer@3, namespace: finding-check}
       context:
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: source
+              target: ""
         artifacts:
           source: {namespace: inputs, name: source, required: true}
           baseline: {namespace: inputs, name: baseline, required: true}

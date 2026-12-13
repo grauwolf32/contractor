@@ -697,7 +697,6 @@ func workspaceLikeC4ValidateGatewayStage(tools []string) domainGatewayStage {
 
 func openAPIBuildGatewayStage(tools []string) domainGatewayStage {
 	return domainGatewayStage{name: "openapi/openapi_build", tools: tools, steps: []domainGatewayStep{
-		toolGatewayStep("open_source_archive", stageSourceArguments("source", nil)),
 		toolGatewayStep("read_artifact", stageReadArguments("dependency_report", nil)),
 		toolGatewayStep("read_artifact", stageReadArguments("project_report", nil)),
 		toolGatewayStep("read_source", fixedArguments(map[string]any{
@@ -748,7 +747,6 @@ func openAPIBuildGatewayStage(tools []string) domainGatewayStage {
 
 func openAPIValidateGatewayStage(tools []string) domainGatewayStage {
 	return domainGatewayStage{name: "openapi/openapi_validate", tools: tools, steps: []domainGatewayStep{
-		toolGatewayStep("open_source_archive", stageSourceArguments("source", nil)),
 		toolGatewayStep("read_artifact", stageReadArguments("dependency_report", nil)),
 		toolGatewayStep("read_artifact", stageReadArguments("project_report", nil)),
 		toolGatewayStep("load_openapi", stageSourceArguments("openapi_candidate", map[string]any{
@@ -772,7 +770,6 @@ func openAPIValidateGatewayStage(tools []string) domainGatewayStage {
 
 func likeC4BuildGatewayStage(tools []string) domainGatewayStage {
 	return domainGatewayStage{name: "likec4/likec4_build", tools: tools, steps: []domainGatewayStep{
-		toolGatewayStep("open_source_archive", stageSourceArguments("source", nil)),
 		toolGatewayStep("read_artifact", stageReadArguments("dependency_report", nil)),
 		toolGatewayStep("read_artifact", stageReadArguments("project_report", nil)),
 		toolGatewayStep("read_source", fixedArguments(map[string]any{
@@ -794,7 +791,6 @@ func likeC4BuildGatewayStage(tools []string) domainGatewayStage {
 
 func likeC4ValidateGatewayStage(tools []string) domainGatewayStage {
 	return domainGatewayStage{name: "likec4/likec4_validate", tools: tools, steps: []domainGatewayStep{
-		toolGatewayStep("open_source_archive", stageSourceArguments("source", nil)),
 		toolGatewayStep("read_artifact", stageReadArguments("dependency_report", nil)),
 		toolGatewayStep("read_artifact", stageReadArguments("project_report", nil)),
 		toolGatewayStep("load_likec4", stageSourceArguments("architecture_candidate", map[string]any{

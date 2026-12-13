@@ -176,7 +176,7 @@ func testHTTPDiscovery(t *testing.T) {
 }
 
 func httpDiscoveryReviewStage(target, mode string) domainGatewayStage {
-	stage := domainGatewayStage{name: "http-discovery/" + mode, tools: []string{"read_artifact", "http_request", "http_read_body", "http_history", "http_session_set", "http_session_get", "http_session_clear", "open_source_archive", "list_source_files", "search_source", "read_source", "write_text_artifact", "read_audit_task", "evidence", "submit_result", "submit_results", "list_skills", "load_skill", "load_skill_resource"}}
+	stage := domainGatewayStage{name: "http-discovery/" + mode, tools: []string{"read_artifact", "http_request", "http_read_body", "http_history", "http_session_set", "http_session_get", "http_session_clear", "list_source_files", "search_source", "read_source", "write_text_artifact", "read_audit_task", "evidence", "submit_result", "submit_results", "list_skills", "load_skill", "load_skill_resource"}}
 	body := func(index int) func(map[string]any) (map[string]any, error) {
 		return func(request map[string]any) (map[string]any, error) {
 			responses := findingsToolResponses(request, "http_request")

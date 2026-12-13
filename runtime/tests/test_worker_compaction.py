@@ -20,6 +20,7 @@ from google.genai import types
 from test_adk_runtime import (
     SECRET,
     CapturingScriptedLlm,
+    FeedbackModel,
     assert_balanced_tool_calls,
     build_context,
     stage_request,
@@ -2282,6 +2283,30 @@ def test_finalizer_rejects_duplicate_result_even_if_last_value_matches(tmp_path)
             result = await runtime.invoke(req)
             assert result.failure is not None
             assert result.failure.code == "worker_result_invalid"
+        finally:
+            await finish(runtime)
+
+    asyncio.run(scenario())
+
+
+def test_history_before_first_checkpoint_explains_empty_archive(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                usage(tool_call(HISTORY_TOOL_NAME, {"group": 1}, call_id="history"), 100),
+                usage(text_result("ok"), 100),
+            ],
+        )
+        compact = scripted_model(
+            [summary("S1")], model=COMPACTOR_MODEL, auto_result_finalizer=False
+        )
+        runtime = await compact_runtime(tmp_path, WorkerState(), {}, model, compact)
+        try:
+            assert (await runtime.invoke(stage_request())).result is not None
+            error = model.tool_responses[1][-1]["error"]
+            assert error["code"] == "invalid_history_group"
+            assert "checkpoint" in error["message"] and "1 to 0" not in error["message"]
         finally:
             await finish(runtime)
 

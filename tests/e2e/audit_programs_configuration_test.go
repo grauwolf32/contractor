@@ -65,7 +65,7 @@ func TestAuditProgramCatalogRemovalConfigurationClosure(t *testing.T) {
 			}
 		}
 	}
-	if removed != 8 || len(after.AuditProfiles()) != len(before.AuditProfiles())-removed {
+	if removed != len(removedAuditProgramProfiles) || len(after.AuditProfiles()) != len(before.AuditProfiles())-removed {
 		t.Fatalf("unexpected removed profile closure: removed=%d before=%d after=%d", removed, len(before.AuditProfiles()), len(after.AuditProfiles()))
 	}
 }

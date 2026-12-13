@@ -19,6 +19,8 @@ from contractor_runtime.contracts.base import (
 MAX_PROJECT_PATH_BYTES = MAX_WORKER_STATE_PATH_BYTES
 MAX_PROJECT_PATH_COMPONENTS = MAX_WORKER_STATE_PATH_COMPONENTS
 MAX_PROJECT_GLOB_BYTES = 1024
+MAX_COMPONENT_ALTERNATIVES = 16
+_ROUTE_COMPONENT = re.compile(r"\[(?:\.\.\.)?[^\W\d]\w*\]|\[\[\.\.\.[^\W\d]\w*\]\]")
 _WINDOWS_DRIVE = re.compile(r"^[A-Za-z]:")
 
 
@@ -69,6 +71,31 @@ def parent_paths(path: str) -> tuple[str, ...]:
     return tuple("/".join(parts[:index]) for index in range(1, len(parts)))
 
 
+def _component_patterns(part: str) -> tuple[str, ...]:
+    """Bound alternatives per component without expanding whole path products."""
+    if "{" not in part or "," not in part:
+        return (part,)
+    prefix, _, rest = part.partition("{")
+    body, end, suffix = rest.partition("}")
+    choices = body.split(",")
+    if (
+        not end
+        or "{" in rest
+        or "}" in prefix + suffix
+        or not 2 <= len(choices) <= MAX_COMPONENT_ALTERNATIVES
+        or not all(choices)
+    ):
+        raise ProjectPathError("invalid glob alternatives")
+    return tuple(prefix + choice + suffix for choice in choices)
+
+
+def _component_regex(part: str) -> str:
+    # A complete route parameter is a literal directory, not a one-character class.
+    if _ROUTE_COMPONENT.fullmatch(part):
+        return re.escape(part) + r"\Z"
+    return fnmatch_translate(part)
+
+
 def normalize_project_glob(value: str) -> str:
     if not isinstance(value, str) or value == "":
         raise ProjectPathError("project glob must not be empty")
@@ -97,6 +124,8 @@ def normalize_project_glob(value: str) -> str:
             or any(ord(character) < 0x20 or ord(character) == 0x7F for character in part)
         ):
             raise ProjectPathError("project glob contains an invalid component")
+        if "{" in part and "," in part:
+            _component_patterns(part)
     return "/".join(parts)
 
 
@@ -105,7 +134,8 @@ class ProjectGlob:
     """A normalized project glob, compiled once to match many paths.
 
     A ``**`` component matches zero or more whole path components; any other
-    component matches exactly one component as ``fnmatch.fnmatchcase`` does.
+    component matches one segment with bounded alternatives and literal route
+    names in addition to the usual fnmatch syntax.
     Callers that test many paths compile the glob once instead of normalizing
     and translating it again for every path.
     """
@@ -153,7 +183,8 @@ def compile_project_glob(value: str) -> ProjectGlob:
     compiled: list[Callable[[str], object] | None] = []
     for part in pattern.split("/"):
         if part != "**":
-            compiled.append(re.compile(fnmatch_translate(part)).match)
+            expression = "|".join(_component_regex(option) for option in _component_patterns(part))
+            compiled.append(re.compile(expression).match)
         elif not compiled or compiled[-1] is not None:
             compiled.append(None)
     components = tuple(compiled)

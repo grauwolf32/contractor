@@ -46,7 +46,7 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 		target = startFindingValidationTarget(t)
 		stages = append(stages, findingRetestStage(target, "vulnerable", false), findingSourceCheckStage("supported", false, editFinding))
 	}
-	for _, outcome := range []string{"refuted", "supported", "inconclusive", "missing-path", "malformed", "cancelled"} {
+	for _, outcome := range []string{"refuted", "supported", "inconclusive", "missing-path", "cancelled"} {
 		stages = append(stages, findingSourceCheckStage(outcome, true, editFinding))
 	}
 	accepted, release := make(chan struct{}), make(chan struct{})
@@ -183,7 +183,10 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 				selection.Source = &malformed
 			}
 			run := launch(t, selection, true, "source-"+outcome, http.StatusAccepted)
-			if outcome == "cancelled" {
+			if outcome == "malformed" {
+				// Preparation rejects the ZIP before a model request or result.
+				waitForFindingsRun(t, h, run, "failed")
+			} else if outcome == "cancelled" {
 				select {
 				case <-accepted:
 				case <-h.ctx.Done():
@@ -195,11 +198,11 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 			} else {
 				waitForFindingsRun(t, h, run, "succeeded")
 				verdict := outcome
-				if outcome == "missing-path" || outcome == "malformed" {
+				if outcome == "missing-path" {
 					verdict = "inconclusive"
 				}
 				ack = findingRetestResult(t, h, project.ProjectID, check.ReceiptID, run, verdict)
-				if outcome != "missing-path" && outcome != "malformed" {
+				if outcome != "missing-path" {
 					assertFindingSourceProof(t, h, project.ProjectID, ack, *selection.Source, code)
 				}
 				if outcome == "refuted" {
@@ -258,7 +261,7 @@ func findingSourceCheckStage(outcome string, retest bool, beforeJudgment func())
 	conditions := []string{"Selected exact archive and inspected app.py path; live deployment correspondence unknown"}
 	limitations := []string{"Source-only analysis does not establish live deployment identity or remediation"}
 	verdict := outcome
-	if outcome == "missing-path" || outcome == "malformed" {
+	if outcome == "missing-path" {
 		verdict = "inconclusive"
 	} else if outcome == "cancelled" {
 		verdict = "supported"
@@ -267,11 +270,8 @@ func findingSourceCheckStage(outcome string, retest bool, beforeJudgment func())
 	if retest {
 		steps = append(steps, toolGatewayStep("read_artifact", fixedArguments(map[string]any{"namespace": "inputs", "name": "baseline"})))
 	}
-	steps = append(steps, toolGatewayStep("open_source_archive", fixedArguments(map[string]any{"namespace": "inputs", "name": "source"})))
-	if outcome != "malformed" {
-		steps = append(steps, toolGatewayStep("read_source", fixedArguments(map[string]any{"path": "app.py", "start_line": 4, "max_lines": 3})))
-	}
-	if outcome != "missing-path" && outcome != "malformed" {
+	steps = append(steps, toolGatewayStep("read_source", fixedArguments(map[string]any{"path": "app.py", "start_line": 4, "max_lines": 3})))
+	if outcome != "missing-path" {
 		steps = append(steps, toolGatewayStep("evidence", func(request map[string]any) (map[string]any, error) {
 			reads := findingsToolResponses(request, "read_source")
 			if len(reads) != 1 {
@@ -287,11 +287,8 @@ func findingSourceCheckStage(outcome string, retest bool, beforeJudgment func())
 	steps = append(steps, toolGatewayStep("submit_result", func(request map[string]any) (map[string]any, error) {
 		// The first source check keeps its launch pin while the analyst advances the card.
 		beforeJudgment()
-		if outcome == "missing-path" || outcome == "malformed" {
+		if outcome == "missing-path" {
 			tool := "read_source"
-			if outcome == "malformed" {
-				tool = "open_source_archive"
-			}
 			responses := findingsToolResponses(request, tool)
 			if len(responses) != 1 || responses[0]["error"] == nil {
 				return nil, fmt.Errorf("missing actual %s rejection: %v", tool, responses)
@@ -299,7 +296,7 @@ func findingSourceCheckStage(outcome string, retest bool, beforeJudgment func())
 		}
 		return auditResultArguments(map[string]any{"verdict": verdict, "rationale": "Scoped source conclusion compared with the exact selected baseline; unsupported paths remain inconclusive", "limitations": limitations})(request)
 	}), finalGatewayStep("Source check recorded", nil))
-	return domainGatewayStage{name: "source-" + outcome, tools: []string{"open_source_archive", "list_source_files", "read_source", "search_source", "read_audit_task", "evidence", "submit_result", "submit_results", "read_artifact"}, steps: steps}
+	return domainGatewayStage{name: "source-" + outcome, tools: []string{"list_source_files", "read_source", "search_source", "read_audit_task", "evidence", "submit_result", "submit_results", "read_artifact"}, steps: steps}
 }
 
 func assertFindingSourceProof(t *testing.T, h *findingsHarness, project string, ack, source contracts.ArtifactRef, code string) {

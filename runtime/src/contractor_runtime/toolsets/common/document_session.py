@@ -11,6 +11,7 @@ from contractor_runtime.contracts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
+from contractor_runtime.toolsets.common.artifact_write import validate_model_binding
 from contractor_runtime.toolsets.common.document_page import DocumentCursors
 from contractor_runtime.toolsets.common.document_write import write_document_exact
 
@@ -89,10 +90,9 @@ class DocumentSession[D]:
         name: str,
         target_name: str,
     ) -> dict[str, Any]:
+        validate_model_binding(self._namespace, target_name, name_field="target_name")
+        validate_model_binding(namespace, name)
         expected_revision = self._client.versions.base(self._namespace, target_name)
-        validate_target_name(target_name)
-        require_model_visible_binding(namespace, name)
-        require_model_visible_binding(self._namespace, target_name)
         source_ref = (
             ArtifactRef(namespace=namespace, name=name)
             if namespace == self._namespace and name == target_name
@@ -228,8 +228,3 @@ class DocumentSession[D]:
         )
         self._client.versions.observe(result.artifact)
         return result
-
-
-def validate_target_name(value: str) -> None:
-    # The namespace only satisfies the model; the name grammar is what is checked.
-    ArtifactRef(namespace="documents", name=value)

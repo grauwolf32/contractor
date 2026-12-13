@@ -11,6 +11,7 @@ from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.core.lines import newline_style, split_lines
+from contractor_runtime.core.tool_errors import ToolResultDiagnostic
 from contractor_runtime.core.tool_metrics import (
     RecordedToolCall,
     ToolMetrics,
@@ -241,13 +242,43 @@ class RemovePathTool(_BaseEditTool):
         )
 
 
-class CopyPathTool(_BaseEditTool):
+class _TransferError(FilesystemToolError, ToolResultDiagnostic):
+    def __init__(self, code: str, tool: str) -> None:
+        super().__init__(code)
+        self.model_details = {}
+        self.diagnostic_message = (
+            "Check that the source and destination parent directory exist. "
+            "Supply the full unused destination path including the new name "
+            "(e.g. docs/file.txt). Existing paths cannot be overwritten."
+        )
+        if tool == "cp":
+            self.diagnostic_message += " Copying a directory requires recursive=true."
+
+
+class _TransferTool(_BaseEditTool):
+    async def _invoke(
+        self, operation: Callable[[], Awaitable[WorkspaceMutation]]
+    ) -> dict[str, bool]:
+        try:
+            return await super()._invoke(operation)
+        except FilesystemToolError as error:
+            if error.code in {
+                "workspace_type_conflict",
+                "workspace_not_found",
+                "workspace_path_invalid",
+            }:
+                raise _TransferError(error.code, self.name) from None
+            raise
+
+
+class CopyPathTool(_TransferTool):
     name = "cp"
     description = """Copy a text file or directory within the project workspace.
 
     Args:
         source: Project-relative source path.
-        destination: Project-relative destination path.
+        destination: Full new path including the name, e.g. docs/file.txt.
+            The parent must exist and the destination must be unused.
         recursive: Allow copying a directory subtree; defaults to false.
 
     Returns:
@@ -263,13 +294,14 @@ class CopyPathTool(_BaseEditTool):
         )
 
 
-class MovePathTool(_BaseEditTool):
+class MovePathTool(_TransferTool):
     name = "mv"
     description = """Move a managed path within the project workspace.
 
     Args:
         source: Project-relative source path.
-        destination: Project-relative destination path.
+        destination: Full new path including the name, e.g. docs/file.txt.
+            The parent must exist and the destination must be unused.
 
     Returns:
         changed is true only when the workspace changed.

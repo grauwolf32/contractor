@@ -1737,7 +1737,11 @@ one bounded fragment of one group with its position, a completion flag and
 the next position. Zero starts a group. A returned nonzero position can be
 replayed for the same group within the invocation. A group outside the
 compacted range, a position that is not a returned continuation, or a call
-from another invocation is a tool input error. The tool returns the same redacted projection the compactor saw, without
+from another invocation is a tool input error. Before the first checkpoint in
+the current invocation, the tool reports `invalid_history_group` and explains
+that no groups have been compacted yet. It offers no numeric range until
+there is at least one group.
+The tool returns the same redacted projection the compactor saw, without
 reasoning unless it was selected, and with the Skill notice in place of Skill
 content.
 

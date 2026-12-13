@@ -115,6 +115,48 @@ func TestWorkspaceContextRejectsAliasesTargetsAndModeMismatch(t *testing.T) {
 	}
 }
 
+func TestOptionalSourceReaderWorkspace(t *testing.T) {
+	t.Parallel()
+	artifacts := map[string]contextArtifactSource{
+		"source": {Namespace: "inputs", Name: "source", Required: new(bool)},
+	}
+	ctx, err := resolveStageContext(&stageContextSource{Artifacts: &artifacts, Workspace: &workspaceContextSource{
+		Mode: "overlay", Sources: []workspaceSource{{Artifact: "source"}},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reader := workspaceAgents("source-analysis")
+	validate := func(c resolved.StageContext) error {
+		return resolved.ValidateStageWorkspace(c, resolved.StageResultContract{}, reader)
+	}
+	if err := validate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if validate(resolved.StageContext{}) == nil {
+		t.Fatal("undeclared workspace accepted")
+	}
+	ctx.Workspace.Mode = contracts.WorkspaceModeDirect
+	if validate(ctx) == nil {
+		t.Fatal("direct workspace accepted")
+	}
+	ctx.Workspace.Mode = contracts.WorkspaceModeOverlay
+	ctx.Workspace.State = &resolved.WorkspaceStateInput{Artifact: "state"}
+	if validate(ctx) == nil {
+		t.Fatal("optional input allowed with imported state")
+	}
+	ctx.Workspace.State = nil
+	ctx.Workspace.Sources = append(ctx.Workspace.Sources, resolved.WorkspaceSource{Artifact: "other", Target: "second"})
+	if validate(ctx) == nil {
+		t.Fatal("optional input allowed with another source")
+	}
+	ctx.Workspace.Sources = ctx.Workspace.Sources[:1]
+	reader["second"] = workspaceAgents("filesystem")["worker"]
+	if validate(ctx) == nil {
+		t.Fatal("optional input allowed for a required workspace consumer")
+	}
+}
+
 func TestWorkspaceToolsetAndResultCrossValidation(t *testing.T) {
 	t.Parallel()
 	overlay := resolved.StageContext{Artifacts: map[string]resolved.ContextArtifact{}, Workspace: &resolved.WorkspaceContext{
