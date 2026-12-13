@@ -36,9 +36,14 @@ def test_rejecting_factory_fails_at_construction() -> None:
         (LikeC4ToolsetFactory, _unconfigured_client),
         (MemoryToolsetFactory, _unconfigured_client),
         (OpenAPIToolsetFactory, _unconfigured_client),
-        (SourceAnalysisToolsetFactory, _reject_unconfigured_client),
         (TextArtifactsToolsetFactory, _reject_unconfigured_client),
     ],
 )
 def test_toolsets_default_to_shared_unconfigured_factories(factory: type, expected: object) -> None:
     assert factory()._client_factory is expected
+
+
+def test_source_reader_requires_no_artifact_client() -> None:
+    factory = SourceAnalysisToolsetFactory()
+    assert factory.workspace_access == "source"
+    assert not hasattr(factory, "_client_factory")

@@ -46,6 +46,8 @@ acceptance_criteria:
   - id: A3
     text: Exercise cancellation, path bounds, session isolation and workspace cleanup through real preparation and reader paths.
 tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_unconfigured_artifact_clients.py
+    covers: [A1]
   - command: cd runtime && uv run --locked pytest -W error -rs tests/test_source_analysis_toolset.py tests/test_tool_input_errors.py tests/test_tool_operation_ownership.py tests/test_tool_versions.py tests/test_adk_migration_contracts.py tests/test_projectfs_*.py tests/test_allocation*.py tests/test_claim_workspace_sources.py tests/test_workspace_process_e2e.py
     covers: [A1, A2, A3]
   - command: go test ./internal/config/... ./internal/runservice
