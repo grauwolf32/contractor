@@ -11,7 +11,6 @@ import (
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/helpers/clone"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
@@ -215,25 +214,7 @@ func (s *Scheduler) resumeFinalizing(
 		execution.FinalizationDeadline == nil {
 		return s.failInvalidRunState(ctx, run.RunID, fmt.Errorf("finalizing StageExecution is incomplete"))
 	}
-	if reservations == nil && len(workflow.stage.Agents) > 0 {
-		reservations = s.existingLiveReservations(ctx, run, workflow, execution)
-	}
-	var reports map[string]reporting.AllocationFinalReport
-	if len(reservations) > 0 && execution.FinalizationDeadline.After(s.now()) {
-		finalizeContext, cancelFinalize := context.WithDeadline(ctx, *execution.FinalizationDeadline)
-		var err error
-		reports, err = s.workers.FinalizeAll(
-			finalizeContext,
-			reservations,
-			*execution.FinalizationID,
-			*execution.FinalizationDeadline,
-		)
-		cancelFinalize()
-		if err != nil {
-			s.options.Logger.Warn("bounded allocation finalization was incomplete", "stage_execution_id", execution.StageExecutionID)
-		}
-	}
-	s.persistReports(ctx, run, workflow, execution, reservations, reports)
+	reservations = s.collectTerminalReports(ctx, run, workflow, execution, reservations)
 
 	stateContext, cancelState := s.terminalOperationContext(ctx)
 	state, err := s.store.GetRunState(stateContext, run.RunID)
@@ -294,14 +275,7 @@ func (s *Scheduler) resumeFinalizing(
 			return s.acceptFinalizingDuringCancellation(ctx, run, execution, reservations)
 		}
 	}
-	if errors.Is(err, runstore.ErrQueuePaused) {
-		_ = s.releaseTerminal(execution.StageExecutionID, reservations)
-	}
-	if err != nil {
-		return err
-	}
-	_ = s.releaseTerminal(execution.StageExecutionID, reservations)
-	return nil
+	return s.releaseAfterProgression(execution.StageExecutionID, reservations, err)
 }
 
 // countTransientOutputPublication records, as its own store operation, a
@@ -581,9 +555,5 @@ func (s *Scheduler) acceptFinalizingDuringCancellation(
 		execution.CandidateResult.Clone(),
 	)
 	cancelCommit()
-	if err != nil {
-		return err
-	}
-	_ = s.releaseTerminal(execution.StageExecutionID, reservations)
-	return nil
+	return s.releaseAfterCancellation(execution.StageExecutionID, reservations, err)
 }
