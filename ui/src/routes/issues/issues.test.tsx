@@ -140,6 +140,101 @@ it("opens a finding's existing Evidence tab from a direct duplicate link", async
 });
 
 describe("Issues", () => {
+  it("separates suggested ratings, reopened items, and human decisions without a severity", async () => {
+    const server = twoProjects();
+    server.findings.push(
+      issue(
+        "project_billing",
+        "finding_totals",
+        "Totals reviewed",
+        "2026-10-08T09:00:00Z",
+        {
+          state: "rejected",
+          analystVerdict: "false_positive",
+          analystSeverity: null,
+        },
+        { severity_suggestion: "critical" },
+      ),
+      issue(
+        "project_shop",
+        "finding_review",
+        "Reopened record",
+        "2026-10-07T09:00:00Z",
+        { state: "proposed", analystVerdict: "reopen" },
+        { severity_suggestion: "critical" },
+      ),
+      issue(
+        "project_shop",
+        "finding_info",
+        "Reference note",
+        "2026-10-06T09:00:00Z",
+        {},
+        { severity_suggestion: "informational" },
+      ),
+    );
+    const { user, router } = renderIssues(server, "/issues");
+    const suggested = within(
+      await screen.findByRole("region", { name: "AI suggested severity" }),
+    );
+    const human = within(screen.getByRole("region", { name: "Human review" }));
+    expect(human.getByRole("button", { name: /^Critical/ })).toBeDisabled();
+    expect(
+      suggested.getByRole("button", { name: /^Informational/ }),
+    ).toBeDisabled();
+    expect(human.getByRole("button", { name: /^High/ })).toHaveTextContent(
+      "High1",
+    );
+    await user.click(human.getByRole("button", { name: /^Human review/ }));
+    expect(router.state.location.search).toBe("?state=reviewed");
+    expect(rowTitles()).toEqual([
+      "Refunds skip the approval step",
+      "Totals reviewed",
+    ]);
+    await user.click(human.getByRole("button", { name: /^Not set/ }));
+    expect(rowTitles()).toEqual(["Totals reviewed"]);
+    expect(
+      screen.getByRole("link", { name: "Totals reviewed" }),
+    ).toHaveAttribute(
+      "href",
+      "/issues/project_billing/finding_totals?state=reviewed&rating=unset",
+    );
+    expect(screen.getByText("Analyst severity not set")).toBeVisible();
+    await user.click(suggested.getByRole("button", { name: /^Critical/ }));
+    expect(router.state.location.search).toBe("?rating=critical");
+    expect(rowTitles()).toEqual(["Reopened record"]);
+    await user.click(suggested.getByRole("button", { name: /^Critical/ }));
+    expect(rowTitles()).toHaveLength(3);
+  });
+  it("uses the same search and project for the overview, list, brief and detail link", async () => {
+    const { user, router } = renderIssues(
+      twoProjects(),
+      "/issues?sort=oldest&q=Billing&summary=1",
+    );
+    const area = within(
+      await screen.findByRole("region", { name: "Issues overview" }),
+    );
+    expect(
+      await area.findByRole("button", { name: /^Needs review 1 / }),
+    ).toHaveAttribute("aria-pressed", "true");
+    expect(area.getByRole("button", { name: /^All issues 2 / })).toBeVisible();
+    await user.click(area.getByRole("button", { name: /^Confirmed 1 / }));
+    await user.click(area.getByRole("button", { name: "Filter by Billing" }));
+    expect(router.state.location.search).toContain("summary=1");
+    expect(rowTitles()).toEqual(["Refunds skip the approval step"]);
+    expect(area.getByRole("link", { name: /^Open Refunds/ })).toHaveAttribute(
+      "href",
+      "/issues/project_billing/finding_refunds?state=confirmed&project=project_billing&sort=oldest&q=Billing",
+    );
+    await user.click(area.getByRole("button", { name: "Team brief" }));
+    const brief = screen.getByRole("dialog", { name: "Team brief" });
+    expect(brief).toHaveTextContent("Billing");
+    expect(brief).toHaveTextContent("Confirmed · 1");
+    expect(brief).toHaveTextContent("Human review (1) · High 1");
+    await user.keyboard("{Escape}");
+    await user.click(area.getByRole("button", { name: "All projects" }));
+    expect(router.state.location.search).not.toContain("project=");
+  });
+
   it("lists possible issues across projects by severity, with filters in the URL", async () => {
     const server = twoProjects();
     const { router } = renderIssues(server, "/issues");
@@ -629,7 +724,7 @@ describe("Issues", () => {
     expect(reason).toHaveFocus();
     await user.type(reason, "Orders are scoped by the session.");
     const listShown = focusWhenShown(() =>
-      document.querySelector(".ui-panes-detail .issues-detail-empty"),
+      document.querySelector('.ui-panes-detail[aria-label="Issues overview"]'),
     );
     await user.click(
       within(bar).getByRole("button", { name: "Record decision" }),
@@ -688,7 +783,7 @@ describe("Issues", () => {
     const { router } = renderIssues(server, "/issues");
     await waitFor(() => expect(rowTitles()).toHaveLength(2));
     expect(
-      screen.getByText("Choose a possible issue", { exact: false }),
+      screen.getByRole("heading", { name: "Issues overview" }),
     ).toBeVisible();
     const user = userEvent.setup();
     await user.keyboard("j");
@@ -733,6 +828,14 @@ describe("Issues", () => {
       "The possible issues list could not be refreshed: Findings unavailable",
     );
     expect(rowTitles()).toEqual([]);
+    const overview = within(
+      screen.getByRole("region", { name: "Issues overview" }),
+    );
+    expect(overview.getByText(/Incomplete data/)).toBeVisible();
+    expect(
+      overview.getByRole("button", { name: /^Needs review/ }),
+    ).toHaveTextContent("—");
+    expect(overview.queryByRole("button", { name: "Team brief" })).toBeNull();
     server.failing.clear();
     await userEvent
       .setup()

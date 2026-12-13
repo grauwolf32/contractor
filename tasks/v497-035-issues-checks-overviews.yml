@@ -1,0 +1,59 @@
+schema_version: "1.0"
+id: V497-035
+title: Show review and delivery summaries on Issues and Checks
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V497-034]
+languages: [typescript]
+goal: Give team leads a consistent view of the review backlog and check delivery by project.
+demonstration: Compare queues, select a metric, open the matching records and copy a qualified brief.
+context:
+  authority: >-
+    User requested analytical landing pages like Projects, with Issues by
+    proposed severity and a separate group for human assessments.
+scope:
+  in: [Owner lists, filter navigation, project comparisons, responsive summaries, shared visual components]
+  out: [Server changes, new data collection, edits to decisions, deployment]
+requirements:
+  - id: R1
+    text: Reuse the loaded records and filter rules. Preserve direct links and the mobile list.
+  - id: R2
+    text: Separate recorded decisions from work status and qualify incomplete counts.
+  - id: R3
+    text: Group suggestions awaiting review separately from human ratings. Keep missing ratings explicit.
+failure_outcomes:
+  - operation: Read summaries
+    permanent: Preserve the existing list error and avoid asserting an empty result.
+    retryable: Offer the existing refresh for stale or failed reads.
+    ambiguous: No additional mutations.
+    cancelled: Reuse the original cancellable reads.
+    timeout: Keep loaded rows qualified.
+cardinality:
+  - collection: Loaded projects and records
+    expected: Several projects with many checks and review items
+    maximum: The existing paged owner-list limits.
+    bound: Summarise in memory, show a bounded number of rows before expansion.
+lifecycle:
+  - entity: Overview
+    delete: Rows disappear with the source lists.
+    cascade: No new persistence.
+    retention: Existing query lifetime.
+acceptance_criteria:
+  - id: A1
+    given: Projects with records in multiple states
+    when: A user selects a metric or project
+    then: Summary and list agree with active filters and detail links preserve context.
+  - id: A2
+    given: Partial records or a narrow screen
+    when: The user reads an overview
+    then: Coverage remains qualified and navigation stays usable.
+  - id: A3
+    given: Reopened records and analyst decisions without a rating
+    when: A user selects a severity in either panel
+    then: Reopened work uses the suggestion and no suggestion is counted as a human rating.
+tests:
+  - command: cd ui && corepack pnpm test --run src/routes/issues src/routes/checks src/routes/projects
+    covers: [A1, A2, A3]

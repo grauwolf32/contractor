@@ -161,6 +161,46 @@ function serve(
 }
 
 describe("Checks list", () => {
+  it("groups checks by project and times only finished rows with usable dates", async () => {
+    const audits = fixture();
+    for (const [id, minutes] of [
+      ["b_done", 10],
+      ["b_more", 50],
+      ["b_invalid", -1],
+    ] as const) {
+      audits[id] = {
+        ...audits.b_done!,
+        auditId: id,
+        startedAt: "2026-10-05T10:00:00Z",
+        finishedAt: new Date(
+          Date.parse("2026-10-05T10:00:00Z") + minutes * 60000,
+        ).toISOString(),
+      };
+    }
+    const { api, requests } = serve(audits);
+    const { router } = renderApplication("/checks?summary=1", { api });
+    const area = within(
+      await screen.findByRole("region", { name: "Checks overview" }),
+    );
+    const user = userEvent.setup();
+    const finished = await area.findByRole("button", { name: /^Finished 3 / });
+    expect(finished).toHaveTextContent("Median 30m 0s (2 timed)");
+    await user.click(finished);
+    expect(area.getByText("Time to finish")).toBeVisible();
+    expect(area.getByText("Unknown")).toHaveTextContent("Unknown1");
+    await user.click(
+      area.getByRole("button", { name: "Filter by Payment service" }),
+    );
+    expect(router.state.location.search).toBe(
+      "?state=finished&project=project_b&summary=1",
+    );
+    expect(area.getAllByRole("link", { name: /^Open / })[0]).toHaveAttribute(
+      "href",
+      "/checks?state=finished&project=project_b&check=b_done",
+    );
+    expect(requests.some((r) => r.method !== "GET")).toBe(false);
+  });
+
   it("retains a workspace section when filtering and resets child selection on another Check", async () => {
     const { api } = serve(fixture());
     const { router } = renderApplication(
@@ -213,7 +253,7 @@ describe("Checks list", () => {
     expect(rows()[0]).toHaveTextContent("crapi-workshop");
     expect(rows()[0]).toHaveTextContent("Running");
     expect(rows()[1]).toHaveTextContent("Running");
-    expect(within(list).getByText("2 running.")).toBeVisible();
+    expect(within(list).getByText("2 in progress.")).toBeVisible();
     // A progress line where the Server's counts are read.
     expect(
       await within(rows()[0]!).findByRole("img", {
@@ -241,7 +281,7 @@ describe("Checks list", () => {
     expect(router.state.location.search).toBe("?project=project_a");
     expect(rows()).toHaveLength(2);
     expect(
-      within(filters).getByRole("button", { name: "Running 1" }),
+      within(filters).getByRole("button", { name: "In progress 1" }),
     ).toBeVisible();
     expect(
       within(list).getByRole("link", { name: "Start a check" }),
@@ -486,6 +526,19 @@ describe("Checks list", () => {
         "There are more checks than can be read at once, so this list is incomplete.",
       ),
     ).toBeVisible();
+    const area = within(
+      screen.getByRole("region", { name: "Checks overview" }),
+    );
+    expect(area.getByText(/Incomplete data/)).toBeVisible();
+    expect(area.getByRole("button", { name: /^All checks/ })).toHaveTextContent(
+      "+",
+    );
+    await userEvent
+      .setup()
+      .click(area.getByRole("button", { name: "Team brief" }));
+    expect(
+      screen.getByRole("dialog", { name: "Team brief" }),
+    ).toHaveTextContent("loaded records only");
     // Each owner list (the page's and the shell's) stops at the cap.
     const reads = new Map<string, number>();
     for (const request of requests) {

@@ -25,7 +25,7 @@ const STATES: AuditState[] = [
 describe("Checks list filters", () => {
   it("names the filters with the check state vocabulary", () => {
     expect(CHECK_FILTERS.map((option) => option.label)).toEqual([
-      "Running",
+      "In progress",
       "Drafts",
       "Finished",
       "Stopped / failed",

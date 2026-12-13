@@ -3,13 +3,9 @@ import { useNavigate, useSearchParams } from "react-router";
 
 import { useAllChecks, useProjectsIndex } from "../../api/cross-project";
 import { useDocumentTitle } from "../../app/document-title";
-import {
-  DetailPane,
-  EmptyState,
-  PaneLayout,
-  useListNavigation,
-} from "../../ui";
+import { PaneLayout, useListNavigation } from "../../ui";
 import { useCheckWorkspaces } from "../../modules/checks/workspace";
+import { ChecksOverview } from "./overview";
 import { CheckDetail } from "./list/check-detail";
 import { ChecksListPane } from "./list/checks-list";
 import {
@@ -95,6 +91,12 @@ export function ChecksRoute() {
     }
     return query.size ? `/checks?${query}` : "/checks";
   };
+  const listUrl = checksHref({ filter, projectId, checkId: undefined });
+  const rowHref = (auditId: string) => href({ checkId: auditId });
+  const onFilter = (value: CheckFilter) =>
+    void navigate(href({ filter: value }), { replace: true });
+  const onProject = (value: string | undefined) =>
+    void navigate(href({ projectId: value }), { replace: true });
   const selectedIndex =
     checkId === undefined
       ? -1
@@ -121,9 +123,9 @@ export function ChecksRoute() {
     <PaneLayout
       className="research-panes"
       listLabel="Checks"
-      detailLabel="Selected check"
-      showDetail={checkId !== undefined}
-      backLink={{ to: href({ checkId: undefined }), label: "Back to checks" }}
+      detailLabel={checkId === undefined ? "Checks overview" : "Selected check"}
+      showDetail={params.get("summary") === "1" || checkId !== undefined}
+      backLink={{ to: listUrl, label: "Back to checks" }}
       list={
         <ChecksListPane
           checks={checks}
@@ -134,25 +136,30 @@ export function ChecksRoute() {
           projectId={projectId}
           selectedId={checkId}
           workspaces={workspaces}
-          rowHref={(auditId) => href({ checkId: auditId })}
+          rowHref={rowHref}
+          listUrl={listUrl}
           startHref={start}
           navigation={containerProps}
-          onFilter={(value) =>
-            void navigate(href({ filter: value }), { replace: true })
-          }
-          onProject={(value) =>
-            void navigate(href({ projectId: value }), { replace: true })
-          }
+          onFilter={onFilter}
+          onProject={onProject}
         />
       }
       detail={
         checkId === undefined ? (
-          <DetailPane>
-            <EmptyState title="Choose a check">
-              Pick a check to explore its work, results, possible issues and
-              materials.
-            </EmptyState>
-          </DetailPane>
+          <ChecksOverview
+            checks={checks}
+            inProject={inProject}
+            rows={rows}
+            counts={counts}
+            filter={filter}
+            project={
+              index.projects.find((p) => p.projectId === projectId)?.name ??
+              projectId
+            }
+            href={rowHref}
+            onFilter={onFilter}
+            onProject={onProject}
+          />
         ) : (
           <CheckDetail key={checkId} auditId={checkId} />
         )

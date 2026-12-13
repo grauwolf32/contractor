@@ -6,7 +6,7 @@ import type {
 import { SEVERITY_LABELS, VERDICT_LABELS } from "../../../app/vocabulary";
 
 /** Analyst severities, most severe first, for filters. */
-const FINDING_SEVERITIES: readonly FindingSeverity[] = [
+export const FINDING_SEVERITIES: readonly FindingSeverity[] = [
   "critical",
   "high",
   "medium",

@@ -1,3 +1,4 @@
+import { reviewRating } from "./links";
 import type { FindingState } from "../../api/audits";
 import type { CrossProjectIssue } from "../../api/cross-project";
 
@@ -47,6 +48,10 @@ const stateRank: Record<FindingState, number> = {
   rejected: 3,
   duplicate: 4,
 };
+export function reviewPriority(issue: CrossProjectIssue): number {
+  const value = reviewRating(issue.finding);
+  return value === "unset" ? 0 : severityRank[value];
+}
 function severity(issue: CrossProjectIssue): number {
   const value =
     issue.finding.analystSeverity ?? issue.finding.severitySuggestion;
@@ -64,7 +69,9 @@ function newer(left: CrossProjectIssue, right: CrossProjectIssue): number {
 export function visibleIssues(
   issues: readonly CrossProjectIssue[],
   view: IssueListView,
+  reviewGroup = false,
 ): CrossProjectIssue[] {
+  const rank = reviewGroup ? reviewPriority : severity;
   const query = view.q.trim().toLowerCase();
   return issues
     .filter((issue) => {
@@ -80,7 +87,7 @@ export function visibleIssues(
     .sort((left, right) => {
       const order =
         view.sort === "severity"
-          ? severity(right) - severity(left)
+          ? rank(right) - rank(left)
           : view.sort === "newest"
             ? newer(left, right)
             : view.sort === "oldest"
