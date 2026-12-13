@@ -570,6 +570,26 @@ The separate `unattributed` key never identifies a model. A signed cursor
 binds the owner, UTC boundary, filters and sort. The limit applies only to
 the breakdown, with at most 200 project choices returned independently.
 
+`GET /v1/review-analytics` and `GET /v1/check-efficiency` compare 7 or 30
+complete UTC days with the preceding equal period. Both use active owner
+Projects and omit evaluations. Signed pages bind the owner, time, selection
+and order. Each read is a fresh statement, so later edits can change results.
+Project choices are capped at 200 including the selection. Charts show at
+most eight leading groups against the full denominator.
+
+Review counts canonical Issues by creation and latest final assessment.
+The current open queue spans all ages. Unreviewed informational items are
+excluded. All is the union of incoming, decisions and open. A day selects
+the union of both series. Severity pairs require both levels and confirmation.
+Titles in the page stop at 4096 characters.
+
+Efficiency uses finish time, including failed and cancelled Checks. A Check's
+inclusive USD ledger counts once. Assign each current outcome to its first
+receipt's linked Check, accepting a unique retained hold for a legacy receipt
+without a Check ID. Disclose ambiguous or missing assignments in the selected
+cohort and never infer from a later observation. The review cohort filter
+returns exactly the pending Issues attributed to these finished Checks.
+
 `GET /v1/run-performance` uses the same owner, discovery scope, UTC finish
 windows and project choices as Spend. Only ordered creation, first start
 and finish timestamps contribute to mean elapsed time, the before/after

@@ -9,6 +9,10 @@ synthesis; original reports and evidence retain their native conclusions.
 The [December 1 short-study summary](short-studies-20261201.md) preserves the
 imported external results with source digests.
 
+[Исследовательские циклы до v31, 13 декабря 2026](research-cycle-program.md) ·
+[Сводные данные серий](evals-map/evidence/research-cycles-20261213.json).
+Сравнение с простым циклом на синтетических задачах и отдельные проверки на демо.
+
 [Один источник для evidence, fact и finding, 13 декабря 2026](operation-publication-20261213.md) ·
 [Результаты 24 запусков](operation-publication-20261213/results.json).
 

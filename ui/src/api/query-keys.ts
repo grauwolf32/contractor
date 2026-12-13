@@ -537,6 +537,8 @@ export const queryKeys = {
    */
   crossProject: {
     all: ["cross-project"] as const,
+    analytics: (view: string, days: number, project: string, query: object) =>
+      ["cross-project", "analytics", view, days, project, query] as const,
     projects: ["cross-project", "projects"] as const,
     allAudits: ["cross-project", "audits"] as const,
     ownerAudits: (states: string) =>

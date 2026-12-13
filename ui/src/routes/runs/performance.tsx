@@ -17,7 +17,7 @@ import { CursorControls } from "../../app/cursor-controls";
 import { ErrorNotice } from "../../app/error-notice";
 import { useURLCursorStack } from "../../app/pagination";
 import { Cell, Stat, Difference } from "../../ui/analytics";
-import { AnalyticsControls } from "./analytics-controls";
+import { AnalyticsControls } from "../../ui/analytics-controls";
 import {
   TimingSummary,
   PerformanceCharts,

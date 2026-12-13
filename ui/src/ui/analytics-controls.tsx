@@ -1,5 +1,5 @@
-import { Icon } from "../../app/icon";
-import type { Spend } from "../../api/run-spend";
+import { Icon } from "../app/icon";
+import type { Spend } from "../api/run-spend";
 export function AnalyticsControls({
   scope,
   projectId,
@@ -7,7 +7,7 @@ export function AnalyticsControls({
   filter,
   data,
 }: {
-  scope: string;
+  scope?: string;
   projectId: string;
   days: number;
   filter: (key: string, value: string) => void;
@@ -17,17 +17,19 @@ export function AnalyticsControls({
     projectId && !data?.projects.some((p) => p.projectId === projectId);
   return (
     <div className="controls">
-      <label className="picker">
-        <select
-          aria-label="Scope"
-          value={scope}
-          onChange={(e) => filter("scope", e.target.value)}
-        >
-          <option value="project">Projects</option>
-          <option value="eval">Evals</option>
-        </select>
-        <Icon name="chevron-down" size={14} />
-      </label>
+      {scope && (
+        <label className="picker">
+          <select
+            aria-label="Scope"
+            value={scope}
+            onChange={(e) => filter("scope", e.target.value)}
+          >
+            <option value="project">Projects</option>
+            <option value="eval">Evals</option>
+          </select>
+          <Icon name="chevron-down" size={14} />
+        </label>
+      )}
       <label className="picker">
         <Icon name="projects" size={15} />
         <select

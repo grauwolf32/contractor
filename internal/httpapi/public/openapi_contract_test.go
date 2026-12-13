@@ -740,6 +740,8 @@ func TestImplementedPublicHandlersConformToOpenAPI(t *testing.T) {
 		"global Run Queue":         "/v1/queue",
 		"list Runs":                "/v1/runs",
 		"spend analytics":          "/v1/run-spend?days=7&scope=project",
+		"check-efficiency":         "/v1/check-efficiency",
+		"review-analytics":         "/v1/review-analytics",
 		"performance analytics":    "/v1/run-performance?days=7&scope=project",
 		"failure analytics":        "/v1/run-failures?days=7&scope=project",
 		"list RunScope Artifacts":  "/v1/runs/run_fixed/artifacts",

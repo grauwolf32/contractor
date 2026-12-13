@@ -7,7 +7,7 @@ import type {
   ProjectsIndex,
 } from "../../../api/cross-project";
 import { loadedCount } from "../../../widgets/portfolio/series";
-import { OverviewLink } from "../../../widgets/portfolio/overview";
+import { QueueViews } from "../../../widgets/portfolio/overview";
 import { ErrorNotice } from "../../../app/error-notice";
 import { formatNumber } from "../../../app/format";
 import { RecordedTime } from "../../../app/recorded-time";
@@ -209,12 +209,17 @@ export function ChecksListPane({
       title="Checks"
       subtitle={subtitle}
       actions={
-        <div className="ui-toolbar">
-          <OverviewLink listUrl={listUrl} selected={selectedId !== undefined} />
-          <ButtonLink variant="primary" size="sm" to={startHref}>
-            Start a check
-          </ButtonLink>
-        </div>
+        <ButtonLink variant="primary" size="sm" to={startHref}>
+          Start a check
+        </ButtonLink>
+      }
+      navigation={
+        <QueueViews
+          section="Checks"
+          projectId={projectId}
+          listUrl={listUrl}
+          selected={selectedId !== undefined}
+        />
       }
       toolbar={
         <div className="checks-list-toolbar">

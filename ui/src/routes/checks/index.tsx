@@ -5,6 +5,7 @@ import { useAllChecks, useProjectsIndex } from "../../api/cross-project";
 import { useDocumentTitle } from "../../app/document-title";
 import { PaneLayout, useListNavigation } from "../../ui";
 import { useCheckWorkspaces } from "../../modules/checks/workspace";
+import { EfficiencyDashboard } from "./efficiency-dashboard";
 import { ChecksOverview } from "./overview";
 import { CheckDetail } from "./list/check-detail";
 import { ChecksListPane } from "./list/checks-list";
@@ -30,6 +31,14 @@ const PROGRESS_ROWS = 30;
  * directly, with the source list and filters retained alongside it.
  */
 export function ChecksRoute() {
+  const [params] = useSearchParams();
+  return params.get("view") === "efficiency" ? (
+    <EfficiencyDashboard />
+  ) : (
+    <ChecksWorkspace />
+  );
+}
+function ChecksWorkspace() {
   useDocumentTitle("Checks");
   const navigate = useNavigate();
   const [params] = useSearchParams();

@@ -146,6 +146,7 @@ var layers = []layerSpec{
 		role: "pure domain cores without database access",
 		packages: []string{
 			"internal/auditdomain",
+			"internal/auditstrategy",
 			"internal/artifactops",
 			"internal/findinganalysis",
 			"internal/findingexport/...",

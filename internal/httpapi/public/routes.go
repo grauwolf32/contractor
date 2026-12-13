@@ -55,6 +55,8 @@ func (c contextHandlers) routes() []route {
 		{"POST", "/v1/runs", "createRun", serve(c.runs.createRun)},
 		{"GET", "/v1/runs", "listRuns", serve(c.runs.listRuns)},
 		{"GET", "/v1/run-spend", "getRunSpend", serve(c.runs.runSpend)},
+		{"GET", "/v1/check-efficiency", "getCheckEfficiency", serve(c.audits.checkEfficiency)},
+		{"GET", "/v1/review-analytics", "getReviewAnalytics", serve(c.audits.reviewAnalytics)},
 		{"GET", "/v1/run-performance", "getRunPerformance", serve(c.runs.runPerformance)},
 		{"GET", "/v1/run-failures", "getRunFailures", serve(c.runs.runFailures)},
 		{"POST", "/v1/projects/{projectId}/runs", "createProjectRun", serve(c.runs.createProjectRun)},

@@ -447,6 +447,20 @@ export type PublicSchemaName =
   | "RunTimingDay"
   | "RunTimingDetail"
   | "RunTimingRow"
+  | "ReviewDays"
+  | "ReviewPairs"
+  | "ReviewAges"
+  | "ReviewBacklog"
+  | "EfficiencyLeaders"
+  | "ReviewWindow"
+  | "ReviewDay"
+  | "ReviewPair"
+  | "ReviewBucket"
+  | "ReviewIssue"
+  | "ReviewAnalytics"
+  | "EfficiencyWindow"
+  | "EfficiencyRow"
+  | "CheckEfficiency"
   | "RunPerformance"
   | "RunSpendTotals"
   | "RunSpendDays"
@@ -1658,6 +1672,22 @@ export const RESPONSE_SCHEMAS = {
     "500": "Error",
     "503": "Error",
   },
+  "GET /v1/review-analytics": {
+    "200": "ReviewAnalytics",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/check-efficiency": {
+    "200": "CheckEfficiency",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
   "GET /v1/run-performance": {
     "200": "RunPerformance",
     "400": "Error",
@@ -2360,6 +2390,8 @@ export const PUBLIC_PAGED_OPERATIONS: readonly string[] = [
   "GET /v1/audits/{auditId}/tasks/{taskId}/attempts",
   "GET /v1/audits/{auditId}/findings",
   "GET /v1/queue",
+  "GET /v1/review-analytics",
+  "GET /v1/check-efficiency",
   "GET /v1/run-performance",
   "GET /v1/run-spend",
   "GET /v1/run-failures",
