@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V563-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V563-001]
 languages: [python, markdown]
 goal: Keep a large valid draft eligible to finish while ensuring a late blocking issue is always visible.
@@ -35,3 +35,9 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 3b92d4104c578d736914e8552c56291589dd3055
+verification:
+  regression: >-
+    The real tool check failed on its readiness assertion before the change. Exercised 262 example warnings and a trailing blocking issue through the complete parser and check. Replayed real Vacuum on 131 synthetic operations, with 262 warnings counted and no blocking details.
+  delivery: >-
+    Runtime change 264795b4dbd009d4d8d69c58594545ff0db7d31a and the test-only final commit. The first full run exposed an unavailable-validator mock with the old call signature. After correcting that mock the full locked Runtime suite passed 7410 tests with 151 skips. Both lint and the regular tool validation behavior passed.
