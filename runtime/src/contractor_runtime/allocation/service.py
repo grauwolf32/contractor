@@ -109,6 +109,39 @@ def _preparation_error(error: Exception) -> AllocationError:
     )
 
 
+_StopOwner = Literal["worker", "tool", "adapter", "workspace"]
+
+
+def _stop_error(owner: _StopOwner, cause: Exception) -> AllocationError:
+    if owner == "worker":
+        return AllocationError(
+            "worker_stop_unconfirmed",
+            f"in-process Worker stop could not be guaranteed ({type(cause).__name__})",
+            retryable=False,
+            status_code=503,
+        )
+    if owner == "tool":
+        return AllocationError(
+            "tool_cleanup_unconfirmed",
+            "allocation Toolset cleanup could not be guaranteed",
+            retryable=False,
+            status_code=503,
+        )
+    if owner == "adapter":
+        return AllocationError(
+            "runtime_adapter_close_unconfirmed",
+            "allocation Runtime adapter close could not be guaranteed",
+            retryable=False,
+            status_code=503,
+        )
+    return AllocationError(
+        "workspace_cleanup_unconfirmed",
+        "allocation project workspace cleanup could not be guaranteed",
+        retryable=False,
+        status_code=503,
+    )
+
+
 class Allocation:
     """Constructs, drains, and erases one allocation under its own lifecycle lock."""
 
@@ -813,9 +846,7 @@ class Allocation:
         context: _AllocationContext,
         deadline: datetime,
         *,
-        owner: Literal["worker", "tool", "adapter", "workspace"],
-        code: str,
-        message: str,
+        owner: _StopOwner,
     ) -> AsyncIterator[Callable[[Callable[[], Awaitable[None]]], Awaitable[None]]]:
         """Fence unconfirmed stops. HTTP and sandbox have separate exception policies."""
         name = "worker_stop" if owner == "worker" else f"{owner}_cleanup"
@@ -827,9 +858,7 @@ class Allocation:
             raise
         except Exception as error:
             await self._exit_after_stop_failure(context, phase=owner, error=error)
-            if owner == "worker":
-                message = f"{message} ({type(error).__name__})"
-            raise AllocationError(code, message, retryable=False, status_code=503) from None
+            raise _stop_error(owner, error) from None
 
     async def _stop_producers_or_exit(
         self,
@@ -846,13 +875,7 @@ class Allocation:
         if worker is None:
             raise _conflict("allocation Worker is already absent")
         operation = worker.finalize if kind == "finalize" else worker.abort
-        async with self._stop_phase(
-            context,
-            producer_deadline,
-            owner="worker",
-            code="worker_stop_unconfirmed",
-            message="in-process Worker stop could not be guaranteed",
-        ) as wait:
+        async with self._stop_phase(context, producer_deadline, owner="worker") as wait:
             await wait(lambda: operation(producer_deadline))
 
         context.worker = None
@@ -877,13 +900,7 @@ class Allocation:
         context: _AllocationContext,
         deadline: datetime,
     ) -> None:
-        async with self._stop_phase(
-            context,
-            deadline,
-            owner="tool",
-            code="tool_cleanup_unconfirmed",
-            message="allocation Toolset cleanup could not be guaranteed",
-        ) as wait:
+        async with self._stop_phase(context, deadline, owner="tool") as wait:
             await wait(lambda: self._cleanup.close_producers(context))
 
     async def _stop_adapters_or_exit(
@@ -891,13 +908,7 @@ class Allocation:
         context: _AllocationContext,
         deadline: datetime,
     ) -> None:
-        async with self._stop_phase(
-            context,
-            deadline,
-            owner="adapter",
-            code="runtime_adapter_close_unconfirmed",
-            message="allocation Runtime adapter close could not be guaranteed",
-        ):
+        async with self._stop_phase(context, deadline, owner="adapter"):
             await context.adapter_host.terminate(deadline=deadline, now=self._now)
             flush = self._trace_flush_outcome(context)
             if flush:
@@ -912,13 +923,7 @@ class Allocation:
         project_workspace = context.project_workspace
         if project_workspace is None:
             return
-        async with self._stop_phase(
-            context,
-            deadline,
-            owner="workspace",
-            code="workspace_cleanup_unconfirmed",
-            message="allocation project workspace cleanup could not be guaranteed",
-        ) as wait:
+        async with self._stop_phase(context, deadline, owner="workspace") as wait:
             await wait(
                 lambda: self._cleanup.project_workspace(project_workspace, deadline=deadline)
             )

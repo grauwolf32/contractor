@@ -96,3 +96,8 @@ verification_notes:
     until confirmation. Close joins each owner through lease expiry and release.
     Prepare rollback keeps its separate partial-resource sequence and fatal
     uncertainty rule under V425-034, outside the shared stop phase.
+  - >-
+    The allocation error registry requires literal codes at construction.
+    _stop_error maps the four closed owners to their existing codes and
+    messages. The registry suite passed all four checks. The focused cleanup
+    retest passed 100 cases with 15 optional Podman cases skipped.
