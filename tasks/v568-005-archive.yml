@@ -1,6 +1,6 @@
 schema_version: "1.0"
 id: V568-005
-title: Identify the active source archive after an unsuccessful switch
+title: Prepare pinned source trees at allocation time
 milestone: project-workflows-mvp
 epic: workflows
 kind: defect
@@ -8,32 +8,44 @@ introduced_by: V2-002
 priority: P2
 status: in_progress
 depends_on: []
-languages: [python, markdown]
-goal: Identify the active source archive after an unsuccessful switch.
+languages: [go, python, markdown]
+goal: Prepare all declared sources in the project workspace before creating the Worker.
 context:
-  authority: User requested the nine reviewed Runtime tool corrections on 2026-12-13. Implementation choices are agent proposals.
+  authority: >-
+    On 2026-12-13 the user required Runtime to unpack ZIPs during allocation setup and
+    explicitly requested correcting existing templates in place. This supersedes the
+    proposal to keep an agent-selected archive and improve switch diagnostics.
   specification: docs/spec/tools/workspace.md#WSP-R179
   severity: medium
   finding: >-
-    Under runtime/src/contractor_runtime, toolsets/source_analysis/tools.py:173 loses the
-    cause of an unsupported media type and subsequent pages silently refer to the prior tree.
+    runtime/src/contractor_runtime/toolsets/source_analysis/tools.py:157 lets a model
+    replace its source tree, and failed switches leave the previous tree active.
   siblings: >-
-    Keep the previous selection on a failed open. Give static input guidance and identify the
-    owning archive on list, search and read pages.
+    The existing project workspace owner hydrates all pinned sources, checks limits,
+    joins work on cancellation and cleans up on failure. Keep the three read operations
+    on the immutable overlay source tree with original binding and member provenance.
+  decision: >-
+    Add no second extraction path. A single source uses the workspace root, two use
+    separate target directories. Revisit only if consumers need mutable overlay data,
+    already available through filesystem. Land V568-010 with this change because
+    switching the factory and its mandatory catalog selections separately breaks validation.
 scope:
   in:
-    - Identify the active source archive after an unsuccessful switch. Update the owning specification and regression coverage.
+    - Remove archive opening from the tool surface, factory, descriptors, tests and guidance.
+    - Reject missing or incompatible workspaces before execution. Preserve bounded pagination and evidence.
   out:
-    - Live execution, deployment and external services.
+    - External services, deployment and unrelated non-model ZIP consumers.
 acceptance_criteria:
   - id: A1
-    text: Keep the previous selection on a failed open. Give static input guidance and identify the owning archive on list, search and read pages.
+    text: After allocation preparation a first read, list or search succeeds without a model open or a second archive download.
   - id: A2
-    text: Exercise a failed second open and a valid subsequent switch through the Worker. Retain cancellation, operation limits and exact-version semantics.
+    text: Invalid inputs stop preparation before model use. Two same-name members under different targets retain separate origins.
   - id: A3
-    text: Reproduce the reported symptom before the fix and verify the corrected tool result.
+    text: Exercise cancellation, path bounds, session isolation and workspace cleanup through real preparation and reader paths.
 tests:
-  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_source_analysis_toolset.py
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_source_analysis_toolset.py tests/test_tool_input_errors.py tests/test_tool_operation_ownership.py tests/test_tool_versions.py tests/test_adk_migration_contracts.py tests/test_projectfs_*.py tests/test_allocation*.py tests/test_claim_workspace_sources.py tests/test_workspace_process_e2e.py
     covers: [A1, A2, A3]
+  - command: go test ./internal/config/... ./internal/runservice
+    covers: [A1, A2]
   - command: make lint
     covers: [A1, A2, A3]

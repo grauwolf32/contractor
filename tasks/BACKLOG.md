@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-109 open tasks: 25 in progress, 65 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
+110 open tasks: 26 in progress, 65 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
 
 ## In progress
 
@@ -31,11 +31,12 @@ the epics are in [epics.yml](epics.yml).
 | [V568-002](v568-002-initialize.yml) | workflows | defect | P1 | Prevent accidental reinitialization of OpenAPI documents |
 | [V568-003](v568-003-patterns.yml) | workspaces | defect | P1 | Support extension alternatives and literal route folders in model globs |
 | [V568-004](v568-004-metadata.yml) | workflows | defect | P2 | Validate OpenAPI info text before publication |
-| [V568-005](v568-005-archive.yml) | workflows | defect | P2 | Identify the active source archive after an unsuccessful switch |
+| [V568-005](v568-005-archive.yml) | workflows | defect | P2 | Prepare pinned source trees at allocation time |
 | [V568-006](v568-006-pagination.yml) | workspaces | defect | P2 | Avoid empty trailing pages in workspace listings |
 | [V568-007](v568-007-destinations.yml) | workspaces | defect | P2 | Explain workspace copy and move destinations |
 | [V568-008](v568-008-document-names.yml) | workflows | defect | P2 | Give portable binding guidance for document tools |
 | [V568-009](v568-009-history.yml) | planner-worker | defect | P3 | Explain an empty Worker context archive |
+| [V568-010](v568-010-workspace-catalog.yml) | workflows | feature | P1 | Declare pinned project workspaces for existing source readers |
 
 ## Pending
 
@@ -217,7 +218,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 15 | 45 | 33 | 25 | 51 |
+| Workflow catalog and document workflows (`workflows`) | 16 | 46 | 33 | 25 | 51 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 11 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 13 | 30 | 72 | 72 | 89 |
