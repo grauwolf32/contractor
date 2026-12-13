@@ -6,7 +6,7 @@ import { renderWithAPI, testSession } from "../../test/render";
 import { fakeServer } from "../../test/fake-server";
 import { failure, json } from "../../test/responses";
 import { workflowResource } from "../../test/builders-execution";
-import { publishWorkflow } from "../../api/workflows";
+import { publishWorkflow, validateWorkflowDraft } from "../../api/workflows";
 import { testAPI } from "../../test/render";
 
 const resource = workflowResource("published");
@@ -130,6 +130,13 @@ describe("Workflow publication", () => {
         "oversize",
       ),
     ).rejects.toThrow(/complete publication request/);
+    await expect(
+      validateWorkflowDraft(
+        api,
+        "\\\nя".repeat(200000),
+        new AbortController().signal,
+      ),
+    ).rejects.toThrow(/complete draft check request/);
     expect(fetch).not.toHaveBeenCalled();
   });
 });

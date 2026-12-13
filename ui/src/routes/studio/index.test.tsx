@@ -160,6 +160,20 @@ describe("explicit Workflow draft checks", () => {
     await screen.findByRole("link", { name: "Open published version" });
     expect(calls).toEqual([source]);
   });
+  it("clears the catalog verdict before an inspector field commits on blur", async () => {
+    const { user } = mount({
+      session: testSession(["operations"]),
+      server: fakeServer({
+        "POST /v1/workflows/validate": () => json({ valid: true }),
+      }),
+    });
+    await user.click(button());
+    await screen.findByText(/Server check passed/);
+    fireEvent.input(screen.getByLabelText("Objective"), {
+      target: { value: "Typing" },
+    });
+    expect(screen.queryByText(/Server check passed/)).toBeNull();
+  });
   it("discards a late reply even when undo restores the same YAML", async () => {
     let finish!: (response: Response) => void;
     const { user, unmount } = mount({
