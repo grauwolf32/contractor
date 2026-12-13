@@ -5,7 +5,7 @@ milestone: project-workflows-quality
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V563-003]
 languages: [python, go, json, markdown]
 goal: Keep lint warnings out of validation feedback and stop spending generation time repairing purely advisory issues.
@@ -61,3 +61,9 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+implementation_commit: a8c42e0d3127c83ee9872eca0b452456f33f7bbc
+verification:
+  local: >-
+    The full locked Runtime suite passed 7412 tests, with 151 skips. Go project_workflows, make lint and make test-wire-cross-language passed with disposable PostgreSQL. The shared gate covered 456 fixtures, 514 Go and 332 Runtime tests. One optional disk-heavy test was skipped and is excluded from coverage.
+  replay: >-
+    Both language readers agree on eleven severity and malformed-report cases. The synthetic 131-operation document returned zero errors and no truncated feedback. Standalone validation of the stored ownCloud draft returned 70 errors, all level 0. The evidence-aware checker separately accounted for the one proven slash pair, leaving 69 blocking errors.
