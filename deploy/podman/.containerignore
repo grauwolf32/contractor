@@ -1,0 +1,7 @@
+*
+!Containerfile
+!init.py
+!wheels/
+wheels/*
+!wheels/.gitignore
+!wheels/*.whl

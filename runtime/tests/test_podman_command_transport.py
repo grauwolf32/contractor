@@ -141,3 +141,85 @@ def test_revocation_aborts_before_deadline_and_reaps_cli(monkeypatch):
         assert result.stdout == b"partial"
 
     asyncio.run(scenario())
+
+
+def test_interactive_limits_accumulate_across_input_and_preview_reads():
+    from contractor_runtime.sandbox.contracts import ExecutionRequest, SandboxContractError
+
+    class Pipe:
+        closed = False
+        data = bytearray()
+
+        def write(self, data):
+            self.data.extend(data)
+
+        def close(self):
+            self.closed = True
+
+        def is_closing(self):
+            return self.closed
+
+    class Process:
+        def __init__(self):
+            self.pipe = Pipe()
+            self.killed = False
+
+        def get_pipe_transport(self, fd):
+            return self.pipe if fd == 0 else None
+
+        def get_returncode(self):
+            return None
+
+        def kill(self):
+            self.killed = True
+
+    async def scenario():
+        token = "1" * 32
+        command = PodmanCommand(
+            PodmanSettings(preview_bytes=4, output_max_bytes=10), interactive=True
+        )
+        reader = ExecutionRequest(action="read", session_id=token)
+        assert command.interact(reader) is None
+        capture = command.interactive
+        process = Process()
+        capture.connection_made(process)
+        write = ExecutionRequest(action="write", session_id=token, stdin="я" * 16384)
+        command.interact(write)
+        command.interact(write)
+        with pytest.raises(SandboxContractError):
+            command.interact(ExecutionRequest(action="write", session_id=token, stdin="x"))
+        assert len(process.pipe.data) == 65536
+        command.interact(ExecutionRequest(action="eof", session_id=token))
+        assert process.pipe.closed
+        with pytest.raises(SandboxContractError):
+            command.interact(ExecutionRequest(action="eof", session_id=token))
+        capture.pipe_data_received(1, b"hello")
+        preview = command.interact(reader)
+        assert preview.stdout == "hell" and preview.stdout_truncated
+        assert preview.stdout_bytes == 5 and not preview.stderr_bytes
+        assert not command.interact(reader).stdout_bytes
+        capture.pipe_data_received(2, b"world")
+        assert command.interact(reader).stderr == "worl"
+        capture.pipe_data_received(1, b"!")
+        assert process.killed and capture.error == SandboxErrorCode.OUTPUT_LIMIT
+
+    asyncio.run(scenario())
+
+
+def test_session_keeps_split_utf8_across_preview_reads():
+    from contractor_runtime.sandbox.contracts import ExecutionRequest
+
+    async def scenario():
+        command = PodmanCommand(PodmanSettings(), interactive=True)
+        request = ExecutionRequest(action="read", session_id="c" * 32)
+        capture = command.interactive
+        capture.connection_made(object())
+        encoded = "я".encode()
+        capture.pipe_data_received(1, b"a" + encoded[:1])
+        first = command.interact(request)
+        assert first.stdout == "a" and first.stdout_bytes == 1
+        capture.pipe_data_received(1, encoded[1:])
+        second = command.interact(request)
+        assert second.stdout == "я" and second.stdout_bytes == 2
+
+    asyncio.run(scenario())
