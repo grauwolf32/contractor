@@ -5,7 +5,8 @@ milestone: audit-evidence-results-2026-11
 epic: findings
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: "54e2ad0dc5ffbeaf79717a47372de068aff49cc2"
 depends_on: [V478-002, V481-002]
 languages: [go, markdown]
 goal: >-
@@ -33,6 +34,14 @@ context:
     Revisit if cross-owner publishing is explicitly requested. The observation
     path also accepts materials without tool records and is independent of
     qualification of the optional call history already on main.
+  verification_2026_12_13: >-
+    All five listed packages passed with disposable PostgreSQL 17 and
+    integration tags. 177 top-level tests passed. The opt-in disk-heavy
+    nine-maximum-proposal fixture was skipped. The new real-store check
+    verified independent receipts, alias reuse, rollback and two owner
+    bindings to one version. A separate auditdomain run passed 83 tests
+    including shared grouping vectors. The runstoretest helper builds and
+    runs through its callers. make lint passed. No live deployment.
 scope:
   in: [Server retention, exact selected aliases, Project fact and Finding intake, check evidence, tests and specification]
   out: [New claim types, new tables, changing the model interface, new grouping heuristics, deployment]

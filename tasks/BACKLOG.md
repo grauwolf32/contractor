@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-104 open tasks: 35 in progress, 49 pending, 2 partial, 18 deferred. 2118 finished: 2094 completed, 24 archived.
+103 open tasks: 34 in progress, 49 pending, 2 partial, 18 deferred. 2119 finished: 2095 completed, 24 archived.
 
 ## In progress
 
@@ -28,7 +28,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
-| [V566-012](v566-012-shared-observations.yml) | findings | feature | P1 | Reuse the same selected observation in facts and check evidence |
 | [V566-013](v566-013-shared-source-proofs.yml) | planner-worker | feature | P1 | Reuse an identical file selection proof across Worker claims |
 | [V567-001](v567-001-planner-tool-dispatch.yml) | planner-worker | chore | P3 | Remove obsolete Go adapters from Planner Memory and State dispatch |
 | [V567-003](v567-003-planner-model-access.yml) | execution-core | chore | P2 | Remove the duplicate Planner credential read when admission guarantees permit it |
@@ -211,7 +210,7 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 19 | 3 | 25 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
-| Findings tools and collections (`findings`) | 1 | 31 | 26 | 18 | 47 |
+| Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
 | Workflow catalog and document workflows (`workflows`) | 10 | 53 | 37 | 26 | 57 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
