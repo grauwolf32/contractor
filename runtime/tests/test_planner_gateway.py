@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from pathlib import Path
 
 import httpx
 import pytest
@@ -31,7 +32,7 @@ def gateway_reply(phase, case):
         }
     value = {
         "choices": [{"finish_reason": "stop", "message": message}],
-        "usage": {"prompt_tokens": 13, "completion_tokens": 4, "total_tokens": 17},
+        "usage": {"prompt_tokens": 13, "completion_tokens": 4, "total_tokens": 19},
         "provider_extension": {"valid": True},
     }
     if case == "missing_usage":
@@ -55,7 +56,7 @@ def gateway_reply(phase, case):
         }[case]
     raw = json.dumps(value)
     if case == "envelope_duplicate":
-        raw = raw.replace('"total_tokens": 17', '"total_tokens": 999, "total_tokens": 17')
+        raw = raw.replace('"total_tokens": 19', '"total_tokens": 999, "total_tokens": 19')
     elif case == "envelope_nested":
         raw = raw.replace('"valid": true', '"valid": false, "valid": true')
     elif case == "envelope_trailing":
@@ -159,6 +160,10 @@ async def run_gateway_case(phase, case):
             if case == "valid":
                 await loop.run(invocation, "Use the provided tools.")
                 assert loop.stopped
+                expected = "after_compactor" if phase == "compactor" else "after_model"
+                assert [args["usage"] for name, args in operations if name == expected] == [
+                    {"inputTokens": 13, "outputTokens": 4, "totalTokens": 19, "cachedTokens": 0}
+                ]
                 assert any(name == "finish" for name, _ in operations)
                 assert any(name == "checkpoint" for name, _ in operations) == (phase == "compactor")
             else:
@@ -171,7 +176,9 @@ async def run_gateway_case(phase, case):
                 assert len(failures) == 1 and failures[0]["kind"] == "invalid_response"
                 trusted = case.startswith("arguments_") or case == "filtered"
                 assert failures[0]["usage"] == (
-                    {"inputTokens": 13, "outputTokens": 4} if trusted else None
+                    {"inputTokens": 13, "outputTokens": 4, "totalTokens": 19, "cachedTokens": 0}
+                    if trusted
+                    else None
                 )
             assert len(requests) == 1
             if phase == "main":
@@ -251,7 +258,12 @@ def test_planner_compactor_preserves_provider_outcome_and_usage(case, reason, ha
                 result = {"plan": {"revision": 1}, "objective": "Inspect", "retainedBytes": 0}
                 failure = None
                 if name == "after_compactor":
-                    assert arguments["inputTokens"] == 13 and arguments["outputTokens"] == 4
+                    assert arguments["usage"] == {
+                        "inputTokens": 13,
+                        "outputTokens": 4,
+                        "totalTokens": 19,
+                        "cachedTokens": 0,
+                    }
                     assert arguments["finishReason"] == reason
                     assert arguments["toolCalls"] == int(has_tools)
                     assert arguments["cost"]["calls"] == 1
@@ -323,3 +335,24 @@ def test_planner_compactor_preserves_provider_outcome_and_usage(case, reason, ha
                 await compactor.close()
 
     asyncio.run(scenario())
+
+
+def test_shared_planner_usage():
+    from types import SimpleNamespace
+
+    from contractor_runtime.llm.usage import planner_token_usage
+
+    data = Path(__file__).parents[2] / "api/testdata/v1alpha1/planner-usage-cases.json"
+    cases = json.loads(data.read_text())
+    assert cases
+    for case in cases:
+        u = case["usage"]
+        projected = planner_token_usage(
+            SimpleNamespace(
+                prompt_token_count=u["inputTokens"],
+                candidates_token_count=u["outputTokens"],
+                total_token_count=u.get("totalTokens"),
+                cached_content_token_count=u["cachedTokens"],
+            )
+        )
+        assert projected == (u if case["valid"] else None)

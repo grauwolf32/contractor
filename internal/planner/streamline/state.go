@@ -34,6 +34,7 @@ type executionState struct {
 	activeUsage  *reporting.WorkerModelUsage
 	inputTokens  int64
 	outputTokens int64
+	totalTokens  int64
 	workerCalls  int64
 	completion   *stageresult.StageContentResult
 	failure      *planner.Error
@@ -70,7 +71,7 @@ func (s *executionState) beforeModel(phase string) *planner.Error {
 			"planner_model_call_limit", "Planner exhausted its model-call limit",
 		))
 	}
-	if s.inputTokens+s.outputTokens >= s.limits.MaxTokens {
+	if s.totalTokens >= s.limits.MaxTokens {
 		return s.setFailureLocked(limitError(
 			"planner_token_limit", "Planner exhausted its cumulative token limit",
 		))
@@ -85,16 +86,28 @@ func (s *executionState) beforeModel(phase string) *planner.Error {
 	return nil
 }
 
-type modelUsage struct{ PromptTokenCount, CandidatesTokenCount, CachedContentTokenCount, TotalTokenCount int32 }
+// The provider total may include work outside the input/output breakdown.
+type modelUsage struct {
+	PromptTokenCount        int32 `json:"inputTokens" strictjson:"required"`
+	CandidatesTokenCount    int32 `json:"outputTokens" strictjson:"required"`
+	CachedContentTokenCount int32 `json:"cachedTokens" strictjson:"required"`
+	TotalTokenCount         int32 `json:"totalTokens" strictjson:"required"`
+}
+
+func (u *modelUsage) valid() bool {
+	return u != nil && u.CachedContentTokenCount >= 0 && u.CachedContentTokenCount <= u.PromptTokenCount &&
+		u.CandidatesTokenCount >= 0 && u.TotalTokenCount > 0 &&
+		int64(u.PromptTokenCount)+int64(u.CandidatesTokenCount) <= int64(u.TotalTokenCount)
+}
 
 func (s *executionState) afterModel(usage *modelUsage, calls []string, allowed map[string]struct{}) (bool, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if usage == nil || usage.PromptTokenCount < 0 || usage.CandidatesTokenCount < 0 {
+	if !usage.valid() {
 		return false, s.setFailureLocked(planner.NewError("planner_gateway_invalid_response", "Planner Gateway returned invalid token usage", true, nil))
 	}
 	s.recordUsageLocked(usage)
-	if s.inputTokens+s.outputTokens > s.limits.MaxTokens {
+	if s.totalTokens > s.limits.MaxTokens {
 		return false, s.setFailureLocked(limitError("planner_token_limit", "Planner exhausted its cumulative token limit"))
 	}
 	unknown := false
@@ -143,13 +156,13 @@ func (s *executionState) rejectedGatewayResponse(usage *modelUsage) *planner.Err
 func (s *executionState) chargeUsage(usage *modelUsage) *planner.Error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if usage == nil {
+	if !usage.valid() {
 		return s.setFailureLocked(planner.NewError(
 			"planner_gateway_invalid_response", "Planner Gateway returned invalid token usage", true, nil,
 		))
 	}
 	s.recordUsageLocked(usage)
-	if s.inputTokens+s.outputTokens > s.limits.MaxTokens {
+	if s.totalTokens > s.limits.MaxTokens {
 		return s.setFailureLocked(limitError(
 			"planner_token_limit", "Planner exhausted its cumulative token limit",
 		))
@@ -163,10 +176,11 @@ func (s *executionState) chargeUsage(usage *modelUsage) *planner.Error {
 func (s *executionState) recordUsageLocked(usage *modelUsage) {
 	s.inputTokens += int64(usage.PromptTokenCount)
 	s.outputTokens += int64(usage.CandidatesTokenCount)
+	s.totalTokens += int64(usage.TotalTokenCount)
 	if phase := s.activeUsage; phase != nil {
 		phase.InputTokens += uint64(usage.PromptTokenCount)
 		phase.OutputTokens += uint64(usage.CandidatesTokenCount)
-		phase.TotalTokens += uint64(usage.PromptTokenCount) + uint64(usage.CandidatesTokenCount)
+		phase.TotalTokens += uint64(usage.TotalTokenCount)
 		phase.TokenUsageUnavailable--
 		s.activeUsage = nil
 	}
@@ -277,7 +291,7 @@ func (s *executionState) report(
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	modelCalls, inputTokens, outputTokens := s.modelCalls, s.inputTokens, s.outputTokens
-	totalTokens := inputTokens + outputTokens
+	totalTokens := s.totalTokens
 	durationMS := max(0, duration.Milliseconds())
 	tools := make(map[string]reporting.ToolMetrics, len(s.toolMetrics))
 	for name, counters := range s.toolMetrics {

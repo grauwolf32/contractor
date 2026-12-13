@@ -87,7 +87,7 @@ func TestPostgresRuntimePlannerOrderedReplayAndRequiredEvent(t *testing.T) {
 					{finishToolName, map[string]any{"outcome": "succeeded", "summary": "Complete", "artifacts": map[string]any{}, "error": nil}},
 				} {
 					operation("before_model", map[string]any{"retainedBytes": 0})
-					operation("after_model", map[string]any{"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0, "calls": []string{step.name}, "cost": map[string]any{"currency": "USD", "calls": (sequence + 2) / 3, "groups": []any{map[string]any{"model": "fake-streamline-model", "phase": "main", "source": "gateway", "calls": (sequence + 2) / 3, "amount": fmt.Sprintf("0.0%d", (sequence+2)/3)}}}})
+					operation("after_model", map[string]any{"usage": map[string]any{"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0, "totalTokens": 10}, "calls": []string{step.name}, "cost": map[string]any{"currency": "USD", "calls": (sequence + 2) / 3, "groups": []any{map[string]any{"model": "fake-streamline-model", "phase": "main", "source": "gateway", "calls": (sequence + 2) / 3, "amount": fmt.Sprintf("0.0%d", (sequence+2)/3)}}}})
 					reply := operation(step.name, step.args)
 					if step.name == finishToolName && (reply.Failure != nil) != rejectFinish {
 						t.Fatalf("finish failure = %+v, reject=%v", reply.Failure, rejectFinish)
@@ -153,10 +153,10 @@ func TestPostgresRuntimePlannerCancellationJoinsAdmittedWorker(t *testing.T) {
 		request := contracts.PlannerOperation{APIVersion: contracts.APIVersion}
 		for _, step := range []struct{ name, arguments string }{
 			{"before_model", `{"retainedBytes":0}`},
-			{"after_model", `{"inputTokens":1,"outputTokens":1,"cachedTokens":0,"calls":["add_subtask"]}`},
+			{"after_model", `{"usage":{"inputTokens":1,"outputTokens":1,"cachedTokens":0,"totalTokens":2},"calls":["add_subtask"]}`},
 			{addSubtaskToolName, `{"objective":"Inspect input","instructions":"Return evidence"}`},
 			{"before_model", `{"retainedBytes":0}`},
-			{"after_model", `{"inputTokens":1,"outputTokens":1,"cachedTokens":0,"calls":["execute_current_subtask"]}`},
+			{"after_model", `{"usage":{"inputTokens":1,"outputTokens":1,"cachedTokens":0,"totalTokens":2},"calls":["execute_current_subtask"]}`},
 		} {
 			request.Sequence++
 			request.Name, request.Arguments = step.name, json.RawMessage(step.arguments)
@@ -248,7 +248,7 @@ func TestPostgresRuntimePlannerClassifiedFailures(t *testing.T) {
 				op("before_model", map[string]any{"retainedBytes": 0})
 				var result contracts.PlannerOperationResult
 				if test.kind == "" {
-					op("after_model", map[string]any{"inputTokens": 1, "outputTokens": 1, "cachedTokens": 0, "calls": []string{}})
+					op("after_model", map[string]any{"usage": map[string]any{"inputTokens": 1, "outputTokens": 1, "cachedTokens": 0, "totalTokens": 2}, "calls": []string{}})
 					result = op("before_model", map[string]any{"retainedBytes": 0})
 				} else {
 					result = op("model_failed", map[string]any{"kind": test.kind, "code": test.code, "usage": nil, "emptyStop": false, "outputLimited": false})
@@ -312,7 +312,7 @@ func TestPostgresRuntimePlannerCheckpointRequiresAcknowledgedMarker(t *testing.T
 					return r
 				}
 				op("before_compactor", map[string]any{"retainedBytes": 1000, "inputBytes": 1000, "messages": 2})
-				if r := op("after_compactor", map[string]any{"inputTokens": 5, "outputTokens": 3, "cachedTokens": 0, "text": `{"summary":"Retain the completed work."}`, "finishReason": "stop", "toolCalls": 0, "sourceBytes": 1000}); r.Failure != nil {
+				if r := op("after_compactor", map[string]any{"usage": map[string]any{"inputTokens": 5, "outputTokens": 3, "cachedTokens": 0, "totalTokens": 8}, "text": `{"summary":"Retain the completed work."}`, "finishReason": "stop", "toolCalls": 0, "sourceBytes": 1000}); r.Failure != nil {
 					t.Fatalf("valid summary rejected: %+v", r.Failure)
 				}
 				generation := 1

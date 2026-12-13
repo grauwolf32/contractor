@@ -49,7 +49,7 @@ func runtimeScriptFactory(profile plannerProfile, sessions planner.PlanSessionSe
 			if _, err := operation("before_model", map[string]any{"retainedBytes": 0}); err != nil {
 				return contracts.WorkerCompletion{}, err
 			}
-			if _, err := operation("after_model", map[string]any{"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0, "calls": []string{step.name}, "content": script.content}); err != nil {
+			if _, err := operation("after_model", map[string]any{"usage": map[string]any{"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0, "totalTokens": 10}, "calls": []string{step.name}, "content": script.content}); err != nil {
 				return contracts.WorkerCompletion{}, err
 			}
 			reply, err := operation(step.name, step.args)

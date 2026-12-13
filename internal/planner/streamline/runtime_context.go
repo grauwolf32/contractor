@@ -68,9 +68,7 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 		return map[string]any{"captureContent": h.startModel("model.compact", policy.InferencePolicy().Model)}, nil, nil
 	case "after_compactor":
 		var args struct {
-			Input   int32              `json:"inputTokens" strictjson:"required"`
-			Output  int32              `json:"outputTokens" strictjson:"required"`
-			Cached  int32              `json:"cachedTokens" strictjson:"required"`
+			Usage   modelUsage         `json:"usage" strictjson:"required"`
 			Text    string             `json:"text" strictjson:"required"`
 			Finish  string             `json:"finishReason" strictjson:"required"`
 			Tools   int                `json:"toolCalls" strictjson:"required"`
@@ -78,10 +76,10 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 			Content string             `json:"content,omitempty"`
 			Cost    *reporting.LLMCost `json:"cost,omitempty"`
 		}
-		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || h.modelPhase != "compaction" || args.Input < 0 || args.Output < 0 || args.Cached < 0 || args.Tools < 0 || args.Tools > contracts.MaxPlannerTools || args.Source < 1 || args.Source > maxCompactionRetainedBytes || !h.acceptCost(args.Cost) {
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || h.modelPhase != "compaction" || !args.Usage.valid() || args.Tools < 0 || args.Tools > contracts.MaxPlannerTools || args.Source < 1 || args.Source > maxCompactionRetainedBytes || !h.acceptCost(args.Cost) {
 			return nil, nil, invalidRuntimeOperation()
 		}
-		usage := &modelUsage{PromptTokenCount: args.Input, CandidatesTokenCount: args.Output, CachedContentTokenCount: args.Cached}
+		usage := &args.Usage
 		if len(args.Content) <= telemetry.MaxContentBytes && len(args.Content) > 0 {
 			telemetry.CapturePlannerOutput(h.modelSpan, func() any { return json.RawMessage(args.Content) })
 		}
@@ -89,7 +87,6 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 			h.endModel("failed", failure.Code, usage)
 			return nil, nil, failure
 		}
-		usage.TotalTokenCount = args.Input + args.Output
 		summary, failure := validateCompactorReply(compactorReply{text: args.Text, toolCalls: args.Tools, finishReason: args.Finish, usage: usage}, c.settings.compactor, args.Source)
 		if failure != nil {
 			h.endModel("failed", failure.Code, usage)

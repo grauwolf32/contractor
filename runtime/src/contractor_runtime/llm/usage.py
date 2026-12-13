@@ -51,10 +51,18 @@ def project_token_usage(usage: Any | None) -> TokenUsageProjection:
     )
 
 
-def valid_token_usage(usage: Any | None) -> bool:
-    """Require every counter used by the Planner's cumulative budget (PLN-R86)."""
+def planner_token_usage(usage: Any | None) -> dict[str, int] | None:
+    """Send only complete usage that fits the Planner operation (PLN-R86)."""
     projected = project_token_usage(usage)
-    return not projected.token_bundle_unavailable
+    prompt, output, total = projected.prompt_tokens, projected.output_tokens, projected.total_tokens
+    if prompt is None or output is None or total is None or total > 2**31 - 1:
+        return None
+    return {
+        "inputTokens": prompt,
+        "outputTokens": output,
+        "totalTokens": total,
+        "cachedTokens": projected.cached_input_tokens or 0,
+    }
 
 
 def _counter(usage: Any | None, name: str, *, positive: bool) -> int | None:

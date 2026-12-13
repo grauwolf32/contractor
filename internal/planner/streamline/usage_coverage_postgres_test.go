@@ -41,7 +41,7 @@ func TestPostgresRuntimePlannerLostUsagePreservesKnownPrefix(t *testing.T) {
 						return reply
 					}
 					op("before_model", map[string]any{"retainedBytes": 0})
-					op("after_model", map[string]any{"inputTokens": 8, "outputTokens": 5, "cachedTokens": 0, "calls": []string{}})
+					op("after_model", map[string]any{"usage": map[string]any{"inputTokens": 8, "outputTokens": 5, "cachedTokens": 0, "totalTokens": 16}, "calls": []string{}})
 					if phase == "compaction" {
 						op("before_compactor", map[string]any{"retainedBytes": 0, "inputBytes": 1000, "messages": 2})
 					} else {
@@ -60,7 +60,7 @@ func TestPostgresRuntimePlannerLostUsagePreservesKnownPrefix(t *testing.T) {
 					t.Fatal("lost runtime accepted")
 				}
 				report, _ := worker.(planner.ReportProvider).ExecutionReport()
-				if *report.Metrics.TotalTokens != 13 || *report.Metrics.ModelCalls != 2 {
+				if *report.Metrics.TotalTokens != 16 || *report.Metrics.ModelCalls != 2 {
 					t.Fatalf("known subtotal: %+v", report.Metrics)
 				}
 				phases := report.Metrics.ModelPhases

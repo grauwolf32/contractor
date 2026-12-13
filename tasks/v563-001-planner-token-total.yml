@@ -1,0 +1,63 @@
+schema_version: '1.0'
+id: V563-001
+title: Preserve provider totals through Planner operations
+milestone: runtime-planner-p3-2026-11
+epic: planner-worker
+kind: defect
+introduced_by: V489-001
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- go
+- python
+- json
+- markdown
+goal: Charge known totals once and refuse over-budget tools on Streamline and Router. Verify ordinary, excessive
+  and rejected responses with the real loop and PostgreSQL host.
+context:
+  authority: User request 2026-12-13 to implement all eight findings of the third Server and Runtime review in
+    one pass.
+  review: Review of d9a54f84e, item 1
+  finding: internal/planner/streamline/runtime.go:127 and runtime/src/contractor_runtime/planner/loop.py:173 lose
+    the difference between the provider total and input plus output. A 10001 response passes a 10000 cap.
+  siblings: Keep rejected replies, document recovery, phase reports, replay and the separate compactor ceiling
+    consistent with the main budget.
+scope:
+  in:
+  - Charge known totals once and refuse over-budget tools on Streamline and Router. Verify ordinary, excessive
+    and rejected responses with the real loop and PostgreSQL host.
+  - Keep rejected replies, document recovery, phase reports, replay and the separate compactor ceiling consistent
+    with the main budget.
+  out:
+  - Public API, deployment, live model calls and unrelated work.
+acceptance_criteria:
+- id: A1
+  text: Charge known totals once and refuse over-budget tools on Streamline and Router. Verify ordinary, excessive
+    and rejected responses with the real loop and PostgreSQL host.
+- id: A2
+  text: Keep rejected replies, document recovery, phase reports, replay and the separate compactor ceiling consistent
+    with the main budget.
+- id: A3
+  text: Exercise the original failing or redundant path on production code and compare the result after the change.
+tests:
+- command: go test -count=1 ./internal/planner/streamline ./internal/scheduler
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make test-wire-cross-language
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3

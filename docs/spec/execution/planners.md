@@ -722,6 +722,17 @@ usage is a retryable invalid-response failure
 (`planner_gateway_invalid_response`, [Errors](../platform/errors.md)) rather
 than a way to bypass the cumulative budget (FAIL-PLN-1).
 
+The three callbacks `after_model`, `after_compactor` and `model_failed`
+carry the same `usage` object (`inputTokens`, `outputTokens`, `totalTokens`
+and `cachedTokens`, non-negative signed 32-bit integers). Only `model_failed`
+allows null usage. A positive provider total covers at least input plus output,
+and cached input (zero when absent) cannot exceed input. Runtime validates
+the provider response and Server checks the vector before charging it. Charge
+the provider total exactly once to the cumulative budget, phase, report and
+any compactor ceiling, including for known usage on rejected responses.
+Reconstructing the total from the breakdown loses provider-only work.
+Revisit this distinction only if all providers guarantee equality.
+
 Main-model and compactor response envelopes must contain exactly one JSON
 value with no duplicate keys at any nesting level; provider extension fields
 remain permitted. Main-model tool argument strings are independently decoded

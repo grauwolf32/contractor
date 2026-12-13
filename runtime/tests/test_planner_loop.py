@@ -387,7 +387,10 @@ def test_planner_parallel_selection_is_bounded_and_recovers_before_any_effect(co
         await PlannerLoop(model, Host(), planner_policy()).run(planner_input(), "Inspect")
         selections = [args for name, args in calls if name == "after_model"]
         assert selections[0]["calls"] == ["finish", "finish"]
-        assert selections[0]["inputTokens"] == 7 and selections[0]["outputTokens"] == 3
+        assert (
+            selections[0]["usage"]["inputTokens"] == 7
+            and selections[0]["usage"]["outputTokens"] == 3
+        )
         assert len(selections) == 2
         assert sum(name == "finish" for name, _ in calls) == 1
         assert len(model.requests) == 2

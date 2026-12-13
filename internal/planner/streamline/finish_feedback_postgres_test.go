@@ -64,7 +64,7 @@ func TestPostgresRuntimePlannerFinishArgumentFeedback(t *testing.T) {
 						if r := op("before_model", `{"retainedBytes":0}`); r.Failure != nil {
 							t.Fatal(r.Failure)
 						}
-						if r := op("after_model", `{"inputTokens":7,"outputTokens":3,"cachedTokens":0,"calls":["`+name+`"]}`); r.Failure != nil {
+						if r := op("after_model", `{"usage":{"inputTokens":7,"outputTokens":3,"cachedTokens":0,"totalTokens":10},"calls":["`+name+`"]}`); r.Failure != nil {
 							t.Fatal(r.Failure)
 						}
 					}

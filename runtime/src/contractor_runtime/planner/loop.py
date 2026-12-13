@@ -26,7 +26,7 @@ from contractor_runtime.llm.response import (
     model_response_failed,
     output_limit_reached,
 )
-from contractor_runtime.llm.usage import valid_token_usage
+from contractor_runtime.llm.usage import planner_token_usage
 from contractor_runtime.planner.compaction import CheckpointRequested, Conversation
 from contractor_runtime.planner.host import PlannerHost, PlannerStoppedError
 from contractor_runtime.threads import to_thread_until_done
@@ -92,19 +92,12 @@ class PlannerLoop:
             *, usage=None, kind="invalid_response", code="", empty=False, limited=False
         ):
             nonlocal recovery_requested
-            if not valid_token_usage(usage):
-                usage = None
             reply = await self.operation(
                 "model_failed",
                 {
                     "kind": kind,
                     "code": code,
-                    "usage": {
-                        "inputTokens": usage.prompt_token_count or 0,
-                        "outputTokens": usage.candidates_token_count or 0,
-                    }
-                    if usage is not None
-                    else None,
+                    "usage": planner_token_usage(usage),
                     "emptyStop": empty,
                     "outputLimited": limited,
                 },
@@ -154,8 +147,9 @@ class PlannerLoop:
 
         async def after_model(callback_context, llm_response):
             usage = llm_response.usage_metadata
+            counts = planner_token_usage(usage)
             if (
-                not valid_token_usage(usage)
+                counts is None
                 or output_limit_reached(llm_response)
                 or empty_stop_response(llm_response)
                 or model_response_failed(llm_response)
@@ -171,9 +165,7 @@ class PlannerLoop:
                 if part.function_call is not None
             ]
             arguments = {
-                "inputTokens": (usage.prompt_token_count or 0) if usage else 0,
-                "outputTokens": (usage.candidates_token_count or 0) if usage else 0,
-                "cachedTokens": (usage.cached_content_token_count or 0) if usage else 0,
+                "usage": counts,
                 # Two names preserve single/parallel selection without copying
                 # an arbitrarily large provider call list into the host request.
                 "calls": calls[:2],
