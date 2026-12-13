@@ -6,7 +6,7 @@ epic: evals
 kind: defect
 introduced_by: V466-013
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -45,3 +45,16 @@ tests:
 - command: make docs-erd
   covers:
   - A2
+implementation_commit: df3f63703bd9eaed3c4b209f380db83aa1989024
+verification:
+  decision: >-
+    Store known tokens as a generated bigint in migration 10. Normalizer 6 validates one original
+    record at a time and retains bounded counters. This trades more data read at collection for
+    validation, while repeated admission reads avoid that data. Historical bindings stay pinned.
+  regression: >-
+    PostgreSQL 17 backfilled 145 tokens and saturated at the bigint maximum. Missing started Planner
+    usage was partial and all four damaged records failed. A 670930-byte Stage took 6 shared buffer
+    accesses per budget read versus 178 before. In a separate temporary-table experiment the median of
+    11 parameterized inserts was 13.157 ms with the generated column and 12.713 ms without it. These
+    results apply only to this fixture.
+  checks: All listed commands passed on this branch.
