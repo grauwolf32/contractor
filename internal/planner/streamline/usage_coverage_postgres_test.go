@@ -13,7 +13,7 @@ import (
 
 func TestPostgresRuntimePlannerLostUsagePreservesKnownPrefix(t *testing.T) {
 	for _, profile := range []string{"streamline", "router"} {
-		for _, phase := range []string{"main", "compaction"} {
+		for _, phase := range []string{"first", "main", "compaction"} {
 			t.Run(profile+"/"+phase, func(t *testing.T) {
 				pool := isolatedStreamlinePool(t, t.Context())
 				store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
@@ -41,6 +41,9 @@ func TestPostgresRuntimePlannerLostUsagePreservesKnownPrefix(t *testing.T) {
 						return reply
 					}
 					op("before_model", map[string]any{"retainedBytes": 0})
+					if phase == "first" {
+						return contracts.WorkerCompletion{}, context.Canceled
+					}
 					op("after_model", map[string]any{"usage": map[string]any{"inputTokens": 8, "outputTokens": 5, "cachedTokens": 0, "totalTokens": 16}, "calls": []string{}})
 					if phase == "compaction" {
 						op("before_compactor", map[string]any{"retainedBytes": 0, "inputBytes": 1000, "messages": 2})
@@ -60,6 +63,17 @@ func TestPostgresRuntimePlannerLostUsagePreservesKnownPrefix(t *testing.T) {
 					t.Fatal("lost runtime accepted")
 				}
 				report, _ := worker.(planner.ReportProvider).ExecutionReport()
+				if phase == "first" {
+					m := report.Metrics
+					if m.ModelCalls == nil || *m.ModelCalls != 1 || m.InputTokens != nil || m.OutputTokens != nil || m.TotalTokens != nil {
+						t.Fatalf("lost first call: %+v", m)
+					}
+					groups := m.TokenContribution().Groups
+					if len(groups) != 1 || groups[0].Model == "" || !groups[0].Partial || groups[0].Input != nil || groups[0].Output != nil || groups[0].Total != nil {
+						t.Fatalf("unmeasured spend: %+v", groups)
+					}
+					return
+				}
 				if *report.Metrics.TotalTokens != 16 || *report.Metrics.ModelCalls != 2 {
 					t.Fatalf("known subtotal: %+v", report.Metrics)
 				}

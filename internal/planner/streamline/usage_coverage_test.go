@@ -60,6 +60,42 @@ func TestPlannerMixedUsageRetainsKnownSubtotalAndPendingPhase(t *testing.T) {
 	}
 }
 
+func TestPlannerMissingUsageDistinguishesMeasuredZero(t *testing.T) {
+	for _, phase := range []string{"main", "compaction"} {
+		t.Run(phase, func(t *testing.T) {
+			state := newExecutionState(Limits{MaxModelCalls: 3, MaxTokens: 1000})
+			idle := state.report("idle", 0, nil).Metrics
+			if idle.TotalTokens == nil || *idle.TotalTokens != 0 {
+				t.Fatal("no calls should report zero tokens")
+			}
+			if err := state.beforeModel(phase, "primary"); err != nil {
+				t.Fatal(err)
+			}
+			pending := state.report("pending", 0, nil).Metrics
+			if err := pending.Validate(); err != nil {
+				t.Fatal(err)
+			}
+			if pending.InputTokens != nil || pending.OutputTokens != nil || pending.TotalTokens != nil {
+				t.Fatalf("unmeasured call: %+v", pending)
+			}
+			if _, err := state.afterModel(&modelUsage{PromptTokenCount: 8, TotalTokenCount: 8}, nil, nil); err != nil {
+				t.Fatal(err)
+			}
+			if err := state.beforeModel(phase, "primary"); err != nil {
+				t.Fatal(err)
+			}
+			state.providerFailure()
+			m := state.report("partial", 0, nil).Metrics
+			if err := m.Validate(); err != nil {
+				t.Fatal(err)
+			}
+			if m.OutputTokens == nil || *m.OutputTokens != 0 || m.TotalTokens == nil || *m.TotalTokens != 8 {
+				t.Fatalf("measured zero lost: %+v", m)
+			}
+		})
+	}
+}
+
 func TestSharedPlannerUsage(t *testing.T) {
 	var rows []struct {
 		Usage json.RawMessage

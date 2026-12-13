@@ -374,11 +374,12 @@ func TestPostgresAuditReportSummaryReadsAuditScopedHypothesisEvidence(t *testing
 	}
 	resultExact := contracts.ExactContent(result.Ref, result.MediaType, resultData)
 	task.Result = &auditcontract.Material{ScopeKind: "audit", ScopeID: f.audit.AuditID, Ref: resultExact.Ref, Digest: resultExact.Digest, MediaType: resultExact.MediaType, SizeBytes: resultExact.SizeBytes}
-	summary, err := renderReportSummary(t.Context(), f.audit, reportProgress{AuditRevision: 1, ProjectRevision: 1}, []json.RawMessage{reportRaw(t, task)}, map[string][]json.RawMessage{}, reportAnalytics{Tasks: 1, Attempts: 1, Hypotheses: 1, States: map[string]int{}, AnalystSeverity: map[string]int{}, SuggestedSeverity: map[string]int{}}, reportServiceReader{service: f.service, projectID: f.audit.ProjectID, auditID: f.audit.AuditID})
+	task.Gap = reportStringPointer("execution-failed")
+	summary, err := renderReportSummary(t.Context(), f.audit, reportProgress{AuditRevision: 1, ProjectRevision: 1}, []json.RawMessage{reportRaw(t, task)}, map[string][]json.RawMessage{}, reportAnalytics{Tasks: 1, Attempts: 1, Hypotheses: 1, Gaps: 1, States: map[string]int{}, AnalystSeverity: map[string]int{}, SuggestedSeverity: map[string]int{}}, reportServiceReader{service: f.service, projectID: f.audit.ProjectID, auditID: f.audit.AuditID})
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, text := range []string{"- Verdict: `supported`", "owner matches actor", "```python", "def audit_scoped_evidence():"} {
+	for _, text := range []string{"- Verdict: `supported`", "- Technical gap:\n\n> execution-failed", "owner matches actor", "```python", "def audit_scoped_evidence():"} {
 		if !strings.Contains(string(summary), text) {
 			t.Errorf("Audit-scoped Markdown is missing %q:\n%s", text, summary)
 		}

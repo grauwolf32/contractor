@@ -211,7 +211,6 @@ type reportHypothesisOutcome struct {
 	Limitations      []string
 	Evidence         []auditcontract.Material
 	Stop             *auditcontract.TaskStop
-	Gap              *string
 }
 
 func renderHypothesisSection(
@@ -277,7 +276,7 @@ func readHypothesisOutcome(ctx context.Context, cache *reportArtifactCache, task
 			}
 			return reportHypothesisOutcome{Verdict: *task.Stop.Verdict, Rationale: task.Stop.Reason.Message, Stop: task.Stop, Evidence: task.Stop.Evidence}, nil
 		}
-		return reportHypothesisOutcome{Gap: task.Gap}, nil
+		return reportHypothesisOutcome{}, nil
 	}
 	if task.Result.ScopeKind != "audit" || task.Result.ScopeID != task.Task.AuditID {
 		return reportHypothesisOutcome{}, errReportInvalid
@@ -325,9 +324,9 @@ func renderHypothesisEntry(
 	} else {
 		fmt.Fprintf(&entry, "- Verdict: `%s`\n", outcome.Verdict)
 	}
-	if outcome.Gap != nil {
+	if task.Gap != nil {
 		entry.WriteString("- Technical gap:\n\n")
-		writeMarkdownQuote(&entry, *outcome.Gap)
+		writeMarkdownQuote(&entry, *task.Gap)
 	}
 	if outcome.Stop != nil {
 		fmt.Fprintf(&entry, "- Stop: `%s` / `%s`\n", outcome.Stop.Reason.Source, outcome.Stop.Reason.Code)
