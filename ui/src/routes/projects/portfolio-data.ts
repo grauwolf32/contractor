@@ -35,7 +35,12 @@ export function usePortfolioPrices(projects: readonly Project[]) {
       refetchInterval: pollInterval<LLMCost>({
         interval: CROSS_PROJECT_LIMITS.pollMs,
         settled: (value) => !value.pending && value.coverage !== "pending",
+        // A later run can change a settled price. This costs one read per
+        // loaded project, so recheck less often than single-query dashboards.
+        settledInterval: 5 * 60_000,
+        maxInterval: 15 * 60_000,
       }),
+      refetchIntervalInBackground: false,
       refetchOnWindowFocus: false,
       retry: false,
     })),

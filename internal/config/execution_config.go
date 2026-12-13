@@ -259,7 +259,7 @@ func (l *loader) applySelection(
 		}
 		policy, ok := l.policies[selector.String()]
 		if !ok {
-			return fmt.Errorf("modelPolicy selects unknown ModelPolicy %q", selector)
+			return selectionError(fmt.Errorf("modelPolicy selects unknown ModelPolicy %q", selector), origin, "modelPolicy")
 		}
 		selection.ModelPolicy = policy.Clone()
 		selection.Origins.ModelPolicy = origin
@@ -271,7 +271,7 @@ func (l *loader) applySelection(
 		}
 		policy, ok := l.policies[selector.String()]
 		if !ok {
-			return fmt.Errorf("summarizerModelPolicy selects unknown ModelPolicy %q", selector)
+			return selectionError(fmt.Errorf("summarizerModelPolicy selects unknown ModelPolicy %q", selector), origin, "summarizerModelPolicy")
 		}
 		if err := policy.ValidateForWorkerSummarizer(); err != nil {
 			return err
@@ -283,7 +283,7 @@ func (l *loader) applySelection(
 	if patch.CompactorModelPolicy.Present {
 		policy, err := l.compactorPolicy(patch.CompactorModelPolicy.Value)
 		if err != nil {
-			return err
+			return selectionError(err, origin, "compactorModelPolicy")
 		}
 		selection.CompactorModelPolicy = &policy
 		selection.Origins.CompactorModelPolicy = origin
@@ -295,7 +295,7 @@ func (l *loader) applySelection(
 		}
 		gateway, ok := l.gateways[selector.String()]
 		if !ok {
-			return fmt.Errorf("llmGateway selects unknown LLMGatewayConfig %q", selector)
+			return selectionError(fmt.Errorf("llmGateway selects unknown LLMGatewayConfig %q", selector), origin, "llmGateway")
 		}
 		pinned := gateway.Clone()
 		selection.LLMGateway = &pinned

@@ -5,9 +5,9 @@ milestone: architecture-simplification-2026-12
 epic: ui
 kind: chore
 priority: P2
-status: pending
-depends_on: [V567-015]
-languages: [typescript, markdown]
+status: in_progress
+depends_on: []
+languages: [typescript, go, json, markdown]
 goal: >-
   Show syntax, form and graph errors immediately in Studio, including offline. Use the Server resolver
   for Workflow execution semantics on explicit Validate and independently on Publish.
@@ -16,7 +16,15 @@ context:
     User decision on 2026-12-13 for C4, option B. Retain immediate local YAML syntax, editor field
     and graph structure checks. Move duplicated Workflow execution semantics to the Server.
     The user also selected explicit Validate and independent Publish for C3 on 2026-12-13.
-    These decisions set direction only. Implementation remains pending.
+    On 2026-12-13 the user authorized starting V567-016 after the focused
+    Validate checks passed, before V567-015 closes. V567-015 and V567-016
+    both remain open until full acceptance. The API, PostgreSQL integration
+    and Studio browser checks passed on the implementation branch. The
+    aggregate stack includes local false positives that V567-016 addresses.
+  dependency_exception: >-
+    The initial prerequisite V567-015 is now an acceptance requirement.
+    Use its real validation endpoint. Retain the full verification commands
+    on both tasks, and close V567-015 before V567-016.
   review: >-
     See C4 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     Recheck the named production paths before implementation. Git blame for the local validation entry
@@ -45,6 +53,35 @@ context:
     broken graph edits. Keep the graph checks local and cover shared cases on both sides. Retire a
     semantic check only after proving equivalent Server coverage. Revisit this split if offline
     authoring requires a specific execution rule or local and Server graph verdicts diverge.
+  implementation:
+    retained: >-
+      YAML structure, fields and selection syntax (including credential ID and inline null grammar),
+      workspace paths, aliases, UI-R257 bounds, graph traversal and the advisory warning about
+      a known later producer. The warning has no equivalent publication rejection because external
+      Project files may already exist. Other draft kinds keep their local checks.
+    server_regressions:
+      - >-
+        TestSharedWorkflowDraftChecks exercises the same four graph edits and twelve execution
+        edits as Studio. Direct Publish runs before Validate. Includes unknown override targets,
+        empty selection, missing policy, Planner cardinality, context strategy, unassigned result
+        namespace, undeclared bindings, incompatible media, duplicate mapping and output missing
+        on one path into a join.
+      - >-
+        TestSharedPlannerFactCases, TestSharedServerOperationStageCases,
+        TestServerOperationRejectsConflictingOrUnboundConfiguration and TestSharedDocumentTransitions
+        cover Planner descriptors, model-free operations and conflict applicability.
+      - >-
+        TestSharedWorkflowContextManagementCases, TestInlineEscalationRejectsInvalidShapesAndConsumers
+        and TestExecutionConfigRejectsConsumerIncompatibilityAndInvalidWorkflowPatches cover context
+        strategies, nested selections, inheritance and effective consumer compatibility.
+      - >-
+        TestOptionalSourceReaderWorkspace, TestMaterialDeclarations,
+        TestWorkspaceContextRejectsAliasesTargetsAndModeMismatch and TestWorkspaceToolsetAndResultCrossValidation
+        cover optional source eligibility, material consumers and runtime-owned exports, including
+        mode, distinct slots, producer and media requirements.
+    production_delta: >-
+      Against e76d205be, validation.ts, advanced-validation.ts, the retired planners.ts and inspector.tsx
+      together add 92 and remove 428 lines, a net reduction of 336. No production Go changes for this task.
   verification: >-
     Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
     Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
@@ -104,3 +141,14 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2, A3, A4, A5]
+  - command: make test-wire-cross-language
+    covers: [A1, A4, A5]
+acceptance_progress: >-
+  The sixteen paired cases, 305 real catalog browser cases and thirteen Studio Chromium cases passed,
+  including keyboard use, both widths and three themes. UI verification passed with 2759 ordinary
+  Vitest passes, one expected negative test and 17 Node passes. Lint and the specification check
+  passed. The six integration and race packages passed 2550 cases with no skips. The shared gate
+  covered 463 fixtures with one optional disk-heavy test excluded. V567-015 still needs full acceptance.
+  The full make test-ui-stack gate remains open. In a separate widget test the requested
+  check type is listed after the first page. The test waited for a form field without
+  loading more check types. There is no waiver.

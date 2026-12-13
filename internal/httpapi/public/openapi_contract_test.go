@@ -162,6 +162,7 @@ var operationsWithoutPostgreSQL = map[string]string{
 	"POST /v1/auth/logout":                                    "process-local session authentication",
 	"GET /v1/events/ws":                                       "process-local event Hub",
 	"GET /v1/workflows":                                       "in-memory configuration snapshot",
+	"POST /v1/workflows/validate":                             "read-only check against an in-memory configuration snapshot",
 	"GET /v1/workflows/{name}/versions/{version}":             "in-memory configuration snapshot",
 	"GET /v1/configurations/{kind}":                           "in-memory configuration snapshot",
 	"GET /v1/configurations/{kind}/{name}/versions/{version}": "in-memory configuration snapshot",

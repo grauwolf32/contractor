@@ -11,6 +11,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/agentskills"
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func configRoot(t *testing.T) string {
@@ -23,7 +24,7 @@ func configRoot(t *testing.T) string {
 }
 
 func TestPassiveSuccessorPreservesAllNonSkillContracts(t *testing.T) {
-	catalog, _, err := configload.LoadUnionReadOnly(configRoot(t), filepath.Join(t.TempDir(), "managed"))
+	catalog, _, err := configload.LoadUnionReadOnly(catalogtest.WithHistory(t, configRoot(t)), filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}

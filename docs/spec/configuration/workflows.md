@@ -881,12 +881,15 @@ catalog ([CAN-R90](../tools/code-analysis.md)) are:
 
 | Workflow | Planner | Discovery AgentTemplate | Placement effect |
 |---|---|---|---|
-| `openapi-from-workspace@1` | `passthrough@1` | `workspace_source_graph_analyst@1` | Selects all eleven operations; waits for complete local graph capacity |
-| `likec4-from-workspace@1` | `passthrough@1` | `workspace_source_graph_analyst@1` | Same graph placement contract |
-| `likec4-from-workspace-streamline@1` | `streamline@1` | `workspace_source_graph_analyst@1` | Same graph placement contract with modeled Stage decomposition |
+| `openapi-from-workspace@5` | `passthrough@1` | `workspace_source_graph_analyst@2` | Selects all eleven operations; waits for complete local graph capacity |
+| `likec4-from-workspace@5` | `passthrough@1` | `workspace_source_graph_analyst@2` | Same graph placement contract |
+| `openapi-from-workspace-streamline@4` | `streamline@1` | `workspace_source_graph_analyst@2` | Same graph placement contract with modeled Stage decomposition |
+| `likec4-from-workspace-streamline@4` | `streamline@1` | `workspace_source_graph_analyst@2` | Same graph placement contract with modeled Stage decomposition |
 
-**WFL-R78.** Historical source-backed and shallow/default workspace
-Workflow versions are not published or archived.
+**WFL-R78.** Direct builders `openapi-from-workspace@7` and
+`likec4-from-workspace@6` omit the discovery Stages. Historical source-backed
+and shallow workspace definitions are outside the default catalog. Their
+former identities remain reserved where locked (CAT-R74).
 
 **WFL-R79.** The portable `search_def` and `list_symbols` operations
 remain available to operator-authored AgentTemplates, but the built-in project
@@ -898,7 +901,7 @@ output slot names, including `openapi`, `likec4`, `docs` and domain-qualified
 report names.
 
 The discovery and taint AgentTemplates and the one-Stage
-`taint-trace-from-workspace@1` Workflow are specified in
+`taint-trace-from-workspace@3` Workflow are specified in
 [Code analysis](../tools/code-analysis.md) (CAN-R90, CAN-R92, CAN-R132,
 CAN-R133).
 

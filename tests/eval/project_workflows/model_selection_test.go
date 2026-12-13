@@ -15,30 +15,28 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func TestProjectWorkflowModelSelection(t *testing.T) {
 	repository := liveRepositoryRoot(t)
 	original := liveCatalogBytes(t, filepath.Join(repository, "configs"))
-	fixture := t.TempDir()
-	if err := os.CopyFS(filepath.Join(fixture, "configs"), os.DirFS(filepath.Join(repository, "configs"))); err != nil {
-		t.Fatal(err)
-	}
+	fixture := catalogtest.WithHistory(t, filepath.Join(repository, "configs"))
 	// Neither a legacy/current filename nor the old model alias is a selection API.
 	for _, pair := range [][2]string{
 		{"model-policies/worker.yaml", "model-policies/renamed_worker.yaml"},
 		{"llm-gateways/local_litellm.yaml", "llm-gateways/renamed_gateway.yaml"},
 	} {
-		if err := os.Rename(filepath.Join(fixture, "configs", pair[0]), filepath.Join(fixture, "configs", pair[1])); err != nil {
+		if err := os.Rename(filepath.Join(fixture, pair[0]), filepath.Join(fixture, pair[1])); err != nil {
 			t.Fatal(err)
 		}
 	}
-	policyPath := filepath.Join(fixture, "configs/model-policies/renamed_worker.yaml")
+	policyPath := filepath.Join(fixture, "model-policies/renamed_worker.yaml")
 	data, err := os.ReadFile(policyPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	fixtureCatalog, _, err := configload.LoadUnionReadOnly(filepath.Join(fixture, "configs"), filepath.Join(t.TempDir(), "managed"))
+	fixtureCatalog, _, err := configload.LoadUnionReadOnly(fixture, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -63,13 +61,13 @@ func TestProjectWorkflowModelSelection(t *testing.T) {
 	}
 	// This fixture intentionally has a different old model alias. Establish its
 	// own lock without modifying the shipped catalog or teaching the loader a bypass.
-	if err := os.Remove(filepath.Join(fixture, "configs/catalog.lock.json")); err != nil {
+	if err := os.Remove(filepath.Join(fixture, "catalog.lock.json")); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := configload.UpdateCatalogLock(filepath.Join(fixture, "configs"), filepath.Join(t.TempDir(), "managed")); err != nil {
+	if _, err := configload.UpdateCatalogLock(fixture, filepath.Join(t.TempDir(), "managed")); err != nil {
 		t.Fatal(err)
 	}
-	sourceBefore := liveCatalogBytes(t, filepath.Join(fixture, "configs"))
+	sourceBefore := liveCatalogBytes(t, fixture)
 	target := filepath.Join(t.TempDir(), "configs")
 	selections, err := copyLiveConfiguration(t, fixture, target, settings)
 	if err != nil {
@@ -105,7 +103,7 @@ func TestProjectWorkflowModelSelection(t *testing.T) {
 			t.Fatalf("unrelated catalog bytes changed: %s", path)
 		}
 	}
-	base, _, err := configload.LoadUnionReadOnly(filepath.Join(fixture, "configs"), filepath.Join(t.TempDir(), "managed"))
+	base, _, err := configload.LoadUnionReadOnly(fixture, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -130,7 +128,7 @@ func TestProjectWorkflowModelSelection(t *testing.T) {
 		}
 	}
 	if !reflect.DeepEqual(original, liveCatalogBytes(t, filepath.Join(repository, "configs"))) ||
-		!reflect.DeepEqual(sourceBefore, liveCatalogBytes(t, filepath.Join(fixture, "configs"))) {
+		!reflect.DeepEqual(sourceBefore, liveCatalogBytes(t, fixture)) {
 		t.Fatal("source catalog was mutated")
 	}
 
@@ -166,17 +164,14 @@ func TestProjectWorkflowModelSelection(t *testing.T) {
 func TestProjectWorkflowModelSelectionRejectsUnresolvedRoutes(t *testing.T) {
 	for _, broken := range []string{"model-policies/worker.yaml", "llm-gateways/local_litellm.yaml", "selected-workflow"} {
 		t.Run(broken, func(t *testing.T) {
-			fixture := t.TempDir()
-			if err := os.CopyFS(filepath.Join(fixture, "configs"), os.DirFS(filepath.Join(liveRepositoryRoot(t), "configs"))); err != nil {
-				t.Fatal(err)
-			}
+			fixture := catalogtest.WithHistory(t, filepath.Join(liveRepositoryRoot(t), "configs"))
 			settings := liveSettings{
 				model: "selected-offline-model", gatewayURL: "https://gateway.invalid/v1",
 				workflows: []string{"openapi-from-workspace@1", "likec4-from-workspace@1"},
 			}
 			if broken == "selected-workflow" {
 				settings.workflows = []string{"unavailable-workflow@1"}
-			} else if err := os.Remove(filepath.Join(fixture, "configs", broken)); err != nil {
+			} else if err := os.Remove(filepath.Join(fixture, broken)); err != nil {
 				t.Fatal(err)
 			}
 			selections, err := copyLiveConfiguration(t, fixture, filepath.Join(t.TempDir(), "configs"), settings)

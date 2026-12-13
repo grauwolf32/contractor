@@ -5,7 +5,8 @@ milestone: architecture-simplification-2026-12
 epic: workflows
 kind: chore
 priority: P2
-status: pending
+status: completed
+implementation_commit: db81f1de62582c579f7d3424c9848c7fb2872789
 depends_on: []
 languages: [yaml, markdown]
 goal: >-
@@ -99,3 +100,5 @@ manual_checks:
     Reconcile 144 + 46 + 32 + 4 primary strategies to 226, classify nested summarized targets separately
     and confirm a mixed override contributes one Agent selection. Report the exact maximum page size
     and byte bounds of each authorized read surface before collection.
+verification_notes: >-
+  Repeated both Git inventories and the current resolver query with byte-identical output. See docs/research/2026-12-13-workflow-inventory/README.md for cohort bounds, E2E controls and unknown live coverage. make test-config, make docs-dependencies-check, check_tasks.py and make lint passed.

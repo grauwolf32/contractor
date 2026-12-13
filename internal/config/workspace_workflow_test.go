@@ -103,6 +103,7 @@ func TestWorkspaceContextRejectsAliasesTargetsAndModeMismatch(t *testing.T) {
 		{"traversal", workspaceContextSource{Mode: "direct", Sources: []workspaceSource{{Artifact: "source", Target: "../app"}}}, "invalid component"},
 		{"backslash", workspaceContextSource{Mode: "direct", Sources: []workspaceSource{{Artifact: "source", Target: `app\api`}}}, "relative POSIX"},
 		{"direct export", workspaceContextSource{Mode: "direct", Sources: []workspaceSource{{Artifact: "source", Target: ""}}, Export: &workspaceExport{State: "state", Diff: "diff"}}, "requires overlay"},
+		{"same export", workspaceContextSource{Mode: "overlay", Sources: []workspaceSource{{Artifact: "source", Target: ""}}, Export: &workspaceExport{State: "same", Diff: "same"}}, "must be distinct"},
 	}
 	for _, test := range cases {
 		t.Run(test.name, func(t *testing.T) {
@@ -210,6 +211,19 @@ func TestWorkspaceToolsetAndResultCrossValidation(t *testing.T) {
 	}
 	if err := resolved.ValidateStageWorkspace(direct, resolved.StageResultContract{}, workspaceAgents("security-findings-trace")); err == nil {
 		t.Fatal("trace findings with direct mode were accepted")
+	}
+	for _, name := range []string{"state", "diff"} {
+		missing := resolved.StageResultContract{Artifacts: resolved.CloneArtifactSlots(validResult.Artifacts)}
+		delete(missing.Artifacts, name)
+		if err := resolved.ValidateStageWorkspace(overlay, missing, workspaceAgents("workspace-changes")); err == nil || !strings.Contains(err.Error(), "export."+name) {
+			t.Fatalf("missing export %s: %v", name, err)
+		}
+		slot := validResult.Artifacts[name]
+		slot.From = &resolved.ArtifactBinding{Namespace: "worker", Name: "file"}
+		missing.Artifacts[name] = slot
+		if err := validateStageResultBindings(missing, overlay.Workspace, nil); err == nil || !strings.Contains(err.Error(), "Runtime-owned") {
+			t.Fatalf("export with producer %s: %v", name, err)
+		}
 	}
 	badResult := validResult
 	badResult.Artifacts = resolved.CloneArtifactSlots(validResult.Artifacts)

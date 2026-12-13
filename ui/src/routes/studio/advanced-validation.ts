@@ -39,7 +39,7 @@ function isWorkspaceTarget(target: string): boolean {
   );
 }
 
-/** Authored checks only; installed templates, tools and credentials require CLI resolution. */
+/** Check input shapes and form controls. The catalog resolves execution selections. */
 export function validateAdvanced(draft: Draft): Problem[] {
   const problems: Problem[] = [];
   const error = (path: Path, message: string) =>
@@ -54,16 +54,6 @@ export function validateAdvanced(draft: Draft): Problem[] {
   const selection = (value: unknown, path: Path, allowClear: boolean) => {
     if (!map(value, path)) return;
     const row = record(value);
-    if (
-      ![
-        "modelPolicy",
-        "summarizerModelPolicy",
-        "compactorModelPolicy",
-        "llmGateway",
-        "credential",
-      ].some((key) => Object.hasOwn(row, key))
-    )
-      error(path, "Select at least one execution field.");
     for (const key of [
       "modelPolicy",
       "summarizerModelPolicy",
@@ -91,30 +81,13 @@ export function validateAdvanced(draft: Draft): Problem[] {
           : "Use a credential ID or omit to inherit; null is escalation-only.",
       );
   };
-  const stageSelections = (
-    value: unknown,
-    path: Path,
-    agents: Record<string, unknown>,
-    allowClear: boolean,
-  ) => {
+  const stageSelections = (value: unknown, path: Path, allowClear: boolean) => {
     if (!map(value, path)) return;
     const row = record(value);
-    if (row.planner !== undefined)
+    if (Object.hasOwn(row, "planner"))
       selection(row.planner, [...path, "planner"], allowClear);
-    if (Object.hasOwn(row, "planner") && row.planner === undefined)
-      error([...path, "planner"], "Expected a mapping.");
     if (Object.hasOwn(row, "agents") && map(row.agents, [...path, "agents"])) {
-      if (allowClear && !Object.keys(record(row.agents)).length)
-        error(
-          [...path, "agents"],
-          "Inline escalation agents must not be empty.",
-        );
       for (const [name, value] of Object.entries(record(row.agents))) {
-        if (!Object.hasOwn(agents, name))
-          error(
-            [...path, "agents", name],
-            "This logical agent does not exist on the stage.",
-          );
         selection(value, [...path, "agents", name], allowClear);
       }
     }
@@ -136,17 +109,7 @@ export function validateAdvanced(draft: Draft): Problem[] {
         map(config.stages, [...configPath, "stages"])
       )
         for (const [name, value] of Object.entries(record(config.stages))) {
-          if (!Object.hasOwn(stages, name))
-            error(
-              [...configPath, "stages", name],
-              "This stage does not exist.",
-            );
-          stageSelections(
-            value,
-            [...configPath, "stages", name],
-            record(record(stages[name]).agents),
-            false,
-          );
+          stageSelections(value, [...configPath, "stages", name], false);
         }
     }
     for (const [name, value] of Object.entries(stages)) {
@@ -172,7 +135,7 @@ export function validateAdvanced(draft: Draft): Problem[] {
           Object.hasOwn(config, "planner") || Object.hasOwn(config, "agents");
         if (!inline)
           error(path, "Provide inline planner and/or agents selections.");
-        if (inline) stageSelections(config, path, record(stage.agents), true);
+        if (inline) stageSelections(config, path, true);
       }
       const hasDocument = Object.hasOwn(context, "documents");
       if (hasDocument && !Object.hasOwn(context, "workspace"))
@@ -209,9 +172,9 @@ export function validateAdvanced(draft: Draft): Problem[] {
           if (!map(source, sp)) return;
           if (
             typeof s.artifact !== "string" ||
-            record(inputs[s.artifact]).required !== true
+            !Object.hasOwn(inputs, s.artifact)
           )
-            error([...sp, "artifact"], "Choose a required stage input alias.");
+            error([...sp, "artifact"], "Choose a declared stage input alias.");
           const target = s.target;
           if (typeof target !== "string" || !isWorkspaceTarget(target))
             error(
@@ -241,14 +204,6 @@ export function validateAdvanced(draft: Draft): Problem[] {
         Object.hasOwn(w, "files") ||
         Object.hasOwn(w, "sets")
       ) {
-        if (
-          stage.planner !== "passthrough@1" ||
-          Object.keys(record(stage.agents)).length !== 1
-        )
-          error(
-            path,
-            "Use passthrough@1 and one agent for reference files and prepared documents.",
-          );
         const bindings = new Set<string>();
         const checkInput = (alias: unknown, where: Path) => {
           if (typeof alias !== "string" || !Object.hasOwn(inputs, alias)) {
@@ -279,7 +234,6 @@ export function validateAdvanced(draft: Draft): Problem[] {
           checkInput(record(w.state).artifact, [...path, "state", "artifact"]);
         const paths: string[] = [];
         const outputs = new Set<string>();
-        const agent = record(Object.values(record(stage.agents))[0]);
         for (const group of ["files", "sets"] as const) {
           if (!Object.hasOwn(w, group)) continue;
           const files = w[group];
@@ -291,35 +245,17 @@ export function validateAdvanced(draft: Draft): Problem[] {
                 fp = [...path, group, i],
                 target = file.target;
               checkInput(file.artifact, [...fp, "artifact"]);
-              const alias = record(inputs[textValue(file.artifact)]);
-              const isSet =
-                alias.namespace === "inputs" &&
-                record(record(spec.inputs)[textValue(alias.name)])
-                  .materialSet === true;
-              if ((group === "sets") !== isSet)
-                error(
-                  [...fp, "artifact"],
-                  group === "sets"
-                    ? "Choose a material set input."
-                    : "Mount a material set as a directory.",
-                );
               if (Object.hasOwn(file, "output")) {
                 const output = textValue(file.output);
-                const result = record(
-                  record(record(stage.result).artifacts)[output],
-                );
-                const from = record(result.from);
                 if (
                   group !== "files" ||
-                  alias.required !== true ||
-                  !output ||
+                  !bindingName(file.output) ||
                   outputs.has(output) ||
-                  from.name !== output ||
-                  from.namespace !== agent.namespace
+                  !Object.hasOwn(record(record(stage.result).artifacts), output)
                 )
                   error(
                     [...fp, "output"],
-                    "Choose a distinct matching result of this agent for a required text file.",
+                    "Choose a distinct stage result for this file.",
                   );
                 outputs.add(output);
               }
@@ -380,34 +316,9 @@ export function validateAdvanced(draft: Draft): Problem[] {
           );
       }
       if (Object.hasOwn(w, "export") && map(w.export, [...path, "export"])) {
-        const exports = record(w.export),
-          results = record(record(stage.result).artifacts);
-        if (w.mode !== "overlay")
-          error([...path, "export"], "Workspace export requires overlay mode.");
-        if (exports.state === exports.diff)
-          error(
-            [...path, "export"],
-            "Workspace state and diff outputs must be distinct.",
-          );
-        for (const [key, media] of [
-          ["state", "application/vnd.contractor.workspace-overlay+json"],
-          ["diff", "text/x-diff"],
-        ]) {
-          const name = exports[key!],
-            slot = typeof name === "string" ? record(results[name]) : {};
-          if (
-            typeof name !== "string" ||
-            !Object.hasOwn(results, name) ||
-            !Array.isArray(slot.mediaTypes) ||
-            slot.mediaTypes.length !== 1 ||
-            slot.mediaTypes[0] !== media ||
-            Object.hasOwn(slot, "from")
-          )
-            error(
-              [...path, "export", key!],
-              `Choose a runtime-owned result slot with only ${media} and no producer binding.`,
-            );
-        }
+        for (const key of ["state", "diff"])
+          if (!bindingName(record(w.export)[key]))
+            error([...path, "export", key], "Choose a result name.");
       }
     }
   } else if (draft.kind === "AgentTemplate") {

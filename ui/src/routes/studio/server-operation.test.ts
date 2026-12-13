@@ -42,16 +42,24 @@ describe("shared server operation stage contract", () => {
       buildGraph(draft).nodes.find((node) => node.type === "stage")?.subtitle,
     ).toContain("openapi-prepare-work@1");
   });
-  it.each(cases.cases)("validates $name", ({ path, value, valid }) => {
-    const draft = patchDraft(
-      readDraft(source),
-      ["spec", "stages", "join-api", ...path],
-      value,
-    );
-    expect(
-      validateDraft(draft).some((problem) => problem.severity === "error"),
-    ).toBe(!valid);
-  });
+  it.each(cases.cases)(
+    "renders $name and checks only selector syntax",
+    ({ path, value }) => {
+      const draft = patchDraft(
+        readDraft(source),
+        ["spec", "stages", "join-api", ...path],
+        value,
+      );
+      expect(
+        buildGraph(draft).nodes.some((node) => node.type === "stage"),
+      ).toBe(true);
+      expect(validateDraft(draft).map((problem) => problem.path)).toEqual(
+        path[0] === "operation" && value === null
+          ? [["spec", "stages", "join-api", "operation", "ref"]]
+          : [],
+      );
+    },
+  );
 
   it("labels the operation in the graph", () => {
     const stage = buildGraph(readDraft(source)).nodes.find(
@@ -62,16 +70,20 @@ describe("shared server operation stage contract", () => {
 });
 
 describe("shared explicit Memory snapshot contract", () => {
-  it.each(snapshot.cases)("validates $name", ({ path, value, valid }) => {
-    const draft = patchDraft(
-      readDraft(snapshot.workflow),
-      ["spec", "stages", "snapshot", ...path],
-      value,
-    );
-    expect(
-      validateDraft(draft).some((problem) => problem.severity === "error"),
-    ).toBe(!valid);
-  });
+  it.each(snapshot.cases)(
+    "renders $name without resolving installed operations",
+    ({ path, value }) => {
+      const draft = patchDraft(
+        readDraft(snapshot.workflow),
+        ["spec", "stages", "snapshot", ...path],
+        value,
+      );
+      expect(
+        buildGraph(draft).nodes.some((node) => node.type === "stage"),
+      ).toBe(true);
+      expect(validateDraft(draft)).toEqual([]);
+    },
+  );
   it("displays the model-free snapshot Stage", () => {
     expect(
       buildGraph(readDraft(snapshot.workflow)).nodes.find(
@@ -96,7 +108,6 @@ describe("document conflict transitions", () => {
     expect(at(renamed.value, branch)).toEqual({ next: "resolve" });
   });
   it.each([
-    ["document-merge@1", { fail: {} }],
     ["document-merge@2", { retry: { maxAttempts: 2, then: { fail: {} } } }],
     ["document-merge@2", { succeed: {} }],
     ["document-merge@2", { next: "missing" }],

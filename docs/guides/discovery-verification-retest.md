@@ -40,8 +40,8 @@ report, свежие HTTP captures, проверенные условия и о�
 проверяет конкретное утверждение с его точным revision. Проверка целой цепочки
 должна наблюдать все переходы и конечный эффект в одном Run. Успехи разных Runs,
 старые request IDs и экспортированная сессия не склеиваются в такую проверку.
-Для source-only утверждений используйте `source-checklist@7` или явно выбранный
-`source-checklist-graph@1` с exact checklist и документами.
+Для source-only утверждений используйте `source-checklist@8` или явно выбранный
+`source-checklist-graph@2` с exact checklist и документами.
 
 Если кандидат уже сохранён как Project Finding, используйте его native check
 path: `finding-source-validation@1`, затем `finding-source-retest@1`, либо HTTP

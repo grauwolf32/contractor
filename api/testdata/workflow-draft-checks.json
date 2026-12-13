@@ -1,0 +1,117 @@
+{
+  "workflow": "apiVersion: contractor/v1alpha1\nkind: Workflow\nmetadata: {name: draft-parity, version: \"2\"}\nspec:\n  parameters: {}\n  inputs: {}\n  outputs:\n    result: {required: true, mediaTypes: [text/plain]}\n  executionConfig:\n    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@2}\n  entryStage: copy\n  stages:\n    copy:\n      objective: Write a text file\n      instructions: {ref: instructions/copy-planner.md}\n      planner: passthrough@1\n      agents:\n        builder: {template: artifact_builder@2}\n      result:\n        artifacts:\n          copied: {required: true, mediaTypes: [text/plain], from: {namespace: builder, name: copied}}\n      workflowOutputs: {result: copied}\n      on:\n        succeeded: {next: finish}\n        failed: {fail: {}}\n        interrupted: {fail: {}}\n    finish:\n      objective: Finalize the draft\n      instructions: {ref: instructions/copy-planner.md}\n      planner: passthrough@1\n      agents:\n        finisher: {template: artifact_builder@2}\n      on:\n        succeeded: {succeed: {}}\n        failed: {fail: {}}\n        interrupted: {fail: {}}\n",
+  "cases": [
+    {
+      "name": "missing entry",
+      "before": "entryStage: copy",
+      "after": "entryStage: absent",
+      "path": "",
+      "local": "Entry stage must name an existing stage."
+    },
+    {
+      "name": "deleted target",
+      "before": "    finish:\n      objective: Finalize the draft\n      instructions: {ref: instructions/copy-planner.md}\n      planner: passthrough@1\n      agents:\n        finisher: {template: artifact_builder@2}\n      on:\n        succeeded: {succeed: {}}\n        failed: {fail: {}}\n        interrupted: {fail: {}}\n",
+      "after": "",
+      "path": "spec.stages.copy",
+      "local": "Transition target does not exist."
+    },
+    {
+      "name": "cycle",
+      "before": "succeeded: {succeed: {}}",
+      "after": "succeeded: {next: copy}",
+      "path": "spec.stages",
+      "local": "Next transitions form a cycle."
+    },
+    {
+      "name": "unreachable stage",
+      "before": "succeeded: {next: finish}",
+      "after": "succeeded: {succeed: {}}",
+      "path": "spec.stages",
+      "local": "Stage is unreachable from entryStage."
+    },
+    {
+      "name": "planner cardinality",
+      "before": "builder: {template: artifact_builder@2}",
+      "after": "builder: {template: artifact_builder@2}\n        other: {template: artifact_builder@2}",
+      "path": "spec.stages.copy.agents",
+      "local": ""
+    },
+    {
+      "name": "execution policy",
+      "before": "modelPolicy: worker@2",
+      "after": "modelPolicy: absent@2",
+      "path": "spec.executionConfig.workers.modelPolicy",
+      "local": ""
+    },
+    {
+      "name": "context strategy",
+      "before": "builder: {template: artifact_builder@2}",
+      "after": "builder: {template: artifact_builder@2, contextManagement: {strategy: compact@1}}",
+      "path": "spec.stages.copy.agents.builder.contextManagement",
+      "local": ""
+    },
+    {
+      "name": "output missing on failure path",
+      "before": "succeeded: {next: finish}\n        failed: {fail: {}}",
+      "after": "succeeded: {next: finish}\n        failed: {next: finish}",
+      "path": "spec.stages",
+      "local": ""
+    },
+    {
+      "name": "unknown result namespace",
+      "before": "namespace: builder",
+      "after": "namespace: unknown",
+      "path": "spec.stages.copy",
+      "local": ""
+    },
+    {
+      "name": "unknown workflow output",
+      "before": "workflowOutputs: {result: copied}",
+      "after": "workflowOutputs: {undeclared: copied}",
+      "path": "spec.stages.copy",
+      "local": ""
+    },
+    {
+      "name": "unknown result",
+      "before": "workflowOutputs: {result: copied}",
+      "after": "workflowOutputs: {result: absent}",
+      "path": "spec.stages.copy",
+      "local": ""
+    },
+    {
+      "name": "incompatible output media",
+      "before": "result: {required: true, mediaTypes: [text/plain]}",
+      "after": "result: {required: true, mediaTypes: [image/png]}",
+      "path": "spec.stages.copy",
+      "local": ""
+    },
+    {
+      "name": "output mapped twice",
+      "before": "      objective: Finalize the draft",
+      "after": "      objective: Finalize the draft\n      result:\n        artifacts:\n          second: {required: true, mediaTypes: [text/plain], from: {namespace: finisher, name: final}}\n      workflowOutputs: {result: second}",
+      "path": "spec.stages",
+      "local": ""
+    },
+    {
+      "name": "unknown stage override",
+      "before": "  executionConfig:",
+      "after": "  executionConfig:\n    stages: {missing: {planner: {modelPolicy: worker@2}}}",
+      "path": "spec.executionConfig",
+      "local": ""
+    },
+    {
+      "name": "unknown agent override",
+      "before": "  executionConfig:",
+      "after": "  executionConfig:\n    stages: {copy: {agents: {other: {modelPolicy: worker@2}}}}",
+      "path": "spec.executionConfig",
+      "local": ""
+    },
+    {
+      "name": "empty execution selection",
+      "before": "  executionConfig:",
+      "after": "  executionConfig:\n    planner: {}",
+      "path": "spec.executionConfig",
+      "local": ""
+    }
+  ]
+}

@@ -41,6 +41,12 @@ func TestMaterialDeclarations(t *testing.T) {
 			t.Fatal("invalid material profile accepted")
 		}
 	}
+	wrongPlanner := cloneStage(stage)
+	wrongPlanner.Planner = PlannerRef{PlannerID: "streamline", Version: "1"}
+	reject(wrongPlanner)
+	extraWorker := cloneStage(stage)
+	extraWorker.Agents["other"] = extraWorker.Agents["builder"]
+	reject(extraWorker)
 	for _, change := range []func(*StageContext){
 		func(c *StageContext) { c.Documents[0].Toolset = "likec4@1" },
 		func(c *StageContext) { c.Documents[0].Target = "other" },

@@ -220,9 +220,10 @@ Stage selects a Planner the registry does not contain is invalid on read. The
 Server composes exactly one PlannerFactory for each descriptor and does not
 start when a descriptor has no factory or a factory has no descriptor. Code
 that applies a rule to one Planner names it through the registry's Planner
-selectors, never through a string literal. The Studio applies the same
-single-Agent and result-source facts, and `api/testdata/planner-fact-cases.json`
-holds both sides to the registry.
+selectors, never through a string literal. The Server applies the single-Agent
+and result-source facts for both draft checks and publication.
+`api/testdata/planner-fact-cases.json` holds the resolver to the registry.
+Studio checks selector syntax locally under [UI-R259](../ui/ui.md).
 
 ### Manifest files
 
@@ -556,6 +557,11 @@ different content. Validation failures leave the previous file untouched;
 a failed filesystem flush may be retried after inspecting the file. The
 command makes no network calls and leaves no background work.
 
+A retained digest reserves an identity without publishing it. Removing a
+shipped manifest leaves separately published copies untouched. If an exact
+Workflow is absent from the effective catalog, Repeat reports
+`workflow_unavailable`. Test fixtures never participate in default discovery.
+
 Run snapshots retain complete resolved Workflows and digest-bearing refs.
 Started Audits retain their pinned closures, and managed Eval rejects changed
 selection digests with `eval_pin_mismatch`. Locking does not change existing
@@ -839,3 +845,12 @@ persisted closure; the shipped operator lock protects shipped dependencies.
 Offline edits in an unlocked custom root do not gain cross-restart dependency
 reproducibility. Revisit closure packaging when standalone portable packages are
 required. Already created Run snapshots retain their full guarantee.
+
+**CAT-R88.** An Operations user may check one applied draft against a single
+installed snapshot through [API-R114](../api/public-api.md). Validation shares
+the publication decoder, resolver, resolved size checks and canonical round trip.
+It neither reloads the roots nor checks availability of an identity or capacity.
+It takes no receipt or publication lock, makes no inference or credential calls,
+and creates no file, event, version or reservation. Publish always rechecks
+under CAT-R83 through CAT-R87 regardless of any earlier verdict. A check
+answers only for the snapshot captured by that request.

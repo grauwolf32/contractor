@@ -1,0 +1,51 @@
+schema_version: '1.0'
+id: V567-024
+title: Scope browser checks to the saved result and retained capture
+milestone: architecture-simplification-2026-12
+epic: ui
+kind: chore
+introduced_by: V497-025
+priority: P2
+status: in_progress
+depends_on: []
+languages: [typescript]
+goal: Verify the exact visible observation and captured proof when several previews coexist.
+context:
+  authority: >-
+    On 2026-12-13 the user authorized a separate test-only fix for the two
+    ambiguous Playwright locators blocking Workflow and Studio acceptance.
+  review: >-
+    V497-025 added rendered result fields alongside the source view. The
+    Audit assertion predates the baseline. V497-005 opened all three files
+    in the same history record (a6fd5a14c), including an EvidenceRecord that
+    can display a second copy of the code proof.
+  finding: >-
+    In make test-ui-stack, ui/e2e/audits.spec.ts:34 matches both the field and the
+    raw JSON in six cases. ui/e2e/support/finding-checks.ts:302 matches two
+    Code evidence regions within the same exact history record.
+  siblings: >-
+    The standalone code preview test renders a single preview. The exact
+    Audit fixture read and the exact history row lookup remain unchanged.
+scope:
+  in:
+    - Select the rendered field and the retained capture inside its own row. Assert visible proof.
+  out:
+    - Product behavior, API calls, scenario actions, fixtures, retries and timeouts.
+acceptance_criteria:
+  - id: A1
+    text: The six Audit cases show the exact saved observation under Result fields at both widths and all themes.
+  - id: A2
+    text: The real stack opens all three previews and verifies the visible code proof in the retained capture, independent of order.
+tests:
+  - command: make test-ui-stack
+    covers: [A1, A2]
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+acceptance_progress: >-
+  Both exact preview locators passed in the full 339-case operations run, including all six
+  Audit variants. UI verification and lint also passed.
+  The full make test-ui-stack gate remains open. In a separate widget test the requested
+  check type is listed after the first page. The test waited for a form field without
+  loading more check types. There is no waiver.

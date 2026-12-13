@@ -477,9 +477,9 @@ describe("Authored advanced contracts", () => {
       "non-overlapping",
     ],
     [
-      "optional source",
-      { mode: "direct", sources: [{ artifact: "state", target: "" }] },
-      "required stage input",
+      "unknown source",
+      { mode: "direct", sources: [{ artifact: "missing", target: "" }] },
+      "declared stage input",
     ],
     [
       "no sources",
@@ -496,22 +496,13 @@ describe("Authored advanced contracts", () => {
       "declared stage input",
     ],
     [
-      "direct export",
-      {
-        mode: "direct",
-        sources: [{ artifact: "source", target: "" }],
-        export: { state: "state", diff: "diff" },
-      },
-      "overlay mode",
-    ],
-    [
-      "missing slots",
+      "empty export name",
       {
         mode: "overlay",
         sources: [{ artifact: "source", target: "" }],
-        export: { state: "state", diff: "diff" },
+        export: { state: "", diff: "diff" },
       },
-      "runtime-owned",
+      "result name",
     ],
   ])("rejects workspace %s", (_name, value, message) => {
     expect(
@@ -544,6 +535,39 @@ describe("Authored advanced contracts", () => {
       );
     },
   );
+  it("leaves optional sources and export compatibility to the catalog", () => {
+    const draft = patchDraft(workflow(), workspacePath, {
+      mode: "direct",
+      sources: [{ artifact: "state", target: "" }],
+      export: { state: "state", diff: "diff" },
+    });
+    expect(validateDraft(draft)).toEqual([]);
+  });
+  it("creates an inline escalation without a retired profile reference", async () => {
+    const user = userEvent.setup();
+    const current = mount(workflow(), "stage");
+    await user.selectOptions(screen.getByLabelText("failed"), "escalate");
+    const path = [
+      "spec",
+      "stages",
+      "start",
+      "on",
+      "failed",
+      "escalate",
+      "executionConfig",
+    ];
+    expect(at(current().value, path)).toEqual({});
+    expect(
+      validateDraft(current()).filter(
+        (p) => p.path.join(".") === path.join("."),
+      ),
+    ).toEqual([
+      expect.objectContaining({
+        severity: "error",
+        message: "Provide inline planner and/or agents selections.",
+      }),
+    ]);
+  });
   it("permits restoring state in direct mode", () => {
     const draft = patchDraft(workflow(), workspacePath, {
       mode: "direct",
@@ -556,17 +580,15 @@ describe("Authored advanced contracts", () => {
   });
   it.each([
     [{ workers: { credential: null } }, "null is escalation-only"],
-    [{ planner: {} }, "at least one execution"],
+    [{ planner: [] }, "mapping"],
     [{ workers: { modelPolicy: null } }, "non-null versioned"],
     [
-      { stages: { missing: { planner: { modelPolicy: "model@1" } } } },
-      "stage does not exist",
-    ],
-    [
       {
-        stages: { start: { agents: { missing: { modelPolicy: "model@1" } } } },
+        stages: {
+          start: { agents: { worker: { modelPolicy: "bad selector" } } },
+        },
       },
-      "logical agent does not exist",
+      "versioned selector",
     ],
   ])("rejects invalid routing %#", (value, message) => {
     expect(

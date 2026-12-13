@@ -310,6 +310,46 @@ async function storageEvidence(
   return { ...storage, cookies: await context.cookies() };
 }
 
+async function exerciseWorkflowDraft(page: Page, apiURL: string) {
+  const name = "studio-verified-copy";
+  const source = (
+    await readFile(
+      path.resolve("../configs/e2e/workflows/streamline_copy.yaml"),
+      "utf8",
+    )
+  )
+    .replace("name: streamline-copy", "name: " + name)
+    .replace("modelPolicy: worker@1", "modelPolicy: ui-worker@1");
+  const invalid = source.replace("artifact_builder@1", "absent-template@1");
+  const detail = apiURL + "/v1/workflows/" + name + "/versions/1";
+  await page.goto("/catalog/studio");
+  await page.getByRole("button", { name: "Import YAML", exact: true }).click();
+  await page.getByLabel("Paste YAML").fill(invalid);
+  await page.getByRole("button", { name: "Load draft", exact: true }).click();
+  const validate = page.getByRole("button", { name: "Validate", exact: true });
+  await validate.click();
+  await expect(
+    page.getByText(/Server check failed.*agents.builder.template/),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "YAML", exact: true }).click();
+  await page.getByLabel("Authored YAML").fill(source);
+  await page.getByRole("button", { name: "Apply YAML", exact: true }).click();
+  await validate.click();
+  await expect(page.getByText(/Server check passed/)).toBeVisible();
+  const detailStatus = () =>
+    page.evaluate(
+      async (url) => (await fetch(url, { credentials: "include" })).status,
+      detail,
+    );
+  expect(await detailStatus()).toBe(404);
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  const link = page.getByRole("link", { name: "Open published version" });
+  await expect(link).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/catalog\/workflows\/studio-verified-copy\/1$/);
+  expect(await detailStatus()).toBe(200);
+}
+
 test("operates the real single-VM stack without crossing secret boundaries", async ({
   page,
   context,
@@ -931,6 +971,8 @@ test("operates the real single-VM stack without crossing secret boundaries", asy
   await page.getByLabel("New version").fill("ui-stack-1");
   await page.getByRole("button", { name: "Publish version" }).click();
   await expect(page.getByText("Published worker@ui-stack-1")).toBeVisible();
+
+  await exerciseWorkflowDraft(page, apiURL);
 
   await exerciseFindingDuplicates(
     page,

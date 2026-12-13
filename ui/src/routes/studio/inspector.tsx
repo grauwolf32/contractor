@@ -222,9 +222,7 @@ export function Inspector({
                                         maxAttempts: next === "retry" ? 2 : 1,
                                         ...(next === "escalate"
                                           ? {
-                                              executionConfig: {
-                                                ref: "execution@1",
-                                              },
+                                              executionConfig: {},
                                             }
                                           : {}),
                                         then: { fail: {} },
