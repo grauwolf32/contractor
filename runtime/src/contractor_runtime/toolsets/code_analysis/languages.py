@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 from types import MappingProxyType
@@ -10,7 +11,7 @@ from types import MappingProxyType
 from tree_sitter import Node, Parser
 
 from contractor_runtime.toolsets.common.source_languages import EXTENSION_LANGUAGES, Language
-from contractor_runtime.toolsets.common.source_names import extract_node_name
+from contractor_runtime.toolsets.common.source_names import c_declarator_name, extract_node_name
 
 MAX_SYMBOL_NAME_CHARS = 256
 # The C parser holds the GIL. A callback yields between bounded input chunks
@@ -123,6 +124,7 @@ NODE_SPECS = MappingProxyType(
         ),
         Language.JAVASCRIPT: (
             NodeSpec("function_declaration", "name"),
+            NodeSpec("generator_function_declaration", "name"),
             NodeSpec("function_expression", "name"),
             NodeSpec("class_declaration", "name"),
             NodeSpec("class_expression", "name"),
@@ -134,6 +136,7 @@ NODE_SPECS = MappingProxyType(
         ),
         Language.TYPESCRIPT: (
             NodeSpec("function_declaration", "name"),
+            NodeSpec("generator_function_declaration", "name"),
             NodeSpec("function_expression", "name"),
             NodeSpec("class_declaration", "name"),
             NodeSpec("class_expression", "name"),
@@ -149,6 +152,7 @@ NODE_SPECS = MappingProxyType(
         ),
         Language.TSX: (
             NodeSpec("function_declaration", "name"),
+            NodeSpec("generator_function_declaration", "name"),
             NodeSpec("function_expression", "name"),
             NodeSpec("class_declaration", "name"),
             NodeSpec("class_expression", "name"),
@@ -167,6 +171,7 @@ NODE_SPECS = MappingProxyType(
             NodeSpec("method_declaration", "name"),
             NodeSpec("type_declaration", ""),
             NodeSpec("type_spec", "name"),
+            NodeSpec("type_alias", "name"),
             NodeSpec("var_declaration", ""),
             NodeSpec("const_declaration", ""),
             NodeSpec("var_spec", "name"),
@@ -201,6 +206,7 @@ NODE_SPECS = MappingProxyType(
             NodeSpec("secondary_constructor", ""),
             NodeSpec("companion_object", "name"),
             NodeSpec("property_declaration", ""),
+            NodeSpec("class_parameter", ""),
         ),
         Language.C: (
             NodeSpec("function_definition", "declarator"),
@@ -327,6 +333,77 @@ def graph_walk_excluded(path: str) -> bool:
     )
 
 
+def _pattern_names(pattern: Node) -> Iterator[Node]:
+    """Visit binding positions only, never property keys or default expressions."""
+    pending = [pattern]
+    while pending:
+        current = pending.pop()
+        if current.type in {"identifier", "shorthand_property_identifier_pattern"}:
+            yield current
+        elif current.type in {"array_pattern", "object_pattern", "rest_pattern"}:
+            pending.extend(reversed(current.named_children))
+        elif current.type in {"pair_pattern", "assignment_pattern", "object_assignment_pattern"}:
+            field = "value" if current.type == "pair_pattern" else "left"
+            if (binding := current.child_by_field_name(field)) is not None:
+                pending.append(binding)
+
+
+def _kotlin_properties(node: Node) -> Iterator[Node]:
+    if node.type == "class_parameter":
+        if any(child.type == "binding_pattern_kind" for child in node.named_children):
+            yield from (child for child in node.named_children if child.type == "simple_identifier")
+        return
+    for child in node.named_children:
+        if child.type == "multi_variable_declaration":
+            yield from _kotlin_properties(child)
+        elif child.type == "variable_declaration":
+            yield from (part for part in child.named_children if part.type == "simple_identifier")
+
+
+def _definitions(
+    node: Node, source: bytes, spec: NodeSpec, language: Language
+) -> Iterator[tuple[str, Node]]:
+    """Pair each name with its position, retaining the declaration for previews."""
+    if node.type == "variable_declarator":
+        pattern = node.child_by_field_name("name")
+        if pattern is not None and pattern.type in {"array_pattern", "object_pattern"}:
+            for binding in _pattern_names(pattern):
+                yield source[binding.start_byte : binding.end_byte].decode(), binding
+            return
+    if language is Language.GO and node.type in {
+        "var_spec",
+        "const_spec",
+        "type_alias",
+        "type_spec",
+    }:
+        for binding in node.children_by_field_name("name"):
+            if binding.type not in {"identifier", "type_identifier"}:
+                continue
+            name = source[binding.start_byte : binding.end_byte].decode()
+            if name and name != "_":
+                yield name, binding
+        return
+    if language is Language.KOTLIN and node.type in {"property_declaration", "class_parameter"}:
+        for binding in _kotlin_properties(node):
+            name = source[binding.start_byte : binding.end_byte].decode()
+            if name and name != "_":
+                yield name, binding
+        return
+    if language in {Language.C, Language.CPP} and node.type in {"declaration", "type_definition"}:
+        declarators = node.children_by_field_name("declarator")
+        for declarator in declarators:
+            inner = declarator.child_by_field_name("declarator") or declarator
+            if inner.type == "structured_binding_declarator":
+                for binding in inner.named_children:
+                    if binding.type == "identifier":
+                        yield source[binding.start_byte : binding.end_byte].decode(), binding
+            elif name := c_declarator_name(declarator, source):
+                yield name, declarator if len(declarators) > 1 else node
+        return
+    if name := extract_node_name(node, source, spec.name_field):
+        yield name, node
+
+
 def parse_symbols(
     parser: Parser,
     source: bytes,
@@ -353,8 +430,9 @@ def parse_symbols(
         current = stack.pop()
         spec = spec_map.get(current.type)
         if spec is not None:
-            name = extract_node_name(current, source, spec.name_field)
-            if name:
+            for name, location in _definitions(current, source, spec, language):
+                if not name:
+                    continue
                 if len(name) > MAX_SYMBOL_NAME_CHARS:
                     long_names_skipped = True
                 elif len(symbols) >= max_symbols:
@@ -365,15 +443,17 @@ def parse_symbols(
                         SymbolRecord(
                             name=name,
                             path=path,
-                            line=current.start_point[0] + 1,
-                            end_line=current.end_point[0] + 1,
-                            column=current.start_point[1],
+                            line=location.start_point[0] + 1,
+                            end_line=location.end_point[0] + 1,
+                            column=location.start_point[1],
                             node_type=spec.node_type,
                             language=language.value,
                             start_byte=current.start_byte,
                             end_byte=current.end_byte,
                         )
                     )
+            if symbol_limit_reached:
+                break
         for index in range(current.child_count - 1, -1, -1):
             stack.append(current.children[index])
     return ParseResult(tuple(symbols), root.has_error, symbol_limit_reached, long_names_skipped)

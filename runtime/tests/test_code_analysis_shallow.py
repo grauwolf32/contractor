@@ -1353,3 +1353,100 @@ def test_real_four_mib_parse_runs_on_a_worker_in_bounded_yielding_chunks(
     assert parser.chunks and len(yields) == len(parser.chunks) and set(yields) == {0}
     assert all(size <= PARSE_CHUNK_BYTES for _, size in parser.chunks)
     assert {offset + size for offset, size in parser.chunks if size} >= {len(source)}
+
+
+@pytest.mark.parametrize("ext", ["js", "ts", "tsx"])
+def test_destructured_names_are_searchable_through_the_tools(tmp_path: Path, ext: str) -> None:
+    text = (
+        "const {title, subtitle: hint, nested: {id}, [key]: label,\n"
+        "       author = guest, ...extra} = page;\n"
+        "const [count, , setCount, [inner = fallback]] = slots;\n"
+        "export function* pages() { yield 1; }\n"
+    )
+
+    async def scenario() -> None:
+        tools, _ = await _tools(MutableReader({f"book.{ext}": text}), tmp_path)
+        try:
+            cold = await tools["search_def"]("hint")
+            assert [r["name"] for r in cold["items"]] == ["hint"]
+            listed = await tools["list_symbols"](node_type="variable_declarator")
+            assert [r["name"] for r in listed["items"]] == [
+                "title",
+                "hint",
+                "id",
+                "label",
+                "author",
+                "extra",
+                "count",
+                "setCount",
+                "inner",
+            ]
+            assert listed["items"][4]["line"] == 2
+            assert not listed["coverage"]["incomplete"]
+            assert await tools["search_def"]("hint") == cold
+            for name in ("count", "setCount", "pages"):
+                assert (await tools["search_def"](name))["observedTotal"] == 1
+            for name in ("subtitle", "nested", "key", "guest", "fallback", "slots"):
+                assert not (await tools["search_def"](name))["items"]
+        finally:
+            await tools["list_symbols"].close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("path", "text", "names"),
+    [
+        (
+            "page.go",
+            "package page\nvar left, right int\nconst maxW, maxH = 10, 20\ntype ID = string\n",
+            ["left", "right", "maxW", "maxH", "ID"],
+        ),
+        (
+            "page.c",
+            "int width = 4, height = 6, *sizes[2];\ntypedef int Key, *Value;\n",
+            ["width", "height", "sizes", "Key", "Value"],
+        ),
+        (
+            "page.cpp",
+            "int width = 4, height = 6;\nauto [left, right] = point;\n",
+            ["width", "height", "left", "right"],
+        ),
+        (
+            "Page.kt",
+            'class Book(val title: String, other: String) {\n val subtitle = "OK"\n'
+            " fun render() { val (text, count) = parts() }\n}\n",
+            ["Book", "title", "subtitle", "render", "text", "count"],
+        ),
+    ],
+)
+def test_all_declared_names_survive_paging(
+    tmp_path: Path, path: str, text: str, names: list[str]
+) -> None:
+    async def scenario() -> None:
+        tools, _ = await _tools(MutableReader({path: text}), tmp_path)
+        try:
+            assert (await tools["search_def"](names[-1]))["observedTotal"] == 1
+            rows = []
+            cursor = ""
+            while True:
+                page = await tools["list_symbols"](cursor=cursor, limit=2)
+                assert not page["coverage"]["incomplete"]
+                rows.extend(row["name"] for row in page["items"])
+                cursor = page["nextCursor"]
+                if not cursor:
+                    break
+            assert rows == names
+            for name in names:
+                assert (await tools["search_def"](name))["observedTotal"] == 1
+        finally:
+            await tools["list_symbols"].close()
+
+    asyncio.run(scenario())
+
+
+def test_each_binding_counts_towards_the_symbol_budget() -> None:
+    language = Language.TYPESCRIPT
+    parsed = parse_symbols(load_parser(language), b"const [a,b,c] = items;", "a.ts", language, 2)
+    assert [r.name for r in parsed.symbols] == ["a", "b"]
+    assert parsed.symbol_limit_reached
