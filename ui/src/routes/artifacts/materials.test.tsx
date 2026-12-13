@@ -449,10 +449,16 @@ describe("Project materials", () => {
     );
     expect(
       within(notice).getByRole("link", { name: "Start a check" }),
-    ).toHaveAttribute("href", `/checks/new?project=${PROJECT}`);
+    ).toHaveAttribute(
+      "href",
+      `/checks/new?project=${PROJECT}&material=shop&namespace=openapi&revision=shop-r1`,
+    );
     expect(
       within(notice).getByRole("link", { name: "Run a workflow" }),
-    ).toHaveAttribute("href", `/projects/${PROJECT}/workflows`);
+    ).toHaveAttribute(
+      "href",
+      `/projects/${PROJECT}/workflows?material=shop&namespace=openapi&revision=shop-r1`,
+    );
     await waitFor(() => expect(notice).toHaveFocus());
     await waitFor(() => expect(router.state.location.search).toBe(""));
     expect(

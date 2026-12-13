@@ -13,7 +13,11 @@ import { LibraryDetailHeading, LibraryTag } from "../catalog/browser";
 import { locationDestination } from "../catalog/navigation";
 import { groupWorkflowVersions, hasNumericVersions } from "./families";
 import { useWorkflowInventory } from "./inventory";
-import { workflowSelector } from "./presentation";
+import {
+  workflowDisplayName,
+  workflowDescription,
+  workflowSelector,
+} from "./presentation";
 import { WorkflowRunDrawer } from "./run-drawer";
 import { WorkflowRunForm } from "./run-form";
 import { WorkflowVersionSelect, WorkflowVersionTag } from "./version-select";
@@ -121,12 +125,9 @@ export function WorkflowOverview({
     <>
       <article className="library-design-detail library-workflow-detail">
         <LibraryDetailHeading
-          title={
-            workflow.presentation?.displayName ??
-            libraryReadableName(workflow.ref.name)
-          }
+          title={workflowDisplayName(workflow)}
           kind="Published Workflow"
-          description={workflow.presentation?.description}
+          description={workflowDescription(workflow)}
           selector={selector}
           identityLabel="workflow version"
           icon="workflow"

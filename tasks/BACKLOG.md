@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-92 open tasks: 23 in progress, 49 pending, 2 partial, 18 deferred. 2156 finished: 2132 completed, 24 archived.
+92 open tasks: 23 in progress, 49 pending, 2 partial, 18 deferred. 2157 finished: 2133 completed, 24 archived.
 
 ## In progress
 
@@ -205,7 +205,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 11 | 88 | 115 | 49 | 200 |
 | Evaluations (`evals`) | 15 | 34 | 72 | 72 | 90 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 76 | 99 | 54 | 104 |
+| Web UI (`ui`) | 2 | 77 | 99 | 54 | 104 |
 | Operations, authentication, CLI and deployment (`operations`) | 3 | 24 | 69 | 19 | 48 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
