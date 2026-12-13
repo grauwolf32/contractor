@@ -49,7 +49,7 @@ from contractor_runtime.toolsets.common.factory import require_metrics, require_
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import SessionArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
-from contractor_runtime.toolsets.openapi import yaml_scalars
+from contractor_runtime.toolsets.openapi import coverage, yaml_scalars
 from contractor_runtime.toolsets.openapi.models import (
     PathItem,
     RequestBody,
@@ -74,6 +74,10 @@ DOCUMENT_NODES_MESSAGE = "OpenAPI document exceeds the node limit"
 MAX_TARGETED_RESULT_BYTES = 256 * 1024
 MAX_LIST_ITEMS = 500
 MAX_EVIDENCE_FILES = 100
+
+type _EvidenceMerge = Callable[[dict[str, Any], str], list[str]]
+type _PathChange = tuple[str, dict[str, Any], _EvidenceMerge]
+
 MAX_VACUUM_OUTPUT_BYTES = 1024 * 1024
 MAX_VALIDATION_ISSUES = 100
 VACUUM_TIMEOUT_SECONDS = 30
@@ -121,6 +125,7 @@ class OpenAPIToolsetFactory:
             "list_openapi_paths",
             "get_openapi_path",
             "upsert_openapi_path",
+            "upsert_openapi_paths",
             "remove_openapi_path",
             "list_openapi_components",
             "get_openapi_component",
@@ -128,6 +133,7 @@ class OpenAPIToolsetFactory:
             "remove_openapi_component",
             "read_openapi_document",
             "validate_openapi",
+            "check_openapi_coverage",
         }
     )
     # Vacuum is local-only: no remote references, ambient config, or update checks.
@@ -140,6 +146,7 @@ class OpenAPIToolsetFactory:
         available = set(self.exported_tools)
         if not await executable_responds("vacuum", ("version",)):
             available.discard("validate_openapi")
+            available.discard("check_openapi_coverage")
         return frozenset(available)
 
     async def create_selected(
@@ -163,9 +170,15 @@ class OpenAPIToolsetFactory:
         client = ModelArtifacts(
             self._client_factory(allocation_id, runtime_settings), resources.selected_versions
         )
-        session = _OpenAPISession(client, namespace, project_workspace=project_workspace)
+        session = _OpenAPISession(
+            client,
+            namespace,
+            project_workspace=project_workspace,
+            protect_initialization="check_openapi_coverage" in selected,
+        )
         secrets = runtime_secrets(runtime_settings)
         constructors = {
+            "check_openapi_coverage": CheckOpenAPICoverageTool,
             "load_openapi": LoadOpenAPITool,
             "initialize_openapi": InitializeOpenAPITool,
             "get_openapi_info": GetOpenAPIInfoTool,
@@ -177,6 +190,7 @@ class OpenAPIToolsetFactory:
             "list_openapi_paths": ListOpenAPIPathsTool,
             "get_openapi_path": GetOpenAPIPathTool,
             "upsert_openapi_path": UpsertOpenAPIPathTool,
+            "upsert_openapi_paths": UpsertOpenAPIPathsTool,
             "remove_openapi_path": RemoveOpenAPIPathTool,
             "list_openapi_components": ListOpenAPIComponentsTool,
             "get_openapi_component": GetOpenAPIComponentTool,
@@ -204,9 +218,11 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         namespace: str,
         *,
         project_workspace: WorkspaceReader,
+        protect_initialization: bool,
     ) -> None:
-        super().__init__(client, namespace)
+        super().__init__(client, namespace, protect_initialization=protect_initialization)
         self._project_workspace = project_workspace
+        self._inventory: tuple[str, coverage.Inventory] | None = None
 
     def _decode_seed(self, data: bytes, media_type: str) -> dict[str, Any]:
         # _parse_document already checked the bounds and the JSON value types.
@@ -244,15 +260,16 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         if type(replace_existing) is not bool:
             raise ToolInputError("replace_existing must be a boolean")
         expected_revision = self._client.versions.base(self._namespace, target_name)
-        if expected_revision is not None and not replace_existing:
-            raise ToolInputError(
-                "OpenAPI document already exists. Use load_openapi to resume or "
-                "set_openapi_info to edit metadata. Only use replace_existing=true "
-                "to discard the document and start over."
-            )
         document = copy.deepcopy(BASE_DOCUMENT)
         document["info"] = {"title": title, "description": description, "version": version}
         async with self._lock:
+            self._require_initial_target(target_name)
+            if expected_revision is not None and not replace_existing:
+                raise ToolInputError(
+                    "OpenAPI document already exists. Use load_openapi to resume or "
+                    "set_openapi_info to edit metadata. Only use replace_existing=true "
+                    "to discard the document and start over."
+                )
             data = await self._prepare(_prepare_document, document)
             written = await self._write(
                 data, target_name=target_name, expected_revision=expected_revision
@@ -372,17 +389,55 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             raise ToolInputError("path_item must be an object")
         evidence = await self._validate_patch(path_item, evidence_files, replace_evidence)
 
-        def modify(document: dict[str, Any]) -> None:
-            # The supplied object is a merge patch, not a standalone Path
-            # Item. The merged candidate is validated with the whole document.
-            current = document["paths"].get(normalized, {})
-            document["paths"][normalized] = _deep_merge(
-                current, {**path_item, "x-path-files": evidence(current, "x-path-files")}
-            )
-
-        result = await self._mutate(modify, operation="upsert_path")
+        result = await self._merge_paths([(normalized, path_item, evidence)], "upsert_path")
         result["path"] = normalized
         return result
+
+    async def _merge_paths(self, changes: list[_PathChange], operation: str) -> dict[str, Any]:
+        def modify(document: dict[str, Any]) -> None:
+            for path, patch, evidence in changes:
+                current = document["paths"].get(path, {})
+                document["paths"][path] = _deep_merge(
+                    current, {**patch, "x-path-files": evidence(current, "x-path-files")}
+                )
+
+        return await self._mutate(modify, operation=operation)
+
+    async def upsert_paths(self, entries: list[dict[str, Any]]) -> dict[str, Any]:
+        if not isinstance(entries, list) or not 1 <= len(entries) <= 8:
+            raise ToolInputError("entries must contain one through eight Path Item patches")
+        paths = await self._project_evidence_paths()
+
+        def prepare() -> list[_PathChange]:
+            _validate_json_tree(entries)
+            changes = []
+            seen = set()
+            for entry in entries:
+                if (
+                    not isinstance(entry, dict)
+                    or entry.keys() - {"replace_evidence"}
+                    != {"path", "path_item", "evidence_files"}
+                    or not isinstance(entry["path_item"], dict)
+                ):
+                    raise ToolInputError(
+                        "each entry requires path, path_item object and evidence_files"
+                    )
+                path = _validate_api_path(entry["path"])
+                if path in seen:
+                    raise ToolInputError("merge methods for each path into a single entry")
+                seen.add(path)
+                evidence = self._evidence_merge(
+                    entry["path_item"],
+                    entry["evidence_files"],
+                    entry.get("replace_evidence", False),
+                    paths,
+                )
+                changes.append((path, entry["path_item"], evidence))
+            return changes
+
+        async with self._lock:
+            changes = await self._prepare(prepare)
+        return await self._merge_paths(changes, "upsert_paths")
 
     async def remove_path(self, path: str) -> dict[str, Any]:
         normalized = _validate_api_path(path)
@@ -484,6 +539,47 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             document, artifact = self._require_document()
             return await self._prepare(_render_full_read, document, artifact)
 
+    async def coverage_check(self) -> dict[str, Any]:
+        async with self._lock:
+            self._checked = None
+            return await self._validating(self._coverage_current())
+
+    async def _coverage_current(self) -> dict[str, Any]:
+        document, artifact = self._require_document()
+        if self._target_name != DEFAULT_TARGET_NAME:
+            raise ToolInputError("Select the openapi output before checking coverage")
+        try:
+            snapshot = await self._project_workspace.snapshot()
+        except WorkspaceStorageError:
+            raise ValueError("project workspace is unavailable for OpenAPI coverage") from None
+        if self._inventory is None or self._inventory[0] != snapshot.digest:
+            self._inventory = snapshot.digest, await self._prepare(coverage.inventory, snapshot)
+        review = await self._prepare(coverage.compare, document, self._inventory[1])
+        result = {
+            "artifact": artifact.model_dump(by_alias=True),
+            "coverage": review,
+            "ready": False,
+        }
+        if review["gapCount"] or review["truncated"] or not review["operations"]:
+            return result
+        # Avoid executing Vacuum once per unfinished batch. Do not mask errors
+        # or CLI failures. Example-only lint is reported separately from validity.
+        lint_context = await self._prepare(coverage.lint_context, document, self._inventory[1])
+        validation = await self._validate_current(
+            await self._project_evidence_paths(), coverage_review=lint_context
+        )
+        result["validation"] = validation
+        if (
+            not validation["structuralErrors"]
+            and validation["validatorAvailable"]
+            and validation["validatorExecutionError"] is None
+            and not validation["issuesTruncated"]
+            and not validation["issues"]
+        ):
+            self._checked = artifact
+            result["ready"] = True
+        return result
+
     async def validate(self) -> dict[str, Any]:
         project_evidence_paths = await self._project_evidence_paths()
         async with self._lock:
@@ -491,13 +587,16 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             return await self._validating(self._validate_current(project_evidence_paths))
 
     async def _validate_current(
-        self, project_evidence_paths: frozenset[str] | None
+        self,
+        project_evidence_paths: frozenset[str] | None,
+        *,
+        coverage_review: coverage.LintContext | None = None,
     ) -> dict[str, Any]:
         document, artifact = self._require_document()
         rendered, structural_errors = await self._prepare(
             self._validation_input, document, project_evidence_paths
         )
-        vacuum = await _run_vacuum(rendered)
+        vacuum = await _run_vacuum(rendered, coverage_review=coverage_review)
         valid = (
             not structural_errors
             and vacuum["available"]
@@ -513,6 +612,11 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             "validatorExecutionError": vacuum["executionError"],
             "issues": vacuum["issues"],
             "issuesTruncated": vacuum["truncated"],
+            **(
+                {"registeredSlashPairs": vacuum.get("registeredSlashPairs", 0)}
+                if coverage_review is not None
+                else {}
+            ),
         }
 
     def _validation_input(
@@ -556,18 +660,26 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
 
     async def _validate_patch(
         self, patch: dict[str, Any], evidence_files: list[str], replace_evidence: bool
-    ) -> Callable[[dict[str, Any], str], list[str]]:
+    ) -> _EvidenceMerge:
         """Validate once against the workspace, then merge against the locked document."""
-        if type(replace_evidence) is not bool:
-            raise ToolInputError("replace_evidence must be a boolean")
-
         async with self._lock:
             await self._prepare(_validate_json_tree, patch)
-        project_evidence_paths = await self._project_evidence_paths()
+        paths = await self._project_evidence_paths()
         async with self._lock:
-            supplied = await self._prepare(
-                self._validate_evidence_from_paths, evidence_files, project_evidence_paths
+            return await self._prepare(
+                self._evidence_merge, patch, evidence_files, replace_evidence, paths
             )
+
+    def _evidence_merge(
+        self,
+        patch: dict[str, Any],
+        evidence_files: list[str],
+        replace_evidence: bool,
+        project_evidence_paths: frozenset[str],
+    ) -> _EvidenceMerge:
+        if type(replace_evidence) is not bool:
+            raise ToolInputError("replace_evidence must be a boolean")
+        supplied = self._validate_evidence_from_paths(evidence_files, project_evidence_paths)
 
         def merge(current: dict[str, Any], key: str) -> list[str]:
             # _deep_merge replaces a reference in its entirety.
@@ -697,7 +809,8 @@ class InitializeOpenAPITool(_BaseOpenAPITool):
         description: API description; defaults to an empty string.
         target_name: Destination artifact binding; defaults to "openapi".
             {BINDING_FORMAT}
-        replace_existing: Set true only to discard all contents of a selected document.
+        replace_existing: Set true only to discard a selected document when permitted.
+            Workflows with check_openapi_coverage always require resuming existing work.
 
     Returns:
         Exact saved artifact reference, mediaType, targetName and changed/copied flags.
@@ -954,6 +1067,26 @@ class UpsertOpenAPIPathTool(_BaseOpenAPITool):
         )
 
 
+class UpsertOpenAPIPathsTool(_BaseOpenAPITool):
+    name = "upsert_openapi_paths"
+    description = """Merge one to eight distinct Path Items into the OpenAPI draft atomically.
+    Load or initialize it first. Create referenced components before the batch.
+    Merge fields recursively as in upsert_openapi_path. Invalid input saves nothing.
+
+    Args:
+        entries: Array of objects with path, path_item and evidence_files.
+            Combine all methods for a path in one entry. Existing source paths are retained.
+            Set replace_evidence=true in an entry only to supply its full corrected file list.
+    Returns:
+        The selected document revision and whether it changed.
+    """
+
+    async def __call__(self, entries: list[dict[str, Any]]) -> dict[str, Any]:
+        return await self._call(
+            {"content": entries}, self._session.upsert_paths(entries), _artifact_metric
+        )
+
+
 class RemoveOpenAPIPathTool(_BaseOpenAPITool):
     name = "remove_openapi_path"
     description = """Remove an existing OpenAPI path and save with a revision check.
@@ -1121,12 +1254,34 @@ class ReadOpenAPIDocumentTool(_BaseOpenAPITool):
         )
 
 
+class CheckOpenAPICoverageTool(_BaseOpenAPITool):
+    name = "check_openapi_coverage"
+    description = """Compare the current openapi output to supported local source declarations.
+    Call after loading the draft and after every batch. Resolve the first gaps
+    and repeat until ready. Check other languages, mounts and dynamic routes
+    separately. Preserve the exact path spelling in source, including trailing
+    slashes. Do not add a normalized duplicate. Only cite declaring files that
+    support a path. Only Vacuum errors are returned. A verified slash pair
+    requires both registrations in one file.
+    Never reset the draft during repair. Reload the current binding to resume.
+
+    Returns:
+        Counts, the next gaps, validation when reconciled, and readiness.
+    """
+
+    def document_ready(self) -> bool:
+        return self._session.checked_current(DEFAULT_TARGET_NAME)
+
+    async def __call__(self) -> dict[str, Any]:
+        return await self._call({}, self._session.coverage_check(), _artifact_metric)
+
+
 class ValidateOpenAPITool(_BaseOpenAPITool):
     name = "validate_openapi"
     description = """Validate the current OpenAPI structure, local references and source provenance.
 
-    Load or initialize the document first. Also runs Vacuum to check serious
-    lint findings. Validation does not change the document.
+    Load or initialize the document first. Only Vacuum errors (severity 0)
+    are returned. Validation does not change the document.
 
     Returns:
         Exact artifact reference, valid, structuralErrors, bounded issues,
@@ -1971,7 +2126,9 @@ def _require_internal_references(document: dict[str, Any]) -> None:
             pending.extend(value)
 
 
-async def _run_vacuum(source_text: str) -> dict[str, Any]:
+async def _run_vacuum(
+    source_text: str, *, coverage_review: coverage.LintContext | None = None
+) -> dict[str, Any]:
     executable = shutil.which("vacuum")
     if executable is None:
         return {
@@ -2026,11 +2183,17 @@ async def _run_vacuum(source_text: str) -> dict[str, Any]:
         process.returncode,
         process.stdout,
         source_text,
+        coverage_review,
         name="openapi-validator-output",
     )
 
 
-def _vacuum_report(returncode: int, stdout: bytes, source_text: str) -> dict[str, Any]:
+def _vacuum_report(
+    returncode: int,
+    stdout: bytes,
+    source_text: str,
+    coverage_review: coverage.LintContext | None = None,
+) -> dict[str, Any]:
     """Turn a finished Vacuum process into the bounded validator result."""
 
     if returncode not in {0, 1}:
@@ -2070,8 +2233,13 @@ def _vacuum_report(returncode: int, stdout: bytes, source_text: str) -> dict[str
             "issues": [],
             "truncated": False,
         }
-    serious = [item for item in parsed if item["severity"] in {0, 1}]
-    serious.sort(key=lambda item: item["severity"])
+    # Apply the error threshold before building snippets or limiting the list.
+    serious = [item for item in parsed if item["severity"] == 0]
+    count = len(serious)
+    if coverage_review is not None:
+        serious = [
+            item for item in serious if not coverage.registered_slash_pair(item, coverage_review)
+        ]
     truncated = len(serious) > MAX_VALIDATION_ISSUES
     source_lines = source_text.splitlines()
     return {
@@ -2081,6 +2249,7 @@ def _vacuum_report(returncode: int, stdout: bytes, source_text: str) -> dict[str
             _issue_with_snippet(item, source_lines) for item in serious[:MAX_VALIDATION_ISSUES]
         ],
         "truncated": truncated,
+        **({"registeredSlashPairs": count - len(serious)} if coverage_review is not None else {}),
     }
 
 

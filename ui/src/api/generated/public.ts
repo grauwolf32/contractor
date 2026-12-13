@@ -1567,6 +1567,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/run-failures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read retained terminal Run counts and known failed Run LLM spend
+         * @description Owner-scoped UTC finish days including today and the preceding comparison period. Ordinary discovery excludes evaluation Runs. Project narrows the selected discovery scope. Cause and cursor affect only the failure page. One primary reason per failure. Amounts are exact known USD decimals. Missing amounts are not zero.
+         */
+        get: operations["getRunFailures"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/runs": {
         parameters: {
             query?: never;
@@ -5981,6 +6001,77 @@ export interface components {
             auditId?: components["schemas"]["ResourceId"];
             draft?: components["schemas"]["RunRepeatDraft"];
             notices: components["schemas"]["RunRepeatDraftNotice"][];
+        };
+        RunFailureKey: string;
+        RunFailureSpend: {
+            amount: components["schemas"]["NullableUSDAmount"];
+            /** @enum {string} */
+            basis: "reported" | "estimated" | "mixed" | "none";
+            /** Format: int64 */
+            partial: number;
+            /** Format: int64 */
+            unavailable: number;
+        };
+        RunFailureDay: {
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            failed: number;
+        };
+        RunFailureCause: {
+            key: components["schemas"]["RunFailureKey"];
+            topProject?: {
+                name: string;
+                /** Format: int64 */
+                failed: number;
+            };
+            /** Format: int64 */
+            failed: number;
+            spend: components["schemas"]["RunFailureSpend"];
+        };
+        RunFailureProject: {
+            projectId: components["schemas"]["ResourceId"];
+            name: string;
+        };
+        FailedRun: {
+            runId: components["schemas"]["ResourceId"];
+            workflow: components["schemas"]["Selector"];
+            projectName: string;
+            /** Format: date-time */
+            finishedAt: string;
+            code: components["schemas"]["RunFailureKey"];
+            stage: string;
+            amount: components["schemas"]["NullableUSDAmount"];
+            /** @enum {string} */
+            basis: "reported" | "estimated" | "mixed" | "none";
+            /** @enum {string} */
+            coverage: "complete" | "partial" | "unavailable";
+        };
+        RunFailureDays: components["schemas"]["RunFailureDay"][];
+        RunFailureCauses: components["schemas"]["RunFailureCause"][];
+        RunFailureProjects: components["schemas"]["RunFailureProject"][];
+        RunFailures: {
+            /** Format: int64 */
+            succeeded: number;
+            /** Format: int64 */
+            failed: number;
+            /** Format: int64 */
+            cancelled: number;
+            /** Format: int64 */
+            previousFailed: number;
+            /** Format: int64 */
+            previousSucceeded: number;
+            /** Format: int64 */
+            affectedProjects: number;
+            /** Format: int64 */
+            projectCount: number;
+            spend: components["schemas"]["RunFailureSpend"];
+            daily: components["schemas"]["RunFailureDays"];
+            causes: components["schemas"]["RunFailureCauses"];
+            projects: components["schemas"]["RunFailureProjects"];
+            moreProjects: boolean;
+            items: components["schemas"]["FailedRun"][];
+            page: components["schemas"]["PageInfo"];
         };
         RunSummary: {
             runId: components["schemas"]["ResourceId"];
@@ -11823,6 +11914,41 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             412: components["responses"]["PreconditionFailed"];
             413: components["responses"]["PayloadTooLarge"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    getRunFailures: {
+        parameters: {
+            query?: {
+                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+                scope?: components["parameters"]["DiscoveryScope"];
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+                days?: 7 | 30;
+                projectId?: components["schemas"]["ResourceId"];
+                /** @description A cause key from the overview, including the tail group ~other. */
+                cause?: components["schemas"]["RunFailureKey"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Failure overview and selected Run page */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunFailures"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["StorageTransactionConflict"];
         };

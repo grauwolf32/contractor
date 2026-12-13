@@ -20,7 +20,8 @@ context:
     TestAuditProgramCatalogRemovalConfigurationClosure fails even before V568-005.
     The same catalog gate in tests/e2e/production_memory_configuration_test.go:192
     still counts only 16/36 compaction paths from V508-001. A clean pre-change
-    checkout resolves and validates 32/80 across all published versions.
+    checkout resolves and validates 32/80 across all then-published versions.
+    Document cycles on main (00684fc5e) add six more continuations.
   siblings: >-
     Both the configuration assertion and the process fixture use this staged removal
     list. Keep the public absence assertion and the exact unrelated-profile comparison.
@@ -36,7 +37,7 @@ acceptance_criteria:
   - id: A2
     text: The same exact selected identities drive the staged public availability assertions.
   - id: A3
-    text: All 32 direct and 80 continuation paths retain their explicit compactor policy.
+    text: All 32 direct and 86 continuation paths retain their explicit compactor policy.
 tests:
   - command: make test-release-config-fixtures
     covers: [A1, A2, A3]

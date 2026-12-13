@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V563-104
+title: Preserve checked OpenAPI drafts and reconcile source spelling with lint
+milestone: project-workflows-quality
+epic: workflows
+kind: defect
+introduced_by: V563-101
+priority: P1
+status: completed
+depends_on: [V563-101, V563-103]
+languages: [python, markdown]
+goal: Keep a populated OpenAPI draft available during repairs and prevent lint guidance from contradicting verified declarations.
+context:
+  authority: User 2026-12-13 requested fixes to code coverage and long document generation. The original ownCloud comparison preserves the loss of coverage as a failed Run. Later on 2026-12-13 the user selected errors-only Vacuum feedback in V563-105. This supersedes separate counts for non-error spelling conventions.
+  severity: high
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/openapi/tools.py:237 allowed a second initialization over a checked draft. In 74 revisions of the fourth OpenAPI member, coverage went from 131 to zero after reinitialization. The original gate at tools.py:532 also rejected literal names. Replaying only the exact 93 paths triggered 38 trailing-slash and 24 path-style warnings plus one ambiguous pair of independently registered forms.
+  siblings: >-
+    Initializing from a seed can also overwrite a draft through toolsets/common/document_session.py:75. Keep same-binding reload and conditional edits intact. Standalone validation and unchecked initialization are unchanged. LikeC4 has an explicit full-document editor with no empty initialization operation.
+  boundary: >-
+    Let the Runtime reconcile only provable spelling conflicts. Preserve the observed counts separately. An unknown warning, an unverified alias, an unsupported message or a malformed validator result stays blocking. Do not remove implemented operations, invent aliases or claim validation without evidence.
+scope:
+  in:
+    - Protect an existing target from initialization or replacement by another seed when the OpenAPI coverage check is selected.
+    - Keep spelling conventions out of required repairs. Allow a slash-pair lint exception only for exact same-method registrations in one source file corroborated by the document. Preserve all remaining blockers and independent ordinary validation.
+    - Exercise the actual tool session and replay source and validator fixtures, including same-binding reload and an unsupported second path.
+  out:
+    - Changing document limits, broad suppression of schema or ambiguity errors, or changing captured outcomes.
+acceptance_criteria:
+  - id: A1
+    text: Reinitializing or copying another seed cannot erase an existing checked-builder draft. Reloading it and editing it remain supported.
+  - id: A2
+    text: Preserve source spelling. Count supported slash pairs separately. Missing evidence, different files, wrong methods, malformed diagnostics and genuine schema issues stay blocking.
+  - id: A3
+    text: Tests fail on the original regression, exercise real revision writes and preserve the ordinary validator.
+tests:
+  - command: cd runtime && uv run --locked pytest -q
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+implementation_commit: 3213b5ca90f442d7b02b7208b18397604d1f2065
+verification:
+  regression: >-
+    The original real tool path did not reject reinitialization. The checked session now rejects it and copying another seed, preserves both operations and permits reload. Tests cover ambiguous operations from different files, wrong methods, unresolved paths and malformed diagnostics. A replay of the actual draft corroborated one registered slash pair and preserved the other 69 errors.
+  checks: >-
+    Full Runtime passed 7411 tests with 151 skipped. The first lint attempt observed the new V563-105 task before backlog regeneration. After regeneration, make lint and the full Runtime suite including the new severity policy passed. Warnings are now omitted as requested in V563-105.

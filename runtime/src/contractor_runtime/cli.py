@@ -302,6 +302,7 @@ async def _serve(
             ),
             enabled_runtime_adapters=settings.enabled_runtime_adapters,
             workspace_settings=settings.workspace,
+            allocation_slots=settings.allocation_slots,
             target_policy=_target_policy(settings),
             http_vpn_config=settings.http_vpn_config,
             execution_lifecycle=lifecycle,

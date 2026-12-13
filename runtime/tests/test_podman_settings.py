@@ -120,3 +120,22 @@ def test_enabled_podman_requires_local_storage(tmp_path: Path, storage: str | No
 def test_invalid_or_unsupported_podman_options_fail(tmp_path: Path, arguments: list[str]) -> None:
     with pytest.raises(SystemExit):
         parse_settings([*base_arguments(tmp_path), *arguments], {})
+
+
+def test_workspace_limit_is_explicit_with_two_gib_default(tmp_path):
+    args = base_arguments(tmp_path)
+    assert parse_settings(args, {}).podman.workspace_limit is None
+    enabled = {"CONTRACTOR_PODMAN_WORKSPACE_QUOTA": "true"}
+    assert parse_settings(args, enabled).podman.workspace_limit == 2 << 30
+    smaller = parse_settings([*args, "--podman-workspace-bytes", "16777216"], enabled)
+    assert smaller.podman.workspace_limit == 16 << 20
+    assert (
+        parse_settings([*args, "--podman-workspace-quota", "false"], enabled).podman.workspace_limit
+        is None
+    )
+    with pytest.raises(SystemExit):
+        parse_settings(args, {"CONTRACTOR_PODMAN_WORKSPACE_BYTES": "1"})
+    with pytest.raises(SystemExit):
+        parse_settings(args, {"CONTRACTOR_PODMAN_WORKSPACE_QUOTA": "1"})
+    with pytest.raises(ValueError):
+        PodmanSettings(workspace_quota=1)

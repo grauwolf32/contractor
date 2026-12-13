@@ -1,6 +1,6 @@
 {
   "title": "Карта проведённых evals Contractor",
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "timezone": "Europe/Moscow",
   "topics": [
     {
@@ -30,7 +30,7 @@
     },
     {
       "id": "api",
-      "title": "OpenAPI",
+      "title": "OpenAPI и LikeC4",
       "color": "#e1d479"
     }
   ],
@@ -825,7 +825,7 @@
       "title": "Принятый итог важнее записи draft",
       "metric": "Facts: recall 21/24 · S3: E2E 7/12",
       "summary": "Строгость на границе публикации необходима",
-      "date": "Синтез на 02.12.2026",
+      "date": "Синтез на 13.12.2026",
       "sources": [
         "stress",
         "r11",
@@ -833,9 +833,11 @@
         "short",
         "shortdata",
         "facts",
-        "workflow544scan3"
+        "workflow544scan3",
+        "op566report",
+        "op566data"
       ],
-      "detail": "Facts терялись без точного source. R10 путал report binding; S3 потерял accepted result из-за изменения terminal text. Native pass R11 не заметил локальную регрессию. V544: ordinary Project resolves intake mode; staged source scan/review finds4/4 expected defects like control but publishes1 safe control as Finding. Evidence availability is not problem-publication calibration.",
+      "detail": "Facts терялись без точного source. R10 путал report binding; S3 потерял accepted result из-за изменения terminal text. Native pass R11 не заметил локальную регрессию. V544: ordinary Project resolves intake mode; staged source scan/review finds4/4 expected defects like control but publishes1 safe control as Finding. Evidence availability is not problem-publication calibration. Проверка operationId показала, что один материал можно использовать в трёх записях. У 23 успешных Run было 23 источника Audit и 46 отдельных ссылок Project. Квитанции сохраняют точные материалы. Для восстановления вызова инструмента использовалась трасса.",
       "limits": "Нужно отдельно видеть source attribution, publication, format, content и full-denominator E2E.",
       "native": "Синтез",
       "kind": "learning",
@@ -846,20 +848,25 @@
     {
       "id": "la",
       "topic": "api",
-      "title": "Schema, полнота и lint — разные свойства",
-      "metric": "Extra Stage: ×2.40 и ×3.61 cost",
-      "summary": "Модельная validation Stage пока не окупилась",
-      "date": "Синтез на 02.12.2026",
+      "title": "Формат, полнота и смысл",
+      "metric": "Сверять поля и связи с кодом",
+      "summary": "Валидатор пропускает ошибки смысла",
+      "date": "Синтез на 13.12.2026",
       "sources": [
         "p20",
         "context",
         "short",
         "shortdata",
         "workflow544",
-        "workflow544scanner4"
+        "workflow544scanner4",
+        "server553",
+        "review553",
+        "ocis563",
+        "ocism563",
+        "ocisj563"
       ],
-      "detail": "Pilot: +35.9% tokens, ×2.40 cost; S5: ×3.61 cost без прироста inventory checks. R20: три schema-valid OpenAPI пропустили последнюю операцию. Срез2026-12-10: Bounded response preset добавил CSP-наблюдения:12 вместо9 informational signals на weak fixture; strict control0 в обеих руках. Это наблюдения, не число уязвимостей.",
-      "limits": "Builder уже имеет validator. Repair не активировался в первом пилоте; extra Stage не доказала общий quality gain.",
+      "detail": "Pilot: +35.9% tokens, ×2.40 cost; S5: ×3.61 cost без прироста inventory checks. R20: три schema-valid OpenAPI пропустили последнюю операцию. Срез2026-12-10: Bounded response preset добавил CSP-наблюдения:12 вместо9 informational signals на weak fixture; strict control0 в обеих руках. Это наблюдения, не число уязвимостей. На Widget Service манифесты и сравнения воспроизводимы. Нативные проверки прошли и при неполном required в OpenAPI, и при обратных стрелках ответов в LikeC4. На ownCloud общий обзор остановил четыре из восьми Run до сборки. Его вынесли в отдельный Audit с явной передачей отчёта. У прямой сборки LikeC4 готовы оба результата, а OpenAPI ограничен сжатием истории.",
+      "limits": "Builder уже имеет validator. Repair не активировался в первом пилоте; extra Stage не доказала общий quality gain. На одном сервисе рост качества или экономия от смены Workflow не установлены. На ownCloud набор из 131 регистрации не охватывает все возможные пути и конфигурации.",
       "native": "Синтез",
       "kind": "learning",
       "aux": false,
@@ -967,9 +974,10 @@
       "sources": [
         "short",
         "gm2",
-        "r11"
+        "r11",
+        "op566report"
       ],
-      "detail": "Предложение: существующий completion owner собирает известный terminal text/subtaskId; strict mismatch guard остаётся. Отдельно измерять compactness Facts.",
+      "detail": "Предложение: существующий completion owner собирает известный terminal text/subtaskId; strict mismatch guard остаётся. Отдельно измерять compactness Facts. Проверить на демо точность публикации для выбранных строк файла и сохранённого обмена. Отдельно выяснить, когда для проверки источника требуется полный вызов инструмента.",
       "limits": "Это открытая проверка или предложение; результат ещё не получен.",
       "native": "Не измерен",
       "kind": "next",
@@ -980,18 +988,23 @@
     {
       "id": "na",
       "topic": "api",
-      "title": "Проверять требуемый inventory",
+      "title": "Проверить поля и связи",
       "metric": "Следующая проверка",
-      "summary": "Детерминированная проверка перед repair",
+      "summary": "Проверить качество на крупных проектах",
       "date": "После среза",
       "sources": [
         "short",
         "gm2",
         "r11",
         "workflow544",
-        "workflow544scanner4"
+        "workflow544scanner4",
+        "server553",
+        "review553",
+        "ocis563",
+        "ocism563",
+        "ocisj563"
       ],
-      "detail": "Сначала явный набор операций/связей у domain owner. Conditional model repair — отдельный кандидат для сравнения, а не включённый default. Следующая проверка V544: Проверять на разнообразных held-out контрактах/политиках; сохранить ограничения provider templates и scope.",
+      "detail": "Сначала явный набор операций/связей у domain owner. Conditional model repair — отдельный кандидат для сравнения, а не включённый default. Следующая проверка V544: Проверять на разнообразных held-out контрактах/политиках; сохранить ограничения provider templates и scope. Для документации сравнить обязательные поля, схемы ошибок и направления ответов с исходниками на новых проектах. Проверить перенос с манифестом и без него. Для OpenAPI проверить продолжение с точной редакции черновика, качество схем и оставшиеся 15 настраиваемых регистраций. Для LikeC4 заранее зафиксировать обязательные связи и подсистемы.",
       "limits": "Это открытая проверка или предложение; результат ещё не получен.",
       "native": "Не измерен",
       "kind": "next",
@@ -1286,6 +1299,25 @@
       "detail": "All12 ordinary Runs succeeded/released; exact inputs verified. Expected defects4/4 each, including SQL with0 eval-rule matches. Guarded members without Finding2/2→1/2: candidate publishes1 informational safe control, although report says not a vulnerability. Method Skill6loads each; candidate scan reads6/6. Model calls41→47, tokens323929→486498. Estimated USD0.0354015→0.0523246 complete6/6 each; native median elapsed14.506→201.309s. LLM traces12/12 complete; direct ToolWorker spans unavailable. Whole profile/3 authored cases; no default promotion.",
       "limits": "Familiar authored fixtures; operator policy qualification is separate from unavailable native model/build pins. Structural output checks are not quality. Native Managed verdict unavailable; no default promotion.",
       "native": "unavailable; portable ordinary Runs; agent review separate"
+    },
+    {
+      "id": "op566",
+      "topic": "publish",
+      "title": "Один источник для трёх записей",
+      "metric": "23/24 с точными байтами",
+      "summary": "operationId 11/12 · явная ссылка 12/12",
+      "date": "2026-12-13",
+      "sources": [
+        "op566report",
+        "op566data"
+      ],
+      "detail": "GLM 5.3 Flash, три серии по восемь параллельных запусков. В 23 Run скачанные материалы Audit и обеих квитанций Project совпали с исходником. Один Run с operationId исчерпал лимит ответа до публикации. В другом модель исправила формат tested_conditions и повторно использовала ту же ссылку. Учтены 163/163 обращения к модели, 0.0959978425 USD.",
+      "limits": "Четыре документа, три повтора, только read_artifact. Пилот учтён отдельно. По этой серии нельзя судить об экономии, качестве выводов или пользе объединения инструментов.",
+      "native": "24/24 Audit completed, 23/24 Run succeeded, 1 failed. Прямые запуски без вердикта Eval.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
     },
     {
       "id": "w544http",
@@ -1754,6 +1786,315 @@
       "aux": false,
       "status": "Метрики сверены",
       "stats": []
+    },
+    {
+      "id": "ops553",
+      "topic": "api",
+      "title": "10 операций Server",
+      "metric": "15/15 ожидаемых исходов",
+      "summary": "10 успехов и 5 ожидаемых отказов",
+      "date": "2026-12-13",
+      "sources": [
+        "server553",
+        "method553",
+        "runs553"
+      ],
+      "detail": "В 15 отдельных Run не было вызовов модели. Три подмены входов остановлены до генерации. Конфликт правок и разные Project в выгрузках отклонены. Пробный OpenAPI без заготовки проверил трассы 4/4 этапов, 908 207 токенов, оценка 0,0954553 USD с полным покрытием.",
+      "limits": "Обычные Run на малых примерах. Проба вне A/B. Нагрузка и эффект на больших данных неизвестны.",
+      "native": "Вне Managed Eval",
+      "kind": "diagnostic",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "cut553",
+      "topic": "api",
+      "title": "OpenAPI · лимит 3 млн",
+      "metric": "3/4 готовы, 1 отменён",
+      "summary": "Ещё 3 плана сняты без отправок",
+      "date": "2026-12-13",
+      "sources": [
+        "server553",
+        "method553",
+        "runs553"
+      ],
+      "detail": "Готовый анализ, @2 и @3. Три документа прошли независимые проверки. При валидации B2 контроллер прервал серию по порогу. Учтён 3 174 521 токен. Оценка от 0,3324323 USD, для B2 учтена стоимость 29/30 вызовов. Другие планы не стартовали, 0/12 отправок.",
+      "limits": "Первая попытка исключена из четырёх новых сравнений с порогом 8 млн каждое.",
+      "native": "inconclusive",
+      "kind": "eval",
+      "aux": false,
+      "status": "Прервано",
+      "stats": []
+    },
+    {
+      "id": "lr553",
+      "topic": "api",
+      "title": "LikeC4 · из отчётов",
+      "metric": "4/4 завершены · +118,9% токенов",
+      "summary": "Патчи применились в 2/2 случаях",
+      "date": "2026-12-13",
+      "sources": [
+        "server553",
+        "method553",
+        "runs553",
+        "review553",
+        "facts553"
+      ],
+      "detail": "Widget Service, @2 → @3. Проверки содержания вместе с CLI прошли 2/2 → 2/2. На сборке модели было 8 → 26 вызовов replace_likec4. По одному документу с пятью явными связями на каждой стороне. В обоих динамических представлениях встречаются ошибки направления ответа. У B2 детальная диаграмма содержит один узел без связей. Оценка 0.118511 → 0.252880 USD, покрытие 4/4.",
+      "limits": "По два повтора на версию, один сервис, Qwen локально. Нативный pass проверяет файлы. У B токены partial, значения сверены с трассами. Нативно полных токенных пар 0/2. Манифест опущен, ожидается unverified.",
+      "native": "pass",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": [
+        [
+          "Токены A",
+          "1124368"
+        ],
+        [
+          "Токены B",
+          "2460692"
+        ]
+      ]
+    },
+    {
+      "id": "ow553",
+      "topic": "api",
+      "title": "OpenAPI · исходники",
+      "metric": "4/4 завершены · -9,2% токенов",
+      "summary": "Все маршруты, 1 пропуск required",
+      "date": "2026-12-13",
+      "sources": [
+        "server553",
+        "method553",
+        "runs553",
+        "review553",
+        "facts553"
+      ],
+      "detail": "Widget Service, @3 → @4. Проверки содержания вместе с CLI прошли 2/2 → 1/2. У B2 нет обязательных полей ответа GET. Vacuum выдал 15 предупреждений о примерах, которые указаны и в отчёте Workflow. Манифесты и сравнения совпали 2/2. Оценка 0.170202 → 0.154981 USD, покрытие 4/4.",
+      "limits": "По два повтора на версию, один сервис, Qwen локально. Нативный pass проверяет файлы. У B токены partial, значения сверены с трассами. Нативно полных токенных пар 0/2.",
+      "native": "pass",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": [
+        [
+          "Токены A",
+          "1611829"
+        ],
+        [
+          "Токены B",
+          "1462783"
+        ]
+      ]
+    },
+    {
+      "id": "lw553",
+      "topic": "api",
+      "title": "LikeC4 · исходники",
+      "metric": "4/4 завершены · -7,3% токенов",
+      "summary": "Детализация графов различается",
+      "date": "2026-12-13",
+      "sources": [
+        "server553",
+        "method553",
+        "runs553",
+        "review553",
+        "facts553"
+      ],
+      "detail": "Widget Service, @3 → @4. Проверки содержания вместе с CLI прошли 1/2 → 2/2. Оба патча применились и оба манифеста совпали. В A1 штатная проверка не распознала существующую связь с БД. B2 прошёл её даже при одном узле без связей на детальной диаграмме. Оценка 0.194649 → 0.180662 USD, покрытие 4/4.",
+      "limits": "По два повтора на версию, один сервис, Qwen локально. Нативный pass проверяет файлы. У B токены partial, значения сверены с трассами. Нативно полных токенных пар 0/2.",
+      "native": "pass",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": [
+        [
+          "Токены A",
+          "1851561"
+        ],
+        [
+          "Токены B",
+          "1715788"
+        ]
+      ]
+    },
+    {
+      "id": "or553",
+      "topic": "api",
+      "title": "OpenAPI · из отчётов",
+      "metric": "4/4 завершены · +111,8% токенов",
+      "summary": "У B2 нет обязательных полей",
+      "date": "2026-12-13",
+      "sources": [
+        "server553",
+        "method553",
+        "runs553",
+        "review553",
+        "facts553"
+      ],
+      "detail": "Widget Service, @2 → @3. Проверки содержания вместе с CLI прошли 1/2 → 2/2. В B1 валидация устранила ошибки схемы OpenAPI 3.0.3. Исправление стоило 48 вызовов модели и 1 069 562 токена. У B2 отсутствует required в ответах GET и POST. Оценка 0.106890 → 0.227071 USD, покрытие 4/4.",
+      "limits": "По два повтора на версию, один сервис, Qwen локально. Нативный pass проверяет файлы. У B токены partial, значения сверены с трассами. Нативно полных токенных пар 0/2. Манифест опущен, ожидается unverified.",
+      "native": "pass",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": [
+        [
+          "Токены A",
+          "1018660"
+        ],
+        [
+          "Токены B",
+          "2157867"
+        ]
+      ]
+    },
+    {
+      "id": "ocow563",
+      "topic": "api",
+      "title": "ownCloud · OpenAPI",
+      "metric": "Готово 0/2 → 0/2",
+      "summary": "Четыре отказа из-за контекста",
+      "date": "2026-12-13",
+      "sources": [
+        "ocis563",
+        "ocism563",
+        "ocisj563"
+      ],
+      "detail": "На 1177 Go-файлах без схем три Run не дошли до сборки. В четвёртом редакция 44 уже покрывала 131 регистрацию, затем повторная инициализация обнулила список. Перед сбросом было 214 записей и 70 ошибок Vacuum. Оценка 4.175402 USD, полная тарификация 4/4.",
+      "limits": "Два повтора на версию, один архив без готовых схем. Нативно проверяются выходы и типы файлов. Полных пар токенов 1/2. Эталон ограничен прямыми регистрациями. История одного черновика не равна независимым повторам.",
+      "native": "inconclusive",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": [
+        [
+          "Токены @4",
+          "12887398"
+        ],
+        [
+          "Токены @5",
+          "27981981"
+        ]
+      ]
+    },
+    {
+      "id": "oclw563",
+      "topic": "api",
+      "title": "ownCloud · LikeC4",
+      "metric": "Готово 1/2 → 2/2",
+      "summary": "Все виды @5 содержали связи",
+      "date": "2026-12-13",
+      "sources": [
+        "ocis563",
+        "ocism563",
+        "ocisj563"
+      ],
+      "detail": "У @4 один отказ и один результат с двумя видами без связей. Оба результата @5 прошли проверку наличия связей, полностью связны 7/7 и 1/5 видов соответственно. Оценка 2.500502 USD, полная тарификация 4/4.",
+      "limits": "Два повтора на версию, один архив без готовых схем. Нативно проверяются выходы и типы файлов. Полных пар токенов 0/2. В двух моделях @5 нет динамических видов. Отсутствие пустых видов не гарантирует связность.",
+      "native": "inconclusive",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": [
+        [
+          "Токены @4",
+          "13877901"
+        ],
+        [
+          "Токены @5",
+          "10681711"
+        ]
+      ]
+    },
+    {
+      "id": "od563",
+      "topic": "api",
+      "title": "ownCloud · прямая сборка",
+      "metric": "Готово 2/4",
+      "summary": "Без обязательных обзоров",
+      "date": "2026-12-13",
+      "sources": [
+        "ocis563",
+        "ocism563",
+        "ocisj563"
+      ],
+      "detail": "LikeC4 2/2 за 8,50 млн токенов, ссылки на 39 и 6 из 43 сервисов. OpenAPI 0/2. До отказа первого сжатия в черновиках сохранились 10 и 68 из 131 декларации. Из трёх выбранных связей в первой модели отражены две, во второй ни одной. Оценка 1.580299 USD, полная тарификация 4/4.",
+      "limits": "По два обычных Run на формат. Изменились и этапы, и Runtime. Сравнение по времени разнесено. Токены суммированы по этапам с метриками.",
+      "native": "Вне Managed Eval",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": [
+        [
+          "OpenAPI",
+          "0/2"
+        ],
+        [
+          "LikeC4",
+          "2/2"
+        ]
+      ]
+    },
+    {
+      "id": "oe563",
+      "topic": "api",
+      "title": "ownCloud · сжатие OpenAPI",
+      "metric": "Выпуск 0/2",
+      "summary": "Раннее сжатие истории",
+      "date": "2026-12-13",
+      "sources": [
+        "ocis563",
+        "ocism563",
+        "ocisj563"
+      ],
+      "detail": "В двух черновиках сохранились 116 и 46 из 131 регистраций. Вне выборки 0 и 3 записи. Идентификаторы есть у всех операций. Ни один Run не прошёл сжатие до выпуска. Оценка 0.919388 USD, полная тарификация 2/2.",
+      "limits": "Два старта с нуля на одном релизе, две паузы очереди. Изменились и параметры сжатия, и указания сборщику. После серии demo сменил релиз, продолжение с черновиком не запускалось.",
+      "native": "Вне Managed Eval",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": [
+        [
+          "Запланировано",
+          "2"
+        ],
+        [
+          "Токены",
+          "8203017"
+        ]
+      ]
+    },
+    {
+      "id": "pd563",
+      "topic": "api",
+      "title": "Widget · передача обзора",
+      "metric": "Оба генератора приняли отчёт",
+      "summary": "Один обзор на два документа",
+      "date": "2026-12-13",
+      "sources": [
+        "ocis563",
+        "ocism563",
+        "ocisj563"
+      ],
+      "detail": "Один Audit project-discovery@1 на Widget создал отчёт размером 6368 байт. После явной публикации оба генератора @6 использовали ту же редакцию и выпустили документы без повторного discovery. Оценка 0.102455 USD, полная тарификация 3/3.",
+      "limits": "Проверка передачи данных. Прирост качества на ownCloud от готового отчёта не измерен.",
+      "native": "Вне Managed Eval",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": [
+        [
+          "Обзоры",
+          "1"
+        ],
+        [
+          "Генераторы",
+          "2/2"
+        ]
+      ]
     }
   ],
   "edges": [
@@ -2547,6 +2888,174 @@
       "type": "follow",
       "basis": "documented",
       "label": "Учет чтений и расхода"
+    },
+    {
+      "source": "o8",
+      "target": "ops553",
+      "label": "проверка полноты",
+      "type": "theme",
+      "basis": "synthesis"
+    },
+    {
+      "source": "ops553",
+      "target": "cut553",
+      "label": "общая проба",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "cut553",
+      "target": "lr553",
+      "label": "новый порог",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "lr553",
+      "target": "la",
+      "label": "проверка документов",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "cut553",
+      "target": "ow553",
+      "label": "новый порог",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "ow553",
+      "target": "la",
+      "label": "проверка документов",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "cut553",
+      "target": "lw553",
+      "label": "новый порог",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "lw553",
+      "target": "la",
+      "label": "проверка документов",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "cut553",
+      "target": "or553",
+      "label": "новый порог",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "or553",
+      "target": "la",
+      "label": "проверка документов",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "ops553",
+      "target": "la",
+      "label": "контроль входов",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "ow553",
+      "target": "ocow563",
+      "label": "большой проект",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "ocow563",
+      "target": "la",
+      "label": "проверка переноса",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "lw553",
+      "target": "oclw563",
+      "label": "большой проект",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "oclw563",
+      "target": "la",
+      "label": "проверка переноса",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "ocow563",
+      "target": "od563",
+      "label": "без общего обзора",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "oclw563",
+      "target": "od563",
+      "label": "без общего обзора",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "od563",
+      "target": "la",
+      "label": "прямой запуск",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "od563",
+      "target": "oe563",
+      "label": "раннее сжатие",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "oe563",
+      "target": "la",
+      "label": "границы контекста",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "od563",
+      "target": "pd563",
+      "label": "отдельный обзор",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "pd563",
+      "target": "la",
+      "label": "повторное использование",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "f8",
+      "target": "op566",
+      "label": "от факта к трём записям",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "op566",
+      "target": "lp",
+      "label": "сохранность источников",
+      "type": "supports",
+      "basis": "synthesis"
     }
   ],
   "sources": {
@@ -3005,9 +3514,49 @@
     "snapshot551": {
       "title": "Исходные измерения, вердикты и контрольные суммы",
       "href": "../trace-accounting-20261212/snapshot.json"
+    },
+    "op566report": {
+      "title": "Один источник для evidence, fact и finding",
+      "href": "../operation-publication-20261213.md"
+    },
+    "op566data": {
+      "title": "Результаты 24 запусков и отдельного пилота",
+      "href": "../operation-publication-20261213/results.json"
+    },
+    "server553": {
+      "title": "Эффект серверных операций",
+      "href": "../server-operations-20261213/README.md"
+    },
+    "method553": {
+      "title": "Условия A/B и границы учёта",
+      "href": "../server-operations-20261213/method.md"
+    },
+    "runs553": {
+      "title": "Эксперименты, Run и расходы",
+      "href": "../server-operations-20261213/evidence.json"
+    },
+    "review553": {
+      "title": "Проверка документов по коду",
+      "href": "../server-operations-20261213/quality.md"
+    },
+    "facts553": {
+      "title": "Поля и графы по документам",
+      "href": "../server-operations-20261213/quality.json"
+    },
+    "ocis563": {
+      "title": "Итоги на ownCloud",
+      "href": "../ocis-documentation-20261213/README.md"
+    },
+    "ocism563": {
+      "title": "Подготовка архива и оценка качества",
+      "href": "../ocis-documentation-20261213/method.md"
+    },
+    "ocisj563": {
+      "title": "Запуски, затраты и метрики документов",
+      "href": "../ocis-documentation-20261213/evidence.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 12 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured. Formal long547 now running after committed protocol; same model and serial admission retained. Long547 original finished8/80,72success8fail,21.109Mtokscomplete;26tracegaps fromshared256-Runcollector preventpostCPconclusion. Userrequests fullrestart,sameQwen1,compactor32768. Fresh explicitcampaignreceiverready,qualificationgated. Полный длинный source-cycle повтор32768 после ремонта trace/credential запущен:8 позиций, same Qwen/concurrency1; результаты ещё не измерены. Update:long32k original8 cancelled by assistant observer resume error17:29UTC; completed1crAPI pair reported separately, partialVaultPay and5unsubmitted retained; continuation proposal unrun. User-selected six-position continuation started20:57MSK after committed protocol/observer repair; completed original pair retained. Live observer reconnect preserved ongoing native work. Snapshot20:59MSK. At21:37MSK continuation2/6settled,1running,3unsubmitted. Across retained crAPI and new VaultPay pairs narrow tokens/check remains lower, coverage direction reverses by fixture; all4cycles compaction-censored, no late>30 checks. User selected24KiB accepted Worker summary and one size repair. New implementation/tests are separate from unchanged live series; repeat after native release, same Qwen1. Final continuation is finished/current/released:96Runs fully reconciled, plus preserved41Run pair. Full8comparison40vs46checks remains compaction-censored; new24KiB/repair campaign is separately prepared. Dec12: prior long-cycle series completely collected; isolated24KiB/repair release deployed, fresh owned receiver, qualification criteria frozen before calls; same Qwen1, next formal128M/12h. New formal24KiB/repair repeat running since00:28MSKDec12 after14/14qualification; old results preserved, first2Run traces reconcile, same Qwen1 and128M/12h. Dec12 01:26MSK incident: current24KiB repeat1settled/1active/6unsubmitted; control prepared-work-invalid retained, candidate checker recovered with the same Run/Stage after upstream reachability returned. Same Qwen1; maintenance for separately tracked intake correction, no quality claim. Dec12 01:40MSK: UTC journals confirm suspend as upstream outage cause. Bounded native KDE power inhibition verified; Server-only intake patch deployed and same experiment continued on Qwen1. Both crAPI outcomes retained (control intake gap,candidate later generator output limit),VaultPay control active,5unsubmitted; no clean mid-series causal comparison. Dec12 final24KiB series:8finished/167released/106checks/52.413Mtokens;candidate64vs42 and8latechecks,all5CPfailuresineffective,no2callrepairseen. User favors morechecks while uniqueness/correctness remains ungraded. Separate short JSON correction qualification completed2/2newcases,4/4released succeededRuns and327121tokens complete; sameQwen1, nooldpositionsreplayed. FirstRun preparation366.785s fromactualAgentcredentialpermissions repairedbeforemodeldispatch; originalbindingrestored,167oldRunidentitiesunchanged. Boolean frontier-five completed:88 416synthetic trajectories and8/8released native Runs;formal308032tokenscomplete,61/64offline answers,revision13/16. Native pass is artifact presence only; tiny correlated pilot is not q calibration. 12 декабря документированы 203 Run и 130 оценок GLM по четырём профилям. Доступен автономный пересчёт.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 13 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured. Formal long547 now running after committed protocol; same model and serial admission retained. Long547 original finished8/80,72success8fail,21.109Mtokscomplete;26tracegaps fromshared256-Runcollector preventpostCPconclusion. Userrequests fullrestart,sameQwen1,compactor32768. Fresh explicitcampaignreceiverready,qualificationgated. Полный длинный source-cycle повтор32768 после ремонта trace/credential запущен:8 позиций, same Qwen/concurrency1; результаты ещё не измерены. Update:long32k original8 cancelled by assistant observer resume error17:29UTC; completed1crAPI pair reported separately, partialVaultPay and5unsubmitted retained; continuation proposal unrun. User-selected six-position continuation started20:57MSK after committed protocol/observer repair; completed original pair retained. Live observer reconnect preserved ongoing native work. Snapshot20:59MSK. At21:37MSK continuation2/6settled,1running,3unsubmitted. Across retained crAPI and new VaultPay pairs narrow tokens/check remains lower, coverage direction reverses by fixture; all4cycles compaction-censored, no late>30 checks. User selected24KiB accepted Worker summary and one size repair. New implementation/tests are separate from unchanged live series; repeat after native release, same Qwen1. Final continuation is finished/current/released:96Runs fully reconciled, plus preserved41Run pair. Full8comparison40vs46checks remains compaction-censored; new24KiB/repair campaign is separately prepared. Dec12: prior long-cycle series completely collected; isolated24KiB/repair release deployed, fresh owned receiver, qualification criteria frozen before calls; same Qwen1, next formal128M/12h. New formal24KiB/repair repeat running since00:28MSKDec12 after14/14qualification; old results preserved, first2Run traces reconcile, same Qwen1 and128M/12h. Dec12 01:26MSK incident: current24KiB repeat1settled/1active/6unsubmitted; control prepared-work-invalid retained, candidate checker recovered with the same Run/Stage after upstream reachability returned. Same Qwen1; maintenance for separately tracked intake correction, no quality claim. Dec12 01:40MSK: UTC journals confirm suspend as upstream outage cause. Bounded native KDE power inhibition verified; Server-only intake patch deployed and same experiment continued on Qwen1. Both crAPI outcomes retained (control intake gap,candidate later generator output limit),VaultPay control active,5unsubmitted; no clean mid-series causal comparison. Dec12 final24KiB series:8finished/167released/106checks/52.413Mtokens;candidate64vs42 and8latechecks,all5CPfailuresineffective,no2callrepairseen. User favors morechecks while uniqueness/correctness remains ungraded. Separate short JSON correction qualification completed2/2newcases,4/4released succeededRuns and327121tokens complete; sameQwen1, nooldpositionsreplayed. FirstRun preparation366.785s fromactualAgentcredentialpermissions repairedbeforemodeldispatch; originalbindingrestored,167oldRunidentitiesunchanged. Boolean frontier-five completed:88 416synthetic trajectories and8/8released native Runs;formal308032tokenscomplete,61/64offline answers,revision13/16. Native pass is artifact presence only; tiny correlated pilot is not q calibration. 12 декабря документированы 203 Run и 130 оценок GLM по четырём профилям. Доступен автономный пересчёт. 13 декабря проверили десять серверных операций и провели четыре A/B генерации OpenAPI и LikeC4 на Widget Service. Прерванная серия и три отозванных плана учтены отдельно. Также 13 декабря на исходниках ownCloud без готовых схем сравнили два поколения Workflow по OpenAPI и LikeC4. Прямую сборку, проверку передачи обзора и раннее сжатие учитывали отдельно. 13 декабря проверено сохранение одного документа в evidence, fact и finding на 24 обычных Audit. Отдельный пилот исключён из сравнения.",
   "overview": [
     {
       "topic": "hyp",
@@ -3100,9 +3649,10 @@
         "s3",
         "h11",
         "p14",
-        "w544scan"
+        "w544scan",
+        "op566"
       ],
-      "chain": "Finding → caller → scan/review"
+      "chain": "Источник → публикация → проверка"
     },
     {
       "topic": "api",
@@ -3112,9 +3662,19 @@
         "o10",
         "p20",
         "o8",
-        "w544response4"
+        "w544response4",
+        "ops553",
+        "lr553",
+        "ow553",
+        "lw553",
+        "or553",
+        "ocow563",
+        "oclw563",
+        "od563",
+        "oe563",
+        "pd563"
       ],
-      "chain": "контракт → work → preset"
+      "chain": "исходники → сборка → сверка покрытия и смысла"
     }
   ],
   "schemaVersion": "eval-research-map/v1",
@@ -3189,13 +3749,25 @@
       "f36",
       "f8",
       "wreport",
-      "w544scan"
+      "w544scan",
+      "op566"
     ],
     "api": [
       "o10",
       "o8",
       "w544response",
-      "w544response4"
+      "w544response4",
+      "ops553",
+      "cut553",
+      "lr553",
+      "ow553",
+      "lw553",
+      "or553",
+      "ocow563",
+      "oclw563",
+      "od563",
+      "oe563",
+      "pd563"
     ]
   }
 }

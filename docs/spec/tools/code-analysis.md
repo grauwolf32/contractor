@@ -406,14 +406,20 @@ coverage metadata of this shape:
 other v1 engine's source-extension registry but unsupported by the selected
 one. Unknown non-source files are ignored rather than counted.
 
-**CAN-R37.** `incomplete` is true when a file, byte, symbol or
-deadline ceiling or a parser error can make the answer omit otherwise
-supported source. In both shallow and graph results, skipping an otherwise
-eligible file above the per-file byte limit contributes to `oversizedFiles`
-and adds `byte_limit` even when the aggregate budget is not exhausted.
-Its sorted unique `reasons` are drawn from `file_limit`,
-`byte_limit`, `symbol_limit`, `symbol_name_limit`, `deadline` and
-`parse_errors`.
+**CAN-R37.** Set `incomplete` when a limit or parse error can omit
+otherwise eligible source. Report every observed cause once in `reasons`,
+sorted lexicographically. The allowed values are `byte_limit`, `deadline`,
+`file_limit`, `parse_errors`, `symbol_limit` and `symbol_name_limit`.
+
+In both shallow and graph results, `byte_limit` covers the aggregate
+byte budget (LIM-CAN-4) and the per-file ceiling (LIM-CAN-5). Each file
+skipped for exceeding the per-file ceiling increments `oversizedFiles`,
+even when aggregate capacity remains. This counter describes observed
+omissions. It makes no claim about files beyond a processing cutoff.
+
+For example, if one file exceeds the per-file ceiling and the file-count
+limit excludes another, the two reasons are `["byte_limit", "file_limit"]`.
+Increasing the file count alone would still leave the oversized file out.
 
 **CAN-R152.** Shallow `parseErrors` counts analyzed files whose Tree-sitter
 parse result contains an error or missing node; only a parse result reports

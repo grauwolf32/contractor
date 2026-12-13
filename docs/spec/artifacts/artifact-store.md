@@ -1774,7 +1774,9 @@ or I/O. Invalid model input identifies the field without echoing its value.
 Repeated OpenAPI initialization must preserve the selected document and its
 revision unless the caller explicitly requests discard with
 `replace_existing=true`. Discard requires the same selected base and CAS as any
-other replacement. Initialization of an unselected target remains create-only.
+other replacement. A protected document cycle always requires resuming
+existing work, even if discard was requested (TLS-R45). Initialization of an
+unselected target remains create-only.
 
 Downloading or caching bytes does not select a base. The tool selects after
 validating the requested window, image or document. A failed or

@@ -19,7 +19,8 @@ context:
     document on a repeated initialization after successful edits.
   siblings: >-
     Protect the current and previously selected destinations. Unknown targets must remain
-    create-only under CAS. No implicit reset on retry.
+    create-only under CAS. No implicit reset on retry. A protected document
+    cycle introduced on main also rejects explicit resets.
 scope:
   in:
     - Prevent accidental reinitialization of OpenAPI documents. Update the owning specification and regression coverage.

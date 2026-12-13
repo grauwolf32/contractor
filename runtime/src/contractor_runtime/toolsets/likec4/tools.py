@@ -37,6 +37,7 @@ from contractor_runtime.toolsets.common.line_window import bounded_line_window
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import SessionArtifactTool
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
+from contractor_runtime.toolsets.likec4.views import read_views
 from contractor_runtime.workspace import AllocationWorkspace
 
 MAX_DOCUMENT_UTF8_BYTES = 1024 * 1024
@@ -65,10 +66,14 @@ class LikeC4ToolsetFactory:
             "append_likec4",
             "replace_likec4",
             "validate_likec4",
+            "check_likec4_views",
         }
     )
     infrastructure_channels = MappingProxyType(
-        {"validate_likec4": frozenset({"runtime-subprocess-launcher"})}
+        {
+            name: frozenset({"runtime-subprocess-launcher"})
+            for name in ("validate_likec4", "check_likec4_views")
+        }
     )
 
     def __init__(self, client_factory: ArtifactClientFactory | None = None) -> None:
@@ -78,6 +83,7 @@ class LikeC4ToolsetFactory:
         available = set(self.exported_tools)
         if not await executable_responds("likec4", ("version",)):
             available.discard("validate_likec4")
+            available.discard("check_likec4_views")
         return frozenset(available)
 
     async def create_selected(
@@ -105,6 +111,7 @@ class LikeC4ToolsetFactory:
         session = _LikeC4Session(client, namespace, workspace.path, launcher)
         secrets = runtime_secrets(runtime_settings)
         constructors = {
+            "check_likec4_views": CheckLikeC4ViewsTool,
             "load_likec4": LoadLikeC4Tool,
             "write_likec4": WriteLikeC4Tool,
             "read_likec4": ReadLikeC4Tool,
@@ -228,13 +235,15 @@ class _LikeC4Session(DocumentSession[str]):
             )
             return result
 
-    async def validate(self) -> dict[str, Any]:
+    async def validate(self, *, views: bool = False) -> dict[str, Any]:
         async with self._lock:
             content, artifact = self._require_document()
+            if views:
+                self._checked = None
             validation = await self._validating(
-                _run_likec4(content, self._workspace, self._launcher)
+                _run_likec4(content, self._workspace, self._launcher, views=views)
             )
-            return {
+            result = {
                 "artifact": artifact.model_dump(by_alias=True),
                 "valid": validation["valid"],
                 "validator": "likec4",
@@ -244,6 +253,18 @@ class _LikeC4Session(DocumentSession[str]):
                 "issuesTruncated": validation["truncated"],
                 "stats": validation["stats"],
             }
+            if views:
+                review = validation.get("review")
+                ready = (
+                    self._target_name == DEFAULT_TARGET_NAME
+                    and validation["valid"]
+                    and review is not None
+                    and not review["gapCount"]
+                )
+                if ready:
+                    self._checked = artifact
+                result.update(ready=ready, review=review)
+            return result
 
     async def _commit_current(self, candidate: str, data: bytes) -> dict[str, Any]:
         """Write a prepared candidate and its validated encoding over the current target."""
@@ -465,10 +486,29 @@ class ValidateLikeC4Tool(_BaseLikeC4Tool):
         )
 
 
+class CheckLikeC4ViewsTool(_BaseLikeC4Tool):
+    name = "check_likec4_views"
+    description = """Validate architecture and inspect the compiled views for this revision.
+    Call after loading or editing architecture. Fix missing visible relationships
+    and reversed replies using the reported view and step, then repeat.
+
+    Returns:
+        Validation, bounded view diagnostics and ready for the current document.
+    """
+
+    def document_ready(self) -> bool:
+        return self._session.checked_current(DEFAULT_TARGET_NAME)
+
+    async def __call__(self) -> dict[str, Any]:
+        return await self._call({}, self._session.validate(views=True), _artifact_metric)
+
+
 async def _run_likec4(
     content: str,
     workspace: Path,
     launcher: ProxySubprocessLauncher | None = None,
+    *,
+    views: bool = False,
 ) -> dict[str, Any]:
     executable = shutil.which("likec4")
     if executable is None:
@@ -511,6 +551,36 @@ async def _run_likec4(
                 timeout=VALIDATE_TIMEOUT_SECONDS,
                 max_output_bytes=2 * MAX_VALIDATOR_OUTPUT_BYTES,
             )
+            result = await to_thread_until_done(
+                _likec4_report, process.returncode, process.stdout, name="likec4-validator-output"
+            )
+            if views and result["valid"]:
+                output = project / "model.json"
+                export = await run_tool_command(
+                    [
+                        executable,
+                        "export",
+                        "json",
+                        "--skip-layout",
+                        "--outfile",
+                        str(output),
+                        str(project),
+                    ],
+                    launcher=launcher,
+                    cwd=project,
+                    env=environment,
+                    timeout=VALIDATE_TIMEOUT_SECONDS,
+                    max_output_bytes=MAX_VALIDATOR_OUTPUT_BYTES,
+                )
+                if export.returncode:
+                    return _validation_failure(True, "LikeC4 view export failed")
+                try:
+                    result["review"] = await to_thread_until_done(
+                        read_views, output, name="likec4-view-review"
+                    )
+                except (KeyError, TypeError, ValueError, RecursionError, AttributeError):
+                    return _validation_failure(True, "LikeC4 view export was invalid or oversized")
+            return result
         finally:
             if temporary is not None:
                 await to_thread_until_done(temporary.cleanup, name="likec4-filesystem")
@@ -520,12 +590,6 @@ async def _run_likec4(
         return _validation_failure(True, "LikeC4 returned oversized output")
     except OSError:
         return _validation_failure(True, "LikeC4 could not be executed")
-
-    # Banner-tolerant JSON extraction may decode the output many times; a
-    # cancelled caller still waits for the thread.
-    return await to_thread_until_done(
-        _likec4_report, process.returncode, process.stdout, name="likec4-validator-output"
-    )
 
 
 def _likec4_report(returncode: int, stdout: bytes) -> dict[str, Any]:

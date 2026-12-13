@@ -1,3 +1,4 @@
+import type { FailureFilters } from "../../api/run-failures";
 import { createContext } from "react";
 import { PROJECT_ID_PATTERN, type listProjectRuns } from "../../api/projects";
 import {
@@ -19,6 +20,7 @@ type RunListSource = Polling &
         label: "Queue";
         options: NonNullable<Parameters<typeof listRunQueue>[1]>;
       }
+    | { kind: "failures"; label: "Failures"; options: FailureFilters }
     | {
         kind: "completed";
         label: "Completed";
@@ -101,6 +103,29 @@ export function readRunListOrigin(value: unknown) {
     if (
       options.membership !== undefined &&
       !QUEUE_MEMBERSHIPS.some((membership) => membership === options.membership)
+    )
+      return undefined;
+  } else if (source.kind === "failures") {
+    if (
+      pathname !== "/runs" ||
+      source.label !== "Failures" ||
+      !only(options, [
+        "scope",
+        "days",
+        "cause",
+        "projectId",
+        "cursor",
+        "limit",
+      ]) ||
+      (options.scope !== "project" && options.scope !== "eval") ||
+      (options.days !== 7 && options.days !== 30) ||
+      options.limit !== 25 ||
+      (options.projectId !== undefined &&
+        (typeof options.projectId !== "string" ||
+          !PROJECT_ID_PATTERN.test(options.projectId))) ||
+      (options.cause !== undefined &&
+        (typeof options.cause !== "string" ||
+          !/^(~other|[a-z][a-z0-9_]{0,127})$/.test(options.cause)))
     )
       return undefined;
   } else if (source.kind === "completed") {

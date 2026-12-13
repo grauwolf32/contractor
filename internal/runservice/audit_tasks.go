@@ -62,7 +62,7 @@ func normalizeTaskRunCreate(intent auditstore.RunCreationIntent, p AuditCreatePa
 		return auditRunCreate{}, nil, ErrInvalid
 	}
 	result := auditRunCreate{AuditCreateParams: AuditCreateParams{Claim: p.Claim, ExecutionID: p.ExecutionID, TaskIDs: slices.Clone(p.TaskIDs), RequestDigest: p.RequestDigest, NewRunID: p.NewRunID},
-		Program: pinned.Program, Workflow: workflow.Clone(), RuntimeConfig: baseline.RuntimeConfig, ProjectHTTPTarget: baseline.ProjectHTTPTarget.Clone(), RequiredPlacementLabels: slices.Clone(intent.RequiredPlacementLabels),
+		sourceWorkflows: pinned.Workflows, Program: pinned.Program, Workflow: workflow.Clone(), RuntimeConfig: baseline.RuntimeConfig, ProjectHTTPTarget: baseline.ProjectHTTPTarget.Clone(), RequiredPlacementLabels: slices.Clone(intent.RequiredPlacementLabels),
 		Inputs: map[string]auditstore.ExactArtifact{}, Parameters: maps.Clone(binding.Parameters)}
 	for slot, material := range intent.Tasks[0].Document.Inputs {
 		result.Inputs[slot] = contracts.ExactArtifact{Ref: material.Ref.Clone(), Digest: material.Digest, MediaType: material.MediaType, SizeBytes: material.SizeBytes}

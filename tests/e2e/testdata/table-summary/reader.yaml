@@ -1,0 +1,13 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: table_reader, version: "2"}
+spec:
+  description: Read a closed document overview and finish the review.
+  runtime: adk@1
+  instructions: {ref: instructions/table-reader.md}
+  toolsets:
+    - ref: run-artifacts@1
+      tools: [read_artifact]
+    - ref: audit-proposals@2
+      tools: [read_hypothesis_results, submit_hypothesis_proposals]
+  sandboxProfile: local-workdir@1

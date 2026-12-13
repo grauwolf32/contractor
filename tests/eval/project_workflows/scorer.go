@@ -135,14 +135,23 @@ func ValidateOpenAPI(ctx context.Context, data []byte) error {
 	if stdout.overflow {
 		return errors.New("Vacuum validation output exceeded the bound")
 	}
-	var issues []map[string]any
-	if json.Unmarshal(stdout.Bytes(), &issues) != nil {
-		return errors.New("Vacuum validation returned invalid JSON")
+	return validateVacuumReport(stdout.Bytes())
+}
+
+func validateVacuumReport(data []byte) error {
+	var issues []struct {
+		Severity *int   `json:"severity"`
+		Message  string `json:"message"`
+	}
+	if json.Unmarshal(data, &issues) != nil || issues == nil {
+		return errors.New("Vacuum validation returned an invalid report")
 	}
 	for _, issue := range issues {
-		severity, ok := jsonNumber(issue["severity"])
-		if ok && (severity == 0 || severity == 1) {
-			return errors.New("Vacuum validation reported a serious issue")
+		if issue.Severity == nil || *issue.Severity < 0 || *issue.Severity > 3 || strings.TrimSpace(issue.Message) == "" {
+			return errors.New("Vacuum validation returned a malformed issue")
+		}
+		if *issue.Severity == 0 {
+			return errors.New("Vacuum validation reported an error")
 		}
 	}
 	return nil
@@ -272,18 +281,6 @@ func anyLine(lines []string, left, right []string) bool {
 		}
 	}
 	return false
-}
-
-func jsonNumber(value any) (int, bool) {
-	switch item := value.(type) {
-	case float64:
-		return int(item), item == float64(int(item))
-	case json.Number:
-		integer, err := item.Int64()
-		return int(integer), err == nil
-	default:
-		return 0, false
-	}
 }
 
 func extractJSON(data []byte) (any, error) {
