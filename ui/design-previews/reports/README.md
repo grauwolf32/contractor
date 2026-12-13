@@ -1,6 +1,6 @@
 # Reports overview study
 
-Compare the existing Reports route with a proposed overview in the Contractor
+Compare the working Reports route with the original design study in the Contractor
 shell. Both variants use the same synthetic reports. The preview makes no
 requests to the Contractor API. It does not change application routes or data.
 
@@ -23,14 +23,14 @@ node design-previews/reports/check.mjs
 node design-previews/reports/server.mjs
 ```
 
-Open [the comparison](http://127.0.0.1:17590/). Switch between Original and
+Open [the comparison](http://127.0.0.1:17591/). Switch between Working UI and
 New design, choose a theme and viewport, and try incomplete and empty data.
 Select a project and use Executive brief to inspect the scope and sources.
 Copied links refer to the preview.
 
 The standalone Open Design document is in
-`.local/reports-study/native/index.html` at the repository root. Screenshots
-are in `.local/reports-study/screens/`.
+`.local/reports-ui/native/index.html` at the repository root. Screenshots
+are in `.local/reports-ui/screens/`.
 
 ## Interpreting the numbers
 

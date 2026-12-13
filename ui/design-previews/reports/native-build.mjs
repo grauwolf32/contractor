@@ -2,7 +2,7 @@ import { resolve } from "node:path";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { build } from "vite";
 import react from "@vitejs/plugin-react";
-const root = resolve("../.local/reports-study");
+const root = resolve("../.local/reports-ui");
 const outDir = resolve(root, "od-bundle");
 await build({
   configFile: false,

@@ -4,7 +4,7 @@ await build({
   configFile: "vite.config.ts",
   logLevel: "error",
   build: {
-    outDir: "../.local/reports-study/site",
+    outDir: "../.local/reports-ui/site",
     emptyOutDir: true,
     rolldownOptions: {
       input: {

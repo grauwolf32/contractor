@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve } from "node:path";
-const root = resolve("../.local/reports-study/site");
+const root = resolve("../.local/reports-ui/site");
 const types = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -11,7 +11,7 @@ const types = {
   ".svg": "image/svg+xml",
   ".wasm": "application/wasm",
 };
-export function preview(port = 17590) {
+export function preview(port = 17591) {
   return createServer(async (req, res) => {
     const path = (req.url ?? "").split("?")[0];
     const file =

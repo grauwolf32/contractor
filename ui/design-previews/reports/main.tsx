@@ -23,7 +23,7 @@ function Screen() {
 }
 function configure(routes: RouteObject[]) {
   for (const route of routes) {
-    if (route.path === "/reports" && initial.get("version") !== "before") {
+    if (route.path === "/reports" && initial.get("version") !== "production") {
       delete route.lazy;
       route.element = <Screen />;
     }

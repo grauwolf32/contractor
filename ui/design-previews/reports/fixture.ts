@@ -1,5 +1,12 @@
 import shared from "../../../api/testdata/v1alpha1/valid/shared-config.json" with { type: "json" };
-import { audit, project, workspace, report } from "../../src/test/builders";
+import {
+  finding,
+  findingSummary,
+  audit,
+  project,
+  workspace,
+  report,
+} from "../../src/test/builders";
 import { EVAL_FIXTURE_SESSION } from "../../src/test/evals-fixture";
 import { ownerListResponse } from "../../src/test/owner-lists";
 import {
@@ -55,7 +62,7 @@ export async function reviewFetch(
     const r = rows.find((r) => "audit_" + r.id === a.auditId)!;
     if (path.endsWith("/workspace"))
       return r.missing
-        ? failure(503, "unavailable", "Review data unavailable.")
+        ? failure(500)
         : json(
             workspace(a, {
               findings: r.pending + r.confirmed.length,
@@ -63,6 +70,39 @@ export async function reviewFetch(
               gaps: r.gaps.length,
             }),
           );
+    if (path.endsWith("/findings")) {
+      if (r.missing) return failure(500);
+      const issues = Array.from(
+        { length: r.confirmed.length + r.pending },
+        (_, i) => {
+          const level = r.confirmed[i]?.toLowerCase() as
+            "medium" | "high" | "low" | undefined;
+          return findingSummary(
+            finding(
+              a.projectId,
+              "finding_" + r.id + "_" + i,
+              level
+                ? {
+                    state: "confirmed",
+                    analystVerdict: "true_positive",
+                    analystSeverity: level,
+                  }
+                : {},
+              {
+                title: "Sample observation " + (i + 1),
+                description: "Review pending.",
+              },
+            ),
+          );
+        },
+      );
+      return json({
+        ...page(issues),
+        auditRevision: a.revision,
+        projectRevision: 1,
+        asOf: a.updatedAt,
+      });
+    }
     if (path.endsWith("/report"))
       return json(
         report(a.auditId, "ready", {

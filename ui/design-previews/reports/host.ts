@@ -3,7 +3,7 @@ const frame = document.querySelector("iframe")!;
 const back = document.querySelector<HTMLButtonElement>("#back")!;
 const query = new URLSearchParams(location.search);
 const layouts = [...document.querySelectorAll<HTMLButtonElement>("nav button")];
-if (query.get("version") !== "before") query.set("version", "new");
+if (query.get("version") !== "production") query.set("version", "new");
 function fit() {
   const width = Number(query.get("width")) || main.clientWidth;
   const scale = Math.min(1, main.clientWidth / width);

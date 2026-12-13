@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { chromium, expect } from "@playwright/test";
 import { preview } from "./server.mjs";
 
-const base = resolve("../.local/reports-study");
+const base = resolve("../.local/reports-ui");
 await mkdir(base + "/screens", { recursive: true });
 const server = preview(0);
 await once(server, "listening");
@@ -159,13 +159,24 @@ try {
     assert(await f.getByText("Executive brief").isDisabled());
     await page.selectOption("#state", "normal");
     await f.locator(".rp-tiles").waitFor();
-    await page.getByText("Original", { exact: true }).click();
-    await f.getByText("10 ready.", { exact: true }).waitFor();
-    await snap(page, width + "-original");
+    await page.getByText("Working UI", { exact: true }).click();
+    await expect(f.locator(".rp-tiles button b")).toHaveText([
+      "10",
+      "12",
+      "8",
+      "3",
+    ]);
+    await fit(f, width + " working UI");
+    await snap(page, width + "-production");
+    if (width <= 820)
+      await f.getByRole("button", { name: "Report list" }).click();
     await f
-      .getByText("Payment reconciliation", { exact: true })
-      .first()
+      .getByRole("link", { name: "Payment reconciliation", exact: true })
       .click();
+    await f.getByRole("button", { name: "Download summary" }).waitFor();
+    await f.locator(".reports-markdown").waitFor();
+    await fit(f, width + " working report");
+    await snap(page, width + "-reader");
     await f
       .getByRole("button", { name: /Team brief/ })
       .first()
@@ -175,7 +186,7 @@ try {
     await page.close();
     log(
       width,
-      "all themes, original, filters, report, brief and limited data passed",
+      "all themes, working UI, filters, report, brief and limited data passed",
     );
   }
   for (const width of [1440, 390]) {

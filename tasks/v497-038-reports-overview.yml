@@ -1,0 +1,64 @@
+schema_version: "1.0"
+id: V497-038
+title: Bring the Reports overview and executive brief into the application
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V497-037]
+languages: [typescript]
+goal: Show ready reports, outstanding review, analyst ratings and coverage limits at a glance.
+demonstration: Open Reports, choose a project and read a source report or download a scoped brief.
+context:
+  specification: docs/spec/ui/ui.md#UI-R238
+  authority: User requested the reviewed Open Design Reports study in the working UI on 2026-12-13.
+scope:
+  in: [Reports list and overview, project and period scope, report reader, copy and download brief]
+  out: [Server changes, merge, demo deployment]
+requirements:
+  - id: R1
+    text: Keep status-only availability, bounded reads, URL navigation and the retained report downloads.
+  - id: R2
+    text: Deduplicate canonical issues per Project, separate analyst ratings from pending decisions and keep partial totals explicit.
+  - id: R3
+    text: Reproduce the study using real query data and the shared shell across themes and mobile sizes.
+failure_outcomes:
+  - operation: Read workspace and check finding pages
+    permanent: Preserve ready rows and mark unavailable projections unknown.
+    retryable: Offer refresh without unbounded retries.
+    ambiguous: Read-only summaries never write server data.
+    cancelled: Abort when leaving the scope and disregard superseded revisions.
+    timeout: Reuse the public client deadlines.
+  - operation: Copy or save a brief
+    permanent: Keep a selectable brief and the download action.
+    retryable: Allow manual retry.
+    ambiguous: No server state changes.
+    cancelled: Close the dialog.
+    timeout: Browser-owned clipboard and download.
+cardinality:
+  - collection: Report summaries
+    expected: A few ready reports per project
+    maximum: 20 checks per window and up to 20 pages of 50 finding summaries per check
+    bound: Filter dates and project before report availability. Reuse shared request limits.
+lifecycle:
+  - entity: Selection and summary
+    delete: Remove the selection when changing scope.
+    cascade: Missing source data stays unknown.
+    retention: Client query cache only, plus explicit user exports.
+acceptance_criteria:
+  - id: A1
+    given: Multiple ready reports including shared findings
+    when: A user filters, sorts, selects a project and exports the brief
+    then: Counts and source links respect scope and human severity, with no duplicate counting.
+  - id: A2
+    given: An empty, partial or large inventory
+    when: A user navigates on desktop or mobile
+    then: Page bounds, incomplete reads, retry and exact report downloads remain clear and accessible.
+tests:
+  - command: cd ui && corepack pnpm test --run src/routes/reports src/api/cross-project.test.tsx
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm exec playwright test e2e/reports-overview.spec.ts e2e/owner-lists.spec.ts
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
