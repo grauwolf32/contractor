@@ -1,8 +1,7 @@
 /*
- * Production adaptation of the preserved OpenDesign sitemap composition.
- * Native output and transformation notes: docs/design/ui/sitemap-preview.md.
+ * Sitemap viewer in sitemap.tsx. See docs/design/ui/sitemap-preview.md.
  * Scoped under .sitemap-preview. Colours, type, spacing, radii and control
- * heights come from reference/theme.css tokens only, so light / dark / black
+ * heights come from src/app/theme.css tokens only, so light / dark / black
  * follow data-theme with no extra rules. Composition only: search, filtering
  * and the Browse disclosure are host-owned behaviour.
  */

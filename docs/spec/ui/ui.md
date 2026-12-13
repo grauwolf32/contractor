@@ -1148,7 +1148,7 @@ actions remain outside that scroll area.
 **UI-R119.** Adding an Artifact opens a chooser with the existing upload and
 Git import flows.
 
-**UI-R239.** Project Materials requests the ordinary Artifact list in
+**UI-R239.** [Project Materials](../../../ui/src/routes/projects/artifact-region.tsx) requests the ordinary Artifact list in
 `order=material`: the named Add material categories precede Other across the
 complete paginated collection. Category order is source code, API spec,
 engagement, architecture, docs and diffs; existing metadata classification and
@@ -1362,7 +1362,8 @@ older activity, keeps settled events visible on continuation errors and
 refreshes the complete loaded cursor chain while the Audit is nonterminal or
 after a mutation or reconnect (FAIL-UI-6).
 
-**UI-R233.** Hypotheses show authored grounds and retained exact sources separately
+**UI-R233.** In the [research view](../../../ui/src/routes/projects/audits/research.tsx),
+hypotheses show authored grounds and retained exact sources separately
 from system origin, with explicit fixed/generated/manual labels. Manual editing
 and checking reuse the existing revision precondition and mutation receipts;
 conflicts preserve unsaved text and require explicit reload. Save alone does not
@@ -1898,11 +1899,12 @@ Reusable pure validators receive policy explicitly; they do not consult global
 mutable settings or compiled numeric defaults. Runtime placement labels retain
 their separate grammar and bounds.
 
-**UI-R218.** The common UI font tokens use the system sans-serif and monospace
-stacks actually rendered by the reviewed standalone OpenDesign prototypes.
-They apply globally, including Run, Project, shell, controls and code; routes
-must not introduce their own font family or load a competing bundled face.
-Run detail uses the same canvas and independent-card composition, with compact
+**UI-R218.** The [shared theme](../../../ui/src/app/theme.css) defines
+`--font-sans` and `--font-mono` using system sans-serif and monospace stacks.
+They apply globally to the [shell](../../../ui/src/app/shell.tsx), Project,
+Run, controls and code. Routes must not introduce their own font family or
+load a competing bundled face.
+[Run detail](../../../ui/src/routes/runs/detail.tsx) uses a canvas of independent cards with compact
 header/facts, a single vertical outcome/next-step surface for non-success states,
 and result actions at the top right beside their title. Shared icons represent
 check type selection, forward actions, output documents, copy/download and
@@ -1927,7 +1929,7 @@ below metadata badges; desktop actions remain beside the output title.
 
 ### Issue review workspace
 
-**UI-R221.** The Issues list/detail workspace shares the global font/theme tokens.
+**UI-R221.** The [Issues list/detail workspace](../../../ui/src/routes/issues/index.tsx) shares the global font/theme tokens.
 The detail header keeps title, subject, human state, a link to independent verification results and the separate
 AI suggestion or analyst severity above Summary/Evidence/History. File subjects
 use a compact FILE badge and file icon before the path. The Summary
@@ -2048,7 +2050,7 @@ no API request is sent by a renderer and no synthetic preview data ships in UI.
 
 ### New check workspace
 
-**UI-R227.** New check uses a single workspace: objective above a searchable
+**UI-R227.** [New check](../../../ui/src/routes/checks/start/start-page.tsx) uses a single workspace with the objective above a searchable
 check-type chooser, setup and an ordinary-flow summary/action card. On desktop
 these form three columns; at medium widths the summary follows setup; on phones
 the chooser folds above setup and the summary follows it. No pinned mobile action
@@ -2145,7 +2147,7 @@ apply; no transcript or unbounded cycle list is exposed.
 
 ### Project facts
 
-**UI-R244.** The Project Facts destination at `/projects/:projectId/facts` is a
+**UI-R244.** The [Project Facts](../../../ui/src/routes/projects/audits/project-facts.tsx) destination at `/projects/:projectId/facts` is a
 fixed informational-severity view of the common canonical Finding collection,
 including informational observations published through either facade. The Issues
 destination retains all severity filters. Classification does not imply verified
@@ -2230,8 +2232,9 @@ source assessment and links to its originating check, exact result and contract.
 **UI-R251.** Finding source actions offer **Validate in sources** and, for the
 supported discovery family, **Retest source discovery**. Source-check result
 retest keeps its exact accepted baseline and requires explicit selection of the
-current source archive. The existing material chooser and inventory query are
-shared with check setup; version selection uses the ordinary exact Artifact
+current source archive. The [material chooser](../../../ui/src/routes/artifacts/material-chooser.tsx)
+and inventory query are shared with [check setup](../../../ui/src/routes/checks/start/material-picker.tsx).
+Version selection uses the ordinary exact Artifact
 version pages and cursor controls, including empty continuation pages. A material's
 versions remain accessible when its current media type is not ZIP; only exact
 ZIP versions are selectable as sources. Setup

@@ -703,7 +703,7 @@
   font-size: var(--text-xs);
 }
 
-/* At a glance: a hairline grid of facts (V3B project mockup). */
+/* At a glance: a hairline grid of facts. */
 .eval-glance {
   grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
   gap: 0;

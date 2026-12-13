@@ -15,9 +15,8 @@ live in `src/app` and are listed under [App helpers](#app-helpers).
 
 Styles live in `src/ui/ui.css` (imported once from `src/main.tsx`, classes
 start with `ui-`). Colours come only from `src/app/theme.css` tokens, so every
-component works in the light, dark and black themes. The visual reference is
-`docs/design/ui/mockups/v3b/*.html`; the rules are in
-`docs/design/ui/v3b-build-contract.md`.
+component works in the light, dark and black themes. See [current screens](../../../docs/design/ui/v3b-panes.md)
+and the [build contract](../../../docs/design/ui/v3b-build-contract.md).
 
 Optional props also accept `undefined`, so values can be passed through under
 `exactOptionalPropertyTypes`.
@@ -536,8 +535,8 @@ DecisionBar(props: {
 })
 ```
 
-A `<section aria-label="Your decision">` laid out like the mockup's sticky
-bar. Put it in `DetailPane`'s `footer` to pin it.
+Place the `<section aria-label="Your decision">` in `DetailPane`'s `footer`
+to pin the decision bar.
 
 - **`deferDraft`:** optional compact presentation. Rationale, severity and extra
   controls mount after a verdict is selected; the new rationale receives focus in
@@ -988,8 +987,7 @@ settledInterval?, maxInterval? })` returns a `refetchInterval` function:
 
 ## Utility classes
 
-- **`.ui-btn`:** buttons and links styled as in the mockups; use `Button`,
-  `IconButton` or `ButtonLink` rather than writing the attributes.
+- **`.ui-btn`:** Use `Button`, `IconButton` or `ButtonLink` for shared button styles.
   - `data-variant`: `primary` (filled with `--primary`), `secondary` (the
     default look), `danger`, `ghost`, `link` (reads as text).
   - `data-size`: `sm` (32 px) or `xs` (28 px); the default is 38 px.

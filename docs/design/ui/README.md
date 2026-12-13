@@ -9,17 +9,14 @@ implemented in `ui/`, its themes and the Workflow, Audit and Agent editor
 
 | Document | Contents |
 | --- | --- |
-| [V3B Panes](v3b-panes.md) | The chosen layout: rail, list pane and detail pane on every page |
+| [V3B Panes](v3b-panes.md) | Current screens, navigation and shared list/detail layout |
 | [V3B build contract](v3b-build-contract.md) | How `ui/` is built: file ownership, building blocks, copy, keyboard, layout and checks |
-| [V3B implementation plan](v3b-implementation.md) | Decisions agreed on 2026-10-06, constraints to keep and remaining work |
+| [V3B implementation plan](v3b-implementation.md) | Historical decisions and rollout notes from October 2026 |
 | [Themes](themes.md) | Neutral palette, light, dark and black themes, token set and typography |
 | [Editor studio](editor-studio.md) | The implemented node studio and the proposed composition and rounds view |
+| [Sitemap reader](sitemap-preview.md) | Saved map navigation and tests |
+| [Engagement reader](engagement-preview.md) | Read-only policy preview and tests |
 | [Archived UI experiments](experiments/README.md) | External archive inventory, retained test fixtures and restoration instructions |
-
-V3B was chosen on 2026-10-05 from six explored directions (guided wizards, a
-project workspace, an inbox and its focus, panes and board variations). The
-other explorations were removed once V3B was implemented; they remain in git
-history.
 
 ## Principles
 
@@ -36,7 +33,7 @@ history.
 5. **Status is never colour alone.** Every state has an icon and a word as well
    as a colour; "Not checked yet" is a dashed outline, not a pale fill.
 6. **Themes through tokens.** Every colour in a page is a CSS custom property set
-   on a root theme class; see [Themes](themes.md).
+   selected by the root `data-theme` attribute; see [Themes](themes.md).
 
 ## Vocabulary
 
@@ -66,18 +63,3 @@ and check results remain visible in Evidence and History.
 | Reopen         | `proposed`       |
 
 Before the first analyst edit, the assessment is unset (“Not assessed”).
-
-## Mockups
-
-`mockups/v3b/<page>.html` are the static V3B reference pages (home, project,
-start, check, issue). They need only Google Fonts and have no build step; open
-one in a browser and append `?theme=dark` or `?theme=black` to switch the
-theme. They are drawn for a 1440 px frame and reflow down to phone width.
-`screenshots/v3b-*.webp` are their light-theme renders and the dark and black
-renders of the check page.
-
-The mockups use data from the demo stand: project `crapi-workshop`, a running
-_API endpoint trace_ over five endpoints and one possible IDOR issue (CWE-639)
-on `GET /workshop/api/mechanic/mechanic_report`. Where a fact was missing they
-show a visible placeholder (`[TEAM NAME]`, `[USER NAME]`) instead of an
-invented value.

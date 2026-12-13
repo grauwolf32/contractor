@@ -2,7 +2,7 @@
  * Projects area (V3B): the projects list pane, the selected project's
  * header, tabs and sections (Overview, Settings, Runs, Workflows) and the
  * Workflow Run page. Colours come only from theme.css tokens; classes start
- * with projects-. Visual reference: docs/design/ui/mockups/v3b/project.html.
+ * with projects-. See project-workspace.tsx for the page structure.
  */
 
 /* ---------- Project pages (base rules; this sheet refines them below) ---------- */

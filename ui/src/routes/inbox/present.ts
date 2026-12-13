@@ -18,7 +18,7 @@ import {
 } from "../runs/output-model";
 import { checkPath } from "../../modules/checks/links";
 
-/** Section titles and empty states (V3B home mockup). */
+/** Inbox section titles and empty states. */
 export const SECTIONS: Readonly<
   Record<InboxSectionId, { title: string; empty: string }>
 > = {

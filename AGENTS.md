@@ -651,12 +651,33 @@ Notes:
   `fix(audit): …`, `feat(ui): …`, `refactor(contracts): …`, `test(arch): …`,
   `docs(tasks): …`. The body says why.
 - Do not commit straight to `main` unless asked. Work on a branch (one
-  worktree and one test database per parallel agent); the user merges into
-  `main` with `--no-ff`.
+  worktree and one test database per parallel agent). The user merges ordinary
+  development branches into `main` with `--no-ff`. See the exceptions below.
 - CI runs on pull requests, `v*` tags and manual `workflow_dispatch`. A push
   to `main` does not run it. Branch protection (V347) is not in place yet, so
   nothing remote stops a broken merge: run the relevant gates locally first.
 - Never force-push or rewrite shared history without the user.
+
+### Release history — user decision 2026-12-14
+
+**Squash only `main` at release time.** Each `release/v.<version>` branch
+preserves the full development history for that release, including individual
+commits and merges. Development then continues on `main` from one root commit.
+The one-task-per-commit rule in section 4.2 applies during development.
+
+1. Pin the source `main` commit and preserve it on a local backup branch.
+   Create the new release branch at that exact commit before moving `main`.
+   Keep its original ancestry and leave earlier release branches unchanged.
+2. Create a parentless commit for `main` using the pinned source tree. Verify
+   that the release tip still equals the pinned commit, both trees match and
+   the new root has no parents. Stop if `main` has advanced.
+3. Publish only as authorized by the user. Publish the release branch before
+   replacing remote `main`, or push both refs atomically. Use an explicit
+   `--force-with-lease` pinned to the reviewed remote tip for any authorized
+   rewrite. Stop on a mismatch. Verify both published tips and check that
+   `git rev-list --count origin/main` returns `1` immediately after release.
+4. For branches based on pre-squash history, squash only their outstanding
+   changes onto the new `main`. Never merge the old ancestry back into `main`.
 
 ## 8. Before you say "done"
 

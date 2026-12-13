@@ -1,7 +1,6 @@
 /*
  * Shared V3B building blocks (src/ui, README.md there). Colours come only
- * from theme.css tokens; every class starts with ui-. Sizes follow the V3B
- * mockups in docs/design/ui/mockups/v3b.
+ * from theme.css tokens. Every class starts with ui-.
  *
  * Panes set --ui-pad-start / --ui-pad-end so headers, rows and the decision
  * bar line up with the pane edges.

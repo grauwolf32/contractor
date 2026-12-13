@@ -1,8 +1,8 @@
 /*
  * Materials (project pages) and Files (Library): src/routes/artifacts and
  * src/routes/projects/artifact-{region,detail}.tsx. Every class starts with
- * materials-; colours come only from theme.css tokens. Sizes follow the V3B
- * mockups in docs/design/ui/mockups/v3b. A few rules restyle this area's own
+ * materials-. Colours come only from theme.css tokens.
+ * A few rules restyle this area's own
  * shared pieces (file drop, preview, pagination inside its panels) by their
  * existing class names.
  */

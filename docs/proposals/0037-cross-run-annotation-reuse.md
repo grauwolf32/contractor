@@ -20,7 +20,7 @@ the current Worker inspected a path. Function descriptions may be shared;
 argument states, entry conditions and effective controls remain specific to a
 path or call site. An imported annotation is research context.
 
-## Current boundaries
+## Boundaries at the time of the proposal (2026-10-23)
 
 - [Workspace overlays](../spec/tools/workspace.md) already export cumulative
   state and an invocation diff. A declared state input can reconstruct a
@@ -30,10 +30,10 @@ path or call site. An imported annotation is research context.
 - [Annotation tools](../spec/tools/code-analysis.md) resolve declarations and
   mutate the effective allocation workspace. They have no persistent annotation
   registry or participation index.
-- [taint-trace-from-workspace](../../configs/workflows/taint_trace_from_workspace_v4_memory.yaml)
-  declares workspace state/diff outputs. The checked-in
-  [OpenAPI operation trace Workflow](../../configs/workflows/audit_openapi_operation_trace.yaml)
-  does not currently select annotation tools or declare those exports.
+- [taint-trace-from-workspace](https://github.com/grauwolf32/contractor/blob/14e56f91840ca0b87002329b0e98d7b433c6e44b/configs/workflows/taint_trace_from_workspace_v4_memory.yaml)
+  declared workspace state/diff outputs. The
+  [OpenAPI operation trace Workflow](https://github.com/grauwolf32/contractor/blob/14e56f91840ca0b87002329b0e98d7b433c6e44b/configs/workflows/audit_openapi_operation_trace.yaml)
+  did not select annotation tools or declare those exports at that revision.
 - [Memory](../spec/tools/memory.md) remains scoped to one Run and Agent
   Namespace. None of these alternatives changes Memory lifetime or implicitly
   copies notes into another Run.

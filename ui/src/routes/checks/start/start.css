@@ -1,6 +1,6 @@
 /*
  * Start a check (/checks/new). Every class starts with start-; colours come
- * only from theme.css tokens. Sizes follow docs/design/ui/mockups/v3b/start.html.
+ * only from theme.css tokens. See start-page.tsx for layout.
  * The panes, rows and buttons are the shared primitives in src/ui.
  */
 

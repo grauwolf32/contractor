@@ -1,8 +1,7 @@
 /*
  * Decision and finding components (src/routes/decisions). Every class starts
- * with decisions-; colours come only from theme.css tokens. Sizes follow
- * docs/design/ui/mockups/v3b/issue.html and home.html. Blocks that sit next
- * to the DecisionBar use the same --ui-pad-start / --ui-pad-end insets.
+ * with decisions-. Colours come only from theme.css tokens.
+ * Blocks next to the DecisionBar use the same --ui-pad-start / --ui-pad-end insets.
  */
 
 .decisions-markdown {

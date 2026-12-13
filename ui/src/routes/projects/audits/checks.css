@@ -2,7 +2,7 @@
  * Checks area: the Checks list (/checks), the check page
  * (/projects/:projectId/audits/:auditId) and the project's Checks tab.
  * Every class starts with checks-; colours come only from theme.css tokens.
- * Sizes follow docs/design/ui/mockups/v3b/check.html.
+ * See detail.tsx for the check page structure.
  */
 
 /* ---------- Shared text ---------- */

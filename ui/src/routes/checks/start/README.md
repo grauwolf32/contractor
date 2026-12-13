@@ -2,8 +2,9 @@
 
 The Start page replaces the New Audit dialog and the Start Audit time-limit
 dialog ([build contract](../../../../../docs/design/ui/v3b-build-contract.md)
-§5; mockup `docs/design/ui/mockups/v3b/start.html`). `StartCheckRoute`
-(`../start.tsx`) is the route component.
+§5). [StartCheckRoute](../start.tsx) renders the [start page](start-page.tsx).
+The [material picker](material-picker.tsx) opens the shared
+[chooser](../../artifacts/material-chooser.tsx).
 
 ## URL
 
@@ -110,7 +111,7 @@ keeps it from starting. The type chooser excludes this shortcut so search does
 not launch a check. On a link the binding declines the key (its
 `when`), so the browser opens the link in a new tab as usual.
 
-## Approved OpenDesign transfer (UI-R227–230)
+## Check setup (UI-R227–230)
 
 The objective precedes a three-column workspace. At medium widths summary/actions
 follow setup, and phones use normal document flow with a collapsible type chooser.

@@ -2,8 +2,8 @@
 
 The Issues destination and the possible-issue parts of the check and
 project pages ([build contract](../../../../docs/design/ui/v3b-build-contract.md)
-§5, mockup `docs/design/ui/mockups/v3b/issue.html`). Styles live in
-`issues.css` (classes start with `issues-`).
+§5) share the [review workspace](issue-detail.tsx). See [Issues](index.tsx)
+for navigation and [issues.css](issues.css) for the `issues-` styles.
 
 ## URLs
 
@@ -87,10 +87,7 @@ not copy analyst decisions, and a representative is not presented as a winner.
 
 ## Reviewed workspace composition
 
-The accepted OpenDesign composition is recorded in
-the externally archived `issues-review-opendesign-2026-11-01/review.json`; see
-[archive inventory and restoration](../../../../docs/design/ui/experiments/README.md).
-`IssueIdentity` keeps the subject, human state, Verification and separate AI/analyst
+In the [issue overview](overview.tsx), `IssueIdentity` keeps the subject, human state, Verification and separate AI/analyst
 severity visible above the tabs. `IssueOverview` puts the original narrative and
 exact evidence in the main column; Impact comes before Verification and Limitations
 in the supporting column. `IssueRecordedDecision` uses the actual analyst decision.
@@ -126,12 +123,8 @@ eligibility, rationale, severity and duplicate target and owns stale conflicts,
 receipts, pending locks and focus. On phones the compact header and full composer
 are not sticky; content remains reachable by ordinary scrolling.
 
-The follow-up OpenDesign reviews of the actual React transfer are preserved in
-the external archive at
-`issues-review-opendesign-2026-11-01/production-review-v11/review.json`; see
-[archive inventory and restoration](../../../../docs/design/ui/experiments/README.md).
-Their mobile spacing, code treatment, composer and related-observation refinements
-are adapted to the existing owners. Shared Artifact preview's optional `compact`
+The [evidence reader](evidence-reader.tsx) uses the shared Artifact preview.
+Its optional `compact`
 presentation removes redundant ready-state controls around inline saved snippets;
 loading/error/Retry and all format/byte admission stay with that owner.
 

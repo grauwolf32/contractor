@@ -55,7 +55,7 @@ export function OpenLink({
 }
 
 /**
- * The top bar of the detail pane (V3B home mockup): where the item is and
+ * The top bar of the detail pane shows where the item is and
  * its position, the link to its own page, and previous / next.
  */
 export function DetailBar({

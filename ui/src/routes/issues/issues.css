@@ -1,7 +1,7 @@
 /*
  * Issues (src/routes/issues and the possible-issue parts of the check and
  * project pages). Every class starts with issues-; colours come only from
- * theme.css tokens. Sizes follow docs/design/ui/mockups/v3b/issue.html.
+ * theme.css tokens. See issue-detail.tsx for the review layout.
  *
  * Global element rules (code, the check page's .route-page h2) would
  * otherwise win, so rules that restyle those elements carry two classes or
