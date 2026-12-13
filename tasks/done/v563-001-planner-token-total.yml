@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V489-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -61,3 +61,18 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 22faaec66e142ded07bdf59e541756fe1160503d
+verification:
+  decision: Use a single strict usage object on main, compactor and rejected Planner replies. The provider total
+    owns budget and phase accounting. The breakdown cannot reconstruct it. Change both peers together if the private
+    operation evolves.
+  regression: At a 10000 limit, 9000 input and 64 output with total 10001 now stops before finish on both Streamline
+    and Router. The report and main phase retain 10001. Tests also cover exact exhaustion, rejected replies, replay
+    and compaction.
+  checks: All listed commands passed, including make lint. Database checks used disposable PostgreSQL 17. The
+    wire gate verified 456 fixtures with one optional heavy I/O test skipped. One Python case and eight database
+    cases failed on intermediate reruns and passed individually. The final gate used four concurrent Go packages.
+    The full Runtime gate with the V550-002 isolated toolchain passed with 7384 tests and 193 skips. Both report
+    verifiers passed. On the host, 904 focused tests passed. The full host run had 7405 passes, 155 skips and
+    the 17 previously documented failures in the unchanged test_ffuf_engagement.py. Skipped external integrations
+    are unverified. Both production-process routing and Worker summarization scenarios passed with a test Gateway.
