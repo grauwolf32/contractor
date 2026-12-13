@@ -6,7 +6,8 @@ epic: execution-core
 kind: chore
 introduced_by: V488-002
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 69bd9f2cf5385b5e2d9b005ec11f1fb0f4d6dfc2
 depends_on: [V567-004]
 languages: [go]
 goal: >-
@@ -123,7 +124,7 @@ verification_notes:
     452479214 reached the final idle check at the 300-second context limit.
     TestRunMetadataLabelsAcrossProcesses passed one case. Both process
     selections use scripted responses and had zero skips. The full make
-    test-e2e gate was not run for this follow-up. Keep the task open.
+    test-e2e gate was not run for this follow-up.
   - >-
     make lint passed on the fa2fc5b96 base. Fast-forwarding the branch to
     091fe5bf0 left the implementation, tests and specification patch
@@ -132,3 +133,10 @@ verification_notes:
     On 091fe5bf0 the three changed packages passed all 834 race and
     integration tests and subtests without skips. The package vet,
     specification and dependency graph checks passed.
+closure_decision: >-
+  On 2026-12-13 the user accepted the revised admission contract and
+  requested closure on the focused verification results recorded above.
+  The executor preparation lookup now supplies the only inference material
+  for execution. The user accepted the two external service skips and the
+  focused process checks in place of the full make test-e2e gate for this
+  task alone.
