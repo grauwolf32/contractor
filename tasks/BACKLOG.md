@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-77 open tasks: 15 in progress, 43 pending, 1 partial, 18 deferred. 2086 finished: 2064 completed, 22 archived.
+78 open tasks: 16 in progress, 43 pending, 1 partial, 18 deferred. 2086 finished: 2064 completed, 22 archived.
 
 ## In progress
 
@@ -26,6 +26,7 @@ the epics are in [epics.yml](epics.yml).
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
+| [V566-024](v566-024-mirror-coverage-expectation.yml) | code-analysis | chore | P2 | Verify both omission reasons in the existing mirror coverage test |
 
 ## Pending
 
@@ -181,7 +182,7 @@ tasks in `introduced_by`.
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 29 | 8 | 30 |
-| Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 19 | 2 | 24 |
+| Code analysis and taint annotations (`code-analysis`) | 2 | 14 | 19 | 3 | 25 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 46 |

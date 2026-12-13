@@ -1,0 +1,30 @@
+schema_version: "1.0"
+id: V566-024
+title: Verify both omission reasons in the existing mirror coverage test
+milestone: workspace-code-analysis-mvp
+epic: code-analysis
+kind: chore
+introduced_by: V566-002
+priority: P2
+status: in_progress
+depends_on: [V566-002]
+languages: [python]
+goal: Keep the full Runtime gate consistent with the accepted oversized file contract.
+context:
+  authority: Agent follow-up to the integrated Runtime verification on 2026-12-13.
+  specification: docs/spec/tools/code-analysis.md#CAN-R37
+  finding: >-
+    runtime/tests/test_trailmark_child.py:286 expects only file_limit despite
+    also counting an oversized eligible file. Reproduced unchanged on the
+    isolated main snapshot fecb10fea. Other graph and shallow expectations
+    already cover the new reason.
+scope:
+  in: [One stale test assertion in the combined file and byte limit case]
+  out: [Production code, admission limits, changes to other gates]
+acceptance_criteria:
+  - {id: A1, text: The child fixture requires both sorted reasons and all previous counters.}
+  - {id: A2, text: The complete Runtime gate passes without excluding any mandatory test.}
+tests:
+  - {command: "cd runtime && uv run --locked pytest -W error tests/test_trailmark_child.py tests/test_code_analysis_graph.py tests/test_code_analysis_shallow.py", covers: [A1]}
+  - {command: make test-runtime, covers: [A1, A2]}
+  - {command: make lint, covers: [A1, A2]}
