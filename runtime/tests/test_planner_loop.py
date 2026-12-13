@@ -400,3 +400,84 @@ def test_planner_parallel_selection_is_bounded_and_recovers_before_any_effect(co
         assert len(model.requests) == 2
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("fault", ["late_sdk", "missing_usage", "invalid_usage", "cancel"])
+def test_checkpoint_confirmation_requires_clean_sdk_return_and_complete_usage(monkeypatch, fault):
+    from contractor_runtime.llm.one_shot import OneShotSession
+
+    async def scenario():
+        history = []
+
+        class Host:
+            async def execute(self, name, arguments):
+                history.append((name, arguments))
+                result = {"plan": {}, "retainedBytes": 0, "objective": "Inspect"}
+                if name == "after_compactor":
+                    result = {"summary": "Done."}
+                return PlannerOperationResult(
+                    apiVersion=API_VERSION, result=result, stop=False, escalate=False
+                )
+
+        steps = [tool_call("step", {}, call_id=f"step-{n}") for n in range(2)]
+        for step in steps:
+            step.usage_metadata.prompt_token_count = 100
+            step.usage_metadata.total_token_count = 103
+        response = json_result({"summary": "Done."})
+        response.finish_reason = types.FinishReason.STOP
+        if fault == "missing_usage":
+            response.usage_metadata = None
+        elif fault == "invalid_usage":
+            response.usage_metadata.total_token_count = 1
+
+        original = OneShotSession.run
+
+        async def run(self, **kwargs):
+            result = await original(self, **kwargs)
+            if fault == "late_sdk":
+                raise RuntimeError("SDK failed after retaining the response")
+            return result
+
+        monkeypatch.setattr(OneShotSession, "run", run)
+        compactor = scripted_model(
+            [response], model="compactor-test-model", block=fault == "cancel"
+        )
+        loop = PlannerLoop(scripted_model(steps), Host(), planner_policy(), compactor=compactor)
+        task = asyncio.create_task(loop.run(compaction_input(), "Inspect"))
+        if fault == "cancel":
+            await asyncio.wait_for(compactor.blocked.wait(), 10)
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        elif fault == "late_sdk":
+            with pytest.raises(RuntimeError, match="SDK failed after retaining"):
+                await task
+        else:
+            with pytest.raises(PlannerStoppedError, match="invalid"):
+                await task
+
+        names = [name for name, _ in history]
+        assert len(compactor.requests) == 1
+        assert names.count("before_compactor") == 1
+        assert names.count("after_compactor") == int(fault == "late_sdk")
+        assert names.count("model_failed") == int(fault in {"missing_usage", "invalid_usage"})
+        if fault == "late_sdk":
+            assert history[-1][1]["usage"]["totalTokens"] == 10
+        if fault in {"missing_usage", "invalid_usage"}:
+            assert history[-1][1]["usage"] is None
+        assert "checkpoint" not in names
+
+    asyncio.run(scenario())
+
+
+def test_empty_history_cannot_form_a_planner_checkpoint():
+    from types import SimpleNamespace
+
+    from contractor_runtime.planner.compaction import Conversation
+
+    ledger = Conversation(compaction_input().compaction)
+    ledger.observe_main(SimpleNamespace(prompt_token_count=ledger.config.threshold))
+    ledger.prepare(SimpleNamespace(events=[]))
+    assert ledger.generation == ledger.covered == ledger.retained == 0
+    with pytest.raises(PlannerStoppedError, match="scope"):
+        ledger.selection("Inspect", {}, 0)
