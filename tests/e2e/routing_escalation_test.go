@@ -110,6 +110,7 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 	knownRuntimeIDs := map[string]bool{}
 	workRoots := make([]string, 0, 2)
 	workspaceRoots := make([]string, 0, 2)
+	barrier := filepath.Join(temporaryRoot, "prepare-barrier")
 	for index := range agentPaths {
 		runtimeAddress := freeAddress(t)
 		runtimeBaseURL := "https://" + runtimeAddress
@@ -118,7 +119,8 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 		process := startProcess(
 			t, fmt.Sprintf("Python Runtime Agent %d", index+1), filepath.Join(repositoryRoot, "runtime"),
 			map[string]string{"PYTHONUNBUFFERED": "1"},
-			python, "-m", "contractor_runtime", "--allocation-slots", "1",
+			python, filepath.Join(repositoryRoot, "tests", "e2e", "testdata", "prepare_barrier.py"),
+			barrier, "--allocation-slots", "1",
 			"--control-plane-url", privateBaseURL,
 			"--advertised-control-url", runtimeBaseURL,
 			"--advertised-a2a-url", runtimeBaseURL,
@@ -165,6 +167,54 @@ func TestRoutingAndEscalationProductionBoundaries(t *testing.T) {
 	store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
 	telemetryReports := telemetry.NewRepository(pool)
 	uploaded := uploadInput(t, publicClient, publicBaseURL)
+
+	// Fail one Prepare response after both Runtimes have allocated. An actual
+	// cancellation must preempt the in-flight response. A permanent rejection
+	// must clean up its successful sibling as well as the unacknowledged owner.
+	for _, terminal := range []string{"cancelled", "failed"} {
+		t.Run("prepare-"+terminal, func(t *testing.T) {
+			if err := os.Mkdir(barrier, 0700); err != nil {
+				t.Fatal(err)
+			}
+			defer os.RemoveAll(barrier)
+			before := gateway.ModelCalls("planner-model")
+			id := createWorkflowRunWithParameters(t, publicClient, publicBaseURL, "streamline-copy@1",
+				"prepare-"+terminal, uploaded, map[string]string{"mode": "streamline-strict"})
+			wait, stop := context.WithTimeout(ctx, 30*time.Second)
+			defer stop()
+			for _, name := range []string{"worker", "executor"} {
+				for {
+					if _, err := os.Stat(filepath.Join(barrier, name)); err == nil {
+						break
+					} else if !os.IsNotExist(err) {
+						t.Fatal(err)
+					}
+					select {
+					case <-wait.Done():
+						t.Fatalf("no %s at the Prepare barrier", name)
+					case <-time.After(20 * time.Millisecond):
+					}
+				}
+			}
+			stage := requireExecutions(t, ctx, store, id, 1)[0]
+			rows, err := store.ListStageAllocations(ctx, stage.StageExecutionID)
+			if err != nil || len(rows) != 2 || stage.State != runstore.StagePreparing || stage.PlannerStartedAt != nil {
+				t.Fatalf("unexpected preparation state %s allocations=%d err=%v", stage.State, len(rows), err)
+			}
+			if terminal == "cancelled" {
+				cancelWorkflowRun(t, publicClient, publicBaseURL, id)
+			} else if err := os.WriteFile(filepath.Join(barrier, "reject"), nil, 0600); err != nil {
+				t.Fatal(err)
+			}
+			waitForRunState(t, wait, server, runtimes[0], gateway, publicClient, publicBaseURL, id, terminal)
+			if requireExecutions(t, ctx, store, id, 1)[0].PlannerStartedAt != nil || gateway.ModelCalls("planner-model") != before {
+				t.Fatal("incomplete placement reached Planner invocation")
+			}
+			for i, runtime := range runtimes {
+				waitForRuntimeIdle(t, ctx, runtime, controlClient, runtimeURLs[i], workRoots[i])
+			}
+		})
+	}
 
 	streamlineRunID := createWorkflowRunWithParameters(
 		t, publicClient, publicBaseURL, "streamline-copy@1", "routing-e2e-streamline",

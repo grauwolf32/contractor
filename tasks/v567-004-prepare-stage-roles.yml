@@ -90,3 +90,17 @@ verification_notes:
     names, grant IDs and mismatched persisted provenance fail here. Only the matching
     prepared handles reach the Planner. Missing and stale handles abort both allocations.
     An independent recovery still constructs requirements from the pinned Stage.
+  - >-
+    The Server operation fixture checks zero allocations and Planner sessions.
+    The model-free fixture compares all fixed Worker bindings to durable rows.
+    TestSchedulerSummaryContinuationPreservesOriginalContextAndRetriesStrategy
+    checks one placement per attempt and one executor only on continuation
+    and retry. The combined scheduler, control and store race run passed 1148
+    tests and subtests with no skips.
+  - >-
+    TestRoutingAndEscalationProductionBoundaries passed eight tests and subtests.
+    The test-only launcher holds the Planner Prepare reply after real allocation.
+    With a running Server, scripted Gateway and native Runtime processes, cancel
+    and rejection both leave two durable allocation rows, no Planner start,
+    no model dispatch and idle reusable slots. The subsequent ordinary Runs
+    verify Worker rosters, separate execution, usage and release.
