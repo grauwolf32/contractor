@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-91 open tasks: 25 in progress, 46 pending, 2 partial, 18 deferred. 2138 finished: 2114 completed, 24 archived.
+91 open tasks: 26 in progress, 45 pending, 2 partial, 18 deferred. 2138 finished: 2114 completed, 24 archived.
 
 ## In progress
 
@@ -31,6 +31,7 @@ the epics are in [epics.yml](epics.yml).
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-014](v567-014-auxiliary-policy-defaults.yml) | workflows | chore | P3 | Teach Workflow authors when canonical auxiliary policy overrides can be omitted |
 | [V567-015](v567-015-validate-workflow-draft.yml) | workflows | feature | P2 | Check an applied Workflow draft against the installed catalog without publishing |
+| [V567-016](v567-016-studio-validation-ownership.yml) | ui | chore | P2 | Retire duplicate Workflow semantic checks from Studio after server parity |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
 | [V568-015](v568-015-workflow-materials.yml) | workflows | feature | P1 | Mount pinned files and isolate the prepared OpenAPI document in a Workflow |
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
@@ -115,7 +116,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-018](v411-018-pentest-ui-journey.yml) | feature | P1 | V411-017 | Build the ordinary HTTP Audit setup and evidence UI journey |
-| [V567-016](v567-016-studio-validation-ownership.yml) | chore | P2 | V567-015 | Retire duplicate Workflow semantic checks from Studio after server parity |
 
 ### Operations, authentication, CLI and deployment (`operations`)
 
