@@ -165,6 +165,17 @@ export function applicationRoutes(): RouteObject[] {
                 "EvalNewRoute",
               ),
             },
+            ...(["findings", "projects", "runs", "checks"] as const).map(
+              (section) => ({
+                path: "/evals/" + section,
+                lazy: lazyElement(
+                  () => import("../routes/evals/activity"),
+                  ({ EvalActivityRoute }) => (
+                    <EvalActivityRoute section={section} />
+                  ),
+                ),
+              }),
+            ),
             {
               path: "/evals/datasets",
               lazy: lazyRoute(

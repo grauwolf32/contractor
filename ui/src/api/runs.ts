@@ -52,6 +52,7 @@ export type RunRepeatDraftResponse =
   components["schemas"]["RunRepeatDraftResponse"];
 
 interface RunPageRequest {
+  scope?: components["parameters"]["DiscoveryScope"];
   state?: WorkflowRunState;
   lifecycle?: WorkflowRunLifecycle;
   cursor?: string;
@@ -138,6 +139,7 @@ export function isTerminalRunState(state: WorkflowRunState): boolean {
 export async function listRuns(
   api: PublicAPI,
   request: RunPageRequest = {},
+  signal?: AbortSignal,
 ): Promise<RunPage> {
   const labelSelectors = normalizeRunMetadataLabelSelectors(
     request.labelSelectors ?? [],
@@ -145,9 +147,17 @@ export async function listRuns(
   );
   const result = await api.request((client) =>
     client.GET("/v1/runs", {
+      ...(signal === undefined ? {} : { signal }),
       params: {
         query: {
           limit: RUN_PAGE_SIZE,
+          scope:
+            request.scope ??
+            (labelSelectors.some(
+              ({ key, value }) => key === "purpose" && value === "eval",
+            )
+              ? "eval"
+              : "project"),
           ...(request.state === undefined ? {} : { state: request.state }),
           ...(request.lifecycle === undefined
             ? {}

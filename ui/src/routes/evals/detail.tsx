@@ -241,12 +241,26 @@ export function EvalDetailRoute() {
       status={data ? <EvalStateChip state={data.state} /> : undefined}
       action={
         data ? (
-          <ButtonLink
-            size="sm"
-            to={`/evals/workspaces/${encodeURIComponent(data.projectId)}`}
-          >
-            Manage workspace
-          </ButtonLink>
+          <>
+            <ButtonLink
+              size="sm"
+              to={
+                "/evals/findings?" +
+                new URLSearchParams({
+                  evalId: data.experimentId,
+                  managedOnly: "true",
+                })
+              }
+            >
+              Findings
+            </ButtonLink>
+            <ButtonLink
+              size="sm"
+              to={`/evals/workspaces/${encodeURIComponent(data.projectId)}`}
+            >
+              Manage workspace
+            </ButtonLink>
+          </>
         ) : undefined
       }
       description={

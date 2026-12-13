@@ -34,7 +34,7 @@ ANALYZE projects`); err != nil {
 			arg = string(kind)
 		}
 		for _, mode := range explaintest.Modes {
-			plan, err := explaintest.ExplainPrepared(ctx, pool, mode, listProjectsSQL, "owner", arg, at, "p-01000", 51)
+			plan, err := explaintest.ExplainPrepared(ctx, pool, mode, listProjectsSQL, "owner", arg, at, "p-01000", 51, false)
 			if err != nil {
 				t.Fatal(err)
 			}

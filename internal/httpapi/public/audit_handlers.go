@@ -184,7 +184,7 @@ func (h *auditHandlers) listProjectAudits(w http.ResponseWriter, r *http.Request
 			return err
 		}
 	}
-	query, limit, encodedCursor, err := pageQuery(r.URL.RawQuery, "state", "profile")
+	query, limit, encodedCursor, err := pageQuery(r.URL.RawQuery, "state", "profile", "scope")
 	if err != nil {
 		return err
 	}
@@ -215,16 +215,23 @@ func (h *auditHandlers) listProjectAudits(w http.ResponseWriter, r *http.Request
 		profileSelector = selector.String()
 		profileName, profileVersion = &selector.ID, &selector.Version
 	}
+	evaluation, err := evaluationScope(query, projectID != "")
+	if err != nil {
+		return err
+	}
 	cursorKind := "project-audits:" + projectID + ":" + auditStateKey(states) + ":" + profileSelector
 	if projectID == "" {
 		cursorKind = "owner-audits:" + principalUserID(r.Context()) + ":" + auditStateKey(states) + ":" + profileSelector
+	}
+	if evaluation {
+		cursorKind += ":scope:eval"
 	}
 	cursor, err := h.cursors.decodePageCursor(encodedCursor, cursorKind, 2)
 	if err != nil {
 		return err
 	}
 	params := auditstore.ListParams{
-		OwnerID: principalUserID(r.Context()), States: states, VisibleProjects: projectID == "",
+		OwnerID: principalUserID(r.Context()), States: states, VisibleProjects: projectID == "", EvalOnly: evaluation,
 		ProfileName: profileName, ProfileVersion: profileVersion, Limit: pagelimit.FetchRows(limit),
 	}
 	if projectID != "" {

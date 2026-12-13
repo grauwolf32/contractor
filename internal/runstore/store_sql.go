@@ -82,6 +82,15 @@ SELECT `
 // Keep the Project equality visible to the planner even when prepared
 // statements switch to generic plans. Both forms share the same parameters.
 var listRunsSQL = runPageSQL("$8::text IS NULL")
+
+// Explicit discovery is separate from the generic label inventory and
+// Project-scoped reads. Workspaces and managed Audit children need no labels.
+var listScopedRunsSQL = runPageSQL(`$8::text IS NULL AND (
+   contractor_eval_labels(metadata_labels)
+   OR EXISTS (SELECT 1 FROM projects p WHERE p.project_id=workflow_runs.project_id
+     AND p.owner_id=workflow_runs.owner_id AND (p.kind='evaluation'
+       OR contractor_managed_eval_project(p.owner_id,p.project_id)))
+   )=$10::boolean`)
 var listProjectRunsSQL = runPageSQL("project_id = $8")
 
 // runPageSQL returns one keyset page of an owner's Runs, newest first, with

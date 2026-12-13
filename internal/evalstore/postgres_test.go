@@ -658,6 +658,20 @@ UPDATE eval_submissions SET execution_project_id=$3
  WHERE experiment_id=$1 AND member_id=$2`, experiment.ID, member.MemberID, child.ProjectID); err != nil {
 				t.Fatal(err)
 			}
+			var matched bool
+			err := pool.QueryRow(ctx, `SELECT contractor_finding_eval_context($1,$2,NULL,NULL)=jsonb_build_object(
+               'managed',true,'evalId',$3::text,'variant',$4::text,'caseId',$5::text,'sample',$6::text)`,
+				child.OwnerID, child.ProjectID, experiment.ID, member.VariantID, member.CaseID, fmt.Sprint(member.Sample)).Scan(&matched)
+			if err != nil || !matched {
+				t.Fatalf("managed observation: %v, %v", matched, err)
+			}
+			for _, evaluation := range []bool{false, true} {
+				kind := projectstore.KindProject
+				projects, err := projectstore.NewPostgresStore(pool).List(ctx, projectstore.ListParams{OwnerID: child.OwnerID, Kind: &kind, EvalOnly: evaluation, Limit: 10})
+				if err != nil || len(projects) > 1 || (len(projects) == 1) != evaluation {
+					t.Fatalf("managed execution visibility %t = %v, %v", evaluation, projects, err)
+				}
+			}
 			// The dependency remains as a tombstone after a member settles. Set up
 			// that terminal snapshot directly to isolate the Project trigger.
 			if _, err := pool.Exec(ctx, `

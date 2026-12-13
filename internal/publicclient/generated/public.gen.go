@@ -2199,13 +2199,13 @@ func (e EvalDiagnosticRecovery) Valid() bool {
 
 // Defines values for EvalErrorDetailsKind.
 const (
-	Eval EvalErrorDetailsKind = "eval"
+	EvalErrorDetailsKindEval EvalErrorDetailsKind = "eval"
 )
 
 // Valid indicates whether the value is a known member of the EvalErrorDetailsKind enum.
 func (e EvalErrorDetailsKind) Valid() bool {
 	switch e {
-	case Eval:
+	case EvalErrorDetailsKindEval:
 		return true
 	default:
 		return false
@@ -6205,6 +6205,24 @@ func (e WorkspaceCapabilitiesStorage) Valid() bool {
 	}
 }
 
+// Defines values for DiscoveryScope.
+const (
+	DiscoveryScopeEval    DiscoveryScope = "eval"
+	DiscoveryScopeProject DiscoveryScope = "project"
+)
+
+// Valid indicates whether the value is a known member of the DiscoveryScope enum.
+func (e DiscoveryScope) Valid() bool {
+	switch e {
+	case DiscoveryScopeEval:
+		return true
+	case DiscoveryScopeProject:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for IfNoneMatch.
 const (
 	IfNoneMatchAsterisk IfNoneMatch = "*"
@@ -6244,6 +6262,24 @@ const (
 func (e ImportGitArtifactParamsIfNoneMatch) Valid() bool {
 	switch e {
 	case ImportGitArtifactParamsIfNoneMatchAsterisk:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListOwnerAuditsParamsScope.
+const (
+	ListOwnerAuditsParamsScopeEval    ListOwnerAuditsParamsScope = "eval"
+	ListOwnerAuditsParamsScopeProject ListOwnerAuditsParamsScope = "project"
+)
+
+// Valid indicates whether the value is a known member of the ListOwnerAuditsParamsScope enum.
+func (e ListOwnerAuditsParamsScope) Valid() bool {
+	switch e {
+	case ListOwnerAuditsParamsScopeEval:
+		return true
+	case ListOwnerAuditsParamsScopeProject:
 		return true
 	default:
 		return false
@@ -6484,6 +6520,24 @@ func (e ConnectEventsWebSocketParamsSecWebSocketProtocol) Valid() bool {
 	}
 }
 
+// Defines values for ListOwnerFindingsParamsScope.
+const (
+	ListOwnerFindingsParamsScopeEval    ListOwnerFindingsParamsScope = "eval"
+	ListOwnerFindingsParamsScopeProject ListOwnerFindingsParamsScope = "project"
+)
+
+// Valid indicates whether the value is a known member of the ListOwnerFindingsParamsScope enum.
+func (e ListOwnerFindingsParamsScope) Valid() bool {
+	switch e {
+	case ListOwnerFindingsParamsScopeEval:
+		return true
+	case ListOwnerFindingsParamsScopeProject:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListOwnerFindingsParamsVerdict.
 const (
 	ListOwnerFindingsParamsVerdictFalsePositive ListOwnerFindingsParamsVerdict = "false_positive"
@@ -6544,6 +6598,24 @@ func (e PutRuntimeLabelParamsIfNoneMatch) Valid() bool {
 	}
 }
 
+// Defines values for ListProjectsParamsScope.
+const (
+	ListProjectsParamsScopeEval    ListProjectsParamsScope = "eval"
+	ListProjectsParamsScopeProject ListProjectsParamsScope = "project"
+)
+
+// Valid indicates whether the value is a known member of the ListProjectsParamsScope enum.
+func (e ListProjectsParamsScope) Valid() bool {
+	switch e {
+	case ListProjectsParamsScopeEval:
+		return true
+	case ListProjectsParamsScopeProject:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ListProjectArtifactsParamsOrder.
 const (
 	Material ListProjectArtifactsParamsOrder = "material"
@@ -6598,6 +6670,24 @@ const (
 func (e PublishAuditMaterialParamsIfNoneMatch) Valid() bool {
 	switch e {
 	case PublishAuditMaterialParamsIfNoneMatchAsterisk:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ListRunsParamsScope.
+const (
+	ListRunsParamsScopeEval    ListRunsParamsScope = "eval"
+	ListRunsParamsScopeProject ListRunsParamsScope = "project"
+)
+
+// Valid indicates whether the value is a known member of the ListRunsParamsScope enum.
+func (e ListRunsParamsScope) Valid() bool {
+	switch e {
+	case ListRunsParamsScopeEval:
+		return true
+	case ListRunsParamsScopeProject:
 		return true
 	default:
 		return false
@@ -9451,6 +9541,12 @@ type EvalVariantKind string
 // EvalVersionedId Portable capability, evaluator or import-version identity; distinct from a published configuration selector.
 type EvalVersionedId = string
 
+// EvaluationDimension defines model for EvaluationDimension.
+type EvaluationDimension = string
+
+// EvaluationFilter defines model for EvaluationFilter.
+type EvaluationFilter = string
+
 // EventCursor defines model for EventCursor.
 type EventCursor struct {
 	Generation ResourceId `json:"generation"`
@@ -9805,6 +9901,17 @@ type FindingDuplicateReviewResult struct {
 	Groups          []FindingDuplicateReviewGroup `json:"groups"`
 	ProjectRevision int                           `json:"projectRevision"`
 	SelectedCount   int                           `json:"selectedCount"`
+}
+
+// FindingEvaluation Retained evaluation observation. Empty dimensions mean the producer supplied no value.
+type FindingEvaluation struct {
+	CaseId     EvaluationDimension `json:"caseId"`
+	EvalId     EvaluationDimension `json:"evalId"`
+	Managed    bool                `json:"managed"`
+	ObservedAt time.Time           `json:"observedAt"`
+	ReceiptId  ResourceId          `json:"receiptId"`
+	Sample     EvaluationDimension `json:"sample"`
+	Variant    EvaluationDimension `json:"variant"`
 }
 
 // FindingExactArtifact defines model for FindingExactArtifact.
@@ -10978,10 +11085,13 @@ type ProjectFindingSourcePreview struct {
 
 // ProjectFindingSummary defines model for ProjectFindingSummary.
 type ProjectFindingSummary struct {
-	AnalystSeverity    nullable.Nullable[FindingSeverity]      `json:"analystSeverity"`
-	AnalystVerdict     nullable.Nullable[FindingVerdict]       `json:"analystVerdict"`
-	CreatedAt          time.Time                               `json:"createdAt"`
-	DuplicateTargetId  nullable.Nullable[ResourceId]           `json:"duplicateTargetId"`
+	AnalystSeverity   nullable.Nullable[FindingSeverity] `json:"analystSeverity"`
+	AnalystVerdict    nullable.Nullable[FindingVerdict]  `json:"analystVerdict"`
+	CreatedAt         time.Time                          `json:"createdAt"`
+	DuplicateTargetId nullable.Nullable[ResourceId]      `json:"duplicateTargetId"`
+
+	// Evaluation Retained evaluation observation. Empty dimensions mean the producer supplied no value.
+	Evaluation         *FindingEvaluation                      `json:"evaluation,omitempty"`
 	FindingId          ResourceId                              `json:"findingId"`
 	ProjectId          ResourceId                              `json:"projectId"`
 	Revision           int                                     `json:"revision"`
@@ -12668,6 +12778,9 @@ type CredentialId = ConfigId
 // Cursor defines model for Cursor.
 type Cursor = string
 
+// DiscoveryScope defines model for DiscoveryScope.
+type DiscoveryScope string
+
 // FindingId defines model for FindingId.
 type FindingId = ResourceId
 
@@ -12911,13 +13024,18 @@ type ListAuditProfilesParams struct {
 
 // ListOwnerAuditsParams defines parameters for ListOwnerAudits.
 type ListOwnerAuditsParams struct {
-	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
-	Cursor *Cursor `form:"cursor,omitempty" json:"cursor,omitempty"`
+	// Scope Owner-wide discovery scope. Project-specific lists retain all activity.
+	Scope  *ListOwnerAuditsParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+	Limit  *Limit                      `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *Cursor                     `form:"cursor,omitempty" json:"cursor,omitempty"`
 
 	// State Comma-separated Audit states; omitted means every state.
 	State   *string   `form:"state,omitempty" json:"state,omitempty"`
 	Profile *Selector `form:"profile,omitempty" json:"profile,omitempty"`
 }
+
+// ListOwnerAuditsParamsScope defines parameters for ListOwnerAudits.
+type ListOwnerAuditsParamsScope string
 
 // DeleteAuditParams defines parameters for DeleteAudit.
 type DeleteAuditParams struct {
@@ -13316,12 +13434,24 @@ type PublishFindingCollectionParams struct {
 
 // ListOwnerFindingsParams defines parameters for ListOwnerFindings.
 type ListOwnerFindingsParams struct {
-	Limit    *Limit                          `form:"limit,omitempty" json:"limit,omitempty"`
-	Cursor   *Cursor                         `form:"cursor,omitempty" json:"cursor,omitempty"`
-	State    *FindingState                   `form:"state,omitempty" json:"state,omitempty"`
-	Verdict  *ListOwnerFindingsParamsVerdict `form:"verdict,omitempty" json:"verdict,omitempty"`
-	Severity *FindingSeverity                `form:"severity,omitempty" json:"severity,omitempty"`
+	// Scope Owner-wide discovery scope. Project-specific lists retain all activity.
+	Scope   *ListOwnerFindingsParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+	EvalId  *EvaluationFilter             `form:"evalId,omitempty" json:"evalId,omitempty"`
+	Variant *EvaluationFilter             `form:"variant,omitempty" json:"variant,omitempty"`
+	CaseId  *EvaluationFilter             `form:"caseId,omitempty" json:"caseId,omitempty"`
+	Sample  *EvaluationFilter             `form:"sample,omitempty" json:"sample,omitempty"`
+
+	// ManagedOnly Require registered evaluation membership.
+	ManagedOnly *bool                           `form:"managedOnly,omitempty" json:"managedOnly,omitempty"`
+	Limit       *Limit                          `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor      *Cursor                         `form:"cursor,omitempty" json:"cursor,omitempty"`
+	State       *FindingState                   `form:"state,omitempty" json:"state,omitempty"`
+	Verdict     *ListOwnerFindingsParamsVerdict `form:"verdict,omitempty" json:"verdict,omitempty"`
+	Severity    *FindingSeverity                `form:"severity,omitempty" json:"severity,omitempty"`
 }
+
+// ListOwnerFindingsParamsScope defines parameters for ListOwnerFindings.
+type ListOwnerFindingsParamsScope string
 
 // ListOwnerFindingsParamsVerdict defines parameters for ListOwnerFindings.
 type ListOwnerFindingsParamsVerdict string
@@ -13528,10 +13658,15 @@ type PutSchedulerSettingsParams struct {
 
 // ListProjectsParams defines parameters for ListProjects.
 type ListProjectsParams struct {
-	Limit  *Limit       `form:"limit,omitempty" json:"limit,omitempty"`
-	Cursor *Cursor      `form:"cursor,omitempty" json:"cursor,omitempty"`
-	Kind   *ProjectKind `form:"kind,omitempty" json:"kind,omitempty"`
+	// Scope Owner-wide discovery scope. Project-specific lists retain all activity.
+	Scope  *ListProjectsParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+	Limit  *Limit                   `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *Cursor                  `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Kind   *ProjectKind             `form:"kind,omitempty" json:"kind,omitempty"`
 }
+
+// ListProjectsParamsScope defines parameters for ListProjects.
+type ListProjectsParamsScope string
 
 // CreateProjectParams defines parameters for CreateProject.
 type CreateProjectParams struct {
@@ -13822,9 +13957,11 @@ type PutOwnerQueueControlParams struct {
 
 // ListRunsParams defines parameters for ListRuns.
 type ListRunsParams struct {
-	Limit  *Limit            `form:"limit,omitempty" json:"limit,omitempty"`
-	Cursor *Cursor           `form:"cursor,omitempty" json:"cursor,omitempty"`
-	State  *WorkflowRunState `form:"state,omitempty" json:"state,omitempty"`
+	// Scope Owner-wide discovery scope. Project-specific lists retain all activity.
+	Scope  *ListRunsParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+	Limit  *Limit               `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor *Cursor              `form:"cursor,omitempty" json:"cursor,omitempty"`
+	State  *WorkflowRunState    `form:"state,omitempty" json:"state,omitempty"`
 
 	// Lifecycle Read-only active or terminal state grouping applied before pagination.
 	Lifecycle *WorkflowRunLifecycle `form:"lifecycle,omitempty" json:"lifecycle,omitempty"`
@@ -13832,6 +13969,9 @@ type ListRunsParams struct {
 	// Label Repeat for an exact key/value conjunction. The first decoded '=' separates the metadata-label key from its value; percent-encode value delimiters when constructing the URL.
 	Label *[]RunMetadataLabelSelector `form:"label,omitempty" json:"label,omitempty"`
 }
+
+// ListRunsParamsScope defines parameters for ListRuns.
+type ListRunsParamsScope string
 
 // CreateRunParams defines parameters for CreateRun.
 type CreateRunParams struct {
@@ -18606,7 +18746,7 @@ type ClientInterface interface {
 
 	// ListOwnerAudits List checks across the owner’s active Projects
 	//
-	// Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot.
+	// Live newest-first pages across the owner's active regular Projects. Managed execution Projects and checks labelled purpose=eval appear only in the eval scope. Cursors bind the owner, endpoint and filters.
 	//
 	// Corresponds with GET /v1/audits (the `ListOwnerAudits` operationId).
 	ListOwnerAudits(ctx context.Context, params *ListOwnerAuditsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -19156,7 +19296,7 @@ type ClientInterface interface {
 
 	// ListOwnerFindings List findings across the owner’s active Projects
 	//
-	// Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot. A bounded candidate window may return fewer than limit matching items, including no items, with hasMore=true. Always follow nextCursor until hasMore=false.
+	// Live newest-first pages across the owner's active regular Projects. The default returns each finding with ordinary sources once. The eval scope returns one row per retained evaluation source ordered by observation time and receipt ID. A mixed finding appears in both lists. Exact nonempty evaluation filters (up to 256 UTF-8 bytes) and managedOnly require scope=eval. Cursors bind the owner, endpoint and filters. A bounded candidate window may return no matches with hasMore=true. Follow nextCursor until hasMore=false.
 	//
 	// Corresponds with GET /v1/findings (the `ListOwnerFindings` operationId).
 	ListOwnerFindings(ctx context.Context, params *ListOwnerFindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -19402,7 +19542,7 @@ type ClientInterface interface {
 
 	// ListProjects List Projects owned by the authenticated principal
 	//
-	// Excludes managed Eval Audit execution Projects by their registered experiment/member association before pagination. These Projects remain accessible by ID for experiment evidence navigation.
+	// Ordinary lists keep empty and mixed Projects and exclude managed execution Projects and Projects with exclusively evaluation activity. Evaluation workspaces remain discoverable by kind. The eval scope returns only regular Projects with managed or labelled evaluation activity, including mixed Projects. Combining that scope with kind=evaluation is invalid.
 	//
 	// Corresponds with GET /v1/projects (the `ListProjects` operationId).
 	ListProjects(ctx context.Context, params *ListProjectsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -19755,6 +19895,8 @@ type ClientInterface interface {
 	PutOwnerQueueControl(ctx context.Context, params *PutOwnerQueueControlParams, body PutOwnerQueueControlJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// ListRuns List Runs owned by the authenticated principal
+	//
+	// Omitting scope keeps the complete inventory, including evaluations. The project scope excludes evaluation workspace Runs, managed execution Projects and Runs labelled purpose=eval. The eval scope selects those Runs.
 	//
 	// Corresponds with GET /v1/runs (the `ListRuns` operationId).
 	ListRuns(ctx context.Context, params *ListRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -20204,7 +20346,7 @@ func (c *Client) GetAuditStandard(ctx context.Context, scheme string, version st
 
 // ListOwnerAudits List checks across the owner’s active Projects
 //
-// Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot.
+// Live newest-first pages across the owner's active regular Projects. Managed execution Projects and checks labelled purpose=eval appear only in the eval scope. Cursors bind the owner, endpoint and filters.
 //
 // Corresponds with GET /v1/audits (the `ListOwnerAudits` operationId).
 func (c *Client) ListOwnerAudits(ctx context.Context, params *ListOwnerAuditsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -21524,7 +21666,7 @@ func (c *Client) PublishFindingCollection(ctx context.Context, params *PublishFi
 
 // ListOwnerFindings List findings across the owner’s active Projects
 //
-// Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot. A bounded candidate window may return fewer than limit matching items, including no items, with hasMore=true. Always follow nextCursor until hasMore=false.
+// Live newest-first pages across the owner's active regular Projects. The default returns each finding with ordinary sources once. The eval scope returns one row per retained evaluation source ordered by observation time and receipt ID. A mixed finding appears in both lists. Exact nonempty evaluation filters (up to 256 UTF-8 bytes) and managedOnly require scope=eval. Cursors bind the owner, endpoint and filters. A bounded candidate window may return no matches with hasMore=true. Follow nextCursor until hasMore=false.
 //
 // Corresponds with GET /v1/findings (the `ListOwnerFindings` operationId).
 func (c *Client) ListOwnerFindings(ctx context.Context, params *ListOwnerFindingsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -22140,7 +22282,7 @@ func (c *Client) GetOperationsSnapshot(ctx context.Context, reqEditors ...Reques
 
 // ListProjects List Projects owned by the authenticated principal
 //
-// Excludes managed Eval Audit execution Projects by their registered experiment/member association before pagination. These Projects remain accessible by ID for experiment evidence navigation.
+// Ordinary lists keep empty and mixed Projects and exclude managed execution Projects and Projects with exclusively evaluation activity. Evaluation workspaces remain discoverable by kind. The eval scope returns only regular Projects with managed or labelled evaluation activity, including mixed Projects. Combining that scope with kind=evaluation is invalid.
 //
 // Corresponds with GET /v1/projects (the `ListProjects` operationId).
 func (c *Client) ListProjects(ctx context.Context, params *ListProjectsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -22993,6 +23135,8 @@ func (c *Client) PutOwnerQueueControl(ctx context.Context, params *PutOwnerQueue
 }
 
 // ListRuns List Runs owned by the authenticated principal
+//
+// Omitting scope keeps the complete inventory, including evaluations. The project scope excludes evaluation workspace Runs, managed execution Projects and Runs labelled purpose=eval. The eval scope selects those Runs.
 //
 // Corresponds with GET /v1/runs (the `ListRuns` operationId).
 func (c *Client) ListRuns(ctx context.Context, params *ListRunsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -24449,6 +24593,18 @@ func NewListOwnerAuditsRequest(server string, params *ListOwnerAuditsParams) (*h
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.Scope != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "scope", *params.Scope, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.Limit != nil {
 
@@ -28637,6 +28793,78 @@ func NewListOwnerFindingsRequest(server string, params *ListOwnerFindingsParams)
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
 
+		if params.Scope != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "scope", *params.Scope, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.EvalId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "evalId", *params.EvalId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Variant != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "variant", *params.Variant, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.CaseId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "caseId", *params.CaseId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Sample != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "sample", *params.Sample, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ManagedOnly != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "managedOnly", *params.ManagedOnly, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "boolean", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Limit != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
@@ -30495,6 +30723,18 @@ func NewListProjectsRequest(server string, params *ListProjectsParams) (*http.Re
 		// styled parameters, preserving literal commas as delimiters
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
+
+		if params.Scope != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "scope", *params.Scope, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
 
 		if params.Limit != nil {
 
@@ -33350,6 +33590,18 @@ func NewListRunsRequest(server string, params *ListRunsParams) (*http.Request, e
 		// per the OpenAPI spec (e.g. "color=blue,black,brown").
 		var rawQueryFragments []string
 
+		if params.Scope != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "scope", *params.Scope, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
 		if params.Limit != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
@@ -35264,7 +35516,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListOwnerAuditsWithResponse List checks across the owner’s active Projects
 	//
-	// Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot.
+	// Live newest-first pages across the owner's active regular Projects. Managed execution Projects and checks labelled purpose=eval appear only in the eval scope. Cursors bind the owner, endpoint and filters.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -35900,7 +36152,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListOwnerFindingsWithResponse List findings across the owner’s active Projects
 	//
-	// Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot. A bounded candidate window may return fewer than limit matching items, including no items, with hasMore=true. Always follow nextCursor until hasMore=false.
+	// Live newest-first pages across the owner's active regular Projects. The default returns each finding with ordinary sources once. The eval scope returns one row per retained evaluation source ordered by observation time and receipt ID. A mixed finding appears in both lists. Exact nonempty evaluation filters (up to 256 UTF-8 bytes) and managedOnly require scope=eval. Cursors bind the owner, endpoint and filters. A bounded candidate window may return no matches with hasMore=true. Follow nextCursor until hasMore=false.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -36192,7 +36444,7 @@ type ClientWithResponsesInterface interface {
 
 	// ListProjectsWithResponse List Projects owned by the authenticated principal
 	//
-	// Excludes managed Eval Audit execution Projects by their registered experiment/member association before pagination. These Projects remain accessible by ID for experiment evidence navigation.
+	// Ordinary lists keep empty and mixed Projects and exclude managed execution Projects and Projects with exclusively evaluation activity. Evaluation workspaces remain discoverable by kind. The eval scope returns only regular Projects with managed or labelled evaluation activity, including mixed Projects. Combining that scope with kind=evaluation is invalid.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -36591,6 +36843,8 @@ type ClientWithResponsesInterface interface {
 	PutOwnerQueueControlWithResponse(ctx context.Context, params *PutOwnerQueueControlParams, body PutOwnerQueueControlJSONRequestBody, reqEditors ...RequestEditorFn) (*PutOwnerQueueControlResponse, error)
 
 	// ListRunsWithResponse List Runs owned by the authenticated principal
+	//
+	// Omitting scope keeps the complete inventory, including evaluations. The project scope excludes evaluation workspace Runs, managed execution Projects and Runs labelled purpose=eval. The eval scope selects those Runs.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -60837,7 +61091,7 @@ func (c *ClientWithResponses) GetAuditStandardWithResponse(ctx context.Context, 
 
 // ListOwnerAuditsWithResponse List checks across the owner’s active Projects
 //
-// Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot.
+// Live newest-first pages across the owner's active regular Projects. Managed execution Projects and checks labelled purpose=eval appear only in the eval scope. Cursors bind the owner, endpoint and filters.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -61935,7 +62189,7 @@ func (c *ClientWithResponses) PublishFindingCollectionWithResponse(ctx context.C
 
 // ListOwnerFindingsWithResponse List findings across the owner’s active Projects
 //
-// Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot. A bounded candidate window may return fewer than limit matching items, including no items, with hasMore=true. Always follow nextCursor until hasMore=false.
+// Live newest-first pages across the owner's active regular Projects. The default returns each finding with ordinary sources once. The eval scope returns one row per retained evaluation source ordered by observation time and receipt ID. A mixed finding appears in both lists. Exact nonempty evaluation filters (up to 256 UTF-8 bytes) and managedOnly require scope=eval. Cursors bind the owner, endpoint and filters. A bounded candidate window may return no matches with hasMore=true. Follow nextCursor until hasMore=false.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -62449,7 +62703,7 @@ func (c *ClientWithResponses) GetOperationsSnapshotWithResponse(ctx context.Cont
 
 // ListProjectsWithResponse List Projects owned by the authenticated principal
 //
-// Excludes managed Eval Audit execution Projects by their registered experiment/member association before pagination. These Projects remain accessible by ID for experiment evidence navigation.
+// Ordinary lists keep empty and mixed Projects and exclude managed execution Projects and Projects with exclusively evaluation activity. Evaluation workspaces remain discoverable by kind. The eval scope returns only regular Projects with managed or labelled evaluation activity, including mixed Projects. Combining that scope with kind=evaluation is invalid.
 //
 // Returns a wrapper object for the known response body format(s).
 //
@@ -63148,6 +63402,8 @@ func (c *ClientWithResponses) PutOwnerQueueControlWithResponse(ctx context.Conte
 }
 
 // ListRunsWithResponse List Runs owned by the authenticated principal
+//
+// Omitting scope keeps the complete inventory, including evaluations. The project scope excludes evaluation workspace Runs, managed execution Projects and Runs labelled purpose=eval. The eval scope selects those Runs.
 //
 // Returns a wrapper object for the known response body format(s).
 //

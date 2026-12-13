@@ -127,6 +127,7 @@ export function EvalListRoute() {
       toolbar={
         <div className="ui-stack eval-list-toolbar" data-gap="2">
           <nav className="eval-collections" aria-label="Evaluation collections">
+            <Link to="/evals/findings">Findings</Link>
             <Link to="/evals/datasets">Datasets</Link>
             <Link to="/evals/workspaces">Workspaces</Link>
           </nav>

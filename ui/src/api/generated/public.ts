@@ -666,7 +666,7 @@ export interface paths {
         };
         /**
          * List Projects owned by the authenticated principal
-         * @description Excludes managed Eval Audit execution Projects by their registered experiment/member association before pagination. These Projects remain accessible by ID for experiment evidence navigation.
+         * @description Ordinary lists keep empty and mixed Projects and exclude managed execution Projects and Projects with exclusively evaluation activity. Evaluation workspaces remain discoverable by kind. The eval scope returns only regular Projects with managed or labelled evaluation activity, including mixed Projects. Combining that scope with kind=evaluation is invalid.
          */
         get: operations["listProjects"];
         put?: never;
@@ -1020,7 +1020,7 @@ export interface paths {
         };
         /**
          * List checks across the owner’s active Projects
-         * @description Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot.
+         * @description Live newest-first pages across the owner's active regular Projects. Managed execution Projects and checks labelled purpose=eval appear only in the eval scope. Cursors bind the owner, endpoint and filters.
          */
         get: operations["listOwnerAudits"];
         put?: never;
@@ -1040,7 +1040,7 @@ export interface paths {
         };
         /**
          * List findings across the owner’s active Projects
-         * @description Live newest-first keyset pagination by creation time and identity. Only the authenticated owner's active regular Projects are included; evaluation workspaces are excluded. Cursors bind the owner, endpoint and filters. These are live lists, not a revision-pinned cross-project snapshot. A bounded candidate window may return fewer than limit matching items, including no items, with hasMore=true. Always follow nextCursor until hasMore=false.
+         * @description Live newest-first pages across the owner's active regular Projects. The default returns each finding with ordinary sources once. The eval scope returns one row per retained evaluation source ordered by observation time and receipt ID. A mixed finding appears in both lists. Exact nonempty evaluation filters (up to 256 UTF-8 bytes) and managedOnly require scope=eval. Cursors bind the owner, endpoint and filters. A bounded candidate window may return no matches with hasMore=true. Follow nextCursor until hasMore=false.
          */
         get: operations["listOwnerFindings"];
         put?: never;
@@ -1574,7 +1574,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List Runs owned by the authenticated principal */
+        /**
+         * List Runs owned by the authenticated principal
+         * @description Omitting scope keeps the complete inventory, including evaluations. The project scope excludes evaluation workspace Runs, managed execution Projects and Runs labelled purpose=eval. The eval scope selects those Runs.
+         */
         get: operations["listRuns"];
         put?: never;
         /** Create an idempotent WorkflowRun */
@@ -7158,7 +7161,21 @@ export interface components {
             locations?: components["schemas"]["FindingLocation"][];
             http_exchanges?: components["schemas"]["FindingHTTPExchange"][];
         };
+        EvaluationDimension: string;
+        EvaluationFilter: string;
+        /** @description Retained evaluation observation. Empty dimensions mean the producer supplied no value. */
+        FindingEvaluation: {
+            receiptId: components["schemas"]["ResourceId"];
+            /** Format: date-time */
+            observedAt: string;
+            managed: boolean;
+            evalId: components["schemas"]["EvaluationDimension"];
+            variant: components["schemas"]["EvaluationDimension"];
+            caseId: components["schemas"]["EvaluationDimension"];
+            sample: components["schemas"]["EvaluationDimension"];
+        };
         ProjectFindingSummary: {
+            evaluation?: components["schemas"]["FindingEvaluation"];
             findingId: components["schemas"]["ResourceId"];
             projectId: components["schemas"]["ResourceId"];
             title: string;
@@ -7763,6 +7780,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+        DiscoveryScope: "project" | "eval";
         RunId: components["schemas"]["ResourceId"];
         ArtifactNamespace: components["schemas"]["ArtifactName"];
         ArtifactName: components["schemas"]["ArtifactName"];
@@ -9907,6 +9926,8 @@ export interface operations {
     listProjects: {
         parameters: {
             query?: {
+                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+                scope?: components["parameters"]["DiscoveryScope"];
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
                 kind?: components["schemas"]["ProjectKind"];
@@ -10674,6 +10695,8 @@ export interface operations {
     listOwnerAudits: {
         parameters: {
             query?: {
+                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+                scope?: components["parameters"]["DiscoveryScope"];
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
                 /** @description Comma-separated Audit states; omitted means every state. */
@@ -10706,6 +10729,14 @@ export interface operations {
     listOwnerFindings: {
         parameters: {
             query?: {
+                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+                scope?: components["parameters"]["DiscoveryScope"];
+                evalId?: components["schemas"]["EvaluationFilter"];
+                variant?: components["schemas"]["EvaluationFilter"];
+                caseId?: components["schemas"]["EvaluationFilter"];
+                sample?: components["schemas"]["EvaluationFilter"];
+                /** @description Require registered evaluation membership. */
+                managedOnly?: boolean;
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
                 state?: components["schemas"]["FindingState"];
@@ -11799,6 +11830,8 @@ export interface operations {
     listRuns: {
         parameters: {
             query?: {
+                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+                scope?: components["parameters"]["DiscoveryScope"];
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
                 state?: components["schemas"]["WorkflowRunState"];

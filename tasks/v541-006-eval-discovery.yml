@@ -28,7 +28,8 @@ context:
     convention. Keep the four attribution fields on the immutable source so
     Run removal cannot promote an evaluation observation. Show each matching
     observation with its canonical link in Evals to avoid dropping repetitions.
-    Filter using indexed owner keysets on Server. Filtering only loaded rows in
+    Filter using indexed owner keysets on Server. Seek a selected experiment
+    directly before bounding matching candidate pages. Filtering only loaded rows in
     the browser would distort counts and miss later results. Revisit when
     another durable source of experiment membership becomes available.
 scope:
@@ -62,7 +63,7 @@ cardinality:
   - collection: Arbitrary owner histories and project sources
     expected: Four samples in the example, multiple pages in ordinary use
     maximum: Public page bound of 200 plus one sentinel
-    bound: Keyset pages, indexed project membership probes, bounded source metadata and no per-item UI requests.
+    bound: Keyset pages, indexed project membership probes, bounded source metadata and one detail request only for a selected observation.
 lifecycle:
   - entity: Evaluation attribution
     delete: Retained with its source through Run and Audit deletion.
@@ -82,11 +83,20 @@ acceptance_criteria:
     when: The database is upgraded and the source read again
     then: Known attribution survives and unrelated ordinary sources remain ordinary.
 tests:
-  - command: go test -count=1 -json ./internal/persistence/... ./internal/projectstore ./internal/runstore ./internal/auditstore/... ./internal/auditservice ./internal/httpapi/public ./internal/publicclient/...
+  - command: go test -count=1 -json ./internal/persistence/... ./internal/projectstore ./internal/runstore ./internal/auditstore/... ./internal/auditservice ./internal/httpapi/public ./internal/publicclient/... ./internal/contracts/runlabels
     covers: [A1, A2, A3]
+  - command: go test -count=1 -json ./internal/evalstore
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=integration ./internal/auditservice -run TestProjectFindingPagesStayBoundedAtTenThousandFindingsAndFiftyThousandSources
+    covers: [A1, A2]
+  - command: make verify-public-api-postgres
+    covers: [A1, A2]
   - command: make verify-public-api
     covers: [A1, A2]
   - command: VITEST_MAX_WORKERS=2 make ui-verify
     covers: [A1, A2]
+  - command: >-
+      node --input-type=module -e 'import {runBrowserGate} from "./ui/server/browser-gate.mjs";await runBrowserGate("eval-activity","Eval activity",["e2e/eval-findings.spec.ts"])'
+    covers: [A2]
   - command: make lint
     covers: [A1, A2, A3]

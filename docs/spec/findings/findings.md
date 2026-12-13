@@ -1931,6 +1931,26 @@ current-state filters and Project-visibility checks. A page can contain no match
 hasMore is true; clients follow nextCursor until hasMore is false. No reader supplies a
 default missing revision or scans arbitrary foreign owners.
 
+The ordinary owner list (default or `scope=project`) returns one canonical
+Finding per identity with at least one ordinary source in an active regular
+Project outside managed execution Projects. The `eval` scope returns one
+observation per evaluation receipt, newest first by observation time then
+receipt ID, with the same current canonical summary. A mixed Finding appears
+in both scopes. Exact nonempty filters `evalId`, `variant`, `caseId`, `sample`
+and the registered-membership filter `managedOnly` apply only in the `eval`
+scope. An experiment ID restricts the indexed window before pagination.
+Cursors bind owner, scope and filters. Both lists enforce current
+Project authorization and lifecycle.
+
+On source admission the Server freezes registered membership or exact
+portable labels ([EVM-R15](../evals/managed-evals.md)) with the source.
+The authenticated Project owner bounds the observation index. Deleting a
+Run or Audit preserves attribution until source cleanup. Upgrade recovers
+membership from registered Projects and surviving Run or Audit metadata.
+An unregistered source without surviving evaluation metadata is ordinary.
+Neither observation visibility nor filtering changes canonical identity,
+revisions, assessment or cross-Project isolation.
+
 **FND-R218.** A frozen report captures one Project revision throughout resumable
 page assembly and checks it when publishing accepted links. A concurrent edit
 restarts the build rather than mixing states from different Project revisions.

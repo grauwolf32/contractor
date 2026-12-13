@@ -174,6 +174,18 @@ export function MemberExecutions({
                         · unavailable
                       </span>
                     )}
+                    {href && ref?.kind === "audit" && (
+                      <>
+                        {" "}
+                        ·{" "}
+                        <ContextLink
+                          returnLabel="Evaluation evidence"
+                          to={href + "/findings"}
+                        >
+                          Findings
+                        </ContextLink>
+                      </>
+                    )}
                   </li>
                 );
               })}

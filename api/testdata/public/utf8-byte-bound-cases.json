@@ -116,6 +116,18 @@
       "rule": "LIM-AUD-29"
     },
     {
+      "schema": "EvaluationDimension",
+      "path": [],
+      "maxBytes": 256,
+      "rule": "LIM-RUN-5"
+    },
+    {
+      "schema": "EvaluationFilter",
+      "path": [],
+      "maxBytes": 256,
+      "rule": "LIM-RUN-5"
+    },
+    {
       "schema": "RunMetadataLabels",
       "path": [
         "additionalProperties"

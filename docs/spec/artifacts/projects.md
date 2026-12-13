@@ -192,19 +192,25 @@ evaluation Projects, and the evaluation Project remains their owner and
 storage container ([Managed Evals](../evals/managed-evals.md)).
 
 **PRJ-R8.** The public Project collection is owner-isolated and
-supports a `kind` filter. The Projects UI requests `project`; the Evals UI
-requests `evaluation`.
+supports a `kind` filter. The Projects UI requests `project`. Evaluation
+workspace management requests `evaluation`. Execution Project discovery
+requests `kind=project&scope=eval`.
 
-**PRJ-R9.** The Project collection must exclude Managed
-Eval Audit execution Projects by their registered experiment/member
-association, before pagination. Their names and Project kind must not
-determine this exclusion.
+**PRJ-R9.** Before pagination, ordinary Project discovery (default or
+`scope=project`) excludes registered Managed Eval Audit execution Projects
+and regular Projects with exclusively evaluation activity. The activity
+test considers existing Runs, checks and retained Finding observations
+([EVM-R15](../evals/managed-evals.md), [FND-R217](../findings/findings.md)).
+Empty regular Projects stay visible. A regular Project with both kinds of
+activity appears in both scopes. A registered execution Project belongs
+exclusively to `scope=eval`. Names never determine membership. Evaluation
+workspaces retain their separate kind and cannot be requested with
+`scope=eval`.
 
-**PRJ-R10.** Excluded Managed Eval Audit execution Projects remain
-accessible by ID for experiment evidence navigation and ordinary Audit
-execution. Explicit Finding lists in an owned active Project use that same
-ID-based access; owner-wide Finding discovery continues to exclude execution
-Projects.
+**PRJ-R10.** Every owned execution Project remains accessible by ID for
+experiment evidence navigation and ordinary Audit execution. Project lists
+of Runs, checks and Findings retain both kinds of work under their existing
+authorization and lifecycle rules. Discovery scope is an owner-list filter only.
 
 Audits accept only Projects of kind `project`, and Audit start and dispatch
 serialize with the Project deletion fence; [Audits](../audits/audits.md) owns

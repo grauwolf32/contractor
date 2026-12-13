@@ -110,7 +110,7 @@ func (s *QueryStore) List(ctx context.Context, params auditstore.ListParams) ([]
 	}
 	rows, err := s.db.Query(ctx, listAuditsSQL, params.OwnerID, params.ProjectID, params.States,
 		params.ProfileName, params.ProfileVersion,
-		params.BeforeCreatedAt, params.BeforeAuditID, params.Limit, params.VisibleProjects)
+		params.BeforeCreatedAt, params.BeforeAuditID, params.Limit, params.VisibleProjects, params.EvalOnly)
 	if err != nil {
 		return nil, fmt.Errorf("list Audits: %w", err)
 	}

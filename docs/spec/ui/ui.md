@@ -350,7 +350,8 @@ bottom) with the destinations and routes shown in [Navigation](#navigation).
 **UI-R39.** The Inbox at `/` puts optional Project Finding annotations first,
 then blocked work, finished results and running checks. Its rail badge counts
 canonical unassessed Project Findings through the owner-scoped Finding list.
-Annotations do not block execution or completion. There are no item approval or
+The Inbox, its badge and ordinary Issues use ordinary discovery even when
+the same owner has active Evals. Annotations do not block execution or completion. There are no item approval or
 report acceptance requests (ACT-R9).
 
 Desktop entry selects the first loaded item once its section and any
@@ -430,6 +431,15 @@ reachable from experiments, setup and datasets. Creating a workspace is named
 separately from creating an experiment; both workspace entry points reuse the
 same creation form. Ordinary Run and Audit execution and recorded materials
 remain inspectable, with shared Project editing and confirmed deletion.
+
+Evals links to `/evals/findings`, with adjacent Projects, Runs and Checks
+pages for evaluation activity. The Findings list supports experiment ID,
+variant, case, sample and managed-only filters. A link from an experiment
+selects its ID and registered membership. Each row opens the canonical issue
+and can reveal its own retained observation. Pages with no matches keep a
+continuation when the Server supplies one. Ordinary Projects, Checks and
+Run history exclude evaluation-only activity. An explicit `purpose=eval`
+Run filter selects evaluation activity. The operational Queue remains complete.
 
 A dataset revision links directly to its visible cases. Desktop readers keep
 the case list alongside the objective, pinned input revisions and expected

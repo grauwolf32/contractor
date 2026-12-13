@@ -101,7 +101,7 @@ func (h *runHandlers) listProjectRuns(w http.ResponseWriter, r *http.Request) er
 
 func (h *runHandlers) listRunsFromProject(w http.ResponseWriter, r *http.Request, projectID *string) error {
 	query, limit, encodedCursor, err := pageQueryWithRepeated(
-		r.URL.RawQuery, "label", runstore.MaxRunMetadataLabels, "state", "lifecycle",
+		r.URL.RawQuery, "label", runstore.MaxRunMetadataLabels, "state", "lifecycle", "scope",
 	)
 	if err != nil {
 		return err
@@ -126,7 +126,14 @@ func (h *runHandlers) listRunsFromProject(w http.ResponseWriter, r *http.Request
 	if err != nil {
 		return err
 	}
+	evaluation, err := evaluationScope(query, projectID != nil)
+	if err != nil {
+		return err
+	}
 	cursorKind := runListCursorKindForProject(state, lifecycle, selectors, projectID)
+	if query.Has("scope") {
+		cursorKind += ":scope:" + query.Get("scope")
+	}
 	cursor, err := h.cursors.decodePageCursor(encodedCursor, cursorKind, 2)
 	if err != nil {
 		return err
@@ -134,6 +141,9 @@ func (h *runHandlers) listRunsFromProject(w http.ResponseWriter, r *http.Request
 	params := runstore.ListRunsParams{
 		OwnerID: principalUserID(r.Context()), State: state, Lifecycle: lifecycle,
 		ProjectID: projectID, MetadataLabelSelectors: selectors, Limit: pagelimit.FetchRows(limit),
+	}
+	if query.Has("scope") {
+		params.EvalScope = &evaluation
 	}
 	if len(cursor) != 0 {
 		before, parseErr := time.Parse(time.RFC3339Nano, cursor[0])

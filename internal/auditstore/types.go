@@ -218,6 +218,7 @@ type ListParams struct {
 	// States filters by Audit state; nil lists every state.
 	States          []AuditState
 	VisibleProjects bool
+	EvalOnly        bool
 	ProfileName     *string
 	ProfileVersion  *string
 	BeforeCreatedAt *time.Time

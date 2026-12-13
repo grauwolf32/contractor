@@ -270,6 +270,7 @@ describe("Run API", () => {
 
     const runQuery = new URL(requests[0]?.url ?? "http://invalid").searchParams;
     expect(runQuery.get("limit")).toBe("50");
+    expect(runQuery.get("scope")).toBe("eval");
     expect(runQuery.get("state")).toBe("failed");
     expect(runQuery.get("lifecycle")).toBe("terminal");
     expect(runQuery.get("cursor")).toBe("run-next");
@@ -288,6 +289,8 @@ describe("Run API", () => {
     expect(requests[3]?.url).toContain("revision=r1");
     expect(requests[4]?.url).toContain("cursor=version-next");
     expect(requests[5]?.url).toContain("cursor=lineage-next");
+    await listRuns(api);
+    expect(new URL(requests[6]!.url).searchParams.get("scope")).toBe("project");
   });
 
   it("rejects a RunScope Artifact page without continuation", async () => {

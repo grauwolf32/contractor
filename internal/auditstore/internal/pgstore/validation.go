@@ -89,6 +89,9 @@ func validateCreate(params auditstore.CreateDraftParams) error {
 }
 
 func validateList(params auditstore.ListParams) error {
+	if params.EvalOnly && (!params.VisibleProjects || params.ProjectID != nil) {
+		return invalidf("scope is only valid on the owner Audit list")
+	}
 	if err := validateText("ownerID", params.OwnerID, 256, true); err != nil {
 		return err
 	}

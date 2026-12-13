@@ -195,8 +195,7 @@ internal/projectlifecycle    stage_executions               Project deletion joi
 internal/projectlifecycle    workflow_runs                  Project deletion cancels, waits for and purges the Project's
     Runs.
 
-internal/projectstore        eval_experiments               Project lists leave out Eval workspace Projects.
-internal/projectstore        eval_submissions               Project lists leave out Eval workspace Projects.
+internal/projectstore project_finding_sources Project discovery checks retained work after Run deletion.
 
 internal/projectsitemap      projects                       Sitemap access checks owner and active lifecycle; mutations fence
     Project deletion FOR SHARE in the same transaction as Artifact publication and receipt writes.
@@ -224,6 +223,12 @@ internal/telemetry           workflow_runs                  Resource history sco
 # package                    access  relation                          task      reason
 
 [routines]
+internal/projectstore contractor_managed_eval_project read eval_experiments Owner discovery identifies managed evaluation execution Projects.
+internal/projectstore contractor_managed_eval_project read eval_submissions Owner discovery identifies managed evaluation execution Projects.
+internal/runstore contractor_managed_eval_project read eval_experiments PER-UR-7 Owner discovery identifies managed evaluation execution Projects.
+internal/runstore contractor_managed_eval_project read eval_submissions PER-UR-7 Owner discovery identifies managed evaluation execution Projects.
+internal/auditstore/internal/pgstore contractor_managed_eval_project read eval_experiments Owner discovery identifies managed evaluation execution Projects.
+internal/auditstore/internal/pgstore contractor_managed_eval_project read eval_submissions Owner discovery identifies managed evaluation execution Projects.
 internal/auditstore/internal/pgstore contractor_finding_primary_key read finding_proposal_receipts Canonical admission reuses the existing qualified primary-key projection of its immutable source.
 internal/findingintake contractor_advance_finding_correlation write finding_correlation_fences Source Run deletion changes retained provenance availability and invalidates current source pages through the existing owner fence.
 internal/projectstore contractor_initialize_project_finding_fence write finding_correlation_fences Creating an ordinary Project initializes its one existing canonical Finding fence, even before any Audit; no second state or lock domain is introduced.

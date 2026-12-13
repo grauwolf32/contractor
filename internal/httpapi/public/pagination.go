@@ -177,3 +177,22 @@ func optionalProjectRevision(raw string) (*uint64, error) {
 	}
 	return projectSourceCursorRevision(raw)
 }
+
+// Only owner-wide discovery accepts a scope. Explicit Project routes always
+// show that owned Project's history, including evaluation activity.
+func evaluationScope(query url.Values, projectScoped bool) (bool, error) {
+	if !query.Has("scope") {
+		return false, nil
+	}
+	if projectScoped {
+		return false, errInvalidRequest
+	}
+	switch query.Get("scope") {
+	case "eval":
+		return true, nil
+	case "project":
+		return false, nil
+	default:
+		return false, errInvalidRequest
+	}
+}
