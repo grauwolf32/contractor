@@ -6,8 +6,7 @@ epic: planner-worker
 kind: chore
 introduced_by: V542-003
 priority: P2
-status: completed
-implementation_commit: 6172cadc94e6a004d078793bdc5b9bb82650b838
+status: in_progress
 depends_on: []
 languages: [go]
 goal: Keep the mandatory V567 Worker summary gate runnable against the current catalog.
@@ -27,7 +26,7 @@ acceptance_criteria:
   - id: A1
     text: The copied catalog loads after removal with unrelated entries unchanged.
   - id: A2
-    text: All 32 direct and 80 continuation paths pin the declared compaction policy.
+    text: All 32 direct and 86 continuation paths pin the declared compaction policy.
 tests:
   - command: make test-hardening-matrices
     covers: [A1, A2]
@@ -39,3 +38,7 @@ verification_notes:
     passed under make test-hardening-matrices with no skips, including staged removal of 14
     identities and exact checks on the remaining catalog. The Worker summarizer process gate
     and make lint passed.
+  - >-
+    Reopened after syncing 00684fc5e. Six new Workflow definitions add
+    six continuation paths. The old exact-count assertion correctly failed
+    at 32 direct and 86 continuations. Recheck all paths including these six.
