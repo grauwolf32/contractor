@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V570-007
+title: Omit process fixtures from both Linux distribution variants
+milestone: hub-audit-defects-2026-10
+epic: operations
+kind: chore
+introduced_by: V486-002
+priority: P1
+status: completed
+depends_on: []
+languages: [shell, python, markdown]
+goal: Ship the selected catalog and lock without process-only test data.
+context:
+  authority: >-
+    User 2026-12-13 approved release cleanup after review of main at 013716d05.
+    Keep all 68 test files in Git. Use the focused checks selected for this
+    packaging-only change per the 2026-12-13 verification decision.
+  finding: >-
+    scripts/release/build.sh:30 copied both source-only trees into the archive.
+    The same script serves branch builds and release tags.
+  decision: >-
+    Exclude exactly configs/e2e and configs/fixtures at the Git archive boundary.
+    Compare the packaged file set and bytes to the same revision. Reject either
+    fixture tree or a missing catalog lock before the installer smoke test.
+scope:
+  in:
+    - Linux package assembly, smoke check and source-only documentation.
+  out:
+    - Source fixtures, published catalog identities, other distribution methods and publication.
+acceptance_criteria:
+  - id: A1
+    text: Both source trees remain tracked. All other config files including the lock match the packaged revision byte for byte.
+  - id: A2
+    text: The previous fixture-bearing package is rejected. The new branch and simulated tag packages install, register, stop and restart on Linux amd64.
+tests:
+  - command: bash -n scripts/release/build.sh
+    covers: [A1]
+  - command: bash scripts/release/build.sh
+    covers: [A1, A2]
+  - command: python3 scripts/release/smoke.py
+    covers: [A1, A2]
+  - command: runtime/.venv/bin/python scripts/check_tasks.py
+    covers: [A1, A2]
+implementation_commit: 0dd600e824ee1281d5d83328741eca025e1a6038
+verification: >-
+  Both offline builds, branch and simulated tag, contained exactly the 689 expected files with
+  matching SHA-256 values including the unchanged lock. All 68 excluded fixtures remain
+  tracked. The previous all-configs input failed the new check. Both Linux amd64 smoke tests
+  passed integrity, registration, shutdown, restart and reinstall refusal. Bash syntax, Ruff
+  check and formatting, and tracker checks passed. No tag or publication.

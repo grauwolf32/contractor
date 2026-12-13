@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-109 open tasks: 23 in progress, 66 pending, 2 partial, 18 deferred. 2159 finished: 2135 completed, 24 archived.
+109 open tasks: 23 in progress, 66 pending, 2 partial, 18 deferred. 2163 finished: 2139 completed, 24 archived.
 
 ## In progress
 
@@ -226,7 +226,7 @@ tasks in `introduced_by`.
 | Planners and the Worker model boundary (`planner-worker`) | 12 | 62 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
-| Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
+| Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
 | Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 3 | 25 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
@@ -235,10 +235,10 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 8 | 56 | 37 | 27 | 57 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
 | Audits (`audits`) | 13 | 89 | 115 | 50 | 201 |
-| Evaluations (`evals`) | 15 | 34 | 72 | 72 | 90 |
+| Evaluations (`evals`) | 15 | 34 | 72 | 72 | 91 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 77 | 99 | 54 | 104 |
-| Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 70 | 22 | 49 |
+| Web UI (`ui`) | 2 | 77 | 99 | 55 | 105 |
+| Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 70 | 23 | 50 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 14 | 2 | 41 | 175 | 34 |
+| Quality, CI and process (`quality`) | 14 | 2 | 41 | 177 | 34 |

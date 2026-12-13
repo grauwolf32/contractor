@@ -27,7 +27,7 @@ unzip -p "$work/postgres.jar" postgres-linux-x86_64.txz | tar -xJf - -C "$root/p
 
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' \
     -o "$root/bin/contractor" ./cmd/contractor
-git archive HEAD configs | tar -xf - -C "$root"
+git archive HEAD -- configs ':(exclude)configs/e2e' ':(exclude)configs/fixtures' | tar -xf - -C "$root"
 git rev-parse HEAD > "$root/REVISION"
 (
     cd runtime

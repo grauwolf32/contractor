@@ -115,25 +115,36 @@ cp "$TEST_ARCHIVE" "$output"
     return installer
 
 
-def check_runtime_metadata(archive):
+def check_archive(archive):
     # Limit the check to our wheel. Bundled Python has its own pip provenance.
     prefix = "contractor/python/lib/python3.13/site-packages/contractor_runtime-"
     metadata = 0
+    has_lock = False
+    fixtures = ("contractor/configs/e2e/", "contractor/configs/fixtures/")
     with tarfile.open(archive, "r|gz") as package:
         for member in package:
+            if member.name.startswith(fixtures):
+                raise RuntimeError(f"source-only fixture in package: {member.name}")
+            if (
+                member.name == "contractor/configs/catalog.lock.json"
+                and member.isfile()
+            ):
+                has_lock = True
             if not member.name.startswith(prefix):
                 continue
             if member.name.endswith(".dist-info/direct_url.json"):
                 raise RuntimeError("Runtime records a direct wheel URL in the archive")
             if member.isfile() and member.name.endswith(".dist-info/METADATA"):
                 metadata += 1
+    if not has_lock:
+        raise RuntimeError("missing catalog lock in the archive")
     if metadata != 1:
         raise RuntimeError("expected exactly one Runtime distribution in the archive")
 
 
 dist = Path("dist").resolve()
 archive = dist / "contractor-linux-amd64.tgz"
-check_runtime_metadata(archive)
+check_archive(archive)
 with tempfile.TemporaryDirectory() as work:
     os.chdir(work)
     installer = ["bash", str(dist / "install.sh")]

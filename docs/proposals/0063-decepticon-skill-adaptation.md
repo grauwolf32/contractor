@@ -282,11 +282,13 @@ exhaustion. `auth`, `exploit`, `vuln-scan`, `source-review-evidence` также
 ## 9. Подготовленный `vulnerability-chaining`
 
 Пользователь 2026-12-09 предложил подготовить Skill по vulnerability chaining.
-В рамках подготовки сделан самостоятельный **draft knowledge package**:
-[SKILL.md](assets/vulnerability-chaining/SKILL.md), пять
-[references](assets/vulnerability-chaining/references/composition-examples.md)
-и [provenance](assets/vulnerability-chaining/assets/provenance.md) с семью
-source fingerprints и сохранённой upstream Apache-2.0 лицензией.
+Из восьми файлов исходного черновика семь побайтно совпадают с опубликованными
+копиями. [Основной документ](../../configs/skills/vulnerability-chaining/SKILL.md),
+[пять приложений](../../configs/skills/vulnerability-chaining/references/composition-examples.md)
+и [лицензия Apache 2.0](../../configs/skills/vulnerability-chaining/assets/license.txt)
+хранятся в каталоге. У черновика своя [запись о происхождении](assets/vulnerability-chaining/assets/provenance.md)
+с семью отпечатками источников. Контрольная сумма ниже относится к исходному
+набору с этой записью.
 
 Пакет объединяет семь исходных Skills. Core задаёт анализ bridge, identity,
 scope, reachability, state/order и evidence; отдельные references покрывают
@@ -304,9 +306,9 @@ composition, consumed state и общую причину без causal transitio
 - Source-supported composition и observed end-to-end различаются. Слабый стык
   не становится сильнее от двух независимо подтверждённых findings; штатная
   операция при скомпрометированной identity не обязана быть второй уязвимостью.
-- Это draft под `docs/proposals/assets`, не shipped `configs/skills` и не
-  host Skill installation. Существующие catalog identities, Worker selections,
-  Run snapshots и Eval pins не изменены.
+- На момент подготовки черновик хранился в `docs/proposals/assets`.
+  Результаты первоначальной проверки и последующая публикация в каталоге
+  относятся к разным версиям.
 
 Статическая структурная проверка не доказывает пользу модели. Перед runtime
 публикацией нужен узкий Eval с реальным caller: корректная composition без
@@ -317,7 +319,7 @@ model Eval. Дальнейшее включение в shipped catalog — от�
 новой immutable identity и реальным потребителем, а не зависимость подготовки
 текущего черновика.
 
-Проверки подготовленного пакета:
+В декабре 2026 года исходный черновик прошёл следующие проверки.
 
 - `skill-creator/scripts/quick_validate.py`: passed.
 - Штатный `contractor-skill package` и `validate --name vulnerability-chaining`
