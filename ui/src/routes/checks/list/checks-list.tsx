@@ -6,6 +6,8 @@ import type {
   CrossProjectCheck,
   ProjectsIndex,
 } from "../../../api/cross-project";
+import { loadedCount } from "../../../widgets/portfolio/series";
+import { OverviewLink } from "../../../widgets/portfolio/overview";
 import { ErrorNotice } from "../../../app/error-notice";
 import { formatNumber } from "../../../app/format";
 import { RecordedTime } from "../../../app/recorded-time";
@@ -132,6 +134,7 @@ export function ChecksListPane({
   selectedId,
   workspaces,
   rowHref,
+  listUrl,
   startHref,
   navigation,
   onFilter,
@@ -149,20 +152,19 @@ export function ChecksListPane({
   workspaces: ReadonlyMap<string, AuditWorkspace>;
   rowHref: (auditId: string) => string;
   startHref: string;
+  listUrl: string;
   navigation: ListNavigationContainerProps;
   onFilter: (filter: CheckFilter) => void;
   onProject: (projectId: string | undefined) => void;
 }) {
+  const partial = checks.partial || checks.truncated;
   const running = counts.running;
-  const parts = [
-    running === 0 ? "" : `${formatNumber(running)} running`,
-  ].filter((part) => part !== "");
   const subtitle =
-    checks.isPending && checks.checks.length === 0
+    checks.isPending || partial
       ? undefined
-      : parts.length === 0
-        ? "Nothing is running."
-        : `${parts.join(", ")}.`;
+      : running
+        ? formatNumber(running) + " in progress."
+        : "No checks in progress.";
   let state: ReactNode = null;
   if (checks.error !== null)
     state = (
@@ -183,7 +185,13 @@ export function ChecksListPane({
   else if (rows.length === 0)
     state = (
       <EmptyState
-        title={checks.checks.length === 0 ? "No checks yet" : "No checks match"}
+        title={
+          partial
+            ? "No matching checks loaded"
+            : checks.checks.length === 0
+              ? "No checks yet"
+              : "No checks match"
+        }
         action={
           <ButtonLink size="sm" to={startHref}>
             Start a check
@@ -202,6 +210,7 @@ export function ChecksListPane({
       subtitle={subtitle}
       actions={
         <div className="ui-toolbar">
+          <OverviewLink listUrl={listUrl} selected={selectedId !== undefined} />
           <ButtonLink variant="primary" size="sm" to={startHref}>
             Start a check
           </ButtonLink>
@@ -214,7 +223,9 @@ export function ChecksListPane({
             options={CHECK_FILTERS.map((option) => ({
               value: option.value,
               label: option.label,
-              count: counts[option.value],
+              count: checks.isPending
+                ? undefined
+                : loadedCount(counts[option.value], partial),
             }))}
             value={filter}
             onChange={onFilter}

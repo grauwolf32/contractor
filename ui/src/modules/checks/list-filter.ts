@@ -25,7 +25,7 @@ interface CheckFilterOption {
 export const CHECK_FILTERS: readonly CheckFilterOption[] = [
   {
     value: "running",
-    label: CHECK_STATE_LABELS.active.label,
+    label: "In progress",
     states: IN_PROGRESS_AUDIT_STATES,
   },
 

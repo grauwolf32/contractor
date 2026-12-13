@@ -5,6 +5,7 @@ import type { ProjectFindingSummary } from "../../api/audits";
 import { formatShortDateTime, formatTimestamp } from "../../app/format";
 import { findingStateLabel, severityLabel } from "../../app/vocabulary";
 import { ListRow, MethodChip, StatusGlyph, StatusChip } from "../../ui";
+import { ratingTone } from "./ratings";
 import { httpOperation } from "../decisions/text";
 
 import "./issues.css";
@@ -46,20 +47,14 @@ function BreakablePath({ path }: { path: string }) {
 function severityParts(
   finding: ProjectFindingSummary,
   badges: boolean,
+  analystOnly: boolean,
 ): ReactNode[] {
   function rating(
     text: string,
     value: NonNullable<ProjectFindingSummary["analystSeverity"]>,
   ) {
     if (!badges) return text;
-    const tone =
-      value === "critical" || value === "high"
-        ? "blocked"
-        : value === "medium"
-          ? "warning"
-          : value === "low"
-            ? "info"
-            : "neutral";
+    const tone = ratingTone(value);
     return (
       <StatusChip tone={tone} glyph={false} size="sm">
         {text}
@@ -70,13 +65,18 @@ function severityParts(
   return [
     <span className="issues-row-severity">
       {finding.analystSeverity === null
-        ? "Severity not set"
+        ? analystOnly
+          ? "Analyst severity not set"
+          : "Severity not set"
         : rating(
-            `Severity: ${severityLabel(finding.analystSeverity)}`,
+            (analystOnly ? "Analyst severity: " : "Severity: ") +
+              severityLabel(finding.analystSeverity),
             finding.analystSeverity,
           )}
     </span>,
-    finding.analystSeverity !== null || suggestion === "" ? null : (
+    analystOnly ||
+    finding.analystSeverity !== null ||
+    suggestion === "" ? null : (
       <span className="issues-row-suggestion">
         {rating(`AI suggestion: ${severityLabel(suggestion)}`, suggestion)}
       </span>
@@ -111,6 +111,7 @@ interface IssueRowProps {
   trailing?: ReactNode;
   showCreated?: boolean | undefined;
   severityBadges?: boolean | undefined;
+  analystOnly?: boolean;
 }
 
 /**
@@ -128,6 +129,7 @@ export function IssueRow({
   trailing,
   showCreated = true,
   severityBadges = false,
+  analystOnly = false,
 }: IssueRowProps) {
   const document = finding;
   const state = findingStateLabel(finding.state);
@@ -161,7 +163,7 @@ export function IssueRow({
           <span className="issues-row-line">
             {separated([
               <span className="issues-row-state">{state.label}</span>,
-              ...severityParts(finding, severityBadges),
+              ...severityParts(finding, severityBadges, analystOnly),
             ])}
           </span>
         </span>

@@ -938,6 +938,31 @@ subtotal uses exact units from Project summaries only (UI-R232). It states
 coverage when incomplete, distinguishes known zero from missing data and
 keeps pricing source separate from pending or partial reporting.
 
+**UI-R255.** With no selected record, the global Issues and Checks pages
+summarise the same bounded owner lists used in the adjacent panes. In the
+one-pane layout the list opens first and Overview (`?summary=1`) opens the
+summary. Selecting a record still opens its full workspace directly. The
+overview, record links and return navigation retain the list filters.
+
+State totals respect Project, search and severity where applicable. Choosing
+a state filters both the list and the Project comparison. Project counts
+group by Project ID, with up to five leading Projects and five linked records
+shown. Two Issues panels use a common scale. Needs review (FND-R235) groups
+original AI suggestions. Human review (`state=reviewed`) groups current
+analyst decisions by analyst severity alone, including decisions with no
+rating. Reopened records return to the review queue. Informational records
+without a decision remain accessible through All. Selecting a level applies
+a local `rating` filter within the corresponding group, including `unset`.
+Both panels retain the group totals for switching levels. The Issues overview
+orders matching records by the indicated source of severity, highest first,
+then oldest first. Age counts refer to creation time.
+
+Checks separates paused work within the in-progress group and shows recent
+updates. Median duration and elapsed time bands use completed Checks with
+valid start and finish times. Missing timings remain visible as unknown.
+Failed or capped reads qualify totals and the copyable brief. An unknown
+total is distinct from a known zero. Summaries add no per-record requests.
+
 **UI-R115.** Recent results resolve exact successful Run outputs and published
 Workflow output roles; missing or unavailable primary outputs are not replaced
 with guessed results. Run and Recent results cards use the same bounded preview
@@ -1787,8 +1812,9 @@ occupies the next; J/K navigation remains.
 
 **UI-R222.** Issues offers severity, newest, oldest, state and title sorting plus
 text search over loaded title/subject previews and Project. Severity sorting uses an
-analyst rating when set, otherwise the separate AI suggestion, with unset last;
-ties are deterministic by creation time and identity. State and severity
+analyst rating when set, otherwise the separate AI suggestion, with unset last.
+In the Human review list, only the analyst rating determines this order.
+Ties are deterministic by creation time and identity. State and severity
 filters read canonical Project fields, applying FND-R235; an absent assessment is shown explicitly. Coloured severity pills in the source list
 retain explicit analyst/AI labels and never imply an analyst rating from a
 suggestion. Sort/search are URL-backed projections of

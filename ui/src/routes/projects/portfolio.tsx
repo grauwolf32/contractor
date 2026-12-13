@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 import { usePublicAPI } from "../../api/context";
 import {
@@ -10,7 +10,6 @@ import {
   loadReportAvailability,
   reportAvailabilityKey,
 } from "../../api/report-availability";
-import { Dialog, DialogHeader } from "../../app/dialog";
 import { useDocumentTitle } from "../../app/document-title";
 import { formatUSD, formatShortDateTime, plural } from "../../app/format";
 import { Icon, type IconName } from "../../app/icon";
@@ -19,7 +18,7 @@ import { checkStateLabel } from "../../app/vocabulary";
 import { auditProfileLabel } from "../../modules/checks/labels";
 import { checkPath } from "../../modules/checks/links";
 import { Button, ButtonLink, StatusChip } from "../../ui";
-import { Brief } from "../../widgets/check-outcome/view";
+import { Metric, PortfolioHeader } from "../../widgets/portfolio/header";
 import { costBasis } from "../../widgets/llm-cost/basis";
 import { projectPath } from "./project-sections";
 import {
@@ -33,7 +32,6 @@ import {
   totals,
   usePortfolioPrices,
 } from "./portfolio-data";
-import "./portfolio.css";
 
 const ROWS = 12;
 function count(n: number, partial: boolean) {
@@ -176,9 +174,6 @@ export function ProjectPortfolio({
   const [scope, setScope] = useState<Scope>("attention");
   const [order, setOrder] = useState<Order>("review");
   const [limit, setLimit] = useState(ROWS);
-  const [brief, setBrief] = useState("");
-  const title = useId(),
-    copyId = useId();
   const reads = usePortfolioPrices(index.projects);
   const rows = projectRows(index.projects, activity, reads.prices);
   const incomplete = index.partial || index.truncated;
@@ -210,41 +205,37 @@ export function ProjectPortfolio({
   }
   function openBrief() {
     const lines = sortedRows(rows, "attention", "review");
-    setBrief(
-      [
-        projects(rows.length, incomplete) +
-          " · " +
-          waiting +
-          " awaiting review · " +
-          paused +
-          " paused checks",
-        ...(activity.incomplete
-          ? ["Activity is incomplete. Counts cover only loaded records."]
-          : []),
-        ...lines
-          .slice(0, 5)
-          .map((r) =>
-            [
-              r.project.name,
-              r.waiting
-                ? count(r.waiting, activity.issuesIncomplete) + " to review"
-                : "",
-              r.oldest
-                ? "oldest recorded " + formatShortDateTime(r.oldest)
-                : "",
-              r.paused
-                ? count(r.paused, activity.checksIncomplete) + " paused"
-                : "",
-            ]
-              .filter(Boolean)
-              .join(" · "),
-          ),
-        ...(lines.length > 5
-          ? ["And " + (lines.length - 5) + " more projects."]
-          : []),
-        "All-time LLM spend · " + summary.amount + " · " + summary.caption,
-      ].join("\n"),
-    );
+    return [
+      projects(rows.length, incomplete) +
+        " · " +
+        waiting +
+        " awaiting review · " +
+        paused +
+        " paused checks",
+      ...(activity.incomplete
+        ? ["Activity is incomplete. Counts cover only loaded records."]
+        : []),
+      ...lines
+        .slice(0, 5)
+        .map((r) =>
+          [
+            r.project.name,
+            r.waiting
+              ? count(r.waiting, activity.issuesIncomplete) + " to review"
+              : "",
+            r.oldest ? "oldest recorded " + formatShortDateTime(r.oldest) : "",
+            r.paused
+              ? count(r.paused, activity.checksIncomplete) + " paused"
+              : "",
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ),
+      ...(lines.length > 5
+        ? ["And " + (lines.length - 5) + " more projects."]
+        : []),
+      "All-time LLM spend · " + summary.amount + " · " + summary.caption,
+    ].join("\n");
   }
   function metric(
     value: Scope,
@@ -255,47 +246,31 @@ export function ProjectPortfolio({
     caption: string,
   ) {
     return (
-      <button
-        type="button"
-        className="pf-stat"
-        aria-pressed={scope === value}
+      <Metric
+        icon={icon}
+        tone={tone}
+        heading={heading}
+        number={number}
+        caption={caption}
+        pressed={scope === value}
         onClick={() => choose(scope === value ? "attention" : value)}
-      >
-        <span className="pf-stat-label">
-          <span className={"pf-mark " + tone}>
-            <Icon name={icon} size={17} />
-          </span>
-          {heading}
-        </span>
-        <b>{number}</b>
-        <span>{caption}</span>
-      </button>
+      />
     );
   }
   return (
     <div className="pf">
       <div className="pf-content">
-        <header className="pf-top">
-          <div>
-            <h1>Portfolio overview</h1>
-            <p>
-              {loading
-                ? "Loading projects and activity…"
-                : incomplete
-                  ? "Across loaded projects"
-                  : "Across all active projects"}
-            </p>
-          </div>
-          {!loading && rows.length > 0 && (
-            <Button
-              size="sm"
-              icon={<Icon name="reports" size={15} />}
-              onClick={openBrief}
-            >
-              Team brief
-            </Button>
-          )}
-        </header>
+        <PortfolioHeader
+          title="Portfolio overview"
+          subtitle={
+            loading
+              ? "Loading projects and activity…"
+              : incomplete
+                ? "Across loaded projects"
+                : "Across all active projects"
+          }
+          brief={!loading && rows.length ? openBrief : undefined}
+        />
         {loading ? null : !rows.length ? (
           incomplete ? (
             <div className="pf-warning">
@@ -501,21 +476,6 @@ export function ProjectPortfolio({
             Start a check
           </ButtonLink>
         </div>
-        {brief && (
-          <Dialog
-            className="ui-dialog ui-panel pf-dialog"
-            labelledBy={title}
-            onRequestClose={() => setBrief("")}
-            dismissOnBackdrop
-          >
-            <DialogHeader
-              id={title}
-              title="Team brief"
-              close={{ label: "Close brief", onClose: () => setBrief("") }}
-            />
-            <Brief text={brief} id={copyId} />
-          </Dialog>
-        )}
       </div>
     </div>
   );
