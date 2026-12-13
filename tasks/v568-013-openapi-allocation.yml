@@ -15,7 +15,10 @@ context:
     User decision 2026-12-13 to remove initialize_openapi in favor of deterministic
     allocation preparation, superseding V568-002's explicit reset option. Apply the
     same offline correction to the old shipped templates as for V568-010.
+    User decision 2026-12-13 to document Workflow-level artifact mounts and
+    tool-only access as a proposal. Do not implement generic mounts in this task.
   specification: docs/spec/tools/toolsets.md#TLS-R21
+  proposal: docs/proposals/0066-workflow-artifact-mounts.md
   decision: >-
     Server projects the StageContext pin for the existing_openapi role to path authors.
     Only Runtime reads or creates the document. Invocation inputs arrive too late for
@@ -23,6 +26,7 @@ context:
     become generally available to preparation. Candidate validators keep explicit loads.
 scope:
   in:
+    - A proposal for Workflow-level artifact mounts and tool-only access.
     - Private allocation projection, builder preparation, model tools, catalog, instructions, fixtures and documentation.
   out:
     - Public API, live deployments, stored Runs, managed identities, historical Eval pins and LikeC4.
@@ -62,7 +66,7 @@ acceptance_criteria:
     when: Selections and instructions resolve
     then: No builder requests initialization or model-controlled seed selection. The removed tool cannot be selected.
 tests:
-  - command: go test ./internal/contracts/... ./internal/scheduler ./internal/controlplane ./internal/config/...
+  - command: go test ./internal/contracts/... ./internal/runtimewire ./internal/scheduler ./internal/controlplane ./internal/config/...
     covers: [A1, A3]
   - command: cd runtime && uv run --locked pytest -W error -rs tests/test_openapi_toolset.py tests/test_allocation.py tests/test_contracts.py tests/test_grpc_wire.py tests/test_tool_input_errors.py tests/test_tool_operation_ownership.py tests/test_local_direct_tool_consumers.py
     covers: [A1, A2, A3]

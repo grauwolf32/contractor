@@ -14,10 +14,9 @@ below; supplementary documents are neither an output seed nor implementation evi
 
 Construct the Run-scoped OpenAPI document from the exact artifacts in this request.
 
-Required inputs are `source`, `dependency_report`, and `project_report`; an exact
-`existing_openapi` may also be present. Materialize source, read both reports, then
-resume `openapi/openapi` if this is a retry. Otherwise copy the optional seed exactly,
-or initialize a new document when no seed was supplied.
+Inspect the prepared workspace and read the supplied analysis reports. Runtime
+has prepared openapi/openapi from prior work, the exact optional input, or a new
+OpenAPI 3.0.3 document. Preserve existing work and update metadata from evidence.
 
 Discover the implemented inbound HTTP API and incrementally model supported info,
 servers, top-level tags, reusable components, paths, operations, parameters,

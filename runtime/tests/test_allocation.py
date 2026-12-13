@@ -104,6 +104,96 @@ def test_worker_build_context_does_not_expose_agent_template() -> None:
     assert {"description", "instruction", "card_version"} <= fields.keys()
 
 
+@pytest.mark.parametrize("invalid_seed", [False, True])
+def test_openapi_is_prepared_before_worker_creation(tmp_path: Path, invalid_seed: bool) -> None:
+    from test_openapi_toolset import MemoryArtifactClient as DocumentClient
+    from test_openapi_toolset import minimal_document
+    from test_projectfs_storage import memory_settings
+    from test_projectfs_zip import archive, workspace_inputs
+
+    from contractor_runtime.contracts.allocation import OpenAPIDocument
+    from contractor_runtime.projectfs import MemoryWorkspaceProvider
+    from contractor_runtime.toolsets.openapi.tools import OpenAPIToolsetFactory
+
+    async def scenario() -> None:
+        workspace, reader = workspace_inputs([("source", "", archive({"app.py": b"pass\n"}))])
+        client = DocumentClient()
+        seed = client.seed(
+            "inputs",
+            "contract",
+            "application/json",
+            b"bad" if invalid_seed else json.dumps(minimal_document("Pinned")).encode(),
+        )
+        client.seed(
+            "inputs", "contract", "application/json", json.dumps(minimal_document("Newer")).encode()
+        )
+        created = []
+
+        class Runtime(StubADKWorkerRuntimeFactory):
+            async def create(self, context: WorkerBuildContext) -> StubWorkerRuntime:
+                info = await context.tools["get_openapi_info"]()
+                created.append(info["info"]["title"])
+                return await super().create(context)
+
+        runtime = Runtime()
+        sandbox = LocalWorkdirFactory(tmp_path / "work")
+        provider = MemoryWorkspaceProvider(memory_settings())
+        factory = OpenAPIToolsetFactory(lambda *_: client)
+        factories = FactoryRegistry(
+            worker_runtimes={runtime.ref: runtime},
+            toolsets={factory.ref: factory},
+            sandbox_profiles={sandbox.ref: sandbox},
+            workspace_provider=provider,
+            artifact_client_factory=lambda *_: reader,
+        )
+        capabilities = CapabilitySnapshot.create(
+            runtimes=factories.worker_runtimes,
+            toolsets={factory.ref: factory.exported_tools},
+            sandbox_profiles=factories.sandbox_profiles,
+            workspace=provider.capability,
+        )
+        state = RuntimeState(instance_id="openapi-runtime")
+        await state.mark_registered()
+        service = AllocationService(
+            state, factories, capabilities, a2a_base_url="https://runtime.example", now=lambda: NOW
+        )
+        spec = make_spec()
+        spec.agent_template.toolsets = [
+            ToolsetSelection(
+                ref=ToolsetRef(toolsetId="openapi", version="1"),
+                tools=["get_openapi_info", "upsert_openapi_path"],
+            )
+        ]
+        resign_template(spec.agent_template)
+        spec.workspace = workspace
+        spec.openapi_document = OpenAPIDocument(seed=seed)
+        if invalid_seed:
+            with pytest.raises(AllocationError) as failure:
+                await service.prepare(spec)
+            assert not failure.value.retryable and failure.value.status_code == 422
+            assert not created and client.write_count == 0
+            assert await allocation_snapshot(service) is None
+            return
+        prepared = await service.prepare(spec)
+        assert prepared == await service.prepare(spec)
+        assert created == ["Pinned"] and client.write_count == 1
+        await service.finalize(
+            FinalizeAllocationRequest(
+                apiVersion=API_VERSION,
+                allocationId=spec.allocation_id,
+                finalizationId="finalize-openapi",
+                deadline=spec.lease_expires_at,
+            )
+        )
+        await service.release(
+            ReleaseAllocationRequest(apiVersion=API_VERSION, allocationId=spec.allocation_id)
+        )
+        await service.confirm_release(spec.allocation_id)
+        assert await allocation_snapshot(service) is None
+
+    asyncio.run(scenario())
+
+
 def test_prepare_uses_pinned_summary_model_without_changing_template(
     tmp_path: Path, runtime_capabilities: CapabilitySnapshot
 ) -> None:

@@ -6,7 +6,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from contractor_runtime.artifacts import ArtifactClient, ArtifactResponseLimitError
+from contractor_runtime.artifacts import ArtifactClient, ArtifactResponseLimitError, ArtifactValue
 from contractor_runtime.contracts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.threads import to_thread_until_done
@@ -98,43 +98,59 @@ class DocumentSession[D]:
             if namespace == self._namespace and name == target_name
             else await self._client.select(namespace, name)
         )
-        revision = source_ref.revision
         async with self._lock:
             if namespace != self._namespace or name != target_name:
                 self._require_initial_target(target_name)
-            try:
-                value = await self._client.read_artifact(source_ref, max_bytes=self.max_bytes)
-            except ArtifactResponseLimitError:
-                raise ToolInputError(self.seed_too_large_message) from None
-            if revision is not None and value.artifact.revision != revision:
-                raise ValueError("Artifact API did not preserve the requested exact revision")
-            if value.media_type not in self.seed_media_types:
-                raise ToolInputError(self.seed_media_type_message)
-            document = await self._prepare(self._decode_seed, value.data, value.media_type)
-            same_binding = namespace == self._namespace and name == target_name
-            if same_binding and value.media_type == self.media_type:
-                self._client.versions.observe(value.artifact)
-                self._remember(document, target_name, value.artifact)
-                return self._document_state(
-                    value.artifact, target_name, len(value.data), changed=False, copied=False
-                )
-            data = await self._prepare(self._serialize, document)
-            if not same_binding:
-                # Reserve both slots before publishing. Failed copies must not
-                # grant the source revision or displace an earlier selection.
-                self._client.versions.admit_write(value.artifact)
-            written = await self._write(
-                data,
-                target_name=target_name,
-                expected_revision=(value.artifact.revision if same_binding else expected_revision),
-                converting_seed=same_binding,
-            )
-            if not same_binding:
-                self._client.versions.observe(value.artifact)
-            self._remember(document, target_name, written.artifact)
+            value = await self._read_seed(source_ref)
+            return await self._load_value(value, target_name, expected_revision)
+
+    async def _read_seed(self, source_ref: ArtifactRef) -> ArtifactValue:
+        revision = source_ref.revision
+        try:
+            value = await self._client.read_artifact(source_ref, max_bytes=self.max_bytes)
+        except ArtifactResponseLimitError:
+            raise ToolInputError(self.seed_too_large_message) from None
+        if (
+            value.artifact.namespace != source_ref.namespace
+            or value.artifact.name != source_ref.name
+            or (revision is not None and value.artifact.revision != revision)
+        ):
+            raise ValueError("Artifact API did not preserve the requested exact revision")
+        if value.media_type not in self.seed_media_types:
+            raise ToolInputError(self.seed_media_type_message)
+        return value
+
+    async def _load_value(
+        self, value: ArtifactValue, target_name: str, expected_revision: str | None
+    ) -> dict[str, Any]:
+        """Validate and adopt a read under the caller's document lock."""
+        document = await self._prepare(self._decode_seed, value.data, value.media_type)
+        same_binding = (
+            value.artifact.namespace == self._namespace and value.artifact.name == target_name
+        )
+        if same_binding and value.media_type == self.media_type:
+            self._client.versions.observe(value.artifact)
+            self._remember(document, target_name, value.artifact)
             return self._document_state(
-                written.artifact, target_name, len(data), changed=True, copied=True
+                value.artifact, target_name, len(value.data), changed=False, copied=False
             )
+        data = await self._prepare(self._serialize, document)
+        if not same_binding:
+            # Reserve both slots before publishing. Failed copies must not
+            # grant the source revision or displace an earlier selection.
+            self._client.versions.admit_write(value.artifact)
+        written = await self._write(
+            data,
+            target_name=target_name,
+            expected_revision=(value.artifact.revision if same_binding else expected_revision),
+            converting_seed=same_binding,
+        )
+        if not same_binding:
+            self._client.versions.observe(value.artifact)
+        self._remember(document, target_name, written.artifact)
+        return self._document_state(
+            written.artifact, target_name, len(data), changed=True, copied=True
+        )
 
     async def close(self) -> None:
         task = self._validation_task

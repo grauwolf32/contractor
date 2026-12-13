@@ -749,6 +749,12 @@ context:
 refers to context artifact aliases, is owned by
 [Workspace](../tools/workspace.md) (WSP-R10 to WSP-R21).
 
+The Stage context alias `existing_openapi` requests allocation-time document
+preparation for an OpenAPI path author ([TLS-R21](../tools/toolsets.md)).
+Declare the alias even for a builder whose seed is optional. Its pinned absence
+allows creation. A validator Stage uses `openapi_candidate` and explicitly loads
+that document. Neither alias mounts the document in the project workspace.
+
 ### Stage result artifacts
 
 **WFL-R61.** A Stage result artifact has, in addition to the slot payload

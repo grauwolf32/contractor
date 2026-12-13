@@ -1,0 +1,39 @@
+schema_version: "1.0"
+id: V568-014
+title: Keep the first workspace gateway step after removal of model ZIP access
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V568-005
+priority: P1
+status: in_progress
+depends_on: [V568-005]
+languages: [go]
+goal: Exercise both document workflows through real processes without dropping a report read or losing the seed step.
+context:
+  authority: >-
+    Follow-up from the user-requested allocation preparation change on 2026-12-13.
+    The existing process gate failed during verification. Land together with V568-013
+    because the OpenAPI builder's script and model selection change together.
+  specification: docs/spec/tools/workspace.md#WSP-R1
+  severity: high
+  finding: >-
+    tests/e2e/fake_domain_gateway_test.go:670 still drops the first tool call after
+    removing archive opening. OpenAPI validation reported 8/7 model/tool calls
+    instead of 9/8. LikeC4 would also replace the seed step at the shifted index.
+  siblings: OpenAPI and LikeC4 workspace builder and validator scripts, including direct source-reader users.
+scope:
+  in:
+    - Remove obsolete index shifts. Preserve the document reads, seed, edits and expected metrics.
+  out:
+    - Runtime execution, live providers or changes to metric expectations.
+acceptance_criteria:
+  - id: A1
+    given: The real Server and Runtime using a disposable PostgreSQL database and scripted model
+    when: Both workspace workflows run
+    then: Both documents retain their seeds, workspace outputs and correct model and tool call counts.
+tests:
+  - command: go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestProjectWorkspaceLifecycleAcrossProductionProcesses$'
+    covers: [A1]
+  - command: make lint
+    covers: [A1]

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-99 open tasks: 17 in progress, 62 pending, 2 partial, 18 deferred. 2110 finished: 2086 completed, 24 archived.
+100 open tasks: 18 in progress, 62 pending, 2 partial, 18 deferred. 2110 finished: 2086 completed, 24 archived.
 
 ## In progress
 
@@ -28,6 +28,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V568-013](v568-013-openapi-allocation.yml) | workflows | feature | P1 | Prepare the OpenAPI builder document during allocation |
+| [V568-014](v568-014-workspace-gateway.yml) | workflows | defect | P1 | Keep the first workspace gateway step after removal of model ZIP access |
 
 ## Pending
 
@@ -207,7 +208,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 52 | 36 | 25 | 54 |
+| Workflow catalog and document workflows (`workflows`) | 11 | 52 | 37 | 25 | 55 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |

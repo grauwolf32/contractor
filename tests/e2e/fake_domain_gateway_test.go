@@ -586,7 +586,7 @@ func domainGatewayStages() []domainGatewayStage {
 	}, completeCodeAnalysisTools...)
 	openAPIBuilderTools := []string{
 		"changed_paths", "diff", "get_openapi_component", "get_openapi_info", "get_openapi_path",
-		"glob", "grep", "initialize_openapi", "list_openapi_components", "list_openapi_paths",
+		"glob", "grep", "list_openapi_components", "list_openapi_paths",
 		"list_openapi_servers", "list_openapi_tags", "load_openapi", "ls", "read_file",
 		"read_artifact", "rollback_changes", "set_openapi_info", "set_openapi_servers",
 		"set_openapi_tags", "upsert_openapi_component", "upsert_openapi_path", "validate_openapi",
@@ -621,12 +621,12 @@ func domainGatewayStages() []domainGatewayStage {
 	stages = append(stages,
 		workspaceDiscoveryGatewayStage("openapi/dependency_discovery", analystTools, true),
 		workspaceDiscoveryGatewayStage("openapi/project_discovery", analystTools, false),
-		workspaceOpenAPIBuildGatewayStage(openAPIBuilderTools),
-		workspaceOpenAPIValidateGatewayStage(openAPIValidatorTools),
+		openAPIBuildGatewayStage(openAPIBuilderTools),
+		openAPIValidateGatewayStage(openAPIValidatorTools),
 		workspaceDiscoveryGatewayStage("likec4/dependency_discovery", analystTools, true),
 		workspaceDiscoveryGatewayStage("likec4/project_discovery", analystTools, false),
 		workspaceLikeC4BuildGatewayStage(likeC4BuilderTools),
-		workspaceLikeC4ValidateGatewayStage(likeC4ValidatorTools),
+		likeC4ValidateGatewayStage(likeC4ValidatorTools),
 	)
 	return stages
 }
@@ -665,33 +665,11 @@ func workspaceDiscoveryGatewayStage(name string, tools []string, dependency bool
 	return domainGatewayStage{name: name, tools: tools, steps: steps}
 }
 
-func workspaceOpenAPIBuildGatewayStage(tools []string) domainGatewayStage {
-	stage := openAPIBuildGatewayStage(tools)
-	stage.steps = append([]domainGatewayStep(nil), stage.steps[1:]...)
-	stage.steps[2] = toolGatewayStep("read_file", fixedArguments(map[string]any{
-		"path": "app.py", "start_line": 1, "max_lines": 100,
-	}))
-	return stage
-}
-
-func workspaceOpenAPIValidateGatewayStage(tools []string) domainGatewayStage {
-	stage := openAPIValidateGatewayStage(tools)
-	stage.steps = append([]domainGatewayStep(nil), stage.steps[1:]...)
-	return stage
-}
-
 func workspaceLikeC4BuildGatewayStage(tools []string) domainGatewayStage {
 	stage := likeC4BuildGatewayStage(tools)
-	stage.steps = append([]domainGatewayStep(nil), stage.steps[1:]...)
 	stage.steps[2] = toolGatewayStep("read_file", fixedArguments(map[string]any{
 		"path": "app.py", "start_line": 1, "max_lines": 100,
 	}))
-	return stage
-}
-
-func workspaceLikeC4ValidateGatewayStage(tools []string) domainGatewayStage {
-	stage := likeC4ValidateGatewayStage(tools)
-	stage.steps = append([]domainGatewayStep(nil), stage.steps[1:]...)
 	return stage
 }
 
@@ -699,12 +677,10 @@ func openAPIBuildGatewayStage(tools []string) domainGatewayStage {
 	return domainGatewayStage{name: "openapi/openapi_build", tools: tools, steps: []domainGatewayStep{
 		toolGatewayStep("read_artifact", stageReadArguments("dependency_report", nil)),
 		toolGatewayStep("read_artifact", stageReadArguments("project_report", nil)),
-		toolGatewayStep("read_source", fixedArguments(map[string]any{
+		toolGatewayStep("read_file", fixedArguments(map[string]any{
 			"path": "app.py", "start_line": 1, "max_lines": 100,
 		})),
-		toolGatewayStep("load_openapi", stageSourceArguments("existing_openapi", map[string]any{
-			"target_name": "openapi",
-		})),
+		toolGatewayStep("get_openapi_info", fixedArguments(map[string]any{})),
 		toolGatewayStep("upsert_openapi_component", fixedArguments(map[string]any{
 			"section": "schemas", "name": "WidgetResponse",
 			"component": map[string]any{
