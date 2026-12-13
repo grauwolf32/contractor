@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V451-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -47,3 +47,13 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 7e5eadd3962a496fed893dcea39391e748749c8f
+verification:
+  decision: SCH-R106/SCH-R107/SCH-R108 and RUN-R32. Keep the existing bounded waits map with an attempt ID per
+    binding. Lease ownership governs gate health separately. Pending admission considers all routes, active status
+    and Retry only blocked waits. Durable reason order stays stable across retry times. Revisit the single-wait
+    key if one binding can await parallel calls.
+  regression: The original service kept one abandoned waiter, cleared a newer wait on late success or finish,
+    revived a wait on duplicate failure and exposed an unused expired model. All original probes now agree with
+    the live waits. PostgreSQL Scheduler reconciliation and the race-enabled recovery suite passed.
+  checks: The listed Go packages ran with a disposable PostgreSQL 17 database. make lint passed.
