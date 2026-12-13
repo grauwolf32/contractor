@@ -5,7 +5,8 @@ milestone: architecture-simplification-2026-12
 epic: workflows
 kind: chore
 priority: P3
-status: in_progress
+status: completed
+implementation_commit: d06e8683c58ed8df482ade6b6211e57e1ee512b7
 depends_on: [V567-013]
 languages: [go, yaml, markdown]
 goal: >-
@@ -75,3 +76,5 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification_notes: >-
+  Paired explicit and inherited drafts resolve identically for the supported roles, with distinct source digests and origins. Both targeted config/contracts and all six Go packages with race and integration tags passed against disposable PostgreSQL. The shipped catalog and lock, specification check and lint passed. No catalog identity was edited. Heavy I/O was not enabled.
