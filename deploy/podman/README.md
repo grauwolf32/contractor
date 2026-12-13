@@ -5,8 +5,14 @@ The exact allocation cgroup must expose writable `cgroup.freeze` and
 `cgroup.kill`. A pidfd-capable kernel/libc is required. Unsupported delegation
 fails closed; there is no privileged or process-group-only fallback.
 
-The Containerfile pins the Python 3.12 base by digest. `/bin/sh`, Python and the
-base's other tools are fixed by that digest; no package installation occurs.
+The Containerfile pins the official Python 3.13 Slim multi-platform index.
+The offline build verifies Python, pip and the following commands.
+
+- Shells and text tools include `sh`, `bash`, `awk`, `grep`, `sed`, `find`,
+  `xargs`, `diff`, `sort`, `cut`, `tr`, `wc`, `head`, `tail` and `cat`.
+- File tools include `ls`, `cp`, `mv`, `rm`, `mkdir`, `du`, `df`, `tar`, `gzip`
+  and `sha256sum`. Python's standard library handles JSON and ZIP files.
+
 The only added executable is a small inert, isolated Python PID 1 that reaps
 orphans. It runs as namespace root, mapped to a **subordinate host UID**, with
 all capabilities dropped. Workloads must use `podman exec --user=<host UID>:<host
@@ -40,7 +46,7 @@ Provision the pinned base explicitly (this one operator step can use the registr
 allocation and startup never pull):
 
 ```sh
-podman pull docker.io/library/python@sha256:bd55e06128e2743d526738dd5cf5db924e49ead66d4fe2ad15f2aac8ad86aae9
+podman pull docker.io/library/python@sha256:168d3a5d10f2152f8e8d77b6843ac82c22a846cfefeef7afdf9aa630404e82a7
 ```
 
 For an air-gapped host, transfer a trusted image archive and load it into this
@@ -48,9 +54,9 @@ same user's store before building. Build from the repository root, offline:
 
 ```sh
 podman build --pull=never --network=none \
-  -t localhost/contractor-supervisor:v31-003 \
+  -t localhost/contractor-python:3.13-slim \
   -f deploy/podman/Containerfile deploy/podman
-podman image inspect localhost/contractor-supervisor:v31-003 --format '{{.RepoDigests}}'
+podman image inspect localhost/contractor-python:3.13-slim --format '{{.RepoDigests}}'
 ```
 
 Copy a displayed `localhost/contractor-supervisor@sha256:...` reference into
@@ -127,29 +133,19 @@ only dedicated test mounts. The operator owns their removal after the test.
 
 ## Offline Python wheels
 
-The base image creates an empty `/opt/contractor/wheels`. To supply packages,
-prepare an operator-owned build directory with a `wheels/` subdirectory of
-approved, hash-verified wheels including transitive dependencies for the
-image's Python version, OS and CPU. Keep source trees and credentials out of
-the build directory. Use this derivative Containerfile with the approved
-supervisor digest from the previous step.
+By default no application libraries are installed or bundled. To make
+packages available offline, place approved, hash-verified `.whl` files in
+`deploy/podman/wheels/` **before** the build above. Include all transitive
+dependencies and match Python 3.13, Linux and the target architecture. Use a
+separate build context per target. The wheels are ignored by Git. The build
+copies them to `/opt/contractor/wheels` without executing installation code.
+Keep unrelated files and credentials out of the build context.
 
-```Dockerfile
-ARG BASE
-FROM ${BASE}
-COPY wheels/*.whl /opt/contractor/wheels/
-```
-
-```sh
-podman build --pull=never --network=none --build-arg BASE="${CONTRACTOR_TEST_PODMAN_IMAGE:?}" \
-  -t localhost/contractor-wheels:local .
-podman image inspect localhost/contractor-wheels:local --format '{{.RepoDigests}}'
-```
-
-Verify the new digest through the same gates and configure it as the Runtime's
-`--podman-image`. The offline profile can now resolve bundled packages by name
-with [user installs](../../runtime/PODMAN.md#python-packages-and-user-commands).
-The image never runs package installers during allocation preparation.
+Select the resulting immutable digest with `--podman-image`. In an offline
+allocation run `python3 -m pip install --user PACKAGE` with the approved
+distribution name. The package becomes available to later commands in that
+allocation. A missing wheel fails locally. User installs share the private
+`/tmp` budget. The Runtime never builds or pulls an image during allocation.
 
 ## Service-manager lifetime and recovery
 

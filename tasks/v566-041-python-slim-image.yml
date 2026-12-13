@@ -1,0 +1,49 @@
+schema_version: '1.0'
+id: V566-041
+title: Ship a minimal Python sandbox image with optional offline wheels
+milestone: podman-allocation-execution
+epic: sandbox
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V566-021]
+languages: [python]
+goal: >-
+  Give Workers a small Python and CLI environment. Operators can supply
+  wheels without preinstalling application packages or granting network access.
+demonstration: >-
+  Build the shipped recipe without network access and exercise Python, pip
+  and the shell utilities as an ordinary rootless workload. Repeat with an
+  operator wheel installed by name.
+context:
+  specification: docs/spec/tools/code-execution.md#EXE-R22
+  authority: >-
+    User 2026-12-13 selected minimal Python, pip and basic CLIs, with libraries
+    installed offline as needed. Agent choice is the official multi-architecture
+    Python 3.13 Slim digest with built-in tools and an optional wheel directory.
+    Revisit additional packages only for a named workload.
+scope:
+  in: [Image recipe, build checks, offline build context and deployment instructions]
+  out: [Registry publication, service rollout, more image families and new network permissions]
+requirements:
+  - {id: R1, text: "Pin the approved base and verify Python, pip and core utilities during the offline build."}
+  - {id: R2, text: Keep operator wheels out of Git and application dependencies out of the system site.}
+failure_outcomes:
+  - operation: Operator image build
+    permanent: A missing base or utility fails the build before deployment.
+    retryable: The operator fixes the build inputs and rebuilds explicitly.
+    ambiguous: Inspect the exact local digest before configuration.
+    cancelled: No Runtime starts or changes image as part of a build.
+    timeout: The operator owns build time. Allocation never builds or pulls.
+cardinality:
+  - {collection: Image, expected: One, maximum: One per Runtime, bound: One base and explicit operator-supplied build context.}
+lifecycle:
+  - {entity: Image, delete: Operator, cascade: No live allocation changes, retention: Operator-managed digest}
+acceptance_criteria:
+  - {id: A1, given: A preinstalled base, when: Built offline, then: Python 3.13 and pip and the documented CLIs run unprivileged.}
+  - {id: A2, given: A fixture wheel in the input, when: Installed offline by name, then: It is importable only after installation.}
+tests:
+  - command: podman build --pull=never --network=none -f deploy/podman/Containerfile deploy/podman
+    covers: [A1, A2]
+  - command: python3 scripts/check_spec.py
+    covers: [A1]
