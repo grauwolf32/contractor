@@ -7,12 +7,21 @@ import (
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 )
 
+// Reserve a handle with a longest supported extension before members are known.
+var workspaceSetMemberSuffix = "/material-" + strings.Repeat("0", 64) + ".json"
+
 // A file may live below the source root. The actual archive and imported tree
 // are checked for collisions during preparation, before any tool is created.
-func ValidateWorkspaceFileTargets(paths []string) error {
-	if len(paths) > MaxWorkspaceFiles+MaxSelectedMaterials {
+func ValidateWorkspaceFileTargets(files, sets []string) error {
+	if len(files) > MaxWorkspaceFiles || len(sets) > MaxSelectedMaterials {
 		return Invalidf("too many workspace files")
 	}
+	for _, target := range sets {
+		if validateWorkspaceTarget(target+workspaceSetMemberSuffix) != nil {
+			return Invalidf("workspace set target must allow a generated material filename")
+		}
+	}
+	paths := slices.Concat(files, sets)
 	for i, path := range paths {
 		if path == "" || validateWorkspaceTarget(path) != nil {
 			return Invalidf("invalid workspace file target")

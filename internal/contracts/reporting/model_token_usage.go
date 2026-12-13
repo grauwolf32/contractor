@@ -7,7 +7,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
-// TokenObservation contains the known part of one logical phase. Missing
+// TokenObservation contains known usage for a phase or shared model. Missing
 // values remain distinct from measured zero, independently of pricing.
 type TokenObservation struct {
 	Model   string `json:"model,omitempty"`
@@ -78,11 +78,13 @@ func (m ExecutionMetrics) TokenContribution() *TokenContribution {
 		(direct.ModelCalls > 0 && len(m.PhaseModels) == 0) ||
 		(direct.ModelCalls > 0 && direct.TokenUsageUnavailable == 0 && (m.InputTokens == nil || m.OutputTokens == nil || m.TotalTokens == nil)) {
 		result.Groups = []TokenObservation{{Input: m.InputTokens, Output: m.OutputTokens, Total: m.TotalTokens, Partial: true}}
-	} else if len(result.Groups) == 1 {
-		// A single phase has exactly the same field presence as the direct
-		// counters. Preserve known zero even when a sibling field is missing.
-		g := &result.Groups[0]
-		g.Input, g.Output, g.Total = m.InputTokens, m.OutputTokens, m.TotalTokens
+	} else if len(result.Groups) == 1 || direct.TokenUsageUnavailable == direct.ModelCalls && sameDirectModel(result.Groups) {
+		// When every bundle is partial, phase zeros have no presence bit.
+		// The direct counters establish presence once for the shared model.
+		result.Groups = []TokenObservation{{
+			Model: result.Groups[0].Model, Input: m.InputTokens, Output: m.OutputTokens,
+			Total: m.TotalTokens, Partial: direct.TokenUsageUnavailable != 0,
+		}}
 	} else if direct.ModelCalls == 0 && m.ModelCalls == nil {
 		if m.InputTokens == nil && m.OutputTokens == nil && m.TotalTokens == nil && m.Summarizer == nil {
 			return nil
@@ -102,6 +104,18 @@ func (m ExecutionMetrics) TokenContribution() *TokenContribution {
 		result.Groups = append(result.Groups, summary.observation(model))
 	}
 	return result
+}
+
+func sameDirectModel(groups []TokenObservation) bool {
+	if len(groups) == 0 || groups[0].Model == "" {
+		return false
+	}
+	for _, group := range groups[1:] {
+		if group.Model != groups[0].Model {
+			return false
+		}
+	}
+	return true
 }
 
 func (c *TokenContribution) validate() error {

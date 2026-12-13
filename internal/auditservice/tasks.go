@@ -2,6 +2,7 @@ package auditservice
 
 import (
 	"context"
+	"fmt"
 	"maps"
 	"sort"
 
@@ -266,6 +267,9 @@ func (s *Service) acceptCommonWork(ctx context.Context, audit auditstore.Audit, 
 		checked, err := artifactService.CheckInputMaterials(ctx, artifacts.MaterialAuthority{OwnerID: audit.OwnerID, ProjectID: audit.ProjectID, AuditID: audit.AuditID}, definitions, budget)
 		if err != nil {
 			return TaskCreationResult{}, err
+		}
+		if err := workflow.ValidateWorkspaceSetCounts(checked.SetMemberCounts()); err != nil {
+			return TaskCreationResult{}, fmt.Errorf("%w: %v", ErrInvalid, err)
 		}
 		for _, m := range checked.SetMembers() {
 			setMembers[contracts.MaterialKey(m)] = m

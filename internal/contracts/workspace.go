@@ -206,13 +206,14 @@ func (s AllocationWorkspaceSpec) Validate() error {
 		if *s.Files == nil || len(*s.Files) > MaxWorkspaceFiles {
 			return Invalidf("invalid workspace files")
 		}
-		paths := make([]string, 0, len(*s.Files))
+		sets := make([]string, 0, len(s.Sets))
 		for _, set := range s.Sets {
 			if set.Output != "" || set.Artifact != nil && (set.Artifact.Namespace != "inputs" || set.Artifact.ValidateExact() != nil) {
 				return Invalidf("invalid workspace set")
 			}
-			paths = append(paths, set.Target)
+			sets = append(sets, set.Target)
 		}
+		files := make([]string, 0, len(*s.Files))
 		for _, file := range *s.Files {
 			if file.Output != "" && (file.Artifact == nil || ValidateArtifactName(file.Output) != nil) {
 				return Invalidf("invalid editable file")
@@ -222,9 +223,9 @@ func (s AllocationWorkspaceSpec) Validate() error {
 					return err
 				}
 			}
-			paths = append(paths, file.Target)
+			files = append(files, file.Target)
 		}
-		if err := ValidateWorkspaceFileTargets(paths); err != nil {
+		if err := ValidateWorkspaceFileTargets(files, sets); err != nil {
 			return err
 		}
 	}
