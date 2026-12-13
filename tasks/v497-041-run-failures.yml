@@ -1,0 +1,56 @@
+schema_version: "1.0"
+id: V497-041
+title: Show Run failures, recurring causes and known failed LLM spend
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go, typescript, sql]
+goal: Let an owner understand failure frequency, affected projects and model spend over a selected period.
+demonstration: Open Runs, choose Failures, filter by period and project, select a cause and open the failed Run.
+context:
+  authority: User request on 2026-12-13 to implement the approved Failures study with server aggregation and LLM spend and update demo.
+  decision: Aggregate existing retained terminal Runs by finish date in UTC. Keep ordinary discovery separate from Evals.
+scope:
+  in: [Public read, PostgreSQL, generated clients, Runs UI, demo]
+  out: [New storage, execution policy, automatic retries]
+requirements:
+  - id: R1
+    text: Count each failed Run once, exclude cancellations from the denominator and qualify incomplete spend.
+  - id: R2
+    text: Preserve scope across the breakdown and paged Run details. Never expose a different owner's data.
+failure_outcomes:
+  - operation: Read failures
+    permanent: Reject invalid scope, period, cursor or filter before storage.
+    retryable: Show the read failure and allow retry.
+    ambiguous: Read only.
+    cancelled: Propagate the caller context.
+    timeout: Enforce a server query deadline.
+cardinality:
+  - collection: Run analytics
+    expected: Thousands of resolved Runs
+    maximum: 30 UTC days plus the prior period
+    bound: Aggregate inside PostgreSQL with bounded cause groups and a keyset page.
+lifecycle:
+  - entity: Run
+    delete: Retained Runs only. Deleted Runs no longer contribute.
+    cascade: No new records.
+    retention: Existing Run retention.
+acceptance_criteria:
+  - id: A1
+    given: Prior and current terminal Runs, cancellations and incomplete cost
+    when: Reading the summary
+    then: Counts and exact known USD reflect the owner and selected scope independently of the page.
+  - id: A2
+    given: The Runs destination
+    when: Visiting Failures on desktop and mobile
+    then: The filters, breakdown, Run links, partial data and empty states work.
+tests:
+  - command: make verify-public-api
+    covers: [A1]
+  - command: make ui-verify
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2]

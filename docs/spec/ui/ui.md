@@ -108,7 +108,7 @@ Checks (/checks)      Audits across Projects
 Issues (/issues)      findings across Projects
 Reports (/reports)    Audit reports across Projects
 
-Runs (/runs)          Queue (default), Completed, Run details
+Runs (/runs)          Queue (default), Completed, Failures, Run details
 Library (/catalog)    Check types, Workflows, Agents, Skills, Files (/artifacts)
 Evals (/evals)
 
@@ -123,6 +123,7 @@ Account menu          signed-in user, Settings, Theme, Sign out, UI version
 Runs
   Queue       default; initializing | pending | running | waiting | cancelling
   Completed   succeeded | failed | cancelled
+  Failures    recurring causes and known LLM cost of failed Runs
 ```
 
 ### Run input review
@@ -894,8 +895,7 @@ Runtime Agent configuration are owned by
 ### Runs surface
 
 **UI-R102.** The navigation rail has one **Runs** destination, in its secondary
-group, with two views: Queue (default) and Completed, holding the Run states
-shown in [Runs surface](#runs-surface).
+group. Its views are Queue (default), Completed and Failures.
 
 **UI-R103.** Queue renders the owner-scoped `/v1/queue` read projection of
 [Projects](../artifacts/projects.md) (PRJ-R89 to PRJ-R94), including its
@@ -908,6 +908,15 @@ before keyset pagination; filtering one browser page is incorrect.
 **UI-R105.** Exact `state` and metadata label filters may be combined with the
 lifecycle filter by intersection, and all filters are bound into the cursor
 kind.
+
+Failures at `/runs?view=failures` shows retained Runs by UTC finish day for
+7 or 30 days including today. The failure rate divides failures by successes
+plus failures. The change is in percentage points against the prior window.
+Cancellations appear separately. Projects and Evals have separate discovery
+scopes. Selecting a cause filters the list while preserving the overview.
+The cost tile, cause rows and individual Runs expose known LLM spend in USD
+and distinguish partial or unavailable prices. A Run opens with its source
+page, including filters, and a return link.
 
 **UI-R106.** The Queue and Completed views need not use the same endpoint.
 
@@ -1340,7 +1349,7 @@ that exact RuntimeConfig preselected. Existing bindings are indicated on the
 version row.
 
 Open question: the navigation location and route of the configuration
-workspace are not decided. The Runs surface has only the Queue and Completed
+workspace are not decided. The Runs surface has Queue, Completed and Failures
 views (UI-R102), and the navigation lists LLM configurations and Credentials
 under Operations ([Navigation](#navigation)); the client route table gains the
 workspace's route once its location is decided.
@@ -1443,6 +1452,7 @@ public API conventions are in [Public API](../api/public-api.md).
 | --- | --- | --- |
 | `/runtime-config.json` (Node) | UI version, supported API versions, one absolute `apiBaseUrl` | UI-R8, UI-R9, UI-R10 |
 | `/v1/queue` | Queue view | UI-R103 |
+| `/v1/run-failures` | Failures view | UI-R102 |
 | `/v1/runs` with `lifecycle=terminal` | Completed view | UI-R104, UI-R105 |
 | `GET /v1/audits/{auditId}/workspace` | Audit workspace snapshot | UI-R143, UI-R144 |
 | `POST /v1/runs/{runId}/resume` | Continue from failed stage | [Runs](../execution/runs.md) RUN-R55 to RUN-R57 |

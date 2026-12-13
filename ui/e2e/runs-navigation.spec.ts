@@ -304,3 +304,155 @@ for (const theme of ["light", "dark", "black"]) {
     ).toBeVisible();
   });
 }
+
+test("Failures keeps the period totals and source page when drilling into a cause", async ({
+  page,
+}) => {
+  const reads: URL[] = [];
+  await mockAPI(page, async (route, _request, url) => {
+    if (url.pathname === "/v1/queue/control") {
+      await fulfillJSON(route, { paused: false, revision: "0" }, 200, {
+        etag: '"0"',
+      });
+      return;
+    }
+    if (url.pathname === "/v1/run-failures") {
+      reads.push(url);
+      const q = url.searchParams;
+      const days = Number(q.get("days"));
+      const empty = q.get("scope") === "eval";
+      const partial = {
+        amount: "0.300000000000000001",
+        partial: 1,
+        unavailable: 0,
+        basis: "reported",
+      };
+      const unknown = {
+        amount: null,
+        partial: 0,
+        unavailable: 1,
+        basis: "none",
+      };
+      const example = {
+        runId: "run-failed-browser",
+        workflow: "browser-workflow@1",
+        projectName: "Checkout",
+        stage: "assemble",
+        code: "worker_deadline_exceeded",
+        finishedAt: "2026-12-13T10:00:00Z",
+        amount: partial.amount,
+        basis: "reported",
+        coverage: "partial",
+      };
+      const unpriced = {
+        ...example,
+        runId: "run-unknown",
+        code: "unknown",
+        amount: null,
+        basis: "none",
+        coverage: "unavailable",
+      };
+      const next = q.get("cursor");
+      await fulfillJSON(route, {
+        failed: empty ? 0 : 2,
+        succeeded: empty ? 0 : 8,
+        cancelled: empty ? 0 : 3,
+        previousFailed: 1,
+        previousSucceeded: 9,
+        affectedProjects: empty ? 0 : 1,
+        projectCount: empty ? 0 : 1,
+        spend: empty
+          ? { ...unknown, amount: "0", unavailable: 0 }
+          : { ...partial, unavailable: 1 },
+        causes: empty
+          ? []
+          : [
+              { key: example.code, failed: 1, spend: partial },
+              { key: "unknown", failed: 1, spend: unknown },
+            ],
+        daily: Array.from({ length: days }, (_, i) => ({
+          day: new Date(Date.UTC(2026, 11, 14 - days + i))
+            .toISOString()
+            .slice(0, 10),
+          failed: !empty && i === days - 1 ? 2 : 0,
+        })),
+        projects: empty ? [] : [{ projectId: "project-a", name: "Checkout" }],
+        moreProjects: false,
+        items: empty
+          ? []
+          : next || q.get("cause") === "unknown"
+            ? [unpriced]
+            : [example],
+        page:
+          empty || next || q.has("cause")
+            ? { hasMore: false }
+            : { hasMore: true, nextCursor: "next-page" },
+      });
+      return;
+    }
+    if (url.pathname === "/v1/runs/run-failed-browser") {
+      await fulfillJSON(
+        route,
+        runStatus("run-failed-browser", {
+          state: "failed",
+          workflow: "browser-workflow@1",
+          finishedAt: "2026-12-13T10:00:00Z",
+        }),
+      );
+      return;
+    }
+    if (url.pathname === "/v1/workflows/browser-workflow/versions/1") {
+      await fulfillJSON(route, workflowResource("browser-workflow", "1"));
+      return;
+    }
+    await fulfillEmptyPageOrNotFound(route);
+  });
+  await page.goto("/runs?view=completed");
+  await page
+    .getByRole("navigation", { name: "Run views" })
+    .getByRole("link", { name: "Failures" })
+    .click();
+  const panel = page.getByRole("region", { name: "Failure analytics" });
+  await expect(panel.getByText("20.0%", { exact: true })).toBeVisible();
+  await expect(panel.getByText("+10.0 pp vs prior 7 days")).toBeVisible();
+  await expect(panel.getByText("1 partial · 1 unpriced")).toBeVisible();
+  await expect(panel.getByText("$0.30", { exact: true }).first()).toBeVisible();
+  await panel.getByRole("combobox", { name: "Period" }).selectOption("30");
+  await expect(panel.getByRole("img", { name: /failed run/ })).toHaveCount(30);
+  await panel
+    .getByRole("combobox", { name: "Project", exact: true })
+    .selectOption("project-a");
+  await panel.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(panel.locator("summary")).toContainText("Cause unavailable");
+  await panel.getByRole("button", { name: /Worker timed out/ }).click();
+  await expect(panel.locator("summary")).toContainText("Worker timed out");
+  await expect(panel.getByText("20.0%")).toBeVisible();
+  expect(reads.at(-1)?.searchParams.has("cursor")).toBe(false);
+  expect(reads.at(-1)?.searchParams.get("cause")).toBe(
+    "worker_deadline_exceeded",
+  );
+  const source = page.url();
+  await panel.locator("summary").click();
+  await expect(
+    panel.locator("details").getByText("0.300000000000000001 USD · Reported"),
+  ).toBeVisible();
+  await panel.getByRole("link", { name: "Open Run →" }).click();
+  await expect(page).toHaveURL(/\/runs\/run-failed-browser$/);
+  const pane = page.getByRole("region", { name: "Source Runs", exact: true });
+  await expect(
+    pane.getByRole("link", { name: /run-failed-browser/ }),
+  ).toHaveAttribute("aria-current", "true");
+  await pane.getByRole("link", { name: "Back to Failures" }).click();
+  await expect(page).toHaveURL(source);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(
+    panel.getByRole("button", { name: /Clear cause/ }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await panel.getByRole("combobox", { name: "Run scope" }).selectOption("eval");
+  await expect(panel.getByText("No failed runs in this period.")).toBeVisible();
+  expect(reads.at(-1)?.searchParams.has("projectId")).toBe(false);
+  expect(reads.at(-1)?.searchParams.has("cause")).toBe(false);
+});

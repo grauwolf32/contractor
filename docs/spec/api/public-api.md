@@ -527,6 +527,23 @@ owner, which this table only indexes:
 | Audits | Audits, [AUD-R203](../audits/audits.md) |
 | Managed Eval lists | Managed Evals, [EVM-R210 to EVM-R214](../evals/managed-evals.md) ([LIM-EVM-14, LIM-EVM-15](../platform/limits.md)) |
 
+### Run failure analytics
+
+`GET /v1/run-failures` returns the authenticated owner's terminal counts by
+UTC finish time, daily failures, primary causes and a keyset page of failed
+Runs. The window includes today and the preceding 6 or 29 days, plus counts
+for the previous window of equal length. Discovery defaults to ordinary Runs.
+`scope=eval` selects evaluation Runs. `projectId` further narrows either scope.
+The project picker lists up to 200 active projects in the window.
+
+Each retained failed Run contributes once to a cause, using its recorded
+terminal code or `unknown`. The top six causes are separate and `~other`
+holds the remaining causes. The optional `cause` and cursor affect the page
+only. The cursor binds the owner, filters and upper time boundary.
+Known LLM spend sums the existing Run totals in exact USD. The response
+counts partially priced and unpriced Runs separately. The amount is null
+when every failed Run lacks a price, and zero when no Run failed.
+
 ### Live event WebSocket
 
 #### Endpoint and authentication
