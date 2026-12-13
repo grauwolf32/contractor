@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-001]
 languages: [python]
 goal: Distinguish missing sources, unselected observations, clipped excerpts, incorrect judgments and withheld publication.
