@@ -6,7 +6,7 @@ epic: execution-core
 kind: chore
 introduced_by: V436-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -43,3 +43,12 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 7b0404b3512bcdde638bbf22999117818c27a0bb
+verification:
+  decision: Retain ordered slots and exact revision metadata for both validated source scopes. The existing descriptor
+    projection lacks binding flags needed for replacement decisions. Use bounded full metadata reads with explicit
+    missing positions. Revisit if drafts cease to expose binding metadata.
+  regression: On PostgreSQL 17 the original 128-input repeat made 132 artifact reads. It now makes 8, including
+    lineage. The same probe observes 2 reads for 32 inputs and 4 for 64. Historical flags, absent and repeated
+    positions, cancellation and limits are covered.
+  checks: The listed Go packages ran with a disposable PostgreSQL 17 database. make lint passed.

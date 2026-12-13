@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-79 open tasks: 17 in progress, 43 pending, 1 partial, 18 deferred. 2045 finished: 2023 completed, 22 archived.
+78 open tasks: 16 in progress, 43 pending, 1 partial, 18 deferred. 2046 finished: 2024 completed, 22 archived.
 
 ## In progress
 
@@ -26,7 +26,6 @@ the epics are in [epics.yml](epics.yml).
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
 | [V562-002](v562-002-worker-terminal-cancellation.yml) | planner-worker | defect | P1 | Settle Worker cancellation through cleanup |
 | [V562-003](v562-003-worker-publication-cost.yml) | planner-worker | chore | P2 | Keep retained metric copies off the event loop |
-| [V562-004](v562-004-repeat-input-metadata.yml) | execution-core | chore | P2 | Batch repeat draft source metadata |
 | [V562-005](v562-005-eval-publication-cost.yml) | evals | chore | P2 | Skip premature Eval report reads |
 
 ## Pending
@@ -177,7 +176,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 4 | 55 | 89 | 57 | 126 |
+| Run execution core (`execution-core`) | 3 | 55 | 89 | 57 | 126 |
 | Planners and the Worker model boundary (`planner-worker`) | 9 | 58 | 76 | 59 | 121 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
