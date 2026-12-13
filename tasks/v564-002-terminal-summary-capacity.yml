@@ -1,0 +1,49 @@
+schema_version: "1.0"
+id: V564-002
+title: Fit terminal Worker history to the effective auxiliary request budget
+milestone: terminal-worker-summarization
+epic: planner-worker
+kind: defect
+introduced_by: V540-002
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Preserve a single terminal summary call when optional history exceeds the selected context.
+context:
+  authority: >-
+    User 2026-12-13 requested investigation and correction of Worker terminal
+    summarization failures (input_capacity) and asked whether to raise the limit.
+  severity: high
+  finding: >-
+    runtime/src/contractor_runtime/worker/summarizer.py:424 sizes only the
+    512 KiB document before :305 checks the full request. Five demo summaries
+    in the 24 hours ending 2026-12-13 13:06 MSK failed with zero model calls.
+    Their inherited window was 262144 with an 8192 output reserve.
+  siblings: >-
+    Planner and Worker compactors require complete selected source and share
+    PLN-R128 arithmetic. Their rejection behavior stays exact. Explicit and
+    inherited terminal policies both allow whole-group history selection.
+  boundary: >-
+    Select the newest complete groups against the ADK envelope during projection,
+    before final admission. Keep the existing context, byte ceiling, schema,
+    output reserve, truncation flags, redaction and one-call boundary. Raising
+    the declared window beyond the actual model or retrying after rejection
+    would violate the pinned policy. Revisit sizing if the transport changes.
+scope:
+  in:
+    - Terminal projection and common capacity arithmetic, real ADK callback tests and Worker spec.
+  out:
+    - Model or catalog changes, live replay, deployment, other failure codes and compaction strategy.
+acceptance_criteria:
+  - id: A1
+    text: Long escaped and Unicode history retains complete recent evidence first, with omission markers and one admitted model call.
+  - id: A2
+    text: Both effective window and optional total constrain the encoded request including framing, instructions, schema and output. Mandatory overflow remains permanent with zero calls.
+  - id: A3
+    text: Real ADK Worker regression fails before the fix. Existing one-shot, compactor, cancellation and redaction tests pass.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
