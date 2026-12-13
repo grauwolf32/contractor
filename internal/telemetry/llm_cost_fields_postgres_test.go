@@ -151,7 +151,7 @@ func TestPostgresCostReceiptOrderMatchesDiagnostics(t *testing.T) {
 					p.Report.Complete = complete
 					edit(&p.Report)
 					if err := reports.RecordPlannerReport(ctx, p); err != nil {
-						t.Fatal(err)
+						t.Error(err)
 					}
 				} else {
 					e := allocationEnvelope(stage, "allocation-cost", at, complete)
@@ -161,7 +161,7 @@ func TestPostgresCostReceiptOrderMatchesDiagnostics(t *testing.T) {
 					e.Report.Worker.Complete = true
 					edit(&e.Report.Worker)
 					if err := reports.RecordAllocationReport(ctx, e); err != nil {
-						t.Fatal(err)
+						t.Error(err)
 					}
 				}
 			}
@@ -180,7 +180,12 @@ func TestPostgresCostReceiptOrderMatchesDiagnostics(t *testing.T) {
 			put("b", 2*time.Second+900*time.Nanosecond, 2, "0.02", false)
 			put("c", 3*time.Second, 1, "0.01", false)
 			check(2, "0.02", "1")
-			put("a", 2*time.Second, 3, "0.03", false)
+			// A receipt tied with B at database precision must win by ID,
+			// even while the older C is being redelivered.
+			var writes sync.WaitGroup
+			writes.Go(func() { put("a", 2*time.Second, 3, "0.03", false) })
+			writes.Go(func() { put("c", 4*time.Second, 1, "0.01", false) })
+			writes.Wait()
 			check(3, "0.03", "1")
 			finishTelemetryStage(t, ctx, store, stage)
 			if _, err := reports.CleanupExpired(ctx, at.Add(60*24*time.Hour), 100); err != nil {
