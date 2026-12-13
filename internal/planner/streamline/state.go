@@ -329,12 +329,18 @@ func (s *executionState) report(
 			LLMCost:     cost,
 			ModelPhases: &phases,
 			PhaseModels: selected,
-			DurationMS:  &durationMS, ModelCalls: &modelCalls,
-			InputTokens: &inputTokens, OutputTokens: &outputTokens,
-			TotalTokens: &totalTokens, Tools: tools,
+			DurationMS:  &durationMS, ModelCalls: &modelCalls, Tools: tools,
 		},
 		ToolCalls: append([]reporting.ToolCallRecord(nil), s.toolCalls...),
 		Errors:    append([]reporting.ExecutionError(nil), s.rejections...),
+	}
+	// No calls means zero tokens. Once a call starts, only a measured
+	// usage bundle can establish a subtotal, including a measured zero.
+	missing := phases.Main.TokenUsageUnavailable + phases.Compaction.TokenUsageUnavailable
+	if modelCalls == 0 || missing < uint64(modelCalls) {
+		report.Metrics.InputTokens = &inputTokens
+		report.Metrics.OutputTokens = &outputTokens
+		report.Metrics.TotalTokens = &totalTokens
 	}
 	if s.failure != nil {
 		report.Errors = append(report.Errors, executionError(s.failure.Failure))

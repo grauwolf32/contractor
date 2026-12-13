@@ -161,6 +161,8 @@ func TestAuditReportSummaryIncludesAnalyticsFindingsEvidenceAndHypotheses(t *tes
 	supported, _ := reportTestTask(reader, 1, "supported", "The source establishes the missing ownership check.")
 	refuted, _ := reportTestTask(reader, 2, "refuted", "The guard rejects the proposed path.")
 	stopped, _ := reportTestTask(reader, 3, "stopped", "")
+	stopped.Gap = reportStringPointer("execution-cancelled")
+	analytics.Gaps = 2
 	gap, _ := reportTestTask(reader, 4, "gap", "")
 	exploratory := supported
 	exploratory.Task.TaskID, exploratory.Task.Hypothesis, exploratory.Hypothesis, exploratory.Result = "task-exploratory", nil, nil, nil
@@ -191,6 +193,7 @@ func TestAuditReportSummaryIncludesAnalyticsFindingsEvidenceAndHypotheses(t *tes
 		"```http", "POST https://target.test/admin HTTP/1.1", `{"admin":true}`, "HTTP/1.1 200",
 		"```python", "def admin():", "Assertion hypothesis-1", "The source establishes the missing ownership check.",
 		"Assertion hypothesis-2", "The guard rejects the proposed path.", "Assertion hypothesis-3", "- Verdict: `inconclusive`",
+		"- Technical gap:\n\n> execution-cancelled", "- Stop: `scheduler` / `deadline`",
 		"Assertion hypothesis-4", "no accepted semantic verdict", "- Technical gap:", "worker-failed",
 		"**Tested conditions**", "reader owns the object", "**Limitations**", "static source only", "def check_boundary():",
 	} {
@@ -337,7 +340,7 @@ func TestAuditReportHypothesisGapCannotInjectMarkdownSection(t *testing.T) {
 	task, _ := reportTestTask(reader, 1, "gap", "")
 	gap := "worker-failed`\n## Forged section"
 	task.Gap = &gap
-	entry, err := renderHypothesisEntry(t.Context(), newReportArtifactCache(reader, 1, 1024), "audit-test", task, reportHypothesisOutcome{Gap: &gap})
+	entry, err := renderHypothesisEntry(t.Context(), newReportArtifactCache(reader, 1, 1024), "audit-test", task, reportHypothesisOutcome{})
 	if err != nil {
 		t.Fatal(err)
 	}

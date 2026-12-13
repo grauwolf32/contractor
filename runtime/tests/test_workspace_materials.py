@@ -427,10 +427,11 @@ def test_no_zip_save_and_resume_exact_material(tmp_path):
                 timeout_seconds=5,
             )
             view = session.filesystem_view()
+            state = WorkerState()
             tools = await create_tools(
                 FilesystemToolsetFactory(lambda *_: client),
                 view,
-                WorkerState(),
+                state,
                 tmp_path,
                 ["ls", "read_file", "save_file"],
             )
@@ -438,6 +439,8 @@ def test_no_zip_save_and_resume_exact_material(tmp_path):
             assert len(entries) == 32
             assert await view.read_text(entries[0]["path"]) == "selected member 0"
             assert not await session.reader_view().file_paths()
+            versions = state.resources.selected_versions
+            versions.begin_response()
             if attempt == 0:
                 assert await view.read_text(REPORT) == "reference text"
                 for path, text in [
@@ -456,16 +459,31 @@ def test_no_zip_save_and_resume_exact_material(tmp_path):
                 assert await view.read_text(REPORT) == "новое"
                 assert (await view.snapshot()).digest != before.digest
                 assert client.write_count == 1
+                attempts = len(client.attempts)
+                with pytest.raises(ToolInputError) as sibling:
+                    await tools["save_file"](REPORT, "stale sibling")
+                assert sibling.value.code == "document_changed"
+                assert len(client.attempts) == attempts
+                assert await view.read_text(REPORT) == "новое"
+                assert client.bindings[("builder", "revised")].data == "новое".encode()
+                versions.begin_response()
                 await tools["save_file"](REPORT, "revision two")
                 assert client.attempts[-1][-1] == saved["artifact"]["revision"]
                 assert client.bindings[("builder", "revised")].media_type == "text/markdown"
             else:
                 assert await view.read_text(REPORT) == "revision two"
+                resumed = view.outputs[REPORT].ref
+                await tools["save_file"](REPORT, "revision three")
+                assert client.attempts[-1][-1] == resumed.revision
+                with pytest.raises(ToolInputError) as sibling:
+                    await tools["save_file"](REPORT, "stale after resume")
+                assert sibling.value.code == "document_changed"
+                versions.begin_response()
                 client.failure = "conflict"
                 with pytest.raises(ToolInputError) as err:
                     await tools["save_file"](REPORT, "stale")
                 assert err.value.code == "document_changed"
-                assert await view.read_text(REPORT) == "revision two"
+                assert await view.read_text(REPORT) == "revision three"
                 assert client.bindings[("builder", "revised")].data == client.concurrent_data
             await session.close()
             await provider.cleanup(session.storage)

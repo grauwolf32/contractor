@@ -1,5 +1,10 @@
 # Source-backed validation pilot (V500-014)
 
+**Archived experiment.** The original builder selected a tool that has since
+been retired. The protocol below describes the recorded run. Keep its catalog
+out of current deployments. From the repository root, `make test-eval-history`
+checks the frozen bytes. The scorer remains in the offline compaction suite.
+
 This is a separate ten-member functional experiment, not a rerun of R6. It
 analyzes a ZIP with three explicit FastAPI operations; it does not install,
 start or deploy the source application. Both arms use the same source/report
@@ -9,9 +14,8 @@ existing OpenAPI validator/minimal-repair Stage, its required report, bounded
 retry and real summary continuation. All additional work counts in native usage.
 
 The `validation-pilot-none@1` and `validation-pilot-repair@1` Workflows and their
-new template/instruction identities are task-owned definitions. Append these
-files to the existing demo operator catalog, extend its lock, then validate;
-never overwrite a published identity or start another catalog/Server/Runtime.
+template and instruction identities belonged to this experiment. Its original
+setup extended the operator catalog and lock on the existing demo stand.
 The ordinary shipped dependency definitions and instructions remain exact
 versioned references and must be included in the freeze closure.
 
