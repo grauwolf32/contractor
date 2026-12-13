@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-91 open tasks: 22 in progress, 49 pending, 2 partial, 18 deferred. 2141 finished: 2117 completed, 24 archived.
+90 open tasks: 25 in progress, 45 pending, 2 partial, 18 deferred. 2143 finished: 2119 completed, 24 archived.
 
 ## In progress
 
@@ -29,7 +29,10 @@ the epics are in [epics.yml](epics.yml).
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
+| [V567-015](v567-015-validate-workflow-draft.yml) | workflows | feature | P2 | Check an applied Workflow draft against the installed catalog without publishing |
+| [V567-016](v567-016-studio-validation-ownership.yml) | ui | chore | P2 | Retire duplicate Workflow semantic checks from Studio after server parity |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
+| [V567-024](v567-024-stack-preview-locators.yml) | ui | chore | P2 | Scope browser checks to the saved result and retained capture |
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
@@ -74,9 +77,6 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
-| [V567-013](v567-013-workflow-usage-inventory.yml) | chore | P2 | — | Inventory authored Workflow options and live consumers before narrowing the DSL |
-| [V567-014](v567-014-auxiliary-policy-defaults.yml) | chore | P3 | V567-013 | Teach Workflow authors when canonical auxiliary policy overrides can be omitted |
-| [V567-015](v567-015-validate-workflow-draft.yml) | feature | P2 | — | Check an applied Workflow draft against the installed catalog without publishing |
 
 ### Audits (`audits`)
 
@@ -115,7 +115,6 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V411-018](v411-018-pentest-ui-journey.yml) | feature | P1 | V411-017 | Build the ordinary HTTP Audit setup and evidence UI journey |
-| [V567-016](v567-016-studio-validation-ownership.yml) | chore | P2 | V567-015 | Retire duplicate Workflow semantic checks from Studio after server parity |
 
 ### Operations, authentication, CLI and deployment (`operations`)
 
@@ -148,7 +147,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-014](v425-014-runtime-tests-fail-on-macos.yml) | chore | P3 | — | Make the Runtime process-liveness assertions able to fail on macOS |
 | [V433-005](v433-005-runtime-resource-bounds-gate.yml) | chore | P3 | — | Verify the Runtime resource-bound fixes and reconcile the review dispositions |
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
-| [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | V567-013, V567-014 | Verify the consolidated execution paths and document remaining product decisions |
+| [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 
 ## Partial (non-blocking)
 
@@ -199,12 +198,12 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 55 | 37 | 26 | 57 |
+| Workflow catalog and document workflows (`workflows`) | 8 | 55 | 37 | 26 | 57 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 87 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 3 | 75 | 99 | 51 | 103 |
+| Web UI (`ui`) | 4 | 75 | 99 | 52 | 104 |
 | Operations, authentication, CLI and deployment (`operations`) | 3 | 24 | 69 | 18 | 48 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |

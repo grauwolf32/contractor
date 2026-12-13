@@ -87,11 +87,39 @@ All shipped Streamline/Router Planner Stages and summary-continuation targets
 explicitly select `compact@1` with the shared generated `compactor@1` ModelPolicy
 and `instructions/planner-compaction.md`. The Planner keeps recent complete
 steps and a rolling summary while exact earlier Worker results remain readable.
-For a direct Planner Stage the selection is `plannerContextManagement` with
-`modelPolicy: compactor@1`; for a summary continuation, set the target's
-`plannerContextManagement` under `on.summarized.escalate` and select
-`executionConfig.planner.compactorModelPolicy: compactor@1` there.
+For a direct Planner Stage, enable the strategy in `plannerContextManagement`.
+For a summary continuation, set it under `on.summarized.escalate`. In either
+case a custom compactor belongs in the corresponding
+`executionConfig.planner.compactorModelPolicy`.
 The source Worker configuration remains independent.
+
+### Omitting auxiliary policies in a new Workflow
+
+Compare the tested [explicit](../internal/config/testdata/auxiliary-defaults/explicit.yaml)
+and [inherited](../internal/config/testdata/auxiliary-defaults/inherited.yaml)
+examples. Both have a summarizer-enabled Worker and a separate continuation
+Planner. For a new version, if the only Agent override is
+`builder: {summarizerModelPolicy: summarizer@1}` and no other selection
+would take precedence, omit that leaf. Remove each empty parent from
+`spec.executionConfig.stages.copy.agents` through `stages`. Keep the main
+Worker model and Gateway and any other fields or siblings. Do not insert
+empty mappings or nulls in place of omitted selectors.
+
+| Consumer | Safe choice |
+| --- | --- |
+| Worker with terminal summaries | Omission selects the installed `summarizer@1` budget. Its model follows the Worker unless deployment selects a summarizer role. |
+| Worker or Planner using `compact@1` | Keep strategy, instructions and context settings. Omission selects the installed `compactor@1` budget. This also applies to a new continuation Planner. |
+| Different budget or fixed auxiliary model | Keep the exact custom selector. A broader custom selection also survives removal of a narrower override. |
+| Mixed Stages | Use per-Agent settings when a broad Worker selection would include an ineligible binding. Keep a custom Stage selection that overrides a broader policy. |
+| Tool-only Worker | Supply no model or auxiliary selections. Worker defaults must not reach it. |
+
+Omitting a policy never enables the behavior. An enabled behavior with no
+applicable selection requires its canonical policy to be installed. Equivalent
+effective limits can still have different selection origins and digests.
+Publish a fresh identity and leave existing versions and Run, Audit and Eval
+pins intact. See [policy precedence and inheritance](../docs/spec/configuration/agent-templates.md#TPL-R117).
+
+### Planner examples
 
 Within each multi-Stage Workflow, standard YAML anchors and aliases define an
 identical Planner block once at its first use. Direct Stages reuse
@@ -208,9 +236,9 @@ The default catalog uses `planner@1` and `worker@1` for normal execution,
 `summarizer@1` for terminal summaries, `audit_completion_worker@1` for the
 separately selected Audit completion example and `compactor@1` for Workflows
 that select `compact@1`. Each model also has up to five exact model-specific
-policies under `model-policies/models/`. The compactor always uses the default
-model: `deploy/models/selection.yaml` cannot override it, and it is not part of
-the model-choice catalog, because a Workflow pins its compactor policy. Aliases carry the
+policies under `model-policies/models/`. The canonical
+compactor inherits the model of its own Planner or Worker and keeps its
+separate spending limits. There is no independent deployment compactor role. Aliases carry the
 upstream model name, a model-profile digest and the role; changing the selection
 never retargets an old alias. A changed profile produces new aliases. Keep a
 profile deployed for as long as its pinned Runs may still execute. A requested

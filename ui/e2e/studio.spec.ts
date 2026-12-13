@@ -593,10 +593,18 @@ for (const width of [1440, 390]) {
       const { workflowResource } =
         await import("../src/test/builders-execution");
       const published = workflowResource("published-copy");
+      const checks: unknown[] = [];
       const requests: Array<{ body: unknown; key: string | undefined }> = [];
       await mockAPI(
         page,
         async (route, request, url) => {
+          if (
+            request.method() === "POST" &&
+            url.pathname === "/v1/workflows/validate"
+          ) {
+            checks.push(request.postDataJSON());
+            return fulfillJSON(route, { valid: true });
+          }
           if (request.method() === "POST" && url.pathname === "/v1/workflows") {
             requests.push({
               body: request.postDataJSON(),
@@ -625,6 +633,15 @@ for (const width of [1440, 390]) {
       await page
         .getByRole("button", { name: "Load draft", exact: true })
         .click();
+      const validate = page.getByRole("button", {
+        name: "Validate",
+        exact: true,
+      });
+      await validate.focus();
+      await validate.press("Enter");
+      await expect(page.getByText(/Server check passed/)).toBeVisible();
+      expect(checks).toEqual([{ manifestYaml: source }]);
+      expect(requests).toHaveLength(0);
       await page.getByRole("button", { name: "Publish", exact: true }).click();
       await expect(
         page.getByRole("link", { name: "Open published version" }),

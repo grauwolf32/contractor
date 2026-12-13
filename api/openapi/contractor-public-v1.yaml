@@ -3576,6 +3576,37 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '500': {$ref: '#/components/responses/InternalError'}
 
+  /v1/workflows/validate:
+    post:
+      operationId: validateWorkflowDraft
+      tags: [Workflows]
+      summary: Check a Workflow draft against the installed catalog
+      description: >-
+        Requires Operations. Creates no version or reservation. Publish independently
+        rechecks the document, identity and capacity. No model call is made.
+      x-max-request-body-bytes: 1048576
+      parameters:
+        - $ref: '#/components/parameters/OptionalOrigin'
+        - $ref: '#/components/parameters/OptionalCSRFToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PublishWorkflowRequest'}
+      responses:
+        '200':
+          description: Verdict for this draft and the current snapshot only
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowDraftValidation'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '500': {$ref: '#/components/responses/InternalError'}
+
   /v1/workflows:
     post:
       operationId: publishWorkflow
@@ -19058,6 +19089,25 @@ components:
                   required: [source]
                   properties:
                     source: {type: string, const: artifact}
+    WorkflowDraftValidation:
+      type: object
+      additionalProperties: false
+      description: An issue is present exactly when valid is false.
+      x-max-document-bytes: 4096
+      required: [valid]
+      properties:
+        valid: {type: boolean}
+        issue: {$ref: '#/components/schemas/WorkflowDraftIssue'}
+
+    WorkflowDraftIssue:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code: {type: string, enum: [invalid_workflow]}
+        message: {type: string, minLength: 1, maxLength: 512, x-max-utf8-bytes: 512}
+        path: {type: string, minLength: 1, description: Authored field location when known}
+
     PublishWorkflowRequest:
       type: object
       additionalProperties: false

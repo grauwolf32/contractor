@@ -211,46 +211,6 @@ describe("workflow graph rules", () => {
       validateDraft(draft).some((problem) => problem.message.includes("cycle")),
     ).toBe(true);
   });
-  it("requires result files on every success path, including failed branches at joins", () => {
-    let draft = starter("Workflow");
-    draft = patchDraft(draft, ["spec", "outputs", "report"], {
-      required: true,
-      mediaTypes: ["text/markdown"],
-    });
-    expect(
-      validateDraft(draft).some((problem) =>
-        problem.message.includes("without required output report"),
-      ),
-    ).toBe(true);
-    draft = patchDraft(
-      draft,
-      ["spec", "stages", "start", "result", "artifacts", "report"],
-      {
-        required: true,
-        mediaTypes: ["text/markdown"],
-        from: { namespace: "work", name: "report" },
-      },
-    );
-    draft = patchDraft(draft, ["spec", "stages", "start", "workflowOutputs"], {
-      report: "report",
-    });
-    expect(validateDraft(draft)).toEqual([]);
-    const added = addBlock(draft, "stage");
-    draft = patchDraft(
-      added.draft,
-      ["spec", "stages", "start", "on", "succeeded"],
-      { next: added.path[2] },
-    );
-    expect(validateDraft(draft)).toEqual([]);
-    draft = patchDraft(draft, ["spec", "stages", "start", "on", "failed"], {
-      next: added.path[2],
-    });
-    expect(
-      validateDraft(draft).some((problem) =>
-        problem.message.includes("without required output report"),
-      ),
-    ).toBe(true);
-  });
   it("warns on a declared artifact read before its producer while allowing external project context", () => {
     let draft = starter("Workflow");
     const added = addBlock(draft, "stage");

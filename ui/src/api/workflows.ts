@@ -241,6 +241,36 @@ function requireCreateRunResponse(
 export type PublishWorkflowRequest =
   components["schemas"]["PublishWorkflowRequest"];
 
+function workflowBodyTooLarge(body: PublishWorkflowRequest) {
+  return (
+    new TextEncoder().encode(JSON.stringify(body)).length >
+    schemaLimit("PublishWorkflowRequest", "x-max-document-bytes")
+  );
+}
+
+export async function validateWorkflowDraft(
+  api: PublicAPI,
+  manifestYaml: string,
+  signal: AbortSignal,
+) {
+  const body = { manifestYaml };
+  if (workflowBodyTooLarge(body))
+    throw new RangeError(
+      "The complete draft check request must be at most 1 MiB. Shorten the YAML and try again.",
+    );
+  const result = await api.request((client) =>
+    client.POST("/v1/workflows/validate", { body, signal }),
+  );
+  const verdict = requireData(result);
+  if (verdict.valid !== (verdict.issue === undefined)) {
+    throw invalidAPIResponse(
+      result.response.status,
+      "Inconsistent Workflow check result.",
+    );
+  }
+  return verdict;
+}
+
 /** Enforces the wire body's limit, including JSON escaping and multibyte text. */
 export async function publishWorkflow(
   api: PublicAPI,
@@ -248,10 +278,7 @@ export async function publishWorkflow(
   key: string,
   signal?: AbortSignal,
 ): Promise<WorkflowResource> {
-  if (
-    new TextEncoder().encode(JSON.stringify(body)).length >
-    schemaLimit("PublishWorkflowRequest", "x-max-document-bytes")
-  ) {
+  if (workflowBodyTooLarge(body)) {
     throw new TypeError(
       "The complete publication request must be at most 1 MiB. Shorten the YAML before publishing.",
     );

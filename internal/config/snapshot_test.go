@@ -67,6 +67,8 @@ func TestSnapshotAccessorResultsShareNoMemoryWithSnapshot(t *testing.T) {
 	}
 
 	record("Counts", "", snapshot.Counts(), nil)
+	issue, err := snapshot.ValidateWorkflowDraft("kind: [")
+	record("ValidateWorkflowDraft", "malformed YAML", issue, err)
 	selectors := make(map[ConfigurationKind][]string)
 	for _, kind := range []ConfigurationKind{
 		ConfigurationAgentTemplates,
