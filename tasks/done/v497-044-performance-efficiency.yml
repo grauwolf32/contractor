@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 644cbd128b7cbe444efdbafa344ba5e67efae109
 depends_on: [V497-043]
 languages: [go, typescript]
 goal: Locate slowdowns and compare quality against time and LLM spend.
@@ -57,3 +58,16 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  result: >-
+    make lint and make verify-public-api passed. The PostgreSQL suites for
+    runstore, evalstore, evalservice and public HTTP passed on an isolated
+    cluster. The public client tests passed. The UI verification run passed
+    generation, lint and type checking, then exposed two outdated tab lists
+    and five timeouts. After fixing the tab expectations, all 245 UI test
+    files passed with a command-only 30-second timeout (2,774 passes and one
+    expected failure), along with 17 server checks and the production build.
+    Nineteen browser tests passed for analytics and adjacent navigation.
+    The demo build passed both PostgreSQL projections, public API checks,
+    four browser scenarios and fifteen responsive scenarios covering
+    eleven widths in each of light, dark and black themes.
