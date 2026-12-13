@@ -310,6 +310,48 @@ async function storageEvidence(
   return { ...storage, cookies: await context.cookies() };
 }
 
+// A deep link can name a type beyond the first catalog page. The picker
+// selects a suggested row while it waits for the user to request more.
+async function reachRequestedCheckType(page: Page) {
+  const { pathname, search } = new URL(page.url());
+  const picker = page.getByRole("region", { name: "Check types", exact: true });
+  const selected = picker.locator('a[aria-current="true"]');
+  const partial = picker
+    .getByRole("status")
+    .filter({ hasText: "Load more check types" });
+  const more = picker.getByRole("button", {
+    name: "Load more check types",
+    exact: true,
+  });
+  const cursors = new Set<string>();
+  await expect(selected).toBeVisible();
+  while (await partial.isVisible()) {
+    if (cursors.size >= 20)
+      throw new Error(
+        "Check type lookup exceeded the browser test page budget",
+      );
+    const [response] = await Promise.all([
+      page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return (
+          response.request().method() === "GET" &&
+          url.pathname === "/v1/audit-profiles" &&
+          url.searchParams.has("cursor")
+        );
+      }),
+      more.click(),
+    ]);
+    expect(response.ok()).toBe(true);
+    const cursor = new URL(response.url()).searchParams.get("cursor")!;
+    if (cursors.has(cursor))
+      throw new Error("Check type picker repeated a page");
+    cursors.add(cursor);
+    await expect(picker.locator('button[aria-busy="true"]')).toHaveCount(0);
+    await expect(selected).toBeVisible();
+  }
+  await expect(selected).toHaveAttribute("href", pathname + search);
+}
+
 async function exerciseWorkflowDraft(page: Page, apiURL: string) {
   const name = "studio-verified-copy";
   const source = (
@@ -1279,6 +1321,7 @@ test("widget: launches a Web scan Audit with custom project rules through the re
     return body.projectId;
   }, apiURL);
   await page.goto(`/checks/new?project=${projectId}&type=web-scan`);
+  await reachRequestedCheckType(page);
   await page
     .getByLabel("Target URL", { exact: false })
     .fill("http://127.0.0.1:1/");
