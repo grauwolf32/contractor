@@ -54,7 +54,7 @@ func TestAuditProgramCatalogRemovalConfigurationClosure(t *testing.T) {
 	for _, profile := range before.AuditProfiles() {
 		selector := profile.Ref.Name + "@" + profile.Ref.Version
 		current, err := after.AuditProfile(selector)
-		if removedAuditProgramProfiles[selector] {
+		if _, selected := removedAuditProgramProfiles[selector]; selected {
 			removed++
 			if err == nil {
 				t.Fatalf("removed Audit profile still resolves: %s", selector)
@@ -65,7 +65,7 @@ func TestAuditProgramCatalogRemovalConfigurationClosure(t *testing.T) {
 			}
 		}
 	}
-	if removed != 8 || len(after.AuditProfiles()) != len(before.AuditProfiles())-removed {
+	if removed != len(removedAuditProgramProfiles) || len(after.AuditProfiles()) != len(before.AuditProfiles())-removed {
 		t.Fatalf("unexpected removed profile closure: removed=%d before=%d after=%d", removed, len(before.AuditProfiles()), len(after.AuditProfiles()))
 	}
 }

@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-100 open tasks: 23 in progress, 58 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
+101 open tasks: 24 in progress, 58 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
 
 ## In progress
 
@@ -34,6 +34,7 @@ the epics are in [epics.yml](epics.yml).
 | [V567-007](v567-007-planner-operation-phases.yml) | planner-worker | chore | P2 | Make the legal Planner host transitions explicit |
 | [V567-008](v567-008-auxiliary-inference.yml) | planner-worker | chore | P2 | Share final request admission and one-shot response handling across auxiliary calls |
 | [V567-010](v567-010-allocation-cleanup-steps.yml) | execution-core | chore | P2 | Consolidate repeated cleanup mechanics within one Runtime allocation |
+| [V567-022](v567-022-catalog-fixture-closure.yml) | planner-worker | chore | P2 | Reconcile release fixtures with published catalog versions |
 
 ## Pending
 
@@ -199,7 +200,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 9 | 55 | 93 | 64 | 134 |
-| Planners and the Worker model boundary (`planner-worker`) | 17 | 60 | 81 | 65 | 134 |
+| Planners and the Worker model boundary (`planner-worker`) | 18 | 60 | 81 | 66 | 134 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
@@ -208,7 +209,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 45 | 28 | 25 | 46 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 45 | 28 | 25 | 47 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 11 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 13 | 30 | 72 | 72 | 89 |
