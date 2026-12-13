@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: defect
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 25d2455aa9bb8c327892bb8f56af97b91cb40f32
 introduced_by: V497-049
 depends_on: [V497-049]
 languages: [typescript]
@@ -46,3 +47,9 @@ acceptance_criteria:
 tests:
   - command: cd ui && corepack pnpm test:server
     covers: [A1]
+verification:
+  result: >-
+    The regression test failed with HTTP 404 before the fix. All 17 UI server
+    tests then passed, along with Prettier and ESLint on both files. The staged
+    production static server served the new URLs directly and passed all 73
+    mocked Chromium scenarios. Existing asset paths remained accessible.
