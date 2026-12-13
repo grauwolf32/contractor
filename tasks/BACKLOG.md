@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-76 open tasks: 14 in progress, 43 pending, 1 partial, 18 deferred. 2050 finished: 2028 completed, 22 archived.
+77 open tasks: 15 in progress, 43 pending, 1 partial, 18 deferred. 2050 finished: 2028 completed, 22 archived.
 
 ## In progress
 
@@ -25,6 +25,7 @@ the epics are in [epics.yml](epics.yml).
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
 | [V563-002](v563-002-direct-document-cycle.yml) | workflows | feature | P1 | Start the checked document cycle directly on source and retain progress across compactions |
+| [V563-007](v563-007-early-document-checkpoints.yml) | workflows | feature | P1 | Start OpenAPI history checkpoints earlier on large source archives |
 
 ## Pending
 
@@ -184,7 +185,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
-| Workflow catalog and document workflows (`workflows`) | 7 | 46 | 30 | 22 | 47 |
+| Workflow catalog and document workflows (`workflows`) | 8 | 47 | 30 | 22 | 47 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 49 | 27 | 90 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |

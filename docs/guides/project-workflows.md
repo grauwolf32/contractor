@@ -33,7 +33,7 @@ Project.
 
 The **Recommended Workflows** panel enables only Workflows whose required input
 media types can be satisfied by current Project bindings. Select
-`openapi-from-workspace@6` or `likec4-from-workspace@6`, review the exact
+`openapi-from-workspace@7` or `likec4-from-workspace@6`, review the exact
 revision chosen for each input, and start the Project Run. While it is active,
 the same Run appears in the top-level **Queue** with its safe Project identity.
 Queue is a lifecycle read model, not a second scheduler or a promise of numeric
@@ -100,11 +100,15 @@ See [RUN-R112–115](../spec/execution/runs.md#RUN-R112) and the
 
 ## OpenAPI from a standalone Run workspace
 
-Use `openapi-from-workspace@6` for fresh generation and for revising a seed.
+Use `openapi-from-workspace@7` for fresh generation and for revising a seed.
 One isolated builder reads the supplied code. It edits groups of up to eight
 paths, checks the current revision and continues through remaining gaps.
-A history checkpoint preserves the draft and recent work. The original
-token and time budgets still bound the Run. No discovery task is required.
+The builder starts compacting at one eighth of the context window.
+Checkpoints preserve the current draft and recent work. The original token
+and time budgets still bound the Run. If a Run fails, inspect the exact
+`openapi/openapi` binding and its revision history. A reviewed draft can
+be selected as `existing_openapi` in another Run on the same source.
+A draft has no successful validation guarantee. No discovery task is required.
 [Project reports](#reusing-explicit-analysis-reports) are optional inputs.
 
 The Runtime Agent host must have `vacuum` on its `PATH`:
@@ -163,7 +167,7 @@ RUN_ID="$(jq -n \
   --argjson source "$SOURCE_REF" \
   --argjson seed "$OPENAPI_SEED_REF" \
   --arg objective 'Document the implemented public HTTP API' \
-  '{workflow:"openapi-from-workspace@6",parameters:{objective:$objective},artifacts:{source:$source,existing_openapi:$seed}}' | \
+  '{workflow:"openapi-from-workspace@7",parameters:{objective:$objective},artifacts:{source:$source,existing_openapi:$seed}}' | \
   curl --fail --silent --show-error \
     -H "Authorization: Bearer $CONTRACTOR_API_TOKEN" \
     -H "Idempotency-Key: openapi-run-$(date +%s)" \
@@ -408,7 +412,7 @@ a model. Omit the report entry for source-only generation.
 
 ```shell
 jq -n --argjson source "$SOURCE_REF" --argjson report "$REPORT_REF" \
-  '{workflow:"openapi-from-workspace@6",parameters:{},artifacts:{source:$source,project_report:$report}}'
+  '{workflow:"openapi-from-workspace@7",parameters:{},artifacts:{source:$source,project_report:$report}}'
 ```
 
 ## Worker invocation budgets

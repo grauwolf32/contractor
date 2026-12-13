@@ -421,6 +421,7 @@
     "workflows/openapi-from-workspace@4": "sha256:f93edd84514299da83379516331595dc10d05b7e4365503fcd59166ae1a7bdb5",
     "workflows/openapi-from-workspace@5": "sha256:efb8d6e8e12f04bd89c64d8bd16ff66f061326d687bdafa9f0304ef169bd9bbf",
     "workflows/openapi-from-workspace@6": "sha256:4bf3001e38262f310733c8471f5602909c2f6b53023b09cc094b5c666b5a30c6",
+    "workflows/openapi-from-workspace@7": "sha256:45153fe7b4bd2627dfc6bcff14aed2c1b4a181596610c8308f52f559379f74fa",
     "workflows/openapi-prepare-work@1": "sha256:62dddf55a6bd3a766876dd26fe9f3d0187e566f40970c2e39dcf780dbf1d6c5a",
     "workflows/patch-diff-research@1": "sha256:60d120b3a599adde90caecdc30cb44f95cc6cbb6e074f8e247e04dcc42481685",
     "workflows/podman-python-check@1": "sha256:d58cd6d12a6dc7755a9ee49728f2234290ecb9e377ec402d9aa7375a585a8b28",

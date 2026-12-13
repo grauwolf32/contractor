@@ -1,0 +1,63 @@
+schema_version: "1.0"
+id: V563-007
+title: Start OpenAPI history checkpoints earlier on large source archives
+milestone: project-workflows-quality
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V563-001, V563-004, V563-005]
+languages: [yaml, markdown]
+goal: Give the isolated OpenAPI builder room for a first checkpoint and prompt it to include operation identities in each batch.
+demonstration: Keep the earlier ownCloud outcomes. Exercise a separate direct revision twice on the identical archive, objective and model, and inspect checkpoint attempts, retained operations, quality and publication.
+context:
+  authority: >-
+    User 2026-12-13 requested long-project iteration, explicit optional project discovery and an evidence-based choice. Both direct OpenAPI Runs reached worker_compaction_failed with cause input_capacity before the first compactor request. Both drafts lacked operation IDs throughout. This narrower revision is an agent proposal in the same direct family.
+  boundary: >-
+    Adjust the authored Worker history policy and the builder objective only. The Worker threshold uses reported main prompt tokens while the compactor conservatively admits serialized bytes, framing and output under PLN-R128. An earlier trigger reserves headroom without changing admission rules, deadlines, model or cumulative token budget. Record whether it helped before recommending it.
+scope:
+  in:
+    - One immutable direct OpenAPI successor with earlier checkpoints, explicit source spelling and unique operation IDs.
+    - Separate ordinary repeats and audit trail preserving the original native comparisons.
+  out:
+    - Changes to model choice, tool limits, validator severity, source semantics, LikeC4 or Audit dispatch.
+requirements:
+  - id: R1
+    text: Keep the same input/output and evidence contracts. Checkpoint at one eighth of the main model context and keep two recent groups.
+  - id: R2
+    text: Compare against the direct revision without treating a saved draft as a release.
+failure_outcomes:
+  - operation: Checkpoint
+    permanent: Preserve non-retryable capacity or invalid-output failures and the exact draft revision.
+    retryable: The existing Stage attempt budget applies.
+    ambiguous: Preserve the existing publication receipts and CAS.
+    cancelled: Existing Worker cleanup applies.
+    timeout: Keep the configured deadline and cumulative token budget.
+cardinality:
+  - collection: Checkpoints
+    expected: Several on large sources.
+    maximum: Sixteen per Worker invocation.
+    bound: The original compactor admission, token and process bounds remain unchanged.
+lifecycle:
+  - entity: Draft
+    delete: The Run owns the draft.
+    cascade: Existing Artifact rules.
+    retention: No new persistence.
+acceptance_criteria:
+  - id: A1
+    given: One source archive with optional reports
+    when: The successor is selected
+    then: One checked builder receives the new policy and unchanged output mappings.
+  - id: A2
+    given: The two original direct failures
+    when: The follow-up ends
+    then: Record attempts and coverage, including any unavailable documents or failed checkpoints. Keep the two original attempts.
+tests:
+  - command: go run ./cmd/contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A1]
+  - command: go test ./internal/config/... ./tests/eval/project_workflows
+    covers: [A1]
+  - command: make lint
+    covers: [A1]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A2]

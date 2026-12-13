@@ -34,12 +34,13 @@ The current user-facing Workflow set is:
   retains the scanner report as coverage material, without a vulnerability verdict.
 - `audit-web-nuclei-scan@1` for the `web-scan@1` AuditProfile: one explicit
   target with installed or exact custom rules; see [scanner setup](../runtime/README.md#cli-scanners);
-- Select `openapi-from-workspace@6` or `likec4-from-workspace@6` to build one
+- Select `openapi-from-workspace@7` or `likec4-from-workspace@6` to build one
   document from a source ZIP. Both accept an optional seed and optional
   Markdown `project_report` and `dependency_report` independently. Neither
   generates a project overview. The isolated builder checks each revision
-  and can compact history at half the context window up to eight times
-  within the original cumulative token budget and deadline. It returns a
+  and can compact history within its token budget and deadline. OpenAPI
+  starts at one eighth of the context window with up to 16 checkpoints.
+  LikeC4 starts at one half with up to eight checkpoints. Each returns a
   validation report, document manifest and comparison. Review limitations
   on unsupported source constructs and effective mount paths.
 - For a reusable overview, choose the separate `project-discovery@1`
