@@ -34,6 +34,7 @@ from contractor_runtime.contracts.compaction import (
     WorkerModelUsage,
 )
 from contractor_runtime.contracts.llm_cost import CostPhase
+from contractor_runtime.contracts.reports import logical_model_calls
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.cost import CostCollector
 from contractor_runtime.llm.errors import GatewayFailure
@@ -621,7 +622,7 @@ class MetricsState:
             "summarizer": self._summarizer,
         }
         metrics = ExecutionMetrics(
-            llmCost=self.llm_cost.snapshot(self._report_counter("llm_calls") or 0),
+            llmCost=self.llm_cost.snapshot(logical_model_calls(model_calls, self._summarizer)),
             durationMs=_report_integer(max(0, duration_ms)),
             modelCalls=model_calls,
             tools=tools,

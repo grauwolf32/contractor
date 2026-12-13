@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V565-006
+title: Include terminal model work in cost coverage
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: defect
+introduced_by: V563-004
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+- python
+goal: Include terminal model work in cost coverage.
+context:
+  authority: User request 2026-12-13 to fix both Server and Runtime reviews together.
+  review: Server and Runtime review 4.2
+  finding: runtime/src/contractor_runtime/telemetry/metrics.py:624 and internal/telemetry/repository.go:270 omit
+    independent summarizer calls from the cost floor.
+  siblings: Enforce a saturated combined logical lower bound in Python, Go, receipt storage and aggregate reads
+    while keeping retries and phases distinct.
+scope:
+  in:
+  - Enforce a saturated combined logical lower bound in Python, Go, receipt storage and aggregate reads while
+    keeping retries and phases distinct.
+  - Exercise the production path with deterministic regression coverage.
+  out:
+  - Deployment and live model traffic.
+acceptance_criteria:
+- id: A1
+  text: One priced direct call and an unobserved summary report partial coverage for two calls.
+- id: A2
+  text: Shared contract fixtures reject undercoverage, preserve unknowns and allow physical retries.
+tests:
+- command: go test -count=1 ./internal/contracts/reporting ./internal/telemetry ./internal/runservice
+  covers:
+  - A1
+  - A2
+- command: cd runtime && uv run pytest -W error tests/test_metrics.py tests/test_contracts.py tests/test_llm_cost.py
+  covers:
+  - A1
+  - A2
+- command: make test-wire-cross-language
+  covers:
+  - A1
+  - A2

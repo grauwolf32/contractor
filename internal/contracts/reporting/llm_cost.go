@@ -31,8 +31,8 @@ type LLMCost struct {
 	Groups   []LLMCostGroup `json:"groups" strictjson:"required"`
 }
 
-func (c LLMCost) validateCoverage(modelCalls *int64) error {
-	if modelCalls != nil && c.Calls < *modelCalls {
+func (c LLMCost) validateCoverage(modelCalls int64) error {
+	if c.Calls < modelCalls {
 		return contracts.Invalidf("LLM cost omits logical model calls")
 	}
 	return c.Validate()

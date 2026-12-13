@@ -354,3 +354,24 @@ func TestSharedPostgresContradictoryCostLeavesParticipantSlotsUnknown(t *testing
 	}
 	f.requireCosts(t, "0.3", "0", "2", "pending", false)
 }
+
+func TestSharedPostgresSummarizerNeedsIndependentCostCoverage(t *testing.T) {
+	f := newCostParticipantFixture(t)
+	if err := f.registerWorker(t); err != nil {
+		t.Fatal(err)
+	}
+	m := &f.worker.Report.Worker.Metrics
+	m.Summarizer = &reporting.WorkerSummarizerMetrics{Attempts: 1, Succeeded: 1, ModelCalls: 1, FailureCodes: map[string]uint64{}}
+	if err := f.reports.RecordAllocationReport(t.Context(), f.worker); !errors.Is(err, telemetry.ErrInvalid) {
+		t.Fatalf("underreported: %v", err)
+	}
+	m.LLMCost.Calls = 2
+	if err := f.reports.RecordAllocationReport(t.Context(), f.worker); err != nil {
+		t.Fatal(err)
+	}
+	f.requireCosts(t, "0.1", "0", "1", "partial", false)
+	result, err := f.reports.GetLLMCost(t.Context(), "owner", "run", f.runID)
+	if err != nil || result.Calls != "2" || result.PricedCalls != "1" {
+		t.Fatalf("cost %+v: %v", result, err)
+	}
+}

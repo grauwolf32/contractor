@@ -155,7 +155,7 @@
       ],
       "properties": {
         "llmCost": {
-          "description": "When modelCalls is present, calls must be at least modelCalls. Both report validators enforce this cross-field rule.",
+          "description": "Calls must cover known modelCalls plus summarizer.modelCalls, saturated at 2^53-1. Both report validators enforce this cross-field rule.",
           "$ref": "llm-cost.schema.json"
         },
         "durationMs": {

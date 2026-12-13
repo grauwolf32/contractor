@@ -412,8 +412,10 @@ rather than account consumption.
 observations from the existing Gateway transport, separate from token and
 logical model-call counters. Its `calls` covers observed transport attempts,
 with the logical model-call count as an unpriced lower bound when transport
-observations are unavailable. When both counts are present, `llmCost.calls`
-must be at least `modelCalls`. Reject a smaller value both on report receipt
+observations are unavailable. When cost is present, `llmCost.calls` must cover
+the sum of known `modelCalls` and `summarizer.modelCalls` saturated at
+LIM-OBS-17. Direct phase counters and summarizer attempts without model
+work do not add calls. A stored cost contribution uses this combined floor. Reject a smaller value both on report receipt
 and when reading a stored contribution. An absent report leaves its expected
 slot unknown. Extra physical attempts are valid.
 `groups` partitions the priced subset by selected model, phase (`main`,
