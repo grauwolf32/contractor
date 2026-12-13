@@ -1062,8 +1062,10 @@ class WorkerInstrumentationPlugin(BasePlugin):
         reducer = self._invocation_metrics
         if active is None or reducer is None:
             return
+        session_state = _session_state(callback_context)
         try:
             snapshot = await self._state.publish_invocation_metrics(
+                return_snapshot=session_state is not None,
                 invocation_id=active,
                 metrics=reducer.snapshot(),
                 workspace=self._workspace_snapshot(),
@@ -1075,7 +1077,8 @@ class WorkerInstrumentationPlugin(BasePlugin):
             # lifecycle publication may recover.
             self._projection_failed = True
             return
-        _install_session_snapshot(callback_context, snapshot)
+        if session_state is not None and snapshot is not None:
+            session_state["contractor"] = snapshot
 
     def _is_active(self, invocation_id: str) -> bool:
         return self._active_invocation_id == invocation_id
@@ -1122,12 +1125,14 @@ def _session_identity(context: Any) -> tuple[Any, ...]:
     return (getattr(session, "app_name", None), getattr(session, "user_id", None), identifier)
 
 
+def _session_state(context: Any | None) -> dict[str, Any] | None:
+    state = getattr(getattr(context, "session", None), "state", None)
+    return state if isinstance(state, dict) else None
+
+
 def _install_session_snapshot(context: Any | None, snapshot: dict[str, Any]) -> None:
-    if context is None:
-        return
-    session = getattr(context, "session", None)
-    state = getattr(session, "state", None)
-    if isinstance(state, dict):
+    state = _session_state(context)
+    if state is not None:
         state["contractor"] = snapshot
 
 
