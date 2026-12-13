@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 56836f3eeb80897bd12bb54cbc4261561b370834
 depends_on: [V497-046]
 languages: [go, typescript]
 goal: Show new review decisions without a manual refresh or a wait for midnight.
@@ -61,3 +62,13 @@ tests:
     covers: [A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    make lint, make verify-public-api and VITEST_MAX_WORKERS=5 make ui-verify passed.
+    The public PostgreSQL suite passed with a resolved TMPDIR. Auditstore,
+    pgstore, auditservice and publicclient tests passed. The review test
+    covers 7 and 30 dates, both elapsed periods, midnight, the cutoff and
+    a day drill-down. The disposable database was dropped. All 31 Chromium
+    scenarios passed, including visibility, page changes, auto-refresh
+    and resume. Three additional viewport checks used read-only demo
+    aggregates. No schedule or new storage.
