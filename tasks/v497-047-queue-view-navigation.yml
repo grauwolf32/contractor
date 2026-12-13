@@ -1,0 +1,56 @@
+schema_version: "1.0"
+id: V497-047
+title: Separate queue navigation from the primary Check action
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+priority: P2
+status: in_progress
+introduced_by: V497-046
+depends_on: [V497-046]
+languages: [typescript]
+goal: Make overview and analytics easy to find without crowding the Check action.
+demonstration: Open Checks and Issues at desktop and phone widths, navigate to the overview and analytics from a filtered list.
+context:
+  authority: User feedback on the placement of Efficiency and Overview on 2026-12-13.
+  specification: docs/spec/ui/ui.md#UI-R102
+  decision: Keep the primary action by the title and give the two views their own navigation row.
+scope:
+  in: [Checks and Issues list headers, project-aware navigation]
+  out: [Changing data, API or analytics calculations]
+requirements:
+  - id: R1
+    text: Keep Overview first and analytics next in a separate row below the title and primary action.
+  - id: R2
+    text: Keep the selected Project in both links and preserve the one-pane way back.
+failure_outcomes:
+  - operation: Follow view links
+    permanent: Existing destination errors.
+    retryable: Existing retry controls.
+    ambiguous: Navigation is read only.
+    cancelled: Existing route cancellation.
+    timeout: No new calls.
+cardinality:
+  - collection: View links
+    expected: Two
+    maximum: Two
+    bound: Static navigation.
+lifecycle:
+  - entity: Selection
+    delete: Removing the project filter removes the link scope.
+    cascade: No new data.
+    retention: URL only.
+acceptance_criteria:
+  - id: A1
+    given: Desktop and narrow queues
+    when: Viewing Checks or Issues
+    then: View links stay together below the heading without conflicting with Start a check.
+  - id: A2
+    given: A selected project
+    when: Navigating to analytics or Overview
+    then: Both destinations retain the project and Back still works.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

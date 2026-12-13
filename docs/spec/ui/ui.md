@@ -903,7 +903,10 @@ Runtime Agent configuration are owned by
 ### Runs surface
 
 **UI-R102.** Issues → Review analytics and Checks → Efficiency provide
-project and period filters and paged details. Review shows incoming Issues,
+project and period filters and paged details. The two queue headers place
+Overview first and the analytics link beside it in a separate row below
+the title. Start a check stays by the Checks title. Both links carry the
+selected Project. Review shows incoming Issues,
 latest final decisions, median elapsed time, severity changes and live
 backlog. Confirmation rate excludes duplicates. Check efficiency shows
 attributed confirmations and review coverage by type, Project or Check.

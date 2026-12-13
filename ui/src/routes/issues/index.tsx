@@ -48,7 +48,7 @@ import {
 import { auditProfileLabel } from "../../modules/checks/labels";
 import { useIssueList, type IssueList } from "./data";
 import { loadedCount } from "../../widgets/portfolio/series";
-import { OverviewLink } from "../../widgets/portfolio/overview";
+import { QueueViews } from "../../widgets/portfolio/overview";
 import { ReviewDashboard } from "./review-dashboard";
 import { IssuesOverview } from "./issues-overview";
 import { IssueDetail } from "./issue-detail";
@@ -390,9 +390,10 @@ function IssuesWorkspace() {
     <ListPane
       title="Possible issues"
       titleRef={listTitle}
-      actions={
-        <OverviewLink
-          analytics="review"
+      navigation={
+        <QueueViews
+          section="Issues"
+          projectId={filters.project}
           listUrl={"/issues" + search}
           selected={selectedKey !== undefined}
         />
