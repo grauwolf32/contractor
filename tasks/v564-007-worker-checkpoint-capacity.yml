@@ -1,0 +1,51 @@
+schema_version: "1.0"
+id: V564-007
+title: Bound the Worker checkpoint prefix by the effective compactor request capacity
+milestone: worker-context-compaction-2026-10
+epic: planner-worker
+kind: defect
+introduced_by: V540-002
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Preserve all uncommitted history when only part of the eligible prefix fits a checkpoint.
+context:
+  authority: >-
+    User 2026-12-13 requested investigation and correction of Worker input_capacity.
+    A separate occurrence at 13:15 MSK affected the intermediate Worker compactor.
+  severity: high
+  finding: >-
+    runtime/src/contractor_runtime/worker/compaction.py:421 selects up to
+    8 MiB before :790 enforces the much smaller effective request budget.
+    The demo recorded 298587 input bytes for openapi_build with zero
+    compactor calls. Its inherited 262144 window, 56000 output reserve
+    and 1024 framing leave at most 205120 bytes for the complete request.
+    runtime/src/contractor_runtime/worker/runtime.py:1072 builds the plan
+    before the ADK request envelope exists.
+  siblings: >-
+    V564-006 handles terminal projection. The Planner receives a host-selected
+    source and must reject an overlarge selection unchanged (PLN-R128).
+    The Worker owns its uncommitted prefix and its exact event cursor.
+  boundary: >-
+    Select the longest eligible whole prefix before admission. Only commit
+    event IDs actually summarized. Never discard an overflow suffix or
+    resize an already selected source for repair. Revisit measurement if the
+    transport encoding changes. No change to model, limits or retry policy.
+scope:
+  in:
+    - Worker checkpoint selection, encoded evidence and optional reasoning, Runtime and ADK tests.
+  out:
+    - Planner selection, ineffective summary policy, new calls, catalog changes and live operations.
+acceptance_criteria:
+  - id: A1
+    text: Escaped Unicode history that exceeds the effective request fits as a complete prefix. Remaining groups appear exactly once in the continuation.
+  - id: A2
+    text: No eligible group fitting capacity fails permanently without provider calls. Reasoning cannot displace evidence. Repair keeps the same document.
+  - id: A3
+    text: The ADK regression fails before the fix. Existing Runtime tests for limits, marker fidelity, history and cancellation pass.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

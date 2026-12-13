@@ -787,7 +787,7 @@ or persisted durably and is destroyed with the Worker (LIFE-SKL-3).
 **SKL-R103.** Release removes the extracted allocation directories,
 loaded Skill objects, SkillToolset activation State, the disclosure budget
 counter and model context with the Worker (LIFE-SKL-3). A cleanup failure
-keeps Runtime fenced under the existing release contract
+keeps the affected slot fenced under the existing release contract
 ([Runtime Agent](../execution/runtime-agent.md), FAIL-SKL-6). A bounded
 immutable package cache may remain (LIFE-SKL-4).
 
@@ -831,6 +831,10 @@ or A2A Task and follows the existing Stage preparation termination and retry
 
 **SKL-R111.** A model-issued load or resource error is an ordinary
 bounded Worker tool error and cannot bypass policy (FAIL-SKL-5).
+Every missing resource, including repeated misses in one invocation, returns
+`RESOURCE_NOT_FOUND` with guidance to use the paths listed by `load_skill`.
+It leaves other listed resources available within the existing disclosure
+budget. Each miss retains its charge and counts as a failed tool call.
 
 **SKL-R117.** Run creation and Audit start answer a Skill failure with its
 own public code ([ERR-R14](../platform/errors.md)) and commit nothing. A

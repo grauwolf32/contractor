@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-79 open tasks: 14 in progress, 46 pending, 1 partial, 18 deferred. 2070 finished: 2048 completed, 22 archived.
+81 open tasks: 16 in progress, 46 pending, 1 partial, 18 deferred. 2078 finished: 2056 completed, 22 archived.
 
 ## In progress
 
@@ -24,6 +24,8 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
+| [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
+| [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 
 ## Pending
@@ -177,18 +179,18 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 92 | 58 | 129 |
-| Planners and the Worker model boundary (`planner-worker`) | 8 | 59 | 79 | 59 | 124 |
+| Run execution core (`execution-core`) | 3 | 55 | 92 | 58 | 130 |
+| Planners and the Worker model boundary (`planner-worker`) | 10 | 59 | 81 | 59 | 126 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
-| Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
-| Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
+| Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
+| Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 29 | 8 | 29 |
-| Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
+| Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 19 | 2 | 24 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 46 |
-| Workflow catalog and document workflows (`workflows`) | 7 | 43 | 28 | 22 | 45 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 50 | 27 | 92 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 43 | 28 | 22 | 46 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 11 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 71 | 88 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
@@ -196,4 +198,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 47 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
-| Quality, CI and process (`quality`) | 11 | 2 | 40 | 166 | 34 |
+| Quality, CI and process (`quality`) | 11 | 2 | 40 | 168 | 34 |

@@ -577,6 +577,32 @@ def test_reasoning_never_displaces_evidence_at_the_document_bound(spare: int) ->
     assert payload[REASONING_TRUNCATED_MEMBER] is True
 
 
+def test_summary_wire_budget_preserves_evidence_before_reasoning_at_equality() -> None:
+    evidence = {"text": 'Юникод "quoted" and a newline\n'}
+    reasoning = {REASONING_TAG: "optional " * 400}
+
+    def project(parts: list[dict[str, str]], limit: int | None = None) -> str:
+        return build_summarizer_prompt(
+            _request(),
+            _observations(),
+            (({"role": "model", "parts": parts},),),
+            encoded_bytes=limit,
+            transcript_truncated=False,
+            include_reasoning=True,
+        )
+
+    body = project([evidence]).split("\n", 1)[1]
+    limit = len(json.dumps(body, ensure_ascii=False).encode()) - 2
+    exact = _payload(project([reasoning, evidence], limit))
+    assert exact["transcript"] == [[{"role": "model", "parts": [evidence]}]]
+    assert exact["transcriptTruncated"] is False
+    assert exact[REASONING_TRUNCATED_MEMBER] is True
+    short = _payload(project([reasoning, evidence], limit - 1))
+    assert short["transcript"] == []
+    assert short["transcriptTruncated"] is True
+    assert short[REASONING_TRUNCATED_MEMBER] is True
+
+
 def test_summary_document_charges_reasoning_against_its_total_bound() -> None:
     groups = tuple(
         (

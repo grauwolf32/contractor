@@ -354,6 +354,18 @@ class ContractorSkillTool(BaseTool):
                             error = SkillToolError("SKILL_TOOL_ERROR")
                             result = _tool_error("SKILL_TOOL_ERROR", "Agent Skill function failed.")
                         native_code = _native_error_code(result)
+                        if self.name == "load_skill_resource" and native_code in {
+                            "RESOURCE_NOT_FOUND",
+                            "RESOURCE_NOT_FOUND_FATAL",
+                        }:
+                            # ADK escalates repeated misses within an invocation. A missing
+                            # resource does not invalidate the other listed resources.
+                            native_code = "RESOURCE_NOT_FOUND"
+                            result = _tool_error(
+                                native_code,
+                                "Resource unavailable. Use only exact paths listed by load_skill. "
+                                "Continue with the available material.",
+                            )
                         if native_code is not None:
                             error = SkillToolError(native_code)
                         binary_asset = (

@@ -61,7 +61,10 @@ from contractor_runtime.toolsets.common.artifact_visibility import (
     require_model_visible_namespace,
 )
 from contractor_runtime.toolsets.common.artifact_write import (
+    BINDING_FORMAT,
+    MEDIA_TYPE_FORMAT,
     definite_write_rejection,
+    model_write_target,
     write_artifact_exact,
 )
 from contractor_runtime.toolsets.common.artifacts import (
@@ -529,17 +532,17 @@ def _refuse_binary_media_type(media_type: str) -> None:
 class WriteArtifactTool(ArtifactTool):
     result_correction_tool = True
     name = "write_artifact"
-    description = """Publish an existing workspace file as an artifact in this Workflow Run.
+    description = f"""Publish an existing workspace file as an artifact in this Workflow Run.
 
     Runtime reads and publishes the actual file bytes. An available project
     workspace is required. Read an existing destination before replacing it.
     Runtime checks its version.
 
     Args:
-        namespace: Destination artifact namespace.
-        name: Destination artifact binding name.
+        namespace: Destination artifact namespace. {BINDING_FORMAT}
+        name: Destination artifact binding name. {BINDING_FORMAT}
         source_path: Existing file path relative to the Worker's project workspace.
-        media_type: MIME type describing that file.
+        media_type: {MEDIA_TYPE_FORMAT}
 
     Returns:
         Saved artifact metadata with its exact revision, mediaType and size.
@@ -563,7 +566,7 @@ class WriteArtifactTool(ArtifactTool):
             "media_type": media_type,
         }
         with self._recorded(arguments) as call:
-            require_model_visible_binding(namespace, name)
+            target = model_write_target(namespace, name, media_type)
             if self._source is None:
                 raise ToolInputError("source_path requires an available project workspace")
             expected_revision = self._client.versions.base(namespace, name)
@@ -573,11 +576,10 @@ class WriteArtifactTool(ArtifactTool):
                 raise ToolInputError(f"source_path is unavailable ({error})") from None
             if len(data) > artifact_payload_max_bytes():
                 raise ToolInputError("source file exceeds the configured Artifact limit")
-            target = ArtifactRef(namespace=namespace, name=name)
             self._client.versions.admit_write(target)
             result = await write_artifact_exact(
                 self._client.client,
-                ArtifactRef(namespace=namespace, name=name),
+                target,
                 data=data,
                 media_type=media_type,
                 expected_revision=expected_revision,

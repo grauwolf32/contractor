@@ -19,6 +19,7 @@ from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from pydantic import PrivateAttr
 
+from contractor_runtime import threads
 from contractor_runtime.adapters.content import capture_span_content, model_request_content
 from contractor_runtime.adapters.genai import usage_attributes
 from contractor_runtime.adapters.instrumentation import (
@@ -32,7 +33,11 @@ from contractor_runtime.contracts import (
     WorkerModelResult,
     WorkerObservations,
 )
-from contractor_runtime.llm.context_capacity import measure_auxiliary_request
+from contractor_runtime.llm.context_capacity import (
+    encoded_content_size,
+    fill_auxiliary_prompt,
+    measure_auxiliary_request,
+)
 from contractor_runtime.llm.image_parts import image_response_metadata
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
 from contractor_runtime.llm.usage import project_token_usage
@@ -279,13 +284,23 @@ class TerminalSummarizer:
     def usage(self) -> SummarizerUsage:
         return self._model.usage
 
-    async def run(self, *, prompt: str, invocation_id: str) -> str | None:
+    async def run(self, *, prompt: str | Callable[[int], str], invocation_id: str) -> str | None:
         span = None
 
         async def before_model(callback_context: Any, llm_request: LlmRequest) -> None:
             nonlocal span
             if self._check_admission is not None:
                 self._check_admission()
+            if callable(prompt):
+                await fill_auxiliary_prompt(
+                    self._model.model,
+                    llm_request,
+                    self._policy,
+                    _DOCUMENT_PREAMBLE,
+                    lambda available: threads.to_thread_until_done(
+                        prompt, available, name="terminal-summary-projection"
+                    ),
+                )
             capacity = await measure_auxiliary_request(self._model.model, llm_request)
             if not capacity.fits(self._policy):
                 raise SummarizerFailure("input_capacity", retryable=False)
@@ -325,7 +340,8 @@ class TerminalSummarizer:
             try:
                 try:
                     candidate = await session.run(
-                        prompt=prompt, invocation_id=f"{invocation_id}-summary"
+                        prompt=_DOCUMENT_PREAMBLE if callable(prompt) else prompt,
+                        invocation_id=f"{invocation_id}-summary",
                     )
                 except asyncio.CancelledError:
                     raise
@@ -363,6 +379,7 @@ def build_summarizer_prompt(
     request: StageContentRequest,
     observations: WorkerObservations,
     groups: Sequence[Sequence[Mapping[str, Any]]],
+    encoded_bytes: int | None = None,
     *,
     transcript_truncated: bool,
     include_reasoning: bool,
@@ -371,8 +388,10 @@ def build_summarizer_prompt(
 ) -> str:
     """Build a deterministic UTF-8 document no larger than 512 KiB.
 
-    Task data, observations and the newest complete groups are selected
-    first. Only then, with ``include_reasoning``, is tagged reasoning added to
+    encoded_bytes bounds the JSON body inside the Gateway message, after
+    reserving the preamble and actual ADK envelope. Task data, observations
+    and the newest complete groups are selected first.
+    Only then, with ``include_reasoning``, is tagged reasoning added to
     selected groups, newest first, within LIM-WRK-29 and the space left, so it
     never displaces task or tool evidence (WRK-R182).
     """
@@ -423,22 +442,42 @@ def build_summarizer_prompt(
     if _document_size(payload) > MAX_SUMMARIZER_INPUT_BYTES:
         raise SummarizerFailure("input_too_large")
 
-    base_size = _document_size(payload)
+    base = _compact_json(payload)
+    document_left = (
+        MAX_SUMMARIZER_INPUT_BYTES - len(_DOCUMENT_PREAMBLE.encode()) - len(base.encode())
+    )
+    wire_left = encoded_bytes - encoded_content_size(base) if encoded_bytes is not None else None
+    if wire_left is not None and wire_left < 0:
+        raise SummarizerFailure("input_capacity", retryable=False)
+
+    # Count each group once per pass. JSON commas cost one byte in both
+    # representations. Replacing evidence with its full group pays only the delta.
     evidence = [_without_reasoning(group) for group in groups]
-    evidence_sizes = [_json_size(group) if group else 0 for group in evidence]
-    # Index -> the form of that group entering the transcript.
     chosen: dict[int, Sequence[Mapping[str, Any]]] = {}
-    selected_size = 0
+    sizes: dict[int, tuple[int, int]] = {}
+
+    def select(index: int, group: Sequence[Mapping[str, Any]]) -> bool:
+        nonlocal document_left, wire_left
+        text = _compact_json(group)
+        raw, encoded = len(text.encode()), encoded_content_size(text)
+        comma = int(bool(chosen) and index not in chosen)
+        previous_raw, previous_encoded = sizes.get(index, (0, 0))
+        extra_raw = raw - previous_raw + comma
+        extra_encoded = encoded - previous_encoded + comma
+        if extra_raw > document_left or (wire_left is not None and extra_encoded > wire_left):
+            return False
+        document_left -= extra_raw
+        if wire_left is not None:
+            wire_left -= extra_encoded
+        chosen[index] = group
+        sizes[index] = (raw, encoded)
+        return True
+
     omitted = bool(transcript_truncated)
     for index in reversed(range(len(groups))):
         if not evidence[index]:
             continue  # reasoning only; considered with the other reasoning below
-        separator_size = 1 if chosen else 0
-        group_size = evidence_sizes[index]
-        if base_size + selected_size + separator_size + group_size <= MAX_SUMMARIZER_INPUT_BYTES:
-            chosen[index] = evidence[index]
-            selected_size += separator_size + group_size
-        else:
+        if not select(index, evidence[index]):
             omitted = True
     reasoning_omitted = bool(reasoning_truncated)
     if include_reasoning:
@@ -450,30 +489,17 @@ def build_summarizer_prompt(
             if evidence[index] and index not in chosen:
                 reasoning_omitted = True  # its evidence did not fit
                 continue
-            full_size = _json_size(groups[index])
-            if index in chosen:
-                added = full_size - evidence_sizes[index]
-            else:
-                added = full_size + (1 if chosen else 0)
-            if base_size + selected_size + added <= MAX_SUMMARIZER_INPUT_BYTES and budget.admit(
-                cost
-            ):
-                chosen[index] = groups[index]
-                selected_size += added
-            else:
+            if not budget.admit(cost):
+                reasoning_omitted = True
+            elif not select(index, groups[index]):
+                budget.release(cost)
                 reasoning_omitted = True
         reasoning_omitted = reasoning_omitted or budget.omitted
         payload[REASONING_TRUNCATED_MEMBER] = reasoning_omitted
     selected = [chosen[index] for index in sorted(chosen)]
     payload["transcript"] = selected
     payload["transcriptTruncated"] = omitted
-    document = _DOCUMENT_PREAMBLE + json.dumps(
-        payload,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-        allow_nan=False,
-    )
+    document = _DOCUMENT_PREAMBLE + _compact_json(payload)
     if len(document.encode("utf-8")) > MAX_SUMMARIZER_INPUT_BYTES:
         raise SummarizerFailure("input_too_large")
     return document
@@ -684,15 +710,13 @@ def _document_size(payload: Mapping[str, Any]) -> int:
 
 
 def _json_size(value: Any) -> int:
+    return len(_compact_json(value).encode())
+
+
+def _compact_json(value: Any) -> str:
     # Deliberately strict, unlike the telemetry measure: a value the summary
     # document cannot encode (NaN, an unsupported type, mixed key types or a
     # lone surrogate) raises instead of being counted.
-    return len(
-        json.dumps(
-            value,
-            ensure_ascii=False,
-            sort_keys=True,
-            separators=(",", ":"),
-            allow_nan=False,
-        ).encode("utf-8")
+    return json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
     )

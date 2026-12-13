@@ -402,6 +402,10 @@ apply. Missing workspace/files and inaccessible sources give an explicit source
 error. Destination authority and CAS remain governed by ART-R35, ART-R37 and
 ART-R58; the existing exact-byte publication reconciliation handles a lost reply.
 Model-authored text remains available through `write_text_artifact`.
+Both writers describe the portable binding and parameter-free media type
+formats. After the visibility check, invalid destination names, namespaces
+or media types return `tool_input_invalid` with a field-specific hint before
+any source read, write reservation or publication. Hints contain no supplied values.
 
 **ART-R32.** No generic Artifact tool is injected implicitly: an
 AgentTemplate must select `run-artifacts@1` and list each operation it wants
@@ -958,9 +962,9 @@ collection-specific recursive input handling
 requesting any allocation, Scheduler resolves every present context binding to
 its exact current revision, which must resolve to a retained version, and
 records that version in the durable StageContext. It records explicit absence
-for each missing optional binding, and the resolved artifact mapping passed to
-Planner omits those absent entries. A missing required binding prevents Worker
-allocation and Planner or Session creation; the abort path and its
+for each missing optional binding. The Planner receives that alias with a
+nil ref. A Server operation receives only present inputs ([SCH-R15](../execution/scheduler.md)).
+A missing required binding prevents both paths from starting. The abort path and its
 `context_artifact_missing` StageTermination are owned by
 [Scheduler](../execution/scheduler.md).
 

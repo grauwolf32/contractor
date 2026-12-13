@@ -409,7 +409,10 @@ one. Unknown non-source files are ignored rather than counted.
 
 **CAN-R37.** `incomplete` is true when a file, byte, symbol or
 deadline ceiling or a parser error can make the answer omit otherwise
-supported source. Its sorted unique `reasons` are drawn from `file_limit`,
+supported source. In both shallow and graph results, skipping an otherwise
+eligible file above the per-file byte limit contributes to `oversizedFiles`
+and adds `byte_limit` even when the aggregate budget is not exhausted.
+Its sorted unique `reasons` are drawn from `file_limit`,
 `byte_limit`, `symbol_limit`, `symbol_name_limit`, `deadline` and
 `parse_errors`.
 
@@ -507,6 +510,13 @@ search_def(symbol, path="", language="", cursor="", limit=50)
 
 **CAN-R50.** `symbol` is mandatory and is matched against extracted
 definition names using exact and case-folded bare-name comparison.
+Both shallow tools enumerate each declared name, including JS, TS and TSX
+variable patterns and named generators, Go var and const lists and type
+aliases, Kotlin properties (including constructor properties and destructuring),
+C and C++ declarator lists and C++ structured bindings (including references
+and range-based loops). A binding pattern
+contributes the local names, excluding property keys and initializer expressions.
+Each name counts separately toward the symbol limit.
 
 **CAN-R51.** A C or C++ definition is named by its declarator below any
 pointer, reference, array or parenthesized wrapper. A qualified C++ name keeps
@@ -529,7 +539,11 @@ count in coverage only when the file contains the symbol.
 the compact-symbol ceiling (LIM-CAN-7), so results are identical with
 or without the cache.
 
-**CAN-R55.** Results are sorted by path, start line, column, name and
+**CAN-R55.** Search and unfiltered listing count each declaration once, using
+the defining node under JS, TS and TSX export and variable declarations or a
+Python decorator. Enclosing wrappers consume no extra symbol or page slots.
+Distinct definitions of the same name remain separate.
+Results are sorted by path, start line, column, name and
 node type. Each row contains `name`, `path`, `line`, `endLine`, `column`,
 `nodeType`, `language` and an optional definition preview capped at 12 lines
 and 4 KiB (LIM-CAN-21). A caller can use `filesystem@1/read_file` for
@@ -552,7 +566,10 @@ same location fields as `search_def` but no source preview. `language` and
 **CAN-R58.** `node_type` is empty or an exact parser node type. It is
 deliberately language-specific rather than pretending v1 has a lossless common
 symbol-kind taxonomy. A returned row's `nodeType` is a valid exact filter value
-for a subsequent call. Rows are sorted by path, start line, column, name and
+for a subsequent call. An explicit wrapper filter (`export_statement`,
+`lexical_declaration`, `variable_declaration` or `decorated_definition`)
+returns each directly wrapped binding at the wrapper's position with the
+requested node type. Rows are sorted by path, start line, column, name and
 node type.
 
 #### Parsing off the event loop
@@ -763,7 +780,7 @@ rather than a Toolset error.
 allocation-wide bounded cleanup task of [Workspace](workspace.md).
 
 **CAN-R88.** Failure to confirm child termination or mirror cleanup
-leaves the Runtime fenced; it cannot return an apparently clean slot
+keeps the affected slot fenced
 (FAIL-CAN-3). Release cannot make a slot reusable while an analysis
 child, mirror or source-bearing cache remains live.
 

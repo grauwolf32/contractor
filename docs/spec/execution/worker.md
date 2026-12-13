@@ -22,7 +22,7 @@ terminal summarizer owned by Runtime Agent.
 
 It leaves to other documents:
 
-- the Runtime Agent process and its one exclusive slot, the Worker runtime's
+- the Runtime Agent process and its allocation slots, the Worker runtime's
   deployment dependencies and credential boundary, A2A transport, allocation
   and lease checks, the Agent Card, A2A Task handling and the gRPC handler
   beside the allocation lifecycle routes: [Runtime Agent](runtime-agent.md);
@@ -1430,21 +1430,28 @@ of at least 16 UTF-8 bytes (LIM-WRK-12) with `[REDACTED]`; the
 credentials are those scanned by WRK-R60, plus the private
 endpoints.
 
-**WRK-R147.** The event projection is capped at 512 KiB
-(LIM-WRK-20). Immutable task data is retained first; the newest
-complete event groups that fit are retained next, preserving their original
-order, and a deterministic `transcriptTruncated` marker reports any omission.
-Tool payloads remain subject to their existing model-visible bounds. Runtime
-records the projection only for a Worker whose pinned AgentTemplate has a
-summarizer; without one it records no transcript (WRK-R132).
+**WRK-R147.** The summarizer document is capped at 512 KiB
+(LIM-WRK-20). Runtime reserves space for the task and observations first.
+It selects the newest complete event groups that fit both the document
+limit and the remaining encoded request budget (WRK-R148), preserving
+their original order. `transcriptTruncated` reports omitted history.
+Tool payloads retain their existing model-visible bounds. Only Workers with
+a pinned summarizer record a transcript (WRK-R132).
 
-**WRK-R148.** After the 512 KiB projection and final ADK request construction,
-the summarizer uses the common auxiliary context admission rule (PLN-R128),
-including its pinned instructions, response schema and output reserve. A request
-that does not fit returns non-retryable `worker_summarization_failed` with
-cause `input_capacity`, before provider dispatch or usage charge. Runtime does
-not trim more history, substitute a model or retry the call after rejection.
-Provider context failures keep their non-retryable classification (WRK-R18).
+**WRK-R148.** During projection Runtime measures the actual ADK envelope
+with the fixed document preamble, pinned instructions and response schema.
+The common auxiliary rule (PLN-R128) reserves framing and maximum output
+against the effective inference context and the summarizer's own total
+budget. The remaining bytes bound the JSON body as encoded inside the
+Gateway message, including string escaping. The document ceiling still
+applies independently.
+
+Runtime checks the complete final request under the same rule before
+dispatch. If mandatory data alone exceeds capacity or the final request
+does not fit, return non-retryable `worker_summarization_failed` with
+cause `input_capacity` and zero model calls or usage. Runtime never
+trims after rejection, substitutes a model or retries the call.
+Provider context failures retain their non-retryable classification (WRK-R18).
 
 **WRK-R181.** An AgentTemplate summarizer with `includeReasoning: true`
 (TPL-R47) adds provider reasoning to the summarizer input. Authoring omission
@@ -1471,8 +1478,8 @@ part cut at that bound keeps the longest code-point prefix that fits followed
 by `[TRUNCATED]`. The serialized reasoning parts of one input document total
 at most 64 KiB (LIM-WRK-29). Reasoning has the lowest priority in the
 WRK-R147 projection: task data and complete evidence groups are selected
-first, and reasoning parts are then added newest first only where both the
-512 KiB document bound and the 64 KiB reasoning bound still admit them;
+first. Runtime adds reasoning newest first within the remaining document and
+encoded request budgets and the 64 KiB reasoning bound. Provider
 reasoning never removes task data or an evidence group, and a group whose
 model event holds only reasoning enters only in that second step. The
 transcript recorder applies the same bounds to its retention: reasoning does
@@ -1648,7 +1655,15 @@ applied, and a Skill tool response (`list_skills`, `load_skill`,
 `load_skill_resource`) replaced by a fixed notice so history cannot bypass the
 Skill disclosure budget. A checkpoint selects the longest prefix of
 uncompacted groups that leaves the newest `keepRecentGroups` untouched and
-fits the compactor input bound. Bounds and their outcomes
+fits both the document bound and the remaining encoded request budget.
+Runtime measures the ADK envelope with the fixed preamble as in WRK-R148,
+including the compactor instructions and schema. Selection accounts for
+the checkpoint header, group wrappers, separators and Gateway string escaping.
+Only the selected prefix advances the checkpoint. All later groups remain
+available to the main model and eligible for future selection once outside
+the protected tail. If the header and first eligible evidence group fit the
+document bound but exceed request capacity, WRK-R186 applies before any call.
+Bounds and their outcomes
 (`worker_context_limit_exceeded` unless stated):
 
 - at most `maxCompactions` checkpoints per invocation (LIM-WFL-9) and 32 per
@@ -1666,7 +1681,8 @@ tagged provider-reasoning parts of WRK-R181 and WRK-R182, and the compactor
 instruction receives the fixed clause of WRK-R183. Evidence is selected first:
 reasoning bytes do not count against LIM-WRK-31, the input bound reserves
 LIM-WRK-29 for reasoning, and reasoning is admitted newest group first within
-that budget. The checkpoint header then carries `reasoningTruncated`, true
+that budget and the encoded space left after evidence selection. The
+checkpoint header then carries `reasoningTruncated`, true
 when any reasoning was omitted or cut. With `includeReasoning: false`,
 reasoning is neither retained nor sent. The main model never sees reasoning
 from compacted or retained groups.
@@ -1864,8 +1880,8 @@ Limits ([registry](../platform/limits.md)):
 - LIM-WRK-18: `files_read` 25 paths (WRK-R102).
 - LIM-WRK-19: one active Worker invocation per allocation
   (WRK-R124).
-- LIM-WRK-20: summarizer event projection 512 KiB
-  (WRK-R147).
+- LIM-WRK-20: summarizer document 512 KiB, also subject to encoded request
+  capacity (WRK-R147 and WRK-R148).
 - LIM-WRK-21: one logical summarizer call per invocation
   (WRK-R151).
 - LIM-WRK-22: 10,000 observed tool-call identities cumulatively per logical

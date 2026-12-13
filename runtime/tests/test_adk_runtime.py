@@ -75,7 +75,7 @@ from contractor_runtime.llm.openai import (
     GatewayModelError,
     OpenAICompatibleGatewayLlm,
 )
-from contractor_runtime.llm.request import completion_request
+from contractor_runtime.llm.request import completion_request, encode_request
 from contractor_runtime.reasoning import REASONING_INPUT_INSTRUCTION
 from contractor_runtime.toolsets.memory.tools import MemoryToolsetFactory
 from contractor_runtime.toolsets.run_artifacts.tools import RunArtifactsToolsetFactory
@@ -110,6 +110,24 @@ class CapturingScriptedLlm(ScriptedLlm):
         self, llm_request: LlmRequest, stream: bool = False
     ) -> AsyncGenerator[LlmResponse]:
         self.payloads.append(completion_request(self.model, llm_request))
+        async for response in super().generate_content_async(llm_request, stream=stream):
+            yield response
+
+
+class FeedbackModel(CapturingScriptedLlm):
+    tool_responses: list[list[dict[str, Any]]] = Field(default_factory=list, exclude=True)
+
+    async def generate_content_async(
+        self, llm_request: LlmRequest, stream: bool = False
+    ) -> AsyncGenerator[LlmResponse]:
+        self.tool_responses.append(
+            [
+                part.function_response.response
+                for content in llm_request.contents
+                for part in content.parts or []
+                if part.function_response is not None
+            ]
+        )
         async for response in super().generate_content_async(llm_request, stream=stream):
             yield response
 
@@ -2469,6 +2487,66 @@ def test_adk_worker_without_a_summarizer_records_no_transcript(
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("limit", ["window", "total", "mandatory"])
+def test_worker_projects_whole_groups_before_terminal_admission(tmp_path: Path, limit: str) -> None:
+    async def scenario() -> None:
+        async def probe(index: int) -> dict[str, int]:
+            return {"observed": index}
+
+        state = WorkerState()
+        responses = []
+        for index in range(6):
+            response = tool_call("probe", {"index": index}, call_id=f"probe-{index}")
+            assert response.content is not None and response.content.parts is not None
+            # The second JSON encoding must charge quotes and backslashes as well.
+            response.content.parts.insert(0, types.Part(text=f"turn-{index}:" + 'я"\\' * 9000))
+            responses.append(response)
+        summary = CapturingScriptedLlm(
+            model="worker-summary-model", responses=[structured_result("Done")]
+        )
+        runtime = await create_runtime(
+            tmp_path,
+            state,
+            {"probe": probe},
+            scripted_model(responses),
+            summary_model=summary,
+            max_tool_calls=6,
+            context_window_tokens=262144,
+            summary_inherits=True,
+            summary_instructions="Итог " * 120,
+            summary_max_total_tokens={"window": None, "total": 110000, "mandatory": 9000}[limit],
+        )
+        try:
+            completion = await runtime.invoke(stage_request())
+            metrics = state.metrics.build_report(report_id="worker-report", duration_ms=1).metrics
+            assert metrics.summarizer is not None
+            if limit == "mandatory":
+                assert completion.failure is not None
+                assert not completion.failure.retryable
+                assert metrics.summarizer.failure_codes == {"input_capacity": 1}
+                assert metrics.summarizer.model_calls == 0
+                assert not summary.payloads
+                return
+            assert completion.result is not None and completion.result.summarized
+            assert metrics.summarizer.model_calls == 1
+            (payload,) = summary.payloads
+            assert len(encode_request(payload)) + 1024 + 8192 <= (
+                262144 if limit == "window" else 110000
+            )
+            document = json.loads(summary.requests[0]["contentText"].split("\n", 1)[1])
+            assert document["transcriptTruncated"] is True
+            groups = document["transcript"]
+            assert len(groups) == (2 if limit == "window" else 1)
+            for index, group in enumerate(groups, start=6 - len(groups)):
+                assert [event["role"] for event in group] == ["model", "user"]
+                assert f"turn-{index}:" in group[0]["parts"][0]["text"]
+                assert str(index) in json.dumps(group[1])
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=2))
+
+    asyncio.run(scenario())
+
+
 def test_adk_worker_summarizer_receives_the_recorded_redacted_transcript(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -4127,6 +4205,7 @@ async def create_runtime(
     project_workspace: Any = None,
     summary_model: object | None = None,
     summary_max_total_tokens: int | None = None,
+    summary_inherits: bool = False,
     summary_instructions: str | None = None,
     cumulative_budget: int | None = None,
     include_reasoning: bool = False,
@@ -4175,8 +4254,9 @@ async def create_runtime(
                 digest="sha256:" + "9" * 64,
             ),
             model="worker-summary-model",
-            contextWindowTokens=131_072,
-            maxOutputTokens=2048,
+            contextWindowTokens=1_000_000 if summary_inherits else 131_072,
+            **({"modelSource": context.model_policy} if summary_inherits else {}),
+            maxOutputTokens=8192 if summary_inherits else 2048,
             maxModelCalls=1,
             **(
                 {"maxTotalTokens": summary_max_total_tokens}

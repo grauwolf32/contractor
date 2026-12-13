@@ -39,7 +39,7 @@ def _extract_field(node: Node, source: bytes, field_name: str) -> str | None:
     if child is None:
         return None
     if child.type in _C_DECLARATOR_WRAPPERS or child.type in _CPP_NAME_NODES:
-        return _c_declarator_name(child, source)
+        return c_declarator_name(child, source)
     if child.type in {
         "async_function_definition",
         "class_definition",
@@ -157,7 +157,7 @@ def extract_node_name(node: Node, source: bytes, preferred_field: str = "") -> s
     return None
 
 
-def _c_declarator_name(node: Node, source: bytes) -> str | None:
+def c_declarator_name(node: Node, source: bytes) -> str | None:
     """Return the name a C or C++ declarator declares below its wrappers."""
 
     current: Node | None = node
@@ -169,7 +169,7 @@ def _c_declarator_name(node: Node, source: bytes) -> str | None:
                 None,
             )
         current = inner
-    if current is None:
+    if current is None or current.type == "structured_binding_declarator":
         return None
     if current.type == "qualified_identifier":
         return _cpp_qualified_name(current, source)
@@ -180,7 +180,7 @@ def _c_declarator_name(node: Node, source: bytes) -> str | None:
         return _extract_text(current, source) or None
     if current.type == "template_function":
         name = current.child_by_field_name("name")
-        return _c_declarator_name(name, source) if name is not None else None
+        return c_declarator_name(name, source) if name is not None else None
     return _clean_identifier(_extract_text(current, source))
 
 
@@ -203,7 +203,7 @@ def _cpp_qualified_name(node: Node, source: bytes) -> str | None:
                 return None
             parts.append(scope_name)
         current = name
-    terminal = _c_declarator_name(current, source)
+    terminal = c_declarator_name(current, source)
     if terminal is None:
         return None
     parts.append(terminal)

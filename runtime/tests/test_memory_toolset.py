@@ -14,9 +14,11 @@ import grpc
 import pytest
 from fakes.allocation_rpc import AllocationRPCFixture
 from fakes.artifact_responses import HTTP_TO_RPC, ArtifactHTTPResponse, recorded_status
+from fakes.model import text_result, tool_call
 from fakes.worker_state import WorkerState
 from google.adk.tools import FunctionTool
 from shared_config_defaults import MAX_ARTIFACT_BYTES
+from test_adk_runtime import FeedbackModel, create_runtime, stage_request
 
 from contractor_runtime._bulk_rpc import PayloadDownload
 from contractor_runtime.artifacts import (
@@ -90,6 +92,11 @@ def test_factory_probe_selection_and_model_schemas_are_exact() -> None:
             "tags",
         }
         assert set(parameters["write_memory"]["required"]) == {"name", "content"}
+        for name in ("write_memory", "search_memory"):
+            description = declarations[name]["description"]
+            assert "[a-z]" in description and "64" in description
+        assert "1 to 3 unique" in declarations["search_memory"]["description"]
+        assert "3" in declarations["list_memory_tags"]["description"]
         encoded = repr(parameters)
         for hidden in (
             "namespace",
@@ -1301,3 +1308,57 @@ def _maximum_fitting_append_fragment(name: str, existing: str) -> str:
         else:
             low = middle
     return "x" * low
+
+
+def test_worker_can_correct_invalid_memory_tags(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        state = WorkerState()
+        client = FakeArtifactClient()
+        tools = await create_tools(
+            MemoryToolsetFactory(lambda *_: client),
+            state,
+            ["write_memory", "list_memory_tags", "search_memory", "read_memory", "append_memory"],
+        )
+        tags = ["layout", "links", "navigation", "sidebar"]
+        await tools["write_memory"]("page", "Note", tags=tags[:2])
+        await tools["write_memory"]("header", "Note", tags=tags[2:])
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                tool_call("list_memory_tags", {}, call_id="list"),
+                tool_call("search_memory", {"tags": tags}, call_id="many"),
+                tool_call("search_memory", {"tags": tags[:2]}, call_id="valid"),
+                tool_call(
+                    "write_memory",
+                    {"name": "chart", "content": CONTENT_CANARY, "tags": ["3d"]},
+                    call_id="invalid-tag",
+                ),
+                tool_call("read_memory", {"name": "Bad Name"}, call_id="invalid-name"),
+                tool_call("append_memory", {"name": "page", "content": ""}, call_id="empty"),
+                text_result("Done"),
+            ],
+        )
+        runtime = await create_runtime(tmp_path, state, tools, model, max_model_calls=10)
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.result is not None
+            replies = [turn[-1] for turn in model.tool_responses[1:7]]
+            assert replies[0]["result"] == tags
+            assert [row["name"] for row in replies[2]["result"]] == ["page"]
+            for index, expected in (
+                (1, "1 to 3 unique"),
+                (3, "[a-z]"),
+                (4, "name"),
+                (5, "content"),
+            ):
+                error = replies[index]["error"]
+                assert error["code"] == "memory_invalid" and not error["retryable"]
+                assert expected in error["message"]
+                assert len(error["message"].encode()) <= 512
+                for value in (CONTENT_CANARY, "3d", "Bad Name", *tags):
+                    assert value not in str(error)
+            assert client.semantic_writes == 2
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
+
+    asyncio.run(scenario())
