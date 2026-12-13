@@ -59,6 +59,10 @@ it("reads an ordinary retained task result without a hypothesis or Finding", asy
   expect(
     await screen.findByRole("heading", { name: "Inspect selected material" }),
   ).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Run again" })).toHaveAttribute(
+    "href",
+    "/checks/new?project=project_1&repeat=audit_1",
+  );
   await userEvent.click(
     screen.getByRole("button", { name: "Read saved result" }),
   );

@@ -536,6 +536,7 @@
   letter-spacing: -0.025em;
 }
 .start-page-heading p {
+  overflow-wrap: anywhere;
   margin: var(--space-2) 0 0;
   color: var(--muted);
   font-size: var(--text-sm);
@@ -564,6 +565,24 @@
   grid-template-columns: minmax(230px, 280px) minmax(0, 1fr) 312px;
   gap: var(--space-6);
   align-items: start;
+}
+.start-repeat {
+  display: grid;
+  gap: var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.start-repeat h3,
+.start-repeat p {
+  margin: 0;
+}
+.start-repeat .ui-btn,
+.start-material .ui-toolbar .ui-btn {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.start-material .ui-toolbar {
+  overflow-wrap: anywhere;
 }
 .start-type-picker {
   min-width: 0;

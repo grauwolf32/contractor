@@ -1,0 +1,62 @@
+schema_version: '1.0'
+id: V570-001
+title: Carry project materials and previous check settings into compact launch forms
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P0
+status: in_progress
+depends_on: []
+languages: [typescript, markdown]
+goal: Launch from an exact Project material or prepare another check without re-entering known choices.
+demonstration: Open a saved document, pick a named action, review its revision and open a finished check as a new editable setup.
+context:
+  authority: User accepted the first four manual launch improvements on 2026-12-13.
+  specification: [docs/spec/ui/journeys.md#UIJ-R70, docs/spec/artifacts/projects.md#PRJ-R37]
+  boundary: >-
+    Existing resource reads supply identity and choices. UI owns presentation and transient edits.
+    Server owns acceptance. Reuse normal creates and avoid a template store or changes to published
+    identities. Revisit when published descriptions cover the catalog or an input needs new authority.
+scope:
+  in: [Project material links, editable check repeat, progressive disclosure, catalog descriptions]
+  out: [New execution policies, templates, automatic chains, deployment]
+requirements:
+  - id: R1
+    text: Retain exact revisions and review, distinguish ambiguous roles, keep selected fields visible and respect authored presentation.
+  - id: R2
+    text: Open a fresh setup, show original choices and explicit changes, require explicit submission and surface missing selections.
+failure_outcomes:
+  - operation: Read launch context and use existing forms
+    permanent: Unavailable inputs require explicit correction. No automatic substitution or mutation.
+    retryable: Existing queries and manual retry own failed reads.
+    ambiguous: Preserve the existing create and start keys and reconciliation.
+    cancelled: Queries scoped to the current project and selection stop supplying data on navigation.
+    timeout: Existing public client deadlines.
+cardinality:
+  - collection: One source check or material
+    expected: One to three references
+    maximum: 32 inputs per check
+    bound: Deduplicate exact metadata, reuse paged inventories and read no payload.
+lifecycle:
+  - entity: Editable setup
+    delete: Leave the page or discard the Run draft under existing rules.
+    cascade: No new persistent entity.
+    retention: Original history is untouched. Only explicit submission creates a resource.
+acceptance_criteria:
+  - id: A1
+    given: Several candidate files or multiple input roles
+    when: Opening setup from a material
+    then: Carry the exact choice, keep ambiguous roles explicit and expose optional controls on demand.
+  - id: A2
+    given: A finished check
+    when: Reusing the setup
+    then: Show editable retained selections, explicit revision changes and unavailable inputs without silently starting.
+  - id: A3
+    given: A named scenario or a published custom presentation
+    when: Browsing workflows
+    then: Explain the result and retain exact identifiers and authored text.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
