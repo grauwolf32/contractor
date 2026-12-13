@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-97 open tasks: 27 in progress, 50 pending, 2 partial, 18 deferred. 2112 finished: 2088 completed, 24 archived.
+97 open tasks: 28 in progress, 49 pending, 2 partial, 18 deferred. 2112 finished: 2088 completed, 24 archived.
 
 ## In progress
 
@@ -38,6 +38,7 @@ the epics are in [epics.yml](epics.yml).
 | [V567-010](v567-010-allocation-cleanup-steps.yml) | execution-core | chore | P2 | Consolidate repeated cleanup mechanics within one Runtime allocation |
 | [V567-011](v567-011-scheduler-terminal-recovery.yml) | execution-core | chore | P2 | Share terminal Stage recovery mechanics and retain outcome-specific commits |
 | [V567-012](v567-012-worker-completion-authority.yml) | execution-core | chore | P2 | Share completion authority checks for Audit Runs and ordinary Finding checks |
+| [V567-019](v567-019-checkpoint-rpc-evidence.yml) | planner-worker | chore | P3 | Measure the checkpoint confirmation boundary before proposing an RPC change |
 
 ## Pending
 
@@ -56,7 +57,6 @@ the epics are in [epics.yml](epics.yml).
 | [V420-004](v420-004-planner-compaction-diagnostics.yml) | feature | P1 | — | Expose bounded truthful Planner compaction diagnostics |
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
-| [V567-019](v567-019-checkpoint-rpc-evidence.yml) | chore | P3 | V567-007 | Measure the checkpoint confirmation boundary before proposing an RPC change |
 
 ### HTTP and Caido tools (`http-tools`)
 
