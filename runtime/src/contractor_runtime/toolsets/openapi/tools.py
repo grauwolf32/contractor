@@ -529,17 +529,16 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             return result
         # Avoid executing Vacuum once per unfinished batch. Do not mask errors
         # or CLI failures. Example-only lint is reported separately from validity.
-        validation = await self._validate_current(await self._project_evidence_paths())
+        validation = await self._validate_current(
+            await self._project_evidence_paths(), coverage_review=True
+        )
         result["validation"] = validation
         if (
             not validation["structuralErrors"]
             and validation["validatorAvailable"]
             and validation["validatorExecutionError"] is None
             and not validation["issuesTruncated"]
-            and all(
-                i.get("code") == "oas3-missing-example" and i.get("severity") == 1
-                for i in validation["issues"]
-            )
+            and not validation["issues"]
         ):
             self._checked = artifact
             result["ready"] = True
@@ -552,13 +551,13 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             return await self._validating(self._validate_current(project_evidence_paths))
 
     async def _validate_current(
-        self, project_evidence_paths: frozenset[str] | None
+        self, project_evidence_paths: frozenset[str] | None, *, coverage_review: bool = False
     ) -> dict[str, Any]:
         document, artifact = self._require_document()
         rendered, structural_errors = await self._prepare(
             self._validation_input, document, project_evidence_paths
         )
-        vacuum = await _run_vacuum(rendered)
+        vacuum = await _run_vacuum(rendered, coverage_review=coverage_review)
         valid = (
             not structural_errors
             and vacuum["available"]
@@ -574,6 +573,11 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             "validatorExecutionError": vacuum["executionError"],
             "issues": vacuum["issues"],
             "issuesTruncated": vacuum["truncated"],
+            **(
+                {"missingExampleWarnings": vacuum.get("missingExampleWarnings", 0)}
+                if coverage_review
+                else {}
+            ),
         }
 
     def _validation_input(
@@ -2029,7 +2033,7 @@ def _require_internal_references(document: dict[str, Any]) -> None:
             pending.extend(value)
 
 
-async def _run_vacuum(source_text: str) -> dict[str, Any]:
+async def _run_vacuum(source_text: str, *, coverage_review: bool = False) -> dict[str, Any]:
     executable = shutil.which("vacuum")
     if executable is None:
         return {
@@ -2084,11 +2088,14 @@ async def _run_vacuum(source_text: str) -> dict[str, Any]:
         process.returncode,
         process.stdout,
         source_text,
+        coverage_review,
         name="openapi-validator-output",
     )
 
 
-def _vacuum_report(returncode: int, stdout: bytes, source_text: str) -> dict[str, Any]:
+def _vacuum_report(
+    returncode: int, stdout: bytes, source_text: str, coverage_review: bool = False
+) -> dict[str, Any]:
     """Turn a finished Vacuum process into the bounded validator result."""
 
     if returncode not in {0, 1}:
@@ -2129,6 +2136,15 @@ def _vacuum_report(returncode: int, stdout: bytes, source_text: str) -> dict[str
             "truncated": False,
         }
     serious = [item for item in parsed if item["severity"] in {0, 1}]
+    # Account for the entire parsed report before limiting repair details.
+    # Missing examples must not push a later blocking warning out of view.
+    before = len(serious)
+    if coverage_review:
+        serious = [
+            item
+            for item in serious
+            if item["severity"] != 1 or item.get("code") != "oas3-missing-example"
+        ]
     serious.sort(key=lambda item: item["severity"])
     truncated = len(serious) > MAX_VALIDATION_ISSUES
     source_lines = source_text.splitlines()
@@ -2139,6 +2155,7 @@ def _vacuum_report(returncode: int, stdout: bytes, source_text: str) -> dict[str
             _issue_with_snippet(item, source_lines) for item in serious[:MAX_VALIDATION_ISSUES]
         ],
         "truncated": truncated,
+        **({"missingExampleWarnings": before - len(serious)} if coverage_review else {}),
     }
 
 

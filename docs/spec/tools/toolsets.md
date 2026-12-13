@@ -543,9 +543,12 @@ inventory describes a static subset. Unsupported languages and dynamic
 registrations require explicit review and cannot establish exhaustive coverage.
 
 A truncated inventory, empty contract, missing documented declarations or
-fields, structural error, unavailable validator, truncated validator output or
-other serious issue prevent readiness. The sole allowed lint exception is a
-severity-one `oas3-missing-example`, which remains visible in validation.
+fields, structural error, unavailable validator, incomplete process output or
+other serious issue prevent readiness. Coverage classifies the entire bounded
+validator response before limiting repair details to 100. Only severity-one
+`oas3-missing-example` is nonblocking. Coverage reports its count as
+`missingExampleWarnings` separately from blocking issues. Standalone validation
+retains these warnings in its ordinary issue list.
 Avoid executing Vacuum for a batch with known missing operations.
 
 **TLS-R46.** After successful ordinary LikeC4 validation, compile that exact

@@ -2048,7 +2048,7 @@ def test_close_cancels_validation_after_joining_its_preparation(
         vacuum_started = asyncio.Event()
         finish_vacuum = asyncio.Event()
 
-        async def pending_vacuum(source: str) -> dict[str, Any]:
+        async def pending_vacuum(source: str, *, coverage_review: bool = False) -> dict[str, Any]:
             vacuum_started.set()
             try:
                 await finish_vacuum.wait()
@@ -2373,7 +2373,7 @@ def valid_path_item(ref: str | None = None) -> dict[str, Any]:
     }
 
 
-async def clean_vacuum(_source: str) -> dict[str, Any]:
+async def clean_vacuum(_source: str, *, coverage_review: bool = False) -> dict[str, Any]:
     return {
         "available": True,
         "executionError": None,
@@ -2809,7 +2809,7 @@ def read():
         assert not check.document_ready()
         assert (await check())["ready"]
 
-        async def broken(_: str) -> dict[str, Any]:
+        async def broken(_: str, *, coverage_review: bool = False) -> dict[str, Any]:
             return {
                 "available": True,
                 "executionError": None,
@@ -2877,3 +2877,48 @@ func register(r chi.Router) {
     assert report["relativeDeclarations"] == 1 and report["gapCount"] == 1
     item["x-path-files"] = ["routes.go"]
     assert compare(draft, declarations)["gapCount"] == 0
+
+
+def test_coverage_classifies_all_example_warnings_before_bounding_details(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    example = {"severity": 1, "code": "oas3-missing-example", "message": "Missing example"}
+    findings = [example] * 262
+
+    def run(command: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+        return subprocess.CompletedProcess(command, 1, json.dumps(findings).encode(), b"")
+
+    monkeypatch.setattr(openapi_module.shutil, "which", lambda _name: "/opt/bin/vacuum")
+    monkeypatch.setattr("contractor_runtime.core.process.run_command", AsyncMock(side_effect=run))
+
+    async def scenario() -> None:
+        tools = await make_tools(
+            tmp_path,
+            MemoryArtifactClient(),
+            WorkerState(),
+            namespace="openapi",
+            project_workspace=StaticWorkspaceReader({"books.py": "def books(): return []\n"}),
+        )
+        await tools["initialize_openapi"](title="Library")
+        await tools["upsert_openapi_path"](
+            "/books", {"get": {"responses": {"200": {"description": "OK"}}}}, ["books.py"]
+        )
+        check = tools["check_openapi_coverage"]
+        result = await check()
+        assert result["ready"] and check.document_ready()
+        assert result["validation"]["missingExampleWarnings"] == len(findings)
+        assert not result["validation"]["issues"]
+        regular = await tools["validate_openapi"]()
+        assert not regular["valid"] and regular["issuesTruncated"]
+        assert len(regular["issues"]) == openapi_module.MAX_VALIDATION_ISSUES
+        assert "missingExampleWarnings" not in regular
+        for blocking in [{**example, "code": "other-warning"}, {**example, "severity": 0}]:
+            findings.append(blocking)
+            result = await check()
+            assert not result["ready"] and not check.document_ready()
+            assert result["validation"]["issues"][0]["code"] == blocking["code"]
+            findings.pop()
+        findings.append({**example, "message": ""})
+        assert not (await check())["ready"]
+
+    asyncio.run(scenario())
