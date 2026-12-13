@@ -1,5 +1,12 @@
-import { at, record, textValue, type Draft, type Path } from "./document";
-import { continuation, OUTCOMES } from "./validation";
+import {
+  OUTCOMES,
+  at,
+  record,
+  textValue,
+  type Draft,
+  type Path,
+} from "./document";
+import { continuation } from "./validation";
 import { layoutGraph } from "./layout";
 
 export interface StudioNode {

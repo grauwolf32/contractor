@@ -60,9 +60,17 @@ func failure(err error) error {
 	return err
 }
 
+type stageTx struct {
+	tx      pgx.Tx
+	service *artifacts.Service
+	runs    *runstore.PostgresStore
+	owner   runstore.ProjectContext
+	slots   map[string]resolved.ArtifactSlot
+}
+
 // Both reading and writing check the persisted Stage and exact intent. Locks
 // are released during domain work. All outputs commit together, in slot order.
-func (m *module) fenced(ctx context.Context, c operations.Call, fn func(*artifacts.Service, *runstore.PostgresStore, map[string]resolved.ArtifactSlot) error) error {
+func (m *module) fenced(ctx context.Context, c operations.Call, fn func(stageTx) error) error {
 	return postgres.InTx(ctx, m.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 		runs := runstore.NewPostgresTxStore(tx, m.storage)
 		owner, err := runs.ProjectContext(ctx, c.RunID)
@@ -78,8 +86,16 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(*artifac
 			return err
 		}
 		spec, err := resolved.DecodeResolvedStageSnapshot(stage.StageSpecSnapshot)
-		if err != nil || stage.State != runstore.StageRunning || spec.Operation == nil || spec.Operation.Ref != m.ref || len(c.Arguments) != 0 || len(c.Outputs) != len(spec.Result.Artifacts) {
+		if err != nil || stage.State != runstore.StageRunning || spec.Operation == nil || spec.Operation.Ref != m.ref || len(c.Arguments) != len(spec.Operation.Arguments) || len(c.Outputs) != len(spec.Result.Artifacts) {
 			return invalid()
+		}
+		// Project document selection comes only from the persisted Run request.
+		for name, binding := range spec.Operation.Arguments {
+			value, err := binding.ResolveParameter(stage.StageContext.Parameters)
+			actual, ok := c.Arguments[name].(string)
+			if err != nil || !ok || value != actual {
+				return invalid()
+			}
 		}
 		for k, slot := range spec.Result.Artifacts {
 			dest := c.Outputs[k]
@@ -101,7 +117,7 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(*artifac
 		if selected != len(c.Inputs) {
 			return invalid()
 		}
-		if err := fn(artifacts.NewService(m.storage.TxRepository(tx)), runs.PostgresStore, spec.Result.Artifacts); err != nil {
+		if err := fn(stageTx{tx, artifacts.NewService(m.storage.TxRepository(tx)), runs.PostgresStore, owner, spec.Result.Artifacts}); err != nil {
 			return err
 		}
 		if err := ctx.Err(); err != nil {
@@ -130,6 +146,9 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		return empty, failure(err)
 	}
 	defer release()
+	if m.ref == contracts.DocumentApply {
+		return m.applyDocument(ctx, c)
+	}
 	names := slices.Sorted(maps.Keys(c.Inputs))
 	refs := make([]contracts.ArtifactRef, len(names))
 	for i, k := range names {
@@ -137,7 +156,15 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	}
 	inputs := map[string]artifactops.Input{}
 	var members []contracts.MaterialDescriptor
-	err = m.fenced(ctx, c, func(service *artifacts.Service, runs *runstore.PostgresStore, slots map[string]resolved.ArtifactSlot) error {
+	err = m.fenced(ctx, c, func(t stageTx) error {
+		service, runs, slots := t.service, t.runs, t.slots
+		if m.ref == contracts.DocumentRebase {
+			selected, err := t.selectDocument(ctx, c, false)
+			if err != nil {
+				return err
+			}
+			return selected.read(ctx, inputs)
+		}
 		if m.ref == contracts.MaterialSetMerge {
 			var err error
 			members, err = mergeInputs(ctx, service, runs, c)
@@ -159,7 +186,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			limit := int64(contracts.MaxArtifactPayloadBytes)
 			switch m.ref {
-			case contracts.DocumentMerge:
+			case contracts.DocumentMerge, contracts.DocumentMergeReview:
 				limit = artifactops.MaxDocumentBytes
 				if item.MediaType != exact[0].MediaType || !slices.Contains(slots["document"].MediaTypes, item.MediaType) {
 					return invalid()
@@ -194,7 +221,22 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	if err != nil {
 		return empty, failure(err)
 	}
-	outputs, err := m.compute(ctx, c.RunID, inputs, members)
+	var outputs map[string][]byte
+	var conflict *artifactops.DocumentConflict
+	if m.ref == contracts.DocumentMergeReview || m.ref == contracts.DocumentRebase {
+		source, _ := c.Arguments["source_run"].(string)
+		var data, report []byte
+		data, report, err = artifactops.ReviewDocument(ctx, inputs["base"], inputs["left"], inputs["right"], source)
+		if errors.As(err, &conflict) {
+			// A conflict commits only its diagnostic, never a partial document.
+			outputs = map[string][]byte{"report": report}
+			err = nil
+		} else {
+			outputs = map[string][]byte{"document": data, "report": report}
+		}
+	} else {
+		outputs, err = m.compute(ctx, c.RunID, inputs, members)
+	}
 	if err != nil {
 		if ctx.Err() != nil {
 			return empty, ctx.Err()
@@ -218,11 +260,17 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		}
 		digests[name] = contentdigest.Bytes(data)
 	}
-	if len(outputs) != len(m.shape.Outputs) {
+	if conflict == nil && len(outputs) != len(m.shape.Outputs) {
 		return empty, invalid()
 	}
 	result := map[string]contracts.ArtifactRef{}
-	err = m.fenced(ctx, c, func(service *artifacts.Service, _ *runstore.PostgresStore, _ map[string]resolved.ArtifactSlot) error {
+	err = m.fenced(ctx, c, func(t stageTx) error {
+		service := t.service
+		if m.ref == contracts.DocumentRebase {
+			if _, err := t.selectDocument(ctx, c, false); err != nil {
+				return err
+			}
+		}
 		store, err := service.Run(c.RunID)
 		if err != nil {
 			return err
@@ -238,7 +286,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			dest := c.Outputs[name]
 			data := outputs[name]
 			media := m.shape.Outputs[name][0]
-			if m.ref == contracts.DocumentMerge {
+			if name == "document" && len(m.shape.Outputs[name]) > 1 {
 				media = inputs["base"].Exact.MediaType
 			}
 			prior, err := store.Metadata(ctx, dest)
@@ -264,7 +312,13 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		return nil
 	})
 	if err != nil {
+		if (m.ref == contracts.DocumentMergeReview || m.ref == contracts.DocumentRebase) && errors.Is(err, artifacts.ErrArtifactConflict) {
+			return empty, invalid()
+		}
 		return empty, failure(err)
+	}
+	if conflict != nil {
+		return empty, &operations.Failure{Code: apierror.Conflict.Code(), Message: conflict.Error()}
 	}
 	return stageresult.StageContentResult{APIVersion: contracts.APIVersion, Outcome: stageresult.StageSucceeded, Summary: "Published the selected artifact transformation.", Artifacts: result}, nil
 }

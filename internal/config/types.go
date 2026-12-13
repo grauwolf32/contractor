@@ -259,6 +259,8 @@ type stageTransitionsSource struct {
 	Succeeded         *transitionActionSource `yaml:"succeeded"`
 	Failed            *transitionActionSource `yaml:"failed"`
 	Interrupted       *transitionActionSource `yaml:"interrupted"`
+	Conflict          *transitionActionSource `yaml:"conflict,omitempty"`
+	conflictPresent   bool
 	Summarized        *transitionActionSource `yaml:"summarized,omitempty"`
 	summarizedPresent bool
 }

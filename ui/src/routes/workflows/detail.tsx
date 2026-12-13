@@ -240,6 +240,16 @@ function StageContract({
                   <FailureTransitionView transition={stage.on.interrupted} />
                 ),
               },
+              ...(stage.on.conflict
+                ? [
+                    {
+                      term: "conflict",
+                      value: (
+                        <FailureTransitionView transition={stage.on.conflict} />
+                      ),
+                    },
+                  ]
+                : []),
             ]}
           />
         </div>

@@ -5454,8 +5454,11 @@ const (
 	ServerOperationConfigRefArtifactManifest1        ServerOperationConfigRef = "artifact-manifest@1"
 	ServerOperationConfigRefArtifactTextDiff1        ServerOperationConfigRef = "artifact-text-diff@1"
 	ServerOperationConfigRefAuditReportDiff1         ServerOperationConfigRef = "audit-report-diff@1"
+	ServerOperationConfigRefDocumentApply1           ServerOperationConfigRef = "document-apply@1"
 	ServerOperationConfigRefDocumentCompose1         ServerOperationConfigRef = "document-compose@1"
 	ServerOperationConfigRefDocumentMerge1           ServerOperationConfigRef = "document-merge@1"
+	ServerOperationConfigRefDocumentMerge2           ServerOperationConfigRef = "document-merge@2"
+	ServerOperationConfigRefDocumentRebase1          ServerOperationConfigRef = "document-rebase@1"
 	ServerOperationConfigRefMaterialSetMerge1        ServerOperationConfigRef = "material-set-merge@1"
 	ServerOperationConfigRefMemorySnapshot1          ServerOperationConfigRef = "memory-snapshot@1"
 	ServerOperationConfigRefOpenapiDiff1             ServerOperationConfigRef = "openapi-diff@1"
@@ -5482,9 +5485,15 @@ func (e ServerOperationConfigRef) Valid() bool {
 		return true
 	case ServerOperationConfigRefAuditReportDiff1:
 		return true
+	case ServerOperationConfigRefDocumentApply1:
+		return true
 	case ServerOperationConfigRefDocumentCompose1:
 		return true
 	case ServerOperationConfigRefDocumentMerge1:
+		return true
+	case ServerOperationConfigRefDocumentMerge2:
+		return true
+	case ServerOperationConfigRefDocumentRebase1:
 		return true
 	case ServerOperationConfigRefMaterialSetMerge1:
 		return true
@@ -13143,10 +13152,17 @@ type WorkflowTemplateContextManagementStrategy string
 
 // WorkflowTransitions defines model for WorkflowTransitions.
 type WorkflowTransitions struct {
-	Failed      WorkflowFailureTransition   `json:"failed"`
-	Interrupted WorkflowFailureTransition   `json:"interrupted"`
-	Succeeded   WorkflowSucceededTransition `json:"succeeded"`
-	Summarized  *WorkflowSummaryTransition  `json:"summarized,omitempty"`
+	// Conflict Optional branch for permanent document merge v2, rebase or apply conflicts. Other interruptions use interrupted.
+	Conflict    *WorkflowTransitions_Conflict `json:"conflict,omitempty"`
+	Failed      WorkflowFailureTransition     `json:"failed"`
+	Interrupted WorkflowFailureTransition     `json:"interrupted"`
+	Succeeded   WorkflowSucceededTransition   `json:"succeeded"`
+	Summarized  *WorkflowSummaryTransition    `json:"summarized,omitempty"`
+}
+
+// WorkflowTransitions_Conflict Optional branch for permanent document merge v2, rebase or apply conflicts. Other interruptions use interrupted.
+type WorkflowTransitions_Conflict struct {
+	union json.RawMessage
 }
 
 // WorkspaceCapabilities defines model for WorkspaceCapabilities.
@@ -19052,6 +19068,68 @@ func (t WorkflowSucceededTransition) MarshalJSON() ([]byte, error) {
 }
 
 func (t *WorkflowSucceededTransition) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWorkflowNextTransition returns the union data inside the WorkflowTransitions_Conflict as a WorkflowNextTransition
+func (t WorkflowTransitions_Conflict) AsWorkflowNextTransition() (WorkflowNextTransition, error) {
+	var body WorkflowNextTransition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWorkflowNextTransition overwrites any union data inside the WorkflowTransitions_Conflict as the provided WorkflowNextTransition
+func (t *WorkflowTransitions_Conflict) FromWorkflowNextTransition(v WorkflowNextTransition) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWorkflowNextTransition performs a merge with any union data inside the WorkflowTransitions_Conflict, using the provided WorkflowNextTransition
+func (t *WorkflowTransitions_Conflict) MergeWorkflowNextTransition(v WorkflowNextTransition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWorkflowFailTransition returns the union data inside the WorkflowTransitions_Conflict as a WorkflowFailTransition
+func (t WorkflowTransitions_Conflict) AsWorkflowFailTransition() (WorkflowFailTransition, error) {
+	var body WorkflowFailTransition
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWorkflowFailTransition overwrites any union data inside the WorkflowTransitions_Conflict as the provided WorkflowFailTransition
+func (t *WorkflowTransitions_Conflict) FromWorkflowFailTransition(v WorkflowFailTransition) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWorkflowFailTransition performs a merge with any union data inside the WorkflowTransitions_Conflict, using the provided WorkflowFailTransition
+func (t *WorkflowTransitions_Conflict) MergeWorkflowFailTransition(v WorkflowFailTransition) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WorkflowTransitions_Conflict) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WorkflowTransitions_Conflict) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

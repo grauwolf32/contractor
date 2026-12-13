@@ -137,8 +137,15 @@ func (s *Service) Fork(ctx context.Context, fork Fork) (ForkResult, error) {
 	if err := validateTarget(fork.TargetRef); err != nil {
 		return ForkResult{}, err
 	}
-	if fork.ExpectedRevision != nil && (fork.Source.kind != ScopeAudit || fork.Target.kind != ScopeProject || fork.Kind != LineageAuditPublish) {
-		return ForkResult{}, ErrInvalidScope
+	if fork.ExpectedRevision != nil {
+		audit := fork.Source.kind == ScopeAudit && fork.Kind == LineageAuditPublish
+		document := fork.Source.kind == ScopeRun && fork.Kind == LineageProjectOutputPublish &&
+			fork.SourceFrozen && fork.SourceRef.Namespace == "outputs" && fork.SourceRef.ValidateExact() == nil &&
+			!artifactpolicy.IsPurposeReservedProjectNamespace(fork.TargetRef.Namespace) &&
+			!artifactpolicy.IsModelHiddenBinding(fork.TargetRef.Namespace, fork.TargetRef.Name)
+		if fork.Target.kind != ScopeProject || (!audit && !document) {
+			return ForkResult{}, ErrInvalidScope
+		}
 	}
 	if fork.ExpectedRevision != nil && (validateRevision(*fork.ExpectedRevision) != nil || fork.Frozen || fork.Replay) {
 		return ForkResult{}, ErrInvalidName

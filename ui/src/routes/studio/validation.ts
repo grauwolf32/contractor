@@ -4,7 +4,16 @@ import {
   CONFIG_VERSION_PATTERN,
   isConfigSelector,
 } from "../../api/workflows";
-import { at, record, textValue, type Draft, type Path } from "./document";
+import {
+  at,
+  record,
+  textValue,
+  OUTCOMES,
+  supportsConflict,
+  writesConflictReport,
+  type Draft,
+  type Path,
+} from "./document";
 import { schemaEnum, schemaViolation } from "../../api/contract";
 import { validateAdvanced } from "./advanced-validation";
 import { plannerFacts } from "./planners";
@@ -20,7 +29,7 @@ export interface Problem {
   path: Path;
   message: string;
 }
-export const OUTCOMES = ["succeeded", "failed", "interrupted"] as const;
+
 export function continuation(value: unknown): Record<string, unknown> {
   const action = record(value);
   return Object.hasOwn(action, "retry")
@@ -381,14 +390,25 @@ export function validateDraft(draft: Draft): Problem[] {
             );
         }
       };
-      for (const outcome of OUTCOMES)
+      for (const outcome of OUTCOMES) {
+        if (outcome === "conflict") {
+          if (!Object.hasOwn(transitions, outcome)) continue;
+          if (!supportsConflict(stage))
+            error(
+              [...p, "on", outcome],
+              "Only document merge v2, rebase and apply support this transition.",
+            );
+        }
         checkAction(
           transitions[outcome],
           [...p, "on", outcome],
           outcome === "succeeded"
             ? ["next", "succeed", "fail"]
-            : ["next", "retry", "escalate", "fail"],
+            : outcome === "conflict"
+              ? ["next", "fail"]
+              : ["next", "retry", "escalate", "fail"],
         );
+      }
       adjacency.set(
         name,
         nextStages(stage).filter((target) => Object.hasOwn(stages, target)),
@@ -525,8 +545,21 @@ export function validateDraft(draft: Draft): Problem[] {
             success.artifacts.add(`${from.namespace}/${from.name}`);
         }
         for (const outcome of OUTCOMES) {
-          const action = continuation(record(stage.on)[outcome]),
-            flow = outcome === "succeeded" ? success : incoming;
+          const action = continuation(record(stage.on)[outcome]);
+          let flow: Flow = outcome === "succeeded" ? success : incoming;
+          if (outcome === "conflict" && writesConflictReport(stage)) {
+            const from = record(
+              record(record(record(stage.result).artifacts).report).from,
+            );
+            if (from.namespace && from.name)
+              flow = {
+                ...incoming,
+                artifacts: new Set([
+                  ...incoming.artifacts,
+                  `${from.namespace}/${from.name}`,
+                ]),
+              };
+          }
           if (action.succeed !== undefined)
             for (const [output, slot] of Object.entries(record(spec.outputs))) {
               if (record(slot).required === true && !flow.must.has(output))

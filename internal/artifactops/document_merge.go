@@ -32,14 +32,24 @@ func (e *DocumentConflict) Error() string {
 // MergeDocument uses the caller-selected common ancestor. It merges text only:
 // neither the MIME label nor a clean merge certifies a schema or provenance.
 func MergeDocument(ctx context.Context, base, left, right Input) ([]byte, error) {
-	if !slices.Contains(contracts.DocumentMergeMediaTypes(), base.Exact.MediaType) {
-		return nil, contracts.Invalidf("unsupported document merge media type")
+	return mergeDocument(ctx, base, left, right, nil)
+}
+
+// ValidateDocument enforces the same byte, text and line rules before direct
+// adoption of an existing document as before a three-way merge.
+func ValidateDocument(in Input) error {
+	if !slices.Contains(contracts.DocumentMergeMediaTypes(), in.Exact.MediaType) || len(in.Data) > MaxDocumentBytes || !text(in) || lineCount(in.Data) > maxDocumentLines {
+		return contracts.Invalidf("invalid document")
 	}
+	return nil
+}
+
+func mergeDocument(ctx context.Context, base, left, right Input, review *documentReview) ([]byte, error) {
 	for _, in := range []Input{base, left, right} {
 		if err := ctx.Err(); err != nil {
 			return nil, err
 		}
-		if len(in.Data) > MaxDocumentBytes || in.Exact.MediaType != base.Exact.MediaType || !text(in) || lineCount(in.Data) > maxDocumentLines {
+		if in.Exact.MediaType != base.Exact.MediaType || ValidateDocument(in) != nil {
 			return nil, contracts.Invalidf("invalid document merge input")
 		}
 	}
@@ -72,7 +82,7 @@ func MergeDocument(ctx context.Context, base, left, right Input) ([]byte, error)
 		return tokens
 	}
 	a, b, c := split(base.Data), split(left.Data), split(right.Data)
-	merged, err := mergeLines(ctx, a, b, c)
+	merged, err := mergeLines(ctx, a, b, c, lines, review, false)
 	if err != nil {
 		return nil, err
 	}
@@ -81,7 +91,7 @@ func MergeDocument(ctx context.Context, base, left, right Input) ([]byte, error)
 	slices.Reverse(a)
 	slices.Reverse(b)
 	slices.Reverse(c)
-	reverse, err := mergeLines(ctx, a, b, c)
+	reverse, err := mergeLines(ctx, a, b, c, lines, review, true)
 	if conflict, ok := err.(*DocumentConflict); ok {
 		return nil, &DocumentConflict{max(1, len(a)-conflict.Line+1)}
 	}
@@ -90,6 +100,7 @@ func MergeDocument(ctx context.Context, base, left, right Input) ([]byte, error)
 	}
 	slices.Reverse(reverse)
 	if !slices.Equal(merged, reverse) {
+		review.record("ambiguous_alignment", edit{0, len(a), b}, edit{0, len(a), c}, lines, len(a), true)
 		return nil, &DocumentConflict{}
 	}
 	if len(merged) > maxDocumentLines {
@@ -99,6 +110,7 @@ func MergeDocument(ctx context.Context, base, left, right Input) ([]byte, error)
 	for i, id := range merged {
 		line := lines[id]
 		if i+1 < len(merged) && !strings.HasSuffix(line, "\n") {
+			review.record("unterminated_line", edit{0, len(a), b}, edit{0, len(a), c}, lines, len(a), true)
 			return nil, &DocumentConflict{max(1, len(a))}
 		}
 		if len(line) > MaxDocumentBytes-out.Len() {
@@ -131,7 +143,11 @@ type edit struct {
 	replacement []int
 }
 
-func mergeLines(ctx context.Context, base, left, right []int) ([]int, error) {
+func (x edit) before(y edit) bool {
+	return x.end <= y.start && !(x.start == y.start && y.start == y.end)
+}
+
+func mergeLines(ctx context.Context, base, left, right []int, lines []string, review *documentReview, reverse bool) ([]int, error) {
 	a, err := changes(ctx, base, left)
 	if err != nil {
 		return nil, err
@@ -142,25 +158,45 @@ func mergeLines(ctx context.Context, base, left, right []int) ([]int, error) {
 	}
 	out := make([]int, 0, len(base))
 	pos := 0
-	for len(a) > 0 || len(b) > 0 {
-		// At the same start, an insertion precedes a replacement.
-		if len(a) == 0 || len(b) > 0 && (b[0].start < a[0].start || b[0].start == a[0].start && b[0].end < a[0].end) {
-			a, b = b, a
+	var conflict *DocumentConflict
+	emit := func(x edit) {
+		if conflict == nil {
+			out = append(out, base[pos:x.start]...)
+			out = append(out, x.replacement...)
+			pos = x.end
 		}
-		x := a[0]
-		a = a[1:]
-		if len(b) > 0 {
-			y := b[0]
-			switch {
-			case x.start == y.start && x.end == y.end && slices.Equal(x.replacement, y.replacement):
+	}
+	for len(a) > 0 || len(b) > 0 {
+		// Adjacent edits and insertions at replacement boundaries compose.
+		// Keep branch identities stable for the conflict report.
+		switch {
+		case len(b) == 0 || len(a) > 0 && a[0].before(b[0]):
+			emit(a[0])
+			a = a[1:]
+		case len(a) == 0 || b[0].before(a[0]):
+			emit(b[0])
+			b = b[1:]
+		default:
+			x, y := a[0], b[0]
+			if x.start == y.start && x.end == y.end && slices.Equal(x.replacement, y.replacement) {
+				emit(x)
+			} else {
+				if conflict == nil {
+					conflict = &DocumentConflict{max(x.start, y.start) + 1}
+				}
+				review.record("overlap", x, y, lines, len(base), reverse)
+			}
+			// A broad deletion can overlap multiple edits on the other side.
+			if x.end <= y.end {
+				a = a[1:]
+			}
+			if y.end <= x.end {
 				b = b[1:]
-			case y.start < x.end || x.start == y.start && y.start == y.end:
-				return nil, &DocumentConflict{y.start + 1}
 			}
 		}
-		out = append(out, base[pos:x.start]...)
-		out = append(out, x.replacement...)
-		pos = x.end
+	}
+	if conflict != nil {
+		return nil, conflict
 	}
 	return append(out, base[pos:]...), nil
 }

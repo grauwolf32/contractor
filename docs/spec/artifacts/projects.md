@@ -484,7 +484,10 @@ recorded exact source.
 
 **PRJ-R60.** The UI exposes the publication result and may
 offer an explicit CAS-protected replacement through the ordinary Project
-Artifact publication operation.
+Artifact publication operation. The explicit `document-apply@1` Workflow
+accepts one exact same-Project Run output under
+[SOP-R26–R28](../execution/server-operations.md). Its conditional write
+is independent of the create-only publication of Workflow outputs.
 
 **PRJ-R61.** A successful publication records the cross-scope lineage edge
 `project_output_publish` defined by [ArtifactStore](artifact-store.md)

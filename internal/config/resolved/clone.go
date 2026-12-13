@@ -97,6 +97,10 @@ func cloneStage(source ResolvedStage) ResolvedStage {
 		Failed:      cloneTransition(source.On.Failed),
 		Interrupted: cloneTransition(source.On.Interrupted),
 	}
+	if source.On.Conflict != nil {
+		action := cloneTransition(*source.On.Conflict)
+		result.On.Conflict = &action
+	}
 	if source.On.Summarized != nil {
 		action := cloneTransition(*source.On.Summarized)
 		result.On.Summarized = &action

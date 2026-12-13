@@ -6,7 +6,8 @@ epic: execution-core
 kind: chore
 introduced_by: V488-002
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: e0fc3c4d9958986e6f6f4a27fbec177bd2db9b05
 depends_on: [V567-004]
 languages: [go]
 goal: >-
@@ -18,8 +19,8 @@ context:
     with periodic integration from local main. Preserve the existing task boundaries.
   dependency_exception: >-
     On 2026-12-13 the user authorized dependent implementation after focused
-    checks pass while unrelated aggregate failures remain. Preserve depends_on
-    and all acceptance checks. Leave affected tasks open.
+    checks passed while aggregate failures remained. Tasks stayed open until
+    the subsequent closure decision recorded below.
   review: >-
     See A3 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     Recheck the named production paths before implementation.
@@ -89,7 +90,7 @@ tests:
     covers: [A1, A2, A3]
 verification_notes:
   - >-
-    Removal pending under A3. RCF-R34/35 and RCF-R48 prohibit replacement
+    Removal withheld under A3. RCF-R34/35 and RCF-R48 prohibit replacement
     of a pinned token and fence deletion. RCF-R46 separately calls for
     just-in-time resolution at preparation and Planner construction. SCH-R184
     distinguishes the two failures. TestPlannerAvailabilityAfterPreparation
@@ -105,3 +106,10 @@ verification_notes:
     can capture content, including after replacement or eviction. Its header
     resolver and report recovery remain separate. The focused count, missing
     input, OTLP, restart, cache and redaction run passed 24 cases without skips.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. Disposition under A3: keep
+  both credential reads. A1 single-read optimization was not delivered. RCF-R46 and SCH-R184
+  require a second availability decision. Reconsider removal only if a reviewed guarantee
+  preserves revocation, retry and masking behavior.

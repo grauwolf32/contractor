@@ -106,7 +106,7 @@ flowchart TB
     ST --> CX["context.artifacts?"]
     ST --> RE["result?.artifacts: name to {required, mediaTypes, from (omitted only by a workspace export slot, WFL-R63)}"]
     ST --> WO["workflowOutputs?: output slot to result name"]
-    ST --> ON["on: succeeded, failed, interrupted and optional summarized (WFL-R86)"]
+    ST --> ON["on: succeeded, failed, interrupted and optional summarized or conflict"]
 ```
 
 A Workflow `spec` may also carry `executionConfig` defaults
@@ -120,7 +120,9 @@ A Workflow `spec` may also carry `executionConfig` defaults
 flowchart LR
     SR["StageResult"] --> SUC["succeeded"]
     SR --> FAI["failed"]
-    TE["StageTermination"] --> INT["interrupted"]
+    TE["StageTermination"] -->|otherwise| INT["interrupted"]
+    TE -->|permanent document conflict and declared handler| CON["conflict"]
+    CON --> A4["next or fail"]
     SUC --> A1["next, succeed or fail"]
     SR --> SUM["Trusted incomplete summary"]
     SUM -->|on.summarized present| ESC["Strategy escalation"]
@@ -521,8 +523,8 @@ owned by [WRK-R65](../execution/worker.md).
 **WFL-R35.** `entryStage` must name one key in `stages`.
 
 **WFL-R36.** In `v1alpha1`, `on` must contain `succeeded`, `failed`
-and `interrupted`, each with one action object. Its only optional key is
-`summarized`, the narrow continuation policy of WFL-R86. Null and unknown
+and `interrupted`, each with one action object. Optional keys are
+`summarized` (WFL-R86) and `conflict` (WFL-R100). Null and unknown
 branches are invalid.
 
 **WFL-R81.** Each transition selects exactly one typed action: `next`,
@@ -535,7 +537,7 @@ expression language or implicit fallback in `on`.
 changing snapshots validated as `v1alpha1`.
 
 **WFL-R38.** A StageResult selects `succeeded` or `failed`; a
-StageTermination selects `interrupted`. `cancelled` is intentionally absent,
+StageTermination selects `interrupted` except for WFL-R100. `cancelled` is intentionally absent,
 because it is handled only by the enclosing WorkflowRun cancellation path.
 The trusted incomplete summarized result selects `summarized` when declared,
 otherwise `failed`; summary retention is independent of that selection
@@ -551,6 +553,16 @@ otherwise `failed`; summary retention is independent of that selection
 - `failed` allows `next`, `retry`, `escalate` or `fail`;
 - `interrupted` allows `next`, `retry`, `escalate` or `fail`;
 - `summarized` allows only the strategy escalation of WFL-R86.
+- `conflict` allows only `next` or `fail`.
+
+**WFL-R100.** Only `document-merge@2`, `document-rebase@1` and
+`document-apply@1` may declare `on.conflict`. It selects the action for a
+permanent `conflict` interruption. Without it, `on.interrupted` applies.
+The branch participates in target, cycle, reachability and required-output
+checks exactly as an interruption. Only successful results map Workflow
+outputs. A handling Stage can select the Run-local conflict report of
+[SOP-R24](../execution/server-operations.md) as ordinary context. The same
+pinned edits cannot resolve the conflict by retry or escalation.
 
 **WFL-R41.** `next` names another Stage, and every `next` target must
 exist.

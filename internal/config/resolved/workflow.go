@@ -217,6 +217,8 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 			allowed := map[TransitionKind]bool{TransitionNext: true, TransitionRetry: true, TransitionEscalate: true, TransitionFail: true}
 			if check.Outcome == "succeeded" {
 				allowed = map[TransitionKind]bool{TransitionNext: true, TransitionSucceed: true, TransitionFail: true}
+			} else if check.Outcome == "conflict" {
+				allowed = map[TransitionKind]bool{TransitionNext: true, TransitionFail: true}
 			} else if check.Outcome == "summarized" {
 				allowed = map[TransitionKind]bool{TransitionEscalate: true}
 			}

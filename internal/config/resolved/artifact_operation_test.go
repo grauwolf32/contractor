@@ -15,6 +15,11 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				Context:   StageContext{Artifacts: map[string]ContextArtifact{}},
 				Result:    StageResultContract{Artifacts: map[string]ArtifactSlot{}},
 			}
+			if ref == contracts.DocumentApply || ref == contracts.DocumentRebase {
+				for _, name := range []string{"source_run", "source_output", "source_revision", "base_input"} {
+					stage.Operation.Arguments[name] = contracts.ToolArgumentBinding{Source: "parameter", Name: name}
+				}
+			}
 			for key := range shape.Inputs {
 				stage.Context.Artifacts[key] = ContextArtifact{Namespace: "inputs", Name: key, Required: true}
 			}

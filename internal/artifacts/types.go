@@ -222,7 +222,7 @@ const (
 // shares.
 type Fork struct {
 	// ExpectedRevision explicitly replaces an unfrozen destination by CAS.
-	// Supported for the actual Audit-to-Project publication caller. A nil
+	// Supported for Audit publication and exact frozen Run output adoption. A nil
 	// precondition retains create-only semantics.
 	ExpectedRevision *string
 	// Kind is one of the Lineage kinds.
@@ -238,8 +238,7 @@ type Fork struct {
 	// binding.
 	SourceFrozen bool
 	Target       Scope
-	// TargetRef is versionless. A fork only creates: an existing target
-	// binding is a *ConflictError.
+	// TargetRef is versionless. Without ExpectedRevision it is create-only.
 	TargetRef ArtifactRef
 	// Frozen creates the target binding frozen.
 	Frozen bool

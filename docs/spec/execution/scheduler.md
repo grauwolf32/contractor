@@ -859,7 +859,11 @@ StageResult under the Workflow's declared Stage policy and, while the Run
 remains `running`, selects the next Stage, a retry or a configured escalation.
 When Scheduler records a StageTermination, Workflow policy makes the same outer
 progression decision without pretending that Planner returned a semantic
-result, again only while the Run is `running`.
+result, again only while the Run is `running`. For an interrupted document
+operation, both initial progression and recovery select the declared
+`on.conflict` only from a persisted non-retryable `conflict` termination
+([WFL-R100](../configuration/workflows.md)). Other interruptions keep their
+ordinary action. This adds no Stage state or transition decision kind.
 
 **SCH-R76.** Workflow cancellation is not a graph edge: once the Run is
 `cancelling`, Stage cancellation does not evaluate `on` transitions

@@ -34,7 +34,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, project bool) (*operations.Registry, operations.Call, *runstore.PostgresStore, artifacts.ScopedStore) {
+func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, project bool, fixture ...*documentFixture) (*operations.Registry, operations.Call, *runstore.PostgresStore, artifacts.ScopedStore) {
 	t.Helper()
 	ctx := t.Context()
 	pool := postgrestest.NewPool(t, ctx, "", postgrestest.Options{Configure: func(c *pgxpool.Config) { c.MaxConns = 1 }})
@@ -45,6 +45,16 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	root := configtest.CopyWithPolicies(t, "../../config/testdata/valid")
 	if err := os.WriteFile(filepath.Join(root, "workflows", "operation.yaml"), []byte(doc), 0600); err != nil {
 		t.Fatal(err)
+	}
+	fromRun := ref == contracts.DocumentApply || ref == contracts.DocumentRebase
+	if fromRun {
+		var definitions map[string]string
+		if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, "workflows", "producer.yaml"), []byte(definitions[contracts.DocumentMergeReview]), 0600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	catalog, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
@@ -63,17 +73,41 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		projectID = &id
 	}
 	store := runstore.NewPostgresStore(pool, storage)
+	service := artifacts.NewService(storage.Repository(pool))
+	var document documentFixture
+	parameters := map[string]string{}
+	if fromRun {
+		producer, err := catalog.ResolveRunWorkflow(ctx, contracts.DocumentMergeReview, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		document = prepareDocument(t, service, store, producer, *projectID)
+		if len(fixture) > 0 {
+			*fixture[0] = document
+		}
+		parameters = map[string]string{"source_run": "producer", "source_output": document.output.Name, "source_revision": *document.output.Revision}
+	}
 	encoded, _ := json.Marshal(workflow)
-	if _, err := runstoretest.CreateRun(ctx, store, runstore.CreateRunParams{RunID: "transform-run", OwnerID: "owner", ProjectID: projectID, LaneClass: resolved.LaneClassTool, WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: encoded, Parameters: map[string]string{}, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()}); err != nil {
+	if _, err := runstoretest.CreateRun(ctx, store, runstore.CreateRunParams{RunID: "transform-run", OwnerID: "owner", ProjectID: projectID, LaneClass: resolved.LaneClassTool, WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: encoded, Parameters: parameters, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()}); err != nil {
 		t.Fatal(err)
 	}
-	service := artifacts.NewService(storage.Repository(pool))
 	scope, _ := artifacts.RunScope("transform-run")
 
 	spec := workflow.Stages[workflow.EntryStage]
 	pins := map[string]runstore.PinnedContextArtifact{}
 	call := operations.Call{RunID: "transform-run", StageExecutionID: "transform-stage", ClaimID: "claim", Arguments: map[string]any{}, Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
-	if ref == contracts.MaterialSetMerge {
+	if fromRun {
+		project, _ := artifacts.ProjectScope(*projectID)
+		fork, err := service.Fork(ctx, artifacts.Fork{Source: project, SourceRef: document.head, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: "current"}, Kind: artifacts.LineageInputFork})
+		if err != nil {
+			t.Fatal(err)
+		}
+		call.Inputs["current"] = fork.TargetRef
+		for k, v := range parameters {
+			call.Arguments[k] = v
+		}
+		call.Arguments["base_input"] = ""
+	} else if ref == contracts.MaterialSetMerge {
 		if err := postgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 			svc := artifacts.NewService(storage.TxRepository(tx))
 			proj, _ := artifacts.ProjectScope("transform-project")
@@ -136,7 +170,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		t.Fatal(err)
 	}
 	stage, _ := json.Marshal(workflow.Stages[workflow.EntryStage])
-	if _, err := store.CreateStageExecution(ctx, runstore.CreateStageExecutionParams{StageExecutionID: "transform-stage", RunID: "transform-run", StageName: workflow.EntryStage, Attempt: 1, LaneClass: resolved.LaneClassTool, StageSpecSchemaVersion: contracts.APIVersion, StageSpecSnapshot: stage, StageContextSchemaVersion: contracts.APIVersion, StageContext: runstore.StageContextSnapshot{Parameters: map[string]string{}, Artifacts: pins}}); err != nil {
+	if _, err := store.CreateStageExecution(ctx, runstore.CreateStageExecutionParams{StageExecutionID: "transform-stage", RunID: "transform-run", StageName: workflow.EntryStage, Attempt: 1, LaneClass: resolved.LaneClassTool, StageSpecSchemaVersion: contracts.APIVersion, StageSpecSnapshot: stage, StageContextSchemaVersion: contracts.APIVersion, StageContext: runstore.StageContextSnapshot{Parameters: parameters, Artifacts: pins}}); err != nil {
 		t.Fatal(err)
 	}
 	if err := postgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
@@ -229,6 +263,9 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 		contracts.WorkspaceOverlayMerge:   {"source": src, "left": payload(contracts.OverlayMediaType, fixture.Left), "right": payload(contracts.OverlayMediaType, fixture.Right)},
 		contracts.AnalysisProvenanceCheck: materials,
 	}
+	cases[contracts.DocumentMergeReview] = cases[contracts.DocumentMerge]
+	cases[contracts.DocumentRebase] = nil
+	cases[contracts.DocumentApply] = nil
 	shapes := contracts.ArtifactTransforms()
 	if len(definitions) != len(cases) || len(shapes) != len(cases) {
 		t.Fatal("missing operation cases")
@@ -341,5 +378,130 @@ func TestSharedPostgresDocumentMerge(t *testing.T) {
 				t.Fatalf("partial merge: %v", err)
 			}
 		})
+	}
+}
+
+type documentFixture struct {
+	project      artifacts.ScopedStore
+	head, output contracts.ArtifactRef
+}
+
+func prepareDocument(t *testing.T, svc *artifacts.Service, runs *runstore.PostgresStore, workflow resolved.ResolvedWorkflow, projectID string) documentFixture {
+	t.Helper()
+	ctx := t.Context()
+	p, _ := artifacts.ProjectScope(projectID)
+	r, _ := artifacts.RunScope("producer")
+	encoded, err := json.Marshal(workflow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runstoretest.CreateRun(ctx, runs, runstore.CreateRunParams{RunID: r.ID(), OwnerID: "owner", ProjectID: &projectID, LaneClass: resolved.LaneClassTool, WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: encoded, Parameters: map[string]string{}, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()}); err != nil {
+		t.Fatal(err)
+	}
+	head, err := svc.Create(ctx, p, contracts.ArtifactRef{Namespace: "docs", Name: "guide"}, payload("text/plain", "old\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name := range workflow.Inputs {
+		if _, err := svc.Fork(ctx, artifacts.Fork{Source: p, SourceRef: head.Ref, Target: r, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: name}, Kind: artifacts.LineageInputFork}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	doc, err := svc.Create(ctx, r, contracts.ArtifactRef{Namespace: "merge", Name: "document"}, payload("text/plain", "new\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	output, err := svc.Fork(ctx, artifacts.Fork{Source: r, SourceRef: doc.Ref, Target: r, TargetRef: contracts.ArtifactRef{Namespace: "outputs", Name: "merged_document"}, Frozen: true, Kind: artifacts.LineageOutputBind})
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := runstore.RunInitializing
+	for _, next := range []runstore.WorkflowRunState{runstore.RunPending, runstore.RunRunning, runstore.RunSucceeded} {
+		if _, err := runs.TransitionRun(ctx, r.ID(), state, next, runstore.Reason{Code: "test"}); err != nil {
+			t.Fatal(err)
+		}
+		state = next
+	}
+	project, _ := svc.Project(projectID)
+	return documentFixture{project, head.Ref, output.TargetRef}
+}
+
+func TestSharedDocumentApplyTransaction(t *testing.T) {
+	var definitions map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+		t.Fatal(err)
+	}
+	const ref = contracts.DocumentApply
+	for _, reason := range []string{"replay", "collision", "changed-arguments", "stale"} {
+		t.Run(reason, func(t *testing.T) {
+			ctx := t.Context()
+			var f documentFixture
+			registry, call, _, store := owned(t, ref, definitions[ref], nil, true, &f)
+			target := contracts.ArtifactRef{Namespace: f.head.Namespace, Name: f.head.Name}
+			expected := f.head
+			advance := func(ref contracts.ArtifactRef) contracts.ArtifactRef {
+				t.Helper()
+				newer, err := f.project.Write(ctx, target, payload("text/plain", "later\n"), ref.Revision)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return newer.Ref
+			}
+			switch reason {
+			case "collision":
+				if _, err := store.Write(ctx, call.Outputs["report"], payload("text/plain", "occupied"), nil); err != nil {
+					t.Fatal(err)
+				}
+			case "changed-arguments":
+				call.Arguments["source_run"] = "other"
+			case "stale":
+				expected = advance(f.head)
+			}
+			result, err := registry.Run(ctx, ref, call)
+			if reason == "replay" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				accepted, err := f.project.Read(ctx, target)
+				if err != nil || string(accepted.Payload.Data) != "new\n" {
+					t.Fatal("missing adopted body", err)
+				}
+				edges, err := f.project.ListLineage(ctx, accepted.Ref, artifacts.LineagePageQuery{Limit: 2})
+				if err != nil || len(edges) != 1 || edges[0].Kind != artifacts.LineageProjectOutputPublish || !edges[0].Source.SameExact(f.output) || edges[0].SourceScopeID != "producer" {
+					t.Fatalf("missing source edge %+v, %v", edges, err)
+				}
+				expected = advance(accepted.Ref)
+				replay, err := registry.Run(ctx, ref, call)
+				if err != nil || !result.Artifacts["report"].SameExact(replay.Artifacts["report"]) {
+					t.Fatal("lost original result", err)
+				}
+			} else if err == nil {
+				t.Fatal("unexpected success")
+			}
+			current, err := f.project.Metadata(ctx, target)
+			if err != nil || !current.Ref.SameExact(expected) {
+				t.Fatalf("overwrote the shared document on %s: %v", reason, err)
+			}
+		})
+	}
+}
+
+func TestDocumentAncestorSelection(t *testing.T) {
+	a, b := "first", "second"
+	current := contracts.ArtifactRef{Namespace: "docs", Name: "guide", Revision: &b}
+	older := current.Clone()
+	older.Revision = &a
+	edges := map[string]artifacts.LineageEdge{
+		"base":    {SourceScope: artifacts.ScopeProject, SourceScopeID: "project", Source: older},
+		"left":    {SourceScope: artifacts.ScopeProject, SourceScopeID: "project", Source: current},
+		"foreign": {SourceScope: artifacts.ScopeProject, SourceScopeID: "elsewhere", Source: current},
+	}
+	for _, bad := range []string{"", "foreign", "unknown"} {
+		if _, err := selectAncestor(edges, current, "project", bad); err == nil {
+			t.Fatalf("accepted %q", bad)
+		}
+	}
+	if got, err := selectAncestor(edges, current, "project", "left"); err != nil || !got.SameExact(current) {
+		t.Fatalf("lost explicit selection: %v", err)
 	}
 }
