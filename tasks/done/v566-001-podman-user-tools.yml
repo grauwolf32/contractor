@@ -5,7 +5,7 @@ milestone: podman-allocation-execution
 epic: sandbox
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: >-
@@ -83,3 +83,25 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: c6dd7e4a002fc9a0008c69675a1c65dcc50ed00a
+verification:
+  date: '2026-12-13'
+  linux: >-
+    Local Linux arm64 rootless Podman 6.1.4 in the macOS VM. All 14 real
+    execution cases passed and a combined invocation of test_podman*.py
+    and test_code_execution_toolset.py with both real gates enabled passed
+    all 366 without skips after V566-002. The same Containerfile with the
+    locally cached Python 3.13 Slim base produced the pinned test image.
+    A derivative image with the fixture wheel also passed a separate offline
+    install by name and CLI invocation with unchanged workspace digest.
+    Removed the two test images and temporary VM work directory.
+  checks: >-
+    make test-podman-unit passed (Go packages and 236 Python passes, 130 platform
+    or opt-in skips), make test-podman-matrix and make lint passed.
+    The isolated toolchain make test-runtime passed with 7386 cases and 194 skips,
+    including both report verifiers. No skipped external engine coverage claimed.
+  limits: >-
+    The original host PATH run failed 17 external ffuf cases and one independent
+    subprocess check tracked by V566-003. The isolated toolchain excludes optional
+    external programs. No changes to those tests or programs. The catalog base
+    Python 3.12, full release gate and deployment were not exercised.
