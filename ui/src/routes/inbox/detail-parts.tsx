@@ -3,21 +3,12 @@
  * previous / next, the heading block, titled blocks and the "Decision
  * recorded" line.
  */
-import { useId, useLayoutEffect, useRef, type ReactNode } from "react";
-
-import { Link } from "react-router";
+import { useId, useRef, type ReactNode } from "react";
 
 import { ContextLink } from "../../app/context-navigation";
 import { Icon } from "../../app/icon";
-import {
-  DetailPane,
-  IconButton,
-  Button,
-  ButtonLink,
-  StatusChip,
-  StatusGlyph,
-  type StatusTone,
-} from "../../ui";
+import { IconButton, StatusChip, StatusGlyph, type StatusTone } from "../../ui";
+import { useFocusRequest } from "./use-focus-request";
 import type { InboxData } from "./data";
 import type { InboxRow } from "./model";
 
@@ -45,27 +36,6 @@ export interface DetailContext {
   onFocused: () => void;
   /** "Decision recorded: …" while it is announced. */
   recorded: string;
-}
-
-/**
- * Moves focus to `target` once when `focus` turns on, then reports the
- * request used up, so a later visit to the same item leaves focus alone.
- *
- * A layout effect, so focus moves in the commit that shows the target. The
- * move after a decision is a navigation, which React commits in a
- * transition and runs passive effects for in a later task: until then
- * focus sat on <body>, as the decision bar that had it was gone.
- */
-function useFocusRequest(
-  target: { readonly current: HTMLElement | null },
-  focus: boolean,
-  onFocused: () => void,
-) {
-  useLayoutEffect(() => {
-    if (!focus) return;
-    target.current?.focus();
-    onFocused();
-  }, [focus, onFocused, target]);
 }
 
 /** A link to an item's own page; going back returns to this selection. */
@@ -186,64 +156,5 @@ export function Block({
       </h3>
       {children}
     </section>
-  );
-}
-
-/** Loading, empty and explicit deselection states; loaded items open directly. */
-export function Overview({ context }: { context: DetailContext }) {
-  const { data } = context;
-  const first = data.model.order[0];
-  const heading = useRef<HTMLHeadingElement>(null);
-  useFocusRequest(heading, context.focusKey === "", context.onFocused);
-  const pending = Object.values(data.pending).some(Boolean);
-  let title = "Your Inbox is clear";
-  let description =
-    "No decisions, stopped work, recent results or running checks are listed.";
-  if (pending) {
-    title = "Loading your Inbox";
-    description = "Reading possible issues, stopped work and results.";
-  } else if (data.incomplete) {
-    title = "Some Inbox items couldn't be loaded";
-    description =
-      "Loaded items are still available in the queue. Retry to refresh the missing information.";
-  } else if (first === undefined && Object.values(data.limited).some(Boolean)) {
-    title = "Only part of your Inbox is shown";
-    description = "Open the full lists to check for other items.";
-  } else if (first !== undefined) {
-    title = "Choose an item";
-    description = "Open a possible issue, report or check from your Inbox.";
-  }
-  return (
-    <DetailPane>
-      <Recorded text={context.recorded} />
-      <div className="inbox-focus-state">
-        <StatusGlyph
-          tone={
-            pending
-              ? "progress"
-              : data.incomplete
-                ? "warning"
-                : first === undefined &&
-                    !Object.values(data.limited).some(Boolean)
-                  ? "done"
-                  : "info"
-          }
-        />
-        <h2 ref={heading} tabIndex={-1}>
-          {title}
-        </h2>
-        <p role={pending ? "status" : undefined}>{description}</p>
-        {pending ? null : data.incomplete ? (
-          <Button onClick={() => void data.retry()}>Retry missing items</Button>
-        ) : first === undefined ? (
-          <div className="inbox-focus-actions">
-            <ButtonLink variant="primary" to="/checks/new">
-              Start a check
-            </ButtonLink>
-            <Link to="/projects">Browse projects</Link>
-          </div>
-        ) : null}
-      </div>
-    </DetailPane>
   );
 }
