@@ -8,7 +8,6 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/control"
-	"github.com/grauwolf32/contractor/internal/helpers/clone"
 )
 
 func (r *InMemoryRegistry) RegistrationResponse() control.AgentRegistrationResponse {
@@ -93,14 +92,19 @@ func (r *InMemoryRegistry) RegisterAuthenticated(
 		// earlier process on its endpoint. Control Plane binds each endpoint to
 		// its registrant's SPKI, so another principal's overlapping endpoint
 		// cannot reach that process and must not revoke its allocation.
-		if existing.superseded || existing.principal.RuntimeAgentID != principal.RuntimeAgentID ||
+		if existing.principal.RuntimeAgentID != principal.RuntimeAgentID ||
 			!sameRuntimeEndpoint(existing.registration, normalized) {
 			continue
 		}
 		existing.superseded = true
 		existing.reconciliationRequired = true
 		if len(existing.allocationIDs) != 0 {
-			entry.blockedByInstanceID = clone.Pointer(&instanceID)
+			// A newer process may itself disappear before older allocations clear.
+			// Keep each outstanding owner, even if it was superseded earlier.
+			if entry.predecessors == nil {
+				entry.predecessors = make(map[string]struct{})
+			}
+			entry.predecessors[instanceID] = struct{}{}
 			r.recordOperationsChangeLocked(OperationsRuntimeAgent, instanceID)
 		}
 	}
@@ -189,7 +193,11 @@ func (r *InMemoryRegistry) recordHeartbeat(entry *agentEntry, sequence uint64, r
 func (r *InMemoryRegistry) heartbeatAction(entry *agentEntry, sequence uint64) control.HeartbeatResponse {
 	response := control.HeartbeatResponse{APIVersion: contracts.APIVersion, AckSeq: sequence,
 		Action: control.ActionContinue, AllocationActions: []control.AllocationAction{}}
-	if entry.leaseExpired && len(entry.allocationIDs) == 0 && len(entry.releaseAcks) == 0 && len(entry.registration.Allocations) == 0 {
+	// An idle Runtime may expire locally before the Server, or finish
+	// releasing a previous generation after Registry loss. A regular ack
+	// cannot move a process-wide fence back to idle.
+	if (entry.leaseExpired || entry.registration.ObservedState == control.AgentFenced) &&
+		len(entry.allocationIDs) == 0 && len(entry.releaseAcks) == 0 && len(entry.registration.Allocations) == 0 {
 		response.Action = control.ActionReregister
 		return response
 	}
@@ -229,7 +237,7 @@ func (r *InMemoryRegistry) heartbeatAction(entry *agentEntry, sequence uint64) c
 }
 
 func (r *InMemoryRegistry) entryNeedsReconciliationLocked(entry *agentEntry) bool {
-	if entry.leaseExpired || entry.superseded || entry.blockedByInstanceID != nil || len(entry.releaseAcks) != 0 ||
+	if entry.leaseExpired || entry.superseded || entry.predecessors != nil || len(entry.releaseAcks) != 0 ||
 		entry.registration.ObservedState == control.AgentFenced || entry.registration.ObservedState == control.AgentDraining {
 		return true
 	}
@@ -261,22 +269,8 @@ func (r *InMemoryRegistry) expireAndRetireAgentsLocked(monotonicNow time.Duratio
 }
 
 func (r *InMemoryRegistry) retireInactiveAgentsLocked() {
-	blocked := make(map[string]struct{})
-	for _, entry := range r.agents {
-		if entry.blockedByInstanceID != nil {
-			blocked[*entry.blockedByInstanceID] = struct{}{}
-		}
-	}
-	for instanceID, entry := range r.agents {
-		if len(entry.allocationIDs) != 0 || !entry.leaseExpired && !entry.superseded {
-			continue
-		}
-		if _, requiredAsBlocker := blocked[instanceID]; requiredAsBlocker {
-			continue
-		}
-		delete(r.agents, instanceID)
-		r.agentKeys = nil
-		r.recordOperationsChangeLocked(OperationsRuntimeAgent, instanceID)
+	for id := range r.agents {
+		r.retireInactiveAgentLocked(id)
 	}
 }
 
@@ -284,11 +278,6 @@ func (r *InMemoryRegistry) retireInactiveAgentLocked(instanceID string) bool {
 	entry, ok := r.agents[instanceID]
 	if !ok || len(entry.allocationIDs) != 0 || !entry.leaseExpired && !entry.superseded {
 		return false
-	}
-	for _, candidate := range r.agents {
-		if candidate.blockedByInstanceID != nil && *candidate.blockedByInstanceID == instanceID {
-			return false
-		}
 	}
 	delete(r.agents, instanceID)
 	r.agentKeys = nil

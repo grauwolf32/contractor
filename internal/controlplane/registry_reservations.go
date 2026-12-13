@@ -19,9 +19,9 @@ import (
 // method returns; reserveAll rechecks every selected edge under the Registry
 // mutex, so the snapshot itself grants no capacity.
 func (r *InMemoryRegistry) PlacementCandidates() []AgentSnapshot {
-	monotonicNow := r.monotonicNow()
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	monotonicNow := r.monotonicNow()
 	result := make([]AgentSnapshot, 0, len(r.agents))
 	for _, entry := range r.agents {
 		r.expireEntry(entry, monotonicNow)
@@ -43,9 +43,9 @@ func (r *InMemoryRegistry) PlacementCandidates() []AgentSnapshot {
 // could use once its current allocation, if any, is released. Configuration
 // rejection checks and model Stage holds read them; they grant no capacity.
 func (r *InMemoryRegistry) liveCandidates() []AgentSnapshot {
-	monotonicNow := r.monotonicNow()
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	monotonicNow := r.monotonicNow()
 	result := make([]AgentSnapshot, 0, len(r.agents))
 	for _, entry := range r.agents {
 		r.expireEntry(entry, monotonicNow)
@@ -72,9 +72,9 @@ func (r *InMemoryRegistry) holdForModelStage(request ReservationRequest, edges [
 	if err := validateCandidateEdges(bindings, edges); err != nil {
 		return err
 	}
-	monotonicNow := r.monotonicNow()
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	monotonicNow := r.monotonicNow()
 	live := make([]*agentEntry, 0, len(r.agents))
 	for _, entry := range r.agents {
 		r.expireEntry(entry, monotonicNow)
@@ -150,9 +150,9 @@ func (r *InMemoryRegistry) reserveAll(
 		allocationIDs[index] = allocationID
 	}
 
-	monotonicNow := r.monotonicNow()
 	r.mu.Lock()
 	defer r.mu.Unlock()
+	monotonicNow := r.monotonicNow()
 	if existing, ok := r.stageReservations[request.StageExecutionID]; ok {
 		if existing.fingerprint != fingerprint {
 			return nil, ErrReservationConflict
@@ -436,5 +436,5 @@ func isPlacementEligible(entry *agentEntry, monotonicNow time.Duration) bool {
 // once its current allocation, if any, is released.
 func isCapacityLive(entry *agentEntry, monotonicNow time.Duration) bool {
 	return !entry.leaseExpired && !entry.superseded && !entry.principalMissing &&
-		entry.blockedByInstanceID == nil && entry.confirmedLeaseDeadline > monotonicNow
+		entry.predecessors == nil && entry.confirmedLeaseDeadline > monotonicNow
 }

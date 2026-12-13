@@ -724,7 +724,7 @@ func allocationObservation(
 }
 
 func slotState(entry *agentEntry) SlotState {
-	if entry.leaseExpired || entry.superseded || entry.principalMissing || entry.blockedByInstanceID != nil || entry.registration.ObservedState == control.AgentFenced {
+	if entry.leaseExpired || entry.superseded || entry.principalMissing || entry.predecessors != nil || entry.registration.ObservedState == control.AgentFenced {
 		return SlotFenced
 	}
 	for _, item := range entry.registration.Allocations {
