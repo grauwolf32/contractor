@@ -5,7 +5,7 @@ milestone: podman-allocation-execution
 epic: sandbox
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V566-021]
 languages: [python]
 goal: >-
@@ -73,3 +73,17 @@ tests:
     covers: [A1, A2, A3]
   - command: python3 scripts/check_spec.py
     covers: [A1, A2, A3]
+implementation_commit: d7d5b4ef2b1dfab5ee8303c699f40315b81fe568
+verification:
+  date: '2026-12-13'
+  result: >-
+    On macOS, make test-podman-unit, make test-podman-matrix, check_spec
+    and make lint passed. The focused Runtime run passed 273 tests with
+    135 opt-in skips. On Linux arm64 with rootless Podman 6.1.4 and the
+    minimal Python image, all 17 execution integration cases passed.
+    A separate local scripted ADK Worker used the returned session ID
+    to set x = 21, print 42 and close Python normally via EOF.
+    The additional owner, capabilities, supervisor, coordination, transport
+    and toolset suite passed 121 tests on repeat. Its first run reported
+    one liveness probe failure. Both isolated startup cases then passed
+    before the full repeat. No heavy I/O flag or live model was used.
