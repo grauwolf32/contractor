@@ -1206,7 +1206,7 @@ def test_validation_checks_seed_provenance_and_never_treats_missing_vacuum_as_cl
             openapi_module,
             "_run_vacuum",
             AsyncMock(
-                side_effect=lambda _source: {
+                return_value={
                     "available": False,
                     "executionError": "Vacuum executable is unavailable",
                     "issues": [],
