@@ -6,7 +6,8 @@ epic: operations
 kind: defect
 introduced_by: V458-021
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 5184ffd0f259802526d1eb45d646b2967d80d7a3
 depends_on: []
 languages: [go]
 goal: "When no started Planner call has reported usage, preserve call counts and model selection while omitting token counts."
@@ -31,3 +32,9 @@ acceptance_criteria:
 tests:
   - command: "go test -count=1 -tags integration -v ./internal/planner/streamline ./internal/contracts/reporting ./internal/runstore -run '^Test(Planner.*Usage|SharedPlannerUsage|PlannerTotalBudget|PostgresRuntimePlannerLostUsage|SharedModelToken|ModelToken|PostgresRunSpend)'"
     covers: [A1, A2, A3]
+verification:
+  date: '2026-12-13'
+  result: >-
+    The first lost callback exposed false zero counts on both profiles before the fix.
+    All 11 selected Go tests passed with disposable PostgreSQL. An additional local check through
+    report normalization, cost aggregation and RunSpend returned unavailable without token counts.
