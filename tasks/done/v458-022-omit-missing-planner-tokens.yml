@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V458-022
+title: Omit Planner counters when all token measurements are missing
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: defect
+introduced_by: V458-021
+priority: P2
+status: completed
+implementation_commit: 5184ffd0f259802526d1eb45d646b2967d80d7a3
+depends_on: []
+languages: [go]
+goal: "When no started Planner call has reported usage, preserve call counts and model selection while omitting token counts."
+context:
+  authority: User requested the three pre-release review fixes on 2026-12-13 with focused verification.
+  severity: medium
+  finding: "internal/planner/streamline/state.go:333 emits explicit zero token counts after a failed first call. Spend treats those as measured fields and reports partial coverage instead of unavailable."
+  siblings: "Streamline and Router share executionState for main and compaction. OBS-R133 requires known zero and unavailable to remain distinct. The shared contribution and RunSpend already distinguish absent values."
+scope:
+  in:
+    - "Omit Planner counters when all token measurements are missing"
+    - Regression coverage for the reported production path and neighboring cases.
+  out:
+    - Changes to public contracts, stored schemas, model selection or deployment.
+acceptance_criteria:
+  - id: A1
+    text: "When no started Planner call has reported usage, preserve call counts and model selection while omitting token counts."
+  - id: A2
+    text: "Keep measured zero values, known subtotals after loss and explicit zero for no calls."
+  - id: A3
+    text: "Verify both Planner profiles with a lost first callback on the PostgreSQL-backed execution path and exercise spend aggregation."
+tests:
+  - command: "go test -count=1 -tags integration -v ./internal/planner/streamline ./internal/contracts/reporting ./internal/runstore -run '^Test(Planner.*Usage|SharedPlannerUsage|PlannerTotalBudget|PostgresRuntimePlannerLostUsage|SharedModelToken|ModelToken|PostgresRunSpend)'"
+    covers: [A1, A2, A3]
+verification:
+  date: '2026-12-13'
+  result: >-
+    The first lost callback exposed false zero counts on both profiles before the fix.
+    All 11 selected Go tests passed with disposable PostgreSQL. An additional local check through
+    report normalization, cost aggregation and RunSpend returned unavailable without token counts.

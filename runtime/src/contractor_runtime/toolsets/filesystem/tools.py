@@ -593,7 +593,15 @@ class SaveFileTool(SessionArtifactTool[_FilesystemSession]):
             if base is None or not isinstance(old, WorkspaceTextFile):
                 raise ToolInputError("Only declared editable text files can be saved")
             async with view.write_lock:
-                if view.outputs.get(path) is not base:
+                # Hydration owns the initial revision, including a resumed output.
+                # After a save, even a sibling starting after publish must use
+                # the revision frozen before this response.
+                target = ArtifactRef(namespace=base.ref.namespace, name=base.ref.name)
+                current = self._versions.current(target.namespace, target.name)
+                if view.outputs.get(path) is not base or (
+                    current is not None
+                    and current.revision != self._versions.base(target.namespace, target.name)
+                ):
                     raise ToolInputError(
                         "Read the changed file again before saving", code="document_changed"
                     )
@@ -601,7 +609,6 @@ class SaveFileTool(SessionArtifactTool[_FilesystemSession]):
                     view.max_file_bytes, view.remaining + old.size, artifact_payload_max_bytes()
                 )
                 data = await to_thread_until_done(_encode_text, text, limit, name="material-encode")
-                target = ArtifactRef(namespace=base.ref.namespace, name=base.ref.name)
                 self._versions.admit_write(target)
                 try:
                     written = await write_document_exact(
