@@ -397,3 +397,58 @@ def test_native_error_detail_rejects_missing_or_unbounded_fields(pki, damage):
 def test_allocation_errors_require_native_status(status):
     with pytest.raises(TypeError, match="native gRPC status"):
         ArtifactAPIError(status, "invalid_request", False)
+
+
+@pytest.mark.parametrize("bulk", [False, True])
+def test_pool_prefers_live_channel_past_expired_entries(pki, bulk):
+    async def scenario():
+        clock = [0]
+        pool = RPCConnections(runtime_context(pki), clock=lambda: clock[0], bulk=bulk)
+        key = ("https://runtime.example", 1024)
+        try:
+            leases = [await pool._borrow(*key) for _ in range(4)]
+            for lease in leases[:-1]:
+                await pool._release(lease, True)
+            clock[0] = 25
+            await pool._release(leases[-1], True)
+            clock[0] = 31
+            reused = await pool._borrow(*key)
+            assert reused is leases[-1]
+            await pool._release(reused, True)
+        finally:
+            await pool.aclose()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("bulk", [False, True])
+def test_pool_closing_a_failed_channel_does_not_block_completed_sibling(pki, bulk, monkeypatch):
+    async def scenario():
+        pool = RPCConnections(runtime_context(pki), bulk=bulk)
+        key = ("https://runtime.example", 1024)
+        failed = await pool._borrow(*key)
+        good = await pool._borrow(*key)
+        entered = asyncio.Event()
+        resume = asyncio.Event()
+        close = failed.close
+
+        async def stalled():
+            entered.set()
+            await resume.wait()
+            await close()
+
+        monkeypatch.setattr(failed, "close", stalled)
+        retiring = asyncio.create_task(pool._release(failed, False))
+        await entered.wait()
+        returned = asyncio.create_task(pool._release(good, True))
+        try:
+            await asyncio.sleep(0)
+            assert returned.done()
+            assert await pool._borrow(*key) is good
+            await pool._release(good, True)
+        finally:
+            resume.set()
+            await asyncio.gather(retiring, returned)
+            await pool.aclose()
+
+    asyncio.run(scenario())
