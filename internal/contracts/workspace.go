@@ -96,14 +96,31 @@ type AllocationWorkspaceExport struct {
 }
 
 type AllocationWorkspaceFile struct {
+	Output   string       `json:"output,omitempty"`
 	Artifact *ArtifactRef `json:"artifact,omitempty"`
 	Target   string       `json:"target" strictjson:"required"`
+}
+
+// An explicit empty output must never downgrade a save declaration to read-only.
+func (f *AllocationWorkspaceFile) UnmarshalJSON(data []byte) error {
+	type plain AllocationWorkspaceFile
+	var value plain
+	fields, err := DecodeStrictObject(data, &value)
+	if err != nil {
+		return err
+	}
+	if fields["output"] != nil && value.Output == "" {
+		return Invalidf("invalid empty workspace output")
+	}
+	*f = AllocationWorkspaceFile(value)
+	return nil
 }
 
 const MaxWorkspaceFiles = 32
 
 type AllocationWorkspaceSpec struct {
 	// A present, possibly empty list selects the restricted materials profile.
+	Sets    []AllocationWorkspaceFile   `json:"sets,omitempty"`
 	Files   *[]AllocationWorkspaceFile  `json:"files,omitempty"`
 	Mode    WorkspaceMode               `json:"mode" strictjson:"required"`
 	Sources []AllocationWorkspaceSource `json:"sources" strictjson:"required"`
@@ -118,10 +135,19 @@ func CloneAllocationWorkspaceSpec(source *AllocationWorkspaceSpec) *AllocationWo
 		return nil
 	}
 	result := *source
+	if source.Sets != nil {
+		result.Sets = append([]AllocationWorkspaceFile(nil), source.Sets...)
+		for i, f := range source.Sets {
+			if f.Artifact != nil {
+				ref := f.Artifact.Clone()
+				result.Sets[i].Artifact = &ref
+			}
+		}
+	}
 	if source.Files != nil {
 		files := make([]AllocationWorkspaceFile, len(*source.Files))
 		for i, f := range *source.Files {
-			files[i].Target = f.Target
+			files[i] = f
 			if f.Artifact != nil {
 				ref := f.Artifact.Clone()
 				files[i].Artifact = &ref
@@ -150,8 +176,8 @@ func (s AllocationWorkspaceSpec) Validate() error {
 	if err := s.Mode.Validate(); err != nil {
 		return err
 	}
-	if len(s.Sources) == 0 || len(s.Sources) > 32 {
-		return Invalidf("workspace sources must be a non-empty bounded array")
+	if s.Sources == nil || len(s.Sources) == 0 && (s.Files == nil || len(*s.Files)+len(s.Sets) == 0) || len(s.Sources) > 32 {
+		return Invalidf("workspace needs a bounded source list and at least one source, file or set")
 	}
 	targets := make([]string, 0, len(s.Sources))
 	for _, source := range s.Sources {
@@ -173,12 +199,24 @@ func (s AllocationWorkspaceSpec) Validate() error {
 			}
 		}
 	}
+	if s.Sets != nil && (s.Files == nil || len(s.Sets) == 0 || len(s.Sets) > MaxSelectedMaterials) {
+		return Invalidf("invalid workspace sets")
+	}
 	if s.Files != nil {
 		if *s.Files == nil || len(*s.Files) > MaxWorkspaceFiles {
 			return Invalidf("invalid workspace files")
 		}
 		paths := make([]string, 0, len(*s.Files))
+		for _, set := range s.Sets {
+			if set.Output != "" || set.Artifact != nil && (set.Artifact.Namespace != "inputs" || set.Artifact.ValidateExact() != nil) {
+				return Invalidf("invalid workspace set")
+			}
+			paths = append(paths, set.Target)
+		}
 		for _, file := range *s.Files {
+			if file.Output != "" && (file.Artifact == nil || ValidateArtifactName(file.Output) != nil) {
+				return Invalidf("invalid editable file")
+			}
 			if file.Artifact != nil {
 				if err := file.Artifact.ValidateExact(); err != nil {
 					return err

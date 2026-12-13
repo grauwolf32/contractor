@@ -199,14 +199,40 @@ class WorkspaceImage:
     height: int
 
 
+@dataclass(frozen=True, slots=True)
+class MaterialOutput:
+    ref: ArtifactRef
+    media_type: str
+
+
 class MaterialReader(WorkspaceReaderView):
-    """Read-only additions visible exclusively to filesystem tools."""
+    """Filesystem-only paths. Mutations enter the view only after a confirmed save."""
 
     def __init__(
         self, reader: WorkspaceReader, files: dict[str, WorkspaceTextFile | WorkspaceImage]
     ) -> None:
         super().__init__(reader)
         self._files = files
+        self.directories: set[str] = set()
+        self.outputs: dict[str, MaterialOutput] = {}
+        self.remaining = 0
+        self.max_file_bytes = 0
+        self.generation = 0
+        self.write_lock = asyncio.Lock()
+
+    def clear(self) -> None:
+        self._files.clear()
+        self.directories.clear()
+        self.outputs.clear()
+
+    def publish(self, file: WorkspaceTextFile, revision: ArtifactRef) -> None:
+        old = self._files[file.path]
+        if not isinstance(old, WorkspaceTextFile):
+            raise RuntimeError("expected a text material")
+        self.remaining += old.size - file.size
+        self._files[file.path] = file
+        self.outputs[file.path] = MaterialOutput(revision, self.outputs[file.path].media_type)
+        self.generation += 1
 
     def material(self, path: str) -> WorkspaceTextFile | WorkspaceImage | None:
         return self._files.get(path)
@@ -235,9 +261,11 @@ class MaterialReader(WorkspaceReaderView):
     async def snapshot(self) -> WorkspaceSnapshot:
         base = await super().snapshot()
         files = dict(self._files)
+        folders = self.directories.copy()
+        generation = self.generation
 
         def merged() -> WorkspaceSnapshot:
-            directories = set(base.directories)
+            directories = set(base.directories) | folders
             text = list(base.files)
             images = list(base.binary_paths)
             for path, value in files.items():
@@ -246,12 +274,12 @@ class MaterialReader(WorkspaceReaderView):
                     images.append(path)
                 else:
                     text.append(value)
-            # Material contents are constant over this reader's cursor lifetime.
+            # A confirmed save invalidates search/list cursors without changing the source digest.
             return WorkspaceSnapshot(
                 tuple(sorted(directories)),
                 tuple(sorted(text, key=lambda file: file.path)),
                 tuple(sorted(images)),
-                base.digest,
+                hashlib.sha256(f"{base.digest}:{generation}".encode()).hexdigest(),
             )
 
         return await to_thread_until_done(merged, name="workspace-material-list")
@@ -375,6 +403,7 @@ class DirectWorkspaceSession:
         binary_paths: set[str],
     ) -> None:
         self.materials: dict[str, WorkspaceTextFile | WorkspaceImage] = {}
+        self.material_view = MaterialReader(self, self.materials)
         self._mode = mode
         self._storage = storage
         self._limits = limits
@@ -429,8 +458,8 @@ class DirectWorkspaceSession:
 
     def filesystem_view(self) -> WorkspaceReader:
         self._require_open()
-        if self.materials:
-            return MaterialReader(self, self.materials)
+        if self.materials or self.material_view.directories:
+            return self.material_view
         return self.reader_view()
 
     def writer_view(self) -> WorkspaceWriter:
@@ -621,7 +650,7 @@ class DirectWorkspaceSession:
             return self._commit_candidate(candidate)
 
     async def close(self, *, deadline: float | None = None) -> None:
-        self.materials.clear()
+        self.material_view.clear()
         if self._local is not None:
             await self._local.close(deadline=deadline)
             self._closed = True

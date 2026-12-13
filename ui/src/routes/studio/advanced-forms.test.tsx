@@ -130,6 +130,80 @@ describe("Advanced Studio forms", () => {
     expect(at(current().value, [...context, "documents"])).toBeUndefined();
     expect(current().source).toContain("# Preserve bundle note");
   });
+  it("mounts a set and saves a text file alongside a prepared LikeC4 document without ZIP", async () => {
+    const user = userEvent.setup();
+    const stage = workspacePath.slice(0, -2);
+    let initial = patchDraft(
+      workflow(),
+      [...stage, "planner"],
+      "passthrough@1",
+    );
+    initial = patchDraft(initial, ["spec", "inputs"], {
+      notes: { required: true, mediaTypes: ["text/markdown"] },
+      baseline: { required: false, mediaTypes: ["text/vnd.likec4"] },
+      references: {
+        required: false,
+        mediaTypes: ["text/plain"],
+        materialSet: true,
+      },
+    });
+    initial = patchDraft(initial, [...stage, "context", "artifacts"], {
+      notes: { namespace: "inputs", name: "notes", required: true },
+      baseline: { namespace: "inputs", name: "baseline", required: false },
+      selected: { namespace: "inputs", name: "references", required: false },
+    });
+    initial = patchDraft(
+      initial,
+      [...stage, "result", "artifacts", "revised"],
+      {
+        required: true,
+        mediaTypes: ["text/markdown"],
+        from: { namespace: "work", name: "revised" },
+      },
+    );
+    const current = mount(initial, "stage");
+    const click = async (name: string) =>
+      user.click(screen.getByRole("button", { name }));
+    await click("Configure workspace");
+    expect(screen.queryByLabelText("Source 1 artifact")).toBeNull();
+    await click("Add reference file");
+    await user.selectOptions(
+      screen.getByLabelText("Reference file 1"),
+      "notes",
+    );
+    change("File 1 path", "notes.md");
+    await user.selectOptions(screen.getByLabelText("File 1 output"), "revised");
+    await click("Add material set");
+    change("Set 1 directory", "references");
+    await click("Prepare LikeC4 document");
+    await user.selectOptions(screen.getByLabelText("LikeC4 input"), "baseline");
+    expect(at(current().value, workspacePath)).toMatchObject({
+      sources: [],
+      files: [{ artifact: "notes", target: "notes.md", output: "revised" }],
+      sets: [{ artifact: "selected", target: "references" }],
+    });
+    expect(at(current().value, [...stage, "context", "documents"])).toEqual([
+      { artifact: "baseline", toolset: "likec4@1", target: "architecture" },
+    ]);
+    expect(
+      validateDraft(current()).filter(
+        (p) => p.path.includes("workspace") || p.path.includes("documents"),
+      ),
+    ).toEqual([]);
+    change("Set 1 directory", "notes.md/nested");
+    expect(
+      validateDraft(current()).some((p) =>
+        p.message.includes("non-overlapping"),
+      ),
+    ).toBe(true);
+    await user.selectOptions(screen.getByLabelText("File 1 output"), "");
+    await click("Remove set 1");
+    await click("Remove LikeC4 document");
+    expect(at(current().value, [...workspacePath, "sets"])).toBeUndefined();
+    expect(
+      at(current().value, [...workspacePath, "files", 0, "output"]),
+    ).toBeUndefined();
+  });
   it("creates overlay exports atomically, preserves input fields and restores an optional state alias", async () => {
     const user = userEvent.setup(),
       initial = workflow(),
@@ -407,7 +481,11 @@ describe("Authored advanced contracts", () => {
       { mode: "direct", sources: [{ artifact: "state", target: "" }] },
       "required stage input",
     ],
-    ["no sources", { mode: "overlay", sources: [] }, "1 and 32"],
+    [
+      "no sources",
+      { mode: "overlay", sources: [] },
+      "source, file or material set",
+    ],
     [
       "unknown state",
       {

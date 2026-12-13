@@ -123,7 +123,8 @@ class ReleaseAllocationRequest(VersionedWireModel):
         return _require_text("allocationId", value)
 
 
-class OpenAPIDocument(WireModel):
+class PreparedDocument(WireModel):
+    toolset: Literal["openapi@1", "likec4@1"]
     seed: ArtifactRef | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
@@ -161,7 +162,7 @@ class AllocationSpec(VersionedWireModel):
     )
     runtime_settings: RuntimeSettings
     resolved_runtime_config_provenance: ResolvedRuntimeConfigProvenance
-    openapi_document: OpenAPIDocument | None = Field(
+    prepared_document: PreparedDocument | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     workspace: AllocationWorkspaceSpec | None = None
@@ -196,28 +197,41 @@ class AllocationSpec(VersionedWireModel):
             profile.version,
         ) != ("adk", "1", "local-workdir", "1"):
             raise ValueError("workspace materials require a local-workdir ADK Worker")
+        document = self.prepared_document
+        seen: set[tuple[str, str]] = set()
+        saves = False
         for selection in template.toolsets:
             ref = f"{selection.ref.toolset_id}@{selection.ref.version}"
-            if ref in {"filesystem@1", "workspace-changes@1"}:
+            if ref == "filesystem@1":
+                saves = "save_file" in selection.tools
+                continue
+            if ref == "workspace-changes@1":
                 continue
             if ref == "text-artifacts@1" and set(selection.tools) == {"write_report"}:
+                seen.add((self.namespace, "report"))
                 continue
-            if (
-                ref == "openapi@1"
-                and self.openapi_document is not None
-                and "read_openapi_document" not in selection.tools
-            ):
-                continue
+            if document is not None and ref == document.toolset:
+                if ref == "openapi@1" and "read_openapi_document" not in selection.tools:
+                    continue
+                if ref == "likec4@1" and "write_likec4" not in selection.tools:
+                    continue
             raise ValueError("incompatible material tool selection")
         refs = [source.artifact for source in workspace.sources]
-        refs.extend(file.artifact for file in workspace.files or () if file.artifact is not None)
+        for item in [*(workspace.files or ()), *(workspace.sets or ())]:
+            if item.artifact is not None:
+                refs.append(item.artifact)
+            if item.output is not None:
+                refs.append(ArtifactRef(namespace=self.namespace, name=item.output))
+        if saves != any(f.output is not None for f in workspace.files or ()):
+            raise ValueError("save_file requires declared editable materials")
         if workspace.state is not None:
             refs.append(workspace.state.artifact)
-        seen = {(self.namespace, "report")}
-        if self.openapi_document is not None:
-            seen.add((self.namespace, "openapi"))
-            if self.openapi_document.seed is not None:
-                refs.append(self.openapi_document.seed)
+        if document is not None:
+            seen.add(
+                (self.namespace, "openapi" if document.toolset == "openapi@1" else "architecture")
+            )
+            if document.seed is not None:
+                refs.append(document.seed)
         for ref in refs:
             if (ref.namespace, ref.name) in seen or is_model_hidden_binding(
                 ref.namespace, ref.name
@@ -227,20 +241,32 @@ class AllocationSpec(VersionedWireModel):
 
     @model_validator(mode="after")
     def validate_spec(self) -> Self:
-        if self.workspace is not None and self.workspace.files is not None:
+        restricted = self.workspace is not None and self.workspace.files is not None
+        if restricted and self.workspace is not None:
             self._validate_materials(self.workspace)
-        if self.openapi_document is not None and (
-            self.workspace is None
-            or self.agent_template.runtime.runtime_id != "adk"
-            or self.agent_template.runtime.version != "1"
-            or not any(
-                selection.ref.toolset_id == "openapi"
-                and selection.ref.version == "1"
-                and {"upsert_openapi_path", "upsert_openapi_paths"}.intersection(selection.tools)
-                for selection in self.agent_template.toolsets
+        elif any("save_file" in selection.tools for selection in self.agent_template.toolsets):
+            raise ValueError("save_file requires declared editable materials")
+        doc = self.prepared_document
+        if doc is not None:
+            operations = (
+                {"upsert_openapi_path", "upsert_openapi_paths"}
+                if doc.toolset == "openapi@1"
+                else {"append_likec4", "replace_likec4"}
             )
-        ):
-            raise ValueError("openapiDocument requires an OpenAPI path author with a workspace")
+            if (
+                self.workspace is None
+                or self.agent_template.runtime.runtime_id != "adk"
+                or self.agent_template.runtime.version != "1"
+                or (doc.toolset == "likec4@1" and not restricted)
+                or not any(
+                    f"{s.ref.toolset_id}@{s.ref.version}" == doc.toolset
+                    and operations.intersection(s.tools)
+                    for s in self.agent_template.toolsets
+                )
+            ):
+                raise ValueError(
+                    "preparedDocument requires a matching document author and workspace"
+                )
         assignment = self.engagement.http if self.engagement else None
         materials = self.runtime_settings.http_identities or {}
         identities = assignment.identities if assignment else []

@@ -1,4 +1,4 @@
-"""Bounded backend-independent read tools for one project workspace."""
+"""Bounded reads and explicit material saves for one project workspace."""
 
 from __future__ import annotations
 
@@ -16,8 +16,10 @@ from google.genai import types
 
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
-from contractor_runtime.contracts import RuntimeSettings
+from contractor_runtime.artifacts import ArtifactClient
+from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
 from contractor_runtime.core.async_tasks import join_owned_task
+from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.lines import LINE_BREAK_BYTES, line_spans
 from contractor_runtime.core.tool_metrics import (
     RecordedToolCall,
@@ -44,14 +46,21 @@ from contractor_runtime.projectfs.storage import (
     WorkspaceStorageError,
     WorkspaceTextFile,
 )
+from contractor_runtime.redaction import runtime_secrets
+from contractor_runtime.shared_config import artifact_payload_max_bytes
 from contractor_runtime.threads import consume_task_exception, to_thread_until_done
 from contractor_runtime.toolsets.common.artifact_images import ImageInputBudget
 from contractor_runtime.toolsets.common.artifact_read_cache import LineIndex
+from contractor_runtime.toolsets.common.artifacts import ArtifactClientFactory, _unconfigured_client
 from contractor_runtime.toolsets.common.cursors import (
     decode_cursor,
     encode_cursor,
     query_digest,
     require_limit,
+)
+from contractor_runtime.toolsets.common.document_write import (
+    DocumentWriteUnconfirmed,
+    write_document_exact,
 )
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.filesystem_errors import FilesystemToolError
@@ -59,6 +68,7 @@ from contractor_runtime.toolsets.common.line_window import MAX_READ_BYTES, MAX_R
 from contractor_runtime.toolsets.common.operations import ObservedResult, WorkspaceWindow
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.search_excerpt import literal_span, search_excerpt
+from contractor_runtime.toolsets.common.tool_base import SessionArtifactTool
 from contractor_runtime.workspace import AllocationWorkspace
 
 MAX_PAGE_ITEMS = 100
@@ -74,13 +84,16 @@ REGEX_LINE_TIMEOUT_SECONDS = 0.01
 
 class FilesystemToolsetFactory:
     ref = "filesystem@1"
-    exported_tools = frozenset({"ls", "glob", "read_file", "grep", "view_image"})
+    exported_tools = frozenset({"ls", "glob", "read_file", "grep", "save_file", "view_image"})
     # Tools whose successful calls record a workspace observation (their
     # contractor_observation); the Server reads the same set (TLS-R38).
-    workspace_observation_tools = exported_tools - {"view_image"}
+    workspace_observation_tools = exported_tools - {"view_image", "save_file"}
     infrastructure_channels = MappingProxyType({})
     requires_workspace = True
     workspace_access = "read"
+
+    def __init__(self, client_factory: ArtifactClientFactory | None = None) -> None:
+        self._client_factory = client_factory or _unconfigured_client
 
     async def probe(self) -> frozenset[str]:
         return self.exported_tools
@@ -98,13 +111,20 @@ class FilesystemToolsetFactory:
         adapter_handles: AdapterHandles = EMPTY_ADAPTER_HANDLES,
         project_workspace: WorkspaceReader | None = None,
     ) -> Mapping[str, Any]:
-        del allocation_id, run_id, namespace, runtime_settings, workspace, adapter_handles
+        del run_id, namespace, workspace, adapter_handles
         require_selected_tools(selected, self.exported_tools)
         if project_workspace is None:
             raise FilesystemToolError("workspace_required")
         metrics = require_metrics(resources, "filesystem@1")
         session = _FilesystemSession(project_workspace)
         builders: dict[str, Callable[[], Any]] = {
+            "save_file": lambda: SaveFileTool(
+                session,
+                metrics,
+                self._client_factory(allocation_id, runtime_settings),
+                resources,
+                runtime_secrets(runtime_settings),
+            ),
             "ls": lambda: ListWorkspaceTool(session, metrics),
             "view_image": lambda: ViewImageTool(session, metrics, resources.image_input),
             "glob": lambda: GlobWorkspaceTool(session, metrics),
@@ -382,6 +402,11 @@ class _FilesystemSession:
             matched=sources(observation.matched),
         )
 
+    def material_view(self) -> MaterialReader:
+        if self._closed or not isinstance(self._reader, MaterialReader):
+            raise FilesystemToolError("workspace_not_found")
+        return self._reader
+
     def image(self, path: str) -> WorkspaceImage:
         if self._closed or not isinstance(self._reader, MaterialReader):
             raise FilesystemToolError("workspace_not_found")
@@ -522,6 +547,87 @@ class ViewImageTool:
                 return {**result, ARTIFACT_IMAGE_PART: part}
             finally:
                 reservation.release()
+
+
+def _encode_text(text: str, limit: int) -> bytes:
+    if not isinstance(text, str) or len(text) > limit or "\x00" in text:
+        raise ToolInputError("Expected bounded text without NUL")
+    try:
+        data = text.encode("utf-8")
+    except UnicodeEncodeError:
+        raise ToolInputError("Expected UTF-8 text") from None
+    if len(data) > limit:
+        raise ToolInputError("File exceeds workspace byte budget")
+    return data
+
+
+class SaveFileTool(SessionArtifactTool[_FilesystemSession]):
+    name = "save_file"
+    description = """Publish a complete UTF-8 replacement for an editable workspace material.
+
+    Args:
+        path: Exact declared editable file path.
+        text: Entire replacement text, including all lines to retain.
+
+    Returns:
+        Published artifact revision, path and byte size. The input stays unchanged.
+    """
+
+    def __init__(
+        self,
+        session: _FilesystemSession,
+        metrics: ToolMetrics,
+        client: ArtifactClient,
+        resources: ToolResources,
+        secrets: tuple[str, ...],
+    ) -> None:
+        super().__init__(session, client, metrics, secrets)
+        self._versions = resources.selected_versions
+
+    async def __call__(self, path: str, text: str) -> dict[str, Any]:
+        with self._recorded({}) as call:
+            path = _path(path, allow_root=False)
+            view = self._session.material_view()
+            base = view.outputs.get(path)
+            old = view.material(path)
+            if base is None or not isinstance(old, WorkspaceTextFile):
+                raise ToolInputError("Only declared editable text files can be saved")
+            async with view.write_lock:
+                if view.outputs.get(path) is not base:
+                    raise ToolInputError(
+                        "Read the changed file again before saving", code="document_changed"
+                    )
+                limit = min(
+                    view.max_file_bytes, view.remaining + old.size, artifact_payload_max_bytes()
+                )
+                data = await to_thread_until_done(_encode_text, text, limit, name="material-encode")
+                target = ArtifactRef(namespace=base.ref.namespace, name=base.ref.name)
+                self._versions.admit_write(target)
+                try:
+                    written = await write_document_exact(
+                        self._client,
+                        target,
+                        data=data,
+                        media_type=base.media_type,
+                        expected_revision=base.ref.revision,
+                        max_bytes=limit,
+                        reload_tool="read_file",
+                        read_tool="read_file",
+                    )
+                except DocumentWriteUnconfirmed:
+                    raise ToolInputError(
+                        "Save unconfirmed. Reopen the workspace before editing",
+                        code="document_changed",
+                    ) from None
+                self._versions.observe(written.artifact)
+                view.publish(WorkspaceTextFile(path, text, len(data)), written.artifact)
+                result = {
+                    "artifact": written.artifact.model_dump(by_alias=True),
+                    "path": path,
+                    "size": len(data),
+                }
+                call.succeed(result)
+                return result
 
 
 class ListWorkspaceTool(_BaseFilesystemTool):

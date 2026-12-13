@@ -48,7 +48,7 @@ from contractor_runtime.contracts import (
     ToolsetRef,
     ToolsetSelection,
 )
-from contractor_runtime.contracts.allocation import OpenAPIDocument
+from contractor_runtime.contracts.allocation import PreparedDocument
 from contractor_runtime.digests import _agent_template_digest
 from contractor_runtime.factories import FactoryRegistry
 from contractor_runtime.projectfs import MemoryWorkspaceProvider
@@ -266,7 +266,7 @@ def test_cancelled_validator_reaps_child_before_tool_and_workspace_close(
             **(
                 {
                     "project_workspace": StaticWorkspaceReader({}),
-                    "openapi_document": OpenAPIDocument(),
+                    "prepared_document": PreparedDocument(toolset="openapi@1"),
                 }
                 if validator == "vacuum"
                 else {}

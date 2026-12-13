@@ -12,11 +12,19 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 )
 
 // Exercise the shipped profile through config, scheduling, private wire,
 // Runtime hydration, the model boundary and ordinary output publication.
 func testWorkspaceMaterials(t *testing.T) {
+	t.Run("openapi", testOpenAPIMaterials)
+	t.Run("likec4", testLikeC4Materials)
+}
+
+func testOpenAPIMaterials(t *testing.T) {
 	const report = "The selected report mentions cobalt widgets."
 	const private = "private-baseline-extension"
 	tools := []string{
@@ -111,5 +119,93 @@ func testWorkspaceMaterials(t *testing.T) {
 	data, _ := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/openapi")
 	if !bytes.Contains(data, []byte("Widget availability by ID.")) || !bytes.Contains(data, []byte("getWidget")) || !bytes.Contains(data, []byte(private)) || h.gateway.CompletedStages() != 1 || len(h.gateway.Failures()) != 0 {
 		t.Fatal("missing preserved seed or checked edits", h.gateway.Failures())
+	}
+}
+
+func testLikeC4Materials(t *testing.T) {
+	const draft = "Document the widget service."
+	const revision = "The widget service calls inventory."
+	const reference = "Reference for the selected inventory interface."
+	stage := domainGatewayStage{name: "likec4/likec4_build", tools: []string{
+		"ls", "glob", "read_file", "grep", "view_image", "save_file", "read_context_history",
+		"load_likec4", "read_likec4", "append_likec4", "replace_likec4", "validate_likec4", "check_likec4_views",
+	}, steps: []domainGatewayStep{
+		toolGatewayStep("read_file", fixedArguments(map[string]any{"path": "notes.md"})),
+		toolGatewayStep("ls", fixedArguments(map[string]any{"path": "references"})),
+		toolGatewayStep("read_file", func(request map[string]any) (map[string]any, error) {
+			results := findingsToolResponses(request, "ls")
+			if len(results) != 1 {
+				return nil, fmt.Errorf("missing reference directory")
+			}
+			entries, _ := results[0]["entries"].([]any)
+			if len(entries) != 1 {
+				return nil, fmt.Errorf("unexpected number of mounted references %d", len(entries))
+			}
+			item, _ := entries[0].(map[string]any)
+			path, _ := item["path"].(string)
+			if !strings.HasPrefix(path, "references/material-") || !strings.HasSuffix(path, ".txt") {
+				return nil, fmt.Errorf("unexpected material path")
+			}
+			return map[string]any{"path": path}, nil
+		}),
+		toolGatewayStep("read_likec4", fixedArguments(nil)),
+		toolGatewayStep("save_file", fixedArguments(map[string]any{"path": "notes.md", "text": revision})),
+		toolGatewayStep("read_file", fixedArguments(map[string]any{"path": "notes.md"})),
+		toolGatewayStep("append_likec4", fixedArguments(map[string]any{"content": likeC4ModelBlock + likeC4ViewsBlock})),
+		toolGatewayStep("check_likec4_views", fixedArguments(nil)),
+		finalGatewayStep("Updated model and notes", map[string]domainArtifactBinding{"architecture": {namespace: "builder", name: "architecture"}, "revised": {namespace: "builder", name: "revised"}}),
+	}}
+	stage.steps[6].validate = func(request map[string]any) error {
+		reads := findingsToolResponses(request, "read_file")
+		model := findingsToolResponses(request, "read_likec4")
+		if len(reads) != 3 || !strings.Contains(fmt.Sprint(reads[0]), draft) || !strings.Contains(fmt.Sprint(reads[1]), reference) || !strings.Contains(fmt.Sprint(reads[2]), revision) || len(model) != 1 || !strings.Contains(fmt.Sprint(model[0]), "element actor") {
+			return fmt.Errorf("expected draft, selected reference, revised text and exact diagram seed")
+		}
+		return nil
+	}
+	stage.steps[8].validate = func(request map[string]any) error {
+		checks := findingsToolResponses(request, "check_likec4_views")
+		if len(checks) != 1 || checks[0]["ready"] != true {
+			return fmt.Errorf("views were not ready: %v", checks)
+		}
+		return nil
+	}
+	blank := domainGatewayStage{name: stage.name, tools: stage.tools, steps: []domainGatewayStep{
+		stage.steps[0], stage.steps[3], stage.steps[4],
+		toolGatewayStep("append_likec4", fixedArguments(map[string]any{"content": likeC4Seed + likeC4ModelBlock + likeC4ViewsBlock})),
+		stage.steps[7], stage.steps[8],
+	}}
+	blank.steps[3].validate = func(request map[string]any) error {
+		model := findingsToolResponses(request, "read_likec4")
+		if len(model) != 1 || model[0]["text"] != "" {
+			return fmt.Errorf("unseeded diagram must begin empty")
+		}
+		return nil
+	}
+	h := startConfiguredFindingsHarness(t, []domainGatewayStage{stage, blank}, nil)
+	project := createProjectResource(t, h.client, h.baseURL)
+	upload := func(name, media string, data []byte) artifactRef {
+		return uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "fixture", name, media, data)
+	}
+	selected := upload("reference", "text/plain", []byte(reference))
+	raw, err := json.Marshal(contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: []contracts.MaterialDescriptor{{
+		ScopeKind: "project", ScopeID: project.ProjectID, Ref: contracts.ArtifactRef{Namespace: selected.Namespace, Name: selected.Name, Revision: selected.Revision}, Digest: contentdigest.Bytes([]byte(reference)), MediaType: "text/plain", SizeBytes: int64(len(reference)),
+	}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	inputs := map[string]artifactRef{"references": upload("selection", "application/json", raw), "draft": upload("draft", "text/markdown", []byte(draft)), "existing_likec4": upload("seed", "text/vnd.likec4", []byte(likeC4Seed))}
+	for i, materials := range []map[string]artifactRef{inputs, {"draft": inputs["draft"]}} {
+		rid := postProjectRun(t, h.client, h.baseURL, project.ProjectID, fmt.Sprintf("likec4-materials-%d", i), projectRunRequest("likec4-from-materials@1", materials), false)
+		waitForFindingsRun(t, h, rid, "succeeded")
+		for slot, want := range map[string]string{"architecture": likeC4Seed + likeC4ModelBlock + likeC4ViewsBlock, "revised": revision} {
+			data, _ := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/"+slot)
+			if string(data) != want {
+				t.Errorf("unexpected output %s", slot)
+			}
+		}
+	}
+	if h.gateway.CompletedStages() != 2 || len(h.gateway.Failures()) > 0 {
+		t.Fatal(h.gateway.Failures())
 	}
 }

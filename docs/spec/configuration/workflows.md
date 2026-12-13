@@ -770,22 +770,24 @@ Declare the alias even for a builder whose seed is optional. Its pinned absence
 allows creation. A validator Stage uses `openapi_candidate` and explicitly loads
 that document. Neither alias mounts the document in the project workspace.
 
-**WFL-R101.** An explicit `context.workspace.files` or `context.documents`
+**WFL-R101.** Declaring `context.workspace.files`, `context.workspace.sets` or `context.documents`
 selects [WSP-R181](../tools/workspace.md). Require a `passthrough@1` Stage
-with one `adk@1` Worker on `local-workdir@1` and required ZIP sources.
-When present, `documents` is a list of exactly one object with a declared
-`artifact` alias, `toolset: openapi@1` and `target: openapi`. The alias
-may have any valid Stage name. Require that declaration exactly when the
-Worker authors OpenAPI paths. An explicitly absent optional seed permits
+with one `adk@1` Worker on `local-workdir@1`. Any ZIP sources must be
+required. Each set refers to a Workflow input marked `materialSet: true`.
+Each editable file declares a distinct `output` under [WSP-R186](../tools/workspace.md).
+When present, `documents` contains exactly one declared `artifact` alias
+with `toolset: openapi@1` and `target: openapi` or `toolset: likec4@1` and
+`target: architecture`. Require a matching document author for each role
+(OpenAPI path upserts or LikeC4 append or replace). An explicitly absent optional seed permits
 creation under [TLS-R21](../tools/toolsets.md).
 
 Check the resolved tools and Run bindings at publication, snapshot load and
-allocation. Source, state, file and document inputs use distinct bindings,
+allocation. Source, state, file, set and document inputs use distinct bindings,
 excluding model-hidden bindings and fixed Worker outputs. Permit filesystem
-reads, workspace changes inspection and rollback, `text-artifacts@1`
-`write_report` and selected `openapi@1` operations on the prepared document
-except `read_openapi_document`. Reject other toolsets, generic Artifact
-reads, listings, writes, sandbox execution and editing. This keeps generic
+reads, declared `save_file`, workspace changes inspection and rollback,
+`text-artifacts@1` `write_report` and the selected document tools.
+Exclude `read_openapi_document` and `write_likec4`. Reject other toolsets, generic Artifact
+reads, listings, writes, sandbox execution and source edits. This keeps generic
 access out of the Worker even if it guesses a binding. Only explicit mounts
 and the prepared session expose inputs. Other context aliases remain
 dependencies for the Planner.
@@ -931,7 +933,7 @@ Stage fields:
 | `plannerContextManagement` | `none` or `compact@1` Planner context management | WFL-R90; [Planners](../execution/planners.md) PLN-R125 |
 | `session` | `isolated` or `shared` | WFL-R27 to WFL-R34 |
 | `agents` | Logical Agent name to `{template, namespace?, contextManagement?}` | WFL-R22 to WFL-R26, WFL-R91 to WFL-R95 |
-| `context.documents` | Optional prepared OpenAPI document | WFL-R101 |
+| `context.documents` | Optional prepared OpenAPI or LikeC4 document | WFL-R101 |
 | `context.artifacts` | Stage-local name to `{namespace, name, required}` | WFL-R59, WFL-R60 |
 | `context.workspace` | Workspace hydration | [Workspace](../tools/workspace.md) |
 | `result.artifacts` | Stage-local result name to slot contract plus `from` (omitted only by a workspace export slot) | WFL-R61 to WFL-R65 |

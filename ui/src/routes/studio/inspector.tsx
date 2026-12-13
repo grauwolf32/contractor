@@ -10,6 +10,7 @@ import {
   record,
   textValue,
   uniqueName,
+  removeBlock,
   type Draft,
   type Path,
 } from "./document";
@@ -465,6 +466,20 @@ export function Inspector({
           {node.type === "input" || node.type === "output" ? (
             <>
               {check("Required", [...p, "required"])}
+              {node.type === "input" && draft.kind === "Workflow" && (
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={value.materialSet === true}
+                    onChange={(event) =>
+                      event.target.checked
+                        ? onPatch([...p, "materialSet"], true)
+                        : onReplace(removeBlock(draft, [...p, "materialSet"]))
+                    }
+                  />{" "}
+                  Material set
+                </label>
+              )}
               {node.type === "output"
                 ? check("Primary output", [...p, "primary"])
                 : null}

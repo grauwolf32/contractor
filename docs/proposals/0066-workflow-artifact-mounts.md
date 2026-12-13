@@ -1,6 +1,11 @@
 # Как Workflow предоставляет агентам артефакты в workspace
 
-**Реализован первый сценарий, 13 декабря 2026 года.**
+**Реализованы два сценария, 13 декабря 2026 года.**
+[likec4-from-materials@1](../../configs/workflows/likec4_from_materials.yaml)
+строит диаграмму и обновляет пояснения по одному Markdown-файлу.
+Можно приложить готовую модель LikeC4 и набор справочных материалов.
+ZIP с исходниками не требуется.
+
 [openapi-from-materials@1](../../configs/workflows/openapi_from_materials.yaml)
 собирает OpenAPI из исходников и выбранных материалов. Для запуска нужен ZIP.
 Отчёты, требования, схема и исходный OpenAPI необязательны. Новый Workflow
@@ -95,14 +100,64 @@ flowchart TD
 Выбрать другой документ во время работы нельзя. Исходная версия
 остаётся в ArtifactStore. При завершении allocation Runtime освобождает
 файлы и сессию. Детали закрепления версий и проверок описаны в
-[Workspace](../spec/tools/workspace.md#read-only-reference-files-and-prepared-documents)
+[Workspace](../spec/tools/workspace.md#mounted-materials-and-prepared-documents)
 и [Toolsets](../spec/tools/toolsets.md).
 
-## Границы первой версии
+## Диаграмма и редактируемые заметки без ZIP
+
+Вход `draft` виден под именем `notes.md`. В Studio каталог
+связывают с входом `materialSet: true`. После проверки доступа
+Server закрепляет версии выбранных материалов в Run. Имя каждого файла
+содержит идентификатор материала и расширение по типу содержимого.
+Например, для Markdown путь имеет вид `references/material-<хеш>.md`.
+Агент находит имена через `ls` или `glob`.
+
+```mermaid
+flowchart LR
+    draft["draft · Markdown"] --> notes["notes.md"]
+    selected["references · набор"] --> folder["references/ · только чтение"]
+    folder -->|read_file или view_image| agent["Worker"]
+    notes -->|read_file| agent
+    agent -->|save_file| saved["builder/revised"]
+    saved -->|Подтверждённая версия| notes
+    seed["existing_likec4 или пустой документ"] --> session["Сессия likec4@1"]
+    agent -->|append_likec4 и replace_likec4| session
+    session -->|check_likec4_views| result["builder/architecture"]
+```
+
+Фрагмент Stage из [примера](../../configs/workflows/likec4_from_materials.yaml)
+
+```yaml
+context:
+  artifacts:
+    draft: {namespace: inputs, name: draft, required: true}
+    references: {namespace: inputs, name: references, required: false}
+    baseline: {namespace: inputs, name: existing_likec4, required: false}
+  workspace:
+    mode: overlay
+    sources: []
+    files:
+      - {artifact: draft, target: notes.md, output: revised}
+    sets:
+      - {artifact: references, target: references}
+  documents:
+    - {artifact: baseline, toolset: likec4@1, target: architecture}
+```
+
+Поле `output` указывает на результат Stage. Для `revised` нужно объявить
+`from: {namespace: builder, name: revised}`. Вызов `save_file` передаёт
+полный текст. После подтверждения ArtifactStore следующая команда
+`read_file` увидит новую версию. При конфликте агент получит
+`document_changed`. Новая сессия продолжит работу с последней сохранённой
+версии. Исходный `draft` останется прежним.
+
+## Границы доступа
 
 Профиль ограничивает способы доступа к привязке. Он не распознаёт копии
 тех же данных внутри предоставленного пользователем ZIP или отчёта.
 Опубликованные Workflow сохраняют свой набор инструментов. Для работы
 с отдельными файлами и закрытым документом выбирают новую версию явно.
-LikeC4, произвольные двоичные файлы, массовое подключение и редактирование
-материалов потребуют отдельного сценария с собственными проверками.
+Редактировать можно отдельные обязательные текстовые файлы с явно
+объявленным результатом. Изображения и все файлы наборов доступны для
+чтения. Лимит составляет 32 отдельных файла и суммарно 32 элемента наборов.
+Для каждой сессии документа выбирают один профиль, OpenAPI или LikeC4.

@@ -232,7 +232,7 @@ func (r *InMemoryRegistry) reserveAll(
 			ContextManagement:         binding.ContextManagement,
 			ResolvedSkills:            binding.ResolvedSkills,
 			ExecutionConfig:           binding.ExecutionConfig,
-			OpenAPIDocument:           binding.OpenAPIDocument,
+			PreparedDocument:          binding.PreparedDocument,
 			Workspace:                 binding.Workspace,
 			RunMetadataLabels:         runMetadataLabels.Clone(),
 			ProjectID:                 request.ProjectID,

@@ -34,6 +34,11 @@ The current user-facing Workflow set is:
   retains the scanner report as coverage material, without a vulnerability verdict.
 - `audit-web-nuclei-scan@1` for the `web-scan@1` AuditProfile: one explicit
   target with installed or exact custom rules; see [scanner setup](../runtime/README.md#cli-scanners);
+- Select [`likec4-from-materials@1`](workflows/likec4_from_materials.yaml)
+  to build `architecture` and return updated Markdown in `revised`. Supply
+  a Markdown `draft`. Optionally select `existing_likec4` and a `references`
+  material set. The Worker reads the set under `references/` and saves
+  `notes.md` separately. This Workflow accepts no source archive.
 - Select [`openapi-from-materials@1`](workflows/openapi_from_materials.yaml)
   for a checked OpenAPI document with read-only reference files. Supply
   `source` as ZIP and optionally `dependency_report`, `project_report`,

@@ -1,0 +1,72 @@
+schema_version: "1.0"
+id: V568-016
+title: Prepare LikeC4 and publish workspace files with optional archives and material sets
+milestone: project-workflows-mvp
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V568-015]
+languages: [go, python, typescript, yaml, markdown, protobuf]
+goal: Build LikeC4 from individual documents and a folder of selected materials without a ZIP, and save revised text as a Run output.
+demonstration: A real Server and Runtime mount a Markdown draft and a selected set, prepare LikeC4, save text and return both outputs through ArtifactStore.
+context:
+  authority: >-
+    User decision 2026-12-13 to implement LikeC4 sessions, ZIP-free workspaces,
+    mounted material sets and editable materials with ArtifactStore publication.
+  specification: docs/spec/tools/workspace.md#WSP-R181
+  decision: >-
+    Implementation choice. Share the prepared document lifecycle between OpenAPI
+    and LikeC4. Reuse the authorized Run-local material set and frozen member names.
+    Saving a declared text path publishes a separate Worker result under revision
+    control. Changing frozen inputs in place would break replay. Revisit writable
+    sets or binary edits when a caller defines identity and editing operations.
+scope:
+  in:
+    - One restricted passthrough Worker, optional sources, sets, editable files, LikeC4, Studio, catalog, wire, tests.
+  out:
+    - Binary or set member editing, arbitrary file writes, changing Project inputs, live model calls or deployment.
+requirements:
+  - id: R1
+    text: Resolve exact inputs and reject collisions, invalid media and undeclared tools before use.
+  - id: R2
+    text: Keep LikeC4 and output ownership fixed and publish edits through existing revision checks.
+failure_outcomes:
+  - operation: Prepare workspace and save selected outputs
+    permanent: Reject invalid declarations at publication, malformed mounts at preparation, stale writes as document_changed.
+    retryable: Inherit existing bounded hydration, transport and allocation retry policies.
+    ambiguous: Reconcile exact bytes through the existing conditional Artifact write owner.
+    cancelled: Join file work and close all allocation state before cleanup.
+    timeout: Use existing preparation and Artifact RPC deadlines.
+cardinality:
+  - collection: Per workspace
+    expected: One editable report, a set of notes and a prepared diagram
+    maximum: 32 individual files, 32 set members in aggregate, 32 sources, one document
+    bound: Existing combined workspace and image limits, 1 MiB selection budget, no global listing.
+lifecycle:
+  - entity: Private views and outputs
+    delete: Close on release or failed prepare.
+    cascade: Run deletion follows ordinary Artifact retention.
+    retention: Published versions survive allocation release. Inputs remain unchanged.
+acceptance_criteria:
+  - id: A1
+    given: A selected Run-local set, a draft and optional LikeC4 with no source ZIP
+    when: The Worker reads the folder and edits both outputs
+    then: Files open by path, the prepared session is restricted, and both revised outputs are durable.
+  - id: A2
+    given: A conflict, bad set, undeclared output or unsupported tool
+    when: Validation, hydration or publication runs
+    then: No cross-binding access or overwrite occurs and failed saves do not replace the visible text.
+tests:
+  - command: go test ./internal/planner ./internal/config/... ./internal/contracts/... ./internal/scheduler ./internal/controlplane ./internal/runtimewire
+    covers: [A1, A2]
+  - command: make test-config test-wire-cross-language
+    covers: [A1, A2]
+  - command: make test-runtime
+    covers: [A1, A2]
+  - command: go test -tags=e2e -count=1 -v -timeout 8m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/^workspace-materials$'
+    covers: [A1, A2]
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

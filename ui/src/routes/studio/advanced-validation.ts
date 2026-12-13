@@ -192,13 +192,15 @@ export function validateAdvanced(draft: Draft): Problem[] {
       if (!["direct", "overlay"].includes(textValue(w.mode)))
         error([...path, "mode"], "Workspace mode must be direct or overlay.");
       if (
-        !Array.isArray(w.sources) ||
-        !w.sources.length ||
-        w.sources.length > 32
+        (w.sources !== undefined &&
+          (!Array.isArray(w.sources) || w.sources.length > 32)) ||
+        ![w.sources, w.files, w.sets].some(
+          (list) => Array.isArray(list) && list.length,
+        )
       )
         error(
           [...path, "sources"],
-          "Provide between 1 and 32 workspace sources.",
+          "Provide a source, file or material set. Use at most 32 ZIP sources.",
         );
       if (Array.isArray(w.sources))
         w.sources.slice(0, 32).forEach((source, index) => {
@@ -234,7 +236,11 @@ export function validateAdvanced(draft: Draft): Problem[] {
             targets.push(target);
           }
         });
-      if (hasDocument || Object.hasOwn(w, "files")) {
+      if (
+        hasDocument ||
+        Object.hasOwn(w, "files") ||
+        Object.hasOwn(w, "sets")
+      ) {
         if (
           stage.planner !== "passthrough@1" ||
           Object.keys(record(stage.agents)).length !== 1
@@ -271,20 +277,52 @@ export function validateAdvanced(draft: Draft): Problem[] {
             );
         if (w.state !== undefined)
           checkInput(record(w.state).artifact, [...path, "state", "artifact"]);
-        if (Object.hasOwn(w, "files")) {
-          const files = w.files;
+        const paths: string[] = [];
+        const outputs = new Set<string>();
+        const agent = record(Object.values(record(stage.agents))[0]);
+        for (const group of ["files", "sets"] as const) {
+          if (!Object.hasOwn(w, group)) continue;
+          const files = w[group];
           if (!Array.isArray(files) || !files.length || files.length > 32)
-            error(
-              [...path, "files"],
-              "Provide between 1 and 32 reference files.",
-            );
+            error([...path, group], "Provide between 1 and 32 entries.");
           else {
-            const paths: string[] = [];
             files.forEach((value, i) => {
               const file = record(value),
-                fp = [...path, "files", i],
+                fp = [...path, group, i],
                 target = file.target;
               checkInput(file.artifact, [...fp, "artifact"]);
+              const alias = record(inputs[textValue(file.artifact)]);
+              const isSet =
+                alias.namespace === "inputs" &&
+                record(record(spec.inputs)[textValue(alias.name)])
+                  .materialSet === true;
+              if ((group === "sets") !== isSet)
+                error(
+                  [...fp, "artifact"],
+                  group === "sets"
+                    ? "Choose a material set input."
+                    : "Mount a material set as a directory.",
+                );
+              if (Object.hasOwn(file, "output")) {
+                const output = textValue(file.output);
+                const result = record(
+                  record(record(stage.result).artifacts)[output],
+                );
+                const from = record(result.from);
+                if (
+                  group !== "files" ||
+                  alias.required !== true ||
+                  !output ||
+                  outputs.has(output) ||
+                  from.name !== output ||
+                  from.namespace !== agent.namespace
+                )
+                  error(
+                    [...fp, "output"],
+                    "Choose a distinct matching result of this agent for a required text file.",
+                  );
+                outputs.add(output);
+              }
               if (
                 typeof target !== "string" ||
                 !target ||
@@ -302,7 +340,7 @@ export function validateAdvanced(draft: Draft): Problem[] {
                 )
                   error(
                     [...fp, "target"],
-                    "Reference file paths must be unique and non-overlapping.",
+                    "File and material set paths must be unique and non-overlapping.",
                   );
                 paths.push(target);
               }
@@ -313,12 +351,23 @@ export function validateAdvanced(draft: Draft): Problem[] {
           const docs = context.documents,
             dp = [...p, "context", "documents"];
           if (!Array.isArray(docs) || docs.length !== 1)
-            error(dp, "Prepare exactly one OpenAPI document.");
+            error(dp, "Prepare one OpenAPI or LikeC4 document.");
           else {
             const doc = record(docs[0]);
             checkInput(doc.artifact, [...dp, 0, "artifact"]);
-            if (doc.toolset !== "openapi@1" || doc.target !== "openapi")
-              error(dp, "Use openapi@1 with the openapi output.");
+            if (!(
+              (doc.toolset === "openapi@1" && doc.target === "openapi") ||
+              (doc.toolset === "likec4@1" && doc.target === "architecture")
+            ))
+              error(
+                dp,
+                "Choose the openapi output for OpenAPI or architecture for LikeC4.",
+              );
+            if (outputs.has(textValue(doc.target)))
+              error(
+                dp,
+                "Use separate results for the document and editable files.",
+              );
           }
         }
       }

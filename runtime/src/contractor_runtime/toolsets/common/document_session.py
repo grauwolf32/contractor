@@ -6,14 +6,28 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from contractor_runtime.artifacts import ArtifactClient, ArtifactResponseLimitError, ArtifactValue
+from contractor_runtime.artifacts import (
+    ArtifactAPIError,
+    ArtifactClient,
+    ArtifactResponseLimitError,
+    ArtifactValue,
+)
 from contractor_runtime.contracts import ArtifactRef
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.threads import to_thread_until_done
 from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
 from contractor_runtime.toolsets.common.artifact_write import validate_model_binding
 from contractor_runtime.toolsets.common.document_page import DocumentCursors
-from contractor_runtime.toolsets.common.document_write import write_document_exact
+from contractor_runtime.toolsets.common.document_write import (
+    DocumentWriteUnconfirmed,
+    write_document_exact,
+)
+
+
+class DocumentPreparationError(Exception):
+    def __init__(self, *, retryable: bool) -> None:
+        super().__init__("document preparation failed")
+        self.retryable = retryable
 
 
 class DocumentSession[D]:
@@ -40,6 +54,7 @@ class DocumentSession[D]:
         self, client: ArtifactClient, namespace: str, *, protect_initialization: bool = False
     ) -> None:
         self._protect_initialization = protect_initialization
+        self._prepared_target: str | None = None
         self._client = client
         self._namespace = namespace
         self._lock = asyncio.Lock()
@@ -83,6 +98,39 @@ class DocumentSession[D]:
                 "and continue editing it. Do not initialize again or copy a new seed."
             )
 
+    async def prepare(
+        self, name: str, seed: ArtifactRef | None, blank: Callable[[], tuple[D, bytes]]
+    ) -> None:
+        """Reuse the current output before copying a pin or creating a blank document."""
+        try:
+            validate_model_binding(self._namespace, name)
+            async with self._lock:
+                try:
+                    value = await self._read_seed(ArtifactRef(namespace=self._namespace, name=name))
+                except ArtifactAPIError as error:
+                    if error.code != "artifact_not_found":
+                        raise
+                    if seed is None:
+                        document, data = await self._prepare(blank)
+                        written = await self._write(data, target_name=name, expected_revision=None)
+                        self._remember(document, name, written.artifact)
+                    else:
+                        validate_model_binding(seed.namespace, seed.name)
+                        value = await self._read_seed(seed.require_exact())
+                        await self._load_value(value, name, None)
+                else:
+                    await self._load_value(value, name, None)
+                self._prepared_target = name
+        except DocumentWriteUnconfirmed as error:
+            raise DocumentPreparationError(retryable=True) from error
+        except ArtifactAPIError as error:
+            raise DocumentPreparationError(retryable=error.retryable) from error
+        except ValueError as error:
+            raise DocumentPreparationError(retryable=False) from error
+
+    def prepared_ref(self) -> ArtifactRef:
+        return self._require_document()[1]
+
     async def load(
         self,
         *,
@@ -90,6 +138,12 @@ class DocumentSession[D]:
         name: str,
         target_name: str,
     ) -> dict[str, Any]:
+        if self._prepared_target is not None and (namespace, name, target_name) != (
+            self._namespace,
+            self._prepared_target,
+            self._prepared_target,
+        ):
+            raise ToolInputError("Only reload the current prepared output")
         validate_model_binding(self._namespace, target_name, name_field="target_name")
         validate_model_binding(namespace, name)
         expected_revision = self._client.versions.base(self._namespace, target_name)

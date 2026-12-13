@@ -186,6 +186,7 @@
         "grep",
         "ls",
         "read_file",
+        "save_file",
         "view_image"
       ],
       "infrastructureChannels": {},

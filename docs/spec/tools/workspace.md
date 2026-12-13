@@ -98,7 +98,8 @@ values are Stage result slot names.
 ```text
 WorkspaceContext
   mode: direct | overlay
-  sources: 1..32 WorkspaceSource
+  sources?: 0..32 WorkspaceSource
+  sets?: 1..32 WorkspaceSet
   files?: 1..32 WorkspaceFile
   state?: WorkspaceStateInput
   export?: WorkspaceExport
@@ -110,6 +111,11 @@ WorkspaceSource
 WorkspaceFile
   artifact: context artifact alias
   target: normalized relative file path
+  output?: Stage result slot for a required editable text file
+
+WorkspaceSet
+  artifact: alias for an inputs binding with materialSet enabled
+  target: nonempty normalized relative directory
 
 WorkspaceStateInput
   artifact: context artifact alias
@@ -228,8 +234,11 @@ workspace without these Toolsets is valid. A Stage selecting
 read-only source view can be empty under the optional-source rule below.
 
 **WSP-R11.** `context.workspace` has the `WorkspaceContext` shape of
-[Workspace context](#workspace-context): a `mode`, 1 to 32 sources (LIM-WSP-1),
-optional reference `files` (WSP-R181), an optional `state` input and an optional `export`.
+[Workspace context](#workspace-context). Select a `mode`, up to 32 ZIP
+sources (LIM-WSP-1), optional `files` and `sets` (WSP-R181), an optional
+`state` input and an optional `export`. Declare at least one source, file or
+set. Without sources, begin with an empty source tree and project `sources: []`
+on the private wire. A prepared document alone supplies no workspace paths.
 
 **WSP-R12.** Every source alias and the optional state alias exist in
 `context.artifacts`. Source aliases must be required except for a single
@@ -296,24 +305,24 @@ filesystem state.
 **WSP-R24.** Changes from Worker A become visible to Worker B
 only if a later StageExecution explicitly consumes A's persisted overlay state.
 
-### Read-only reference files and prepared documents
+### Mounted materials and prepared documents
 
-**WSP-R181.** Declaring `context.workspace.files` or `context.documents`
+**WSP-R181.** Declaring `context.workspace.files`, `context.workspace.sets` or `context.documents`
 selects a restricted Stage ([WFL-R101](../configuration/workflows.md)).
 Each file names one declared alias and a nonempty file target under WSP-R13.
-Reject null, empty lists, duplicate or ancestor file targets and excess
+Reject null, empty lists, duplicate or ancestor file or set targets and excess
 entries (LIM-WSP-19). A reference can live under a source directory.
 After ZIP hydration and optional state import, reject a target already
 occupied by a file or directory or below a file in either tree. Reserve even
 absent paths, so the ZIP cannot supply a substitute for an omitted report.
 
-**WSP-R182.** Scheduler projects ordered `workspace.files` entries with
+**WSP-R182.** Scheduler projects ordered `workspace.files` and `workspace.sets` entries with
 `target` and an exact `artifact` for each supplied input. Omit only the
 `artifact` member for an explicitly absent optional input. A missing pin,
 a mismatched binding or a missing required file fails construction. The
-private list is present and empty for a document-only profile. Its presence
+private `files` list is present and empty when only sets or a document select the profile. Its presence
 selects the same tool and binding checks on both sides of allocation.
-The prepared document uses the separate `openapiDocument` projection
+The prepared document uses the separate `preparedDocument` projection
 ([TLS-R21](toolsets.md)).
 
 **WSP-R183.** During preparation Runtime reads metadata and bytes by the
@@ -343,6 +352,39 @@ use the underlying tree. A read of a reference cannot certify source lines.
 A single shared writable tree would lose this separation. Revisit this
 reader boundary only for a consumer requiring another scoped operation.
 
+**WSP-R185.** A `sets` entry selects an existing Workflow `materialSet` input.
+Use the authorized Run copy of `contractor.material-set.v1`. Read only
+exact `material-inputs/material-<64 lowercase hex digits>` members scoped
+to this Run. Verify each digest, byte length and media type. Under the
+declared directory use the frozen handle and an extension derived from the
+media type (`.md`, `.json`, `.yaml`, `.c4`, `.svg`, `.png`, `.jpg` or
+`.txt` for remaining accepted text). Apply WSP-R13 to the complete path.
+A supplied empty set creates an empty directory. An absent optional set
+reserves its target without adding a directory. Reject malformed, overlapping
+or out-of-budget selections before exposing any tools (LIM-WSP-19).
+This keeps filenames independent of untrusted original names and avoids
+listing a Project. Revisit naming if a consumer requires source paths.
+
+**WSP-R186.** A required text file becomes editable only with `output`.
+Resolve that name to a Stage result whose `from` uses the same name in
+this Worker's namespace. Require `filesystem@1.save_file` exactly when
+such files exist. All other paths, including pictures and members of sets,
+remain read-only. Restore the exact current output on allocation. Only
+definite absence permits starting from the pinned input. A failed lookup
+fails preparation with the Artifact error's retryability.
+
+`save_file(path, text)` replaces the whole text, preserving media type.
+Serialize saves and enforce WSP-R183 and the ordinary Artifact payload limit.
+Use create-only or the last confirmed output revision. Reconcile ambiguous
+writes through the ordinary conditional document writer. On conflict or
+unconfirmed delivery report `document_changed` and keep the prior view.
+Reopen the workspace to select the current head. Only a confirmed save
+changes the visible bytes, invalidates listing and search cursors and
+reports the exact result to the Worker. Source rollback cannot undo a
+publication. A separate Run output preserves the frozen input for replay
+and follows ordinary Artifact retention. Revisit set or binary editing only
+with a defined output identity and editing operation.
+
 ### Allocation manifest
 
 **WSP-R25.** The private v2 allocation manifest (`AllocationSpec`) adds
@@ -359,7 +401,7 @@ the Worker. Construction refs are exclusive to the private manifest.
 
 **WSP-R27.** Every hydrated input in AllocationSpec is an exact RunScope
 ArtifactRef: every source in `AllocationSpec.workspace` is exact, and the
-optional state and each supplied file are exact.
+optional state and each supplied file and set are exact.
 
 **WSP-R28.** Export destinations are logical Stage result slot names
 and therefore have no revision before the Runtime writes them. The allocation
@@ -915,6 +957,7 @@ more segments.
 |---|---|
 | `ls(path="", cursor="", limit=100)` | Sorted immediate entries with type and text size; bounded cursor pagination. |
 | `glob(pattern, cursor="", limit=100)` | Sorted relative path matches; bounded scan and pagination. |
+| `save_file(path, text)` | Publish an editable text material under WSP-R186. |
 | `view_image(path)` | Open one mounted PNG or JPEG under WSP-R184. |
 | `read_file(path, start_line=1, max_lines=200, with_line_numbers=False, cursor="")` | Read UTF-8 lines with their original line endings and an optional absolute `N \| ` display prefix. A fresh read at `start_line == totalLines + 1` returns an empty page. Larger values fail with `workspace_line_invalid`. |
 | `grep(pattern, regex, path="", glob="**/*", case_sensitive=true, cursor="", limit=100)` | Bounded text matches with line and truncated excerpt. Required `regex` explicitly selects regular expressions (`true`) or literal text (`false`); no implicit mode or syntax inference. Successful results include the effective `regex` and `caseSensitive` booleans, including empty results. |
@@ -1369,8 +1412,8 @@ versioned JSON is:
 
 Limits ([registry](../platform/limits.md)):
 
-- LIM-WSP-1 — 1 to 32 sources per workspace (WSP-R11).
-- LIM-WSP-19 — reference files and prepared documents (WSP-R181 to WSP-R184).
+- LIM-WSP-1 — 0 to 32 sources per workspace (WSP-R11).
+- LIM-WSP-19 — mounted materials and prepared documents (WSP-R181 to WSP-R186).
 - LIM-WSP-2 — at most 32 components per source target (WSP-R13).
 - LIM-WSP-3 — at most 1024 UTF-8 bytes per source target (WSP-R13).
 - LIM-WSP-4 to LIM-WSP-7 — the operator-configured `maxFiles`,

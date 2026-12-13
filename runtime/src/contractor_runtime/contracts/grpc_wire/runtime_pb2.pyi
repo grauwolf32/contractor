@@ -420,7 +420,7 @@ class TerminationError(_message.Message):
     def __init__(self, code: _Optional[str] = ..., message: _Optional[str] = ..., retryable: _Optional[bool] = ...) -> None: ...
 
 class AllocationSpec(_message.Message):
-    __slots__ = ("api_version", "allocation_id", "run_id", "stage_execution_id", "logical_agent_name", "namespace", "worker_session_mode", "context_management", "run_metadata_labels", "project_id", "lease_expires_at", "agent_template", "resolved_skills", "model_policy", "summarizer_model_policy", "compactor_model_policy", "runtime_settings", "resolved_runtime_config_provenance", "workspace", "performance_metrics", "completion_contract", "engagement", "openapi_document")
+    __slots__ = ("api_version", "allocation_id", "run_id", "stage_execution_id", "logical_agent_name", "namespace", "worker_session_mode", "context_management", "run_metadata_labels", "project_id", "lease_expires_at", "agent_template", "resolved_skills", "model_policy", "summarizer_model_policy", "compactor_model_policy", "runtime_settings", "resolved_runtime_config_provenance", "workspace", "performance_metrics", "completion_contract", "engagement", "prepared_document")
     API_VERSION_FIELD_NUMBER: _ClassVar[int]
     ALLOCATION_ID_FIELD_NUMBER: _ClassVar[int]
     RUN_ID_FIELD_NUMBER: _ClassVar[int]
@@ -443,7 +443,7 @@ class AllocationSpec(_message.Message):
     PERFORMANCE_METRICS_FIELD_NUMBER: _ClassVar[int]
     COMPLETION_CONTRACT_FIELD_NUMBER: _ClassVar[int]
     ENGAGEMENT_FIELD_NUMBER: _ClassVar[int]
-    OPENAPI_DOCUMENT_FIELD_NUMBER: _ClassVar[int]
+    PREPARED_DOCUMENT_FIELD_NUMBER: _ClassVar[int]
     api_version: str
     allocation_id: str
     run_id: str
@@ -466,14 +466,16 @@ class AllocationSpec(_message.Message):
     performance_metrics: NullablePerformanceMetricsRequest
     completion_contract: WorkerCompletionContract
     engagement: EngagementAllocation
-    openapi_document: OpenAPIPreparation
-    def __init__(self, api_version: _Optional[str] = ..., allocation_id: _Optional[str] = ..., run_id: _Optional[str] = ..., stage_execution_id: _Optional[str] = ..., logical_agent_name: _Optional[str] = ..., namespace: _Optional[str] = ..., worker_session_mode: _Optional[str] = ..., context_management: _Optional[_Union[WorkerContextManagement, _Mapping]] = ..., run_metadata_labels: _Optional[_Union[MapOfString, _Mapping]] = ..., project_id: _Optional[str] = ..., lease_expires_at: _Optional[str] = ..., agent_template: _Optional[_Union[AgentTemplateDocument, _Mapping]] = ..., resolved_skills: _Optional[_Union[ListOfResolvedSkill, _Mapping]] = ..., model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., summarizer_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., compactor_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., runtime_settings: _Optional[_Union[RuntimeSettingsDocument, _Mapping]] = ..., resolved_runtime_config_provenance: _Optional[_Union[RuntimeConfigProvenanceDocument, _Mapping]] = ..., workspace: _Optional[_Union[NullableAllocationWorkspace, _Mapping]] = ..., performance_metrics: _Optional[_Union[NullablePerformanceMetricsRequest, _Mapping]] = ..., completion_contract: _Optional[_Union[WorkerCompletionContract, _Mapping]] = ..., engagement: _Optional[_Union[EngagementAllocation, _Mapping]] = ..., openapi_document: _Optional[_Union[OpenAPIPreparation, _Mapping]] = ...) -> None: ...
+    prepared_document: PreparedDocumentSpec
+    def __init__(self, api_version: _Optional[str] = ..., allocation_id: _Optional[str] = ..., run_id: _Optional[str] = ..., stage_execution_id: _Optional[str] = ..., logical_agent_name: _Optional[str] = ..., namespace: _Optional[str] = ..., worker_session_mode: _Optional[str] = ..., context_management: _Optional[_Union[WorkerContextManagement, _Mapping]] = ..., run_metadata_labels: _Optional[_Union[MapOfString, _Mapping]] = ..., project_id: _Optional[str] = ..., lease_expires_at: _Optional[str] = ..., agent_template: _Optional[_Union[AgentTemplateDocument, _Mapping]] = ..., resolved_skills: _Optional[_Union[ListOfResolvedSkill, _Mapping]] = ..., model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., summarizer_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., compactor_model_policy: _Optional[_Union[ModelPolicyDocument, _Mapping]] = ..., runtime_settings: _Optional[_Union[RuntimeSettingsDocument, _Mapping]] = ..., resolved_runtime_config_provenance: _Optional[_Union[RuntimeConfigProvenanceDocument, _Mapping]] = ..., workspace: _Optional[_Union[NullableAllocationWorkspace, _Mapping]] = ..., performance_metrics: _Optional[_Union[NullablePerformanceMetricsRequest, _Mapping]] = ..., completion_contract: _Optional[_Union[WorkerCompletionContract, _Mapping]] = ..., engagement: _Optional[_Union[EngagementAllocation, _Mapping]] = ..., prepared_document: _Optional[_Union[PreparedDocumentSpec, _Mapping]] = ...) -> None: ...
 
-class OpenAPIPreparation(_message.Message):
-    __slots__ = ("seed",)
+class PreparedDocumentSpec(_message.Message):
+    __slots__ = ("seed", "toolset")
     SEED_FIELD_NUMBER: _ClassVar[int]
+    TOOLSET_FIELD_NUMBER: _ClassVar[int]
     seed: ArtifactRef
-    def __init__(self, seed: _Optional[_Union[ArtifactRef, _Mapping]] = ...) -> None: ...
+    toolset: str
+    def __init__(self, seed: _Optional[_Union[ArtifactRef, _Mapping]] = ..., toolset: _Optional[str] = ...) -> None: ...
 
 class AgentTemplateDocument(_message.Message):
     __slots__ = ("json",)
@@ -625,18 +627,20 @@ class WorkerHandle(_message.Message):
     def __init__(self, allocation_id: _Optional[str] = ..., agent_template_ref: _Optional[_Union[AgentTemplateRef, _Mapping]] = ..., worker_runtime_ref: _Optional[_Union[WorkerRuntimeRef, _Mapping]] = ..., agent_card: _Optional[_Union[AgentCardDocument, _Mapping]] = ..., lease_expires_at: _Optional[str] = ...) -> None: ...
 
 class AllocationWorkspace(_message.Message):
-    __slots__ = ("mode", "sources", "state", "export", "files")
+    __slots__ = ("mode", "sources", "state", "export", "files", "sets")
     MODE_FIELD_NUMBER: _ClassVar[int]
     SOURCES_FIELD_NUMBER: _ClassVar[int]
     STATE_FIELD_NUMBER: _ClassVar[int]
     EXPORT_FIELD_NUMBER: _ClassVar[int]
     FILES_FIELD_NUMBER: _ClassVar[int]
+    SETS_FIELD_NUMBER: _ClassVar[int]
     mode: str
     sources: ListOfWorkspaceSource
     state: NullableWorkspaceState
     export: NullableWorkspaceExport
     files: ListOfWorkspaceFile
-    def __init__(self, mode: _Optional[str] = ..., sources: _Optional[_Union[ListOfWorkspaceSource, _Mapping]] = ..., state: _Optional[_Union[NullableWorkspaceState, _Mapping]] = ..., export: _Optional[_Union[NullableWorkspaceExport, _Mapping]] = ..., files: _Optional[_Union[ListOfWorkspaceFile, _Mapping]] = ...) -> None: ...
+    sets: ListOfWorkspaceFile
+    def __init__(self, mode: _Optional[str] = ..., sources: _Optional[_Union[ListOfWorkspaceSource, _Mapping]] = ..., state: _Optional[_Union[NullableWorkspaceState, _Mapping]] = ..., export: _Optional[_Union[NullableWorkspaceExport, _Mapping]] = ..., files: _Optional[_Union[ListOfWorkspaceFile, _Mapping]] = ..., sets: _Optional[_Union[ListOfWorkspaceFile, _Mapping]] = ...) -> None: ...
 
 class ListOfWorkspaceFile(_message.Message):
     __slots__ = ("values",)
@@ -645,12 +649,14 @@ class ListOfWorkspaceFile(_message.Message):
     def __init__(self, values: _Optional[_Iterable[_Union[WorkspaceFile, _Mapping]]] = ...) -> None: ...
 
 class WorkspaceFile(_message.Message):
-    __slots__ = ("artifact", "target")
+    __slots__ = ("artifact", "target", "output")
     ARTIFACT_FIELD_NUMBER: _ClassVar[int]
     TARGET_FIELD_NUMBER: _ClassVar[int]
+    OUTPUT_FIELD_NUMBER: _ClassVar[int]
     artifact: ArtifactRef
     target: str
-    def __init__(self, artifact: _Optional[_Union[ArtifactRef, _Mapping]] = ..., target: _Optional[str] = ...) -> None: ...
+    output: str
+    def __init__(self, artifact: _Optional[_Union[ArtifactRef, _Mapping]] = ..., target: _Optional[str] = ..., output: _Optional[str] = ...) -> None: ...
 
 class WorkspaceSource(_message.Message):
     __slots__ = ("artifact", "target")

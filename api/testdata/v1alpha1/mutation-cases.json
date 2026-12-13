@@ -3317,7 +3317,7 @@
         "/runtimeSettings"
       ]
     },
-    "allocation-spec-openapi.json": {
+    "allocation-spec-likec4.json": {
       "zero": [
         "/modelPolicy/contextWindowTokens",
         "/modelPolicy/maxModelCalls",
@@ -3337,6 +3337,7 @@
         "/agentTemplate/sandboxProfile",
         "/agentTemplate/sandboxProfile/sandboxProfileId",
         "/agentTemplate/toolsets/0/ref/toolsetId",
+        "/agentTemplate/toolsets/1/ref/toolsetId",
         "/allocationId",
         "/apiVersion",
         "/contextManagement",
@@ -3348,7 +3349,7 @@
         "/modelPolicy/maxToolCalls",
         "/modelPolicy/maxTotalTokens",
         "/modelPolicy/ref/policyId",
-        "/openapiDocument",
+        "/preparedDocument",
         "/resolvedRuntimeConfigProvenance",
         "/resolvedRuntimeConfigProvenance/agentLabels",
         "/resolvedRuntimeConfigProvenance/agentLabels/0/bindingRevision",
@@ -3378,6 +3379,7 @@
       "enum": [
         "/apiVersion",
         "/contextManagement/strategy",
+        "/preparedDocument/toolset",
         "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/0/kind",
         "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/1/kind",
         "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/2/kind",
@@ -3391,14 +3393,6 @@
         },
         {
           "pointer": "/namespace",
-          "maxLength": 128
-        },
-        {
-          "pointer": "/openapiDocument/seed/name",
-          "maxLength": 128
-        },
-        {
-          "pointer": "/openapiDocument/seed/namespace",
           "maxLength": 128
         },
         {
@@ -3438,27 +3432,11 @@
           "maxLength": 128
         },
         {
-          "pointer": "/workspace/sources/0/artifact/name",
+          "pointer": "/workspace/sets/0/artifact/name",
           "maxLength": 128
         },
         {
-          "pointer": "/workspace/sources/0/artifact/namespace",
-          "maxLength": 128
-        },
-        {
-          "pointer": "/workspace/sources/1/artifact/name",
-          "maxLength": 128
-        },
-        {
-          "pointer": "/workspace/sources/1/artifact/namespace",
-          "maxLength": 128
-        },
-        {
-          "pointer": "/workspace/state/artifact/name",
-          "maxLength": 128
-        },
-        {
-          "pointer": "/workspace/state/artifact/namespace",
+          "pointer": "/workspace/sets/0/artifact/namespace",
           "maxLength": 128
         }
       ],
@@ -3470,16 +3448,6 @@
         },
         {
           "pointer": "/namespace",
-          "maxLength": 128,
-          "verdict": "reject"
-        },
-        {
-          "pointer": "/openapiDocument/seed/name",
-          "maxLength": 128,
-          "verdict": "reject"
-        },
-        {
-          "pointer": "/openapiDocument/seed/namespace",
           "maxLength": 128,
           "verdict": "reject"
         },
@@ -3529,6 +3497,317 @@
           "verdict": "reject"
         },
         {
+          "pointer": "/workspace/sets/0/artifact/name",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/workspace/sets/0/artifact/namespace",
+          "maxLength": 128,
+          "verdict": "reject"
+        }
+      ],
+      "unknownMember": [
+        "",
+        "/agentTemplate",
+        "/agentTemplate/instructions",
+        "/agentTemplate/ref",
+        "/agentTemplate/runtime",
+        "/agentTemplate/sandboxProfile",
+        "/agentTemplate/toolsets/0",
+        "/agentTemplate/toolsets/0/ref",
+        "/agentTemplate/toolsets/1",
+        "/agentTemplate/toolsets/1/ref",
+        "/contextManagement",
+        "/modelPolicy",
+        "/modelPolicy/ref",
+        "/preparedDocument",
+        "/resolvedRuntimeConfigProvenance",
+        "/resolvedRuntimeConfigProvenance/agentLabels/0",
+        "/resolvedRuntimeConfigProvenance/agentLabels/0/config",
+        "/resolvedRuntimeConfigProvenance/default",
+        "/resolvedRuntimeConfigProvenance/default/config",
+        "/resolvedRuntimeConfigProvenance/llmCredential",
+        "/resolvedRuntimeConfigProvenance/llmGatewayConfig",
+        "/resolvedRuntimeConfigProvenance/runLabels/0",
+        "/resolvedRuntimeConfigProvenance/runLabels/0/config",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/0",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/1",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/2",
+        "/runtimeSettings",
+        "/workspace",
+        "/workspace/files/0",
+        "/workspace/files/0/artifact",
+        "/workspace/sets/0",
+        "/workspace/sets/0/artifact"
+      ],
+      "duplicateKey": [
+        "",
+        "/agentTemplate",
+        "/agentTemplate/instructions",
+        "/agentTemplate/ref",
+        "/agentTemplate/runtime",
+        "/agentTemplate/sandboxProfile",
+        "/agentTemplate/toolsets/0",
+        "/agentTemplate/toolsets/0/ref",
+        "/agentTemplate/toolsets/1",
+        "/agentTemplate/toolsets/1/ref",
+        "/contextManagement",
+        "/modelPolicy",
+        "/modelPolicy/ref",
+        "/preparedDocument",
+        "/resolvedRuntimeConfigProvenance",
+        "/resolvedRuntimeConfigProvenance/agentLabels/0",
+        "/resolvedRuntimeConfigProvenance/agentLabels/0/config",
+        "/resolvedRuntimeConfigProvenance/default",
+        "/resolvedRuntimeConfigProvenance/default/config",
+        "/resolvedRuntimeConfigProvenance/llmCredential",
+        "/resolvedRuntimeConfigProvenance/llmGatewayConfig",
+        "/resolvedRuntimeConfigProvenance/runLabels/0",
+        "/resolvedRuntimeConfigProvenance/runLabels/0/config",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/0",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/1",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/2",
+        "/runMetadataLabels",
+        "/runtimeSettings",
+        "/workspace",
+        "/workspace/files/0",
+        "/workspace/files/0/artifact",
+        "/workspace/sets/0",
+        "/workspace/sets/0/artifact"
+      ]
+    },
+    "allocation-spec-openapi.json": {
+      "zero": [
+        "/modelPolicy/contextWindowTokens",
+        "/modelPolicy/maxModelCalls",
+        "/modelPolicy/maxOutputTokens",
+        "/modelPolicy/maxToolCalls",
+        "/modelPolicy/maxTotalTokens",
+        "/modelPolicy/maxWorkerCalls",
+        "/resolvedRuntimeConfigProvenance/agentLabels/0/bindingRevision",
+        "/resolvedRuntimeConfigProvenance/default/bindingRevision",
+        "/resolvedRuntimeConfigProvenance/runLabels/0/bindingRevision",
+        "/runtimeSettings/requestTimeoutSeconds"
+      ],
+      "memberAliases": [
+        "/agentTemplate",
+        "/agentTemplate/ref/templateId",
+        "/agentTemplate/runtime/runtimeId",
+        "/agentTemplate/sandboxProfile",
+        "/agentTemplate/sandboxProfile/sandboxProfileId",
+        "/agentTemplate/toolsets/0/ref/toolsetId",
+        "/allocationId",
+        "/apiVersion",
+        "/contextManagement",
+        "/leaseExpiresAt",
+        "/logicalAgentName",
+        "/modelPolicy",
+        "/modelPolicy/maxModelCalls",
+        "/modelPolicy/maxOutputTokens",
+        "/modelPolicy/maxToolCalls",
+        "/modelPolicy/maxTotalTokens",
+        "/modelPolicy/ref/policyId",
+        "/preparedDocument",
+        "/resolvedRuntimeConfigProvenance",
+        "/resolvedRuntimeConfigProvenance/agentLabels",
+        "/resolvedRuntimeConfigProvenance/agentLabels/0/bindingRevision",
+        "/resolvedRuntimeConfigProvenance/default/bindingRevision",
+        "/resolvedRuntimeConfigProvenance/llmCredential",
+        "/resolvedRuntimeConfigProvenance/llmCredential/credentialId",
+        "/resolvedRuntimeConfigProvenance/llmGatewayConfig",
+        "/resolvedRuntimeConfigProvenance/llmGatewayConfig/gatewayId",
+        "/resolvedRuntimeConfigProvenance/runLabels",
+        "/resolvedRuntimeConfigProvenance/runLabels/0/bindingRevision",
+        "/resolvedRuntimeConfigProvenance/runtimeAdapters",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/0/credentialId",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/1/credentialId",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/2/credentialId",
+        "/resolvedSkills",
+        "/runId",
+        "/runMetadataLabels",
+        "/runtimeSettings",
+        "/runtimeSettings/artifactApiUrl",
+        "/runtimeSettings/llmGatewayToken",
+        "/runtimeSettings/llmGatewayUrl",
+        "/runtimeSettings/requestTimeoutSeconds",
+        "/stageExecutionId",
+        "/workerSessionMode"
+      ],
+      "enum": [
+        "/apiVersion",
+        "/contextManagement/strategy",
+        "/preparedDocument/toolset",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/0/kind",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/1/kind",
+        "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/2/kind",
+        "/workerSessionMode",
+        "/workspace/mode"
+      ],
+      "maxLength": [
+        {
+          "pointer": "/logicalAgentName",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/namespace",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/preparedDocument/seed/name",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/preparedDocument/seed/namespace",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/resolvedRuntimeConfigProvenance/llmCredential/credentialId",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/0/credentialId",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/1/credentialId",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/2/credentialId",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/runMetadataLabels/eval.id",
+          "maxLength": 256
+        },
+        {
+          "pointer": "/runMetadataLabels/purpose",
+          "maxLength": 256
+        },
+        {
+          "pointer": "/runtimeSettings/artifactApiUrl",
+          "maxLength": 2048
+        },
+        {
+          "pointer": "/workspace/files/0/artifact/name",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/workspace/files/0/artifact/namespace",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/workspace/sets/0/artifact/name",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/workspace/sets/0/artifact/namespace",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/workspace/sources/0/artifact/name",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/workspace/sources/0/artifact/namespace",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/workspace/sources/1/artifact/name",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/workspace/sources/1/artifact/namespace",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/workspace/state/artifact/name",
+          "maxLength": 128
+        },
+        {
+          "pointer": "/workspace/state/artifact/namespace",
+          "maxLength": 128
+        }
+      ],
+      "maxBytes": [
+        {
+          "pointer": "/logicalAgentName",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/namespace",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/preparedDocument/seed/name",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/preparedDocument/seed/namespace",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/resolvedRuntimeConfigProvenance/llmCredential/credentialId",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/0/credentialId",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/1/credentialId",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/resolvedRuntimeConfigProvenance/runtimeCredentialRefs/2/credentialId",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/runMetadataLabels/eval.id",
+          "maxLength": 256,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/runMetadataLabels/purpose",
+          "maxLength": 256,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/runtimeSettings/artifactApiUrl",
+          "maxLength": 2048,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/workspace/files/0/artifact/name",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/workspace/files/0/artifact/namespace",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/workspace/sets/0/artifact/name",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
+          "pointer": "/workspace/sets/0/artifact/namespace",
+          "maxLength": 128,
+          "verdict": "reject"
+        },
+        {
           "pointer": "/workspace/sources/0/artifact/name",
           "maxLength": 128,
           "verdict": "reject"
@@ -3571,8 +3850,8 @@
         "/contextManagement",
         "/modelPolicy",
         "/modelPolicy/ref",
-        "/openapiDocument",
-        "/openapiDocument/seed",
+        "/preparedDocument",
+        "/preparedDocument/seed",
         "/resolvedRuntimeConfigProvenance",
         "/resolvedRuntimeConfigProvenance/agentLabels/0",
         "/resolvedRuntimeConfigProvenance/agentLabels/0/config",
@@ -3591,6 +3870,8 @@
         "/workspace/files/0",
         "/workspace/files/0/artifact",
         "/workspace/files/1",
+        "/workspace/sets/0",
+        "/workspace/sets/0/artifact",
         "/workspace/sources/0",
         "/workspace/sources/0/artifact",
         "/workspace/sources/1",
@@ -3610,8 +3891,8 @@
         "/contextManagement",
         "/modelPolicy",
         "/modelPolicy/ref",
-        "/openapiDocument",
-        "/openapiDocument/seed",
+        "/preparedDocument",
+        "/preparedDocument/seed",
         "/resolvedRuntimeConfigProvenance",
         "/resolvedRuntimeConfigProvenance/agentLabels/0",
         "/resolvedRuntimeConfigProvenance/agentLabels/0/config",
@@ -3631,6 +3912,8 @@
         "/workspace/files/0",
         "/workspace/files/0/artifact",
         "/workspace/files/1",
+        "/workspace/sets/0",
+        "/workspace/sets/0/artifact",
         "/workspace/sources/0",
         "/workspace/sources/0/artifact",
         "/workspace/sources/1",

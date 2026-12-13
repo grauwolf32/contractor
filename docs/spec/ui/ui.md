@@ -2202,10 +2202,12 @@ discovery comparison displays the retained claim/evidence separately from the
 new accepted conclusion; it does not invent a baseline verdict or aggregate badge.
 
 **UI-R257.** The Stage workspace form in Node Studio edits individual
-read-only file aliases and paths and the separate OpenAPI input of
-[WFL-R101](../configuration/workflows.md). Removing the last entry omits
-the corresponding optional list. Local checks cover list bounds, relative
-file paths, duplicate input bindings and the fixed document role. The
+file aliases, paths, optional text result bindings, read-only set
+directories and the separate OpenAPI or LikeC4 input of
+[WFL-R101](../configuration/workflows.md). The input inspector can declare a
+material set. Allow an empty source list with files or sets. Removing the
+last file, set or document omits that optional list. Local checks cover
+list bounds, disjoint paths, duplicate bindings and fixed document roles. The
 Server resolves templates and enforces the effective tool selection.
 
 **UI-R252.** Node Studio offers Publish for an applied Workflow draft to a
