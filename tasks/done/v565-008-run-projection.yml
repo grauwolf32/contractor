@@ -6,7 +6,7 @@ epic: execution-core
 kind: chore
 introduced_by: V409-011
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -37,3 +37,13 @@ tests:
 - command: go test -count=1 -skip '^TestLiveProjectWorkflows$' ./tests/eval/project_workflows
   covers:
   - A1
+implementation_commit: b43c30a09a8ff6dbde50484eab349e41277dc457
+verification:
+  decision: >-
+    Project each validated Stage immediately and retain only Summary and AttemptDiagnostics. Full
+    evidence remains available for single-record test inspections.
+  regression: >-
+    The four Go package suites and offline project Workflow tests passed. A PostgreSQL probe with 16
+    attempts and 250 tool calls per attempt retained about 19 KB after GC compared with 12 MB for full
+    decoded reports. The experiment measured retained heap only. The live Workflow was excluded.
+  checks: All listed commands passed on this branch.
