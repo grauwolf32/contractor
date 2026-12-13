@@ -394,6 +394,35 @@ links to Reports and Checks. Counts in that window describe listed items.
 The existing report API still transmits content with availability, so page
 bounds limit that work without adding a separate endpoint.
 
+**UI-R256.** Reports opens a page-scoped overview with a ready-report list,
+a Project comparison, pending review, confirmed analyst ratings and coverage
+gaps. The Project view leads to its source reports. All dates preserves the
+existing inventory. Optional seven and thirty calendar day periods use the
+finish time (or update time when absent) in the browser's time zone before
+paging. Search filters only the current list. Metric selection and sorting
+affect comparison rows. The URL keeps these choices when reading a report.
+Small screens open the overview and provide explicit list and overview links.
+
+Only ready reports in the current window contribute to an overview. Workspace
+gaps are counted per check. Current decisions come from the corresponding
+revision-checked Finding pages, with the same pending-review rule as Issues.
+Each canonical Project and Finding ID pair contributes once per selection,
+using its latest available revision. Only confirmed analyst decisions count
+toward confirmed issues. Missing ratings stay unrated. A source may appear
+in several checks, so individual report counts need not add to a Project total.
+A failed or truncated inventory qualifies the scope. Failed, stale or
+truncated projections keep available values as lower bounds, with unknown
+counts separate from zero. Empty and retry states remain reachable.
+
+The optional Executive brief copies or downloads the selected scope, totals,
+coverage limits and source links. A selected report limits the brief to
+that report. These summaries leave the retained report unchanged. Only the
+selected reader loads its full report into the detail cache and keeps its
+Markdown, exact files, downloads and check context (UI-R217). The overview
+uses the shared cancelable two-slot queue (LIM-UI-24), loading one workspace
+per ready check revision and up to LIM-UI-15 pages of 50 Finding summaries
+per check when findings may exist.
+
 **UI-R40.** An Audit page under `/projects/:projectId/audits/:auditId` marks
 Checks as current in the rail.
 

@@ -1,6 +1,8 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
+import { finding, findingSummary } from "../../test/builders";
+import { page, json } from "../../test/responses";
 
 import {
   audit,
@@ -168,7 +170,9 @@ describe("Reports list", () => {
     ]);
     expect(screen.getByRole("region", { name: "Ready" })).toBeVisible();
     expect(screen.queryByText("Waiting for acceptance")).toBeNull();
-    expect(screen.getByText("Choose a report")).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: "Reports overview" }),
+    ).toBeVisible();
   });
 
   it("accepts old ready/all links with a single list and no duplicate status controls", async () => {
@@ -215,7 +219,9 @@ describe("Reports list", () => {
       "",
     );
     expect(location()).toBe("/reports?status=ready");
-    expect(screen.getByText("Choose a report")).toBeVisible();
+    expect(
+      screen.getByRole("heading", { name: "Reports overview" }),
+    ).toBeVisible();
     expect(
       screen.queryByRole("button", { name: "Download summary" }),
     ).toBeNull();
@@ -273,8 +279,16 @@ describe("Reports list", () => {
     await settled();
     await user.keyboard("j");
     expect(location()).toBe("/reports/audit_trace?status=ready");
+    const pane = screen.getByRole("region", { name: "Report" });
+    const list = screen.getByRole("region", { name: "Reports" });
+    await within(pane).findByRole("button", { name: "Download summary" });
+    pane.scrollTop = 400;
+    list.scrollTop = 120;
     await user.keyboard("j");
     expect(location()).toBe("/reports/audit_ready?status=ready");
+    await within(pane).findByRole("button", { name: "Download summary" });
+    expect(pane.scrollTop).toBe(0);
+    expect(list.scrollTop).toBe(120);
     await user.keyboard("k");
     expect(location()).toBe("/reports/audit_trace?status=ready");
   });
@@ -375,5 +389,53 @@ describe("Reports list", () => {
         new URL(request.url).pathname.includes("/reviews"),
       ),
     ).toBe(false);
+  });
+});
+
+describe("Report review limits", () => {
+  const path = "/reports?project=project_payment";
+  const operation = "GET /v1/audits/{auditId}/findings";
+  function batch(index: number, size = 1, revision = 1) {
+    const items = Array.from({ length: size }, (_, i) =>
+      findingSummary(finding("project_payment", "finding_" + index + "_" + i)),
+    );
+    return json({
+      ...page(items, "cursor_" + index),
+      auditRevision: 4,
+      projectRevision: revision,
+      asOf: "2026-10-04T10:00:00Z",
+    });
+  }
+  it("keeps the first page as a minimum if a later page changes project revision", async () => {
+    const server = reportsServer(state());
+    let pages = 0;
+    server.route(operation, () => batch(++pages, 1, pages));
+    renderRoutes(path, server);
+    await screen.findByText(/Incomplete data for 1 of 1 report/);
+    const tiles = within(
+      screen.getByRole("group", { name: "Filter source reports" }),
+    );
+    expect(
+      tiles.getByRole("button", { name: /Awaiting review/ }),
+    ).toHaveTextContent("1+");
+    expect(
+      tiles.getByRole("button", { name: /Coverage gaps/ }),
+    ).toHaveTextContent("Coverage gaps1In 1 report");
+    expect(pages).toBe(2);
+  });
+  it("caps a long finding list and keeps the lower bound visible", async () => {
+    const server = reportsServer(state());
+    let pages = 0;
+    server.route(operation, () => batch(++pages, 50));
+    renderRoutes(path, server);
+    await screen.findByText(
+      /Incomplete data for 1 of 1 report/,
+      {},
+      { timeout: 3500 },
+    );
+    expect(
+      screen.getByRole("button", { name: /Awaiting review/ }),
+    ).toHaveTextContent("1,000+");
+    expect(pages).toBe(20);
   });
 });

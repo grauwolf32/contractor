@@ -634,6 +634,8 @@ interface AllReportsOptions {
   enabled?: boolean;
   /** Scope before resolving any report availability. */
   projectId?: string | null;
+  /** Inclusive UTC day boundary, applied before creating the window. */
+  since?: number | undefined;
   /** Zero-based window of report-capable checks, not a global report count. */
   page?: number;
 }
@@ -676,14 +678,23 @@ export function useAllReports(options: AllReportsOptions = {}): AllReports {
   const checks = useAllChecks({ states: REPORT_CHECK_STATES, enabled });
   const projectId = options.projectId ?? null;
   const requestedPage = options.page ?? 0;
+  const since = options.since;
   const scoped = useMemo(
     () =>
-      projectId === null
-        ? checks.checks
-        : checks.checks.filter(
-            (check) => check.project.projectId === projectId,
+      checks.checks
+        .filter(
+          ({ project, audit }) =>
+            (projectId === null || project.projectId === projectId) &&
+            (since === undefined ||
+              Date.parse(audit.finishedAt ?? audit.updatedAt) >= since),
+        )
+        .sort((a, b) =>
+          newestFirst(
+            a.audit.finishedAt ?? a.audit.updatedAt,
+            b.audit.finishedAt ?? b.audit.updatedAt,
           ),
-    [checks.checks, projectId],
+        ),
+    [checks.checks, projectId, since],
   );
   const count = Math.max(1, Math.ceil(scoped.length / REPORT_WINDOW_SIZE));
   const pageIndex = Math.min(Math.max(0, requestedPage), count - 1);
