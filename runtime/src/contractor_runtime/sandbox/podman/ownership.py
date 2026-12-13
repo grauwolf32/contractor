@@ -151,20 +151,42 @@ class ServiceOwnerLock:
             self._directory_fd = None
 
 
+def check_capacity(fd: int, maximum: int) -> None:
+    usage = os.fstatvfs(fd)
+    if usage.f_flag & os.ST_RDONLY or not 0 < usage.f_blocks * usage.f_frsize <= maximum:
+        raise OSError("workspace capacity is not bounded by policy")
+
+
 class ContentPin:
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, maximum: int | None = None) -> None:
         text = str(path)
         if path.name != "run_workdir" or any(ord(c) < 32 or c in ',"' for c in text):
             raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
         self.path = path
+        self._maximum = maximum
         try:
-            self._fd = open_directory(path)
+            self._fd = self._open()
         except (OSError, ValueError):
             raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE) from None
 
+    def _open(self) -> int:
+        fd = open_directory(self.path)
+        try:
+            if self._maximum is not None:
+                check_capacity(fd, self._maximum)
+                # run_workdir lives one level below the mounted slot.
+                device = os.fstat(fd).st_dev
+                slot = self.path.parent.parent
+                if slot.stat().st_dev != device or slot.parent.stat().st_dev == device:
+                    raise OSError("workspace is not on its own volume")
+            return fd
+        except BaseException:
+            os.close(fd)
+            raise
+
     def verify(self) -> None:
         try:
-            fd = open_directory(self.path)
+            fd = self._open()
             try:
                 current, pinned = os.fstat(fd), os.fstat(self._fd)
                 if (current.st_dev, current.st_ino) != (pinned.st_dev, pinned.st_ino):

@@ -236,7 +236,12 @@ class PodmanLifecycle:
             "podmanTmpfsBytes": self.settings.tmpfs_bytes,
             "podmanNetwork": "none",
             "podmanNetworkProfileAvailable": self.network_probe_available,
-            "podmanBindDiskQuotaEnforced": False,
+            "podmanBindDiskQuotaEnforced": self.settings.workspace_quota,
+            **(
+                {"podmanWorkspaceBytes": self.settings.workspace_limit}
+                if self.settings.workspace_quota
+                else {}
+            ),
         }
 
     async def probe(self, root: Path, *, deadline: float) -> dict:

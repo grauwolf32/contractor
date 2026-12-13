@@ -47,10 +47,11 @@ async def service_for(
     source, reader = workspace_inputs([("source", "", archive({"src/main.py": b"ready\n"}))])
 
     class Provider(LocalWorkspaceProvider):
-        async def create(self, allocation_id):
+        async def create(self, allocation_id, *, podman=False):
+            assert podman
             assert fixture.backend.recovered
             events.append("hydrate")
-            return await super().create(allocation_id)
+            return await super().create(allocation_id, podman=podman)
 
         async def cleanup(self, storage):
             assert not fixture.cli.containers

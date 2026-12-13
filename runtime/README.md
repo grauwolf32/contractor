@@ -247,8 +247,9 @@ wrapper, when publishing an artifact.
 First-version limits: no memory/overlay execution, container networking or
 package downloads, PTY, detached/background jobs, host engine socket, arbitrary
 mounts or skill-script mounts. Agent Skills remain script-free. The image root
-is read-only, `/tmp` is bounded tmpfs, and the bind has **no disk quota**; operator
-filesystem capacity/quotas are separate from the workspace API's read/edit limits.
+is read-only and `/tmp` is bounded tmpfs. The project bind has an optional
+[workspace quota](PODMAN.md#workspace-quota), disabled by default and independent
+of the workspace API's read/edit limits.
 
 The listener requires both a deployment-CA client certificate and the reserved
 Control Plane URI SAN before HTTP dispatch. Readiness remains false until the

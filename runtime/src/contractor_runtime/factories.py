@@ -30,6 +30,7 @@ from contractor_runtime.contracts import (
     WorkerSessionMode,
     WorkerSummarizerConfig,
 )
+from contractor_runtime.contracts.registration import MAX_ALLOCATION_SLOTS
 from contractor_runtime.contracts.settings import AgentTemplateRef
 from contractor_runtime.contracts.tool_execution import ToolExecutionConfig
 from contractor_runtime.core.target_policy import TargetPolicyConfig
@@ -40,6 +41,7 @@ from contractor_runtime.projectfs import WorkspaceProvider, build_workspace_prov
 from contractor_runtime.projectfs.config import WorkspaceSettings
 from contractor_runtime.sandbox.contracts import PODMAN_NETWORK_PROFILE
 from contractor_runtime.sandbox.lifecycle import ExecutionLifecycle
+from contractor_runtime.sandbox.podman.volumes import WorkspaceVolumes
 from contractor_runtime.toolsets.audit_results.proposals import (
     AuditProposalsToolsetFactory,
     QualifiedProposalsToolsetFactory,
@@ -252,6 +254,7 @@ def built_in_factories(
     execution_lifecycle: ExecutionLifecycle | None = None,
     target_policy: TargetPolicyConfig | None = None,
     http_vpn_config: Path | None = None,
+    allocation_slots: int = MAX_ALLOCATION_SLOTS,
 ) -> FactoryRegistry:
     runtime = AdkWorkerRuntimeFactory(model_factory, artifact_client_factory)
     filesystem_toolset = FilesystemToolsetFactory()
@@ -278,9 +281,15 @@ def built_in_factories(
     text_toolset = TextArtifactsToolsetFactory(artifact_client_factory)
     sandbox = LocalWorkdirFactory(work_root)
     before_initialize = None
+    volumes = None
     if execution_lifecycle is not None and workspace_settings is not None:
         project_root = workspace_settings.work_root
         if project_root is not None:
+            policy = execution_lifecycle.settings
+            if policy.workspace_limit is not None:
+                if policy.owner is None:
+                    raise ValueError("Podman volumes require an owner")
+                volumes = WorkspaceVolumes(policy.workspace_limit, allocation_slots, policy.owner)
 
             async def before_initialize():
                 await execution_lifecycle.prepare_root(project_root)
@@ -374,7 +383,7 @@ def built_in_factories(
         },
         runtime_adapters=runtime_adapters,
         workspace_provider=build_workspace_provider(
-            workspace_settings, before_initialize=before_initialize
+            workspace_settings, before_initialize=before_initialize, volumes=volumes
         ),
         artifact_client_factory=artifact_client_factory,
         execution_lifecycle=execution_lifecycle,

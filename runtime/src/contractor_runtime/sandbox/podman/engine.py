@@ -148,7 +148,9 @@ class PodmanEngine:
             if record is None:
                 if len(self._records) >= MAX_OWNED_CONTAINERS:
                     raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
-                content = await asyncio.to_thread(ContentPin, content_root)
+                content = await asyncio.to_thread(
+                    ContentPin, content_root, self._settings.workspace_limit
+                )
                 record = _Creation(allocation_id, uuid.uuid4().hex, content, network=network)
                 self._records[allocation_id] = record
             if record.content.path != content_root or record.network != network:
