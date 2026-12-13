@@ -4,8 +4,8 @@
   "phase": "ready",
   "at": "2026-11-29T20:06:08.307717+00:00",
   "atReady": "2026-11-29T20:06:31.392482+00:00",
-  "oldRelease": "/Users/ruslan/src/contractor/.local/demo/releases/feedback-stress-643074ef267f",
-  "newRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4",
+  "oldRelease": "./.local/demo/releases/feedback-stress-643074ef267f",
+  "newRelease": "./.local/demo/releases/i1-m1-r2-676a42db2bc4",
   "schemaChanged": false,
   "migrationsApplied": [],
   "existingMigrations": [

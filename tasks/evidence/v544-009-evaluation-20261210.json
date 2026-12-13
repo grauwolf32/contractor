@@ -67,7 +67,7 @@
     },
     "mapBrowser": {
       "command": [
-        "/Users/ruslan/.cache/contractor-v425-quick-tools/node-v24.20.0-darwin-arm64/bin/node",
+        "${HOME}/.cache/contractor-v425-quick-tools/node-v24.20.0-darwin-arm64/bin/node",
         "--test",
         "docs/research/evals-map/browser.test.cjs"
       ],
@@ -94,7 +94,7 @@
     },
     "mapBrowserFinalSources": {
       "command": [
-        "/Users/ruslan/.cache/contractor-v425-quick-tools/node-v24.20.0-darwin-arm64/bin/node",
+        "${HOME}/.cache/contractor-v425-quick-tools/node-v24.20.0-darwin-arm64/bin/node",
         "--test",
         "docs/research/evals-map/browser.test.cjs"
       ],

@@ -1,6 +1,6 @@
 [
   {
-    "file": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1-r2/index.html",
+    "file": "${REPORTS_ROOT}/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1-r2/index.html",
     "links": 53,
     "layouts": [
       {
@@ -20,7 +20,7 @@
     "externalRequests": 0
   },
   {
-    "file": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+    "file": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
     "links": 64,
     "layouts": [
       {

@@ -120,17 +120,17 @@
       {
         "name": "server",
         "pid": 97399,
-        "executableArgument": "/Users/ruslan/src/contractor/.local/demo/releases/audit-budget-948896557550/bin/contractor"
+        "executableArgument": "./.local/demo/releases/audit-budget-948896557550/bin/contractor"
       },
       {
         "name": "runtime-local-1",
         "pid": 97400,
-        "executableArgument": "/Users/ruslan/src/contractor/.local/demo/releases/audit-budget-948896557550/runtime/.venv/bin/python"
+        "executableArgument": "./.local/demo/releases/audit-budget-948896557550/runtime/.venv/bin/python"
       },
       {
         "name": "runtime-local-2",
         "pid": 97401,
-        "executableArgument": "/Users/ruslan/src/contractor/.local/demo/releases/audit-budget-948896557550/runtime/.venv/bin/python"
+        "executableArgument": "./.local/demo/releases/audit-budget-948896557550/runtime/.venv/bin/python"
       },
       {
         "name": "cloudru1",

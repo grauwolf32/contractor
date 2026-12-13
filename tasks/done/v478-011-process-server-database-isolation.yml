@@ -19,7 +19,7 @@ context:
     Concurrent Findings gates therefore start different Servers in the same database.
     internal/app/single_active.go:125 correctly permits only one active Server per database;
     the second logs standby and its Run times out. Reproduced in
-    /tmp/v478-findings-fixed-cases.log, TestFindingLocationsAcrossProcesses.
+    ${TMPDIR}/v478-findings-fixed-cases.log, TestFindingLocationsAcrossProcesses.
     V107-001 introduced the database-wide lease without updating the older MVP-015 harness isolation.
   siblings: >-
     Every tests/e2e process harness using isolatedDatabase shares this defect and is fixed through

@@ -98,7 +98,7 @@ verification: >-
   11.24.0, including all four Runtime import contracts. The script suite's
   optional PostgreSQL generator test was skipped because
   CONTRACTOR_TEST_DATABASE_URL was unset; no PostgreSQL execution is claimed.
-  Full lint output: /private/tmp/v433-003-lint.log.
+  Full lint output: ${TMPDIR}/v433-003-lint.log.
 landing: >-
   Merged into main with --no-ff on 2026-11-03 at the user's request.
   main had not advanced from the branch base; implementation and test files

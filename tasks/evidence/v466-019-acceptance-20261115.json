@@ -7,7 +7,7 @@
     {
       "command": "make test-context-compaction-eval-fixtures",
       "exitCode": 0,
-      "log": "/private/tmp/contractor-v417-009-010-20261115-8d0zh7k_/repair-eval-fixtures.log",
+      "log": "${TMPDIR}/contractor-v417-009-010-20261115-8d0zh7k_/repair-eval-fixtures.log",
       "pythonTests": 25,
       "recordedSamples": 90,
       "liveModelCalls": 0
@@ -15,7 +15,7 @@
     {
       "command": "make lint",
       "exitCode": 0,
-      "log": "/private/tmp/contractor-v417-009-010-20261115-8d0zh7k_/repair-lint.log"
+      "log": "${TMPDIR}/contractor-v417-009-010-20261115-8d0zh7k_/repair-lint.log"
     },
     {
       "command": "git diff --check",

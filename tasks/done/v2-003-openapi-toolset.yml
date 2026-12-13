@@ -17,9 +17,9 @@ goal: >-
 
 context:
   legacy_source:
-    - /home/ruslan/src/contractor-old/contractor/tools/openapi/openapi.py
-    - /home/ruslan/src/contractor-old/contractor/tools/openapi/models.py
-    - /home/ruslan/src/contractor-old/contractor/tools/openapi/vacuum.py
+    - ${SOURCES_ROOT}/contractor-old/contractor/tools/openapi/openapi.py
+    - ${SOURCES_ROOT}/contractor-old/contractor/tools/openapi/models.py
+    - ${SOURCES_ROOT}/contractor-old/contractor/tools/openapi/vacuum.py
   storage: >-
     openapi@1 is fixed to the allocation Agent Namespace. Loading an optional
     seed copies it to namespace/target_name; every successful mutation performs

@@ -46,7 +46,7 @@ verification:
     publication assertions. UV_OFFLINE=1 make lint passed. Worker compaction
     separately passed all six variants in 195.62s, confirming aggregate timeout.
   logs:
-    - /tmp/v513-006-file.log
-    - /tmp/v513-006-lint.log
-    - /tmp/v513-e2e-failures-focused.jsonl
+    - ${TMPDIR}/v513-006-file.log
+    - ${TMPDIR}/v513-006-lint.log
+    - ${TMPDIR}/v513-e2e-failures-focused.jsonl
 implementation_commit: cd4b2523bf1aba019a328c190d0d8a205bb90bff

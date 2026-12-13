@@ -39,7 +39,7 @@
   "migrationsApplied": [],
   "businessDataDeleted": false,
   "backup": {
-    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-fb7b27c2a154-20261209T195332Z",
+    "directory": "./.local/demo/backups/workflow-catalog-fb7b27c2a154-20261209T195332Z",
     "databaseSHA256": "sha256:b7e285c47ccb7fea3e26c101232337985eed30d6b66008beceb8a034a69988d8",
     "filesSHA256": "sha256:9be933bcff4731075c67b220be9e98d55ede719c7c6a63a5f2bcb998a499fd41",
     "databaseBytes": 326637235,
@@ -114,6 +114,6 @@
     "http://127.0.0.1:4174/": 200
   },
   "catalogDeploymentHistoryEntries": 2,
-  "releaseManifest": "/Users/ruslan/src/contractor/.local/demo/releases/main-workflows-fb7b27c2a154/manifest.json",
-  "privateOperationalRecord": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/demo-investigation-20261209/deployment.json"
+  "releaseManifest": "./.local/demo/releases/main-workflows-fb7b27c2a154/manifest.json",
+  "privateOperationalRecord": "${WORKTREES_ROOT}/source-workflows-main-20261209/contractor/.local/demo-investigation-20261209/deployment.json"
 }

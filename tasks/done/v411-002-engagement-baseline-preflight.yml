@@ -281,16 +281,16 @@ verification:
       UV_PYTHON=/usr/bin/python3.13, UV_OFFLINE=1, GOMAXPROCS=2, GOFLAGS=-p=1 and CI=true;
       cd /work/v411002-validation && make test-runtime.
   reports:
-    go: /private/tmp/v411-002-go-final.log
-    postgres: /private/tmp/v411-private-pgstore-full.log
-    public_api: /private/tmp/v411-002-public-api.log
-    wire_and_macos_diagnostic: /private/tmp/v411-002-wire-runtime.log
-    ui: /private/tmp/v411-002-ui-verify.log
-    lint: /private/tmp/v411-002-lint-final.log
-    architecture: /private/tmp/v411-002-architecture.log
-    native_process: /private/tmp/v411-private-process-renamed.log
-    race: /private/tmp/v411-private-race.log
-    runtime_linux: /private/tmp/v411002-runtime-linux-vbsszueo/make-test-runtime.log
-    runtime_linux_result: /private/tmp/v411002-runtime-linux-vbsszueo/result.json
-    runtime_linux_junit: /private/tmp/v411002-runtime-linux-vbsszueo/reports/runtime.xml
-    snapshot_comparison: /private/tmp/v411002-runtime-linux-vbsszueo/head-comparison.json
+    go: ${TMPDIR}/v411-002-go-final.log
+    postgres: ${TMPDIR}/v411-private-pgstore-full.log
+    public_api: ${TMPDIR}/v411-002-public-api.log
+    wire_and_macos_diagnostic: ${TMPDIR}/v411-002-wire-runtime.log
+    ui: ${TMPDIR}/v411-002-ui-verify.log
+    lint: ${TMPDIR}/v411-002-lint-final.log
+    architecture: ${TMPDIR}/v411-002-architecture.log
+    native_process: ${TMPDIR}/v411-private-process-renamed.log
+    race: ${TMPDIR}/v411-private-race.log
+    runtime_linux: ${TMPDIR}/v411002-runtime-linux-vbsszueo/make-test-runtime.log
+    runtime_linux_result: ${TMPDIR}/v411002-runtime-linux-vbsszueo/result.json
+    runtime_linux_junit: ${TMPDIR}/v411002-runtime-linux-vbsszueo/reports/runtime.xml
+    snapshot_comparison: ${TMPDIR}/v411002-runtime-linux-vbsszueo/head-comparison.json

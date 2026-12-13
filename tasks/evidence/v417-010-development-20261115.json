@@ -261,13 +261,13 @@
       "unittestCases": 39,
       "offlineScoredSamples": 105,
       "goPackages": 2,
-      "log": "/private/tmp/contractor-v417-009-010-20261115-8d0zh7k_/live-fixtures-accepted-preparation.log",
+      "log": "${TMPDIR}/contractor-v417-009-010-20261115-8d0zh7k_/live-fixtures-accepted-preparation.log",
       "sha256": "sha256:b6d0f566cf4eef0a4fcb29fbb687ee84c4f9b009b3d577e604497dfce2dc0209"
     },
     {
       "command": "make lint",
       "exitCode": 0,
-      "log": "/private/tmp/contractor-v417-009-010-20261115-8d0zh7k_/live-preparation-lint.log",
+      "log": "${TMPDIR}/contractor-v417-009-010-20261115-8d0zh7k_/live-preparation-lint.log",
       "sha256": "sha256:3e100084a04dd0b88b6fc4fe8651dd50fa4603be3bac89c434d4be52faede2d5"
     },
     {

@@ -1,0 +1,58 @@
+schema_version: "1.0"
+id: V570-005
+title: Preserve the report limit error when macOS denies a signal to an exiting process
+milestone: release-gate-test-dedup-2026-10
+epic: quality
+kind: defect
+introduced_by: V62-013
+priority: P2
+status: completed
+depends_on: []
+languages: [python]
+goal: Preserve the original test capture error only when cleanup of the owned group is confirmed.
+context:
+  authority: >-
+    The 2026-12-13 release review exposed a failure on the final lint repeat.
+    This is a separate test harness correction. It changes no product behavior.
+  severity: medium
+  finding: >-
+    In scripts/release_test_reports.py:231, SIGTERM raised EPERM during the
+    malformed-output case in test_capture_bounds_malformed_output_and_joins.
+    It hid the expected line limit error. Thirty ordinary repeats did not fail.
+    With a real waitable leader, five controlled Darwin probes reported EPERM
+    before wait and ESRCH after wait. Blame ends at the v2.1 baseline.
+    V62-013 owns capture cleanup as recorded by V526-002.
+  siblings: >-
+    SIGTERM and SIGKILL share the release helper. Deadline, interruption,
+    malformed output and report-byte errors use the same cleanup. The Runtime
+    owns asynchronous cleanup separately under V566-023. Measurement scripts
+    and detached test fixtures have no report outcome to preserve.
+  decision: >-
+    Restrict reconciliation to Darwin EPERM, use the remaining cleanup grace
+    and require a reaped leader and explicit group absence. Never suppress
+    a denied probe or a surviving group. No platform change outside Darwin.
+scope:
+  in:
+    - Shared release capture signal handling and tests with real subprocesses and controlled signal outcomes.
+  out:
+    - Runtime, process ownership, report bounds, redaction, command selection and deployment.
+acceptance_criteria:
+  - id: A1
+    text: A real short command preserves its capture failure after confirmed group removal on Darwin.
+  - id: A2
+    text: A live leader, surviving group, unconfirmed group or unrelated permission error still fails cleanup.
+  - id: A3
+    text: The new regression detects the old failure and both scripts and lint suites pass.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s scripts -p 'test_release_capture.py'
+    covers: [A1, A2, A3]
+  - command: runtime/.venv/bin/python -m unittest discover -s scripts -p 'test_release_test_reports.py'
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2, A3]
+implementation_commit: c122def84925843b2cda7828946387d094e3dbae
+verification: >-
+  Controlled Darwin probes observed EPERM before reap and ESRCH afterwards five times. The new
+  real-command regression and negative checks failed against the previous helper. All 5 capture
+  and 22 report tests passed after the change. Fifty repeats of both the original and new limit
+  cases passed, 100 in all with no skips. The full scripts suite ran as part of make lint.

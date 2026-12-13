@@ -1,6 +1,6 @@
 {
-  "preBackup": "/Users/ruslan/src/third-party/open-design-backups/20261106T182313Z",
-  "postBackup": "/Users/ruslan/src/third-party/open-design-backups/20261106T184504Z",
+  "preBackup": "${SOURCES_ROOT}/third-party/open-design-backups/20261106T182313Z",
+  "postBackup": "${SOURCES_ROOT}/third-party/open-design-backups/20261106T184504Z",
   "sqliteIntegrity": "ok",
   "previousFiles": 356,
   "currentFiles": 378,

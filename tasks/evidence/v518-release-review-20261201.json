@@ -147,7 +147,7 @@
     "isolated_ffuf_binary": "removed",
     "demo_or_business_data_changed": false
   },
-  "retained_local_logs": "/tmp/contractor-release-review-20261130",
+  "retained_local_logs": "${TMPDIR}/contractor-release-review-20261130",
   "report_hashes": {
     "go-unit-final.jsonl": "7d6c5670ebe65e20e096b55e57d6fd3590242b6cf4c996ee21cf60a95c6b375c",
     "runtime-final.xml": "2b181238ef50e5de55d2fb62baa80056884590e0ac2e5f6aae6082a7f3f5433d",

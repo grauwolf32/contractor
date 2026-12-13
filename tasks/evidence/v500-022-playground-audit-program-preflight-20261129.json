@@ -115,6 +115,6 @@
   "contractorValidation": {
     "command": "make tasks-backlog lint",
     "outcome": "passed",
-    "log": "/tmp/v500-022-contractor-lint.log"
+    "log": "${TMPDIR}/v500-022-contractor-lint.log"
   }
 }

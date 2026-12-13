@@ -8,7 +8,7 @@
       "command": "go test -tags=integration -p=2 -count=1 -timeout=20m ./internal/artifacts ./internal/auditdomain ./internal/findinganalysis ./internal/findingexport/... ./internal/findingintake ./internal/auditservice ./internal/auditstore/... ./internal/httpapi/... ./internal/publicclient/... ./internal/cli ./internal/app",
       "outcome": "passed",
       "postgres": "dedicated disposable Go database, separate from browser Server leases",
-      "log": "/private/tmp/sarif-v397-007-go-isolated.log"
+      "log": "${TMPDIR}/sarif-v397-007-go-isolated.log"
     },
     {
       "command": "go test -tags=integration -count=1 -timeout=15m ./internal/auditservice",

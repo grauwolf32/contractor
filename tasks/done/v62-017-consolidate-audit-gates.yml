@@ -156,8 +156,8 @@ verification:
           path: tests/e2e/audit_iterative_matrix.yml
           digest: sha256:ed8a6c51bc7a69fe36ec854f5c642cc5912491929392cdc91a3df001b23100e3
         report_digest: sha256:5b1b93d7f012f856e1585cceb3bb5710db7ac4aee0dd74c5417b2c6ebb9d8145
-      lint_log: /private/tmp/v62-019-final-lint.log
-      owner_log: /private/tmp/v62-017-lifecycle-owner.log
+      lint_log: ${TMPDIR}/v62-019-final-lint.log
+      owner_log: ${TMPDIR}/v62-017-lifecycle-owner.log
   history:
   - Initial real gates exposed legal slash-containing Go test names and completion console redaction regressions;
     both fixed with targeted regressions and full owner tests.
@@ -169,7 +169,7 @@ verification:
     requested review while controller finalization could still change Audit revision. Public paged reads
     correctly returned 409; finding review rejects finalizing. Wait for automatic Audit completion before
     the explicit review. Prior gate implementation: dc44a7d10dd089fbb0b0a18d5075f65fb84c5241.'
-  - Detailed rerun log /private/tmp/v62-019-joined-diagnostic.log establishes HTTP 409 from the paged
+  - Detailed rerun log ${TMPDIR}/v62-019-joined-diagnostic.log establishes HTTP 409 from the paged
     findings revision fence while controller finalization was in progress. The fixture now awaits public
     completed state, proves the finding is still proposed/unreviewed, makes the explicit analyst decision,
     and verifies Audit remains completed and its report readable. No retry, assertion or production fence

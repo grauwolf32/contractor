@@ -5,7 +5,7 @@
   "implementationCommit": "4fbc2038340b2e523334ac6a7e1aaa51ffdc8d2b",
   "baseCommit": "ade6800f0d4968bb9bde1b52bbccc1e2da1d652c",
   "finding": {
-    "report": "/private/tmp/contractor-v417-009-010-20261115-8d0zh7k_/release-final/go-integration.jsonl",
+    "report": "${TMPDIR}/contractor-v417-009-010-20261115-8d0zh7k_/release-final/go-integration.jsonl",
     "sha256": "sha256:9161aef03c5ec78f55b3bafd3ce10802fa591342b0b9d6fb3ab751cea8fba7cb",
     "failedEvents": [
       {
@@ -38,7 +38,7 @@
     {
       "command": "go test -race -tags=integration -count=1 ./internal/auditcontroller",
       "exitCode": 0,
-      "log": "/private/tmp/contractor-v417-009-010-20261115-8d0zh7k_/repair-auditcontroller.log",
+      "log": "${TMPDIR}/contractor-v417-009-010-20261115-8d0zh7k_/repair-auditcontroller.log",
       "result": "complete package passed in34.435s"
     },
     {

@@ -16,7 +16,7 @@ goal: >-
 context:
   authority:
     - "User request 2026-11-28: pilot Eval submission recovery with TLA+/TLC, lost Audit create/start replies, cancellation between steps and claim handover; link results to PostgreSQL tests."
-    - "User request 2026-11-28: artifacts live in /Users/ruslan/src/contractor/.lean/eval-submission-recovery."
+    - "User request 2026-11-28: artifacts live in ./.lean/eval-submission-recovery."
   specification:
     - docs/spec/evals/managed-evals.md#EVM-R108
     - docs/spec/evals/managed-evals.md#EVM-R109
@@ -61,13 +61,13 @@ acceptance_criteria:
   - id: A3
     text: "Full touched packages and lint pass; evidence identifies finite bounds, abstractions and skips, pins source and logs, and confirms owned database removal."
 tests:
-  - command: "python3 /Users/ruslan/src/contractor/.lean/eval-submission-recovery/run.py"
+  - command: "python3 ./.lean/eval-submission-recovery/run.py"
     covers: [A1]
   - command: "go test -json -race -tags=integration -count=1 -timeout 30m ./internal/evalstore ./internal/evalservice ./internal/evalcoordinator"
     covers: [A2, A3]
-  - command: "python3 /Users/ruslan/src/contractor/.lean/eval-submission-recovery/verify_postgres.py"
+  - command: "python3 ./.lean/eval-submission-recovery/verify_postgres.py"
     covers: [A2, A3]
-  - command: "python3 /Users/ruslan/src/contractor/.lean/eval-submission-recovery/check_mutation.py"
+  - command: "python3 ./.lean/eval-submission-recovery/check_mutation.py"
     covers: [A2]
   - command: make lint
     covers: [A3]
@@ -75,7 +75,7 @@ tests:
     covers: [A2, A3]
 verification:
   evidence: tasks/evidence/v498-014-eval-submission-recovery.json
-  local_artifacts: /Users/ruslan/src/contractor/.lean/eval-submission-recovery
+  local_artifacts: ./.lean/eval-submission-recovery
   result: >-
     Completed verification on 2026-11-29. All 49 TLC cases meet their expected
     outcomes: seven exhausted baseline graphs, eleven assigned-property negative

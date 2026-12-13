@@ -152,7 +152,7 @@ tests:
 verification:
   date: '2026-10-24'
   environment: >-
-    macOS arm64; Go from /private/tmp/contractor-go-darwin; PostgreSQL 17.11 database
+    macOS arm64; Go from ${TMPDIR}/contractor-go-darwin; PostgreSQL 17.11 database
     contractor_test_v414_sql with disposable per-test schemas; branch claude/v414-sql with main
     (63861457, then 0f5bed13) merged; TMPDIR set to a path without symlinked components, because the filesystem
     blob store rejects the /var -> /private/var symlink of the macOS default TMPDIR (unrelated to

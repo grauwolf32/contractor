@@ -82,18 +82,18 @@
     },
     {
       "command": [
-        "/home/ruslan/src/playground-v2/evals/.venv/bin/python",
+        "${SOURCES_ROOT}/playground-v2/evals/.venv/bin/python",
         "-m",
         "pytest",
         "-p",
         "no:cacheprovider",
-        "/home/ruslan/src/playground-v2/evals/tests/test_formats.py",
-        "/home/ruslan/src/playground-v2/evals/tests/test_adapters.py",
-        "/home/ruslan/src/playground-v2/evals/tests/test_experiment_recovery.py",
-        "/home/ruslan/src/playground-v2/evals/tests/test_assessments.py",
-        "/home/ruslan/src/playground-v2/evals/tests/test_comparison.py",
-        "/home/ruslan/src/playground-v2/evals/tests/test_instruction_experiment.py",
-        "/home/ruslan/src/playground-v2/evals/tests/test_managed_evals.py"
+        "${SOURCES_ROOT}/playground-v2/evals/tests/test_formats.py",
+        "${SOURCES_ROOT}/playground-v2/evals/tests/test_adapters.py",
+        "${SOURCES_ROOT}/playground-v2/evals/tests/test_experiment_recovery.py",
+        "${SOURCES_ROOT}/playground-v2/evals/tests/test_assessments.py",
+        "${SOURCES_ROOT}/playground-v2/evals/tests/test_comparison.py",
+        "${SOURCES_ROOT}/playground-v2/evals/tests/test_instruction_experiment.py",
+        "${SOURCES_ROOT}/playground-v2/evals/tests/test_managed_evals.py"
       ],
       "exit_code": 0,
       "started_at_unix": 1789900713.6193047,
@@ -109,7 +109,7 @@
     },
     {
       "command": [
-        "/home/ruslan/src/playground-v2/evals/.venv/bin/python",
+        "${SOURCES_ROOT}/playground-v2/evals/.venv/bin/python",
         "-m",
         "pytest",
         "-p",

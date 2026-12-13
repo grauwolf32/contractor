@@ -62,7 +62,7 @@ context:
     policy_digest: sha256:f616cf88e333913b8ef17ad4e23a1b2a2a28c18397886d1483b469b9a8ba5419
     changed_field: temperature 0.1 to 1.0; all model budgets and instructions unchanged
     rationale: https://huggingface.co/Qwen/Qwen3.8-27B recommends temperature 1.0 for thinking mode; causality remains a hypothesis.
-    harness_repository: /home/ruslan/src/playground-v2
+    harness_repository: ${SOURCES_ROOT}/playground-v2
     harness_commit: bd2a557
     run_id: run_e6d98695fb802f235c426c99a2275638
 scope:
@@ -82,7 +82,7 @@ acceptance_criteria:
   - id: A3
     text: A bounded fresh execution reaches its required semantic result, or records a precise remaining model limitation.
 tests:
-  - command: cd /home/ruslan/src/playground-v2 && uv run --project evals --extra dev pytest evals/tests/test_contractor_v2.py evals/tests/test_xbow.py
+  - command: cd ${SOURCES_ROOT}/playground-v2 && uv run --project evals --extra dev pytest evals/tests/test_contractor_v2.py evals/tests/test_xbow.py
     covers: [A2]
   - command: git diff --check
     covers: [A1]

@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -334,7 +335,7 @@ FROM workflow_runs WHERE run_id = $1`, runID).Scan(&includeReasoning); err != ni
 			t.Fatal(err)
 		}
 		totals, err := reporting.DecodeLLMCostTotals(raw)
-		if err != nil || totals.Usage == nil || totals.Usage.Groups["model:"+main].Total.Value != "20000" || totals.Usage.Groups["model:"+aux].Total.Value != "18" {
+		if err != nil || totals.Usage == nil || totals.Usage.Groups["model:"+main].Total.Value != strconv.FormatInt(expectation.normalTokens, 10) || totals.Usage.Groups["model:"+aux].Total.Value != "18" {
 			t.Fatalf("worker and summarizer token counts not retained independently: %+v %v", totals.Usage, err)
 		}
 	}

@@ -153,27 +153,27 @@
   "status": "verified",
   "logs": {
     "001-full-go.jsonl": {
-      "path": "/tmp/contractor-v497-run/001-full-go.jsonl",
+      "path": "${TMPDIR}/contractor-v497-run/001-full-go.jsonl",
       "sha256": "eac7678933d7c552dbe0de3b8f374c87e5e9db124f2e22f564ec987dd65e2316"
     },
     "001-runtime.log": {
-      "path": "/tmp/contractor-v497-run/001-runtime.log",
+      "path": "${TMPDIR}/contractor-v497-run/001-runtime.log",
       "sha256": "f94a32bb36c1c3de5f95643258d1fb7a2ea553ac0ed0620f41e6efe7bb97c85d"
     },
     "001-contract-gates.log": {
-      "path": "/tmp/contractor-v497-run/001-contract-gates.log",
+      "path": "${TMPDIR}/contractor-v497-run/001-contract-gates.log",
       "sha256": "9c50de03b5dfc89d57734cc10cfd4811786ce6e3720bdd09d1d4b5cf50f2ac6b"
     },
     "001-audit-gates.log": {
-      "path": "/tmp/contractor-v497-run/001-audit-gates.log",
+      "path": "${TMPDIR}/contractor-v497-run/001-audit-gates.log",
       "sha256": "b7ea1d7f040b986a04537a4cfaed64a38cddea1e946572c340daa02c16a54508"
     },
     "001-process7.jsonl": {
-      "path": "/tmp/contractor-v497-run/001-process7.jsonl",
+      "path": "${TMPDIR}/contractor-v497-run/001-process7.jsonl",
       "sha256": "4ec0b484c22e199fd4ded5fbe8e4e7459086a70a8bb2b50efef841abc4bee3c7"
     },
     "001-findings-gate.log": {
-      "path": "/tmp/contractor-v497-run/001-findings-gate.log",
+      "path": "${TMPDIR}/contractor-v497-run/001-findings-gate.log",
       "sha256": "4463beaa28417ddc799390eb9ad1a045ac635015f31991e3852b67d81b687b07"
     }
   },

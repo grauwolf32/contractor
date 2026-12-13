@@ -19,7 +19,7 @@ demonstration: >-
 context:
   authority:
     - "User decision 2026-11-28: first separately design and implement aggregate Audit report publication, then verify finalization with TLA+/TLC."
-    - "User request 2026-11-28: keep formal artifacts in /Users/ruslan/src/contractor/.lean/audit-finalization."
+    - "User request 2026-11-28: keep formal artifacts in ./.lean/audit-finalization."
   specification:
     - docs/spec/audits/review-and-reports.md#REV-R194
     - docs/spec/audits/review-and-reports.md#REV-R195

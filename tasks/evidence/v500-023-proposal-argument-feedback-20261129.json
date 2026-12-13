@@ -43,19 +43,19 @@
   ],
   "logs": [
     {
-      "path": "/tmp/v500-023-proposals-final.log",
+      "path": "${TMPDIR}/v500-023-proposals-final.log",
       "sha256": "b53866f7a853267d7eca16c2faa2f71689f462d5b06ee572ef078a18d6b0409a"
     },
     {
-      "path": "/tmp/v500-023-regression-negative.log",
+      "path": "${TMPDIR}/v500-023-regression-negative.log",
       "sha256": "c7bbe88f57f928c37882658df37d491e30fd53044a271ac0456871d9051b623e"
     },
     {
-      "path": "/tmp/v500-023-runtime-full.log",
+      "path": "${TMPDIR}/v500-023-runtime-full.log",
       "sha256": "fbcd06d62e8991d0c2f6b21308231aa0c804fcfe466d979d8864521020e83479"
     },
     {
-      "path": "/tmp/v500-023-lint-final2.log",
+      "path": "${TMPDIR}/v500-023-lint-final2.log",
       "sha256": "325bf003b01f4c3828591595f5d42a65c72593cc531fb45410e73e9cd4505405"
     }
   ],

@@ -47,4 +47,4 @@ verification:
     The first default-parallelism run timed out in two unrelated five-second
     scale scenarios; retained logs are not counted as passing coverage.
     No timeout or test selection was relaxed for the passing rerun.
-  evidence: /Users/ruslan/src/contractor/.lean/audit-finalization/results/ui-result.json
+  evidence: ./.lean/audit-finalization/results/ui-result.json

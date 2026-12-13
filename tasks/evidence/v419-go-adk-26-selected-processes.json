@@ -148,7 +148,7 @@
         "-mod=readonly",
         "-p=1",
         "-o",
-        "/tmp/v419004-process-gate/contractor-server-fresh",
+        "${TMPDIR}/v419004-process-gate/contractor-server-fresh",
         "./cmd/contractor-server"
       ],
       "exit_code": 0,
@@ -161,7 +161,7 @@
         "go",
         "version",
         "-m",
-        "/tmp/v419004-process-gate/contractor-server-fresh"
+        "${TMPDIR}/v419004-process-gate/contractor-server-fresh"
       ],
       "exit_code": 0,
       "label": "server-buildinfo",
@@ -174,7 +174,7 @@
         "scripts/release_test_reports.py",
         "run",
         "--report",
-        "/tmp/v419004-process-gate/process.jsonl",
+        "${TMPDIR}/v419004-process-gate/process.jsonl",
         "--",
         "go",
         "test",

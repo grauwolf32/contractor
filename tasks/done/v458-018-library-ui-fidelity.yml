@@ -89,7 +89,7 @@ tests:
   - command: Browser review of production Library routes in three themes at 390/1440 and comparison with archived previews
     covers: [A1, A2, A3, A4]
 verification:
-  archive: /Users/ruslan/Documents/ChatGPT/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-16-library-production
+  archive: ${REPORTS_ROOT}/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-16-library-production
   results:
     - make ui-verify passed with 225 test files, 2535 passing tests and one intentional negative test, 17 server tests and the production build. Earlier concurrent attempts hit unrelated five-second timeouts; the standalone full gate passed unchanged. A final singular/plural copy correction passed the complete Workflow suites and browser scenarios.
     - make lint, task/specification validators and git diff --check passed. Both catalog browser scenarios passed against the compiled UI static server with strict public API fixtures.

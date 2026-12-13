@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-97 open tasks: 28 in progress, 49 pending, 2 partial, 18 deferred. 2145 finished: 2121 completed, 24 archived.
+92 open tasks: 23 in progress, 49 pending, 2 partial, 18 deferred. 2157 finished: 2133 completed, 24 archived.
 
 ## In progress
 
@@ -30,12 +30,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
-| [V567-015](v567-015-validate-workflow-draft.yml) | workflows | feature | P2 | Check an applied Workflow draft against the installed catalog without publishing |
-| [V567-016](v567-016-studio-validation-ownership.yml) | ui | chore | P2 | Retire duplicate Workflow semantic checks from Studio after server parity |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
-| [V567-024](v567-024-stack-preview-locators.yml) | ui | chore | P2 | Scope browser checks to the saved result and retained capture |
-| [V567-025](v567-025-stack-catalog-pagination.yml) | ui | chore | P2 | Follow the check type catalog in the browser stack test |
-| [V567-026](v567-026-stack-binding-label.yml) | ui | chore | P2 | Verify the exact binding label in the browser stack |
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
@@ -107,7 +102,7 @@ the epics are in [epics.yml](epics.yml).
 | [V539-002](v539-002-large-cross-file-graph-evaluation.yml) | chore | P2 | — | Evaluate graph navigation and fresh annotations on large cross-file source tasks |
 | [V564-012](v564-012-distinguish-similar-source-choices.yml) | feature | P2 | — | Measure confusion between similar table sources before spending a retry |
 | [V564-013](v564-013-bind-table-facts-to-metric.yml) | feature | P2 | — | Test row and metric references before accepting a numerical claim |
-| [V564-014](v564-014-measure-handoff-reuse-and-reserve.yml) | feature | P2 | — | Measure when a paid compact handoff saves tokens without losing facts |
+| [V564-015](v564-015-compare-prompt-admission-bounds.yml) | feature | P2 | — | Measure how prompt reservation affects the last question in repeated document reading |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -195,7 +190,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 93 | 64 | 134 |
+| Run execution core (`execution-core`) | 3 | 55 | 93 | 64 | 135 |
 | Planners and the Worker model boundary (`planner-worker`) | 11 | 62 | 82 | 66 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -205,13 +200,13 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 55 | 37 | 27 | 57 |
+| Workflow catalog and document workflows (`workflows`) | 8 | 55 | 37 | 27 | 57 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
-| Audits (`audits`) | 11 | 88 | 115 | 49 | 199 |
-| Evaluations (`evals`) | 15 | 33 | 72 | 72 | 89 |
+| Audits (`audits`) | 11 | 88 | 115 | 49 | 200 |
+| Evaluations (`evals`) | 15 | 34 | 72 | 72 | 90 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 6 | 77 | 99 | 54 | 104 |
-| Operations, authentication, CLI and deployment (`operations`) | 3 | 24 | 69 | 18 | 48 |
+| Web UI (`ui`) | 2 | 77 | 99 | 54 | 104 |
+| Operations, authentication, CLI and deployment (`operations`) | 3 | 24 | 69 | 19 | 48 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
-| PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
-| Quality, CI and process (`quality`) | 13 | 2 | 40 | 172 | 34 |
+| PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
+| Quality, CI and process (`quality`) | 13 | 2 | 41 | 174 | 34 |

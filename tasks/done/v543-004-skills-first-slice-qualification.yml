@@ -93,7 +93,7 @@ acceptance_criteria:
   then: supported composition, missing joins, incompatible context and state/variant counterexamples are
     distinguished without claiming statistical improvement; research map links actual evidence.
 tests:
-- command: PYTHONPATH=runtime/src runtime/.venv/bin/python tests/eval/skill_adaptation/recipe.py --output /tmp/v542-skill-cases
+- command: PYTHONPATH=runtime/src runtime/.venv/bin/python tests/eval/skill_adaptation/recipe.py --output ${TMPDIR}/v542-skill-cases
   covers: [A1, A3]
 - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
   covers:

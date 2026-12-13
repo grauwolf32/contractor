@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -eu
+exec "$(dirname "$(readlink -f "$0")")/../python/bin/python3" -IB -m contractor_runtime "$@"

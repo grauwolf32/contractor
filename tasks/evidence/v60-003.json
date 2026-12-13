@@ -15,7 +15,7 @@
       "finding": "PR-02",
       "source_commit": "75e9758c66fa6f5418d1cf647844588f1620a275",
       "method": "Temporary Go overlay TestDomainReviewProvenanceMutationDuringHydrationConflicts using the actual handler and a deterministic service interleaving. Relevant production files are unchanged between this commit and the task base.",
-      "command": "go test -overlay /tmp/contractor-domain-review-ppbyi2y5/overlay.json ./internal/httpapi/public -run '^TestDomainReviewProvenanceMutationDuringHydrationConflicts$' -count=1 -timeout=30s",
+      "command": "go test -overlay ${TMPDIR}/contractor-domain-review-ppbyi2y5/overlay.json ./internal/httpapi/public -run '^TestDomainReviewProvenanceMutationDuringHydrationConflicts$' -count=1 -timeout=30s",
       "observed": "FAIL: HTTP 200 with Audit/finding revisions 9/4 and new current-assessment record after service state advanced to 10/5; desired conflict absent.",
       "boundary": "Original reproduction used a fake service interleaving, not PostgreSQL scheduling. Committed regressions exercise real service and PostgreSQL."
     },
@@ -23,7 +23,7 @@
       "finding": "PR-03",
       "source_commit": "75e9758c66fa6f5418d1cf647844588f1620a275",
       "method": "Temporary Go overlay TestDomainReviewProvenanceSingleConnection against the dedicated PostgreSQL database, isolated schema.",
-      "command": "go test -overlay /tmp/contractor-domain-review-ppbyi2y5/overlay.json ./internal/auditservice -run '^TestDomainReviewProvenanceSingleConnection$' -count=1 -timeout=30s -v",
+      "command": "go test -overlay ${TMPDIR}/contractor-domain-review-ppbyi2y5/overlay.json ./internal/auditservice -run '^TestDomainReviewProvenanceSingleConnection$' -count=1 -timeout=30s -v",
       "observed": "MaxConns=2 PASS (~0.03 s); MaxConns=1 FAIL after 1.989518628 s: authorize Audit finding receipt: context deadline exceeded. Control GetFinding succeeded with either pool size. Acquired connections after failure: 0.",
       "boundary": "Nested acquisition stalled the request; this was not a persistent connection leak."
     }

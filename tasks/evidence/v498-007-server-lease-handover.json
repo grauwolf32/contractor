@@ -4,7 +4,7 @@
   "status": "verified",
   "base_revision": "438e1ed9e4094a9fb26ca2dbeb38d8c71ed68568",
   "production_changed": false,
-  "artifacts": "/Users/ruslan/src/contractor/.lean/server-lease-handover",
+  "artifacts": "./.lean/server-lease-handover",
   "artifact_policy": "Ignored local models/configurations/logs; tracked task, real PostgreSQL tests and evidence. No CI gate.",
   "source_sha256": {
     "docs/spec/configuration/runtime-config.md": "58c0bed751861495aecb79fa88dc2b629e053b57ed5eeaf2284658ebaff565fa",

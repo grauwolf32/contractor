@@ -1,0 +1,44 @@
+schema_version: "1.0"
+id: V570-002
+title: Reuse the named connection failure and the expected Worker token count
+milestone: project-review-v60
+epic: quality
+kind: chore
+introduced_by: V567-003
+priority: P1
+status: completed
+depends_on: []
+languages: [go]
+goal: Restore the SQLSTATE literal gate without extending its exceptions or changing the scenarios.
+context:
+  authority: User requested release review on 2026-12-13. This is a prerequisite for the persistence gate.
+  finding: >-
+    TestSQLStateLiteralsLiveOnlyInTheClassifier rejects a literal connection
+    failure in internal/scheduler/planner_access_boundary_test.go:123 (V567-003,
+    e0fc3c4d9) and the duplicated decimal main token total in
+    tests/e2e/worker_summarizer_test.go:337 (also introduced by V458-021,
+    ae2c4dde9). The latter already has a typed expectation in its scenario.
+scope:
+  in:
+    - Both reported literals and the corresponding test suites.
+  out:
+    - Classifier policy, allowlists, production behavior, scenario values and sandbox requirements.
+acceptance_criteria:
+  - id: A1
+    text: The full persistence and scheduler suites pass including the unchanged literal scan.
+  - id: A2
+    text: The Worker process test retains the independent model totals and the default e2e package passes.
+tests:
+  - command: go test -tags=integration -count=1 ./internal/persistence ./internal/scheduler
+    covers: [A1]
+  - command: go test -count=1 ./tests/e2e
+    covers: [A2]
+  - command: go test -tags=e2e -count=1 -run '^TestWorkerSummarizerProductionBoundaries$' ./tests/e2e
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2]
+implementation_commit: 26eae882d91a1a338b31519e466b7d7d9966ffe7
+verification: >-
+  The unchanged literal check passed with the full persistence and scheduler suites on
+  PostgreSQL 17.11. The ordinary e2e package passed 140 tests and the tagged Worker selection
+  passed 7 with no skips. Lint passed.

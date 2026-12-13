@@ -9709,7 +9709,7 @@
     "credentialRevoked": true,
     "processesJoined": true,
     "ownedDatabaseDropped": true,
-    "privateRetention": "/Users/ruslan/.codex/worktrees/audit-isolated-compaction-scope/contractor/.local/v417-010-private-evidence-20261116",
+    "privateRetention": "${WORKTREES_ROOT}/audit-isolated-compaction-scope/contractor/.local/v417-010-private-evidence-20261116",
     "retainedFiles": 623,
     "retainedBytes": 16275048,
     "privateInventorySha256": "sha256:5f72b32eb2e1ed38942d4e8f8ea0a402502ffb68dae520b1b73f1d25077a7730",

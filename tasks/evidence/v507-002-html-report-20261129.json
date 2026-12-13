@@ -1,5 +1,5 @@
 {
-  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "report": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
   "htmlSHA256": "sha256:bf537ef3bbdc4dd3b9647bf71d6400445a060b95e7565e4f628ce3a886130226",
   "sourceIndexSHA256": "sha256:7faaf255729accfde565c3666410c7c1343fc592a508a5bcace818c34802c096",
   "priorSnapshotsPreserved": true,

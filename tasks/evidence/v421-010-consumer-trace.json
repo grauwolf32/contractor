@@ -250,7 +250,7 @@
       "TestSQLStateLiteralsLiveOnlyInTheClassifier",
       "TestRuntimeDiagnosticsPostgresBoundsOwnershipGenerationAndRetainedAuthority"
     ],
-    "checkpoint": "/private/tmp/v421-final-release-baee4e57-b1/failed-go-unit-checkpoint.json",
+    "checkpoint": "${TMPDIR}/v421-final-release-baee4e57-b1/failed-go-unit-checkpoint.json",
     "full_release_pass_claimed": false,
     "corrected_by": [
       "V421-013",

@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 import sys
-WORK=Path('/Users/ruslan/src/contractor/.local/worktrees/eval-i1-m1-20261129')
+WORK = Path(__file__).resolve().parents[5]
 sys.path.insert(0,str(WORK/'tests/eval/graph_annotation_consumption'))
 import study_live as l
 ROOT=Path(__file__).resolve().parent

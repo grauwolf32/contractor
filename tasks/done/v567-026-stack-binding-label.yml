@@ -5,7 +5,8 @@ milestone: architecture-simplification-2026-12
 epic: ui
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: fc7ac9dae6d76e165bdfdd427468d6a4bb7b1a21
 depends_on: []
 languages: [typescript]
 goal: Require the binding created in the operations journey to be visible under its own name.
@@ -36,3 +37,5 @@ tests:
     covers: [A1]
   - command: make lint
     covers: [A1, A2]
+verification_notes: >-
+  The exact binding header was visible in the real operations journey with both catalog sizes. Both full stack runs passed without retries or skips. UI verification and lint passed.

@@ -76,8 +76,8 @@ verification:
   full_runtime_gate: 'make test-runtime passed: 5914 passed, 135 declared skips. The later release-ownership fixes
     have 5891 passes in a broad rerun excluding two already-passing unaffected long ADK modules and 380 passes/15
     platform skips in the final owner selection after the last queue-ordering correction.'
-  negative_probe: /tmp/contractor-v452-002-before.log
-  benchmark: /tmp/contractor-v452-state-after.log
+  negative_probe: ${TMPDIR}/contractor-v452-002-before.log
+  benchmark: ${TMPDIR}/contractor-v452-state-after.log
   landing: Implementation and verification finished on codex/runtime-stop-state; integration outcome is recorded
     in the merge commit. No deployment.
 implementation_commit: 76be3a827cabbc2454053af28c43779fee85e983

@@ -56,7 +56,7 @@
   "staged_patch_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "primary_files_and_modes_preserved": true,
   "staged_delta_preserved": true,
-  "verification_command": "python3 /private/tmp/artifact-cleanup-install-main.py --verify-only",
+  "verification_command": "python3 ${TMPDIR}/artifact-cleanup-install-main.py --verify-only",
   "remote_push": false,
   "demo_deployment": false
 }

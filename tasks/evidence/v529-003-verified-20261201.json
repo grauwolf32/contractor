@@ -39,16 +39,16 @@
     "catalog-validate": {
       "at": "2026-12-01T06:24:57.757613+00:00",
       "command": [
-        "/Users/ruslan/src/contractor/.local/eval-followups-20261201/contractor",
+        "./.local/eval-followups-20261201/contractor",
         "server",
         "config",
         "validate",
         "--root",
-        "/Users/ruslan/src/contractor/.local/worktrees/eval-followups-20261201/configs"
+        "./.local/worktrees/eval-followups-20261201/configs"
       ],
       "exitCode": 0,
       "logSHA256": "sha256:32930798116f60d011b2d0811c2618fee2837f9a3ae95a8cddbfa1b50651db2a",
-      "summary": "{\"time\":\"2026-12-01T09:24:57.756002+03:00\",\"level\":\"INFO\",\"msg\":\"configuration valid\",\"root\":\"/Users/ruslan/src/contractor/.local/worktrees/eval-followups-20261201/configs\",\"managed_root\":\"/Users/ruslan/src/contractor/.local/worktrees/eval-followups-20261201/managed-configs\",\"workflows\":59,\"agent_templates\":54,\"model_policies\":10,\"llm_gateways\":1,\"audit_profiles\":30,\"instructions\":65}\n"
+      "summary": "{\"time\":\"2026-12-01T09:24:57.756002+03:00\",\"level\":\"INFO\",\"msg\":\"configuration valid\",\"root\":\"./.local/worktrees/eval-followups-20261201/configs\",\"managed_root\":\"./.local/worktrees/eval-followups-20261201/managed-configs\",\"workflows\":59,\"agent_templates\":54,\"model_policies\":10,\"llm_gateways\":1,\"audit_profiles\":30,\"instructions\":65}\n"
     },
     "review-catalog": {
       "at": "2026-12-01T06:24:31.181571+00:00",

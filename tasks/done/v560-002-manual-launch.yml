@@ -1,5 +1,5 @@
 schema_version: '1.0'
-id: V570-001
+id: V560-002
 title: Carry project materials and previous check settings into compact launch forms
 milestone: ui-journey-usability
 epic: ui
@@ -71,3 +71,6 @@ verification: >-
   in light, dark and black. make test-ui-stack-operations passed on disposable PostgreSQL.
   Reuse restores ordinary passive setup only. Profiles permitting active operations
   require fresh setup and a new review. No model or immutable configuration changes.
+tracking_note: >-
+  The two manual-launch commits originally referenced V570-001. A concurrent release
+  task landed on main under that ID. The UI task now uses V560-002 in the existing UI milestone.

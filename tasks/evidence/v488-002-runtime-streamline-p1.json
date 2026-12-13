@@ -491,9 +491,9 @@
       "contractor_process_6601e23acb658da2",
       "contractor_test_v488_p1"
     ],
-    "cluster_stopped_and_removed": "/private/tmp/contractor-v488-p1-pg",
+    "cluster_stopped_and_removed": "${TMPDIR}/contractor-v488-p1-pg",
     "owned_server_caches_removed": [
-      "/private/tmp/contractor-e2e-server-1844368146"
+      "${TMPDIR}/contractor-e2e-server-1844368146"
     ],
     "owned_runtime_processes_remaining": 0,
     "demo_untouched": true

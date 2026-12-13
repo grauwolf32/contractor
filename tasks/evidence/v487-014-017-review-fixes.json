@@ -62,7 +62,7 @@
     "skipped": 0,
     "runtime": "Python 3.13.16, locked dependencies, UID 1000; production lifecycle/backend with scripted CLI, real Unix IPC and Linux-only ownership modules.",
     "parser_cache": "Explicit writable private cache initialized through the pinned language-pack API; source remains read-only.",
-    "local_log": "/tmp/contractor-v487-fix-linux-accepted.log"
+    "local_log": "${TMPDIR}/contractor-v487-fix-linux-accepted.log"
   },
   "cleanup": {
     "postgres": "Owned review database and exact isolated port-55488 cluster removed after all clients stopped.",

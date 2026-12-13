@@ -80,10 +80,10 @@ verification:
   executed:
   - command: go test -count=1 ./tests/e2e -run AuditCompletion
     result: PASS in 2.148s, including all 14 new subprocess-composition cases; no database or model required.
-    log: /tmp/contractor-project-review/v60-004/audit-completion-tests.log
-  - command: /home/ruslan/src/contractor/runtime/.venv/bin/ruff check --config runtime/pyproject.toml scripts/test-audit-completion-e2e.py
+    log: ${TMPDIR}/contractor-project-review/v60-004/audit-completion-tests.log
+  - command: ./runtime/.venv/bin/ruff check --config runtime/pyproject.toml scripts/test-audit-completion-e2e.py
     result: PASS using the prepared shared Runtime environment.
-  - command: /home/ruslan/src/contractor/runtime/.venv/bin/ruff format --check --config runtime/pyproject.toml scripts/test-audit-completion-e2e.py
+  - command: ./runtime/.venv/bin/ruff format --check --config runtime/pyproject.toml scripts/test-audit-completion-e2e.py
     result: PASS; script already formatted.
   - command: git diff --check
     result: PASS; changed Go file also formatted with gofmt.

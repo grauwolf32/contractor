@@ -18266,8 +18266,8 @@
       "revision": "54",
       "updatedAt": "2026-11-29T09:27:32.997803Z"
     },
-    "serverCurrent": "/Users/ruslan/src/contractor/.local/demo/releases/workflow-stage-timeout-3ac45fb51455",
-    "runtimeCurrent": "/Users/ruslan/src/contractor/.local/demo/releases/hypothesis-harness-98078addb085/runtime",
+    "serverCurrent": "./.local/demo/releases/workflow-stage-timeout-3ac45fb51455",
+    "runtimeCurrent": "./.local/demo/releases/hypothesis-harness-98078addb085/runtime",
     "noBinaryDeploymentInToolLane": true,
     "noMigrations": true
   },

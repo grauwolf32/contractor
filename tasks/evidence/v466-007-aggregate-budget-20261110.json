@@ -124,7 +124,7 @@
     ],
     "package_elapsed_seconds": 3000.526,
     "report_sha256": "6804e9241119a03f1fb85bd13411e773ce54b5315199c12c11b3d782a7f2872a",
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-003-process-50m-timeout.jsonl",
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-003-process-50m-timeout.jsonl",
     "cleanup": "The report runner detected surviving owned descendants after the Go package panic and ran its group cleanup. A separate PostgreSQL check then found zero lane connections before the tail control started."
   },
   "tail_control": {
@@ -134,7 +134,7 @@
       "TestWorkerSessionModesAcrossProductionProcesses": 224.27,
       "TestWorkerSummarizerProductionBoundaries": 362.17
     },
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-003-tail-control.log"
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-003-tail-control.log"
   },
   "observed_all_root_seconds_sum": 3396.33,
   "new_budgets": {
@@ -157,9 +157,9 @@
     "observed_failure": "AuditHypothesisContinuation initial=true readiness deadline expired; Server log confirmed its lease was held by the independent family Server.",
     "stop": "Both exact owned runner trees were stopped. Independent checks found no previously identified active test processes and zero PostgreSQL connections before recreation.",
     "cleanup": "The old aggregate database was dropped after its processes stopped; a clean aggregate database and a separate terminal-family database were created.",
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-007-75m-shared-db-interrupted.jsonl",
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-007-75m-shared-db-interrupted.jsonl",
     "report_sha256": "7fc26d090bb625d71566d8259969f8d9015e43b2b2bc0bead2355676296c589f",
-    "family_report": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-001-current-family.log",
+    "family_report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-001-current-family.log",
     "family_result": "interrupted with SIGTERM; no family pass is claimed"
   },
   "isolated_rerun": {
@@ -167,13 +167,13 @@
     "aggregate_database": "contractor_test_v417_compaction_20261110_01",
     "terminal_family_database": "contractor_test_v417_terminal_20261110_01",
     "lease_check": "2026-11-10 20:18 UTC: each owned database holds exactly one granted Control Plane advisory lease",
-    "aggregate_report": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-007-full-process-isolated.log",
-    "terminal_family_report": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-001-family-isolated.log"
+    "aggregate_report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-007-full-process-isolated.log",
+    "terminal_family_report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-001-family-isolated.log"
   },
   "isolated_nuclei_timeout_attempt": {
     "command": "make test-e2e",
     "exit_code": 2,
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-007-isolated-nuclei-timeout-interrupted.jsonl",
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-007-isolated-nuclei-timeout-interrupted.jsonl",
     "report_sha256": "ea3a6efe74e20982d667550c53ad2bc7abbb4e98dba7acb83a5b4b4668b4ed2b",
     "passed_roots": {
       "TestAgentSkillsMVPProcesses": 164.27,
@@ -229,7 +229,7 @@
     "exit_code": 0,
     "seconds": 116.414,
     "all_six_subtests": "passed",
-    "log": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-007-nuclei-control.log",
+    "log": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-007-nuclei-control.log",
     "isolation": "Separate owned contractor_test_v417_terminal_20261110_01 database; no shared Control Plane lease",
     "limitation": "Successful isolated control does not explain the aggregate timeout; no timeout or assertion was weakened."
   },
@@ -293,8 +293,8 @@
     "skips": [],
     "all_five_post_process_verifiers": "passed",
     "source_revision": "7fee01725d3fe683e759e2ac4e52417475e84af0",
-    "log": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-007-full-process-clean-final.log",
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-007-complete-process-passed.jsonl",
+    "log": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-007-full-process-clean-final.log",
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-007-complete-process-passed.jsonl",
     "report_sha256": "e5e56c17a47ab9dddc88c166da71aa460b8262e1d21ee3665e0c8b22bca6e216",
     "go_package_budget_minutes": 75,
     "report_runner_budget_seconds": 4800,

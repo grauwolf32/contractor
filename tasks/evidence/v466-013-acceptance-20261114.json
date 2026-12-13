@@ -9,13 +9,13 @@
     {
       "command": "go test -count=1 ./internal/evalservice ./internal/evalstore ./internal/evaldomain",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/eval-013-full.log",
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/eval-013-full.log",
       "database": "owned disposable PostgreSQL 17 database; real stores"
     },
     {
       "command": "make lint",
       "exit_code": 0,
-      "log": "/var/folders/j7/g49dqq0x6nn25y_j4f1ht2ww0000gn/T/contractor-v417-006-008-20261114-7hze5cda/lint-final2.log"
+      "log": "${TMPDIR}/contractor-v417-006-008-20261114-7hze5cda/lint-final2.log"
     }
   ],
   "regressions": [

@@ -44,7 +44,7 @@
   "postgresURLSetForTheseCommands": false,
   "postgresCoverageNote": "Ordinary Go package command passed. No new PostgreSQL coverage claimed here; early-feedback real-store/process evidence is retained in V507-009/V507-011. No disposable database created by this completion lane.",
   "html": {
-    "path": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+    "path": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
     "section": "R16",
     "sha256": "sha256:8a9800811cfe03e8c2dc64490aa4020257b1fea7f0cfb846ca0042d05b9d4704",
     "sourceIndexSHA256": "sha256:92b70371f4a991f37c4e4399f3f353c2f0049fac895b32e6b3fb5c2c92e2177c",

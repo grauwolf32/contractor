@@ -14,7 +14,7 @@
     "i1": "regressions",
     "m1": "regressions"
   },
-  "html": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1/index.html",
+  "html": "${REPORTS_ROOT}/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1/index.html",
   "htmlSHA256": "7dd13b1e5db989596518e82c2c17cd3b01d031f5b59bc7b5b499662653f26966",
   "catalogSHA256": "6539685d870f4d3b152bb4fac1206a119286705a663b8a1cbb99274baf632930",
   "summarySHA256": "aa3992dfc0dafade94e37ce93442e6968b3ed0e04ff6b83f36f9cfc379c1638a",
@@ -31,6 +31,6 @@
     "browserErrors": 0,
     "externalRequests": 0
   },
-  "privateRawEvidence": "/Users/ruslan/src/contractor/.local/eval-i1-m1-demo-20261129",
+  "privateRawEvidence": "./.local/eval-i1-m1-demo-20261129",
   "historicalExperimentsUnchanged": 9
 }

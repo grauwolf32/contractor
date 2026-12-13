@@ -4,7 +4,7 @@
   "status": "verified",
   "production_changed": false,
   "base_revision": "e35bcc7d5e9411cd4cf10fcb24148feded301b0b",
-  "local_artifacts": "/Users/ruslan/src/contractor/.lean/allocation-release",
+  "local_artifacts": "./.lean/allocation-release",
   "artifact_policy": "Ignored local model/tools/logs; tracked tests/task/evidence. No CI gate.",
   "source_sha256": {
     "internal/controlplane/allocation_release_pilot_test.go": "c4011b41f1464ff1ecd5474e0c94baab5eed7d1c702deea8e36b87d84507a20b",
@@ -665,7 +665,7 @@
     "runtime_exit_code": 0,
     "exact_test_validator_exit_code": 0,
     "go_command": "go test -json -race -tags=integration -count=1 -timeout 20m ./internal/controlplane ./internal/scheduler ./internal/runstore",
-    "runtime_command": "cd runtime && uv run pytest tests/test_runtime_slots.py tests/test_allocation.py tests/test_allocation_stop.py tests/test_slot_manager.py tests/test_lease_watchdog.py tests/test_control_client.py --junitxml=/Users/ruslan/src/contractor/.lean/allocation-release/results/runtime.xml",
+    "runtime_command": "cd runtime && uv run pytest tests/test_runtime_slots.py tests/test_allocation.py tests/test_allocation_stop.py tests/test_slot_manager.py tests/test_lease_watchdog.py tests/test_control_client.py --junitxml=./.lean/allocation-release/results/runtime.xml",
     "heavy_io_opt_in": false,
     "production_changed": false
   },

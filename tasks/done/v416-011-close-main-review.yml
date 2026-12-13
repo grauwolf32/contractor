@@ -190,7 +190,7 @@ verification:
     release command was rerun from the beginning on the same revision and
     a fresh database. No tests or assertions were weakened or filtered.
   artifacts:
-    directory: /private/tmp/contractor-v416-fixes-7bc46d
+    directory: ${TMPDIR}/contractor-v416-fixes-7bc46d
     log: release-verify-954084d0-rerun2.log
     reports: release-verify-954084d0-rerun2-final-reports.tar.gz
     reports_sha256: 4b346107bb25d06f8fe94164d988c348b4f4a31c01a8932f0b0d356f8521b10e

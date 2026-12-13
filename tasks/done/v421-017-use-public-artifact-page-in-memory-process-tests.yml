@@ -39,11 +39,11 @@ context:
     Artifact PUT responses and the private Runtime metadata projection have
     separate unchanged contracts. No other deficient strict public metadata
     DTO was found in tests, Runtime tests or scripts.
-  evidence: /private/tmp/v421-final-release-895fe2eb-d1/memory-process-failure.txt
+  evidence: ${TMPDIR}/v421-final-release-895fe2eb-d1/memory-process-failure.txt
   execution_isolation: >-
     The running D1 attempt retains immutable Linux source and environment at
     895fe2eb. A separate clean full-history host clone at
-    /private/tmp/v421-source-895fe2eb-evidence preserves that exact source for
+    ${TMPDIR}/v421-source-895fe2eb-evidence preserves that exact source for
     its failed-attempt analysis while this test-only correction is prepared.
     No D1 source, filter, budget or running process is changed.
 scope:

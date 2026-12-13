@@ -40,31 +40,31 @@
     {
       "command": "go test -count=1 ./internal/auditcontroller ./internal/evalservice ./internal/evalstore ./internal/evaldomain",
       "exitCode": 0,
-      "log": "/private/tmp/contractor-v466-022-merge-20261116-4g3_zcg5/logs/go-packages.log",
+      "log": "${TMPDIR}/contractor-v466-022-merge-20261116-4g3_zcg5/logs/go-packages.log",
       "logSha256": "sha256:cd549558d21a35cd721f29353eb1ba88d7f591b426a7f50cd363a083a94c0c9d"
     },
     {
       "command": "make verify-public-api-postgres",
       "exitCode": 0,
-      "log": "/private/tmp/contractor-v466-022-merge-20261116-4g3_zcg5/logs/public-api.log",
+      "log": "${TMPDIR}/contractor-v466-022-merge-20261116-4g3_zcg5/logs/public-api.log",
       "logSha256": "sha256:7642965832921971c48b46575ef305a4dcb76b8c05777923b436829cea674e6f"
     },
     {
       "command": "make test-wire-cross-language",
       "exitCode": 0,
-      "log": "/private/tmp/contractor-v466-022-merge-20261116-4g3_zcg5/logs/wire.log",
+      "log": "${TMPDIR}/contractor-v466-022-merge-20261116-4g3_zcg5/logs/wire.log",
       "logSha256": "sha256:0a0e60b568016088830c512f09c40f525b18bdbc6b13980d4798b0f06db50665"
     },
     {
       "command": "make test-context-compaction-eval-fixtures",
       "exitCode": 0,
-      "log": "/private/tmp/contractor-v466-022-merge-20261116-4g3_zcg5/logs/fixtures.log",
+      "log": "${TMPDIR}/contractor-v466-022-merge-20261116-4g3_zcg5/logs/fixtures.log",
       "logSha256": "sha256:07f1d1293124835d9e355b73aca057a839c3767d0fffae27073c8316401adf8c"
     },
     {
       "command": "make lint",
       "exitCode": 0,
-      "log": "/private/tmp/contractor-v466-022-merge-20261116-4g3_zcg5/logs/lint-final.log",
+      "log": "${TMPDIR}/contractor-v466-022-merge-20261116-4g3_zcg5/logs/lint-final.log",
       "logSha256": "sha256:01604fef7b3e1ef6a2fbc81611cc5d1ac8c3bfc908ed537012a66c4a65a3cd4a"
     }
   ],

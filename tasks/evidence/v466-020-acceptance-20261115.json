@@ -11,13 +11,13 @@
       "pythonTests": 35,
       "recordedSamples": 90,
       "goPackages": 2,
-      "path": "/private/tmp/contractor-v417-009-010-20261115-8d0zh7k_/controlled-offline.log",
+      "path": "${TMPDIR}/contractor-v417-009-010-20261115-8d0zh7k_/controlled-offline.log",
       "sha256": "sha256:222a085ce81eb7ff9cb922ec9933df3151ae6330f4ba51ecdfaa0ed99a827d4e"
     },
     {
       "command": "make lint",
       "exitCode": 0,
-      "path": "/private/tmp/contractor-v417-009-010-20261115-8d0zh7k_/controlled-lint.log",
+      "path": "${TMPDIR}/contractor-v417-009-010-20261115-8d0zh7k_/controlled-lint.log",
       "sha256": "sha256:8dc8feee04afa3361a43b3720098d8d0ad28d2e37ffe3094fc82a590d31336aa"
     },
     {
