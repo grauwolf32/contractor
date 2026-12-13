@@ -295,6 +295,21 @@ rolls back the entire package on rejection. Existing acceptance receipts are
 reconciled before context reads. A missing/malformed snapshot is invalid, with
 no legacy reader or model-authored budget override.
 
+**HG-R19.** Audit and the [offline Python adapter](../../../tools/strategyreplay/README.md)
+must use the same stateless decision under HG-R13. The gate checks for new
+rows before Task and Run capacity, ahead of material preparation. Selection
+rechecks the gate and takes only the results-role flag, ordered new and
+previous rows (Task ID, ordinal, exact result and/or gap), occupied exact
+descriptors and charged set documents. A fresh material budget accounts for
+even an empty required result set. The first new row that does not fit ends
+the prefix. IDs follow ordinal order and materials retain first selection
+order. Without the results role, only new IDs contribute to the acceptance key
+and no observation IDs are retained. The local process binds each decision
+to the digest of its canonical versioned request under LIM-ACT-3/7. Invalid
+input, malformed or mismatched reply, timeout and process failure must fail
+the comparison without substitution. Replay grants no access, commits no
+cursor, changes no Task receipt and cannot dispatch work.
+
 ## Interfaces
 
 The common [Audit JSON schema](../../../api/audit/v1/contract.schema.json) owns
