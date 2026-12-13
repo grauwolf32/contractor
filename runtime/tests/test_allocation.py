@@ -111,7 +111,7 @@ def test_openapi_is_prepared_before_worker_creation(tmp_path: Path, invalid_seed
     from test_projectfs_storage import memory_settings
     from test_projectfs_zip import archive, workspace_inputs
 
-    from contractor_runtime.contracts.allocation import OpenAPIDocument
+    from contractor_runtime.contracts.allocation import PreparedDocument
     from contractor_runtime.projectfs import MemoryWorkspaceProvider
     from contractor_runtime.toolsets.openapi.tools import OpenAPIToolsetFactory
 
@@ -166,7 +166,7 @@ def test_openapi_is_prepared_before_worker_creation(tmp_path: Path, invalid_seed
         ]
         resign_template(spec.agent_template)
         spec.workspace = workspace
-        spec.openapi_document = OpenAPIDocument(seed=seed)
+        spec.prepared_document = PreparedDocument(toolset="openapi@1", seed=seed)
         if invalid_seed:
             with pytest.raises(AllocationError) as failure:
                 await service.prepare(spec)
@@ -177,7 +177,7 @@ def test_openapi_is_prepared_before_worker_creation(tmp_path: Path, invalid_seed
         prepared = await service.prepare(spec)
         assert prepared == await service.prepare(spec)
         changed = spec.model_copy(deep=True)
-        changed.openapi_document = OpenAPIDocument()
+        changed.prepared_document = PreparedDocument(toolset="openapi@1")
         with pytest.raises(AllocationError, match="prepare request differs") as conflict:
             await service.prepare(changed)
         assert conflict.value.status_code == 409

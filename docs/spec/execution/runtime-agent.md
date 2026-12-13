@@ -477,7 +477,7 @@ AgentTemplate projection; prepares allocation-local Contractor State,
 instrumentation reducers, the selected tools and the native ADK SkillToolset;
 and then passes only the minimal `WorkerBuildContext` plus the effective
 ModelPolicy selected by the Run's ResolvedExecutionConfig to the in-process
-Worker runtime factory. When `openapiDocument` is present, OpenAPI preparation
+Worker runtime factory. When `preparedDocument` is present, OpenAPI or LikeC4 preparation
 completes within this step, before Worker construction and the ready response
 ([TLS-R21](../tools/toolsets.md)). An invalid document or unavailable exact
 seed fails preparation without starting the model. The ordinary preparation

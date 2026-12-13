@@ -270,12 +270,13 @@ message AllocationSpec {
   NullablePerformanceMetricsRequest performance_metrics = 20;
   WorkerCompletionContract completion_contract = 21;
   EngagementAllocation engagement = 22;
-  OpenAPIPreparation openapi_document = 23;
+  PreparedDocumentSpec prepared_document = 23;
 }
 // Presence selects builder preparation. Absence of seed means a new document
 // if there is no current output.
-message OpenAPIPreparation {
+message PreparedDocumentSpec {
   ArtifactRef seed = 1;
+  optional string toolset = 2;
 }
 // These are existing versioned domain documents, not RPC envelopes. Their
 // canonical JSON/digests and strict domain parsers remain authoritative.
@@ -341,12 +342,14 @@ message AllocationWorkspace {
   NullableWorkspaceExport export = 4;
   // Presence selects restricted access even when every optional file is absent.
   ListOfWorkspaceFile files = 5;
+  ListOfWorkspaceFile sets = 6;
 }
 message ListOfWorkspaceFile { repeated WorkspaceFile values = 1; }
 message WorkspaceFile {
   // A missing artifact reserves the path of an absent optional input.
   ArtifactRef artifact = 1;
   optional string target = 2;
+  optional string output = 3;
 }
 message WorkspaceSource {
   ArtifactRef artifact = 1;

@@ -281,7 +281,10 @@ and outputs.
 **UIJ-R35.** Execution details are available separately.
 
 **UIJ-R36.** A missing description is not replaced by a guess based on the
-name.
+name. Known bundled actions can use reviewed UI labels and descriptions when
+the published presentation is absent. Authored copy takes precedence. Other
+entries may show readable identifiers and declared primary output names.
+Search includes both display copy and the technical name.
 
 The default version, the Latest marking and refresh behavior follow the shared
 Workflow version ordering of the discovery cards in [UI](ui.md).
@@ -315,6 +318,21 @@ keyboard.
 Per-slot confirmation of a Run-draft input, including how it behaves when an
 inventory refetch or a changed suggestion arrives, is specified in
 [Projects](../artifacts/projects.md) (PRJ-R39 to PRJ-R44).
+
+**UIJ-R123.** Project material detail and the import or upload confirmation
+link to check and Workflow setup with the exact Project revision. Resolve
+metadata in that Project, including historical revisions. Filter choices by
+format. Prefer a single matching required role over optional matches and
+leave ambiguous roles to the user. An unavailable revision offers recovery
+without substituting the current revision. Preserve edited Run drafts and
+offer explicit replacement when their selection differs. Per-input review
+still applies (PRJ-R37). No navigation submits work.
+
+**UIJ-R124.** Collapse empty optional inputs and parameters behind explicit
+controls. Keep populated, unresolved and required inputs accessible. Project
+Workflow suggestions leave optional roles empty by default and do not assign
+a single shared candidate to multiple roles. A material-specific Workflow
+search includes existing results for explicit recomputation.
 
 ### US-04 — Understand execution progress and waits
 
@@ -448,6 +466,17 @@ draft creation and remains subject to Server validation.
 
 **UIJ-R74.** Media-type compatibility is not semantic validation and never
 starts an Audit automatically.
+
+**UIJ-R125.** Run again on a completed, failed or cancelled check opens
+an editable setup in its original Project. Verify the published profile
+identity including digest. For passive profiles restore the exact version,
+scope, labels, parameters and selected inputs. Keep omitted inputs empty.
+Show material changes and permit switching back to original revisions or
+explicitly selecting available current revisions of the same bindings.
+Unavailable inputs require replacement or explicit omission where optional.
+A new time allowance applies. Profiles permitting active operations direct
+the user to a fresh setup to review scope and permissions. Original history
+is unchanged. Creation and start use the ordinary user actions and keys.
 
 #### Audit controls and time limit
 

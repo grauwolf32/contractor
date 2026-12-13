@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-98 open tasks: 28 in progress, 50 pending, 2 partial, 18 deferred. 2152 finished: 2128 completed, 24 archived.
+110 open tasks: 23 in progress, 67 pending, 2 partial, 18 deferred. 2164 finished: 2140 completed, 24 archived.
 
 ## In progress
 
@@ -30,12 +30,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
-| [V567-015](v567-015-validate-workflow-draft.yml) | workflows | feature | P2 | Check an applied Workflow draft against the installed catalog without publishing |
-| [V567-016](v567-016-studio-validation-ownership.yml) | ui | chore | P2 | Retire duplicate Workflow semantic checks from Studio after server parity |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
-| [V567-024](v567-024-stack-preview-locators.yml) | ui | chore | P2 | Scope browser checks to the saved result and retained capture |
-| [V567-025](v567-025-stack-catalog-pagination.yml) | ui | chore | P2 | Follow the check type catalog in the browser stack test |
-| [V567-026](v567-026-stack-binding-label.yml) | ui | chore | P2 | Verify the exact binding label in the browser stack |
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
@@ -48,6 +43,9 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
+| [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
+| [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with one global concurrency budget |
+| [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
@@ -57,6 +55,19 @@ the epics are in [epics.yml](epics.yml).
 | [V420-004](v420-004-planner-compaction-diagnostics.yml) | feature | P1 | — | Expose bounded truthful Planner compaction diagnostics |
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
+| [V572-016](v572-016-planner-recovery.yml) | chore | P2 | V572-010 | Measure lost Planner work and prove safe restart at a completed subtask |
+
+### Run workspaces and project filesystem (`workspaces`)
+
+| Task | Kind | Priority | Waiting for | Title |
+| --- | --- | --- | --- | --- |
+| [V572-003](v572-003-workspace-source-reuse.yml) | feature | P1 | V572-002 | Reuse validated source trees across isolated local overlay workspaces |
+
+### Code analysis and taint annotations (`code-analysis`)
+
+| Task | Kind | Priority | Waiting for | Title |
+| --- | --- | --- | --- | --- |
+| [V572-004](v572-004-workspace-symbol-reuse.yml) | feature | P1 | V572-002 | Reuse bounded symbol data for identical workspace snapshots |
 
 ### HTTP and Caido tools (`http-tools`)
 
@@ -81,6 +92,16 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 
+### Projects, artifacts and lifecycle controls (`projects-artifacts`)
+
+| Task | Kind | Priority | Waiting for | Title |
+| --- | --- | --- | --- | --- |
+| [V572-007](v572-007-filesystem-stream-read.yml) | feature | P1 | V572-002 | Read large filesystem Artifacts with bounded Server buffers |
+| [V572-008](v572-008-filesystem-stream-write.yml) | feature | P1 | V572-002 | Stage filesystem uploads incrementally before atomic publication |
+| [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
+| [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
+| [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
+
 ### Audits (`audits`)
 
 | Task | Kind | Priority | Waiting for | Title |
@@ -95,6 +116,8 @@ the epics are in [epics.yml](epics.yml).
 | [V425-017](v425-017-machine-report-ceiling-test.yml) | chore | P3 | — | Drive the cumulative 64 MiB machine report check to its rejection in a test |
 | [V469-004](v469-004-opencode-audit-workflow.yml) | feature | P1 | V469-003 | Ship the minimal OpenCode Audit workflow and environment view |
 | [V564-011](v564-011-replay-frozen-decision-transcript.yml) | feature | P2 | — | Verify an immutable offline transcript across continuation decisions |
+| [V572-005](v572-005-audit-settings-order.yml) | chore | P1 | V572-002 | Allow independent Audit reservations to overlap while ordering settings changes |
+| [V572-006](v572-006-audit-claim-refill.yml) | feature | P1 | V572-002 | Keep short Audits progressing while a slow claim drains |
 
 ### Evaluations (`evals`)
 
@@ -129,6 +152,9 @@ the epics are in [epics.yml](epics.yml).
 | Task | Kind | Priority | Waiting for | Title |
 | --- | --- | --- | --- | --- |
 | [V473-003](v473-003-model-recovery-diagnostics.yml) | feature | P1 | — | Explain model recovery costs and verify zero and partial fact extraction |
+| [V572-002](v572-002-capacity-baseline.yml) | chore | P0 | V572-001 | Measure throughput and queueing at 10, 50, 100 and 200 offered Runs |
+| [V572-010](v572-010-single-server-capacity-gate.yml) | chore | P1 | V572-003, V572-004, V572-005, V572-006, V572-009 | Publish the measured capacity envelope for one active Server |
+| [V572-017](v572-017-scale-out-gate.yml) | chore | P2 | V572-010, V572-012, V572-013, V572-015, V572-016 | Verify selected scale-out paths and document safe rollback |
 
 ### Public API and wire contracts (`api-contracts`)
 
@@ -156,6 +182,7 @@ the epics are in [epics.yml](epics.yml).
 | [V433-005](v433-005-runtime-resource-bounds-gate.yml) | chore | P3 | — | Verify the Runtime resource-bound fixes and reconcile the review dispositions |
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
+| [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
 
 ## Partial (non-blocking)
 
@@ -196,23 +223,23 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 93 | 64 | 135 |
-| Planners and the Worker model boundary (`planner-worker`) | 11 | 62 | 82 | 66 | 135 |
+| Run execution core (`execution-core`) | 6 | 56 | 93 | 66 | 135 |
+| Planners and the Worker model boundary (`planner-worker`) | 12 | 62 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
-| Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
-| Run workspaces and project filesystem (`workspaces`) | 1 | 17 | 32 | 8 | 33 |
-| Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 19 | 3 | 25 |
+| Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 8 |
+| Run workspaces and project filesystem (`workspaces`) | 2 | 18 | 32 | 8 | 33 |
+| Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 3 | 25 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 55 | 37 | 27 | 57 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
-| Audits (`audits`) | 11 | 88 | 115 | 49 | 200 |
-| Evaluations (`evals`) | 16 | 35 | 72 | 73 | 90 |
+| Workflow catalog and document workflows (`workflows`) | 8 | 56 | 37 | 27 | 57 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
+| Audits (`audits`) | 13 | 89 | 115 | 50 | 201 |
+| Evaluations (`evals`) | 16 | 35 | 72 | 73 | 91 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 6 | 76 | 99 | 54 | 104 |
-| Operations, authentication, CLI and deployment (`operations`) | 3 | 24 | 69 | 19 | 48 |
+| Web UI (`ui`) | 2 | 77 | 99 | 55 | 105 |
+| Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 70 | 23 | 50 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 13 | 2 | 41 | 174 | 34 |
+| Quality, CI and process (`quality`) | 14 | 2 | 41 | 177 | 34 |

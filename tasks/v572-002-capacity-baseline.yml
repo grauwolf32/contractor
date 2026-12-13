@@ -1,0 +1,89 @@
+schema_version: "1.0"
+id: V572-002
+title: Measure throughput and queueing at 10, 50, 100 and 200 offered Runs
+milestone: contractor-single-server-scale
+epic: operations
+kind: chore
+priority: P0
+status: pending
+depends_on: [V572-001]
+languages: [go, python, markdown]
+goal: Establish the first saturated resource for each workload before choosing production changes.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R128
+    - docs/spec/execution/scheduler.md#SCH-R139
+    - docs/spec/execution/control-plane.md#CTL-R143
+    - docs/spec/artifacts/blob-storage.md#BLB-R24
+    - docs/spec/audits/execution.md#AUX-R6
+    - docs/spec/execution/runtime-agent.md#RTA-R119
+    - docs/spec/operations/operations.md#OPS-R68
+    - docs/spec/platform/limits.md
+  review: Extend the V572-001 smoke harness and reuse docs/operations/performance.md metrics.
+  finding: >-
+    The two lane pools cap at 32 each. A count of 200 submitted Runs can
+    include a backlog. Four Runtime slots cannot admit four Streamline Stages.
+  verification: >-
+    Add make measure-capacity and make verify-capacity-report. Run the full
+    measurement explicitly, using only deterministic test fixtures with a
+    scripted unconstrained Gateway and disposable PostgreSQL. Keep the small
+    report validator in the deterministic gate. Never enable optional heavy I/O implicitly.
+scope:
+  in:
+    - >-
+      Freeze the machine, fixture sizes, admission, pgx pool, deadlines, resource stop limits
+      and seed before the series. Use 10, 50, 100 and 200 offered Runs per wave,
+      at least three repeats and a fixed drain period. Keep attempted, active,
+      queued, rejected, cancelled, failed, timed out and successful counts distinct.
+    - >-
+      Isolate short independent Runs, repeated source ZIPs and distinct inputs,
+      short Audit children across independent Projects, and mixed small and large
+      transfers. Contrast cold and warm caches, one and several Runtime processes,
+      model and tool lanes. Include same-total-slot controls and one skewed Project mix.
+    - >-
+      Record successful Runs/minute, queue growth and drain, p50/p95/p99 waits
+      and duration with sample counts, Planner and Worker slot time held versus busy,
+      Prepare, extraction and parse counts, transfer bytes and refusals, SQL lock
+      and pool waits, CPU, peak RSS/PSS where available and disk use. Measure control
+      RPC progress under transfer load and show scripted response service time.
+    - >-
+      Change one constraint at a time in matched controls. Include an Audit held at
+      deletion with ready peers, and a settings update during reservation. Separate
+      configured caps from resource saturation. Capture before/after inputs, exact
+      commands and sanitized baseline in tasks/evidence/v572-002-capacity.json.
+      Keep that file immutable for comparisons. Write later samples to separate
+      revision-specific paths. Allow focused reruns per workload for implementation
+      tasks and require the complete matrix at each milestone exit.
+  out:
+    - Production limit changes, live Eval dispatch, extrapolation beyond measured hardware and timing-based CI assertions.
+acceptance_criteria:
+  - id: A1
+    given: Four offered loads and each declared workload
+    when: The matrix is reproduced
+    then: >-
+      Every cell has its repeats, distribution and reconciled counters or a documented
+      bounded stop with attempted denominator. A missing required series blocks acceptance.
+      Include the measured download, extraction and parse counts for 100 identical Runs.
+  - id: A2
+    given: A saturation hypothesis
+    when: A matched control varies only slots, lanes, backend or reuse
+    then: >-
+      Report supporting and contrary evidence per path, uncertainty and next measurement
+      if unresolved. For each proposed optimization record the metric, trigger,
+      allowed regressions and rollback condition before making the change.
+  - id: A3
+    given: Missing, duplicated, mismatched and valid samples
+    when: The report validator runs
+    then: It rejects misleading aggregates, checks denominators and verifies owned resource cleanup.
+tests:
+  - command: "make test-capacity-smoke"
+    covers: [A1, A3]
+  - command: "make measure-capacity"
+    covers: [A1, A2]
+  - command: "make verify-capacity-report"
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

@@ -452,6 +452,19 @@ execution_policy:
     P3: Low-impact correction with no user-visible failure, such as documentation, dead code or test hygiene.
 
 milestones:
+  - id: contractor-single-server-scale
+    exit_task: V572-010
+    outcome: >-
+      Operators can reproduce capacity limits on one active Server and compare
+      repeated source work, Audit dispatch and Artifact transfers against a
+      pinned baseline. The exit reports verified gains, regressions and the
+      remaining ceiling under the same offered load.
+  - id: contractor-scale-out
+    exit_task: V572-017
+    outcome: >-
+      Use measured demand to decide which storage, scheduling and recovery
+      changes to adopt. Qualify selected paths with independent fault tests
+      and a rollback drill. Keep unapproved deployment modes unsupported.
   - id: architecture-simplification-2026-12
     exit_task: V567-021
     outcome: >-

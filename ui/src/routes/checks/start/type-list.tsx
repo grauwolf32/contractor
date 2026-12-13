@@ -118,7 +118,11 @@ export function TypeList({
   // Changing the project keeps what the user typed and the chosen type.
   const changeProject = model.href({
     project: undefined,
-    objective: model.objective.trim() || undefined,
+    objective: model.repeat ? undefined : model.objective.trim() || undefined,
+    repeat: undefined,
+    namespace: undefined,
+    material: undefined,
+    revision: undefined,
   });
 
   let body;

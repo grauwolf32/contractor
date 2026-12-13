@@ -275,17 +275,20 @@ closing any of them closes that session
 For a restricted Stage ([WFL-R101](../configuration/workflows.md)), use
 the explicit `context.documents` alias. Otherwise the Stage selects
 preparation by declaring `existing_openapi` in `context.artifacts`. Scheduler
-projects `openapiDocument` for each `adk@1` Worker with a project workspace
-and `upsert_openapi_path` or `upsert_openapi_paths` from `openapi@1`. The
-optional `seed` member is the exact StageContext pin. The empty object means
-the optional input was explicitly absent. Missing snapshot entries, missing
+projects `preparedDocument` with the requested `toolset` and an optional
+exact `seed` from StageContext. Outside the restricted profile only an
+`adk@1` Worker with a workspace and `upsert_openapi_path` or
+`upsert_openapi_paths` from `openapi@1` receives this projection.
+An omitted seed means the optional input was explicitly absent. Missing snapshot entries, missing
 required inputs and non-exact seeds are errors. Omit the projection for
 other Workers, including candidate validators. An omitted projection has no
 initialization effect. The projection is part of allocation replay identity.
 
-Runtime prepares the fixed `openapi` binding in the Worker namespace. Resume
-the current document first. Only a definite not-found on that read permits
-copying the exact seed or, if absent, creating OpenAPI 3.0.3 YAML with title
+Runtime prepares the fixed `openapi` or `architecture` binding in the Worker
+namespace. Resume the current document first. Only a definite not-found on
+that read permits copying the exact seed or creating a blank document when
+the seed is absent. Start LikeC4 with empty `text/vnd.likec4` content.
+Start OpenAPI with OpenAPI 3.0.3 YAML with title
 `API`, version `1.0.0`, empty description, paths and component sections.
 Keep the seed independent. Use ordinary document decoding, limits and
 conditional writes ([ART-R147](../artifacts/artifact-store.md)). Fail preparation
@@ -294,7 +297,7 @@ reconcile uncertain writes before accepting the binding. Never substitute a
 blank document for an unreadable one.
 
 The first model response may edit the prepared document. In a prepared
-session `load_openapi` only refreshes that same binding after a conflict.
+session `load_openapi` or `load_likec4` only refreshes that same binding after a conflict.
 Use `set_openapi_info` to refine metadata. The model cannot initialize or
 reset a document. Explicit-load sessions continue to support seed selection.
 

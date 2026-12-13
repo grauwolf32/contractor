@@ -1364,3 +1364,36 @@ def test_shared_material_wire_rejects_conflicting_roles_and_invalid_targets():
             selections.append({"ref": {"toolsetId": toolset, "version": "1"}, "tools": [tool]})
         with pytest.raises(ValueError, match="incompatible material tool selection"):
             AllocationSpec.model_validate_json(json.dumps(data))
+
+
+def test_shared_likec4_workspace_bindings():
+    def fixture():
+        return json.loads((FIXTURES / "valid" / "allocation-spec-likec4.json").read_text())
+
+    AllocationSpec.model_validate_json(json.dumps(fixture()))
+    for group, patch in [
+        ("files", {"output": ""}),
+        ("files", {"output": "architecture"}),
+        ("files", {"artifact": None}),
+        ("sets", {"output": "notes"}),
+        ("sets", {"artifact": {"namespace": "other", "name": "notes", "revision": "rev"}}),
+        ("sets", {"target": "notes.md/nested"}),
+    ]:
+        data = fixture()
+        data["workspace"][group][0].update(patch)
+        with pytest.raises(ValueError):
+            AllocationSpec.model_validate_json(json.dumps(data))
+    for index, tools in [
+        (1, ["read_likec4"]),
+        (1, ["append_likec4", "write_likec4"]),
+        (0, ["read_file"]),
+    ]:
+        data = fixture()
+        data["agentTemplate"]["toolsets"][index]["tools"] = tools
+        with pytest.raises(ValueError):
+            AllocationSpec.model_validate_json(json.dumps(data))
+    data = fixture()
+    data["workspace"] = {"mode": "overlay", "files": [], "sources": []}
+    data["agentTemplate"]["toolsets"][0]["tools"] = ["read_file"]
+    with pytest.raises(ValueError):
+        AllocationSpec.model_validate_json(json.dumps(data))

@@ -51,6 +51,7 @@ def test_factory_exposes_only_selected_tools_and_requires_narrow_workspace(
         "ls",
         "glob",
         "read_file",
+        "save_file",
         "view_image",
         "grep",
     }

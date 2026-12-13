@@ -1,4 +1,9 @@
 import {
+  initialChoices,
+  usePreviousMaterials,
+  type RepeatSetup,
+} from "./reuse";
+import {
   useProjectMaterials,
   type ProjectMaterials,
 } from "../../../modules/checks/materials";
@@ -143,6 +148,9 @@ function usesOf(profile: AuditProfile, needsLiveTarget: boolean): string[] {
 const NO_CHOICES: Readonly<Record<string, string>> = {};
 
 export interface StartCheck {
+  readonly repeat: RepeatSetup | undefined;
+  readonly previous: ReturnType<typeof usePreviousMaterials>;
+  readonly restoreInputs: (latest: boolean) => void;
   readonly webScan: WebScanDraft | undefined;
   readonly parameterFields: readonly {
     name: string;
@@ -219,14 +227,17 @@ export interface StartCheck {
 export function useStartCheck(
   projectId: string,
   initialObjective: string,
+  repeat?: RepeatSetup,
+  material?: ArtifactMetadata,
 ): StartCheck {
   const { limits } = useSharedConfig();
   const [params] = useSearchParams();
-  const typeParam = params.get("type") ?? undefined;
+  const typeParam = repeat?.profile.ref.name ?? params.get("type") ?? undefined;
   const projectQuery = useProject(projectId);
   const project = projectQuery.data;
-  const catalog = useCheckTypeCatalog();
+  const catalog = useCheckTypeCatalog(repeat?.profile);
   const remoteMaterials = useProjectMaterials(projectId);
+  const previous = usePreviousMaterials(repeat, remoteMaterials.items);
   const [authored, setAuthored] = useState<{
     projectId: string;
     items: ArtifactMetadata[];
@@ -260,13 +271,31 @@ export function useStartCheck(
     contract: string;
     values: Readonly<Record<string, string>>;
   }>({ contract: "", values: NO_CHOICES });
-  const [target, setTarget] = useState<string>();
+  const [target, setTarget] = useState<string | undefined>(
+    repeat?.audit.scope.target,
+  );
   const [parameterDrafts, setParameterDrafts] = useState<
     Record<string, Record<string, string>>
-  >({});
-  const [authorizationScope, setAuthorizationScope] = useState("");
-  const [runtimeLabels, setRuntimeLabels] = useState("");
-  const [labels, setLabels] = useState<LabelEntry[]>([]);
+  >(
+    repeat
+      ? {
+          [`${projectId}:${versionKey(repeat.profile)}`]:
+            repeat.audit.parameters ?? {},
+        }
+      : {},
+  );
+  const [authorizationScope, setAuthorizationScope] = useState(
+    repeat?.audit.scope.authorizationScope ?? "",
+  );
+  const [runtimeLabels, setRuntimeLabels] = useState(
+    repeat?.audit.runtimeLabels.join(", ") ?? "",
+  );
+  const [labels, setLabels] = useState<LabelEntry[]>(() =>
+    Object.entries(repeat?.audit.labels ?? {}).map(([key, value]) => ({
+      key,
+      value,
+    })),
+  );
   const parsedAuditLabels = auditLabels(labels, limits);
   const [timeLimit, setTimeLimit] = useState<TimeLimitState>({
     choice: DEFAULT_TIME_LIMIT,
@@ -274,7 +303,20 @@ export function useStartCheck(
   });
 
   const hasLiveTarget = project?.httpTarget !== undefined;
-  const materialItems = materials.items;
+  const materialItems = useMemo(() => {
+    if (!materials.items) return undefined;
+    const retained = material ? [material] : previous.items;
+    return retained.length
+      ? Array.from(
+          new Map(
+            [...materials.items, ...retained].map((item) => [
+              materialKey(item),
+              item,
+            ]),
+          ).values(),
+        )
+      : materials.items;
+  }, [materials.items, material, previous.items]);
 
   // Readiness of every family's preferred version.
   const familyReadiness = useMemo(() => {
@@ -346,30 +388,39 @@ export function useStartCheck(
   const orderedBase = groupOrder.flatMap((group) =>
     baseRows.filter((row) => row.group === group),
   );
-  const fallbackName =
-    opening.suggestion?.checkType ?? orderedBase[0]?.family.name;
+  const matchesOrigin = (profile: AuditProfile) =>
+    !material ||
+    orderedInputs(profile).some(
+      ([, slot]) => candidatesFor(slot, [material]).length > 0,
+    );
+  const fallbackName = material
+    ? (orderedBase.find((row) => matchesOrigin(row.family.preferred))?.family
+        .name ?? orderedBase[0]?.family.name)
+    : (opening.suggestion?.checkType ?? orderedBase[0]?.family.name);
   const selectedName = requested?.name ?? fallbackName;
 
-  const rows: RowView[] = orderedBase.map((base) => {
-    const chosen = base.row.variants.find(
-      (family) => family.name === selectedName,
-    );
-    const family = chosen ?? base.family;
-    return {
-      key: base.row.primary.name,
-      row: base.row,
-      family,
-      presentation: presentCheckType(base.row.primary.preferred),
-      readiness: base.readiness,
-      group: base.group,
-      uses: base.uses,
-      href: hrefWith(params, { type: family.name }),
-      selected: chosen !== undefined,
-      suggested: base.row.variants.some(
-        (variant) => variant.name === suggestions.suggestion?.checkType,
-      ),
-    };
-  });
+  const rows: RowView[] = orderedBase
+    .filter((base) => matchesOrigin(base.family.preferred))
+    .map((base) => {
+      const chosen = base.row.variants.find(
+        (family) => family.name === selectedName,
+      );
+      const family = chosen ?? base.family;
+      return {
+        key: base.row.primary.name,
+        row: base.row,
+        family,
+        presentation: presentCheckType(base.row.primary.preferred),
+        readiness: base.readiness,
+        group: base.group,
+        uses: base.uses,
+        href: hrefWith(params, { type: family.name }),
+        selected: chosen !== undefined,
+        suggested: base.row.variants.some(
+          (variant) => variant.name === suggestions.suggestion?.checkType,
+        ),
+      };
+    });
   const selectedRow = rows.find((row) => row.selected);
   const selectedFamily = selectedRow?.family;
   const selectedVersion =
@@ -477,7 +528,9 @@ export function useStartCheck(
             .map(([name, input]) => [name, input.required, input.media_types]),
         );
   const explicitChoices =
-    choices.contract === contract ? choices.values : NO_CHOICES;
+    choices.contract === contract
+      ? choices.values
+      : initialChoices(contractProfile, repeat, material);
   const contractInputs =
     contractProfile === undefined
       ? []
@@ -558,6 +611,18 @@ export function useStartCheck(
         ? "Loading the project's materials…"
         : "The project's materials could not be loaded.";
   else if (materials.loading) draftBlocker = "Loading the project's materials…";
+  else if (previous.pending) draftBlocker = "Loading original revisions…";
+  else if (
+    material &&
+    !slots.some(
+      (slot) =>
+        slot.selected && materialKey(slot.selected) === materialKey(material),
+    )
+  )
+    draftBlocker =
+      "Assign the selected material to an input or clear it above.";
+  else if (slots.some((slot) => slot.selection !== "" && !slot.selected))
+    draftBlocker = "Replace or remove unavailable materials.";
   else if (missingSlot !== undefined)
     draftBlocker =
       missingSlot.candidates.length === 0
@@ -674,6 +739,25 @@ export function useStartCheck(
   }
 
   return {
+    repeat,
+    previous,
+    restoreInputs(latest) {
+      if (!repeat) return;
+      const values = initialChoices(repeat.profile, repeat, undefined);
+      if (latest)
+        for (const slot of slots) {
+          const original = repeat.audit.inputs[slot.name]?.ref;
+          if (!original) continue;
+          const head = slot.candidates.find(
+            (item) =>
+              item.current &&
+              item.artifact.name === original.name &&
+              item.artifact.namespace === original.namespace,
+          );
+          if (head) values[slot.name] = materialKey(head);
+        }
+      setChoices({ contract, values });
+    },
     webScan,
     parameterFields,
     setParameter,
@@ -685,7 +769,7 @@ export function useStartCheck(
     // From the pages read, not the query status: a failed refetch or "Load
     // more" keeps the pages, and the list says what failed above them.
     listReady:
-      catalog.query.data !== undefined &&
+      (repeat !== undefined || catalog.query.data !== undefined) &&
       catalog.detailsSettled &&
       projectQuery.status !== "pending" &&
       (materialItems !== undefined

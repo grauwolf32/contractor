@@ -1,3 +1,4 @@
+import { workflowDescription, workflowDisplayName } from "./presentation";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -82,4 +83,19 @@ describe("shared Workflow cards", () => {
       within(card).getByRole("combobox", { name: "Version of check" }),
     ).toHaveValue("9");
   });
+});
+
+it("explains document actions and honors authored copy", () => {
+  const summary = workflowSummary(workflowResource("openapi-diff", "1"));
+  expect(workflowDisplayName(summary)).toBe("Compare API specifications");
+  expect(workflowDescription(summary)).toContain("OpenAPI");
+  const named = {
+    ...summary,
+    presentation: {
+      displayName: "Release comparison",
+      description: "Compare releases.",
+    },
+  };
+  expect(workflowDisplayName(named)).toBe("Release comparison");
+  expect(workflowDescription(named)).toBe("Compare releases.");
 });

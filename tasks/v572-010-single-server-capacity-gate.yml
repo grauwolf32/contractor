@@ -1,0 +1,77 @@
+schema_version: "1.0"
+id: V572-010
+title: Publish the measured capacity envelope for one active Server
+milestone: contractor-single-server-scale
+epic: operations
+kind: chore
+priority: P1
+status: pending
+depends_on: [V572-003, V572-004, V572-005, V572-006, V572-009]
+languages: [go, python, markdown]
+goal: Show which workloads benefit from the integrated changes and where adding Runtime processes stops helping.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/platform/persistence.md#PER-R1
+    - docs/spec/execution/scheduler.md#SCH-R127
+    - docs/spec/execution/control-plane.md#CTL-R143
+    - docs/spec/audits/execution.md#AUX-R97
+    - docs/spec/artifacts/blob-storage.md#BLB-R24
+    - docs/spec/operations/operations.md#OPS-R69
+    - docs/spec/platform/limits.md
+  review: >-
+    Compare the integrated revision to tasks/evidence/v572-002-capacity.json
+    and the individual measurements. Follow the same hardware, admission, seeds,
+    sizes, warm-up, sampling and cleanup policy. Use nominally unlimited scripted replies.
+  dependency_review: >-
+    If a measured path does not warrant a proposed implementation, record the
+    user-reviewed decision and remove its dependency explicitly before this gate.
+    A skipped, partial or deferred task never counts as completed.
+scope:
+  in:
+    - >-
+      Repeat the four offered loads across the baseline mix. Include concurrent source
+      edits, pressure from large transfers, independent Audit dispatch, cancellation,
+      one Runtime loss and one Server handover using existing recovery semantics.
+    - >-
+      Reconcile accepted and terminal counts, exact outputs, isolation, slot leaks,
+      SQL waits, control responsiveness, memory and storage after drain. Report
+      distribution changes against predeclared tolerances and rejected hypotheses.
+    - >-
+      In docs/operations/performance.md record tested hardware and sizing examples
+      by Stage shape, safe observed ranges, remaining caps, rollback steps and
+      explicit triggers for independent object storage, queue policy and topology work.
+  out:
+    - Live deployment, universal capacity claims, unsupported replica counts and automated threshold changes.
+acceptance_criteria:
+  - id: A1
+    given: A frozen baseline and comparable integrated runs
+    when: The reports are verified
+    then: Every claimed gain names the measured resource, repeats and counterexample. Incomparable or regressed results require resolution.
+  - id: A2
+    given: Mixed overload, interruption and recovery
+    when: The queue drains and the previous configuration is restored
+    then: All accepted work reconciles to legal states, no duplicate publications or leases remain and owned resources are removed.
+  - id: A3
+    given: A reproducible ceiling or an inconclusive result
+    when: Operators read the report
+    then: It states when to add Runtime capacity, when it no longer helps and which follow-up requires a separate decision.
+tests:
+  - command: "make measure-capacity"
+    covers: [A1, A2, A3]
+  - command: "make verify-capacity-report"
+    covers: [A1, A2, A3]
+  - command: "make test-scheduler-concurrency-process"
+    covers: [A2]
+  - command: "make test-lease-integration"
+    covers: [A2]
+  - command: "make test-audits-process"
+    covers: [A2]
+  - command: "make test-project-workspaces-e2e"
+    covers: [A2]
+  - command: "make test-artifact-blob-backends"
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2, A3]
