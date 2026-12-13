@@ -139,7 +139,11 @@ responsibilities, or open a section directly from the view list.
 | 08 Fleet and configuration | Runtime fleet | How Agents register and how placement differs from configuration |
 | 09 Operations | Execution reports and telemetry | Who reports usage, cost and performance, and who sets deadlines |
 
-For a specific question, follow these paths in the viewer.
+To follow one Run, open **Stage preparation**, hover over **Run creation**
+and click the magnifying glass. On the next three diagrams, use the same
+control on **Run snapshot and queue**, **Run and Stage store** and
+**Scheduler transactions**, in that order. The first row below lists the
+views this opens.
 
 | Question | View path |
 | --- | --- |
@@ -152,6 +156,7 @@ For a specific question, follow these paths in the viewer.
 | When can a Worker edit an OpenAPI document? | Allocation lifecycle → Workspace and document preparation |
 | How does the Runtime measure a request before a model call? | Sessions and result paths → Context selection and admission |
 | Which tool result became evidence? | Trusted Worker completion → From tool call to retained evidence |
+| Why can Spend show tokens without a price? | Run analytics and Eval efficiency → LLM costs and token usage |
 | Which totals cover only a loaded page? | Inbox and report review → Run analytics and Eval efficiency |
 
 Read the arrows between processes as message directions. The Server sends

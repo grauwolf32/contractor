@@ -122,7 +122,7 @@ Runs
   Queue       default; initializing | pending | running | waiting | cancelling
   Completed   succeeded | failed | cancelled
   Failures    recurring causes and known LLM cost of failed Runs
-  Spend       known LLM costs, price coverage and changes over time
+  Spend       charges, tokens by model, price and usage coverage
   Performance elapsed time, P90 and changes by Workflow
 ```
 

@@ -714,7 +714,7 @@ model {
         #contractor
       }
 
-      costReports = component 'Cost accounting — expected participants, received contributions and scope totals' {
+      costReports = component 'LLM accounting — expected participants, Run usage by model and scoped monetary totals' {
         #contractor
       }
 
@@ -893,8 +893,8 @@ model {
     identityConfiguration.executionConfigService -> artifactDatabase.modelSettings 'Persist the selected model choices through Settings Store'
     runtimeOperations.placement -> runtimeOperations.costReports 'Record expected allocation contributions in the placement transaction'
     orchestration.plannerSessionService -> runtimeOperations.costReports 'Record expected Planner contribution at start'
-    runtimeOperations.telemetry -> runtimeOperations.costReports 'Apply report receipts and cost deltas in one transaction'
-    runtimeOperations.costReports -> workspaceLifecycle.runStore 'Replace participant contribution and update Run totals'
+    runtimeOperations.telemetry -> runtimeOperations.costReports 'Commit each receipt with the participant charge and measured token contribution'
+    runtimeOperations.costReports -> workspaceLifecycle.runStore 'Replace the contribution once and retain Run token counts by selected model independently of price'
     runtimeOperations.costReports -> workspaceLifecycle.projectStore 'Apply Project totals through the owning store'
     runtimeOperations.costReports -> auditCoordination.auditStore 'Update associated Audit execution through its store hook'
     productSurface.costApi -> runtimeOperations.costReports 'Read scoped Run, Project and Audit aggregates with coverage'
@@ -2238,7 +2238,7 @@ views '02 Product and API' {
 
   view runAnalytics {
     title 'Run analytics and Eval efficiency'
-    description 'Completed summarizes a loaded page. Failures, Spend and Performance use Server queries over retained Runs by UTC finish time. Eval efficiency uses the selected experiment snapshot. Unpriced work remains visible.'
+    description 'Completed summarizes the loaded page. Failures, Spend and Performance query retained Runs by UTC finish time. Spend shows known tokens even without a price. Eval efficiency uses the selected experiment snapshot.'
 
     include browserApp.router with {
       title 'React Router'
@@ -2302,7 +2302,7 @@ views '02 Product and API' {
       title 'Compare paired cases'
     }
     include server.productSurface.publicApi -> server.workspaceLifecycle.runStore with {
-      title 'Finish windows and groups'
+      title 'Time windows and model groups'
     }
     include server.productSurface.evalApi -> server.managedEvals.evalReadModel with {
       title 'Selected snapshot'
@@ -6347,11 +6347,15 @@ views '09 Operations' {
   }
 
   view reportedCosts {
-    title 'LLM cost and coverage'
-    description 'Expected participants establish missing contributions before execution. Received reports update totals in the same transaction as the receipt. Missing cost remains visible. Evals use their own member projection.'
+    title 'LLM costs and token usage'
+    description 'Each receipt updates the participant contribution in one transaction. Spend joins charges and token counts by Run and selected model. Missing usage differs from zero. Project and Audit rollups track money. Evals use member snapshots.'
 
     include browser with {
       title 'Web UI'
+      navigateTo runAnalytics
+    }
+    include server.productSurface.publicApi with {
+      title 'Runs API'
       navigateTo runAnalytics
     }
     include server.productSurface.costApi with {
@@ -6377,10 +6381,11 @@ views '09 Operations' {
       navigateTo executionTelemetry
     }
     include server.runtimeOperations.costReports with {
-      title 'Cost accounting'
+      title 'Participant accounting'
     }
     include server.workspaceLifecycle.runStore with {
-      title 'Run totals'
+      title 'Run charges and model usage'
+      navigateTo durableState
     }
     include server.workspaceLifecycle.projectStore with {
       title 'Project totals'
@@ -6391,6 +6396,12 @@ views '09 Operations' {
     }
 
     exclude * -> *
+    include browser -> server.productSurface.publicApi with {
+      title 'GET /v1/run-spend'
+    }
+    include server.productSurface.publicApi -> server.workspaceLifecycle.runStore with {
+      title 'Join by Run and model'
+    }
     include browser -> server.productSurface.costApi with {
       title 'Run, Project or Audit'
     }
@@ -6410,16 +6421,16 @@ views '09 Operations' {
       title 'Expected allocation'
     }
     include server.runtimeOperations.telemetry -> server.runtimeOperations.costReports with {
-      title 'Receipt and contribution'
+      title 'Receipt and phase usage'
     }
     include server.runtimeOperations.costReports -> server.workspaceLifecycle.runStore with {
-      title 'Participant deltas'
+      title 'Replace contribution'
     }
     include server.runtimeOperations.costReports -> server.workspaceLifecycle.projectStore with {
-      title 'Project attribution'
+      title 'Project charges'
     }
     include server.runtimeOperations.costReports -> server.auditCoordination.auditStore with {
-      title 'Associated child Runs'
+      title 'Child Run charges'
     }
     global predicate withoutContextOnly
 

@@ -16,6 +16,8 @@ context:
   sources:
     - internal/scheduler
     - internal/controlplane
+    - internal/runstore/spend_usage_sql.go
+    - internal/contracts/reporting/model_token_usage.go
     - runtime/src/contractor_runtime
     - api/v1alpha1
     - docs/spec/execution
@@ -23,6 +25,7 @@ scope:
   in:
     - Expand the overview illustration with private calls, allocation roles, storage and model access.
     - Detail the execution paths in LikeC4 and connect the new views to the architecture guide.
+    - Align the Spend views with per-model usage in main and correct label syntax in diagrams that fail to render.
   out:
     - Runtime or Server behavior, API changes, deployment and catalog changes.
 acceptance_criteria:
