@@ -5,7 +5,7 @@ milestone: project-review-v60
 epic: quality
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, markdown, yaml, json]
 goal: Make the release tree portable while preserving the original research outcomes and evidence trail.
@@ -49,3 +49,9 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: d5715f4b909fadb40fa20cfe5fb9f66dd5e1840a
+verification: >-
+  Checked 115 local links in 17 edited documents, 204 inventory entries and 37 citations of 24
+  original digests. Inspected tracked content including ZIP entries for workstation paths.
+  Parsed changed structured records and Python. The Eval map build check, 21 browser tests, 19
+  calibration tests using the external fixture root and lint passed. No history was rewritten.
