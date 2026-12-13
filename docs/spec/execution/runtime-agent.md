@@ -633,7 +633,12 @@ output-limit breach is reported by that tool as it would be without a proxy.
 
 **RTA-R63.** Only failing to prepare, launch or clean up the
 route is an adapter failure, `proxy_subprocess_failed`, and it counts as a
-failed adapter operation (FAIL-RTA-7).
+failed adapter operation (FAIL-RTA-7). On macOS a group containing only
+exiting children can report `EPERM` during shutdown. The bounded launcher
+allows up to LIM-RTA-17 for the child watcher to reap the leader in this
+case. It preserves the child outcome only after joining the child and
+verifying that the process group no longer exists. Unconfirmed cleanup
+still fails.
 
 **RTA-R64.** Each child runs in a task the launcher owns.
 Cancelling the calling tool stops the child before the call ends. Closing the

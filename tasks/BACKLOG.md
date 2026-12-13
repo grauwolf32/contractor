@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-77 open tasks: 15 in progress, 43 pending, 1 partial, 18 deferred. 2060 finished: 2038 completed, 22 archived.
+78 open tasks: 16 in progress, 43 pending, 1 partial, 18 deferred. 2060 finished: 2038 completed, 22 archived.
 
 ## In progress
 
@@ -26,6 +26,7 @@ the epics are in [epics.yml](epics.yml).
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
 | [V566-001](v566-001-podman-user-tools.yml) | sandbox | feature | P1 | Make user-installed Python libraries and commands usable across Podman calls |
 | [V566-002](v566-002-podman-native-a2a.yml) | sandbox | chore | P2 | Exercise Podman allocation reuse with the native A2A test client |
+| [V566-003](v566-003-macos-child-reaping.yml) | execution-core | defect | P2 | Preserve bounded command outcomes when macOS reports a zombie-only group |
 
 ## Pending
 
@@ -175,12 +176,12 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 89 | 57 | 127 |
+| Run execution core (`execution-core`) | 4 | 55 | 90 | 57 | 127 |
 | Planners and the Worker model boundary (`planner-worker`) | 7 | 58 | 78 | 59 | 123 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
-| Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 29 | 8 | 29 |
+| Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 29 | 8 | 30 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |

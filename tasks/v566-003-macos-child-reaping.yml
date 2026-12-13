@@ -1,0 +1,53 @@
+schema_version: "1.0"
+id: V566-003
+title: Preserve bounded command outcomes when macOS reports a zombie-only group
+milestone: project-review-v60
+epic: execution-core
+kind: defect
+introduced_by: V60-013
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python]
+goal: Preserve a short Python validator's output-limit outcome when its process exits during cleanup.
+context:
+  authority: User decision 2026-12-13 to fix the independent macOS process failure in a separate commit.
+  specification: docs/spec/execution/runtime-agent.md#RTA-R62
+  severity: medium
+  finding: >-
+    runtime/src/contractor_runtime/core/process.py:53 raises PermissionError
+    from killpg during cleanup of a short Python child, hiding its output limit
+    behind ProxySubprocessError at adapters/http_proxy.py:300. Both complete
+    suites reproduced the failure at runtime/tests/test_tool_process.py:325.
+    In an isolated repeat the fifth run produced errno 1. V60-013 (9b37df76f)
+    introduced this shared stop path. A separate local experiment confirmed
+    EPERM for an exited, waitable child group and ESRCH after reap.
+  siblings: >-
+    The bounded launcher, direct and stop-event calls share _stop. Podman
+    owns a separate cgroup. Trailmark uses a different two-phase persistent
+    worker protocol with its own deadlines and failure classification.
+  decision: >-
+    On Darwin only, give the asyncio child watcher a bounded interval to
+    settle the exit and require group absence after reaping. An immediate
+    waitid observation still raced the watcher on a short Python command.
+    Blindly accepting EPERM would also hide live children. Revisit if the
+    supported OS changes its group semantics or asyncio stops owning reaping.
+scope:
+  in:
+    - Shared bounded subprocess cleanup and deterministic tests with real Python children.
+  out:
+    - No changes to command selection, tool integrations, network policy or Podman.
+acceptance_criteria:
+  - id: A1
+    text: A short child that exceeds the bound reports ProcessOutputLimitError when group absence is confirmed.
+  - id: A2
+    text: A live leader, remaining group or unconfirmed status never converts a denied signal into success.
+  - id: A3
+    text: Real process coverage preserves wait status and the proxy test passes repeatedly without changing its child.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error tests/test_tool_process.py
+    covers: [A1, A2, A3]
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
