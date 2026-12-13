@@ -305,9 +305,22 @@ defects to investigate; the two function-level marks do not skip either module.
 
 ## Release gate stages
 
-`make release-verify` runs the stages below in this order, cheapest first, so
-a lint, unit or UI failure is reported before the long suites start. Every
-stage is also a make target. [CI](../../.github/workflows/ci.yml) selects
+`make release-verify` runs the stages below serially through integration, so
+a lint, unit or UI failure is reported before the long suites start. The
+final process stages use two slots. C and A start first, then B starts as
+soon as either slot frees up. C took longer than A and B combined in the
+[recorded local run](../../tasks/done/v513-007-compose-local-process-shards.yml).
+An outer `-j` cannot raise this limit. All stage selections, deadlines and
+report checks are the same as when running the individual stages.
+
+Full local invocations sharing `/tmp` queue across worktrees before setup
+and test deadlines. The OS releases the lock when the owning processes
+exit. Leave `/tmp/contractor-release-verify.lock` in place, even when idle.
+Dry runs (`make -n release-verify`) never wait. Standalone stages,
+`make test-e2e`, older revisions without the lock and hosts with separate
+temporary filesystems do not participate in this queue.
+
+Every stage is also a make target. [CI](../../.github/workflows/ci.yml) selects
 stages from the files changed by a PR. A `v*` release tag or a manual
 `workflow_dispatch` run on any branch selects the full gate. The selector
 is [checked with mapping tests](../../scripts/test_select_ci_stages.py).
@@ -536,12 +549,10 @@ its fixture writes, may stay in a schema of the shared database.
 The process harness starts the actual Go Server and Python Runtime entry points,
 creates temporary mTLS identities, and uses a deterministic loopback model
 Gateway. It verifies scheduling, artifacts and cleanup without a live model.
-The full local `make test-e2e` aggregate has a 75-minute Go package deadline and
-an 80-minute report-runner deadline. The outer envelope includes process startup,
-report draining and owned-process cleanup. The three separate CI shards retain
-their 50-minute package deadlines, and each scenario owns its own inner deadline.
-Review the aggregate budget as its selected catalog grows; a package timeout is
-an incomplete failed run, even when every scenario that finished passed.
+The local `make test-e2e` aggregate and release gate use the same three
+process shards as CI. Each shard has a 50-minute Go package deadline, and
+each scenario owns its own inner deadline. A package timeout is an incomplete
+failed run, even when every scenario that finished passed.
 Each browser process stack builds and serves one private temporary UI snapshot.
 A developer build or another gate may replace ui/dist without invalidating a
 running stack. The scanner browser likewise builds privately, or copies an
