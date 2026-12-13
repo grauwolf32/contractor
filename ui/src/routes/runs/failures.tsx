@@ -1,3 +1,6 @@
+import { RunScopePicker } from "../../ui/analytics-controls";
+import { analyticsScope } from "./analytics-params";
+import { ScopeBreakdown } from "./analytics-scope";
 import type { FailureFilters } from "../../api/run-failures";
 import { useQuery } from "@tanstack/react-query";
 import { useRef } from "react";
@@ -299,7 +302,7 @@ export function RunFailuresPanel() {
   const api = usePublicAPI();
   const [params, setParams] = useSearchParams();
   const days = params.get("days") === "30" ? 30 : 7;
-  const scope = params.get("scope") === "eval" ? "eval" : "project";
+  const scope = analyticsScope(params);
   const cause = params.get("cause") ?? "";
   const projectId = params.get("projectId") ?? "";
   const heading = useRef<HTMLHeadingElement>(null);
@@ -351,14 +354,7 @@ export function RunFailuresPanel() {
     >
       <div className="rf-hl">
         <h2>Failure overview</h2>
-        <select
-          aria-label="Run scope"
-          value={scope}
-          onChange={(e) => update("scope", e.target.value)}
-        >
-          <option value="project">Projects</option>
-          <option value="eval">Evals</option>
-        </select>
+        <RunScopePicker scope={scope} filter={update} />
         <select
           aria-label="Project"
           value={projectId}
@@ -407,6 +403,7 @@ export function RunFailuresPanel() {
       {!data && !error && <p role="status">Loading Run failures…</p>}
       {data && (
         <>
+          <ScopeBreakdown split={data.byScope} />
           {data.moreProjects && (
             <small>
               Project picker limited to 200 projects. Totals include all

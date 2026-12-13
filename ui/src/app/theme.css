@@ -145,6 +145,8 @@
   --eval-b: #c25a00;
   --eval-b-stripe: #8a3f00;
   --chart-axis: #9aa5b4;
+  --chart-turquoise: #107972;
+  --chart-violet: #7448ab;
   /* GPU series: Okabe-Ito based; every series also has a named legend entry. */
   --gpu-1: #0072b2;
   --gpu-2: #b86e00;
@@ -253,6 +255,8 @@
   --eval-b: #ffb56e;
   --eval-b-stripe: #925621;
   --chart-axis: #4d5968;
+  --chart-turquoise: #55d3ba;
+  --chart-violet: #bc9ff8;
   --gpu-1: #56b4e9;
   --gpu-2: #e69f00;
   --gpu-3: #2fc79a;
@@ -346,6 +350,8 @@
   --eval-b: #ffb56e;
   --eval-b-stripe: #925621;
   --chart-axis: #3a3e45;
+  --chart-turquoise: #55d3ba;
+  --chart-violet: #bc9ff8;
   --gpu-1: #56b4e9;
   --gpu-2: #e69f00;
   --gpu-3: #2fc79a;

@@ -533,7 +533,11 @@ owner, which this table only indexes:
 UTC finish time, daily failures, primary causes and a keyset page of failed
 Runs. The window includes today and the preceding 6 or 29 days, plus counts
 for the previous window of equal length. Discovery defaults to ordinary Runs.
-`scope=eval` selects evaluation Runs. `projectId` further narrows either scope.
+`scope=eval` selects evaluation Runs. On Failures, Spend and Performance,
+`scope=all` combines both populations before aggregation. Optional `byScope`
+returns current per-source failure counts, spend totals or timing totals
+respectively for populated sources in this combined view. `projectId` narrows
+any scope and page cursors remain bound to that scope.
 The project picker lists up to 200 active projects in the window.
 
 Each retained failed Run contributes once to a cause, using its recorded

@@ -1,0 +1,63 @@
+schema_version: "1.0"
+id: V497-049
+title: Compare Eval variants and improve Run analytics and Project Materials
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V497-048]
+languages: [go, typescript]
+goal: Make paired results, Run cohorts and available materials easier to explore.
+demonstration: Select an experiment, inspect the ranking, open a paired result and switch the analytics cohort.
+context:
+  authority: User request to adapt the Evals, Run analytics and Project Materials previews on 2026-12-13.
+  specification: docs/spec/ui/ui.md#UI-R48
+  decision: Reuse snapshot-pinned server totals and compute combined Run statistics in the database.
+scope:
+  in: [Evals navigation and ranking, Run analytics, Materials filters]
+  out: [Changing experiments, executing Runs, changing storage]
+requirements:
+  - id: R1
+    text: Rank paired variants with coverage-aware pricing and evidence links.
+  - id: R2
+    text: Add combined scope for Failures, Spend and Performance while keeping the default.
+  - id: R3
+    text: Surface populated material categories and ordering controls.
+failure_outcomes:
+  - operation: Read dashboards
+    permanent: Show invalid filters and expired snapshots.
+    retryable: Manual retry with existing query controls.
+    ambiguous: Read only.
+    cancelled: Propagate query cancellation.
+    timeout: Preserve server query budgets.
+cardinality:
+  - collection: Eval ranking
+    expected: Two paired variants
+    maximum: Sixteen variants
+    bound: Eight paired experiments with one total per snapshot.
+lifecycle:
+  - entity: Eval ranking
+    delete: Source visibility controls availability.
+    cascade: No new data.
+    retention: No new storage.
+acceptance_criteria:
+  - id: A1
+    given: Paired results with partial or complete prices
+    when: Inspecting the leaderboard
+    then: Show exact rates and only rank fully priced outcomes by cost.
+  - id: A2
+    given: Mixed Run sources
+    when: Switching scope
+    then: The combined dashboard includes both cohorts and rejects unrelated cursors.
+  - id: A3
+    given: Materials of different kinds
+    when: Filtering and sorting
+    then: Populated categories are directly reachable and links keep exact revisions.
+tests:
+  - command: make verify-public-api
+    covers: [A2]
+  - command: make ui-verify
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

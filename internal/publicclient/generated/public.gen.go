@@ -6466,6 +6466,27 @@ func (e IfNoneMatch) Valid() bool {
 	}
 }
 
+// Defines values for RunAnalyticsScope.
+const (
+	RunAnalyticsScopeAll     RunAnalyticsScope = "all"
+	RunAnalyticsScopeEval    RunAnalyticsScope = "eval"
+	RunAnalyticsScopeProject RunAnalyticsScope = "project"
+)
+
+// Valid indicates whether the value is a known member of the RunAnalyticsScope enum.
+func (e RunAnalyticsScope) Valid() bool {
+	switch e {
+	case RunAnalyticsScopeAll:
+		return true
+	case RunAnalyticsScopeEval:
+		return true
+	case RunAnalyticsScopeProject:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PutArtifactParamsIfNoneMatch.
 const (
 	PutArtifactParamsIfNoneMatchAsterisk PutArtifactParamsIfNoneMatch = "*"
@@ -7152,6 +7173,7 @@ func (e GetReviewAnalyticsParamsOrder) Valid() bool {
 
 // Defines values for GetRunFailuresParamsScope.
 const (
+	GetRunFailuresParamsScopeAll     GetRunFailuresParamsScope = "all"
 	GetRunFailuresParamsScopeEval    GetRunFailuresParamsScope = "eval"
 	GetRunFailuresParamsScopeProject GetRunFailuresParamsScope = "project"
 )
@@ -7159,6 +7181,8 @@ const (
 // Valid indicates whether the value is a known member of the GetRunFailuresParamsScope enum.
 func (e GetRunFailuresParamsScope) Valid() bool {
 	switch e {
+	case GetRunFailuresParamsScopeAll:
+		return true
 	case GetRunFailuresParamsScopeEval:
 		return true
 	case GetRunFailuresParamsScopeProject:
@@ -7188,6 +7212,7 @@ func (e GetRunFailuresParamsDays) Valid() bool {
 
 // Defines values for GetRunPerformanceParamsScope.
 const (
+	GetRunPerformanceParamsScopeAll     GetRunPerformanceParamsScope = "all"
 	GetRunPerformanceParamsScopeEval    GetRunPerformanceParamsScope = "eval"
 	GetRunPerformanceParamsScopeProject GetRunPerformanceParamsScope = "project"
 )
@@ -7195,6 +7220,8 @@ const (
 // Valid indicates whether the value is a known member of the GetRunPerformanceParamsScope enum.
 func (e GetRunPerformanceParamsScope) Valid() bool {
 	switch e {
+	case GetRunPerformanceParamsScopeAll:
+		return true
 	case GetRunPerformanceParamsScopeEval:
 		return true
 	case GetRunPerformanceParamsScopeProject:
@@ -7299,6 +7326,7 @@ func (e GetRunPerformanceParamsFacet) Valid() bool {
 
 // Defines values for GetRunSpendParamsScope.
 const (
+	GetRunSpendParamsScopeAll     GetRunSpendParamsScope = "all"
 	GetRunSpendParamsScopeEval    GetRunSpendParamsScope = "eval"
 	GetRunSpendParamsScopeProject GetRunSpendParamsScope = "project"
 )
@@ -7306,6 +7334,8 @@ const (
 // Valid indicates whether the value is a known member of the GetRunSpendParamsScope enum.
 func (e GetRunSpendParamsScope) Valid() bool {
 	switch e {
+	case GetRunSpendParamsScopeAll:
+		return true
 	case GetRunSpendParamsScopeEval:
 		return true
 	case GetRunSpendParamsScopeProject:
@@ -12205,7 +12235,13 @@ type RunFailureSpendBasis string
 
 // RunFailures defines model for RunFailures.
 type RunFailures struct {
-	AffectedProjects  int64              `json:"affectedProjects"`
+	AffectedProjects int64 `json:"affectedProjects"`
+
+	// ByScope Current window by source when scope is all. Missing sources have no Runs.
+	ByScope *struct {
+		Eval    *int64 `json:"eval,omitempty"`
+		Project *int64 `json:"project,omitempty"`
+	} `json:"byScope,omitempty"`
 	Cancelled         int64              `json:"cancelled"`
 	Causes            RunFailureCauses   `json:"causes"`
 	Daily             RunFailureDays     `json:"daily"`
@@ -12247,6 +12283,11 @@ type RunPage struct {
 
 // RunPerformance defines model for RunPerformance.
 type RunPerformance struct {
+	// ByScope Current window by source when scope is all. Missing sources have no Runs.
+	ByScope *struct {
+		Eval    *RunTimingTotals `json:"eval,omitempty"`
+		Project *RunTimingTotals `json:"project,omitempty"`
+	} `json:"byScope,omitempty"`
 	Current      RunTimingTotals    `json:"current"`
 	Daily        RunTimingDays      `json:"daily"`
 	Driver       *RunTimingRow      `json:"driver,omitempty"`
@@ -12366,6 +12407,11 @@ type RunRuntimeConfiguration struct {
 
 // RunSpend defines model for RunSpend.
 type RunSpend struct {
+	// ByScope Current window by source when scope is all. Missing sources have no Runs.
+	ByScope *struct {
+		Eval    *RunSpendTotals `json:"eval,omitempty"`
+		Project *RunSpendTotals `json:"project,omitempty"`
+	} `json:"byScope,omitempty"`
 	Current      RunSpendTotals                       `json:"current"`
 	Daily        RunSpendDays                         `json:"daily"`
 	Driver       *RunSpendRow                         `json:"driver,omitempty"`
@@ -14001,6 +14047,9 @@ type RequiredModelSelectionIfMatch = string
 // RequiredQueueControlIfMatch defines model for RequiredQueueControlIfMatch.
 type RequiredQueueControlIfMatch = string
 
+// RunAnalyticsScope defines model for RunAnalyticsScope.
+type RunAnalyticsScope string
+
 // RunId defines model for RunId.
 type RunId = ResourceId
 
@@ -15194,7 +15243,7 @@ type GetReviewAnalyticsParamsOrder string
 
 // GetRunFailuresParams defines parameters for GetRunFailures.
 type GetRunFailuresParams struct {
-	// Scope Owner-wide discovery scope. Project-specific lists retain all activity.
+	// Scope Project Runs by default, evaluation Runs only, or both in one aggregate.
 	Scope     *GetRunFailuresParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
 	Limit     *Limit                     `form:"limit,omitempty" json:"limit,omitempty"`
 	Cursor    *Cursor                    `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -15213,7 +15262,7 @@ type GetRunFailuresParamsDays int
 
 // GetRunPerformanceParams defines parameters for GetRunPerformance.
 type GetRunPerformanceParams struct {
-	// Scope Owner-wide discovery scope. Project-specific lists retain all activity.
+	// Scope Project Runs by default, evaluation Runs only, or both in one aggregate.
 	Scope     *GetRunPerformanceParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
 	Limit     *Limit                        `form:"limit,omitempty" json:"limit,omitempty"`
 	Cursor    *Cursor                       `form:"cursor,omitempty" json:"cursor,omitempty"`
@@ -15248,7 +15297,7 @@ type GetRunPerformanceParamsFacet string
 
 // GetRunSpendParams defines parameters for GetRunSpend.
 type GetRunSpendParams struct {
-	// Scope Owner-wide discovery scope. Project-specific lists retain all activity.
+	// Scope Project Runs by default, evaluation Runs only, or both in one aggregate.
 	Scope     *GetRunSpendParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
 	Limit     *Limit                  `form:"limit,omitempty" json:"limit,omitempty"`
 	Cursor    *Cursor                 `form:"cursor,omitempty" json:"cursor,omitempty"`

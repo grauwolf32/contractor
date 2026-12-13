@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-111 open tasks: 24 in progress, 67 pending, 2 partial, 18 deferred. 2164 finished: 2140 completed, 24 archived.
+112 open tasks: 25 in progress, 67 pending, 2 partial, 18 deferred. 2164 finished: 2140 completed, 24 archived.
 
 ## In progress
 
@@ -20,6 +20,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
 | [V458-021](v458-021-model-token-attribution.yml) | operations | feature | P2 | Preserve token usage by selected model for Runs and Spend |
 | [V486-001](v486-001-portable-linux-kit.yml) | operations | chore | P3 | Prepare a portable Linux Contractor installation |
+| [V497-049](v497-049-evals-hub.yml) | ui | feature | P1 | Compare Eval variants and improve Run analytics and Project Materials |
 | [V508-001](v508-001-investigation-fact-guidance.yml) | workflows | chore | P2 | Accept the shipped exact-source Fact guidance across investigation Workflows |
 | [V547-001](v547-001-long-source-cycle-eval.yml) | evals | chore | P1 | Compare long source hypothesis cycles under shared real compaction and accumulating results |
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
@@ -239,7 +240,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 14 | 90 | 115 | 50 | 201 |
 | Evaluations (`evals`) | 16 | 35 | 72 | 73 | 91 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 77 | 99 | 55 | 105 |
+| Web UI (`ui`) | 3 | 78 | 99 | 55 | 105 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 70 | 23 | 50 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |

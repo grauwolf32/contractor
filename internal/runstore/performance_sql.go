@@ -13,14 +13,16 @@ const timingTotalsSQL = `jsonb_build_object(
 const performanceSQL = `
 WITH bounds AS (
  SELECT ($3::timestamptz AT TIME ZONE 'UTC')::date AS hi
-), visible AS MATERIALIZED (
- SELECT run_id,project_id,state,created_at,started_at,finished_at,workflow_name,workflow_version,
+), by_source AS (
+ SELECT CASE WHEN ` + evalRunPredicate + ` THEN 'eval' ELSE 'project' END AS run_scope,
+ run_id,project_id,state,created_at,started_at,finished_at,workflow_name,workflow_version,
  (finished_at AT TIME ZONE 'UTC')::date AS day,hi
  FROM workflow_runs CROSS JOIN bounds
  WHERE owner_id=$1 AND state IN ('failed','cancelled','succeeded')
    AND finished_at>=((hi-2*$4::int)::timestamp AT TIME ZONE 'UTC')
    AND finished_at<(hi::timestamp AT TIME ZONE 'UTC')
-   AND ` + evalRunPredicate + `=$2::boolean
+), visible AS MATERIALIZED (
+ SELECT * FROM by_source WHERE $2::text='all' OR run_scope=coalesce(nullif($2,''),'project')
 ), available_projects AS (
  SELECT p.project_id,p.name FROM projects p
  JOIN (SELECT DISTINCT project_id FROM visible WHERE day>=hi-$4) v USING(project_id)
@@ -76,6 +78,8 @@ SELECT jsonb_build_object(
  FROM calendar c LEFT JOIN daily d USING(day)),
  'projects',coalesce((SELECT jsonb_agg(jsonb_build_object('projectId',project_id,'name',name) ORDER BY name,project_id)
  FROM (SELECT * FROM available_projects ORDER BY (project_id=$5) DESC,name,project_id LIMIT 200) choices),'[]'),
+ 'byScope',CASE WHEN $2='all' THEN (SELECT jsonb_object_agg(run_scope,stats)
+ FROM (SELECT run_scope,` + timingTotalsSQL + ` AS stats FROM base WHERE cur GROUP BY run_scope) split) END,
  'moreProjects',(SELECT count(*)>200 FROM available_projects),
  'driver',(SELECT jsonb_build_object('key',key,'name',key,'current',stats,'previous',prior) FROM compared
  WHERE kind='workflow' AND timed>=3 AND prev_timed>=3 AND delta>0 ORDER BY delta DESC,key LIMIT 1),

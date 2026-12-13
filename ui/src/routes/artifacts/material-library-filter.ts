@@ -15,14 +15,23 @@ export function matchingMaterials(
   items: readonly ArtifactMetadata[],
   category: MaterialCategory,
   search: string,
+  sort = "recent",
 ): ArtifactMetadata[] {
   const needle = search.trim().toLowerCase();
-  return items.filter((item) => {
+  const matches = items.filter((item) => {
     if (category !== "all" && materialKindOf(item) !== category) return false;
     const path = `${item.artifact.namespace}/${item.artifact.name}`;
     const revision = item.artifact.revision;
     const fields = `${path}@${revision} ${path} ${revision} ${item.mediaType} ${item.gitSource?.resolvedCommit ?? ""}`;
     return fields.toLowerCase().includes(needle);
+  });
+  return matches.sort((a, b) => {
+    if (sort === "size") return b.size - a.size;
+    if (sort === "name")
+      return a.artifact.name.localeCompare(b.artifact.name, "en", {
+        numeric: true,
+      });
+    return Date.parse(b.createdAt) - Date.parse(a.createdAt);
   });
 }
 

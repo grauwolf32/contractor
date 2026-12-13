@@ -50,6 +50,14 @@ for (const width of [390, 1440]) {
         const runs = url.searchParams.get("group") === "run";
         return fulfillJSON(route, {
           current,
+          ...(url.searchParams.get("scope") === "all"
+            ? {
+                byScope: {
+                  project: { ...current, timed: 2, count: 2 },
+                  eval: { ...current, count: 1, timed: 1 },
+                },
+              }
+            : {}),
           previous,
           projects: [],
           moreProjects: false,
@@ -80,6 +88,16 @@ for (const width of [390, 1440]) {
       await page.goto("/runs?view=performance");
       const panel = page.getByRole("region", { name: "Performance analytics" });
       await expect(panel.getByText("Largest slowdown")).toBeVisible();
+      await panel
+        .getByRole("group", { name: "Run scope" })
+        .getByRole("button", { name: "All", exact: true })
+        .click();
+      await expect(
+        panel.getByRole("region", { name: "By scope" }),
+      ).toContainText("1 run · P90");
+      await expect(
+        page.getByRole("link", { name: "Spend", exact: true }),
+      ).toHaveAttribute("href", "/runs?view=spend&scope=all");
       await expect(panel.locator(".kpi").first()).toContainText("2m 30s");
       await panel
         .getByRole("button", { name: "P90 elapsed", exact: true })
@@ -95,6 +113,16 @@ for (const width of [390, 1440]) {
       await panel.getByLabel("Period").selectOption("30");
       await expect(panel.locator(".col")).toHaveCount(30);
       await expect(panel.getByText("Largest slowdown")).toBeVisible();
+      await panel
+        .getByRole("group", { name: "Run scope" })
+        .getByRole("button", { name: "All", exact: true })
+        .click();
+      await expect(
+        panel.getByRole("region", { name: "By scope" }),
+      ).toContainText("1 run · P90");
+      await expect(
+        page.getByRole("link", { name: "Spend", exact: true }),
+      ).toHaveAttribute("href", "/runs?view=spend&scope=all");
       await expect(panel.locator(".columnhead")).toHaveCount(1);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
@@ -110,20 +138,29 @@ for (const width of [390, 1440]) {
       width,
     async ({ page }, info) => {
       await page.setViewportSize({ width, height: 950 });
-      await installEvalFixture(page, { prepared: true });
+      await page.addInitScript(() =>
+        localStorage.setItem("contractor.theme", "dark"),
+      );
+      const fixture = await installEvalFixture(page, { prepared: true });
+      const experiment = fixture.state.experiment;
+      experiment.state = "finished";
+      experiment.freshness = "current";
+      experiment.allowedCommands = ["duplicate"];
+      experiment.expectedMembers = 4;
+      experiment.setup!.repetitions = 1;
       let partial = false;
       await page.route(
         "**/v1/eval-experiments/experiment-1/efficiency**",
         async (route) => {
           const params = new URL(route.request().url()).searchParams;
           const a = {
-            variantId: "baseline",
+            variantId: "a",
             passed: 2,
             medianMs: 60000,
             amount: "1.4",
           };
           const b = {
-            variantId: "candidate",
+            variantId: "b",
             passed: 1,
             medianMs: 40000,
             amount: partial ? "0.25" : "0.5",
@@ -177,6 +214,34 @@ for (const width of [390, 1440]) {
           });
         },
       );
+      await page.goto("/evals");
+      await page
+        .getByRole("link", { name: "Leaderboard", exact: true })
+        .click();
+      const board = page.getByRole("region", { name: "Rankings" });
+      await expect(board.locator(".eh-item")).toHaveCount(2);
+      await expect(
+        page.getByRole("region", { name: "Selected variant" }),
+      ).toContainText("trace-b@1");
+      await page.screenshot({
+        path: info.outputPath("leaderboard.png"),
+        fullPage: true,
+      });
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toEqual(width);
+      await page.getByLabel("Rank by").selectOption("cost");
+      await expect(board.locator(".eh-item").first()).toContainText(
+        "trace-b@1",
+      );
+      await page.getByLabel("Minimum pass rate").selectOption("90");
+      await expect(board.locator(".eh-item")).toHaveCount(1);
+      await page.getByLabel("Minimum pass rate").selectOption("0");
+      await page
+        .getByRole("link", { name: "1 regression", exact: true })
+        .click();
+      await expect(page).toHaveURL(/viewSnapshot=view-7&filter=lost/);
+      await expect(page.locator(".data-row")).toHaveCount(1);
       await page.goto("/evals/experiments/experiment-1/efficiency");
       const panel = page.getByRole("region", { name: "Eval efficiency" });
       await expect(panel.locator(".kpi").first()).toContainText("$0.50");
@@ -202,6 +267,156 @@ for (const width of [390, 1440]) {
       await panel.getByRole("button", { name: "Reset" }).click();
       await expect(panel.getByText("Missing prices")).toBeVisible();
       await expect(panel.getByText(/28.6%/)).toHaveCount(0);
+      await page.goto("/evals/leaderboard?experiment=experiment-1&sort=cost");
+      await expect(board).toContainText("Partial prices excluded");
+      await expect(board.locator(".eh-count")).toHaveText("0");
+      await page.getByRole("button", { name: "Time", exact: true }).click();
+      await expect(page.locator(".eh-point")).toHaveCount(2);
     },
   );
 }
+
+test("Leaderboard compares only matching revisions and opens each variant's own pair", async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.addInitScript(() =>
+    localStorage.setItem("contractor.theme", "dark"),
+  );
+  const fixture = await installEvalFixture(page, { prepared: true });
+  const experiments = [
+    "Compact extraction",
+    "Accuracy ceiling",
+    "Fast extraction",
+    "Previous revision",
+  ].map((name, i) => {
+    const exp = structuredClone(fixture.state.experiment);
+    exp.state = "finished";
+    exp.freshness = "current";
+    exp.name = name;
+    exp.experimentId = "experiment-" + (i + 1);
+    exp.viewSnapshot = "view-" + i;
+    exp.allowedCommands = ["duplicate"];
+    exp.setup!.variants[0]!.selector = "extract-v1@" + (i + 1);
+    exp.setup!.variants[1]!.selector = "extract-v2@" + (i + 1);
+    if (i === 3) exp.setup!.dataset!.revision = "old";
+    exp.summary!.completeQualityPairs = 4;
+    const candidate = exp.summary!.quality.b!.endToEndPass;
+    candidate.numerator = [3, 4, 2, 1][i]!;
+    candidate.value = candidate.numerator / 4;
+    return exp;
+  });
+  await page.route("**/v1/eval-experiments**", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.pathname !== "/v1/eval-experiments") return route.fallback();
+    return fulfillJSON(route, {
+      items: experiments.map((e) => ({
+        experimentId: e.experimentId,
+        name: e.name,
+        projectId: e.projectId,
+        state: e.state,
+        controlMode: e.controlMode,
+        executionKind: e.executionKind,
+        expectedMembers: e.expectedMembers,
+        revision: e.revision,
+        updatedAt: e.updatedAt,
+        freshness: e.freshness,
+        summary: e.summary,
+        variants: e.setup!.variants.map(({ selector, id }) => ({
+          selector,
+          id,
+        })),
+        datasetId: e.setup!.dataset!.id,
+        caseCount: 2,
+        repetitions: 2,
+      })),
+      page: { hasMore: false, nextCursor: null },
+    });
+  });
+  const reads: string[] = [];
+  await page.route("**/v1/eval-experiments/**", async (route) => {
+    const url = new URL(route.request().url());
+    const id = url.pathname.split("/")[3];
+    const i = experiments.findIndex((e) => e.experimentId === id);
+    const e = experiments[i]!;
+    if (!url.pathname.endsWith("/efficiency")) return fulfillJSON(route, e);
+    expect(url.searchParams.get("viewSnapshot")).toBe(e.viewSnapshot);
+    expect(url.searchParams.get("limit")).toBe("1");
+    reads.push(e.experimentId);
+    const passed = e.summary!.quality.b!.endToEndPass.numerator;
+    const both = Math.min(3, passed);
+    return fulfillJSON(route, {
+      viewSnapshot: e.viewSnapshot,
+      freshness: "current",
+      total: {
+        count: 4,
+        priced: 4,
+        timed: 4,
+        reported: true,
+        estimated: false,
+        suiteId: "",
+        both,
+        lost: 3 - both,
+        gain: passed - both,
+        miss: 4 - Math.max(3, passed),
+        unresolved: 0,
+        gaps: 0,
+        a: {
+          variantId: "a",
+          passed: 3,
+          medianMs: 65000,
+          amount: ["0.98", "1.45", "0.58"][i],
+        },
+        b: {
+          variantId: "b",
+          passed,
+          medianMs: 35000,
+          amount: ["0.76", "1.6", "0.19"][i],
+        },
+      },
+      suites: [],
+      moreSuites: false,
+      filteredCount: 4,
+      items: [],
+      page: { hasMore: false, nextCursor: null },
+    });
+  });
+  await page.goto("/evals");
+  await expect(page.locator(".eh-ex-list li")).toHaveCount(4);
+  await page.screenshot({
+    path: info.outputPath("experiments.png"),
+    fullPage: true,
+  });
+  await page.getByRole("button", { name: /More passes/ }).click();
+  await expect(page.locator(".eh-ex-list li")).toHaveCount(1);
+  await page.getByRole("link", { name: "Leaderboard", exact: true }).click();
+  const board = page.getByRole("region", { name: "Rankings" });
+  await expect(board.locator(".eh-item")).toHaveCount(6);
+  expect(reads).not.toContain("experiment-4");
+  await board.locator(".eh-item").first().click();
+  await expect(
+    page.getByRole("region", { name: "Selected variant" }),
+  ).toContainText("extract-v2@2");
+  await expect(
+    page.getByRole("link", { name: /View paired results/ }),
+  ).toHaveAttribute("href", /experiment=experiment-2&viewSnapshot=view-1/);
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  const labels = await page
+    .locator(".eh-point span:visible")
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON()));
+  expect(labels).toHaveLength(6);
+  for (const [i, a] of labels.entries()) {
+    for (const b of labels.slice(i + 1)) {
+      expect(
+        a.right + 6 <= b.left ||
+          b.right + 6 <= a.left ||
+          a.top >= b.bottom ||
+          b.top >= a.bottom,
+      ).toBe(true);
+    }
+  }
+  await page.screenshot({
+    path: info.outputPath("rankings.png"),
+    fullPage: true,
+  });
+});

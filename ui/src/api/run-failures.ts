@@ -7,7 +7,7 @@ export type FailureOverview = components["schemas"]["RunFailures"];
 type Query = NonNullable<operations["getRunFailures"]["parameters"]["query"]>;
 export type FailureFilters = Query & {
   days: 7 | 30;
-  scope: "project" | "eval";
+  scope: components["parameters"]["RunAnalyticsScope"];
   limit: 25;
 };
 

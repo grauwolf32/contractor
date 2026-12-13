@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, type ReactNode } from "react";
+import { Icon } from "../../app/icon";
 import { createPortal } from "react-dom";
 import { NavLink, useLocation } from "react-router";
 
@@ -93,7 +94,7 @@ export function ProjectNavigation({
     return () => observer.disconnect();
   }, [pathname]);
 
-  function tab([segment, label]: readonly [string, string]) {
+  function tab([segment, label]: (typeof PROJECT_SECTIONS)[number]) {
     return (
       <li
         key={segment}
@@ -105,6 +106,23 @@ export function ProjectNavigation({
           state={navigationState}
           end={segment === ""}
         >
+          <Icon
+            name={
+              (
+                {
+                  "": "home",
+                  artifacts: "projects",
+                  audits: "goal",
+                  findings: "issues",
+                  facts: "layers",
+                  settings: "settings",
+                  runs: "runs",
+                  workflows: "workflow",
+                } as const
+              )[segment]
+            }
+            size={14}
+          />
           {label}
         </NavLink>
       </li>

@@ -468,6 +468,19 @@ separately from creating an experiment; both workspace entry points reuse the
 same creation form. Ordinary Run and Audit execution and recorded materials
 remain inspectable, with shared Project editing and confirmed deletion.
 
+Experiments, Leaderboard, Efficiency, Findings, Datasets and Workspaces
+share the Evals navigation. The experiment table, search and outcome
+counts describe the current page. Workspace selection filters on the server.
+`/evals/leaderboard` uses snapshot-pinned efficiency totals for a selected
+finished experiment and up to seven potential peers among the latest 50.
+Only current resolved pairs with the same workspace, execution kind, mode,
+pinned dataset revision, cases, repetitions, grading policy, budgets and
+checks can share a ranking. Unpinned experiments stand alone. Keep each
+experiment's own baseline and candidate distinct. Link gains and losses
+to the corresponding snapshot. Exclude incomplete prices from spend
+and cost ranking and omit cost per pass with no passes.
+
+The Efficiency tab at `/evals/efficiency` opens a selected or recent experiment.
 The Efficiency section at `/evals/experiments/:experimentId/efficiency`
 compares baseline A with candidate B. It shows expected-pair pass rates,
 median comparable duration, known LLM spend and cost per end-to-end pass
@@ -917,6 +930,9 @@ attributed confirmations and review coverage by type, Project or Check.
 Incomplete spend is a known subtotal only. Suppress incomplete cost ratios
 and comparisons, and distinguish missing prices from zero. The pending link
 preserves the Project and period and opens the corresponding review queue.
+Run Failures, Spend and Performance default to Projects. Evals selects
+evaluation Runs and All includes both populations with a current breakdown
+by source. Switching dashboards keeps the selected source.
 
 The same 20 second visible first-page refresh applies to Check efficiency and
 Runs → Completed, Failures, Spend and Performance. Keep each view's reporting
@@ -1137,7 +1153,9 @@ Git import flows.
 complete paginated collection. Category order is source code, API spec,
 engagement, architecture, docs and diffs; existing metadata classification and
 namespace/name tie breakers apply. Counts beside a group describe the current
-page when continuation exists. Namespace filtering, exact links and mobile
+page when continuation exists. Show populated categories and the current
+selection. Search and newest, name or size ordering apply to loaded rows
+within groups on that page. Namespace filtering, exact links and mobile
 navigation retain this order. Overview samples the first five of the same
 ordered collection and preserves its bounded source/API discovery reads, so
 one category cannot displace format hints for another. It does not load the
@@ -1529,6 +1547,8 @@ Client routes owned here:
 | `/catalog/agents/:name/:version` | Read-only Agent detail | UI-R50 |
 | `/artifacts` | Owner UserScope Artifact library | UI-R130 |
 | `/evals` | Evals | UI-R48 |
+| `/evals/leaderboard` | Variant leaderboard | UI-R48 |
+| `/evals/efficiency` | Paired results | UI-R48 |
 | `/operations`, `/operations/settings` | Operations; Settings with Repository access | UI-R41, UI-R136 |
 | `#workflow-run-setup` | Run setup drawer | UI-R78 |
 

@@ -39,14 +39,15 @@ type TimingRow struct {
 	Tie      string        `json:"-"`
 }
 type PerformanceOverview struct {
-	Current      TimingTotals     `json:"current"`
-	Previous     TimingTotals     `json:"previous"`
-	Selected     int64            `json:"selected"`
-	Daily        []TimingDay      `json:"daily"`
-	Driver       *TimingRow       `json:"driver,omitempty"`
-	Projects     []FailureProject `json:"projects"`
-	MoreProjects bool             `json:"moreProjects"`
-	Items        []TimingRow      `json:"items"`
+	Current      TimingTotals            `json:"current"`
+	Previous     TimingTotals            `json:"previous"`
+	Selected     int64                   `json:"selected"`
+	ByScope      map[string]TimingTotals `json:"byScope,omitempty"`
+	Daily        []TimingDay             `json:"daily"`
+	Driver       *TimingRow              `json:"driver,omitempty"`
+	Projects     []FailureProject        `json:"projects"`
+	MoreProjects bool                    `json:"moreProjects"`
+	Items        []TimingRow             `json:"items"`
 }
 
 // RunPerformance reads both windows, the driver and a single breakdown page at
@@ -62,7 +63,7 @@ func (s *PostgresStore) RunPerformance(ctx context.Context, p PerformanceQuery) 
 	defer cancel()
 	var raw []byte
 	var scores, ties []string
-	err := s.db.QueryRow(ctx, performanceSQL, p.OwnerID, p.Eval, p.End.UTC(), p.Days, p.ProjectID, p.Group, p.Order, p.Facet, p.Value, p.BeforeScore, p.BeforeTie, p.Limit).Scan(&raw, &scores, &ties)
+	err := s.db.QueryRow(ctx, performanceSQL, p.OwnerID, p.Scope, p.End.UTC(), p.Days, p.ProjectID, p.Group, p.Order, p.Facet, p.Value, p.BeforeScore, p.BeforeTie, p.Limit).Scan(&raw, &scores, &ties)
 	if err != nil {
 		return PerformanceOverview{}, fmt.Errorf("read Run performance: %w", err)
 	}
