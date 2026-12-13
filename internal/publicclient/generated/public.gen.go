@@ -21308,7 +21308,7 @@ type ClientInterface interface {
 
 	// GetReviewAnalytics Compare latest Issue decisions, open backlog and severity changes
 	//
-	// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+	// Active owner Projects only, excluding evaluations. Count 7 or 30 UTC calendar days including today through asOf. The prior period ends at the same UTC time 7 or 30 days earlier. The cohort group follows the completed days in Check efficiency. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
 	//
 	// Corresponds with GET /v1/review-analytics (the `GetReviewAnalytics` operationId).
 	GetReviewAnalytics(ctx context.Context, params *GetReviewAnalyticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -24626,7 +24626,7 @@ func (c *Client) PutOwnerQueueControl(ctx context.Context, params *PutOwnerQueue
 
 // GetReviewAnalytics Compare latest Issue decisions, open backlog and severity changes
 //
-// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+// Active owner Projects only, excluding evaluations. Count 7 or 30 UTC calendar days including today through asOf. The prior period ends at the same UTC time 7 or 30 days earlier. The cohort group follows the completed days in Check efficiency. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
 //
 // Corresponds with GET /v1/review-analytics (the `GetReviewAnalytics` operationId).
 func (c *Client) GetReviewAnalytics(ctx context.Context, params *GetReviewAnalyticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -39309,7 +39309,7 @@ type ClientWithResponsesInterface interface {
 
 	// GetReviewAnalyticsWithResponse Compare latest Issue decisions, open backlog and severity changes
 	//
-	// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+	// Active owner Projects only, excluding evaluations. Count 7 or 30 UTC calendar days including today through asOf. The prior period ends at the same UTC time 7 or 30 days earlier. The cohort group follows the completed days in Check efficiency. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
 	//
 	// Returns a wrapper object for the known response body format(s).
 	//
@@ -66856,7 +66856,7 @@ func (c *ClientWithResponses) PutOwnerQueueControlWithResponse(ctx context.Conte
 
 // GetReviewAnalyticsWithResponse Compare latest Issue decisions, open backlog and severity changes
 //
-// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+// Active owner Projects only, excluding evaluations. Count 7 or 30 UTC calendar days including today through asOf. The prior period ends at the same UTC time 7 or 30 days earlier. The cohort group follows the completed days in Check efficiency. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
 //
 // Returns a wrapper object for the known response body format(s).
 //

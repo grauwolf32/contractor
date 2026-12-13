@@ -31,6 +31,7 @@ export function Dashboard({
   const url = review ? "/issues" : "/checks";
   useDocumentTitle(view + " · " + section);
   const { data, error, refetch, isFetching } = result;
+  const pinned = !!f.pages.cursor;
   return (
     <div className="runs-page">
       <div className="runs-surface">
@@ -72,7 +73,8 @@ export function Dashboard({
               <RefreshButton
                 size="sm"
                 isFetching={isFetching}
-                onRefresh={() => void refetch()}
+                {...(pinned ? { label: "Resume live" } : {})}
+                onRefresh={() => (pinned ? f.update({}) : void refetch())}
               />
             </h2>
             <AnalyticsControls
