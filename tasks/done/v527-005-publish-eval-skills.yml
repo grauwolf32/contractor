@@ -5,7 +5,8 @@ milestone: eval-maintenance-2026-10
 epic: evals
 kind: chore
 priority: P3
-status: in_progress
+status: completed
+implementation_commit: 91cb5b2e477af58d6e014f0078f3a3f167067068
 depends_on: []
 languages: [markdown, yaml, python]
 goal: Keep iterations on the same projects comparable and make both Codex skills available from a checkout.
@@ -36,3 +37,8 @@ tests:
     covers: [A1]
   - command: 'python3 -B .agents/skills/research-cycles/scripts/compare.py "$archive/main/ledger.json" --baseline raw --candidate expand'
     covers: [A2]
+verification: >-
+  Both skills passed quick_validate and local link and interface checks.
+  The offline helper verified all three retained digests and denominators
+  (main 128, blind 128, code prefix four 64). Main reproduced 104 and 112
+  correct assignments. No live Eval or model call was made.
