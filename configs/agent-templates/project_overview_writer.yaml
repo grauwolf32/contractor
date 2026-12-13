@@ -1,0 +1,18 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+
+metadata:
+  name: project_overview_writer
+  version: '1'
+
+spec:
+  description: Writes one reusable Markdown overview of the supplied source tree
+  runtime: adk@1
+  instructions:
+    ref: instructions/project-overview-writer.md
+  toolsets:
+    - ref: filesystem@1
+      tools: [ls, glob, read_file, grep]
+    - ref: text-artifacts@1
+      tools: [write_text_artifact]
+  sandboxProfile: local-workdir@1

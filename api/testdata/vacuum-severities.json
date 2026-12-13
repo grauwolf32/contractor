@@ -1,0 +1,13 @@
+[
+  {"name":"clean","report":[],"valid":true},
+  {"name":"advice only","report":[{"severity":1,"message":"warning"},{"severity":2,"message":"information"},{"severity":3,"message":"hint"}],"valid":true},
+  {"name":"late error","report":[{"severity":1,"message":"warning"},{"severity":0,"message":"error"}],"valid":false},
+  {"name":"no severity","report":[{"message":"unknown"}],"valid":false},
+  {"name":"unknown severity","report":[{"severity":4,"message":"unexpected"}],"valid":false},
+  {"name":"boolean severity","report":[{"severity":false,"message":"unexpected"}],"valid":false},
+  {"name":"string severity","report":[{"severity":"1","message":"unexpected"}],"valid":false},
+  {"name":"fractional severity","report":[{"severity":1.5,"message":"unexpected"}],"valid":false},
+  {"name":"no message","report":[{"severity":1}],"valid":false},
+  {"name":"empty message","report":[{"severity":0,"message":" "}],"valid":false},
+  {"name":"null report","report":null,"valid":false}
+]
