@@ -1,9 +1,37 @@
-import { expect, type APIRequestContext, type Page } from "@playwright/test";
+import {
+  expect,
+  type APIRequestContext,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import type { components } from "../../src/api/generated/public";
 import { artifactDetailPath } from "../../src/app/artifact-path";
 
 type S = components["schemas"];
+
+// A saved code document and its evidence record are both JSON. Their order
+// depends on the saved references. Only the record renders retained files.
+async function openRetainedFiles(page: Page, row: Locator) {
+  const conclusion = row.getByRole("region", {
+    name: "Accepted check conclusion",
+    exact: true,
+  });
+  const disclosures = conclusion.getByText("Read evidence and captures", {
+    exact: true,
+  });
+  await expect(disclosures.first()).toBeVisible();
+  for (const disclosure of await disclosures.all()) await disclosure.click();
+  const record = conclusion.locator("details").filter({
+    has: page.getByRole("heading", { name: "Accepted evidence", exact: true }),
+  });
+  await expect(record).toHaveCount(1);
+  const files = record.locator(".issues-evidence-file").filter({
+    has: page.getByText(/^Retained capture or source [0-9]+$/),
+  });
+  await expect(files).toHaveCount(2);
+  return files;
+}
 
 /** Called by the existing mandatory stack journey; every write uses public APIs. */
 export async function exerciseFindingChecks(
@@ -149,18 +177,9 @@ export async function exerciseFindingChecks(
   await expect(
     result.getByText("Reproduced under tested conditions", { exact: true }),
   ).toBeVisible();
-  await result
-    .getByText("Read evidence and captures", { exact: true })
-    .first()
-    .click();
-  // The same files can also be linked directly from the conclusion.
-  const retainedLabel = page.getByText(/^Retained capture or source [0-9]+$/);
-  const captures = result
-    .locator(".issues-evidence-file")
-    .filter({ has: retainedLabel })
-    .filter({
-      has: page.getByRole("link", { name: "Open HTTP exchange", exact: true }),
-    });
+  const captures = (await openRetainedFiles(page, result)).filter({
+    has: page.getByRole("link", { name: "Open HTTP exchange", exact: true }),
+  });
   await expect(captures).toHaveCount(2);
   for (const capture of await captures.all())
     await capture.getByRole("button", { name: "Preview", exact: true }).click();
@@ -294,19 +313,18 @@ export async function exerciseFindingChecks(
       exact: true,
     }),
   ).toBeVisible();
-  await sourceResult
-    .getByText("Read evidence and captures", { exact: true })
-    .first()
-    .click();
-  // The shared publication retains the ZIP, captured code proof and EvidenceRecord.
-  const sourceFiles = sourceResult.locator(".issues-evidence-file");
+  // Check all three direct materials separately from the two retained copies.
+  const sourceFiles = sourceResult.locator(".issues-evidence-file").filter({
+    has: page.getByText(/^Check evidence [0-9]+$/),
+  });
   await expect(sourceFiles).toHaveCount(3);
-  for (const file of await sourceFiles.all())
+  const retained = await openRetainedFiles(page, sourceResult);
+  for (const file of [...(await sourceFiles.all()), ...(await retained.all())])
     await file.getByRole("button", { name: "Preview", exact: true }).click();
-  // The EvidenceRecord can also embed a preview. Check the capture itself.
-  const proof = sourceFiles
-    .filter({ has: retainedLabel })
-    .getByRole("region", { name: "Code evidence", exact: true });
+  const proof = retained.getByRole("region", {
+    name: "Code evidence",
+    exact: true,
+  });
   await expect(proof).toBeVisible();
   await expect(proof).toContainText("fixture-only-key");
   await write("DELETE", `/v1/runs/${sourceValidation}`);

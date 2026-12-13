@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V408-016
+title: Verify the retained preview within the exact accepted evidence record
+milestone: test-gate-cost-2026-10
+epic: quality
+kind: chore
+introduced_by: V567-024
+priority: P1
+status: completed
+depends_on: []
+languages: [typescript]
+goal: Make the real browser check independent of JSON attachment order and asynchronous record loading.
+context:
+  authority: User 2026-12-14 requested repair of the Independent sources failure in test-release-ui-stack-a on 7937f2ba7.
+  finding: >-
+    ui/e2e/support/finding-checks.ts:298-310 opens the first JSON disclosure.
+    Either the saved code document or the evidence record may come first.
+    The initial count of three direct cards is satisfied before two retained
+    cards arrive. The retained proof can remain unopened or the count can race.
+  siblings: >-
+    Use the same exact accepted conclusion and evidence selection for the
+    two HTTP captures. Keep both previews, the retained code check and all retest assertions.
+scope:
+  in:
+    - Select the accepted evidence by its rendered heading and await its own retained cards.
+    - Keep the three direct source files distinct from the two retained files.
+  out:
+    - Product changes, fixture ordering changes, timeouts, retries or weakening the evidence assertion.
+acceptance_criteria:
+  - id: A1
+    text: Both JSON orders and a late evidence response yield the same scoped retained code preview. Direct previews alone cannot satisfy it.
+  - id: A2
+    text: The real PostgreSQL, Server, Runtime and Chromium release shard passes including the mandatory stack scenario and both HTTP captures.
+tests:
+  - command: make test-release-ui-stack-a
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm exec prettier --check e2e/support/finding-checks.ts
+    covers: [A1]
+  - command: runtime/.venv/bin/python scripts/check_tasks.py
+    covers: [A1, A2]
+implementation_commit: 3f6883a9e3fb18a8d5cb9c035bd77137f2487d67
+verification: >-
+  The complete test-release-ui-stack-a gate passed against disposable PostgreSQL 17
+  with the real Server, Runtime and Chromium. All 12 top-level Go tests passed.
+  Browser reports recorded 235 and 1 successful cases, zero skipped, flaky or
+  unexpected cases. The mandatory stack scenario passed on the first attempt.
+  An isolated Chromium reproduction rejected both the old code-first selection
+  and a delayed record. The revised assertions passed both orders with immediate
+  and delayed loading, and rejected a missing retained proof despite a visible
+  direct copy. Prettier, ESLint, TypeScript E2E, task and whitespace checks passed.
