@@ -6,7 +6,7 @@ epic: operations
 kind: defect
 introduced_by: V32-003
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -33,3 +33,13 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 221fc271a55f3c01c02f71fb76e87724a29230f8
+verification:
+  decision: >-
+    Scheduled slots determine database observation coverage. Monotonic elapsed time still determines
+    rates. Minute windows include their right edge.
+  regression: >-
+    PostgreSQL replay retained the memory peak immediately before, exactly at and immediately after
+    the boundary. One failed collection followed by a delayed success yielded one observed out of two
+    expected.
+  checks: All listed commands passed on this branch.
