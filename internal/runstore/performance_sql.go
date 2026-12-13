@@ -87,6 +87,6 @@ SELECT jsonb_build_object(
  ) ORDER BY a.score DESC,a.tie DESC)
  FROM page a LEFT JOIN selected r ON $6='run' AND r.run_id=a.key
  LEFT JOIN projects p ON p.owner_id=$1 AND p.project_id=CASE $6 WHEN 'project' THEN a.key ELSE r.project_id END),'[]')),
- ARRAY(SELECT score::text FROM page ORDER BY score DESC,tie DESC),
+ ARRAY(SELECT score::text FROM page ORDER BY page.score DESC,tie DESC),
  ARRAY(SELECT tie FROM page ORDER BY score DESC,tie DESC)
 FROM totals`

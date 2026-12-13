@@ -61,3 +61,44 @@ func TestPostgresRunPerformance(t *testing.T) {
 		t.Fatalf("scope %+v", v)
 	}
 }
+
+func TestPostgresRunAnalyticsNumericCursor(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedRunStorePool(t, ctx)
+	store, at, _ := seedRunAnalytics(t, pool)
+	// A numeric order of 10, 9 is reversed if the continuation uses the
+	// text representation of the score as its ORDER BY expression.
+	_, err := pool.Exec(ctx, `UPDATE workflow_runs r
+ SET started_at=created_at+v.n*interval '1 second',
+ llm_cost=jsonb_set(jsonb_set(llm_cost,'{amount}',to_jsonb(v.n::text)),'{groups,0,amount}',to_jsonb(v.n::text))
+ FROM (VALUES ('run-1',10),('run-2',9)) v(id,n) WHERE r.run_id=v.id`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, order := range []string{"before", "spend"} {
+		t.Run(order, func(t *testing.T) {
+			q := SpendQuery{OwnerID: "owner", End: at.Truncate(24 * time.Hour).Add(24 * time.Hour), Days: 7, Group: "run", Order: order, Limit: 2}
+			for _, want := range []string{"run-1", "run-2"} {
+				var got string
+				if order == "before" {
+					v, err := store.RunPerformance(ctx, PerformanceQuery(q))
+					if err != nil || len(v.Items) == 0 {
+						t.Fatalf("performance page: %v, %v", v.Items, err)
+					}
+					row := v.Items[0]
+					got, q.BeforeScore, q.BeforeTie = row.Key, row.Score, row.Tie
+				} else {
+					v, err := store.RunSpend(ctx, q)
+					if err != nil || len(v.Items) == 0 {
+						t.Fatalf("spend page: %v, %v", v.Items, err)
+					}
+					row := v.Items[0]
+					got, q.BeforeScore, q.BeforeTie = row.Key, row.Score, row.Tie
+				}
+				if got != want {
+					t.Fatalf("first row %s, want %s", got, want)
+				}
+			}
+		})
+	}
+}
