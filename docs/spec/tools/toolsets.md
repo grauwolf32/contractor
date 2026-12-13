@@ -272,7 +272,9 @@ document work runs off the event loop and is joined on cancellation, and
 closing any of them closes that session
 ([RTA-R115](../execution/runtime-agent.md)).
 
-For a Stage declaring `existing_openapi` in `context.artifacts`, Scheduler
+For a restricted Stage ([WFL-R101](../configuration/workflows.md)), use
+the explicit `context.documents` alias. Otherwise the Stage selects
+preparation by declaring `existing_openapi` in `context.artifacts`. Scheduler
 projects `openapiDocument` for each `adk@1` Worker with a project workspace
 and `upsert_openapi_path` or `upsert_openapi_paths` from `openapi@1`. The
 optional `seed` member is the exact StageContext pin. The empty object means

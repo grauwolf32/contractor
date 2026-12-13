@@ -257,7 +257,9 @@ projection or expression language.
 
 **PLN-R13.** Parameters are not included in `AllocationSpec`; the
 deterministic Planner adapter delivers the complete immutable StageContext with
-each A2A subtask request. Parameters are never model-selected execution-tool
+each A2A subtask request except for [WSP-R181](../tools/workspace.md).
+There `passthrough@1` validates all pins before omitting input refs from
+the Worker request. Parameters are never model-selected execution-tool
 arguments.
 
 **PLN-R14.** A model-backed strategy uses the Stage objective as its

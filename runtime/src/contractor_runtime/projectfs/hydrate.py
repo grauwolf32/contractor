@@ -18,7 +18,13 @@ from typing import Protocol
 
 from contractor_runtime.archive_cache import ArchiveValue, read_archive
 from contractor_runtime.artifacts import ArtifactClientError, ArtifactValue
-from contractor_runtime.contracts import AllocationWorkspaceSpec, ArtifactRef
+from contractor_runtime.contracts import (
+    AllocationWorkspaceSpec,
+    ArtifactMetadataResult,
+    ArtifactRef,
+)
+from contractor_runtime.core.images import IMAGE_MEDIA_TYPES, MAX_IMAGE_BYTES, validate_image
+from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.projectfs.local_io import RootedLocalFilesystem
 from contractor_runtime.projectfs.overlay import (
     WORKSPACE_OVERLAY_MEDIA_TYPE,
@@ -37,7 +43,10 @@ from contractor_runtime.projectfs.provider import WorkspaceProvider
 from contractor_runtime.projectfs.storage import (
     DirectWorkspaceSession,
     ManagedWorkspaceTree,
+    WorkspaceImage,
+    WorkspaceSnapshot,
     WorkspaceStorageError,
+    WorkspaceTextFile,
 )
 from contractor_runtime.threads import to_thread_until_done
 
@@ -58,7 +67,11 @@ _CORRUPT_MEMBER_ERRORS = (
 
 
 class ArtifactReader(Protocol):
-    async def read_artifact(self, ref: ArtifactRef) -> ArtifactValue: ...
+    async def read_artifact_metadata(self, ref: ArtifactRef) -> ArtifactMetadataResult: ...
+
+    async def read_artifact(
+        self, ref: ArtifactRef, *, max_bytes: int | None = None
+    ) -> ArtifactValue: ...
 
 
 class WorkspacePreparationError(RuntimeError):
@@ -170,6 +183,7 @@ async def hydrate_workspace(
         )
         if spec.mode == "overlay":
             overlay = OverlayWorkspaceSession(**arguments, source_origins=source_origins)
+            session = overlay
             if spec.state is not None:
                 value = await _read_artifact(artifact_reader, spec.state.artifact, deadline)
                 if (
@@ -181,6 +195,7 @@ async def hydrate_workspace(
                     await overlay.import_state(value.data)
                 except (WorkspaceStateError, WorkspaceStorageError):
                     raise _invalid_state() from None
+            await _prepare_files(overlay, spec, accumulator, artifact_reader)
             return overlay
 
         session = DirectWorkspaceSession(mode="direct", **arguments)
@@ -231,6 +246,7 @@ async def hydrate_workspace(
                 await session._local.initialize(deadline=deadline)
             except WorkspaceStorageError:
                 raise _capacity() from None
+        await _prepare_files(session, spec, accumulator, artifact_reader)
         return session
     except BaseException:
         try:
@@ -247,15 +263,130 @@ async def hydrate_workspace(
         raise
 
 
+async def _prepare_files(
+    session: DirectWorkspaceSession,
+    spec: AllocationWorkspaceSpec,
+    tree: _TreeAccumulator,
+    reader: ArtifactReader,
+) -> None:
+    if not spec.files:
+        return
+    # Reserve even absent optional paths. ZIP contents must not impersonate
+    # a missing report. Check both the original and the imported checkpoint.
+    effective = await session.snapshot() if spec.state is not None else None
+    await to_thread_until_done(
+        _reserve_files, spec, tree, effective, name="workspace-material-paths"
+    )
+    for item in spec.files:
+        if item.artifact is None:
+            continue
+        value = await _read_artifact(reader, item.artifact, tree.deadline, material=tree)
+        if value.artifact != item.artifact:
+            raise _invalid_source()
+        session.materials[item.target] = await to_thread_until_done(
+            _prepare_file, item.target, value, tree, name="workspace-material-read"
+        )
+        _check_deadline(tree.deadline)
+
+
+def _reserve_files(
+    spec: AllocationWorkspaceSpec, tree: _TreeAccumulator, effective: WorkspaceSnapshot | None
+) -> None:
+    if effective is not None:
+        # Count against both source and effective limits without summing the
+        # unchanged tree twice. Imported state may contain new files.
+        current = {p: "directory" for p in effective.directories}
+        current.update((p, "file") for p in effective.binary_paths)
+        current.update((f.path, "file") for f in effective.files)
+        size = sum(f.size for f in effective.files)
+        tree.expanded_bytes += max(0, size - tree.managed_text_bytes)
+        tree.managed_text_bytes = max(size, tree.managed_text_bytes)
+    else:
+        current = None
+    for item in spec.files or ():
+        _check_deadline(tree.deadline)
+        for types in (tree.path_types, current):
+            if types is None:
+                continue
+            if item.target in types or any(
+                types.get(p) == "file" for p in parent_paths(item.target)
+            ):
+                raise _invalid_source()
+            if item.artifact is not None:
+                types.update((p, "directory") for p in parent_paths(item.target))
+                types[item.target] = "file"
+                if len(types) > tree.max_files:
+                    raise _capacity()
+
+
+def _prepare_file(
+    path: str, value: ArtifactValue, tree: _TreeAccumulator
+) -> WorkspaceImage | WorkspaceTextFile:
+    size = len(value.data)
+    tree.expanded_bytes += size
+    if size > tree.max_file_bytes or tree.expanded_bytes > tree.max_expanded_bytes:
+        raise _capacity()
+    if value.media_type in IMAGE_MEDIA_TYPES:
+        if size > MAX_IMAGE_BYTES:
+            raise _invalid_source()
+        try:
+            width, height = validate_image(value.data, value.media_type)
+        except ToolInputError:
+            raise _invalid_source() from None
+        return WorkspaceImage(value.media_type, value.data, width, height)
+    if b"\x00" in value.data:
+        raise _invalid_source()
+    tree.managed_text_bytes += size
+    if tree.managed_text_bytes > tree.max_managed_text_bytes:
+        raise _capacity()
+    try:
+        return WorkspaceTextFile(path, value.data.decode("utf-8"), size)
+    except UnicodeDecodeError:
+        raise _invalid_source() from None
+
+
 async def _read_artifact(
-    reader: ArtifactReader, ref: ArtifactRef, deadline: float, *, archive: bool = False
+    reader: ArtifactReader,
+    ref: ArtifactRef,
+    deadline: float,
+    *,
+    archive: bool = False,
+    material: _TreeAccumulator | None = None,
 ) -> ArtifactValue | ArchiveValue:
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise _capacity()
     try:
         async with asyncio.timeout(remaining):
-            value = await read_archive(reader, ref) if archive else await reader.read_artifact(ref)
+            if material is not None:
+                meta = await reader.read_artifact_metadata(ref)
+                if meta.artifact != ref:
+                    raise _invalid_source()
+                if not (
+                    meta.media_type in IMAGE_MEDIA_TYPES
+                    or meta.media_type.startswith("text/")
+                    or meta.media_type in {"application/json", "application/yaml", "image/svg+xml"}
+                    or meta.media_type.endswith(("+json", "+yaml"))
+                ):
+                    raise _invalid_source()
+                if meta.size > min(
+                    material.max_file_bytes, material.max_expanded_bytes - material.expanded_bytes
+                ):
+                    raise _capacity()
+                if meta.media_type in IMAGE_MEDIA_TYPES:
+                    if not 0 < meta.size <= MAX_IMAGE_BYTES:
+                        raise _invalid_source()
+                elif meta.size > material.max_managed_text_bytes - material.managed_text_bytes:
+                    raise _capacity()
+                value = await reader.read_artifact(ref, max_bytes=max(meta.size, 1))
+                if value.media_type != meta.media_type or len(value.data) != meta.size:
+                    raise _invalid_source()
+            else:
+                value = (
+                    await read_archive(reader, ref) if archive else await reader.read_artifact(ref)
+                )
+    except WorkspacePreparationError:
+        raise
     except asyncio.CancelledError:
         raise
     except TimeoutError:

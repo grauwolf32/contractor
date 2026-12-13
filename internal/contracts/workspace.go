@@ -95,7 +95,16 @@ type AllocationWorkspaceExport struct {
 	Diff  string `json:"diff" strictjson:"required"`
 }
 
+type AllocationWorkspaceFile struct {
+	Artifact *ArtifactRef `json:"artifact,omitempty"`
+	Target   string       `json:"target" strictjson:"required"`
+}
+
+const MaxWorkspaceFiles = 32
+
 type AllocationWorkspaceSpec struct {
+	// A present, possibly empty list selects the restricted materials profile.
+	Files   *[]AllocationWorkspaceFile  `json:"files,omitempty"`
 	Mode    WorkspaceMode               `json:"mode" strictjson:"required"`
 	Sources []AllocationWorkspaceSource `json:"sources" strictjson:"required"`
 	State   *AllocationWorkspaceState   `json:"state,omitempty" strictjson:"nullable"`
@@ -109,6 +118,17 @@ func CloneAllocationWorkspaceSpec(source *AllocationWorkspaceSpec) *AllocationWo
 		return nil
 	}
 	result := *source
+	if source.Files != nil {
+		files := make([]AllocationWorkspaceFile, len(*source.Files))
+		for i, f := range *source.Files {
+			files[i].Target = f.Target
+			if f.Artifact != nil {
+				ref := f.Artifact.Clone()
+				files[i].Artifact = &ref
+			}
+		}
+		result.Files = &files
+	}
 	result.Sources = make([]AllocationWorkspaceSource, len(source.Sources))
 	for index, item := range source.Sources {
 		result.Sources[index] = item
@@ -151,6 +171,23 @@ func (s AllocationWorkspaceSpec) Validate() error {
 			if target == other || target == "" || strings.HasPrefix(other, target+"/") {
 				return Invalidf("workspace source targets must be unique and non-overlapping")
 			}
+		}
+	}
+	if s.Files != nil {
+		if *s.Files == nil || len(*s.Files) > MaxWorkspaceFiles {
+			return Invalidf("invalid workspace files")
+		}
+		paths := make([]string, 0, len(*s.Files))
+		for _, file := range *s.Files {
+			if file.Artifact != nil {
+				if err := file.Artifact.ValidateExact(); err != nil {
+					return err
+				}
+			}
+			paths = append(paths, file.Target)
+		}
+		if err := ValidateWorkspaceFileTargets(paths); err != nil {
+			return err
 		}
 	}
 	if s.State != nil {

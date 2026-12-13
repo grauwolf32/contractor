@@ -220,11 +220,13 @@ type contextManagementSource struct {
 }
 
 type stageContextSource struct {
+	Documents []resolved.WorkspaceDocument      `yaml:"documents,omitempty"`
 	Artifacts *map[string]contextArtifactSource `yaml:"artifacts"`
 	Workspace *workspaceContextSource           `yaml:"workspace,omitempty"`
 }
 
 type workspaceContextSource struct {
+	Files   []workspaceSource    `yaml:"files,omitempty"`
 	Mode    string               `yaml:"mode"`
 	Sources []workspaceSource    `yaml:"sources"`
 	State   *workspaceStateInput `yaml:"state,omitempty"`

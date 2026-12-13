@@ -5,17 +5,13 @@ from __future__ import annotations
 import asyncio
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from io import BytesIO
 
 from google.genai import types
-from PIL import Image, UnidentifiedImageError
 
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.image_parts import (
     MAX_CONTEXT_IMAGE_BYTES,
     MAX_CONTEXT_IMAGES,
-    MAX_IMAGE_DIMENSION,
-    MAX_IMAGE_PIXELS,
     image_context_size,
 )
 
@@ -67,34 +63,3 @@ class ImageReservation:
             self.budget.count -= 1
             self.budget.size -= self.size
             self.active = False
-
-
-def validate_image(data: bytes, media_type: str) -> tuple[int, int]:
-    """Decode off-loop with Pillow's format checks and decompression protections intact."""
-    expected = {"image/png": "PNG", "image/jpeg": "JPEG"}[media_type]
-    try:
-        with Image.open(BytesIO(data), formats=["PNG", "JPEG"]) as image:
-            width, height = image.size
-            if (
-                image.format != expected
-                or width < 1
-                or height < 1
-                or max(width, height) > MAX_IMAGE_DIMENSION
-                or width * height > MAX_IMAGE_PIXELS
-                or getattr(image, "n_frames", 1) != 1
-            ):
-                raise ToolInputError("Image format, dimensions or frame count is unsupported")
-            image.verify()
-        del image
-        with Image.open(BytesIO(data), formats=["PNG", "JPEG"]) as decoded:
-            decoded.load()
-        return width, height
-    except (
-        UnidentifiedImageError,
-        Image.DecompressionBombError,
-        Image.DecompressionBombWarning,
-        OSError,
-        SyntaxError,
-        ValueError,
-    ):
-        raise ToolInputError("Image is invalid or exceeds supported decode bounds") from None

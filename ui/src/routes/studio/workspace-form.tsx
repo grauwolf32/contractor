@@ -15,6 +15,9 @@ export function WorkspaceForm({
   const path = [...stagePath, "context", "workspace"];
   const workspace = at(draft.value, path);
   const row = record(workspace);
+  const documentsPath = [...stagePath, "context", "documents"];
+  const documents = at(draft.value, documentsPath);
+  const files = Array.isArray(row.files) ? row.files : [];
   const inputs = record(
     at(draft.value, [...stagePath, "context", "artifacts"]),
   );
@@ -115,6 +118,92 @@ export function WorkspaceForm({
           >
             Add workspace source
           </Button>
+          <h4>Reference files</h4>
+          <p>
+            Mount text, PNG or JPEG files for reading. Use a single agent with
+            passthrough@1 and tools that support restricted access.
+          </p>
+          {row.files !== undefined && !Array.isArray(row.files) ? (
+            <p role="alert">Repair the reference file list in block YAML.</p>
+          ) : (
+            <>
+              {files.slice(0, 32).map((_, index) => (
+                <div className="studio-group" key={index}>
+                  {binding(
+                    `Reference file ${index + 1}`,
+                    [...path, "files", index, "artifact"],
+                    slots,
+                  )}
+                  <DraftField
+                    editor={editor}
+                    label={`File ${index + 1} path`}
+                    path={[...path, "files", index, "target"]}
+                    placeholder=".materials/notes.md"
+                  />
+                  <Button
+                    onClick={() =>
+                      onRemove(
+                        files.length === 1
+                          ? [...path, "files"]
+                          : [...path, "files", index],
+                        `reference file ${index + 1}`,
+                      )
+                    }
+                  >
+                    Remove file {index + 1}
+                  </Button>
+                </div>
+              ))}
+              <Button
+                disabled={files.length >= 32}
+                onClick={() =>
+                  edit((document) => {
+                    const list = [...path, "files"];
+                    const file = { artifact: "", target: "" };
+                    if (!document.hasIn(list)) document.setIn(list, [file]);
+                    else document.addIn(list, file);
+                  })
+                }
+              >
+                Add reference file
+              </Button>
+            </>
+          )}
+          <h4>OpenAPI document</h4>
+          <p>
+            The agent edits a separate copy through OpenAPI tools. The original
+            stays outside the workspace.
+          </p>
+          {documents === undefined ? (
+            <Button
+              onClick={() =>
+                onPatch(documentsPath, [
+                  { artifact: "", toolset: "openapi@1", target: "openapi" },
+                ])
+              }
+            >
+              Prepare OpenAPI document
+            </Button>
+          ) : (
+            <>
+              {Array.isArray(documents) && documents.length === 1 ? (
+                binding(
+                  "OpenAPI input",
+                  [...documentsPath, 0, "artifact"],
+                  slots,
+                )
+              ) : (
+                <p role="alert">Repair the document list in block YAML.</p>
+              )}
+              <Button
+                onClick={() =>
+                  onRemove(documentsPath, "OpenAPI document configuration")
+                }
+              >
+                Remove OpenAPI document
+              </Button>
+            </>
+          )}
           <h4>Restore state</h4>
           {row.state === undefined ? (
             <Button
@@ -206,7 +295,13 @@ export function WorkspaceForm({
             </>
           )}
           {row.mode !== "overlay" ? <p>Export requires overlay mode.</p> : null}
-          <Button onClick={() => onRemove(path, "workspace configuration")}>
+          {documents !== undefined && (
+            <p>Remove the OpenAPI document before removing the workspace.</p>
+          )}
+          <Button
+            disabled={documents !== undefined}
+            onClick={() => onRemove(path, "workspace configuration")}
+          >
             Remove workspace
           </Button>
         </>
