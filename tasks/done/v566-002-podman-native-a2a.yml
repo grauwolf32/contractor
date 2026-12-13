@@ -6,7 +6,7 @@ epic: sandbox
 kind: chore
 introduced_by: V490-002
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [python]
 goal: Restore the Linux Podman lifecycle checks after the private transport migration.
@@ -38,3 +38,16 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+implementation_commit: 772c0efbf100e2b253445bf58e8aa2630a4708d1
+verification:
+  date: '2026-12-13'
+  linux: >-
+    The two Linux modules passed all 20 tests on rootless Podman after the
+    native client repair. The full Podman selection with both integration
+    switches enabled and the isolated Linux toolchain passed 366 with no skips.
+    The initial VM copy was missing deployment fixtures and the Go PKI toolchain.
+    Both were supplied for verification, without test selection changes.
+  checks: >-
+    make lint and make test-runtime with the isolated toolchain passed.
+    The latter reported 7386 passes and 194 skips including external tools and
+    Linux-only tests. See V566-001 for host failures and test image scope.
