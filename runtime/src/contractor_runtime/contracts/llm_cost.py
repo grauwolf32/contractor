@@ -16,6 +16,15 @@ CostPhase = Literal["main", "compaction", "finalization", "summarization"]
 CostSource = Literal["provider", "gateway"]
 
 
+def valid_model_name(value: str) -> bool:
+    return (
+        bool(value)
+        and value.strip() == value
+        and len(value.encode("utf-8")) <= 256
+        and not any(unicodedata.category(c) == "Cc" for c in value)
+    )
+
+
 class LLMCostGroup(WireModel):
     model: str
     phase: CostPhase
@@ -26,12 +35,7 @@ class LLMCostGroup(WireModel):
     @field_validator("model")
     @classmethod
     def validate_model(cls, value: str) -> str:
-        if (
-            not value
-            or value.strip() != value
-            or len(value.encode("utf-8")) > 256
-            or any(unicodedata.category(c) == "Cc" for c in value)
-        ):
+        if not valid_model_name(value):
             raise ValueError("LLM cost model is invalid")
         return value
 

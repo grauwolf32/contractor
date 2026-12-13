@@ -441,6 +441,7 @@ export type PublicSchemaName =
   | "RunSpendDays"
   | "RunSpendDay"
   | "RunSpendDetail"
+  | "RunSpendUsage"
   | "RunSpendRow"
   | "RunSpend"
   | "RunFailureKey"

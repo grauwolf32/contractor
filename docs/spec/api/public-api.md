@@ -558,7 +558,15 @@ back to highest known spend if pricing is incomplete or no workflow grew.
 The breakdown groups current activity by project, workflow name across versions,
 model or Run. Model and price source filters attribute only matching charges.
 Counts across models can overlap. Models show cost per priced call. Optional
-Run token counts cover retained direct stage metrics only. A signed cursor
+`usage` on current model and Run rows exposes exact known decimal integer
+input, output and provider total counts and independent `coverage` (complete,
+partial or unavailable). A price-only row may have no tokens. A usage-only
+row has no implied charge. A model drill selects only that model's usage
+and charges. A price source drill still shows whole-Run tokens. Retained
+legacy Stage counters contribute partial unattributed direct usage only
+when durable usage is absent. Group the 64 highest-spend named models for
+the current scope, breaking ties by identifier, and put the rest in `other`.
+The separate `unattributed` key never identifies a model. A signed cursor
 binds the owner, UTC boundary, filters and sort. The limit applies only to
 the breakdown, with at most 200 project choices returned independently.
 

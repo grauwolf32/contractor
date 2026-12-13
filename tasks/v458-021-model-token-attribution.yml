@@ -1,0 +1,125 @@
+schema_version: "1.0"
+id: V458-021
+title: Preserve token usage by selected model for Runs and Spend
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V458-002, V458-007, V497-043, V500-011, V563-001]
+languages: [python, go, sql, typescript, json, yaml, markdown]
+goal: >-
+  Let an owner see which models consumed a Run's input, output and total tokens
+  alongside USD spend. Preserve known usage even when a price is missing or
+  detailed diagnostics have expired. Distinguish an unknown split from zero.
+demonstration: >-
+  Run a Planner and Worker against a deterministic local Gateway through the
+  real Runtime, Server and PostgreSQL. Give models A and B different token
+  vectors and omit B's price. Verify the two rows in Runs → Spend before and
+  after diagnostic cleanup, with unchanged USD and Run totals (A1, A2).
+context:
+  authority: >-
+    User request on 2026-12-13 to investigate the missing model breakdown and
+    file a task, then implement it in a separate branch. Keep the existing
+    no-separate-tables constraint. The Spend read surface is based on the
+    V497-043 implementation at 72d147f17. No rollout or historical estimates.
+  specification:
+    - docs/spec/platform/observability.md#usage-attribution
+    - docs/spec/platform/observability.md#OBS-R43
+    - docs/spec/platform/observability.md#OBS-R133
+    - docs/spec/ui/ui.md#UI-R105
+    - docs/spec/ui/ui.md#UI-R232
+  finding: >-
+    runtime/src/contractor_runtime/telemetry/metrics.py:423-443 counts usage
+    by phase without a model key. runtime/src/contractor_runtime/llm/cost.py:126-159
+    groups priced transport attempts by model, phase and price source without
+    token counters. internal/planner/streamline/state.go:293-317 reports the
+    two views separately. internal/contracts/reporting/llm_cost_totals.go:19-34
+    persists no model token vector. Per-phase counters in expiring stage_metrics
+    cannot establish a unique model for every call. Physical attempt counts and
+    logical usage counts may differ.
+scope:
+  in:
+    - Runtime and Planner report producers, shared contracts, Run storage, owner-scoped Spend aggregation, UI and documentation.
+  out:
+    - Tariff inference, proportional historical backfills, per-request ledgers, new tables, changes to billing, budgets or Project and Audit rollups.
+requirements:
+  - id: R1
+    text: >-
+      Bind observed input, output and provider total to the selected model at
+      the existing usage accounting boundary, before aggregation. Cover Planner,
+      Worker, compaction, finalization and summarization. Count each usage once,
+      including known usage on failures. Keep physical retries and priced calls
+      separate. Never add phase views or cached components to totals again.
+  - id: R2
+    text: >-
+      Retain known subtotals and independent usage and price coverage. Keep
+      known tokens with no reliable model in Unattributed. Missing usage or
+      expected reports leave a visible gap. Never infer tokens from money,
+      model counts, policy defaults or an apparent single priced model.
+  - id: R3
+    text: >-
+      Extend existing participant and Run records with bounded optional usage
+      aggregates. Apply accepted report replacements atomically with the existing
+      receipt and replay rules. Keep old records readable. Pin shared Go and
+      Python semantics in api/testdata/llm-model-usage.json and update the
+      observability specification, public schema and generated UI contracts.
+  - id: R4
+    text: >-
+      Use the same owner, filters and Run population for the Spend model rows
+      and totals. Include usage-only and cost-only models. Show known zero,
+      partial coverage and unavailable history distinctly. Identify selected
+      models without claiming a routed provider identity. Preserve existing
+      permission checks and decimal USD values.
+failure_outcomes:
+  - operation: Accept an execution report and project usage
+    permanent: Reject invalid new wire fields through the existing report validation path. Missing optional observations remain unknown.
+    retryable: Use only existing bounded report delivery retries and deadlines. Never retry inference for accounting.
+    ambiguous: Resolve by the existing participant and receipt identity before applying a replacement delta.
+    cancelled: Roll back uncommitted changes with the report transaction. Keep uncovered calls and missing participants visible.
+    timeout: Reuse the report deadline and reconcile a lost acknowledgement by replay.
+cardinality:
+  - collection: Model usage per participant, Run and returned model breakdown
+    expected: One to four selected models per Run
+    maximum: 64 named models per aggregate, each at most 256 UTF-8 bytes, plus Other and Unattributed
+    bound: >-
+      Enforce report byte and exact counter limits. Fold excess identified models
+      into Other without losing totals. Aggregate within the existing Spend
+      query bounds. No per-Run detail requests or reads of raw response bodies.
+lifecycle:
+  - entity: Participant usage contribution and Run model totals
+    delete: Follow the owning participant and Run deletion rules.
+    cascade: Remove the corresponding detail with its owner. Leave existing parent monetary totals unchanged.
+    retention: Survive diagnostic expiry for the lifetime of the Run. Store counters and bounded model identifiers only.
+acceptance_criteria:
+  - id: A1
+    given: One Run with A reporting 900 input, 100 output and 1000 total for USD 0.20 and B reporting 100 input, 20 output and 120 total without a price
+    when: The owner opens Spend for that Run
+    then: Both model rows reconcile to 1000 input, 120 output and 1120 total. Usage is complete and known cost is USD 0.20 with partial price coverage.
+  - id: A2
+    given: A retry, an incomplete report replaced by a complete one, and a separately recorded summarizer
+    when: Reports are replayed out of order and expired terminal diagnostics are cleaned up in PostgreSQL
+    then: Each accepted contribution counts once. Provider totals are preserved even when different from input plus output. No change to prior monetary accounting.
+  - id: A3
+    given: Legacy rows, a missing participant, missing usage with a price, explicit zero usage and known tokens with no model key
+    when: The owner filters Runs and opens the model breakdown
+    then: Show gaps independently of price, keep zero distinct from missing and retain unattributed known tokens. No fabricated historical split or cross-owner rows.
+  - id: A4
+    given: More distinct models than the limit and a model shared by several phases
+    when: The Server aggregates the selected Runs
+    then: Named rows, Other and Unattributed reconcile to each known token subtotal within bounds, with no double counting or per-Run fan-out.
+tests:
+  - command: make test-wire-cross-language
+    covers: [A1, A3, A4]
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: go test -count=1 ./internal/contracts/reporting ./internal/planner/streamline ./internal/runservice ./internal/runcost
+    covers: [A1, A2, A3, A4]
+  - command: make test-postgres
+    covers: [A1, A2, A3, A4]
+  - command: make verify-public-api
+    covers: [A1, A3]
+  - command: make ui-verify
+    covers: [A1, A3, A4]
+  - command: make lint
+    covers: [A1, A2, A3, A4]

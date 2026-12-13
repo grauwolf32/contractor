@@ -670,10 +670,17 @@ test("Spend reconciles the chart and follows model charges into the original Run
       previous,
     };
     const group = q.get("group");
+    const usage = {
+      coverage: "complete",
+      inputTokens: "321",
+      outputTokens: "123",
+      totalTokens: "500",
+    };
     const row =
       group === "run"
         ? {
             key: "run-priced",
+            usage,
             name: driver.name,
             current,
             previous: zero,
@@ -689,7 +696,7 @@ test("Spend reconciles the chart and follows model charges into the original Run
             },
           }
         : group === "model"
-          ? { ...driver, key: "model:model-a", name: "model-a" }
+          ? { ...driver, key: "model:model-a", name: "model-a", usage }
           : group === "workflow"
             ? driver
             : { ...driver, key: "project-a", name: "Checkout" };
@@ -741,13 +748,25 @@ test("Spend reconciles the chart and follows model charges into the original Run
   ).toBeVisible();
   expect(reads.at(-1)?.searchParams.get("value")).toBe("2026-12-12");
   await panel.getByRole("button", { name: "Models", exact: true }).click();
-  await panel.getByRole("button", { name: /model-a/ }).click();
+  const model = panel.getByRole("button", { name: /model-a/ });
+  await expect(model).toContainText("In 321");
+  await expect(model).toContainText("Out 123");
+  await expect(model).toContainText("Total 500");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(model).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await model.click();
   await expect(
     panel.getByRole("button", { name: /Clear model-a/ }),
   ).toBeVisible();
   expect(reads.at(-1)?.searchParams.get("value")).toBe("model:model-a");
   await panel.getByRole("button", { name: /browser-workflow@1/ }).click();
   await expect(panel.getByText("3.000000000000000001 USD")).toBeVisible();
+  await expect(panel.getByText("Model tokens")).toBeVisible();
+  await expect(panel.locator(".run-reader")).toContainText("Total 500");
   const source = page.url();
   await panel.getByRole("link", { name: /run-priced/ }).click();
   const pane = page.getByRole("region", { name: "Source Runs", exact: true });

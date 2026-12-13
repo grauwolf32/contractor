@@ -166,7 +166,7 @@ func TestSharedPostgresMissingCostReportSurvivesTerminalRunAndDeletion(t *testin
 	}
 }
 
-func (f costParticipantFixture) finishAndDeleteCostRun(t *testing.T, amount, unknown, coverage string) {
+func (f costParticipantFixture) finishCostRun(t *testing.T, amount, unknown, coverage string) *artifacts.Service {
 	t.Helper()
 	ctx := t.Context()
 	result := stageresult.StageContentResult{APIVersion: contracts.APIVersion, Outcome: stageresult.StageSucceeded, Summary: "done", Artifacts: map[string]contracts.ArtifactRef{}}
@@ -199,6 +199,13 @@ func (f costParticipantFixture) finishAndDeleteCostRun(t *testing.T, amount, unk
 	if _, err := f.reports.CleanupExpired(ctx, f.planner.ReceivedAt.Add(60*24*time.Hour), 100); err != nil {
 		t.Fatal(err)
 	}
+	return art
+}
+
+func (f costParticipantFixture) finishAndDeleteCostRun(t *testing.T, amount, unknown, coverage string) {
+	t.Helper()
+	ctx := t.Context()
+	art := f.finishCostRun(t, amount, unknown, coverage)
 	before, err := f.audits.Get(ctx, "owner", f.audit.AuditID)
 	if err != nil {
 		t.Fatal(err)

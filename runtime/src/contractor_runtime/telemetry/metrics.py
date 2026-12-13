@@ -33,7 +33,7 @@ from contractor_runtime.contracts.compaction import (
     WorkerModelPhases,
     WorkerModelUsage,
 )
-from contractor_runtime.contracts.llm_cost import CostPhase
+from contractor_runtime.contracts.llm_cost import CostPhase, valid_model_name
 from contractor_runtime.contracts.reports import logical_model_calls
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.cost import CostCollector
@@ -138,6 +138,7 @@ class MetricsState:
     """
 
     counters: dict[str, int] = field(default_factory=dict)
+    phase_models: dict[CostPhase, str] = field(default_factory=dict, repr=False)
     llm_cost: CostCollector = field(default_factory=CostCollector, repr=False)
     final_outcome: str | None = None
     truncated: bool = False
@@ -610,7 +611,15 @@ class MetricsState:
             # A started call with no usage still leaves its counters absent.
             return 0 if value is None and model_calls == 0 else value
 
+        # Each phase uses one immutable selection for the allocation. A missing
+        # or oversized name cannot discard its usage or break report delivery.
+        selected = {
+            phase: model
+            for phase, model in self.phase_models.items()
+            if valid_model_name(model) and self.model_phase_usage(phase).model_calls
+        }
         optional_metrics = {
+            "phaseModels": selected or None,
             "modelPhases": self.model_phases()
             if any(v["model_calls"] for v in self._model_phases.values())
             or self._summarizer is not None
