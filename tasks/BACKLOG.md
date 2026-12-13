@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-78 open tasks: 16 in progress, 43 pending, 1 partial, 18 deferred. 2065 finished: 2043 completed, 22 archived.
+77 open tasks: 15 in progress, 43 pending, 1 partial, 18 deferred. 2066 finished: 2044 completed, 22 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
-| [V565-006](v565-006-summary-cost.yml) | operations | defect | P2 | Include terminal model work in cost coverage |
 | [V565-007](v565-007-eval-accounting.yml) | evals | defect | P2 | Validate complete Stage records and track expected Planner usage |
 | [V565-008](v565-008-run-projection.yml) | execution-core | chore | P3 | Retain only validated attempt projections in Run detail |
 
@@ -192,7 +191,7 @@ tasks in `introduced_by`.
 | Evaluations (`evals`) | 12 | 29 | 72 | 71 | 88 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 66 | 97 | 49 | 101 |
-| Operations, authentication, CLI and deployment (`operations`) | 3 | 23 | 69 | 18 | 47 |
+| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 47 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
 | Quality, CI and process (`quality`) | 11 | 2 | 40 | 166 | 34 |

@@ -6,7 +6,7 @@ epic: operations
 kind: defect
 introduced_by: V563-004
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -44,3 +44,13 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 333e893269a576259ad543b52a4ed31158935576
+verification:
+  decision: >-
+    Use direct calls plus independent terminal summarization as a lower bound. Keep additional
+    physical attempts and unknown amounts distinct.
+  regression: >-
+    Real Worker output fed into PostgreSQL showed partial cost with one of two calls priced and
+    complete coverage with both. The shared gate covered 456 fixtures with 517 Go and 333 Python
+    tests. One optional disk-heavy test was disabled. The 462 focused Runtime tests passed.
+  checks: All listed commands passed on this branch.
