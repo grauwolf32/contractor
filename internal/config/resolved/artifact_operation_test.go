@@ -22,17 +22,26 @@ func TestTransformStageRejectsWrongBindings(t *testing.T) {
 				stage.Context.Artifacts["source"] = ContextArtifact{Namespace: "inputs", Name: "source", Required: true}
 			}
 			for key, media := range shape.Outputs {
-				stage.Result.Artifacts[key] = ArtifactSlot{From: &ArtifactBinding{Namespace: "transformed", Name: key}, MediaTypes: []string{media}, Required: true}
+				stage.Result.Artifacts[key] = ArtifactSlot{From: &ArtifactBinding{Namespace: "transformed", Name: key}, MediaTypes: media, Required: true}
 			}
 			if err := ValidateStageExecutor(stage); err != nil {
 				t.Fatal(err)
 			}
 			for key, slot := range stage.Result.Artifacts {
 				wrong := slot
-				wrong.MediaTypes = []string{"application/octet-stream"}
-				stage.Result.Artifacts[key] = wrong
-				if ValidateStageExecutor(stage) == nil {
-					t.Fatal("accepted wrong result media", key)
+				for _, media := range [][]string{nil, {"*/*"}, {"application/octet-stream"}, {slot.MediaTypes[0], slot.MediaTypes[0]}} {
+					wrong.MediaTypes = media
+					stage.Result.Artifacts[key] = wrong
+					if ValidateStageExecutor(stage) == nil {
+						t.Fatalf("accepted wrong result media %v for %s", media, key)
+					}
+				}
+				if len(slot.MediaTypes) > 1 {
+					wrong.MediaTypes = slot.MediaTypes[1:2]
+					stage.Result.Artifacts[key] = wrong
+					if err := ValidateStageExecutor(stage); err != nil {
+						t.Fatalf("rejected supported subset: %v", err)
+					}
 				}
 				wrong = slot
 				wrong.From = &ArtifactBinding{Namespace: "outputs", Name: key}

@@ -1,0 +1,88 @@
+schema_version: "1.0"
+id: V553-004
+title: Merge independent edits to a shared document from a pinned common base
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V553-001]
+languages: [go, yaml, typescript, markdown]
+goal: Combine independent Run contributions without silently overwriting a concurrent Project edit.
+demonstration: >-
+  Select a retained base, the current result and a second proposed version in
+  a Project. A Server-only Workflow returns their merged text and a review patch
+  against the current result. A conflicting edit identifies its base location when unambiguous
+  without publishing a partial document. Use existing If-Match for adoption.
+context:
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R14
+    - docs/spec/execution/server-operations.md#SOP-R21
+    - docs/spec/execution/server-operations.md#SOP-R22
+    - docs/spec/execution/server-operations.md#SOP-R23
+  authority: >-
+    User 2026-12-13 selected independent Runs working from one base with
+    Server-side merge and conflict detection. Agent proposal uses explicit
+    three-way line merging and pairwise repetition for more contributors.
+  decision: >-
+    Project Run input forks pin the three owner-selected versions (PRJ-R23).
+    The caller identifies the common base. Text is merged in artifactops,
+    without claiming semantic validity or inferring ancestry. Preserve
+    create-only Project publication and explicit CAS replacement (PRJ-R53,
+    PRJ-R60). Revisit format-specific rules when a concrete consumer needs
+    semantic validation. No last-writer-wins mutation.
+scope:
+  in:
+    - document-merge@1 operation, shipped two-stage Workflow, contract, generated clients, examples and regression coverage.
+  out:
+    - Automatic Project replacement, unbounded history traversal, extra stores, model calls, live deployment and format-specific validation.
+requirements:
+  - id: R1
+    text: Accept exact base, left and right text artifacts of one supported media type. Preserve bytes, combine non-overlapping edits and keep identical edits once.
+  - id: R2
+    text: Report the conflict location when known without input text, keep existing Stage ownership, replay and lifecycle rules, and emit the review patch via artifact-text-diff.
+failure_outcomes:
+  - operation: Merge and publish the selected revisions
+    permanent: Invalid media, input or bounds fail as invalid_request. Incompatible edits fail as conflict. No partial merge.
+    retryable: Existing transient storage classification and Workflow policy only.
+    ambiguous: Verify identical output bytes and media at the same natural binding on replay.
+    cancelled: Synchronous, cancellable calculation and ordinary Run, claim and Project write fences.
+    timeout: Existing admitted Stage deadline and server_operation_timeout classification.
+cardinality:
+  - collection: Documents
+    expected: Three inputs and one merged result, then one review patch.
+    maximum: Each input and merged result at most 4 MiB and 65536 lines.
+    bound: Check descriptor sizes before payload reads, cap diff work and use ordinary patch limits.
+lifecycle:
+  - entity: Merged document and review patch
+    delete: Ordinary Project and Run owners.
+    cascade: Existing retention and deletion including retained input forks.
+    retention: No new pins or external side effects.
+acceptance_criteria:
+  - id: A1
+    given: Distinct edits, identical edits and overlapping edits relative to an explicit shared base
+    when: Merged in either order
+    then: Preserve independent edits, apply identical edits once or stop with a bounded conflict.
+  - id: A2
+    given: Pinned inputs in a Project and a retried Stage
+    when: Executed on real PostgreSQL
+    then: Reuse the exact result. Reject incompatible or oversized inputs and conflicts without partial output.
+  - id: A3
+    given: The registered operation and shipped Workflow
+    when: Checked by catalog, API, Studio and Server
+    then: Resolve and run the two stages without a Runtime or model. Retain the output media type and review patch.
+tests:
+  - command: go test -count=1 ./internal/artifactops ./internal/operations/... ./internal/config/resolved ./internal/contracts
+    covers: [A1, A2, A3]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A3]
+  - command: go test -tags=e2e -count=1 -run '^TestDocumentMergeAcrossProjectRuns$' ./tests/e2e
+    covers: [A1, A2, A3]
+  - command: make verify-public-api
+    covers: [A3]
+  - command: make verify-public-api-postgres
+    covers: [A3]
+  - command: make ui-verify
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]

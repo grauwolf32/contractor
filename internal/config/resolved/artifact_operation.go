@@ -2,6 +2,7 @@ package resolved
 
 import (
 	"fmt"
+	"slices"
 
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -32,10 +33,15 @@ func validateTransform(stage ResolvedStage, shape contracts.TransformShape) erro
 		}
 	}
 	seen := map[string]bool{}
-	for name, media := range shape.Outputs {
+	for name, allowed := range shape.Outputs {
 		slot := outputs[name]
-		if !slot.Required || slot.From == nil || len(slot.MediaTypes) != 1 || slot.MediaTypes[0] != media || artifactpolicy.IsModelHiddenBinding(slot.From.Namespace, slot.From.Name) {
-			return fmt.Errorf("artifact operation requires ordinary %s result %q", media, name)
+		if !slot.Required || slot.From == nil || len(slot.MediaTypes) == 0 || len(slot.MediaTypes) > len(allowed) || artifactpolicy.IsModelHiddenBinding(slot.From.Namespace, slot.From.Name) {
+			return fmt.Errorf("artifact operation requires ordinary result %q", name)
+		}
+		for i, media := range slot.MediaTypes {
+			if !slices.Contains(allowed, media) || slices.Contains(slot.MediaTypes[:i], media) {
+				return fmt.Errorf("invalid artifact operation media for result %q", name)
+			}
 		}
 		key := slot.From.Namespace + "/" + slot.From.Name
 		if seen[key] {
