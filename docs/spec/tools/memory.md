@@ -428,10 +428,15 @@ validation does not depend on an unrelated placeholder note name.
 
 **MEM-R43.** `search_memory` accepts one to three unique valid tags
 (LIM-MEM-7) and returns previews for notes containing **any** supplied tag. It
-performs no body, fuzzy or embedding search.
+performs no body, fuzzy or embedding search. Worker search and write
+declarations state their respective tag counts and tag grammar. Invalid note
+fields return bounded, Runtime-authored correction guidance for the affected
+field without echoing any supplied value. Error codes and retryability are
+unchanged.
 
 **MEM-R44.** `list_memory_tags` returns the current distinct tag set
-as unique tags in lexical order.
+as unique tags in lexical order. The tool description explains how to split
+a larger set across search calls.
 
 ### Quota and ordinals
 

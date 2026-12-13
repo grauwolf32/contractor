@@ -402,6 +402,10 @@ apply. Missing workspace/files and inaccessible sources give an explicit source
 error. Destination authority and CAS remain governed by ART-R35, ART-R37 and
 ART-R58; the existing exact-byte publication reconciliation handles a lost reply.
 Model-authored text remains available through `write_text_artifact`.
+Both writers describe the portable binding and parameter-free media type
+formats. After the visibility check, invalid destination names, namespaces
+or media types return `tool_input_invalid` with a field-specific hint before
+any source read, write reservation or publication. Hints contain no supplied values.
 
 **ART-R32.** No generic Artifact tool is injected implicitly: an
 AgentTemplate must select `run-artifacts@1` and list each operation it wants

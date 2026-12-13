@@ -114,6 +114,24 @@ class CapturingScriptedLlm(ScriptedLlm):
             yield response
 
 
+class FeedbackModel(CapturingScriptedLlm):
+    tool_responses: list[list[dict[str, Any]]] = Field(default_factory=list, exclude=True)
+
+    async def generate_content_async(
+        self, llm_request: LlmRequest, stream: bool = False
+    ) -> AsyncGenerator[LlmResponse]:
+        self.tool_responses.append(
+            [
+                part.function_response.response
+                for content in llm_request.contents
+                for part in content.parts or []
+                if part.function_response is not None
+            ]
+        )
+        async for response in super().generate_content_async(llm_request, stream=stream):
+            yield response
+
+
 def assert_balanced_tool_calls(payload: dict[str, Any]) -> None:
     pending: set[str] = set()
     for message in payload["messages"]:
