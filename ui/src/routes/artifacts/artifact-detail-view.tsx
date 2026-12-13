@@ -18,7 +18,8 @@ import { QueryView } from "../../app/query-view";
 import { RefreshButton } from "../../app/refresh-button";
 import { formatBytes } from "../../app/format";
 import { RecordedTime } from "../../app/recorded-time";
-import { IconButton, IdChip, StatusGlyph } from "../../ui";
+import { materialLaunchPaths } from "./launch-material";
+import { ButtonLink, IconButton, IdChip, StatusGlyph } from "../../ui";
 import {
   MAXIMUM_SKILL_ARCHIVE_BYTES,
   SKILL_ARCHIVE_MEDIA_TYPE,
@@ -281,6 +282,27 @@ export function ArtifactDetailView({
                   onClick={() => download.mutate(metadata)}
                 />
                 <ArtifactVersionsButton />
+                {scope.kind === "project" && (
+                  <>
+                    <ButtonLink
+                      size="sm"
+                      to={
+                        materialLaunchPaths(scope.id, metadata.artifact).check
+                      }
+                    >
+                      Start a check
+                    </ButtonLink>
+                    <ButtonLink
+                      size="sm"
+                      to={
+                        materialLaunchPaths(scope.id, metadata.artifact)
+                          .workflow
+                      }
+                    >
+                      Run a workflow
+                    </ButtonLink>
+                  </>
+                )}
               </>
             )}
             <RefreshButton

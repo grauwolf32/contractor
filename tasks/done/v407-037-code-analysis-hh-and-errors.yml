@@ -130,7 +130,7 @@ verification:
   date: '2026-10-23'
   scope: All acceptance criteria pass; the two failures of the listed pytest command are pre-existing
     on the base commit and unrelated (see below).
-  environment: Worktree /Users/ruslan/src/contractor-wt/r4, branch claude/rv-r4 from ac982d28; macOS
+  environment: Worktree ${SOURCES_ROOT}/contractor-wt/r4, branch claude/rv-r4 from ac982d28; macOS
     arm64 (Darwin), locked Python 3.13 Runtime (uv sync --locked), Go 1.26.9, Node 24.20. No database
     tests are involved (database_tests_configured is false).
   database_tests_configured: false

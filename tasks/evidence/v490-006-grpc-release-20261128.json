@@ -23,31 +23,31 @@
     {
       "command": "caffeinate -is make -k release-verify",
       "exit_code": 0,
-      "log": "/tmp/contractor-v490-006-release-awake.log",
+      "log": "${TMPDIR}/contractor-v490-006-release-awake.log",
       "log_sha256": "e5247561f3c5a4e86ff9ca5199676a7dd1b9ce66396368cf982af69d43c9eb53"
     },
     {
       "command": "make verify-public-api-postgres",
       "exit_code": 0,
-      "log": "/tmp/contractor-v490-006-public-api-postgres.log",
+      "log": "${TMPDIR}/contractor-v490-006-public-api-postgres.log",
       "log_sha256": "faa01830d9c42572a053508f9f51b266105fd3286a7264b9a7d6d0c626d9fd1f"
     },
     {
       "command": "make verify-architecture",
       "exit_code": 0,
-      "log": "/tmp/contractor-v490-006-architecture.log",
+      "log": "${TMPDIR}/contractor-v490-006-architecture.log",
       "log_sha256": "d93a298967393b2e12e727c766f997ebc7216f1fd4548763567228cbc54ee2ce"
     },
     {
       "command": "go test -tags=e2e -count=1 -timeout=12m ./tests/e2e -run '^(TestArtifactImagesAcrossProcesses|TestAuditCompactionPreservesTrustedCompletionAcrossProcesses|TestAuditCompactionLeaseLossAcrossProcesses)$'",
       "exit_code": 0,
-      "log": "/tmp/contractor-v490-006-native-proxy.log",
+      "log": "${TMPDIR}/contractor-v490-006-native-proxy.log",
       "log_sha256": "107d4a3f5df1fd6869de5f9629020a828b4e2302f6e1ed4212967e466948c27e"
     },
     {
       "command": "caffeinate -i go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestRuntimeGuidanceAcrossProductionProcesses$'",
       "exit_code": 0,
-      "log": "/tmp/contractor-v490-006-guidance-recheck.log",
+      "log": "${TMPDIR}/contractor-v490-006-guidance-recheck.log",
       "log_sha256": "4e482d50d463fe85d20f683d949228998df6401746423aae98b68c09655c826f"
     }
   ],

@@ -93,6 +93,26 @@ export interface CheckTypePresentation {
  * contract, never a guess about their purpose.
  */
 const KNOWN: Readonly<Record<string, CheckTypePresentation>> = {
+  "project-discovery": {
+    label: "Project overview",
+    description: "Summarizes the project and its structure in a report.",
+    icon: "docs",
+    order: 5,
+  },
+  "hypothesis-source-cycle": {
+    label: "Iterative source review",
+    description:
+      "Reviews source materials in successive rounds and records the results.",
+    icon: "source",
+    order: 46,
+  },
+  "source-checklist-graph": {
+    label: "Source checklist with graph context",
+    description:
+      "Reviews a custom checklist with additional context from the project graph.",
+    icon: "checklist",
+    order: 41,
+  },
   "source-checklist": {
     label: "Custom source checklist",
     icon: "checklist",

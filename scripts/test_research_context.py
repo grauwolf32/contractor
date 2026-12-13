@@ -2,6 +2,7 @@
 
 import asyncio
 import copy
+import io
 import json
 import subprocess
 import sys
@@ -12,6 +13,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import research_context as scoring
+import research_reuse as reuse
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "scripts/fixtures/research_context"
@@ -287,3 +289,166 @@ class ResearchContextTest(unittest.TestCase):
         pair["candidate"]["overview"]["padding"] += "x"
         with self.assertRaises(ValueError):
             scoring.compare(pair)
+
+
+class PaidReuseTest(unittest.TestCase):
+    def fixture(self, n=8, prefix="case"):
+        calls = []
+
+        def call(name, kind, amount):
+            key = prefix + "-" + name
+            calls.append(
+                dict(
+                    kind=kind,
+                    limit=100,
+                    finish="stop",
+                    usage=dict(id=key, input_tokens=amount - 1, output_tokens=1),
+                )
+            )
+            return key
+
+        doc = {"digest": "sha256:" + "1" * 64, "revision": "r1"}
+        row = dict(
+            id=prefix,
+            budget=1000,
+            reserve=300,
+            sources=[doc, dict(doc, revision="r2")],
+            note_source=dict(doc),
+            select=call("s", "select", 50),
+            create=call("c", "create", 120),
+            calls=calls,
+            goals=[],
+            raw=[],
+            note=[],
+            rescue=[],
+        )
+        for i in range(n):
+            pair = ["D1/1", f"D2/{i + 2}", "B"]
+            row["goals"].append(pair)
+            for name, price in [("raw", 90), ("note", 50)]:
+                row[name].append(
+                    dict(calls=[call(name + str(i), "read", price)], answer=pair.copy(), stop=None)
+                )
+        row["rescue"] = copy.deepcopy(row["note"])
+        return row
+
+    def test_paid_once_and_aggregate_cli(self):
+        f = FIXTURES / "reuse.jsonl"
+        self.assertEqual(json.loads(f.read_text()), self.fixture())
+        result = json.loads(subprocess.check_output([sys.executable, reuse.__file__, f]))
+        self.assertEqual(result["first"], {"note": 4, "rescue": 4})
+        self.assertEqual(result["physical"]["total_tokens"], 1290)
+        final = result["points"][-1]
+        self.assertEqual(final["raw"]["below_reserve"], 1)
+        self.assertEqual(final["note"]["below_reserve"], 0)
+        self.assertEqual(final["note"]["total"], 570)
+        self.assertEqual(final["note"]["create"], 120)
+        self.assertEqual(final["note"]["solved"], 8)
+        self.assertEqual(result["points"][2]["note"]["delta"], 0)
+        self.assertFalse(result["points"][2]["note"]["qualifies"])
+
+    def test_paid_restoration_and_no_second_restore(self):
+        row = self.fixture()
+        for arm in ("rescue", "note"):
+            row[arm][0]["answer"] = [None, None, None]
+        row["calls"].append(
+            dict(
+                kind="restore",
+                limit=100,
+                finish="stop",
+                usage=dict(id="again", input_tokens=165, output_tokens=5),
+            )
+        )
+        row["rescue"][0]["calls"].append("again")
+        row["rescue"][0]["answer"] = row["goals"][0]
+        data = reuse.evaluate([row])
+        self.assertEqual(data["points"][4]["note"]["recall"], 0.8)
+        self.assertFalse(data["points"][4]["note"]["qualifies"])
+        self.assertEqual(data["first"], {"note": 6, "rescue": 8})
+        self.assertEqual(data["points"][-1]["note"]["lost"], 1)
+        self.assertEqual(data["points"][-1]["rescue"]["total"], 740)
+        row["rescue"][1]["calls"].append("again")
+        with self.assertRaisesRegex(ValueError, "case 1"):
+            reuse.evaluate([row])
+
+    def test_cap_while_room_remains(self):
+        row = self.fixture()
+        row["calls"] = row["calls"][:1]
+        row["calls"][0].update(finish="length", limit=1)
+        row.update(create=None, note_source=None)
+        for arm in reuse.ARMS:
+            row[arm] = [dict(answer=[None] * 3, stop="selection", calls=[]) for _ in range(8)]
+        r = reuse.evaluate([row])
+        p = r["points"][-1]["note"]
+        self.assertEqual((p["truncated"], p["remaining"], p["absent"]), (1, 950, 16))
+        self.assertEqual(r["limits"]["select"], {"1": 1})
+        self.assertEqual(p["select_truncated"], 1)
+        self.assertIsNone(p["precision"])
+        self.assertIsNone(r["first"]["note"])
+        row["note"][0]["answer"] = row["goals"][0]
+        with self.assertRaises(ValueError):
+            reuse.evaluate([row])
+
+    def test_partial_missing_usage_and_revision_mismatch(self):
+        row = self.fixture()
+        del row["calls"][1]["usage"]["output_tokens"]
+        result = reuse.evaluate([row])
+        self.assertIsNone(result["points"][-1]["note"]["total"])
+        self.assertIsNone(result["first"]["note"])
+        row["note_source"]["revision"] = "stale"
+        with self.assertRaisesRegex(ValueError, "case 1"):
+            reuse.evaluate([row])
+
+    def test_budget_duplicate_identity_and_limits(self):
+        rows = [self.fixture(prefix=f"s{i}") for i in range(64)]
+        self.assertEqual(reuse.evaluate(rows)["cases"], 64)
+        with self.assertRaisesRegex(ValueError, "case 65"):
+            reuse.evaluate([*rows, self.fixture()])
+        for mutate in [
+            lambda x: x.update(budget=600),
+            lambda x: x["calls"][0].update(limit=0),
+            lambda x: x["goals"].append(x["goals"][0]),
+            lambda x: x["calls"].append(x["calls"][0]),
+            lambda x: x["raw"][1].update(calls=x["raw"][0]["calls"]),
+        ]:
+            row = self.fixture()
+            mutate(row)
+            with self.assertRaisesRegex(ValueError, "case 1"):
+                reuse.evaluate([row])
+        for data in [b" " * reuse.MAX_LINE + b"x", b'{"a":1,"a":2}']:
+            with self.assertRaisesRegex(ValueError, "case 1"):
+                list(reuse.records(io.BytesIO(data)))
+
+    def test_paid_wrong_answer_and_shared_prefix(self):
+        a, b = self.fixture(prefix="a"), self.fixture(prefix="b")
+        b["select"] = a["select"]
+        b["calls"][0] = copy.deepcopy(a["calls"][0])
+        for case in (a, b):
+            for mode in ("note", "rescue"):
+                case[mode][0]["answer"][0] = "wrong"
+                case[mode][1]["answer"][1] = "wrong"
+        result = reuse.evaluate([a, b])
+        self.assertEqual(result["physical"]["total_tokens"], 2530)
+        self.assertEqual(result["points"][-1]["raw"]["total"], 1540)
+        self.assertIsNone(result["first"]["note"])
+        self.assertEqual(result["points"][-1]["note"]["wrong"], 4)
+
+    def test_strict_precision_and_unserved_last_question(self):
+        rows = [self.fixture(n=5, prefix=f"p{i}") for i in range(10)]
+        for row in rows[:7]:
+            for arm in ("note", "rescue"):
+                row[arm][0]["answer"][0] = "wrong"
+        point = reuse.evaluate(rows)["points"][-1]["note"]
+        self.assertEqual(point["precision"], 0.93)
+        self.assertLess(point["delta"], 0)
+        self.assertFalse(point["qualifies"])
+
+        row = self.fixture()
+        unused = row["raw"][-1]["calls"][0]
+        row["calls"] = [c for c in row["calls"] if c["usage"]["id"] != unused]
+        row["raw"][-1] = dict(calls=[], answer=[None] * 3, stop="budget")
+        scores = reuse.evaluate([row])["points"]
+        self.assertTrue(scores[-2]["note"]["qualifies"])
+        self.assertLess(scores[-1]["note"]["delta"], 0)
+        self.assertEqual(scores[-1]["raw"]["budget_miss"], 1)
+        self.assertFalse(scores[-1]["note"]["qualifies"])

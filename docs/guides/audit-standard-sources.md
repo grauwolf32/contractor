@@ -2,25 +2,25 @@
 
 [Audit guide](audits.md)
 
-`owasp-asvs-5-0-l1-source-review@1` selects all **70 Level 1 requirements** from
-ASVS 5.0.0. The previous `@2` five-requirement pilot and its standard package
-remain immutable. The expanded package uses the catalog edition
+`owasp-asvs-5-0-l1-source-review@7` selects all **70 Level 1 requirements** from
+ASVS 5.0.0. The separate `owasp-asvs-5-0-l1-source-pilot@7` selects five
+requirements. The expanded package uses the catalog edition
 `owasp-asvs@5.0.0-l1-source.1`; its upstream requirement IDs still use
 `v5.0.0-…`. The suffix identifies Contractor's package edition, not a new OWASP
 release. Every selected requirement produces exactly one Audit item.
 
-`owasp-wstg-4-2-source-review@1` is a **separate Audit preset** with **94 active
+`owasp-wstg-4-2-source-review@7` is a **separate Audit preset** with **94 active
 WSTG 4.2 scenarios** across 12 categories. It pins `owasp-wstg@4.2`, using the
 version-qualified `WSTG-v42-…` identifiers. It does not add WSTG checks to ASVS.
 
-`owasp-wstg-4-2-active-http@1` is a second, independent WSTG preset for a running
+`owasp-wstg-4-2-active-http@3` is a second, independent WSTG preset for a running
 website/API. Its edition `owasp-wstg@4.2-http.1` contains the same 94 scenarios
 with HTTP methods and a distinct evidence contract. Source code is not required.
 
 ## Fast WSTG presets
 
-`owasp-wstg-4-2-fast-source-review@1` and
-`owasp-wstg-4-2-fast-active-http@1` select **16 of the 94 scenarios** for an
+`owasp-wstg-4-2-fast-source-review@7` and
+`owasp-wstg-4-2-fast-active-http@3` select **16 of the 94 scenarios** for an
 initial pass. Their distinct packages are `4.2-fast-source.1` and
 `4.2-fast-http.1`. The remaining **78 scenarios are outside coverage**, not
 passed or assessed. Continue with the full preset for broader coverage.

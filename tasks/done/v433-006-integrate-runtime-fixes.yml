@@ -66,8 +66,8 @@ verification: >-
   This is integrated-current-main coverage; the earlier full Runtime selection
   of 5871 passed, 133 skipped and two named macOS exclusions remains recorded
   on the implementation tasks and was not silently relabeled as this run.
-  Logs: /tmp/runtime-v433-006-runtime.log, /tmp/runtime-v433-006-lint.log and
-  /tmp/runtime-v433-006-wire.log. No live model, deployment or demo migration.
+  Logs: ${TMPDIR}/runtime-v433-006-runtime.log, ${TMPDIR}/runtime-v433-006-lint.log and
+  ${TMPDIR}/runtime-v433-006-wire.log. No live model, deployment or demo migration.
 implementation_commit: 6c898154f1f1dfe1dea87054ada4c19551c7c677
 landing: >-
   Main contains the Runtime branch through --no-ff merge

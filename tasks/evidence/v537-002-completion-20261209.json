@@ -62,12 +62,12 @@
         "cloudAliases": 5,
         "historicalCostsRewritten": false,
         "queueRestored": true,
-        "evidence": "/Users/ruslan/src/contractor/.local/lmstudio-qwen/pricing",
-        "nativeVerification": "/Users/ruslan/src/contractor/.local/lmstudio-qwen/pricing-fix/live-verification.json",
+        "evidence": "./.local/lmstudio-qwen/pricing",
+        "nativeVerification": "./.local/lmstudio-qwen/pricing-fix/live-verification.json",
         "nativeCoverage": "complete",
         "followupTask": "V540-005",
         "accountingDefectFixed": true,
-        "initialNativeVerification": "/Users/ruslan/src/contractor/.local/lmstudio-qwen/pricing/verification.json",
+        "initialNativeVerification": "./.local/lmstudio-qwen/pricing/verification.json",
         "initialNativeCoverage": "partial",
         "accountingFixCommit": "f46d4d2c770b4e7dcf87b23cf20c2ec4ddc70f99",
         "mainMergeCommit": "87ef04d77f7cfd171d11d85e5d59c9977fa50540"
@@ -96,12 +96,12 @@
         "cloudAliases": 5,
         "historicalCostsRewritten": false,
         "queueRestored": true,
-        "evidence": "/Users/ruslan/src/contractor/.local/lmstudio-qwen/pricing",
-        "nativeVerification": "/Users/ruslan/src/contractor/.local/lmstudio-qwen/pricing-fix/live-verification.json",
+        "evidence": "./.local/lmstudio-qwen/pricing",
+        "nativeVerification": "./.local/lmstudio-qwen/pricing-fix/live-verification.json",
         "nativeCoverage": "complete",
         "followupTask": "V540-005",
         "accountingDefectFixed": true,
-        "initialNativeVerification": "/Users/ruslan/src/contractor/.local/lmstudio-qwen/pricing/verification.json",
+        "initialNativeVerification": "./.local/lmstudio-qwen/pricing/verification.json",
         "initialNativeCoverage": "partial",
         "accountingFixCommit": "f46d4d2c770b4e7dcf87b23cf20c2ec4ddc70f99",
         "mainMergeCommit": "87ef04d77f7cfd171d11d85e5d59c9977fa50540"
@@ -138,18 +138,18 @@
         "cloudAliases": 5,
         "historicalCostsRewritten": false,
         "queueRestored": true,
-        "evidence": "/Users/ruslan/src/contractor/.local/lmstudio-qwen/pricing",
-        "nativeVerification": "/Users/ruslan/src/contractor/.local/lmstudio-qwen/pricing-fix/live-verification.json",
+        "evidence": "./.local/lmstudio-qwen/pricing",
+        "nativeVerification": "./.local/lmstudio-qwen/pricing-fix/live-verification.json",
         "nativeCoverage": "complete",
         "followupTask": "V540-005",
         "accountingDefectFixed": true,
-        "initialNativeVerification": "/Users/ruslan/src/contractor/.local/lmstudio-qwen/pricing/verification.json",
+        "initialNativeVerification": "./.local/lmstudio-qwen/pricing/verification.json",
         "initialNativeCoverage": "partial",
         "accountingFixCommit": "f46d4d2c770b4e7dcf87b23cf20c2ec4ddc70f99",
         "mainMergeCommit": "87ef04d77f7cfd171d11d85e5d59c9977fa50540"
       }
     },
-    "releaseAfter": "/Users/ruslan/src/contractor/.local/demo/releases/main-dedup-23160a64a639",
+    "releaseAfter": "./.local/demo/releases/main-dedup-23160a64a639",
     "observationReadFailure": "Connection refused during Server release switch; no experiment mutation retried",
     "serverChange": {
       "beforeCommit": "028521063313f4f98be5d7229559a09e0f60334e",
@@ -217,7 +217,7 @@
     "observedServerBinary": {
       "beforeSHA256": "sha256:0d8b15846094c36e06e55ef104ab3bda74d0961f342eab8a9ec4084d21ae688c",
       "afterSHA256": "sha256:f34c16ab963d736ff1181e77708fdb82afb8c3a3d2f260a89cbce4c82f5f11c2",
-      "afterPath": "/Users/ruslan/src/contractor/.local/demo/releases/main-dedup-23160a64a639/bin/contractor",
+      "afterPath": "./.local/demo/releases/main-dedup-23160a64a639/bin/contractor",
       "pid": 45451
     }
   },

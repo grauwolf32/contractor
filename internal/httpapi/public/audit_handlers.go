@@ -37,6 +37,8 @@ type AuditManagement interface {
 	FindingCandidates(context.Context, auditservice.FindingCandidatesParams) (auditservice.FindingCandidatesPage, error)
 	CompareFindings(context.Context, auditservice.FindingComparisonParams) (auditservice.FindingComparisonPage, error)
 	ListEventsPage(context.Context, auditstore.EventListParams) (auditservice.EventPage, error)
+	ReviewAnalytics(context.Context, auditstore.AnalyticsQuery) (auditstore.ReviewAnalytics, error)
+	CheckEfficiency(context.Context, auditstore.AnalyticsQuery) (auditstore.CheckEfficiency, error)
 	ListOwnerFindings(context.Context, auditstore.OwnerFindingListParams) (auditstore.FindingWindow, error)
 	GetWorkspace(context.Context, string, string) (auditstore.WorkspaceSummary, error)
 	ListFindingsPage(context.Context, auditstore.FindingListParams) (auditservice.FindingPage, error)

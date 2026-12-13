@@ -139,9 +139,9 @@ verification:
     cover unknown-outcome replay, same body/key, late editor responses, permission,
     byte overflow, conflict and refresh failure. API gates and make lint passed.
   logs:
-    - /tmp/v513-002-ui-final.log
-    - /tmp/v513-002-browser.log
-    - /tmp/v513-002-unit-final.log
-    - /tmp/v513-002-api.log
-    - /tmp/v513-002-lint.log
+    - ${TMPDIR}/v513-002-ui-final.log
+    - ${TMPDIR}/v513-002-browser.log
+    - ${TMPDIR}/v513-002-unit-final.log
+    - ${TMPDIR}/v513-002-api.log
+    - ${TMPDIR}/v513-002-lint.log
 implementation_commit: 13e8ddb84e2833e5b942477be8e8a23b2c766baf

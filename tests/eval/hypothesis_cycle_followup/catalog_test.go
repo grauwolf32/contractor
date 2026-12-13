@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/configload"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func TestFollowupCallersResolveWithExactDocumentsAndResponseCeiling(t *testing.T) {
@@ -24,6 +25,7 @@ func TestFollowupCallersResolveWithExactDocumentsAndResponseCeiling(t *testing.T
 		}
 	}
 	managed := filepath.Join(t.TempDir(), "managed")
+	catalogtest.AddHistory(t, root)
 	if _, err := configload.UpdateCatalogLock(root, managed); err != nil {
 		t.Fatal(err)
 	}

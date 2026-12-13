@@ -105,9 +105,9 @@ verification:
       matrix:
         path: tests/e2e/audit_iterative_matrix.yml
         digest: sha256:ed8a6c51bc7a69fe36ec854f5c642cc5912491929392cdc91a3df001b23100e3
-    owner_log: /private/tmp/v62-018-owners.log
-    fixture_fix_log: /private/tmp/v62-018-persistence-fixture-fix.log
-    lint_log: /private/tmp/v62-018-lint-final.log
+    owner_log: ${TMPDIR}/v62-018-owners.log
+    fixture_fix_log: ${TMPDIR}/v62-018-persistence-fixture-fix.log
+    lint_log: ${TMPDIR}/v62-018-lint-final.log
     final:
       postgres:
         path: .local/audit-iterative-gate/postgres-4_e8zag5/result.json
@@ -129,7 +129,7 @@ verification:
           passed: 6
           skipped: 0
         report_digest: sha256:5b1b93d7f012f856e1585cceb3bb5710db7ac4aee0dd74c5417b2c6ebb9d8145
-      lint_log: /private/tmp/v62-019-final-lint.log
+      lint_log: ${TMPDIR}/v62-019-final-lint.log
   history:
   - Initial lint rejected direct shared-fixture access in the migration test. Switched to contractstest
     and TestShared naming, reran the complete affected persistence package and lint. No runtime behavior

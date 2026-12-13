@@ -85,7 +85,7 @@ acceptance_criteria:
 tests:
   - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_materials -p 'test_*.py'
     covers: [A1, A2, A3]
-  - command: runtime/.venv/bin/python tests/eval/hypothesis_materials/live.py --manifest /Users/ruslan/src/contractor/.local/eval-hypothesis-materials-demo-20261129/manifest.json
+  - command: runtime/.venv/bin/python tests/eval/hypothesis_materials/live.py --manifest ./.local/eval-hypothesis-materials-demo-20261129/manifest.json
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A4]
@@ -184,7 +184,7 @@ verification:
   commands:
     - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_materials -p 'test_*.py'
       result: All26offline recipe/isolation/review/publication tests passed.
-    - command: runtime/.venv/bin/python tests/eval/hypothesis_materials/live.py --manifest /Users/ruslan/src/contractor/.local/eval-hypothesis-materials-demo-20261129/manifest.json
+    - command: runtime/.venv/bin/python tests/eval/hypothesis_materials/live.py --manifest ./.local/eval-hypothesis-materials-demo-20261129/manifest.json
       result: All60frozen members and attributed reviews verified; remote selected receipts independently matched, six native views finished/current.
     - command: make lint
       result: Passed with pinned Go1.26.10/Node24.20 paths. First invocation lacked go on PATH and failed before checks; corrected complete rerun passed. Heavy IO not enabled and no new database tests claimed.

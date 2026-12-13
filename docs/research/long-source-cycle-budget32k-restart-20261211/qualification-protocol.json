@@ -25,7 +25,7 @@
   "nativeHumanReview": "unscored",
   "authority": "User2026-12-11 requests restart after corrupt telemetry and rejects hidden256-Run capacity.",
   "receiver": {
-    "traceEvidenceRoot": "/Users/ruslan/.codex/worktrees/audit-budget-repeat-20261211/contractor/.local/long-source-cycle-budget32k-restart-20261211/trace-evidence",
+    "traceEvidenceRoot": "${WORKTREES_ROOT}/audit-budget-repeat-20261211/contractor/.local/long-source-cycle-budget32k-restart-20261211/trace-evidence",
     "receiverHealthURL": "http://127.0.0.1:16006/healthz",
     "receiverInventoryId": "a1149b9cd7b3b80e22c9fb8c7d326f02e1953cd7b6374e32bf17beb6a87b9856",
     "receiverBudget": {

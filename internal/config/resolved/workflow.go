@@ -74,7 +74,7 @@ func WorkflowSkillSets(workflow ResolvedWorkflow) [][]string {
 // other inputs, imported state, or exports to prepare. Stage validation also
 // checks that every consumer can run without a workspace.
 func (w WorkspaceContext) AllowsOptionalSource() bool {
-	return w.Mode == contracts.WorkspaceModeOverlay && len(w.Sources) == 1 && w.State == nil && w.Export == nil && len(w.Files) == 0
+	return w.Mode == contracts.WorkspaceModeOverlay && len(w.Sources) == 1 && w.State == nil && w.Export == nil && len(w.Files) == 0 && len(w.Sets) == 0
 }
 
 // ValidateStageWorkspace checks a Stage's workspace against the registered
@@ -189,6 +189,20 @@ func ValidateWorkflowGraph(workflow ResolvedWorkflow) error {
 		}
 		if err := validateStageMaterials(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)
+		}
+		if w := stage.Context.Workspace; w != nil {
+			for _, set := range w.Sets {
+				slot := stage.Context.Artifacts[set.Artifact].Name
+				if !workflow.Inputs[slot].MaterialSet {
+					return fmt.Errorf("Stage %q directory requires materialSet input %q", name, slot)
+				}
+			}
+			for _, file := range w.Files {
+				alias := stage.Context.Artifacts[file.Artifact]
+				if alias.Namespace == "inputs" && workflow.Inputs[alias.Name].MaterialSet {
+					return fmt.Errorf("material sets mount only as directories")
+				}
+			}
 		}
 		if err := ValidateStageExecutor(stage); err != nil {
 			return fmt.Errorf("Stage %q: %w", name, err)

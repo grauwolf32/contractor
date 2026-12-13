@@ -26,6 +26,7 @@ function artifactIdentity(metadata: ArtifactMetadata): string {
 export function buildWorkflowCompatibility(
   workflows: readonly WorkflowSummary[],
   artifacts: readonly ArtifactMetadata[],
+  material?: ArtifactMetadata,
 ): WorkflowCompatibility[] {
   const currentArtifacts = artifacts
     .filter((artifact) => artifact.current)
@@ -56,12 +57,40 @@ export function buildWorkflowCompatibility(
           artifactAccepts(slot.mediaTypes, artifact),
         );
         candidates[slotName] = accepted;
-        if (accepted.length === 1) {
+        if (slot.required && accepted.length === 1) {
           preselected[slotName] = artifactOptionKey(accepted[0]!.artifact);
         }
         if (slot.required && accepted.length === 0) {
           missingRequiredInputs.push(slotName);
         }
+      }
+      // A shared candidate cannot decide the roles of a comparison.
+      const suggested = Object.values(preselected);
+      for (const [name, key] of Object.entries(preselected)) {
+        if (suggested.indexOf(key) !== suggested.lastIndexOf(key))
+          delete preselected[name];
+      }
+      if (material) {
+        const roles = Object.entries(workflow.inputs).filter(
+          ([, slot]) =>
+            slot.sourceScope !== "user" &&
+            artifactAccepts(slot.mediaTypes, material),
+        );
+        const required = roles.filter(([, slot]) => slot.required);
+        const choices = required.length ? required : roles;
+        const key = artifactIdentity(material);
+        for (const [name] of roles) {
+          candidates[name] = [
+            material,
+            ...candidates[name]!.filter(
+              (item) => artifactIdentity(item) !== key,
+            ),
+          ];
+          const index = missingRequiredInputs.indexOf(name);
+          if (index >= 0) missingRequiredInputs.splice(index, 1);
+          delete preselected[name];
+        }
+        if (choices.length === 1) preselected[choices[0]![0]] = key;
       }
       const primaryOutputs = Object.entries(workflow.outputs ?? {})
         .filter(([, output]) => output.primary === true)

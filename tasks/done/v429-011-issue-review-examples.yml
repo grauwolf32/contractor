@@ -87,7 +87,7 @@ verification:
     checks passed; production code and UI release are unchanged.
   - >-
     The complete state and host artifacts are preserved by verified backup
-    /Users/ruslan/src/third-party/open-design-backups/20261101T092349Z,
+    ${SOURCES_ROOT}/third-party/open-design-backups/20261101T092349Z,
     independently recovered with SQLite integrity_check ok. It retains four
     projects, seven conversations, 35 messages and 81 project files. Both
     archive hashes were rechecked. v5 and v6 are separate added files, and no

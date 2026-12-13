@@ -570,16 +570,16 @@ func (e AuditCompatibilityReason) Valid() bool {
 
 // Defines values for AuditDispatchState.
 const (
-	Closed AuditDispatchState = "closed"
-	Open   AuditDispatchState = "open"
+	AuditDispatchStateClosed AuditDispatchState = "closed"
+	AuditDispatchStateOpen   AuditDispatchState = "open"
 )
 
 // Valid indicates whether the value is a known member of the AuditDispatchState enum.
 func (e AuditDispatchState) Valid() bool {
 	switch e {
-	case Closed:
+	case AuditDispatchStateClosed:
 		return true
-	case Open:
+	case AuditDispatchStateOpen:
 		return true
 	default:
 		return false
@@ -6121,6 +6121,21 @@ func (e WorkflowCompactContextManagementStrategy) Valid() bool {
 	}
 }
 
+// Defines values for WorkflowDraftIssueCode.
+const (
+	InvalidWorkflow WorkflowDraftIssueCode = "invalid_workflow"
+)
+
+// Valid indicates whether the value is a known member of the WorkflowDraftIssueCode enum.
+func (e WorkflowDraftIssueCode) Valid() bool {
+	switch e {
+	case InvalidWorkflow:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WorkflowEscalateTransitionKind.
 const (
 	WorkflowEscalateTransitionKindEscalate WorkflowEscalateTransitionKind = "escalate"
@@ -6538,6 +6553,108 @@ func (e ListFindingDuplicateCandidatesParamsScope) Valid() bool {
 	}
 }
 
+// Defines values for GetCheckEfficiencyParamsDays.
+const (
+	GetCheckEfficiencyParamsDaysN30 GetCheckEfficiencyParamsDays = 30
+	GetCheckEfficiencyParamsDaysN7  GetCheckEfficiencyParamsDays = 7
+)
+
+// Valid indicates whether the value is a known member of the GetCheckEfficiencyParamsDays enum.
+func (e GetCheckEfficiencyParamsDays) Valid() bool {
+	switch e {
+	case GetCheckEfficiencyParamsDaysN30:
+		return true
+	case GetCheckEfficiencyParamsDaysN7:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetCheckEfficiencyParamsGroup.
+const (
+	GetCheckEfficiencyParamsGroupCheck   GetCheckEfficiencyParamsGroup = "check"
+	GetCheckEfficiencyParamsGroupProject GetCheckEfficiencyParamsGroup = "project"
+	GetCheckEfficiencyParamsGroupType    GetCheckEfficiencyParamsGroup = "type"
+)
+
+// Valid indicates whether the value is a known member of the GetCheckEfficiencyParamsGroup enum.
+func (e GetCheckEfficiencyParamsGroup) Valid() bool {
+	switch e {
+	case GetCheckEfficiencyParamsGroupCheck:
+		return true
+	case GetCheckEfficiencyParamsGroupProject:
+		return true
+	case GetCheckEfficiencyParamsGroupType:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetCheckEfficiencyParamsOrder.
+const (
+	GetCheckEfficiencyParamsOrderConfirmed GetCheckEfficiencyParamsOrder = "confirmed"
+	GetCheckEfficiencyParamsOrderCount     GetCheckEfficiencyParamsOrder = "count"
+	GetCheckEfficiencyParamsOrderCoverage  GetCheckEfficiencyParamsOrder = "coverage"
+	GetCheckEfficiencyParamsOrderLatest    GetCheckEfficiencyParamsOrder = "latest"
+	GetCheckEfficiencyParamsOrderMean      GetCheckEfficiencyParamsOrder = "mean"
+	GetCheckEfficiencyParamsOrderPending   GetCheckEfficiencyParamsOrder = "pending"
+	GetCheckEfficiencyParamsOrderSpend     GetCheckEfficiencyParamsOrder = "spend"
+	GetCheckEfficiencyParamsOrderUnit      GetCheckEfficiencyParamsOrder = "unit"
+)
+
+// Valid indicates whether the value is a known member of the GetCheckEfficiencyParamsOrder enum.
+func (e GetCheckEfficiencyParamsOrder) Valid() bool {
+	switch e {
+	case GetCheckEfficiencyParamsOrderConfirmed:
+		return true
+	case GetCheckEfficiencyParamsOrderCount:
+		return true
+	case GetCheckEfficiencyParamsOrderCoverage:
+		return true
+	case GetCheckEfficiencyParamsOrderLatest:
+		return true
+	case GetCheckEfficiencyParamsOrderMean:
+		return true
+	case GetCheckEfficiencyParamsOrderPending:
+		return true
+	case GetCheckEfficiencyParamsOrderSpend:
+		return true
+	case GetCheckEfficiencyParamsOrderUnit:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetCheckEfficiencyParamsFacet.
+const (
+	GetCheckEfficiencyParamsFacetConfirmed  GetCheckEfficiencyParamsFacet = "confirmed"
+	GetCheckEfficiencyParamsFacetIncomplete GetCheckEfficiencyParamsFacet = "incomplete"
+	GetCheckEfficiencyParamsFacetOpen       GetCheckEfficiencyParamsFacet = "open"
+	GetCheckEfficiencyParamsFacetProject    GetCheckEfficiencyParamsFacet = "project"
+	GetCheckEfficiencyParamsFacetType       GetCheckEfficiencyParamsFacet = "type"
+)
+
+// Valid indicates whether the value is a known member of the GetCheckEfficiencyParamsFacet enum.
+func (e GetCheckEfficiencyParamsFacet) Valid() bool {
+	switch e {
+	case GetCheckEfficiencyParamsFacetConfirmed:
+		return true
+	case GetCheckEfficiencyParamsFacetIncomplete:
+		return true
+	case GetCheckEfficiencyParamsFacetOpen:
+		return true
+	case GetCheckEfficiencyParamsFacetProject:
+		return true
+	case GetCheckEfficiencyParamsFacetType:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for GetEvalCapabilitiesParamsKind.
 const (
 	EvalGetevalcapabilitiesKindAudit    GetEvalCapabilitiesParamsKind = "audit"
@@ -6916,6 +7033,117 @@ const (
 func (e PublishAuditMaterialParamsIfNoneMatch) Valid() bool {
 	switch e {
 	case PublishAuditMaterialParamsIfNoneMatchAsterisk:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReviewAnalyticsParamsDays.
+const (
+	GetReviewAnalyticsParamsDaysN30 GetReviewAnalyticsParamsDays = 30
+	GetReviewAnalyticsParamsDaysN7  GetReviewAnalyticsParamsDays = 7
+)
+
+// Valid indicates whether the value is a known member of the GetReviewAnalyticsParamsDays enum.
+func (e GetReviewAnalyticsParamsDays) Valid() bool {
+	switch e {
+	case GetReviewAnalyticsParamsDaysN30:
+		return true
+	case GetReviewAnalyticsParamsDaysN7:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReviewAnalyticsParamsGroup.
+const (
+	GetReviewAnalyticsParamsGroupAge       GetReviewAnalyticsParamsGroup = "age"
+	GetReviewAnalyticsParamsGroupAll       GetReviewAnalyticsParamsGroup = "all"
+	GetReviewAnalyticsParamsGroupBinary    GetReviewAnalyticsParamsGroup = "binary"
+	GetReviewAnalyticsParamsGroupCell      GetReviewAnalyticsParamsGroup = "cell"
+	GetReviewAnalyticsParamsGroupChanged   GetReviewAnalyticsParamsGroup = "changed"
+	GetReviewAnalyticsParamsGroupCohort    GetReviewAnalyticsParamsGroup = "cohort"
+	GetReviewAnalyticsParamsGroupConfirmed GetReviewAnalyticsParamsGroup = "confirmed"
+	GetReviewAnalyticsParamsGroupDay       GetReviewAnalyticsParamsGroup = "day"
+	GetReviewAnalyticsParamsGroupDecisions GetReviewAnalyticsParamsGroup = "decisions"
+	GetReviewAnalyticsParamsGroupDuplicate GetReviewAnalyticsParamsGroup = "duplicate"
+	GetReviewAnalyticsParamsGroupEvidence  GetReviewAnalyticsParamsGroup = "evidence"
+	GetReviewAnalyticsParamsGroupIncoming  GetReviewAnalyticsParamsGroup = "incoming"
+	GetReviewAnalyticsParamsGroupOpen      GetReviewAnalyticsParamsGroup = "open"
+	GetReviewAnalyticsParamsGroupPriority  GetReviewAnalyticsParamsGroup = "priority"
+	GetReviewAnalyticsParamsGroupProject   GetReviewAnalyticsParamsGroup = "project"
+	GetReviewAnalyticsParamsGroupRejected  GetReviewAnalyticsParamsGroup = "rejected"
+	GetReviewAnalyticsParamsGroupReview    GetReviewAnalyticsParamsGroup = "review"
+	GetReviewAnalyticsParamsGroupTimed     GetReviewAnalyticsParamsGroup = "timed"
+)
+
+// Valid indicates whether the value is a known member of the GetReviewAnalyticsParamsGroup enum.
+func (e GetReviewAnalyticsParamsGroup) Valid() bool {
+	switch e {
+	case GetReviewAnalyticsParamsGroupAge:
+		return true
+	case GetReviewAnalyticsParamsGroupAll:
+		return true
+	case GetReviewAnalyticsParamsGroupBinary:
+		return true
+	case GetReviewAnalyticsParamsGroupCell:
+		return true
+	case GetReviewAnalyticsParamsGroupChanged:
+		return true
+	case GetReviewAnalyticsParamsGroupCohort:
+		return true
+	case GetReviewAnalyticsParamsGroupConfirmed:
+		return true
+	case GetReviewAnalyticsParamsGroupDay:
+		return true
+	case GetReviewAnalyticsParamsGroupDecisions:
+		return true
+	case GetReviewAnalyticsParamsGroupDuplicate:
+		return true
+	case GetReviewAnalyticsParamsGroupEvidence:
+		return true
+	case GetReviewAnalyticsParamsGroupIncoming:
+		return true
+	case GetReviewAnalyticsParamsGroupOpen:
+		return true
+	case GetReviewAnalyticsParamsGroupPriority:
+		return true
+	case GetReviewAnalyticsParamsGroupProject:
+		return true
+	case GetReviewAnalyticsParamsGroupRejected:
+		return true
+	case GetReviewAnalyticsParamsGroupReview:
+		return true
+	case GetReviewAnalyticsParamsGroupTimed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetReviewAnalyticsParamsOrder.
+const (
+	GetReviewAnalyticsParamsOrderDelay    GetReviewAnalyticsParamsOrder = "delay"
+	GetReviewAnalyticsParamsOrderLatest   GetReviewAnalyticsParamsOrder = "latest"
+	GetReviewAnalyticsParamsOrderNewest   GetReviewAnalyticsParamsOrder = "newest"
+	GetReviewAnalyticsParamsOrderOldest   GetReviewAnalyticsParamsOrder = "oldest"
+	GetReviewAnalyticsParamsOrderSeverity GetReviewAnalyticsParamsOrder = "severity"
+)
+
+// Valid indicates whether the value is a known member of the GetReviewAnalyticsParamsOrder enum.
+func (e GetReviewAnalyticsParamsOrder) Valid() bool {
+	switch e {
+	case GetReviewAnalyticsParamsOrderDelay:
+		return true
+	case GetReviewAnalyticsParamsOrderLatest:
+		return true
+	case GetReviewAnalyticsParamsOrderNewest:
+		return true
+	case GetReviewAnalyticsParamsOrderOldest:
+		return true
+	case GetReviewAnalyticsParamsOrderSeverity:
 		return true
 	default:
 		return false
@@ -8548,6 +8776,21 @@ type Cancellation struct {
 // CancellationCode defines model for Cancellation.Code.
 type CancellationCode string
 
+// CheckEfficiency defines model for CheckEfficiency.
+type CheckEfficiency struct {
+	AsOf         time.Time          `json:"asOf"`
+	ByProject    EfficiencyLeaders  `json:"byProject"`
+	Current      EfficiencyWindow   `json:"current"`
+	Items        []EfficiencyRow    `json:"items"`
+	MoreProjects bool               `json:"moreProjects"`
+	Page         PageInfo           `json:"page"`
+	Previous     EfficiencyWindow   `json:"previous"`
+	Projects     RunFailureProjects `json:"projects"`
+	Selected     int64              `json:"selected"`
+	Types        EfficiencyLeaders  `json:"types"`
+	Unattributed int64              `json:"unattributed"`
+}
+
 // CompactionPromptMeasurement defines model for CompactionPromptMeasurement.
 type CompactionPromptMeasurement struct {
 	Generation   int  `json:"generation"`
@@ -8994,6 +9237,33 @@ type EffectiveGatewayPolicy struct {
 	Models              []string         `json:"models"`
 	RpmLimit            *int             `json:"rpmLimit,omitempty"`
 	TpmLimit            *int             `json:"tpmLimit,omitempty"`
+}
+
+// EfficiencyLeaders defines model for EfficiencyLeaders.
+type EfficiencyLeaders = []EfficiencyRow
+
+// EfficiencyRow defines model for EfficiencyRow.
+type EfficiencyRow struct {
+	FinishedAt  *time.Time       `json:"finishedAt,omitempty"`
+	Key         string           `json:"key"`
+	Name        string           `json:"name"`
+	ProjectName string           `json:"projectName"`
+	State       string           `json:"state"`
+	Totals      EfficiencyWindow `json:"totals"`
+}
+
+// EfficiencyWindow defines model for EfficiencyWindow.
+type EfficiencyWindow struct {
+	Amount       nullable.Nullable[NullableUSDAmount] `json:"amount"`
+	Checks       int64                                `json:"checks"`
+	Confirmed    int64                                `json:"confirmed"`
+	Contributors int64                                `json:"contributors"`
+	Estimated    int64                                `json:"estimated"`
+	Evidence     int64                                `json:"evidence"`
+	Partial      int64                                `json:"partial"`
+	Review       int64                                `json:"review"`
+	Reviewed     int64                                `json:"reviewed"`
+	Unavailable  int64                                `json:"unavailable"`
 }
 
 // Error defines model for Error.
@@ -11806,6 +12076,84 @@ type ResolvedStageExecutionConfig struct {
 // ResourceId defines model for ResourceId.
 type ResourceId = string
 
+// ReviewAges defines model for ReviewAges.
+type ReviewAges = []ReviewBucket
+
+// ReviewAnalytics defines model for ReviewAnalytics.
+type ReviewAnalytics struct {
+	Aged         int64              `json:"aged"`
+	Ages         ReviewAges         `json:"ages"`
+	AsOf         time.Time          `json:"asOf"`
+	Backlog      ReviewBacklog      `json:"backlog"`
+	CohortOpen   int64              `json:"cohortOpen"`
+	Current      ReviewWindow       `json:"current"`
+	Daily        ReviewDays         `json:"daily"`
+	Evidence     int64              `json:"evidence"`
+	Items        []ReviewIssue      `json:"items"`
+	Matrix       ReviewPairs        `json:"matrix"`
+	MoreProjects bool               `json:"moreProjects"`
+	Page         PageInfo           `json:"page"`
+	Previous     ReviewWindow       `json:"previous"`
+	Priority     int64              `json:"priority"`
+	Projects     RunFailureProjects `json:"projects"`
+	Review       int64              `json:"review"`
+	Selected     int64              `json:"selected"`
+}
+
+// ReviewBacklog defines model for ReviewBacklog.
+type ReviewBacklog = []ReviewBucket
+
+// ReviewBucket defines model for ReviewBucket.
+type ReviewBucket struct {
+	Evidence int64  `json:"evidence"`
+	Key      string `json:"key"`
+	Name     string `json:"name"`
+	Review   int64  `json:"review"`
+}
+
+// ReviewDay defines model for ReviewDay.
+type ReviewDay struct {
+	Date     openapi_types.Date `json:"date"`
+	Incoming int64              `json:"incoming"`
+	Reviewed int64              `json:"reviewed"`
+}
+
+// ReviewDays defines model for ReviewDays.
+type ReviewDays = []ReviewDay
+
+// ReviewIssue defines model for ReviewIssue.
+type ReviewIssue struct {
+	Analyst     string     `json:"analyst"`
+	CreatedAt   time.Time  `json:"createdAt"`
+	DecidedAt   *time.Time `json:"decidedAt,omitempty"`
+	Id          ResourceId `json:"id"`
+	ProjectId   ResourceId `json:"projectId"`
+	ProjectName string     `json:"projectName"`
+	State       string     `json:"state"`
+	Suggested   string     `json:"suggested"`
+	Title       string     `json:"title"`
+}
+
+// ReviewPair defines model for ReviewPair.
+type ReviewPair struct {
+	Analyst   string `json:"analyst"`
+	Count     int64  `json:"count"`
+	Suggested string `json:"suggested"`
+}
+
+// ReviewPairs defines model for ReviewPairs.
+type ReviewPairs = []ReviewPair
+
+// ReviewWindow defines model for ReviewWindow.
+type ReviewWindow struct {
+	Confirmed     int64    `json:"confirmed"`
+	Duplicate     int64    `json:"duplicate"`
+	Incoming      int64    `json:"incoming"`
+	MedianSeconds *float32 `json:"medianSeconds,omitempty"`
+	Rejected      int64    `json:"rejected"`
+	Timed         int64    `json:"timed"`
+}
+
 // Revision defines model for Revision.
 type Revision = string
 
@@ -13293,6 +13641,24 @@ type WorkflowContextManagement struct {
 	union json.RawMessage
 }
 
+// WorkflowDraftIssue defines model for WorkflowDraftIssue.
+type WorkflowDraftIssue struct {
+	Code    WorkflowDraftIssueCode `json:"code"`
+	Message string                 `json:"message"`
+
+	// Path Authored field location when known
+	Path *string `json:"path,omitempty"`
+}
+
+// WorkflowDraftIssueCode defines model for WorkflowDraftIssue.Code.
+type WorkflowDraftIssueCode string
+
+// WorkflowDraftValidation An issue is present exactly when valid is false.
+type WorkflowDraftValidation struct {
+	Issue *WorkflowDraftIssue `json:"issue,omitempty"`
+	Valid bool                `json:"valid"`
+}
+
 // WorkflowEscalateTransition defines model for WorkflowEscalateTransition.
 type WorkflowEscalateTransition struct {
 	ExecutionConfig WorkflowEscalationConfig       `json:"executionConfig"`
@@ -14056,6 +14422,30 @@ type LogoutParams struct {
 	XCSRFToken CSRFToken `json:"X-CSRF-Token"`
 }
 
+// GetCheckEfficiencyParams defines parameters for GetCheckEfficiency.
+type GetCheckEfficiencyParams struct {
+	Limit     *Limit                         `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor    *Cursor                        `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Days      *GetCheckEfficiencyParamsDays  `form:"days,omitempty" json:"days,omitempty"`
+	ProjectId *ResourceId                    `form:"projectId,omitempty" json:"projectId,omitempty"`
+	Group     *GetCheckEfficiencyParamsGroup `form:"group,omitempty" json:"group,omitempty"`
+	Order     *GetCheckEfficiencyParamsOrder `form:"order,omitempty" json:"order,omitempty"`
+	Facet     *GetCheckEfficiencyParamsFacet `form:"facet,omitempty" json:"facet,omitempty"`
+	Value     *string                        `form:"value,omitempty" json:"value,omitempty"`
+}
+
+// GetCheckEfficiencyParamsDays defines parameters for GetCheckEfficiency.
+type GetCheckEfficiencyParamsDays int
+
+// GetCheckEfficiencyParamsGroup defines parameters for GetCheckEfficiency.
+type GetCheckEfficiencyParamsGroup string
+
+// GetCheckEfficiencyParamsOrder defines parameters for GetCheckEfficiency.
+type GetCheckEfficiencyParamsOrder string
+
+// GetCheckEfficiencyParamsFacet defines parameters for GetCheckEfficiency.
+type GetCheckEfficiencyParamsFacet string
+
 // ListAgentTemplateWorkflowBindingsParams defines parameters for ListAgentTemplateWorkflowBindings.
 type ListAgentTemplateWorkflowBindingsParams struct {
 	Limit  *Limit  `form:"limit,omitempty" json:"limit,omitempty"`
@@ -14782,6 +15172,26 @@ type PutOwnerQueueControlParams struct {
 	XCSRFToken *OptionalCSRFToken `json:"X-CSRF-Token,omitempty"`
 }
 
+// GetReviewAnalyticsParams defines parameters for GetReviewAnalytics.
+type GetReviewAnalyticsParams struct {
+	Limit     *Limit                         `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor    *Cursor                        `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Days      *GetReviewAnalyticsParamsDays  `form:"days,omitempty" json:"days,omitempty"`
+	ProjectId *ResourceId                    `form:"projectId,omitempty" json:"projectId,omitempty"`
+	Group     *GetReviewAnalyticsParamsGroup `form:"group,omitempty" json:"group,omitempty"`
+	Order     *GetReviewAnalyticsParamsOrder `form:"order,omitempty" json:"order,omitempty"`
+	Value     *string                        `form:"value,omitempty" json:"value,omitempty"`
+}
+
+// GetReviewAnalyticsParamsDays defines parameters for GetReviewAnalytics.
+type GetReviewAnalyticsParamsDays int
+
+// GetReviewAnalyticsParamsGroup defines parameters for GetReviewAnalytics.
+type GetReviewAnalyticsParamsGroup string
+
+// GetReviewAnalyticsParamsOrder defines parameters for GetReviewAnalytics.
+type GetReviewAnalyticsParamsOrder string
+
 // GetRunFailuresParams defines parameters for GetRunFailures.
 type GetRunFailuresParams struct {
 	// Scope Owner-wide discovery scope. Project-specific lists retain all activity.
@@ -15059,6 +15469,15 @@ type PublishWorkflowParams struct {
 	XCSRFToken *OptionalCSRFToken `json:"X-CSRF-Token,omitempty"`
 }
 
+// ValidateWorkflowDraftParams defines parameters for ValidateWorkflowDraft.
+type ValidateWorkflowDraftParams struct {
+	// Origin Required with exact allowlist match when sessionCookie authenticates an unsafe request.
+	Origin *OptionalOrigin `json:"Origin,omitempty"`
+
+	// XCSRFToken Required for sessionCookie authentication; omitted for bearerAuth.
+	XCSRFToken *OptionalCSRFToken `json:"X-CSRF-Token,omitempty"`
+}
+
 // ImportGitArtifactJSONRequestBody defines body for ImportGitArtifact for application/json ContentType.
 type ImportGitArtifactJSONRequestBody = GitImportRequest
 
@@ -15190,6 +15609,9 @@ type ReplaceGitKeyJSONRequestBody ReplaceGitKeyJSONBody
 
 // PublishWorkflowJSONRequestBody defines body for PublishWorkflow for application/json ContentType.
 type PublishWorkflowJSONRequestBody = PublishWorkflowRequest
+
+// ValidateWorkflowDraftJSONRequestBody defines body for ValidateWorkflowDraft for application/json ContentType.
+type ValidateWorkflowDraftJSONRequestBody = PublishWorkflowRequest
 
 // AsArgumentBinding0 returns the union data inside the ArgumentBinding as a ArgumentBinding0
 func (t ArgumentBinding) AsArgumentBinding0() (ArgumentBinding0, error) {
@@ -20024,6 +20446,13 @@ type ClientInterface interface {
 	// Corresponds with GET /v1/auth/session (the `GetSession` operationId).
 	GetSession(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetCheckEfficiency Compare Check spend and current outcomes by original attribution
+	//
+	// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+	//
+	// Corresponds with GET /v1/check-efficiency (the `GetCheckEfficiency` operationId).
+	GetCheckEfficiency(ctx context.Context, params *GetCheckEfficiencyParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetSharedConfig Read shared non-secret application limits
 	//
 	// Immutable startup policy, also served to Runtime over mTLS. No query or body is accepted.
@@ -20877,6 +21306,13 @@ type ClientInterface interface {
 	// Corresponds with PUT /v1/queue/control (the `PutOwnerQueueControl` operationId).
 	PutOwnerQueueControl(ctx context.Context, params *PutOwnerQueueControlParams, body PutOwnerQueueControlJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetReviewAnalytics Compare latest Issue decisions, open backlog and severity changes
+	//
+	// Active owner Projects only, excluding evaluations. Count 7 or 30 UTC calendar days including today through asOf. The prior period ends at the same UTC time 7 or 30 days earlier. The cohort group follows the completed days in Check efficiency. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+	//
+	// Corresponds with GET /v1/review-analytics (the `GetReviewAnalytics` operationId).
+	GetReviewAnalytics(ctx context.Context, params *GetReviewAnalyticsParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetRunFailures Read retained terminal Run counts and known failed Run LLM spend
 	//
 	// Owner-scoped UTC finish days including today and the preceding comparison period. Ordinary discovery excludes evaluation Runs. Project narrows the selected discovery scope. Cause and cursor affect only the failure page. One primary reason per failure. Amounts are exact known USD decimals. Missing amounts are not zero.
@@ -21102,6 +21538,24 @@ type ClientInterface interface {
 	//
 	// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
 	PublishWorkflow(ctx context.Context, params *PublishWorkflowParams, body PublishWorkflowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ValidateWorkflowDraftWithBody Check a Workflow draft against the installed catalog
+	//
+	// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+	ValidateWorkflowDraftWithBody(ctx context.Context, params *ValidateWorkflowDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ValidateWorkflowDraft Check a Workflow draft against the installed catalog
+	//
+	// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+	ValidateWorkflowDraft(ctx context.Context, params *ValidateWorkflowDraftParams, body ValidateWorkflowDraftJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GetWorkflow Get one exact Workflow contract
 	//
@@ -22050,6 +22504,23 @@ func (c *Client) Logout(ctx context.Context, params *LogoutParams, reqEditors ..
 // Corresponds with GET /v1/auth/session (the `GetSession` operationId).
 func (c *Client) GetSession(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewGetSessionRequest(c.Server)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetCheckEfficiency Compare Check spend and current outcomes by original attribution
+//
+// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+//
+// Corresponds with GET /v1/check-efficiency (the `GetCheckEfficiency` operationId).
+func (c *Client) GetCheckEfficiency(ctx context.Context, params *GetCheckEfficiencyParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetCheckEfficiencyRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -24153,6 +24624,23 @@ func (c *Client) PutOwnerQueueControl(ctx context.Context, params *PutOwnerQueue
 	return c.Client.Do(req)
 }
 
+// GetReviewAnalytics Compare latest Issue decisions, open backlog and severity changes
+//
+// Active owner Projects only, excluding evaluations. Count 7 or 30 UTC calendar days including today through asOf. The prior period ends at the same UTC time 7 or 30 days earlier. The cohort group follows the completed days in Check efficiency. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+//
+// Corresponds with GET /v1/review-analytics (the `GetReviewAnalytics` operationId).
+func (c *Client) GetReviewAnalytics(ctx context.Context, params *GetReviewAnalyticsParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetReviewAnalyticsRequest(c.Server, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 // GetRunFailures Read retained terminal Run counts and known failed Run LLM spend
 //
 // Owner-scoped UTC finish days including today and the preceding comparison period. Ordinary discovery excludes evaluation Runs. Project narrows the selected discovery scope. Cause and cursor affect only the failure page. One primary reason per failure. Amounts are exact known USD decimals. Missing amounts are not zero.
@@ -24709,6 +25197,44 @@ func (c *Client) PublishWorkflowWithBody(ctx context.Context, params *PublishWor
 // Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
 func (c *Client) PublishWorkflow(ctx context.Context, params *PublishWorkflowParams, body PublishWorkflowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPublishWorkflowRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ValidateWorkflowDraftWithBody Check a Workflow draft against the installed catalog
+//
+// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+func (c *Client) ValidateWorkflowDraftWithBody(ctx context.Context, params *ValidateWorkflowDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewValidateWorkflowDraftRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ValidateWorkflowDraft Check a Workflow draft against the installed catalog
+//
+// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+func (c *Client) ValidateWorkflowDraft(ctx context.Context, params *ValidateWorkflowDraftParams, body ValidateWorkflowDraftJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewValidateWorkflowDraftRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -27886,6 +28412,144 @@ func NewGetSessionRequest(server string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewGetCheckEfficiencyRequest constructs an http.Request for the GetCheckEfficiency method
+func NewGetCheckEfficiencyRequest(server string, params *GetCheckEfficiencyParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/check-efficiency")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ProjectId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "projectId", *params.ProjectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Group != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group", *params.Group, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Order != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "order", *params.Order, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Facet != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "facet", *params.Facet, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Value != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "value", *params.Value, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
 	}
 
 	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
@@ -34741,6 +35405,132 @@ func NewPutOwnerQueueControlRequestWithBody(server string, params *PutOwnerQueue
 	return req, nil
 }
 
+// NewGetReviewAnalyticsRequest constructs an http.Request for the GetReviewAnalytics method
+func NewGetReviewAnalyticsRequest(server string, params *GetReviewAnalyticsParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/review-analytics")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ProjectId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "projectId", *params.ProjectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Group != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "group", *params.Group, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Order != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "order", *params.Order, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Value != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "value", *params.Value, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewGetRunFailuresRequest constructs an http.Request for the GetRunFailures method
 func NewGetRunFailuresRequest(server string, params *GetRunFailuresParams) (*http.Request, error) {
 	var err error
@@ -36901,6 +37691,72 @@ func NewPublishWorkflowRequestWithBody(server string, params *PublishWorkflowPar
 	return req, nil
 }
 
+// NewValidateWorkflowDraftRequest calls the generic ValidateWorkflowDraft builder with application/json body
+func NewValidateWorkflowDraftRequest(server string, params *ValidateWorkflowDraftParams, body ValidateWorkflowDraftJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewValidateWorkflowDraftRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewValidateWorkflowDraftRequestWithBody constructs an http.Request for the ValidateWorkflowDraft method, with any body, and a specified content type
+func NewValidateWorkflowDraftRequestWithBody(server string, params *ValidateWorkflowDraftParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/workflows/validate")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.Origin != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Origin", *params.Origin, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uri"})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Origin", headerParam0)
+		}
+
+		if params.XCSRFToken != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-CSRF-Token", *params.XCSRFToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-CSRF-Token", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewGetWorkflowRequest constructs an http.Request for the GetWorkflow method
 func NewGetWorkflowRequest(server string, name ConfigName, version ConfigVersionParameter) (*http.Request, error) {
 	var err error
@@ -37458,6 +38314,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with GET /v1/auth/session (the `GetSession` operationId).
 	GetSessionWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*GetSessionResponse, error)
+
+	// GetCheckEfficiencyWithResponse Compare Check spend and current outcomes by original attribution
+	//
+	// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/check-efficiency (the `GetCheckEfficiency` operationId).
+	GetCheckEfficiencyWithResponse(ctx context.Context, params *GetCheckEfficiencyParams, reqEditors ...RequestEditorFn) (*GetCheckEfficiencyResponse, error)
 
 	// GetSharedConfigWithResponse Read shared non-secret application limits
 	//
@@ -38442,6 +39307,15 @@ type ClientWithResponsesInterface interface {
 	// Corresponds with PUT /v1/queue/control (the `PutOwnerQueueControl` operationId).
 	PutOwnerQueueControlWithResponse(ctx context.Context, params *PutOwnerQueueControlParams, body PutOwnerQueueControlJSONRequestBody, reqEditors ...RequestEditorFn) (*PutOwnerQueueControlResponse, error)
 
+	// GetReviewAnalyticsWithResponse Compare latest Issue decisions, open backlog and severity changes
+	//
+	// Active owner Projects only, excluding evaluations. Count 7 or 30 UTC calendar days including today through asOf. The prior period ends at the same UTC time 7 or 30 days earlier. The cohort group follows the completed days in Check efficiency. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/review-analytics (the `GetReviewAnalytics` operationId).
+	GetReviewAnalyticsWithResponse(ctx context.Context, params *GetReviewAnalyticsParams, reqEditors ...RequestEditorFn) (*GetReviewAnalyticsResponse, error)
+
 	// GetRunFailuresWithResponse Read retained terminal Run counts and known failed Run LLM spend
 	//
 	// Owner-scoped UTC finish days including today and the preceding comparison period. Ordinary discovery excludes evaluation Runs. Project narrows the selected discovery scope. Cause and cursor affect only the failure page. One primary reason per failure. Amounts are exact known USD decimals. Missing amounts are not zero.
@@ -38711,6 +39585,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
 	PublishWorkflowWithResponse(ctx context.Context, params *PublishWorkflowParams, body PublishWorkflowJSONRequestBody, reqEditors ...RequestEditorFn) (*PublishWorkflowResponse, error)
+
+	// ValidateWorkflowDraftWithBodyWithResponse Check a Workflow draft against the installed catalog
+	//
+	// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+	ValidateWorkflowDraftWithBodyWithResponse(ctx context.Context, params *ValidateWorkflowDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateWorkflowDraftResponse, error)
+
+	// ValidateWorkflowDraftWithResponse Check a Workflow draft against the installed catalog
+	//
+	// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+	ValidateWorkflowDraftWithResponse(ctx context.Context, params *ValidateWorkflowDraftParams, body ValidateWorkflowDraftJSONRequestBody, reqEditors ...RequestEditorFn) (*ValidateWorkflowDraftResponse, error)
 
 	// GetWorkflowWithResponse Get one exact Workflow contract
 	//
@@ -45061,6 +45953,126 @@ func (r GetSessionResponse) StatusCode() int {
 
 // ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
 func (r GetSessionResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
+// GetCheckEfficiencyResponse200Headers the declared response headers of an HTTP 200 response for GetCheckEfficiency
+type GetCheckEfficiencyResponse200Headers struct {
+	XRequestID RequestId
+}
+
+// GetCheckEfficiencyResponse400Headers the declared response headers of an HTTP 400 response for GetCheckEfficiency
+type GetCheckEfficiencyResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// GetCheckEfficiencyResponse401Headers the declared response headers of an HTTP 401 response for GetCheckEfficiency
+type GetCheckEfficiencyResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// GetCheckEfficiencyResponse403Headers the declared response headers of an HTTP 403 response for GetCheckEfficiency
+type GetCheckEfficiencyResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// GetCheckEfficiencyResponse500Headers the declared response headers of an HTTP 500 response for GetCheckEfficiency
+type GetCheckEfficiencyResponse500Headers struct {
+	XRequestID RequestId
+}
+
+// GetCheckEfficiencyResponse503Headers the declared response headers of an HTTP 503 response for GetCheckEfficiency
+type GetCheckEfficiencyResponse503Headers struct {
+	XRequestID RequestId
+}
+
+type GetCheckEfficiencyResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *CheckEfficiency
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *StorageTransactionConflict
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetCheckEfficiencyResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetCheckEfficiencyResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetCheckEfficiencyResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetCheckEfficiencyResponse403Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *GetCheckEfficiencyResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetCheckEfficiencyResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetCheckEfficiencyResponse) GetJSON200() *CheckEfficiency {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetCheckEfficiencyResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetCheckEfficiencyResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetCheckEfficiencyResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetCheckEfficiencyResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetCheckEfficiencyResponse) GetJSON503() *StorageTransactionConflict {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetCheckEfficiencyResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetCheckEfficiencyResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetCheckEfficiencyResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetCheckEfficiencyResponse) ContentType() string {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.Header.Get("Content-Type")
 	}
@@ -59268,6 +60280,126 @@ func (r PutOwnerQueueControlResponse) ContentType() string {
 	return ""
 }
 
+// GetReviewAnalyticsResponse200Headers the declared response headers of an HTTP 200 response for GetReviewAnalytics
+type GetReviewAnalyticsResponse200Headers struct {
+	XRequestID RequestId
+}
+
+// GetReviewAnalyticsResponse400Headers the declared response headers of an HTTP 400 response for GetReviewAnalytics
+type GetReviewAnalyticsResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// GetReviewAnalyticsResponse401Headers the declared response headers of an HTTP 401 response for GetReviewAnalytics
+type GetReviewAnalyticsResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// GetReviewAnalyticsResponse403Headers the declared response headers of an HTTP 403 response for GetReviewAnalytics
+type GetReviewAnalyticsResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// GetReviewAnalyticsResponse500Headers the declared response headers of an HTTP 500 response for GetReviewAnalytics
+type GetReviewAnalyticsResponse500Headers struct {
+	XRequestID RequestId
+}
+
+// GetReviewAnalyticsResponse503Headers the declared response headers of an HTTP 503 response for GetReviewAnalytics
+type GetReviewAnalyticsResponse503Headers struct {
+	XRequestID RequestId
+}
+
+type GetReviewAnalyticsResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *ReviewAnalytics
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *StorageTransactionConflict
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetReviewAnalyticsResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetReviewAnalyticsResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetReviewAnalyticsResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetReviewAnalyticsResponse403Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *GetReviewAnalyticsResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetReviewAnalyticsResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetReviewAnalyticsResponse) GetJSON200() *ReviewAnalytics {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetReviewAnalyticsResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetReviewAnalyticsResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetReviewAnalyticsResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetReviewAnalyticsResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetReviewAnalyticsResponse) GetJSON503() *StorageTransactionConflict {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetReviewAnalyticsResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetReviewAnalyticsResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetReviewAnalyticsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetReviewAnalyticsResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetRunFailuresResponse200Headers the declared response headers of an HTTP 200 response for GetRunFailures
 type GetRunFailuresResponse200Headers struct {
 	XRequestID RequestId
@@ -62951,6 +64083,126 @@ func (r PublishWorkflowResponse) ContentType() string {
 	return ""
 }
 
+// ValidateWorkflowDraftResponse200Headers the declared response headers of an HTTP 200 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse200Headers struct {
+	XRequestID RequestId
+}
+
+// ValidateWorkflowDraftResponse400Headers the declared response headers of an HTTP 400 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// ValidateWorkflowDraftResponse401Headers the declared response headers of an HTTP 401 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// ValidateWorkflowDraftResponse403Headers the declared response headers of an HTTP 403 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// ValidateWorkflowDraftResponse413Headers the declared response headers of an HTTP 413 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse413Headers struct {
+	XRequestID RequestId
+}
+
+// ValidateWorkflowDraftResponse500Headers the declared response headers of an HTTP 500 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse500Headers struct {
+	XRequestID RequestId
+}
+
+type ValidateWorkflowDraftResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkflowDraftValidation
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *PayloadTooLarge
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ValidateWorkflowDraftResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ValidateWorkflowDraftResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *ValidateWorkflowDraftResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *ValidateWorkflowDraftResponse403Headers
+	// Headers413 the parsed response headers for an HTTP 413 response
+	Headers413 *ValidateWorkflowDraftResponse413Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *ValidateWorkflowDraftResponse500Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON200() *WorkflowDraftValidation {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON413() *PayloadTooLarge {
+	return r.JSON413
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ValidateWorkflowDraftResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ValidateWorkflowDraftResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ValidateWorkflowDraftResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ValidateWorkflowDraftResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetWorkflowResponse200Headers the declared response headers of an HTTP 200 response for GetWorkflow
 type GetWorkflowResponse200Headers struct {
 	XRequestID RequestId
@@ -63858,6 +65110,21 @@ func (c *ClientWithResponses) GetSessionWithResponse(ctx context.Context, reqEdi
 		return nil, err
 	}
 	return ParseGetSessionResponse(rsp)
+}
+
+// GetCheckEfficiencyWithResponse Compare Check spend and current outcomes by original attribution
+//
+// Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/check-efficiency (the `GetCheckEfficiency` operationId).
+func (c *ClientWithResponses) GetCheckEfficiencyWithResponse(ctx context.Context, params *GetCheckEfficiencyParams, reqEditors ...RequestEditorFn) (*GetCheckEfficiencyResponse, error) {
+	rsp, err := c.GetCheckEfficiency(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetCheckEfficiencyResponse(rsp)
 }
 
 // GetSharedConfigWithResponse Read shared non-secret application limits
@@ -65587,6 +66854,21 @@ func (c *ClientWithResponses) PutOwnerQueueControlWithResponse(ctx context.Conte
 	return ParsePutOwnerQueueControlResponse(rsp)
 }
 
+// GetReviewAnalyticsWithResponse Compare latest Issue decisions, open backlog and severity changes
+//
+// Active owner Projects only, excluding evaluations. Count 7 or 30 UTC calendar days including today through asOf. The prior period ends at the same UTC time 7 or 30 days earlier. The cohort group follows the completed days in Check efficiency. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/review-analytics (the `GetReviewAnalytics` operationId).
+func (c *ClientWithResponses) GetReviewAnalyticsWithResponse(ctx context.Context, params *GetReviewAnalyticsParams, reqEditors ...RequestEditorFn) (*GetReviewAnalyticsResponse, error) {
+	rsp, err := c.GetReviewAnalytics(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetReviewAnalyticsResponse(rsp)
+}
+
 // GetRunFailuresWithResponse Read retained terminal Run counts and known failed Run LLM spend
 //
 // Owner-scoped UTC finish days including today and the preceding comparison period. Ordinary discovery excludes evaluation Runs. Project narrows the selected discovery scope. Cause and cursor affect only the failure page. One primary reason per failure. Amounts are exact known USD decimals. Missing amounts are not zero.
@@ -66059,6 +67341,36 @@ func (c *ClientWithResponses) PublishWorkflowWithResponse(ctx context.Context, p
 		return nil, err
 	}
 	return ParsePublishWorkflowResponse(rsp)
+}
+
+// ValidateWorkflowDraftWithBodyWithResponse Check a Workflow draft against the installed catalog
+//
+// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+func (c *ClientWithResponses) ValidateWorkflowDraftWithBodyWithResponse(ctx context.Context, params *ValidateWorkflowDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateWorkflowDraftResponse, error) {
+	rsp, err := c.ValidateWorkflowDraftWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseValidateWorkflowDraftResponse(rsp)
+}
+
+// ValidateWorkflowDraftWithResponse Check a Workflow draft against the installed catalog
+//
+// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+func (c *ClientWithResponses) ValidateWorkflowDraftWithResponse(ctx context.Context, params *ValidateWorkflowDraftParams, body ValidateWorkflowDraftJSONRequestBody, reqEditors ...RequestEditorFn) (*ValidateWorkflowDraftResponse, error) {
+	rsp, err := c.ValidateWorkflowDraft(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseValidateWorkflowDraftResponse(rsp)
 }
 
 // GetWorkflowWithResponse Get one exact Workflow contract
@@ -73922,6 +75234,144 @@ func ParseGetSessionResponse(rsp *http.Response) (*GetSessionResponse, error) {
 			headers.XRequestID = value
 		}
 		response.Headers500 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetCheckEfficiencyResponse parses an HTTP response from a GetCheckEfficiencyWithResponse call
+func ParseGetCheckEfficiencyResponse(rsp *http.Response) (*GetCheckEfficiencyResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetCheckEfficiencyResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest CheckEfficiency
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest StorageTransactionConflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetCheckEfficiencyResponse200Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetCheckEfficiencyResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetCheckEfficiencyResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetCheckEfficiencyResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 500:
+		var headers GetCheckEfficiencyResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetCheckEfficiencyResponse503Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers503 = &headers
 	}
 
 	return response, nil
@@ -91413,6 +92863,144 @@ func ParsePutOwnerQueueControlResponse(rsp *http.Response) (*PutOwnerQueueContro
 	return response, nil
 }
 
+// ParseGetReviewAnalyticsResponse parses an HTTP response from a GetReviewAnalyticsWithResponse call
+func ParseGetReviewAnalyticsResponse(rsp *http.Response) (*GetReviewAnalyticsResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetReviewAnalyticsResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest ReviewAnalytics
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest StorageTransactionConflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetReviewAnalyticsResponse200Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetReviewAnalyticsResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetReviewAnalyticsResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetReviewAnalyticsResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 500:
+		var headers GetReviewAnalyticsResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetReviewAnalyticsResponse503Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
 // ParseGetRunFailuresResponse parses an HTTP response from a GetRunFailuresWithResponse call
 func ParseGetRunFailuresResponse(rsp *http.Response) (*GetRunFailuresResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -95763,6 +97351,144 @@ func ParsePublishWorkflowResponse(rsp *http.Response) (*PublishWorkflowResponse,
 			headers.XRequestID = value
 		}
 		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseValidateWorkflowDraftResponse parses an HTTP response from a ValidateWorkflowDraftWithResponse call
+func ParseValidateWorkflowDraftResponse(rsp *http.Response) (*ValidateWorkflowDraftResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ValidateWorkflowDraftResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkflowDraftValidation
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest PayloadTooLarge
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ValidateWorkflowDraftResponse200Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers ValidateWorkflowDraftResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers ValidateWorkflowDraftResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers ValidateWorkflowDraftResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 413:
+		var headers ValidateWorkflowDraftResponse413Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers413 = &headers
+	case rsp.StatusCode == 500:
+		var headers ValidateWorkflowDraftResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
 	}
 
 	return response, nil

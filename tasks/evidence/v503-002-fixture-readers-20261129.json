@@ -14,7 +14,7 @@
   "sourceGuard": "passed",
   "lint": {
     "status": "passed",
-    "log": "/tmp/v503-002-lint.log"
+    "log": "${TMPDIR}/v503-002-lint.log"
   },
   "wire": {
     "status": "failed",
@@ -25,7 +25,7 @@
     "optionalHeavyIOSkips": 1,
     "failedTest": "TestSharedPostgresFindingCheckEvidenceJudgmentAndPurge/source",
     "failureOwner": "V503-003",
-    "log": "/tmp/v503-002-wire.log"
+    "log": "${TMPDIR}/v503-002-wire.log"
   },
   "productionChanges": false
 }

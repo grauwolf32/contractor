@@ -61,7 +61,7 @@ Reproduce from `runtime/`:
 
 ```sh
 uv run --locked python ../scripts/experiments/mitmproxy_production_memory.py \
-  --output /tmp/native-memory.json
+  --output ${TMPDIR}/native-memory.json
 ```
 
 [Three fresh-process samples](v410-030-native-memory.json) use the actual

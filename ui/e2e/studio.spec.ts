@@ -168,6 +168,66 @@ for (const width of [1440, 390, 320]) {
     const source = await exported();
     expect(source).toContain("# Advanced form note");
     expect(parse(source)).toEqual(expected);
+    await load(`apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: notes, version: "1"}
+spec:
+  entryStage: diagram
+  inputs:
+    draft: {required: true, mediaTypes: [text/markdown]}
+    references: {required: false, materialSet: true, mediaTypes: [text/plain]}
+    baseline: {required: false, mediaTypes: [text/vnd.likec4]}
+  stages:
+    diagram:
+      objective: Update the model and notes
+      planner: passthrough@1
+      agents: {builder: {template: diagram_builder@1, namespace: builder}}
+      context:
+        artifacts:
+          draft: {namespace: inputs, name: draft, required: true}
+          references: {namespace: inputs, name: references, required: false}
+          baseline: {namespace: inputs, name: baseline, required: false}
+        workspace: {mode: overlay, sources: []}
+      result:
+        artifacts:
+          revised: {required: true, mediaTypes: [text/markdown], from: {namespace: builder, name: revised}}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+`);
+    await select("diagram");
+    await page.getByRole("button", { name: "Add reference file" }).click();
+    await page.getByLabel("Reference file 1").selectOption("draft");
+    await page.getByLabel("File 1 path").fill("notes.md");
+    await page.getByLabel("File 1 path").press("Tab");
+    await page.getByLabel("File 1 output").selectOption("revised");
+    await page.getByRole("button", { name: "Add material set" }).click();
+    await page.getByLabel("Set 1 directory").fill("references");
+    await page.getByLabel("Set 1 directory").press("Tab");
+    await page.getByRole("button", { name: "Prepare LikeC4 document" }).click();
+    await page.getByLabel("LikeC4 input").selectOption("baseline");
+    for (const theme of ["light", "dark", "black"]) {
+      await page.evaluate((theme) => {
+        document.documentElement.dataset.theme = theme;
+      }, theme);
+      await expect(page.getByLabel("Material set 1")).toHaveValue("references");
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      ).toBe(true);
+    }
+    expect(parse(await exported()).spec.stages.diagram.context).toMatchObject({
+      workspace: {
+        sources: [],
+        files: [{ artifact: "draft", target: "notes.md", output: "revised" }],
+        sets: [{ artifact: "references", target: "references" }],
+      },
+      documents: [
+        { artifact: "baseline", toolset: "likec4@1", target: "architecture" },
+      ],
+    });
     const toolSource = readFileSync(
         resolve(fixtureRoot, "audit_sqlmap_scan.yaml"),
         "utf8",
@@ -593,10 +653,18 @@ for (const width of [1440, 390]) {
       const { workflowResource } =
         await import("../src/test/builders-execution");
       const published = workflowResource("published-copy");
+      const checks: unknown[] = [];
       const requests: Array<{ body: unknown; key: string | undefined }> = [];
       await mockAPI(
         page,
         async (route, request, url) => {
+          if (
+            request.method() === "POST" &&
+            url.pathname === "/v1/workflows/validate"
+          ) {
+            checks.push(request.postDataJSON());
+            return fulfillJSON(route, { valid: true });
+          }
           if (request.method() === "POST" && url.pathname === "/v1/workflows") {
             requests.push({
               body: request.postDataJSON(),
@@ -625,6 +693,15 @@ for (const width of [1440, 390]) {
       await page
         .getByRole("button", { name: "Load draft", exact: true })
         .click();
+      const validate = page.getByRole("button", {
+        name: "Validate",
+        exact: true,
+      });
+      await validate.focus();
+      await validate.press("Enter");
+      await expect(page.getByText(/Server check passed/)).toBeVisible();
+      expect(checks).toEqual([{ manifestYaml: source }]);
+      expect(requests).toHaveLength(0);
       await page.getByRole("button", { name: "Publish", exact: true }).click();
       await expect(
         page.getByRole("link", { name: "Open published version" }),

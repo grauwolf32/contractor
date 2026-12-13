@@ -130,6 +130,80 @@ describe("Advanced Studio forms", () => {
     expect(at(current().value, [...context, "documents"])).toBeUndefined();
     expect(current().source).toContain("# Preserve bundle note");
   });
+  it("mounts a set and saves a text file alongside a prepared LikeC4 document without ZIP", async () => {
+    const user = userEvent.setup();
+    const stage = workspacePath.slice(0, -2);
+    let initial = patchDraft(
+      workflow(),
+      [...stage, "planner"],
+      "passthrough@1",
+    );
+    initial = patchDraft(initial, ["spec", "inputs"], {
+      notes: { required: true, mediaTypes: ["text/markdown"] },
+      baseline: { required: false, mediaTypes: ["text/vnd.likec4"] },
+      references: {
+        required: false,
+        mediaTypes: ["text/plain"],
+        materialSet: true,
+      },
+    });
+    initial = patchDraft(initial, [...stage, "context", "artifacts"], {
+      notes: { namespace: "inputs", name: "notes", required: true },
+      baseline: { namespace: "inputs", name: "baseline", required: false },
+      selected: { namespace: "inputs", name: "references", required: false },
+    });
+    initial = patchDraft(
+      initial,
+      [...stage, "result", "artifacts", "revised"],
+      {
+        required: true,
+        mediaTypes: ["text/markdown"],
+        from: { namespace: "work", name: "revised" },
+      },
+    );
+    const current = mount(initial, "stage");
+    const click = async (name: string) =>
+      user.click(screen.getByRole("button", { name }));
+    await click("Configure workspace");
+    expect(screen.queryByLabelText("Source 1 artifact")).toBeNull();
+    await click("Add reference file");
+    await user.selectOptions(
+      screen.getByLabelText("Reference file 1"),
+      "notes",
+    );
+    change("File 1 path", "notes.md");
+    await user.selectOptions(screen.getByLabelText("File 1 output"), "revised");
+    await click("Add material set");
+    change("Set 1 directory", "references");
+    await click("Prepare LikeC4 document");
+    await user.selectOptions(screen.getByLabelText("LikeC4 input"), "baseline");
+    expect(at(current().value, workspacePath)).toMatchObject({
+      sources: [],
+      files: [{ artifact: "notes", target: "notes.md", output: "revised" }],
+      sets: [{ artifact: "selected", target: "references" }],
+    });
+    expect(at(current().value, [...stage, "context", "documents"])).toEqual([
+      { artifact: "baseline", toolset: "likec4@1", target: "architecture" },
+    ]);
+    expect(
+      validateDraft(current()).filter(
+        (p) => p.path.includes("workspace") || p.path.includes("documents"),
+      ),
+    ).toEqual([]);
+    change("Set 1 directory", "notes.md/nested");
+    expect(
+      validateDraft(current()).some((p) =>
+        p.message.includes("non-overlapping"),
+      ),
+    ).toBe(true);
+    await user.selectOptions(screen.getByLabelText("File 1 output"), "");
+    await click("Remove set 1");
+    await click("Remove LikeC4 document");
+    expect(at(current().value, [...workspacePath, "sets"])).toBeUndefined();
+    expect(
+      at(current().value, [...workspacePath, "files", 0, "output"]),
+    ).toBeUndefined();
+  });
   it("creates overlay exports atomically, preserves input fields and restores an optional state alias", async () => {
     const user = userEvent.setup(),
       initial = workflow(),
@@ -403,11 +477,15 @@ describe("Authored advanced contracts", () => {
       "non-overlapping",
     ],
     [
-      "optional source",
-      { mode: "direct", sources: [{ artifact: "state", target: "" }] },
-      "required stage input",
+      "unknown source",
+      { mode: "direct", sources: [{ artifact: "missing", target: "" }] },
+      "declared stage input",
     ],
-    ["no sources", { mode: "overlay", sources: [] }, "1 and 32"],
+    [
+      "no sources",
+      { mode: "overlay", sources: [] },
+      "source, file or material set",
+    ],
     [
       "unknown state",
       {
@@ -418,22 +496,13 @@ describe("Authored advanced contracts", () => {
       "declared stage input",
     ],
     [
-      "direct export",
-      {
-        mode: "direct",
-        sources: [{ artifact: "source", target: "" }],
-        export: { state: "state", diff: "diff" },
-      },
-      "overlay mode",
-    ],
-    [
-      "missing slots",
+      "empty export name",
       {
         mode: "overlay",
         sources: [{ artifact: "source", target: "" }],
-        export: { state: "state", diff: "diff" },
+        export: { state: "", diff: "diff" },
       },
-      "runtime-owned",
+      "result name",
     ],
   ])("rejects workspace %s", (_name, value, message) => {
     expect(
@@ -466,6 +535,39 @@ describe("Authored advanced contracts", () => {
       );
     },
   );
+  it("leaves optional sources and export compatibility to the catalog", () => {
+    const draft = patchDraft(workflow(), workspacePath, {
+      mode: "direct",
+      sources: [{ artifact: "state", target: "" }],
+      export: { state: "state", diff: "diff" },
+    });
+    expect(validateDraft(draft)).toEqual([]);
+  });
+  it("creates an inline escalation without a retired profile reference", async () => {
+    const user = userEvent.setup();
+    const current = mount(workflow(), "stage");
+    await user.selectOptions(screen.getByLabelText("failed"), "escalate");
+    const path = [
+      "spec",
+      "stages",
+      "start",
+      "on",
+      "failed",
+      "escalate",
+      "executionConfig",
+    ];
+    expect(at(current().value, path)).toEqual({});
+    expect(
+      validateDraft(current()).filter(
+        (p) => p.path.join(".") === path.join("."),
+      ),
+    ).toEqual([
+      expect.objectContaining({
+        severity: "error",
+        message: "Provide inline planner and/or agents selections.",
+      }),
+    ]);
+  });
   it("permits restoring state in direct mode", () => {
     const draft = patchDraft(workflow(), workspacePath, {
       mode: "direct",
@@ -478,17 +580,15 @@ describe("Authored advanced contracts", () => {
   });
   it.each([
     [{ workers: { credential: null } }, "null is escalation-only"],
-    [{ planner: {} }, "at least one execution"],
+    [{ planner: [] }, "mapping"],
     [{ workers: { modelPolicy: null } }, "non-null versioned"],
     [
-      { stages: { missing: { planner: { modelPolicy: "model@1" } } } },
-      "stage does not exist",
-    ],
-    [
       {
-        stages: { start: { agents: { missing: { modelPolicy: "model@1" } } } },
+        stages: {
+          start: { agents: { worker: { modelPolicy: "bad selector" } } },
+        },
       },
-      "logical agent does not exist",
+      "versioned selector",
     ],
   ])("rejects invalid routing %#", (value, message) => {
     expect(

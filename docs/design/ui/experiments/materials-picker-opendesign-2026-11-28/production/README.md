@@ -56,7 +56,7 @@ check-launch operations without a new backend endpoint.
   gates and the specification consistency check are recorded in verification.json.
 
 The production archive is
-`/Users/ruslan/Documents/ChatGPT/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-28-materials-picker-production`.
+`${REPORTS_ROOT}/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-28-materials-picker-production`.
 It retains changed source files, the review launcher, screenshots and the
 approved native design inputs/outputs. Both earlier Materials archive copies
 remain intact.

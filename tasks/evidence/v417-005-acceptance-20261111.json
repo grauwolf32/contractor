@@ -17,7 +17,7 @@
     "command": "go test -tags=e2e -count=1 -timeout=8m -v ./tests/e2e -run '^TestAuditCompaction(PreservesTrustedCompletionAcrossProcesses|LeaseLossAcrossProcesses)$'",
     "exit_code": 0,
     "seconds": 24.452,
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-process-controls.log",
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-process-controls.log",
     "result_versions": 1,
     "dropped_committed_reply": 1,
     "read_back": 1,
@@ -39,17 +39,17 @@
       "go_cases": 199,
       "runtime_cases": 451,
       "selected_skips": 0,
-      "log": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-audit-family.log"
+      "log": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-audit-family.log"
     },
     "go test -count=1 ./internal/config/... ./internal/contracts/... ./internal/controlplane/... ./internal/scheduler/...": {
       "exit_code": 0,
-      "log": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-go-packages.log"
+      "log": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-go-packages.log"
     },
     "make test-postgres": {
       "exit_code": 0,
       "database": "real owned disposable PostgreSQL",
       "optional_heavy_io_enabled": false,
-      "log": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-postgres.log"
+      "log": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-postgres.log"
     },
     "make test-wire-cross-language": {
       "exit_code": 0,
@@ -57,19 +57,19 @@
       "go_shared_tests": 434,
       "python_shared_tests": 278,
       "optional_disk_heavy_skips_not_passing_coverage": 1,
-      "log": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-wire.log"
+      "log": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-wire.log"
     },
     "make ui-verify": {
       "exit_code": 0,
       "test_files": 223,
       "passed": 2515,
       "declared_expected_fail": 1,
-      "log": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-ui-consumer.log"
+      "log": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-ui-consumer.log"
     },
     "make lint": {
       "exit_code": 0,
-      "log": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-closure-lint.log",
-      "previous_passing_log": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-lint-final.log",
+      "log": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-closure-lint.log",
+      "previous_passing_log": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-lint-final.log",
       "closure_scope": "Passed after task completion/move, backlog generation, proposal links and acceptance evidence updates. Database tests are a separate recorded passing gate."
     },
     "python3 -m unittest discover -s scripts -p test_check_release_verify_graph.py": {
@@ -82,7 +82,7 @@
       "passed": 6219,
       "declared_skips_not_passing_coverage": 135,
       "seconds": 404.47,
-      "junit": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-full-runtime-passed.xml",
+      "junit": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-full-runtime-passed.xml",
       "junit_sha256": "5468ade538b7738c45e0ee6c922f32ab5b30a06fdf9831203e4c3391b7d5207a",
       "lock_sha256": "945f997f38cabe445f1f05a559a26089fdf3bf44c95b523a6d8eb71c8e235c65",
       "source_hash_evidence": "tasks/evidence/v417-005-progress-20261111.json#/runtime/source_sha256",
@@ -151,9 +151,9 @@
       "failures": [],
       "skips": [],
       "all_five_post_process_verifiers": "passed",
-      "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-complete-process-passed.jsonl",
+      "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-complete-process-passed.jsonl",
       "report_sha256": "4f9f94533d63674460f7bccdfbf1a0b04b12555e8c916b0da51930c9aec30c9a",
-      "log": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-full-process-awake.log",
+      "log": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-full-process-awake.log",
       "go_package_budget_minutes": 75,
       "report_runner_budget_seconds": 4800,
       "scenario_deadlines": "unchanged",

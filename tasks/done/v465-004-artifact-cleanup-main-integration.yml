@@ -40,7 +40,7 @@ tests:
     covers: [A2]
   - command: git merge-base --is-ancestor codex/artifact-cleanup main
     covers: [A1]
-  - command: python3 /private/tmp/artifact-cleanup-install-main.py --verify-only
+  - command: python3 ${TMPDIR}/artifact-cleanup-install-main.py --verify-only
     covers: [A3]
 
 implementation_commit: bbd795db9688c192b9b38136fd9adb0105ddc78d

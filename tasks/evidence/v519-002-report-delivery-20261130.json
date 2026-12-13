@@ -4,7 +4,7 @@
   "status": "results_merged_and_html_delivered",
   "implementationCommit": "c617047d2d3bf08fc138d74f9b62e318c9e1aa0e",
   "resultsMainMerge": "9fff9163566c0b543a5b75a57baf3dcba8f71636",
-  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "report": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
   "reportSHA256": "sha256:02e8e6d3ce19da7b7af3a13b7a454eafc004efc1d532c7b3245547fd956c9686",
   "sourceIndexSHA256": "sha256:1ff59722755b0b30e8ac09158a06044e75c1a7789ae819af0880dd46856d6c56",
   "verifiedEvidenceCopies": 84,

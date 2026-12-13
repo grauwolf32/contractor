@@ -692,11 +692,11 @@
       },
       "matrix_digest": "sha256:59c622fa2acb13ccab89506af47c4caecbd13f5bc99f1d4e5926c69052c34267",
       "result": {
-        "path": "/private/tmp/contractor-audit-iteration/.local/audit-iterative-gate/postgres-eap0qr7s/result.json",
+        "path": "${TMPDIR}/contractor-audit-iteration/.local/audit-iterative-gate/postgres-eap0qr7s/result.json",
         "digest": "sha256:5c364b953871de975c26a9020bb15f4a4e7e49ca2477e7ba50e713fda97a5026"
       },
       "report": {
-        "path": "/private/tmp/contractor-audit-iteration/.local/audit-iterative-gate/postgres-eap0qr7s/go.jsonl",
+        "path": "${TMPDIR}/contractor-audit-iteration/.local/audit-iterative-gate/postgres-eap0qr7s/go.jsonl",
         "digest": "sha256:b9c75065a4157e4295e12a6f3469651f42e064e8401bb48f5470f8f61078fd11"
       },
       "counts": {
@@ -786,11 +786,11 @@
       },
       "matrix_digest": "sha256:59c622fa2acb13ccab89506af47c4caecbd13f5bc99f1d4e5926c69052c34267",
       "result": {
-        "path": "/private/tmp/contractor-audit-iteration/.local/audit-iterative-gate/process-eva45y52/result.json",
+        "path": "${TMPDIR}/contractor-audit-iteration/.local/audit-iterative-gate/process-eva45y52/result.json",
         "digest": "sha256:4d80224c8eef3c02b8e84fec90cd2bb863a34a27456be23fabb63206d8cd9610"
       },
       "report": {
-        "path": "/private/tmp/contractor-audit-iteration/.local/audit-iterative-gate/process-eva45y52/go.jsonl",
+        "path": "${TMPDIR}/contractor-audit-iteration/.local/audit-iterative-gate/process-eva45y52/go.jsonl",
         "digest": "sha256:d3c18118ce7f1c09b92bee7edfc9bf51aaeb67f68a0232dc2c3a4989f788f0d4"
       },
       "counts": {
@@ -825,7 +825,7 @@
       "status": "passed",
       "source_revision": "51bc9e21064b006040b124423ad7bee41f6dfc84",
       "report": {
-        "path": "/private/tmp/v62-013-harness-pinned-final.log",
+        "path": "${TMPDIR}/v62-013-harness-pinned-final.log",
         "digest": "sha256:1df60f37610002ee97f3e394015fc0e2ea3d391238e9c6df324af16a8a5a0561"
       },
       "counts": {
@@ -852,7 +852,7 @@
       "status": "passed",
       "source_revision": "51bc9e21064b006040b124423ad7bee41f6dfc84",
       "report": {
-        "path": "/private/tmp/v62-013-public-wire-pinned-final.log",
+        "path": "${TMPDIR}/v62-013-public-wire-pinned-final.log",
         "digest": "sha256:4ac5cf211290b602b82ed9966e774be268a75208faeacf4178f6336dbb408bd0"
       },
       "counts": {
@@ -871,7 +871,7 @@
       "status": "passed",
       "source_revision": "51bc9e21064b006040b124423ad7bee41f6dfc84",
       "report": {
-        "path": "/private/tmp/v62-013-legacy-gates-final.log",
+        "path": "${TMPDIR}/v62-013-legacy-gates-final.log",
         "digest": "sha256:5d7ea181e513f9e985dc399c5c004c95ca9e4757da548a8d4e78fcfb42f24b58"
       },
       "counts": {
@@ -887,7 +887,7 @@
       "status": "passed",
       "source_revision": "51bc9e21064b006040b124423ad7bee41f6dfc84",
       "report": {
-        "path": "/private/tmp/v62-013-legacy-gates-final.log",
+        "path": "${TMPDIR}/v62-013-legacy-gates-final.log",
         "digest": "sha256:5d7ea181e513f9e985dc399c5c004c95ca9e4757da548a8d4e78fcfb42f24b58"
       },
       "counts": {
@@ -902,7 +902,7 @@
       "status": "passed",
       "source_revision": "51bc9e21064b006040b124423ad7bee41f6dfc84",
       "report": {
-        "path": "/private/tmp/v62-013-lint-recovered-final.log",
+        "path": "${TMPDIR}/v62-013-lint-recovered-final.log",
         "digest": "sha256:74c00676539fac99e26f48820b2ee8dbd33d1a22bcf132f9d405e97c4d54802a"
       },
       "counts": {
@@ -934,7 +934,7 @@
         "skipped_events": 0
       },
       "report": {
-        "path": "/private/tmp/v62-013-pgstore-full-repeat.jsonl",
+        "path": "${TMPDIR}/v62-013-pgstore-full-repeat.jsonl",
         "digest": "sha256:df4ddbe9df7095cdcb6f5d182962c609c86bd487e713963e46e6925c88deda91"
       },
       "scale_observation": {
@@ -965,7 +965,7 @@
       "diagnostic": "First accepted-to-executing transition returned stale Controller claim.",
       "reported_case_elapsed_seconds": 1.87,
       "report": {
-        "path": "/private/tmp/v62-013-pgstore-full.log",
+        "path": "${TMPDIR}/v62-013-pgstore-full.log",
         "digest": "sha256:3424ed4f4f496391d72ca23f14cd16cf56cc7a494dc76ef55fc46a534c9d61ab"
       },
       "cause": "unconfirmed; this plain report has no per-event timestamps"
@@ -976,7 +976,7 @@
       "package_elapsed_seconds": 2.507,
       "case_elapsed_seconds": 1.57,
       "report": {
-        "path": "/private/tmp/v62-013-pgstore-round-items.log",
+        "path": "${TMPDIR}/v62-013-pgstore-round-items.log",
         "digest": "sha256:882a1c683d236bf40397204492c047de9d1772a31e5790181794a8d10d88032e"
       }
     },
@@ -1020,7 +1020,7 @@
     "source_revision": "51bc9e21064b006040b124423ad7bee41f6dfc84",
     "scope": "Complete untagged owner package plus all eight tagged configuration fixtures. Tagged production processes are exercised by the required family gates.",
     "report": {
-      "path": "/private/tmp/v62-013-e2e-owner-final.log",
+      "path": "${TMPDIR}/v62-013-e2e-owner-final.log",
       "digest": "sha256:7969f962732d52d9d017f0583bd40e7a5b1837241d9f847481a335111f4319a3"
     }
   },
@@ -1033,7 +1033,7 @@
     ],
     "scope": "Both canonical-report verification actions accepted the actual executed direct gate reports. Consolidated family dry-run executes no Go, pytest or unittest suites; the release graph verifies exact coverage and single process selection.",
     "report": {
-      "path": "/private/tmp/v62-013-canonical-report-reuse.log",
+      "path": "${TMPDIR}/v62-013-canonical-report-reuse.log",
       "digest": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   },
@@ -1083,7 +1083,7 @@
         {
           "status": "passed",
           "report": {
-            "path": "/private/tmp/v62-013-lint-recovered-final.log",
+            "path": "${TMPDIR}/v62-013-lint-recovered-final.log",
             "digest": "sha256:74c00676539fac99e26f48820b2ee8dbd33d1a22bcf132f9d405e97c4d54802a"
           }
         }

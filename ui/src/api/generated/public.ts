@@ -633,6 +633,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/workflows/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check a Workflow draft against the installed catalog
+         * @description Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+         */
+        post: operations["validateWorkflowDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/workflows": {
         parameters: {
             query?: never;
@@ -1577,6 +1597,46 @@ export interface paths {
          * @description Exact CAS over the effective representation. The update serializes with every normal Stage admission; setting the current value is an idempotent no-op that retains its revision.
          */
         put: operations["putOwnerQueueControl"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/review-analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare latest Issue decisions, open backlog and severity changes
+         * @description Active owner Projects only, excluding evaluations. Count 7 or 30 UTC calendar days including today through asOf. The prior period ends at the same UTC time 7 or 30 days earlier. The cohort group follows the completed days in Check efficiency. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+         */
+        get: operations["getReviewAnalytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/check-efficiency": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare Check spend and current outcomes by original attribution
+         * @description Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+         */
+        get: operations["getCheckEfficiency"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -6143,6 +6203,131 @@ export interface components {
             previous?: components["schemas"]["RunTimingTotals"];
             run?: components["schemas"]["RunTimingDetail"];
         };
+        ReviewDays: components["schemas"]["ReviewDay"][];
+        ReviewPairs: components["schemas"]["ReviewPair"][];
+        ReviewAges: components["schemas"]["ReviewBucket"][];
+        ReviewBacklog: components["schemas"]["ReviewBucket"][];
+        EfficiencyLeaders: components["schemas"]["EfficiencyRow"][];
+        ReviewWindow: {
+            /** Format: int64 */
+            incoming: number;
+            /** Format: int64 */
+            confirmed: number;
+            /** Format: int64 */
+            rejected: number;
+            /** Format: int64 */
+            duplicate: number;
+            /** Format: int64 */
+            timed: number;
+            medianSeconds?: number;
+        };
+        ReviewDay: {
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            incoming: number;
+            /** Format: int64 */
+            reviewed: number;
+        };
+        ReviewPair: {
+            suggested: string;
+            analyst: string;
+            /** Format: int64 */
+            count: number;
+        };
+        ReviewBucket: {
+            key: string;
+            name: string;
+            /** Format: int64 */
+            review: number;
+            /** Format: int64 */
+            evidence: number;
+        };
+        ReviewIssue: {
+            id: components["schemas"]["ResourceId"];
+            title: string;
+            projectId: components["schemas"]["ResourceId"];
+            projectName: string;
+            state: string;
+            suggested: string;
+            analyst: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            decidedAt?: string;
+        };
+        ReviewAnalytics: {
+            /** Format: date-time */
+            asOf: string;
+            current: components["schemas"]["ReviewWindow"];
+            previous: components["schemas"]["ReviewWindow"];
+            /** Format: int64 */
+            review: number;
+            /** Format: int64 */
+            evidence: number;
+            /** Format: int64 */
+            aged: number;
+            /** Format: int64 */
+            priority: number;
+            /** Format: int64 */
+            cohortOpen: number;
+            daily: components["schemas"]["ReviewDays"];
+            matrix: components["schemas"]["ReviewPairs"];
+            ages: components["schemas"]["ReviewAges"];
+            backlog: components["schemas"]["ReviewBacklog"];
+            projects: components["schemas"]["RunFailureProjects"];
+            moreProjects: boolean;
+            /** Format: int64 */
+            selected: number;
+            items: components["schemas"]["ReviewIssue"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        EfficiencyWindow: {
+            /** Format: int64 */
+            contributors: number;
+            /** Format: int64 */
+            checks: number;
+            amount: components["schemas"]["NullableUSDAmount"];
+            /** Format: int64 */
+            partial: number;
+            /** Format: int64 */
+            unavailable: number;
+            /** Format: int64 */
+            confirmed: number;
+            /** Format: int64 */
+            reviewed: number;
+            /** Format: int64 */
+            review: number;
+            /** Format: int64 */
+            evidence: number;
+            /** Format: int64 */
+            estimated: number;
+        };
+        EfficiencyRow: {
+            key: string;
+            name: string;
+            projectName: string;
+            state: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            totals: components["schemas"]["EfficiencyWindow"];
+        };
+        CheckEfficiency: {
+            /** Format: date-time */
+            asOf: string;
+            current: components["schemas"]["EfficiencyWindow"];
+            previous: components["schemas"]["EfficiencyWindow"];
+            /** Format: int64 */
+            unattributed: number;
+            types: components["schemas"]["EfficiencyLeaders"];
+            byProject: components["schemas"]["EfficiencyLeaders"];
+            projects: components["schemas"]["RunFailureProjects"];
+            moreProjects: boolean;
+            /** Format: int64 */
+            selected: number;
+            items: components["schemas"]["EfficiencyRow"][];
+            page: components["schemas"]["PageInfo"];
+        };
         RunPerformance: {
             current: components["schemas"]["RunTimingTotals"];
             previous: components["schemas"]["RunTimingTotals"];
@@ -6597,6 +6782,18 @@ export interface components {
             arguments: {
                 [key: string]: components["schemas"]["ArgumentBinding"] & unknown;
             };
+        };
+        /** @description An issue is present exactly when valid is false. */
+        WorkflowDraftValidation: {
+            valid: boolean;
+            issue?: components["schemas"]["WorkflowDraftIssue"];
+        };
+        WorkflowDraftIssue: {
+            /** @enum {string} */
+            code: "invalid_workflow";
+            message: string;
+            /** @description Authored field location when known */
+            path?: string;
         };
         PublishWorkflowRequest: {
             manifestYaml: string;
@@ -10203,6 +10400,41 @@ export interface operations {
             500: components["responses"]["InternalError"];
         };
     };
+    validateWorkflowDraft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Required with exact allowlist match when sessionCookie authenticates an unsafe request. */
+                Origin?: components["parameters"]["OptionalOrigin"];
+                /** @description Required for sessionCookie authentication; omitted for bearerAuth. */
+                "X-CSRF-Token"?: components["parameters"]["OptionalCSRFToken"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublishWorkflowRequest"];
+            };
+        };
+        responses: {
+            /** @description Verdict for this draft and the current snapshot only */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkflowDraftValidation"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            413: components["responses"]["PayloadTooLarge"];
+            500: components["responses"]["InternalError"];
+        };
+    };
     listWorkflows: {
         parameters: {
             query?: {
@@ -12202,6 +12434,75 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             412: components["responses"]["PreconditionFailed"];
             413: components["responses"]["PayloadTooLarge"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    getReviewAnalytics: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+                days?: 7 | 30;
+                projectId?: components["schemas"]["ResourceId"];
+                group?: "open" | "incoming" | "decisions" | "all" | "binary" | "timed" | "confirmed" | "rejected" | "duplicate" | "changed" | "cell" | "day" | "age" | "project" | "priority" | "cohort" | "evidence" | "review";
+                order?: "oldest" | "newest" | "severity" | "delay" | "latest";
+                value?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owner summary and selected page of results */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewAnalytics"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    getCheckEfficiency: {
+        parameters: {
+            query?: {
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+                days?: 7 | 30;
+                projectId?: components["schemas"]["ResourceId"];
+                group?: "type" | "project" | "check";
+                order?: "spend" | "count" | "confirmed" | "unit" | "coverage" | "latest" | "mean" | "pending";
+                facet?: "type" | "project" | "confirmed" | "open" | "incomplete";
+                value?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Owner summary and selected page of results */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckEfficiency"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["StorageTransactionConflict"];
         };

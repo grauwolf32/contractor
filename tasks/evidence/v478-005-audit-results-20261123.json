@@ -30,7 +30,7 @@
       "declared_skips_not_passing_coverage": 134,
       "reused_unchanged_owner": true,
       "log": {
-        "path": "/tmp/v478-004-runtime-final.log",
+        "path": "${TMPDIR}/v478-004-runtime-final.log",
         "sha256": "sha256:87f874170bb66a326d9caa7a9e5603544487293e137a390e5513b2445b3b8eda"
       }
     },
@@ -41,7 +41,7 @@
       "required_skips": 0,
       "reused_unchanged_owner": true,
       "log": {
-        "path": "/tmp/v478-004-completion-final3.log",
+        "path": "${TMPDIR}/v478-004-completion-final3.log",
         "sha256": "sha256:77f028793ac7df66e0cee4f86bb3ad7b81aba86ab93630c2a1585a2f7723bde3"
       }
     },
@@ -54,7 +54,7 @@
       "optional_heavy_skips_not_passing_coverage": 1,
       "reused_unchanged_owner": true,
       "log": {
-        "path": "/tmp/v478-004-wire-final3.log",
+        "path": "${TMPDIR}/v478-004-wire-final3.log",
         "sha256": "sha256:46f2a0305eff54861b054b443f8eb7fa5e9abb4af6735f9d53710c5a3b08d062"
       }
     },
@@ -65,7 +65,7 @@
       "required_skips": 0,
       "reused_unchanged_owner": true,
       "log": {
-        "path": "/tmp/v478-019-findings-final.log",
+        "path": "${TMPDIR}/v478-019-findings-final.log",
         "sha256": "sha256:b9cbbb94dc8636092561e0334978fd0c342b3a91306713c06e814f1a54d84e3c"
       }
     },
@@ -74,7 +74,7 @@
       "process_cases": 14,
       "required_skips": 0,
       "log": {
-        "path": "/tmp/v478-005-basic-final2.log",
+        "path": "${TMPDIR}/v478-005-basic-final2.log",
         "sha256": "sha256:6c8ca8638d00ac7cbcfd4f90940d9974952bd85891c63810258cd75ee472bb3a"
       }
     },
@@ -82,7 +82,7 @@
       "command": "go test -tags=integration -count=1 ./internal/auditdomain/... ./internal/auditcontroller/... ./internal/auditimport/... ./internal/auditservice/... ./internal/auditstore/... ./internal/artifacts/... ./internal/httpapi/public/...",
       "postgresql": "real",
       "log": {
-        "path": "/tmp/v478-005-go-final.log",
+        "path": "${TMPDIR}/v478-005-go-final.log",
         "sha256": "sha256:3d0d5e02ac8c1b3f14fd611d45ff226a96e0eb8a33a5efa0185bfab839423d0e"
       }
     },
@@ -90,7 +90,7 @@
       "command": "make verify-public-api-postgres",
       "required_race_cases": 9,
       "log": {
-        "path": "/tmp/v478-005-api-final.log",
+        "path": "${TMPDIR}/v478-005-api-final.log",
         "sha256": "sha256:46f26b2c651264a6353ca547cb507b6d51c8bd611784f09ad507c4161cf0b57c"
       }
     },
@@ -98,7 +98,7 @@
       "command": "make test-http-caido-e2e",
       "process_cases": 1,
       "log": {
-        "path": "/tmp/v478-005-http-final.log",
+        "path": "${TMPDIR}/v478-005-http-final.log",
         "sha256": "sha256:ba64e6b3260393bcd0de2d2fba31a062d10c1ec2f42dfc5c4b0b8c6abd54e98b"
       }
     },
@@ -106,7 +106,7 @@
       "command": "go test -tags=e2e -count=1 -run '^(TestRuntimeManagedMaterialVersionsAcrossProcesses|TestAuditCompactionPreservesTrustedCompletionAcrossProcesses|TestProjectFindingsReaderAcrossProcesses)$' -timeout=30m ./tests/e2e",
       "process_roots": 3,
       "log": {
-        "path": "/tmp/v478-005-versions-final2.log",
+        "path": "${TMPDIR}/v478-005-versions-final2.log",
         "sha256": "sha256:9b6fc116c59b18328c7add68387eb186d5e8ec905979ee7dbf117fcb14500600"
       }
     },
@@ -128,7 +128,7 @@
         390
       ],
       "log": {
-        "path": "/tmp/v478-005-browser-final3.log",
+        "path": "${TMPDIR}/v478-005-browser-final3.log",
         "sha256": "sha256:eda7aff70ae9e3773b86d74d61aeca05171dbf03d5e4d41cd61ed4b367701848"
       }
     },
@@ -139,7 +139,7 @@
       "expected_failures_not_counted_as_passes": 1,
       "note": "Only worker concurrency was bounded; cases and timeouts were unchanged. Generate-check, lint, typecheck, server tests and build passed.",
       "log": {
-        "path": "/tmp/v478-005-ui-verify-final.log",
+        "path": "${TMPDIR}/v478-005-ui-verify-final.log",
         "sha256": "sha256:ea6eed6e56c1c0a7d47f7839b0336f584f6455e099980137740654f733ba1c76"
       }
     },
@@ -149,14 +149,14 @@
       "specs": 34,
       "required_skips": 0,
       "log": {
-        "path": "/tmp/v478-005-mocked-final3.log",
+        "path": "${TMPDIR}/v478-005-mocked-final3.log",
         "sha256": "sha256:35f54c6ba48563ea19dbdd0d9f26cf752ad21af6b62b3cc8da4e94fbb34d4cf1"
       }
     },
     {
       "command": "make lint",
       "log": {
-        "path": "/tmp/v478-005-lint-final3.log",
+        "path": "${TMPDIR}/v478-005-lint-final3.log",
         "sha256": "sha256:d77c0a9e30a5082c6df85e1e97af70ed0ad8aaa02417e8d13f6a68675af7fd43"
       }
     }

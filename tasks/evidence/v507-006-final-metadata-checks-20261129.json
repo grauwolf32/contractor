@@ -19,7 +19,7 @@
     },
     {
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/streamline-main-20261129/runtime/.venv/bin/python",
+        "./.local/worktrees/streamline-main-20261129/runtime/.venv/bin/python",
         "-m",
         "unittest",
         "discover",

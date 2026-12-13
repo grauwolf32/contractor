@@ -42,10 +42,11 @@ from contractor_runtime.contracts import (
     ArtifactWriteResult,
     RuntimeSettings,
 )
-from contractor_runtime.contracts.allocation import OpenAPIDocument
+from contractor_runtime.contracts.allocation import PreparedDocument
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.projectfs.storage import WorkspaceSnapshot, WorkspaceTextFile
+from contractor_runtime.toolsets.common.document_session import DocumentPreparationError
 from contractor_runtime.toolsets.openapi.tools import (
     DOCUMENT_BYTES_MESSAGE,
     DOCUMENT_DEPTH_MESSAGE,
@@ -2264,10 +2265,10 @@ async def make_tools(
         runtime_settings=runtime_settings(),
         workspace=AllocationWorkspace(root=tmp_path.parent, path=tmp_path),
         resources=state.resources,
-        openapi_document=(
-            OpenAPIDocument(seed=seed)
+        prepared_document=(
+            PreparedDocument(toolset="openapi@1", seed=seed)
             if seed is not None
-            else OpenAPIDocument()
+            else PreparedDocument(toolset="openapi@1")
             if builder
             else None
         ),
@@ -3202,7 +3203,7 @@ def test_openapi_preparation_fails_closed_or_reconciles(tmp_path: Path, problem:
             assert storage.write_count == 1 and len(client.attempts) == 2
             assert all(attempt[2] is None for attempt in client.attempts)
             return
-        with pytest.raises(openapi_module.OpenAPIPreparationError) as caught:
+        with pytest.raises(DocumentPreparationError) as caught:
             await prepare
         assert caught.value.retryable == (problem == "conflict")
         assert storage.write_count == 0

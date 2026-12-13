@@ -24,7 +24,7 @@ context:
     the filesystem tests of internal/artifacts,
     TestGitImportPublicationAndAdmission/filesystem and
     TestConfiguredGitSnapshotPublishesExactFilesystemBlob in
-    internal/httpapi/public. They pass with TMPDIR=/private/tmp/....
+    internal/httpapi/public. They pass with TMPDIR=${TMPDIR}/....
   siblings: >-
     About twenty test files create filesystem blob stores (internal/artifacts,
     internal/app, internal/memory, internal/scheduler,

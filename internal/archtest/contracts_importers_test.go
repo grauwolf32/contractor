@@ -61,6 +61,7 @@ var contractsImporters = map[string][]string{
 	"internal/auditstandards":                     {"ArtifactRef", "ValidConfigVersion"},
 	"internal/auditstore":                         {"ExactArtifact", "ValidResourceID"},
 	"internal/auditstore/internal/pgstore":        {"ArtifactReadResult", "ValidResourceID"},
+	"internal/auditstrategy":                      {"MaterialDescriptor", "ValidResourceID"},
 	"internal/auth":                               {"ValidName"},
 	"internal/cli":                                {"ValidateArtifactName"},
 	"internal/config":                             {"ResolvedAgentTemplate", "ResolvedModelPolicy", "ToolsetSelection"},

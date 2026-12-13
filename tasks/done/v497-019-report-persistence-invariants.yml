@@ -52,7 +52,7 @@ verification:
   date: "2026-11-29"
   result: >-
     All repaired persistence/page guards pass. Removing the trigger alone fails both real cancel/delete cases with CHECK23514; existing lifecycle SQL then passes both and the full report race/recovery suite. Full affected PostgreSQL/race packages pass934 test events with4declared optional heavy-I/O skips. ERD and dependency pages are regenerated; lint and Eval fixtures pass. Migration5 removes only the mutating trigger/function; cursor/report behavior remains unchanged.
-  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  logs_root: ${TMPDIR}/contractor-v497-acceptance-iwfrkf3x
   reports:
     - logs/final-prerequisite-packages.jsonl
     - logs/final-prerequisite-lint-r2.log

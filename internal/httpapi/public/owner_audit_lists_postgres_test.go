@@ -21,6 +21,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
 	"github.com/jackc/pgx/v5"
@@ -211,6 +212,47 @@ func TestPublicOwnerAuditLists(t *testing.T) {
 		t.Fatalf("owner-bound cursor=%v", err)
 	}
 
+	t.Run("review analytics", func(t *testing.T) {
+		get := func(path string, dest any) {
+			res := serveAndValidatePublicContract(t, router, fixture.handler, newPublicContractRequest(http.MethodGet, path, nil), true)
+			if res.Code != 200 || json.Unmarshal(res.Body.Bytes(), dest) != nil {
+				t.Fatalf("%s: %d %.240s", path, res.Code, res.Body)
+			}
+		}
+		var first, second struct {
+			auditstore.ReviewAnalytics
+			Page pageInfoResponse `json:"page"`
+		}
+		get("/v1/review-analytics?limit=200", &first)
+		if first.Selected != 201 || first.Priority != 201 || len(first.Items) != 200 || first.Page.NextCursor == nil {
+			t.Fatalf("open %d priority %d rows %d", first.Selected, first.Priority, len(first.Items))
+		}
+		if len(first.Daily) != 7 || first.Daily[6].Date != first.AsOf.UTC().Format(time.DateOnly) || first.Current.Incoming != 201 {
+			t.Fatalf("new issues should appear through today: %+v", first.Daily)
+		}
+		cursor := url.QueryEscape(*first.Page.NextCursor)
+		get("/v1/review-analytics?limit=200&cursor="+cursor, &second)
+		if len(second.Items) != 1 || !second.AsOf.Equal(first.AsOf) {
+			t.Fatalf("missing continuation rows %d cutoff %s vs %s", len(second.Items), second.AsOf, first.AsOf)
+		}
+		for _, row := range first.Items {
+			if row.ID == second.Items[0].ID {
+				t.Fatal("repeated row")
+			}
+		}
+		for _, path := range []string{"/v1/review-analytics?days=30&cursor=" + cursor, "/v1/review-analytics?group=age&value=bad", "/v1/review-analytics?group=cell&value=low", "/v1/check-efficiency?days=1", "/v1/check-efficiency?facet=type", "/v1/check-efficiency?group=check&facet=type&value="} {
+			rec := httptest.NewRecorder()
+			fixture.handler.ServeHTTP(rec, newPublicContractRequest(http.MethodGet, path, nil))
+			if rec.Code != 400 {
+				t.Fatalf("accepted %s", path)
+			}
+		}
+		var costs auditstore.CheckEfficiency
+		get("/v1/check-efficiency", &costs)
+		if costs.Current.Checks != 0 || costs.Current.Amount != nil {
+			t.Fatal("draft checks included")
+		}
+	})
 	t.Run("evaluation discovery", func(t *testing.T) {
 		runtime, err := json.Marshal(runtimeconfigtest.BuiltInRunSnapshot())
 		if err != nil {
@@ -282,6 +324,17 @@ VALUES ($1,$2,$3,'fixture','1','v1','{}','{}',$4::jsonb,
 				t.Fatalf("%s: expected three owned observations: %+v", path, got)
 			}
 		}
+		// A source retains the Run's immutable evaluation attribution after
+		// deletion. The following filtered pages must still include sample 1.
+		tag, err := pool.Exec(ctx, `DELETE FROM workflow_runs WHERE run_id='deleted-run-eval-1'`)
+		if err != nil || tag.RowsAffected() != 1 {
+			t.Fatalf("delete evaluation Run: %s, %v", tag, err)
+		}
+		_, err = pool.Exec(ctx, `UPDATE project_finding_sources SET eval_context=NULL, eval_owner_id=NULL
+ WHERE receipt_id='receipt-eval-1'`)
+		if persistencepostgres.SQLState(err) != persistencepostgres.SQLStateCheckViolation {
+			t.Fatalf("expected immutable evaluation attribution, got %v", err)
+		}
 		const filters = "/v1/findings?scope=eval&evalId=experiment&variant=A&caseId=case"
 		first := get(filters + "&limit=1")
 		if len(first.Items) != 1 || first.Items[0].Evaluation == nil || first.Items[0].Evaluation.Sample != "2" || first.Page.NextCursor == nil {
@@ -330,5 +383,83 @@ VALUES ($1,$2,$3,'fixture','1','v1','{}','{}',$4::jsonb,
 			}
 		}
 
+	})
+	t.Run("review cohort and attribution", func(t *testing.T) {
+		for _, stmt := range []string{
+			`UPDATE audits SET baseline_snapshot=input_selection,state='completed', started_at=now(),finished_at=now(),llm_cost='{"currency":"USD","amount":"10.25","pricedCalls":"1","calls":"1","unknownReports":"0","historicalGap":false}' WHERE audit_id IN ('audit-owner-00','audit-foreign','audit-eval-1')`,
+			`UPDATE audits SET baseline_snapshot=input_selection,state='failed',started_at=now(),finished_at=now(),llm_cost='{"currency":"USD","amount":"2","pricedCalls":"1","calls":"2","unknownReports":"0","historicalGap":false}' WHERE audit_id='audit-owner-01'`,
+			`UPDATE project_findings SET analyst_verdict='true_positive',state='confirmed',analyst_severity='medium',assessed_at=created_at+interval '1 hour',actor_id='reviewer',rationale='test',revision=revision+1 WHERE finding_id='finding-owner-000'`,
+		} {
+			if _, err := pool.Exec(ctx, stmt); err != nil {
+				t.Fatal(err)
+			}
+		}
+		q := auditstore.AnalyticsQuery{OwnerID: owner, AsOf: time.Now().UTC().Add(48 * time.Hour), Days: 7, Group: "cell", Value: "high:medium", Order: "latest", Limit: 2}
+		review, err := service.ReviewAnalytics(ctx, q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if review.Selected != 1 || review.Current.Confirmed != 1 || review.Current.MedianSeconds == nil || *review.Current.MedianSeconds != 3600 || review.CohortOpen != 200 || len(review.Matrix) != 1 {
+			t.Fatalf("review %+v open %d selected %d", review.Current, review.CohortOpen, review.Selected)
+		}
+		q.Group, q.Value, q.Order = "check", "", "spend"
+		cost, err := service.CheckEfficiency(ctx, q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c := cost.Current
+		if c.Checks != 2 || c.Review != 200 || c.Confirmed != 1 || c.Partial != 1 || c.Amount == nil || *c.Amount != "12.25" || len(cost.Items) != 2 || cost.Items[0].Key != "audit-owner-00" {
+			t.Fatalf("cost %+v items %+v", c, cost.Items)
+		}
+		q.BeforeScore, q.BeforeTie = cost.Continuation.Score, cost.Continuation.Tie
+		next, err := service.CheckEfficiency(ctx, q)
+		if err != nil || len(next.Items) != 1 || next.Items[0].Key != "audit-owner-01" {
+			t.Fatalf("numeric cursor: %v %+v", err, next.Items)
+		}
+	})
+
+	t.Run("review through the current UTC day", func(t *testing.T) {
+		// Move the cutoff far enough beyond the fixture creation dates to
+		// isolate decision times, including both ends of each comparison.
+		today := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, 90)
+		cutoff := today.Add(17 * time.Hour)
+		for _, days := range []int{7, 30} {
+			start := today.AddDate(0, 0, 1-days)
+			prior := cutoff.AddDate(0, 0, -days)
+			for i, at := range []time.Time{start, today, cutoff, cutoff.Add(time.Microsecond), prior, prior.Add(time.Microsecond)} {
+				tag, err := pool.Exec(ctx, `UPDATE project_findings
+					SET analyst_verdict='true_positive',state='confirmed',analyst_severity='medium',
+					    assessed_at=$1,actor_id='reviewer',rationale='test',revision=revision+1
+					WHERE finding_id=$2`, at, fmt.Sprintf("finding-owner-%03d", i+1))
+				if err != nil || tag.RowsAffected() != 1 {
+					t.Fatalf("seed decision: %v %v", tag, err)
+				}
+			}
+			q := auditstore.AnalyticsQuery{OwnerID: owner, AsOf: cutoff, Days: days, Group: "cell", Value: "high:medium", Order: "latest", Limit: 10}
+			read := func() auditstore.ReviewAnalytics {
+				t.Helper()
+				r, err := service.ReviewAnalytics(ctx, q)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return r
+			}
+			r := read()
+			if r.Current.Confirmed != 3 || r.Previous.Confirmed != 1 || r.Selected != 3 || len(r.Matrix) != 1 || r.Matrix[0].Count != 3 {
+				t.Fatalf("%dd current %+v prior %+v cell %d matrix %+v", days, r.Current, r.Previous, r.Selected, r.Matrix)
+			}
+			if len(r.Daily) != days || r.Daily[0].Date != start.Format(time.DateOnly) || r.Daily[0].Reviewed != 1 ||
+				r.Daily[days-1].Date != today.Format(time.DateOnly) || r.Daily[days-1].Reviewed != 2 {
+				t.Fatalf("%dd dates %+v", days, r.Daily)
+			}
+			q.Group, q.Value = "day", today.Format(time.DateOnly)
+			if day := read(); day.Selected != 2 || len(day.Items) != 2 {
+				t.Fatalf("today: %d rows", day.Selected)
+			}
+			q.AsOf = today
+			if midnight := read(); midnight.Selected != 1 || midnight.Daily[days-1].Reviewed != 1 {
+				t.Fatalf("midnight: %d rows", midnight.Selected)
+			}
+		}
 	})
 }

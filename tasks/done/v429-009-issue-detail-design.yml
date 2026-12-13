@@ -82,7 +82,7 @@ verification:
   - >-
     A fresh independent backup recovery passed SQLite integrity_check before
     generation; the final verified backup is
-    /Users/ruslan/src/third-party/open-design-backups/20261031T232515Z.
+    ${SOURCES_ROOT}/third-party/open-design-backups/20261031T232515Z.
     It preserves four projects, seven conversations, 33 messages and 72 project
     files, plus the host sandbox and intermediate outputs. Archives were read
     and SHA-256 verified. Both ephemeral model relays were stopped and their

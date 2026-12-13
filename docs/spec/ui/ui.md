@@ -902,7 +902,31 @@ Runtime Agent configuration are owned by
 
 ### Runs surface
 
-**UI-R102.** The navigation rail has one **Runs** destination, in its secondary
+**UI-R102.** Issues → Review analytics and Checks → Efficiency provide
+project and period filters and paged details. The two queue headers place
+Overview first and the analytics link beside it in a separate row below
+the title. Start a check stays by the Checks title. Both links carry the
+selected Project. Review shows incoming Issues,
+latest final decisions, median elapsed time, severity changes and live
+backlog. Confirmation rate excludes duplicates. Review covers 7 or 30 UTC
+dates through the current time, with an equal elapsed prior period. Show the
+last update and refresh the visible first page every 20 seconds. Pause on
+signed continuation pages and offer a return to the latest first page with
+the same filters. Check efficiency keeps its complete UTC days and shows
+attributed confirmations and review coverage by type, Project or Check.
+Incomplete spend is a known subtotal only. Suppress incomplete cost ratios
+and comparisons, and distinguish missing prices from zero. The pending link
+preserves the Project and period and opens the corresponding review queue.
+
+The same 20 second visible first-page refresh applies to Check efficiency and
+Runs → Completed, Failures, Spend and Performance. Keep each view's reporting
+period and filters. Skip automatic reads on continuation pages and while
+confirming a Run deletion. Back off failed reads up to 15 minutes. In the
+Project portfolio, recheck settled prices every five minutes within the
+user-selected batch. Eval comparisons follow the experiment's existing
+snapshot updates and keep explicitly selected snapshots pinned.
+
+The navigation rail has one **Runs** destination, in its secondary
 group. Its views are Queue (default), Completed, Failures, Spend and Performance.
 
 **UI-R103.** Queue renders the owner-scoped `/v1/queue` read projection of
@@ -1484,6 +1508,8 @@ public API conventions are in [Public API](../api/public-api.md).
 | `/v1/queue` | Queue view | UI-R103 |
 | `/v1/run-failures` | Failures view | UI-R102 |
 | `/v1/run-spend` | Spend view | UI-R102 |
+| `/v1/review-analytics` | Issues review analytics | UI-R102 |
+| `/v1/check-efficiency` | Checks efficiency | UI-R102 |
 | `/v1/run-performance` | Performance view | UI-R102 |
 | `/v1/runs` with `lifecycle=terminal` | Completed view | UI-R104, UI-R105 |
 | `GET /v1/audits/{auditId}/workspace` | Audit workspace snapshot | UI-R143, UI-R144 |
@@ -2188,10 +2214,12 @@ discovery comparison displays the retained claim/evidence separately from the
 new accepted conclusion; it does not invent a baseline verdict or aggregate badge.
 
 **UI-R257.** The Stage workspace form in Node Studio edits individual
-read-only file aliases and paths and the separate OpenAPI input of
-[WFL-R101](../configuration/workflows.md). Removing the last entry omits
-the corresponding optional list. Local checks cover list bounds, relative
-file paths, duplicate input bindings and the fixed document role. The
+file aliases, paths, optional text result bindings, read-only set
+directories and the separate OpenAPI or LikeC4 input of
+[WFL-R101](../configuration/workflows.md). The input inspector can declare a
+material set. Allow an empty source list with files or sets. Removing the
+last file, set or document omits that optional list. Local checks cover
+list bounds, disjoint paths, duplicate bindings and fixed document roles. The
 Server resolves templates and enforces the effective tool selection.
 
 **UI-R252.** Node Studio offers Publish for an applied Workflow draft to a
@@ -2209,3 +2237,28 @@ refreshes Workflow, template-usage, Studio picker and Eval capability queries;
 a refresh failure is shown separately from publication success. No draft or
 request is persisted in browser storage. Other clients use ordinary refetch,
 without a global realtime catalog guarantee.
+
+**UI-R258.** Validate explicitly checks the applied Workflow for Operations
+users via [API-R114](../api/public-api.md). Local problems, a catalog verdict
+and a confirmed publication are separate results. Pending YAML gets only local
+feedback until applied or reverted. Editing, replacing or closing the draft
+invalidates outstanding checks and their results, even on undo. Never persist
+a verdict, request a check on edit, retry automatically or require a previous
+check to publish. A failed request leaves the check unconfirmed and editable.
+Other kinds and users without Operations keep local validation and export.
+
+**UI-R259.** Workflow edits give immediate offline feedback on YAML, field
+types, selector syntax, file paths, local references and graph structure.
+Check the entry Stage, transition destinations including retry and escalation
+continuations, cycles and reachability. Undo recomputes these checks without
+contacting the catalog. A warning about a possible read before a declared
+producer is advisory because a Project may already contain that file.
+
+The Server resolves installed versions, Planner and Worker compatibility,
+operation support, effective execution settings, context management, workspace
+eligibility and output mappings. This includes media compatibility and
+required outputs on every path to success. Validate and Publish independently
+apply these rules under [CAT-R88](../configuration/catalog.md). The editor
+retains the checks in UI-R257 and never treats a clean local graph as a
+catalog verdict. Shared cases in `api/testdata/workflow-draft-checks.json`
+exercise both the editor and the public operations.

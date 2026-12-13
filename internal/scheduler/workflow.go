@@ -200,7 +200,7 @@ func bindingRequirements(
 	if stage.Context.UsesMaterials() && workspace == nil {
 		return nil, fmt.Errorf("material workspace is missing")
 	}
-	if len(stage.Context.Documents) > 0 && workspace.Files == nil {
+	if stage.Context.UsesMaterials() && workspace.Files == nil {
 		workspace.Files = &[]contracts.AllocationWorkspaceFile{}
 	}
 	resolvedByName := make(map[string]contracts.ResolvedSkill, len(snapshot))
@@ -253,17 +253,17 @@ func bindingRequirements(
 		if err := contracts.ValidateResolvedSkills(binding.Template, resolvedSkills); err != nil {
 			return nil, fmt.Errorf("resolve Skills for Agent %q: %w", name, err)
 		}
-		var document *contracts.OpenAPIDocument
-		alias := "existing_openapi"
+		var document *contracts.PreparedDocument
+		alias, toolset := "existing_openapi", "openapi@1"
 		if len(stage.Context.Documents) > 0 {
-			alias = stage.Context.Documents[0].Artifact
+			alias, toolset = stage.Context.Documents[0].Artifact, stage.Context.Documents[0].Toolset
 		}
-		if input, declared := stage.Context.Artifacts[alias]; declared && binding.Template.AuthorsOpenAPI() {
+		if input, declared := stage.Context.Artifacts[alias]; declared && (len(stage.Context.Documents) > 0 || binding.Template.AuthorsOpenAPI()) {
 			pinned, ok := context.Artifacts[alias]
 			if !ok || (input.Required && pinned.Artifact == nil) {
 				return nil, fmt.Errorf("%s has no StageContext pin", alias)
 			}
-			document = (&contracts.OpenAPIDocument{Seed: pinned.Artifact}).Clone()
+			document = (&contracts.PreparedDocument{Toolset: toolset, Seed: pinned.Artifact}).Clone()
 			if err := document.Validate(binding.Template, workspace, binding.Namespace); err != nil {
 				return nil, err
 			}
@@ -277,7 +277,7 @@ func bindingRequirements(
 			ResolvedSkills:    resolvedSkills,
 			ExecutionConfig:   allocationExecutionConfig(selection),
 			RuntimeSelection:  &selection,
-			OpenAPIDocument:   document,
+			PreparedDocument:  document,
 			Workspace:         contracts.CloneAllocationWorkspaceSpec(workspace),
 		})
 	}
@@ -308,14 +308,26 @@ func projectAllocationWorkspace(
 			Artifact: pinned.Artifact.Clone(), Target: source.Target,
 		})
 	}
-	if len(workspace.Files) > 0 {
+	for _, set := range workspace.Sets {
+		pinned, ok := context.Artifacts[set.Artifact]
+		if !ok || pinned.Artifact == nil && pinned.Required {
+			return nil, fmt.Errorf("workspace set %q has no StageContext pin", set.Artifact)
+		}
+		entry := contracts.AllocationWorkspaceFile{Target: set.Target}
+		if pinned.Artifact != nil {
+			ref := pinned.Artifact.Clone()
+			entry.Artifact = &ref
+		}
+		result.Sets = append(result.Sets, entry)
+	}
+	if workspace.Files != nil || len(workspace.Sets) > 0 {
 		files := make([]contracts.AllocationWorkspaceFile, 0, len(workspace.Files))
 		for _, file := range workspace.Files {
 			pinned, ok := context.Artifacts[file.Artifact]
 			if !ok || pinned.Artifact == nil && pinned.Required {
 				return nil, fmt.Errorf("workspace file %q has no StageContext pin", file.Artifact)
 			}
-			item := contracts.AllocationWorkspaceFile{Target: file.Target}
+			item := contracts.AllocationWorkspaceFile{Target: file.Target, Output: file.Output}
 			if pinned.Artifact != nil {
 				ref := pinned.Artifact.Clone()
 				item.Artifact = &ref

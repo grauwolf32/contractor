@@ -570,6 +570,31 @@ The separate `unattributed` key never identifies a model. A signed cursor
 binds the owner, UTC boundary, filters and sort. The limit applies only to
 the breakdown, with at most 200 project choices returned independently.
 
+`GET /v1/review-analytics` and `GET /v1/check-efficiency` cover 7 or 30
+UTC calendar days. Both use active owner Projects and omit evaluations.
+Signed pages bind the owner, time, selection
+and order. Each read is a fresh statement, so later edits can change results.
+Project choices are capped at 200 including the selection. Charts show at
+most eight leading groups against the full denominator.
+
+Review counts canonical Issues by creation and latest final assessment.
+The first day starts at 00:00 UTC six or twenty-nine days before today.
+The final day includes events through `asOf`. The previous window shifts
+both bounds back seven or thirty days, comparing the same part of the last
+day. The daily series includes today's UTC date even when both counts are zero.
+The current open queue spans all ages. Unreviewed informational items are
+excluded. All is the union of incoming, decisions and open. A day selects
+the union of both series. Severity pairs require both levels and confirmation.
+Titles in the page stop at 4096 characters.
+
+Efficiency compares complete UTC days before today with the preceding equal
+period by finish time, including failed and cancelled Checks. A Check's
+inclusive USD ledger counts once. Assign each current outcome to its first
+receipt's linked Check, accepting a unique retained hold for a legacy receipt
+without a Check ID. Disclose ambiguous or missing assignments in the selected
+cohort and never infer from a later observation. The review cohort filter
+returns exactly the pending Issues attributed to these finished Checks.
+
 `GET /v1/run-performance` uses the same owner, discovery scope, UTC finish
 windows and project choices as Spend. Only ordered creation, first start
 and finish timestamps contribute to mean elapsed time, the before/after
@@ -980,3 +1005,13 @@ read projection; CAT-R83 through CAT-R87 own validation, immutable identities,
 capacity, request outcomes and lifecycle. It requires Operations capability,
 Idempotency-Key and normal session CSRF protection, and documents the existing
 retryable 503 storage_transaction_conflict from downstream invalidation.
+
+**API-R114.** `POST /v1/workflows/validate` uses the session, Operations
+capability, CSRF and strict JSON envelope of Workflow publication
+([CAT-R88](../configuration/catalog.md)), without an idempotency key.
+The only input is a nonempty string `manifestYaml` within LIM-API-1.
+An evaluated document returns 200 with `valid: true` alone or `valid: false`
+and one issue with code `invalid_workflow`, a safe message and an optional
+authored field path. Use only locations provided by the resolver. Omit a path
+if necessary to fit LIM-CAT-15. Transport and access errors keep the common
+envelope and [FAIL-CAT-3](../platform/failure-model.md) outcomes.

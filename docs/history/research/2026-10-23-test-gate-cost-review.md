@@ -122,7 +122,7 @@ retains 98 raced packages and 106 discovered integration tests. The
 parallel integration log contains no skipped tests.
 
 Raw per-target logs, the JSON timing/connection summaries and the RSS
-summary remain outside git under `/private/tmp/contractor-v408-*`.
+summary remain outside git under `${TMPDIR}/contractor-v408-*`.
 
 
 ## V408-005 implementation and verification (2026-10-23)
@@ -169,7 +169,7 @@ At initial verification these broader failures were retained and V408-005
 was left in progress; the closure follow-up below records the final result. The original worktree's Make fragment
 was repeatedly overwritten externally, so final work continues in the dedicated
 `v408-005-family-tests` worktree. Raw verification logs remain outside git under
-`/private/tmp/v408-*.log`.
+`${TMPDIR}/v408-*.log`.
 
 
 ### V408-005 closure after main integration
@@ -201,7 +201,7 @@ artifactpolicy and persistence maintainers; `make test-go` and their package
 suites detect them. Reopen these separately before claiming a green full release
 gate. They are not Runtime-suite, duplicate-execution or coverage defects fixed
 by V408-005. This follow-up claims the listed task checks, not a complete
-`release-verify` or CI run. Logs remain under `/private/tmp/v408-close-*.log`.
+`release-verify` or CI run. Logs remain under `${TMPDIR}/v408-close-*.log`.
 
 
 ## V408-004: package-lifetime Server builds (2026-10-24)
@@ -252,7 +252,7 @@ not establish full process-suite or CI wall-time speedup; there is no matched
 before/after full-suite run. The browser suite avoids three repeated builds
 when invoked together, while the three process and two browser CI shards each
 retain their own build. Raw benchmark output remains outside git at
-`/private/tmp/v408-004-build-benchmark.log`.
+`${TMPDIR}/v408-004-build-benchmark.log`.
 
 
 ### V408-004 verification and scope limits
@@ -294,4 +294,4 @@ an observed intermittent failure, not evidence of three-run CI stability.
 The opt-in container/scanner scenarios were compiled, and CGO mode preservation
 was unit-tested; their external-service acceptance runs were not performed.
 No full release gate or remote CI run is claimed. Raw logs remain outside git
-under `/private/tmp/v408-004-*.log`.
+under `${TMPDIR}/v408-004-*.log`.

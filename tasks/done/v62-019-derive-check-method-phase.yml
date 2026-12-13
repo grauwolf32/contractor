@@ -134,12 +134,12 @@ verification:
         path: tests/e2e/audit_iterative_matrix.yml
         digest: sha256:ed8a6c51bc7a69fe36ec854f5c642cc5912491929392cdc91a3df001b23100e3
       report_digest: sha256:5b1b93d7f012f856e1585cceb3bb5710db7ac4aee0dd74c5417b2c6ebb9d8145
-    owners: /private/tmp/v62-019-owners.log
-    fixture_owners: /private/tmp/v62-019-fixture-owners.log
-    contracts: /private/tmp/v62-019-contract-gates.log
-    ui: /private/tmp/v62-019-ui-integrated.log
-    browser: /private/tmp/v62-019-ui-browser.log
-    lint: /private/tmp/v62-019-final-lint.log
+    owners: ${TMPDIR}/v62-019-owners.log
+    fixture_owners: ${TMPDIR}/v62-019-fixture-owners.log
+    contracts: ${TMPDIR}/v62-019-contract-gates.log
+    ui: ${TMPDIR}/v62-019-ui-integrated.log
+    browser: ${TMPDIR}/v62-019-ui-browser.log
+    lint: ${TMPDIR}/v62-019-final-lint.log
   history:
   - Initial lint required regenerated dependency documentation after the generated public client shrank;
     make docs-dependencies fixed the generated artifact.

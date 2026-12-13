@@ -92,7 +92,7 @@
       "task": "V60-002",
       "level": "production auth and HTTP handler, actual loopback socket",
       "result_before_fix": "1024-byte passwords all authenticate directly; ASCII body 1058B gives200, backslash/quote2082B and control6178B give400.",
-      "probe": "/tmp/contractor-project-review/auth-overlay.json; TestReviewValidPasswordJSONExpansion",
+      "probe": "${TMPDIR}/contractor-project-review/auth-overlay.json; TestReviewValidPasswordJSONExpansion",
       "durable_regression": "V60-002 owns committed HTTP regression and results."
     },
     {
@@ -100,7 +100,7 @@
       "task": "V60-003",
       "level": "production handler with controlled service interleaving",
       "result_before_fix": "200 with audit/finding revisions9/4 after mutation to10/5 while returning newly current assessment; wanted409.",
-      "probe": "/tmp/contractor-domain-review-ppbyi2y5/overlay.json; TestDomainReviewProvenanceMutationDuringHydrationConflicts",
+      "probe": "${TMPDIR}/contractor-domain-review-ppbyi2y5/overlay.json; TestDomainReviewProvenanceMutationDuringHydrationConflicts",
       "durable_regression": "V60-003 owns committed revision-interleaving regression and results."
     },
     {
@@ -108,7 +108,7 @@
       "task": "V60-003",
       "level": "real PostgreSQL in unique disposable schema",
       "result_before_fix": "GetFinding passes at pools1/2; provenance MaxConns2 passes~0.03s, MaxConns1 fails~1.99s on nested receipt acquire; acquiredAfterReturn0.",
-      "probe": "/tmp/contractor-domain-review-ppbyi2y5/overlay.json; TestDomainReviewProvenanceSingleConnection",
+      "probe": "${TMPDIR}/contractor-domain-review-ppbyi2y5/overlay.json; TestDomainReviewProvenanceSingleConnection",
       "durable_regression": "V60-003 owns committed pool-one regression and results."
     },
     {
@@ -116,7 +116,7 @@
       "task": "V60-004",
       "level": "real subprocess-to-gate-verifier composition over synthetic complete required event matrix",
       "result_before_fix": "All54 mandatory Go cases accepted with long unique password; passwords contractor and pass corrupt framework metadata and are rejected.",
-      "probe": "/tmp/contractor-project-review/audit_gate_redaction_probe.py",
+      "probe": "${TMPDIR}/contractor-project-review/audit_gate_redaction_probe.py",
       "durable_regression": "V60-004 owns committed composition regression and results."
     }
   ],

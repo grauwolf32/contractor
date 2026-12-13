@@ -43,7 +43,7 @@ verification:
   date: '2026-11-29'
   result: >-
     A1-A2 pass: the target has a distinct protected-service-safe origin, numeric HTTP IDs retain their exact JSON type, and actual200control/probe values are required before judgment. Full real stack passes HTTP/source lifecycles and evidence, all13roots/34events without skips; lint passes.
-  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  logs_root: ${TMPDIR}/contractor-v497-acceptance-iwfrkf3x
   reports:
     - logs/ui-stack-r9.log
     - logs/disclosure-ui-final-r2.log

@@ -85,7 +85,7 @@ verification:
     - All listed commands passed; Runtime hardening ran 52 tests with warnings treated as errors.
     - The pinned upstream validator tests ran from a temporary source copy; all 65 tests passed with no skips.
     - All 20 imported package members and every local Markdown resource link were checked.
-    - The canonical upload ZIP was built at /private/tmp/contractor-security-audit.zip.
+    - The canonical upload ZIP was built at ${TMPDIR}/contractor-security-audit.zip.
   limits:
     - No live model audit or deployment was requested or performed.
     - Full upstream audit coordination requires independently supplied agent roles and isolation controls.

@@ -1198,7 +1198,7 @@
     "revision": "a308c695e83d561ae67a303447851c89883ea5c8",
     "source_verified_after_run": true,
     "status": "All eight required target commands are covered: seven actual Linux executions and an explicitly reused verified host make lint. No skipped required process case; source remains clean and unchanged.",
-    "artifact_directory": "/private/tmp/contractor-v418005-linux-final/artifacts",
+    "artifact_directory": "${TMPDIR}/contractor-v418005-linux-final/artifacts",
     "auxiliary_skip_disposition": "The jq-dependent untagged helper was skipped during two earlier broad matrices, then jq1.7.1 was installed in the disposable container and that exact helper executed/passed separately with no skip. TestPlannerOTLPCollectorProjection remains an explicitly opt-in external Collector check. controlplanetest package-only no-test events are not skipped cases.",
     "host_lint_reuse": "Actual integrated host make lint PASS, logSHA256 eb8b7a2465ba81abafe395c392173cae9952bb9cdb51e48976bbaf57fb385fcf; all thirteen owned005files byte-matched a308 through the validated ROOT snapshot. This is not an unexecuted Linux lint PASS claim.",
     "jq_helper_log_sha256": "c8bc9be9b4665fabe8d477fbda4cf7935cd3e47b63f9d3c60efd181050fce679",

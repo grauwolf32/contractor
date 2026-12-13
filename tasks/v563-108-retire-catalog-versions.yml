@@ -1,0 +1,67 @@
+schema_version: "1.0"
+id: V563-108
+title: Retire superseded AuditProfile and Workflow versions from the shipped catalog
+milestone: project-workflows-quality
+epic: workflows
+kind: chore
+priority: P2
+status: in_progress
+depends_on: []
+languages: [yaml, go, markdown]
+goal: Keep all 25 program names and 64 Workflow names while reducing the default catalog from 207 to 101 manifests.
+context:
+  authority: >-
+    User decision 2026-12-13 after reviewing both removal waves against 1fa1d6f99.
+    Retire the 41 profile and 65 Workflow versions identified as obsolete. Preserve numbering,
+    digests, exact surviving definitions and frozen comparisons. No demo change or reset.
+  validation: >-
+    On base 7db961c8c the locked loader accepts the reduced catalog and the private historical
+    union. The reviewed 106 files moved unchanged. make test-config test-release-config-fixtures,
+    seven offline UI stack checks, make docs-dependencies-check and the specification and task
+    checks passed. The full Go command below returned the same seven failures in five Eval
+    packages on a clean git archive of the base and with the reduction applied. The remaining
+    24 packages passed in both runs. No change to a historical pin or Runtime contract is made.
+  review: >-
+    The two offline rehearsals with the unchanged lock resolved 25 profiles and 92 then 76
+    Workflows. This is a new selection decision across releases, not a defect in a single prior task.
+  specification: docs/spec/configuration/catalog.md#CAT-R74
+  finding: >-
+    configs/workflows and configs/audit-profiles contain the superseded variants alongside current
+    versions. Historic tests select some of them directly and others through their profiles.
+    The second set of 16 document versions predates additional comparison outputs.
+  boundary: >-
+    Default discovery owns the current selection. Keep the 12 older Workflow choices required by
+    current profiles, Eval overlays, source history, combined report outputs and the distinct merge
+    contract. Use an explicit test-only catalog for historical comparisons. No alias, replacement
+    selection, runtime fallback or in-place edits. A missing original blocks Repeat. Before any
+    deployment inventory managed copies, repeats and Eval pins on that stand and ensure access
+    to required prior definitions. Reopen if a required live selection has no separate preservation.
+scope:
+  in:
+    - Remove both reviewed sets from the shipped roots, retain lock reservations, and adapt affected fixtures.
+    - Align exact catalog checks, normative references, current operator documentation and the generated graph.
+  out:
+    - Live operations, database changes, model changes, renumbering, removal of whole families and changes to historical evidence.
+acceptance_criteria:
+  - id: A1
+    text: The default locked catalog resolves 25 AuditProfiles and 76 Workflows at this revision, with all prior names and all remaining digests unchanged.
+  - id: A2
+    text: Retired selectors stay unavailable by default, historical fixture use is explicit, and the complete planner policy and dependency checks reflect the new catalog.
+  - id: A3
+    text: Exact opt-in and test references resolve in their own scenarios. The specification, graph and tracker agree with the shipped selection.
+tests:
+  - command: make test-config test-release-config-fixtures
+    covers: [A1, A2]
+  - command: go test -count=1 ./tests/e2e ./tests/eval/... ./tests/internal/...
+    covers: [A1, A2, A3]
+  - command: make docs-dependencies-check
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A2, A3]
+remaining_work:
+  - >-
+    Keep A3 open. The existing context_compaction validation pilot selects a removed OpenAPI
+    tool. long_source_cycle (three checks) and workflow_improvements have missing workspace
+    declarations. fact_workflows and http_discovery reject earlier dependency byte changes.
+    Reconcile those independently of catalog availability and rerun all listed gates before
+    recording completion. Do not waive pins or reenact a historical Runtime in production.

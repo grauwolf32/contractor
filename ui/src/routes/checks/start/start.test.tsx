@@ -14,6 +14,7 @@ import { CSRF_TOKEN } from "../../../test/render";
 import { failure, gatewayFailure, json, page } from "../../../test/responses";
 import {
   checklist,
+  withExecutionParameters,
   draftAudit,
   materialFixture,
   nuclei,
@@ -412,6 +413,14 @@ describe("Start a check: materials", () => {
     await waitForTypes();
     await user.click(
       within(setup()).getByRole("button", { name: "Don't use Notes" }),
+    );
+    expect(
+      within(setup()).queryByRole("button", { name: "Choose notes material" }),
+    ).toBeNull();
+    await user.click(
+      within(setup()).getByRole("button", {
+        name: /Show additional materials/,
+      }),
     );
     expect(
       within(setup()).getByRole("button", { name: "Choose notes material" }),
@@ -1105,5 +1114,105 @@ describe("Start a check: lost and refused answers", () => {
     expect(await screen.findByText("The check was not created.")).toBeVisible();
     expect(screen.getByText("The project changed")).toBeVisible();
     expect(sent("POST", "/start")).toHaveLength(0);
+  });
+});
+
+describe("exact launch context", () => {
+  const latest = {
+    ...sourceZip,
+    artifact: { ...sourceZip.artifact, revision: "shop-v2" },
+  };
+  const old = { ...sourceZip, current: false };
+  const profile = withExecutionParameters(profileFixture("document-summary"), {
+    language: { required: true },
+  });
+  const original = draftAudit(profile, {
+    auditId: "audit_original",
+    state: "completed",
+    scope: { objective: "Summarize docs" },
+    parameters: { language: "English" },
+    labels: { team: "docs" },
+    runtimeLabels: ["local"],
+    inputs: { source: { ref: old.artifact, digest: profile.ref.digest } },
+  });
+  const repeat = {
+    profiles: [profileFixture(profile.ref.name, { version: "2" })],
+    details: { "document-summary@1": profile },
+    materials: [latest],
+    audit: () => json(original, 200, { ETag: '"1"' }),
+    metadata: () => json(old),
+  };
+  it("uses the material link even with 100 other matches and a newer revision", async () => {
+    const { user, sent } = renderStart(
+      `${START}&material=shop-source&namespace=sources&revision=shop-source-r1`,
+      {
+        profiles: [top10],
+        materials: [
+          latest,
+          ...Array.from({ length: 100 }, (_, i) =>
+            materialFixture("book-" + i, "application/zip"),
+          ),
+        ],
+        metadata: () => json(old),
+      },
+    );
+    await waitForTypes();
+    await user.click(screen.getByRole("button", { name: "Save as draft" }));
+    await waitFor(() => expect(sent("POST", "/audits")).toHaveLength(1));
+    expect(await bodyOf(sent("POST", "/audits")[0])).toMatchObject({
+      inputs: { source: old.artifact },
+    });
+  });
+  it("opens the pinned version, changes one revision explicitly and submits only the edited draft", async () => {
+    const { user, sent } = renderStart(
+      START + "&repeat=audit_original",
+      repeat,
+    );
+    await user.click(
+      await screen.findByRole("button", { name: "Use latest · shop-v2" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Use original revision" }),
+    ).toBeVisible();
+    expect(sent("POST", "/audits")).toHaveLength(0);
+    const objective = screen.getByLabelText(
+      "Your objective, in your own words",
+    );
+    expect(objective).toHaveValue("Summarize docs");
+    await user.type(objective, " again");
+    await user.click(screen.getByRole("button", { name: "Save as draft" }));
+    await waitFor(() => expect(sent("POST", "/audits")).toHaveLength(1));
+    expect(await bodyOf(sent("POST", "/audits")[0])).toEqual({
+      profile: { name: "document-summary", version: "1" },
+      inputs: { source: latest.artifact },
+      scope: { objective: "Summarize docs again" },
+      parameters: { language: "English" },
+      labels: { team: "docs" },
+      runtimeLabels: ["local"],
+    });
+    expect(sent("POST", "/start")).toHaveLength(0);
+  });
+  it("blocks unavailable history until explicitly replaced", async () => {
+    const { user } = renderStart(START + "&repeat=audit_original", {
+      ...repeat,
+      metadata: () => failure(404, "not_found"),
+    });
+    expect(
+      await screen.findByText("Original revision unavailable."),
+    ).toBeVisible();
+    expect(startButton()).toBeDisabled();
+    await user.click(
+      screen.getByRole("button", { name: "Use latest · shop-v2" }),
+    );
+    expect(startButton()).toBeEnabled();
+  });
+  it("rejects a check from another project before resolving its inputs", async () => {
+    const { requests } = renderStart(START + "&repeat=audit_original", {
+      ...repeat,
+      audit: () =>
+        json({ ...original, projectId: "project_other" }, 200, { ETag: '"1"' }),
+    });
+    expect(await screen.findByText(/cannot be repeated/)).toBeVisible();
+    expect(requests.some((r) => r.url.includes("/metadata"))).toBe(false);
   });
 });

@@ -39,7 +39,7 @@ verification:
   date: '2026-11-29'
   result: >-
     A1-A2 pass: the complete findings gate passes 47 mandatory process cases and Runtime contracts without selected skips, in1190.514s under its 25-minute aggregate ceiling. Per-harness four-minute deadlines and strict required-case validation remain; lint passes.
-  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  logs_root: ${TMPDIR}/contractor-v497-acceptance-iwfrkf3x
   reports:
     - logs/go-v497-packages.jsonl
     - logs/go-source-owners-final.jsonl

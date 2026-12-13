@@ -370,11 +370,11 @@ verification:
       The later implementation commit adds only the independent-Audit PostgreSQL regression,
       verified through the complete pgstore package; closing changes are task metadata and generated indexes.
   reports:
-    go: /private/tmp/v411003-delivery-evidence/go-integrated.log
-    pgstore_final: /private/tmp/v411003-delivery-evidence/pgstore-final.log
-    linux: /private/tmp/v411003-delivery-evidence/linux-integrated.log
-    runtime_junit: /private/tmp/v411003-delivery-evidence/linux-reports/runtime.xml
-    source_comparison: /private/tmp/v411003-delivery-evidence/source-comparison.json
-    public_api_and_ui: /private/tmp/v411003-delivery-evidence/public-ui.log
-    process_gate_units: /private/tmp/v411003-delivery-evidence/process-gate-tests.log
-    lint: /private/tmp/v411003-delivery-evidence/lint-closed.log
+    go: ${TMPDIR}/v411003-delivery-evidence/go-integrated.log
+    pgstore_final: ${TMPDIR}/v411003-delivery-evidence/pgstore-final.log
+    linux: ${TMPDIR}/v411003-delivery-evidence/linux-integrated.log
+    runtime_junit: ${TMPDIR}/v411003-delivery-evidence/linux-reports/runtime.xml
+    source_comparison: ${TMPDIR}/v411003-delivery-evidence/source-comparison.json
+    public_api_and_ui: ${TMPDIR}/v411003-delivery-evidence/public-ui.log
+    process_gate_units: ${TMPDIR}/v411003-delivery-evidence/process-gate-tests.log
+    lint: ${TMPDIR}/v411003-delivery-evidence/lint-closed.log

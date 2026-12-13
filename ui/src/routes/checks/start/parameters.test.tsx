@@ -30,6 +30,10 @@ describe("Pinned Audit execution parameters", () => {
     fireEvent.change(screen.getByLabelText(/Selected operations/), {
       target: { value: '["#/paths/~1pets/get"]' },
     });
+    expect(screen.queryByLabelText(/Credential ID/)).toBeNull();
+    await view.user.click(
+      screen.getByRole("button", { name: /Show optional parameters/ }),
+    );
     fireEvent.change(screen.getByLabelText(/Credential ID/), {
       target: { value: "scan-account" },
     });

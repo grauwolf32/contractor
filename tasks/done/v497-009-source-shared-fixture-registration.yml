@@ -39,7 +39,7 @@ verification:
   date: '2026-11-29'
   result: >-
     A1-A2 pass: 47 source/preparation Runtime cases, full wire fixture validation (443 fixtures; 494 Go/310 Python readers), complete findings gate and lint. One explicitly disabled disk-heavy wire case is a skip, not coverage.
-  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  logs_root: ${TMPDIR}/contractor-v497-acceptance-iwfrkf3x
   reports:
     - logs/go-v497-packages.jsonl
     - logs/go-source-owners-final.jsonl

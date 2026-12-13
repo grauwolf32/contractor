@@ -76,7 +76,7 @@ verification:
   results:
   - command: go test -tags=integration -count=1 ./internal/auditcontroller -run '^TestPostgresRetainedDependenciesUseAcceptedPrepareAndItemAfterProducerDeletion$'
     outcome: The extended production-path regression failed on the unfixed builder with artifact not found
-      (/private/tmp/v64-025-before.log). After the fix it passed; the Audit-only accepted prepared rulepack
+      (${TMPDIR}/v64-025-before.log). After the fix it passed; the Audit-only accepted prepared rulepack
       reaches ordinary checking Run creation, reusing the selected immutable version and exact bytes.
   - command: go test -tags=integration -count=1 ./internal/auditcontroller -run '^(TestPostgresPreparedRulepackRefusedBeforeScanDispatch|TestPostgresRetainedDependenciesUseAcceptedPrepareAndItemAfterProducerDeletion|TestPostgresRetainedRulepackRefusedBeforeRunCreation)$'
     outcome: Passed real-store scope cases for direct prepared output, retained output, prepared dependency

@@ -135,7 +135,7 @@
     }
   ],
   "previousRecoverableBackup": {
-    "directory": "/Users/ruslan/src/contractor/.local/demo/backups/workflow-catalog-aa8d61aa923c-20261209T225313Z",
+    "directory": "./.local/demo/backups/workflow-catalog-aa8d61aa923c-20261209T225313Z",
     "databaseSHA256": "sha256:9e65615abe5a4ece461b0de0b87d31c1bf6684921bb6747707047f722c150526",
     "filesSHA256": "sha256:66457ecf345e4be098adeb81d4e4fdd3b2b8133fb7bc094e7f878ea5ede12ff0",
     "databaseBytes": 326637235,
@@ -148,6 +148,6 @@
     "http://127.0.0.1:8080/readyz": 200,
     "http://127.0.0.1:4174": 200
   },
-  "privateDeploymentRecord": "/Users/ruslan/.codex/worktrees/nuclei-metadata-20261210/contractor/.local/demo-nuclei-metadata-20261210/deployment.json",
+  "privateDeploymentRecord": "${WORKTREES_ROOT}/nuclei-metadata-20261210/contractor/.local/demo-nuclei-metadata-20261210/deployment.json",
   "nativeBuildAttestationAvailable": false
 }

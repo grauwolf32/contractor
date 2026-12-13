@@ -7,12 +7,12 @@
     "failed": 2,
     "passed": 8,
     "failure": "Both total-deadline outcomes were scan_request_failed instead of scan_timeout",
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-006-before-fix.log"
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-006-before-fix.log"
   },
   "focused": {
     "command": "cd runtime && uv run pytest -W error tests/test_http_proxy_bridge.py tests/test_bridge_ingress.py tests/test_bridge_lifecycle.py tests/test_controlled_scan_process.py tests/test_nuclei_engagement.py",
     "passed": 103,
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-006-focused.log"
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-006-focused.log"
   },
   "runtime": {
     "command": "make test-runtime",
@@ -35,12 +35,12 @@
       "test_real_nuclei_process_and_socket_join_on_owner_termination[timeout]"
     ],
     "junit_sha256": "eba38112baa56a94f3135ffa0e500f2f0d07701318f83a95022ca978af0f40b8",
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-full-runtime.log"
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-full-runtime.log"
   },
   "lint": {
     "command": "make lint",
     "exit_code": 0,
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-final-lint-3.log"
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-final-lint-3.log"
   },
   "optional_heavy_io_enabled": false,
   "database": "The single owned disposable database is retained for the ongoing V417-003 process gate; it has not yet been dropped.",

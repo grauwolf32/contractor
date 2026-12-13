@@ -194,7 +194,7 @@ verification:
     deployment/role mapping. Do not hash private Artifact names in the UI or scan
     lifetime bodies to join records. Reopen inline launch presentation if the
     ordinary history contract later supplies a direct launch reference.
-  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  logs_root: ${TMPDIR}/contractor-v497-acceptance-iwfrkf3x
   reports:
     - logs/ui-stack-r9.log
     - logs/disclosure-ui-final-r2.log

@@ -2,7 +2,7 @@
   "task": "V455-003",
   "authority_date": "2026-11-07",
   "recorded_at": "2026-11-07T11:32:18.384778+00:00",
-  "source_repository": "/Users/ruslan/src/contractor-playground",
+  "source_repository": "${SOURCES_ROOT}/contractor-playground",
   "source_branch": "codex/v455-003-invoice-http11",
   "source_commit": "2ae58c7d345834928157fe7fe2061ea7afc8bfd2",
   "target_url": "http://10.77.0.11:18081",
@@ -15,7 +15,7 @@
   "data_reset": false,
   "stop_outcome": "The old PID-1 Python process did not exit on SIGTERM; Podman joined it with SIGKILL after 15 seconds before starting its replacement. Business-state hashes match.",
   "controlled_runtime_smoke": {
-    "runtime_source": "/Users/ruslan/src/contractor/.local/demo/releases/main-1142c2681d65/runtime",
+    "runtime_source": "./.local/demo/releases/main-1142c2681d65/runtime",
     "observations": [
       {
         "identity": "anonymous",

@@ -82,7 +82,7 @@ context:
     Go 1.26.9 and Node 24.20.0/Corepack from ignored local toolchains, locked uv
     environment, disposable contractor_agent_labels_test PostgreSQL database.
     Go filesystem tests require a physical temporary directory: final gates use
-    /private/tmp/contractor-agent-labels-tests, outside the repository and without
+    ${TMPDIR}/contractor-agent-labels-tests, outside the repository and without
     the macOS /var symlink. An inside-repository TMPDIR makes an existing script
     evidence-path expectation fail and was replaced without changing that test.
   boundary_decision: >-

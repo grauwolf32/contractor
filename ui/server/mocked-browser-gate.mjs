@@ -6,6 +6,7 @@ import { checkBrowserSpecs, runBrowserGate } from "./browser-gate.mjs";
 // run against a real process stack in tests/ui-stack or tests/e2e.
 const mockedSpecs = [
   "e2e/analytics.spec.ts",
+  "e2e/review-analytics.spec.ts",
   "e2e/finding-duplicates.spec.ts",
   "e2e/llm-cost.spec.ts",
   "e2e/archive-preview.spec.ts",

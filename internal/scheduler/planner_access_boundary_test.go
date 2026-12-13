@@ -18,6 +18,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/runtimesettings"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/credentials"
+	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 	"github.com/grauwolf32/contractor/internal/telemetry"
@@ -120,7 +121,7 @@ func TestPlannerAvailabilityAfterPreparation(t *testing.T) {
 		{"invalid", credentials.ErrInvalid, false},
 		{"unreadable", credentials.ErrCrypto, false},
 		{"empty", nil, false},
-		{"storage", &pgconn.PgError{Code: "08006"}, true},
+		{"storage", &pgconn.PgError{Code: persistencepostgres.SQLStateConnectionFailure}, true},
 		{"cancelled", context.Canceled, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

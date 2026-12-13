@@ -174,3 +174,27 @@ function artifactIdentity(metadata: ArtifactMetadata): string {
   const { namespace, name, revision } = metadata.artifact;
   return `${namespace}/${name}@${revision}`;
 }
+
+it("retains a historical launch revision and leaves optional and ambiguous roles open", () => {
+  const old = {
+    ...artifact("sources", "doc", "r1", "application/zip"),
+    current: false,
+  };
+  const current = artifact("sources", "doc", "r2", "application/zip");
+  const required = openAPI.inputs.source!;
+  const optional = { required: false, mediaTypes: ["*/*"] };
+  const diff = { ...openAPI, inputs: { before: required, after: required } };
+  const single = { ...openAPI, inputs: { source: required, extra: optional } };
+  expect(
+    buildWorkflowCompatibility([diff], [current], old)[0]?.preselected,
+  ).toEqual({});
+  expect(buildWorkflowCompatibility([diff], [current])[0]?.preselected).toEqual(
+    {},
+  );
+  expect(
+    buildWorkflowCompatibility([single], [current], old)[0]?.preselected,
+  ).toEqual({ source: "sources/doc@r1" });
+  expect(
+    buildWorkflowCompatibility([single], [current])[0]?.preselected,
+  ).toEqual({ source: "sources/doc@r2" });
+});

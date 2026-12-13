@@ -21,7 +21,7 @@
   "preparationLockSHA256": "sha256:1adc0d25caea760f334d88199237f7f1559b54e488938fd2c674f7e767345c98",
   "offline": {
     "command": [
-      "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+      "./.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
       "-m",
       "unittest",
       "discover",

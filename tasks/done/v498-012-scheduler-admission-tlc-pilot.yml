@@ -15,7 +15,7 @@ goal: >-
 context:
   authority:
     - "User request 2026-11-28: Scheduler admission TLA+/TLC pilot covering Queue Pause, cancellation and concurrency changes, with a task and PostgreSQL mapping."
-    - "User request 2026-11-28: artifacts live in /Users/ruslan/src/contractor/.lean/scheduler-admission."
+    - "User request 2026-11-28: artifacts live in ./.lean/scheduler-admission."
   specification:
     - docs/spec/execution/scheduler.md#SCH-R133
     - docs/spec/execution/scheduler.md#SCH-R135
@@ -62,19 +62,19 @@ acceptance_criteria:
   - id: A3
     text: "Full touched packages and lint pass, evidence identifies assumptions and skips, the disposable database is removed, and artifacts remain in the canonical ignored directory."
 tests:
-  - command: "python3 /Users/ruslan/src/contractor/.lean/scheduler-admission/run.py"
+  - command: "python3 ./.lean/scheduler-admission/run.py"
     covers: [A1]
   - command: "go test -json -race -tags=integration -count=1 -timeout 30m ./internal/scheduler ./internal/runstore ./internal/settingsstore"
     covers: [A2, A3]
-  - command: "python3 /Users/ruslan/src/contractor/.lean/scheduler-admission/verify_postgres.py"
+  - command: "python3 ./.lean/scheduler-admission/verify_postgres.py"
     covers: [A2, A3]
-  - command: "python3 /Users/ruslan/src/contractor/.lean/scheduler-admission/check_mutation.py"
+  - command: "python3 ./.lean/scheduler-admission/check_mutation.py"
     covers: [A2]
   - command: make lint
     covers: [A3]
 verification:
   evidence: tasks/evidence/v498-012-scheduler-admission.json
-  local_artifacts: /Users/ruslan/src/contractor/.lean/scheduler-admission
+  local_artifacts: ./.lean/scheduler-admission
   result: >-
     All 44 TLC cases meet their expected outcomes: seven exhausted baseline
     graphs, 13 assigned-invariant negative controls and 24 reachable witnesses.

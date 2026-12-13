@@ -32,28 +32,28 @@
       "command": "make require-database; go test -p 2 -tags=integration -count=1 ./internal/artifacts/... ./internal/auditservice ./internal/auditimport ./internal/runservice/... ./internal/auditcontroller ./internal/httpapi/public",
       "status": "passed",
       "result": "All complete selected owner packages passed with real disposable PostgreSQL.",
-      "log": "/tmp/v64036-owners-final.log",
+      "log": "${TMPDIR}/v64036-owners-final.log",
       "log_digest": "sha256:2aa2a101cb134a113e704dfdf06d77474f06a8201c84613c54a0338f4ea4f8c3"
     },
     {
       "command": "make test-audit-basic-e2e",
       "status": "passed",
       "result": "All 12 mandatory cases passed on clean committed source; zero selected skips.",
-      "log": "/tmp/v64036-process.log",
+      "log": "${TMPDIR}/v64036-process.log",
       "log_digest": "sha256:1a270b3aeea115fcbb00a8a1f033a73b2d792441d225e9cd7660c13fbff78980"
     },
     {
       "command": "make test-wire-cross-language",
       "status": "passed",
       "result": "389 wire tests; 375 fixtures, 414 Go and 264 Python shared tests; 1491 selected Runtime cases passed.",
-      "log": "/tmp/v64036-wire.log",
+      "log": "${TMPDIR}/v64036-wire.log",
       "log_digest": "sha256:4e5e0b9004239795dc6786af9d3d13f5781ee285b2be33097f5f222bf5b9c7b4"
     },
     {
       "command": "make lint",
       "status": "passed",
       "result": "Full generated checks, Go vet/staticcheck, layers, Runtime import contracts, repository scripts and UI lint checks passed.",
-      "log": "/tmp/v64036-lint-final.log",
+      "log": "${TMPDIR}/v64036-lint-final.log",
       "log_digest": "sha256:3502aba5a9067ba6b4626ee9188fbacf61f1ecb6a4bf90c6e87ada3633d77798"
     }
   ],
@@ -92,7 +92,7 @@
     "No model change, deployment or main merge."
   ],
   "prior_attempt": {
-    "log": "/tmp/v64036-owners.log",
+    "log": "${TMPDIR}/v64036-owners.log",
     "result": "Existing API fake lacked the newly used DescribeExact method; its complete bounded implementation was added and the entire selected owner command reran successfully."
   }
 }

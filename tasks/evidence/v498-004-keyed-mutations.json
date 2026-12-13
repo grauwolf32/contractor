@@ -5,7 +5,7 @@
   "base_revision": "7e46ebca5922e448faab12ba48bbafc16cad376c",
   "implementation_commit": "f351994935bd3b5011864d817db235850f1c940e",
   "production_changed": false,
-  "artifacts": "/Users/ruslan/src/contractor/.lean/keyed-mutations",
+  "artifacts": "./.lean/keyed-mutations",
   "artifact_policy": "Local ignored TLA/tools/logs; tracked regressions/task/compact evidence. No CI gate.",
   "source_sha256": {
     "internal/persistence/postgres/keyed_mutation_pilot_test.go": "988a0bfc2312f93d2d27d8d0f31fb33873f925fc9ac1df0c6791d27629a46ee8",

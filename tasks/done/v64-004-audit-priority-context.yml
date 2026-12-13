@@ -278,8 +278,8 @@ verification:
     outcome: 'Passed on clean implementation revision d845b3d49bf5d651d361ddc45bf275d99bba8739: five integration
       and five real Server/Scheduler/Runtime/PostgreSQL process cases, zero skips. Exact handoff reuses
       one immutable version across all three scopes; explicit Project publication/replay survives source
-      deletion. Reports are under /private/tmp/v64004-workspace-evidence.'
-  - command: python3 scripts/test-audit-composition-e2e.py --case-set workspace --verify-only /private/tmp/v64004-workspace-evidence/process.jsonl
+      deletion. Reports are under ${TMPDIR}/v64004-workspace-evidence.'
+  - command: python3 scripts/test-audit-composition-e2e.py --case-set workspace --verify-only ${TMPDIR}/v64004-workspace-evidence/process.jsonl
       --boundary process
     outcome: Passed the owning release report selector; integration report verification and all four composition-runner
       regression tests also passed. Removing a required workspace case is rejected.
@@ -291,7 +291,7 @@ verification:
       selection passed 1591 tests.'
   - command: make test-runtime
     outcome: 'Passed on Linux: 5855 passed, 89 optional scanner/live-model or separately invoked process/Podman
-      gate skips. Required Runtime report verification passed. JUnit report is /private/tmp/v64004-runtime-linux.xml.'
+      gate skips. Required Runtime report verification passed. JUnit report is ${TMPDIR}/v64004-runtime-linux.xml.'
   - command: make ui-verify
     outcome: Passed generation check, lint, TypeScript, all 219 test files (2693 passed and one existing
       expected failure) and production build. The new shared Audit material contract contributes nine

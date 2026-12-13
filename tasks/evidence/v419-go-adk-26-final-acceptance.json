@@ -158,7 +158,7 @@
       "scripts/release_test_reports.py",
       "run",
       "--report",
-      "/tmp/v419004-process-gate/process.jsonl",
+      "${TMPDIR}/v419004-process-gate/process.jsonl",
       "--",
       "go",
       "test",

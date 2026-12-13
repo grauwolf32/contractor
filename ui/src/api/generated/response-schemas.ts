@@ -447,6 +447,20 @@ export type PublicSchemaName =
   | "RunTimingDay"
   | "RunTimingDetail"
   | "RunTimingRow"
+  | "ReviewDays"
+  | "ReviewPairs"
+  | "ReviewAges"
+  | "ReviewBacklog"
+  | "EfficiencyLeaders"
+  | "ReviewWindow"
+  | "ReviewDay"
+  | "ReviewPair"
+  | "ReviewBucket"
+  | "ReviewIssue"
+  | "ReviewAnalytics"
+  | "EfficiencyWindow"
+  | "EfficiencyRow"
+  | "CheckEfficiency"
   | "RunPerformance"
   | "RunSpendTotals"
   | "RunSpendDays"
@@ -509,6 +523,8 @@ export type PublicSchemaName =
   | "WorkflowTransitions"
   | "WorkflowStageContract"
   | "ServerOperationConfig"
+  | "WorkflowDraftValidation"
+  | "WorkflowDraftIssue"
   | "PublishWorkflowRequest"
   | "WorkflowResource"
   | "WorkflowPage"
@@ -1129,6 +1145,14 @@ export const RESPONSE_SCHEMAS = {
     "403": "Error",
     "500": "Error",
   },
+  "POST /v1/workflows/validate": {
+    "200": "WorkflowDraftValidation",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "413": "Error",
+    "500": "Error",
+  },
   "GET /v1/workflows": {
     "200": "WorkflowPage",
     "400": "Error",
@@ -1645,6 +1669,22 @@ export const RESPONSE_SCHEMAS = {
     "403": "Error",
     "412": "Error",
     "413": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/review-analytics": {
+    "200": "ReviewAnalytics",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
+    "500": "Error",
+    "503": "Error",
+  },
+  "GET /v1/check-efficiency": {
+    "200": "CheckEfficiency",
+    "400": "Error",
+    "401": "Error",
+    "403": "Error",
     "500": "Error",
     "503": "Error",
   },
@@ -2350,6 +2390,8 @@ export const PUBLIC_PAGED_OPERATIONS: readonly string[] = [
   "GET /v1/audits/{auditId}/tasks/{taskId}/attempts",
   "GET /v1/audits/{auditId}/findings",
   "GET /v1/queue",
+  "GET /v1/review-analytics",
+  "GET /v1/check-efficiency",
   "GET /v1/run-performance",
   "GET /v1/run-spend",
   "GET /v1/run-failures",
@@ -2438,6 +2480,10 @@ export const REQUEST_HEADER_SCHEMAS = {
   "POST /v1/auth/logout": {
     Origin: "OriginHeader",
     "X-CSRF-Token": "CSRFTokenHeader",
+  },
+  "POST /v1/workflows/validate": {
+    Origin: "OptionalOriginHeader",
+    "X-CSRF-Token": "OptionalCSRFTokenHeader",
   },
   "POST /v1/workflows": {
     "Idempotency-Key": "IdempotencyKeyHeader",

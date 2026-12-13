@@ -1,7 +1,7 @@
 {
   "phase": "ready",
-  "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/streamline-debug-31686ddc4ee9",
-  "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/streamline-debug-31686ddc4ee9/runtime",
+  "serverRelease": "./.local/demo/releases/streamline-debug-31686ddc4ee9",
+  "runtimeRelease": "./.local/demo/releases/streamline-debug-31686ddc4ee9/runtime",
   "schemaChanged": false,
   "noNewStand": true,
   "previousCatalogIdentities": 353,

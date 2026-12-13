@@ -15,7 +15,7 @@
     "date": "2026-11-28",
     "request": "Open materials on a dedicated page with Preview preloaded",
     "implementation": "Host scaffold and review host only; exact native outputs preserved",
-    "archive": "/Users/ruslan/Documents/ChatGPT/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-28-materials-picker-full-view",
-    "priorArchive": "/Users/ruslan/Documents/ChatGPT/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-28-materials-picker"
+    "archive": "${REPORTS_ROOT}/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-28-materials-picker-full-view",
+    "priorArchive": "${REPORTS_ROOT}/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-28-materials-picker"
   }
 }

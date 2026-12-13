@@ -96,7 +96,7 @@
     },
     "authorized_task_changes": "Synchronize V497-001 as in_progress; move completed V497-006 to done; add completed V497-007, its evidence and the related proposal link; regenerate backlog while preserving the existing partial-status policy and other tasks."
   },
-  "unfinished_work": "V497-001 code remains unchanged and uncommitted in /Users/ruslan/src/contractor-v497; it is not included in this merge.",
+  "unfinished_work": "V497-001 code remains unchanged and uncommitted in ${SOURCES_ROOT}/contractor-v497; it is not included in this merge.",
   "resources": {
     "database_dropped": "contractor_v497",
     "owned_postgresql_stopped": true,
@@ -107,23 +107,23 @@
   },
   "logs": {
     "main-go.jsonl": {
-      "path": "/tmp/contractor-v497-run/main-go.jsonl",
+      "path": "${TMPDIR}/contractor-v497-run/main-go.jsonl",
       "sha256": "08c4d4eb11b98ba3faa7795124dbf6738ac68f0fb2c2e47ec32b58f7da227bd9"
     },
     "main-runtime.log": {
-      "path": "/tmp/contractor-v497-run/main-runtime.log",
+      "path": "${TMPDIR}/contractor-v497-run/main-runtime.log",
       "sha256": "e2902bac2adff15aad55a19c63dcd4f5b12ac991b495a747cafb6ecea8b7d137"
     },
     "main-gates.log": {
-      "path": "/tmp/contractor-v497-run/main-gates.log",
+      "path": "${TMPDIR}/contractor-v497-run/main-gates.log",
       "sha256": "5a36601bcd78bb97108170db8cf831bb156c3e80976a8893525d03ce14996a40"
     },
     "main-final-persistence.jsonl": {
-      "path": "/tmp/contractor-v497-run/main-final-persistence.jsonl",
+      "path": "${TMPDIR}/contractor-v497-run/main-final-persistence.jsonl",
       "sha256": "495fdf47dc3951692bebd543adde034956c24417baac3754aba2b2fd723bc42d"
     },
     "main-final-backlog.log": {
-      "path": "/tmp/contractor-v497-run/main-final-backlog.log",
+      "path": "${TMPDIR}/contractor-v497-run/main-final-backlog.log",
       "sha256": "ae71ccc62e8d0cc37c95139a34c75f69ec92c512f0e1a7c76646213d51d03932"
     }
   },

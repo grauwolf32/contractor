@@ -59,8 +59,8 @@ verification: 'The original first-chunk fallback failed the one-byte and split-b
   make lint passed after binding the test loop boundary for Ruff B023; the complete HTTP-body file was
   rerun with warnings as errors after that test-only correction. Full Runtime used the already provisioned
   ffuf 2.3.0; an initial run with host ffuf 2.1.0-dev failed scanner-only conformance and was superseded
-  by the successful full run. Logs: /tmp/v506-003-red.log, /tmp/v506-http-final.log, /tmp/v506-runtime-final.log,
-  /tmp/v506-lint-final.log. Skips do not count as passing coverage; release-verify was not run.'
+  by the successful full run. Logs: ${TMPDIR}/v506-003-red.log, ${TMPDIR}/v506-http-final.log, ${TMPDIR}/v506-runtime-final.log,
+  ${TMPDIR}/v506-lint-final.log. Skips do not count as passing coverage; release-verify was not run.'
 landing: Merged into local main with --no-ff on 2026-11-29 at b0dd6537c260c95a54942f4f3769961d4efc1a0f.
   Post-merge verification and owned PostgreSQL cleanup are recorded in V506-004. No demo deployment or
   remote push.

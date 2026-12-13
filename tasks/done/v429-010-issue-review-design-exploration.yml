@@ -72,7 +72,7 @@ verification:
     GET-only opaque-sandbox CSP checks also passed; task/spec/diff checks passed.
   - >-
     Pre-generation backup 20261101T085400Z and final backup 20261101T090048Z
-    under /Users/ruslan/src/third-party/open-design-backups recovered independently
+    under ${SOURCES_ROOT}/third-party/open-design-backups recovered independently
     with SQLite integrity_check ok. The final snapshot retains four projects,
     seven conversations, 35 messages and 79 project files; both archive hashes
     were independently rechecked. The ephemeral model relay is stopped and its

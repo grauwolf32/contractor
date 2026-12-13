@@ -3576,6 +3576,37 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '500': {$ref: '#/components/responses/InternalError'}
 
+  /v1/workflows/validate:
+    post:
+      operationId: validateWorkflowDraft
+      tags: [Workflows]
+      summary: Check a Workflow draft against the installed catalog
+      description: >-
+        Requires Operations. Creates no version or reservation. Publish independently
+        rechecks the document, identity and capacity. No model call is made.
+      x-max-request-body-bytes: 1048576
+      parameters:
+        - $ref: '#/components/parameters/OptionalOrigin'
+        - $ref: '#/components/parameters/OptionalCSRFToken'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/PublishWorkflowRequest'}
+      responses:
+        '200':
+          description: Verdict for this draft and the current snapshot only
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/WorkflowDraftValidation'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '413': {$ref: '#/components/responses/PayloadTooLarge'}
+        '500': {$ref: '#/components/responses/InternalError'}
+
   /v1/workflows:
     post:
       operationId: publishWorkflow
@@ -5394,6 +5425,89 @@ paths:
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/StorageTransactionConflict'}
 
+  /v1/review-analytics:
+    get:
+      operationId: getReviewAnalytics
+      summary: Compare latest Issue decisions, open backlog and severity changes
+      description: >
+        Active owner Projects only, excluding evaluations. Count 7 or 30 UTC
+        calendar days including today through asOf. The prior period ends at
+        the same UTC time 7 or 30 days earlier. The cohort group follows the
+        completed days in Check efficiency. Signed continuations pin the time and filters.
+        Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - name: days
+          in: query
+          schema: {type: integer, enum: [7, 30], default: 7}
+        - name: projectId
+          in: query
+          schema: {$ref: '#/components/schemas/ResourceId'}
+        - name: group
+          in: query
+          schema: {type: string, enum: [open, incoming, decisions, all, binary, timed, confirmed, rejected, duplicate, changed, cell, day, age, project, priority, cohort, evidence, review], default: open}
+        - name: order
+          in: query
+          schema: {type: string, enum: [oldest, newest, severity, delay, latest], default: oldest}
+        - name: value
+          in: query
+          schema: {type: string, minLength: 1, maxLength: 256}
+      responses:
+        '200':
+          description: Owner summary and selected page of results
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/ReviewAnalytics'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/StorageTransactionConflict'}
+  /v1/check-efficiency:
+    get:
+      operationId: getCheckEfficiency
+      summary: Compare Check spend and current outcomes by original attribution
+      description: >
+        Active owner Projects only, excluding evaluations. The window ends at
+        midnight UTC today. Signed continuations pin the time and filters.
+        Only check rows accept a facet. Supply a key for type or project. Latest ordering applies only to checks.
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - name: days
+          in: query
+          schema: {type: integer, enum: [7, 30], default: 7}
+        - name: projectId
+          in: query
+          schema: {$ref: '#/components/schemas/ResourceId'}
+        - name: group
+          in: query
+          schema: {type: string, enum: [type, project, check], default: type}
+        - name: order
+          in: query
+          schema: {type: string, enum: [spend, count, confirmed, unit, coverage, latest, mean, pending], default: spend}
+        - name: facet
+          in: query
+          schema: {type: string, enum: [type, project, confirmed, open, incomplete]}
+        - name: value
+          in: query
+          schema: {type: string, minLength: 1, maxLength: 256}
+      responses:
+        '200':
+          description: Owner summary and selected page of results
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/CheckEfficiency'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/StorageTransactionConflict'}
   /v1/run-performance:
     get:
       operationId: getRunPerformance
@@ -18175,6 +18289,140 @@ components:
         current: {$ref: '#/components/schemas/RunTimingTotals'}
         previous: {$ref: '#/components/schemas/RunTimingTotals'}
         run: {$ref: '#/components/schemas/RunTimingDetail'}
+    ReviewDays:
+      type: array
+      maxItems: 30
+      items: {$ref: '#/components/schemas/ReviewDay'}
+    ReviewPairs:
+      type: array
+      maxItems: 25
+      items: {$ref: '#/components/schemas/ReviewPair'}
+    ReviewAges:
+      type: array
+      maxItems: 5
+      items: {$ref: '#/components/schemas/ReviewBucket'}
+    ReviewBacklog:
+      type: array
+      maxItems: 8
+      items: {$ref: '#/components/schemas/ReviewBucket'}
+    EfficiencyLeaders:
+      type: array
+      maxItems: 8
+      items: {$ref: '#/components/schemas/EfficiencyRow'}
+    ReviewWindow:
+      type: object
+      additionalProperties: false
+      required: [incoming, confirmed, rejected, duplicate, timed]
+      properties:
+        incoming: {type: integer, minimum: 0, format: int64}
+        confirmed: {type: integer, minimum: 0, format: int64}
+        rejected: {type: integer, minimum: 0, format: int64}
+        duplicate: {type: integer, minimum: 0, format: int64}
+        timed: {type: integer, minimum: 0, format: int64}
+        medianSeconds: {type: number, minimum: 0}
+    ReviewDay:
+      type: object
+      additionalProperties: false
+      required: [date, incoming, reviewed]
+      properties:
+        date: {type: string, format: date}
+        incoming: {type: integer, minimum: 0, format: int64}
+        reviewed: {type: integer, minimum: 0, format: int64}
+    ReviewPair:
+      type: object
+      additionalProperties: false
+      required: [suggested, analyst, count]
+      properties:
+        suggested: {type: string, maxLength: 262}
+        analyst: {type: string, maxLength: 262}
+        count: {type: integer, minimum: 0, format: int64}
+    ReviewBucket:
+      type: object
+      additionalProperties: false
+      required: [key, name, review, evidence]
+      properties:
+        key: {type: string, maxLength: 262}
+        name: {type: string, maxLength: 262}
+        review: {type: integer, minimum: 0, format: int64}
+        evidence: {type: integer, minimum: 0, format: int64}
+    ReviewIssue:
+      type: object
+      additionalProperties: false
+      required: [id, title, projectId, projectName, state, suggested, analyst, createdAt]
+      properties:
+        id: {$ref: '#/components/schemas/ResourceId'}
+        title: {type: string, maxLength: 4096}
+        projectId: {$ref: '#/components/schemas/ResourceId'}
+        projectName: {type: string, maxLength: 262}
+        state: {type: string, maxLength: 262}
+        suggested: {type: string, maxLength: 262}
+        analyst: {type: string, maxLength: 262}
+        createdAt: {type: string, format: date-time}
+        decidedAt: {type: string, format: date-time}
+    ReviewAnalytics:
+      type: object
+      additionalProperties: false
+      required: [asOf, current, previous, review, evidence, aged, priority, cohortOpen, daily, matrix, ages, backlog, projects, moreProjects, selected, items, page]
+      properties:
+        asOf: {type: string, format: date-time}
+        current: {$ref: '#/components/schemas/ReviewWindow'}
+        previous: {$ref: '#/components/schemas/ReviewWindow'}
+        review: {type: integer, minimum: 0, format: int64}
+        evidence: {type: integer, minimum: 0, format: int64}
+        aged: {type: integer, minimum: 0, format: int64}
+        priority: {type: integer, minimum: 0, format: int64}
+        cohortOpen: {type: integer, minimum: 0, format: int64}
+        daily: {$ref: '#/components/schemas/ReviewDays'}
+        matrix: {$ref: '#/components/schemas/ReviewPairs'}
+        ages: {$ref: '#/components/schemas/ReviewAges'}
+        backlog: {$ref: '#/components/schemas/ReviewBacklog'}
+        projects: {$ref: '#/components/schemas/RunFailureProjects'}
+        moreProjects: {type: boolean}
+        selected: {type: integer, minimum: 0, format: int64}
+        items: {type: array, maxItems: 200, items: {$ref: '#/components/schemas/ReviewIssue'}}
+        page: {$ref: '#/components/schemas/PageInfo'}
+    EfficiencyWindow:
+      type: object
+      additionalProperties: false
+      required: [checks, amount, partial, unavailable, confirmed, reviewed, review, evidence, estimated, contributors]
+      properties:
+        contributors: {type: integer, minimum: 0, format: int64}
+        checks: {type: integer, minimum: 0, format: int64}
+        amount: {$ref: '#/components/schemas/NullableUSDAmount'}
+        partial: {type: integer, minimum: 0, format: int64}
+        unavailable: {type: integer, minimum: 0, format: int64}
+        confirmed: {type: integer, minimum: 0, format: int64}
+        reviewed: {type: integer, minimum: 0, format: int64}
+        review: {type: integer, minimum: 0, format: int64}
+        evidence: {type: integer, minimum: 0, format: int64}
+        estimated: {type: integer, minimum: 0, format: int64}
+    EfficiencyRow:
+      type: object
+      additionalProperties: false
+      required: [key, name, projectName, state, totals]
+      properties:
+        key: {type: string, maxLength: 262}
+        name: {type: string, maxLength: 262}
+        projectName: {type: string, maxLength: 262}
+        state: {type: string, maxLength: 262}
+        finishedAt: {type: string, format: date-time}
+        totals: {$ref: '#/components/schemas/EfficiencyWindow'}
+    CheckEfficiency:
+      type: object
+      additionalProperties: false
+      required: [asOf, current, previous, unattributed, types, byProject, projects, moreProjects, selected, items, page]
+      properties:
+        asOf: {type: string, format: date-time}
+        current: {$ref: '#/components/schemas/EfficiencyWindow'}
+        previous: {$ref: '#/components/schemas/EfficiencyWindow'}
+        unattributed: {type: integer, minimum: 0, format: int64}
+        types: {$ref: '#/components/schemas/EfficiencyLeaders'}
+        byProject: {$ref: '#/components/schemas/EfficiencyLeaders'}
+        projects: {$ref: '#/components/schemas/RunFailureProjects'}
+        moreProjects: {type: boolean}
+        selected: {type: integer, minimum: 0, format: int64}
+        items: {type: array, maxItems: 200, items: {$ref: '#/components/schemas/EfficiencyRow'}}
+        page: {$ref: '#/components/schemas/PageInfo'}
     RunPerformance:
       type: object
       additionalProperties: false
@@ -18843,6 +19091,25 @@ components:
                   required: [source]
                   properties:
                     source: {type: string, const: artifact}
+    WorkflowDraftValidation:
+      type: object
+      additionalProperties: false
+      description: An issue is present exactly when valid is false.
+      x-max-document-bytes: 4096
+      required: [valid]
+      properties:
+        valid: {type: boolean}
+        issue: {$ref: '#/components/schemas/WorkflowDraftIssue'}
+
+    WorkflowDraftIssue:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code: {type: string, enum: [invalid_workflow]}
+        message: {type: string, minLength: 1, maxLength: 512, x-max-utf8-bytes: 512}
+        path: {type: string, minLength: 1, description: Authored field location when known}
+
     PublishWorkflowRequest:
       type: object
       additionalProperties: false

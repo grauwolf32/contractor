@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import codecs
+import hashlib
 import io
 import lzma
 import os
@@ -17,15 +18,27 @@ from pathlib import Path
 from typing import Protocol
 
 from contractor_runtime.archive_cache import ArchiveValue, read_archive
-from contractor_runtime.artifacts import ArtifactClientError, ArtifactValue
+from contractor_runtime.artifacts import (
+    ArtifactAPIError,
+    ArtifactClientError,
+    ArtifactResponseLimitError,
+    ArtifactValue,
+)
 from contractor_runtime.contracts import (
     AllocationWorkspaceSpec,
     ArtifactMetadataResult,
     ArtifactRef,
 )
+from contractor_runtime.contracts.workspace import AllocationWorkspaceFile
 from contractor_runtime.core.images import IMAGE_MEDIA_TYPES, MAX_IMAGE_BYTES, validate_image
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.projectfs.local_io import RootedLocalFilesystem
+from contractor_runtime.projectfs.materials import (
+    MAX_SET_BYTES,
+    MAX_SET_MEMBERS,
+    LocalMember,
+    local_members,
+)
 from contractor_runtime.projectfs.overlay import (
     WORKSPACE_OVERLAY_MEDIA_TYPE,
     OverlayWorkspaceSession,
@@ -43,6 +56,7 @@ from contractor_runtime.projectfs.provider import WorkspaceProvider
 from contractor_runtime.projectfs.storage import (
     DirectWorkspaceSession,
     ManagedWorkspaceTree,
+    MaterialOutput,
     WorkspaceImage,
     WorkspaceSnapshot,
     WorkspaceStorageError,
@@ -116,6 +130,8 @@ async def hydrate_workspace(
     allocation_id: str,
     timeout_seconds: float,
     podman: bool = False,
+    run_id: str = "",
+    namespace: str = "",
 ) -> DirectWorkspaceSession:
     if timeout_seconds <= 0:
         raise WorkspacePreparationError(
@@ -195,7 +211,7 @@ async def hydrate_workspace(
                     await overlay.import_state(value.data)
                 except (WorkspaceStateError, WorkspaceStorageError):
                     raise _invalid_state() from None
-            await _prepare_files(overlay, spec, accumulator, artifact_reader)
+            await _prepare_files(overlay, spec, accumulator, artifact_reader, run_id, namespace)
             return overlay
 
         session = DirectWorkspaceSession(mode="direct", **arguments)
@@ -246,7 +262,7 @@ async def hydrate_workspace(
                 await session._local.initialize(deadline=deadline)
             except WorkspaceStorageError:
                 raise _capacity() from None
-        await _prepare_files(session, spec, accumulator, artifact_reader)
+        await _prepare_files(session, spec, accumulator, artifact_reader, run_id, namespace)
         return session
     except BaseException:
         try:
@@ -263,34 +279,121 @@ async def hydrate_workspace(
         raise
 
 
+async def _expand_sets(
+    spec: AllocationWorkspaceSpec, reader: ArtifactReader, run_id: str, deadline: float
+) -> list[tuple[AllocationWorkspaceFile, LocalMember]]:
+    entries = []
+    remaining = MAX_SET_BYTES
+    for group in spec.sets or ():
+        if group.artifact is None:
+            continue
+        if remaining <= 0:
+            raise _invalid_source()
+        value = await _read_artifact(reader, group.artifact, deadline, descriptor_limit=remaining)
+        if (
+            value.artifact != group.artifact
+            or value.media_type != "application/json"
+            or len(value.data) > remaining
+        ):
+            raise _invalid_source()
+        remaining -= len(value.data)
+        try:
+            members = await to_thread_until_done(
+                local_members, value.data, run_id, group.target, name="workspace-selection"
+            )
+        except (ValueError, RecursionError):
+            raise _invalid_source() from None
+        if len(entries) + len(members) > MAX_SET_MEMBERS:
+            raise _invalid_source()
+        entries.extend(members)
+    return entries
+
+
+async def _resume_output(reader: ArtifactReader, ref: ArtifactRef, deadline: float) -> ArtifactRef:
+    _check_deadline(deadline)
+    try:
+        async with asyncio.timeout(deadline - time.monotonic()):
+            meta = await reader.read_artifact_metadata(ref)
+    except ArtifactAPIError as e:
+        if e.code == "artifact_not_found":
+            return ref
+        raise WorkspacePreparationError(
+            "workspace_source_unavailable", retryable=e.retryable, status_code=503
+        ) from None
+    except ArtifactClientError as e:
+        raise WorkspacePreparationError(
+            "workspace_source_unavailable",
+            retryable=bool(getattr(e, "retryable", True)),
+            status_code=503,
+        ) from None
+    except TimeoutError:
+        raise _capacity() from None
+    if (meta.artifact.namespace, meta.artifact.name) != (
+        ref.namespace,
+        ref.name,
+    ) or not meta.artifact.revision:
+        raise _invalid_source()
+    return meta.artifact
+
+
 async def _prepare_files(
     session: DirectWorkspaceSession,
     spec: AllocationWorkspaceSpec,
     tree: _TreeAccumulator,
     reader: ArtifactReader,
+    run_id: str,
+    namespace: str,
 ) -> None:
-    if not spec.files:
+    if not spec.files and not spec.sets:
         return
-    # Reserve even absent optional paths. ZIP contents must not impersonate
-    # a missing report. Check both the original and the imported checkpoint.
+    members = await _expand_sets(spec, reader, run_id, tree.deadline)
     effective = await session.snapshot() if spec.state is not None else None
     await to_thread_until_done(
-        _reserve_files, spec, tree, effective, name="workspace-material-paths"
+        _reserve_files, spec, tree, effective, members, name="workspace-material-paths"
     )
-    for item in spec.files:
+    view = session.material_view
+    for group in spec.sets or ():
+        if group.artifact is not None:
+            view.directories.update([*parent_paths(group.target), group.target])
+    entries: list[tuple[AllocationWorkspaceFile, LocalMember | None]] = [
+        (f, None) for f in spec.files or ()
+    ]
+    entries.extend(members)
+    for item, member in entries:
         if item.artifact is None:
             continue
-        value = await _read_artifact(reader, item.artifact, tree.deadline, material=tree)
-        if value.artifact != item.artifact:
+        ref = item.artifact
+        output = None
+        if item.output is not None:
+            output = await _resume_output(
+                reader, ArtifactRef(namespace=namespace, name=item.output), tree.deadline
+            )
+            if output.revision is not None:
+                ref = output
+        value = await _read_artifact(reader, ref, tree.deadline, material=tree)
+        if value.artifact != ref:
             raise _invalid_source()
-        session.materials[item.target] = await to_thread_until_done(
-            _prepare_file, item.target, value, tree, name="workspace-material-read"
+        prepared = await to_thread_until_done(
+            _prepare_file, item.target, value, tree, member, name="workspace-material-read"
         )
+        if output is not None:
+            if not isinstance(prepared, WorkspaceTextFile):
+                raise _invalid_source()
+            view.outputs[item.target] = MaterialOutput(output, value.media_type)
+        session.materials[item.target] = prepared
         _check_deadline(tree.deadline)
+    view.max_file_bytes = tree.max_file_bytes
+    view.remaining = min(
+        tree.max_expanded_bytes - tree.expanded_bytes,
+        tree.max_managed_text_bytes - tree.managed_text_bytes,
+    )
 
 
 def _reserve_files(
-    spec: AllocationWorkspaceSpec, tree: _TreeAccumulator, effective: WorkspaceSnapshot | None
+    spec: AllocationWorkspaceSpec,
+    tree: _TreeAccumulator,
+    effective: WorkspaceSnapshot | None,
+    members: list[tuple[AllocationWorkspaceFile, LocalMember]],
 ) -> None:
     if effective is not None:
         # Count against both source and effective limits without summing the
@@ -303,7 +406,11 @@ def _reserve_files(
         tree.managed_text_bytes = max(size, tree.managed_text_bytes)
     else:
         current = None
-    for item in spec.files or ():
+    # Reserve directory roots (even absent ones) before inserting their children.
+    mounted = [(d, "directory") for d in spec.sets or ()]
+    mounted.extend((f, "file") for f in spec.files or ())
+    mounted.extend((f, "file") for f, _ in members)
+    for item, kind in mounted:
         _check_deadline(tree.deadline)
         for types in (tree.path_types, current):
             if types is None:
@@ -314,15 +421,21 @@ def _reserve_files(
                 raise _invalid_source()
             if item.artifact is not None:
                 types.update((p, "directory") for p in parent_paths(item.target))
-                types[item.target] = "file"
+                types[item.target] = kind
                 if len(types) > tree.max_files:
                     raise _capacity()
 
 
 def _prepare_file(
-    path: str, value: ArtifactValue, tree: _TreeAccumulator
+    path: str, value: ArtifactValue, tree: _TreeAccumulator, member: LocalMember | None
 ) -> WorkspaceImage | WorkspaceTextFile:
     size = len(value.data)
+    if member is not None and (
+        member.media_type != value.media_type
+        or member.size_bytes != size
+        or member.digest != "sha256:" + hashlib.sha256(value.data).hexdigest()
+    ):
+        raise _invalid_source()
     tree.expanded_bytes += size
     if size > tree.max_file_bytes or tree.expanded_bytes > tree.max_expanded_bytes:
         raise _capacity()
@@ -352,13 +465,16 @@ async def _read_artifact(
     *,
     archive: bool = False,
     material: _TreeAccumulator | None = None,
+    descriptor_limit: int | None = None,
 ) -> ArtifactValue | ArchiveValue:
     remaining = deadline - time.monotonic()
     if remaining <= 0:
         raise _capacity()
     try:
         async with asyncio.timeout(remaining):
-            if material is not None:
+            if descriptor_limit is not None:
+                value = await reader.read_artifact(ref, max_bytes=descriptor_limit)
+            elif material is not None:
                 meta = await reader.read_artifact_metadata(ref)
                 if meta.artifact != ref:
                     raise _invalid_source()
@@ -391,6 +507,8 @@ async def _read_artifact(
         raise
     except TimeoutError:
         raise _capacity() from None
+    except ArtifactResponseLimitError:
+        raise _invalid_source() from None
     except ArtifactClientError as error:
         raise WorkspacePreparationError(
             "workspace_source_unavailable",

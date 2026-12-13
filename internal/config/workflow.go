@@ -57,7 +57,7 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 		}
 		stage, stageErr := l.resolveStage(name, source, outputs, *spec.Stages)
 		if stageErr != nil {
-			return resolved.ResolvedWorkflow{}, fmt.Errorf("spec.stages.%s: %w", name, stageErr)
+			return resolved.ResolvedWorkflow{}, workflowField(fmt.Errorf("spec.stages.%s: %w", name, stageErr), "spec.stages."+name, "Check the Stage fields and execution settings.")
 		}
 		stage.StageTimeoutSeconds = stageTimeout
 		stage.MaxSubtasks = maxSubtasks
@@ -77,10 +77,10 @@ func (l *loader) resolveWorkflow(selector resolved.Selector, spec *workflowSpecS
 		Stages:              stages,
 	}
 	if err := l.resolveWorkflowExecutionConfig(&workflow, spec.ExecutionConfig); err != nil {
-		return resolved.ResolvedWorkflow{}, err
+		return resolved.ResolvedWorkflow{}, executionConfigError(err)
 	}
 	if err := resolved.ValidateWorkflowGraph(workflow); err != nil {
-		return resolved.ResolvedWorkflow{}, err
+		return resolved.ResolvedWorkflow{}, workflowField(err, "spec.stages", "Check transitions, required artifacts on every incoming path and output media types.")
 	}
 	if _, err := resolved.WorkflowSkillRefs(workflow); err != nil {
 		return resolved.ResolvedWorkflow{}, err
@@ -270,7 +270,7 @@ func (l *loader) resolveStage(
 		return resolved.ResolvedStage{}, fmt.Errorf("Server operation forbids instructions")
 	}
 	if err != nil {
-		return resolved.ResolvedStage{}, fmt.Errorf("instructions: %w", err)
+		return resolved.ResolvedStage{}, workflowField(fmt.Errorf("instructions: %w", err), ".instructions.ref", "Select an installed instructions resource.")
 	}
 	var planner resolved.Selector
 	if source.Operation == nil {
@@ -281,7 +281,7 @@ func (l *loader) resolveStage(
 	}
 	plannerRef := resolved.PlannerRef{PlannerID: planner.ID, Version: planner.Version}
 	if source.Operation == nil && !resolved.KnownPlanner(plannerRef) {
-		return resolved.ResolvedStage{}, fmt.Errorf("planner selects unknown PlannerFactory %q", planner)
+		return resolved.ResolvedStage{}, workflowField(fmt.Errorf("planner selects unknown PlannerFactory %q", planner), ".planner", "Select a supported Planner version.")
 	}
 	agents := map[string]resolved.ResolvedAgentBinding{}
 	if source.Operation == nil || len(source.Agents) != 0 {
@@ -292,7 +292,7 @@ func (l *loader) resolveStage(
 	}
 	if source.Operation == nil {
 		if err := resolved.ValidatePlannerAgents(plannerRef, len(agents)); err != nil {
-			return resolved.ResolvedStage{}, err
+			return resolved.ResolvedStage{}, workflowField(err, ".agents", "Check the number of Workers supported by the selected Planner.")
 		}
 	}
 	context, err := resolveStageContext(source.Context)
@@ -323,7 +323,7 @@ func (l *loader) resolveStage(
 		source.PlannerContextManagement, source.Operation != nil,
 	)
 	if err != nil {
-		return resolved.ResolvedStage{}, fmt.Errorf("plannerContextManagement: %w", err)
+		return resolved.ResolvedStage{}, workflowField(fmt.Errorf("plannerContextManagement: %w", err), ".plannerContextManagement", "Check the Planner context strategy, instructions and compaction limits.")
 	}
 
 	// The decoded source belongs to this load alone and the Snapshot keeps
@@ -388,7 +388,7 @@ func (l *loader) resolveAgentBindings(source map[string]agentBindingSource) (map
 		}
 		template, ok := l.templates[selector.String()]
 		if !ok {
-			return nil, fmt.Errorf("agents.%s.template selects unknown AgentTemplate %q", logicalName, selector)
+			return nil, workflowField(fmt.Errorf("agents.%s.template selects unknown AgentTemplate %q", logicalName, selector), ".agents."+logicalName+".template", "Select an installed AgentTemplate version.")
 		}
 		namespace := logicalName
 		if binding.Namespace != nil {
@@ -402,7 +402,7 @@ func (l *loader) resolveAgentBindings(source map[string]agentBindingSource) (map
 		}
 		contextManagement, err := l.resolveContextManagement(binding.ContextManagement)
 		if err != nil {
-			return nil, fmt.Errorf("agents.%s.contextManagement: %w", logicalName, err)
+			return nil, workflowField(fmt.Errorf("agents.%s.contextManagement: %w", logicalName, err), ".agents."+logicalName+".contextManagement", "Check the Worker context strategy, instructions and compaction limits.")
 		}
 		result[logicalName] = resolved.ResolvedAgentBinding{
 			Template:          template.Clone(),
@@ -450,7 +450,7 @@ func resolveStageContext(source *stageContextSource) (resolved.StageContext, err
 		return resolved.StageContext{}, err
 	}
 	if source.Documents != nil && len(source.Documents) != 1 {
-		return resolved.StageContext{}, fmt.Errorf("context.documents requires one OpenAPI document")
+		return resolved.StageContext{}, fmt.Errorf("context.documents requires one document")
 	}
 	result.Documents = source.Documents
 	result.Workspace = workspace
@@ -468,15 +468,21 @@ func resolveWorkspaceContext(
 	if err := mode.Validate(); err != nil {
 		return nil, fmt.Errorf("context.workspace.mode must be direct or overlay")
 	}
-	if len(source.Sources) == 0 || len(source.Sources) > 32 {
-		return nil, fmt.Errorf("context.workspace.sources must contain from 1 through 32 entries")
+	if len(source.Sources) == 0 && source.Files == nil && source.Sets == nil || len(source.Sources) > 32 {
+		return nil, fmt.Errorf("context.workspace requires a source, file or set and supports at most 32 sources")
 	}
 	result := &resolved.WorkspaceContext{Mode: mode, Sources: make([]resolved.WorkspaceSource, len(source.Sources))}
 	if source.Files != nil && (len(source.Files) == 0 || len(source.Files) > contracts.MaxWorkspaceFiles) {
 		return nil, fmt.Errorf("context.workspace.files requires 1 through %d files", contracts.MaxWorkspaceFiles)
 	}
 	for _, file := range source.Files {
-		result.Files = append(result.Files, resolved.WorkspaceSource{Artifact: file.Artifact, Target: file.Target})
+		result.Files = append(result.Files, resolved.WorkspaceFile(file))
+	}
+	if source.Sets != nil && (len(source.Sets) == 0 || len(source.Sets) > contracts.MaxSelectedMaterials) {
+		return nil, fmt.Errorf("invalid number of workspace sets")
+	}
+	for _, set := range source.Sets {
+		result.Sets = append(result.Sets, resolved.WorkspaceSource{Artifact: set.Artifact, Target: set.Target})
 	}
 	for index, candidate := range source.Sources {
 		if err := resolved.ValidateMapKey("context.workspace.sources artifact alias", candidate.Artifact); err != nil {

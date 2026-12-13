@@ -81,7 +81,7 @@ verification:
   - make verify-public-api and make lint passed after integrating main shared Artifact reads.
     The original environment/aggregate-timeout diagnostics are retained and are not counted as passes.
   reports:
-    focused_regressions: /private/tmp/v411004-evidence/integrated-focused-repairs.log
-    process_union: /private/tmp/v411004-evidence/integrated-process-summary.json
-    untagged_and_public_api: /private/tmp/v411004-evidence/integrated-host-status.json
-    lint: /private/tmp/v411004-evidence/integrated-lint.log
+    focused_regressions: ${TMPDIR}/v411004-evidence/integrated-focused-repairs.log
+    process_union: ${TMPDIR}/v411004-evidence/integrated-process-summary.json
+    untagged_and_public_api: ${TMPDIR}/v411004-evidence/integrated-host-status.json
+    lint: ${TMPDIR}/v411004-evidence/integrated-lint.log

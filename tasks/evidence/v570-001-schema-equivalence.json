@@ -1,0 +1,82 @@
+{
+  "postgresql": "17.11",
+  "previousRelease": "f8a9d8c44f9cbd1596e400f3b157ca395a5402f1",
+  "retiredChainCommit": "587f6af73368dfe73c7839b3f10efa0b43d35920",
+  "retiredSHA256": {
+    "000001_baseline.sql": "00efdcd2e53c24e56db52ee3e4c4ff2136b0e29579ae766629634f98cb4e95af",
+    "000002_finding_check_completion.sql": "9ce241f8316988378ab84f4a982a58073d2cbd5d040d43ad1e4c32ca3bf1cff0",
+    "000003_finding_http_exchanges.sql": "167ff8d290f301bfd09ddea0faa4615abdc561379c56e9193c93db78b42eab65",
+    "000004_audit_report_progress.sql": "edb1cdfbfd21b903aaf807ec589c20dfd86d7c9839cfbbec4b3ed8c182b884eb",
+    "000005_audit_report_cursor_owner.sql": "1e530668a9c4a3d345ae1393afd6db4e0deb0a9d8571810f36b6d4110f79a6fc",
+    "000006_configuration_publication_keys.sql": "0474793d02d703d541fbf3d6310f3a5fcddd4c04263a64765890c8a49e487a6b",
+    "000007_audit_report_preparation_budget.sql": "9f62528565d389beb4ccd653f51ebc2236ad8ce3a3d93ad981924e0c9edbecfd",
+    "000008_bounded_cleanup_and_claims.sql": "d3eb5e83d8c17d85839f4e02f052c1e1611daa1b9bab06aa90e2e7f47aa946a9",
+    "000009_eval_discovery.sql": "bd871d545b962cffad12b41114af928828251bfb35770e56b0643d2b13c83fe2",
+    "000010_stage_known_tokens.sql": "8cff93d21be3a1a3db575fed2697c880b1ddee39ebc524875c0d88fc7f13a405"
+  },
+  "baselineSHA256": "965f10944a765b2bba1da15d963437f896dbc944c75fe8455e595ca65e33c72b",
+  "comparison": {
+    "method": "pg_dump -Ox --inserts --schema=public --exclude-table=public.contractor_schema_migrations on independent fresh installs. Remove random restrict tokens and normalize only the scheduler_settings installation time. Compare schema-only dumps separately.",
+    "chainAndSeedsSHA256": "a43ade138c31ad6ed0778dd3f3d0f459fc20d23e336fd05d7131a913d6bfed39",
+    "baselineAndSeedsSHA256": "a43ade138c31ad6ed0778dd3f3d0f459fc20d23e336fd05d7131a913d6bfed39",
+    "schemaOnlySHA256": "a87c536ee40063426f5054ddff1e785e70939fa166b81c45d46b240bbbe2c758",
+    "tablesExcludingLedger": 60,
+    "sequences": 2,
+    "functions": 134,
+    "nonInternalTriggers": 138,
+    "foreignKeys": 70,
+    "initialRows": 3
+  },
+  "productionMigrator": {
+    "original": {
+      "applied": 10,
+      "current_version": 10
+    },
+    "baseline": {
+      "applied": 1,
+      "current_version": 1
+    },
+    "replay": {
+      "applied": 0,
+      "current_version": 1
+    },
+    "refusedVersion5": true,
+    "refusedVersion10": true,
+    "version10LedgerUnchanged": true
+  },
+  "offlineTransfer": {
+    "scope": "Two populated disposable databases, one built by the previous release and restored from a custom dump, one installed from the complete retired chain. No live data or external services.",
+    "previousInstall": {
+      "applied": 5,
+      "current_version": 5
+    },
+    "upgradeRestoredCopy": {
+      "applied": 5,
+      "current_version": 10
+    },
+    "upgradeReplay": {
+      "applied": 0,
+      "current_version": 10
+    },
+    "targetReplay": {
+      "applied": 0,
+      "current_version": 1
+    },
+    "fixturePerSource": {
+      "projects": 128,
+      "runs": 1024,
+      "stageExecutions": 1024,
+      "stageMetrics": 1024,
+      "knownTokens": 148480,
+      "artifactBindings": 128,
+      "payloadBytes": 3,
+      "advancedSequence": "eval_progress_observations_sequence_seq"
+    },
+    "checked": "Source and target schema and data-only dumps compare byte for byte, excluding the ledger and random restrict tokens. Check generated totals separately since COPY omits generated columns. Compare the new ledger to the fresh reference.",
+    "transferredDataSHA256": {
+      "fromVersion10": "2c6502c0fd9465500e188da0c53ee2e999d9d2f9982ac6d341689be332b6fc1e",
+      "fromVersion5AfterUpgrade": "6b14e6d752ec87b4d196343bf0874219b8cf465af04a2df07e8ee6ee398fc703"
+    },
+    "limits": "Synthetic rows on a dedicated public schema. No live database, permissions, external configuration, archived selections or mixed-version writers tested."
+  }
+}

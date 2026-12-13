@@ -37,6 +37,17 @@ func TestWorkflowPublicationReplayRestartAndRecovery(t *testing.T) {
 			}})
 			before := manager.Snapshot()
 			request := workflowPublication(t, "published-copy")
+			if issue, err := manager.ValidateWorkflowDraft(request.ManifestYAML); err != nil || issue != nil || manager.Snapshot() != before || failed {
+				t.Fatalf("validation wrote a version or rejected the document: %+v %v", issue, err)
+			}
+			invalid := strings.Replace(request.ManifestYAML, "artifact_builder@1", "not-installed@1", 1)
+			if issue, err := manager.ValidateWorkflowDraft(invalid); err != nil || issue == nil || manager.Snapshot() != before || failed {
+				t.Fatalf("invalid check: %+v %v", issue, err)
+			}
+			if entries, err := os.ReadDir(filepath.Join(managed, "workflows")); err != nil || len(entries) != 0 {
+				t.Fatalf("validation files: %v %v", entries, err)
+			}
+
 			result, err := manager.Publish(t.Context(), request)
 			if fault {
 				if err == nil || manager.Snapshot() != before {
@@ -72,6 +83,10 @@ func TestWorkflowPublicationReplayRestartAndRecovery(t *testing.T) {
 				t.Fatalf("changed key: %v", err)
 			}
 			changed.IdempotencyKey = "different"
+			if issue, err := restarted.ValidateWorkflowDraft(changed.ManifestYAML); err != nil || issue != nil {
+				t.Fatalf("validation checked identity conflict: %+v %v", issue, err)
+			}
+
 			if _, err := restarted.Publish(t.Context(), changed); !errors.Is(err, ErrPublicationConflict) {
 				t.Fatalf("changed identity: %v", err)
 			}
@@ -121,6 +136,9 @@ func TestWorkflowPublicationCapacityAndContainingCatalog(t *testing.T) {
 	manager = newTestManager(t, root, managed, ManagerOptions{})
 	if _, err := manager.Publish(t.Context(), workflowPublication(t, "managed-last")); err != nil {
 		t.Fatal(err)
+	}
+	if issue, err := manager.ValidateWorkflowDraft(workflowPublication(t, "overflow").ManifestYAML); err != nil || issue != nil {
+		t.Fatalf("validation checked publication capacity: %+v %v", issue, err)
 	}
 	if _, err := manager.Publish(t.Context(), workflowPublication(t, "overflow")); !errors.Is(err, ErrInvalidPublication) {
 		t.Fatalf("capacity: %v", err)
@@ -173,6 +191,9 @@ func TestWorkflowPublicationConcurrentReadersAndDrift(t *testing.T) {
 	group.Wait()
 	if _, err := manager.Snapshot().WorkflowDiscovery(); err != nil {
 		t.Fatal(err)
+	}
+	if issue, err := manager.ValidateWorkflowDraft(workflowPublication(t, "refused").ManifestYAML); err != nil || issue != nil {
+		t.Fatalf("before drift: %+v %v", issue, err)
 	}
 	writeFile(t, filepath.Join(root, "workflows", "drift.yaml"), []byte(workflowPublication(t, "drift").ManifestYAML))
 	if _, err := manager.Publish(t.Context(), workflowPublication(t, "refused")); !errors.Is(err, ErrConfigurationDrift) {

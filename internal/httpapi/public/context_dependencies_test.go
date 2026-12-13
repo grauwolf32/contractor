@@ -22,7 +22,7 @@ import (
 var contextFiles = map[string][]string{
 	"sessionHandlers": {"auth_handlers.go", "event_handlers.go"},
 	"catalogHandlers": {
-		"workflow_handlers.go", "configuration_handlers.go", "agent_instructions.go",
+		"workflow_handlers.go", "workflow_validation.go", "configuration_handlers.go", "agent_instructions.go",
 		"agent_template_usage.go", "catalog_discovery.go",
 	},
 	"costHandlers":      {"llm_cost_handlers.go"},
@@ -37,7 +37,7 @@ var contextFiles = map[string][]string{
 	"auditHandlers": {
 		"audit_research_handlers.go", "audit_task_handlers.go", "audit_hypothesis_handlers.go",
 		"audit_handlers.go", "project_finding_handlers.go", "finding_duplicate_handlers.go", "finding_correlation_handlers.go", "audit_models.go", "audit_finding_handlers.go",
-		"audit_standard_handlers.go", "audit_event_handlers.go", "audit_types.go", "owner_audit_lists.go", "audit_artifact_handlers.go", "audit_material_handlers.go",
+		"audit_standard_handlers.go", "audit_event_handlers.go", "audit_types.go", "owner_audit_lists.go", "review_analytics.go", "audit_artifact_handlers.go", "audit_material_handlers.go",
 	},
 	"findingHandlers": {"finding_handlers.go", "project_source_handlers.go", "finding_collection_handlers.go", "finding_export_handlers.go"},
 	"evalHandlers": {

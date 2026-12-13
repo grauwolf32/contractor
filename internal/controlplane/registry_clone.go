@@ -37,7 +37,7 @@ func cloneReservation(source Reservation) Reservation {
 	result.ContextManagement = source.ContextManagement.Clone()
 	result.ResolvedSkills = contracts.CloneResolvedSkills(source.ResolvedSkills)
 	result.ExecutionConfig = cloneAllocationExecutionConfig(source.ExecutionConfig)
-	result.OpenAPIDocument = source.OpenAPIDocument.Clone()
+	result.PreparedDocument = source.PreparedDocument.Clone()
 	result.Workspace = contracts.CloneAllocationWorkspaceSpec(source.Workspace)
 	result.RunMetadataLabels = source.RunMetadataLabels.Clone()
 	if source.PerformanceMetrics != nil {

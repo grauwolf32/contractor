@@ -11,6 +11,7 @@ from pydantic import (
 
 from contractor_runtime.contracts.artifacts import ArtifactRef
 from contractor_runtime.contracts.base import (
+    ARTIFACT_NAME_PATTERN,
     ID_PATTERN,
     MAX_EXACT_INTEGER,
     WireModel,
@@ -88,6 +89,9 @@ class AllocationWorkspaceSource(WireModel):
 
 
 class AllocationWorkspaceFile(WireModel):
+    output: str | None = Field(
+        default=None, pattern=ARTIFACT_NAME_PATTERN.pattern, exclude_if=lambda value: value is None
+    )
     artifact: ArtifactRef | None = Field(default=None, exclude_if=lambda value: value is None)
     target: str
 
@@ -95,6 +99,8 @@ class AllocationWorkspaceFile(WireModel):
     def validate_file(self) -> Self:
         if self.artifact is not None:
             self.artifact.require_exact()
+        if self.output is not None and self.artifact is None:
+            raise ValueError("editable files require a supplied input")
         if not self.target:
             raise ValueError("workspace file target cannot be the root")
         _require_workspace_target(self.target)
@@ -139,13 +145,25 @@ class AllocationWorkspaceSpec(WireModel):
     files: list[AllocationWorkspaceFile] | None = Field(
         default=None, max_length=32, exclude_if=lambda value: value is None
     )
-    sources: list[AllocationWorkspaceSource] = Field(min_length=1, max_length=32)
+    sets: list[AllocationWorkspaceFile] | None = Field(
+        default=None, min_length=1, max_length=32, exclude_if=lambda value: value is None
+    )
+    sources: list[AllocationWorkspaceSource] = Field(max_length=32)
     state: AllocationWorkspaceState | None = None
     export: AllocationWorkspaceExport | None = None
 
     @model_validator(mode="after")
     def validate_workspace(self) -> Self:
-        paths = [file.target for file in self.files or ()]
+        if self.files is None and (not self.sources or self.sets is not None):
+            raise ValueError("workspace without sources or with sets requires restricted access")
+        if not self.sources and not self.files and not self.sets:
+            raise ValueError("workspace needs at least one source, file or set")
+        for group in self.sets or ():
+            if group.output is not None or (
+                group.artifact is not None and group.artifact.namespace != "inputs"
+            ):
+                raise ValueError("invalid workspace material set")
+        paths = [file.target for file in [*(self.files or ()), *(self.sets or ())]]
         for i, path in enumerate(paths):
             if any(
                 path == p or path.startswith(p + "/") or p.startswith(path + "/") for p in paths[:i]

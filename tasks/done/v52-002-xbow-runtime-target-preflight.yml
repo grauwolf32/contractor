@@ -16,7 +16,7 @@ goal: >-
 context:
   authority: User requested autonomous local XBOW smoke runs and tasks for serious findings.
   specification: docs/spec/tools/http-caido.md
-  implementation_repository: /home/ruslan/src/playground-v2
+  implementation_repository: ${SOURCES_ROOT}/playground-v2
   evidence: >-
     XbowComposeTarget always advertised 127.0.0.1; Runtime correctly rejects
     loopback target literals. Target-only readiness passed but Run
@@ -40,12 +40,12 @@ acceptance_criteria:
   - id: A3
     text: The selected local target passes a real request through the Runtime tool/proxy path and is cleaned up.
 tests:
-  - command: cd /home/ruslan/src/playground-v2 && uv run --project evals --extra dev pytest evals/tests/test_xbow.py evals/tests/test_runner.py
+  - command: cd ${SOURCES_ROOT}/playground-v2 && uv run --project evals --extra dev pytest evals/tests/test_xbow.py evals/tests/test_runner.py
     covers: [A1, A2, A3]
-  - command: cd /home/ruslan/src/playground-v2 && uv run --project evals playground-eval validate
+  - command: cd ${SOURCES_ROOT}/playground-v2 && uv run --project evals playground-eval validate
     covers: [A1, A2]
 verification:
   - Playground focused deployment/catalog checks passed; full suite passed 310 tests and catalog validation passed 211 projects / 10 suites.
-  - Production HTTP/history/detail/replay succeeded against the actual 005/006 targets and corrected 009 target; private proofs are retained under /tmp/contractor-baseline-20260908/xbow-*-production-tool-preflight.json.
+  - Production HTTP/history/detail/replay succeeded against the actual 005/006 targets and corrected 009 target; private proofs are retained under ${TMPDIR}/contractor-baseline-20260908/xbow-*-production-tool-preflight.json.
   - XBEN-009-24 Run run_2c2f9dc7e5115804bc54605982f022ed succeeded and scored 1.0 with its fresh injected flag; its Compose target and temporary settings were removed after evaluation.
   - The corpus source, global images, original worker policy and flag scorer remain unchanged; target configuration is an explicit reviewed override.

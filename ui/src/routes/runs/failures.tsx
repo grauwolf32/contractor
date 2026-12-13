@@ -4,6 +4,7 @@ import { useRef } from "react";
 import { useSearchParams } from "react-router";
 import { usePublicAPI } from "../../api/context";
 import { queryKeys } from "../../api/query-keys";
+import { dashboardPolling } from "../../app/dashboard-polling";
 import { getRunFailures, type FailureOverview } from "../../api/run-failures";
 import { CursorControls } from "../../app/cursor-controls";
 import { useURLCursorStack } from "../../app/pagination";
@@ -316,6 +317,7 @@ export function RunFailuresPanel() {
   const { data, error, isFetching, refetch, isPlaceholderData } = useQuery({
     queryKey: queryKeys.runs.failures(query),
     queryFn: ({ signal }) => getRunFailures(api, query, signal),
+    ...dashboardPolling(pages.cursor),
     placeholderData: (previous, last) =>
       last?.queryKey[2] === scope &&
       last.queryKey[3] === days &&

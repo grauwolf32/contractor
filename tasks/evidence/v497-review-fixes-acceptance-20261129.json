@@ -99,7 +99,7 @@
     "owned_directory_removed": true,
     "demo_untouched": true
   },
-  "logs_root": "/Users/ruslan/.codex/worktrees/d2e6/contractor/.local/v497-review-acceptance-20261129",
+  "logs_root": "${WORKTREES_ROOT}/d2e6/contractor/.local/v497-review-acceptance-20261129",
   "logs": [
     {
       "file": "ui-verify.log",

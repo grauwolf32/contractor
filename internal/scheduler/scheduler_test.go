@@ -314,13 +314,13 @@ func TestOpenAPIPreparationUsesDeclaredStagePinOnlyForBuilder(t *testing.T) {
 		t.Fatal("missing snapshot entry accepted as explicit absence")
 	}
 	ctx.Artifacts["existing_openapi"] = runstore.PinnedContextArtifact{}
-	projection := func() *contracts.OpenAPIDocument {
+	projection := func() *contracts.PreparedDocument {
 		t.Helper()
 		requirements, err := bindingRequirements(stage, nil, ctx)
 		if err != nil {
 			t.Fatal(err)
 		}
-		return requirements[0].OpenAPIDocument
+		return requirements[0].PreparedDocument
 	}
 	if d := projection(); d == nil || d.Seed != nil {
 		t.Fatalf("explicit absence = %+v", d)
@@ -344,7 +344,7 @@ func TestOpenAPIPreparationUsesDeclaredStagePinOnlyForBuilder(t *testing.T) {
 		}
 		stage.Context.Documents = []resolved.WorkspaceDocument{{Artifact: "baseline", Toolset: "openapi@1", Target: "openapi"}}
 		workspace := *stage.Context.Workspace
-		workspace.Files = []resolved.WorkspaceSource{{Artifact: "notes", Target: "docs/notes.md"}}
+		workspace.Files = []resolved.WorkspaceFile{{Artifact: "notes", Target: "docs/notes.md"}}
 		stage.Context.Workspace = &workspace
 		snapshot := runstore.StageContextSnapshot{Artifacts: map[string]runstore.PinnedContextArtifact{
 			"source": ctx.Artifacts["source"], "baseline": ctx.Artifacts["existing_openapi"],
@@ -361,7 +361,7 @@ func TestOpenAPIPreparationUsesDeclaredStagePinOnlyForBuilder(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !requirements[0].OpenAPIDocument.Seed.SameExact(*snapshot.Artifacts["baseline"].Artifact) ||
+		if !requirements[0].PreparedDocument.Seed.SameExact(*snapshot.Artifacts["baseline"].Artifact) ||
 			(*requirements[0].Workspace.Files)[0].Artifact != nil || (*requirements[0].Workspace.Files)[0].Target != "docs/notes.md" {
 			t.Fatal("wrong seed or missing reserved path")
 		}
@@ -3376,7 +3376,7 @@ func (a *memoryAllocator) reservationForRequest(request controlplane.Reservation
 		ControlURL: "https://runtime.test", A2AURL: "https://runtime.test",
 		WorkerSessionMode: binding.WorkerSessionMode, ContextManagement: binding.ContextManagement.Clone(),
 		AgentTemplate: binding.AgentTemplate, ResolvedSkills: contracts.CloneResolvedSkills(binding.ResolvedSkills),
-		OpenAPIDocument:           binding.OpenAPIDocument.Clone(),
+		PreparedDocument:          binding.PreparedDocument.Clone(),
 		Workspace:                 contracts.CloneAllocationWorkspaceSpec(binding.Workspace),
 		RunMetadataLabels:         request.RunMetadataLabels.Clone(),
 		ProjectID:                 request.ProjectID,

@@ -78,7 +78,7 @@
   "checks": [
     {
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/planner-worker-live-eval-20261129/runtime/.venv/bin/python",
+        "./.local/worktrees/planner-worker-live-eval-20261129/runtime/.venv/bin/python",
         "-m",
         "unittest",
         "discover",

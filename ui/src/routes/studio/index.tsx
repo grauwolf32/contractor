@@ -27,6 +27,7 @@ import { Inspector } from "./inspector";
 import { StudioLive } from "./live";
 import { validateDraft } from "./validation";
 import { WorkflowPublication } from "./publication";
+import { useDraftCheck } from "./use-draft-check";
 import "./studio.css";
 
 interface EditorState {
@@ -79,16 +80,32 @@ export function StudioRoute() {
   const [notice, setNotice] = useState("");
   const dirty = draft.source !== state.saved || state.buffer !== draft.source;
   const pendingYAML = state.buffer !== draft.source;
+  const { allowed, check, validate, invalidate } = useDraftCheck(
+    draft,
+    state.buffer,
+    state.generation,
+  );
+  const issue = check?.kind === "checked" ? check.verdict.issue : undefined;
   const blocker = useBlocker(dirty);
   const graph = useMemo(() => buildGraph(draft), [draft]);
-  const problems = useMemo(() => validateDraft(draft), [draft]);
+  const localProblems = useMemo(() => validateDraft(draft), [draft]);
+  const problems = issue
+    ? [
+        {
+          severity: "error" as const,
+          path: issue.path?.split(".") ?? [],
+          message: "Server check — " + issue.message,
+        },
+        ...localProblems,
+      ]
+    : localProblems;
   const node =
     graph.nodes.find((node) => node.id === selected) ??
     graph.nodes.find((node) => node.type !== "failure");
-  const errors = problems.filter(
+  const errors = localProblems.filter(
     (problem) => problem.severity === "error",
   ).length;
-  const warnings = problems.length - errors;
+  const warnings = localProblems.length - errors;
   useEffect(() => {
     if (!dirty) return;
     const beforeUnload = (event: BeforeUnloadEvent) => {
@@ -240,6 +257,9 @@ export function StudioRoute() {
           </Button>
           <Button onClick={() => setImporting(true)}>Import YAML</Button>
           <Button
+            pending={check?.kind === "pending"}
+            pendingLabel="Checking…"
+            disabled={check?.kind === "pending"}
             onClick={() => {
               setPane("Console");
               if (pendingYAML) {
@@ -252,16 +272,22 @@ export function StudioRoute() {
                     (problem) => problem.severity === "error",
                   ).length;
                   setNotice(
-                    `Pending YAML: ${pendingErrors} errors, ${pendingProblems.length - pendingErrors} warnings. Apply YAML to update the graph and Problems.`,
+                    `Pending YAML: ${pendingErrors} errors, ${pendingProblems.length - pendingErrors} warnings. Apply YAML to update the graph and Problems. Apply or revert edits before a Server check.`,
                   );
                 } catch (error) {
                   setNotice(
-                    error instanceof Error ? error.message : "Invalid YAML.",
+                    (error instanceof Error ? error.message : "Invalid YAML.") +
+                      " Apply or revert edits before a Server check.",
                   );
                 }
                 return;
               }
               setTab("Problems");
+              if (allowed) {
+                setNotice("");
+                void validate();
+                return;
+              }
               setNotice(
                 `${errors} errors, ${warnings} warnings in local checks. ${draft.kind === "Workflow" ? "Publish validates installed references on the Server." : "Bundle references require CLI validation."}`,
               );
@@ -337,9 +363,20 @@ export function StudioRoute() {
           Redo
         </Button>
         <span>
-          {errors} errors · {warnings} warnings
+          {errors} errors · {warnings} warnings (local)
         </span>
       </div>
+      {check ? (
+        <p className="studio-notice" role="status">
+          {check.kind === "pending"
+            ? "Checking this draft against the installed catalog…"
+            : check.kind === "unconfirmed"
+              ? check.message
+              : issue
+                ? `Server check failed. ${issue.path ?? "Workflow"} — ${issue.message}`
+                : "Server check passed for this draft. Publish checks it again."}
+        </p>
+      ) : null}
       {notice ? (
         <p className="studio-notice" role="status">
           {notice}
@@ -457,6 +494,7 @@ export function StudioRoute() {
             </div>
             <fieldset
               className="studio-properties-panel"
+              onInputCapture={invalidate}
               disabled={pendingYAML}
             >
               <Inspector
@@ -513,7 +551,9 @@ export function StudioRoute() {
                   <p>
                     Local structural and graph checks.{" "}
                     {draft.kind === "Workflow"
-                      ? "Publish validates installed references, media compatibility and runtime capabilities on the Server."
+                      ? allowed
+                        ? "Validate checks this draft against the installed catalog. Publish checks it again."
+                        : "Use the configuration CLI to check installed references."
                       : "Resolve installed selectors, media compatibility, instruction files and runtime capabilities with the configuration CLI before use."}
                   </p>
                   {problems.length ? (
@@ -540,7 +580,8 @@ export function StudioRoute() {
                             }}
                           >
                             <strong>{problem.severity}</strong> ·{" "}
-                            {problem.path.join(".")}: {problem.message}
+                            {problem.path.join(".") || "Workflow"} —{" "}
+                            {problem.message}
                           </button>
                         </li>
                       ))}

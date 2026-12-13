@@ -20,9 +20,9 @@ from pydantic import ValidationError
 
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
-from contractor_runtime.artifacts import ArtifactAPIError, ArtifactClient
+from contractor_runtime.artifacts import ArtifactClient
 from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
-from contractor_runtime.contracts.allocation import OpenAPIDocument
+from contractor_runtime.contracts.allocation import PreparedDocument
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.process import ProcessOutputLimitError, run_tool_command
 from contractor_runtime.probe import executable_responds
@@ -37,7 +37,7 @@ from contractor_runtime.strict_json import (
     unique_json_object,
 )
 from contractor_runtime.threads import to_thread_until_done
-from contractor_runtime.toolsets.common.artifact_write import BINDING_FORMAT, validate_model_binding
+from contractor_runtime.toolsets.common.artifact_write import BINDING_FORMAT
 from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
     _unconfigured_client,
@@ -46,7 +46,6 @@ from contractor_runtime.toolsets.common.document_page import DocumentPage
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
 )
-from contractor_runtime.toolsets.common.document_write import DocumentWriteUnconfirmed
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import SessionArtifactTool
@@ -110,10 +109,9 @@ BASE_DOCUMENT: dict[str, Any] = {
 }
 
 
-class OpenAPIPreparationError(Exception):
-    def __init__(self, *, retryable: bool) -> None:
-        super().__init__("OpenAPI document preparation failed")
-        self.retryable = retryable
+def _blank_document() -> tuple[dict[str, Any], bytes]:
+    document = copy.deepcopy(BASE_DOCUMENT)
+    return document, _prepare_document(document)
 
 
 class OpenAPIToolsetFactory:
@@ -168,7 +166,7 @@ class OpenAPIToolsetFactory:
         resources: ToolResources,
         adapter_handles: AdapterHandles = EMPTY_ADAPTER_HANDLES,
         project_workspace: WorkspaceReader | None = None,
-        openapi_document: OpenAPIDocument | None = None,
+        prepared_document: PreparedDocument | None = None,
     ) -> Mapping[str, Any]:
         del run_id, workspace, adapter_handles
         require_selected_tools(selected, self.exported_tools)
@@ -184,15 +182,8 @@ class OpenAPIToolsetFactory:
             project_workspace=project_workspace,
             protect_initialization="check_openapi_coverage" in selected,
         )
-        if openapi_document is not None:
-            try:
-                await session.prepare(openapi_document.seed)
-            except DocumentWriteUnconfirmed as error:
-                raise OpenAPIPreparationError(retryable=True) from error
-            except ArtifactAPIError as error:
-                raise OpenAPIPreparationError(retryable=error.retryable) from error
-            except ValueError as error:
-                raise OpenAPIPreparationError(retryable=False) from error
+        if prepared_document is not None:
+            await session.prepare(DEFAULT_TARGET_NAME, prepared_document.seed, _blank_document)
             resources.prepared_document = session.prepared_ref
         secrets = runtime_secrets(runtime_settings)
         constructors = {
@@ -238,7 +229,6 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         protect_initialization: bool,
     ) -> None:
         super().__init__(client, namespace, protect_initialization=protect_initialization)
-        self._prepared = False
         self._project_workspace = project_workspace
         self._inventory: tuple[str, coverage.Inventory] | None = None
 
@@ -262,41 +252,6 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     ) -> dict[str, Any]:
         del size
         return _document_state(artifact, target_name, changed=changed, copied=copied)
-
-    async def prepare(self, seed: ArtifactRef | None) -> None:
-        """Resume the Run output, copy the exact Stage input or create a blank binding."""
-        name = DEFAULT_TARGET_NAME
-        validate_model_binding(self._namespace, name)
-        async with self._lock:
-            try:
-                value = await self._read_seed(ArtifactRef(namespace=self._namespace, name=name))
-            except ArtifactAPIError as error:
-                if error.code != "artifact_not_found":
-                    raise
-                if seed is not None:
-                    validate_model_binding(seed.namespace, seed.name)
-                    value = await self._read_seed(seed.require_exact())
-                    await self._load_value(value, name, None)
-                else:
-                    document = copy.deepcopy(BASE_DOCUMENT)
-                    data = await self._prepare(_prepare_document, document)
-                    written = await self._write(data, target_name=name, expected_revision=None)
-                    self._remember(document, name, written.artifact)
-            else:
-                await self._load_value(value, name, None)
-            self._prepared = True
-
-    def prepared_ref(self) -> ArtifactRef:
-        return self._require_document()[1]
-
-    async def load(self, *, namespace: str, name: str, target_name: str) -> dict[str, Any]:
-        if self._prepared and (namespace, name, target_name) != (
-            self._namespace,
-            DEFAULT_TARGET_NAME,
-            DEFAULT_TARGET_NAME,
-        ):
-            raise ToolInputError("Only reload the current prepared OpenAPI output")
-        return await super().load(namespace=namespace, name=name, target_name=target_name)
 
     async def get_info(self) -> dict[str, Any]:
         async with self._lock:

@@ -60,7 +60,7 @@ verification:
     Advanced primary main to that prepared commit using a fast-forward checkout.
     All 23 pre-existing dirty tracked/untracked files retained identical content
     hashes and modes, and the user index stayed unchanged. Recoverable snapshot:
-    /private/tmp/v451-main-preserve-e7iyt7pr/snapshot.json.
+    ${TMPDIR}/v451-main-preserve-e7iyt7pr/snapshot.json.
   cleanup: The owned contractor_test_v451_merge database had no remaining connections and was dropped after all DB tests and process scenarios stopped.
   limitations: Full release-verify, live models and additional UI/Runtime suites were not rerun for this merge. Optional disk-heavy fixtures stayed disabled; their skips are not passing coverage. Existing main and feature verification records retain their separate coverage.
 delivery:

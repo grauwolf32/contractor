@@ -310,6 +310,88 @@ async function storageEvidence(
   return { ...storage, cookies: await context.cookies() };
 }
 
+// A deep link can name a type beyond the first catalog page. The picker
+// selects a suggested row while it waits for the user to request more.
+async function reachRequestedCheckType(page: Page) {
+  const { pathname, search } = new URL(page.url());
+  const picker = page.getByRole("region", { name: "Check types", exact: true });
+  const selected = picker.locator('a[aria-current="true"]');
+  const partial = picker
+    .getByRole("status")
+    .filter({ hasText: "Load more check types" });
+  const more = picker.getByRole("button", {
+    name: "Load more check types",
+    exact: true,
+  });
+  const cursors = new Set<string>();
+  await expect(selected).toBeVisible();
+  while (await partial.isVisible()) {
+    if (cursors.size >= 20)
+      throw new Error(
+        "Check type lookup exceeded the browser test page budget",
+      );
+    const [response] = await Promise.all([
+      page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return (
+          response.request().method() === "GET" &&
+          url.pathname === "/v1/audit-profiles" &&
+          url.searchParams.has("cursor")
+        );
+      }),
+      more.click(),
+    ]);
+    expect(response.ok()).toBe(true);
+    const cursor = new URL(response.url()).searchParams.get("cursor")!;
+    if (cursors.has(cursor))
+      throw new Error("Check type picker repeated a page");
+    cursors.add(cursor);
+    await expect(picker.locator('button[aria-busy="true"]')).toHaveCount(0);
+    await expect(selected).toBeVisible();
+  }
+  await expect(selected).toHaveAttribute("href", pathname + search);
+}
+
+async function exerciseWorkflowDraft(page: Page, apiURL: string) {
+  const name = "studio-verified-copy";
+  const source = (
+    await readFile(
+      path.resolve("../configs/e2e/workflows/streamline_copy.yaml"),
+      "utf8",
+    )
+  )
+    .replace("name: streamline-copy", "name: " + name)
+    .replace("modelPolicy: worker@1", "modelPolicy: ui-worker@1");
+  const invalid = source.replace("artifact_builder@1", "absent-template@1");
+  const detail = apiURL + "/v1/workflows/" + name + "/versions/1";
+  await page.goto("/catalog/studio");
+  await page.getByRole("button", { name: "Import YAML", exact: true }).click();
+  await page.getByLabel("Paste YAML").fill(invalid);
+  await page.getByRole("button", { name: "Load draft", exact: true }).click();
+  const validate = page.getByRole("button", { name: "Validate", exact: true });
+  await validate.click();
+  await expect(
+    page.getByText(/Server check failed.*agents.builder.template/),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "YAML", exact: true }).click();
+  await page.getByLabel("Authored YAML").fill(source);
+  await page.getByRole("button", { name: "Apply YAML", exact: true }).click();
+  await validate.click();
+  await expect(page.getByText(/Server check passed/)).toBeVisible();
+  const detailStatus = () =>
+    page.evaluate(
+      async (url) => (await fetch(url, { credentials: "include" })).status,
+      detail,
+    );
+  expect(await detailStatus()).toBe(404);
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  const link = page.getByRole("link", { name: "Open published version" });
+  await expect(link).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/catalog\/workflows\/studio-verified-copy\/1$/);
+  expect(await detailStatus()).toBe(200);
+}
+
 test("operates the real single-VM stack without crossing secret boundaries", async ({
   page,
   context,
@@ -827,8 +909,16 @@ test("operates the real single-VM stack without crossing secret boundaries", asy
     .getByRole("button", { name: "Confirm input for source" })
     .click();
   await workflowDialog
-    .getByRole("button", { name: "Confirm input for existing_openapi" })
+    .getByRole("button", { name: /Show additional materials/ })
     .click();
+  const baseline = workflowDialog.locator('[name="artifact-existing_openapi"]');
+  await expect(baseline).toHaveValue("");
+  const seed = await baseline
+    .getByRole("option", { name: /openapi\/ui-stack-openapi-seed@/ })
+    .getAttribute("value");
+  if (!seed) throw new Error("Missing OpenAPI seed revision");
+  await baseline.selectOption(seed);
+  await expect(baseline).toHaveValue(seed);
   await openDetails(
     workflowDialog.locator("details.workflow-optional-parameters"),
   );
@@ -931,6 +1021,8 @@ test("operates the real single-VM stack without crossing secret boundaries", asy
   await page.getByLabel("New version").fill("ui-stack-1");
   await page.getByRole("button", { name: "Publish version" }).click();
   await expect(page.getByText("Published worker@ui-stack-1")).toBeVisible();
+
+  await exerciseWorkflowDraft(page, apiURL);
 
   await exerciseFindingDuplicates(
     page,
@@ -1081,8 +1173,8 @@ test("operates the real single-VM stack without crossing secret boundaries", asy
     .click();
   await expect(
     page
-      .locator("article.runtime-binding-card")
-      .filter({ hasText: "ui-stack-debug" }),
+      .locator("article.runtime-binding-card > header")
+      .getByText("ui-stack-debug", { exact: true }),
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Close Runtime bindings" }).click();
@@ -1237,6 +1329,7 @@ test("widget: launches a Web scan Audit with custom project rules through the re
     return body.projectId;
   }, apiURL);
   await page.goto(`/checks/new?project=${projectId}&type=web-scan`);
+  await reachRequestedCheckType(page);
   await page
     .getByLabel("Target URL", { exact: false })
     .fill("http://127.0.0.1:1/");

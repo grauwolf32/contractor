@@ -11,7 +11,7 @@
       "uiTestFiles": 207,
       "uiTestsPassed": 2549,
       "existingExpectedFailures": 1,
-      "log": "/private/tmp/sarif-v397-009-ui-final-verified.log"
+      "log": "${TMPDIR}/sarif-v397-009-ui-final-verified.log"
     },
     {
       "command": "make test-ui-stack",
@@ -20,7 +20,7 @@
       "skipped": 0,
       "seconds": 1147.722,
       "postgres": "dedicated disposable browser database",
-      "log": "/private/tmp/sarif-v397-009-browser.log"
+      "log": "${TMPDIR}/sarif-v397-009-browser.log"
     },
     {
       "command": "make test-ui-stack-operations",
@@ -30,7 +30,7 @@
       "unexpected": 0,
       "flaky": 0,
       "seconds": 156.545,
-      "log": "/private/tmp/sarif-v397-019-browser-final.log",
+      "log": "${TMPDIR}/sarif-v397-019-browser-final.log",
       "includes": "Final repeat after V397-019 on renderer 1.1.1; both includeDuplicates values and no unsupported driver classification declaration."
     },
     {
@@ -39,12 +39,12 @@
       "sharedFixtures": 454,
       "goSharedTests": 364,
       "pythonSharedTests": 248,
-      "log": "/private/tmp/sarif-v397-009-contracts.log"
+      "log": "${TMPDIR}/sarif-v397-009-contracts.log"
     },
     {
       "command": "make lint",
       "outcome": "passed",
-      "log": "/private/tmp/sarif-final-closed-lint.log",
+      "log": "${TMPDIR}/sarif-final-closed-lint.log",
       "includes": "Final closed task files, final generated documentation graph and the complete combined SARIF implementation."
     }
   ],
@@ -70,9 +70,9 @@
     "overflow": "none in real browser assertions",
     "inspection": "390 px screenshots inspected in all three themes",
     "examples": [
-      "/private/tmp/finding-export-light-390.png",
-      "/private/tmp/finding-export-dark-390.png",
-      "/private/tmp/finding-export-black-390.png"
+      "${TMPDIR}/finding-export-light-390.png",
+      "${TMPDIR}/finding-export-dark-390.png",
+      "${TMPDIR}/finding-export-black-390.png"
     ]
   },
   "earlierBoundaryEvidence": [

@@ -23,8 +23,25 @@ func (s *workspaceContextSource) UnmarshalYAML(node *yaml.Node) error {
 	if err := node.Load((*plain)(s), yaml.WithKnownFields(), yaml.WithUniqueKeys()); err != nil {
 		return err
 	}
+	if s.Sets == nil && yamlMappingHasKey(node, "sets") {
+		return fmt.Errorf("context.workspace.sets must not be null")
+	}
+	if s.Sources == nil && yamlMappingHasKey(node, "sources") {
+		return fmt.Errorf("context.workspace.sources must not be null")
+	}
 	if s.Files == nil && yamlMappingHasKey(node, "files") {
 		return fmt.Errorf("context.workspace.files must not be null")
+	}
+	return nil
+}
+
+func (s *workspaceFileSource) UnmarshalYAML(node *yaml.Node) error {
+	type plain workspaceFileSource
+	if err := node.Load((*plain)(s), yaml.WithKnownFields(), yaml.WithUniqueKeys()); err != nil {
+		return err
+	}
+	if s.Output == "" && yamlMappingHasKey(node, "output") {
+		return fmt.Errorf("omit output for a read-only workspace file")
 	}
 	return nil
 }

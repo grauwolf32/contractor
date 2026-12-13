@@ -71,7 +71,7 @@ tests:
     covers: [A1, A2, A3]
   - command: python3 scripts/check_spec.py
     covers: [A1, A2, A3]
-  - command: node /tmp/contractor-run-source-browser.mjs
+  - command: node ${TMPDIR}/contractor-run-source-browser.mjs
     covers: [A1, A2, A3]
   - command: python3 scripts/check_tasks.py
     covers: [A1, A2, A3]

@@ -1,0 +1,104 @@
+schema_version: '1.0'
+id: V567-013
+title: Inventory authored Workflow options and live consumers before narrowing the DSL
+milestone: architecture-simplification-2026-12
+epic: workflows
+kind: chore
+priority: P2
+status: completed
+implementation_commit: db81f1de62582c579f7d3424c9848c7fb2872789
+depends_on: []
+languages: [yaml, markdown]
+goal: >-
+  Give product owners a reproducible usage inventory for escalation, session modes, Planner strategies
+  and execution overrides before changing any supported capability.
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation. The user
+    decided on 2026-12-13 to keep model-only escalation for failed and interrupted and retain
+    summarized continuation in the shared escalation mechanism. Count ordinary and summary actions
+    separately for coverage and mark all three as retained regardless of frequency.
+  review: >-
+    See C1 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R42
+    - docs/spec/configuration/workflows.md#WFL-R49
+    - docs/spec/configuration/workflows.md#WFL-R86
+    - docs/spec/configuration/catalog.md#CAT-R83
+    - docs/spec/configuration/catalog.md#CAT-R85
+    - docs/spec/configuration/agent-templates.md#TPL-R77
+    - docs/spec/execution/runs.md
+    - docs/spec/evals/managed-evals.md
+  finding: >-
+    At c5533e123, configs/workflows has 130 versions of 59 names and 226 Stages. Primary strategies are
+    144 passthrough, 46 operations, 32 Streamline and four scan-plan. All 226 failed/interrupted action
+    pairs are equal. All 80 escalations are summarized continuations. E2E and example files exercise
+    additional branches.
+  boundary: >-
+    Count documents, versions, Stages and named consumers separately. Keep support evidence distinct
+    from execution evidence. Equal configured actions do not make the underlying failure and interruption
+    outcomes interchangeable.
+  verification: >-
+    Treat the report and cohort reconciliation as primary evidence. The configuration and task checks
+    alone cannot prove use or absence of a feature.
+  baseline_command: >-
+    Run the read-only Python sample in the plan under “Проверка статистики каталога” from the repository
+    root at c5533e123. At this revision configs/workflows contains 130 YAML manifests. The sample reports
+    authored declarations only. Use the actual resolver for effective defaults.
+scope:
+  in:
+    - >-
+      Record a read-only reproducible query or command and a dated report under docs/research. Resolve
+      YAML aliases without boolean conversion of on. Count explicit and omitted defaults, multi-Worker
+      mappings, shared sessions, differing transitions, per-role override fields, ordinary and summary
+      escalation.
+    - >-
+      Separate shipped, example, E2E, managed catalog and actually pinned Run, Audit and Eval cohorts.
+      Use authorized existing read surfaces, one bounded page at a time, project only counts and safe
+      selectors. State observation dates, page limits, denominators, inaccessible cohorts and sampling
+      gaps.
+    - >-
+      Identify every non-test consumer of a proposed removal, including generated clients and Studio
+      import/export. Record retain, remove or unknown per capability. Keep consumption counts
+      separate from the settled C5 and C6 decisions.
+  out:
+    - >-
+      No live Runs, model requests, database changes, new inventory endpoint, raw customer YAML capture,
+      edits to shipped identities, activation of V417-004 or removal of Router.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Re-running against the named revision reproduces catalog counts, including 180 single-Worker Stages
+      and 46 operations, zero primary Router or shared sessions and 112 of 114 Agent selections naming
+      only summarizer@1. Explain any drift at the execution revision.
+  - id: A2
+    text: >-
+      The report identifies configurations outside the shipped catalog, including escalating_copy and
+      worker_session_router. Missing access, truncated pages or unavailable history are explicitly unknown
+      and block a removal claim.
+  - id: A3
+    text: >-
+      Include one consumer matrix with counts, decision owner, trade-offs and exact reversal conditions
+      per option. Demonstrate the counting method on differing failed/interrupted actions, a summary
+      escalation and a missing cohort.
+tests:
+  - command: make test-config
+    covers: [A1]
+  - command: make docs-dependencies-check
+    covers: [A1, A2]
+  - command: cd runtime && uv run python ../scripts/check_tasks.py
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+manual_checks:
+  - >-
+    Repeat the documented inventory on the same immutable revision and diff normalized counts. Compare
+    both E2E controls with their source. Record authorized coverage and unresolved cohorts in the report.
+    Automated validation of tasks and dependency diagrams cannot establish managed usage.
+  - >-
+    Reconcile 144 + 46 + 32 + 4 primary strategies to 226, classify nested summarized targets separately
+    and confirm a mixed override contributes one Agent selection. Report the exact maximum page size
+    and byte bounds of each authorized read surface before collection.
+verification_notes: >-
+  Repeated both Git inventories and the current resolver query with byte-identical output. See docs/research/2026-12-13-workflow-inventory/README.md for cohort bounds, E2E controls and unknown live coverage. make test-config, make docs-dependencies-check, check_tasks.py and make lint passed.

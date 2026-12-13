@@ -4,6 +4,7 @@ import { useSearchParams } from "react-router";
 import { useRef, useState } from "react";
 import { usePublicAPI } from "../../api/context";
 import { queryKeys } from "../../api/query-keys";
+import { dashboardPolling } from "../../app/dashboard-polling";
 import {
   getRunPerformance,
   type Performance,
@@ -17,7 +18,7 @@ import { CursorControls } from "../../app/cursor-controls";
 import { ErrorNotice } from "../../app/error-notice";
 import { useURLCursorStack } from "../../app/pagination";
 import { Cell, Stat, Difference } from "../../ui/analytics";
-import { AnalyticsControls } from "./analytics-controls";
+import { AnalyticsControls } from "../../ui/analytics-controls";
 import {
   TimingSummary,
   PerformanceCharts,
@@ -137,6 +138,7 @@ export function RunPerformancePanel() {
   const { data, error, refetch, isFetching, isPlaceholderData } = useQuery({
     queryKey: queryKeys.runs.performance(query),
     queryFn: ({ signal }) => getRunPerformance(api, query, signal),
+    ...dashboardPolling(pages.cursor),
     retry: false,
     placeholderData: (prev, last) =>
       last?.queryKey[2] === scope &&

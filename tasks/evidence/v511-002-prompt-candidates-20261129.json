@@ -22,7 +22,7 @@
     {
       "command": "make lint",
       "exitCode": 0,
-      "log": "/tmp/v511-lint-combined.log"
+      "log": "${TMPDIR}/v511-lint-combined.log"
     }
   ],
   "prospectiveCandidateLoader": {
@@ -53,12 +53,12 @@
       {
         "command": "contractor server config lock --root <disposable-validation-fixture>",
         "exitCode": 0,
-        "output": "{\"time\":\"2026-11-29T22:46:33.902134+03:00\",\"level\":\"INFO\",\"msg\":\"catalog lock updated\",\"root\":\"/private/tmp/v511-config-validation-w0gffdjq/configs\"}\n"
+        "output": "{\"time\":\"2026-11-29T22:46:33.902134+03:00\",\"level\":\"INFO\",\"msg\":\"catalog lock updated\",\"root\":\"${TMPDIR}/v511-config-validation-w0gffdjq/configs\"}\n"
       },
       {
         "command": "contractor server config validate --root <disposable-validation-fixture> --require-catalog-lock",
         "exitCode": 0,
-        "output": "{\"time\":\"2026-11-29T22:46:34.057581+03:00\",\"level\":\"INFO\",\"msg\":\"configuration valid\",\"root\":\"/private/tmp/v511-config-validation-w0gffdjq/configs\",\"managed_root\":\"/private/tmp/v511-config-validation-w0gffdjq/managed-configs\",\"workflows\":66,\"agent_templates\":59,\"model_policies\":11,\"llm_gateways\":1,\"audit_profiles\":30,\"instructions\":69}\n"
+        "output": "{\"time\":\"2026-11-29T22:46:34.057581+03:00\",\"level\":\"INFO\",\"msg\":\"configuration valid\",\"root\":\"${TMPDIR}/v511-config-validation-w0gffdjq/configs\",\"managed_root\":\"${TMPDIR}/v511-config-validation-w0gffdjq/managed-configs\",\"workflows\":66,\"agent_templates\":59,\"model_policies\":11,\"llm_gateways\":1,\"audit_profiles\":30,\"instructions\":69}\n"
       }
     ],
     "removedOnExit": true
