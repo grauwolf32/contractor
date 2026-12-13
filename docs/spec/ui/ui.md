@@ -950,8 +950,12 @@ group by Project ID, with up to five leading Projects and five linked records
 shown. Two Issues panels use a common scale. Needs review (FND-R235) groups
 original AI suggestions. Human review (`state=reviewed`) groups current
 analyst decisions by analyst severity alone, including decisions with no
-rating. Reopened records return to the review queue. Informational records
-without a decision remain accessible through All. Selecting a level applies
+rating. Unassessed and reopened records of informational severity appear
+under Informational (unreviewed) (`state=info-only`). Other reopened records
+return to the review queue. The overview and Team brief account for each
+record in All issues once across Needs review, Needs evidence, Confirmed,
+Informational (unreviewed), Not an issue and Duplicate. A current decision
+takes precedence over an informational suggestion. Selecting a level applies
 a local `rating` filter within the corresponding group, including `unset`.
 Both panels retain the group totals for switching levels. The Issues overview
 orders matching records by the indicated source of severity, highest first,
