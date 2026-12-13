@@ -50,12 +50,19 @@ def test_exact_argv_and_independent_program_status(monkeypatch, code):
             "private; $(must_not_run_on_host)",
         )
         assert f"--user={os.getuid()}:{os.getgid()}" in argv
+        assert "--env=PATH=/usr/local/bin:/usr/bin:/bin:/tmp/.local/bin" in argv
+        assert "--env=PYTHONUSERBASE=/tmp/.local" in argv
+        assert "--env=PIP_NO_CACHE_DIR=1" in argv
+        assert "--env=PIP_DISABLE_PIP_VERSION_CHECK=1" in argv
+        assert "PIP_INDEX_URL" not in kwargs["env"]
+        assert not any("PIP_INDEX_URL" in arg for arg in argv)
         assert "--workdir=/workspace/src" in argv
         assert "--interactive=false" in argv and "--tty=false" in argv
         assert kwargs["stdin"] == asyncio.subprocess.DEVNULL
         assert "PRIVATE_TOKEN" not in kwargs["env"]
 
     monkeypatch.setenv("PRIVATE_TOKEN", "sensitive")
+    monkeypatch.setenv("PIP_INDEX_URL", "https://private.example")
     asyncio.run(scenario())
 
 

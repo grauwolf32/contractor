@@ -87,6 +87,32 @@ nor real checks are skipped by that gate. See the [verification record](../../ru
 Both that gate and repository-wide `make verify` passed for V31-008; rerun
 them when changing the implementation or validating a deployment host.
 
+## Offline Python wheels
+
+The base image creates an empty `/opt/contractor/wheels`. To supply packages,
+prepare an operator-owned build directory with a `wheels/` subdirectory of
+approved, hash-verified wheels including transitive dependencies for the
+image's Python version, OS and CPU. Keep source trees and credentials out of
+the build directory. Use this derivative Containerfile with the approved
+supervisor digest from the previous step.
+
+```Dockerfile
+ARG BASE
+FROM ${BASE}
+COPY wheels/*.whl /opt/contractor/wheels/
+```
+
+```sh
+podman build --pull=never --network=none --build-arg BASE="${CONTRACTOR_TEST_PODMAN_IMAGE:?}" \
+  -t localhost/contractor-wheels:local .
+podman image inspect localhost/contractor-wheels:local --format '{{.RepoDigests}}'
+```
+
+Verify the new digest through the same gates and configure it as the Runtime's
+`--podman-image`. The offline profile can now resolve bundled packages by name
+with [user installs](../../runtime/PODMAN.md#python-packages-and-user-commands).
+The image never runs package installers during allocation preparation.
+
 ## Service-manager lifetime and recovery
 
 For foreground development, signal only the Runtime process with SIGTERM and

@@ -18,6 +18,7 @@ from contractor_runtime.sandbox.contracts import (
     SandboxContractError,
     SandboxErrorCode,
 )
+from contractor_runtime.sandbox.podman.settings import NETWORKED_MODE
 
 if TYPE_CHECKING:
     from contractor_runtime.sandbox.podman.lifecycle import PodmanAllocation
@@ -38,6 +39,10 @@ class PodmanExecutor:
         self._allocation = allocation
         self._guard = guard
         self._cleanup: asyncio.Task | None = None
+
+    @property
+    def networked(self) -> bool:
+        return self._allocation.network == NETWORKED_MODE
 
     def _reject(self, code: SandboxErrorCode) -> None:
         self._guard.fence()

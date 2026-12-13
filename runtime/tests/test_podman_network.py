@@ -127,6 +127,9 @@ def test_engine_pins_network_and_rejects_unapproved_modes_before_create(tmp_path
             assert len([call for call in cli.calls if call[0] == "create"]) == 1
             create = next(call for call in cli.calls if call[0] == "create")
             assert "--network=pasta" in create and "--network=host" not in create
+            assert not any(
+                arg.startswith(("--env=PIP_NO_INDEX=", "--env=PIP_FIND_LINKS=")) for arg in create
+            )
             assert "--cap-drop=all" in create and "--http-proxy=false" in create
             await engine.remove(identity, deadline=deadline())
         finally:
