@@ -143,3 +143,12 @@ tests:
     covers: [A1, A2, A3, A4, A5]
   - command: make test-wire-cross-language
     covers: [A1, A4, A5]
+acceptance_progress: >-
+  The sixteen paired cases, 305 real catalog browser cases and thirteen Studio Chromium cases passed,
+  including keyboard use, both widths and three themes. UI verification passed with 2759 ordinary
+  Vitest passes, one expected negative test and 17 Node passes. Lint and the specification check
+  passed. The six integration and race packages passed 2550 cases with no skips. The shared gate
+  covered 463 fixtures with one optional disk-heavy test excluded. V567-015 still needs full acceptance.
+  The full make test-ui-stack gate remains open. In a separate widget test the requested
+  check type is listed after the first page. The test waited for a form field without
+  loading more check types. There is no waiver.
