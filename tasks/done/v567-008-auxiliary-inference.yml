@@ -6,7 +6,8 @@ epic: planner-worker
 kind: chore
 introduced_by: V540-002
 priority: P2
-status: pending
+status: completed
+implementation_commit: f26e9ce6a87b8852aeb1066338dd2a6e041beaff
 depends_on: []
 languages: [python, go, json]
 goal: >-
@@ -14,8 +15,8 @@ goal: >-
   checkpoint without coupling their history policies.
 context:
   authority: >-
-    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
-    is an agent proposal for planning only. Existing delivery priorities remain in force.
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
   review: >-
     See B2 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     V564-006 and V564-007 own Worker request fitting after integration. Their source changes are present
@@ -84,3 +85,27 @@ tests:
     covers: [A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification_notes:
+  - >-
+    At 8ef0de63f all three callbacks separately measured and classified the
+    final request. They now use one admission function and the existing Gateway
+    encoder. A dynamic Worker document still takes two measurements, envelope
+    and final body. A prebuilt prompt takes one. Planner's independent 4 MiB
+    bound is applied to the same measured request before host admission.
+  - >-
+    OneShotModel already retained the non-partial response before truncation.
+    Worker checkpoint and the ordinary finalizer now read usage there. Keep
+    summary counters, invalid-provider evidence, observer admission, history
+    fitting and Planner marker sequencing with their owners. No changes to
+    V564-006/007 selection or the Go arithmetic contract.
+  - >-
+    Test final_admission_remeasures_filled_gateway_request uses real escaped
+    Unicode, eight and nine messages, a smaller total, exact fit, one byte over
+    the request limit and one byte over the token budget after filling.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The 18 failures in make
+  test-runtime also reproduced on clean main at 67981736a. No full-suite pass is claimed. Both
+  Worker process gates passed. The compaction gate verified 60 Go, 663 Python and 10 process
+  cases.

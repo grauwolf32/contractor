@@ -60,8 +60,8 @@ func scanWorkflowRun(row rowScanner) (WorkflowRun, error) {
 		if err := strictjson.Decode(auditCompletion, &result.AuditCompletion); err != nil {
 			return WorkflowRun{}, fmt.Errorf("decode Audit completion: %w", err)
 		}
-		if result.AuditCompletion == nil || result.AuditCompletion.Validate() != nil || (result.AuditCompletion.Finding == nil) != (result.PublicationMode == PublicationAuditManaged) || (result.AuditCompletion.Finding != nil && result.ProjectID == nil) {
-			return WorkflowRun{}, fmt.Errorf("invalid stored Audit completion authority")
+		if result.AuditCompletion == nil {
+			return WorkflowRun{}, fmt.Errorf("stored Audit completion must not be null")
 		}
 	}
 	result.State = WorkflowRunState(state)
@@ -71,16 +71,8 @@ func scanWorkflowRun(row rowScanner) (WorkflowRun, error) {
 	if !result.SchedulerLaneClass.Valid() {
 		return WorkflowRun{}, fmt.Errorf("validate WorkflowRun Scheduler lane class: invalid value")
 	}
-	if !result.PublicationMode.Valid() {
-		return WorkflowRun{}, fmt.Errorf("validate WorkflowRun publication mode: invalid value")
-	}
-	if result.PublicationMode == PublicationOrdinary &&
-		(result.AuditExecutionID != nil || result.AuditSubmissionKey != nil) {
-		return WorkflowRun{}, fmt.Errorf("validate WorkflowRun Audit association: ordinary Run carries Audit authority")
-	}
-	if result.PublicationMode == PublicationAuditManaged &&
-		(result.AuditExecutionID == nil || result.AuditSubmissionKey == nil) {
-		return WorkflowRun{}, fmt.Errorf("validate WorkflowRun Audit association: managed Run is incomplete")
+	if err := result.ValidateCompletionAssociation(); err != nil {
+		return WorkflowRun{}, fmt.Errorf("validate stored Run completion: %w", err)
 	}
 	if cancellation != nil {
 		var decoded WorkflowRunCancellation

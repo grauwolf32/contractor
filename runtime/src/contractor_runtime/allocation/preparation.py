@@ -356,6 +356,11 @@ class AllocationPreparation:
                     else {}
                 ),
                 **(
+                    {"openapi_document": spec.openapi_document}
+                    if ref == "openapi@1" and spec.openapi_document is not None
+                    else {}
+                ),
+                **(
                     {"completion_contract": spec.completion_contract}
                     if ref == "audit-results@2"
                     else {}

@@ -32,6 +32,27 @@ func (s AuditCompletionSnapshot) Validate() error {
 	return s.Contract.Validate()
 }
 
+// ValidateCompletionAssociation checks immutable Run authority. A Run of
+// either kind may omit completion. A Finding belongs only to an ordinary
+// Project Run, while managed children must carry both Audit identifiers.
+func (r WorkflowRun) ValidateCompletionAssociation() error {
+	c := r.AuditCompletion
+	if !r.PublicationMode.Valid() {
+		return invalidf("invalid Run publication mode")
+	}
+	if r.PublicationMode == PublicationAuditManaged {
+		if r.AuditExecutionID == nil || r.AuditSubmissionKey == nil || (c != nil && c.Finding != nil) {
+			return invalidf("invalid managed Run completion association")
+		}
+	} else if r.AuditExecutionID != nil || r.AuditSubmissionKey != nil || (c != nil && (c.Finding == nil || r.ProjectID == nil)) {
+		return invalidf("invalid ordinary Run completion association")
+	}
+	if c != nil {
+		return c.Validate()
+	}
+	return nil
+}
+
 func (s *PostgresStore) SetAuditCompletion(ctx context.Context, runID string, completion AuditCompletionSnapshot) error {
 	if err := completion.Validate(); err != nil {
 		return err
@@ -41,8 +62,9 @@ func (s *PostgresStore) SetAuditCompletion(ctx context.Context, runID string, co
 		if err != nil {
 			return err
 		}
-		if run.ProjectID == nil {
-			return ErrInvalid
+		run.AuditCompletion = &completion
+		if err := run.ValidateCompletionAssociation(); err != nil {
+			return err
 		}
 		scoped, err := artifacts.NewService(s.storage.Repository(s.db)).Run(runID)
 		if err != nil {

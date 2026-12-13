@@ -10,9 +10,9 @@ ansible_lint='ansible-lint==26.10.1'
 export ANSIBLE_CONFIG="$ansible_dir/ansible.cfg" ANSIBLE_NOCOLOR=1
 cd "$ansible_dir"
 
-uvx --from "$ansible_core" ansible-playbook --syntax-check -i inventory.example.yml runtime.yml
-uvx --from "$ansible_lint" --with "$ansible_core" ansible-lint --offline --strict
-uvx --from "$ansible_core" ansible-playbook -i tests/inventory.yml tests/resolve.yml
+uvx --python 3.13 --from "$ansible_core" ansible-playbook --syntax-check -i inventory.example.yml runtime.yml
+uvx --python 3.13 --from "$ansible_lint" --with "$ansible_core" ansible-lint --offline --strict
+uvx --python 3.13 --from "$ansible_core" ansible-playbook -i tests/inventory.yml tests/resolve.yml
 
 # With no executables on PATH the Runtime's own probes must advertise neither
 # validator nor any scanner; instance.yml relies on this output shape.

@@ -24,40 +24,22 @@ import (
 func (s *Scheduler) workerExecutionSettingsForRun(
 	ctx context.Context,
 	run runstore.WorkflowRun,
-	stage resolved.ResolvedStage,
-	reservationSet []controlplane.Reservation,
+	reservations []controlplane.Reservation,
 ) (map[string]runtimesettings.WorkerExecutionSettings, error) {
-	stage = executionStage(stage)
-	if len(reservationSet) != len(stage.ExecutionConfig.Agents) {
-		return nil, fmt.Errorf("reservation set differs from Worker execution settings")
-	}
-	reservations := make(map[string]controlplane.Reservation, len(reservationSet))
-	for _, reservation := range reservationSet {
-		name := reservation.Grant.LogicalAgentName
-		if _, duplicate := reservations[name]; duplicate {
-			return nil, fmt.Errorf("duplicate Worker reservation %q", name)
-		}
-		reservations[name] = reservation
-	}
-	result := make(map[string]runtimesettings.WorkerExecutionSettings, len(stage.ExecutionConfig.Agents))
-	for logicalName := range stage.ExecutionConfig.Agents {
-		reservation, ok := reservations[logicalName]
-		if !ok || reservation.ResolvedRuntimeConfig == nil {
-			return nil, fmt.Errorf("Worker %q has no complete Runtime configuration", logicalName)
-		}
+	// liveOrNewReservations validated the full batch before admission. Only
+	// the verified per-allocation template and resolved selection drive settings.
+	result := make(map[string]runtimesettings.WorkerExecutionSettings, len(reservations))
+	for _, reservation := range reservations {
+		logicalName := reservation.Grant.LogicalAgentName
 		runtimeConfig := reservation.ResolvedRuntimeConfig.Clone()
-		modelFree := stage.Agents[logicalName].Template.IsToolWorker()
-		if runtimeConfig.Validate() != nil || runtimeConfig.ModelFree != modelFree {
-			return nil, fmt.Errorf("Worker %q has no complete Runtime configuration", logicalName)
-		}
 		runtimeSettings, err := s.materializeRuntimeSettings(ctx, runtimeConfig)
 		if err != nil {
 			return nil, err
 		}
-		if stage.Agents[logicalName].Template.Runtime.IsPlanner() {
+		if reservation.AgentTemplate.Runtime.IsPlanner() {
 			runtimeSettings.RequestTimeoutSeconds = int(math.Ceil(s.options.PlannerTimeout.Seconds()))
 		}
-		if run.ProjectHTTPTarget != nil && agentUsesHTTPRequest(stage.Agents[logicalName].Template) {
+		if run.ProjectHTTPTarget != nil && agentUsesHTTPRequest(reservation.AgentTemplate) {
 			target, targetErr := s.materializeHTTPOriginTarget(ctx, *run.ProjectHTTPTarget)
 			if targetErr != nil {
 				return nil, targetErr

@@ -99,6 +99,15 @@ func TestSchedulerSummaryContinuationPreservesOriginalContextAndRetriesStrategy(
 		if worked, err := h.scheduler.RunOnce(t.Context()); !worked || err != nil {
 			t.Fatalf("pass %d: %v %v", index, worked, err)
 		}
+		want := 1
+		if index > 0 {
+			want++ // the continuation and its retry both need a Planner executor
+		}
+		if h.allocator.reserveCalls != index+1 || h.workers.prepareCalls != index+1 ||
+			len(h.workers.preparedReservations[index]) != want || len(h.planners.invocation.Workers) != 1 ||
+			(h.planners.invocation.RuntimeExecutor != nil) != (index > 0) {
+			t.Fatalf("pass %d did not use a single role-correct placement", index)
+		}
 		if index == 0 {
 			source, target := h.store.stages[0], h.store.stages[1]
 			if source.AcceptedResult == nil || source.AcceptedResult.SummaryArtifact == nil || target.StageContext.Continuation == nil {

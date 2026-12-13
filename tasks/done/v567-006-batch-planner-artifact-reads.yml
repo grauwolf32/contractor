@@ -6,14 +6,19 @@ epic: planner-worker
 kind: chore
 introduced_by: MVP-013
 priority: P2
-status: pending
+status: completed
+implementation_commit: 61807b59221a14812dbe4fccc377df1e588ac1a1
 depends_on: [V567-005]
 languages: [go]
 goal: Verify a multi-artifact candidate without issuing one metadata query per output.
 context:
   authority: >-
-    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
-    is an agent proposal for planning only. Existing delivery priorities remain in force.
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
+  dependency_exception: >-
+    On 2026-12-13 the user authorized dependent implementation after focused
+    checks passed while aggregate failures remained. Tasks stayed open until
+    the subsequent closure decision recorded below.
   review: >-
     See A6 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     Recheck the named production paths before implementation.
@@ -74,3 +79,25 @@ tests:
     covers: [A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification_notes:
+  - >-
+    TestPostgresPlannerCandidateReadBudget traced actual pgx statements and
+    counted Repository calls separately. On da68c50e5, candidates with 0, 1, 7,
+    32, 33 and 128 slots (90, 191, 803, 3353, 3455 and 13145 encoded bytes)
+    issued 0, 1, 7, 32, 33 and 128 of each. After grouping, each counter reads
+    0, 1, 1, 1, 2 and 4. The Stage limit is 128, the repository limit 32.
+    The fixture alternates old and advanced revisions of one binding with
+    different media and checks positional misses and Run isolation.
+  - >-
+    A reserved binding ends the readable prefix. Batch-wide errors without
+    an ordinal retain ordered individual inspection of only that failed chunk
+    to preserve earlier rejection and feedback. These exceptional reads can
+    cost one additional query per slot of that chunk, never make an uncertain
+    read successful, and do not start after cancellation. Normal misses stay
+    positional. Six focused budget and recovered-completion tests passed.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The SQL read budget,
+  recovery, cancellation and ordered rejection checks passed. The repeated private-artifact
+  package run passed all 207 tests and subtests.

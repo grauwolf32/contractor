@@ -6,15 +6,20 @@ epic: execution-core
 kind: chore
 introduced_by: MVP-014
 priority: P2
-status: pending
+status: completed
+implementation_commit: d79cf80ab690983516cbc0aff77e61a5e7a80264
 depends_on: [V567-004]
 languages: [go]
 goal: >-
   Make post-commit release and cancellation races auditable in both finalization and abort recovery.
 context:
   authority: >-
-    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
-    is an agent proposal for planning only. Existing delivery priorities remain in force.
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
+  dependency_exception: >-
+    On 2026-12-13 the user authorized dependent implementation after focused
+    checks passed while aggregate failures remained. Tasks stayed open until
+    the subsequent closure decision recorded below.
   review: >-
     See B5 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     Recheck the named production paths before implementation.
@@ -80,3 +85,25 @@ tests:
     covers: [A1, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification_notes:
+  - >-
+    PostgreSQL TestPostgresTerminalProgressionReplyLoss injects loss before
+    and after each progression commit and concurrent cancellation. Before
+    extraction the cancellation conflict on termination drained twice.
+    Now both phases drain once on that path. The guarded transaction itself
+    locks the claimed cancelling Run and Stage. The focused run passed 51
+    cases including fresh Scheduler recovery and expired deadlines.
+transition_matrix:
+  - Committed progression releases after publication or termination.
+  - Ambiguous reply keeps reservations until durable state is reconciled. A new Scheduler never invokes the Planner to recover a terminal phase.
+  - Paused progression permits release with the original operation ID, deadline and durable candidate or termination retained.
+  - Cancellation accepts a durable candidate without advancing outputs, or commits the existing termination. On conflict recheck the Run and do not drain again.
+  - Lost claim or unresolved conflict returns the original error without releasing.
+  - Irrecoverable state follows failInvalidRunState. Only finalization counts transient output publication failures.
+  - Expired deadlines skip drain. Missing reports use existing persistence rules. Only abort repeats the write fence, including missing live reservations.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The terminal recovery
+  selection passed 51 tests and subtests. Both the scheduler concurrency process gate and the
+  lifecycle gate passed after the workspace fixture repair.

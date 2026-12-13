@@ -546,6 +546,13 @@
         "resolvedRuntimeConfigProvenance": {
           "$ref": "#/$defs/ResolvedRuntimeConfigProvenance"
         },
+        "openapiDocument": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "seed": { "$ref": "common.schema.json#/$defs/exactArtifactRef" }
+          }
+        },
         "workspace": {
           "anyOf": [
             {

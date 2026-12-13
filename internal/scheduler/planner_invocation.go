@@ -13,16 +13,7 @@ import (
 )
 
 func (s *Scheduler) invokeStagePlanner(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution, stageDeadline time.Time, prepared *preparedStageWorkers) error {
-	reservations, handles := prepared.reservations, prepared.handles
-	var runtimeExecutor *contracts.WorkerHandle
-	handles = clone.Map(handles)
-	for name, handle := range handles {
-		if handle.WorkerRuntimeRef.IsPlanner() {
-			detached := handle.Clone()
-			runtimeExecutor = &detached
-			delete(handles, name)
-		}
-	}
+	reservations := prepared.reservations
 	modelAccess, err := s.plannerModelAccess(ctx, workflow.stage)
 	if err != nil {
 		return s.beginAbort(ctx, run, workflow, execution, reservations, s.credentialFailure(
@@ -41,12 +32,12 @@ func (s *Scheduler) invokeStagePlanner(ctx context.Context, run runstore.Workflo
 		instrumentation = plannerTelemetry.Instrumentation()
 	}
 	invocation := planner.Invocation{
-		RuntimeExecutor:  runtimeExecutor,
+		RuntimeExecutor:  prepared.executor,
 		StageExecutionID: execution.StageExecutionID,
 		RunID:            run.RunID,
 		Stage:            workflow.stage,
 		Context:          plannerContext(execution.StageContext),
-		Workers:          handles,
+		Workers:          prepared.workers,
 		ModelAccess:      modelAccess,
 		Instrumentation:  instrumentation,
 		Deadline:         stageDeadline,

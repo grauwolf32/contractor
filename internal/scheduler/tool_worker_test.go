@@ -22,7 +22,7 @@ func TestToolWorkerMaterializesSettingsWithoutGatewayOrCredentialServices(t *tes
 		ArtifactAPIURL: "https://artifacts.example", RequestTimeoutSeconds: 30,
 	}}}
 	stage := workflow.Stages["scan"]
-	settings, err := scheduler.workerExecutionSettingsForRun(context.Background(), runstore.WorkflowRun{}, stage, schedulerTestReservations(t, stage))
+	settings, err := scheduler.workerExecutionSettingsForRun(context.Background(), runstore.WorkflowRun{}, schedulerTestReservations(t, stage))
 	if err != nil {
 		t.Fatal(err)
 	}

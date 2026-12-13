@@ -1908,7 +1908,9 @@ def test_reused_isolated_worker_starts_fresh_call_windows(tmp_path):
     asyncio.run(scenario())
 
 
-def test_compactor_rejects_complete_request_before_admission_or_provider() -> None:
+def test_compactor_rejects_complete_request_before_admission_or_provider(caplog) -> None:
+    from fakes.admission import rejected_request_ceiling, rejections
+
     async def scenario() -> None:
         model = scripted_model([summary("unused")], model=COMPACTOR_MODEL)
 
@@ -1932,8 +1934,32 @@ def test_compactor_rejects_complete_request_before_admission_or_provider() -> No
                 observer=Observer(),
             )
         assert caught.value.cause == "input_capacity"
+        exact = rejected_request_ceiling(caplog, "worker_checkpoint_admission")
         assert not caught.value.retryable
         assert model.requests == []
+        caplog.clear()
+        observed = []
+
+        class Admitted(Observer):
+            async def before_context_compactor_call(self, **kwargs):
+                observed.append("started")
+
+            async def after_context_compactor_call(self, **kwargs):
+                observed.append(kwargs["usage"].total_token_count)
+
+        await compaction_module.run_compactor(
+            model=model,
+            config=compaction(),
+            policy=compactor_policy().model_copy(
+                update={"context_window_tokens": exact, "max_total_tokens": exact}
+            ),
+            document="история " * 20_000,
+            invocation_id="exact-compactor",
+            observer=Admitted(),
+        )
+        assert observed == ["started", 10]
+        assert len(model.requests) == 1
+        assert rejections(caplog) == []
 
     asyncio.run(scenario())
 

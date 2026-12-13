@@ -34,7 +34,6 @@ spec:
     - ref: openapi@1
       tools:
         - load_openapi
-        - initialize_openapi
         - get_openapi_info
         - set_openapi_info
         - list_openapi_servers

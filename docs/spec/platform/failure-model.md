@@ -130,6 +130,12 @@ set of failure signatures.
 [`api/testdata/v1alpha1/gateway-failure-classification-cases.json`](../../../api/testdata/v1alpha1/gateway-failure-classification-cases.json),
 pins the common classifier used by Runtime Planners and Workers.
 
+A local auxiliary capacity rejection precedes dispatch and does not charge
+a model call. The best-effort [OBS-R130](observability.md) warning neither
+changes the original Worker or Planner failure, cancellation owner and
+deadlines nor adds retries. A Gateway context error remains a provider
+outcome with its existing accounting.
+
 The Runtime Worker's classification of its final failure after the transport
 attempt series, including the explicit `insufficient_quota`, `budget_exceeded`
 and `context_length_exceeded` codes, is owned by

@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 import { HTTP_EXCHANGE_MEDIA_TYPE } from "../../api/artifacts";
 import { renderWithAPI } from "../../test/render";
 import { EvidencePanel, SourceEvidence } from "./evidence-panel";
-import { issueReviewFixtures } from "../../test/issue-review-fixtures";
 import { fakeServer } from "../../test/fake-server";
 import { json, bytes } from "../../test/responses";
 import { artifactMetadata, finding, findingSource } from "../../test/builders";
@@ -60,14 +59,18 @@ it("reads a separate immutable source receipt for the canonical Finding", async 
   expect(server.requests).toHaveLength(1);
 });
 it("loads only two small source snippets when the source retains 256 files", async () => {
-  const data = issueReviewFixtures();
-  const source = data.sources.find(
-    (item) => item.findingId === "issue-product-search-sql",
-  )!;
-  const base = source.projectEvidence![0]!;
+  const source = findingSource(
+    finding("project_shop", "issue-product-search-sql"),
+  );
   source.projectEvidence = Array.from({ length: 256 }, (_, index) => ({
-    ...base,
-    ref: { ...base.ref, name: `source-${index}` },
+    ref: {
+      namespace: "finding-materials",
+      name: `source-${index}`,
+      revision: "exact-source",
+    },
+    digest: "sha256:" + "a".repeat(64),
+    mediaType: "text/plain",
+    sizeBytes: 12,
   }));
   source.document.evidence_ids = source.projectEvidence.map(
     (file) => file.ref.name,
@@ -92,18 +95,26 @@ it("loads only two small source snippets when the source retains 256 files", asy
         )
       : bytes("saved source", "text/plain");
   });
-  renderWithAPI(<SourceEvidence source={source} />, { server });
-  await waitFor(() =>
-    expect(screen.getAllByText("saved source", { exact: true })).toHaveLength(
-      2,
-    ),
-  );
+  const { container } = renderWithAPI(<SourceEvidence source={source} />, {
+    server,
+  });
+  await waitFor(() => {
+    const previews = container.querySelectorAll(
+      ".issues-evidence-preview pre.artifact-preview",
+    );
+    expect(previews).toHaveLength(2);
+    expect(previews[0]?.textContent).toBe("saved source");
+    expect(previews[1]?.textContent).toBe("saved source");
+  });
   expect(
     server.requests.filter((request) =>
       new URL(request.url).pathname.includes("/artifacts/"),
     ),
   ).toHaveLength(4);
-  expect(screen.getAllByRole("button", { name: "Preview" })).toHaveLength(254);
+  const previewButtons = Array.from(
+    container.querySelectorAll("button"),
+  ).filter((button) => button.textContent === "Preview");
+  expect(previewButtons).toHaveLength(254);
 });
 
 it("shows each HTTP exchange with its own outcome and masked credentials", async () => {

@@ -270,6 +270,12 @@ message AllocationSpec {
   NullablePerformanceMetricsRequest performance_metrics = 20;
   WorkerCompletionContract completion_contract = 21;
   EngagementAllocation engagement = 22;
+  OpenAPIPreparation openapi_document = 23;
+}
+// Presence selects builder preparation. Absence of seed means a new document
+// if there is no current output.
+message OpenAPIPreparation {
+  ArtifactRef seed = 1;
 }
 // These are existing versioned domain documents, not RPC envelopes. Their
 // canonical JSON/digests and strict domain parsers remain authoritative.

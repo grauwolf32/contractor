@@ -6,7 +6,8 @@ epic: execution-core
 kind: chore
 introduced_by: V488-002
 priority: P2
-status: pending
+status: completed
+implementation_commit: e0fc3c4d9958986e6f6f4a27fbec177bd2db9b05
 depends_on: [V567-004]
 languages: [go]
 goal: >-
@@ -14,8 +15,12 @@ goal: >-
   Planner field when its separate check is redundant.
 context:
   authority: >-
-    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
-    is an agent proposal for planning only. Existing delivery priorities remain in force.
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
+  dependency_exception: >-
+    On 2026-12-13 the user authorized dependent implementation after focused
+    checks passed while aggregate failures remained. Tasks stayed open until
+    the subsequent closure decision recorded below.
   review: >-
     See A3 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     Recheck the named production paths before implementation.
@@ -83,3 +88,28 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification_notes:
+  - >-
+    Removal withheld under A3. RCF-R34/35 and RCF-R48 prohibit replacement
+    of a pinned token and fence deletion. RCF-R46 separately calls for
+    just-in-time resolution at preparation and Planner construction. SCH-R184
+    distinguishes the two failures. TestPlannerAvailabilityAfterPreparation
+    observes one read per boundary for the same selected Planner ID, zero
+    for an uncredentialed Planner and one independent Worker read. A missing,
+    empty, unreadable or invalid result at the second boundary stops execution.
+    Storage loss and cancellation there remain retryable. Reusing the first
+    value would launch a Planner in all six rejection cases.
+  - >-
+    Keep the read and ModelAccess.Token pending a reviewed contract decision.
+    The host validates the material, while Runtime owns model calls. The
+    telemetry adapter now requires all prepared redaction inputs before it
+    can capture content, including after replacement or eviction. Its header
+    resolver and report recovery remain separate. The focused count, missing
+    input, OTLP, restart, cache and redaction run passed 24 cases without skips.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. Disposition under A3: keep
+  both credential reads. A1 single-read optimization was not delivered. RCF-R46 and SCH-R184
+  require a second availability decision. Reconsider removal only if a reviewed guarantee
+  preserves revocation, retry and masking behavior.

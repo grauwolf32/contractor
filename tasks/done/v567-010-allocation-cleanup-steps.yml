@@ -6,7 +6,8 @@ epic: execution-core
 kind: chore
 introduced_by: V468-008
 priority: P2
-status: pending
+status: completed
+implementation_commit: 249594021c6c9a61ffd48dae54d50c43645be541
 depends_on: []
 languages: [python]
 goal: >-
@@ -14,8 +15,8 @@ goal: >-
   cancellation plumbing.
 context:
   authority: >-
-    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
-    is an agent proposal for planning only. Existing delivery priorities remain in force.
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
   review: >-
     See B4 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     Recheck the named production paths before implementation.
@@ -76,3 +77,35 @@ tests:
     covers: [A1, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification_notes:
+  - >-
+    At 3a1978602 four owner paths repeated cancellation, diagnostics, fencing,
+    fatal exit and error mapping. One local stop phase keeps the original
+    absolute deadline. Tests inject cancellation, timeout and OSError for each
+    of the four owners with two allocated slots. All 12 cases passed before
+    and after extraction. No retries or new cleanup tasks were introduced.
+  - >-
+    Finalize and abort own ID replay under the allocation lock. Reject execution
+    before draining. HTTP close, Worker, tool producers and execution stop
+    use the producer deadline. Adapter termination owns trace flush within the
+    original deadline. Finalize retains the workspace. Abort removes execution,
+    discards project state and only then caches the report. HTTP still rethrows
+    all failures and execution still classifies non-cancellation BaseExceptions.
+  - >-
+    Lease loss stops and fences, retaining the report. An in-flight release
+    retains its cleanup task. Release uses its own request timeout and fences
+    until confirmation. Close joins each owner through lease expiry and release.
+    Prepare rollback keeps its separate partial-resource sequence and fatal
+    uncertainty rule under V425-034, outside the shared stop phase.
+  - >-
+    The allocation error registry requires literal codes at construction.
+    _stop_error maps the four closed owners to their existing codes and
+    messages. The registry suite passed all four checks. The focused cleanup
+    retest passed 100 cases with 15 optional Podman cases skipped.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The 18 failures in make
+  test-runtime also reproduced on clean main at 67981736a. No full-suite pass is claimed. The
+  allocation cleanup selection and the lifecycle process gate passed. Optional Podman cases
+  skipped in the focused selection were excluded from pass counts.
