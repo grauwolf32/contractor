@@ -40,7 +40,10 @@ from contractor_runtime.projectfs import WorkspaceProvider, build_workspace_prov
 from contractor_runtime.projectfs.config import WorkspaceSettings
 from contractor_runtime.sandbox.contracts import PODMAN_NETWORK_PROFILE
 from contractor_runtime.sandbox.lifecycle import ExecutionLifecycle
-from contractor_runtime.toolsets.audit_results.proposals import AuditProposalsToolsetFactory
+from contractor_runtime.toolsets.audit_results.proposals import (
+    AuditProposalsToolsetFactory,
+    QualifiedProposalsToolsetFactory,
+)
 from contractor_runtime.toolsets.audit_results.v2 import AuditResultsToolsetFactory
 from contractor_runtime.toolsets.browser.tools import BrowserToolsetFactory
 from contractor_runtime.toolsets.caido.tools import CaidoToolsetFactory
@@ -322,6 +325,9 @@ def built_in_factories(
             sitemap_toolset.ref: sitemap_toolset,
             audit_results_toolset.ref: audit_results_toolset,
             AuditProposalsToolsetFactory.ref: AuditProposalsToolsetFactory(artifact_client_factory),
+            QualifiedProposalsToolsetFactory.ref: QualifiedProposalsToolsetFactory(
+                artifact_client_factory
+            ),
             GeneralFindingsToolsetFactory.ref: GeneralFindingsToolsetFactory(
                 artifact_client_factory
             ),

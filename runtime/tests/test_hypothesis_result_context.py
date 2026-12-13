@@ -15,7 +15,10 @@ from contractor_runtime.artifacts import ArtifactValue
 from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.toolsets.audit_results.proposal_context import ReadHypothesisResultsTool
-from contractor_runtime.toolsets.audit_results.proposals import AuditProposalsToolsetFactory
+from contractor_runtime.toolsets.audit_results.proposals import (
+    AuditProposalsToolsetFactory,
+    QualifiedProposalsToolsetFactory,
+)
 from contractor_runtime.toolsets.common.versions import SelectedVersions
 
 
@@ -159,7 +162,8 @@ def test_shared_batch_is_read_once_and_excerpts_disclose_omissions():
     asyncio.run(scenario())
 
 
-def test_shared_all_32_results_fit_one_overview_even_with_escaped_text():
+@pytest.mark.parametrize("qualified", [False, True])
+def test_shared_all_32_results_fit_one_overview_even_with_escaped_text(qualified):
     async def scenario():
         client = ContextClient()
         for index in range(32):
@@ -174,6 +178,8 @@ def test_shared_all_32_results_fit_one_overview_even_with_escaped_text():
             item["limitations"] = [str(n) + "\t" * 300 for n in range(8)]
             client.refresh(f"result-{index}")
         tool, _ = reader(client)
+        if qualified:
+            tool = await selected_reader(client, WorkerState(), QualifiedProposalsToolsetFactory)
         result = await tool()
         assert len(result["observations"]) == result["observation_count"] == 32
         assert len(jcs.canonicalize(result)) <= 65536
@@ -333,6 +339,124 @@ def test_shared_direct_grounds_compare_only_cited_members_in_selected_exact_revi
             **examples[1]["origin"],
             "binding": 2,
         }
+        with pytest.raises(ToolInputError):
+            await tool()
+
+    asyncio.run(scenario())
+
+
+async def selected_reader(client, state, factory):
+    tools = await factory(lambda *_: client).create_selected(
+        selected=["read_hypothesis_results"],
+        allocation_id="example",
+        namespace="generator",
+        run_id="run-1",
+        runtime_settings=RuntimeSettings(
+            llmGatewayUrl="https://gateway.example/v1",
+            artifactApiUrl="https://control.example",
+            requestTimeoutSeconds=10,
+        ),
+        resources=state.resources,
+    )
+    return tools["read_hypothesis_results"]
+
+
+async def paired_views(client):
+    state = WorkerState()
+    ordinary = await selected_reader(client, state, AuditProposalsToolsetFactory)
+    qualified = await selected_reader(client, state, QualifiedProposalsToolsetFactory)
+    client.reads.clear()
+    a = await ordinary()
+    reads = client.reads.copy()
+    client.reads.clear()
+    b = await qualified()
+    assert reads == client.reads
+    return a, b
+
+
+def test_shared_qualification_escaped_boundary_and_first_overflow(monkeypatch):
+    from contractor_runtime.toolsets.audit_results import proposal_context
+
+    case = json.loads(
+        (
+            Path(__file__).parents[2] / "api/testdata/audit-common/overview-qualification.json"
+        ).read_text()
+    )
+    assert AuditProposalsToolsetFactory.ref == "audit-proposals@" + case["ordinary"]
+    assert QualifiedProposalsToolsetFactory.ref == "audit-proposals@" + case["qualified"]
+
+    async def scenario():
+        client = ContextClient()
+        client.add(1, shared="sheet")
+        client.add(2, shared="sheet")
+        first, second = client.payloads["sheet"]["items"]
+        first["limitations"] = case["limitations"]
+        second["limitations"] = ["also", "short"]
+        client.refresh("sheet")
+        a, b = await paired_views(client)
+        assert len(client.reads) == 3
+        limit = len(jcs.canonicalize(b))
+        assert limit - len(jcs.canonicalize(a)) == case["extra_bytes"] == 512
+        assert b["observations"][0]["result"]["limitations"] == first["limitations"]
+        assert b["observations"][1] == a["observations"][1]
+        monkeypatch.setattr(proposal_context, "MAX_RESULT_OVERVIEW_BYTES", limit)
+        assert (await paired_views(client))[1]["observations"][0]["result"][
+            "truncated_fields"
+        ] == []
+        monkeypatch.setattr(proposal_context, "MAX_RESULT_OVERVIEW_BYTES", limit - 1)
+        a, b = await paired_views(client)
+        assert a == b
+        monkeypatch.setattr(proposal_context, "MAX_RESULT_OVERVIEW_BYTES", 65536)
+        first["limitations"][1] += "x"
+        client.refresh("sheet")
+        a, b = await paired_views(client)
+        assert a == b
+
+    asyncio.run(scenario())
+
+
+def test_shared_qualification_in_frozen_order_across_batches_keeps_markers_and_gap():
+    async def scenario():
+        client = ContextClient()
+        client.add(1, shared="batch")
+        client.add(2, gap="worker_output_limit_exceeded")
+        client.add(3, shared="batch")
+        first, last = client.payloads["batch"]["items"]
+        first["rationale"] = "Long " * 100
+        last["limitations"] = ["late", "should stay clipped"]
+        middle = client.payloads["result-2"]["items"][0]
+        middle.update(
+            rationale="Complete, no other conditions.",
+            limitations=["first", "two totals"],
+            tested_conditions=["front", "back"],
+        )
+        client.refresh("result-2")
+        client.refresh("batch")
+        a, b = await paired_views(client)
+        assert len(client.reads) == 4
+        expected = a["observations"][1]["result"]
+        expected["limitations"] = middle["limitations"]
+        expected["truncated_fields"] = ["tested_conditions"]
+        assert a == b
+        # The first eligible clip can also be the only tested condition.
+        middle["limitations"] = []
+        middle["tested_conditions"] = ["Итого " * 15]
+        client.refresh("result-2")
+        a, b = await paired_views(client)
+        assert b["observations"][1]["result"]["tested_conditions"] == middle["tested_conditions"]
+        assert b["observations"][2] == a["observations"][2]
+
+    asyncio.run(scenario())
+
+
+def test_shared_qualification_complete_and_invalid_results():
+    async def scenario():
+        client = ContextClient()
+        client.add(1)
+        a, b = await paired_views(client)
+        assert a == b
+        client.payloads["result-1"]["items"][0]["limitations"].append("different")
+        tool = await selected_reader(client, WorkerState(), QualifiedProposalsToolsetFactory)
         with pytest.raises(ToolInputError):
             await tool()
 

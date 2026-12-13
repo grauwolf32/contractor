@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-002]
 languages: [python, go, yaml]
 goal: Let the Worker see a missing qualification when it fits without requesting another model pass.
@@ -14,7 +14,13 @@ context:
   specification: [docs/spec/audits/hypotheses.md#HG-R17, docs/spec/configuration/workflows.md#WFL-R37, docs/spec/configuration/workflows.md#WFL-R82]
   proposal: docs/proposals/0064-narrow-audit-cycle-pilot.md
   authority: User 2026-12-13 requested Strategy inside Audit with existing mechanisms and simple schemas for noisy model input. The local presentation rule is an agent proposal.
-  decision_needed: Use V564-002 to compare the ordinary excerpt and exact cursor read. Recommend an opt-in version only for demonstrated recoverable loss. Otherwise keep the ordinary read and return the evidence for review.
+  decision: >-
+    The V564-002 closed cursor replay recovered a second limitation lost in
+    the ordinary view. Opt in through the existing pinned AgentTemplate
+    toolset version. Keep version 1 for all published selections. A separate
+    version avoids a model flag or a new Workflow or Program option. Revisit
+    broader use only with independent quality and usage evidence.
+  evidence: scripts/fixtures/research_context/README.md
 scope:
   in: [One opt-in Workflow binding and its Runtime overview, owning limits and specs, paired fixture]
   out: [Scheduler predicates, extra Stages or authority, changes to existing pins or profiles, model or concurrency changes]

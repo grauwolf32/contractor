@@ -21,6 +21,7 @@ import (
 )
 
 func TestAuditHypothesisContinuationAcrossProductionProcesses(t *testing.T) {
+	t.Run("closed-table", testClosedTableOverview)
 	t.Run("dynamic-vulnerability-chaining", testDynamicVulnerabilityChaining)
 	t.Run("ordinary-grounded-v2", testGroundedOrdinaryHypothesisWorkflow)
 	for _, initial := range []bool{false, true} {

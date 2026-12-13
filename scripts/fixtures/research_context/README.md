@@ -3,7 +3,7 @@
 From the repository root run
 
 ```sh
-python3 scripts/research_context.py scripts/fixtures/research_context/{cursor,accounting}.json
+python3 scripts/research_context.py scripts/fixtures/research_context/{cursor,qualification,accounting}.json
 ```
 
 The scorer prints one aggregate JSON object per file. It has no network,
@@ -21,9 +21,13 @@ input documents. The scorer loads the labels separately.
 | --- | ---: | ---: | ---: | ---: |
 | Ordinary view | 1/2 | 1 | 885 | 0 |
 | Same selection with exact cursor | 2/2 | 0 | 885 | 1,158 |
+| Opt-in overview on the same selection | 2/2 | 0 | 918 | 0 |
 
-The first limitation about the absent date survives. Only the exact read
-shows the second limitation about two rows labelled “Итого”. One check
+The first limitation about the absent date survives. The exact read
+shows the second limitation about two rows labelled “Итого”. The paired
+`qualification.json` replay restores it for 33 additional serialized bytes in
+the overview. Both toolset versions use three Artifact reads in this fixture
+(binding, context and result) and the same exact cursor. One check
 and one pinned result are sufficient to demonstrate recoverable clipping.
 There were no downstream model calls or publications in this replay.
 Their outcomes and token costs are unknown. This supports a bounded opt-in

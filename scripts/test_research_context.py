@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-
+from unittest.mock import patch
 
 import research_context as scoring
 
@@ -17,13 +17,12 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURES = ROOT / "scripts/fixtures/research_context"
 sys.path.insert(0, str(ROOT / "runtime/tests"))
 
-from test_hypothesis_result_context import ContextClient, reader
+from test_hypothesis_result_context import ContextClient, paired_views, reader
 from contractor_runtime.toolsets.common.versions import ModelArtifacts
 from contractor_runtime.toolsets.run_artifacts.tools import ReadArtifactTool
 from fakes.worker_state import WorkerState
 from contractor_runtime import shared_config
 from contractor_runtime.contracts import SharedConfig, decode_private
-from unittest.mock import patch
 
 sys.path.pop(0)
 
@@ -63,12 +62,23 @@ def redact_cursor(overview):
     return overview
 
 
-async def replay():
+async def replay(*, qualified=False):
     config = decode_private(
         SharedConfig, (ROOT / "runtime/tests/testdata/shared-config.json").read_bytes()
     )
     with patch.object(shared_config, "_snapshot", config.snapshot()):
-        return await read_pair()
+        if not qualified:
+            return await read_pair()
+        client = document()
+        ordinary, restored = await paired_views(client)
+        assert len(client.reads) == 3
+        assert (
+            ordinary["observations"][0]["readCursor"] == restored["observations"][0]["readCursor"]
+        )
+        pair = json.loads((FIXTURES / "cursor.json").read_text())
+        assert pair["baseline"]["overview"] == redact_cursor(ordinary)
+        pair["candidate"] = {"overview": redact_cursor(restored)}
+        return pair
 
 
 async def read_pair():
@@ -147,6 +157,17 @@ def recorded():
 
 
 class ResearchContextTest(unittest.TestCase):
+    def test_pinned_qualification_replay(self):
+        pair = asyncio.run(replay(qualified=True))
+        self.assertEqual(pair, json.loads((FIXTURES / "qualification.json").read_text()))
+        result = scoring.compare(pair)
+        a, b = result["baseline"], result["candidate"]
+        self.assertEqual((a["evidence"]["visible"], b["evidence"]["visible"]), (1, 2))
+        self.assertEqual(b["read_bytes"], 0)
+        self.assertEqual(a["publications"], b["publications"])
+        self.assertIsNone(b["precision"])
+        self.assertIsNone(result["relative_overhead"])
+
     def test_exact_replay_exposes_clipped_qualification_without_labels(self):
         pair = asyncio.run(replay())
         self.assertEqual(pair, json.loads((FIXTURES / "cursor.json").read_text()))

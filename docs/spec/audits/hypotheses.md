@@ -207,7 +207,8 @@ Rejected intake exposes a gap and budget exhaustion a reason, without new
 mutable intermediate entity states. Methodology belongs in instructions/Skills;
 Server checks structure and authority, not truth or semantic deduplication.
 
-**HG-R17.** A producer may select `read_hypothesis_results` from `audit-proposals@1`.
+**HG-R17.** A producer may select `read_hypothesis_results` from
+`audit-proposals@1` (ordinary) or `audit-proposals@2` (opt-in qualification).
 The Runtime resolves the configured exact proposal context and returns all selected
 observations in one no-argument overview under LIM-ACT-9. For a result it reads the ordinary exact artifact,
 checks digest, size, media type and revision, decodes the common result schema,
@@ -251,6 +252,25 @@ Equal content, free text, hypothesis grounds and shared result membership
 cannot establish a link. Neither grouping nor ordering changes any judgment,
 gap, selection, cursor or budget. Drop optional hints as a unit before
 exceeding the context or overview byte limit.
+
+Only the Workflow's pinned AgentTemplate toolset version selects the
+presentation. Both versions use the same zero-argument read, proposal
+submission, authority, frozen observations, source revisions and cursors.
+No model flag, prose, Stage transition or scheduler action controls this.
+Version 2 considers the first selected row with measured clipping of
+`limitations` or `tested_conditions`, preferring limitations within that row.
+Frozen observation order takes precedence over document or member order.
+During the verified decode, retain at most one bounded candidate. A previously
+examined later row cannot displace an earlier clip, including an overflow.
+
+Replace that one field with its full list and remove only its own marker
+when the change fits LIM-ACT-9. Measure the net difference in canonical
+UTF-8 JSON, including escaping, list delimiters and marker removal, against
+the ordinary overview after its independent hint budget check. Otherwise
+keep the ordinary view unchanged and stop. Never drop another field, hint,
+gap, row or cursor to make room. No additional read or model call, Task,
+budget reservation, reselection or cursor advancement follows from rendering.
+The ordinary selection remains available for every existing pin.
 
 **HG-R18.** The ordinary Run creation transaction freezes `remaining_budget` in
 every proposal context, under the existing Audit/claim row locks. It contains
