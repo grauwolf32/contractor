@@ -201,6 +201,7 @@ var layers = []layerSpec{
 			"internal/evalservice",
 			"internal/evalstore",
 			"internal/findingintake",
+			"internal/observations",
 			"internal/gitimport",
 			// The planner adapter that runs audit scans.
 			"internal/planner/scan",

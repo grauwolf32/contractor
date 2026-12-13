@@ -2289,9 +2289,27 @@ and do not alter FND-R236. Project ownership survives Run deletion and ends
 with Project purge. Reconsider grouping only if the product treats a repeated
 observation of identical content as a different fact.
 
-The same read can
-support an Audit interpretation and a Project claim under separate receipts. The former
-model-facing `evidence_refs` and top-level `request_id` arguments are removed;
+An observation is an exact Run material. The Server retains it through the
+same ArtifactStore fork for check evidence (AWC-R133), facts and Findings,
+including later Project retention of a selected source. Its stable name uses
+the existing Audit identity function with prefix `source`, the Run ID, original
+namespace, name and revision. A selected input alias resolves to its exact
+original within the Run. Each owner reuses one frozen binding per observation.
+A Project check and an independently published claim in that Project can
+therefore refer to the same exact Project revision. An Audit and a Project
+hold separate protected bindings to the same immutable version. Retention in
+one scope grants no visibility in the other. Each owner can purge its binding
+independently. A check alone never creates a Project Finding.
+
+Each publication still records the exact submitted selection, independent
+interpretation and receipt. Different original revisions with identical
+content retain distinct provenance. FND-R236 and FND-R237 group informational
+claims by content through ordinary Project Finding admission. Using that
+content key for retention would lose the distinction between historical and
+current material. Reject a duplicate original within a selection, including
+an alias supplied together with its original, before committing any receipt.
+
+The former model-facing `evidence_refs` and top-level `request_id` arguments are removed;
 internal normalized exact refs and HTTP/Caido intake envelopes remain exact.
 Multiple local HTTP exchanges may be selected per Finding/fact. Runtime resolves all
 selected HTTP IDs before submission and preserves each original capture invocation

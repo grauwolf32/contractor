@@ -46,7 +46,7 @@ func newJudgmentFixture(t *testing.T, count int, checking bool) judgmentFixture 
 	return newJudgmentSelectionFixture(t, count, count, checking)
 }
 
-func newJudgmentSelectionFixture(t *testing.T, count, selected int, checking bool) judgmentFixture {
+func newJudgmentSelectionFixture(t *testing.T, count, selected int, checking bool, extra ...contracts.ToolsetSelection) judgmentFixture {
 	t.Helper()
 	f := newCommonTaskServiceFixture(t, func(p *auditcontract.Program) {
 		p.Limits.MaxEvidenceBytes = 16 << 20
@@ -73,6 +73,7 @@ func newJudgmentSelectionFixture(t *testing.T, count, selected int, checking boo
 		agent := stage.Agents["builder"]
 		agent.Template.Summarizer = nil
 		agent.Template.Toolsets = append(agent.Template.Toolsets, contracts.ToolsetSelection{Ref: contracts.ToolsetRef{ToolsetID: "audit-results", Version: "2"}, Tools: []string{"read_audit_task", "submit_result", "submit_results", "evidence"}})
+		agent.Template.Toolsets = append(agent.Template.Toolsets, extra...)
 		stage.Agents["builder"] = agent
 		workflow.Stages[workflow.EntryStage] = stage
 	})
