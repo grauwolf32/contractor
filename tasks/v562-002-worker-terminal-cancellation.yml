@@ -1,0 +1,48 @@
+schema_version: '1.0'
+id: V562-002
+title: Settle Worker cancellation through cleanup
+milestone: worker-session-modes
+epic: planner-worker
+kind: defect
+introduced_by: V561-001
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- python
+goal: One owner reconciles cancellation and cleanup errors before releasing the invocation.
+context:
+  authority: User decision 2026-12-13 to address the second Server and Runtime review in one pass.
+  review: Server and Runtime review of b20690145, findings 4–5
+  finding: runtime/src/contractor_runtime/worker/runtime.py:446,555 and worker/state.py:357 publish success after
+    cancellation or split counters from the snapshot.
+  siblings: Preserve earlier failures, existing session fencing, one count per turn, terminal ADK sync and bounded
+    joins.
+  severity: high
+scope:
+  in:
+  - One owner reconciles cancellation and cleanup errors before releasing the invocation.
+  - Cancel during checkpoint, session release and a late correction in both session modes. Phase and allocation
+    outcome must agree.
+  out:
+  - Public wire changes, live dispatch, deployment and unrelated review findings.
+acceptance_criteria:
+- id: A1
+  text: Cancel during checkpoint, session release and a late correction in both session modes. Phase and allocation
+    outcome must agree.
+- id: A2
+  text: Preserve earlier failures, existing session fencing, one count per turn, terminal ADK sync and bounded joins.
+- id: A3
+  text: Exercise the original failing or excessive work path on the production implementation and rerun after the
+    change.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3

@@ -1146,6 +1146,11 @@ sections. On every success, failure or cancellation it is atomically closed and
 becomes `last_completed_invocation`. Beginning the next invocation does not
 mutate the previous completed snapshot; completing it replaces that one-slot
 history. Allocation-wide metrics continue across sequential invocations.
+The live session receives its terminal snapshot before release. If cancellation
+or a session error interrupts completion after that success, the invocation
+owner corrects the matching canonical revision and its one outcome count before
+unlocking. An earlier failure keeps precedence. Repeated cancellation joins
+an in-flight correction, including when the session has already been removed.
 
 **WRK-R107.** State schema version 2 includes bounded invocation metrics
 and a required closed summarizer section. Prompt-token trigger tracking remains owned by the invocation budget; only the

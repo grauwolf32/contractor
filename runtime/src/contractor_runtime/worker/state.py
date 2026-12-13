@@ -334,27 +334,30 @@ class WorkerStateStore:
             self.metrics.record_summarizer_attempt(**_UNSTARTED_SUMMARY)
         return snapshot
 
-    async def fail_completed_invocation(self, invocation_id: str) -> dict[str, Any]:
+    def completed_successfully(self, invocation_id: str) -> bool:
+        last = self._state["lastCompletedInvocation"]
+        return (
+            self._state["currentInvocation"] is None
+            and last is not None
+            and last["invocationId"] == invocation_id
+            and last["phase"] == "succeeded"
+        )
+
+    async def correct_completed_success(
+        self, invocation_id: str, phase: Literal["failed", "cancelled"]
+    ) -> dict[str, Any]:
         """Correct the terminal revision already mirrored to ADK before session cleanup."""
 
-        def completed(state: dict[str, Any]) -> dict[str, Any]:
-            last = state["lastCompletedInvocation"]
-            if (
-                state["currentInvocation"] is not None
-                or last is None
-                or last["invocationId"] != invocation_id
-                or last["phase"] != "succeeded"
-            ):
-                raise WorkerStateError("Stale Worker session failure")
-            return last
-
         def mutate(state: dict[str, Any]) -> None:
-            completed(state)["phase"] = "failed"
+            if not self.completed_successfully(invocation_id):
+                raise WorkerStateError("Stale Worker outcome correction")
+            state["lastCompletedInvocation"]["phase"] = phase
 
-        # The Worker is fenced. Adjust allocation counters once outside the
-        # optimistic State transform, which can run more than once.
-        completed(self._state)
-        self.metrics.fail_recorded_success()
+        # The invocation owner joins this entire operation before admitting another
+        # turn. Adjust counters once, outside the retryable revision transform.
+        if not self.completed_successfully(invocation_id):
+            raise WorkerStateError("Stale Worker outcome correction")
+        self.metrics.correct_recorded_success(phase)
         return await self._mutate(mutate)
 
     async def sync_metrics(self) -> dict[str, Any]:

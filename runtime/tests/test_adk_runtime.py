@@ -3143,10 +3143,97 @@ def test_invocation_ownership_cleans_up_all_execution_outcomes(
         assert not runtime._invocation.lock.locked()
         assert runtime._session_lifecycle.active_session_id is None
         # A failed invocation does not orphan ownership or fence a healthy session.
-        async with runtime._invocation.own():
+        async with runtime._invocation.own("next"):
             assert runtime._invocation.task is asyncio.current_task()
             assert runtime._invocation.budget is not None
         await runtime.finalize(datetime.now(UTC) + timedelta(seconds=1))
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("mode", list(WorkerSessionMode))
+@pytest.mark.parametrize("step", ["checkpoint", "release", "correction"])
+def test_late_cancellation_settles_one_outcome(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: WorkerSessionMode, step: str
+) -> None:
+    from contractor_runtime.worker import state as state_module
+
+    async def scenario() -> None:
+        state = WorkerState()
+        runtime = await create_runtime(
+            tmp_path,
+            state,
+            {},
+            scripted_model([terminal_text("first"), terminal_text("second")]),
+            session_mode=mode,
+        )
+        first = await runtime.invoke(stage_request())
+        assert first.result is not None
+        entered, proceed = asyncio.Event(), asyncio.Event()
+        lifecycle = runtime._session_lifecycle
+        finish = lifecycle.finish_invocation
+        mutate = state_module.to_thread_until_done
+
+        async def hold():
+            entered.set()
+            await proceed.wait()
+
+        async def fail_read(**kwargs):
+            raise RuntimeError("session unavailable")
+
+        async def release():
+            if step == "release":
+                await hold()
+            if step == "correction":
+                with monkeypatch.context() as patch:
+                    patch.setattr(lifecycle.service, "get_session", fail_read)
+                    await finish()
+            else:
+                await finish()
+
+        async def pause_correction(function, *args, **kwargs):
+            if (
+                step == "correction"
+                and kwargs.get("name") == "worker-state-admission"
+                and args[0]["metrics"]["finalOutcome"] == "failed"
+            ):
+                await hold()
+            return await mutate(function, *args, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(lifecycle, "finish_invocation", release)
+            patch.setattr(state_module, "to_thread_until_done", pause_correction)
+            if step == "checkpoint":
+                patch.setattr(runtime._resources, "before_completion", hold)
+            task = asyncio.create_task(runtime.invoke(stage_request()))
+            try:
+                await asyncio.wait_for(entered.wait(), timeout=5)
+                task.cancel()
+                await asyncio.sleep(0)
+                task.cancel()
+                await asyncio.sleep(0)
+                assert runtime._invocation.lock.locked()
+            finally:
+                proceed.set()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+
+        snapshot = await state.snapshot()
+        expected = "failed" if step == "correction" else "cancelled"
+        assert snapshot["currentInvocation"] is None
+        last = snapshot["lastCompletedInvocation"]
+        assert last["invocationId"] != first.invocation_id
+        assert (
+            last["phase"]
+            == snapshot["metrics"]["finalOutcome"]
+            == state.metrics.final_outcome
+            == expected
+        )
+        counters = snapshot["metrics"]["counters"]
+        assert counters["outcomes.succeeded"] == counters[f"outcomes.{expected}"] == 1
+        assert sum(v for k, v in counters.items() if k.startswith("outcomes.")) == 2
+        assert not runtime._invocation.lock.locked()
+        await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
 
     asyncio.run(scenario())
 

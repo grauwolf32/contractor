@@ -87,14 +87,14 @@ def test_session_failure_only_corrects_the_matching_success_once() -> None:
             invocation_id="current", phase="succeeded", metrics=metrics
         )
         with pytest.raises(WorkerStateError, match="Stale"):
-            await state.fail_completed_invocation("previous")
+            await state.correct_completed_success("previous", "failed")
         assert await state.snapshot() == original
         assert state.metrics.final_outcome == "succeeded"
-        corrected = await state.fail_completed_invocation("current")
+        corrected = await state.correct_completed_success("current", "failed")
         assert original["lastCompletedInvocation"]["phase"] == "succeeded"
         assert corrected["lastCompletedInvocation"]["phase"] == "failed"
         with pytest.raises(WorkerStateError, match="Stale"):
-            await state.fail_completed_invocation("current")
+            await state.correct_completed_success("current", "failed")
         assert await state.snapshot() == corrected
         assert state.metrics.counters["outcomes.failed"] == 1
 
