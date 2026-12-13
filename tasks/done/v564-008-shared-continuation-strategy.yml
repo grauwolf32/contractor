@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: audits
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-001]
 languages: [go, python]
 goal: >-
@@ -68,4 +68,24 @@ tests:
   - {command: "python3 -m unittest discover -s scripts -p 'test_strategy_replay.py'", covers: [A1, A2, A3]}
   - {command: make test-audit-iterative-postgres, covers: [A2, A4]}
   - {command: make lint, covers: [A1, A2, A3, A4]}
-implementation_commit: null
+implementation_commit: 7e03864d2ebeb75ac9e275863cabf9fd46887a47
+verification:
+  parity: >-
+    The Audit adapter and the local Python client matched the frozen canonical
+    requests and full decisions for the 33-row table. With one slot occupied
+    the first window contained 1–31. The second admitted 32 and 33 with history
+    3–31 and advanced through 33. The final gate stopped with no-new-work.
+    The PostgreSQL test dropped a committed acknowledgement and resumed without
+    a duplicate Task or Run.
+  gates: >-
+    All five listed Go packages passed against a disposable PostgreSQL instance
+    with 334 passing tests and subtests and no skips. All eight Python tests
+    passed under both system Python and the simulator environment. The iterative
+    PostgreSQL gate passed all six required cases. The opt-in disk-heavy
+    TestSharedPostgresCommonTaskPagesAndPurgeAtCeiling was skipped. The
+    closed-table subtest of TestAuditHypothesisContinuationAcrossProductionProcesses
+    passed through separate Server and Runtime processes. make lint, the spec
+    checker and Ruff on both Python files passed.
+  limits: >-
+    Replay used synthetic data. Historical experiments and live models were
+    untouched. This verifies agreement for the current policy only.
