@@ -124,6 +124,7 @@ from contractor_runtime.worker.invocation import (
 )
 from contractor_runtime.worker.prompts import (
     _exposes_private_value,
+    _private_workspace_paths,
     _summarizer_secrets,
     _task_prompt,
 )
@@ -262,7 +263,7 @@ class AdkWorkerRuntime:
             allocation_id=context.allocation_id,
             observation_private=(
                 *runtime_setting_values(context.runtime_settings),
-                *_summarizer_secrets(context),
+                *_private_workspace_paths(context),
             ),
             workspace_observation_source=context.project_workspace,
             summarizer_enabled=context.summarizer is not None,
