@@ -1,0 +1,35 @@
+schema_version: '1.0'
+id: V565-004
+title: Preserve scheduled coverage and minute boundary observations
+milestone: operations-performance-and-profiling
+epic: operations
+kind: defect
+introduced_by: V32-003
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Preserve scheduled coverage and minute boundary observations.
+context:
+  authority: User request 2026-12-13 to fix both Server and Runtime reviews together.
+  review: Server and Runtime review 4.5–6
+  finding: internal/performance/diagnostics.go:120,155 floors elapsed query durations and line 254 loses an exact
+    minute observation after a gap.
+  siblings: Track scheduled intervals separately from rate timing and preserve right-closed windows in persistence.
+scope:
+  in:
+  - Track scheduled intervals separately from rate timing and preserve right-closed windows in persistence.
+  - Exercise the production path with deterministic regression coverage.
+  out:
+  - Deployment and live model traffic.
+acceptance_criteria:
+- id: A1
+  text: After one failed minute the next measurement stays partial despite jitter and size runs on schedule.
+- id: A2
+  text: Read back the peak exactly on either side of the minute and on its boundary through PostgreSQL.
+tests:
+- command: go test -count=1 ./internal/performance
+  covers:
+  - A1
+  - A2
