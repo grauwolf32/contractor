@@ -5,6 +5,7 @@ package auditcontroller
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -445,6 +446,20 @@ func TestPostgresProducerRejectsWholeInvalidBatchAndCollectsDuringCancellation(t
 	}
 }
 
+// Discard the response only after the actual owner has committed its Task.
+type lostContinuationReply struct {
+	TaskIntake
+	lost error
+}
+
+func (l lostContinuationReply) AcceptContinuation(ctx context.Context, claim auditstore.ControllerClaim, snapshot auditstore.ReconcileSnapshot) (auditstore.TaskIntakeResult, error) {
+	got, err := l.TaskIntake.AcceptContinuation(ctx, claim, snapshot)
+	if err == nil && got.Changed {
+		return auditstore.TaskIntakeResult{}, l.lost
+	}
+	return got, err
+}
+
 func TestPostgresContinuationConsumesOnlyItsBoundedSelectedSources(t *testing.T) {
 	h := newCommonControllerHarness(t, func(p *auditcontract.Program) {
 		p.Workflows["generate"] = generationBinding()
@@ -490,7 +505,16 @@ func TestPostgresContinuationConsumesOnlyItsBoundedSelectedSources(t *testing.T)
 	}
 	var firstObservations []string
 	for decision, count := range []int{31, 31} {
-		step() // accept a distinct source slice
+		if decision == 0 {
+			lost := errors.New("continuation reply lost")
+			c.options.TaskIntake = lostContinuationReply{c.options.TaskIntake, lost}
+			if _, err := c.RunOnce(ctx); !errors.Is(err, lost) {
+				t.Fatalf("expected a committed continuation with lost reply, got %v", err)
+			}
+			c = h.commonController(t)
+		} else {
+			step() // accept the unconsumed tail
+		}
 		// Settled history can fill a byte-bounded page before the continuation.
 		ready := auditstore.TaskReady
 		page, err := h.service.Tasks(ctx, auditstore.ListTasksParams{OwnerID: "owner", AuditID: h.started.Audit.AuditID, State: &ready, Limit: 1})
@@ -554,8 +578,8 @@ func TestPostgresContinuationConsumesOnlyItsBoundedSelectedSources(t *testing.T)
 		step()
 	}
 	final, err := h.service.Get(ctx, "owner", h.started.Audit.AuditID)
-	if err != nil || final.State != auditstore.AuditCompleted {
-		t.Fatalf("bounded source exhaustion: state=%s error=%v", final.State, err)
+	if err != nil || final.State != auditstore.AuditCompleted || final.TaskCount != 35 || final.ReservedRunCount != 35 {
+		t.Fatalf("bounded source exhaustion: state=%s tasks=%d runs=%d error=%v", final.State, final.TaskCount, final.ReservedRunCount, err)
 	}
 }
 
