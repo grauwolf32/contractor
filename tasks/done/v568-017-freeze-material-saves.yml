@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V568-016
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: f9ef6e11331061428b27a3d7ef19af884ea9b0b9
 depends_on: []
 languages: [python]
 goal: "Reject a later sibling save to the same file with document_changed before I/O, preserving visible and stored text."
@@ -35,3 +36,9 @@ tests:
     covers: [A1, A2, A3]
   - command: "cd runtime && uv run --locked ruff check src/contractor_runtime/toolsets/filesystem/tools.py tests/test_workspace_materials.py && uv run --locked ruff format --check src/contractor_runtime/toolsets/filesystem/tools.py tests/test_workspace_materials.py"
     covers: [A1, A2, A3]
+verification:
+  date: '2026-12-13'
+  result: >-
+    The late sibling reproduced the overwrite before the fix. All 246 focused Python cases passed after the fix.
+    Ruff check and format passed. Both OpenAPI and LikeC4 workspace-materials process scenarios passed
+    against disposable PostgreSQL using scripted responses.
