@@ -195,7 +195,7 @@ def test_planner_compacts_with_local_host_and_injected_models_without_server(
     rejected_at_admission,
     caplog,
 ):
-    from fakes.admission import assert_local_rejection
+    from fakes.admission import rejected_request_ceiling, rejections
 
     async def scenario():
         calls = []
@@ -250,22 +250,28 @@ def test_planner_compacts_with_local_host_and_injected_models_without_server(
             assert not error.value.retryable
             assert not compactor.requests
             assert "before_compactor" not in calls
-            assert_local_rejection(caplog, "planner_checkpoint_admission")
+            exact = rejected_request_ceiling(caplog, "planner_checkpoint_admission")
             assert "checkpoint" not in calls
             assert "finish" not in calls
-            return
+            caplog.clear()
+            calls.clear()
+            invocation.compaction.policy.context_window_tokens = exact
+            model = scripted_model([*steps, tool_call("finish", {}, call_id="finish")])
+            loop = PlannerLoop(model, Host(), planner_policy(), compactor=compactor)
         if rejected_after_checkpoint:
             with pytest.raises(PlannerStoppedError, match="ineffective") as error:
                 await loop.run(invocation, "Inspect and finish")
             assert error.value.code == "planner_compaction_failed"
             assert not error.value.retryable
             assert calls.count("checkpoint") == 1
+            assert rejections(caplog) == []
             assert len(model.requests) == 3
             assert "finish" not in calls
             return
         await loop.run(invocation, "Inspect and finish")
         assert loop.stopped
         assert calls.count("before_model") == 3
+        assert rejections(caplog) == []
         assert calls.count("before_compactor") == calls.count("checkpoint") == 1
         assert calls.index("checkpoint") < len(calls) - 3
         assert len(compactor.requests) == 1

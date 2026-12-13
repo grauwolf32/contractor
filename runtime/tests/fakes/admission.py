@@ -13,7 +13,8 @@ def rejections(caplog):
     ]
 
 
-def assert_local_rejection(caplog, phase):
+def rejected_request_ceiling(caplog, phase):
+    """Check the operator's numbers and derive the exact fit for a new attempt."""
     [row] = rejections(caplog)
     assert row["phase"] == phase
     assert row["outcome"] == "rejected"
@@ -31,3 +32,4 @@ def assert_local_rejection(caplog, phase):
         > 0
     )
     assert row["messageCount"] >= 1
+    return row["effectiveCeiling"] + row["excessBytes"]

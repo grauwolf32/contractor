@@ -128,3 +128,7 @@ verification_notes: >-
   thread correlation, a private sentinel and failed journal output.
   A provider context error still dispatches once. check_spec.py and Ruff
   passed. The full Runtime and E2E gates remain required.
+  Follow-up with the Planner fault cases included passed 184 tests, zero skips.
+  Each of the three real callbacks used its journal ceiling plus excess bytes
+  as the exact policy for a second scripted invocation. Each exact attempt
+  dispatched once with no local rejection. The rejected attempt dispatched zero.

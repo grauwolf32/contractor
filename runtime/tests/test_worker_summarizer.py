@@ -265,7 +265,7 @@ def test_summary_uses_literal_configured_instructions() -> None:
 def test_summary_admits_complete_request_against_selected_context(fits: bool, caplog) -> None:
     import asyncio
 
-    from fakes.admission import assert_local_rejection, rejections
+    from fakes.admission import rejected_request_ceiling, rejections
     from fakes.model import json_result, scripted_model
     from fakes.spec import summarizer_config
 
@@ -291,8 +291,12 @@ def test_summary_admits_complete_request_against_selected_context(fits: bool, ca
             assert not caught.value.retryable
             assert model.requests == []
             assert summarizer.usage.model_calls == 0
-            assert_local_rejection(caplog, "worker_summary_admission")
-            return
+            exact = rejected_request_ceiling(caplog, "worker_summary_admission")
+            caplog.clear()
+            policy = config.model_policy.model_copy(
+                update={"context_window_tokens": exact, "max_total_tokens": exact}
+            )
+            summarizer = TerminalSummarizer(model=model, policy=policy, include_reasoning=False)
         await summarizer.run(prompt=prompt, invocation_id="large-summary")
         assert rejections(caplog) == []
         assert len(model.requests) == 1
