@@ -1,0 +1,90 @@
+schema_version: "1.0"
+id: V570-010
+title: Retain distinct release evidence and remove duplicate standalone records
+milestone: project-review-v60
+epic: quality
+kind: chore
+introduced_by: V528-005
+priority: P2
+status: in_progress
+depends_on: []
+languages: [json, yaml]
+goal: Account for the 30 unreferenced evidence files and preserve each distinct record.
+context:
+  authority: User 2026-12-13 approved the retention review and cleanup. Use focused evidence and task integrity checks.
+  finding: >-
+    No other tracked file cited the file name or SHA-256 for 30 new records.
+    V528-005 embedded its cleanup object in verification. V529-006 included
+    the earlier V529-005 publication check in its delivery report.
+  decision: >-
+    An absent link is insufficient for deletion. Remove only entire duplicate
+    JSON objects whose original file bytes can be recovered from a retained
+    record. Keep distinct pre-run and operational evidence even if it is small.
+    Retired file names below are repository history. The pointers address
+    the retained documents. Serialize each object in original key order as
+    UTF-8 JSON with two-space indentation and one final newline.
+  duplicates:
+    - retired: v528-005-resource-cleanup-20261201.json
+      retained: tasks/evidence/v528-005-verification-20261201.json
+      pointer: /testResourceCleanup
+      sha256: 0f813216f035345bf97509d62ee35d58e41a2d4291f7efeed608965567c9b67a
+    - retired: v529-005-report-qa-20261201.json
+      retained: tasks/evidence/v529-006-current-delivery-20261201.json
+      pointer: /htmlPublication
+      sha256: 93d64ef9ded6236a422bbce5f83d62715ad95af7f55492ec4708faf07aba68d5
+  retained_groups:
+    frozen_inputs:
+      reason: Preserve exact pre-run revisions, selected inputs and first or repeat attempts.
+      files:
+        - tasks/evidence/v524-004-native-freeze-20261201.json
+        - tasks/evidence/v527-study-1-native-freeze-20261201.json
+        - tasks/evidence/v527-study-1-r2-native-freeze-20261201.json
+        - tasks/evidence/v527-study-2-native-freeze-20261201.json
+        - tasks/evidence/v527-study-2-r2-native-freeze-20261201.json
+        - tasks/evidence/v527-study-3-native-freeze-20261201.json
+        - tasks/evidence/v527-study-3-r2-native-freeze-20261201.json
+        - tasks/evidence/v527-study-4-native-freeze-20261201.json
+        - tasks/evidence/v527-study-4-r2-native-freeze-20261201.json
+        - tasks/evidence/v527-study-5-r2-native-freeze-20261201.json
+        - tasks/evidence/v528-001-dataset-20261201.json
+        - tasks/evidence/v528-001-native-setup-20261201.json
+        - tasks/evidence/v528-005-native-setup-20261201.json
+        - tasks/evidence/v529-005-real-transfer-freeze-20261201.json
+    deployment:
+      reason: Preserve the deployed source, boundaries and operational outcomes.
+      files:
+        - tasks/evidence/v529-003-demo-deployment-20261201.json
+        - tasks/evidence/v534-001-linux-vpn-owner-20261202.json
+        - tasks/evidence/v542-demo-deployment-20261209.json
+        - tasks/evidence/v544-009-demo-20261210.json
+        - tasks/evidence/v544-009-research-operations-20261210.json
+    delivery:
+      reason: Keep the reviewed scope, outstanding work and integration revisions.
+      files:
+        - tasks/evidence/v527-001-delivery-20261201.json
+        - tasks/evidence/v529-006-current-delivery-20261201.json
+        - tasks/evidence/v529-006-main-integration-20261201.json
+    verification:
+      reason: Retain distinct evaluation results, limits, qualification and verification evidence.
+      files:
+        - tasks/evidence/v530-005-evaluation-manifest-20261202.json
+        - tasks/evidence/v544-009-evaluation-20261210.json
+        - tasks/evidence/v544-010-provider-qualification-20261210.json
+        - tasks/evidence/v544-011-wall-time-20261210.json
+        - tasks/evidence/v545-001-verification-20261211.json
+        - tasks/evidence/v545-002-completion-20261211.json
+scope:
+  in:
+    - The 30 previously unlinked records under tasks/evidence added after release/v.2.2 through 013716d05.
+  out:
+    - Historical results, source pins, research map, configurations and changes to other task statuses.
+acceptance_criteria:
+  - id: A1
+    text: Each removed record matches the recovered bytes and SHA-256. No current consumer relies on the separate file.
+  - id: A2
+    text: Every retained record is unchanged, has a documented purpose, and evidence links resolve.
+tests:
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A1, A2]
+  - command: runtime/.venv/bin/python scripts/check_tasks.py
+    covers: [A1, A2]
