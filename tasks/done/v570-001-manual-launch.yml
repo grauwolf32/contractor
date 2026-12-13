@@ -5,7 +5,7 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P0
-status: in_progress
+status: completed
 depends_on: []
 languages: [typescript, markdown]
 goal: Launch from an exact Project material or prepare another check without re-entering known choices.
@@ -60,3 +60,14 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: "509e169b823e804a6731676960e3dc92e3175ab7"
+verification: >-
+  On 2026-12-13 make lint passed after regenerating the Project specification fingerprint
+  with make docs-dependencies. VITEST_MAX_WORKERS=4 make ui-verify passed with 245 suites,
+  2767 passes, one expected failure and 17 Node tests. The initial concurrent run had
+  eight failures including six timeouts. No assertion or timeout was relaxed.
+  The checked browser gate passed all 43 cases across new-check-design, run-drafts,
+  material-detail-design, audit-research and catalog, including repeat at 390 and 1440 px
+  in light, dark and black. make test-ui-stack-operations passed on disposable PostgreSQL.
+  Reuse restores ordinary passive setup only. Profiles permitting active operations
+  require fresh setup and a new review. No model or immutable configuration changes.
