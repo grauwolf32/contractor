@@ -2,7 +2,7 @@
  * ActionMenu ("⋯") — the whole look lives here, loaded with the app shell, so
  * the trigger and the menu look and behave the same on every route whatever
  * route CSS has been loaded: a quiet square trigger and a compact list of
- * small buttons, as in the V3B mockups.
+ * small buttons.
  */
 .additional-actions {
   position: relative;

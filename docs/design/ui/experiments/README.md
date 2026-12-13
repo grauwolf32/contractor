@@ -1,42 +1,45 @@
 # Archived UI experiments
 
-The 16 dated UI experiments were moved outside the source checkout on 2026-11-06
-at the user’s request. This directory retains their inventory and restoration
-instructions. Current UI behaviour belongs in the [specification](../../../spec/ui/ui.md).
+[Current screens](../v3b-panes.md) · [UI requirements](../../../spec/ui/ui.md)
 
-## Archive
-
-Local archive directory:
+The local design archive lives in
 `~/Documents/ChatGPT/AppSec/archives/contractor-ui-experiments-2026-11-06/`.
+Each package has a sibling `manifest.json` with the original repository-relative
+paths, sizes and SHA-256 digests. The UI build and tests need no archive access.
+The [issue review](../../../../ui/src/test/fixtures/issue-review-examples.json)
+and [material format](../../../../ui/src/test/fixtures/material-format-examples.json)
+examples used in tests live in the repository.
 
-- `experiments.tar.gz`: all 509 original files, including prototypes, screenshots, provenance and verifiers.
-- `manifest.json`: each original repository-relative path, byte size and SHA-256; archive SHA-256 and source revision.
-- `README.md`: restoration notes.
+## Packages
 
-Archive SHA-256:
+| Path from the archive root | Files | SHA-256 |
+| --- | ---: | --- |
+| `experiments.tar.gz` | 553 | `194aa56c01511cb53b93b4d181951579a0975e1bd553ccf98e7d21d4149d94e2` |
+| `iterations/2026-12-14-remaining-ui-reviews/experiments.zip` | 113 | `c4a3ac0e381495107705a6e4172062fa33f2951e13b26150425dbd3c52039289` |
+| `iterations/2026-12-14-v3b-pages/v3b.zip` | 12 | `3e60e328fc3b62e1c8b67ccc94d4212467c7ec4190933cceebcbaee2bee2ed7b` |
 
-```text
-d3d80bd75e5cc45cf648e64fba6deb8a206943b794529003f3b390e9473877bd
-```
+The November tarball includes the 509 original files and the Sitemap and
+Engagement additions. The earlier 509- and 529-file snapshots are preserved
+in `revisions/2026-11-06-original/` and `revisions/2026-11-07-sitemap/`.
 
-The archive contains 42,172,935 bytes of original files; the compressed archive
-is 37,393,723 bytes. Every member was read back and checked against its original
-SHA-256 before the source directories were removed.
+## December 14 additions
 
-## Test fixtures
+The review ZIP contains three directories under `docs/design/ui/experiments/`.
 
-Current UI tests use the same JSON values from the two required synthetic
-documents, formatted to the UI convention, so they run without access to the
-external archive. Original bytes remain in the archive:
+| Directory | Files | Bytes |
+| --- | ---: | ---: |
+| `audit-research-opendesign-2026-11-06/` | 27 | 1,523,685 |
+| `facts-2026-11-28/` | 8 | 15,152 |
+| `materials-picker-opendesign-2026-11-28/` | 78 | 5,117,017 |
 
-- [Issue review examples](../../../../ui/src/test/fixtures/issue-review-examples.json), originally `issues-review-opendesign-2026-11-01/examples.json`.
-- [Material format examples](../../../../ui/src/test/fixtures/material-format-examples.json), originally `material-formats-opendesign-2026-11-01/examples.json`.
+The V3B ZIP contains five HTML pages (206,867 bytes) and seven WebP renders
+(484,882 bytes). Both ZIPs restore the original paths below `docs/design/ui/`.
+The original design notes, including the Sitemap and Engagement reviews, are
+preserved in `design-notes.zip` beside `v3b.zip`. Its digest is in that directory’s README.
 
-## Inventory
+## November tarball inventory
 
-Paths below are relative to the original `docs/design/ui/experiments/` directory.
-The archived README or review JSON in each directory records its dated scope
-and verification. Design-only work does not establish production integration.
+Paths are relative to the original `docs/design/ui/experiments/` directory.
 
 | Directory | Files | Bytes |
 | --- | ---: | ---: |
@@ -56,24 +59,23 @@ and verification. Design-only work does not establish production integration.
 | `operations-production-2026-11-03/` | 67 | 7,563,931 |
 | `operations-settings-opendesign-2026-11-03/` | 34 | 2,319,011 |
 | `operations-tabs-opendesign-2026-11-03/` | 33 | 2,246,705 |
+| `sitemap-preview-opendesign-2026-11-07/` | 20 | 271,068 |
+| `engagement-material-preview-2026-11-07/` | 24 | 1,042,185 |
 
-## Restore historical commands
+## Restore a historical review
 
-From a Contractor checkout, verify the archive and extract at the repository root:
+Run these commands from the archive root. Compare the hashes with the package
+table before extracting. Select the package needed for the review.
 
 ```sh
-archive_dir="$HOME/Documents/ChatGPT/AppSec/archives/contractor-ui-experiments-2026-11-06"
-shasum -a 256 "$archive_dir/experiments.tar.gz"
-tar -xzf "$archive_dir/experiments.tar.gz" -C /path/to/contractor
+shasum -a 256 experiments.tar.gz iterations/2026-12-14-*/*.zip
+dest=$(mktemp -d)
+tar -xzf experiments.tar.gz -C "$dest"
+unzip -q iterations/2026-12-14-remaining-ui-reviews/experiments.zip -d "$dest"
+unzip -q iterations/2026-12-14-v3b-pages/v3b.zip -d "$dest"
 ```
 
-Compare the checksum with the value above before extraction. The archive does
-not contain this index, so it restores the original experiment subdirectories.
-Use an empty temporary directory instead of the checkout to inspect the files
-without restoring them into source.
-
-Completed task records retain their historical command paths. Restore the archive
-to rerun those commands: their scripts resolve sibling experiments, production
-sources and ignored preview output by the original repository-relative layout.
-Their Node/Vite/browser requirements remain documented in the archived READMEs.
-Current production tests use the repository fixtures listed above.
+Completed task records retain historical commands. To replay one, copy the
+required directories from `$dest` into a disposable checkout of the matching UI
+revision, preserving their paths. Follow the restored review's instructions for
+any sibling inputs and browser tools.

@@ -15,10 +15,10 @@ disagree, fix one of them in the same commit.
 | Question | Read |
 | --- | --- |
 | Agreed decisions, constraints, build order | [v3b-implementation.md](v3b-implementation.md) |
-| Visual reference | `docs/design/ui/mockups/v3b/{home,project,start,check,issue}.html` (open in a browser; `?theme=dark` / `?theme=black`) and [v3b-panes.md](v3b-panes.md) |
+| Visual reference | [Current screens and panes](v3b-panes.md) and [shared UI controls](../../../ui/src/ui/README.md) |
 | Tokens and palette | `ui/src/app/theme.css`, [themes.md](themes.md) |
 | Building blocks, style scale and breakpoints | `ui/src/ui/README.md` (Button, AlertDialog, Facts, Field, Icon, formatters, polling; spacing, radius, font-size and control tokens; breakpoints 480, 640, 820 and 1100 px) |
-| User goals and acceptance | `docs/spec/ui/journeys.md`, `docs/spec/ui/ui.md`, `docs/spec/18-…`, `docs/spec/audits/audits.md` (UI parts), `docs/spec/artifacts/git-import.md`, `docs/spec/evals/managed-evals.md` |
+| User goals and acceptance | `docs/spec/ui/journeys.md`, `docs/spec/ui/ui.md`, `docs/spec/audits/audits.md` (UI parts), `docs/spec/artifacts/git-import.md`, `docs/spec/evals/managed-evals.md` |
 | API | `api/openapi/contractor-public-v1.yaml`, wrappers in `ui/src/api/*.ts` |
 
 ## 2. Ground rules
@@ -140,7 +140,7 @@ Wording that must not change in meaning:
   ignore events from inputs, textareas, selects and contenteditable, ignore
   key repeats with other modifiers, and stay off while a modal dialog is open.
   Declare keys with `aria-keyshortcuts` and show them with `Kbd`.
-- **Visual language** (match the V3B mockups): the shared system sans-serif stack for text,
+- **Visual language.** Use the shared system sans-serif stack for text
   and the shared system monospace stack for endpoints, file:line, code and IDs. Flat surfaces with
   1 px hairlines (`--line`), 12–14 px radii for panels, 8–10 px for controls.
   Primary action: `--primary` fill. Selection: `--accent-dark` fill with a

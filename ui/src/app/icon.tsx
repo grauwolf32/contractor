@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 
 /*
- * Every stroke icon of the UI, drawn on a 24 x 24 grid in the V3B mockup
- * style (docs/design/ui/mockups/v3b). Routes render <Icon name=… /> instead
- * of their own <svg>; lint rejects new inline SVG icons under src/routes.
+ * Shared stroke icons use a 24 x 24 grid. Routes render <Icon name=… />.
+ * Lint rejects new inline SVG icons under src/routes.
  */
 const shapes = {
   trophy: (

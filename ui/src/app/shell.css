@@ -1,8 +1,8 @@
 /*
  * V3B application shell (docs/design/ui/v3b-build-contract.md §4 and §6):
  * the rail, the top bar with the command button, the account menu, the
- * command palette and the phone layout. Sizes follow the V3B mockups in
- * docs/design/ui/mockups/v3b; colours come only from theme.css tokens.
+ * command palette and the phone layout. See shell.tsx for structure.
+ * Colours come only from theme.css tokens.
  *
  * The router imports the shell before main.tsx imports styles.css and
  * ui-primitives.css, so this file loads first. Rules that compete with an

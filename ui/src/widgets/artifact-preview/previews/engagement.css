@@ -1,4 +1,4 @@
-/* Read-only adaptation of the preserved OpenDesign engagement composition.
+/* Read-only Engagement viewer in engagement.tsx.
  * See docs/design/ui/engagement-preview.md. Shared fonts, controls and tokens. */
 .engagement-preview {
   max-width: 1200px;

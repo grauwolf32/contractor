@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import type { StatusTone } from "../app/status-tone";
 
-// 24×24 stroke shapes from the V3B mockups.
+// Shared 24×24 status glyphs.
 const SHAPES: Readonly<Record<StatusTone, ReactNode>> = {
   done: (
     <>

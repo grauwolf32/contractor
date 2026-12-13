@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V570-012
+title: Archive the remaining standalone UI experiments and repair dated documentation
+milestone: ui-journey-usability
+epic: ui
+kind: chore
+introduced_by: V64-009
+priority: P3
+status: in_progress
+depends_on: []
+languages: [markdown, javascript, typescript, css]
+goal: Keep the design references used by the UI and move completed standalone reviews into recoverable storage.
+context:
+  authority: >-
+    User 2026-12-14 requested cleanup of docs on main and the latest release,
+    preserving the release history policy. The follow-up replaces design references in the specification with current UI sources. Use focused documentation and UI checks.
+  finding: >-
+    V64-009 and the later Facts and Materials reviews left 113 files under
+    docs/design/ui/experiments. Its index identifies an older archive revision.
+    The UI notes mix mockup styles with current theme tokens. Five links in
+    historical plans and proposals point to files since removed from the tree.
+  decision: >-
+    Preserve the archive inventory, historical task paths and original
+    archive revisions. Use current screens in the UI guides and specification. Pin historical links to the retained
+    October tree. Archive the three directories, five V3B pages and seven screenshots at their original relative paths.
+scope:
+  in:
+    - Archive the Audit research, Facts and Materials picker reviews and verify the restored bytes.
+    - Correct the archive index, design guidance, UI-R218, stale links and UI comments pointing to retired files.
+  out:
+    - UI behavior, fixtures, requirement changes, historical results, Eval evidence and earlier releases.
+acceptance_criteria:
+  - id: A1
+    text: All 125 removed files restore byte for byte. Only the index remains under experiments.
+  - id: A2
+    text: Documentation links resolve, no live import uses the experiments and UI source changes affect comments only.
+tests:
+  - command: runtime/.venv/bin/python scripts/check_spec.py
+    covers: [A2]
+  - command: cd ui && corepack pnpm exec vitest run src/app/theme.test.ts src/ui/panes.test.tsx src/routes/projects/audits/facts.test.tsx src/routes/checks/start/material-picker.test.tsx src/routes/projects/audits/research.test.tsx src/widgets/artifact-preview/previews/sitemap-document.test.ts src/widgets/artifact-preview/previews/engagement-document.test.ts
+    covers: [A2]
+  - command: git diff --cached --check
+    covers: [A1, A2]
+  - command: runtime/.venv/bin/python scripts/check_tasks.py
+    covers: [A1, A2]

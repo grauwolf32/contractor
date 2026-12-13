@@ -1,5 +1,5 @@
 /*
- * Inbox (src/routes/inbox): the V3B home mockup's list and detail panes.
+ * Inbox (src/routes/inbox): list and detail panes.
  * Layout, rows and status come from src/ui; these rules cover the Inbox's
  * own notices, detail bar, facts and overview. Colours only from theme.css.
  */

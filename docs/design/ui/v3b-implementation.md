@@ -95,7 +95,7 @@ applicability, report acceptance) are served by
 
 - **Sign out** moves into the account menu. `ui/e2e/stack.spec.ts` opens the menu first.
 - **Theme** follows the system (light or dark) by default; black is chosen explicitly. The choice is stored in `localStorage`: it is a browser preference, not a secret or a draft.
-- **Fonts.** Manrope and JetBrains Mono ship as bundled woff2 files (SIL OFL). The CSP stays `font-src 'self'`.
+- **Fonts.** The current [theme tokens](themes.md) use system sans-serif and monospace fonts.
 - **Evaluation workspaces** stay: experiments and datasets live inside them.
 - **Inbox · Unblock** lists failed standalone Runs and blocked check items. Each item offers its own action; there is no single generic Retry.
 
@@ -158,7 +158,7 @@ These steps were developed on `feat/ui-v3b` and integrated into `main`.
 Verification uses `make ui-verify`, the mocked browser gate and both live
 browser shards.
 
-## Remaining work
+## Follow-up status on 2026-10-07
 
 Cross-project APIs were completed on 2026-10-07. The UI follows owner-wide
 pages sequentially; global state filters run on the Server. Project selection

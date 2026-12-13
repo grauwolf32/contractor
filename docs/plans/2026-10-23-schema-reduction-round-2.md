@@ -157,7 +157,7 @@ migration is ready, and this proposal commits to no table reduction.
   the member before its dirty trigger asks for the queue, while source
   Run/Audit dirtying takes queue→member. Keeping the queue alone would not
   prevent that inversion. Keep the order documented by
-  [migration 000018](../../internal/persistence/migrations/000018_eval_projection_lock_order.sql)
+  [migration 000018](https://github.com/grauwolf32/contractor/blob/14e56f91840ca0b87002329b0e98d7b433c6e44b/internal/persistence/migrations/000018_eval_projection_lock_order.sql)
   and EVM-R166, or prove an equivalent order across all affected writers.
 - **Reads.** Inventory and admission reads can lose particular satellite
   lookups. `selectedMemberPageSQL` instead reads published `eval_view_pairs`
@@ -540,7 +540,7 @@ and neither optional redesign contributes to a promised table reduction.
 | `scan_sweeps`, `scan_sweep_members` | Sweep authority and member execution lifecycle introduced by 000031; claims already reuse the shared helper on the sweep row. |
 
 For `audit_finding_contributions`, production evidence includes
-[admission](../../internal/persistence/migrations/000003_audit_event_allocator.sql),
+[admission](https://github.com/grauwolf32/contractor/blob/14e56f91840ca0b87002329b0e98d7b433c6e44b/internal/persistence/migrations/000003_audit_event_allocator.sql),
 [collection reads](../../internal/auditstore/internal/pgstore/finding_collection.go)
 and [publication authority](../../internal/findingintake/collection_publication_sql.go).
 An incomplete feature for another contribution kind would not make these

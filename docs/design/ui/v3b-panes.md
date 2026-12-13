@@ -1,78 +1,25 @@
-# V3B Panes
+# Current UI screens and panes
 
-[UI design](README.md) · Mockups: [`mockups/v3b/`](mockups/v3b/)
+[UI design](README.md) · [UI journeys](../../spec/ui/journeys.md) · [Web UI](../../spec/ui/ui.md)
 
-**Variation axis:** every page is the same three-part layout: rail, list pane
-and detail pane. The user moves through a list with J/K and decides in the
-detail pane without changing pages.
+The [application shell](../../../ui/src/app/shell.tsx) hosts navigation and
+the command palette. Screens that pair a list with a selection use the
+[shared pane components](../../../ui/src/ui/panes.tsx). See the
+[layout guide](../../../ui/src/ui/README.md#layout) for narrow screens,
+focus handling and keyboard navigation.
 
-**Status:** chosen on 2026-10-05 as the target for the `ui/` redesign and
-implemented on `main`. A quieter rail and typography, and a board of lanes as
-an alternative view of a running check, remain open ideas.
-
-| | |
+| Screen | Where to follow the interaction |
 | --- | --- |
-| Navigation | Icon rail (Inbox · Projects · Checks · **Issues** · Reports; Operations and account at the bottom), command bar (Ctrl K) |
-| Layout | Rail · list pane (about 360 px) · detail pane; the panes wrap into one column on narrow screens |
-| Type | Manrope and JetBrains Mono |
-| Palette | Cool grey ground `#eceff3`, white panes, graphite primary, steel-blue selection bar `--sel-bar`; dark and black themes ([tokens](themes.md)) |
-| Keyboard | J/K move in the list, C/R/E decide, J next item; hints pinned at the bottom of the list pane |
+| Inbox | [Inbox route](../../../ui/src/routes/inbox/index.tsx) and [selected item](../../../ui/src/routes/inbox/detail.tsx) |
+| Projects | [Portfolio](../../../ui/src/routes/projects/portfolio.tsx), [project workspace](../../../ui/src/routes/projects/project-workspace.tsx) and [overview](../../../ui/src/routes/projects/overview.tsx) |
+| Materials | [Project materials](../../../ui/src/routes/projects/artifact-region.tsx) and [selected revision](../../../ui/src/routes/artifacts/artifact-detail-view.tsx) |
+| New check | [Setup](../../../ui/src/routes/checks/start/start-page.tsx), [material picker](../../../ui/src/routes/checks/start/material-picker.tsx) and [shared chooser](../../../ui/src/routes/artifacts/material-chooser.tsx) |
+| Check details | [Check page](../../../ui/src/routes/projects/audits/detail.tsx), [research](../../../ui/src/routes/projects/audits/research.tsx) and [work timeline](../../../ui/src/routes/projects/audits/research-work.tsx) |
+| Facts | [Project facts](../../../ui/src/routes/projects/audits/project-facts.tsx) and [fact details](../../../ui/src/routes/issues/fact-overview.tsx) |
+| Issues | [Issue list](../../../ui/src/routes/issues/index.tsx), [review](../../../ui/src/routes/issues/issue-detail.tsx) and [evidence](../../../ui/src/routes/issues/evidence-reader.tsx) |
+| Runs | [Run details](../../../ui/src/routes/runs/detail.tsx) and [outputs](../../../ui/src/routes/runs/outputs.tsx) |
 
-## Home (Inbox)
-
-![V3B home](screenshots/v3b-home.webp)
-
-V3's card stack and floating preview become a compact inbox list pane (Decide
-/ Unblock / Ready / Running, with counts). Retry sits right in the Unblock
-row. The full-height detail pane holds the whole IDOR review: summary, impact,
-the real code line, the top evidence and an "unsure" note. A decision bar is
-pinned at the bottom with severity, C / R / E and *Next in inbox: blocked
-endpoint (J)*.
-
-## Project
-
-![V3B project](screenshots/v3b-project.webp)
-
-The list pane shows all six projects, each with a one-line status, with
-`crapi-workshop` selected. The detail pane keeps the material chips, the *What
-do you want to check?* composer with its three suggestions, and the timeline.
-V3's "At a glance" sidebar becomes a four-cell strip.
-
-## Start a check
-
-![V3B start a check](screenshots/v3b-start.webp)
-
-V3's centred form is split in two. The list pane shows all 9 check types as
-radio rows in two groups: *Ready with your materials* (5, with API endpoint
-trace selected and marked Suggested) and *Needs more materials* (4, each saying
-what is missing). The detail pane holds the objective, *Why this fits*, the
-auto-attached materials, scope (all 5 or pick areas), collapsed advanced
-options and a pinned *Start check* bar.
-
-## Check in progress
-
-![V3B check](screenshots/v3b-check.webp)
-
-- **List pane:** the check's name and state, an *All activity* row (the live narrative), and the 5 endpoints with a status glyph and word. The blocked row has Retry inline.
-- **Detail header:** "0 of 5 done", a segment line in endpoint order, the legend, Stop / Pause and *Review 1 possible issue*.
-- **Selected endpoint** (`GET …/mechanic_report`): a plain conclusion with why it is only partial, the linked possible issue, the 6 file:line places the AI looked at, and that endpoint's own slice of the log.
-
-The header sits at the top of the detail pane, not across both panes. That
-way the list pane starts at the same height on every page.
-
-## Review a possible issue
-
-![V3B issue review](screenshots/v3b-issue.webp)
-
-V3's single centred article becomes a cross-project *Possible issues* list
-with filter chips (Needs review 1 · Confirmed 0 · Not an issue 0). The detail
-pane has Summary · Evidence 5 · History tabs. Summary shows code lines 213 and
-235, impact, the "unsure" note and all 5 evidence rows, with a decision bar
-pinned at the bottom. This list is why V3B adds an *Issues* entry to the rail.
-
-## Trade-off
-
-Every page becomes a fast triage surface that needs no navigation and works
-well from the keyboard. The rail and list take about 440 px from the detail
-column, so long titles, paths and evidence get tighter. Pages with few items,
-such as Issues with one possible issue, leave visibly empty list space.
+For a visual check, open the relevant screen in the running UI. Compare the
+same selection at desktop and 390 px widths in light, dark and black themes.
+Check that the selected item, primary action and way back to the list remain
+reachable. Use the [shared theme tokens](themes.md) when adjusting the layout.
