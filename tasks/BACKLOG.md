@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-91 open tasks: 26 in progress, 45 pending, 2 partial, 18 deferred. 2143 finished: 2119 completed, 24 archived.
+92 open tasks: 27 in progress, 45 pending, 2 partial, 18 deferred. 2143 finished: 2119 completed, 24 archived.
 
 ## In progress
 
@@ -37,6 +37,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
+| [V570-002](v570-002-sqlstate-fixtures.yml) | quality | chore | P1 | Reuse the named connection failure and the expected Worker token count |
 
 ## Pending
 
@@ -189,7 +190,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 93 | 64 | 134 |
+| Run execution core (`execution-core`) | 3 | 55 | 93 | 64 | 135 |
 | Planners and the Worker model boundary (`planner-worker`) | 11 | 62 | 82 | 66 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -208,4 +209,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 3 | 24 | 69 | 18 | 48 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
-| Quality, CI and process (`quality`) | 13 | 2 | 40 | 172 | 34 |
+| Quality, CI and process (`quality`) | 14 | 2 | 40 | 173 | 34 |
