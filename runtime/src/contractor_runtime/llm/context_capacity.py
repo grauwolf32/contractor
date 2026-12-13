@@ -62,17 +62,27 @@ def encoded_content_size(text: str) -> int:
     return len(json.dumps(text, ensure_ascii=False).encode()) - 2
 
 
-async def fill_auxiliary_prompt(
+async def admit_auxiliary_request(
     model: str,
     request: LlmRequest,
     policy: ResolvedModelPolicy,
-    preamble: str,
-    build: Callable[[int], Awaitable[str]],
-) -> None:
-    """Size the actual ADK envelope and fill its one user part before admission."""
+    *,
+    fill: tuple[str, Callable[[int], Awaitable[str]]] | None = None,
+    request_limit: int | None = None,
+) -> RequestCapacity | None:
+    """Return the measured final request only if both applicable bounds admit it.
 
-    parts = request.contents[-1].parts if request.contents else None
-    if not parts or len(parts) != 1 or parts[0].text != preamble:
-        raise RuntimeError("Unexpected auxiliary request envelope")
-    envelope = await measure_auxiliary_request(model, request)
-    parts[0].text = await build(envelope.remaining_bytes(policy))
+    A history builder gets the space left by the actual ADK envelope. Its
+    projection remains caller-owned and must pass a fresh transport measurement.
+    """
+    if fill is not None:
+        preamble, build = fill
+        parts = request.contents[-1].parts if request.contents else None
+        if not parts or len(parts) != 1 or parts[0].text != preamble:
+            raise RuntimeError("Unexpected auxiliary request envelope")
+        envelope = await measure_auxiliary_request(model, request)
+        parts[0].text = await build(envelope.remaining_bytes(policy))
+    capacity = await measure_auxiliary_request(model, request)
+    if request_limit is not None and capacity.input_bytes > request_limit:
+        return None
+    return capacity if capacity.fits(policy) else None

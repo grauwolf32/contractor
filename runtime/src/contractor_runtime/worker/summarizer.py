@@ -34,9 +34,8 @@ from contractor_runtime.contracts import (
     WorkerObservations,
 )
 from contractor_runtime.llm.context_capacity import (
+    admit_auxiliary_request,
     encoded_content_size,
-    fill_auxiliary_prompt,
-    measure_auxiliary_request,
 )
 from contractor_runtime.llm.image_parts import image_response_metadata
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
@@ -291,18 +290,18 @@ class TerminalSummarizer:
             nonlocal span
             if self._check_admission is not None:
                 self._check_admission()
+            fill = None
             if callable(prompt):
-                await fill_auxiliary_prompt(
-                    self._model.model,
-                    llm_request,
-                    self._policy,
+                fill = (
                     _DOCUMENT_PREAMBLE,
                     lambda available: threads.to_thread_until_done(
                         prompt, available, name="terminal-summary-projection"
                     ),
                 )
-            capacity = await measure_auxiliary_request(self._model.model, llm_request)
-            if not capacity.fits(self._policy):
+            capacity = await admit_auxiliary_request(
+                self._model.model, llm_request, self._policy, fill=fill
+            )
+            if capacity is None:
                 raise SummarizerFailure("input_capacity", retryable=False)
             if self._check_admission is not None:
                 self._check_admission()

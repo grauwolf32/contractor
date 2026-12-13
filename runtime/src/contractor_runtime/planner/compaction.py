@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict
 
 from contractor_runtime.adapters.content import bounded_content, model_request_content
 from contractor_runtime.contracts.planner import PlannerCompaction
-from contractor_runtime.llm.context_capacity import measure_auxiliary_request
+from contractor_runtime.llm.context_capacity import admit_auxiliary_request
 from contractor_runtime.llm.cost import model_cost_phase
 from contractor_runtime.llm.errors import GatewayModelError
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
@@ -211,10 +211,12 @@ class Conversation:
 
         async def before_model(callback_context, llm_request):
             nonlocal capture
-            capacity = await measure_auxiliary_request(model.model, llm_request)
-            size, messages = capacity.input_bytes, capacity.messages
-            if size > 4 * 1024 * 1024 or not capacity.fits(config.policy):
+            capacity = await admit_auxiliary_request(
+                model.model, llm_request, config.policy, request_limit=4 * 1024 * 1024
+            )
+            if capacity is None:
                 raise failed("input_capacity")
+            size, messages = capacity.input_bytes, capacity.messages
             if self.retained + context["retainedBytes"] + 2 * size > PEAK_BYTES:
                 raise failed("peak", limit=True)
             reply = await operation(
@@ -332,9 +334,6 @@ class _CompactorModel(OneShotModel):
                 usage_metadata=error.usage_metadata, custom_metadata=metadata
             )
             yield LlmResponse()
-
-    def _record_usage(self, usage_metadata):
-        pass
 
     def _call_limit_error(self):
         return RuntimeError("Planner compactor attempted a second call")
