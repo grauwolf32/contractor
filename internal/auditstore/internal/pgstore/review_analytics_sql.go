@@ -1,11 +1,16 @@
 package pgstore
 
 const reviewAnalyticsSQL = analyticsBaseSQL + `,
-issues AS (
+-- Include today through the signed cutoff. Shift both ends together for
+-- comparisons, leaving the shared finished-Check cohort on complete days.
+periods AS (
+ SELECT n,stop+interval '24 hours'-(n+1)*span AS lower_at,at-n*span AS upper_at
+ FROM bounds CROSS JOIN generate_series(0,1) n
+), issues AS (
  SELECT c.*, b.at-created_at AS age,
    state IN ('review','needs-evidence') AS pending,
-   state<>'info' AND created_at>=stop-span AND created_at<stop AS incoming,
-   decided>=stop-span AND decided<stop AS closed,
+   state<>'info' AND created_at BETWEEN lower_at AND upper_at AS incoming,
+   decided BETWEEN lower_at AND upper_at AS closed,
    extract(epoch FROM decided-created_at) AS delay,
    suggested IN ('critical','high','medium','low','informational') AND state='confirmed' AS paired,
    f.current_period AS cohort,
@@ -14,17 +19,16 @@ issues AS (
         WHEN b.at-created_at<interval '168 hours' THEN 'week'
         WHEN b.at-created_at<interval '336 hours' THEN 'two'
         ELSE 'older' END AS bucket
- FROM canonical c CROSS JOIN bounds b LEFT JOIN (SELECT audit_id,current_period FROM finished) f USING(audit_id)
-), periods AS (
- SELECT n,stop-n*span AS upper_at,stop-(n+1)*span AS lower_at FROM bounds CROSS JOIN generate_series(0,1) n
+ FROM canonical c CROSS JOIN bounds b CROSS JOIN (SELECT * FROM periods WHERE n=0) current_window
+ LEFT JOIN (SELECT audit_id,current_period FROM finished) f USING(audit_id)
 ), totals AS (
  SELECT n,jsonb_build_object(
-   'incoming',count(*) FILTER(WHERE state<>'info' AND created_at>=lower_at AND created_at<upper_at),
-   'confirmed',count(*) FILTER(WHERE state='confirmed' AND decided>=lower_at AND decided<upper_at),
-   'rejected',count(*) FILTER(WHERE state='rejected' AND decided>=lower_at AND decided<upper_at),
-   'duplicate',count(*) FILTER(WHERE state='duplicate' AND decided>=lower_at AND decided<upper_at),
-   'timed',count(*) FILTER(WHERE delay>=0 AND decided>=lower_at AND decided<upper_at),
-   'medianSeconds',percentile_cont(0.5) WITHIN GROUP (ORDER BY delay) FILTER(WHERE delay>=0 AND decided>=lower_at AND decided<upper_at)
+   'incoming',count(*) FILTER(WHERE state<>'info' AND created_at BETWEEN lower_at AND upper_at),
+   'confirmed',count(*) FILTER(WHERE state='confirmed' AND decided BETWEEN lower_at AND upper_at),
+   'rejected',count(*) FILTER(WHERE state='rejected' AND decided BETWEEN lower_at AND upper_at),
+   'duplicate',count(*) FILTER(WHERE state='duplicate' AND decided BETWEEN lower_at AND upper_at),
+   'timed',count(*) FILTER(WHERE delay>=0 AND decided BETWEEN lower_at AND upper_at),
+   'medianSeconds',percentile_cont(0.5) WITHIN GROUP (ORDER BY delay) FILTER(WHERE delay>=0 AND decided BETWEEN lower_at AND upper_at)
  ) AS data
  FROM periods LEFT JOIN issues ON true GROUP BY n
 ), flow AS (
@@ -32,7 +36,7 @@ issues AS (
  UNION ALL SELECT (decided AT TIME ZONE 'UTC')::date,0,1 FROM issues WHERE closed
 ), daily AS (
  SELECT d AS date,coalesce(sum(added),0) AS incoming,coalesce(sum(reviewed),0) AS reviewed
- FROM (SELECT (stop AT TIME ZONE 'UTC')::date-i AS d FROM bounds CROSS JOIN generate_series(1,$4::int) i) days
+ FROM (SELECT (stop AT TIME ZONE 'UTC')::date-i AS d FROM bounds CROSS JOIN generate_series(0,$4::int-1) i) days
  LEFT JOIN flow USING(d) GROUP BY d
 ), matrix AS (
  SELECT suggested,analyst,count(*) AS count FROM issues WHERE closed AND paired GROUP BY suggested,analyst

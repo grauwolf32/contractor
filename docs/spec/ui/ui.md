@@ -908,11 +908,23 @@ Overview first and the analytics link beside it in a separate row below
 the title. Start a check stays by the Checks title. Both links carry the
 selected Project. Review shows incoming Issues,
 latest final decisions, median elapsed time, severity changes and live
-backlog. Confirmation rate excludes duplicates. Check efficiency shows
+backlog. Confirmation rate excludes duplicates. Review covers 7 or 30 UTC
+dates through the current time, with an equal elapsed prior period. Show the
+last update and refresh the visible first page every 20 seconds. Pause on
+signed continuation pages and offer a return to the latest first page with
+the same filters. Check efficiency keeps its complete UTC days and shows
 attributed confirmations and review coverage by type, Project or Check.
 Incomplete spend is a known subtotal only. Suppress incomplete cost ratios
 and comparisons, and distinguish missing prices from zero. The pending link
 preserves the Project and period and opens the corresponding review queue.
+
+The same 20 second visible first-page refresh applies to Check efficiency and
+Runs → Completed, Failures, Spend and Performance. Keep each view's reporting
+period and filters. Skip automatic reads on continuation pages and while
+confirming a Run deletion. Back off failed reads up to 15 minutes. In the
+Project portfolio, recheck settled prices every five minutes within the
+user-selected batch. Eval comparisons follow the experiment's existing
+snapshot updates and keep explicitly selected snapshots pinned.
 
 The navigation rail has one **Runs** destination, in its secondary
 group. Its views are Queue (default), Completed, Failures, Spend and Performance.

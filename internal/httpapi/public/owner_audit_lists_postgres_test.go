@@ -226,6 +226,9 @@ func TestPublicOwnerAuditLists(t *testing.T) {
 		if first.Selected != 201 || first.Priority != 201 || len(first.Items) != 200 || first.Page.NextCursor == nil {
 			t.Fatalf("open %d priority %d rows %d", first.Selected, first.Priority, len(first.Items))
 		}
+		if len(first.Daily) != 7 || first.Daily[6].Date != first.AsOf.UTC().Format(time.DateOnly) || first.Current.Incoming != 201 {
+			t.Fatalf("new issues should appear through today: %+v", first.Daily)
+		}
 		cursor := url.QueryEscape(*first.Page.NextCursor)
 		get("/v1/review-analytics?limit=200&cursor="+cursor, &second)
 		if len(second.Items) != 1 || !second.AsOf.Equal(first.AsOf) {
@@ -400,6 +403,51 @@ VALUES ($1,$2,$3,'fixture','1','v1','{}','{}',$4::jsonb,
 		next, err := service.CheckEfficiency(ctx, q)
 		if err != nil || len(next.Items) != 1 || next.Items[0].Key != "audit-owner-01" {
 			t.Fatalf("numeric cursor: %v %+v", err, next.Items)
+		}
+	})
+
+	t.Run("review through the current UTC day", func(t *testing.T) {
+		// Move the cutoff far enough beyond the fixture creation dates to
+		// isolate decision times, including both ends of each comparison.
+		today := time.Now().UTC().Truncate(24*time.Hour).AddDate(0, 0, 90)
+		cutoff := today.Add(17 * time.Hour)
+		for _, days := range []int{7, 30} {
+			start := today.AddDate(0, 0, 1-days)
+			prior := cutoff.AddDate(0, 0, -days)
+			for i, at := range []time.Time{start, today, cutoff, cutoff.Add(time.Microsecond), prior, prior.Add(time.Microsecond)} {
+				tag, err := pool.Exec(ctx, `UPDATE project_findings
+					SET analyst_verdict='true_positive',state='confirmed',analyst_severity='medium',
+					    assessed_at=$1,actor_id='reviewer',rationale='test',revision=revision+1
+					WHERE finding_id=$2`, at, fmt.Sprintf("finding-owner-%03d", i+1))
+				if err != nil || tag.RowsAffected() != 1 {
+					t.Fatalf("seed decision: %v %v", tag, err)
+				}
+			}
+			q := auditstore.AnalyticsQuery{OwnerID: owner, AsOf: cutoff, Days: days, Group: "cell", Value: "high:medium", Order: "latest", Limit: 10}
+			read := func() auditstore.ReviewAnalytics {
+				t.Helper()
+				r, err := service.ReviewAnalytics(ctx, q)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return r
+			}
+			r := read()
+			if r.Current.Confirmed != 3 || r.Previous.Confirmed != 1 || r.Selected != 3 || len(r.Matrix) != 1 || r.Matrix[0].Count != 3 {
+				t.Fatalf("%dd current %+v prior %+v cell %d matrix %+v", days, r.Current, r.Previous, r.Selected, r.Matrix)
+			}
+			if len(r.Daily) != days || r.Daily[0].Date != start.Format(time.DateOnly) || r.Daily[0].Reviewed != 1 ||
+				r.Daily[days-1].Date != today.Format(time.DateOnly) || r.Daily[days-1].Reviewed != 2 {
+				t.Fatalf("%dd dates %+v", days, r.Daily)
+			}
+			q.Group, q.Value = "day", today.Format(time.DateOnly)
+			if day := read(); day.Selected != 2 || len(day.Items) != 2 {
+				t.Fatalf("today: %d rows", day.Selected)
+			}
+			q.AsOf = today
+			if midnight := read(); midnight.Selected != 1 || midnight.Daily[days-1].Reviewed != 1 {
+				t.Fatalf("midnight: %d rows", midnight.Selected)
+			}
 		}
 	})
 }

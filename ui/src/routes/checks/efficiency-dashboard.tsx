@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePublicAPI } from "../../api/context";
 import { queryKeys } from "../../api/query-keys";
+import { dashboardPolling } from "../../app/dashboard-polling";
 import {
   getEfficiency,
   type EfficiencyQuery,
@@ -181,6 +182,7 @@ export function EfficiencyDashboard() {
       query,
     ),
     queryFn: ({ signal }) => getEfficiency(api, query, signal),
+    ...dashboardPolling(f.pages.cursor),
     retry: false,
     placeholderData: f.placeholderData,
   });

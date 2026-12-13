@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useSearchParams } from "react-router";
 import { usePublicAPI } from "../../api/context";
 import { queryKeys } from "../../api/query-keys";
+import { dashboardPolling } from "../../app/dashboard-polling";
 import { getRunSpend, type SpendFilters } from "../../api/run-spend";
 import { CursorControls } from "../../app/cursor-controls";
 import { ErrorNotice } from "../../app/error-notice";
@@ -41,6 +42,7 @@ export function RunSpendPanel() {
   const { data, error, refetch, isFetching, isPlaceholderData } = useQuery({
     queryKey: queryKeys.runs.spend(query),
     queryFn: ({ signal }) => getRunSpend(api, query, signal),
+    ...dashboardPolling(pages.cursor),
     placeholderData: (previous, last) =>
       last?.queryKey[2] === scope &&
       last.queryKey[3] === days &&

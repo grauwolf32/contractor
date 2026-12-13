@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePublicAPI } from "../../api/context";
 import { queryKeys } from "../../api/query-keys";
+import { dashboardPolling } from "../../app/dashboard-polling";
 import {
   getReview,
   type Review,
@@ -161,6 +162,7 @@ export function ReviewDashboard() {
       query,
     ),
     queryFn: ({ signal }) => getReview(api, query, signal),
+    ...dashboardPolling(f.pages.cursor),
     retry: false,
     placeholderData: f.placeholderData,
   });
@@ -204,7 +206,12 @@ export function ReviewDashboard() {
     <Dashboard review filters={f} result={result}>
       {d && (
         <>
-          <ReviewSummary data={d} drill={drill} />
+          <ReviewSummary
+            data={d}
+            drill={drill}
+            pinned={!!f.pages.cursor}
+            failed={result.isError}
+          />
           <ReviewCharts data={d} drill={drill} />
           <Breakdown
             filters={f}
