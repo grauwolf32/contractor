@@ -7,7 +7,7 @@ kind: chore
 priority: P2
 status: in_progress
 depends_on: []
-languages: [typescript, markdown]
+languages: [typescript, go, json, markdown]
 goal: >-
   Show syntax, form and graph errors immediately in Studio, including offline. Use the Server resolver
   for Workflow execution semantics on explicit Validate and independently on Publish.
@@ -53,6 +53,35 @@ context:
     broken graph edits. Keep the graph checks local and cover shared cases on both sides. Retire a
     semantic check only after proving equivalent Server coverage. Revisit this split if offline
     authoring requires a specific execution rule or local and Server graph verdicts diverge.
+  implementation:
+    retained: >-
+      YAML structure, fields and selection syntax (including credential ID and inline null grammar),
+      workspace paths, aliases, UI-R257 bounds, graph traversal and the advisory warning about
+      a known later producer. The warning has no equivalent publication rejection because external
+      Project files may already exist. Other draft kinds keep their local checks.
+    server_regressions:
+      - >-
+        TestSharedWorkflowDraftChecks exercises the same four graph edits and twelve execution
+        edits as Studio. Direct Publish runs before Validate. Includes unknown override targets,
+        empty selection, missing policy, Planner cardinality, context strategy, unassigned result
+        namespace, undeclared bindings, incompatible media, duplicate mapping and output missing
+        on one path into a join.
+      - >-
+        TestSharedPlannerFactCases, TestSharedServerOperationStageCases,
+        TestServerOperationRejectsConflictingOrUnboundConfiguration and TestSharedDocumentTransitions
+        cover Planner descriptors, model-free operations and conflict applicability.
+      - >-
+        TestSharedWorkflowContextManagementCases, TestInlineEscalationRejectsInvalidShapesAndConsumers
+        and TestExecutionConfigRejectsConsumerIncompatibilityAndInvalidWorkflowPatches cover context
+        strategies, nested selections, inheritance and effective consumer compatibility.
+      - >-
+        TestOptionalSourceReaderWorkspace, TestMaterialDeclarations,
+        TestWorkspaceContextRejectsAliasesTargetsAndModeMismatch and TestWorkspaceToolsetAndResultCrossValidation
+        cover optional source eligibility, material consumers and runtime-owned exports, including
+        mode, distinct slots, producer and media requirements.
+    production_delta: >-
+      Against e76d205be, validation.ts, advanced-validation.ts, the retired planners.ts and inspector.tsx
+      together add 92 and remove 428 lines, a net reduction of 336. No production Go changes for this task.
   verification: >-
     Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
     Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
@@ -112,3 +141,5 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2, A3, A4, A5]
+  - command: make test-wire-cross-language
+    covers: [A1, A4, A5]

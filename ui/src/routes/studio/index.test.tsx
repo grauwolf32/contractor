@@ -2,7 +2,8 @@ import { screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { StudioRoute } from ".";
 import { fakeServer } from "../../test/fake-server";
-import { json } from "../../test/responses";
+import { failure, json } from "../../test/responses";
+import drafts from "../../../../api/testdata/workflow-draft-checks.json";
 import { workflowResource } from "../../test/builders-execution";
 import { saveBlob } from "../../app/download";
 import {
@@ -229,4 +230,89 @@ describe("explicit Workflow draft checks", () => {
     expect(check).not.toHaveBeenCalled();
     expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
   });
+});
+
+describe("shared Workflow graph and execution checks", () => {
+  const click = (name: string | RegExp) =>
+    fireEvent.click(screen.getByRole("button", { name }));
+  const apply = (source: string) => {
+    click("YAML");
+    fireEvent.change(screen.getByLabelText("Authored YAML"), {
+      target: { value: source },
+    });
+    click("Apply YAML");
+    click(/^Problems/);
+  };
+  const clean = () =>
+    expect(screen.getByText("0 errors · 0 warnings (local)")).toBeVisible();
+
+  it.each(drafts.cases.filter((c) => c.local))(
+    "reports $name offline and clears it on undo",
+    ({ before, after, local }) => {
+      const unexpected = vi.fn(() => {
+        throw new TypeError("offline");
+      });
+      mount({
+        session: testSession(["operations"]),
+        server: fakeServer({
+          "POST /v1/workflows/validate": unexpected,
+          "POST /v1/workflows": unexpected,
+        }),
+      });
+      apply(drafts.workflow);
+      clean();
+      apply(drafts.workflow.replace(before, after));
+      expect(screen.getByText(local, { exact: false })).toBeVisible();
+      click("Undo");
+      clean();
+      expect(screen.queryByText(local, { exact: false })).toBeNull();
+      click("YAML");
+      expect(screen.getByLabelText("Authored YAML")).toHaveValue(
+        drafts.workflow,
+      );
+      expect(unexpected).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each(drafts.cases.filter((c) => !c.local))(
+    "checks $name only on request",
+    async ({ before, after, path }) => {
+      const source = drafts.workflow.replace(before, after);
+      const calls: string[] = [];
+      mount({
+        session: testSession(["operations"]),
+        server: fakeServer({
+          "POST /v1/workflows/validate": async ({ request }) => {
+            calls.push((await request.json()).manifestYaml);
+            return json({
+              valid: false,
+              issue: {
+                code: "invalid_workflow",
+                message: "Check this selection.",
+                path,
+              },
+            });
+          },
+          "POST /v1/workflows": async ({ request }) => {
+            calls.push((await request.json()).manifestYaml);
+            return failure(400, "invalid_request");
+          },
+        }),
+      });
+      apply(source);
+      clean();
+      expect(calls).toEqual([]);
+      click("Validate");
+      expect(await screen.findByText(/Server check failed/)).toHaveTextContent(
+        path,
+      );
+      expect(calls).toEqual([source]);
+      click("Publish");
+      await screen.findByRole("alert");
+      expect(calls).toEqual([source, source]);
+      click("Undo");
+      expect(screen.queryByText(/Server check failed/)).toBeNull();
+      clean();
+    },
+  );
 });

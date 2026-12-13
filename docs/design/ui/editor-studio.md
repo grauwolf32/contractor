@@ -35,14 +35,13 @@ matrix and flow views), the node studio was chosen on 2026-10-04.
   state restoration and runtime-owned state/diff exports. Adding exports is one
   undo entry and creates compatible result slots when needed. Workflow execution
   defaults and stage overrides edit their native `spec.executionConfig` paths;
-  unset fields inherit rather than copying resolved values. Escalation chooses
-  an exact published configuration or inline selections, with credential clearing
-  available only inline. Tool-agent execution has typed argument bindings,
+  unset fields inherit. Escalation edits inline selections and can explicitly
+  clear an inherited credential. Tool-agent execution has typed argument bindings,
   result names and deadlines. Removing a nested setting keeps its parent selected.
   Advanced settings remain editable through block YAML and whole-document YAML.
   Renaming mapped blocks updates their explicit structural references.
 - Agent template references, Check type Workflow references and Agent/summarizer
-  model policies, LLM gateways and escalation configurations can be chosen from
+  model policies and LLM gateways can be chosen from
   the published catalog. Credential controls accept IDs, never credential values.
   The shared Dialog
   searches on the Server and reads 50 versions per page on demand. Selecting
@@ -51,14 +50,19 @@ matrix and flow views), the node studio was chosen on 2026-10-04.
   offline. Failed continuations keep loaded choices, searches reset cursors,
   duplicate versions are merged, and missing/repeated cursors stop continuation.
   A view is bounded to 20 pages; narrow the search for remaining versions.
-- Problems, unapplied YAML and Diff since import have distinct states. Local
-  checks cover graph cycles/reachability, outcome contracts, required output
-  flow at joins, role dependency cycles, selectors and common structural rules.
-  Advanced checks cover workspace aliases, bounded non-overlapping targets,
-  export slots, execution inheritance/null rules and tool argument contracts.
-  Reads of a known later artifact are warnings: runtime/project namespaces can
-  supply files that are absent from authored stage declarations. They cannot
-  truthfully be treated as definite read-before-write errors without that context.
+- Problems, unapplied YAML and Diff since import have distinct states.
+  Local Workflow checks cover YAML, form inputs, file paths, aliases and
+  selector syntax. Graph edits check the entry stage, transition destinations,
+  cycles and reachability, including retry and escalation continuations.
+  An advisory warning flags a possible read before an authored producer.
+  A project can already contain that file. Check types and Agent templates
+  keep their own local checks.
+- A clean graph can still fail Validate or Publish. The catalog checks Planner
+  and Worker combinations, operation support, context management and execution
+  settings. It also checks workspace eligibility, result bindings, media
+  compatibility and required outputs across branches. For example, an optional
+  source can work for a source reader. The catalog determines whether the
+  selected tools permit it.
 - For Operations users, **Validate** checks one applied Workflow against the
   installed catalog. A failed check links to the field when the resolver can
   locate it. Editing clears the result immediately. Use the CLI to check a

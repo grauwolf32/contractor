@@ -220,9 +220,10 @@ Stage selects a Planner the registry does not contain is invalid on read. The
 Server composes exactly one PlannerFactory for each descriptor and does not
 start when a descriptor has no factory or a factory has no descriptor. Code
 that applies a rule to one Planner names it through the registry's Planner
-selectors, never through a string literal. The Studio applies the same
-single-Agent and result-source facts, and `api/testdata/planner-fact-cases.json`
-holds both sides to the registry.
+selectors, never through a string literal. The Server applies the single-Agent
+and result-source facts for both draft checks and publication.
+`api/testdata/planner-fact-cases.json` holds the resolver to the registry.
+Studio checks selector syntax locally under [UI-R259](../ui/ui.md).
 
 ### Manifest files
 
