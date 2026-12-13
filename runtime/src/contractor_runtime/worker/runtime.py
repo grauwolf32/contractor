@@ -173,6 +173,16 @@ class AdkWorkerRuntime:
         self._model: BaseLlm | None = model
         self._model_factory = model_factory
         self._metrics = context.state.metrics
+        selected = context.model_policy.inference_policy.model
+        self._metrics.phase_models = {"main": selected, "finalization": selected}
+        if context.compactor_model_policy is not None:
+            self._metrics.phase_models["compaction"] = (
+                context.compactor_model_policy.inference_policy.model
+            )
+        if context.summarizer is not None:
+            self._metrics.phase_models["summarization"] = (
+                context.summarizer.model_policy.inference_policy.model
+            )
         self._instrumentation = context.adapter_handles.instrumentation
         self._app_name = "contractor_runtime_worker"
         self._user_id = "contractor_control_plane"

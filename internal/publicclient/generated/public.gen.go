@@ -4783,6 +4783,27 @@ func (e RunSpendDetailState) Valid() bool {
 	}
 }
 
+// Defines values for RunSpendUsageCoverage.
+const (
+	RunSpendUsageCoverageComplete    RunSpendUsageCoverage = "complete"
+	RunSpendUsageCoveragePartial     RunSpendUsageCoverage = "partial"
+	RunSpendUsageCoverageUnavailable RunSpendUsageCoverage = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the RunSpendUsageCoverage enum.
+func (e RunSpendUsageCoverage) Valid() bool {
+	switch e {
+	case RunSpendUsageCoverageComplete:
+		return true
+	case RunSpendUsageCoveragePartial:
+		return true
+	case RunSpendUsageCoverageUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RunTimingDetailState.
 const (
 	RunTimingDetailStateCancelled RunTimingDetailState = "cancelled"
@@ -12054,6 +12075,9 @@ type RunSpendRow struct {
 	Name     string          `json:"name"`
 	Previous RunSpendTotals  `json:"previous"`
 	Run      *RunSpendDetail `json:"run,omitempty"`
+
+	// Usage Known logical token subtotals for the selected model or Run, independent of price coverage.
+	Usage *RunSpendUsage `json:"usage,omitempty"`
 }
 
 // RunSpendTotals defines model for RunSpendTotals.
@@ -12069,6 +12093,23 @@ type RunSpendTotals struct {
 	PricedCalls CostCounter `json:"pricedCalls"`
 	Unavailable int64       `json:"unavailable"`
 }
+
+// RunSpendUsage Known logical token subtotals for the selected model or Run, independent of price coverage.
+type RunSpendUsage struct {
+	Coverage RunSpendUsageCoverage `json:"coverage"`
+
+	// InputTokens Exact nonnegative aggregate call/report count.
+	InputTokens *CostCounter `json:"inputTokens,omitempty"`
+
+	// OutputTokens Exact nonnegative aggregate call/report count.
+	OutputTokens *CostCounter `json:"outputTokens,omitempty"`
+
+	// TotalTokens Exact nonnegative aggregate call/report count.
+	TotalTokens *CostCounter `json:"totalTokens,omitempty"`
+}
+
+// RunSpendUsageCoverage defines model for RunSpendUsage.Coverage.
+type RunSpendUsageCoverage string
 
 // RunStatus defines model for RunStatus.
 type RunStatus struct {

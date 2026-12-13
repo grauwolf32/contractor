@@ -18233,6 +18233,16 @@ components:
         basis: {type: string, enum: [reported, estimated, mixed, none]}
         inputTokens: {$ref: '#/components/schemas/CostCounter'}
         outputTokens: {$ref: '#/components/schemas/CostCounter'}
+    RunSpendUsage:
+      type: object
+      additionalProperties: false
+      required: [coverage]
+      description: Known logical token subtotals for the selected model or Run, independent of price coverage.
+      properties:
+        coverage: {type: string, enum: [complete, partial, unavailable]}
+        inputTokens: {$ref: '#/components/schemas/CostCounter'}
+        outputTokens: {$ref: '#/components/schemas/CostCounter'}
+        totalTokens: {$ref: '#/components/schemas/CostCounter'}
     RunSpendRow:
       type: object
       additionalProperties: false
@@ -18243,6 +18253,7 @@ components:
         current: {$ref: '#/components/schemas/RunSpendTotals'}
         previous: {$ref: '#/components/schemas/RunSpendTotals'}
         run: {$ref: '#/components/schemas/RunSpendDetail'}
+        usage: {$ref: '#/components/schemas/RunSpendUsage'}
     RunSpend:
       type: object
       additionalProperties: false

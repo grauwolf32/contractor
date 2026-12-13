@@ -6191,12 +6191,21 @@ export interface components {
             inputTokens?: components["schemas"]["CostCounter"];
             outputTokens?: components["schemas"]["CostCounter"];
         };
+        /** @description Known logical token subtotals for the selected model or Run, independent of price coverage. */
+        RunSpendUsage: {
+            /** @enum {string} */
+            coverage: "complete" | "partial" | "unavailable";
+            inputTokens?: components["schemas"]["CostCounter"];
+            outputTokens?: components["schemas"]["CostCounter"];
+            totalTokens?: components["schemas"]["CostCounter"];
+        };
         RunSpendRow: {
             key: string;
             name: string;
             current: components["schemas"]["RunSpendTotals"];
             previous: components["schemas"]["RunSpendTotals"];
             run?: components["schemas"]["RunSpendDetail"];
+            usage?: components["schemas"]["RunSpendUsage"];
         };
         RunSpend: {
             current: components["schemas"]["RunSpendTotals"];

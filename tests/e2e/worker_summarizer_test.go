@@ -323,6 +323,21 @@ FROM workflow_runs WHERE run_id = $1`, runID).Scan(&includeReasoning); err != ni
 	}
 	report := loadSummarizerProcessReport(t, ctx, pool, runID)
 	assertSummarizerReport(t, report.Report.Worker, expectation)
+	if expectation.mode == "cumulative" {
+		metrics := report.Report.Worker.Metrics
+		main, aux := metrics.PhaseModels["main"], metrics.PhaseModels["summarization"]
+		if strings.TrimPrefix(main, "openai/") != "worker-model" || strings.TrimPrefix(aux, "openai/") != "worker-summarizer-model" {
+			t.Fatalf("missing model selections: %v", metrics.PhaseModels)
+		}
+		var raw []byte
+		if err := pool.QueryRow(ctx, `SELECT llm_cost FROM workflow_runs WHERE run_id=$1`, runID).Scan(&raw); err != nil {
+			t.Fatal(err)
+		}
+		totals, err := reporting.DecodeLLMCostTotals(raw)
+		if err != nil || totals.Usage == nil || totals.Usage.Groups["model:"+main].Total.Value != "20000" || totals.Usage.Groups["model:"+aux].Total.Value != "18" {
+			t.Fatalf("worker and summarizer token counts not retained independently: %+v %v", totals.Usage, err)
+		}
+	}
 	if !report.Report.Runtime.Complete {
 		t.Fatalf("%s Runtime report is incomplete: %+v", expectation.mode, report.Report.Runtime)
 	}

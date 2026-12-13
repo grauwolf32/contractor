@@ -41,12 +41,15 @@ WITH bounds AS (
  (g->>'amount')::numeric AS amount,(g->>'calls')::numeric AS calls
  FROM base b CROSS JOIN LATERAL jsonb_array_elements(b.cost->'groups') g
  WHERE b.calls>0 AND g->>'calls'<>'0' AND (b.cur OR $6='model')
-), attributed AS (
- SELECT run_id,sum(amount) amount,sum(calls) calls FROM charges
- WHERE cur AND (($8='model' AND model=$9) OR ($8='source' AND source=$9))
- GROUP BY run_id
+), ` + spendModelUsageSQL + `, attributed AS (
+ SELECT run_id,amount,calls,coverage FROM model_rows
+ WHERE cur AND $8='model' AND model=$9
+ UNION ALL
+ SELECT run_id,sum(amount),sum(calls),coverage FROM charges
+ WHERE cur AND $8='source' AND source=$9 GROUP BY run_id,coverage
 ), selected AS MATERIALIZED (
- SELECT b.run_id,b.finished_at,b.coverage,coalesce(a.amount,b.amount) AS amount,coalesce(a.calls,b.calls) AS calls
+ SELECT b.run_id,b.finished_at,coalesce(a.coverage,b.coverage) AS coverage,
+ CASE WHEN a.run_id IS NULL THEN b.amount ELSE a.amount END AS amount,coalesce(a.calls,b.calls) AS calls
  FROM base b LEFT JOIN attributed a USING(run_id)
  WHERE cur AND CASE $8::text WHEN '' THEN true WHEN 'project' THEN project_key=$9
  WHEN 'workflow' THEN workflow_name=$9 WHEN 'day' THEN to_char(day,'YYYY-MM-DD')=$9
@@ -58,8 +61,7 @@ WITH bounds AS (
 ), buckets AS (
  SELECT 'workflow' AS kind,workflow_name AS key,cur,coverage,amount,calls,finished_at FROM base
  UNION ALL SELECT 'project',project_key,cur,coverage,amount,calls,finished_at FROM base WHERE $6='project'
- UNION ALL SELECT 'model',model,cur,coverage,sum(amount),sum(calls),NULL FROM charges WHERE $6='model'
- GROUP BY run_id,model,cur,coverage
+ UNION ALL SELECT 'model',model,cur,coverage,amount,calls,NULL FROM model_rows WHERE $6='model'
  UNION ALL SELECT 'run',run_id,true,coverage,amount,calls,finished_at FROM selected WHERE $6='run'
 ), grouped AS (
  SELECT kind,key,cur,` + spendTotalsSQL + ` AS stats,sum(amount) AS price,count(*) AS n,
@@ -90,18 +92,17 @@ WITH bounds AS (
  ELSE trim_scale(sum(amount) FILTER(WHERE state='cancelled'))::text END AS cancelled
  FROM base GROUP BY day
 ), names AS (
- SELECT run_id,CASE WHEN count(DISTINCT source)>1 THEN 'mixed' ELSE min(source) END AS basis,
- CASE WHEN count(DISTINCT model)>1 THEN count(DISTINCT model)||' models'
- WHEN min(model)='other' THEN 'Other models' ELSE substr(min(model),7) END AS model
- FROM charges JOIN page ON kind='run' AND key=run_id
- WHERE ($8<>'model' OR model=$9) AND ($8<>'source' OR source=$9)
+ SELECT run_id,CASE WHEN count(DISTINCT model)>1 THEN count(DISTINCT model)||' models'
+ WHEN min(model)='other' THEN 'Other models' WHEN min(model)='unattributed' THEN 'Unattributed'
+ ELSE substr(min(model),7) END AS model,
+ CASE WHEN bool_or(provider) AND bool_or(gateway) THEN 'mixed' WHEN bool_or(provider) THEN 'reported'
+ WHEN bool_or(gateway) THEN 'estimated' ELSE 'none' END AS basis
+ FROM (
+ SELECT run_id, model,provider,gateway FROM model_rows WHERE $8<>'source' AND ($8<>'model' OR model=$9)
+ UNION ALL SELECT run_id,model,source='reported',source='estimated' FROM charges WHERE $8='source' AND source=$9
+ ) names JOIN page ON kind='run' AND key=run_id
  GROUP BY run_id
-), tokens AS (
- SELECT s.run_id,sum((m.summary->>'inputTokens')::numeric)::text AS inputs,
- sum((m.summary->>'outputTokens')::numeric)::text AS outputs
- FROM page a JOIN stage_executions s ON a.kind='run' AND a.key=s.run_id
- JOIN stage_metrics m USING(stage_execution_id) WHERE m.expires_at>now() GROUP BY s.run_id
-)
+), ` + spendPageTokensSQL + `
 SELECT jsonb_build_object(
  'current',now_total,'previous',old_total,
  'failed',(SELECT ` + spendTotalsSQL + ` FROM base WHERE cur AND state='failed'),
@@ -123,8 +124,10 @@ SELECT jsonb_build_object(
  ORDER BY greatest(delta,0) DESC,price DESC,key LIMIT 1),
  'items',coalesce((SELECT jsonb_agg(jsonb_build_object('key',a.key,'current',stats,'previous',prior,
  'name',CASE a.kind WHEN 'project' THEN coalesce(p.name,'Standalone')
- WHEN 'model' THEN CASE WHEN a.key='other' THEN 'Other models' ELSE substr(a.key,7) END
+ WHEN 'model' THEN CASE WHEN a.key='other' THEN 'Other models' WHEN a.key='unattributed' THEN 'Unattributed' ELSE substr(a.key,7) END
  WHEN 'run' THEN r.workflow_name ELSE a.key END,
+ 'usage',CASE WHEN a.kind IN ('model','run') THEN jsonb_build_object('coverage',coalesce(t.coverage,'unavailable'),
+ 'inputTokens',t.inputs,'outputTokens',t.outputs,'totalTokens',t.tokens) END,
  'run',CASE WHEN a.kind='run' THEN jsonb_build_object('workflow',r.workflow_name||'@'||r.workflow_version,
  'state',r.state,'finishedAt',r.finished_at,'projectName',coalesce(p.name,'Standalone'),
  'model',coalesce(m.model,'Unknown'),'inputTokens',t.inputs,'outputTokens',t.outputs,
@@ -132,7 +135,7 @@ SELECT jsonb_build_object(
  ) ORDER BY a.score DESC,a.tie DESC)
  FROM page a LEFT JOIN base r ON a.kind='run' AND r.run_id=a.key
  LEFT JOIN projects p ON p.owner_id=$1 AND p.project_id=CASE a.kind WHEN 'project' THEN a.key ELSE r.project_id END
- LEFT JOIN names m ON m.run_id=r.run_id LEFT JOIN tokens t ON t.run_id=r.run_id),'[]')),
+ LEFT JOIN names m ON m.run_id=r.run_id LEFT JOIN tokens t ON t.key=a.key),'[]')),
  ARRAY(SELECT score::text FROM page ORDER BY page.score DESC,tie DESC),
  ARRAY(SELECT tie FROM page ORDER BY score DESC,tie DESC)
 FROM totals`
