@@ -9,7 +9,8 @@ const reportReadySQL = `SELECT dispatch_state='closed' AND hold_state<>'held'
  FROM audits WHERE audit_id=$1`
 
 // reportFindingCandidatesSQL bounds candidate count before hydrating first
-// receipts. The budget includes canonical fields and the exact projection.
+// receipts. The budget includes canonical fields, the exact projection and
+// retained evidence descriptors.
 // Return an oversized first entry alone so the caller can fail permanently.
 const reportFindingCandidatesSQL = `
 WITH candidates AS MATERIALIZED (
@@ -19,14 +20,15 @@ WITH candidates AS MATERIALIZED (
  ORDER BY membership.finding_id LIMIT 200
 ), sized AS MATERIALIZED (
  SELECT finding.finding_id,octet_length(to_jsonb(finding)::text)
-       +coalesce(octet_length(receipt.report_projection::text),0)+1024 AS bytes
+       +coalesce(octet_length(receipt.report_projection::text),0)
+       +coalesce(octet_length(receipt.project_evidence::text),0)+1024 AS bytes
  FROM candidates JOIN project_findings AS finding USING(finding_id)
  LEFT JOIN finding_proposal_receipts AS receipt ON receipt.receipt_id=finding.first_receipt_id
 ), bounded AS (
  SELECT *,sum(bytes) OVER (ORDER BY finding_id) AS used,
  row_number() OVER (ORDER BY finding_id) AS ordinal FROM sized
 )
-SELECT ` + qualifiedProjectFindingColumns + `,receipt.report_projection
+SELECT ` + qualifiedProjectFindingColumns + `,receipt.report_projection,receipt.project_evidence
  FROM bounded JOIN project_findings AS finding USING(finding_id)
  LEFT JOIN finding_proposal_receipts AS receipt ON receipt.receipt_id=finding.first_receipt_id
  WHERE used <= 8388608 OR ordinal=1 ORDER BY finding.finding_id`
