@@ -54,8 +54,7 @@ func TestPostgresCostFieldsKeepExactProjectSpendThroughReplayRetentionAndDeletio
 		t.Fatal("invalid parent cost committed a report")
 	}
 	assertTelemetryCount(t, ctx, pool, "allocation_execution_reports", stage, 0)
-	zero, _ := reporting.NewLLMCostTotals(false).Encode()
-	if _, err := pool.Exec(ctx, `UPDATE projects SET llm_cost=$2::jsonb WHERE project_id=$1`, project.ProjectID, zero); err != nil {
+	if _, err := pool.Exec(ctx, `UPDATE projects SET llm_cost=$2::jsonb WHERE project_id=$1`, project.ProjectID, "{}"); err != nil {
 		t.Fatal(err)
 	}
 	partial := allocationEnvelope(stage, "allocation-cost", when.Add(-time.Minute), false)

@@ -59,6 +59,16 @@ func NewLLMCostTotals(historicalGap bool) LLMCostTotals {
 }
 
 func DecodeLLMCostTotals(raw []byte) (LLMCostTotals, error) {
+	value, err := parseCostTotals(raw)
+	if err != nil {
+		return LLMCostTotals{}, err
+	}
+	return value, value.Validate()
+}
+
+// parseCostTotals only checks the wire shape. Both callers validate the
+// aggregate before reading any amounts or changing any counters.
+func parseCostTotals(raw []byte) (LLMCostTotals, error) {
 	if len(raw) == 0 || bytes.Equal(raw, []byte("null")) {
 		return NewLLMCostTotals(true), nil
 	}
@@ -71,7 +81,7 @@ func DecodeLLMCostTotals(raw []byte) (LLMCostTotals, error) {
 	if err := strictjson.Decode(raw, &value); err != nil {
 		return value, err
 	}
-	return value, value.Validate()
+	return value, nil
 }
 
 func (t LLMCostTotals) Validate() error {
@@ -203,9 +213,11 @@ func costUnits(s string) *big.Int {
 }
 
 func changeCostNumber(target *string, change *big.Int, money bool) error {
-	value := intValue(*target)
+	var value *big.Int
 	if money {
 		value = costUnits(*target)
+	} else {
+		value = intValue(*target)
 	}
 	value.Add(value, change)
 	if value.Sign() < 0 {
@@ -265,10 +277,8 @@ func (t *LLMCostTotals) ReplaceCostContribution(old, next *CostContribution, rol
 			if sign < 0 {
 				amount.Neg(amount)
 			}
-			for _, target := range []*string{&t.PricedCalls} {
-				if err := changeCostNumber(target, n, false); err != nil {
-					return err
-				}
+			if err := changeCostNumber(&t.PricedCalls, n, false); err != nil {
+				return err
 			}
 			source := &t.ProviderCalls
 			if g.Source == "gateway" {
@@ -329,11 +339,30 @@ func (t *LLMCostTotals) ReplaceCostContribution(old, next *CostContribution, rol
 	return t.Validate()
 }
 
-func (t LLMCostTotals) Encode() ([]byte, error) {
-	if err := t.Validate(); err != nil {
-		return nil, err
+// LLMCostSnapshot is the exact validated JSON written to an owner row.
+// Run and Audit execution share this immutable value in one transaction.
+type LLMCostSnapshot struct{ encoded string }
+
+func (s LLMCostSnapshot) JSON() string { return s.encoded }
+
+// UpdateLLMCostTotals keeps the mutable value local. ReplaceCostContribution
+// validates both the stored and resulting totals, once at each boundary.
+func UpdateLLMCostTotals(raw []byte, old, next *CostContribution, role string, inCheck bool) (LLMCostSnapshot, error) {
+	if next == nil {
+		return LLMCostSnapshot{}, contracts.Invalidf("missing cost contribution")
 	}
-	return json.Marshal(t)
+	total, err := parseCostTotals(raw)
+	if err != nil {
+		return LLMCostSnapshot{}, err
+	}
+	if err = total.ReplaceCostContribution(old, next, role, inCheck, next.ReceivedAt); err != nil {
+		return LLMCostSnapshot{}, err
+	}
+	encoded, err := json.Marshal(total)
+	if err != nil {
+		return LLMCostSnapshot{}, err
+	}
+	return LLMCostSnapshot{encoded: string(encoded)}, nil
 }
 
 func (t LLMCostTotals) KnownAmount() *string {

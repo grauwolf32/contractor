@@ -14,12 +14,13 @@ func TestSharedPostgresCostSurvivesAuditPurge(t *testing.T) {
 	f := newCollectingAuditFixture(t, "cost-purge", 1<<20)
 	collectPurgeFinding(t, f, "cost-collection")
 	c := reporting.CostContribution{ReportID: "cost", ReceivedAt: time.Date(2026, 11, 8, 0, 0, 0, 0, time.UTC), Complete: true, ModelCalls: 1, Cost: &reporting.LLMCost{Currency: "USD", Calls: 1, Groups: []reporting.LLMCostGroup{{Model: "model", Phase: "main", Source: "provider", Calls: 1, Amount: "0.25"}}}}
-	total := reporting.NewLLMCostTotals(false)
-	if err := total.ReplaceCostContribution(nil, &c, "worker", true, c.ReceivedAt); err != nil {
+	total, err := reporting.UpdateLLMCostTotals([]byte("{}"), nil, &c, "worker", true)
+	if err != nil {
 		t.Fatal(err)
 	}
 	missing := reporting.CostContribution{ReceivedAt: c.ReceivedAt}
-	if err := total.ReplaceCostContribution(nil, &missing, "planner", true, c.ReceivedAt); err != nil {
+	total, err = reporting.UpdateLLMCostTotals([]byte(total.JSON()), nil, &missing, "planner", true)
+	if err != nil {
 		t.Fatal(err)
 	}
 	if err := persistencepostgres.InTx(f.ctx, f.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {

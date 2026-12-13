@@ -25,7 +25,7 @@ type LLMCostChange struct {
 	ProjectID, AuditExecutionID *string
 	Previous                    *reporting.CostContribution
 	Next                        reporting.CostContribution
-	RunTotal                    reporting.LLMCostTotals
+	RunTotal                    reporting.LLMCostSnapshot
 	Changed                     bool
 }
 
@@ -80,11 +80,8 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 	if !result.Changed {
 		return result, nil
 	}
-	result.RunTotal, err = reporting.DecodeLLMCostTotals(total)
+	result.RunTotal, err = reporting.UpdateLLMCostTotals(total, result.Previous, &result.Next, result.Role, result.AuditExecutionID != nil)
 	if err != nil {
-		return result, err
-	}
-	if err := result.RunTotal.ReplaceCostContribution(result.Previous, &result.Next, result.Role, result.AuditExecutionID != nil, result.Next.ReceivedAt); err != nil {
 		return result, err
 	}
 	encoded, err := json.Marshal(result.Next)
@@ -99,11 +96,7 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 	if err != nil {
 		return result, err
 	}
-	encoded, err = result.RunTotal.Encode()
-	if err != nil {
-		return result, err
-	}
-	_, err = s.db.Exec(ctx, updateRunCostSQL, result.RunID, encoded)
+	_, err = s.db.Exec(ctx, updateRunCostSQL, result.RunID, result.RunTotal.JSON())
 	return result, err
 }
 

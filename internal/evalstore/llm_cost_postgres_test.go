@@ -1,6 +1,7 @@
 package evalstore
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
 
@@ -47,7 +48,7 @@ func TestSharedExperimentCostFromParentExecutions(t *testing.T) {
 	if err := total.ReplaceCostContribution(nil, &report, "worker", false, now); err != nil {
 		t.Fatal(err)
 	}
-	encoded, err := total.Encode()
+	encoded, err := json.Marshal(total)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -16,31 +16,20 @@ type RunCosts struct{ store }
 
 func NewRunCostsTx(tx pgx.Tx) *RunCosts { return &RunCosts{store: store{db: tx}} }
 
-func (s *RunCosts) Apply(ctx context.Context, executionID, runID, role string, old, next *reporting.CostContribution, runTotal reporting.LLMCostTotals) error {
+func (s *RunCosts) Apply(ctx context.Context, executionID, runID, role string, old, next *reporting.CostContribution, runTotal reporting.LLMCostSnapshot) error {
 	var auditID string
 	var raw []byte
 	if err := s.db.QueryRow(ctx, lockAuditCostSQL, executionID, runID).Scan(&auditID, &raw); err != nil {
 		return err
 	}
-	total, err := reporting.DecodeLLMCostTotals(raw)
+	updated, err := reporting.UpdateLLMCostTotals(raw, old, next, role, true)
 	if err != nil {
 		return err
 	}
-	if err := total.ReplaceCostContribution(old, next, role, true, next.ReceivedAt); err != nil {
+	if _, err = s.db.Exec(ctx, updateAuditCostSQL, auditID, updated.JSON()); err != nil {
 		return err
 	}
-	encoded, err := total.Encode()
-	if err != nil {
-		return err
-	}
-	if _, err = s.db.Exec(ctx, updateAuditCostSQL, auditID, encoded); err != nil {
-		return err
-	}
-	encoded, err = runTotal.Encode()
-	if err != nil {
-		return err
-	}
-	_, err = s.db.Exec(ctx, updateAuditExecutionCostSQL, executionID, encoded)
+	_, err = s.db.Exec(ctx, updateAuditExecutionCostSQL, executionID, runTotal.JSON())
 	return err
 }
 
