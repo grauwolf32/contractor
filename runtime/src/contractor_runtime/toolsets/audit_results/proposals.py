@@ -439,6 +439,7 @@ def assemble_proposals(
 
 class AuditProposalsToolsetFactory:
     ref = "audit-proposals@1"
+    restore_qualification = False
     exported_tools = frozenset({"submit_hypothesis_proposals", "read_hypothesis_results"})
     infrastructure_channels = MappingProxyType({})
 
@@ -465,10 +466,20 @@ class AuditProposalsToolsetFactory:
                 kwargs["run_id"],
                 resources.selected_versions,
                 **(
-                    {"cursors": resources.artifact_cursors}
+                    {
+                        "cursors": resources.artifact_cursors,
+                        "restore_qualification": self.restore_qualification,
+                    }
                     if name == "read_hypothesis_results"
                     else {}
                 ),
             )
             for name in selected
         }
+
+
+class QualifiedProposalsToolsetFactory(AuditProposalsToolsetFactory):
+    """Pinned presentation variant with identical tools and access."""
+
+    ref = "audit-proposals@2"
+    restore_qualification = True

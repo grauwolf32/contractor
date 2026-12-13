@@ -1,0 +1,177 @@
+[
+  {
+    "input": {
+      "original": {
+        "scope_kind": "project",
+        "scope_id": "books",
+        "ref": {
+          "namespace": "sheets",
+          "name": "table",
+          "revision": "z"
+        },
+        "digest": "sha256:73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+        "size_bytes": 2,
+        "media_type": "text/plain"
+      },
+      "created_us": 10,
+      "local": {
+        "namespace": "inputs",
+        "name": "sheet",
+        "revision": "exact"
+      },
+      "copy": {
+        "namespace": "evidence",
+        "name": "sheet-1",
+        "revision": "retained"
+      }
+    },
+    "handle": "material-8f2ae1bf5782020f712b8b0ba286b6610d0a374957010beab7867fd4fcde974e",
+    "origin": {
+      "binding": 1,
+      "revision": 1,
+      "created_us": 10
+    },
+    "verdict": "supported",
+    "earlier": true
+  },
+  {
+    "input": {
+      "original": {
+        "scope_kind": "project",
+        "scope_id": "books",
+        "ref": {
+          "namespace": "sheets",
+          "name": "table",
+          "revision": "z"
+        },
+        "digest": "sha256:73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+        "size_bytes": 2,
+        "media_type": "text/plain"
+      },
+      "created_us": 10,
+      "local": {
+        "namespace": "inputs",
+        "name": "sheet",
+        "revision": "exact"
+      },
+      "copy": {
+        "namespace": "evidence",
+        "name": "sheet-2",
+        "revision": "retained"
+      }
+    },
+    "handle": "material-1ee3cb962770f89b41fc894dd9e5c2213db357c3100d55ba7efaef1f444943b5",
+    "origin": {
+      "binding": 1,
+      "revision": 1,
+      "created_us": 10
+    },
+    "verdict": "refuted",
+    "earlier": true
+  },
+  {
+    "input": {
+      "original": {
+        "scope_kind": "project",
+        "scope_id": "books",
+        "ref": {
+          "namespace": "sheets",
+          "name": "other",
+          "revision": "z"
+        },
+        "digest": "sha256:73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+        "size_bytes": 2,
+        "media_type": "text/plain"
+      },
+      "created_us": 10,
+      "local": {
+        "namespace": "inputs",
+        "name": "sheet",
+        "revision": "exact"
+      },
+      "copy": {
+        "namespace": "evidence",
+        "name": "sheet-3",
+        "revision": "retained"
+      }
+    },
+    "handle": "material-b779af460053718809387585b989bf4206841d7cd49d2aedd1ba9df1c72a19a9",
+    "origin": {
+      "binding": 2,
+      "revision": 2,
+      "created_us": 10
+    },
+    "verdict": "supported",
+    "earlier": false
+  },
+  {
+    "input": {
+      "original": {
+        "scope_kind": "project",
+        "scope_id": "books",
+        "ref": {
+          "namespace": "sheets",
+          "name": "table",
+          "revision": "a"
+        },
+        "digest": "sha256:73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+        "size_bytes": 2,
+        "media_type": "text/plain"
+      },
+      "created_us": 20,
+      "local": {
+        "namespace": "inputs",
+        "name": "sheet",
+        "revision": "exact"
+      },
+      "copy": {
+        "namespace": "evidence",
+        "name": "sheet-4",
+        "revision": "retained"
+      }
+    },
+    "handle": "material-ff962e57edb2f3e0fd85fabaabc0a84277b59fc3bea112530dd4e12e42bae978",
+    "origin": {
+      "binding": 1,
+      "revision": 3,
+      "created_us": 20
+    },
+    "verdict": "inconclusive",
+    "earlier": false
+  },
+  {
+    "input": {
+      "original": {
+        "scope_kind": "project",
+        "scope_id": "books",
+        "ref": {
+          "namespace": "sheets",
+          "name": "table",
+          "revision": "b"
+        },
+        "digest": "sha256:73475cb40a568e8da8a045ced110137e159f890ac4da883b6b17dc651b3a8049",
+        "size_bytes": 2,
+        "media_type": "text/plain"
+      },
+      "created_us": 20,
+      "local": {
+        "namespace": "inputs",
+        "name": "sheet",
+        "revision": "exact"
+      },
+      "copy": {
+        "namespace": "evidence",
+        "name": "sheet-5",
+        "revision": "retained"
+      }
+    },
+    "handle": "material-40afc4b1f750f10d6b610fb2d2aa4ce381b23387a8785dcfd1e8baeb95ab81db",
+    "origin": {
+      "binding": 1,
+      "revision": 4,
+      "created_us": 20
+    },
+    "verdict": "inconclusive",
+    "earlier": false
+  }
+]

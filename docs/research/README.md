@@ -9,6 +9,9 @@ synthesis; original reports and evidence retain their native conclusions.
 The [December 1 short-study summary](short-studies-20261201.md) preserves the
 imported external results with source digests.
 
+[Один источник для evidence, fact и finding, 13 декабря 2026](operation-publication-20261213.md) ·
+[Результаты 24 запусков](operation-publication-20261213/results.json).
+
 [Длинные циклы и память, 12 декабря 2026](trace-accounting-20261212/README.md) ·
 [Результаты по четырём профилям](trace-accounting-20261212/results.md).
 Автономная проверка воспроизводит восемь позиций и 203 Run по числовому журналу.

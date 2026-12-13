@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: audits
 kind: feature
 priority: P2
-status: pending
+status: completed
 depends_on: []
 languages: [go, python]
 goal: Let reviewers see which observations Audit selected and which share a ground without changing continuation decisions.
@@ -14,6 +14,7 @@ context:
   specification: [docs/spec/audits/common-contract.md#ACT-R7, docs/spec/audits/execution.md#AUX-R112, docs/spec/audits/hypotheses.md#HG-R11, docs/spec/audits/hypotheses.md#HG-R13, docs/spec/audits/hypotheses.md#HG-R14, docs/spec/audits/hypotheses.md#HG-R15, docs/spec/audits/hypotheses.md#HG-R16, docs/spec/audits/hypotheses.md#HG-R17]
   proposal: docs/proposals/0060-hypothesis-centered-audit-structure.md
   authority: User 2026-12-13 requested Strategy inside Audit using existing mechanisms and simple schemas for noisy model input. The private function and overview hints are agent proposals.
+  boundary: Keep the strategy private to Audit. The existing frozen context carries optional candidate handles from one bounded projection. Only the exact result reader can prove a citation. This avoids extra reads and durable groups. Revisit only if missing links measurably affect a labeled replay.
 scope:
   in: [Existing AcceptContinuation selection, frozen TaskSource, Runtime overview, owning specs and shared fixtures]
   out: [New entities or controllers, strategy registry or config, ready-task ranking, schema changes to Program, published profiles]
@@ -43,3 +44,18 @@ tests:
   - {command: make test-audit-iterative-e2e, covers: [A1, A2, A3, A4, A5]}
   - {command: make test-runtime, covers: [A1, A2, A3]}
   - {command: make lint, covers: [A1, A2, A3, A4, A5]}
+implementation_commit: a44fd272fd31dc666f20376802b1fdab5cf5bce4
+verification:
+  selection: >-
+    Four original PostgreSQL continuation cases passed before and after extraction.
+    The collected table case verifies two judgments on one revision and a selected
+    later revision despite a third unselected edit. Shared fixtures cover ties,
+    independent equal bytes, missing links and contradictions.
+  gates: >-
+    Passed make lint, test-wire-cross-language, the two iterative gates, ordinary
+    process continuation with both initial states, the listed Go tests and
+    integration suites of affected Go packages. One opt-in heavy fixture was skipped.
+    With the isolated V550-002 toolchain make test-runtime passed with 7385 passes,
+    193 skips and both report verifiers. No external engine coverage inferred.
+    On the host the unchanged test_ffuf_engagement.py had the same 17 failures
+    recorded in V548-001, with 7406 passes and 155 skips.

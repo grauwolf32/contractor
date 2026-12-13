@@ -139,7 +139,7 @@ goal-status, счётчик «процентов доказанности» и �
 
 ### 3.1. Strategy внутри Audit
 
-Решение пользователя от 2026-12-13 · [V564-001](../../tasks/v564-001-audit-observation-origins.yml).
+Решение пользователя от 2026-12-13 · [V564-001](../../tasks/done/v564-001-audit-observation-origins.yml).
 **Strategy** отвечает за выбор следующего шага. Audit хранит цель,
 принимает задачи и контролирует лимиты. В первом срезе Strategy решает,
 стоит ли вызвать Workflow из `Program.Continuation` и какие наблюдения ему

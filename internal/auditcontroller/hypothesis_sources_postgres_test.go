@@ -376,6 +376,7 @@ func TestPostgresContinuationKeepsDistinctHypothesesForSharedBatchResult(t *test
 	}
 	var check struct {
 		Items []struct {
+			Evidence   []auditcontract.Material `json:"evidence"`
 			ItemKey    string                   `json:"item_key"`
 			TaskID     string                   `json:"task_id"`
 			Hypothesis auditcontract.Hypothesis `json:"hypothesis"`
@@ -386,7 +387,7 @@ func TestPostgresContinuationKeepsDistinctHypothesesForSharedBatchResult(t *test
 	}
 	items := []any{}
 	for _, member := range check.Items {
-		items = append(items, map[string]any{"item_key": member.ItemKey, "verdict": "inconclusive", "rationale": "This actor remains unverified", "tested_conditions": []string{}, "limitations": []string{"Explicit gap in selected conditions"}, "evidence": []any{}})
+		items = append(items, map[string]any{"item_key": member.ItemKey, "verdict": "inconclusive", "rationale": "This actor remains unverified", "tested_conditions": []string{}, "limitations": []string{"Explicit gap in selected conditions"}, "evidence": member.Evidence})
 	}
 	data, _ := json.Marshal(map[string]any{"schema": "contractor.audit.conclusions.v1", "items": items})
 	finishGenerationTestOutput(t, h, *executions[0].RunID, "result", data)
@@ -407,7 +408,21 @@ func TestPostgresContinuationKeepsDistinctHypothesesForSharedBatchResult(t *test
 	if json.Unmarshal(raw.Payload.Data, &selected) != nil || len(selected.Observations) != 2 || len(selected.Materials) != 2 || selected.Observations[0].Key != selected.Observations[1].Key {
 		t.Fatal("shared material was duplicated or a member was lost", selected)
 	}
+	batch, err := generator.Read(ctx, selected.Materials[selected.Observations[0].Key].Ref)
+	var doc auditcontract.ResultDocument
+	if err != nil || json.Unmarshal(batch.Payload.Data, &doc) != nil || len(doc.Items) != 2 {
+		t.Fatal("missing cited batch", err)
+	}
+	var shared auditcontract.ObservationOrigin
 	for i, observation := range selected.Observations {
+		if len(doc.Items[i].Evidence) != 1 {
+			t.Fatal("missing source", check.Items[i].Evidence)
+		}
+		origin, found := observation.DirectInputs[contracts.MaterialHandle(doc.Items[i].Evidence[0])]
+		if !found || origin.CreatedUS <= 0 || (i > 0 && origin != shared) {
+			t.Fatal("missing shared exact origin", observation.DirectInputs, check.Items[i].Evidence)
+		}
+		shared = origin
 		if observation.Hypothesis == nil || observation.TaskID != check.Items[i].TaskID || observation.Hypothesis.ID != check.Items[i].Hypothesis.ID {
 			t.Fatal("exact checked hypothesis rebound", observation)
 		}
@@ -503,4 +518,83 @@ func TestPostgresNativeSetAndSingletonKeepOriginalSourceBudget(t *testing.T) {
 		t.Fatalf("proposal acceptance lost the original input identity: %+v", input)
 	}
 
+}
+
+func TestPostgresContinuationOrdersOnlyExactTableRevisions(t *testing.T) {
+	ctx := t.Context()
+	h := newCommonControllerHarnessWithInputs(t, func(project artifacts.ScopedStore) map[string]auditstore.ExactArtifact {
+		inputs := map[string]auditstore.ExactArtifact{}
+		var prior *string
+		for _, key := range []string{"source", "updated", "unselected"} {
+			raw := []byte("table " + key)
+			write, err := project.Write(ctx, contracts.ArtifactRef{Namespace: "sheets", Name: "table"}, artifacts.Payload{MediaType: "text/plain", Data: raw}, prior)
+			if err != nil {
+				t.Fatal(err)
+			}
+			prior = write.Ref.Revision
+			if key != "unselected" {
+				inputs[key] = contracts.ExactContent(write.Ref, "text/plain", raw)
+			}
+		}
+		return inputs
+	}, func(p *auditcontract.Program) {
+		p.Workflows["generate"] = generationBinding()
+		p.Continuation = &auditcontract.Continuation{Workflow: "generate"}
+		p.Inputs["updated"] = p.Inputs["source"]
+		p.InitialWork = nil
+		p.Limits.BatchSize, p.Limits.MaxSubmittedRuns = 1, 16
+		p.Limits.MaxHypotheses, p.Limits.MaxHypothesisRevisions = 3, 3
+		for i, slot := range []string{"source", "source", "updated"} {
+			alias := fmt.Sprint("table-", i)
+			p.Workflows[alias] = auditcontract.ProgramWorkflow{Ref: "audit-contract-check@1", Inputs: map[string]auditcontract.InputMapping{"source": {Source: "audit-input", Name: slot}, "context": {Source: "task-context"}}, Parameters: map[string]string{}, Outputs: map[string]string{"result": "result"}}
+			p.Hypotheses[alias] = auditcontract.HypothesisSeed{Statement: "Table has one total", Scope: map[string]string{"column": alias}, Grounds: "Selected sheet"}
+			p.InitialWork = append(p.InitialWork, auditcontract.InitialWork{Key: alias, Workflow: alias, Hypothesis: alias, Objective: "Read the selected table"})
+		}
+	})
+	c := h.commonController(t)
+	finished := map[string]bool{}
+	for range 24 {
+		if _, err := c.RunOnce(ctx); err != nil {
+			t.Fatal(err)
+		}
+		runs, err := h.audits.ListExecutions(ctx, h.started.Audit.AuditID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, execution := range runs {
+			if execution.RunID == nil || finished[*execution.RunID] {
+				continue
+			}
+			finished[*execution.RunID] = true
+			if execution.WorkflowRole != "generate" {
+				verdict := map[string]string{"table-0": "supported", "table-1": "refuted", "table-2": "inconclusive"}[execution.WorkflowRole]
+				finishGenerationTestCheck(t, h, execution, verdict)
+				continue
+			}
+			run, _ := h.artifacts.Run(*execution.RunID)
+			raw, err := run.Read(ctx, contracts.ArtifactRef{Namespace: "inputs", Name: "analysis"})
+			var selection auditcontract.ProposalContext
+			if err != nil || json.Unmarshal(raw.Payload.Data, &selection) != nil || len(selection.Observations) != 3 {
+				t.Fatal("missing table selection", err)
+			}
+			var origins []auditcontract.ObservationOrigin
+			for _, obs := range selection.Observations {
+				result, err := run.Read(ctx, selection.Materials[obs.Key].Ref)
+				var doc auditcontract.ResultDocument
+				if err != nil || json.Unmarshal(result.Payload.Data, &doc) != nil || len(doc.Items) != 1 || len(doc.Items[0].Evidence) != 1 {
+					t.Fatal("missing verified citation", err)
+				}
+				origin, ok := obs.DirectInputs[contracts.MaterialHandle(doc.Items[0].Evidence[0])]
+				if !ok {
+					t.Fatal("unlinked direct citation", obs.Workflow)
+				}
+				origins = append(origins, origin)
+			}
+			if origins[0] != origins[1] || origins[2].Binding != origins[0].Binding || origins[2].Revision == origins[0].Revision || origins[2].CreatedUS <= origins[0].CreatedUS {
+				t.Fatal(origins)
+			}
+			return
+		}
+	}
+	t.Fatal("no continuation")
 }

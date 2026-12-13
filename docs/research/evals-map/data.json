@@ -1,6 +1,6 @@
 {
   "title": "Карта проведённых evals Contractor",
-  "date": "2026-12-12",
+  "date": "2026-12-13",
   "timezone": "Europe/Moscow",
   "topics": [
     {
@@ -825,7 +825,7 @@
       "title": "Принятый итог важнее записи draft",
       "metric": "Facts: recall 21/24 · S3: E2E 7/12",
       "summary": "Строгость на границе публикации необходима",
-      "date": "Синтез на 02.12.2026",
+      "date": "Синтез на 13.12.2026",
       "sources": [
         "stress",
         "r11",
@@ -833,9 +833,11 @@
         "short",
         "shortdata",
         "facts",
-        "workflow544scan3"
+        "workflow544scan3",
+        "op566report",
+        "op566data"
       ],
-      "detail": "Facts терялись без точного source. R10 путал report binding; S3 потерял accepted result из-за изменения terminal text. Native pass R11 не заметил локальную регрессию. V544: ordinary Project resolves intake mode; staged source scan/review finds4/4 expected defects like control but publishes1 safe control as Finding. Evidence availability is not problem-publication calibration.",
+      "detail": "Facts терялись без точного source. R10 путал report binding; S3 потерял accepted result из-за изменения terminal text. Native pass R11 не заметил локальную регрессию. V544: ordinary Project resolves intake mode; staged source scan/review finds4/4 expected defects like control but publishes1 safe control as Finding. Evidence availability is not problem-publication calibration. Проверка operationId показала, что один материал можно использовать в трёх записях. У 23 успешных Run было 23 источника Audit и 46 отдельных ссылок Project. Квитанции сохраняют точные материалы. Для восстановления вызова инструмента использовалась трасса.",
       "limits": "Нужно отдельно видеть source attribution, publication, format, content и full-denominator E2E.",
       "native": "Синтез",
       "kind": "learning",
@@ -967,9 +969,10 @@
       "sources": [
         "short",
         "gm2",
-        "r11"
+        "r11",
+        "op566report"
       ],
-      "detail": "Предложение: существующий completion owner собирает известный terminal text/subtaskId; strict mismatch guard остаётся. Отдельно измерять compactness Facts.",
+      "detail": "Предложение: существующий completion owner собирает известный terminal text/subtaskId; strict mismatch guard остаётся. Отдельно измерять compactness Facts. Проверить на демо точность публикации для выбранных строк файла и сохранённого обмена. Отдельно выяснить, когда для проверки источника требуется полный вызов инструмента.",
       "limits": "Это открытая проверка или предложение; результат ещё не получен.",
       "native": "Не измерен",
       "kind": "next",
@@ -1286,6 +1289,25 @@
       "detail": "All12 ordinary Runs succeeded/released; exact inputs verified. Expected defects4/4 each, including SQL with0 eval-rule matches. Guarded members without Finding2/2→1/2: candidate publishes1 informational safe control, although report says not a vulnerability. Method Skill6loads each; candidate scan reads6/6. Model calls41→47, tokens323929→486498. Estimated USD0.0354015→0.0523246 complete6/6 each; native median elapsed14.506→201.309s. LLM traces12/12 complete; direct ToolWorker spans unavailable. Whole profile/3 authored cases; no default promotion.",
       "limits": "Familiar authored fixtures; operator policy qualification is separate from unavailable native model/build pins. Structural output checks are not quality. Native Managed verdict unavailable; no default promotion.",
       "native": "unavailable; portable ordinary Runs; agent review separate"
+    },
+    {
+      "id": "op566",
+      "topic": "publish",
+      "title": "Один источник для трёх записей",
+      "metric": "23/24 с точными байтами",
+      "summary": "operationId 11/12 · явная ссылка 12/12",
+      "date": "2026-12-13",
+      "sources": [
+        "op566report",
+        "op566data"
+      ],
+      "detail": "GLM 5.3 Flash, три серии по восемь параллельных запусков. В 23 Run скачанные материалы Audit и обеих квитанций Project совпали с исходником. Один Run с operationId исчерпал лимит ответа до публикации. В другом модель исправила формат tested_conditions и повторно использовала ту же ссылку. Учтены 163/163 обращения к модели, 0.0959978425 USD.",
+      "limits": "Четыре документа, три повтора, только read_artifact. Пилот учтён отдельно. По этой серии нельзя судить об экономии, качестве выводов или пользе объединения инструментов.",
+      "native": "24/24 Audit completed, 23/24 Run succeeded, 1 failed. Прямые запуски без вердикта Eval.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
     },
     {
       "id": "w544http",
@@ -2547,6 +2569,20 @@
       "type": "follow",
       "basis": "documented",
       "label": "Учет чтений и расхода"
+    },
+    {
+      "source": "f8",
+      "target": "op566",
+      "label": "от факта к трём записям",
+      "type": "follow",
+      "basis": "documented"
+    },
+    {
+      "source": "op566",
+      "target": "lp",
+      "label": "сохранность источников",
+      "type": "supports",
+      "basis": "synthesis"
     }
   ],
   "sources": {
@@ -3005,9 +3041,17 @@
     "snapshot551": {
       "title": "Исходные измерения, вердикты и контрольные суммы",
       "href": "../trace-accounting-20261212/snapshot.json"
+    },
+    "op566report": {
+      "title": "Один источник для evidence, fact и finding",
+      "href": "../operation-publication-20261213.md"
+    },
+    "op566data": {
+      "title": "Результаты 24 запусков и отдельного пилота",
+      "href": "../operation-publication-20261213/results.json"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 12 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured. Formal long547 now running after committed protocol; same model and serial admission retained. Long547 original finished8/80,72success8fail,21.109Mtokscomplete;26tracegaps fromshared256-Runcollector preventpostCPconclusion. Userrequests fullrestart,sameQwen1,compactor32768. Fresh explicitcampaignreceiverready,qualificationgated. Полный длинный source-cycle повтор32768 после ремонта trace/credential запущен:8 позиций, same Qwen/concurrency1; результаты ещё не измерены. Update:long32k original8 cancelled by assistant observer resume error17:29UTC; completed1crAPI pair reported separately, partialVaultPay and5unsubmitted retained; continuation proposal unrun. User-selected six-position continuation started20:57MSK after committed protocol/observer repair; completed original pair retained. Live observer reconnect preserved ongoing native work. Snapshot20:59MSK. At21:37MSK continuation2/6settled,1running,3unsubmitted. Across retained crAPI and new VaultPay pairs narrow tokens/check remains lower, coverage direction reverses by fixture; all4cycles compaction-censored, no late>30 checks. User selected24KiB accepted Worker summary and one size repair. New implementation/tests are separate from unchanged live series; repeat after native release, same Qwen1. Final continuation is finished/current/released:96Runs fully reconciled, plus preserved41Run pair. Full8comparison40vs46checks remains compaction-censored; new24KiB/repair campaign is separately prepared. Dec12: prior long-cycle series completely collected; isolated24KiB/repair release deployed, fresh owned receiver, qualification criteria frozen before calls; same Qwen1, next formal128M/12h. New formal24KiB/repair repeat running since00:28MSKDec12 after14/14qualification; old results preserved, first2Run traces reconcile, same Qwen1 and128M/12h. Dec12 01:26MSK incident: current24KiB repeat1settled/1active/6unsubmitted; control prepared-work-invalid retained, candidate checker recovered with the same Run/Stage after upstream reachability returned. Same Qwen1; maintenance for separately tracked intake correction, no quality claim. Dec12 01:40MSK: UTC journals confirm suspend as upstream outage cause. Bounded native KDE power inhibition verified; Server-only intake patch deployed and same experiment continued on Qwen1. Both crAPI outcomes retained (control intake gap,candidate later generator output limit),VaultPay control active,5unsubmitted; no clean mid-series causal comparison. Dec12 final24KiB series:8finished/167released/106checks/52.413Mtokens;candidate64vs42 and8latechecks,all5CPfailuresineffective,no2callrepairseen. User favors morechecks while uniqueness/correctness remains ungraded. Separate short JSON correction qualification completed2/2newcases,4/4released succeededRuns and327121tokens complete; sameQwen1, nooldpositionsreplayed. FirstRun preparation366.785s fromactualAgentcredentialpermissions repairedbeforemodeldispatch; originalbindingrestored,167oldRunidentitiesunchanged. Boolean frontier-five completed:88 416synthetic trajectories and8/8released native Runs;formal308032tokenscomplete,61/64offline answers,revision13/16. Native pass is artifact presence only; tiny correlated pilot is not q calibration. 12 декабря документированы 203 Run и 130 оценок GLM по четырём профилям. Доступен автономный пересчёт.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 12 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured. Formal long547 now running after committed protocol; same model and serial admission retained. Long547 original finished8/80,72success8fail,21.109Mtokscomplete;26tracegaps fromshared256-Runcollector preventpostCPconclusion. Userrequests fullrestart,sameQwen1,compactor32768. Fresh explicitcampaignreceiverready,qualificationgated. Полный длинный source-cycle повтор32768 после ремонта trace/credential запущен:8 позиций, same Qwen/concurrency1; результаты ещё не измерены. Update:long32k original8 cancelled by assistant observer resume error17:29UTC; completed1crAPI pair reported separately, partialVaultPay and5unsubmitted retained; continuation proposal unrun. User-selected six-position continuation started20:57MSK after committed protocol/observer repair; completed original pair retained. Live observer reconnect preserved ongoing native work. Snapshot20:59MSK. At21:37MSK continuation2/6settled,1running,3unsubmitted. Across retained crAPI and new VaultPay pairs narrow tokens/check remains lower, coverage direction reverses by fixture; all4cycles compaction-censored, no late>30 checks. User selected24KiB accepted Worker summary and one size repair. New implementation/tests are separate from unchanged live series; repeat after native release, same Qwen1. Final continuation is finished/current/released:96Runs fully reconciled, plus preserved41Run pair. Full8comparison40vs46checks remains compaction-censored; new24KiB/repair campaign is separately prepared. Dec12: prior long-cycle series completely collected; isolated24KiB/repair release deployed, fresh owned receiver, qualification criteria frozen before calls; same Qwen1, next formal128M/12h. New formal24KiB/repair repeat running since00:28MSKDec12 after14/14qualification; old results preserved, first2Run traces reconcile, same Qwen1 and128M/12h. Dec12 01:26MSK incident: current24KiB repeat1settled/1active/6unsubmitted; control prepared-work-invalid retained, candidate checker recovered with the same Run/Stage after upstream reachability returned. Same Qwen1; maintenance for separately tracked intake correction, no quality claim. Dec12 01:40MSK: UTC journals confirm suspend as upstream outage cause. Bounded native KDE power inhibition verified; Server-only intake patch deployed and same experiment continued on Qwen1. Both crAPI outcomes retained (control intake gap,candidate later generator output limit),VaultPay control active,5unsubmitted; no clean mid-series causal comparison. Dec12 final24KiB series:8finished/167released/106checks/52.413Mtokens;candidate64vs42 and8latechecks,all5CPfailuresineffective,no2callrepairseen. User favors morechecks while uniqueness/correctness remains ungraded. Separate short JSON correction qualification completed2/2newcases,4/4released succeededRuns and327121tokens complete; sameQwen1, nooldpositionsreplayed. FirstRun preparation366.785s fromactualAgentcredentialpermissions repairedbeforemodeldispatch; originalbindingrestored,167oldRunidentitiesunchanged. Boolean frontier-five completed:88 416synthetic trajectories and8/8released native Runs;formal308032tokenscomplete,61/64offline answers,revision13/16. Native pass is artifact presence only; tiny correlated pilot is not q calibration. 12 декабря документированы 203 Run и 130 оценок GLM по четырём профилям. Доступен автономный пересчёт. 13 декабря проверено сохранение одного документа в evidence, fact и finding на 24 обычных Audit. Отдельный пилот исключён из сравнения.",
   "overview": [
     {
       "topic": "hyp",
@@ -3100,9 +3144,10 @@
         "s3",
         "h11",
         "p14",
-        "w544scan"
+        "w544scan",
+        "op566"
       ],
-      "chain": "Finding → caller → scan/review"
+      "chain": "Источник → публикация → проверка"
     },
     {
       "topic": "api",
@@ -3189,7 +3234,8 @@
       "f36",
       "f8",
       "wreport",
-      "w544scan"
+      "w544scan",
+      "op566"
     ],
     "api": [
       "o10",

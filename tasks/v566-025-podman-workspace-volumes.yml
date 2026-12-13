@@ -129,13 +129,18 @@ verification:
     reproduced its stale file_limit expectation on both this branch and
     main 67981736a. The corrected test from efbdc13b2 passed against this
     branch in a separate temporary file. No change to other tests or gates.
+  integrated: >-
+    After main c488ea6ce incorporated the coverage correction, both
+    previously failing cases passed with the quota, workspace provider,
+    Podman settings, discovery, execution tool and log selections.
+    144 passed and 36 platform or explicit opt-in skips.
 delivery:
   accepted: >-
     The optional workspace limit, Python checks, operator instructions and
     isolated tests are implemented. The targeted checks for A1 to A3 pass.
   remaining: >-
-    A clean full Runtime gate after the independent coverage correction
-    lands. No second general run or disk-heavy tests as part of this work.
+    A clean full Runtime gate on the integrated revision. No second general
+    run or disk-heavy tests as part of this work.
   decision: >-
-    Keep the sandbox work separate from the existing V566-024 correction
-    and record partial status until the full Runtime gate succeeds.
+    Record partial status until a full Runtime gate succeeds. The existing
+    V566-024 test correction came through the ordinary main branch merge.

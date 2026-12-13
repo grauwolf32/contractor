@@ -147,6 +147,7 @@ type AuditCreateParams struct {
 	NewRunID      func() (string, error)
 }
 type auditRunCreate struct {
+	sourceWorkflows map[string]resolved.ResolvedWorkflow
 	AuditCreateParams
 	RequiredPlacementLabels []string
 	Program                 auditcontract.Program

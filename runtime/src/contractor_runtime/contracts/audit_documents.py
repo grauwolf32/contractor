@@ -107,6 +107,7 @@ def decode_audit_document(data: bytes, *, schema: str) -> dict:
         ):
             raise ValueError("Audit local material authority")
         tasks = set()
+        origins, revisions = {}, {}
         for item in value.get("observations", []):
             binding = value["program"]["workflows"].get(item["workflow"])
             if binding is None or ("hypothesis" in item and "result" not in binding["outputs"]):
@@ -114,6 +115,14 @@ def decode_audit_document(data: bytes, *, schema: str) -> dict:
             if item["task_id"] in tasks:
                 raise ValueError("Audit observation membership")
             tasks.add(item["task_id"])
+            for handle, origin in item.get("direct_inputs", {}).items():
+                if (
+                    "result" not in binding["outputs"]
+                    or item["key"] not in value["materials"]
+                    or origins.setdefault(handle, origin) != origin
+                    or revisions.setdefault(origin["revision"], origin) != origin
+                ):
+                    raise ValueError("Audit inconsistent direct input")
             if item["key"] not in value["materials"] and "gap" not in item:
                 raise ValueError("Audit observation source")
         decode_audit_document(

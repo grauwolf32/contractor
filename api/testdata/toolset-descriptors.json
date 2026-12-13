@@ -15,6 +15,20 @@
       "findingProposalTools": [],
       "requiredWorkflowInputs": {}
     },
+    "audit-proposals@2": {
+      "tools": [
+        "read_hypothesis_results",
+        "submit_hypothesis_proposals"
+      ],
+      "infrastructureChannels": {},
+      "requiresWorkspace": false,
+      "workspaceObservationTools": [],
+      "requiredSandboxProfiles": [],
+      "activeCheckTools": [],
+      "sandboxActiveCheckTools": {},
+      "findingProposalTools": [],
+      "requiredWorkflowInputs": {}
+    },
     "audit-results@2": {
       "tools": [
         "evidence",
