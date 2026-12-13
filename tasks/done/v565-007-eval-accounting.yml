@@ -45,7 +45,7 @@ tests:
 - command: make docs-erd
   covers:
   - A2
-implementation_commit: df3f63703bd9eaed3c4b209f380db83aa1989024
+implementation_commit: 4638e1b94207132eafe0a41510e2472d8a96598f
 verification:
   decision: >-
     Store known tokens as a generated bigint in migration 10. Normalizer 6 validates one original
@@ -57,4 +57,16 @@ verification:
     accesses per budget read versus 178 before. In a separate temporary-table experiment the median of
     11 parameterized inserts was 13.157 ms with the generated column and 12.713 ms without it. These
     results apply only to this fixture.
-  checks: All listed commands passed on this branch.
+  checks: All listed commands passed on this branch. The accounting change is df3f63703bd9eaed3c4b209f380db83aa1989024.
+  comparison: >-
+    The three preparation scripts under tests/eval/hypothesis_* pin normalizer 6.
+    The explicitly deferred V522-002 comparison retains the source named in its preparation
+    lock. Refreshing its exact source closure belongs to a future authorized preparation.
+    No existing registrations, results or historical pins were rewritten.
+  additional_checks: >-
+    Offline unittest discovery with the local Playground SDK in hypothesis_harness,
+    hypothesis_materials, hypothesis_workflow and planner_worker_comparison gave the same
+    75 passes and three errors here and at b62b3374d. The materials test expects a
+    jsonschema ValidationError where the assembler now reports a tool input error.
+    Both comparison preparation tests stop on prior source drift. These failures are
+    outside the accounting changes and do not count as passing coverage.
