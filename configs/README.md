@@ -34,23 +34,19 @@ The current user-facing Workflow set is:
   retains the scanner report as coverage material, without a vulnerability verdict.
 - `audit-web-nuclei-scan@1` for the `web-scan@1` AuditProfile: one explicit
   target with installed or exact custom rules; see [scanner setup](../runtime/README.md#cli-scanners);
-- Use the checked workspace family for documentation from a source ZIP.
-  Both formats support a seed, batched corrections and a check on the exact
-  revision before completion. Choose according to the required outputs.
-  - `openapi-from-workspace@6` and `likec4-from-workspace@6` start with the
-    document. Discovery reports are optional inputs. The isolated builder
-    compacts history at half the context window and continues for at most
-    eight checkpoints within the same token budget and deadline. Outputs
-    include a validation report, a manifest of the source, document and
-    report, and the comparison with the optional seed.
-  - `openapi-from-workspace@5` and `likec4-from-workspace@5` also produce
-    project and dependency reports and their analysis manifest. These stages
-    must finish before the builder can start. Select them only when those
-    reports are needed.
-  Earlier workspace, Streamline and analysis-only variants retain exact
-  identities for pinned callers and comparisons. A successful coverage
-  check covers only supported declarations. Inspect the validation report
-  for unresolved mounts, unsupported constructs and uncertain semantics.
+- Select `openapi-from-workspace@6` or `likec4-from-workspace@6` to build one
+  document from a source ZIP. Both accept an optional seed and optional
+  Markdown `project_report` and `dependency_report` independently. Neither
+  generates a project overview. The isolated builder checks each revision
+  and can compact history at half the context window up to eight times
+  within the original cumulative token budget and deadline. It returns a
+  validation report, document manifest and comparison. Review limitations
+  on unsupported source constructs and effective mount paths.
+- For a reusable overview, choose the separate `project-discovery@1`
+  AuditProfile. Its single supporting Task creates one `project_report`.
+  [Publish and select the report explicitly](../docs/guides/project-workflows.md#reusing-explicit-analysis-reports)
+  if either builder needs it. Earlier combined discovery, Streamline and
+  analysis-only versions remain addressable by exact pins.
 - `security-analysis@2` and `taint-trace-from-workspace@2` for their explicit
   focused analysis contracts, and `taint-trace-from-workspace-compact@2`, the
   same trace with opt-in Worker context compaction;
@@ -173,7 +169,7 @@ source ZIP recipe](../runtime/README.md#local-podman-workflow). Existing agents
 need no policy changes; only agents advertising verified local/direct Podman
 execution can accept this workflow.
 
-The discovery Stages use `workspace_source_graph_analyst@1` and select all
+The original workspace discovery Stages use `workspace_source_graph_analyst@1` and select all
 eleven bounded structural operations. They wait for a Runtime Agent whose
 positive capability includes the complete local Trailmark graph surface; there
 is no automatic downgrade to shallow analysis.
@@ -984,17 +980,12 @@ artifacts through ordinary Run creation.
 | `workspace-overlay-merge@1` | Exact managed text ZIP `source` and two cumulative states `left`, `right` | Canonical merged state, or failure on conflict |
 | `analysis-provenance-check@1` | `source`, `dependency_report`, `project_report`, `manifest` | Confirmation that all three selected contents match the supplied manifest |
 
-Use `openapi-from-workspace@4` or `likec4-from-workspace@4` (also the
-`-streamline@4` variants) to publish both analysis reports and their
-`analysis_manifest`. Select the same source, those reports and that manifest
-in `openapi-from-analysis@3` or `likec4-from-analysis@3`. A mismatch stops the
-Run before authoring. Omitting the manifest records `unverified`. A matching
-manifest identifies content and gives no independent assurance of authorship.
-
-All six successors compare the final validated document to the optional seed.
-OpenAPI publishes `openapi_change_diff` and `openapi_change_report`. LikeC4
-publishes `likec4_change_patch`. Omitting the seed explicitly reports the
-missing baseline. Existing versions remain available under their exact pins.
+The historical workspace and Streamline versions at `@4` produced an
+`analysis_manifest` for the analysis-only versions at `@3`. These pins
+remain distinct from the direct builders' `document_manifest`. Direct
+builders compare the checked output with the selected seed, or record
+that no baseline was supplied. OpenAPI produces `openapi_change_diff`
+and `openapi_change_report`. LikeC4 produces `likec4_change_patch`.
 See [Server operation limits and formats](../docs/spec/execution/server-operations.md).
 
 ## Checked document generation
