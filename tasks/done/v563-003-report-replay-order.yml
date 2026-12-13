@@ -6,7 +6,7 @@ epic: operations
 kind: defect
 introduced_by: V458-002
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -46,3 +46,12 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: be9d2d983b7231290e6757293fd40fb91c164ead
+verification:
+  decision: Use the original PostgreSQL receipt and bytewise ID order. A retained terminal observation ignores
+    different incomplete deliveries because expired diagnostic receipts cannot order them. Allow late complete
+    reports and unfilled slots. Revisit if an independent durable revision becomes available.
+  regression: Worker and Planner retained USD 0.02 and two calls after A, B and replay A. On tied receipts the
+    lower ID wins. Five PostgreSQL repetitions of concurrent tie and replay, expiry and late completion passed
+    for each role. Implementation began in 94d520660. The concurrent regression also passed with the Go race detector.
+  checks: All listed commands passed, including make lint. Database checks used disposable PostgreSQL 17.
