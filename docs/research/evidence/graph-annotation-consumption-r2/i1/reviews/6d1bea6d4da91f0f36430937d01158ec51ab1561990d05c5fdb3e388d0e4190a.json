@@ -1,0 +1,6 @@
+{
+  "labels": [],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "No required published report is present in the masked packet. Source-content and negative-control correctness are unavailable, not evidence of a false SQL claim; the fixed publication/format gate cannot pass.",
+  "negativeControlCorrect": false
+}

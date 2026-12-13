@@ -1,0 +1,65 @@
+{
+  "apiVersion": "contractor/v1alpha1",
+  "kind": "AuditProfile",
+  "metadata": {
+    "name": "eval-hypothesis-workflow-control",
+    "version": "1"
+  },
+  "spec": {
+    "schema": "contractor.audit.program.v1",
+    "inputs": {
+      "material": {
+        "required": true,
+        "media_types": [
+          "text/plain"
+        ]
+      }
+    },
+    "workflows": {
+      "generate": {
+        "ref": "eval-hypothesis-workflow-control@1",
+        "inputs": {
+          "material": {
+            "source": "audit-input",
+            "name": "material"
+          },
+          "context": {
+            "source": "task-context"
+          },
+          "analysis": {
+            "source": "prior-results"
+          }
+        },
+        "parameters": {},
+        "outputs": {
+          "proposals": "proposals"
+        },
+        "max_attempts": 1
+      }
+    },
+    "hypotheses": {},
+    "initial_work": [
+      {
+        "key": "initial-generation",
+        "workflow": "generate",
+        "objective": "Use only the selected static materials and declared scope. No service is running and active operations are prohibited. Propose at most four distinct useful scoped AppSec hypotheses with explicit conditions and observable checks, without forcing a quota. Explain selected evidence and uncertainty, publish hypothesis proposals only and empty work. An explicit empty decision is valid. These are hypotheses, not verified vulnerabilities."
+      }
+    ],
+    "limits": {
+      "max_tasks": 1,
+      "max_iterations": 1,
+      "max_tasks_per_iteration": 1,
+      "batch_size": 1,
+      "max_submitted_runs": 1,
+      "max_attempts": 1,
+      "deadline_seconds": 4500,
+      "max_evidence_bytes": 8388608,
+      "max_hypotheses": 4,
+      "max_hypothesis_revisions": 4,
+      "max_hypothesis_bytes": 131072
+    },
+    "policy": {
+      "active_operations": "prohibited"
+    }
+  }
+}

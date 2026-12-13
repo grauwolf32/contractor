@@ -1,0 +1,99 @@
+{
+  "at": "2026-11-29T13:56:51.937566+00:00",
+  "study": "R11fresh16+Facts8;all64labels fixed beforeunmask;source-free regression retained; interrupted8partial+24unsubmitted retained",
+  "htmlBeforeSHA256": "sha256:99b02ca7eddeec25f0c45a38bca9ed5e91debdd1482c7f360ca3a82afae1cb7f",
+  "htmlAfterSHA256": "sha256:0ffdb2afe0b609f6dd8b9f86aeb2b342b2d9275e9174576d14ac9876012b2aa0",
+  "observedHead": "1b5de04e86fad8e74a1a7bd19f4ed636135f336c",
+  "sources": [
+    {
+      "source": "docs/research/ordinary-hypothesis-workflow-evaluation-20261129.md",
+      "copy": "evidence/ordinary-hypothesis-workflow-evaluation-20261129.md",
+      "sha256": "ca7395216d0151354e7631df6224dce37e29e96f79f1ff83203f20ac998edc81",
+      "bytes": 17858
+    },
+    {
+      "source": "tasks/evidence/v500-027-results-demo-20261129.json",
+      "copy": "evidence/v500-027-results-demo-20261129.json",
+      "sha256": "7a347cfeb85e37c903cd99a8f52318eed19b800dc1238c05965070997c44a434",
+      "bytes": 124878
+    },
+    {
+      "source": "tasks/evidence/v500-027-item-review-20261129.json",
+      "copy": "evidence/v500-027-item-review-20261129.json",
+      "sha256": "7b3db1b631818d4f0628ffb5fe0fb84f93951aa15a1aeaad5503bcbf796ab233",
+      "bytes": 161823
+    },
+    {
+      "source": "tasks/evidence/v500-027-cursor-error-analysis-20261129.json",
+      "copy": "evidence/v500-027-cursor-error-analysis-20261129.json",
+      "sha256": "e07c4eabc3e53be9c3e3f651e89cbf1ad98d90216fa80b234d176e2c35773a4d",
+      "bytes": 2909
+    },
+    {
+      "source": "tasks/evidence/v500-027-user-interruption-20261129.json",
+      "copy": "evidence/v500-027-user-interruption-20261129.json",
+      "sha256": "4ee899af27605b50fa8a2f29f8f800f17402c9b72fbda63440f90e3b91ba8281",
+      "bytes": 65243
+    },
+    {
+      "source": "tasks/evidence/v500-027-freeze-current-main-20261129.json",
+      "copy": "evidence/v500-027-freeze-current-main-20261129.json",
+      "sha256": "8b95b063f59ab0968ba1d616cbd97915f813641b68fdce8c1d05129e887fa308",
+      "bytes": 10603
+    },
+    {
+      "source": "tasks/evidence/v500-028-results-demo-20261129.json",
+      "copy": "evidence/v500-028-results-demo-20261129.json",
+      "sha256": "c893c418156723e1dbdb520806ed50b5fb7fa81c154d4556f0567fadd80cd863",
+      "bytes": 84185
+    },
+    {
+      "source": "tasks/evidence/v500-028-current-main-delivery-20261129.json",
+      "copy": "evidence/v500-028-current-main-delivery-20261129.json",
+      "sha256": "bcdcac861ca86e3380f79ff43d1605020626a895f80aba262a9b7dcafd369608",
+      "bytes": 8561
+    },
+    {
+      "source": "tasks/evidence/v500-031-process-gates-20261129.json",
+      "copy": "evidence/v500-031-process-gates-20261129.json",
+      "sha256": "1e6911703bfc83d4ad0b55f3aef590d00a2d0dd7b6dd3ab7ce213297910578bc",
+      "bytes": 7464
+    }
+  ],
+  "priorSnapshotsPreserved": true,
+  "renderQA": {
+    "status": "passed",
+    "viewports": [
+      {
+        "width": 1440,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 47
+      },
+      {
+        "width": 760,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 47
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 47
+      }
+    ],
+    "screenshots": [
+      "r11-1440.png",
+      "r11-760.png",
+      "r11-390.png"
+    ]
+  },
+  "visualInspection": "Desktop1440 andphone390screenshots inspected; headings/tables wrap/readable.760alsoDOM/screenshotchecked. Pre-existing MatplotlibSVG IDsrepeat; newnonSVGanchorsunique; oldSVGsourcebytespreserved."
+}

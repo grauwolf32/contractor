@@ -1,0 +1,60 @@
+schema_version: '1.0'
+id: V562-002
+title: Settle Worker cancellation through cleanup
+milestone: worker-session-modes
+epic: planner-worker
+kind: defect
+introduced_by: V561-001
+priority: P1
+status: completed
+depends_on: []
+languages:
+- python
+goal: One owner reconciles cancellation and cleanup errors before releasing the invocation.
+context:
+  authority: User decision 2026-12-13 to address the second Server and Runtime review in one pass.
+  review: Server and Runtime review of b20690145, findings 4–5
+  finding: runtime/src/contractor_runtime/worker/runtime.py:446,555 and worker/state.py:357 publish success after
+    cancellation or split counters from the snapshot.
+  siblings: Preserve earlier failures, existing session fencing, one count per turn, terminal ADK sync and bounded
+    joins.
+  severity: high
+scope:
+  in:
+  - One owner reconciles cancellation and cleanup errors before releasing the invocation.
+  - Cancel during checkpoint, session release and a late correction in both session modes. Phase and allocation
+    outcome must agree.
+  out:
+  - Public wire changes, live dispatch, deployment and unrelated review findings.
+acceptance_criteria:
+- id: A1
+  text: Cancel during checkpoint, session release and a late correction in both session modes. Phase and allocation
+    outcome must agree.
+- id: A2
+  text: Preserve earlier failures, existing session fencing, one count per turn, terminal ADK sync and bounded joins.
+- id: A3
+  text: Exercise the original failing or excessive work path on the production implementation and rerun after the
+    change.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: 4ec11ae0cfd89c437d50cb276cb605a5245f7a1f
+verification:
+  decision: WRK-R105/R106. The live ADK session still receives the terminal snapshot before release. Correct only
+    the matching success under the invocation lock. Join the correction even through repeated cancellation and
+    preserve an already committed failure. Revisit if ADK no longer requires terminal synchronization.
+  regression: All six new cases failed before the change. Cancellation at checkpoint and release now reports cancelled
+    in both modes. During a failure correction the earlier failure remains authoritative. Each turn contributes
+    one outcome.
+  checks: make lint passed. The full make test-runtime with the isolated V550-002 toolchain passed with 7367 tests,
+    193 skips and both report verifiers green. The first run had two timing failures in the closed Gateway client
+    and the second process work root test. The complete retry used unchanged code, test selection and deadlines.
+    Skipped external tools are not covered. The separate host run of the six affected modules passed all 290 tests.

@@ -1,0 +1,67 @@
+{
+  "at": "2026-12-11T17:55:38.983596+00:00",
+  "experimentId": "experiment-fd0f3b810a6b64d2be38503cb4f834c7",
+  "state": "ready",
+  "members": 6,
+  "submittedMembers": 0,
+  "preservedCompletedPair": [
+    {
+      "memberId": "241dbacedcb186801498075771766a43d94affa9c4698727e4c3e10277dc2388",
+      "auditId": "audit-eval-4057c921f70f76f7c3c1c0a83fbb59544cc07472bc1992308972aac3ec2ec249",
+      "state": "succeeded",
+      "tokens": {
+        "value": 5435762,
+        "completeness": "complete"
+      }
+    },
+    {
+      "memberId": "3995312addfe2d2952bb8caab3d699448a675678b674992beb7645aa85ae3168",
+      "auditId": "audit-eval-6e7435b6b4410e57f7debe1feecb95a34b647871159854b7227f7ff67d3343b0",
+      "state": "succeeded",
+      "tokens": {
+        "value": 7345399,
+        "completeness": "complete"
+      }
+    }
+  ],
+  "settingsMatch": true,
+  "maxConcurrentRuns": 1,
+  "receiverHealth": {
+    "byteBudget": 73014444032,
+    "diskFreeBytes": 1476464119808,
+    "fileBudget": 2228224,
+    "files": 132,
+    "gapRecorded": false,
+    "healthy": true,
+    "inventoryId": "a1149b9cd7b3b80e22c9fb8c7d326f02e1953cd7b6374e32bf17beb6a87b9856",
+    "perRunByteLimit": 134217728,
+    "perRunSpanLimit": 4096,
+    "remainingBytes": 72929328623,
+    "remainingFileSlots": 2228092,
+    "remainingRunSlots": 478,
+    "requestByteLimit": 16777216,
+    "runBudget": 544,
+    "runs": 66,
+    "spoolBytes": 85115409
+  },
+  "nativeProgressRestoration": {
+    "original": {
+      "state": "cancelled",
+      "members": 8,
+      "knownRuns": 54,
+      "terminal": true,
+      "capacity": "not_needed"
+    },
+    "continuation": {
+      "state": "ready",
+      "members": 6,
+      "knownRuns": 0,
+      "remainingPlannedRuns": 360,
+      "capacity": "available"
+    },
+    "nativeCommandsSent": 0
+  },
+  "qualificationRepeated": false,
+  "serverRuntimeRedeployed": false,
+  "compactionLimitsUnchanged": true
+}

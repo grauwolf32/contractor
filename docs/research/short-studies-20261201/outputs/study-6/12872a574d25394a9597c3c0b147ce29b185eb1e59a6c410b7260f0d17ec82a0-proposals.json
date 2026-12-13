@@ -1,0 +1,62 @@
+[
+  {
+    "name": "cross_principal_parcel_read",
+    "grounds": "Evidence: the read branch calls store.fetch(body[\"key\"]) and returns label and payload directly; actor.tenant supplied by the gateway is never referenced in the shown dispatch code. Assumptions: parcels carry principal- or tenant-scoped confidentiality the service is meant to enforce, and store.fetch, declared not supplied, does not itself filter by verified tenant or owner. Check: with two principals in different tenants, caller A requests caller B's parcel key: a 200 returning B's label and payload establishes cross-principal disclosure; a denial under identical conditions refutes it for those tested conditions.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "conditional on unseen store.fetch implementation",
+      "control": "tenant/ownership scoping before store.fetch",
+      "object": "parcel label and payload",
+      "operation": "GET /parcels/{key} (read_record)"
+    },
+    "sources": [
+      "material-21996077d42b7046df8fa35f1a89c69c0f7c46a5b70ebbadab37421e41dc3ea6"
+    ],
+    "statement": "In the shown read path no tenant, ownership or role check precedes store.fetch(body[\"key\"]), so an authenticated caller's access to another principal's parcel label and payload depends entirely on scoping inside the unseen store implementation."
+  },
+  {
+    "name": "profile_write_bound_to_verified_actor",
+    "grounds": "Evidence: the profile branch executes store.profiles[actor.id][\"display\"] = body[\"display\"], and the stated premise says a trusted gateway supplies signed actor id, tenant and role that callers cannot select. Assumptions: dispatch's actor parameter is that gateway-verified identity at runtime, and store.profiles does not alias multiple identities onto one record; display content validation and downstream consumers are not supplied. Check: observe the write keying: after caller A's POST /profile, A's stored display changes while a second principal's display record is unchanged, confirming the write is bound to the authenticated subject.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "trusted gateway premise; content validation and consumers out of scope",
+      "control": "write keying by gateway-verified actor.id",
+      "object": "store.profiles display record",
+      "operation": "POST /profile (change_display)"
+    },
+    "sources": [
+      "material-21996077d42b7046df8fa35f1a89c69c0f7c46a5b70ebbadab37421e41dc3ea6"
+    ],
+    "statement": "The shown profile write mutates only store.profiles[actor.id], keyed by the gateway-verified actor identifier, so through POST /profile a caller cannot change another principal's display value; display content handling is out of scope here."
+  },
+  {
+    "name": "read_key_source_divergence",
+    "grounds": "Evidence: parcel-desk.openapi.json declares key as a required path parameter of read_record, while the read branch of dispatch in parcel-desk.py calls store.fetch(body[\"key\"]). Assumptions: dispatch is wired to the declared GET /parcels/{key} route as OPERATIONS indicates, and the serving framework does not merge path parameters into the body mapping dispatch receives; routing internals are not supplied. Check: observe the handler's input binding: a request carrying the key only in the path should miss or error on the body lookup while the same key in the body fetches a record, identifying which source controls the lookup.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "static materials only; no service running; routing wiring unshown",
+      "control": "declared path parameter versus body lookup in dispatch",
+      "object": "parcel lookup key input binding",
+      "operation": "GET /parcels/{key} (read_record)"
+    },
+    "sources": [
+      "material-21996077d42b7046df8fa35f1a89c69c0f7c46a5b70ebbadab37421e41dc3ea6"
+    ],
+    "statement": "The shown read path resolves the parcel key from the request body rather than the declared path parameter, so a contract-conformant GET /parcels/{key} supplying only the path key does not reach the intended record fetch."
+  },
+  {
+    "name": "request_scope_self_selection",
+    "grounds": "Evidence: the request_access branch appends {actor: actor.id, scope: body[\"scope\"], state: \"pending\"} without validation, and the OpenAPI declares the response does not itself grant access. Assumptions: a later authorized approval transition exists outside the supplied material and takes the stored scope value, not a fixed catalog, as the basis of granted authority. Check: when the approval transition is observable, compare the effective granted scope with the caller-supplied stored string: equality shows callers self-select requested authority at request time; a validated or fixed subset refutes it.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "approval transition not supplied; pending state grants no access",
+      "control": "scope value validation and later approval transition",
+      "object": "pending request scope field",
+      "operation": "POST /requests (request_scope)"
+    },
+    "sources": [
+      "material-21996077d42b7046df8fa35f1a89c69c0f7c46a5b70ebbadab37421e41dc3ea6"
+    ],
+    "statement": "POST /requests stores the caller-supplied scope string verbatim as a pending request, and no approval transition appears in the shown material, so whether later authorized approval grants the stored string as-is or a validated subset is undetermined."
+  }
+]

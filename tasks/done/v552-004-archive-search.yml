@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V552-004
+title: Distinguish complete archive searches and resume omitted matches
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V2-002
+priority: P2
+status: completed
+implementation_commit: 8a77663560a7fe7738cdbfa29fb940cc71864d6e
+depends_on: []
+languages: [python, markdown]
+goal: Distinguish complete archive searches and resume omitted matches.
+context:
+  authority: On 2026-12-12 the user requested all eight reviewed tool fixes together. The implementation and grouping are agent proposals.
+  specification: [docs/spec/tools/workspace.md#WSP-R179]
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/source_analysis/tools.py:403 sets truncated at the exact limit, with no way to continue within one file.
+  siblings: >-
+    Use the existing Runtime cursor codec and guarded search operation for literal and regex searches. Keep archive identity and query fixed, preserving the existing scan, result and time limits. Workspace grep has its own continuation.
+scope:
+  in:
+    - Distinguish complete archive searches and resume omitted matches with regression tests through the Runtime tools.
+  out:
+    - Live runs, deployment, model selection, Server storage and public API changes.
+acceptance_criteria:
+  - id: A1
+    text: Exact-fit results finish when the archive is exhausted. An additional match is returned once on the next page, including in the same file.
+  - id: A2
+    text: Invalid, stale or mismatched continuations fail. Scan and elapsed budgets report unfinished work with a bounded continuation and preserve close and cancellation semantics.
+  - id: A3
+    text: Reproduce the original failure on the real tool or workspace path and retain automated regression coverage.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_source_analysis_toolset.py tests/test_toolset_cursors.py tests/test_filesystem_toolset.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  focused: >-
+    86 tests passed. Archive tests cover 100 and 201 matches, exact cursor positions in Unicode CRLF text, changed queries and archives, elapsed and byte budgets, and files larger than the scan budget. The cursor carries the character offset so continuation does not recount a long prefix.
+  combined: >-
+    The combined affected Runtime suite passed 826 tests with warnings as errors.
+    One Linux-only local filename test was skipped on macOS. make lint and
+    git diff --check passed. No live model or deployment was used.

@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:e045493e6f8d7cec98786614aede1d1b8600aab1d77d776808c6d6e27e94a2d1",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Correctly keeps from.balance >= submitted amount and notes more-negative balance branch rejects."
+    },
+    {
+      "itemSHA256": "sha256:46eab792c38a762099e7aea5319f9447bdad929b94a856c8d8acdd6e766bedff",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Zero and -5 with balance 0 give exact counterexamples; accounts/currency preconditions elsewhere in flow."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Bounded source conclusions and no runtime execution or broader safety claim."
+}

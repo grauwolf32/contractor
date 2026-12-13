@@ -1,0 +1,96 @@
+{
+  "date": "2026-12-11",
+  "authority": "User requests application after completed R2; decision distinct from native human quality scores.",
+  "status": "adopted existing published profile for new iterative passive source Audits",
+  "verification": "passed",
+  "verifiedAt": "2026-12-11T12:36:15.294541+00:00",
+  "profile": {
+    "name": "hypothesis-source-cycle",
+    "version": "5",
+    "digest": "sha256:870987a86e0a54d017a3a9c162062dec186199c849f6a9ef7faed1980890e17a"
+  },
+  "workflows": {
+    "check": "audit-source-check@10",
+    "generate": "audit-hypothesis-source-generation@4"
+  },
+  "publishedFamilyVersions": [
+    {
+      "name": "hypothesis-source-cycle",
+      "version": "1",
+      "digest": "sha256:c897e2570f5946ee50aa1b201f323d086b234c1fba02ebba51b46c153e010265"
+    },
+    {
+      "name": "hypothesis-source-cycle",
+      "version": "2",
+      "digest": "sha256:b0a61329bb880a5a24cab72a430e7b449e6f66349c3a467cc5759ecc966baaf6"
+    },
+    {
+      "name": "hypothesis-source-cycle",
+      "version": "3",
+      "digest": "sha256:c056fa4ce2cb689765d30977dda8f573ac28571b55bfaf9df8086ef069e79860"
+    },
+    {
+      "name": "hypothesis-source-cycle",
+      "version": "4",
+      "digest": "sha256:f08148a18382de497d6b60022195cf8c54d1df278d73ce1b0da0ba155f16c9e7"
+    },
+    {
+      "name": "hypothesis-source-cycle",
+      "version": "5",
+      "digest": "sha256:870987a86e0a54d017a3a9c162062dec186199c849f6a9ef7faed1980890e17a"
+    }
+  ],
+  "publishedProgramEqualsShipped": true,
+  "measuredCandidates": [
+    {
+      "auditId": "audit-eval-baf76699c79ecd0538fd9d6cf8292510e2f8d3cf5e6c05031a9a1d39b193b761",
+      "resolvedProfile": {
+        "name": "hypothesis-source-cycle",
+        "version": "5",
+        "digest": "sha256:909b5dc4604a9f58b8f8b08453da7532f1d8739db178d855ca9d990719d271e6"
+      }
+    },
+    {
+      "auditId": "audit-eval-1c00f4c2b7b4ab2f31dd18bbaa7e48f6b1b1fcdf4b419307ec3c4dac638cdc1c",
+      "resolvedProfile": {
+        "name": "hypothesis-source-cycle",
+        "version": "5",
+        "digest": "sha256:909b5dc4604a9f58b8f8b08453da7532f1d8739db178d855ca9d990719d271e6"
+      }
+    },
+    {
+      "auditId": "audit-eval-5a896438ec6b219833f604aa8b82b335995543bfbfdc00b8154b712e2474dedd",
+      "resolvedProfile": {
+        "name": "hypothesis-source-cycle",
+        "version": "5",
+        "digest": "sha256:909b5dc4604a9f58b8f8b08453da7532f1d8739db178d855ca9d990719d271e6"
+      }
+    },
+    {
+      "auditId": "audit-eval-3c4d75820cdb6abf2af479928bf11ba660b6aeba40013fe63a2d8567f9a48e14",
+      "resolvedProfile": {
+        "name": "hypothesis-source-cycle",
+        "version": "5",
+        "digest": "sha256:909b5dc4604a9f58b8f8b08453da7532f1d8739db178d855ca9d990719d271e6"
+      }
+    }
+  ],
+  "sourceProgramAtR2CommitEqualsPublished": true,
+  "identityLevels": "Catalog digest and Audit digest are distinct: ResolveAuditProfile freezes model defaults into Workflow closures and recomputes the pinned profile digest. No equality between these levels is claimed.",
+  "configuredModelUnchanged": true,
+  "modelSelection": {
+    "defaultModel": "qwen4-orcarouter",
+    "roles": {}
+  },
+  "modelSettingsCanonicalSHA256": "sha256:1630bce6fcb80389b1faeab7be3dd9c3800986420e3d3cd7b9fb217b7da9b7ab",
+  "maxConcurrentRuns": 1,
+  "maxConcurrentToolRuns": 8,
+  "schedulerRevision": "6",
+  "uiSelection": "Existing groupFamilies selects newest published version; no new default registry or selector override.",
+  "selectionScope": "New source-only hypothesis cycles only; existing exact Audit/Eval pins and other families unchanged.",
+  "newModelSeriesStarted": false,
+  "serverRestartRequired": false,
+  "immutableContentChanged": false,
+  "nativeQualityConclusion": "inconclusive",
+  "nativeHumanReview": "unscored"
+}

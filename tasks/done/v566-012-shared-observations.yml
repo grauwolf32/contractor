@@ -1,0 +1,69 @@
+schema_version: "1.0"
+id: V566-012
+title: Reuse the same selected observation in facts and check evidence
+milestone: audit-evidence-results-2026-11
+epic: findings
+kind: feature
+priority: P1
+status: completed
+implementation_commit: "54e2ad0dc5ffbeaf79717a47372de068aff49cc2"
+depends_on: [V478-002, V481-002]
+languages: [go, markdown]
+goal: >-
+  See the same immutable material when a Worker uses one observation as
+  evidence and as a fact, with each interpretation and receipt still intact.
+demonstration: >-
+  Save a selected document in a check. Publish the exact document and the
+  returned selection alias as informational claims. Reuse one Project material
+  and one Finding while keeping distinct receipts. An Audit keeps its own
+  protected binding to the same immutable version.
+context:
+  authority: >-
+    User 2026-12-13 requested common observation storage for fact and evidence
+    and suggested reusing Finding deduplication. The user identified facts as
+    low-severity Findings. The existing producer value is informational.
+  specification: [docs/spec/findings/findings.md#FND-R211, docs/spec/findings/findings.md#FND-R236, docs/spec/findings/findings.md#FND-R237, docs/spec/findings/findings.md#FND-R241, docs/spec/audits/worker-completion.md#AWC-R133, docs/spec/artifacts/artifact-store.md#ART-R77]
+  boundary: >-
+    Agent design. Keep the existing fact fingerprint, Project correlation
+    fence and canonical Finding admission. One Run revision has one natural
+    observation name across owners. Use frozen ArtifactStore forks with
+    separate authorization, receipts and lifetime per owner. The former
+    receipt-specific bindings duplicated metadata. Content-only storage keys
+    would lose the exact source when unrelated revisions have equal bytes.
+    A check by itself must not publish a Project fact or block Audit purge.
+    Revisit if cross-owner publishing is explicitly requested. The observation
+    path also accepts materials without tool records and is independent of
+    qualification of the optional call history already on main.
+  verification_2026_12_13: >-
+    All five listed packages passed with disposable PostgreSQL 17 and
+    integration tags. 177 top-level tests passed. The opt-in disk-heavy
+    nine-maximum-proposal fixture was skipped. The new real-store check
+    verified independent receipts, alias reuse, rollback and two owner
+    bindings to one version. A separate auditdomain run passed 83 tests
+    including shared grouping vectors. The runstoretest helper builds and
+    runs through its callers. make lint passed. No live deployment.
+scope:
+  in: [Server retention, exact selected aliases, Project fact and Finding intake, check evidence, tests and specification]
+  out: [New claim types, new tables, changing the model interface, new grouping heuristics, deployment]
+requirements:
+  - {id: R1, text: "One retained revision per exact Run observation per owner, regardless of receipt, input order or selected alias. Different revisions retain separate provenance."}
+  - {id: R2, text: "Keep one Project Finding for equal informational evidence sets, distinct receipt claims and exact materials. Reuse existing grouping and preserve the four-source limit."}
+  - {id: R3, text: "Check evidence stays scoped to the current owner. Preserve attribution, deadlines, exact replays, reserved capacity and per-occurrence accounting."}
+failure_outcomes:
+  - operation: Resolve and retain owner materials
+    permanent: Reject invalid or repeated exact observations and inconsistent lineage without committing a receipt
+    retryable: Existing bounded owner transaction retries only
+    ambiguous: Replay the existing natural receipt with identical selections
+    cancelled: Roll back with the caller transaction, no asynchronous writes
+    timeout: Caller context and existing transaction budget
+cardinality:
+  - {collection: Selected materials, expected: One to four, maximum: "4 per fact, 256 for other selections within existing limits", bound: "Read alias lineage in batches of at most 32 names. No history scans or payload comparisons."}
+lifecycle:
+  - {entity: Observation, delete: Existing owner purge, cascade: Ordinary ArtifactStore lineage and version rules, retention: Independent frozen Audit and Project bindings survive source Run deletion}
+acceptance_criteria:
+  - {id: A1, given: One material and its exact selection alias, when: Published repeatedly in the same Project, then: One material and one informational Finding with separate receipts}
+  - {id: A2, given: Equal content from distinct originals, when: A claim is accepted, then: Grouping preserves both exact origins and never substitutes another revision}
+  - {id: A3, given: A check and an independently published claim, when: An observation is selected again or a receipt conflicts, then: Shared immutable data with independent boundaries and atomic failure}
+tests:
+  - {command: "go test -count=1 -tags=integration -timeout=90m ./internal/observations ./internal/artifacts ./internal/findingintake ./internal/auditservice ./internal/archtest", covers: [A1, A2, A3]}
+  - {command: make lint, covers: [A1, A2, A3]}

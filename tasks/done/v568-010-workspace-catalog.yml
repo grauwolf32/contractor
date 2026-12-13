@@ -1,0 +1,64 @@
+schema_version: "1.0"
+id: V568-010
+title: Declare pinned project workspaces for existing source readers
+milestone: project-workflows-mvp
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 703a8c1cfc2d57c35bba006c11f4e154587e940f
+depends_on: []
+languages: [go, yaml, markdown]
+goal: Every shipped source reader starts with prepared files and no model-controlled ZIP choice.
+demonstration: Load the catalog, resolve one or two source mounts and read the first file immediately after preparation.
+context:
+  authority: >-
+    User decision 2026-12-13 to change the old templates in place for allocation-time
+    workspace preparation. One offline catalog repair includes their instructions,
+    caller workspace declarations and affected closure digests only. Never change stored
+    Runs, publication checks, deployments or Eval pins. No general lock override.
+  specification: docs/spec/configuration/catalog.md#CAT-R74
+  decision: >-
+    Land with V568-005 to keep the catalog valid on both sides of the descriptor change.
+    The existing exact workspace projection handles every declared source.
+scope:
+  in:
+    - Shipped selections and instructions, callers, lock, catalog fixtures and scripted expectations.
+  out:
+    - Live publication, replacement of persisted snapshots, models, mission content and new execution mechanisms.
+requirements:
+  - id: R1
+    text: Declare overlay sources for all former archive callers. No model is instructed or permitted to open an archive.
+failure_outcomes:
+  - operation: Resolve workspace declarations
+    permanent: Undeclared or overlapping sources reject configuration. Preserve optional inputs under V568-011.
+    retryable: No retry for invalid configuration.
+    ambiguous: No new external mutation.
+    cancelled: Existing allocation rollback.
+    timeout: Existing preparation deadline.
+cardinality:
+  - collection: Workspace sources per stage
+    expected: One or two
+    maximum: 32
+    bound: Existing workspace file and byte limits.
+lifecycle:
+  - entity: Prepared tree
+    delete: Allocation owner
+    cascade: Readers close before provider cleanup.
+    retention: Allocation lifetime only.
+acceptance_criteria:
+  - id: A1
+    given: All shipped source readers
+    when: The catalog loads with its committed lock
+    then: All selections resolve and each stage supplies exact workspace sources.
+  - id: A2
+    given: Single-source and paired fixtures
+    when: The reader runs
+    then: Root and disjoint target paths are available without archive selection.
+tests:
+  - command: go run ./cmd/contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A1]
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_source_analysis_toolset.py tests/test_tool_operation_ownership.py
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2]

@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:3fdfbbcf9a45f0ba5c2a74f54fc4aeb3151b15c9e8ce9bfb59f3372af982e3be",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 accurately identifies id concatenation into one cursor.execute statement at dsvw.py:29-30,with no placeholder. It bounds network/single-statement/runtime premises and distinguishes parameterized seeding from the unsafe request query. The users/password schema is present;original source matches earlier checked c01."
+}

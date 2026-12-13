@@ -1,0 +1,53 @@
+schema_version: "1.0"
+id: V408-010
+title: Bound local release parallelism and queue overlapping invocations
+milestone: test-gate-cost-2026-10
+epic: quality
+kind: chore
+priority: P1
+status: completed
+depends_on: [V513-007]
+languages: [make, python]
+goal: Reduce local release latency without losing checks or letting competing releases consume test deadlines.
+context:
+  authority: User decision 2026-12-13 to accelerate future local release verification without reducing coverage or disturbing the running release. Use focused checks and synthetic concurrency tests here.
+  finding: >-
+    make/release.mk:20 runs all stages serially by default. Unrestricted make
+    parallelism overlaps shared setup and timing-sensitive stages. V513-007
+    recorded process durations of 1208, 1079 and 2728 seconds for A, B and C.
+  decision: >-
+    Start C first with at most two process shards. Keep the earlier stages
+    serial and queue concurrent local release invocations before any test.
+    Revisit scheduling after new shard measurements or evidence of host
+    contention. CI retains its independent runner matrix.
+scope:
+  in:
+    - Schedule the existing process stages, protect local full runs across worktrees and document the scope of exclusion.
+    - Check the expanded release graph and exercise competing makes using isolated synthetic recipes.
+  out:
+    - Running another full gate during the active release, changing CI, test selectors, timeout budgets or product behavior.
+acceptance_criteria:
+  - id: A1
+    text: The full local dry run retains all stages, selections and verifiers. Early stages stay ordered and at most two process shards overlap, starting with C and A.
+  - id: A2
+    text: A second local release waits outside test deadlines across checkouts. Failure releases the lock, dry runs remain nonblocking and make -k continues while returning failure.
+tests:
+  - command: "python3 -m unittest discover -s scripts -p 'test_*release_verify*.py'"
+    covers: [A1, A2]
+  - command: python3 scripts/check_release_verify_graph.py
+    covers: [A1]
+  - command: cd runtime && uv run python ../scripts/check_tasks.py
+    covers: [A1, A2]
+verification:
+  date: 2026-12-14
+  result: >-
+    All 64 focused unittest cases passed on Python 3.15 and Runtime Python 3.13.
+    Two temporary worktrees exercised real make scheduling with FIFO barriers,
+    independent dry runs, queued release after failure or interruption, shared
+    setup failure and keep-going. The dry-run multiset retained all 173 previous
+    output lines and added only the two orchestration commands. The graph check
+    passed with 12 stages, 156 race packages, 80 process tests, 13 fixture tests,
+    377 existing selections and 178 integration tests. After adding per-command
+    caching the stage, report, process and integration plan checks passed again.
+    Task consistency passed. No second full release or measured speedup is claimed.
+implementation_commit: 902c422f37cd63d8d686f5bf8c987e1a01007303

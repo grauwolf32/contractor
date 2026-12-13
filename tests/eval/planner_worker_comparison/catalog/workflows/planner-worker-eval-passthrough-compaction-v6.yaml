@@ -1,0 +1,77 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: planner-worker-eval-passthrough-compaction
+  version: '6'
+spec:
+  stageTimeoutSeconds: 3600
+  maxSubtasks: 8
+  parameters: {}
+  inputs:
+    source:
+      required: true
+      mediaTypes:
+      - application/json
+  outputs:
+    result:
+      required: true
+      mediaTypes:
+      - application/json
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: planner-worker-eval-worker@2
+      compactorModelPolicy: planner-worker-eval-compactor@1
+  entryStage: analyze
+  stages:
+    analyze:
+      objective: Complete the entire analysis in the exact source artifact and publish
+        the required supported JSON report.
+      instructions:
+        ref: instructions/planner-worker-eval-task-v2.md
+      planner: passthrough@1
+      agents:
+        builder:
+          template: planner-worker-eval-passthrough-compaction@6
+          namespace: builder
+          contextManagement:
+            strategy: compact@1
+            instructions:
+              ref: instructions/worker-compaction.md
+            contextWindowRatio: 0.175
+            includeReasoning: false
+            keepRecentGroups: 1
+            maxCompactions: 8
+      context:
+        artifacts:
+          source:
+            namespace: inputs
+            name: source
+            required: true
+      result:
+        artifacts:
+          progress:
+            required: false
+            mediaTypes:
+            - text/plain
+            - application/json
+            from:
+              namespace: builder
+              name: progress
+          result:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: builder
+              name: result
+      workflowOutputs:
+        result: result
+      'on':
+        succeeded:
+          succeed: {}
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}

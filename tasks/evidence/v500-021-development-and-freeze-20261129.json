@@ -1,0 +1,206 @@
+{
+  "schemaVersion": "hypothesis-materials-development/v1",
+  "recordedAt": "2026-11-28T22:32:29.450120+00:00",
+  "task": "V500-021",
+  "probe1": {
+    "auditId": "audit_7b49971b67a41a74b9f9ae78ca7b97b9",
+    "runId": "run_d3e108970986836720cdf7135899f92b",
+    "state": "failed",
+    "publishedHypotheses": 0,
+    "knownTokens": 496697,
+    "modelCalls": 18,
+    "nativeToolCalls": 28,
+    "nativeToolFailures": 20,
+    "observedToolSpans": 26,
+    "observedSubmitFailures": 18,
+    "observedReadFailures": 1,
+    "unattributedToolFailureGap": 1,
+    "terminalCode": "worker_gateway_unavailable",
+    "modelTraceError": "InvalidGatewayToolArguments",
+    "cost": {
+      "scope": "run",
+      "scopeId": "run_d3e108970986836720cdf7135899f92b",
+      "currency": "USD",
+      "amount": "0.11100464",
+      "calls": "18",
+      "pricedCalls": "18",
+      "reports": "2",
+      "unknownReports": "0",
+      "basis": "reported",
+      "coverage": "complete",
+      "pending": false,
+      "historicalGap": false,
+      "asOf": "2026-11-28T22:32:29.44901Z",
+      "updatedAt": "2026-11-28T22:18:30.597331Z",
+      "checksAmount": "0.11100464",
+      "standaloneAmount": "0",
+      "activity": [
+        {
+          "key": "worker",
+          "label": "Worker analysis",
+          "calls": "18",
+          "amount": "0.11100464",
+          "basis": "reported"
+        }
+      ],
+      "models": [
+        {
+          "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "calls": "18",
+          "amount": "0.11100464",
+          "basis": "reported"
+        }
+      ],
+      "executions": []
+    }
+  },
+  "probe2": {
+    "structural": true,
+    "auditId": "audit_f8810a9b3a3eac458b947805d0e95522",
+    "runId": "run_1d74ab06ceb45665e1fd1c52306b4d2c",
+    "auditContainsCode": true,
+    "canaryIsolationVerified": true,
+    "debugObserved": true,
+    "isolation": {
+      "selectedInputSHA256": "sha256:f7f703024f644d7d9d1918b749c8b9edc08765198284ca1c61b7e65d1aa4c9df",
+      "readableSlots": [
+        "analysis",
+        "context",
+        "material"
+      ],
+      "materialHandles": [
+        "material-c62c40657ee90111357c7f74a00e280923e1b44f91ddc79d7dd6ecddee706523"
+      ],
+      "materialCount": 1,
+      "priorObservations": 0,
+      "verified": true
+    },
+    "workerSourceInput": false,
+    "skillPins": [
+      {
+        "name": "stride",
+        "source": {
+          "namespace": "skills",
+          "name": "stride",
+          "revision": "rev_2a5736f86cdbded1647a50ab1ef2ef9d"
+        },
+        "sourceDigest": "sha256:d754247f2ae99e775c643870f62df1261a8621d01c0c10351f718214fa8b961d",
+        "sourceSize": 25823
+      }
+    ],
+    "uniqueSpans": 18,
+    "modelInputSpans": 5,
+    "capturedSDKInputsComplete": false,
+    "traceCanaryObserved": false,
+    "limits": "Authority and exact readable-input checks are primary; retained trace input capture does not prove complete SDK contents",
+    "proposalCount": 8,
+    "modelCalls": 6,
+    "cost": {
+      "scope": "run",
+      "scopeId": "run_1d74ab06ceb45665e1fd1c52306b4d2c",
+      "currency": "USD",
+      "amount": "0.01747181",
+      "calls": "6",
+      "pricedCalls": "6",
+      "reports": "2",
+      "unknownReports": "0",
+      "basis": "reported",
+      "coverage": "complete",
+      "pending": false,
+      "historicalGap": false,
+      "asOf": "2026-11-28T22:24:22.929073Z",
+      "updatedAt": "2026-11-28T22:23:46.564553Z",
+      "checksAmount": "0.01747181",
+      "standaloneAmount": "0",
+      "activity": [
+        {
+          "key": "finalization",
+          "label": "Finalization",
+          "calls": "1",
+          "amount": "0.00042366",
+          "basis": "reported"
+        },
+        {
+          "key": "worker",
+          "label": "Worker analysis",
+          "calls": "5",
+          "amount": "0.01704815",
+          "basis": "reported"
+        }
+      ],
+      "models": [
+        {
+          "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "calls": "6",
+          "amount": "0.01747181",
+          "basis": "reported"
+        }
+      ],
+      "executions": []
+    }
+  },
+  "catalog": {
+    "existingIdentitiesPreserved": 233,
+    "newIdentities": [
+      "agent-templates/eval_hypothesis_generator@2",
+      "audit-profiles/eval-hypotheses-documents-only@1",
+      "audit-profiles/eval-hypotheses-likec4-only@1",
+      "audit-profiles/eval-hypotheses-openapi-only@1",
+      "audit-profiles/eval-hypotheses-source-both@1",
+      "audit-profiles/eval-hypotheses-source-likec4@1",
+      "audit-profiles/eval-hypotheses-source-openapi@1",
+      "audit-profiles/eval-hypotheses-source@1",
+      "instructions/eval-hypothesis-generator-v2.md",
+      "workflows/eval-hypothesis-materials@2"
+    ],
+    "runtimeOwnersRetained": true,
+    "modelChanged": false
+  },
+  "frozenResearch": {
+    "expected": 60,
+    "conditions": [
+      "source",
+      "source-openapi",
+      "source-likec4",
+      "source-both",
+      "openapi-only",
+      "likec4-only",
+      "documents-only"
+    ],
+    "repetitions": 5,
+    "sourceSamples": 30,
+    "alternativeSamplesEach": 5,
+    "manifestSHA256": "sha256:cadd5b3dad53ea567693183af0d1e20b461c8c870376cead33b20a84c4b9fffe",
+    "implementationSHA256": "sha256:cd02b94b6a096ee64f35d9e9eec75bf768f25edd402803da0484a0ca82c3f389",
+    "sourcePins": {
+      "source": {
+        "sha256": "sha256:ae7ca27bf1de917f1240e38a37af8ef242f5b655158c4e19ded2b43a31754405",
+        "sizeBytes": 13415
+      },
+      "openapi": {
+        "sha256": "sha256:4f072fe95a24194b4c4fa3dee27c49bb123d71baaa84bf9e29addb3bd8b15fae",
+        "sizeBytes": 19541
+      },
+      "likec4": {
+        "sha256": "sha256:76fb21f2ed99a582277331596edc0474a92f578e9ca15c038fdbe71b012fc747",
+        "sizeBytes": 2737
+      }
+    },
+    "budgets": {
+      "memberMs": 4500000,
+      "wallMs": 86400000,
+      "maxObservedTotalTokens": 30000000,
+      "memberTokenReservation": 3032768
+    },
+    "concurrency": 8,
+    "submitted": 0
+  },
+  "limits": [
+    "Development probes excluded from held-out quality/cost comparisons",
+    "Complete SDK request capture unavailable; exact input authority is primary isolation evidence",
+    "No vulnerability verified; all proposals remain hypotheses",
+    "Configured provider weights/reasoning were not changed or independently identified"
+  ]
+}

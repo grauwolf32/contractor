@@ -1,0 +1,58 @@
+{
+  "task": "V547-008",
+  "regressionBefore": {
+    "positiveContextMember": "failed",
+    "positiveOwnRunMember": "failed",
+    "incompatibleMedia": "rejected"
+  },
+  "regressionAfter": {
+    "command": "go test -tags=integration -count=1 -run ^TestPostgresProposalSelectsIndividualMemberForMaterialSet$ ./internal/auditcontroller",
+    "status": "passed",
+    "cases": 3
+  },
+  "fullPackages": {
+    "command": "go test -json -tags=integration -count=1 ./internal/auditservice ./internal/auditcontroller",
+    "status": "passed",
+    "testsPassedIncludingSubtests": 274,
+    "testsSkipped": 0,
+    "database": "owned disposable PostgreSQL"
+  },
+  "implementationBoundary": "server only; native singleton-set assembly for explicit proposal member selection; no model/prompt/config or Runtime change",
+  "gateway": {
+    "cause": "Home model host suspend21:35:17UTC during request; resume22:20:00UTC",
+    "sameInvocationRecovery": "succeeded",
+    "newTaskRunStageAttempts": 0,
+    "requestUsageUnavailablePreserved": true,
+    "automaticSleepInhibitedForCampaign": true,
+    "manager": "kde-inhibit --power",
+    "hardDeadlineUTC": "2026-12-12T09:28:44.450145+00:00",
+    "releaseOnExperimentTerminal": true,
+    "globalPowerSettingsChanged": false
+  },
+  "lint": {
+    "command": "make lint",
+    "status": "passed",
+    "initialEnvironmentFailure": "go missing from PATH; repeated with pinned toolchain passed"
+  },
+  "historicalResults": "retained without replacement",
+  "implementationCommit": "5fa909574e862aae73c62c945b4fe8d075dd7ebc",
+  "map": {
+    "buildAndSourceCheck": "passed",
+    "browserTestsPassed": 21,
+    "browserTestsSkipped": 0,
+    "initialDataLayoutFailure": "long overview chain clipped a card; shortened data text and all21cases passed"
+  },
+  "testDatabaseCleanup": {
+    "dropped": true,
+    "absenceVerified": true
+  },
+  "deployment": {
+    "serverSourceCommit": "4c15c6fb908735746799de623917973b28b0a7d5",
+    "runtimeChanged": false,
+    "migrations": [],
+    "modelSelectionUnchanged": true,
+    "concurrency": 1,
+    "sameNativeExperimentContinued": true,
+    "completedControlNativeRunsAndExportDigestsUnchanged": true
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:53c89af8526badf86e2e518d185cd82a05db5054f97224b279fcd07dee80f675",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly follows raw server argument into os.popen shell-string concatenation and reflected process.read output at server.py:124-128. It bounds execution by actual service/network/OS shell conditions and separates default template output escaping from command interpretation. Original source matches prior c19 checks."
+}

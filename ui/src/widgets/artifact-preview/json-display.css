@@ -1,0 +1,12 @@
+.json-key {
+  color: var(--link);
+}
+.json-string {
+  color: var(--success);
+}
+.json-number {
+  color: var(--warning);
+}
+.json-literal {
+  color: var(--chart-violet);
+}

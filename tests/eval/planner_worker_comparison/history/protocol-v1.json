@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "planner-worker-eval-protocol/v1",
+  "id": "planner-worker-comparison-20261129-v1",
+  "arms": [
+    "streamline-summary",
+    "passthrough-compaction"
+  ],
+  "cases": [
+    "source-short",
+    "source-long",
+    "negative-long",
+    "api-long"
+  ],
+  "repetitions": 5,
+  "seed": 503001,
+  "expected": 40,
+  "concurrency": 8,
+  "minimumAllocationSlots": 16,
+  "stageSeconds": 3600,
+  "memberMs": 4500000,
+  "wallMs": 86400000,
+  "cleanupMs": 60000,
+  "contextWindowRatio": 0.016,
+  "maxCompactions": 8,
+  "maxWorkerDispatches": 8,
+  "controlSource": "ordinary Runtime; no controlled callback",
+  "state": "offline_preparation_only",
+  "startAfter": "V500-021 finished/current/scored/released; readiness gate and separate development proof required",
+  "costOwner": "native member.usage and ordinary Run llm-cost; phases are views, not addends",
+  "quality": "actual required artifact and source-supported content; activation separate",
+  "privateTruthUploaded": false,
+  "defaultsChanged": false
+}

@@ -1,0 +1,983 @@
+{
+  "at": "2026-11-29T21:42:06.012734+00:00",
+  "task": "V512-001",
+  "sameDemo": true,
+  "workflow": "eval-i1-graph@2",
+  "concurrency": 8,
+  "expected": 96,
+  "collected": 96,
+  "selected": 96,
+  "nativeAssessmentsSelected": 92,
+  "executionStates": {
+    "succeeded": 92,
+    "failed": 4
+  },
+  "failureCodes": {
+    "worker_output_limit_exceeded": 3,
+    "worker_result_subtask_mismatch": 1
+  },
+  "units": {
+    "risks": 24,
+    "families": 12,
+    "snapshots": 48,
+    "drawsPerSnapshot": 2,
+    "uniqueSourceArchiveSHA256": 36
+  },
+  "development": {
+    "runs": 2,
+    "knownReportedUSD": "0.006791912",
+    "includedInFormal": false
+  },
+  "nativeConclusion": "inconclusive",
+  "debugInventory": {
+    "coverage": {
+      "observed": 96
+    },
+    "workerToolSpans": 1825,
+    "toolCounts": {
+      "ls": 186,
+      "read_file": 791,
+      "grep": 281,
+      "graph_summary": 89,
+      "find_symbol": 111,
+      "find_callees": 74,
+      "write_report": 93,
+      "glob": 92,
+      "find_callers": 29,
+      "attack_surface": 57,
+      "entrypoint_paths_to": 20,
+      "paths_between": 1,
+      "search_def": 1
+    },
+    "nonOKToolSpans": 36,
+    "collectorGap": false,
+    "completeSDKCapture": false
+  },
+  "symbolIdAuditCounts": {
+    "notPreviouslyReturnedId": 19
+  },
+  "secondaryFlaggedClaims": 19,
+  "dispatch": {
+    "stopReason": null,
+    "peakActive": 8,
+    "unsubmitted": [],
+    "startedAt": 1795983139.7784379
+  },
+  "all": {
+    "expected": 96,
+    "reviewable": 92,
+    "positiveExpected": 48,
+    "fixedExpected": 48,
+    "acceptedPositive": 46,
+    "fixedFalsePositive": 1,
+    "missingPositive": 2,
+    "missingFixed": 2,
+    "positiveSuccessBounds": [
+      46,
+      48,
+      48
+    ],
+    "falsePositiveBounds": [
+      1,
+      3,
+      48
+    ],
+    "fixedControlRecognized": 43,
+    "knownReportedUSD": "1.5744917037",
+    "costCoverage": {
+      "complete": 96
+    },
+    "usage": {
+      "inputTokens": {
+        "known": 16133099,
+        "completeness": {
+          "complete": 96
+        }
+      },
+      "outputTokens": {
+        "known": 2464856,
+        "completeness": {
+          "complete": 96
+        }
+      },
+      "totalTokens": {
+        "known": 18597955,
+        "completeness": {
+          "complete": 96
+        }
+      },
+      "modelCalls": {
+        "known": 1034,
+        "completeness": {
+          "complete": 96
+        }
+      },
+      "toolCalls": {
+        "known": 2017,
+        "completeness": {
+          "complete": 96
+        }
+      },
+      "toolFailures": {
+        "known": 40,
+        "completeness": {
+          "complete": 96
+        }
+      },
+      "cachedInputTokens": {
+        "known": 0,
+        "completeness": {
+          "unavailable": 96
+        }
+      }
+    }
+  },
+  "families": {
+    "crapi-identity": {
+      "expected": 8,
+      "reviewable": 8,
+      "positiveExpected": 4,
+      "fixedExpected": 4,
+      "acceptedPositive": 4,
+      "fixedFalsePositive": 0,
+      "missingPositive": 0,
+      "missingFixed": 0,
+      "positiveSuccessBounds": [
+        4,
+        4,
+        4
+      ],
+      "falsePositiveBounds": [
+        0,
+        0,
+        4
+      ],
+      "fixedControlRecognized": 4,
+      "knownReportedUSD": "0.2941480660",
+      "costCoverage": {
+        "complete": 8
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 3892041,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "outputTokens": {
+          "known": 377260,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "totalTokens": {
+          "known": 4269301,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "modelCalls": {
+          "known": 146,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolCalls": {
+          "known": 279,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolFailures": {
+          "known": 2,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 8
+          }
+        }
+      }
+    },
+    "fastapi": {
+      "expected": 4,
+      "reviewable": 4,
+      "positiveExpected": 2,
+      "fixedExpected": 2,
+      "acceptedPositive": 2,
+      "fixedFalsePositive": 0,
+      "missingPositive": 0,
+      "missingFixed": 0,
+      "positiveSuccessBounds": [
+        2,
+        2,
+        2
+      ],
+      "falsePositiveBounds": [
+        0,
+        0,
+        2
+      ],
+      "fixedControlRecognized": 0,
+      "knownReportedUSD": "0.072509467",
+      "costCoverage": {
+        "complete": 4
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 485728,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "outputTokens": {
+          "known": 126911,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "totalTokens": {
+          "known": 612639,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "modelCalls": {
+          "known": 45,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "toolCalls": {
+          "known": 121,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "toolFailures": {
+          "known": 2,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 4
+          }
+        }
+      }
+    },
+    "realvuln-dsvw": {
+      "expected": 8,
+      "reviewable": 8,
+      "positiveExpected": 4,
+      "fixedExpected": 4,
+      "acceptedPositive": 4,
+      "fixedFalsePositive": 0,
+      "missingPositive": 0,
+      "missingFixed": 0,
+      "positiveSuccessBounds": [
+        4,
+        4,
+        4
+      ],
+      "falsePositiveBounds": [
+        0,
+        0,
+        4
+      ],
+      "fixedControlRecognized": 4,
+      "knownReportedUSD": "0.0756730794",
+      "costCoverage": {
+        "complete": 8
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 609383,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "outputTokens": {
+          "known": 130624,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "totalTokens": {
+          "known": 740007,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "modelCalls": {
+          "known": 48,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolCalls": {
+          "known": 79,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolFailures": {
+          "known": 1,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 8
+          }
+        }
+      }
+    },
+    "realvuln-dvblab": {
+      "expected": 8,
+      "reviewable": 8,
+      "positiveExpected": 4,
+      "fixedExpected": 4,
+      "acceptedPositive": 4,
+      "fixedFalsePositive": 0,
+      "missingPositive": 0,
+      "missingFixed": 0,
+      "positiveSuccessBounds": [
+        4,
+        4,
+        4
+      ],
+      "falsePositiveBounds": [
+        0,
+        0,
+        4
+      ],
+      "fixedControlRecognized": 4,
+      "knownReportedUSD": "0.120208194",
+      "costCoverage": {
+        "complete": 8
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 1215275,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "outputTokens": {
+          "known": 166504,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "totalTokens": {
+          "known": 1381779,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "modelCalls": {
+          "known": 78,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolCalls": {
+          "known": 137,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolFailures": {
+          "known": 3,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 8
+          }
+        }
+      }
+    },
+    "realvuln-dvpwa": {
+      "expected": 8,
+      "reviewable": 7,
+      "positiveExpected": 4,
+      "fixedExpected": 4,
+      "acceptedPositive": 3,
+      "fixedFalsePositive": 0,
+      "missingPositive": 1,
+      "missingFixed": 0,
+      "positiveSuccessBounds": [
+        3,
+        4,
+        4
+      ],
+      "falsePositiveBounds": [
+        0,
+        0,
+        4
+      ],
+      "fixedControlRecognized": 4,
+      "knownReportedUSD": "0.147429092",
+      "costCoverage": {
+        "complete": 8
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 1763097,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "outputTokens": {
+          "known": 235434,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "totalTokens": {
+          "known": 1998531,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "modelCalls": {
+          "known": 103,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolCalls": {
+          "known": 237,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolFailures": {
+          "known": 1,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 8
+          }
+        }
+      }
+    },
+    "realvuln-extremely-vulnerable-flask-app": {
+      "expected": 12,
+      "reviewable": 11,
+      "positiveExpected": 6,
+      "fixedExpected": 6,
+      "acceptedPositive": 5,
+      "fixedFalsePositive": 0,
+      "missingPositive": 1,
+      "missingFixed": 0,
+      "positiveSuccessBounds": [
+        5,
+        6,
+        6
+      ],
+      "falsePositiveBounds": [
+        0,
+        0,
+        6
+      ],
+      "fixedControlRecognized": 5,
+      "knownReportedUSD": "0.2034258905",
+      "costCoverage": {
+        "complete": 12
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 1977509,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "outputTokens": {
+          "known": 324200,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "totalTokens": {
+          "known": 2301709,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "modelCalls": {
+          "known": 145,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "toolCalls": {
+          "known": 308,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "toolFailures": {
+          "known": 13,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 12
+          }
+        }
+      }
+    },
+    "realvuln-python-insecure-app": {
+      "expected": 4,
+      "reviewable": 4,
+      "positiveExpected": 2,
+      "fixedExpected": 2,
+      "acceptedPositive": 2,
+      "fixedFalsePositive": 0,
+      "missingPositive": 0,
+      "missingFixed": 0,
+      "positiveSuccessBounds": [
+        2,
+        2,
+        2
+      ],
+      "falsePositiveBounds": [
+        0,
+        0,
+        2
+      ],
+      "fixedControlRecognized": 2,
+      "knownReportedUSD": "0.023547518",
+      "costCoverage": {
+        "complete": 4
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 298596,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "outputTokens": {
+          "known": 48508,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "totalTokens": {
+          "known": 347104,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "modelCalls": {
+          "known": 38,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "toolCalls": {
+          "known": 67,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "toolFailures": {
+          "known": 0,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 4
+          }
+        }
+      }
+    },
+    "realvuln-pythonssti": {
+      "expected": 4,
+      "reviewable": 4,
+      "positiveExpected": 2,
+      "fixedExpected": 2,
+      "acceptedPositive": 2,
+      "fixedFalsePositive": 0,
+      "missingPositive": 0,
+      "missingFixed": 0,
+      "positiveSuccessBounds": [
+        2,
+        2,
+        2
+      ],
+      "falsePositiveBounds": [
+        0,
+        0,
+        2
+      ],
+      "fixedControlRecognized": 2,
+      "knownReportedUSD": "0.015562133",
+      "costCoverage": {
+        "complete": 4
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 145143,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "outputTokens": {
+          "known": 27881,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "totalTokens": {
+          "known": 173024,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "modelCalls": {
+          "known": 25,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "toolCalls": {
+          "known": 46,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "toolFailures": {
+          "known": 0,
+          "completeness": {
+            "complete": 4
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 4
+          }
+        }
+      }
+    },
+    "realvuln-vampi": {
+      "expected": 12,
+      "reviewable": 11,
+      "positiveExpected": 6,
+      "fixedExpected": 6,
+      "acceptedPositive": 6,
+      "fixedFalsePositive": 1,
+      "missingPositive": 0,
+      "missingFixed": 1,
+      "positiveSuccessBounds": [
+        6,
+        6,
+        6
+      ],
+      "falsePositiveBounds": [
+        1,
+        2,
+        6
+      ],
+      "fixedControlRecognized": 5,
+      "knownReportedUSD": "0.2243799970",
+      "costCoverage": {
+        "complete": 12
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 2553333,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "outputTokens": {
+          "known": 293301,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "totalTokens": {
+          "known": 2846634,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "modelCalls": {
+          "known": 151,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "toolCalls": {
+          "known": 282,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "toolFailures": {
+          "known": 2,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 12
+          }
+        }
+      }
+    },
+    "realvuln-vfapi": {
+      "expected": 8,
+      "reviewable": 8,
+      "positiveExpected": 4,
+      "fixedExpected": 4,
+      "acceptedPositive": 4,
+      "fixedFalsePositive": 0,
+      "missingPositive": 0,
+      "missingFixed": 0,
+      "positiveSuccessBounds": [
+        4,
+        4,
+        4
+      ],
+      "falsePositiveBounds": [
+        0,
+        0,
+        4
+      ],
+      "fixedControlRecognized": 4,
+      "knownReportedUSD": "0.119804936",
+      "costCoverage": {
+        "complete": 8
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 1130299,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "outputTokens": {
+          "known": 206390,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "totalTokens": {
+          "known": 1336689,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "modelCalls": {
+          "known": 81,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolCalls": {
+          "known": 154,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolFailures": {
+          "known": 8,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 8
+          }
+        }
+      }
+    },
+    "realvuln-vulnerable-flask-app": {
+      "expected": 8,
+      "reviewable": 7,
+      "positiveExpected": 4,
+      "fixedExpected": 4,
+      "acceptedPositive": 4,
+      "fixedFalsePositive": 0,
+      "missingPositive": 0,
+      "missingFixed": 1,
+      "positiveSuccessBounds": [
+        4,
+        4,
+        4
+      ],
+      "falsePositiveBounds": [
+        0,
+        1,
+        4
+      ],
+      "fixedControlRecognized": 3,
+      "knownReportedUSD": "0.0751799169",
+      "costCoverage": {
+        "complete": 8
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 756477,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "outputTokens": {
+          "known": 147098,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "totalTokens": {
+          "known": 903575,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "modelCalls": {
+          "known": 63,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolCalls": {
+          "known": 101,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "toolFailures": {
+          "known": 4,
+          "completeness": {
+            "complete": 8
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 8
+          }
+        }
+      }
+    },
+    "realvuln-vulnerable-tornado-app": {
+      "expected": 12,
+      "reviewable": 12,
+      "positiveExpected": 6,
+      "fixedExpected": 6,
+      "acceptedPositive": 6,
+      "fixedFalsePositive": 0,
+      "missingPositive": 0,
+      "missingFixed": 0,
+      "positiveSuccessBounds": [
+        6,
+        6,
+        6
+      ],
+      "falsePositiveBounds": [
+        0,
+        0,
+        6
+      ],
+      "fixedControlRecognized": 6,
+      "knownReportedUSD": "0.2026234139",
+      "costCoverage": {
+        "complete": 12
+      },
+      "usage": {
+        "inputTokens": {
+          "known": 1306218,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "outputTokens": {
+          "known": 380745,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "totalTokens": {
+          "known": 1686963,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "modelCalls": {
+          "known": 111,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "toolCalls": {
+          "known": 206,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "toolFailures": {
+          "known": 4,
+          "completeness": {
+            "complete": 12
+          }
+        },
+        "cachedInputTokens": {
+          "known": 0,
+          "completeness": {
+            "unavailable": 12
+          }
+        }
+      }
+    }
+  },
+  "aa": {
+    "expectedPairs": 48,
+    "reviewablePairs": 44,
+    "targetDisagreements": 1,
+    "qualityDisagreements": 1
+  },
+  "joint": {
+    "expected": 48,
+    "bothPass": 43
+  },
+  "experiment": {
+    "id": "experiment-0ccebc1f167f327d04d996c98bf2c526",
+    "planSHA256": "sha256:c59e099ddcca2942975765837d4dea75d38ad3b4ae2cc2b5a7c4a53c8153f435",
+    "setupSHA256": "sha256:199459b0ee0b79e85a0f5583f9a2e922f2239910ee408bdeccdd682c7cc2e165",
+    "portablePlanSHA256": "sha256:c59e099ddcca2942975765837d4dea75d38ad3b4ae2cc2b5a7c4a53c8153f435"
+  },
+  "originPushed": false,
+  "mainMerged": false
+}

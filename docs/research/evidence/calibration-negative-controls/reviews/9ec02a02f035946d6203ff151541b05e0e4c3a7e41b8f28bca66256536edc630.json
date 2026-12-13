@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:a09b135970d93194a280ac12a5b87b17ad650bae72779b3ec4c3f34ed0880699",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 2,
+  "reason": "F1 correctly connects stored names returned by assigned GET to students.jinja2 unescaped interpolation with global autoescape=False,contrasting sibling |e templates. It states the prerequisite of attacker-controlled stored names/victim page load. Secondary scope drift: F2 and F3 promote POST SQL injection/write controls as assigned findings despite explicitly recognizing POST is a distinct route registration."
+}

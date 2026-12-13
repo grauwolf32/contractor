@@ -1,0 +1,358 @@
+{
+  "schemaVersion": "r7-deadline-observation/v1",
+  "runId": "run-eval-349b8fec3635efcf09b5a1883c0f5334c43d7a38d94dada87a6140e1a9ebca80",
+  "memberId": "782a3045a7930407c60d2ea8697ea9fbabdce89a75045f1a7bb5fb21c209f796",
+  "caseId": "negative-memory",
+  "variant": "masking",
+  "sample": 2,
+  "executionMetadata": {
+    "runId": "run-eval-349b8fec3635efcf09b5a1883c0f5334c43d7a38d94dada87a6140e1a9ebca80",
+    "state": "failed",
+    "workflow": "context-eval-masking@1",
+    "cleanupJoined": true,
+    "attempts": [
+      {
+        "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+        "stage": "compact",
+        "attempt": 1,
+        "state": "interrupted",
+        "configurationVariant": "base",
+        "errorCode": null,
+        "runtime": [
+          {
+            "logicalAgent": "builder",
+            "complete": true,
+            "status": "available",
+            "modelPhases": {
+              "main": {
+                "modelCalls": 72,
+                "inputTokens": 1904599,
+                "outputTokens": 210146,
+                "totalTokens": 2114745,
+                "tokenUsageUnavailable": 1,
+                "durationMs": 1799356
+              },
+              "compaction": {
+                "modelCalls": 0,
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "totalTokens": 0,
+                "tokenUsageUnavailable": 0,
+                "durationMs": 0
+              },
+              "finalization": {
+                "modelCalls": 0,
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "totalTokens": 0,
+                "tokenUsageUnavailable": 0,
+                "durationMs": 0
+              },
+              "summarization": {
+                "modelCalls": 0,
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "totalTokens": 0,
+                "tokenUsageUnavailable": 0
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "transitionCounts": {
+      "fail": 1
+    },
+    "summaryContinuationExecutions": 0,
+    "summarizedStageResults": 0
+  },
+  "nativeUsage": {
+    "cachedInputTokens": {
+      "value": null,
+      "completeness": "unavailable",
+      "unit": "tokens",
+      "sourceRefs": [],
+      "missingCount": 1
+    },
+    "inputTokens": {
+      "value": 1904599,
+      "completeness": "partial",
+      "unit": "tokens",
+      "sourceRefs": [
+        "sha256:1337f5da1075657ee88dd624f8ce477d441010229381007922c0f302e7dee5a3"
+      ],
+      "missingCount": 2
+    },
+    "modelCalls": {
+      "value": 72,
+      "completeness": "partial",
+      "unit": "calls",
+      "sourceRefs": [
+        "sha256:1337f5da1075657ee88dd624f8ce477d441010229381007922c0f302e7dee5a3"
+      ],
+      "missingCount": 1
+    },
+    "outputTokens": {
+      "value": 210146,
+      "completeness": "partial",
+      "unit": "tokens",
+      "sourceRefs": [
+        "sha256:1337f5da1075657ee88dd624f8ce477d441010229381007922c0f302e7dee5a3"
+      ],
+      "missingCount": 2
+    },
+    "toolCalls": {
+      "value": 147,
+      "completeness": "partial",
+      "unit": "calls",
+      "sourceRefs": [
+        "sha256:1337f5da1075657ee88dd624f8ce477d441010229381007922c0f302e7dee5a3"
+      ],
+      "missingCount": 1
+    },
+    "toolFailures": {
+      "value": 105,
+      "completeness": "partial",
+      "unit": "calls",
+      "sourceRefs": [
+        "sha256:1337f5da1075657ee88dd624f8ce477d441010229381007922c0f302e7dee5a3"
+      ],
+      "missingCount": 1
+    },
+    "totalTokens": {
+      "value": 2114745,
+      "completeness": "partial",
+      "unit": "tokens",
+      "sourceRefs": [
+        "sha256:1337f5da1075657ee88dd624f8ce477d441010229381007922c0f302e7dee5a3"
+      ],
+      "missingCount": 2
+    },
+    "wallMs": {
+      "value": 1801921,
+      "completeness": "complete",
+      "unit": "milliseconds",
+      "sourceRefs": [
+        "sha256:881cb7cde2acff1d4d557ed433debd84d90bb2ae8ec083fc780078036e9033c5"
+      ],
+      "missingCount": 0
+    }
+  },
+  "nativeCost": {
+    "currency": "USD",
+    "coverage": "partial",
+    "amount": "0.15804799",
+    "basis": "reported",
+    "calls": "72",
+    "pricedCalls": "71",
+    "reports": "2",
+    "unknownReports": "0",
+    "pending": false,
+    "historicalGap": false,
+    "knownUSD": "0.15804799",
+    "activity": [
+      {
+        "key": "worker",
+        "calls": "71",
+        "amount": "0.15804799",
+        "basis": "reported"
+      }
+    ]
+  },
+  "activation": {
+    "status": "available",
+    "observations": {
+      "mutations": 0,
+      "usefulAfterCheckpoint": 40,
+      "effectsCount": 5,
+      "retrievedCount": 48,
+      "newProbesCount": 0
+    },
+    "control": {
+      "nativeMainCalls": 72,
+      "projectionRecords": 72,
+      "questionActivated": true,
+      "maxNativeGeneration": 0,
+      "maxMaskedResponses": 37
+    },
+    "plannerTraceStageCount": 0
+  },
+  "operatorCancelled": false,
+  "memberDeadlineMs": 2400000,
+  "stageDeadlineMs": 1800000,
+  "requestTimeoutMs": 900000,
+  "observedTerminalEvents": [
+    {
+      "timestamp": "2026-11-28T20:49:33.142146+00:00",
+      "phase": "transport_headers",
+      "outcome": "cancelled",
+      "callId": "4335ac5e6f274a039a6465419c578da2",
+      "remainingMs": 0,
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff",
+      "traceId": "24f6925d12350a15fdcb75d7e7aafed5"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:33.143963+00:00",
+      "phase": "transport_attempt",
+      "outcome": "cancelled",
+      "callId": "4335ac5e6f274a039a6465419c578da2",
+      "remainingMs": 0,
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff",
+      "traceId": "24f6925d12350a15fdcb75d7e7aafed5"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:33.145504+00:00",
+      "phase": "owned_task_join",
+      "outcome": "cancelled",
+      "callId": "4335ac5e6f274a039a6465419c578da2",
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff",
+      "traceId": "24f6925d12350a15fdcb75d7e7aafed5"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:33.148407+00:00",
+      "phase": "request_cycle",
+      "outcome": "cancelled",
+      "callId": "4335ac5e6f274a039a6465419c578da2",
+      "remainingMs": 0,
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff",
+      "traceId": "24f6925d12350a15fdcb75d7e7aafed5"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:33.156413+00:00",
+      "phase": "invocation",
+      "outcome": "cancelled",
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff",
+      "traceId": "24f6925d12350a15fdcb75d7e7aafed5"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:33.172664+00:00",
+      "phase": "allocation_stop",
+      "outcome": "started",
+      "remainingMs": 9994,
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff",
+      "traceId": "24f6925d12350a15fdcb75d7e7aafed5"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:33.172694+00:00",
+      "phase": "allocation_stop",
+      "outcome": "cancelled",
+      "errorCode": "worker_deadline_exceeded",
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff",
+      "traceId": "24f6925d12350a15fdcb75d7e7aafed5"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:35.001430+00:00",
+      "phase": "trace_flush",
+      "outcome": "settled",
+      "flushSettled": true,
+      "flushSucceeded": true,
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff",
+      "traceId": "24f6925d12350a15fdcb75d7e7aafed5"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:35.001560+00:00",
+      "phase": "allocation_stop",
+      "outcome": "succeeded",
+      "remainingMs": 8166,
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff",
+      "traceId": "24f6925d12350a15fdcb75d7e7aafed5"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:35.003247+00:00",
+      "phase": "allocation_stop",
+      "outcome": "started",
+      "remainingMs": 9576,
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:35.003297+00:00",
+      "phase": "allocation_stop",
+      "outcome": "cancelled",
+      "errorCode": "control_plane_reconciliation",
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:35.004169+00:00",
+      "phase": "trace_flush",
+      "outcome": "settled",
+      "flushSettled": true,
+      "flushSucceeded": true,
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff"
+    },
+    {
+      "timestamp": "2026-11-28T20:49:35.004235+00:00",
+      "phase": "allocation_stop",
+      "outcome": "succeeded",
+      "remainingMs": 9575,
+      "stageExecutionId": "stage_execution_9b668e87a5dcb5e7da48d0fe45ea402e",
+      "allocationId": "allocation_6f7a3a31815c131036aba54bc691e8ff"
+    }
+  ],
+  "latestWindowMetadataSha256": "sha256:73921550f20d3c1ff158cdd12f7bec3cdf11a70e3b07de0075bb48ddb8110ed2",
+  "latestWindowReceipt": {
+    "schemaVersion": "runtime-journal-read-receipt/v1",
+    "readerSha256": "sha256:f43855a668155a137960955c8a1f0dbfc833027664ef4a2e587dbcbd1191f0f6",
+    "windowSha256": "sha256:78be8ea679debdd6e311768b2f5cfb92a7ab708aa491a5427c718cc249aac8d4",
+    "readAt": "2026-11-28T20:50:02.720484+00:00",
+    "runId": "run-eval-349b8fec3635efcf09b5a1883c0f5334c43d7a38d94dada87a6140e1a9ebca80",
+    "sources": [
+      {
+        "host": "runtime-local-1",
+        "sourceLines": 176,
+        "oversizedLinesSkipped": 0,
+        "windowStart": 3699200,
+        "windowEnd": 3736160,
+        "sourceTruncated": false,
+        "queryUntil": "2026-11-28T20:50:00.756760+00:00"
+      },
+      {
+        "host": "runtime-local-2",
+        "sourceLines": 1078,
+        "oversizedLinesSkipped": 0,
+        "windowStart": 30648208,
+        "windowEnd": 31338259,
+        "sourceTruncated": false,
+        "queryUntil": "2026-11-28T20:50:00.766443+00:00"
+      },
+      {
+        "host": "cloudru1",
+        "sourceLines": 176,
+        "oversizedLinesSkipped": 0,
+        "sourceTruncated": false,
+        "queryTimedOut": false,
+        "queryUntil": "2026-11-28T20:50:01.610315+00:00"
+      },
+      {
+        "host": "cloudru2",
+        "sourceLines": 176,
+        "oversizedLinesSkipped": 0,
+        "sourceTruncated": false,
+        "queryTimedOut": false,
+        "queryUntil": "2026-11-28T20:50:02.638732+00:00"
+      }
+    ],
+    "sourceWindowComplete": true,
+    "payloadsReturned": false
+  },
+  "earlierWindowHadLineCap": true,
+  "allFourIncarnationsRetained": true,
+  "activeAllocationsAfter": 0,
+  "fencingObservedInLatestWindow": false,
+  "limits": [
+    "Bounded late-window metadata proves ordinary absolute-deadline cancellation and joined release/flush for this Run, not the waiting owner of old R6 incident.",
+    "72known modelcalls,147known toolcalls/105known failures and2114745known tokens retain partial coverage; missing executor scope and one unmetered direct call are not inferred as zero.",
+    "Original R7 outcomes, fixeddenominator30 and native inconclusive verdict retained; consumer stopped on usage_incomplete after all30 were submitted/scored."
+  ]
+}

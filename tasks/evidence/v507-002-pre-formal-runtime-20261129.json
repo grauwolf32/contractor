@@ -1,0 +1,48 @@
+{
+  "at": "2026-11-29T20:33:43.843609+00:00",
+  "task": "V507-002",
+  "sourceCommit": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+  "serverBinarySHA256": "sha256:0738b9fa0158d7e5eb20f480ffe44b0c0a540fd130b1729114aa9dbdc7ead828",
+  "runtimeSourceClosureSHA256": "sha256:51521be9c0f6e15bafd829ee3142773357affc192b3571a1eb4202e1f3e815e6",
+  "sourceFiles": 333,
+  "runtimeLockSHA256": "sha256:a688be7b9bc178dd3603243050ba91260b64e8483a71d739cc25e4810b38c06f",
+  "serverConfigSHA256": "sha256:00ad9a96726d545305a4f353fe9bb2b4df27165c3ee7a3e84e9079ee5b84f813",
+  "hosts": {
+    "cloudru1": {
+      "prepared": true,
+      "adk": "2.15.0",
+      "python": "3.13.16",
+      "requiredRegex": true
+    },
+    "cloudru2": {
+      "prepared": true,
+      "adk": "2.15.0",
+      "python": "3.13.16",
+      "requiredRegex": true
+    }
+  },
+  "lifecycleSeconds": 30,
+  "deploymentAttestationSHA256": "sha256:f31c603995516a415a1453c722f1a304de68ff3e333b94d2b86693b0dc451ea0",
+  "sourcePathReview": {
+    "previousVerified": "643074ef267f6fc2adabc188ee6a18f42c7d06b8",
+    "productionDiff": [
+      "filesystem grep requires explicit matching mode and reports effective mode"
+    ],
+    "notExposedByStudy": [
+      "filesystem grep"
+    ],
+    "sameOwnersUnchanged": [
+      "Worker summarization",
+      "Worker native compaction",
+      "Planner dispatch/finish",
+      "result metadata feedback",
+      "native usage normalizer"
+    ]
+  },
+  "laterMain": "ed33a209c",
+  "laterMainOnlyProductionDifference": "filesystem grep progressing timeout;not deployed;not exposed by this study",
+  "localClosureReadBackVerified": true,
+  "modelsChanged": false,
+  "modelCalls": 0,
+  "nativeWrites": 0
+}

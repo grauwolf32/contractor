@@ -1,0 +1,102 @@
+schema_version: "1.0"
+id: V572-001
+title: Exercise queued Runs through real Scheduler and Runtime processes
+milestone: contractor-single-server-scale
+epic: quality
+kind: chore
+priority: P0
+status: pending
+depends_on: []
+languages: [go, python, markdown]
+goal: Give operators a reproducible way to distinguish waiting for execution from doing work.
+demonstration: >-
+  Submit ten identical short Runs with two eligible lanes and four slots.
+  Observe queuing, execution and complete release through the public API and the real store.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R127
+    - docs/spec/execution/scheduler.md#SCH-R129
+    - docs/spec/execution/control-plane.md#CTL-R143
+    - docs/spec/execution/runs.md#RUN-R20
+    - docs/spec/operations/operations.md#OPS-R69
+    - docs/spec/execution/server-operations.md#SOP-R13
+    - docs/spec/platform/limits.md
+  review: Contractor scalability review against local main on 2026-12-13.
+  finding: >-
+    The V487-005 memory comparison and V517-002 Prepare microbenchmark do
+    not measure end-to-end throughput. The Operations comparison measures
+    elapsed time before first start, which can include initialization.
+  boundary: >-
+    Extend the production process fixtures in tests/e2e/scheduler_concurrency_test.go
+    and runtime_slots_test.go. Reuse existing performance counters. Keep the
+    load driver and controlled barriers in test code. The capacity targets
+    below belong to the new test harness.
+scope:
+  in:
+    - Add make test-capacity-smoke and document inputs, output and cleanup in docs/testing/README.md.
+    - Use fixture Workflows, disposable PostgreSQL, native Server and multi-slot Runtime with scripted Gateway replies.
+    - >-
+      Include a single-Worker passthrough Stage, a Streamline Stage with an
+      extra Planner slot and a zero-slot Server operation. Use the existing
+      artifact-copy operation as the control with no payload round trip.
+    - Register deterministic scenarios in the release graph and reject empty test selections.
+  out:
+    - Live models, demo, catalog edits, production telemetry changes and automatic limit changes.
+requirements:
+  - id: R1
+    text: >-
+      Record revision, fixture digest, machine, limits, labels, slots, pool size, backend,
+      seed and per-Run outcome. Separate submitted, accepted, eligible, claimed,
+      reserved, active, terminal and released. Missing signals stay unknown.
+  - id: R2
+    text: >-
+      Drive admission with barriers. Check unique Run IDs and terminal results,
+      per-pool lane maxima, compatible slot occupancy, queue drain and cleanup.
+      Observed times are diagnostics. Never assert a wall-clock speed.
+  - id: R3
+    text: >-
+      Emit a redacted machine-readable report with a validator. Make an unavailable
+      database, duplicate, missing terminal, leaked reservation or empty sample fail.
+      Test the validator against each damaged report.
+failure_outcomes:
+  - operation: Create, observe and drain fixture Runs
+    permanent: Reject invalid fixture or request once and fail the case with its actual API code.
+    retryable: Allow at most two retryable resubmissions with backoff and Retry-After within the case deadline.
+    ambiguous: Reconcile by the same owner, request digest and idempotency key before counting a Run.
+    cancelled: Stop producers, cancel outstanding owned Runs and join observers and child processes before cleanup.
+    timeout: Enforce a finite case deadline and a separate bounded cleanup deadline. Report unfinished IDs and fail.
+cardinality:
+  - collection: Offered Runs in one case
+    expected: "10"
+    maximum: "200, including queued Runs"
+    bound: One result per submitted key, paged reads under API limits and a 1 MiB summary per case. Bound retained traces separately.
+lifecycle:
+  - entity: Test lane
+    delete: The harness stops its processes and drops its owned disposable database after pool shutdown.
+    cascade: Remove owned work roots, generated inputs and transient reports on both successful and failed runs.
+    retention: Keep sanitized summaries and reproduction inputs only. Never write secrets, prompts or raw environment values.
+acceptance_criteria:
+  - id: A1
+    given: Ten accepted Runs and held scripted replies
+    when: Available lanes fill and a barrier releases them
+    then: Counts reconcile, the observed peak respects both limits and every reservation drains.
+  - id: A2
+    given: Lost create reply, cancellation during Prepare and an injected incomplete report
+    when: The fixture replays or stops
+    then: There is one Run per key, no surviving allocation and the negative report is rejected.
+  - id: A3
+    given: The same ten inputs on the three Stage shapes
+    when: The smoke target runs with real processes
+    then: Separate reports show the expected one, two and zero slots per admitted Stage and account for every outcome.
+tests:
+  - command: "make test-capacity-smoke"
+    covers: [A1, A2, A3]
+  - command: "make test-scheduler-concurrency-process"
+    covers: [A1, A3]
+  - command: "python3 scripts/check_release_verify_graph.py"
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]

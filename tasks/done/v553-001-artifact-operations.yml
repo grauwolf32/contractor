@@ -1,0 +1,90 @@
+schema_version: "1.0"
+id: V553-001
+title: Compose ten deterministic document and artifact operations in versioned Workflows
+milestone: audit-workflow-composition
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on: []
+languages: [go, yaml, typescript, python, markdown]
+goal: Compare and package selected documents, source versions and report exports and reuse analysis with explicit provenance through ordinary Runs.
+demonstration: Execute the shipped operation shapes with pinned artifacts on PostgreSQL, replay an interrupted publication, and validate immutable modeling successors with and without a prior document.
+context:
+  authority: "User 2026-12-12 requested all ten proposed Server operations and related Workflow changes in one pass. Agent proposal selects standalone callers and document-generation successors with explicit baseline availability."
+  specification: docs/spec/execution/server-operations.md#SOP-R1
+  boundary: Use existing current-Run Stage authority, ArtifactStore and Scheduler. Domain code computes from exact materials outside write transactions. Audit exports are selected documents. No direct lookup in reserved namespaces, new execution path, model, deployment or external activity.
+  decision: Carry a verification manifest as an explicit input to compare selected analysis bytes. It is reproducibility metadata and conveys no trust. Compare two overlays against an exact shared source for a verifiable result digest. Reopen for a new input format only with an actual caller.
+scope:
+  in:
+    - OpenAPI, source, text and Audit report comparisons, manifest, archive, composition, material merge, overlay merge and analysis provenance.
+    - Strict Stage wiring, public enum, generated clients, Studio, immutable catalog versions and verification.
+  out:
+    - Changing existing pins, target activity, vulnerability research, or live deployment.
+requirements:
+  - id: R1
+    text: Validate named slots and media, read only pinned revisions, preserve attribution and explicitly distinguish missing baselines and conflicts.
+  - id: R2
+    text: Use bounded domain computation and one atomic output transaction with replay under Stage claim and Project fences.
+failure_outcomes:
+  - operation: Read, compute and publish ordinary Run artifacts
+    permanent: Invalid selection, incompatible data, limits, conflicts and changed destinations stop without partial publication.
+    retryable: Existing transient storage classification and Stage budget.
+    ambiguous: Reconcile identical media and content at declared natural bindings.
+    cancelled: Synchronous return, with lifecycle and claim checks before commit.
+    timeout: Existing admitted Stage deadline.
+cardinality:
+  - collection: Stage inputs, members and outputs
+    expected: Two inputs and one or two results.
+    maximum: 32 inputs, 32 selected members, 128 MiB aggregate inputs, two bounded results.
+    bound: Apply tighter per-format limits before parsing and publication.
+lifecycle:
+  - entity: Ordinary Run artifacts
+    delete: Existing Run and Project owners.
+    cascade: Existing purge and fork lineage.
+    retention: Normal exact output retention, no new lease.
+acceptance_criteria:
+  - id: A1
+    given: Ten valid Stage shapes and pinned inputs
+    when: Executed through registered modules
+    then: Deterministic results, typed outputs and immutable standalone and document Workflow callers.
+  - id: A2
+    given: Malformed, conflicting, cancelled, replayed and over-limit cases
+    when: Computation or publication is attempted
+    then: Fail closed or reconcile identical content, with no partial result.
+  - id: A3
+    given: The extended operation set
+    when: Catalog, Studio and public contract checks run
+    then: Selectors agree and generated artifacts are current.
+tests:
+  - command: go test ./internal/artifactops ./internal/operations/... ./internal/config/... ./internal/contracts ./internal/auditdomain ./internal/auditstore ./internal/app ./internal/archtest
+    covers: [A1, A2, A3]
+  - command: go run ./cmd/contractor server config validate --root ./configs
+    covers: [A1, A3]
+  - command: make verify-public-api
+    covers: [A3]
+  - command: make ui-verify
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+  - command: go test ./internal/artifacts ./internal/auditstore/internal/pgstore -timeout=20m
+    covers: [A1, A2]
+  - command: go test -race -count=1 ./internal/artifactops ./internal/operations/transform
+    covers: [A1, A2]
+  - command: make verify-public-api-postgres
+    covers: [A3]
+  - command: make test-wire-cross-language
+    covers: [A1, A3]
+  - command: >-
+      go test -tags=e2e -count=1 -timeout=20m -v ./tests/e2e
+      -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/(workspace-documents|analysis-documents)/(openapi-absent-4|likec4-set-4|openapi-from-analysis@3-absent|likec4-from-analysis@3-set)$'
+    covers: [A1, A2, A3]
+implementation_commit: 05caa213cfc14fcb215d52b6988fbff94dc4ee91
+verification:
+  delivery: 060e8d91d2b1167d9cae8e6dc65b0815596e05c2 added the operations and Workflows. The final implementation commit co-locates the declarations with their dependency graph links. The Go package suite, locked catalog and dependency graph passed again after that move.
+  scope: Ten standalone Workflows and six versioned document successors. All 432 previous catalog digests match. Both ordinary validation and --require-catalog-lock passed for 128 Workflows.
+  execution: All listed commands passed. The PostgreSQL registry exercises all ten operations with replay, cancellation, stale claim, altered selection and atomic rollback cases. The new packages also passed under the race detector. The Go publicclient packages passed.
+  processes: Four selected process cases passed with no skips using PostgreSQL, Server, Runtime and a scripted Gateway. A standalone manifest was reused by another Run. Matched, unverified and mismatched inputs were exercised. Changed reports stopped before authoring.
+  contracts: The shared gate covered 454 fixtures, 512 Go and 330 Python shared tests. One optional disk-heavy test was skipped and is excluded from coverage. UI verification reported 2731 passes and one expected failure.
+  environment: Reran Go and wire checks with bounded concurrency, a physical temporary path and a disposable PostgreSQL instance with sufficient lock capacity and local TCP for lease checks. Process tests used its local socket. UI passed with VITEST_MAX_WORKERS=4 and unchanged timeouts.
+  limits: The two Streamline successors were validated as catalog entries. Process coverage used passthrough. No deployment, live model calls or active target operations. Source comparison remains a standalone offline Workflow.

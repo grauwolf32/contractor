@@ -1,0 +1,16 @@
+{
+  "limits": [
+    {"name":"omitted","present":false,"valid":true,"effective":1800},
+    {"name":"minimum","present":true,"value":1,"valid":true,"effective":1},
+    {"name":"sixty-minutes","present":true,"value":3600,"valid":true,"effective":3600},
+    {"name":"null","present":true,"value":null,"valid":false},
+    {"name":"zero","present":true,"value":0,"valid":false},
+    {"name":"negative","present":true,"value":-1,"valid":false},
+    {"name":"above-maximum","present":true,"value":3601,"valid":false},
+    {"name":"fraction","present":true,"value":1.5,"valid":false},
+    {"name":"numeric-string","present":true,"value":"3600","valid":false},
+    {"name":"boolean","present":true,"value":true,"valid":false},
+    {"name":"mapping","present":true,"value":{},"valid":false},
+    {"name":"overflow","present":true,"value":99999999999999999999999999999,"valid":false}
+  ]
+}

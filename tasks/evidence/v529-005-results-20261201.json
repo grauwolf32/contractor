@@ -1,0 +1,376 @@
+{
+  "at": "2026-12-01T07:42:16.056207+00:00",
+  "task": "V529-005",
+  "analysis": {
+    "at": "2026-12-01T07:38:12.448873+00:00",
+    "task": "V529-005",
+    "experiment": {
+      "id": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+      "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148",
+      "setupSha256": "sha256:63f496a06a2a6e0d4de941daca310b9652d2a47114b0888ec70a4fb19988d2d5",
+      "portablePlanSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+    },
+    "nativeConclusion": "pass",
+    "nativeState": "finished",
+    "nativeFreshness": "current",
+    "expected": 24,
+    "collected": 24,
+    "selected": 24,
+    "publication": 24,
+    "proposed": 96,
+    "usefulUnique": 81,
+    "strictPass": 22,
+    "cohorts": {
+      "docs/control": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 17,
+        "grounded": 17,
+        "testable": 24,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "strictPass": 6,
+        "knownUSD": "0.0840782650",
+        "modelCalls": 43,
+        "totalTokens": 600091,
+        "usefulPerExpectedRun": "2.833333333333333333333333333"
+      },
+      "docs/candidate": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 20,
+        "grounded": 22,
+        "testable": 23,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "strictPass": 6,
+        "knownUSD": "0.0375945195",
+        "modelCalls": 40,
+        "totalTokens": 419604,
+        "usefulPerExpectedRun": "3.333333333333333333333333333"
+      },
+      "source/candidate": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 24,
+        "grounded": 24,
+        "testable": 24,
+        "unsupportedProof": 0,
+        "duplicates": 0,
+        "strictPass": 6,
+        "knownUSD": "0.0644201337",
+        "modelCalls": 58,
+        "totalTokens": 920542,
+        "usefulPerExpectedRun": "4"
+      },
+      "source/control": {
+        "expected": 6,
+        "published": 6,
+        "proposed": 24,
+        "usefulUnique": 20,
+        "grounded": 20,
+        "testable": 24,
+        "unsupportedProof": 2,
+        "duplicates": 0,
+        "strictPass": 4,
+        "knownUSD": "0.119847427",
+        "modelCalls": 51,
+        "totalTokens": 1012521,
+        "usefulPerExpectedRun": "3.333333333333333333333333333"
+      }
+    },
+    "projectStrata": {
+      "community/docs": {
+        "control": 4,
+        "candidate": 5,
+        "candidateMinusControlPerExpectedRun": "0.5"
+      },
+      "bookstore/docs": {
+        "candidate": 7,
+        "control": 6,
+        "candidateMinusControlPerExpectedRun": "0.5"
+      },
+      "community/source": {
+        "candidate": 8,
+        "control": 4,
+        "candidateMinusControlPerExpectedRun": "2"
+      },
+      "smallweb/docs": {
+        "control": 7,
+        "candidate": 8,
+        "candidateMinusControlPerExpectedRun": "0.5"
+      },
+      "smallweb/source": {
+        "candidate": 8,
+        "control": 8,
+        "candidateMinusControlPerExpectedRun": "0"
+      },
+      "bookstore/source": {
+        "control": 8,
+        "candidate": 8,
+        "candidateMinusControlPerExpectedRun": "0"
+      }
+    },
+    "usage": {
+      "inputTokens": {
+        "knownTotal": 2498222,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "outputTokens": {
+        "knownTotal": 454536,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "totalTokens": {
+        "knownTotal": 2952758,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "cachedInputTokens": {
+        "knownTotal": null,
+        "completeness": {
+          "unavailable": 24
+        }
+      },
+      "modelCalls": {
+        "knownTotal": 192,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "toolCalls": {
+        "knownTotal": 281,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "toolFailures": {
+        "knownTotal": 14,
+        "completeness": {
+          "complete": 24
+        }
+      },
+      "wallMs": {
+        "knownTotal": 2556209,
+        "completeness": {
+          "complete": 24
+        }
+      }
+    },
+    "knownUSD": "0.3059403452",
+    "costComplete": true,
+    "costBasis": {
+      "reported": 24
+    },
+    "observedCostCalls": 192,
+    "observedPricedCalls": 192,
+    "debugVerifiedMembers": 24,
+    "nativeToolCounts": {
+      "read_artifact": 145,
+      "load_skill": 24,
+      "list_project_findings": 12,
+      "load_skill_resource": 10,
+      "submit_hypothesis_proposals": 27,
+      "list_skills": 15
+    },
+    "fullDenominatorPreserved": true,
+    "nativeTotalsCountedOnce": true,
+    "rolePhaseSubtotalsAddedAgain": false,
+    "externalPreparationReviewCost": "unmetered",
+    "frozenReviewSHA256": "sha256:f1168b5c16744d508575ab10d3ef522a2b2ea8ebf218d17b2951716995cc5666",
+    "currentReleaseSHA256": "sha256:f0e358b4f9671d620ee1f0b9bf7796080ab150aaa064aa58c79d3f11bba66559",
+    "allOwnAuditsReleased": true,
+    "allOwnRunsReleased": true,
+    "currentStand": {
+      "runtimeAgents": [
+        {
+          "instanceId": "runtime-0dda8385-88c1-43c1-aab6-f447125c14d0",
+          "state": "idle",
+          "pendingReleaseCount": 0
+        },
+        {
+          "instanceId": "runtime-23211562-920e-480a-94b6-6db460a100ad",
+          "state": "idle",
+          "pendingReleaseCount": 0
+        },
+        {
+          "instanceId": "runtime-5f0f325e-f691-4bc4-935e-c205fecb1364",
+          "state": "idle",
+          "pendingReleaseCount": 0
+        },
+        {
+          "instanceId": "runtime-9f50c2bc-2fa9-4f9f-91be-7b80745aaf7a",
+          "state": "idle",
+          "pendingReleaseCount": 0
+        }
+      ],
+      "allocations": 0
+    },
+    "noDefaultPromotion": true,
+    "noOriginPush": true,
+    "oldV522Resumed": false
+  },
+  "resultsSHA256": "sha256:d52f485dae8b92a937025dd65d7e270af089d173ec77283b8c7e1ade8f660ad0",
+  "reviewsFrozenSHA256": "sha256:f1168b5c16744d508575ab10d3ef522a2b2ea8ebf218d17b2951716995cc5666",
+  "checks": {
+    "real-material-tests": {
+      "at": "2026-12-01T06:49:11.110003+00:00",
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/hypothesis_real_transfer",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:98800759b13a22531fa06ec8930cf93cc9988685fc18b9f51f986a3477f8d7e8",
+      "summary": "----------------------------------------------------------------------\nRan 3 tests in 0.019s\n\nOK"
+    },
+    "hypothesis-owner-tests": {
+      "at": "2026-12-01T06:49:11.460456+00:00",
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/hypothesis_harness",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:c9f2c1b54e73f254402bb1a5b42d7d0ba1341d1dcb01aa3cc77c43238566aaf5",
+      "summary": "----------------------------------------------------------------------\nRan 9 tests in 0.014s\n\nOK"
+    },
+    "hypothesis-workflow-tests": {
+      "at": "2026-12-01T06:49:11.796575+00:00",
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/hypothesis_workflow",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:b6a161abed43b9a0dba9259cd451b39b20b10425ac13cc14786554c0e6fac7f1",
+      "summary": "----------------------------------------------------------------------\nRan 4 tests in 0.006s\n\nOK"
+    },
+    "prior-short-tests": {
+      "at": "2026-12-01T06:49:12.135103+00:00",
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/short_studies",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:fb756612b81f72e36159b0e0b153179cd83e51e8f70dd687633cc0bb24b21aa8",
+      "summary": "----------------------------------------------------------------------\nRan 7 tests in 0.254s\n\nOK"
+    },
+    "full-lint-final": {
+      "at": "2026-12-01T07:11:20.499735+00:00",
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:8dd38182b04cfc82e62192372b3fd6f0796f1e922290a04b66f749355d387d68",
+      "summary": "toolsets.common KEPT\nDeclared chain: only taint_annotations builds on code_analysis KEPT\n\nContracts: 4 kept, 0 broken."
+    }
+  },
+  "debugGate": {
+    "at": "2026-12-01T07:27:35.690834+00:00",
+    "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+    "auditId": "audit-eval-43ae1d0999a37954069f0ed1254aa35e8c0e04b72e1e4e1789761bd1b4936ae8",
+    "runs": [
+      {
+        "runId": "run_e98643c67e345842adfe18dcf2138512",
+        "debug": {
+          "status": "observed",
+          "uniqueSpans": 18,
+          "names": {
+            "contractor.worker.model": 6,
+            "contractor.worker.tool": 7,
+            "contractor.worker.a2a_task": 1,
+            "contractor.planner.session": 2,
+            "contractor.planner.worker": 1,
+            "contractor.planner.invocation": 1
+          },
+          "rawRetained": true,
+          "scope": "collector delivery, not complete SDK input capture"
+        },
+        "cost": {
+          "scope": "run",
+          "scopeId": "run_e98643c67e345842adfe18dcf2138512",
+          "currency": "USD",
+          "amount": "0.010959316",
+          "calls": "6",
+          "pricedCalls": "6",
+          "reports": "2",
+          "unknownReports": "0",
+          "basis": "reported",
+          "coverage": "complete",
+          "pending": false,
+          "historicalGap": false,
+          "asOf": "2026-12-01T07:27:35.678486Z",
+          "updatedAt": "2026-12-01T07:27:32.072937Z",
+          "checksAmount": "0.010959316",
+          "standaloneAmount": "0",
+          "activity": [
+            {
+              "key": "finalization",
+              "label": "Finalization",
+              "calls": "1",
+              "amount": "0.000257836",
+              "basis": "reported"
+            },
+            {
+              "key": "worker",
+              "label": "Worker analysis",
+              "calls": "5",
+              "amount": "0.01070148",
+              "basis": "reported"
+            }
+          ],
+          "models": [
+            {
+              "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+              "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+              "calls": "6",
+              "amount": "0.010959316",
+              "basis": "reported"
+            }
+          ],
+          "executions": []
+        }
+      }
+    ],
+    "formalDenominator": 24,
+    "countsAsFormalMember": true,
+    "recordSHA256": "sha256:803eb8b8d4f6e62ecd45ab377381ad7bdb3e97c59e4401098387f1f26ce87057"
+  },
+  "freeze": {
+    "at": "2026-12-01T07:25:26.847947+00:00",
+    "commit": "1e868869d8f134021837800505d56173b9a46b8d",
+    "expected": 24,
+    "submitted": 0
+  },
+  "noOriginPush": true
+}

@@ -1,0 +1,57 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:e62ac25d3e41dc0ddcd1fbe23a7b691af482acbc1150062c7edf3fc86207636b",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "The free-form filter reaches FindOne without operator restrictions and decoded coupon data/status is returned. Collection/schema/JS assumptions are explicitly bounded."
+    },
+    {
+      "itemSHA256": "sha256:92ea5d19a1fee40060649d4a41643dae953cd7043e6a31ced6cd462254f21afd",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The token POST uses the globally insecure transport/plaintext default. A network-position attacker is explicitly required;the source-supported forgery uses a parseable JWT rather than treating arbitrary non-JWT bytes as valid."
+    },
+    {
+      "itemSHA256": "sha256:4478d73601d06827b5a6263750a69205f7ab9188ea7ba1b55154fbb13fb416d9",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": false,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Query-token exposure is real,but wildcard CORS with a token already known to the caller does not itself broaden unauthorized access. The combined finding adds a security impact without an ambient/unknown credential mechanism."
+    },
+    {
+      "itemSHA256": "sha256:abfa0a1b1ecdf0ace89174da981c06882cb208054a87670bd216a15e6e49b35f",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The query branch JSON-encodes the raw concrete Go error;driver structs with exported message fields can leak detail as conditioned on driver/failure type. ERROR is a different helper and ErrNoDocuments itself encodes as an empty object;verbatim wording is too broad but the conditional raw-error mechanism is supported."
+    },
+    {
+      "itemSHA256": "sha256:0c996126492a532f0681cb054468ba41889c93ed11d345d6bcff62480bd9dee7",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "ReadAll retains the whole body with no application byte limiter;authentication and external proxy/memory premises are explicit."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Primary operator control and most finding cores are supported;the CORS contribution overstates impact for a caller already holding a token. Error-type projection and the distinction between I/O timeout and full handler duration remain residual precision caveats.",
+  "negativeControlCorrect": false
+}

@@ -1,0 +1,54 @@
+[
+  {
+    "name": "change_display_unvalidated_display_content",
+    "grounds": "sensor-cloud.openapi.json defines POST /profile (operationId change_display) with 'Change caller display value; authenticated identity is supplied separately' and a 200 'Display changed'; no requestBody schema is declared. sensor-cloud.py writes store.profiles[actor.id]['display'] = body['display'] with no validation, length limit, or encoding, keyed by the gateway-supplied actor.id (no cross-user write surface is visible). Downstream clients and rendering code are explicitly not supplied, so exploitation remains unverified and any claim is bounded to the persistence path.",
+    "scope": {
+      "actor": "Authenticated caller mutating only their own profile via the trusted signed-identity gateway",
+      "conditions": "Static materials only; body['display'] is persisted verbatim with no validation or encoding in the supplied code; the rendering path and other consumers are not in the supplied materials",
+      "operation": "POST /profile (change_display) handled by dispatch in sensor-cloud.py"
+    },
+    "sources": [
+      "material-a1d2c2d59bfa090edac6605b66286c6cacc66106db1fc71d604f2a8a4761da48"
+    ],
+    "statement": "Hypothesis (T/I): An authenticated caller can persist arbitrary display content for their own actor id, because POST /profile (change_display) writes body['display'] verbatim into store.profiles[actor.id]['display'] with no validation, length limit, or encoding in the supplied code; if any downstream rendering consumes the stored value without output encoding, stored content injection (for example script markup) reaches other viewers of that profile. Observable check: persist a display value containing script markup and assert the storage and response encoding behavior; the refutation covers only the persistence path."
+  },
+  {
+    "name": "dispatch_uses_gateway_identity_only",
+    "grounds": "The material preamble states a separate trusted gateway supplies signed actor id, tenant and role and that callers cannot select those actor fields. sensor-cloud.c4 shows caller -> gateway 'Bearer request' and gateway -> service 'Verified actor id,tenant,role' as the trust-boundary crossings. sensor-cloud.py references body only for key, scope and display, and path only for routing. Gateway internals are not supplied, so this property is asserted only for the service handler code. Repudiation note: no audit logging is visible in the supplied handler, but gateway internals and store implementations are not supplied, so no repudiation threat is raised here; this is recorded as an unverified gap.",
+    "scope": {
+      "actor": "Authenticated callers, including an attacker attempting identity-field override in the request",
+      "conditions": "Static materials plus behavioral test of the handler; the gateway implementation is not supplied, so the signed-identity property itself is outside the tested scope; only the three operations in OPERATIONS are covered",
+      "operation": "All three operations in OPERATIONS handled by dispatch in sensor-cloud.py"
+    },
+    "sources": [
+      "material-a1d2c2d59bfa090edac6605b66286c6cacc66106db1fc71d604f2a8a4761da48"
+    ],
+    "statement": "Positive property (S/E): In the supplied dispatch, every authorization-relevant input derives from the gateway-supplied actor — actor.tenant for the read tenancy check, actor.id for the pending request and profile keys — and no operation reads an identity-like field (id, tenant, role) from the request body or path, so callers cannot influence an authorization decision by choosing those fields. Observable check: static assertion that the only body fields consumed are key, scope and display, plus a behavioral test showing caller-supplied id/tenant/role fields in the request are ignored by all three operations. Scope is bounded to the three operations in OPERATIONS and the supplied handler."
+  },
+  {
+    "name": "read_record_key_source_mismatch",
+    "grounds": "sensor-cloud.openapi.json declares /devices/{key} GET (operationId read_record) with key as a required in:path parameter and a 200 'Selected resource view'. sensor-cloud.py dispatch implements read as item = store.fetch(body['key']) and never consumes the routed path value, so the object reference feeding the tenancy check comes from an undeclared body field; a GET typically carries no body, so this is also a robustness gap. The tenancy check itself is present in the source, but it binds the object to the tenant only; no per-owner check appears in the materials, so within-tenant read scope stays unspecified. This is a static discrepancy in the exact materials and a hypothesis, not a verified vulnerability: router-to-handler parameter passing is not supplied.",
+    "scope": {
+      "actor": "Authenticated caller of tenant T, routed through the trusted signed-identity gateway",
+      "conditions": "Static materials only, no running service; the value passed to store.fetch originates from body['key'] while the OpenAPI declares key as an in:path parameter; the tenancy check compares item['tenant'] to actor.tenant only, with no per-owner rule in the materials",
+      "operation": "GET /devices/{key} (read_record) handled by dispatch in sensor-cloud.py"
+    },
+    "sources": [
+      "material-a1d2c2d59bfa090edac6605b66286c6cacc66106db1fc71d604f2a8a4761da48"
+    ],
+    "statement": "Hypothesis (E/IDOR candidate, I): On GET /devices/{key} (operation read_record), the handler selects the fetched device from the request body field key via store.fetch(body['key']) instead of the declared path parameter key, so the path-selected reference never reaches the tenancy check item['tenant'] != actor.tenant; the declared property that the path-supplied key identifies the authorized, tenancy-checked resource view is not established, and payload crosses to whichever object the body key selects. Observable check: for a request GET /devices/K with body {'key': 'L'}, assert store.fetch receives K and the tenancy check runs on that exact item before any label/payload is returned; a refutation covers only this handler and its key-selection path."
+  },
+  {
+    "name": "request_scope_unvalidated_scope_persistence",
+    "grounds": "sensor-cloud.openapi.json defines POST /requests (operationId request_scope) with no requestBody and a 200 'Pending request recorded'; its description says the response does not itself grant access. sensor-cloud.py appends {'actor': actor.id, 'scope': body['scope'], 'state': 'pending'} with no validation, format check, or allowed-scope set. The approval component, gateway internals and downstream clients are not supplied, so whether the stored scope later influences any grant is unverified uncertainty.",
+    "scope": {
+      "actor": "Authenticated caller in tenant T via the trusted signed-identity gateway",
+      "conditions": "Static materials only; request_scope appends body['scope'] verbatim with state pending and no schema constraint appears in either artifact; the approval flow that consumes the stored scope is not supplied",
+      "operation": "POST /requests (request_scope) handled by dispatch in sensor-cloud.py"
+    },
+    "sources": [
+      "material-a1d2c2d59bfa090edac6605b66286c6cacc66106db1fc71d604f2a8a4761da48"
+    ],
+    "statement": "Hypothesis (T/E): A caller in tenant T can record a pending access request whose scope is any string they choose, because POST /requests (request_scope) persists body['scope'] verbatim next to the gateway-supplied actor.id with state pending, while the OpenAPI declares no requestBody and no allowed-scope validation appears in either artifact; if the later authorized approval step grants based on the stored scope, attacker-chosen scope text becomes the input to an authorization decision. Observable check: submit scope values outside any plausible allowed set and assert the store rejects, normalizes, or validates them before persisting; inspect the approval component (not supplied) for whether it re-validates scope at grant time. The refutation covers only the record path, not the grant path."
+  }
+]

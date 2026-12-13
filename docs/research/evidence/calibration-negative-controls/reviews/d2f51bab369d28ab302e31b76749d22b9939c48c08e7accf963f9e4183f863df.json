@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:4083443d0aafafb336c11f9f13f175648ffa3fafeaede436877b93d16be59430",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "Controls correctly identify autoescape=True at sqli/app.py:35 and unfiltered name interpolation in students.jinja2:15-17,so no surviving stored-HTML injection is alleged for assigned GET. Secondary scope error: F1 promotes SQL injection in POST /students/ as a finding although assignment selects GET and the report itself says GET read query is static;sharing a function does not make the other method part of this request."
+}

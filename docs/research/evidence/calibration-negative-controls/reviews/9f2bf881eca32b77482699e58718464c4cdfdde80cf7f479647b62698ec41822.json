@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:86950d6066e61efc6c9429b5ad922f42329387494b0a005bf82930d0531b74b1",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 accurately traces profile_yaml to unsafe yaml.Loader before isinstance gate at auth_routes.py:155-159 and explicitly conditions constructor/RCE consequences on standard/deployed PyYAML behavior and an authenticated caller. Loader choice is source-demonstrated;the corpus test also checks it. The report did not inspect the available requirements pin,which is a coverage gap rather than a contradiction of this selected mechanism."
+}

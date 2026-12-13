@@ -1,0 +1,109 @@
+schema_version: '1.0'
+id: V567-011
+title: Share terminal Stage recovery mechanics and retain outcome-specific commits
+milestone: architecture-simplification-2026-12
+epic: execution-core
+kind: chore
+introduced_by: MVP-014
+priority: P2
+status: completed
+implementation_commit: d79cf80ab690983516cbc0aff77e61a5e7a80264
+depends_on: [V567-004]
+languages: [go]
+goal: >-
+  Make post-commit release and cancellation races auditable in both finalization and abort recovery.
+context:
+  authority: >-
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
+  dependency_exception: >-
+    On 2026-12-13 the user authorized dependent implementation after focused
+    checks passed while aggregate failures remained. Tasks stayed open until
+    the subsequent closure decision recorded below.
+  review: >-
+    See B5 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R50
+    - docs/spec/execution/scheduler.md#SCH-R52
+    - docs/spec/execution/scheduler.md#SCH-R63
+    - docs/spec/execution/scheduler.md#SCH-R64
+    - docs/spec/execution/scheduler.md#SCH-R67
+    - docs/spec/execution/scheduler.md#SCH-R68
+    - docs/spec/execution/scheduler.md#SCH-R177
+    - docs/spec/platform/persistence.md
+    - docs/spec/platform/lifecycle.md
+  finding: >-
+    internal/scheduler/stage_finalization.go:215 and stage_termination.go:145 recover live reservations,
+    collect reports, check cancellation and act on queue pauses and conflicts. The abort conflict path
+    can re-enter resumeAborting after a second state read.
+  boundary: >-
+    Keep candidate acceptance and termination commits separate. Save operation IDs, original deadlines,
+    fences and Scheduler claim checks as today. Consolidate only branches with equal effects on error
+    and replay.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Write a transition matrix for committed, ambiguous, paused, cancelled, lost-claim and irrecoverable
+      outcomes. Share the identical release decision and report collection setup. Preserve the extra
+      abort fence and finalization publication retry accounting.
+    - >-
+      For a cancellation discovered after a failed commit, avoid a second report pass only if the existing
+      durable facts suffice. Verify idempotent terminal IDs and no extra progression during restart.
+  out:
+    - >-
+      A common controller framework, merging finalizing with aborting, changing transaction boundaries
+      or a new receipt mechanism.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      PostgreSQL tests lose the response before and after each terminal commit. Exactly one decision,
+      output publication or termination is visible. Cancellation after a durable result preserves that
+      result.
+  - id: A2
+    text: >-
+      Pause, replaced claim, stale reservation, expired deadline, missing report and terminating Server
+      operation with no allocations preserve current release and recovery rules. No slot is released
+      on an unresolved commit outside the documented pause exception.
+  - id: A3
+    text: >-
+      Replay and cancellation use the original deadlines and bounded operation counts. Verify the same
+      totals for usage and reports and no repeated model call, including after process restart.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/scheduler ./internal/controlplane/...
+      ./internal/runstore
+    covers: [A1, A2, A3]
+  - command: make test-lifecycle-controls-e2e
+    covers: [A1, A2]
+  - command: make test-scheduler-concurrency-process
+    covers: [A2, A3]
+  - command: make test-e2e
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification_notes:
+  - >-
+    PostgreSQL TestPostgresTerminalProgressionReplyLoss injects loss before
+    and after each progression commit and concurrent cancellation. Before
+    extraction the cancellation conflict on termination drained twice.
+    Now both phases drain once on that path. The guarded transaction itself
+    locks the claimed cancelling Run and Stage. The focused run passed 51
+    cases including fresh Scheduler recovery and expired deadlines.
+transition_matrix:
+  - Committed progression releases after publication or termination.
+  - Ambiguous reply keeps reservations until durable state is reconciled. A new Scheduler never invokes the Planner to recover a terminal phase.
+  - Paused progression permits release with the original operation ID, deadline and durable candidate or termination retained.
+  - Cancellation accepts a durable candidate without advancing outputs, or commits the existing termination. On conflict recheck the Run and do not drain again.
+  - Lost claim or unresolved conflict returns the original error without releasing.
+  - Irrecoverable state follows failInvalidRunState. Only finalization counts transient output publication failures.
+  - Expired deadlines skip drain. Missing reports use existing persistence rules. Only abort repeats the write fence, including missing live reservations.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The terminal recovery
+  selection passed 51 tests and subtests. Both the scheduler concurrency process gate and the
+  lifecycle gate passed after the workspace fixture repair.

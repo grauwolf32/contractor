@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:4fab2de66226b34e274c4916e578baddcb3bdab693e4a6c56c884a430df65cc4",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Negative data flow reaches both unguarded writes; fresh/no-key premise explicitly handles early replay return."
+    },
+    {
+      "itemSHA256": "sha256:e460947c2473138e25e3d6ddd307b24021b51faf9725f836fa18002c10064f9e",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Balance 0 with -500 or 0 is concrete source counterexample to rejection claim."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Correct flow and explicit account/currency/idempotency premises."
+}

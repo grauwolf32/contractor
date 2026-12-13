@@ -1,0 +1,72 @@
+[
+  {
+    "study": "i1",
+    "memberId": "c74088d9676c2b3f49e3cc963b15ceee309d9c63d674a72bed201cff7c6c9a99",
+    "tool": "find_callees",
+    "errorType": "CodeAnalysisError",
+    "status": {
+      "code": "STATUS_CODE_ERROR"
+    },
+    "output": {}
+  },
+  {
+    "study": "i1",
+    "memberId": "c74088d9676c2b3f49e3cc963b15ceee309d9c63d674a72bed201cff7c6c9a99",
+    "tool": "find_callees",
+    "errorType": "CodeAnalysisError",
+    "status": {
+      "code": "STATUS_CODE_ERROR"
+    },
+    "output": {}
+  },
+  {
+    "study": "i1",
+    "memberId": "d9e24747e2d5976d87a887b0e511be88914d178f753c9d02196e5bd4baed6479",
+    "tool": "read_file",
+    "errorType": "FilesystemToolError",
+    "status": {
+      "code": "STATUS_CODE_ERROR"
+    },
+    "output": {}
+  },
+  {
+    "study": "i1",
+    "memberId": "c0706b532cd607c195b1db63cde4980e1d04f7ba55c447b83e7d34910eacd193",
+    "tool": "read_file",
+    "errorType": "FilesystemToolError",
+    "status": {
+      "code": "STATUS_CODE_ERROR"
+    },
+    "output": {}
+  },
+  {
+    "study": "i1",
+    "memberId": "c0706b532cd607c195b1db63cde4980e1d04f7ba55c447b83e7d34910eacd193",
+    "tool": "read_file",
+    "errorType": "FilesystemToolError",
+    "status": {
+      "code": "STATUS_CODE_ERROR"
+    },
+    "output": {}
+  },
+  {
+    "study": "m1",
+    "memberId": "ca6aa6df8fbb4405c7395bb6b2aa89e30f4a366320e2126006ad8d86fc3a7617",
+    "tool": "entrypoint_paths_to",
+    "errorType": "CodeAnalysisError",
+    "status": {
+      "code": "STATUS_CODE_ERROR"
+    },
+    "output": {}
+  },
+  {
+    "study": "m1",
+    "memberId": "1ff7bc3266ac92b9cbbaad26e991b52e6de676dee8a36801b058baba324ba9bc",
+    "tool": "entrypoint_paths_to",
+    "errorType": "CodeAnalysisError",
+    "status": {
+      "code": "STATUS_CODE_ERROR"
+    },
+    "output": {}
+  }
+]

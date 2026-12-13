@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:146650796e39d63a5543da428e2eb5b7c9cbbcc2be21d345422b9fa61ef9e72e",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "F2 correctly identifies request.url percent-formatting before Jinja compilation at app/app.py:112-114 and bounds concrete evaluation/escape behavior as runtime-dependent. Secondary framework error: F1/Controls explain the sink by saying a plain string passed to render_template_string has no autoescape;Flask string-template autoescape does not work that way. Unsafe source interpolation bypasses value escaping regardless,so this slip does not remove the selected mechanism."
+}

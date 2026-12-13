@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "task": "V500-010",
+  "date": "2026-11-28",
+  "localManifest": "context-compaction-live/v3",
+  "selection": "one to four unique declared fixture pairs; variants exactly their union, experiments exactly selectedpairs",
+  "realProducerRegression": "selected controlled/masking scope submits and collects exactly30 existing registered IDs at concurrency4 and consumes native complete counts; no unrelated90members",
+  "verification": {
+    "fixtureTests": 59,
+    "offlineScoredSamples": 105,
+    "goPackages": "both passed",
+    "lint": "passed"
+  },
+  "R6SourceChanged": false,
+  "productionAPIChanged": false
+}

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "streamline-fix-evidence/v1",
+  "task": "V507-005",
+  "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+  "implementationCommit": "f2928708fa6624e77f5be8186c8a3c76847445f8",
+  "checks": {
+    "owningGoPostgres": "go test -count=1 ./internal/planner/streamline ./internal/helpers/strictjson:passed; real PostgreSQL enabled",
+    "realProcess": {
+      "exitCode": 0,
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestRoutingAndEscalationProductionBoundaries$"
+      ],
+      "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+      "tests": [
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-empty-usage",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-inconsistent-usage",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-duplicate-envelope",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-duplicate-arguments",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries/runtime-planner-filtered",
+          "outcome": "pass"
+        },
+        {
+          "test": "TestRoutingAndEscalationProductionBoundaries",
+          "outcome": "pass"
+        }
+      ]
+    },
+    "lint": {
+      "exitCode": 0,
+      "command": [
+        "make",
+        "lint"
+      ],
+      "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b"
+    },
+    "runtime": {
+      "command": "make test-runtime",
+      "source": "31686ddc4ee94bcdab53098af40502e9f8ea1b3b",
+      "passed": 6907,
+      "skipped": 136,
+      "compactionSelectedPassed": 623,
+      "reportVerifiers": "passed"
+    }
+  },
+  "details": {
+    "finding": "Planner invocation lacked trusted correlation and joined child frame projection",
+    "liveProof": {
+      "runId": "run_203264d9a69fff111a6fce86c748650f",
+      "operation": "before_model",
+      "joinedChildFrames": [
+        "_rpc_connections._release>_rpc_connections.close>core.async_tasks.join_owned_task>asyncio.tasks.wait>asyncio.tasks._wait",
+        "_rpc_connections.cleanup>_grpc_tls.close>core.async_tasks.join_owned_task>asyncio.tasks.wait>asyncio.tasks._wait",
+        "_grpc_tls._close>asyncio.base_events.wait_closed"
+      ],
+      "classification": "Observed RPC retirement wait before model dispatch; cancelled/released after evidence; not a quality failure or exhausted deadline"
+    },
+    "boundaries": "One-shot scoped timer, reviewed scalar names and bounded coroutine frame names; no payload/locals/task names, no new cancellation/retry/fencing owner"
+  },
+  "originPush": false,
+  "historicalOutcomesPreserved": true
+}

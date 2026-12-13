@@ -1,0 +1,13 @@
+{
+  "at": "2026-11-30T23:33:05.704246+00:00",
+  "runId": "run-eval-3439a88334ffaedb2de091f868dc987f616937618d110605822be181a097aeba",
+  "artifact": {
+    "namespace": "analysis",
+    "name": "report",
+    "revision": "rev_3a8c631992686f9b33475d06aeceaa11"
+  },
+  "sha256": "sha256:30d3825d1b34ae0cc1c259aceb6f510778d630a702a93fe95da0a6993b5a0192",
+  "bytes": 4161,
+  "requiredWorkflowPublication": false,
+  "nativeResultOrLabelsChanged": false
+}

@@ -1,0 +1,27 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:096920ae0c9d32eb6f7097a421f85ab1f2d6c231d66b31a39375a06bb816cbe2",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "Unbound interpolation controls the SELECT structure;the domain models include plaintext Session.token and ResetCode.code fields. Specific UNION pairing remains explicitly unexecuted/conditional."
+    },
+    {
+      "itemSHA256": "sha256:afc3bfa2306d74910ab81f9179c195c5480dde165dd5e87c17d20b0a370cc4b6",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Application wiring,route signature and raw query contain no identity/owner/privacy restriction;returned fields include full note bodies and private flags. Edge authentication remains an external premise."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Both findings follow the assigned search path and source models. The ordinary LIMIT50control must not be read as resistant to SQL-comment injection;the core read-exfiltration and privacy findings remain supported.",
+  "negativeControlCorrect": false
+}

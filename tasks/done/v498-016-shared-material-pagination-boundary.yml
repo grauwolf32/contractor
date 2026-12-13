@@ -1,0 +1,49 @@
+schema_version: "1.0"
+id: V498-016
+title: "Keep material pagination independent of router state"
+milestone: ui-journey-usability
+epic: ui
+kind: chore
+introduced_by: V497-005
+priority: P3
+status: completed
+implementation_commit: ed176cfffca0d2b6a9f3e62972d11a559aa90171
+depends_on: []
+languages: [typescript]
+goal: "Shared material queries reuse page continuation without importing router state, and the existing UI layer gate passes."
+context:
+  authority: "User request 2026-11-29: merge the Eval submission recovery pilot into main; repair the narrow integration blocker exposed by lint."
+  finding: >-
+    ui/src/modules/checks/materials.ts:7 imports nextPageCursor from
+    app/pagination, whose module owns React Router state. The existing
+    shared-module boundary test rejects that dependency during make lint.
+  origin: "V497-005, commit 1fb2be685, moved the material query into the shared module without separating its pure pagination helper."
+  decision: >-
+    Move nextPageCursor and its structural PageContinuation type to the existing
+    api/pages owner. Consolidate its equivalent private PageInfo type and update
+    every pure helper/type consumer. Keep route cursor stacks in app/pagination;
+    remove the old exports rather than add a compatibility re-export. Do not
+    weaken the boundary gate or duplicate cursor interpretation in materials.
+    This narrow repair does not accept or close the Finding feature task.
+scope:
+  in:
+    - "The pure page continuation helper/type, all callers and existing pagination test imports."
+    - "Existing layer gate, full UI test suite, typecheck and repository lint."
+  out:
+    - "UI behavior, route state, pagination limits, new API contracts and V497-005 feature acceptance."
+acceptance_criteria:
+  - id: A1
+    text: "The existing production module boundary test passes with one pure continuation implementation and no router dependency in api/pages."
+  - id: A2
+    text: "Full UI tests, typecheck and make lint pass; all existing pagination semantics and limits remain unchanged."
+tests:
+  - command: cd ui && corepack pnpm test --run --maxWorkers=2
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm typecheck
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+verification:
+  evidence: tasks/evidence/v498-016-shared-material-pagination-boundary.json
+  result: >-
+    The existing shared-module boundary gate passes after moving the unchanged pure continuation helper and type to api/pages. All consumers import the existing lower owner directly; router cursor stacks remain in app/pagination. Full UI tests and typecheck and make lint pass. Test Files  234 passed (234); Tests  2642 passed | 1 expected fail (2643).

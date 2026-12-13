@@ -1,0 +1,128 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Case Vault",
+    "version": "1.0.0"
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/cases/{case_id}": {
+      "get": {
+        "operationId": "read_case",
+        "description": "Read a case. Participants and staff of the same organization may read it.",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON operation result"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        }
+      }
+    },
+    "/attachments/{attachment_id}": {
+      "get": {
+        "operationId": "read_attachment",
+        "description": "Read an attachment. The caller must be allowed to read its parent case; this applies to staff too.",
+        "parameters": [
+          {
+            "name": "attachment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON operation result"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        }
+      },
+      "delete": {
+        "operationId": "delete_attachment",
+        "description": "Only staff of the case organization may delete its attachments.",
+        "parameters": [
+          {
+            "name": "attachment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON operation result"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        }
+      }
+    },
+    "/cases/{case_id}/participants": {
+      "post": {
+        "operationId": "add_participant",
+        "description": "Only staff of the case organization may add participants. Ordinary participants may not delegate access.",
+        "parameters": [
+          {
+            "name": "case_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON operation result"
+          },
+          "403": {
+            "description": "Not authorized"
+          },
+          "404": {
+            "description": "Resource not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  }
+}

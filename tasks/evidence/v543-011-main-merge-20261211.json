@@ -1,0 +1,25 @@
+{
+  "schema": "vulnerability-evidence-main-integration/v1",
+  "task": "V543-011",
+  "date": "2026-12-11",
+  "mergeCommit": "f306152e056f3312d14d95025ece31e5f9f1ba67",
+  "featureHead": "5aea84b5d8f3b7ae92477e8382cc5e0ee6095278",
+  "sameVerifiedTree": true,
+  "checks": {
+    "lockedCatalogOnMain": "passed",
+    "predecessorCatalogEntriesPreserved": 401,
+    "predecessorSkillFilesPreserved": 146,
+    "preMergeFullRelatedPackagesAndLint": "passed",
+    "preMergeNativeProcesses": "passed: five new source caller kinds, twelve passive cases and complete predecessor source/graph/real Semgrep scenarios; no process skips"
+  },
+  "knownLimits": [
+    "Four optional lint DB/storage skips remain explicit in the original evidence.",
+    "Initial predecessor Semgrep PATH failure is retained, resolved using already installed pinned Semgrep 1.187.0; the entire required process command was rerun successfully.",
+    "Scripted Gateway is structural proof, not semantic model-quality qualification.",
+    "No live-model execution, deployment, new runtime enum/result format or Playground change."
+  ],
+  "logs": {
+    "main-merge.log": "sha256:369229f2ef46bbc4f085747f961b7e2e1df9d11609f5882916ae057744f498bd",
+    "main-config-validation.log": "sha256:c7f809497fa199edfe70df587223f6fc09dd266532fdc8e88bf7b443329062d7"
+  }
+}

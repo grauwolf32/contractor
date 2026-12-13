@@ -1,0 +1,17 @@
+{
+  "runId": "run_dca099351c78a3459762e0e22c2d5fa3",
+  "state": "succeeded",
+  "deletable": true,
+  "files": [
+    {
+      "name": "11f8a556e9efbc974f1422c2c319554a0c5bfe099a7c1c28d010952107a632ec.json",
+      "sha256": "sha256:11f8a556e9efbc974f1422c2c319554a0c5bfe099a7c1c28d010952107a632ec",
+      "bytes": 11347
+    },
+    {
+      "name": "8324c9d0f4ecb77b7a1a4309b1cd883b3270b1215148cf9a6e90b24995749aad.json",
+      "sha256": "sha256:8324c9d0f4ecb77b7a1a4309b1cd883b3270b1215148cf9a6e90b24995749aad",
+      "bytes": 272062
+    }
+  ]
+}

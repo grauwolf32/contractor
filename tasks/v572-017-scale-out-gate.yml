@@ -1,0 +1,79 @@
+schema_version: "1.0"
+id: V572-017
+title: Verify selected scale-out paths and document safe rollback
+milestone: contractor-scale-out
+epic: operations
+kind: chore
+priority: P2
+status: pending
+depends_on: [V572-010, V572-012, V572-013, V572-015, V572-016]
+languages: [go, python, markdown]
+goal: Give operators a tested deployment recommendation with explicit limits and an exercised way back to one active Server.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/overview.md#SYS-R10
+    - docs/spec/platform/persistence.md#PER-R1
+    - docs/spec/platform/persistence.md#PER-R34
+    - docs/spec/execution/scheduler.md#SCH-R100
+    - docs/spec/execution/scheduler.md#SCH-R128
+    - docs/spec/artifacts/blob-storage.md#BLB-R1
+    - docs/spec/execution/control-plane.md#CTL-R143
+    - docs/spec/platform/limits.md
+  review: >-
+    Use the measured single-Server envelope from V572-010. S3-compatible storage,
+    direct reads and queue fairness are independent options. V572-014 through
+    V572-016 qualify designs only and cannot establish production support.
+  decision_needed: >-
+    Before starting, agree the selected scope with the user. For each declined
+    path record evidence and the condition for reconsideration. Remove reviewed
+    non-blocking dependencies explicitly. Review any dependencies of the selected
+    paths as well. Add approved implementation dependencies for any proposed
+    distributed or recovery behavior to be qualified for release.
+scope:
+  in:
+    - >-
+      Repeat the baseline matrix on each implemented and selected path and the
+      combined configuration. Hold fixtures, admission and hardware constant or
+      report costs per added component separately. Include mixed Projects,
+      cold and warm caches, stalled transfers, restart and overload.
+    - >-
+      Rehearse restore, retiring a writer, disabling direct reads, draining work,
+      restoring queue policy and serving retained bytes after a backend switch,
+      as applicable. Include observed downtime, unfinished work and recovery bounds.
+    - >-
+      Publish supported topologies, effective limits, resource costs, alerts,
+      ownership, activation criteria and rollback commands in operator docs.
+      Align owning specs and the architecture model only with supported behavior.
+  out:
+    - Demo rollout, deployment without verified backup, a separate CAS service and treating a test prototype as production support.
+acceptance_criteria:
+  - id: A1
+    given: The selected implementation commits and matching baseline evidence
+    when: The matrix is verified
+    then: Reports reconcile outcomes and costs, state where additional capacity stops helping and separate experiments from deployable modes.
+  - id: A2
+    given: In-flight Runs and pinned Artifacts
+    when: The operator drills interruption, rollback and restore through real components
+    then: No stale owner, duplicate effect, silent data loss, leaked resource or unsupported read remains. Record exact restore evidence.
+  - id: A3
+    given: An operator with the clean deployment guide
+    when: Comparing supported and proposed modes
+    then: The guide names enabled components, scope of each concurrency bound, known limits, withdrawal criteria and every unapproved path.
+tests:
+  - command: "make measure-capacity"
+    covers: [A1]
+  - command: "make verify-capacity-report"
+    covers: [A1, A3]
+  - command: "make test-backup-restore"
+    covers: [A2]
+  - command: "make test-lease-integration"
+    covers: [A2]
+  - command: "make verify-architecture"
+    covers: [A3]
+  - command: "make release-verify"
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

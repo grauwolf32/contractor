@@ -1,0 +1,74 @@
+schema_version: "1.0"
+id: V564-011
+title: "Verify an immutable offline transcript across continuation decisions"
+milestone: research-context-2026-12
+epic: audits
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-010]
+languages: [python]
+goal: >-
+  Make the exact submitted snapshot available to the offline replay verifier after the caller appends later observations. Detect drift before using a trace for a policy comparison.
+demonstration: >-
+  Replay two sequential table reads with the shared Go CLI, then a two-row selection in one call. Extend and edit the caller lists after acceptance. Verify the first request still has an empty previous list and the second has exactly one historical row.
+context:
+  specification:
+    - docs/spec/audits/hypotheses.md#HG-R19
+    - docs/spec/audits/common-contract.md#ACT-R7
+  proposal: docs/proposals/0061-research-context-quality.md
+  design: docs/research/research-cycle-reading-20261213.md
+  evidence: docs/research/evals-map/evidence/research-cycles-l02.json
+  authority: >-
+    User 2026-12-13 requested a Qwen4 comparison at a common limit of at least
+    16k tokens and tasks recording problems and proposed improvements.
+    This offline experiment is an agent proposal. No production change was selected.
+  observation: >-
+    L02 external harness, 71 select records. A shared mutable list made the on-disk previous field include the current or future rows. The study runner now uses a fresh list and the archived inputs were reconstructed. All 189 Go decisions matched. This was outside the Contractor adapter and establishes no product defect.
+scope:
+  in:
+    - "Add an offline fixture and consuming verifier alongside scripts/test_strategy_replay.py. Reuse strategy_replay.canonical, request, digest and StrategyReplay. Verify the bytes seen by the child and the caller-owned accept sequence."
+  out:
+    - "Persistent production logging, raw user artifacts, model calls, new receipt types and changes to Go decision or cursor behavior."
+requirements:
+  - id: R1
+    text: "Keep canonical request and complete decision with their digests on a local synthetic fixture before the caller can mutate its input. Record accepted through separately from proposed through."
+  - id: R2
+    text: "Run a fresh child on the unchanged transcript. A mismatch in snapshot, digest, decision or accepted cursor fails explicitly. Do not repair malformed history silently."
+  - id: R3
+    text: "Use the existing pinned prefix in addition to the two-read reproducer. Preserve results versus gap and check that identical bytes from different descriptors remain distinct."
+failure_outcomes:
+  - operation: Load and score a frozen local fixture
+    permanent: Reject invalid or oversized records with a case identifier and no invented observations.
+    retryable: No automatic retry of invalid or incomplete inputs.
+    ambiguous: Preserve the original record and require a distinct replay identity for corrected inputs.
+    cancelled: Stop work, discard partial aggregates and close any owned process before returning.
+    timeout: The existing adapter owns the per-call timeout. Abort without a substitute decision.
+cardinality:
+  - collection: Offline study inputs
+    expected: Two or three observations in a focused fixture
+    maximum: "At most 128 decision pairs per fixture, bounded by 32 rows per window and the existing per-line transport limit. Stream one pair at a time."
+    bound: Validate the declared size before processing each case and reject over-limit input.
+lifecycle:
+  - entity: Local comparison fixture
+    delete: The study owner removes disposable copies after verification.
+    cascade: No live entities, credentials or background jobs are created.
+    retention: Keep immutable synthetic fixtures and a compact report with the change.
+acceptance_criteria:
+  - id: A1
+    given: "a two-read series and one simultaneous selection"
+    when: "the caller extends previous and changes an old nested descriptor"
+    then: "saved input bytes stay fixed and the fresh CLI reproduces every decision"
+  - id: A2
+    given: "an edited previous list, mismatched digest, or second acceptance"
+    when: "the verifier replays the fixture"
+    then: "it rejects the precise record and reports no success for the trace"
+  - id: A3
+    given: "the frozen 33-row prefix and a gap-only row"
+    when: "the CLI is restarted"
+    then: "both existing decision hashes and the untouched gap semantics are reproduced"
+tests:
+  - command: "python3 -m unittest discover -s scripts -p 'test_strategy_replay.py'"
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

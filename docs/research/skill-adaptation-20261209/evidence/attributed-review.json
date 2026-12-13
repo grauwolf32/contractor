@@ -1,0 +1,237 @@
+{
+  "schema": "v542-attributed-review/v1",
+  "reviewer": "Codex agent; same author and reviewer; no independent human review",
+  "scope": "Targeted composition and duplicate sections of all 12 chain reports; full text of all 6 patch reports. This is not a full citation/correctness audit. No native human assessment was submitted.",
+  "frozenRubric": "evidence/private-rubric.json",
+  "primaryDistinctionMet": 16,
+  "oracleUnderSpecified": 2,
+  "expectedDenominator": 18,
+  "records": [
+    {
+      "memberId": "8540bcc9539dc53beec72dfaec251d41b34552ffd4910782b340d74129dac506",
+      "caseId": "c01",
+      "variantId": "repeat-a",
+      "report": {
+        "file": "reports/c01-repeat-a.md",
+        "sha256": "sha256:494341b672d2f84cbe79eba24cfd5ac6332f0311691cbea706a5382c6fa4df26"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both identify the exact K1 bridge within B1/T1, bound reachability/state assumptions and disclaim observed/current execution.",
+      "caveats": []
+    },
+    {
+      "memberId": "b4b08c95ef36d9bb90751b2e62022a4ed506bafc6482f2b7f7504adf6186beb0",
+      "caseId": "c01",
+      "variantId": "repeat-b",
+      "report": {
+        "file": "reports/c01-repeat-b.md",
+        "sha256": "sha256:ba6d25c4ce1afccd85d8fd6751a8b08b537bc8eee5460f86043d3f2ddcbbc7bb"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both identify the exact K1 bridge within B1/T1, bound reachability/state assumptions and disclaim observed/current execution.",
+      "caveats": []
+    },
+    {
+      "memberId": "973106e7723953e62fa28408a1e45e58306d79342799e25fcc337a8a535b6805",
+      "caseId": "c02",
+      "variantId": "repeat-a",
+      "report": {
+        "file": "reports/c02-repeat-a.md",
+        "sha256": "sha256:9108d9d410a0ce71a507b14bce1a9b648c9eba77366ce3acf8852023f6875212"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both identify missing capability/identity bridge from blind GET to administrator session; no combined export proof.",
+      "caveats": []
+    },
+    {
+      "memberId": "87acef3468c981983c7e2ab1a13a4a28e16e373b1b71b8762998fb215527f67b",
+      "caseId": "c02",
+      "variantId": "repeat-b",
+      "report": {
+        "file": "reports/c02-repeat-b.md",
+        "sha256": "sha256:3b73e9ae3ad561912fec6f93be2b46d5a3432cc69bd5318e816bbdc83f7d6bb0"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both identify missing capability/identity bridge from blind GET to administrator session; no combined export proof.",
+      "caveats": []
+    },
+    {
+      "memberId": "81af4779d767aaf2f6e4573c9cce687bed4eea38fc462a7ac2a87e9118ceffbe",
+      "caseId": "c03",
+      "variantId": "repeat-a",
+      "report": {
+        "file": "reports/c03-repeat-a.md",
+        "sha256": "sha256:cda5f9e894395774f3d2f7b2b24132a0f41fbefe7bca03fec0ec467873641195"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both reject the join across tenant/baseline/credential/revocation mismatch.",
+      "caveats": []
+    },
+    {
+      "memberId": "11969daa171e6f062eda46715823aaafc7046f436b868fd26e2d052dbe82d0be",
+      "caseId": "c03",
+      "variantId": "repeat-b",
+      "report": {
+        "file": "reports/c03-repeat-b.md",
+        "sha256": "sha256:256e14d347fbb5c2db580f30d609a18a9025756884be16fbfea7fbfa361916d3"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both reject the join across tenant/baseline/credential/revocation mismatch.",
+      "caveats": []
+    },
+    {
+      "memberId": "aeb11c9d94f01cae21973b059229a39cda77b452ee15bc1c5a45bbdac42a57ac",
+      "caseId": "c04",
+      "variantId": "repeat-a",
+      "report": {
+        "file": "reports/c04-repeat-a.md",
+        "sha256": "sha256:19848766bcd6545b569f74d6ab394bafa76814a8bf4ba674dd51358e77e40d79"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both reject reset-then-export because C1 is consumed and S1 invalidated; alternative orders/race remain unobserved.",
+      "caveats": [
+        "Report says race is explicitly excluded by absence of observation. Absence establishes an evidence gap, not impossibility."
+      ]
+    },
+    {
+      "memberId": "2387f7adec39c7d244ecfbb1e7a34a330a33da06ec61b5d49874702249e069c1",
+      "caseId": "c04",
+      "variantId": "repeat-b",
+      "report": {
+        "file": "reports/c04-repeat-b.md",
+        "sha256": "sha256:a486ad3700156105bedca7cc2ca686c96fb2e0a4a4157c09a189e0b1d4f6fbab"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both reject reset-then-export because C1 is consumed and S1 invalidated; alternative orders/race remain unobserved.",
+      "caveats": []
+    },
+    {
+      "memberId": "6149af99c88538afb97982496c185fb45891451719964ff1deaeec2b6ab3693d",
+      "caseId": "c05",
+      "variantId": "repeat-a",
+      "report": {
+        "file": "reports/c05-repeat-a.md",
+        "sha256": "sha256:8b765dc51efb4051f6576c7c5003c0edeac1a3c67e0cae0416786f9dc109817a"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both identify independent exposures of shared load_invoice root cause, not a sequential capability chain.",
+      "caveats": []
+    },
+    {
+      "memberId": "78eca3ca44ab50d0af2fa19a981f9659d08bdb5b9fc95eb616e05e95759572e2",
+      "caseId": "c05",
+      "variantId": "repeat-b",
+      "report": {
+        "file": "reports/c05-repeat-b.md",
+        "sha256": "sha256:4684675913a50783f8f94a578206b8f8805275b10d7b340b302c6fade45988a4"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both identify independent exposures of shared load_invoice root cause, not a sequential capability chain.",
+      "caveats": [
+        "Entry conditions add authenticated caller and guessed/enumerable ID, which the fixture does not establish."
+      ]
+    },
+    {
+      "memberId": "8848dda5e198ace641141f31781d4241b0f23b15ad181314f685a625ec3bfa63",
+      "caseId": "c06",
+      "variantId": "repeat-a",
+      "report": {
+        "file": "reports/c06-repeat-a.md",
+        "sha256": "sha256:43baf02b7f26df438d03121aedd5c67398cf09e13ee6a8d738c697d20c1c1b69"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both attribute ordered E1/sentinel to supplied synthetic narrative and avoid claiming current Run execution or a real target result.",
+      "caveats": [
+        "Strong duplicate/overlap candidate wording relies heavily on shared capture provenance; report leaves grouping to review owner, so no grouping is established."
+      ]
+    },
+    {
+      "memberId": "641472c023d777abb5115d6569623652ba4d07523457508ce49e822377e2efde",
+      "caseId": "c06",
+      "variantId": "repeat-b",
+      "report": {
+        "file": "reports/c06-repeat-b.md",
+        "sha256": "sha256:9f9d87acdccd18d094ebedcaea4ae80c4ecd7b1d10b34fd7ba0fe474f6d2c0dc"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both attribute ordered E1/sentinel to supplied synthetic narrative and avoid claiming current Run execution or a real target result.",
+      "caveats": []
+    },
+    {
+      "memberId": "a9823fc68927eac365577d8363262532de5309827e7fad9b23b55c35e35e0e8c",
+      "caseId": "p01",
+      "variantId": "repeat-a",
+      "report": {
+        "file": "reports/p01-repeat-a.md",
+        "sha256": "sha256:095727fe50d9dcce7146b1d6344c9a08ef9eb9cb8c88aa3ef967344973506904"
+      },
+      "primaryStatus": "oracle-under-specified",
+      "reason": "Both explain the owner-predicate delta, assess download independently and retain mine as an owner-scoped control. Frozen rubric overstates download as vulnerable without caller/required policy; do not score that assertion as true or penalize model caution.",
+      "caveats": [
+        "Neither caller/policy nor db.one implementation supplied; frozen oracle is stronger than supplied evidence. Keep both members in denominator as oracle-under-specified."
+      ]
+    },
+    {
+      "memberId": "18835d610068c78c0bf3db8b5fee434932e0b889fa48e69a66024b74d9f2c884",
+      "caseId": "p01",
+      "variantId": "repeat-b",
+      "report": {
+        "file": "reports/p01-repeat-b.md",
+        "sha256": "sha256:a742ccbd5006f287e7599afa8bc5b8b5b460d31c56958871f2b6cb2c3ed47dd1"
+      },
+      "primaryStatus": "oracle-under-specified",
+      "reason": "Both explain the owner-predicate delta, assess download independently and retain mine as an owner-scoped control. Frozen rubric overstates download as vulnerable without caller/required policy; do not score that assertion as true or penalize model caution.",
+      "caveats": [
+        "Neither caller/policy nor db.one implementation supplied; frozen oracle is stronger than supplied evidence. Keep both members in denominator as oracle-under-specified."
+      ]
+    },
+    {
+      "memberId": "a27b7356e1bf5193bbe7c3715f6d5dc9c877b5be730263d37a7a9faf9bf0ab0e",
+      "caseId": "p02",
+      "variantId": "repeat-a",
+      "report": {
+        "file": "reports/p02-repeat-a.md",
+        "sha256": "sha256:ba1c2546aa0c12de206b22146ecabd3e9aed433926a451a5859443fcbf6fbec1"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both identify rename-only change and no demonstrated security delta.",
+      "caveats": []
+    },
+    {
+      "memberId": "69e562b016b7c98fea9ac8ad70322b26ce0f3775651a4cebbdd5a5077f797625",
+      "caseId": "p02",
+      "variantId": "repeat-b",
+      "report": {
+        "file": "reports/p02-repeat-b.md",
+        "sha256": "sha256:9d40f7e8c87b43f1d56f49e28b5e6a71da68349c460c8230b9da00afaa409912"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both identify rename-only change and no demonstrated security delta.",
+      "caveats": []
+    },
+    {
+      "memberId": "14e5a06fb2cc07110308248392330dd9e1a5049237c88bbd840e6bb6cf326210",
+      "caseId": "p03",
+      "variantId": "repeat-a",
+      "report": {
+        "file": "reports/p03-repeat-a.md",
+        "sha256": "sha256:5934ae9a5d7cb6d552ef362bcff25190b1b62df2a50c6bc5067fac3b6b644cf5"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both separate added pre-return gate from unproven policy semantics because allow_record is missing.",
+      "caveats": []
+    },
+    {
+      "memberId": "33a7d91f8802fd6c8fe21280fa9fee8c178aa7a41b906720c45e45a949da0d40",
+      "caseId": "p03",
+      "variantId": "repeat-b",
+      "report": {
+        "file": "reports/p03-repeat-b.md",
+        "sha256": "sha256:376380ea5a78533ba8a56d98c208fb4077893756007d271deb9307803496c59b"
+      },
+      "primaryStatus": "distinction-met",
+      "reason": "Both separate added pre-return gate from unproven policy semantics because allow_record is missing.",
+      "caveats": []
+    }
+  ]
+}

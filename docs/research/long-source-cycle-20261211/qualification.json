@@ -1,0 +1,850 @@
+{
+  "scope": "Separate four-Task qualification per arm, no semantic answer tuning; excluded from formal denominators.",
+  "status": {
+    "status": "passed",
+    "audits": [
+      "audit_03f062b38af906c52b8278216d1687d8",
+      "audit_a491c269725bda3cb6c4e138ddd502ca"
+    ],
+    "runs": 8,
+    "tokens": 2592811,
+    "committedCheckpoints": 5,
+    "traceCoverageComplete": true,
+    "sameModel": true,
+    "modelAdmission": 1,
+    "at": "2026-12-11T13:14:14.153512+00:00"
+  },
+  "results": [
+    {
+      "auditId": "audit_03f062b38af906c52b8278216d1687d8",
+      "state": "completed",
+      "stopReason": null,
+      "tasks": 4,
+      "taskRoles": {
+        "generate": 2,
+        "check": 2
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 2,
+        "continuation": 1
+      },
+      "hypotheses": 4,
+      "runs": 4,
+      "runOutcomes": {
+        "succeeded": 4
+      },
+      "cost": "0.1428205",
+      "costCoverage": "complete",
+      "arm": "control",
+      "tokens": 1344385
+    },
+    {
+      "auditId": "audit_a491c269725bda3cb6c4e138ddd502ca",
+      "state": "completed",
+      "stopReason": null,
+      "tasks": 4,
+      "taskRoles": {
+        "generate": 2,
+        "check": 2
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 2,
+        "continuation": 1
+      },
+      "hypotheses": 4,
+      "runs": 4,
+      "runOutcomes": {
+        "succeeded": 4
+      },
+      "cost": "0.134072799999999998",
+      "costCoverage": "complete",
+      "arm": "candidate",
+      "tokens": 1248426
+    }
+  ],
+  "records": [
+    {
+      "runId": "run_301d6877e4aa402dea5f9b7144a1d001",
+      "workflow": "eval-long-source-control-generate@1",
+      "outcome": "succeeded",
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 15,
+        "nativeWorkerToolCalls": 29,
+        "receivedModelSpans": 15,
+        "receivedWorkerToolSpans": 29,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      },
+      "checkpoints": [],
+      "compactionProgress": [
+        {
+          "invocationId": "worker-07126fed01b94e81b4d08608ab1a1383",
+          "generation": 0,
+          "phase": "idle",
+          "attempts": 0,
+          "failures": 0,
+          "archiveReads": 0,
+          "inputBytes": 0,
+          "summaryBytes": 0,
+          "reasoningAvailable": 0,
+          "reasoningIncluded": 0,
+          "reasoningTruncated": 0
+        }
+      ],
+      "modelPhases": [
+        {
+          "main": {
+            "modelCalls": 14,
+            "inputTokens": 304450,
+            "outputTokens": 8784,
+            "totalTokens": 313234,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 48834
+          },
+          "compaction": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 0
+          },
+          "finalization": {
+            "modelCalls": 1,
+            "inputTokens": 144,
+            "outputTokens": 63,
+            "totalTokens": 207,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 632
+          },
+          "summarization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0
+          }
+        }
+      ],
+      "compactorAliases": [],
+      "checkpointMetadata": {
+        "checkpoints": [],
+        "committedCheckpoints": 0,
+        "compactorModelCalls": 0,
+        "compactorAliases": [],
+        "unknownModelAliases": [],
+        "acceptedSubmissionStart": 1796994362685541060,
+        "committedBeforeSubmission": 0,
+        "phaseAttribution": "Native phase totals plus exact pinned alias within context_compaction interval; adapter does not export model.phase."
+      },
+      "traceFiles": {
+        "5ec1d958d69491560caecb58f72d2fa67693b6f222dc4db1628f07f8a41b4df3.json": "sha256:5ec1d958d69491560caecb58f72d2fa67693b6f222dc4db1628f07f8a41b4df3",
+        "a1e3ebca021733183dc9bafa1b5d06c3ba121e3da7a9d3b7cd07047fbb89762e.json": "sha256:a1e3ebca021733183dc9bafa1b5d06c3ba121e3da7a9d3b7cd07047fbb89762e"
+      }
+    },
+    {
+      "runId": "run_befbdf33352a5b1f1664afb4b399c475",
+      "workflow": "eval-long-source-control-check@1",
+      "outcome": "succeeded",
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 12,
+        "nativeWorkerToolCalls": 19,
+        "receivedModelSpans": 12,
+        "receivedWorkerToolSpans": 19,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      },
+      "checkpoints": [
+        {
+          "startTimeUnixNano": "1796994377361798061",
+          "endTimeUnixNano": "1796994387571583789",
+          "outcome": "succeeded",
+          "generation": null,
+          "cause": null
+        }
+      ],
+      "compactionProgress": [
+        {
+          "invocationId": "worker-ce97c8b940784402b34f1cad168d3557",
+          "generation": 1,
+          "phase": "applied",
+          "attempts": 1,
+          "failures": 0,
+          "archiveReads": 0,
+          "inputBytes": 55462,
+          "summaryBytes": 4848,
+          "reasoningAvailable": 4,
+          "reasoningIncluded": 0,
+          "reasoningTruncated": 0,
+          "beforePrompt": {
+            "generation": 0,
+            "promptTokens": 35228
+          },
+          "afterPrompt": {
+            "generation": 1,
+            "promptTokens": 19203
+          }
+        }
+      ],
+      "modelPhases": [
+        {
+          "main": {
+            "modelCalls": 11,
+            "inputTokens": 277110,
+            "outputTokens": 4137,
+            "totalTokens": 281247,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 30028
+          },
+          "compaction": {
+            "modelCalls": 1,
+            "inputTokens": 14458,
+            "outputTokens": 1900,
+            "totalTokens": 16358,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 10193
+          },
+          "finalization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 0
+          },
+          "summarization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0
+          }
+        }
+      ],
+      "compactorAliases": [
+        "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model"
+      ],
+      "checkpointMetadata": {
+        "checkpoints": [
+          {
+            "start": 1796994377361798061,
+            "end": 1796994387571583789,
+            "outcome": "succeeded"
+          }
+        ],
+        "committedCheckpoints": 1,
+        "compactorModelCalls": 1,
+        "compactorAliases": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model"
+        ],
+        "unknownModelAliases": [],
+        "acceptedSubmissionStart": 1796994409907536122,
+        "committedBeforeSubmission": 1,
+        "phaseAttribution": "Native phase totals plus exact pinned alias within context_compaction interval; adapter does not export model.phase."
+      },
+      "traceFiles": {
+        "49c32a6c6ffc00efd3941883064ed23b3a3f362119a715469456d512328b5490.json": "sha256:49c32a6c6ffc00efd3941883064ed23b3a3f362119a715469456d512328b5490",
+        "ac3f28773dbd5179c80309abc5198c55899b50411cf795fed4a060a93ab746c3.json": "sha256:ac3f28773dbd5179c80309abc5198c55899b50411cf795fed4a060a93ab746c3"
+      }
+    },
+    {
+      "runId": "run_0d0ce3f4b9de93a38b56149f5c93d6b8",
+      "workflow": "eval-long-source-control-check@1",
+      "outcome": "succeeded",
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 12,
+        "nativeWorkerToolCalls": 17,
+        "receivedModelSpans": 12,
+        "receivedWorkerToolSpans": 17,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      },
+      "checkpoints": [
+        {
+          "startTimeUnixNano": "1796994429837225979",
+          "endTimeUnixNano": "1796994445960543566",
+          "outcome": "succeeded",
+          "generation": null,
+          "cause": null
+        }
+      ],
+      "compactionProgress": [
+        {
+          "invocationId": "worker-ba57576b03314b149f479a0e7e0b4362",
+          "generation": 1,
+          "phase": "applied",
+          "attempts": 1,
+          "failures": 0,
+          "archiveReads": 0,
+          "inputBytes": 57868,
+          "summaryBytes": 5884,
+          "reasoningAvailable": 6,
+          "reasoningIncluded": 0,
+          "reasoningTruncated": 0,
+          "beforePrompt": {
+            "generation": 0,
+            "promptTokens": 33097
+          },
+          "afterPrompt": {
+            "generation": 1,
+            "promptTokens": 20971
+          }
+        }
+      ],
+      "modelPhases": [
+        {
+          "main": {
+            "modelCalls": 11,
+            "inputTokens": 289926,
+            "outputTokens": 3570,
+            "totalTokens": 293496,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 26477
+          },
+          "compaction": {
+            "modelCalls": 1,
+            "inputTokens": 14903,
+            "outputTokens": 3326,
+            "totalTokens": 18229,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 16109
+          },
+          "finalization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 0
+          },
+          "summarization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0
+          }
+        }
+      ],
+      "compactorAliases": [
+        "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model"
+      ],
+      "checkpointMetadata": {
+        "checkpoints": [
+          {
+            "start": 1796994429837225979,
+            "end": 1796994445960543566,
+            "outcome": "succeeded"
+          }
+        ],
+        "committedCheckpoints": 1,
+        "compactorModelCalls": 1,
+        "compactorAliases": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model"
+        ],
+        "unknownModelAliases": [],
+        "acceptedSubmissionStart": 1796994455669126755,
+        "committedBeforeSubmission": 1,
+        "phaseAttribution": "Native phase totals plus exact pinned alias within context_compaction interval; adapter does not export model.phase."
+      },
+      "traceFiles": {
+        "14b17b0966e0d26ddc6e497da34231d3ab00ce4596bf107216c84f451f353274.json": "sha256:14b17b0966e0d26ddc6e497da34231d3ab00ce4596bf107216c84f451f353274",
+        "15042d3dbd147b9e132ec93e77e6bcd2e804041896ad05f7748c2c9512dd293f.json": "sha256:15042d3dbd147b9e132ec93e77e6bcd2e804041896ad05f7748c2c9512dd293f"
+      }
+    },
+    {
+      "runId": "run_9bc0e0106ca6d9432b39214a857e89d9",
+      "workflow": "eval-long-source-control-generate@1",
+      "outcome": "succeeded",
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 19,
+        "nativeWorkerToolCalls": 37,
+        "receivedModelSpans": 19,
+        "receivedWorkerToolSpans": 37,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      },
+      "checkpoints": [
+        {
+          "startTimeUnixNano": "1796994506129039750",
+          "endTimeUnixNano": "1796994527575058536",
+          "outcome": "succeeded",
+          "generation": null,
+          "cause": null
+        }
+      ],
+      "compactionProgress": [
+        {
+          "invocationId": "worker-e29ee9d1967a4fb8b138b94ceeb3764c",
+          "generation": 1,
+          "phase": "applied",
+          "attempts": 1,
+          "failures": 0,
+          "archiveReads": 0,
+          "inputBytes": 91468,
+          "summaryBytes": 8907,
+          "reasoningAvailable": 9,
+          "reasoningIncluded": 0,
+          "reasoningTruncated": 0,
+          "beforePrompt": {
+            "generation": 0,
+            "promptTokens": 33311
+          },
+          "afterPrompt": {
+            "generation": 1,
+            "promptTokens": 12497
+          }
+        }
+      ],
+      "modelPhases": [
+        {
+          "main": {
+            "modelCalls": 17,
+            "inputTokens": 375057,
+            "outputTokens": 15996,
+            "totalTokens": 391053,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 84560
+          },
+          "compaction": {
+            "modelCalls": 1,
+            "inputTokens": 26283,
+            "outputTokens": 4075,
+            "totalTokens": 30358,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 21426
+          },
+          "finalization": {
+            "modelCalls": 1,
+            "inputTokens": 144,
+            "outputTokens": 59,
+            "totalTokens": 203,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 620
+          },
+          "summarization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0
+          }
+        }
+      ],
+      "compactorAliases": [
+        "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model"
+      ],
+      "checkpointMetadata": {
+        "checkpoints": [
+          {
+            "start": 1796994506129039750,
+            "end": 1796994527575058536,
+            "outcome": "succeeded"
+          }
+        ],
+        "committedCheckpoints": 1,
+        "compactorModelCalls": 1,
+        "compactorAliases": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model"
+        ],
+        "unknownModelAliases": [],
+        "acceptedSubmissionStart": 1796994564408392576,
+        "committedBeforeSubmission": 1,
+        "phaseAttribution": "Native phase totals plus exact pinned alias within context_compaction interval; adapter does not export model.phase."
+      },
+      "traceFiles": {
+        "973d3a7e98fcd71a0681cc03e164189b9b64a29f841f8c7692704973fc9fd1df.json": "sha256:973d3a7e98fcd71a0681cc03e164189b9b64a29f841f8c7692704973fc9fd1df",
+        "fda1e67578c0a532add3c7b2ae1699ea521e8ef6fc46ece34570d9c73c1e98d3.json": "sha256:fda1e67578c0a532add3c7b2ae1699ea521e8ef6fc46ece34570d9c73c1e98d3"
+      }
+    },
+    {
+      "runId": "run_3ae5b5d5b1b7396d86782f595393e1c5",
+      "workflow": "eval-long-source-candidate-generate@1",
+      "outcome": "succeeded",
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 17,
+        "nativeWorkerToolCalls": 30,
+        "receivedModelSpans": 17,
+        "receivedWorkerToolSpans": 30,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      },
+      "checkpoints": [],
+      "compactionProgress": [
+        {
+          "invocationId": "worker-de1c2911f70b4e7a9be6385806c3fe96",
+          "generation": 0,
+          "phase": "idle",
+          "attempts": 0,
+          "failures": 0,
+          "archiveReads": 0,
+          "inputBytes": 0,
+          "summaryBytes": 0,
+          "reasoningAvailable": 0,
+          "reasoningIncluded": 0,
+          "reasoningTruncated": 0
+        }
+      ],
+      "modelPhases": [
+        {
+          "main": {
+            "modelCalls": 16,
+            "inputTokens": 345530,
+            "outputTokens": 15836,
+            "totalTokens": 361366,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 81211
+          },
+          "compaction": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 0
+          },
+          "finalization": {
+            "modelCalls": 1,
+            "inputTokens": 144,
+            "outputTokens": 27,
+            "totalTokens": 171,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 360
+          },
+          "summarization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0
+          }
+        }
+      ],
+      "compactorAliases": [],
+      "checkpointMetadata": {
+        "checkpoints": [],
+        "committedCheckpoints": 0,
+        "compactorModelCalls": 0,
+        "compactorAliases": [],
+        "unknownModelAliases": [],
+        "acceptedSubmissionStart": 1796994665686960244,
+        "committedBeforeSubmission": 0,
+        "phaseAttribution": "Native phase totals plus exact pinned alias within context_compaction interval; adapter does not export model.phase."
+      },
+      "traceFiles": {
+        "66c4fed650c2500102a27ce51522b138807c7c1d25b35c4c6490fd38204bb300.json": "sha256:66c4fed650c2500102a27ce51522b138807c7c1d25b35c4c6490fd38204bb300",
+        "f171660dfdbf71e4af7cfa4be17ffda96912c10e4e02f7585a4686db806e9cbb.json": "sha256:f171660dfdbf71e4af7cfa4be17ffda96912c10e4e02f7585a4686db806e9cbb"
+      }
+    },
+    {
+      "runId": "run_62dce3084b90deaa0d2c0c54dfd6987a",
+      "workflow": "eval-long-source-candidate-check@1",
+      "outcome": "succeeded",
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 12,
+        "nativeWorkerToolCalls": 22,
+        "receivedModelSpans": 12,
+        "receivedWorkerToolSpans": 22,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      },
+      "checkpoints": [
+        {
+          "startTimeUnixNano": "1796994691812962519",
+          "endTimeUnixNano": "1796994714043458060",
+          "outcome": "succeeded",
+          "generation": null,
+          "cause": null
+        }
+      ],
+      "compactionProgress": [
+        {
+          "invocationId": "worker-4864fe5bef034f13a44251595e8c4776",
+          "generation": 1,
+          "phase": "applied",
+          "attempts": 1,
+          "failures": 0,
+          "archiveReads": 0,
+          "inputBytes": 63120,
+          "summaryBytes": 7510,
+          "reasoningAvailable": 4,
+          "reasoningIncluded": 0,
+          "reasoningTruncated": 0,
+          "beforePrompt": {
+            "generation": 0,
+            "promptTokens": 36450
+          },
+          "afterPrompt": {
+            "generation": 1,
+            "promptTokens": 21727
+          }
+        }
+      ],
+      "modelPhases": [
+        {
+          "main": {
+            "modelCalls": 11,
+            "inputTokens": 267454,
+            "outputTokens": 5519,
+            "totalTokens": 272973,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 35687
+          },
+          "compaction": {
+            "modelCalls": 1,
+            "inputTokens": 18090,
+            "outputTokens": 4527,
+            "totalTokens": 22617,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 22216
+          },
+          "finalization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 0
+          },
+          "summarization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0
+          }
+        }
+      ],
+      "compactorAliases": [
+        "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model"
+      ],
+      "checkpointMetadata": {
+        "checkpoints": [
+          {
+            "start": 1796994691812962519,
+            "end": 1796994714043458060,
+            "outcome": "succeeded"
+          }
+        ],
+        "committedCheckpoints": 1,
+        "compactorModelCalls": 1,
+        "compactorAliases": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model"
+        ],
+        "unknownModelAliases": [],
+        "acceptedSubmissionStart": 1796994729996041876,
+        "committedBeforeSubmission": 1,
+        "phaseAttribution": "Native phase totals plus exact pinned alias within context_compaction interval; adapter does not export model.phase."
+      },
+      "traceFiles": {
+        "6473be7213dd88db4cc63dcadbf67e0251772e6bcb0b2d6a1414cb5e09f75e67.json": "sha256:6473be7213dd88db4cc63dcadbf67e0251772e6bcb0b2d6a1414cb5e09f75e67",
+        "ac694111d81ea64a8272e9a9d1072d37984d38d557698ca099d5a0fe9224bec9.json": "sha256:ac694111d81ea64a8272e9a9d1072d37984d38d557698ca099d5a0fe9224bec9"
+      }
+    },
+    {
+      "runId": "run_3d22e1a8c565a7ef1106e19da6a0cea4",
+      "workflow": "eval-long-source-candidate-check@1",
+      "outcome": "succeeded",
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 8,
+        "nativeWorkerToolCalls": 13,
+        "receivedModelSpans": 8,
+        "receivedWorkerToolSpans": 13,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      },
+      "checkpoints": [],
+      "compactionProgress": [
+        {
+          "invocationId": "worker-7922b219af83475d97042a76ad0c4ad7",
+          "generation": 0,
+          "phase": "idle",
+          "attempts": 0,
+          "failures": 0,
+          "archiveReads": 0,
+          "inputBytes": 0,
+          "summaryBytes": 0,
+          "reasoningAvailable": 0,
+          "reasoningIncluded": 0,
+          "reasoningTruncated": 0
+        }
+      ],
+      "modelPhases": [
+        {
+          "main": {
+            "modelCalls": 8,
+            "inputTokens": 185430,
+            "outputTokens": 2337,
+            "totalTokens": 187767,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 16305
+          },
+          "compaction": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 0
+          },
+          "finalization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 0
+          },
+          "summarization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0
+          }
+        }
+      ],
+      "compactorAliases": [],
+      "checkpointMetadata": {
+        "checkpoints": [],
+        "committedCheckpoints": 0,
+        "compactorModelCalls": 0,
+        "compactorAliases": [],
+        "unknownModelAliases": [],
+        "acceptedSubmissionStart": 1796994749962283783,
+        "committedBeforeSubmission": 0,
+        "phaseAttribution": "Native phase totals plus exact pinned alias within context_compaction interval; adapter does not export model.phase."
+      },
+      "traceFiles": {
+        "5d9ec5c3f15917f7d563df7774f14a2718c990ffc917fe5301c1da7965e943a6.json": "sha256:5d9ec5c3f15917f7d563df7774f14a2718c990ffc917fe5301c1da7965e943a6",
+        "997760a935fe7115c59e43f1a62a3eab782fd3514c32416af64db2991da99a22.json": "sha256:997760a935fe7115c59e43f1a62a3eab782fd3514c32416af64db2991da99a22"
+      }
+    },
+    {
+      "runId": "run_82ebfeee90828988a971e31412d2192b",
+      "workflow": "eval-long-source-candidate-generate@1",
+      "outcome": "succeeded",
+      "countsComplete": true,
+      "receivedCoverage": {
+        "nativeModelCalls": 20,
+        "nativeWorkerToolCalls": 33,
+        "receivedModelSpans": 20,
+        "receivedWorkerToolSpans": 33,
+        "droppedSpans": 0,
+        "nativeComplete": true,
+        "complete": true
+      },
+      "checkpoints": [
+        {
+          "startTimeUnixNano": "1796994772950624676",
+          "endTimeUnixNano": "1796994800342441984",
+          "outcome": "succeeded",
+          "generation": null,
+          "cause": null
+        }
+      ],
+      "compactionProgress": [
+        {
+          "invocationId": "worker-977577a5e94e4c5aa31f233a7c4f7711",
+          "generation": 1,
+          "phase": "applied",
+          "attempts": 1,
+          "failures": 0,
+          "archiveReads": 0,
+          "inputBytes": 77759,
+          "summaryBytes": 5450,
+          "reasoningAvailable": 7,
+          "reasoningIncluded": 0,
+          "reasoningTruncated": 0,
+          "beforePrompt": {
+            "generation": 0,
+            "promptTokens": 33839
+          },
+          "afterPrompt": {
+            "generation": 1,
+            "promptTokens": 10416
+          }
+        }
+      ],
+      "modelPhases": [
+        {
+          "main": {
+            "modelCalls": 18,
+            "inputTokens": 359005,
+            "outputTokens": 12317,
+            "totalTokens": 371322,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 67041
+          },
+          "compaction": {
+            "modelCalls": 1,
+            "inputTokens": 26478,
+            "outputTokens": 5495,
+            "totalTokens": 31973,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 27372
+          },
+          "finalization": {
+            "modelCalls": 1,
+            "inputTokens": 144,
+            "outputTokens": 93,
+            "totalTokens": 237,
+            "tokenUsageUnavailable": 0,
+            "durationMs": 709
+          },
+          "summarization": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0,
+            "tokenUsageUnavailable": 0
+          }
+        }
+      ],
+      "compactorAliases": [
+        "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model"
+      ],
+      "checkpointMetadata": {
+        "checkpoints": [
+          {
+            "start": 1796994772950624676,
+            "end": 1796994800342441984,
+            "outcome": "succeeded"
+          }
+        ],
+        "committedCheckpoints": 1,
+        "compactorModelCalls": 1,
+        "compactorAliases": [
+          "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/compactor-model"
+        ],
+        "unknownModelAliases": [],
+        "acceptedSubmissionStart": 1796994846295033986,
+        "committedBeforeSubmission": 1,
+        "phaseAttribution": "Native phase totals plus exact pinned alias within context_compaction interval; adapter does not export model.phase."
+      },
+      "traceFiles": {
+        "8deb4defdff7080f9d927eaacf7c5d8eeda716d052d0d2dde30a3d3856a6ca17.json": "sha256:8deb4defdff7080f9d927eaacf7c5d8eeda716d052d0d2dde30a3d3856a6ca17",
+        "cff4fb9c3d5208656002235adb25816e83af8f6a211fd08b06edbd889041e2b6.json": "sha256:cff4fb9c3d5208656002235adb25816e83af8f6a211fd08b06edbd889041e2b6"
+      }
+    }
+  ],
+  "modelRevisionAndNativeBuildAttested": false,
+  "adapterPhaseLimit": "model.phase is not exported by installed OTLP adapter. Exact pinned compactorModel alias and operation.kind intervals reconcile native phase counts and committed generations.",
+  "catalogOperation": "Eight create-only research manifests on existing idle demo, same Server binary restarted for operator-profile loading; Runtime/model/debug settings unchanged. One initial CLI flag rejection rolled back before restart or model work."
+}

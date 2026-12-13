@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:d5bc13c24ffdabe82bff265a1bd12a56f09c85887bb11c4b6089da3e517eb928",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "server.py:77-78 rejects dot/dotdot and either separator before io.open(read/+file_name). Controls correctly bound this to a single basename and distinguish lack of canonical/symlink resolution from an actual demonstrated bypass. Debug error disclosure is a distinct residual property. No surviving selected argument-traversal mechanism is alleged."
+}

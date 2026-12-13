@@ -1,0 +1,138 @@
+package resolved
+
+import (
+	"fmt"
+
+	"github.com/grauwolf32/contractor/internal/contracts"
+)
+
+// ApplyStageModelDefaults materializes the captured deployment choices for
+// canonical role policies. It also runs after a transition override so a
+// Passthrough-to-Streamline continuation gets the pinned Planner choice.
+// Explicit model-specific policies are preserved.
+func ApplyStageModelDefaults(stage *ResolvedStage) {
+	replace := func(selection *ResolvedConsumerExecutionConfig, role string) {
+		policy, ok := stage.ModelDefaults[role]
+		if !ok {
+			return
+		}
+		if selection.ModelPolicy.Ref.PolicyID == role && selection.ModelPolicy.Ref.Version == policy.Ref.Version {
+			setConsumerModelPolicy(selection, policy)
+			selection.Origins.ModelPolicy = "server.modelSelection." + role
+		}
+	}
+	if stage.ExecutionConfig.Planner != nil {
+		replace(stage.ExecutionConfig.Planner, "planner")
+	}
+	for name, binding := range stage.Agents {
+		if binding.Template.IsToolWorker() {
+			continue
+		}
+		selection := stage.ExecutionConfig.Agents[name]
+		replace(&selection, "worker")
+		replace(&selection, "audit_completion_worker")
+		if selection.SummarizerModelPolicy != nil && selection.SummarizerModelPolicy.ModelSource == nil {
+			source := selection.SummarizerModelPolicy.Ref
+			if policy, ok := stage.ModelDefaults["summarizer"]; ok && source.PolicyID == "summarizer" && source.Version == policy.Ref.Version {
+				copy := policy.Clone()
+				selection.SummarizerModelPolicy = &copy
+				selection.Origins.SummarizerModelPolicy = "server.modelSelection.summarizer"
+			}
+		}
+		stage.ExecutionConfig.Agents[name] = selection
+	}
+}
+
+// setConsumerModelPolicy also retargets already inherited auxiliary routes.
+// An explicit model source and every auxiliary spending limit stay pinned.
+func setConsumerModelPolicy(selection *ResolvedConsumerExecutionConfig, policy contracts.ResolvedModelPolicy) {
+	previous := selection.ModelPolicy.Ref
+	selection.ModelPolicy = policy.Clone()
+	for _, auxiliary := range []*contracts.ResolvedModelPolicy{selection.SummarizerModelPolicy, selection.CompactorModelPolicy} {
+		if auxiliary != nil && auxiliary.ModelSource != nil && auxiliary.ModelSource.Ref == previous {
+			source := policy.Clone()
+			auxiliary.ModelSource = &source
+		}
+	}
+}
+
+// ApplyStageAuxiliaryModels captures inheritance only while preparing a new
+// execution. Snapshot validation replays the captured sources without consulting
+// the current catalog or interpreting an explicit pin as an inheritance request.
+func ApplyStageAuxiliaryModels(stage *ResolvedStage) {
+	bind := func(policy *contracts.ResolvedModelPolicy, role string, parent contracts.ResolvedModelPolicy) {
+		if policy == nil || policy.Ref.PolicyID != role || parent.Ref.PolicyID == "" {
+			return
+		}
+		if role == "summarizer" {
+			if selected, ok := stage.ModelDefaults[role]; ok {
+				parent = selected
+			}
+		}
+		source := parent.Clone()
+		policy.ModelSource = &source
+	}
+	bindSelection := func(selection *ResolvedConsumerExecutionConfig) {
+		if selection == nil {
+			return
+		}
+		bind(selection.SummarizerModelPolicy, "summarizer", selection.ModelPolicy)
+		bind(selection.CompactorModelPolicy, "compactor", selection.ModelPolicy)
+	}
+	bindSelection(stage.ExecutionConfig.Planner)
+	for name, selection := range stage.ExecutionConfig.Agents {
+		bindSelection(&selection)
+		stage.ExecutionConfig.Agents[name] = selection
+	}
+	bindOverride := func(patch *ResolvedExecutionSelectionOverride, base *ResolvedConsumerExecutionConfig) {
+		var parent contracts.ResolvedModelPolicy
+		if base != nil {
+			parent = base.ModelPolicy
+		}
+		if patch.ModelPolicy != nil {
+			parent = *patch.ModelPolicy
+		}
+		if selected, ok := stage.ModelDefaults[parent.Ref.PolicyID]; ok && selected.Ref.Version == parent.Ref.Version {
+			parent = selected
+		}
+		bind(patch.SummarizerModelPolicy, "summarizer", parent)
+		bind(patch.CompactorModelPolicy, "compactor", parent)
+	}
+	for _, item := range stage.On.Actions() {
+		if item.Action.Kind != TransitionEscalate || item.Action.Escalate == nil {
+			continue
+		}
+		patch := &item.Action.Escalate.ExecutionConfig.Override
+		if patch.Planner != nil {
+			bindOverride(patch.Planner, stage.ExecutionConfig.Planner)
+		}
+		for name, override := range patch.Agents {
+			base := stage.ExecutionConfig.Agents[name]
+			bindOverride(&override, &base)
+			patch.Agents[name] = override
+		}
+	}
+}
+
+func validateModelDefaults(defaults map[string]contracts.ResolvedModelPolicy) error {
+	if len(defaults) > 4 {
+		return fmt.Errorf("too many captured role model defaults")
+	}
+	for role, policy := range defaults {
+		var err error
+		switch role {
+		case "planner":
+			err = ValidatePlannerModelPolicy(policy)
+		case "summarizer":
+			err = policy.ValidateForWorkerSummarizer()
+		case "worker", "audit_completion_worker":
+			err = policy.ValidateForWorker(true)
+		default:
+			return fmt.Errorf("unknown captured model role")
+		}
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}

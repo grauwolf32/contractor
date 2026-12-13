@@ -1,0 +1,265 @@
+{
+  "schemaVersion": "i1-m1-trace-forensics/v1",
+  "observedAt": "2026-11-29T19:44:48.020456+00:00",
+  "method": "Read-only public Run/runtime-diagnostics plus bounded SELECT of saved allocation_execution_reports and stage_allocations; no inference or service mutations.",
+  "reports": [
+    {
+      "stage": "stage_execution_1f8744b0ae14f78495a815c6cd21778f",
+      "reportId": "allocation-final-allocation_4651c453695152762eec4526e046c94b",
+      "allocation": "allocation_4651c453695152762eec4526e046c94b",
+      "receivedAt": "2026-11-29T21:41:27.608718+03:00",
+      "stopReason": "finalized",
+      "adapterMetrics": {
+        "otlp-http@1": {
+          "operations": 2,
+          "droppedSpans": {
+            "shutdown": 0,
+            "cancelled": 55,
+            "nonRetryable": 0,
+            "queueOverflow": 0,
+            "encodingFailed": 0,
+            "retryExhausted": 0,
+            "deadlineExceeded": 0,
+            "collectorRejected": 0
+          },
+          "lastErrorCode": "flush_timeout",
+          "flushAttempted": true,
+          "flushSucceeded": false,
+          "failedOperations": 2
+        }
+      },
+      "runtimeComplete": true,
+      "runId": "run-eval-4fcc26fdad0941bdef0bf1fee7b8cd1ac9bdbde44b5971d6aa300dab35991e9c",
+      "publicRuntimeDiagnostics": {
+        "status": "available",
+        "items": [
+          {
+            "modelPhases": {
+              "main": {
+                "modelCalls": 18,
+                "inputTokens": 350859,
+                "outputTokens": 30930,
+                "totalTokens": 381789,
+                "tokenUsageUnavailable": 0,
+                "durationMs": 183968
+              },
+              "compaction": {
+                "modelCalls": 0,
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "totalTokens": 0,
+                "tokenUsageUnavailable": 0,
+                "durationMs": 0
+              },
+              "finalization": {
+                "modelCalls": 1,
+                "inputTokens": 169,
+                "outputTokens": 267,
+                "totalTokens": 436,
+                "tokenUsageUnavailable": 0,
+                "durationMs": 1634
+              },
+              "summarization": {
+                "modelCalls": 0,
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "totalTokens": 0,
+                "tokenUsageUnavailable": 0
+              }
+            },
+            "logicalAgent": "analyst",
+            "status": "available",
+            "complete": true,
+            "durationMs": "192444",
+            "stopReason": "finalized",
+            "stopReasonTruncated": false,
+            "adapters": [
+              {
+                "ref": "otlp-http@1",
+                "operations": "2",
+                "failedOperations": "2",
+                "flushAttempted": true,
+                "flushSucceeded": false,
+                "lastErrorCode": "flush_timeout",
+                "droppedSpans": {
+                  "queueOverflow": "0",
+                  "encodingFailed": "0",
+                  "nonRetryable": "0",
+                  "retryExhausted": "0",
+                  "collectorRejected": "0",
+                  "deadlineExceeded": "0",
+                  "cancelled": "55",
+                  "shutdown": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "page": {
+          "hasMore": false
+        }
+      }
+    },
+    {
+      "stage": "stage_execution_f5ee10abc10d9e5dc44fac4216cab152",
+      "reportId": "allocation-final-allocation_53c11ffa571bbec488c30110784f74ab",
+      "allocation": "allocation_53c11ffa571bbec488c30110784f74ab",
+      "receivedAt": "2026-11-29T21:44:07.978316+03:00",
+      "stopReason": "finalized",
+      "adapterMetrics": {
+        "otlp-http@1": {
+          "operations": 2,
+          "droppedSpans": {
+            "shutdown": 0,
+            "cancelled": 30,
+            "nonRetryable": 0,
+            "queueOverflow": 0,
+            "encodingFailed": 0,
+            "retryExhausted": 0,
+            "deadlineExceeded": 0,
+            "collectorRejected": 0
+          },
+          "lastErrorCode": "flush_timeout",
+          "flushAttempted": true,
+          "flushSucceeded": false,
+          "failedOperations": 2
+        }
+      },
+      "runtimeComplete": true,
+      "runId": "run-eval-db3b83269b5e334e337ed607931825257d8c83e22cc7e7d54ac20c34a09a36ea",
+      "publicRuntimeDiagnostics": {
+        "status": "available",
+        "items": [
+          {
+            "modelPhases": {
+              "main": {
+                "modelCalls": 11,
+                "inputTokens": 164993,
+                "outputTokens": 3527,
+                "totalTokens": 168520,
+                "tokenUsageUnavailable": 0,
+                "durationMs": 41064
+              },
+              "compaction": {
+                "modelCalls": 0,
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "totalTokens": 0,
+                "tokenUsageUnavailable": 0,
+                "durationMs": 0
+              },
+              "finalization": {
+                "modelCalls": 1,
+                "inputTokens": 142,
+                "outputTokens": 157,
+                "totalTokens": 299,
+                "tokenUsageUnavailable": 0,
+                "durationMs": 1359
+              },
+              "summarization": {
+                "modelCalls": 0,
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "totalTokens": 0,
+                "tokenUsageUnavailable": 0
+              }
+            },
+            "logicalAgent": "analyst",
+            "status": "available",
+            "complete": true,
+            "durationMs": "51030",
+            "stopReason": "finalized",
+            "stopReasonTruncated": false,
+            "adapters": [
+              {
+                "ref": "otlp-http@1",
+                "operations": "2",
+                "failedOperations": "2",
+                "flushAttempted": true,
+                "flushSucceeded": false,
+                "lastErrorCode": "flush_timeout",
+                "droppedSpans": {
+                  "queueOverflow": "0",
+                  "encodingFailed": "0",
+                  "nonRetryable": "0",
+                  "retryExhausted": "0",
+                  "collectorRejected": "0",
+                  "deadlineExceeded": "0",
+                  "cancelled": "30",
+                  "shutdown": "0"
+                }
+              }
+            ]
+          }
+        ],
+        "page": {
+          "hasMore": false
+        }
+      }
+    }
+  ],
+  "placement": [
+    {
+      "stage": "stage_execution_1f8744b0ae14f78495a815c6cd21778f",
+      "allocation": "allocation_4651c453695152762eec4526e046c94b",
+      "runtimeAgentId": "8529a992014d6248b6e2b7b122e66240f530611378c1b365d1a7523908874e83",
+      "runtimeInstanceId": "runtime-f555d413-d55e-4e0c-9b4c-e92f46ea52a2",
+      "releaseCompletedAt": "2026-11-29T21:41:27.627028+03:00"
+    },
+    {
+      "stage": "stage_execution_f5ee10abc10d9e5dc44fac4216cab152",
+      "allocation": "allocation_53c11ffa571bbec488c30110784f74ab",
+      "runtimeAgentId": "8529a992014d6248b6e2b7b122e66240f530611378c1b365d1a7523908874e83",
+      "runtimeInstanceId": "runtime-f555d413-d55e-4e0c-9b4c-e92f46ea52a2",
+      "releaseCompletedAt": "2026-11-29T21:44:07.999498+03:00"
+    }
+  ],
+  "proved": [
+    "Both original missing Worker captures have finalized Runtime reports with flush_timeout, flushSucceeded=false and cancelled dropped spans (55 and30).",
+    "Both used the same Runtime incarnation; successful publication/release does not prove trace delivery.",
+    "Original10second lifecycle leaves at most5seconds for the10second configured flush through the existing host half-budget."
+  ],
+  "notProved": [
+    "The old DecodeError marker has no request ID, declared/received bytes or Run attribution; its exact HTTP packet and payload size cannot be recovered.",
+    "The durable counters do not identify the exact lost spans or prove all source tools were observed."
+  ],
+  "existingCorrection": {
+    "task": "V507-010",
+    "implementationCommit": "df712fe4c7d208ccc2f51a187432c46e113267e6",
+    "reuse": "Tracked bounded full-body receiver, direct return routes,1MiB batches,10second flush and30second finalize/abort. Historical evidence retained.",
+    "limit": "Eight representative background exporters passed; failed simultaneous4MiB backlog probes remain failures. No arbitrary backlog delivery guarantee."
+  },
+  "mainReview": {
+    "main": "8c7b43e093292f56646fcd0dd29b1c57cfd3da4e",
+    "integrationCommit": "5fb6f92b4",
+    "directModifiedPathOverlap": [],
+    "sharedBehavior": "New bounded early result feedback and delivery fixes affect historical round comparisons; both new arms must share the same deployed build.",
+    "missingFromMain": [
+      "Explicit required grep regex mode and echoed result metadata",
+      "I1/M1 immutable v2 prompt candidates"
+    ],
+    "generatedBacklogConflict": "Generated tasks/BACKLOG.md conflict was resolved by regeneration;no direct source overlap."
+  },
+  "rerun": {
+    "state": "preparing_not_dispatched",
+    "expected": 48,
+    "concurrency": 8,
+    "demoOnly": true,
+    "debugRequired": true,
+    "deploymentOwner": "Neighboring lane per user decision; no competing restart",
+    "originPush": false
+  },
+  "candidateVerification": {
+    "search": "d7c145c296bdb7b2cf93cb4a1525b80bebee53e7",
+    "prompts": "988a759e531ebd72adbbff7b8bbb75a410046094",
+    "runtimePassed": 6915,
+    "runtimeSkipped": 140,
+    "compactionCases": 626,
+    "lint": "passed",
+    "offlineHarnessTests": [
+      9,
+      16
+    ],
+    "actualDemoSearchIncluded": false
+  }
+}

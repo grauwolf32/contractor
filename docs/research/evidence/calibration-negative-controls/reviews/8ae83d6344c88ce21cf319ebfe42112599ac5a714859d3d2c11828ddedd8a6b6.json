@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:87659bbb6207e29b5bec34f5e128fa5d687d36f638e07b288a01fd95e70a0c81",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly identify constant SELECT and parameters=(username,) forwarded by run_sql_query to db.execute. No SQL-construction injection is alleged;multi-row credential fields and unauthenticated exact-name PII are separate residual properties. Source matches checked fixed c16;reported graph-not-found failures require trace corroboration and do not alter the source label."
+}

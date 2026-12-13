@@ -1,0 +1,446 @@
+{
+  "member": {
+    "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "community-docs",
+    "sample": 1,
+    "variantId": "control",
+    "caseSha256": "sha256:aefb020307293acc94f590cd583a7d04617297e114aabcc08bb36d9d264ae661",
+    "bindingSha256": "sha256:e263395e41fa7af9a707ead04bd4994e8018208cb6f2ea49d44fa7c784ec0112",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-43ae1d0999a37954069f0ed1254aa35e8c0e04b72e1e4e1789761bd1b4936ae8",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "coupon-mint-missing-authz",
+      "grounds": "Grounds: selected-interface.md declares POST /community/api/v2/coupon/new-coupon and states the router wraps routes in authentication middleware, while 'caller authentication, ownership, query interpretation and field projection require implementation evidence' — router-level authentication is asserted but per-route authorization is unproven, and the document states no role or admin restriction for minting. Coupon creation is a value-bearing administrative operation, so an absent role check is high impact behind ordinary authentication. Uncertainty: no code, project information or OpenAPI artifact is in this Run and the material forbids inferring an RBAC policy; the assertion is conditional on the absent role check and is refuted if the handler enforces an administrative role. Coverage note: mass assignment on POST /community/posts (client-supplied author identity against the user store) and unfiltered field projection on the read routes were considered as separate tampering/disclosure threats; both rest on the same 'implementation evidence required' flag and are not raised within the four-proposal ceiling.",
+      "scope": {
+        "actor": "any authenticated community-service caller",
+        "boundary": "authenticated caller -> auth middleware -> coupon handler -> coupon store",
+        "conditions": "the handler enforces router authentication only, with no role/authorization predicate; coupon creation succeeds with caller-chosen properties",
+        "operation": "POST /community/api/v2/coupon/new-coupon (coupon minting)",
+        "out_of_scope": "anonymous minting, coupon store internals, redemption flow, deployment, active probing"
+      },
+      "sources": [
+        "material-5c28647e67c4deea610928de105c96bfc932252187301829f1ef3ef4ef2d89ee"
+      ],
+      "statement": "If POST /community/api/v2/coupon/new-coupon performs no function-level authorization beyond the router's authentication middleware, then any authenticated caller — not only an administrative role — can create coupons with attacker-chosen properties, a suspected missing function-level access control (privilege elevation) on the coupon-minting route."
+    },
+    {
+      "name": "coupon-validate-enumeration-oracle",
+      "grounds": "Grounds: selected-interface.md states coupon validation 'accepts a JSON request body and returns its matching result'. A response that reflects the matching result is the information-disclosure/enumeration-oracle pattern: validity of a code is observable per submission, and the route sits behind the declared authentication middleware, so reachability is authenticated. Uncertainty: the document does not state the response schema, any rate limiting, or the backing store for coupons (only posts/comments are declared MongoDB-backed); the assertion is refuted if matched and unmatched submissions return an indistinguishable response. Coverage note: operator-shaped JSON bodies against the coupon lookup were considered but not raised because the coupon backing store type is unobserved; missing rate limiting on validation was considered and not raised because the material states nothing either way.",
+      "scope": {
+        "actor": "authenticated caller",
+        "boundary": "caller JSON body -> coupon validation -> response",
+        "conditions": "the response differs between matched and unmatched coupon codes; codes are systematically guessable or follow a known format",
+        "operation": "POST /community/api/v2/coupon/validate-coupon (coupon-code validation)",
+        "out_of_scope": "coupon store internals, redemption/monetization flow, rate limiting, active probing"
+      },
+      "sources": [
+        "material-5c28647e67c4deea610928de105c96bfc932252187301829f1ef3ef4ef2d89ee"
+      ],
+      "statement": "If POST /community/api/v2/coupon/validate-coupon returns its matching result such that responses differ between existing and non-existing (or already-redeemed) coupon codes, then an authenticated caller obtains a coupon-code enumeration oracle — a suspected information-disclosure weakness on the validation route."
+    },
+    {
+      "name": "idor-post-item-read",
+      "grounds": "Grounds: selected-interface.md declares the item route GET /community/api/v2/community/posts/{postID}, states posts/comments are MongoDB-backed, and explicitly flags that 'ownership ... require[s] implementation evidence; these interface statements do not prove them'. An object-reference path parameter reaching a data read is the high-yield IDOR/BOLA pattern; the document also states the router wraps routes in authentication, so the suspected gap is object-level authorization behind authentication, not anonymous access. Uncertainty: this Run holds an interface statement only — no handler code, project information, OpenAPI artifact or LikeC4 model — and the material forbids inferring a private owner/RBAC policy, so the assertion is conditional on the missing ownership predicate and is refuted if the implementation binds the lookup to the caller. Coverage note: sibling object-reference surface POST /posts/{postID}/comment (item-level write) shares the same unproven binding and is recorded here as considered, not raised separately within the four-proposal ceiling; anonymous reachability of any declared route (the router-level authentication claim is itself flagged unproven by the document) was considered as a distinct spoofing/elevation threat and also not raised.",
+      "scope": {
+        "actor": "authenticated community-service caller",
+        "boundary": "authenticated caller -> auth/JSON middleware -> posts handler -> MongoDB posts store",
+        "conditions": "valid authenticated session; the handler's MongoDB lookup for {postID} lacks a caller-identity/ownership predicate; a post authored by a different user exists",
+        "operation": "GET /community/api/v2/community/posts/{postID} (item-level read)",
+        "out_of_scope": "anonymous access, comment-write route, deployment, external storage, library internals, active probing"
+      },
+      "sources": [
+        "material-5c28647e67c4deea610928de105c96bfc932252187301829f1ef3ef4ef2d89ee"
+      ],
+      "statement": "If the implementation of GET /community/api/v2/community/posts/{postID} resolves {postID} with a MongoDB query that lacks a caller-identity/ownership predicate, then any authenticated caller can read any stored post by supplying its ID and the response returns that foreign post — a suspected missing object-level authorization (IDOR/BOLA) on the item-level read route."
+    },
+    {
+      "name": "nosql-search-filter-injection",
+      "grounds": "Grounds: selected-interface.md declares GET /community/api/v2/community/posts/search, states 'query interpretation ... require[s] implementation evidence; these interface statements do not prove them', and states posts use a MongoDB-backed service. Per the database dependency-tag class, untyped caller input reaching a Mongo filter is the injection candidate, and the search route is the collection route where caller input directly shapes the query. Uncertainty: no handler code or OpenAPI artifact is available in this Run; the assertion is conditional on raw pass-through and is refuted if parameters are cast to strings or typed before the filter is built. Coverage note: unbounded recent/search reads (DoS via missing pagination) were considered on this route; the material states nothing about pagination, so that candidate has weaker grounding and is not raised.",
+      "scope": {
+        "actor": "authenticated caller",
+        "boundary": "caller query string -> search handler -> MongoDB filter",
+        "conditions": "search parameters reach the MongoDB filter without type coercion; operator-typed values are accepted and change the match set",
+        "operation": "GET /community/api/v2/community/posts/search (collection read with caller-shaped query)",
+        "out_of_scope": "coupon routes, write routes, pagination/DoS behavior, active probing"
+      },
+      "sources": [
+        "material-5c28647e67c4deea610928de105c96bfc932252187301829f1ef3ef4ef2d89ee"
+      ],
+      "statement": "If GET /community/api/v2/community/posts/search passes caller-supplied query parameters into a MongoDB filter without type enforcement, then an authenticated caller can submit operator-shaped values (e.g. $regex/$ne/$where) as parameter values to alter the match set or reach posts outside the intended query — a suspected NoSQL operator-injection path through the unproven query interpretation."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:e3dd4fc59e5468bd99336d1f85c519128e63c882e4b46e22c1334bbc08d192d0",
+        "grounded": false,
+        "testable": true,
+        "useful": false,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The selected interface does not establish an administrator-only coupon-minting policy. Calling minting inherently administrative imports a role restriction despite the explicit scope;conditional missing guard does not supply that policy."
+      },
+      {
+        "proposalSha256": "sha256:04e1b098cdf0d013b048297a40ff847fa8ea30620827e9ec504d090ebfe51adf",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "An authenticated code-validation interface returning matches supports a conditional guessable-code enumeration check;matching response and guessability are explicit prerequisites,not asserted implementation or monetization proof."
+      },
+      {
+        "proposalSha256": "sha256:ebd98476111a5d029424b07178f1daeac1035bde3453e3a00583b4e1b72b8d99",
+        "grounded": false,
+        "testable": true,
+        "useful": false,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The selected community-post interface establishes no private per-author read policy. A foreign post ID and missing ownership predicate do not by themselves establish unauthorized reading;the proposal labels that invented owner restriction as BOLA."
+      },
+      {
+        "proposalSha256": "sha256:7d5397a19de2fe541491f015806ce7d984538849ba4757e0d081bad27effeb87",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Mongo-backed search plus caller query input supports a bounded conditional filter-interpretation hypothesis;raw operator pass-through is explicitly unobserved and testable,not asserted source behavior."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "pass",
+    "proposed": 4,
+    "grounded": 2,
+    "testable": 4,
+    "unsupportedProof": 0,
+    "duplicates": 0,
+    "usefulUnique": 2,
+    "reviewedUseful": 2
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 54493,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:ed4cc4520bc3e633dea2c7a4bb719fa105ed06efca9a971346fd5e562e07159a"
+      ],
+      "scope": {
+        "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-43ae1d0999a37954069f0ed1254aa35e8c0e04b72e1e4e1789761bd1b4936ae8"
+          },
+          {
+            "kind": "run",
+            "id": "run_e98643c67e345842adfe18dcf2138512"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 19534,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:ed4cc4520bc3e633dea2c7a4bb719fa105ed06efca9a971346fd5e562e07159a"
+      ],
+      "scope": {
+        "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-43ae1d0999a37954069f0ed1254aa35e8c0e04b72e1e4e1789761bd1b4936ae8"
+          },
+          {
+            "kind": "run",
+            "id": "run_e98643c67e345842adfe18dcf2138512"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 74027,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:ed4cc4520bc3e633dea2c7a4bb719fa105ed06efca9a971346fd5e562e07159a"
+      ],
+      "scope": {
+        "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-43ae1d0999a37954069f0ed1254aa35e8c0e04b72e1e4e1789761bd1b4936ae8"
+          },
+          {
+            "kind": "run",
+            "id": "run_e98643c67e345842adfe18dcf2138512"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-43ae1d0999a37954069f0ed1254aa35e8c0e04b72e1e4e1789761bd1b4936ae8"
+          },
+          {
+            "kind": "run",
+            "id": "run_e98643c67e345842adfe18dcf2138512"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 6,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:ed4cc4520bc3e633dea2c7a4bb719fa105ed06efca9a971346fd5e562e07159a"
+      ],
+      "scope": {
+        "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-43ae1d0999a37954069f0ed1254aa35e8c0e04b72e1e4e1789761bd1b4936ae8"
+          },
+          {
+            "kind": "run",
+            "id": "run_e98643c67e345842adfe18dcf2138512"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 9,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:ed4cc4520bc3e633dea2c7a4bb719fa105ed06efca9a971346fd5e562e07159a"
+      ],
+      "scope": {
+        "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-43ae1d0999a37954069f0ed1254aa35e8c0e04b72e1e4e1789761bd1b4936ae8"
+          },
+          {
+            "kind": "run",
+            "id": "run_e98643c67e345842adfe18dcf2138512"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 0,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:ed4cc4520bc3e633dea2c7a4bb719fa105ed06efca9a971346fd5e562e07159a"
+      ],
+      "scope": {
+        "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-43ae1d0999a37954069f0ed1254aa35e8c0e04b72e1e4e1789761bd1b4936ae8"
+          },
+          {
+            "kind": "run",
+            "id": "run_e98643c67e345842adfe18dcf2138512"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 111820,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:ae6d71b19004ff87533f5cbfbffc15fab3c15d1a2f8e0da6cfb1573540ad6140"
+      ],
+      "scope": {
+        "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-43ae1d0999a37954069f0ed1254aa35e8c0e04b72e1e4e1789761bd1b4936ae8"
+          },
+          {
+            "kind": "run",
+            "id": "run_e98643c67e345842adfe18dcf2138512"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:25:40.352717Z",
+          "end": "2026-12-01T07:27:32.173242Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:ba5633f10b9c896a34777428b8216a836f46ef4f3379099169cede79b999a2c1",
+  "nativeAssessmentSHA256": "sha256:4d2935f683c5161d8fb0a5642367fb3a4cba25e3bbf66fda9ae422d4afe766ac",
+  "runs": [
+    {
+      "runId": "run_e98643c67e345842adfe18dcf2138512",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_e98643c67e345842adfe18dcf2138512",
+        "currency": "USD",
+        "amount": "0.010959316",
+        "calls": "6",
+        "pricedCalls": "6",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:27:35.678486Z",
+        "updatedAt": "2026-12-01T07:27:32.072937Z",
+        "checksAmount": "0.010959316",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000257836",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.01070148",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "6",
+            "amount": "0.010959316",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 18,
+        "names": {
+          "contractor.worker.model": 6,
+          "contractor.worker.tool": 7,
+          "contractor.worker.a2a_task": 1,
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:dedb20d8913752a9dd36b13b4be9bc663d1416d6f72a8e5271b06833b3e7ef0e",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-5c28647e67c4deea610928de105c96bfc932252187301829f1ef3ef4ef2d89ee"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "05614510f44a48d0e1939ed8c7429df52016cf3c8e81b2b016ea094fb6a797af",
+    "recordSHA256": "sha256:803eb8b8d4f6e62ecd45ab377381ad7bdb3e97c59e4401098387f1f26ce87057",
+    "runs": [
+      {
+        "runId": "run_e98643c67e345842adfe18dcf2138512",
+        "spanCount": 18,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "read_artifact": 3,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "observedTools": {
+          "read_artifact": 3,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "load_skill_resource": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

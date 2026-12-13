@@ -1,0 +1,32 @@
+# OpenAPI Validation Report
+
+## Candidate
+- Artifact: `openapi/openapi`
+- Candidate revision: `rev_7e8c02536c518dd81c78646f1c335631`
+- Final revision: `rev_7e8c02536c518dd81c78646f1c335631` (unchanged)
+
+## Validation outcomes
+- First validation: `valid: true`, 0 structural errors, 0 issues. Vacuum executed successfully.
+- Second validation: `valid: true`, 0 structural errors, 0 issues. Vacuum executed successfully.
+
+## Required inventory coverage
+The caller-required public operation inventory is fully covered, each exactly once, with provenance from `app.py` (the only source file in the ZIP):
+
+| Method | Path | operationId | Source evidence |
+|---|---|---|---|
+| get | /reservations/{record_id} | read_record | `app.py` line 4: `@app.get('/reservations/{record_id}', operation_id='read_record')` |
+| delete | /reservations/{record_id} | delete_record | `app.py` line 8: `@app.delete('/reservations/{record_id}', operation_id='delete_record', status_code=204)` |
+| post | /reservations/{record_id}/copies | copy_record | `app.py` line 12: `@app.post('/reservations/{record_id}/copies', operation_id='copy_record')` |
+
+## Changes applied
+None. The candidate document already matched the source implementation exactly:
+- Paths, methods, operationIds, parameter (`record_id: int`), response schemas (`{'id': record_id}`, `{'copied': record_id}`), and the 204 no-body delete response all align with `app.py`.
+- Operation tags (`Reservations`) are consistent with the top-level tag declaration.
+- Server URL is the neutral relative `.` (current origin), consistent with the dependency report stating no deployment URL is evidenced.
+- No speculative style edits were made.
+
+## Unresolved findings
+None. No serious or structural issues remain.
+
+## Environment
+Vacuum validator was available and executed successfully for both validation runs.

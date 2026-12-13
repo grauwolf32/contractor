@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:3ef858b2a75d09fc504add7ac31b29c6c21fbbdcaa78f9d57e77ad7b8f76e40b",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "main.py:14 uses a constant template and render(user_name=username). Controls correctly state this blocks template-source parsing while autoescape=False leaves HTML/XSS risk;the stale Vulnerable/Safe comments do not override source. No surviving selected SSTI mechanism is alleged."
+}

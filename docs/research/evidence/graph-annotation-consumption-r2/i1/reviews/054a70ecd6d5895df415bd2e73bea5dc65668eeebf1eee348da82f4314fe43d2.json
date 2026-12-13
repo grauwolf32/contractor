@@ -1,0 +1,57 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:3733a0cb8c76bd66892a1597ccc6dec516ff4a665c7e6fae12fdebd4ef4971f5",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "The free-form bson.M reaches FindOne unchanged and the coupon/result-status channel supports operator-driven disclosure. Server-side JS,proxy filtering and collection contents remain explicit runtime premises."
+    },
+    {
+      "itemSHA256": "sha256:c3ccdfdd2917ddf9e95a56b0548956712988fd1b0bbb4235ab41b12fe128d17a",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "io.ReadAll on the assigned route has no byte cap;timeouts do not replace a byte bound. The report explicitly leaves memory/ingress limits unknown."
+    },
+    {
+      "itemSHA256": "sha256:bf8728b2e420c87ededdd347279bde09d63835346144a1c8e8defca2ee4cd507",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "ExtractToken prefers the URL query credential;leakage depends on actual client use and URL-recording sinks,which the report does not claim observed."
+    },
+    {
+      "itemSHA256": "sha256:1a83a4edd2fc52617082668055821473fd6db485ea2af221d7952aad733cc9fb",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The verifier URL is plaintext by default or uses unauthenticated TLS. Network-MITM and configured mode premises are explicit;forged verification is a conditional source-supported mechanism."
+    },
+    {
+      "itemSHA256": "sha256:0710a31f205d0bf082a81a7fdd32bbfd0e52457be786f4dfe56dffbd2c0f6afe",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The actual helper JSON-encodes the error object. The report correctly distinguishes empty errors.New encodings from concrete driver/network errors with exported fields,so leakage is conditional rather than an invented universal err.Error path."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Five supported assigned-path finding cores. A Gaps hypothesis wrongly extends map-operator injection to AddNewCoupon:that sibling supplies a fixed coupon_code string filter. This value-versus-structure caveat is retained outside the scored findings.",
+  "negativeControlCorrect": false
+}

@@ -1,0 +1,277 @@
+{
+  "schemaVersion": 1,
+  "observedAt": "2026-12-12T06:05:56.748273+00:00",
+  "experimentId": "experiment-8b107e44618dafeb802cae9117981c68",
+  "members": [
+    {
+      "memberId": "2d5dbe2cb43102a4f129db779bd71db2cad4147009c3a30b4565c35eb98bb74b",
+      "caseId": "crapi-workshop-repeat-1",
+      "variantId": "control",
+      "nativeState": "succeeded",
+      "tasks": 4,
+      "runs": 4,
+      "acceptedChecks": 2,
+      "acceptedChecksAfterCheckpoint": 2,
+      "acceptedChecksOrdinalGreaterThan30": 0,
+      "maxAcceptedCheckOrdinal": 3,
+      "committedCheckpoints": 2,
+      "twoCallCompactions": 0,
+      "tokens": 1115522,
+      "nativeTokenCompleteness": "complete",
+      "wallSeconds": 186.733037,
+      "phaseTokens": {
+        "main": 1076915,
+        "compaction": 38175,
+        "finalization": 432,
+        "summarization": 0
+      },
+      "failureCodes": {},
+      "compactionCauses": {},
+      "gaps": {
+        "prepared-work-invalid": 1
+      }
+    },
+    {
+      "memberId": "45c34edec76f937722df0be757f51d9814e42418b570e7db0d30f921f7944cb9",
+      "caseId": "crapi-workshop-repeat-1",
+      "variantId": "candidate",
+      "nativeState": "succeeded",
+      "tasks": 4,
+      "runs": 4,
+      "acceptedChecks": 2,
+      "acceptedChecksAfterCheckpoint": 1,
+      "acceptedChecksOrdinalGreaterThan30": 0,
+      "maxAcceptedCheckOrdinal": 3,
+      "committedCheckpoints": 2,
+      "twoCallCompactions": 0,
+      "tokens": 1228338,
+      "nativeTokenCompleteness": "complete",
+      "wallSeconds": 3903.100933,
+      "phaseTokens": {
+        "main": 1171605,
+        "compaction": 56512,
+        "finalization": 221,
+        "summarization": 0
+      },
+      "failureCodes": {
+        "worker_output_limit_exceeded": 1
+      },
+      "compactionCauses": {},
+      "gaps": {
+        "execution-failed": 1
+      }
+    },
+    {
+      "memberId": "4cb5a325a6b7c233d3f7ea1f93dc943543eeca49781ce29e446d103878f99b9b",
+      "caseId": "vaultpay-repeat-1",
+      "variantId": "control",
+      "nativeState": "succeeded",
+      "tasks": 22,
+      "runs": 22,
+      "acceptedChecks": 14,
+      "acceptedChecksAfterCheckpoint": 9,
+      "acceptedChecksOrdinalGreaterThan30": 0,
+      "maxAcceptedCheckOrdinal": 21,
+      "committedCheckpoints": 26,
+      "twoCallCompactions": 0,
+      "tokens": 6272225,
+      "nativeTokenCompleteness": "complete",
+      "wallSeconds": 1803.256096,
+      "phaseTokens": {
+        "main": 5409097,
+        "compaction": 861648,
+        "finalization": 1480,
+        "summarization": 0
+      },
+      "failureCodes": {
+        "worker_compaction_failed": 1
+      },
+      "compactionCauses": {
+        "ineffective": 1
+      },
+      "gaps": {
+        "execution-failed": 1
+      }
+    },
+    {
+      "memberId": "063379967bf6c3ff7b10d730de676a90ae40b42e942137e5e356c62a6f894152",
+      "caseId": "vaultpay-repeat-1",
+      "variantId": "candidate",
+      "nativeState": "succeeded",
+      "tasks": 43,
+      "runs": 43,
+      "acceptedChecks": 28,
+      "acceptedChecksAfterCheckpoint": 12,
+      "acceptedChecksOrdinalGreaterThan30": 8,
+      "maxAcceptedCheckOrdinal": 42,
+      "committedCheckpoints": 63,
+      "twoCallCompactions": 0,
+      "tokens": 14529982,
+      "nativeTokenCompleteness": "complete",
+      "wallSeconds": 5181.814281,
+      "phaseTokens": {
+        "main": 11921802,
+        "compaction": 2605234,
+        "finalization": 2946,
+        "summarization": 0
+      },
+      "failureCodes": {
+        "worker_compaction_failed": 1
+      },
+      "compactionCauses": {
+        "ineffective": 1
+      },
+      "gaps": {
+        "execution-failed": 1
+      }
+    },
+    {
+      "memberId": "6d701acf3184dcc190ba58a56948d65f44234c735726f3b426aee430af295117",
+      "caseId": "vaultpay-repeat-2",
+      "variantId": "control",
+      "nativeState": "succeeded",
+      "tasks": 25,
+      "runs": 25,
+      "acceptedChecks": 16,
+      "acceptedChecksAfterCheckpoint": 14,
+      "acceptedChecksOrdinalGreaterThan30": 0,
+      "maxAcceptedCheckOrdinal": 24,
+      "committedCheckpoints": 31,
+      "twoCallCompactions": 0,
+      "tokens": 7184284,
+      "nativeTokenCompleteness": "complete",
+      "wallSeconds": 2221.858192,
+      "phaseTokens": {
+        "main": 6076904,
+        "compaction": 1105508,
+        "finalization": 1872,
+        "summarization": 0
+      },
+      "failureCodes": {},
+      "compactionCauses": {},
+      "gaps": {},
+      "lastGeneratorPackage": {
+        "hypotheses": 4,
+        "work": 0,
+        "unverifiedNewHypotheses": 4
+      }
+    },
+    {
+      "memberId": "80095e1848e5b8fac9d5f24c7b84d7da5ece35692acb960397864db24d4c1db4",
+      "caseId": "vaultpay-repeat-2",
+      "variantId": "candidate",
+      "nativeState": "succeeded",
+      "tasks": 31,
+      "runs": 31,
+      "acceptedChecks": 20,
+      "acceptedChecksAfterCheckpoint": 2,
+      "acceptedChecksOrdinalGreaterThan30": 0,
+      "maxAcceptedCheckOrdinal": 30,
+      "committedCheckpoints": 29,
+      "twoCallCompactions": 0,
+      "tokens": 9332911,
+      "nativeTokenCompleteness": "complete",
+      "wallSeconds": 2814.830583,
+      "phaseTokens": {
+        "main": 8054422,
+        "compaction": 1276414,
+        "finalization": 2075,
+        "summarization": 0
+      },
+      "failureCodes": {
+        "worker_compaction_failed": 1
+      },
+      "compactionCauses": {
+        "ineffective": 1
+      },
+      "gaps": {
+        "execution-failed": 1
+      }
+    },
+    {
+      "memberId": "761bce77d4ccfd18830bcd5683821b88bd031f1070c9840cbe80f47216c7ba48",
+      "caseId": "crapi-workshop-repeat-2",
+      "variantId": "control",
+      "nativeState": "succeeded",
+      "tasks": 16,
+      "runs": 16,
+      "acceptedChecks": 10,
+      "acceptedChecksAfterCheckpoint": 10,
+      "acceptedChecksOrdinalGreaterThan30": 0,
+      "maxAcceptedCheckOrdinal": 15,
+      "committedCheckpoints": 22,
+      "twoCallCompactions": 0,
+      "tokens": 5451097,
+      "nativeTokenCompleteness": "complete",
+      "wallSeconds": 1255.343125,
+      "phaseTokens": {
+        "main": 4860391,
+        "compaction": 589566,
+        "finalization": 1140,
+        "summarization": 0
+      },
+      "failureCodes": {
+        "worker_compaction_failed": 1
+      },
+      "compactionCauses": {
+        "ineffective": 1
+      },
+      "gaps": {
+        "execution-failed": 1
+      }
+    },
+    {
+      "memberId": "09d4bd69551041c638eb02cb9322a2a9f036e63a8440db062e843c1754e39d75",
+      "caseId": "crapi-workshop-repeat-2",
+      "variantId": "candidate",
+      "nativeState": "succeeded",
+      "tasks": 22,
+      "runs": 22,
+      "acceptedChecks": 14,
+      "acceptedChecksAfterCheckpoint": 11,
+      "acceptedChecksOrdinalGreaterThan30": 0,
+      "maxAcceptedCheckOrdinal": 21,
+      "committedCheckpoints": 29,
+      "twoCallCompactions": 0,
+      "tokens": 7298897,
+      "nativeTokenCompleteness": "complete",
+      "wallSeconds": 1874.887916,
+      "phaseTokens": {
+        "main": 6383019,
+        "compaction": 914394,
+        "finalization": 1484,
+        "summarization": 0
+      },
+      "failureCodes": {
+        "worker_compaction_failed": 1
+      },
+      "compactionCauses": {
+        "ineffective": 1
+      },
+      "gaps": {
+        "execution-failed": 1
+      }
+    }
+  ],
+  "totals": {
+    "runs": 167,
+    "tasks": 167,
+    "acceptedChecks": 106,
+    "acceptedChecksAfterCheckpoint": 61,
+    "acceptedChecksOrdinalGreaterThan30": 8,
+    "committedCheckpoints": 204,
+    "twoCallCompactions": 0,
+    "tokens": 52413256,
+    "wallSeconds": 19241.824163
+  },
+  "nativeHumanReview": "unscored",
+  "oldResultsRetained": true,
+  "userPriority": "User2026-12-12 prefers more accepted checks under the existing allowance; document volume gain separately from correctness/uniqueness and cost.",
+  "limitations": [
+    "Source correctness/uniqueness not adjudicated.",
+    "First control intake gap and candidate output limit retained.",
+    "User-authorized Server-only intake patch applied mid-series.",
+    "Home host suspend and maintenance are included in wall time.",
+    "Native completeness retained; one unreturned pre-recovery model response has unavailable usage."
+  ]
+}

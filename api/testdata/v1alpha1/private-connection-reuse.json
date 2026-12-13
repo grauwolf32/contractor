@@ -1,0 +1,7 @@
+{
+  "description": "Native private channel lifetime policy (CTL-R165). Both sides share listener/client lifetime values; serverCallsPerPeer bounds only the Go RuntimeChannels owner, while Runtime control/domain/bulk admission has its own declared bounds.",
+  "listenerIdleTimeoutSeconds": 60,
+  "clientIdleReuseSeconds": 30,
+  "reuseLifetimeSeconds": 300,
+  "serverCallsPerPeer": 8
+}

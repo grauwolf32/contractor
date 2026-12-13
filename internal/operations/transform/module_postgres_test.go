@@ -1,0 +1,507 @@
+package transform
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/grauwolf32/contractor/internal/artifactops"
+	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
+	"github.com/grauwolf32/contractor/internal/config/resolved"
+	"github.com/grauwolf32/contractor/internal/configload"
+	"github.com/grauwolf32/contractor/internal/configtest"
+	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
+	"github.com/grauwolf32/contractor/internal/operations"
+	postgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
+	"github.com/grauwolf32/contractor/internal/persistence/postgrestest"
+	"github.com/grauwolf32/contractor/internal/projectstore"
+	"github.com/grauwolf32/contractor/internal/runstore"
+	"github.com/grauwolf32/contractor/internal/runstore/runstoretest"
+	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, project bool, fixture ...*documentFixture) (*operations.Registry, operations.Call, *runstore.PostgresStore, artifacts.ScopedStore) {
+	t.Helper()
+	ctx := t.Context()
+	pool := postgrestest.NewPool(t, ctx, "", postgrestest.Options{Configure: func(c *pgxpool.Config) { c.MaxConns = 1 }})
+	storage := artifactpgtest.NewStorage()
+	if _, err := postgres.ApplyMigrations(ctx, pool, postgres.MigrationBudgets{}); err != nil {
+		t.Fatal(err)
+	}
+	root := configtest.CopyWithPolicies(t, "../../config/testdata/valid")
+	if err := os.WriteFile(filepath.Join(root, "workflows", "operation.yaml"), []byte(doc), 0600); err != nil {
+		t.Fatal(err)
+	}
+	fromRun := ref == contracts.DocumentApply || ref == contracts.DocumentRebase
+	if fromRun {
+		var definitions map[string]string
+		if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, "workflows", "producer.yaml"), []byte(definitions[contracts.DocumentMergeReview]), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	catalog, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	workflow, err := catalog.ResolveRunWorkflow(ctx, ref, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var projectID *string
+	if project {
+		id := "transform-project"
+		if _, _, err := projectstore.NewPostgresStore(pool).Create(ctx, projectstore.CreateParams{ProjectID: id, OwnerID: "owner", Kind: projectstore.KindProject, Name: "Transform fixture", IdempotencyKey: "create", RequestDigest: "sha256:" + strings.Repeat("a", 64)}); err != nil {
+			t.Fatal(err)
+		}
+		projectID = &id
+	}
+	store := runstore.NewPostgresStore(pool, storage)
+	service := artifacts.NewService(storage.Repository(pool))
+	var document documentFixture
+	parameters := map[string]string{}
+	if fromRun {
+		producer, err := catalog.ResolveRunWorkflow(ctx, contracts.DocumentMergeReview, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		document = prepareDocument(t, service, store, producer, *projectID)
+		if len(fixture) > 0 {
+			*fixture[0] = document
+		}
+		parameters = map[string]string{"source_run": "producer", "source_output": document.output.Name, "source_revision": *document.output.Revision}
+	}
+	encoded, _ := json.Marshal(workflow)
+	if _, err := runstoretest.CreateRun(ctx, store, runstore.CreateRunParams{RunID: "transform-run", OwnerID: "owner", ProjectID: projectID, LaneClass: resolved.LaneClassTool, WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: encoded, Parameters: parameters, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()}); err != nil {
+		t.Fatal(err)
+	}
+	scope, _ := artifacts.RunScope("transform-run")
+
+	spec := workflow.Stages[workflow.EntryStage]
+	pins := map[string]runstore.PinnedContextArtifact{}
+	call := operations.Call{RunID: "transform-run", StageExecutionID: "transform-stage", ClaimID: "claim", Arguments: map[string]any{}, Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
+	if fromRun {
+		project, _ := artifacts.ProjectScope(*projectID)
+		fork, err := service.Fork(ctx, artifacts.Fork{Source: project, SourceRef: document.head, Target: scope, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: "current"}, Kind: artifacts.LineageInputFork})
+		if err != nil {
+			t.Fatal(err)
+		}
+		call.Inputs["current"] = fork.TargetRef
+		for k, v := range parameters {
+			call.Arguments[k] = v
+		}
+		call.Arguments["base_input"] = ""
+	} else if ref == contracts.MaterialSetMerge {
+		if err := postgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+			svc := artifacts.NewService(storage.TxRepository(tx))
+			proj, _ := artifacts.ProjectScope("transform-project")
+			written, err := svc.Create(ctx, proj, contracts.ArtifactRef{Namespace: "docs", Name: "source"}, artifacts.Payload{MediaType: "text/plain", Data: []byte("body")})
+			if err != nil {
+				return err
+			}
+			m := contracts.ExactContent(written.Ref, written.MediaType, []byte("body"))
+			raw, err := json.Marshal(contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: []contracts.MaterialDescriptor{{ScopeKind: "project", ScopeID: "transform-project", Ref: m.Ref, Digest: m.Digest, MediaType: m.MediaType, SizeBytes: m.SizeBytes}}})
+			if err != nil {
+				return err
+			}
+			var inputs []artifacts.MaterialInput
+			for _, name := range []string{"left", "right"} {
+				created, err := svc.Create(ctx, proj, contracts.ArtifactRef{Namespace: "docs", Name: name}, artifacts.Payload{MediaType: "application/json", Data: raw})
+				if err != nil {
+					return err
+				}
+				inputs = append(inputs, artifacts.MaterialInput{Name: name, Ref: created.Ref, Source: proj, Set: true, Required: true, MediaTypes: []string{"*/*"}})
+			}
+			checked, err := svc.CheckInputMaterials(ctx, artifacts.MaterialAuthority{OwnerID: "owner", ProjectID: "transform-project"}, inputs, &contracts.MaterialBudget{})
+			if err != nil {
+				return err
+			}
+			prepared, err := svc.MaterializeInputs(ctx, "transform-run", checked)
+			if err != nil {
+				return err
+			}
+			call.Inputs = prepared.Refs()
+			return nil
+		}); err != nil {
+			t.Fatal(err)
+		}
+	} else {
+		for name, payload := range data {
+			written, err := service.Create(ctx, scope, contracts.ArtifactRef{Namespace: "inputs", Name: name}, payload)
+			if err != nil {
+				t.Fatal(err)
+			}
+			call.Inputs[name] = written.Ref
+		}
+	}
+	for k, input := range spec.Context.Artifacts {
+		pin := runstore.PinnedContextArtifact{Required: input.Required}
+		if r, ok := call.Inputs[k]; ok {
+			pin.Artifact = &r
+		}
+		pins[k] = pin
+	}
+	for k, out := range spec.Result.Artifacts {
+		call.Outputs[k] = contracts.ArtifactRef{Namespace: out.From.Namespace, Name: out.From.Name}
+	}
+	if _, err := store.TransitionRun(ctx, "transform-run", runstore.RunInitializing, runstore.RunPending, runstore.Reason{Code: "initialized"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.ClaimRunnableRun(ctx, "claim", time.Minute, nil, resolved.LaneClassTool); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := store.TransitionRun(ctx, "transform-run", runstore.RunPending, runstore.RunRunning, runstore.Reason{Code: "admitted"}); err != nil {
+		t.Fatal(err)
+	}
+	stage, _ := json.Marshal(workflow.Stages[workflow.EntryStage])
+	if _, err := store.CreateStageExecution(ctx, runstore.CreateStageExecutionParams{StageExecutionID: "transform-stage", RunID: "transform-run", StageName: workflow.EntryStage, Attempt: 1, LaneClass: resolved.LaneClassTool, StageSpecSchemaVersion: contracts.APIVersion, StageSpecSnapshot: stage, StageContextSchemaVersion: contracts.APIVersion, StageContext: runstore.StageContextSnapshot{Parameters: parameters, Artifacts: pins}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := postgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+		s := runstore.NewPostgresTxStore(tx, storage)
+		if _, err := s.LockRunState(ctx, "transform-run", runstore.RunRunning); err != nil {
+			return err
+		}
+		if _, err := s.LockStageState(ctx, "transform-run", "transform-stage", runstore.StagePreparing); err != nil {
+			return err
+		}
+		if _, err := s.MarkStageAdmitted(ctx, "transform-stage"); err != nil {
+			return err
+		}
+		_, err := s.StartStageOperation(ctx, "transform-run", "transform-stage", "claim")
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	scoped, _ := service.Run("transform-run")
+
+	registry, err := operations.NewRegistry(Modules(pool, storage)...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return registry, call, store, scoped
+}
+
+func payload(mt, s string) artifacts.Payload {
+	return artifacts.Payload{MediaType: mt, Data: []byte(s)}
+}
+
+func zipSource(t *testing.T, files map[string]string) artifacts.Payload {
+	t.Helper()
+	var b bytes.Buffer
+	writer := zip.NewWriter(&b)
+	for k, v := range files {
+		f, err := writer.Create(k)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err = f.Write([]byte(v)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return payload("application/zip", b.String())
+}
+
+func TestSharedPostgresArtifactTransforms(t *testing.T) {
+	var definitions map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+		t.Fatal(err)
+	}
+	var fixture struct {
+		Base                map[string]string
+		Left, Right, Merged string
+	}
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "workspace-merged-state.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	src := zipSource(t, fixture.Base)
+	md := payload("text/markdown", "A document.\n")
+	jsonDoc := func(s string) artifacts.Payload { return payload("application/json", s) }
+	export := func(id string) artifacts.Payload {
+		return jsonDoc(fmt.Sprintf(`{"schema":"contractor.audit.report.v3","auditId":"%s","projectId":"example","generatedFrom":{"auditRevision":1,"projectFindingRevision":0,"auditUpdatedAt":"2026-01-01T10:00:00Z"},"baseline":{"source":"docs"},"profile":{"Name":"docs","Version":"1","Digest":"sha256:%s"},"limits":{"maxRounds":1,"batchSize":1,"maxItemsPerRound":1,"maxItemsTotal":1,"maxSubmittedRuns":1,"maxItemRunAttempts":1,"maxEvidenceBytes":1024},"stopReason":null,"progress":{"tasks":0,"tasksWithTechnicalGap":0,"attempts":0,"findings":0},"tasks":[],"executions":[],"findings":{"unreviewed":[],"proposed":[],"rejected":[],"confirmed":[],"duplicate":[],"needs-evidence":[]},"limitations":[]}`, id, strings.Repeat("a", 64)))
+	}
+	materials := map[string]artifacts.Payload{"source": src, "dependency_report": md, "project_report": md}
+	records := map[string]artifactops.Input{}
+	for k, v := range materials {
+		revision := "earlier"
+		records[k] = artifactops.Input{Exact: contracts.ExactContent(contracts.ArtifactRef{Namespace: "inputs", Name: k, Revision: &revision}, v.MediaType, v.Data)}
+	}
+	manifest, err := artifactops.Manifest("earlier-run", records)
+	if err != nil {
+		t.Fatal(err)
+	}
+	materials["manifest"] = jsonDoc(string(manifest))
+	cases := map[string]map[string]artifacts.Payload{
+		contracts.OpenAPIDiff:             {"before": jsonDoc(`{"openapi":"3.1.0","paths":{}}`), "after": jsonDoc(`{"openapi":"3.1.0","paths":{"/sample":{"get":{}}}}`)},
+		contracts.SourceDiff:              {"before": src, "after": zipSource(t, map[string]string{"readme": "two\n"})},
+		contracts.AuditReportDiff:         {"before": export("old"), "after": export("new")},
+		contracts.ArtifactManifest:        {"source": src},
+		contracts.ArtifactTextDiff:        {"before": md, "after": payload("text/plain", "replacement")},
+		contracts.DocumentCompose:         {"first": md, "second": md},
+		contracts.DocumentMerge:           {"base": md, "left": payload("text/markdown", "Header\nA document.\n"), "right": payload("text/markdown", "A document.\nEnd\n")},
+		contracts.ArtifactArchive:         {"source": src, "report": md},
+		contracts.MaterialSetMerge:        {},
+		contracts.WorkspaceOverlayMerge:   {"source": src, "left": payload(contracts.OverlayMediaType, fixture.Left), "right": payload(contracts.OverlayMediaType, fixture.Right)},
+		contracts.AnalysisProvenanceCheck: materials,
+	}
+	cases[contracts.DocumentMergeReview] = cases[contracts.DocumentMerge]
+	cases[contracts.DocumentRebase] = nil
+	cases[contracts.DocumentApply] = nil
+	shapes := contracts.ArtifactTransforms()
+	if len(definitions) != len(cases) || len(shapes) != len(cases) {
+		t.Fatal("missing operation cases")
+	}
+	for ref, inputs := range cases {
+		t.Run(ref, func(t *testing.T) {
+			registry, call, _, store := owned(t, ref, definitions[ref], inputs, ref != contracts.ArtifactTextDiff)
+			first, err := registry.Run(t.Context(), ref, call)
+			if err != nil {
+				t.Fatal(err)
+			}
+			again, err := registry.Run(t.Context(), ref, call)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for slot, mt := range shapes[ref].Outputs {
+				r := first.Artifacts[slot]
+				if !r.SameExact(again.Artifacts[slot]) {
+					t.Fatal("replay changed result")
+				}
+				raw, err := store.Read(t.Context(), r)
+				if err != nil || !slices.Contains(mt, raw.Payload.MediaType) || len(raw.Payload.Data) == 0 {
+					t.Fatalf("%s %v", slot, err)
+				}
+				if ref == contracts.DocumentMerge && (raw.Payload.MediaType != "text/markdown" || string(raw.Payload.Data) != "Header\nA document.\nEnd\n") {
+					t.Fatal("wrong merged document")
+				}
+				if ref == contracts.WorkspaceOverlayMerge && string(raw.Payload.Data) != fixture.Merged {
+					t.Fatal("incorrect merge")
+				}
+				if ref == contracts.MaterialSetMerge {
+					set, err := contracts.DecodeMaterialSet(raw.Payload.Data)
+					if err != nil || len(set.Materials) != 1 || set.Materials[0].ScopeKind != "project" || set.Materials[0].Ref.Name != "source" {
+						t.Fatalf("bad original selection: %v %v", set, err)
+					}
+				}
+			}
+		})
+	}
+	for _, reason := range []string{"collision", "cancel", "claim", "foreign", "wrong-input"} {
+		t.Run(reason, func(t *testing.T) {
+			ref := contracts.OpenAPIDiff
+			registry, c, runs, store := owned(t, ref, definitions[ref], cases[ref], true)
+			ctx := t.Context()
+			switch reason {
+			case "collision":
+				if _, err := store.Write(ctx, c.Outputs["report"], md, nil); err != nil {
+					t.Fatal(err)
+				}
+			case "claim":
+				if err := runs.ReleaseRunClaim(ctx, c.RunID, c.ClaimID); err != nil {
+					t.Fatal(err)
+				}
+			case "foreign":
+				c.Outputs["report"] = contracts.ArtifactRef{Namespace: "other", Name: "target"}
+			case "wrong-input":
+				c.Inputs["before"] = c.Inputs["after"]
+			case "cancel":
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithCancel(ctx)
+				cancel()
+			}
+			if _, err := registry.Run(ctx, ref, c); err == nil {
+				t.Fatal("accepted invalid request")
+			}
+			if _, err := store.Metadata(t.Context(), c.Outputs["diff"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				t.Fatalf("partial output: %v", err)
+			}
+		})
+	}
+}
+
+func TestSharedPostgresDocumentMerge(t *testing.T) {
+	var definitions map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+		t.Fatal(err)
+	}
+	const ref = contracts.DocumentMerge
+	like := func(s string) artifacts.Payload { return payload("text/vnd.likec4", s) }
+	for _, tc := range []struct {
+		name  string
+		right artifacts.Payload
+		code  string
+	}{
+		{"preserve type", like("a\nb\nC\n"), ""},
+		{"conflict", like("sensitive-line\nb\nc\n"), "conflict"},
+		{"mismatched type", payload("text/plain", "a\nb\nC\n"), "invalid_request"},
+		{"binary", like("a\n\x00"), "invalid_request"},
+		{"oversize", like(strings.Repeat("x", artifactops.MaxDocumentBytes+1)), "invalid_request"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			inputs := map[string]artifacts.Payload{"base": like("a\nb\nc\n"), "left": like("A\nb\nc\n"), "right": tc.right}
+			registry, call, _, store := owned(t, ref, definitions[ref], inputs, true)
+			result, err := registry.Run(t.Context(), ref, call)
+			if tc.code == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				out, err := store.Read(t.Context(), result.Artifacts["document"])
+				if err != nil || out.Payload.MediaType != "text/vnd.likec4" || string(out.Payload.Data) != "A\nb\nC\n" {
+					t.Fatalf("incorrect typed merge: %v", err)
+				}
+				return
+			}
+			var failure *operations.Failure
+			if !errors.As(err, &failure) || failure.Code != tc.code || failure.Retryable || strings.Contains(failure.Message, "sensitive-line") {
+				t.Fatalf("expected permanent %s, got %v", tc.code, err)
+			}
+			if _, err := store.Metadata(t.Context(), call.Outputs["document"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				t.Fatalf("partial merge: %v", err)
+			}
+		})
+	}
+}
+
+type documentFixture struct {
+	project      artifacts.ScopedStore
+	head, output contracts.ArtifactRef
+}
+
+func prepareDocument(t *testing.T, svc *artifacts.Service, runs *runstore.PostgresStore, workflow resolved.ResolvedWorkflow, projectID string) documentFixture {
+	t.Helper()
+	ctx := t.Context()
+	p, _ := artifacts.ProjectScope(projectID)
+	r, _ := artifacts.RunScope("producer")
+	encoded, err := json.Marshal(workflow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runstoretest.CreateRun(ctx, runs, runstore.CreateRunParams{RunID: r.ID(), OwnerID: "owner", ProjectID: &projectID, LaneClass: resolved.LaneClassTool, WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: encoded, Parameters: map[string]string{}, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()}); err != nil {
+		t.Fatal(err)
+	}
+	head, err := svc.Create(ctx, p, contracts.ArtifactRef{Namespace: "docs", Name: "guide"}, payload("text/plain", "old\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name := range workflow.Inputs {
+		if _, err := svc.Fork(ctx, artifacts.Fork{Source: p, SourceRef: head.Ref, Target: r, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: name}, Kind: artifacts.LineageInputFork}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	doc, err := svc.Create(ctx, r, contracts.ArtifactRef{Namespace: "merge", Name: "document"}, payload("text/plain", "new\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	output, err := svc.Fork(ctx, artifacts.Fork{Source: r, SourceRef: doc.Ref, Target: r, TargetRef: contracts.ArtifactRef{Namespace: "outputs", Name: "merged_document"}, Frozen: true, Kind: artifacts.LineageOutputBind})
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := runstore.RunInitializing
+	for _, next := range []runstore.WorkflowRunState{runstore.RunPending, runstore.RunRunning, runstore.RunSucceeded} {
+		if _, err := runs.TransitionRun(ctx, r.ID(), state, next, runstore.Reason{Code: "test"}); err != nil {
+			t.Fatal(err)
+		}
+		state = next
+	}
+	project, _ := svc.Project(projectID)
+	return documentFixture{project, head.Ref, output.TargetRef}
+}
+
+func TestSharedDocumentApplyTransaction(t *testing.T) {
+	var definitions map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+		t.Fatal(err)
+	}
+	const ref = contracts.DocumentApply
+	for _, reason := range []string{"replay", "collision", "changed-arguments", "stale"} {
+		t.Run(reason, func(t *testing.T) {
+			ctx := t.Context()
+			var f documentFixture
+			registry, call, _, store := owned(t, ref, definitions[ref], nil, true, &f)
+			target := contracts.ArtifactRef{Namespace: f.head.Namespace, Name: f.head.Name}
+			expected := f.head
+			advance := func(ref contracts.ArtifactRef) contracts.ArtifactRef {
+				t.Helper()
+				newer, err := f.project.Write(ctx, target, payload("text/plain", "later\n"), ref.Revision)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return newer.Ref
+			}
+			switch reason {
+			case "collision":
+				if _, err := store.Write(ctx, call.Outputs["report"], payload("text/plain", "occupied"), nil); err != nil {
+					t.Fatal(err)
+				}
+			case "changed-arguments":
+				call.Arguments["source_run"] = "other"
+			case "stale":
+				expected = advance(f.head)
+			}
+			result, err := registry.Run(ctx, ref, call)
+			if reason == "replay" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				accepted, err := f.project.Read(ctx, target)
+				if err != nil || string(accepted.Payload.Data) != "new\n" {
+					t.Fatal("missing adopted body", err)
+				}
+				edges, err := f.project.ListLineage(ctx, accepted.Ref, artifacts.LineagePageQuery{Limit: 2})
+				if err != nil || len(edges) != 1 || edges[0].Kind != artifacts.LineageProjectOutputPublish || !edges[0].Source.SameExact(f.output) || edges[0].SourceScopeID != "producer" {
+					t.Fatalf("missing source edge %+v, %v", edges, err)
+				}
+				expected = advance(accepted.Ref)
+				replay, err := registry.Run(ctx, ref, call)
+				if err != nil || !result.Artifacts["report"].SameExact(replay.Artifacts["report"]) {
+					t.Fatal("lost original result", err)
+				}
+			} else if err == nil {
+				t.Fatal("unexpected success")
+			}
+			current, err := f.project.Metadata(ctx, target)
+			if err != nil || !current.Ref.SameExact(expected) {
+				t.Fatalf("overwrote the shared document on %s: %v", reason, err)
+			}
+		})
+	}
+}
+
+func TestDocumentAncestorSelection(t *testing.T) {
+	a, b := "first", "second"
+	current := contracts.ArtifactRef{Namespace: "docs", Name: "guide", Revision: &b}
+	older := current.Clone()
+	older.Revision = &a
+	edges := map[string]artifacts.LineageEdge{
+		"base":    {SourceScope: artifacts.ScopeProject, SourceScopeID: "project", Source: older},
+		"left":    {SourceScope: artifacts.ScopeProject, SourceScopeID: "project", Source: current},
+		"foreign": {SourceScope: artifacts.ScopeProject, SourceScopeID: "elsewhere", Source: current},
+	}
+	for _, bad := range []string{"", "foreign", "unknown"} {
+		if _, err := selectAncestor(edges, current, "project", bad); err == nil {
+			t.Fatalf("accepted %q", bad)
+		}
+	}
+	if got, err := selectAncestor(edges, current, "project", "left"); err != nil || !got.SameExact(current) {
+		t.Fatalf("lost explicit selection: %v", err)
+	}
+}

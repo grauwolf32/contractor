@@ -1,0 +1,10 @@
+{
+  "agent-templates/vulnerability_chain_analyst.yaml": "sha256:3f14f9a5e1f9cadd56bf864a836cc29a489992bcb5c964befb39614b12076373",
+  "agent-templates/vulnerability_chain_verifier.yaml": "sha256:af4733cb542e77de8b47369c4bf658001df5ff33f9b29e064248fb17ce044378",
+  "instructions/vulnerability-chain-verifier-v1.md": "sha256:661394fa5af878e42ceaba3859e38a45dbf2bc8365ad1b10dae7c4e6da9a5105",
+  "instructions/vulnerability-chaining-stage-v1.md": "sha256:93f240ba97750aca0a601d03c5d524ef614ce9c276bc7e269c76b7a67b6aa9df",
+  "instructions/vulnerability-chaining-worker-v1.md": "sha256:7d99b36495e2f8cb65e1b81cdcfc9f74d9585baeeb69c2a90caba703d80be4e6",
+  "workflows/vulnerability_chain_proposals.yaml": "sha256:0973278ddf0a501ac3010e31baafff47e892799f795791c88403d32989e37059",
+  "workflows/vulnerability_chaining.yaml": "sha256:2a194692ca858220547c086e6cb651844b27f189d6b27e810e3831b4de13a19d",
+  "audit-profiles/vulnerability_chaining.yaml": "sha256:bf9fc78f392cc36a8dc323b3ea0688393373a1b7c1aab3590bc1b44e410e5c48"
+}

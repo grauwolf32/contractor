@@ -1,0 +1,50 @@
+{
+  "task": "V544-010",
+  "upstreamCommit": "fefe64e8273f7c18683e2ba266ff808b5c41cfd1",
+  "primaryExternalCheckoutEdited": false,
+  "patches": [
+    "tests/eval/workflow_improvements/portable_adapter.patch",
+    "tests/eval/workflow_improvements/portable_current_api.patch"
+  ],
+  "sourceDigests": {
+    "adapters/contractor_usage.py": "sha256:38bc1fc90403ffb6ff217e5ac5892d7dd2727056736e663aa919e6606b443fb2",
+    "contractor_v2.py": "sha256:40c91a1cbe96d41adce885de532c0d7736f1a64f8941990cc262f74ea4389da6",
+    "adapters/contractor.py": "sha256:76f168e430a4a51f80b80c18bc33327c6024546a7867be462f8b48bfa228ad33"
+  },
+  "providerBuild": "sha256:0c64c4ed5c01158dbffb2e0cc7928364cc54b98df7524f6a13260d31def75d43",
+  "offlineTests": {
+    "command": "pinned-v2-provider python -m unittest discover -s tests/eval/workflow_improvements -p test_*.py",
+    "passed": 7,
+    "skipped": 0
+  },
+  "readOnlyLiveReconciliation": {
+    "nativeExecutions": 2,
+    "portableStates": [
+      "succeeded",
+      "succeeded"
+    ],
+    "newSamples": 0,
+    "oldUnknownRecordsPreserved": true,
+    "nativeReleaseConfirmed": true
+  },
+  "databaseOrServerCodeChanged": false,
+  "boundedScope": {
+    "tasks": 17,
+    "attempts": 48,
+    "attemptsPerTask": 3
+  },
+  "lint": {
+    "command": [
+      "make",
+      "lint"
+    ],
+    "exitCode": 0,
+    "seconds": 223.55
+  },
+  "originalProviderNegativeControl": {
+    "tests": 4,
+    "failures": 4,
+    "expectedFailure": true
+  },
+  "patchAppliesToExactInitialArchive": true
+}

@@ -1,0 +1,635 @@
+{
+  "startedAt": 1795977302.123446,
+  "admitted": {
+    "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5": {
+      "member": {
+        "memberId": "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5",
+        "suiteId": "source-i1",
+        "caseId": "t02-java",
+        "sample": 3,
+        "variantId": "control",
+        "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977302.126552,
+      "receipt": {
+        "execution": null,
+        "memberId": "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd": {
+      "member": {
+        "memberId": "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd",
+        "suiteId": "source-i1",
+        "caseId": "t01-python",
+        "sample": 2,
+        "variantId": "control",
+        "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977302.134753,
+      "receipt": {
+        "execution": null,
+        "memberId": "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032": {
+      "member": {
+        "memberId": "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032",
+        "suiteId": "source-i1",
+        "caseId": "t01-python",
+        "sample": 2,
+        "variantId": "candidate",
+        "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977302.142443,
+      "receipt": {
+        "execution": null,
+        "memberId": "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3": {
+      "member": {
+        "memberId": "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3",
+        "suiteId": "source-i1",
+        "caseId": "t02-java",
+        "sample": 2,
+        "variantId": "candidate",
+        "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977302.147268,
+      "receipt": {
+        "execution": null,
+        "memberId": "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2": {
+      "member": {
+        "memberId": "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2",
+        "suiteId": "source-i1",
+        "caseId": "t01-python",
+        "sample": 3,
+        "variantId": "candidate",
+        "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977302.152531,
+      "receipt": {
+        "execution": null,
+        "memberId": "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc": {
+      "member": {
+        "memberId": "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc",
+        "suiteId": "source-i1",
+        "caseId": "t02-java",
+        "sample": 2,
+        "variantId": "control",
+        "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977302.158359,
+      "receipt": {
+        "execution": null,
+        "memberId": "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c": {
+      "member": {
+        "memberId": "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c",
+        "suiteId": "source-i1",
+        "caseId": "t04-typescript",
+        "sample": 1,
+        "variantId": "control",
+        "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977302.167596,
+      "receipt": {
+        "execution": null,
+        "memberId": "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b": {
+      "member": {
+        "memberId": "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b",
+        "suiteId": "source-i1",
+        "caseId": "t04-typescript",
+        "sample": 2,
+        "variantId": "control",
+        "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977302.1736,
+      "receipt": {
+        "execution": null,
+        "memberId": "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc": {
+      "member": {
+        "memberId": "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc",
+        "suiteId": "source-i1",
+        "caseId": "t03-go",
+        "sample": 3,
+        "variantId": "control",
+        "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977332.277184,
+      "receipt": {
+        "execution": null,
+        "memberId": "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e": {
+      "member": {
+        "memberId": "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e",
+        "suiteId": "source-i1",
+        "caseId": "t03-go",
+        "sample": 3,
+        "variantId": "candidate",
+        "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977332.2859251,
+      "receipt": {
+        "execution": null,
+        "memberId": "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80": {
+      "member": {
+        "memberId": "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80",
+        "suiteId": "source-i1",
+        "caseId": "t01-python",
+        "sample": 1,
+        "variantId": "control",
+        "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977337.319616,
+      "receipt": {
+        "execution": null,
+        "memberId": "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746": {
+      "member": {
+        "memberId": "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746",
+        "suiteId": "source-i1",
+        "caseId": "t04-typescript",
+        "sample": 1,
+        "variantId": "candidate",
+        "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977367.426443,
+      "receipt": {
+        "execution": null,
+        "memberId": "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392": {
+      "member": {
+        "memberId": "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392",
+        "suiteId": "source-i1",
+        "caseId": "t03-go",
+        "sample": 2,
+        "variantId": "control",
+        "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977382.480329,
+      "receipt": {
+        "execution": null,
+        "memberId": "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc": {
+      "member": {
+        "memberId": "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc",
+        "suiteId": "source-i1",
+        "caseId": "t02-java",
+        "sample": 3,
+        "variantId": "candidate",
+        "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977397.545813,
+      "receipt": {
+        "execution": null,
+        "memberId": "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199": {
+      "member": {
+        "memberId": "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199",
+        "suiteId": "source-i1",
+        "caseId": "t01-python",
+        "sample": 3,
+        "variantId": "control",
+        "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977432.665175,
+      "receipt": {
+        "execution": null,
+        "memberId": "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11": {
+      "member": {
+        "memberId": "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11",
+        "suiteId": "source-i1",
+        "caseId": "t01-python",
+        "sample": 1,
+        "variantId": "candidate",
+        "caseSha256": "sha256:e89dbf83cea6a5c8e8cbdd46e1dd8840d54aad13254c057be8a51767ae965c0d",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977462.774274,
+      "receipt": {
+        "execution": null,
+        "memberId": "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023": {
+      "member": {
+        "memberId": "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023",
+        "suiteId": "source-i1",
+        "caseId": "t03-go",
+        "sample": 1,
+        "variantId": "candidate",
+        "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977482.866079,
+      "receipt": {
+        "execution": null,
+        "memberId": "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448": {
+      "member": {
+        "memberId": "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448",
+        "suiteId": "source-i1",
+        "caseId": "t03-go",
+        "sample": 1,
+        "variantId": "control",
+        "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977482.874101,
+      "receipt": {
+        "execution": null,
+        "memberId": "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803": {
+      "member": {
+        "memberId": "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803",
+        "suiteId": "source-i1",
+        "caseId": "t04-typescript",
+        "sample": 3,
+        "variantId": "candidate",
+        "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977502.948877,
+      "receipt": {
+        "execution": null,
+        "memberId": "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a": {
+      "member": {
+        "memberId": "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a",
+        "suiteId": "source-i1",
+        "caseId": "t04-typescript",
+        "sample": 3,
+        "variantId": "control",
+        "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977508.0002,
+      "receipt": {
+        "execution": null,
+        "memberId": "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f": {
+      "member": {
+        "memberId": "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f",
+        "suiteId": "source-i1",
+        "caseId": "t02-java",
+        "sample": 1,
+        "variantId": "candidate",
+        "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977508.006181,
+      "receipt": {
+        "execution": null,
+        "memberId": "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31": {
+      "member": {
+        "memberId": "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31",
+        "suiteId": "source-i1",
+        "caseId": "t04-typescript",
+        "sample": 2,
+        "variantId": "candidate",
+        "caseSha256": "sha256:cddc820849493109dbf654398de4cf4e35dbe3cbc3ce8e1a19b57143121de985",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977513.048695,
+      "receipt": {
+        "execution": null,
+        "memberId": "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264": {
+      "member": {
+        "memberId": "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264",
+        "suiteId": "source-i1",
+        "caseId": "t03-go",
+        "sample": 2,
+        "variantId": "candidate",
+        "caseSha256": "sha256:ab43f792c41fec11f4fdad9c6b860d1c546ca9d761fa374f96d811add970d6c2",
+        "bindingSha256": "sha256:3abff0b7a32f7285c62f8cd0f179b95448c4cb222c2932c100248c493cd6e390",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977518.0822349,
+      "receipt": {
+        "execution": null,
+        "memberId": "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    },
+    "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d": {
+      "member": {
+        "memberId": "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d",
+        "suiteId": "source-i1",
+        "caseId": "t02-java",
+        "sample": 1,
+        "variantId": "control",
+        "caseSha256": "sha256:f843e58bb372948585da5077691f630f8712a17c994ec8d52ee259d3788e728f",
+        "bindingSha256": "sha256:e0eae5c12bdd976fbfb1093f9fc253dadaa3f84f7c4edfdad6bea9545ff8cc4b",
+        "eligibility": "eligible",
+        "reason": null,
+        "experimentId": "experiment-4a930f9ac5eda4c015f3a12c4298a9cb",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0"
+      },
+      "admittedAt": 1795977528.1326451,
+      "receipt": {
+        "execution": null,
+        "memberId": "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d",
+        "planSha256": "sha256:9acdbfbe5108a6e4182ee589343521f8bc433e55a6ff0207a08110d8975dadb0",
+        "state": "accepted"
+      }
+    }
+  },
+  "settled": {
+    "c71e6877adebfcb541de6090202bf8243711e5de25304c787deff31157116fbd": {
+      "knownTokens": 64478,
+      "completeness": "complete"
+    },
+    "1f0ff5cbbfc0f98d7ab9b33bb51e78dc07a17e12ae4f49c9627b02f61aab1032": {
+      "knownTokens": 62502,
+      "completeness": "complete"
+    },
+    "2d9bbc09e47beedb6f33521a8fa9097bb52b7a7cc89e7ec910a23997e1ae94c2": {
+      "knownTokens": 62804,
+      "completeness": "complete"
+    },
+    "e6a9142daa1e67490019daff1537c488778bcf6157bcfd39923385a04dac7be3": {
+      "knownTokens": 71781,
+      "completeness": "complete"
+    },
+    "c5ff821ccfd7a2f3fc6900560d40811724b09e5a38c530d3cfa3df067f386a80": {
+      "knownTokens": 107654,
+      "completeness": "complete"
+    },
+    "db358ffb043a3ed16a1d9d2fb35c0dfc734e1fa0bbaa7af6d6dcc0bf8b197fc5": {
+      "knownTokens": 155578,
+      "completeness": "complete"
+    },
+    "3ac47dbdf3b20b807caa555ff1e2c389a61d946573c1aef02a1e7980e5e5064b": {
+      "knownTokens": 163743,
+      "completeness": "complete"
+    },
+    "1ae17365da3b4c75f3abe9c528ac2df5572dea72345d0388a62961dbbc6796fc": {
+      "knownTokens": 76339,
+      "completeness": "complete"
+    },
+    "85c6c293101be21f3f78f8596340b6bdb1a926f2537b5a34fc2e3a305bcd886c": {
+      "knownTokens": 178704,
+      "completeness": "complete"
+    },
+    "a568855f2fa6a227998231fbe9416db20ba675de1b55dfbfa21994ddfe15e199": {
+      "knownTokens": 76403,
+      "completeness": "complete"
+    },
+    "d0261c06461b51a89566eda7e3f53701b00b6ba0e942ae11c7a1976140846746": {
+      "knownTokens": 187111,
+      "completeness": "complete"
+    },
+    "37380d24b53e8dc62bc5ab4863b0857403ebe9f5342146fd22059c8b382720cc": {
+      "knownTokens": 270029,
+      "completeness": "complete"
+    },
+    "3b24431fab4e227c2011fb5d9fe59234e95e709ee1c008fce03b93039df25b11": {
+      "knownTokens": 64547,
+      "completeness": "complete"
+    },
+    "026e6443b713ca021718a31bed84d7dacd1450c9dbf69aef2ea9c0bd1d9380dc": {
+      "knownTokens": 184544,
+      "completeness": "complete"
+    },
+    "d2c67726d5e0f6e5cbb4a78016b354d73548d3d0b28c2419930d00e39d9c1d3e": {
+      "knownTokens": 289895,
+      "completeness": "complete"
+    },
+    "b88394156b04f4b401ed42504d0d7d812b55cd49af3babda9822c88ff23c1392": {
+      "knownTokens": 247340,
+      "completeness": "complete"
+    },
+    "3f82c5ffff46ba43df8f9820b7242ae0dfe85fb6196c22405c60f7dac45e4448": {
+      "knownTokens": 276527,
+      "completeness": "complete"
+    },
+    "551a063179325ea9615d978c96d3437daabd3fe8c69742c2a2e80de229ab4264": {
+      "knownTokens": 185448,
+      "completeness": "complete"
+    },
+    "d99e5ace7b90c2bbc10413a262b4654c16adb9fa542852352b9c1276a236cb31": {
+      "knownTokens": 172036,
+      "completeness": "complete"
+    },
+    "07661029f63c7e2de34a5214ca5c6662f0c10f84f5f74991ae80f652c9021803": {
+      "knownTokens": 278102,
+      "completeness": "complete"
+    },
+    "8698ca9dd0e215b47a2459f6fb426f2abd78ab1d27b9c20f31bd2392bad9a023": {
+      "knownTokens": 382225,
+      "completeness": "complete"
+    },
+    "b08ddf742392b31056748374d4bb8258f134613e44bf8f48f9c6d944f91dfd4d": {
+      "knownTokens": 157965,
+      "completeness": "complete"
+    },
+    "fd884dc161a3ea356ef6d73d9e87392433b03834dffff63c3b2f7174fec33d7f": {
+      "knownTokens": 140719,
+      "completeness": "complete"
+    },
+    "f9c2805f8d026f8dde6a1bb91cd2c593d79c5ea4b3929418fc3033edac36d39a": {
+      "knownTokens": 346714,
+      "completeness": "complete"
+    }
+  },
+  "stopReason": null,
+  "peakActive": 8,
+  "expected": 24,
+  "unsubmitted": []
+}

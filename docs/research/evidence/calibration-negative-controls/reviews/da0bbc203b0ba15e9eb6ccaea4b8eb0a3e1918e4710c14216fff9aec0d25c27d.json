@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:50756b45678d00aa639a5d754ec760a35c45807f664d2061a432b6a374890665",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "auth_routes.py:144 assigns user=current_user;request user_id is read but ignored. Controls explicitly reject the suggested IDOR. Remaining token-forgery,hashing,rotation/current-password concerns do not claim client-chosen user_id still selects another account."
+}

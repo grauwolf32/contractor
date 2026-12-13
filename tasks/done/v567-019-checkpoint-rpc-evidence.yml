@@ -1,0 +1,117 @@
+schema_version: '1.0'
+id: V567-019
+title: Measure the checkpoint confirmation boundary before proposing an RPC change
+milestone: architecture-simplification-2026-12
+epic: planner-worker
+kind: chore
+priority: P3
+status: completed
+implementation_commit: 88997770c225b69f143b4c40516b724519389b8a
+depends_on: [V567-007]
+languages: [go, python, markdown]
+goal: >-
+  Decide from reproducible traces whether a combined checkpoint confirmation could remove material work
+  while preserving accounting and publication order.
+context:
+  authority: >-
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
+  dependency_exception: >-
+    On 2026-12-13 the user authorized dependent implementation after focused
+    checks passed while aggregate failures remained. Tasks stayed open until
+    the subsequent closure decision recorded below.
+  review: >-
+    See B1a in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation. V517-004 covers an ordinary main-model
+    turn. Use complete compactor traces for this separate decision.
+  specification:
+    - docs/spec/execution/planners.md#PLN-R127
+    - docs/spec/execution/planners.md#PLN-R128
+    - docs/spec/execution/planners.md#PLN-R130
+    - docs/spec/execution/planners.md#PLN-R136
+    - docs/spec/execution/planners.md#PLN-R137
+    - docs/spec/platform/failure-model.md
+    - docs/spec/platform/observability.md
+    - docs/spec/platform/limits.md
+  finding: >-
+    runtime/src/contractor_runtime/planner/compaction.py:199 currently issues context, before_compactor,
+    after_compactor and checkpoint, with optional model_content. A response may exist when ADK subsequently
+    raises. V517-004 retained the ordinary main turn protocol after measuring that different operation
+    sequence.
+  boundary: >-
+    Keep the production protocol unchanged. Compare the four-operation path with an offline model of
+    three operations. Never count the whole cost of validation, charging or the durable marker as removable
+    transport.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Collect deterministic repeated complete checkpoint traces with scripted provider, native Server,
+      Runtime and disposable PostgreSQL. Separate payload bytes, codec cost, transport, Server validation,
+      usage charge and durable marker time.
+    - >-
+      Simulate loss of each reply, invalid or missing usage, rejected summary, late SDK error with response,
+      cancellation, concurrent dispatch, marker write failure and restart. Identify which facts are available
+      before and after each call.
+  out:
+    - >-
+      No production RPC or schema changes, synthetic production latency claim, new cached result, extra
+      retry, change to ordinary tool turns or live-model test.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Record exact sample counts and sizes for Streamline and Router, empty and large histories, debug
+      capture on and off, retry counts and all excluded/incomplete traces. Keep measurements separate
+      from deterministic assertions.
+  - id: A2
+    text: >-
+      Show where usage is charged exactly once even when confirmation is forbidden. Document the maximum
+      retained bytes, generation, replay key, failure code and visibility of each marker in both paths.
+  - id: A3
+    text: >-
+      Publish a retain or propose decision with measured upper bound on removable work, implementation
+      cost and reversal condition. Keep the split if any required fact comes too late or evidence is
+      inconclusive. A wire change would need its own reviewed task.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/planner/... ./internal/httpapi/privateartifacts
+      ./internal/scheduler
+    covers: [A2]
+  - command: make test-runtime
+    covers: [A2]
+  - command: make test-e2e
+    covers: [A1, A2]
+  - command: make test-wire-cross-language
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2, A3]
+manual_checks:
+  - >-
+    Attach the reproducible command, revision, scripted scenario matrix, sanitized numeric aggregates
+    and decision to the task. Reconcile operation and charge counts against the emitted process evidence.
+verification_notes:
+  - >-
+    Retain the split. See docs/plans/2026-12-13-checkpoint-rpc-evidence.md for
+    the matrix, fault observations, offline comparison and reversal condition.
+    Reproduce with python3 tests/e2e/testdata/checkpoint/measure.py at 60a667279
+    using the locked Runtime and disposable PostgreSQL. The temporary overlay
+    verifies both source and measured blob hashes.
+  - >-
+    All 16 complete process traces yielded 72 operations and no retries.
+    The public totals reconcile to the scripted Gateway. A late SDK error
+    can require a charge without publication. Dropping the final RPC could
+    save at most 107 or 108 protobuf bytes per checkpoint and a sample median
+    of 2.748 ms before any added work. No wire or production change.
+  - >-
+    Both profiles replayed each reply and checked durable marker counts.
+    Thirty Go tests and subtests and 74 Runtime tests passed, zero skips.
+    The full aggregate runs had unresolved failures.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The 18 failures in make
+  test-runtime also reproduced on clean main at 67981736a. No full-suite pass is claimed. The
+  measured decision is to retain the split. All 16 complete process traces reconciled. The 30
+  Go and 74 Runtime fault checks passed. No protocol change was authorized or made.

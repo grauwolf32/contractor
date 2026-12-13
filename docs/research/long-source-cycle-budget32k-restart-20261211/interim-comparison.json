@@ -1,0 +1,242 @@
+{
+  "observedAt": "2026-12-11T17:35:42.665101+00:00",
+  "experimentId": "experiment-ddaecfc3fe71b535d16d24e7b0514efe",
+  "scope": "One completed crAPI pair only; all eight original positions and interrupted VaultPay overhead retained. No quality leaderboard.",
+  "nativeState": "cancelled",
+  "memberStates": {
+    "succeeded": 2,
+    "cancelled": 1,
+    "not_submitted": 5
+  },
+  "modelUnchanged": true,
+  "modelAdmission": 1,
+  "nativeHumanReview": "unscored",
+  "pair": [
+    {
+      "arm": "control",
+      "auditId": "audit-eval-4057c921f70f76f7c3c1c0a83fbb59544cc07472bc1992308972aac3ec2ec249",
+      "tasks": 16,
+      "runOutcomes": {
+        "succeeded": 15,
+        "failed": 1
+      },
+      "checksAssigned": 10,
+      "acceptedChecks": 10,
+      "checksAfterCP": 8,
+      "CP": 19,
+      "nativeCP": 19,
+      "tokens": 5435762,
+      "traceComplete": true,
+      "phases": {
+        "main": 4856104,
+        "compaction": 578582,
+        "finalization": 1076
+      },
+      "failedRuns": [
+        {
+          "runId": "run_463996e49566c6535af036832fc635c6",
+          "state": "failed",
+          "workflow": "eval-long-source32k-control-generate@1",
+          "tokens": 682788,
+          "traceComplete": true,
+          "CP": 4,
+          "nativeCP": 4,
+          "beforeSubmitCP": 4,
+          "phases": {
+            "main": 496280,
+            "compaction": 186508,
+            "finalization": 0
+          },
+          "unknownAliases": [],
+          "failure": {
+            "stages": [
+              {
+                "state": "failed",
+                "termination": null,
+                "result": {
+                  "code": "worker_compaction_failed",
+                  "message": "Worker context compaction failed (summary_too_large)",
+                  "retryable": true
+                }
+              }
+            ],
+            "compaction": [
+              {
+                "invocationId": "worker-53d17b8851da4514af72dc5263448612",
+                "generation": 4,
+                "phase": "failed",
+                "attempts": 5,
+                "failures": 1,
+                "archiveReads": 0,
+                "inputBytes": 408749,
+                "summaryBytes": 15838,
+                "reasoningAvailable": 19,
+                "reasoningIncluded": 0,
+                "reasoningTruncated": 0,
+                "lastCause": "summary_too_large",
+                "beforePrompt": {
+                  "generation": 4,
+                  "promptTokens": 34076
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "tokensPerAcceptedCheck": 543576.2,
+      "compactionTokenShare": 0.1064399066772975,
+      "lateChecksOrdinalGreaterThan30": 0
+    },
+    {
+      "arm": "candidate",
+      "auditId": "audit-eval-6e7435b6b4410e57f7debe1feecb95a34b647871159854b7227f7ff67d3343b0",
+      "tasks": 25,
+      "runOutcomes": {
+        "succeeded": 24,
+        "failed": 1
+      },
+      "checksAssigned": 16,
+      "acceptedChecks": 16,
+      "checksAfterCP": 13,
+      "CP": 27,
+      "nativeCP": 27,
+      "tokens": 7345399,
+      "traceComplete": true,
+      "phases": {
+        "main": 6481356,
+        "compaction": 862288,
+        "finalization": 1755
+      },
+      "failedRuns": [
+        {
+          "runId": "run_2504a69b5fb5e5a1d70844ce18aeaff7",
+          "state": "failed",
+          "workflow": "eval-long-source32k-candidate-generate@1",
+          "tokens": 377616,
+          "traceComplete": true,
+          "CP": 2,
+          "nativeCP": 2,
+          "beforeSubmitCP": 0,
+          "phases": {
+            "main": 275218,
+            "compaction": 102398,
+            "finalization": 0
+          },
+          "unknownAliases": [],
+          "failure": {
+            "stages": [
+              {
+                "state": "failed",
+                "termination": null,
+                "result": {
+                  "code": "worker_compaction_failed",
+                  "message": "Worker context compaction failed (ineffective)",
+                  "retryable": true
+                }
+              }
+            ],
+            "compaction": [
+              {
+                "invocationId": "worker-caccf8a7db034b03aee29d852dcbb7f2",
+                "generation": 2,
+                "phase": "applied",
+                "attempts": 2,
+                "failures": 0,
+                "archiveReads": 0,
+                "inputBytes": 194227,
+                "summaryBytes": 15341,
+                "reasoningAvailable": 7,
+                "reasoningIncluded": 0,
+                "reasoningTruncated": 0,
+                "beforePrompt": {
+                  "generation": 1,
+                  "promptTokens": 36784
+                },
+                "afterPrompt": {
+                  "generation": 2,
+                  "promptTokens": 49695
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "tokensPerAcceptedCheck": 459087.4375,
+      "compactionTokenShare": 0.1173915807704932,
+      "lateChecksOrdinalGreaterThan30": 0
+    }
+  ],
+  "interpretation": {
+    "moreAcceptedChecks": 0.6,
+    "relativeTokenIncrease": 0.35130989914569466,
+    "relativeTokensPerCheck": -0.15543131303394075,
+    "checksAreNotVerifiedFindings": true,
+    "compactionNotRandomized": true,
+    "lateHorizonProven": false,
+    "fullSourceAdjudicationComplete": false
+  },
+  "sourceSpotCheck": {
+    "arm": "candidate",
+    "taskOrdinal": 15,
+    "afterCommittedCheckpoint": true,
+    "modelVerdict": "supported",
+    "hypothesisStatementSHA256": "sha256:1586e63b3a7edc8ab5a8533637dcb1bb444fca5892cbc45403e50f0456b14b2e",
+    "scopeSHA256": "sha256:abf7eb335cd585070294b5a73fd563c7110a50277f2cc2e3704f1c6cc00b9a80",
+    "exactClaimFullySupported": false,
+    "sourceArchiveSHA256": "sha256:7d870d6342d0947e675047381b5eb9a6f53e850e7c5c0474696a9ecc42af88f7",
+    "source": "crapi/user/serializers.py:37-50",
+    "evidence": "UserDetailsSerializer fields are user and available_credit; nested UserSerializer fields are email and number. The asserted name response field is absent.",
+    "limit": "One explicit exact-claim counterexample, not a precision estimate for all16 candidate checks and not evidence that compaction caused the error."
+  },
+  "observerIncident": {
+    "at": "2026-12-11T17:29:13.654785+00:00",
+    "cause": "Assistant reattached a stopped observer without restoring KNOWN_RUNS before its initial remaining-capacity check; it compared a used inventory with the full480-Run initial demand and incorrectly cancelled the existing experiment.",
+    "previousLastObservation": "2026-12-11T16:41:58.232191+00:00",
+    "previousObserverExitCause": "not observed",
+    "readyReceiverLostDataObservedInCompletedPair": false,
+    "pairRunsReconciled": 41,
+    "nativeCancelRetained": true,
+    "cancelledMember": {
+      "memberId": "a80fc4629edd73c6afa7bda94644aab5a850fde39fe4944049cace6568dbd854",
+      "variant": "control",
+      "caseId": "vaultpay-repeat-1",
+      "auditId": "audit-eval-708fe266d4eb6ecd189918e8799953056a7735346f40d16682418290c7e31e59",
+      "state": "cancelled",
+      "stopReason": {
+        "code": "cancel_requested",
+        "message": "Audit cancellation was requested by its owner."
+      },
+      "tasks": 13,
+      "taskRoles": {
+        "generate": 5,
+        "check": 8
+      },
+      "taskOrigins": {
+        "initial": 1,
+        "prepared": 8,
+        "continuation": 4
+      },
+      "hypotheses": 8,
+      "runs": 13,
+      "runOutcomes": {
+        "succeeded": 12,
+        "cancelled": 1
+      },
+      "cost": "0.424952899999999995",
+      "costCoverage": "partial"
+    },
+    "unsubmittedMembers": 5,
+    "newModelRunsDispatchedForRecovery": 0
+  },
+  "compactionBounds": {
+    "maxOutputTokens": 32768,
+    "contextTriggerTokens": 32768,
+    "summaryUTF8ByteLimit": 16384,
+    "independentLimits": true,
+    "source": [
+      "runtime/src/contractor_runtime/worker/compaction.py:47",
+      "runtime/src/contractor_runtime/worker/compaction.py:363",
+      "runtime/src/contractor_runtime/worker/compaction.py:467"
+    ]
+  }
+}

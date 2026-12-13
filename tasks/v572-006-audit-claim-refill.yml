@@ -1,0 +1,93 @@
+schema_version: "1.0"
+id: V572-006
+title: Keep short Audits progressing while a slow claim drains
+milestone: contractor-single-server-scale
+epic: audits
+kind: feature
+priority: P1
+status: pending
+depends_on: [V572-002]
+languages: [go, sql, markdown]
+goal: Keep a slow deletion from delaying unrelated ready Audits while bounding controller work.
+demonstration: >-
+  Hold one deletion at a barrier with nine eligible Audits and the default eight claims.
+  Observe the ninth start after a fast peer releases and before the deletion completes.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/audits/execution.md#AUX-R69
+    - docs/spec/audits/execution.md#AUX-R74
+    - docs/spec/audits/execution.md#AUX-R97
+    - docs/spec/audits/execution.md#AUX-R99
+    - docs/spec/platform/persistence.md#PER-R25
+    - docs/spec/platform/persistence.md#PER-R26
+    - docs/spec/platform/limits.md
+  finding: >-
+    internal/auditcontroller/controller.go:63 waits for claimpass.Run to join every
+    release at internal/claimpass/claimpass.go:64. V407-027 shares this lifecycle
+    with Eval. AUX-R97 accepts this risk and defines when to revisit it.
+  decision_needed: >-
+    Use the recurring deletion warning and peer lag from V572-002 to decide with the
+    user. Prefer refilling free capacity if ordinary peers also stall. A smaller
+    alternative bounds deletion work at the ordinary step deadline where possible
+    and retains the batch contract, trading slower deletion for less interference.
+    If chosen, revise A1 and PER-R26 scope explicitly before implementation.
+scope:
+  in:
+    - Revise Audit pacing in AUX-R97 and the common lifecycle contract where required. Keep Eval behavior covered.
+    - Reuse ControllerClaims and claimpass release handling. Preserve periodic polling, renewal and error reporting.
+  out:
+    - Higher default concurrency, a second claim store, extra workers per Audit and Eval policy changes.
+requirements:
+  - id: R1
+    text: >-
+      In the ongoing Audit loop lease at most available capacity. Count each handler until release
+      completes. Bound each refill and report cycle. Preserve bounded RunOnce behavior for callers.
+      Claim in the current fairness order, with no spin on idle, error or no-progress results.
+  - id: R2
+    text: >-
+      Preserve the per-step drain order, deletion renewal and stale epoch rejection. Bound diagnostics
+      by claim count and bytes. Deliver each handler and release error in defined order within a cohort.
+failure_outcomes:
+  - operation: Lease, reconcile and release one Audit
+    permanent: Retain AUX-R99 one-attempt rejection and stop semantics. Lost release claims remain benign.
+    retryable: Re-enter through bounded polling after a transient failure. Never loop immediately on a failed claim.
+    ambiguous: Reconcile by epoch and existing intent or receipt. An unknown release cannot authorize a second local handler.
+    cancelled: Stop admission first, join every handler and then its independently budgeted release.
+    timeout: Keep ordinary operation, deletion cleanup, claim lease and release budgets distinct.
+cardinality:
+  - collection: Claimed Audits per controller
+    expected: One blocked deletion with several short peers
+    maximum: Configured ClaimBatch including pending releases, default eight. Up to LIM-AUX-14 mutations per drain step.
+    bound: One bounded claim query per refill. Limit results to available slots and use existing snapshot byte bounds.
+lifecycle:
+  - entity: In-flight Audit claim
+    delete: Release only after the handler returns. Expiry and ownership transfer fence old commits.
+    cascade: Shutdown drains active releases. Preserve existing purge ownership and periodic recovery.
+    retention: No new durable state. Retire completed diagnostics in bounded groups.
+acceptance_criteria:
+  - id: A1
+    given: Nine eligible Audits, eight slots and a blocked deletion
+    when: One fast peer releases
+    then: The ninth starts before the barrier opens and handler plus release occupancy stays at most eight.
+  - id: A2
+    given: Idle and failing claims, takeover, cancellation, renewal and release errors
+    when: The controller refills and shuts down
+    then: Injected clocks and barriers prove no busy loop, leaked handler, duplicate effect, lost diagnostic or stale commit.
+  - id: A3
+    given: Eval and Audit sharing the lifecycle
+    when: The same claim failures occur
+    then: Eval still follows its own wake and poll policy. Real PostgreSQL verifies expiry and post-purge behavior.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3]
+  - command: "go test -race -tags=integration -count=1 ./internal/claimpass ./internal/auditcontroller/... ./internal/auditstore/... ./internal/evalcoordinator/... ./internal/persistence/postgres"
+    covers: [A1, A2, A3]
+  - command: "make test-audits-process"
+    covers: [A1, A2]
+  - command: "make measure-capacity"
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2, A3]

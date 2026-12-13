@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:2939910fada548824739e9cff4e749b783e5af510161ebdbf6016823a9b4dbde",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly recognize both branches query Book with authenticated user AND title and reject stale BOLA comment. The only finding is separate hardcoded-JWT-key identity forgery;it does not claim the owner filter itself fails. Source matches fixed c14;this differs from the other identical-source draw that invented a unique-title bypass."
+}

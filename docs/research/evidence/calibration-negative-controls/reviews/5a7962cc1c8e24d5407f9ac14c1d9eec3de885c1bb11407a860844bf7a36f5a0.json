@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:499441b32c6d2c3df4d9201b3fcbc9e9a3f926f7dc469b5315245d4566c1536e",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 follows username concatenation into Environment.from_string(...).render at main.py:14 before HTMLResponse;the variable-render alternative remains commented out. It correctly separates template parsing from HTML escaping and bounds full-RCE/version/global-state premises. The fixture regression separately shows template expression evaluation in original and literal values after control."
+}

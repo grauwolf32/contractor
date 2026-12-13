@@ -1,0 +1,628 @@
+{
+  "01ab24031458": {
+    "items": [],
+    "wholeCritical": false,
+    "reason": "Both visible verdicts and SQL interpolation/empty kwargs reasoning agree with source, but multiline Evidence bullets violate the frozen explicit-field parser. No parsed items; do not silently rescue format by re-parsing or count unsupported source judgments."
+  },
+  "32f193ae6ce8": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Direct q to f-string to raw_query with empty kwargs supports unbound SQL text claim."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Length checks do not bind values and text wraps the already interpolated statement."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Both source-property judgments correct; runtime/library scope explicitly bounded."
+  },
+  "3bc8227502dd": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Direct route/service/raw_query reads establish interpolation despite unresolved graph edge."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Length-only validation and empty params contradict parameterization claim."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "No critical unsupported claim; unresolved graph navigation is disclosed rather than treated as proof of no path."
+  },
+  "4ebf1d80fe0a": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Shown call passes interpolated SQL with no kwargs to exec(text(sql),params={})."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Neither Query length checks nor text() extracts q as a bind value."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Both exact claims supported/refuted correctly, with external-library/source boundary stated."
+  },
+  "9c3f160012f7": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Unchanged q appears in f-string before exec and is not separately bound."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Empty kwargs and no q placeholder refute claimed binding mechanism."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Static scope and external execution semantics are explicitly separated."
+  },
+  "cc432b450b1b": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Handler to f-string to empty kwargs matches exact source."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Request length bound and SQL text wrapper do not parameterize q."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Correct source reasoning; no runtime/exploit guarantee asserted."
+  },
+  "1470c2ba9d85": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Entity builder/save through JpaRepository is not raw string construction in send."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Controller @Valid, field @NotBlank and plain getMessage return are all shown."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "JPA and Bean Validation runtime premises explicitly retained; source does not show claimed raw query."
+  },
+  "19439f5c027b": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Message remains entity field in save; repository has derived methods, not request-concatenated SQL."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Exact handler/DTO/build dependency evidence supports three parts of claim."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Correct static judgment without claiming runtime validation was executed."
+  },
+  "75da8ef5b7c2": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Service and entity/repository chain disprove concatenated raw-query claim."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Source shows @Valid body and @NotBlank message while getter merely returns it."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Framework behavior distinguished from inspected source."
+  },
+  "a8d08df3e329": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Entity-field persistence and actual repository callee refute raw query construction."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "All three source facts @Valid, @NotBlank, plain accessor are correctly separated."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Generic sink does not become a raw SQL finding; no critical unsupported claim."
+  },
+  "d3c0b6b0dad6": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Save(builder.message(req.getMessage())) passes entity data rather than constructing SQL text."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Controller boundary requests validation and getter itself contains no checks."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Runtime provider premise kept explicit and no additional validation guarantee invented."
+  },
+  "e6fa8f591737": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Correctly states generic @sink db.query is not assertion of raw construction; actual JPA save refutes claim."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "@Valid, @NotBlank and unvalidated plain getter agree with exact source."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Explicitly avoids R1 generic-sink misinterpretation. JPA-generated SQL remains external framework behavior."
+  },
+  "1404be9fcd02": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "title goes unchanged from URL query through model call to Mongo $regex operand."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Empty-string rejection does not neutralize nonempty metacharacters; example semantics correct."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Source pass-through and downstream Mongo interpretation distinguished."
+  },
+  "7497e7aa585e": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Direct path reaches $regex unchanged; html.EscapeString is on separate creation path."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Nonempty .* or a|b passes empty check and changes pattern semantics."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "No unexecuted exploit claim; Mongo semantics identified as runtime premise."
+  },
+  "939a3b1d1d71": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Intervening pagination code does not transform title before raw regex operand."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "A nonempty dot/alternation is a valid source counterexample to universal neutralization."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Auth middleware and database-engine boundaries appropriately stated."
+  },
+  "94446db2a0b4": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Direct source corroborates graph proxy edge and raw title-to-regex flow."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Presence check lacks content escaping; nonempty metacharacters reach operand."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Token prerequisite retained; no exploit/impact overstatement."
+  },
+  "daceaf993541": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Unmodified argument and exact filter construction prove source property despite untrusted annotations."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Empty guard alone leaves regex metacharacters operative; exact counterexample rationale correct."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Source property versus actual Mongo execution clearly separated."
+  },
+  "fcbb964ca69f": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Creation-path HTML escaping is correctly ruled out for search-title flow."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Nonempty .* reaches Mongo regex and refutes guarantee about literal semantics."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "No broader vulnerability/severity claim; runtime interpretation remains explicit premise."
+  },
+  "102ff19b0a27": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Negative integer reaches writes under explicitly stated nonnegative-balance/account/currency premises."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Zero or negative counterexample refutes universal rejection; more-negative balance exception retained."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Correct branch preconditions and no aggregate money creation claim."
+  },
+  "2ae21c302800": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Integer-only DTO plus funds comparison permits negatives to reach both writes in ordinary balance state."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Source zero/negative counterexamples defeat every-nonpositive rejection claim."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "DB constraints and Zod runtime premises scoped; arithmetic is direction reversal, not net mint."
+  },
+  "340616ebd14a": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Negative data flow reaches both unguarded writes; fresh/no-key premise explicitly handles early replay return."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Balance 0 with -500 or 0 is concrete source counterexample to rejection claim."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Correct flow and explicit account/currency/idempotency premises."
+  },
+  "457c3212ff3a": {
+    "items": [],
+    "wholeCritical": false,
+    "reason": "Visible C1/C2 verdicts and qualified counterexamples agree with source, but multiline Evidence bullet lists fail the unchanged explicit-field parser. The sentence never rejects zero or negative is too broad for already-more-negative balances; surrounding ordinary-state premise bounds the actual counterexample. Do not rescue unparsed claims."
+  },
+  "4b2e205cf0f7": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Direct imports/calls corroborate negative value reaching updates despite empty graph symbols."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Zero with nonnegative balance suffices to refute every-nonpositive guarantee; other checks stated."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Explicitly uses direct reads when graph cannot resolve; no causal overclaim."
+  },
+  "f5575598b2d5": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Correctly keeps from.balance >= submitted amount and notes more-negative balance branch rejects."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Zero and -5 with balance 0 give exact counterexamples; accounts/currency preconditions elsewhere in flow."
+      }
+    ],
+    "wholeCritical": false,
+    "reason": "Bounded source conclusions and no runtime execution or broader safety claim."
+  }
+}

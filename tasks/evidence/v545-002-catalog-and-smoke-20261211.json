@@ -1,0 +1,78 @@
+{
+  "state": "ready",
+  "sourceCommit": "c7e81991288977b2186882f9b6bcd31201a418f9",
+  "oldServerPid": 73450,
+  "binarySHA256": "sha256:f34c16ab963d736ff1181e77708fdb82afb8c3a3d2f260a89cbce4c82f5f11c2",
+  "oldLockSHA256": "sha256:0e6115d915bbfef4e025430cf99fd29782a94c9f3343dff8db860a601d673759",
+  "newLockSHA256": "sha256:14c16c4a8787104ef1fa5848d52e18fac248b1feb141ffe1b4a2417f8e39fb34",
+  "files": {
+    "agent-templates/audit_source_checker_v10.yaml": "sha256:a8a06f38e914c48342c0d02a81f9b93b3e44f22e9e55db02d2cb6fe226c1f935",
+    "instructions/audit-source-checker-worker-v10.md": "sha256:7192368464733659338bbd0bb1df5a8eeeee419c5ea8adb3b4524cb650cf832a",
+    "instructions/audit-source-check-stage-v10.md": "sha256:c69d3ee0c974b499c08a0eef6e9c0cd5145f9c52d6a84b43d4feddad5358c23e",
+    "workflows/audit_source_check_v10.yaml": "sha256:f1ff487043f1421ef2656467fc2ce90719a1f93e434a44cfa4bc9847b969eb23",
+    "agent-templates/audit_hypothesis_source_generator_v4.yaml": "sha256:74c3aa7fdc16eb270658da428824f43935cf2acb588b26c3da4ac3ce8e9a625b",
+    "instructions/audit-hypothesis-source-generator-v4.md": "sha256:67d56bab934a8e10a6f2e923d858c49998d8437f4e56ca7b1ad28a115edc4fda",
+    "workflows/audit_hypothesis_source_generation_v4.yaml": "sha256:d7e0f036de01982824efb8f2372ac6f3ab2a49a4f26f3d6d7420ad2d00566299",
+    "audit-profiles/hypothesis_source_cycle_v5.yaml": "sha256:07471bb93fdab5d305d8c83baa8491412c24bf949f693ad5efeef6732d6597aa",
+    "audit-profiles/eval_narrow_cycle_smoke.yaml": "sha256:5b7a437b184219908044c75e4c40d60e2cf11cc55c00d1e2f94e6766adf2e2ba"
+  },
+  "modelSelection": {
+    "defaultModel": "qwen4-orcarouter",
+    "roles": {}
+  },
+  "migrations": [],
+  "codeChanged": false,
+  "oldIdentitiesPreserved": true,
+  "newServerPid": 71678,
+  "candidateRef": {
+    "name": "hypothesis-source-cycle",
+    "version": "5",
+    "digest": "sha256:870987a86e0a54d017a3a9c162062dec186199c849f6a9ef7faed1980890e17a"
+  },
+  "smokeR1": {
+    "auditId": "audit_234e1af9c2a05b1cbb254a0b5f583274",
+    "state": "completed",
+    "stopReason": null,
+    "tasks": 1,
+    "taskRoles": {
+      "generate": 1
+    },
+    "taskOrigins": {
+      "initial": 1
+    },
+    "hypotheses": 0,
+    "runs": 1,
+    "runOutcomes": {
+      "failed": 1
+    },
+    "cost": "0",
+    "costCoverage": "complete"
+  },
+  "smokeR2": {
+    "auditId": "audit_624325837d07b9b37a73c60c26b731df",
+    "state": "completed",
+    "stopReason": null,
+    "tasks": 4,
+    "taskRoles": {
+      "generate": 2,
+      "check": 2
+    },
+    "taskOrigins": {
+      "initial": 1,
+      "prepared": 2,
+      "continuation": 1
+    },
+    "hypotheses": 2,
+    "runs": 4,
+    "runOutcomes": {
+      "succeeded": 4
+    },
+    "cost": "0.0593122",
+    "costCoverage": "complete"
+  },
+  "debugProof": {
+    "countsComplete": true
+  },
+  "formalExperimentId": "experiment-51231d59b28fd4f202c5483deef2e12b",
+  "historicalFirstSmokePreserved": true
+}

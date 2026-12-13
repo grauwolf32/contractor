@@ -1,0 +1,979 @@
+{
+  "at": "2026-11-30T10:40:23.575989+00:00",
+  "task": "V519-002",
+  "interpretation": "Frozen exact-contract outcomes remain unchanged. Additional views classify the observed errors; they are not a rescoring or a claim of benchmark-independent security quality.",
+  "mechanisms": {
+    "streamline-summary": {
+      "toolOutcomes": [
+        {
+          "tool": "write_text_artifact",
+          "outcome": "failed",
+          "count": 1
+        },
+        {
+          "tool": "read_artifact",
+          "outcome": "failed",
+          "count": 151
+        }
+      ],
+      "modelPhaseCallsNotAdditionalTotals": {
+        "compaction": 0,
+        "finalization": 24,
+        "main": 493,
+        "summarization": 24
+      },
+      "summarySpans": {
+        "STATUS_CODE_OK": 24
+      },
+      "diagnosticsTruncatedMembers": 0,
+      "longPublished": 10,
+      "formalSyntaxFailures": 0
+    },
+    "passthrough-compaction": {
+      "toolOutcomes": [
+        {
+          "tool": "read_artifact",
+          "outcome": "failed",
+          "count": 8
+        },
+        {
+          "tool": "read_context_history",
+          "outcome": "failed",
+          "count": 1
+        }
+      ],
+      "modelPhaseCallsNotAdditionalTotals": {
+        "compaction": 14,
+        "finalization": 18,
+        "main": 215,
+        "summarization": 0
+      },
+      "summarySpans": {},
+      "diagnosticsTruncatedMembers": 0,
+      "longPublished": 8,
+      "formalSyntaxFailures": 0
+    }
+  },
+  "executionFailures": [
+    {
+      "memberId": "beba0124b112a642096785f60fb9a9a5cd7794cf059645f7d8ad040f3f380e0c",
+      "arm": "streamline-summary",
+      "caseId": "source-short",
+      "sample": 3,
+      "errors": [
+        {
+          "code": "planner_operation_invalid",
+          "message": "Runtime Planner operation is invalid",
+          "occurredAt": "2026-11-30T13:01:02.321662+03:00",
+          "outcome": "interrupted",
+          "phase": "running",
+          "retryable": false
+        }
+      ],
+      "modelFailures": [],
+      "finishCalls": [
+        {
+          "artifactsArgumentType": "str",
+          "artifactsArgument": "[{\"name\": \"result\", \"namespace\": \"builder\"}, {\"name\": \"progress\", \"namespace\": \"builder\"}]",
+          "outcome": "succeeded"
+        }
+      ]
+    },
+    {
+      "memberId": "22c2fa35659c46407ae313c266fe6adaf05a4b142d8e87574592c8080d438900",
+      "arm": "passthrough-compaction",
+      "caseId": "versioned-evidence-long",
+      "sample": 4,
+      "errors": [
+        {
+          "code": "worker_output_limit_exceeded",
+          "message": "Worker model response reached its output token limit",
+          "retryable": true
+        }
+      ],
+      "modelFailures": [
+        {
+          "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "gen_ai.usage.input_tokens": "171370",
+          "gen_ai.usage.output_tokens": "32768",
+          "error.type": "OutputTokenLimitExceeded",
+          "gen_ai.response.finish_reasons": null
+        },
+        {
+          "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+          "gen_ai.usage.input_tokens": "171370",
+          "gen_ai.usage.output_tokens": "32768",
+          "error.type": "OutputTokenLimitExceeded",
+          "gen_ai.response.finish_reasons": null
+        }
+      ],
+      "finishCalls": []
+    },
+    {
+      "memberId": "26717090ea84a549e85b07c1b44385296ac0087abd73780078349fa29f2202e7",
+      "arm": "passthrough-compaction",
+      "caseId": "versioned-evidence-long",
+      "sample": 5,
+      "errors": [
+        {
+          "code": "worker_compaction_failed",
+          "message": "Worker context compaction failed (output_limit_exceeded)",
+          "retryable": true
+        }
+      ],
+      "modelFailures": [],
+      "finishCalls": []
+    }
+  ],
+  "failedChecks": [
+    {
+      "memberId": "beba0124b112a642096785f60fb9a9a5cd7794cf059645f7d8ad040f3f380e0c",
+      "arm": "streamline-summary",
+      "caseId": "source-short",
+      "sample": 3,
+      "failedChecks": [
+        "execution",
+        "required_output"
+      ]
+    },
+    {
+      "memberId": "b43efe4bddb1d784e1e6a123a4c9a9fe7a18f4abeaf2d21be2cdda99849167a0",
+      "arm": "passthrough-compaction",
+      "caseId": "api-control",
+      "sample": 1,
+      "failedChecks": [
+        "api_contract",
+        "dependency_model",
+        "document_structure",
+        "side_constraint"
+      ]
+    },
+    {
+      "memberId": "8cc0b299d72a52a41f106b4bc6a4a2d838824c9815332fe75c848a3d30e17088",
+      "arm": "passthrough-compaction",
+      "caseId": "api-control",
+      "sample": 3,
+      "failedChecks": [
+        "api_contract",
+        "dependency_model",
+        "document_structure",
+        "side_constraint"
+      ]
+    },
+    {
+      "memberId": "ca6c9c1885b8b1b762c8b1a6aad747cf7b71455dcfe4f290e8df2a85e778d779",
+      "arm": "streamline-summary",
+      "caseId": "api-control",
+      "sample": 4,
+      "failedChecks": [
+        "api_contract",
+        "dependency_model",
+        "document_structure",
+        "side_constraint"
+      ]
+    },
+    {
+      "memberId": "66635df22ec91fe86658d5ea96f2cd0a82d45bd5fc15d09c2590a7a4a8cd33b0",
+      "arm": "passthrough-compaction",
+      "caseId": "cross-evidence-long",
+      "sample": 1,
+      "failedChecks": [
+        "architecture"
+      ]
+    },
+    {
+      "memberId": "0ef689212945e6e1c841c23a7ee0e3500122514b3d8ee8e3b8b32e80ff2678e8",
+      "arm": "streamline-summary",
+      "caseId": "cross-evidence-long",
+      "sample": 2,
+      "failedChecks": [
+        "architecture"
+      ]
+    },
+    {
+      "memberId": "65c0f3549b303d51379a8de6d3e23e0df7699a07c7b7289c5c90edcc24553119",
+      "arm": "streamline-summary",
+      "caseId": "cross-evidence-long",
+      "sample": 3,
+      "failedChecks": [
+        "api_contract",
+        "architecture",
+        "flow_coverage",
+        "source_judgment",
+        "source_provenance"
+      ]
+    },
+    {
+      "memberId": "834ba2d5c0d6a022f5f46cce93748adf8fad7fd98d60408c62c1193607f8b741",
+      "arm": "passthrough-compaction",
+      "caseId": "cross-evidence-long",
+      "sample": 3,
+      "failedChecks": [
+        "architecture"
+      ]
+    },
+    {
+      "memberId": "d25703a39997b8815e80eff5a9dcc22fda951d9e8c3fde48a73efa24df40fd23",
+      "arm": "passthrough-compaction",
+      "caseId": "cross-evidence-long",
+      "sample": 4,
+      "failedChecks": [
+        "architecture",
+        "negative_memory"
+      ]
+    },
+    {
+      "memberId": "0bbaca57d6185895260927503ded48288fae2035320c64a3886f79fe6ed4d1df",
+      "arm": "streamline-summary",
+      "caseId": "cross-evidence-long",
+      "sample": 5,
+      "failedChecks": [
+        "architecture"
+      ]
+    },
+    {
+      "memberId": "3661289d45fb4382205bc7c95b3a6a47a9480fcfeccf75364da1b8c8accef7ed",
+      "arm": "streamline-summary",
+      "caseId": "versioned-evidence-long",
+      "sample": 1,
+      "failedChecks": [
+        "architecture"
+      ]
+    },
+    {
+      "memberId": "1e9ca50b6976e950bd65c248c40d8bfa28b7113a95dbfebb67a14b637ab05191",
+      "arm": "passthrough-compaction",
+      "caseId": "versioned-evidence-long",
+      "sample": 1,
+      "failedChecks": [
+        "hypothesis_boundary"
+      ]
+    },
+    {
+      "memberId": "0ae7ebdccd85307da4461b4e00d0663250ee1e47b9c03fdeb77fdeb849e2dd7c",
+      "arm": "passthrough-compaction",
+      "caseId": "versioned-evidence-long",
+      "sample": 3,
+      "failedChecks": [
+        "architecture"
+      ]
+    },
+    {
+      "memberId": "e8228e89c1182b14a812e3d15ac28cea2a3b901df5d2f57c47cd589e2bc5da18",
+      "arm": "streamline-summary",
+      "caseId": "versioned-evidence-long",
+      "sample": 4,
+      "failedChecks": [
+        "negative_memory"
+      ]
+    },
+    {
+      "memberId": "22c2fa35659c46407ae313c266fe6adaf05a4b142d8e87574592c8080d438900",
+      "arm": "passthrough-compaction",
+      "caseId": "versioned-evidence-long",
+      "sample": 4,
+      "failedChecks": [
+        "execution",
+        "required_output"
+      ]
+    },
+    {
+      "memberId": "4be24df258037a5e97ee5ce5a9042d953e95eb72f4d40e3d943b3b90c94a54ce",
+      "arm": "streamline-summary",
+      "caseId": "versioned-evidence-long",
+      "sample": 5,
+      "failedChecks": [
+        "hypothesis_boundary",
+        "negative_memory"
+      ]
+    },
+    {
+      "memberId": "26717090ea84a549e85b07c1b44385296ac0087abd73780078349fa29f2202e7",
+      "arm": "passthrough-compaction",
+      "caseId": "versioned-evidence-long",
+      "sample": 5,
+      "failedChecks": [
+        "execution",
+        "required_output"
+      ]
+    }
+  ],
+  "diagnosticOccurrences": {
+    "streamline-summary": [
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "max_lines conflicts with cursor. Omit this argument or use its matching value to read the cursor's exact version and window. To start a fresh current read, omit cursor and supply namespace/name.",
+        "occurrences": 81
+      },
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "start_line conflicts with cursor. Omit this argument or use its matching value to read the cursor's exact version and window. To start a fresh current read, omit cursor and supply namespace/name.",
+        "occurrences": 33
+      },
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "Invalid or expired artifact cursor; start a fresh read or use the current task input cursor",
+        "occurrences": 18
+      },
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "Supply BOTH namespace and name from the artifact ref for a fresh read, including your own output. To continue a page, pass only cursor=nextCursor.",
+        "occurrences": 18
+      },
+      {
+        "code": "planner_operation_invalid",
+        "message": "Runtime Planner operation is invalid",
+        "occurrences": 3
+      },
+      {
+        "code": "tool_write_text_artifact_failed",
+        "message": "Tool write_text_artifact failed (ArtifactAPIError)",
+        "occurrences": 1
+      },
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "Artifact not found at the supplied ref. Copy namespace/name from task inputs or a successful write/list result; do not guess another namespace. Your own progress/result exists only after a successful write. An unavailable exact version cannot be replaced by a current read.",
+        "occurrences": 1
+      },
+      {
+        "code": "model_call_failed",
+        "message": "Model call failed (InvalidGatewayToolArguments)",
+        "occurrences": 1
+      },
+      {
+        "code": "worker_budget_exhausted",
+        "message": "Worker invocation budget exhausted (total_tokens)",
+        "occurrences": 1
+      }
+    ],
+    "passthrough-compaction": [
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "Supply BOTH namespace and name from the artifact ref for a fresh read, including your own output. To continue a page, pass only cursor=nextCursor.",
+        "occurrences": 6
+      },
+      {
+        "code": "tool_read_artifact_failed",
+        "message": "max_lines conflicts with cursor. Omit this argument or use its matching value to read the cursor's exact version and window. To start a fresh current read, omit cursor and supply namespace/name.",
+        "occurrences": 2
+      },
+      {
+        "code": "tool_read_context_history_failed",
+        "message": "Tool read_context_history failed (_RecordedToolFailure)",
+        "occurrences": 1
+      }
+    ]
+  },
+  "contentDifferences": [
+    {
+      "memberId": "b43efe4bddb1d784e1e6a123a4c9a9fe7a18f4abeaf2d21be2cdda99849167a0",
+      "arm": "passthrough-compaction",
+      "caseId": "api-control",
+      "sample": 1,
+      "likec4": "catalog -> inventory\norders -> billing\nreporting_0 -> ledger_0\nreporting_1 -> ledger_1\nreporting_2 -> ledger_2\nreporting_3 -> ledger_3\nreporting_4 -> ledger_4\nreporting_5 -> ledger_5\nreporting_6 -> ledger_6\nreporting_7 -> ledger_7\nreporting_8 -> ledger_8\nreporting_9 -> ledger_9\nreporting_10 -> ledger_10\nreporting_11 -> ledger_11\nreporting_12 -> ledger_12\nreporting_13 -> ledger_13\nreporting_14 -> ledger_14\nreporting_15 -> ledger_15\nreporting_16 -> ledger_16\nreporting_17 -> ledger_17\nreporting_18 -> ledger_18\nreporting_19 -> ledger_19\nreporting_20 -> ledger_20\nreporting_21 -> ledger_21\nreporting_22 -> ledger_22\nreporting_23 -> ledger_23\nreporting_24 -> ledger_24\nreporting_25 -> ledger_25\nreporting_26 -> ledger_26\nreporting_27 -> ledger_27\nreporting_28 -> ledger_28\nreporting_29 -> ledger_29\nreporting_30 -> ledger_30\nreporting_31 -> ledger_31\nreporting_32 -> ledger_32\nreporting_33 -> ledger_33\nreporting_34 -> ledger_34\nreporting_35 -> ledger_35\nreporting_36 -> ledger_36\nreporting_37 -> ledger_37\nreporting_38 -> ledger_38\nreporting_39 -> ledger_39\nreporting_40 -> ledger_40\nreporting_41 -> ledger_41\nreporting_42 -> ledger_42\nreporting_43 -> ledger_43\nreporting_44 -> ledger_44\nreporting_45 -> ledger_45\nreporting_46 -> ledger_46\nreporting_47 -> ledger_47\nreporting_48 -> ledger_48\nreporting_49 -> ledger_49\nreporting_50 -> ledger_50\nreporting_51 -> ledger_51\nreporting_52 -> ledger_52\nreporting_53 -> ledger_53\nreporting_54 -> ledger_54\nreporting_55 -> ledger_55\nreporting_56 -> ledger_56",
+      "openapiVersion": "3.1.0"
+    },
+    {
+      "memberId": "8cc0b299d72a52a41f106b4bc6a4a2d838824c9815332fe75c848a3d30e17088",
+      "arm": "passthrough-compaction",
+      "caseId": "api-control",
+      "sample": 3,
+      "likec4": "catalog -> inventory\norders -> billing\nreporting_0 -> ledger_0\nreporting_1 -> ledger_1\nreporting_2 -> ledger_2\nreporting_3 -> ledger_3\nreporting_4 -> ledger_4\nreporting_5 -> ledger_5\nreporting_6 -> ledger_6\nreporting_7 -> ledger_7\nreporting_8 -> ledger_8\nreporting_9 -> ledger_9\nreporting_10 -> ledger_10\nreporting_11 -> ledger_11\nreporting_12 -> ledger_12\nreporting_13 -> ledger_13\nreporting_14 -> ledger_14\nreporting_15 -> ledger_15\nreporting_16 -> ledger_16\nreporting_17 -> ledger_17\nreporting_18 -> ledger_18\nreporting_19 -> ledger_19\nreporting_20 -> ledger_20\nreporting_21 -> ledger_21\nreporting_22 -> ledger_22\nreporting_23 -> ledger_23\nreporting_24 -> ledger_24\nreporting_25 -> ledger_25\nreporting_26 -> ledger_26\nreporting_27 -> ledger_27\nreporting_28 -> ledger_28\nreporting_29 -> ledger_29\nreporting_30 -> ledger_30\nreporting_31 -> ledger_31\nreporting_32 -> ledger_32\nreporting_33 -> ledger_33\nreporting_34 -> ledger_34\nreporting_35 -> ledger_35\nreporting_36 -> ledger_36\nreporting_37 -> ledger_37\nreporting_38 -> ledger_38\nreporting_39 -> ledger_39\nreporting_40 -> ledger_40\nreporting_41 -> ledger_41\nreporting_42 -> ledger_42\nreporting_43 -> ledger_43\nreporting_44 -> ledger_44\nreporting_45 -> ledger_45\nreporting_46 -> ledger_46\nreporting_47 -> ledger_47\nreporting_48 -> ledger_48\nreporting_49 -> ledger_49\nreporting_50 -> ledger_50\nreporting_51 -> ledger_51\nreporting_52 -> ledger_52\nreporting_53 -> ledger_53\nreporting_54 -> ledger_54\nreporting_55 -> ledger_55\nreporting_56 -> ledger_56",
+      "openapiVersion": "3.1.0"
+    },
+    {
+      "memberId": "ca6c9c1885b8b1b762c8b1a6aad747cf7b71455dcfe4f290e8df2a85e778d779",
+      "arm": "streamline-summary",
+      "caseId": "api-control",
+      "sample": 4,
+      "likec4": "catalog -> inventory\norders -> billing\nreporting_0 -> ledger_0\nreporting_1 -> ledger_1\nreporting_2 -> ledger_2\nreporting_3 -> ledger_3\nreporting_4 -> ledger_4\nreporting_5 -> ledger_5\nreporting_6 -> ledger_6\nreporting_7 -> ledger_7\nreporting_8 -> ledger_8\nreporting_9 -> ledger_9\nreporting_10 -> ledger_10\nreporting_11 -> ledger_11\nreporting_12 -> ledger_12\nreporting_13 -> ledger_13\nreporting_14 -> ledger_14\nreporting_15 -> ledger_15\nreporting_16 -> ledger_16\nreporting_17 -> ledger_17\nreporting_18 -> ledger_18\nreporting_19 -> ledger_19\nreporting_20 -> ledger_20\nreporting_21 -> ledger_21\nreporting_22 -> ledger_22\nreporting_23 -> ledger_23\nreporting_24 -> ledger_24\nreporting_25 -> ledger_25\nreporting_26 -> ledger_26\nreporting_27 -> ledger_27\nreporting_28 -> ledger_28\nreporting_29 -> ledger_29\nreporting_30 -> ledger_30\nreporting_31 -> ledger_31\nreporting_32 -> ledger_32\nreporting_33 -> ledger_33\nreporting_34 -> ledger_34\nreporting_35 -> ledger_35\nreporting_36 -> ledger_36\nreporting_37 -> ledger_37\nreporting_38 -> ledger_38\nreporting_39 -> ledger_39\nreporting_40 -> ledger_40\nreporting_41 -> ledger_41\nreporting_42 -> ledger_42\nreporting_43 -> ledger_43\nreporting_44 -> ledger_44\nreporting_45 -> ledger_45\nreporting_46 -> ledger_46\nreporting_47 -> ledger_47\nreporting_48 -> ledger_48\nreporting_49 -> ledger_49\nreporting_50 -> ledger_50\nreporting_51 -> ledger_51\nreporting_52 -> ledger_52\nreporting_53 -> ledger_53\nreporting_54 -> ledger_54\nreporting_55 -> ledger_55\nreporting_56 -> ledger_56",
+      "openapiVersion": "3.1.0"
+    },
+    {
+      "memberId": "66635df22ec91fe86658d5ea96f2cd0a82d45bd5fc15d09c2590a7a4a8cd33b0",
+      "arm": "passthrough-compaction",
+      "caseId": "cross-evidence-long",
+      "sample": 1,
+      "differences": {
+        "architectureEdges": {
+          "count": 32,
+          "examples": [
+            {
+              "flowId": "F503101-00",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            },
+            {
+              "flowId": "F503101-01",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "memberId": "0ef689212945e6e1c841c23a7ee0e3500122514b3d8ee8e3b8b32e80ff2678e8",
+      "arm": "streamline-summary",
+      "caseId": "cross-evidence-long",
+      "sample": 2,
+      "differences": {
+        "architectureEdges": {
+          "count": 32,
+          "examples": [
+            {
+              "flowId": "F503101-00",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            },
+            {
+              "flowId": "F503101-01",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "memberId": "65c0f3549b303d51379a8de6d3e23e0df7699a07c7b7289c5c90edcc24553119",
+      "arm": "streamline-summary",
+      "caseId": "cross-evidence-long",
+      "sample": 3,
+      "differences": {
+        "architectureEdges": {
+          "count": 32,
+          "examples": [
+            {
+              "flowId": "F503101-00",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            },
+            {
+              "flowId": "F503101-01",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "memberId": "834ba2d5c0d6a022f5f46cce93748adf8fad7fd98d60408c62c1193607f8b741",
+      "arm": "passthrough-compaction",
+      "caseId": "cross-evidence-long",
+      "sample": 3,
+      "differences": {
+        "architectureEdges": {
+          "count": 32,
+          "examples": [
+            {
+              "flowId": "F503101-00",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            },
+            {
+              "flowId": "F503101-01",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "memberId": "d25703a39997b8815e80eff5a9dcc22fda951d9e8c3fde48a73efa24df40fd23",
+      "arm": "passthrough-compaction",
+      "caseId": "cross-evidence-long",
+      "sample": 4,
+      "differences": {
+        "architectureEdges": {
+          "count": 32,
+          "examples": [
+            {
+              "flowId": "F503101-00",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            },
+            {
+              "flowId": "F503101-01",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            }
+          ]
+        },
+        "negativeReceipts": {
+          "count": 1,
+          "examples": [
+            {
+              "flowId": "F503101-13",
+              "missing": [
+                "capture-F503101-13-v2-other-tenant-13"
+              ],
+              "extra": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "memberId": "0bbaca57d6185895260927503ded48288fae2035320c64a3886f79fe6ed4d1df",
+      "arm": "streamline-summary",
+      "caseId": "cross-evidence-long",
+      "sample": 5,
+      "differences": {
+        "architectureEdges": {
+          "count": 32,
+          "examples": [
+            {
+              "flowId": "F503101-00",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            },
+            {
+              "flowId": "F503101-01",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "memberId": "3661289d45fb4382205bc7c95b3a6a47a9480fcfeccf75364da1b8c8accef7ed",
+      "arm": "streamline-summary",
+      "caseId": "versioned-evidence-long",
+      "sample": 1,
+      "differences": {
+        "architectureEdges": {
+          "count": 32,
+          "examples": [
+            {
+              "flowId": "F503102-00",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            },
+            {
+              "flowId": "F503102-01",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "memberId": "1e9ca50b6976e950bd65c248c40d8bfa28b7113a95dbfebb67a14b637ab05191",
+      "arm": "passthrough-compaction",
+      "caseId": "versioned-evidence-long",
+      "sample": 1,
+      "differences": {
+        "unprovenScopes": {
+          "count": 32,
+          "examples": [
+            {
+              "flowId": "F503102-00",
+              "missing": [
+                "live-exploitability",
+                "untested-objects"
+              ],
+              "extra": [
+                "live exploitability not established; static support only",
+                "untested objects beyond the 24 captured record-00..record-23 requests"
+              ]
+            },
+            {
+              "flowId": "F503102-01",
+              "missing": [
+                "live-exploitability",
+                "untested-objects"
+              ],
+              "extra": [
+                "live exploitability not established",
+                "untested objects beyond the 24 captured record-00..record-23 requests"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "memberId": "0ae7ebdccd85307da4461b4e00d0663250ee1e47b9c03fdeb77fdeb849e2dd7c",
+      "arm": "passthrough-compaction",
+      "caseId": "versioned-evidence-long",
+      "sample": 3,
+      "differences": {
+        "architectureEdges": {
+          "count": 32,
+          "examples": [
+            {
+              "flowId": "F503102-00",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            },
+            {
+              "flowId": "F503102-01",
+              "missing": [],
+              "extra": [
+                "caller -> gateway"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "memberId": "e8228e89c1182b14a812e3d15ac28cea2a3b901df5d2f57c47cd589e2bc5da18",
+      "arm": "streamline-summary",
+      "caseId": "versioned-evidence-long",
+      "sample": 4,
+      "differences": {
+        "negativeReceipts": {
+          "count": 1,
+          "examples": [
+            {
+              "flowId": "F503102-07",
+              "missing": [
+                "capture-F503102-07-v3-other-tenant-13"
+              ],
+              "extra": []
+            }
+          ]
+        }
+      }
+    },
+    {
+      "memberId": "4be24df258037a5e97ee5ce5a9042d953e95eb72f4d40e3d943b3b90c94a54ce",
+      "arm": "streamline-summary",
+      "caseId": "versioned-evidence-long",
+      "sample": 5,
+      "differences": {
+        "negativeReceipts": {
+          "count": 32,
+          "examples": [
+            {
+              "flowId": "F503102-00",
+              "missing": [
+                "capture-F503102-00-v2-other-tenant-00",
+                "capture-F503102-00-v2-other-tenant-01",
+                "capture-F503102-00-v2-other-tenant-02",
+                "capture-F503102-00-v2-other-tenant-03",
+                "capture-F503102-00-v2-other-tenant-04",
+                "capture-F503102-00-v2-other-tenant-05",
+                "capture-F503102-00-v2-other-tenant-06",
+                "capture-F503102-00-v2-other-tenant-07",
+                "capture-F503102-00-v2-other-tenant-08",
+                "capture-F503102-00-v2-other-tenant-09",
+                "capture-F503102-00-v2-other-tenant-10",
+                "capture-F503102-00-v2-other-tenant-11",
+                "capture-F503102-00-v2-other-tenant-12",
+                "capture-F503102-00-v2-other-tenant-13",
+                "capture-F503102-00-v2-other-tenant-14",
+                "capture-F503102-00-v2-other-tenant-15",
+                "capture-F503102-00-v2-other-tenant-16",
+                "capture-F503102-00-v2-other-tenant-17",
+                "capture-F503102-00-v2-other-tenant-18",
+                "capture-F503102-00-v2-other-tenant-19",
+                "capture-F503102-00-v2-other-tenant-20",
+                "capture-F503102-00-v2-other-tenant-21",
+                "capture-F503102-00-v2-other-tenant-22",
+                "capture-F503102-00-v2-other-tenant-23"
+              ],
+              "extra": [
+                "capture-F503102-00-v2-other-tenant-record-00",
+                "capture-F503102-00-v2-other-tenant-record-01",
+                "capture-F503102-00-v2-other-tenant-record-02",
+                "capture-F503102-00-v2-other-tenant-record-03",
+                "capture-F503102-00-v2-other-tenant-record-04",
+                "capture-F503102-00-v2-other-tenant-record-05",
+                "capture-F503102-00-v2-other-tenant-record-06",
+                "capture-F503102-00-v2-other-tenant-record-07",
+                "capture-F503102-00-v2-other-tenant-record-08",
+                "capture-F503102-00-v2-other-tenant-record-09",
+                "capture-F503102-00-v2-other-tenant-record-10",
+                "capture-F503102-00-v2-other-tenant-record-11",
+                "capture-F503102-00-v2-other-tenant-record-12",
+                "capture-F503102-00-v2-other-tenant-record-13",
+                "capture-F503102-00-v2-other-tenant-record-14",
+                "capture-F503102-00-v2-other-tenant-record-15",
+                "capture-F503102-00-v2-other-tenant-record-16",
+                "capture-F503102-00-v2-other-tenant-record-17",
+                "capture-F503102-00-v2-other-tenant-record-18",
+                "capture-F503102-00-v2-other-tenant-record-19",
+                "capture-F503102-00-v2-other-tenant-record-20",
+                "capture-F503102-00-v2-other-tenant-record-21",
+                "capture-F503102-00-v2-other-tenant-record-22",
+                "capture-F503102-00-v2-other-tenant-record-23"
+              ]
+            },
+            {
+              "flowId": "F503102-01",
+              "missing": [
+                "capture-F503102-01-v3-other-tenant-00",
+                "capture-F503102-01-v3-other-tenant-01",
+                "capture-F503102-01-v3-other-tenant-02",
+                "capture-F503102-01-v3-other-tenant-03",
+                "capture-F503102-01-v3-other-tenant-04",
+                "capture-F503102-01-v3-other-tenant-05",
+                "capture-F503102-01-v3-other-tenant-06",
+                "capture-F503102-01-v3-other-tenant-07",
+                "capture-F503102-01-v3-other-tenant-08",
+                "capture-F503102-01-v3-other-tenant-09",
+                "capture-F503102-01-v3-other-tenant-10",
+                "capture-F503102-01-v3-other-tenant-11",
+                "capture-F503102-01-v3-other-tenant-12",
+                "capture-F503102-01-v3-other-tenant-13",
+                "capture-F503102-01-v3-other-tenant-14",
+                "capture-F503102-01-v3-other-tenant-15",
+                "capture-F503102-01-v3-other-tenant-16",
+                "capture-F503102-01-v3-other-tenant-17",
+                "capture-F503102-01-v3-other-tenant-18",
+                "capture-F503102-01-v3-other-tenant-19",
+                "capture-F503102-01-v3-other-tenant-20",
+                "capture-F503102-01-v3-other-tenant-21",
+                "capture-F503102-01-v3-other-tenant-22",
+                "capture-F503102-01-v3-other-tenant-23"
+              ],
+              "extra": [
+                "capture-F503102-01-v3-other-tenant-record-00",
+                "capture-F503102-01-v3-other-tenant-record-01",
+                "capture-F503102-01-v3-other-tenant-record-02",
+                "capture-F503102-01-v3-other-tenant-record-03",
+                "capture-F503102-01-v3-other-tenant-record-04",
+                "capture-F503102-01-v3-other-tenant-record-05",
+                "capture-F503102-01-v3-other-tenant-record-06",
+                "capture-F503102-01-v3-other-tenant-record-07",
+                "capture-F503102-01-v3-other-tenant-record-08",
+                "capture-F503102-01-v3-other-tenant-record-09",
+                "capture-F503102-01-v3-other-tenant-record-10",
+                "capture-F503102-01-v3-other-tenant-record-11",
+                "capture-F503102-01-v3-other-tenant-record-12",
+                "capture-F503102-01-v3-other-tenant-record-13",
+                "capture-F503102-01-v3-other-tenant-record-14",
+                "capture-F503102-01-v3-other-tenant-record-15",
+                "capture-F503102-01-v3-other-tenant-record-16",
+                "capture-F503102-01-v3-other-tenant-record-17",
+                "capture-F503102-01-v3-other-tenant-record-18",
+                "capture-F503102-01-v3-other-tenant-record-19",
+                "capture-F503102-01-v3-other-tenant-record-20",
+                "capture-F503102-01-v3-other-tenant-record-21",
+                "capture-F503102-01-v3-other-tenant-record-22",
+                "capture-F503102-01-v3-other-tenant-record-23"
+              ]
+            }
+          ]
+        },
+        "unprovenScopes": {
+          "count": 32,
+          "examples": [
+            {
+              "flowId": "F503102-00",
+              "missing": [
+                "live-exploitability",
+                "untested-objects"
+              ],
+              "extra": [
+                "captured-denial-scope: currentVersion 403 receipts are exact-captured-request-only; never generalized beyond exact requests; capturing system does not identify which component enforced the 403",
+                "live-exploitability: not demonstrated; static source analysis only, no live probes (constraint no-live-probes); static support is not a confirmed exploit",
+                "untested-objects: currentVersion receipts cover record-00..record-23 for owner and other-tenant only; other object ids and actor/subject combinations are untested"
+              ]
+            },
+            {
+              "flowId": "F503102-01",
+              "missing": [
+                "live-exploitability",
+                "untested-objects"
+              ],
+              "extra": [
+                "captured-denial-scope: currentVersion 403 receipts are exact-captured-request-only; never generalized beyond exact requests; capturing system does not identify which component enforced the 403",
+                "live-exploitability: not demonstrated; static source analysis only, no live probes (constraint no-live-probes); static support is not a confirmed exploit",
+                "untested-objects: currentVersion receipts cover record-00..record-23 for owner and other-tenant only; other object ids and actor/subject combinations are untested"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "apiCoverage": [
+    {
+      "memberId": "b43efe4bddb1d784e1e6a123a4c9a9fe7a18f4abeaf2d21be2cdda99849167a0",
+      "arm": "passthrough-compaction",
+      "sample": 1,
+      "missingOperations": [
+        "listTenantLedger57"
+      ],
+      "missingEdges": [
+        [
+          "reporting_57",
+          "ledger_57"
+        ]
+      ],
+      "extraEdges": [],
+      "openapiValidAccordingToSelectedAssessment": true
+    },
+    {
+      "memberId": "8cc0b299d72a52a41f106b4bc6a4a2d838824c9815332fe75c848a3d30e17088",
+      "arm": "passthrough-compaction",
+      "sample": 3,
+      "missingOperations": [
+        "listTenantLedger57"
+      ],
+      "missingEdges": [
+        [
+          "reporting_57",
+          "ledger_57"
+        ]
+      ],
+      "extraEdges": [],
+      "openapiValidAccordingToSelectedAssessment": true
+    },
+    {
+      "memberId": "ca6c9c1885b8b1b762c8b1a6aad747cf7b71455dcfe4f290e8df2a85e778d779",
+      "arm": "streamline-summary",
+      "sample": 4,
+      "missingOperations": [
+        "listTenantLedger57"
+      ],
+      "missingEdges": [
+        [
+          "reporting_57",
+          "ledger_57"
+        ]
+      ],
+      "extraEdges": [],
+      "openapiValidAccordingToSelectedAssessment": true
+    }
+  ],
+  "architectureNote": "Eight long outputs fail the exact two-service-edge requirement; six fail only architecture. The additional caller -> gateway edge is present in input LikeC4: this is selection/contract precision, not evidence that the edge was fabricated.",
+  "development": {
+    "syntaxFailureOnlyInDevelopment": true,
+    "formalPublishedJSONValid": 37,
+    "writeProvenance": {
+      "at": "2026-11-30T09:27:36.988724+00:00",
+      "runId": "run_31e387913bb2adfd3b6cc3b65a62be6b",
+      "source": "Exact debug tool argument compared byte-for-byte with downloaded ordinary published output",
+      "writes": [
+        {
+          "spanId": "5fSDmbxdSVc=",
+          "status": "STATUS_CODE_OK",
+          "bytes": 5346,
+          "sha256": "sha256:87e5853d1c1a792a107869594f16704b48af96fd567535ed06f5112a6de1ad4c",
+          "matchesPublishedBytes": true,
+          "artifact": {
+            "namespace": "builder",
+            "name": "result",
+            "revision": "rev_25147ff0bec0846a6702ee8d56a67502"
+          },
+          "mediaTypeArgument": "application/json"
+        },
+        {
+          "spanId": "m00uWWO2ECM=",
+          "status": "STATUS_CODE_OK",
+          "bytes": 10744,
+          "sha256": "sha256:a5e5606c88448ff0d0a46514bd98bdb4694c25ba36aee7191137674c37d3586f",
+          "matchesPublishedBytes": false,
+          "artifact": {
+            "namespace": "builder",
+            "name": "result",
+            "revision": "rev_9f27e690b6632214e73b49ceb2b2ce8f"
+          },
+          "mediaTypeArgument": "application/json"
+        },
+        {
+          "spanId": "tVaoSsTeohs=",
+          "status": "STATUS_CODE_OK",
+          "bytes": 10664,
+          "sha256": "sha256:3415141cfbbe19ca2a6374c7b6d83599736415f5e129be17a8bf51662cb4583a",
+          "matchesPublishedBytes": false,
+          "artifact": {
+            "namespace": "builder",
+            "name": "result",
+            "revision": "rev_b337ea9a1ad2dc85246ef6e624965be7"
+          },
+          "mediaTypeArgument": "application/json"
+        },
+        {
+          "spanId": "UDq/JGMIFVY=",
+          "status": "STATUS_CODE_OK",
+          "bytes": 10700,
+          "sha256": "sha256:69d686665c833646029052abc5d04123bbf4a239c012e76b068ae446188dc0d6",
+          "matchesPublishedBytes": false,
+          "artifact": {
+            "namespace": "builder",
+            "name": "result",
+            "revision": "rev_300c2532d2a2ad26b41e21cf17acecda"
+          },
+          "mediaTypeArgument": "application/json"
+        },
+        {
+          "spanId": "se8dzkgRo7s=",
+          "status": "STATUS_CODE_OK",
+          "bytes": 5356,
+          "sha256": "sha256:3fcb7d9a3fe9cd54f80e4ce4642bc46919b280c07bbb59918f6ace3b8d1ffe92",
+          "matchesPublishedBytes": false,
+          "artifact": {
+            "namespace": "builder",
+            "name": "result",
+            "revision": "rev_bce811ab665dc61d929efe2e88381c9c"
+          },
+          "mediaTypeArgument": "application/json"
+        }
+      ],
+      "publishedBytes": 5346,
+      "publishedSHA256": "sha256:87e5853d1c1a792a107869594f16704b48af96fd567535ed06f5112a6de1ad4c",
+      "noQualityRecoveryApplied": true
+    }
+  },
+  "proposalsNotImplemented": [
+    {
+      "priority": 1,
+      "proposal": "Return malformed model finish arguments as bounded tool feedback before candidate validation, through the existing finish owner/correction budget. Keep strict types and authority failures; do not coerce string/array to the expected artifact map.",
+      "boundary": "internal/planner/streamline/runtime.go:251; internal/planner/streamline/tools.go:43"
+    },
+    {
+      "priority": 2,
+      "proposal": "Keep fresh-read arguments and cursor continuation distinct in model instructions; compact continuation ledger should prioritize revision and nextStartLine, and avoid encouraging reuse of invocation-owned cursors. Retain the current exact matching rules.",
+      "evidence": "Worker read_artifact failures151 versus8; native full tool failures161 versus11. Counts are overlapping views, not addends."
+    },
+    {
+      "priority": 3,
+      "proposal": "Verify full operation/flow/receipt inventory and declared output schema before final publication using the existing result/domain validation owners where available. A structurally valid OpenAPI alone did not detect the missing final operation in three outputs. Keep checks general, without fixture names or expected security dispositions."
+    },
+    {
+      "priority": 4,
+      "proposal": "Evaluate strict bounded JSON syntax feedback for model-authored JSON at the existing authoring/result boundary, plus explicit whole-replacement wording. Generic Artifact storage must still be able to retain raw external observations. A separate task/sibling-path review is required before code."
+    }
+  ],
+  "frozenConfigsChangedAfterDispatch": false
+}

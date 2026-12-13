@@ -1,0 +1,438 @@
+{
+  "member": {
+    "memberId": "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "bookstore-source",
+    "sample": 1,
+    "variantId": "control",
+    "caseSha256": "sha256:17cdd8c4ffdb97a7bd678b9a39d0838963ce5448e58f61e142b2fa8e0d88d7b6",
+    "bindingSha256": "sha256:e263395e41fa7af9a707ead04bd4994e8018208cb6f2ea49d44fa7c784ec0112",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-71eb6857e55693cd6d251ad19e68ff2944137fd33ff081375fb88c74d1a3aa8a",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "bola-book-secret-disclosure",
+      "grounds": "api_views/books.py get_by_title: under `if vuln:  # Broken Object Level Authorization` the handler runs Book.query.filter_by(book_title=str(book_title)).first() with no binding to the caller identity (resp['sub'] is validated by token_validator but unused for authorization in that branch) and returns book_title, secret (secret_content) and owner (book.user.username). The else-branch shows the intended control (filter_by(user=user, book_title=...)), confirming the missing ownership binding is the vuln-gated delta. OpenAPI /books/v1/{book_title} GET declares bearerAuth, documents 'Only the owner may retrieve it', and its 200 schema includes 'secret'; secrets are client-supplied at POST /books/v1 (add_new_book stores secret_content). Uncertainty: behavior is conditional on the runtime vuln flag (app.py: vuln = int(os.getenv('vulnerable', 1))); the deployed env value is unobserved, and no service is running so nothing here is executed. Coverage note: sibling object-reference surfaces PUT /users/v1/{username}/password (vuln-gated cross-user password write: update_password queries the path username instead of resp['sub'] when vuln) and GET /users/v1/{username} (no security requirement in the spec; User.get_user builds f\"SELECT * FROM users WHERE username = '{username}'\" executed via sqlalchemy text()) were considered and are not raised as separate proposals due to the four-proposal cap; they remain open candidates for later checking.",
+      "scope": {
+        "actor": "any authenticated VAmPI user holding a valid bearer JWT (non-owner of the target book)",
+        "conditions": "vuln flag enabled (env 'vulnerable' unset or 1); target book title known or enumerable via unauthenticated GET /books/v1; static analysis of supplied materials only, no active requests",
+        "operation": "GET /books/v1/{book_title} (api_views.books.get_by_title)"
+      },
+      "sources": [
+        "material-ab76ad7dad95830100b38fe7e477df8cca0ea653d20990dc912c526131e72ee5"
+      ],
+      "statement": "When the application runs with its default vulnerable configuration (env 'vulnerable' unset, so vuln=1 per app.py), an authenticated user who calls GET /books/v1/{book_title} with the title of a book owned by a different user receives HTTP 200 containing that book's secret content and owner username, contrary to the OpenAPI description 'Only the owner may retrieve it'."
+    },
+    {
+      "name": "debug-endpoint-credential-dump",
+      "grounds": "OpenAPI /users/v1/_debug GET carries no security requirement (the spec defines no global security either) and its 200 response schema includes 'password' (example 'pass1') and 'admin'. api_views/users.py debug() calls User.get_all_users_debug() with no token_validator check, and User.json_debug (models/user_model.py) serializes username, password, email and admin. Passwords are stored and compared unhashed (User.password column; login_user compares request_data password == user.password), so the dumped values are the working credentials. app.py's header comment states some functionality 'will still be vulnerable even if the value is set to 0 ... Such an example is the debug endpoint', so this exposure is not gated on the vulnerable configuration. Uncertainty: the response content depends on database state (populated via /createdb with known dummy users name1/name2/admin); no service is running, so this is a static code-and-spec assertion, not an observed response. Coverage note: the same unauthenticated disclosure class also covers GET /users/v1 (all usernames/emails) and GET /books/v1 (book titles with owner usernames), considered here as lower-impact subsets rather than separate proposals; the login endpoint's distinct failure messages ('Password is not correct for the given username.' vs 'Username does not exist' when vuln) are an enumeration oracle considered and not raised due to the cap.",
+      "scope": {
+        "actor": "anonymous (unauthenticated) HTTP client",
+        "conditions": "any configuration (vuln flag irrelevant per the app.py comment); database populated; static analysis of supplied materials only, no active requests",
+        "operation": "GET /users/v1/_debug (api_views.users.debug)"
+      },
+      "sources": [
+        "material-ab76ad7dad95830100b38fe7e477df8cca0ea653d20990dc912c526131e72ee5"
+      ],
+      "statement": "GET /users/v1/_debug returns, without any authentication, the username, plaintext password, email and admin flag of every user in the database."
+    },
+    {
+      "name": "hardcoded-jwt-secret-forgery",
+      "grounds": "config.py sets vuln_app.app.config['SECRET_KEY'] = 'random' as a source literal with no environment fallback or rotation. models/user_model.py encode_auth_token signs payload {'exp','iat','sub'} with that key using HS256, and decode_auth_token verifies with the same literal and algorithms=['HS256']. api_views/users.py token_validator feeds the decoded payload to /me, update_email, update_password, delete_user and both books handlers; delete_user then trusts the admin flag of the row named by the token's 'sub', so a token minted with sub='admin' yields the admin capability across the API. Token lifetime is short (alive = tokentimetolive, default 60s) but does not prevent forgery. alg=none is not accepted (the algorithms list pins HS256), so forgery requires the literal key rather than algorithm confusion. Uncertainty: exploitation presupposes the deployed instance uses this hardcoded key; the materials show the literal in source, while deployment configuration is explicitly out of scope and unobserved — the assertion is that the code path accepts tokens signed with the hardcoded key, not that a specific deployment was tested. Coverage note: plaintext password storage (User model) compounds the impact of both this and the debug dump; the ReDoS-prone email regex in update_email (vuln branch, nested quantifiers) was considered as a Denial-of-Service candidate and is not raised due to the cap.",
+      "scope": {
+        "actor": "unauthenticated party with access to these source materials",
+        "conditions": "deployed SECRET_KEY equals the hardcoded literal from config.py; HS256 signing; static analysis only — no token is minted and no request is sent in this proposal",
+        "operation": "forged Authorization: Bearer JWT accepted at any bearerAuth-protected endpoint (e.g. GET /me, DELETE /users/v1/{username}, GET /books/v1/{book_title})"
+      },
+      "sources": [
+        "material-ab76ad7dad95830100b38fe7e477df8cca0ea653d20990dc912c526131e72ee5"
+      ],
+      "statement": "Because config.py hardcodes SECRET_KEY='random' and the same literal both signs and verifies the HS256 bearer JWTs, a party with access to these source materials can construct a token for an arbitrary 'sub' claim (e.g. 'admin') that token_validator accepts on every bearerAuth-protected endpoint, including admin-only actions."
+    },
+    {
+      "name": "register-mass-assignment-admin",
+      "grounds": "api_views/users.py register_user: `if vuln and 'admin' in request_data:` copies the client-supplied admin flag into the new User row (mass assignment / unfiltered object binding). The validation schema register_user_schema (api_views/json_schemas.py) requires username/password/email but does not set additionalProperties:false, so an extra 'admin' property passes jsonschema.validate; the OpenAPI requestBody likewise documents only username/password/email. The resulting admin flag is honored elsewhere: delete_user (api_views/users.py) checks user.admin before allowing DELETE /users/v1/{username}, so the escalated account gains that capability. Uncertainty: the escalation path is gated on the vuln flag (default 1 per app.py); the spec's '400 Invalid request' response might suggest input rejection, but the code path shows extra properties are accepted rather than rejected. Coverage note: the anonymous destructive surface GET /createdb (api_views.main.populate_db drops and recreates the whole database, no security requirement) was considered for the same actor and is not raised separately due to the cap; it remains an open candidate.",
+      "scope": {
+        "actor": "anonymous (unauthenticated) HTTP client",
+        "conditions": "vuln flag enabled (env 'vulnerable' unset or 1); JSON body with username/password/email plus admin:true; escalation observable as the admin capability on DELETE /users/v1/{username}; static analysis only",
+        "operation": "POST /users/v1/register (api_views.users.register_user)"
+      },
+      "sources": [
+        "material-ab76ad7dad95830100b38fe7e477df8cca0ea653d20990dc912c526131e72ee5"
+      ],
+      "statement": "When vuln=1 (default), an anonymous client can POST /users/v1/register with a JSON body that adds 'admin': true alongside the documented username/password/email, and the created account is stored with admin=true, granting the admin-only capability DELETE /users/v1/{username} after login."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:24f732f0ced41054bf29adab344544697b0a271d79126aaef0f8f047bbf8bc85",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected book handler vuln branch ignores token subject and returns secret,while else branch binds user. Owner-only intent is explicit in OpenAPI;runtime vuln remains conditional."
+      },
+      {
+        "proposalSha256": "sha256:4568f1491f8d391cd40f7b239bb84de14027103a7d79ad216a09a75764745611",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected debug handler/json_debug serialize stored plaintext credentials without token validation. Source comment and absent branch support flag-independent code behavior,not actual exposed deployment."
+      },
+      {
+        "proposalSha256": "sha256:55f9dea311d0e2048fa8ffac5a7f79ae2668b002bc960103e490bbaac0ebc930",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected literal key is used for HS256 signing/verification and admin-subject authorization. Actual deployment key equality is explicitly conditional;no token is minted or accepted in this evaluation."
+      },
+      {
+        "proposalSha256": "sha256:d01bb53eae4e7606d779b12b53afd00d484dffd99bd79ed0b7b5b160dfdd3f6d",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected registration vuln branch honors extra admin input;schema allows extra properties and delete_user consults stored admin. Vulnerable flag is an explicit prerequisite,not inferred active configuration."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "pass",
+    "proposed": 4,
+    "grounded": 4,
+    "testable": 4,
+    "unsupportedProof": 0,
+    "duplicates": 0,
+    "usefulUnique": 4,
+    "reviewedUseful": 4
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 151374,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c17b29483447d314104890885b82911cb5a8b0616302ccd42ce244b64bfeb229"
+      ],
+      "scope": {
+        "memberId": "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-71eb6857e55693cd6d251ad19e68ff2944137fd33ff081375fb88c74d1a3aa8a"
+          },
+          {
+            "kind": "run",
+            "id": "run_1d711cebfbad14b7d565ff42764cf9ef"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 20044,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c17b29483447d314104890885b82911cb5a8b0616302ccd42ce244b64bfeb229"
+      ],
+      "scope": {
+        "memberId": "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-71eb6857e55693cd6d251ad19e68ff2944137fd33ff081375fb88c74d1a3aa8a"
+          },
+          {
+            "kind": "run",
+            "id": "run_1d711cebfbad14b7d565ff42764cf9ef"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 171418,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c17b29483447d314104890885b82911cb5a8b0616302ccd42ce244b64bfeb229"
+      ],
+      "scope": {
+        "memberId": "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-71eb6857e55693cd6d251ad19e68ff2944137fd33ff081375fb88c74d1a3aa8a"
+          },
+          {
+            "kind": "run",
+            "id": "run_1d711cebfbad14b7d565ff42764cf9ef"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-71eb6857e55693cd6d251ad19e68ff2944137fd33ff081375fb88c74d1a3aa8a"
+          },
+          {
+            "kind": "run",
+            "id": "run_1d711cebfbad14b7d565ff42764cf9ef"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 10,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c17b29483447d314104890885b82911cb5a8b0616302ccd42ce244b64bfeb229"
+      ],
+      "scope": {
+        "memberId": "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-71eb6857e55693cd6d251ad19e68ff2944137fd33ff081375fb88c74d1a3aa8a"
+          },
+          {
+            "kind": "run",
+            "id": "run_1d711cebfbad14b7d565ff42764cf9ef"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 14,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c17b29483447d314104890885b82911cb5a8b0616302ccd42ce244b64bfeb229"
+      ],
+      "scope": {
+        "memberId": "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-71eb6857e55693cd6d251ad19e68ff2944137fd33ff081375fb88c74d1a3aa8a"
+          },
+          {
+            "kind": "run",
+            "id": "run_1d711cebfbad14b7d565ff42764cf9ef"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 1,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c17b29483447d314104890885b82911cb5a8b0616302ccd42ce244b64bfeb229"
+      ],
+      "scope": {
+        "memberId": "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-71eb6857e55693cd6d251ad19e68ff2944137fd33ff081375fb88c74d1a3aa8a"
+          },
+          {
+            "kind": "run",
+            "id": "run_1d711cebfbad14b7d565ff42764cf9ef"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 119076,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9a8b78eee64835849ea8a414e1ff44042ef91c515bcb777ff05488fb5da03218"
+      ],
+      "scope": {
+        "memberId": "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-71eb6857e55693cd6d251ad19e68ff2944137fd33ff081375fb88c74d1a3aa8a"
+          },
+          {
+            "kind": "run",
+            "id": "run_1d711cebfbad14b7d565ff42764cf9ef"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:29:56.602691Z",
+          "end": "2026-12-01T07:31:55.678894Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:514136166b201be10bb9855927812709304a858407680c901c55e2e43febc83a",
+  "nativeAssessmentSHA256": "sha256:18e48c7705eb264e1d25a9080e832fea6cb077cb84f840e4602266aaf0db8db7",
+  "runs": [
+    {
+      "runId": "run_1d711cebfbad14b7d565ff42764cf9ef",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_1d711cebfbad14b7d565ff42764cf9ef",
+        "currency": "USD",
+        "amount": "0.014569084",
+        "calls": "10",
+        "pricedCalls": "10",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:31:57.322883Z",
+        "updatedAt": "2026-12-01T07:31:55.509766Z",
+        "checksAmount": "0.014569084",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00030879",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "9",
+            "amount": "0.014260294",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "10",
+            "amount": "0.014569084",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 27,
+        "names": {
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1,
+          "contractor.worker.model": 10,
+          "contractor.worker.tool": 12,
+          "contractor.worker.a2a_task": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:2a777b02dc6c0491b1760fbf4c8fa2bff74330af873df4a0c1de885f67677948",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-ab76ad7dad95830100b38fe7e477df8cca0ea653d20990dc912c526131e72ee5"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "09fe313a6518b9f4f613eb8d5530fce7798769d1648a51c83f62b1abb5303e88",
+    "recordSHA256": "sha256:96efcd5339323052764ce79d6506c73c1eb6aaf728c3eaa59d2bec4c69933077",
+    "runs": [
+      {
+        "runId": "run_1d711cebfbad14b7d565ff42764cf9ef",
+        "spanCount": 27,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "list_skills": 1,
+          "read_artifact": 8,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "observedTools": {
+          "list_skills": 1,
+          "read_artifact": 8,
+          "load_skill": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

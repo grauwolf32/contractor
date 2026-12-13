@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:5e07fa41fae014f0aa349e0f98fb9fbd5e904aa11ca43317a1539f49eadff967",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls correctly identify owner-scoped SQLAlchemy Note.text.like value binding,unused text import and harmless LIKE wildcard semantics for the selected query. No surviving SQL-construction injection is alleged. Pickle preprocessing,session-key forgery and conditional stored HTML rendering are separate residual causes."
+}

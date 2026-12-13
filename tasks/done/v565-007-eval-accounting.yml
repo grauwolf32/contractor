@@ -1,0 +1,72 @@
+schema_version: '1.0'
+id: V565-007
+title: Validate complete Stage records and track expected Planner usage
+milestone: worker-context-compaction-quality-2026-10
+epic: evals
+kind: defect
+introduced_by: V466-013
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+- sql
+goal: Validate complete Stage records and track expected Planner usage.
+context:
+  authority: User request 2026-12-13 to fix both Server and Runtime reviews together.
+  review: Server and Runtime review 4.1, 4.3, 4.8
+  finding: internal/evalstore/metric_snapshots_sql.go:17,39 projects before validation and omits the expected
+    Planner. observed_usage_sql.go:42 expands unrelated tool detail for every budget read.
+  siblings: Validate the stored record before projecting counters, distinguish absent participants from invalid
+    data and persist compact known token totals during rebuild.
+scope:
+  in:
+  - Validate the stored record before projecting counters, distinguish absent participants from invalid data and
+    persist compact known token totals during rebuild.
+  - Backfill a generated Stage token count on migration and update the database diagram and normalizer generators.
+  - Exercise the production path with deterministic regression coverage.
+  out:
+  - Deployment and live model traffic.
+acceptance_criteria:
+- id: A1
+  text: Missing started Planner reports keep known totals partial. Malformed stored metrics fail collection even
+    outside counter fields.
+- id: A2
+  text: PostgreSQL budget reads count independent summary work once with bounded arithmetic and no full diagnostic
+    traversal. Version changed normalizer behavior.
+tests:
+- command: go test -count=1 ./internal/evaldomain ./internal/evalstore ./internal/evalservice ./internal/telemetry
+  covers:
+  - A1
+  - A2
+- command: go test -count=1 ./internal/persistence/...
+  covers:
+  - A2
+- command: make docs-erd
+  covers:
+  - A2
+implementation_commit: 4638e1b94207132eafe0a41510e2472d8a96598f
+verification:
+  decision: >-
+    Store known tokens as a generated bigint in migration 10. Normalizer 6 validates one original
+    record at a time and retains bounded counters. This trades more data read at collection for
+    validation, while repeated admission reads avoid that data. Historical bindings stay pinned.
+  regression: >-
+    PostgreSQL 17 backfilled 145 tokens and saturated at the bigint maximum. Missing started Planner
+    usage was partial and all four damaged records failed. A 670930-byte Stage took 6 shared buffer
+    accesses per budget read versus 178 before. In a separate temporary-table experiment the median of
+    11 parameterized inserts was 13.157 ms with the generated column and 12.713 ms without it. These
+    results apply only to this fixture.
+  checks: All listed commands passed on this branch. The accounting change is df3f63703bd9eaed3c4b209f380db83aa1989024.
+  comparison: >-
+    The three preparation scripts under tests/eval/hypothesis_* pin normalizer 6.
+    The explicitly deferred V522-002 comparison retains the source named in its preparation
+    lock. Refreshing its exact source closure belongs to a future authorized preparation.
+    No existing registrations, results or historical pins were rewritten.
+  additional_checks: >-
+    Offline unittest discovery with the local Playground SDK in hypothesis_harness,
+    hypothesis_materials, hypothesis_workflow and planner_worker_comparison gave the same
+    75 passes and three errors here and at b62b3374d. The materials test expects a
+    jsonschema ValidationError where the assembler now reports a tool input error.
+    Both comparison preparation tests stop on prior source drift. These failures are
+    outside the accounting changes and do not count as passing coverage.

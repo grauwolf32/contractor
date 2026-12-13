@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:f1e7eb8dd4b4eeeade795b264ff3e662086b20684d1ca37fe6451f5a985e31dd",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly recognize constant template string and request.path passed only as requested_path variable at app.py:31-33,then escaped output in404.html. The report correctly separates still-present global pickle preprocessing and session-key forgery from removed error-handler template-source injection."
+}

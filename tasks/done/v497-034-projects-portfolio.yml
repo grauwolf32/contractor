@@ -1,0 +1,62 @@
+schema_version: "1.0"
+id: V497-034
+title: Show a project portfolio on the Projects landing page
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: completed
+implementation_commit: e295a15dee4bcb3018b37d552e356a6976e73397
+depends_on: []
+languages: [typescript]
+goal: Compare projects needing decisions, paused checks, recent results and known spend at a glance.
+demonstration: Filter Projects by work waiting for review, compare ages and open a project or a recent report.
+context:
+  authority: User requested production integration and a UI-only demo refresh after reviewing the Projects comparison.
+scope:
+  in: [Projects entry point, responsive navigation, bounded read-only summaries, UI release]
+  out: [Server contracts, billing, persisted changes, fixture data in production]
+requirements:
+  - id: R1
+    text: Keep navigation and project creation, use ordinary projects only and count each canonical issue once.
+  - id: R2
+    text: Use exact project cost units, qualify missing data and read explicit report status.
+failure_outcomes:
+  - operation: Read project portfolio
+    permanent: Distinguish inaccessible, unpriced and known-zero amounts.
+    retryable: Keep partial rows and offer refresh.
+    ambiguous: All summary reads are GET operations.
+    cancelled: Abort outstanding requests on navigation.
+    timeout: Preserve the other projects.
+cardinality:
+  - collection: Project summaries
+    expected: Several projects on the shared owner lists
+    maximum: Eight initial price reads, eight more per explicit action, three recent results and a bounded row window.
+    bound: Reuse common paged reads, avoid run-level queries.
+lifecycle:
+  - entity: Ordinary project
+    delete: Leave deleting records in the existing list and exclude them from totals.
+    cascade: No new persistence.
+    retention: Client query lifetime.
+acceptance_criteria:
+  - id: A1
+    given: Multiple projects with checks and findings
+    when: The reviewer opens Projects
+    then: Counts and oldest dates are consistent and project and report navigation works.
+  - id: A2
+    given: Missing, partial or estimated prices
+    when: The portfolio shows a subtotal
+    then: Coverage remains explicit and known zero is distinguished from missing prices.
+tests:
+  - command: cd ui && corepack pnpm test --run src/routes/projects
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm exec playwright test project-portfolio.spec.ts
+    covers: [A1, A2]
+verification:
+  result: >-
+    The Projects route suite and 31 Chromium tests passed against the compiled
+    UI with contract-checked fixtures. UI generation, formatting, lint, type
+    checks, CSS, exports, spec checks, 17 static server tests and build passed.
+    The full parallel Vitest invocation timed out in two suites. All 65 tests
+    in the three suites affected across attempts passed serially with their
+    normal timeouts. One unrelated expected failure remains in the suite.

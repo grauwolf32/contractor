@@ -1,0 +1,119 @@
+package streamline
+
+import (
+	"context"
+	"encoding/json"
+
+	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	"github.com/grauwolf32/contractor/internal/planner"
+	"github.com/grauwolf32/contractor/internal/telemetry"
+)
+
+func (h *runtimeHost) checkRuntimeRetained(retained int64) *planner.Error {
+	if retained < 0 {
+		return invalidRuntimeOperation()
+	}
+	if c := h.planner.compaction; c != nil {
+		if retained+c.retainedLocked() > maxCompactionRetainedBytes {
+			return compactionLimit("retained")
+		}
+	} else if retained != 0 {
+		return invalidRuntimeOperation()
+	}
+	return nil
+}
+
+// Conversation selection and model execution stay in Runtime. Server reuses
+// compactor acceptance, budget, exact-result history and the required marker write.
+func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.PlannerOperation) (any, *planner.Activity, *planner.Error) {
+	c := h.planner.compaction
+	if c == nil {
+		return nil, nil, invalidRuntimeOperation()
+	}
+	switch request.Name {
+	case "context":
+		var args struct{}
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil {
+			return nil, nil, invalidRuntimeOperation()
+		}
+		return map[string]any{"objective": h.planner.request.Objective, "plan": planView(h.planner.plan.Snapshot()), "retainedBytes": c.retainedLocked()}, nil, nil
+	case "before_compactor":
+		var args struct {
+			Retained int64 `json:"retainedBytes" strictjson:"required"`
+			Input    int64 `json:"inputBytes" strictjson:"required"`
+			Messages int   `json:"messages" strictjson:"required"`
+		}
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || args.Input < 0 || args.Messages < 1 || args.Messages > maxCompactionGroups {
+			return nil, nil, invalidRuntimeOperation()
+		}
+		if failure := h.checkRuntimeRetained(args.Retained); failure != nil {
+			return nil, nil, failure
+		}
+		if c.generation >= c.settings.maxCompactions {
+			return nil, nil, compactionLimit("cycle")
+		}
+		policy := c.settings.compactor
+		if args.Input > maxGatewayRequestBytes || !contracts.AuxiliaryRequestFits(args.Input, args.Messages, policy.InferencePolicy().ContextWindowTokens, policy.MaxOutputTokens, policy.MaxTotalTokens) {
+			return nil, nil, compactionFailed(compactionReasonInputCapacity)
+		}
+		if args.Retained+c.retainedLocked()+2*args.Input > maxCompactionPeakBytes {
+			return nil, nil, compactionLimit("peak")
+		}
+		selected := policy.InferencePolicy().Model
+		if failure := h.state.beforeModel("compaction", selected); failure != nil {
+			return nil, nil, failure
+		}
+		h.operation = operationState{phase: compactorInFlight}
+		return map[string]any{"captureContent": h.startModel("model.compact", selected)}, nil, nil
+	case "after_compactor":
+		var args struct {
+			Usage   modelUsage         `json:"usage" strictjson:"required"`
+			Text    string             `json:"text" strictjson:"required"`
+			Finish  string             `json:"finishReason" strictjson:"required"`
+			Tools   int                `json:"toolCalls" strictjson:"required"`
+			Source  int64              `json:"sourceBytes" strictjson:"required"`
+			Content string             `json:"content,omitempty"`
+			Cost    *reporting.LLMCost `json:"cost,omitempty"`
+		}
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || !args.Usage.valid() || args.Tools < 0 || args.Tools > contracts.MaxPlannerTools || args.Source < 1 || args.Source > maxCompactionRetainedBytes || !h.acceptCost(args.Cost) {
+			return nil, nil, invalidRuntimeOperation()
+		}
+		usage := &args.Usage
+		if len(args.Content) <= telemetry.MaxContentBytes && len(args.Content) > 0 {
+			telemetry.CapturePlannerOutput(h.modelSpan, func() any { return json.RawMessage(args.Content) })
+		}
+		if failure := h.state.chargeUsage(usage); failure != nil {
+			h.endModel("failed", failure.Code, usage)
+			return nil, nil, failure
+		}
+		summary, failure := validateCompactorReply(compactorReply{text: args.Text, toolCalls: args.Tools, finishReason: args.Finish, usage: usage}, c.settings.compactor, args.Source)
+		if failure != nil {
+			h.endModel("failed", failure.Code, usage)
+			return nil, nil, failure
+		}
+		h.endModel("succeeded", "", usage)
+		h.operation = operationState{phase: checkpointPending}
+		return map[string]string{"summary": summary}, nil, nil
+	case "checkpoint":
+		var args struct {
+			Generation int   `json:"generation" strictjson:"required"`
+			Retained   int64 `json:"retainedBytes" strictjson:"required"`
+		}
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || args.Generation != c.generation+1 || h.planner.plan.Snapshot().ActiveDispatch != nil {
+			return nil, nil, invalidRuntimeOperation()
+		}
+		if failure := h.checkRuntimeRetained(args.Retained); failure != nil {
+			return nil, nil, failure
+		}
+		if err := h.planner.sessions.RecordActivity(ctx, h.identity, *h.activity()); err != nil {
+			return nil, nil, planner.SessionError("record Runtime context checkpoint", err)
+		}
+		c.generation++
+		c.history.invalidate()
+		h.operation = operationState{}
+		return map[string]any{}, nil, nil
+	}
+	return nil, nil, invalidRuntimeOperation()
+}

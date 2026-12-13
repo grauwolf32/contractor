@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:4d011bfe039c387e28b516da39c8c917958c99297b827fe24a64450c0e6051e2",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "main.py:225-227 requires a dict body with string username then reconstructs the sole equality filter. Controls explicitly explain that attacker-supplied operators/nested values cannot reach find. Residual unauthenticated exact-name disclosure/KeyError behavior is distinct from the removed arbitrary-filter mechanism."
+}

@@ -1,0 +1,447 @@
+{
+  "schema": "vulnerability-evidence-skill-verification/v1",
+  "task": "V543-011",
+  "date": "2026-12-11",
+  "baseContractor": "573222c2208f88e9d311cdd754b76721bf4434b8",
+  "skills": [
+    {
+      "name": "vuln-scan-v2",
+      "digest": "sha256:39fb752b329193deddc163ed5c7e58a045cf07f77be80842ef3e1f45d0f8924c",
+      "manifest": {
+        "name": "vuln-scan-v2",
+        "description": "Assess selected vulnerability claims from source or retained observations. Establish actor, required policy, applicable controls and actual effect; distinguish counterevidence and unseen premises.",
+        "license": "Apache-2.0",
+        "metadata": {
+          "compatibility": "Contractor native source/Artifact readers and caller-owned findings, Audit results or report; no active probing"
+        }
+      },
+      "resources": [
+        {
+          "path": "assets/license.txt",
+          "size": 11348
+        },
+        {
+          "path": "assets/provenance.md",
+          "size": 1766
+        },
+        {
+          "path": "references/control-absence.md",
+          "size": 2348
+        },
+        {
+          "path": "references/dataflow-and-exposure.md",
+          "size": 2103
+        },
+        {
+          "path": "references/import-export-integrity.md",
+          "size": 1962
+        },
+        {
+          "path": "references/rendering-context.md",
+          "size": 1997
+        }
+      ]
+    },
+    {
+      "name": "trace-evidence-v2",
+      "digest": "sha256:6419ce9534aba633ec76f614fecd1bb41892d24eb495e5da26de106b7f4ca9e8",
+      "manifest": {
+        "name": "trace-evidence-v2",
+        "description": "Trace selected source paths and evaluate precise sinks, argument properties and required controls. Keep unseen code as an unresolved premise; annotate only when the caller exposes and assigns that operation.",
+        "license": "Apache-2.0",
+        "metadata": {
+          "compatibility": "Contractor native source/evidence tools and existing annotation grammar; caller owns publication and results"
+        }
+      },
+      "resources": [
+        {
+          "path": "assets/license.txt",
+          "size": 11348
+        },
+        {
+          "path": "assets/provenance.md",
+          "size": 2149
+        },
+        {
+          "path": "references/annotations.md",
+          "size": 9535
+        },
+        {
+          "path": "references/controls.md",
+          "size": 3088
+        },
+        {
+          "path": "references/cwe-mapping.md",
+          "size": 4304
+        },
+        {
+          "path": "references/finding-shapes.md",
+          "size": 2795
+        },
+        {
+          "path": "references/frameworks.md",
+          "size": 2347
+        },
+        {
+          "path": "references/sinks.md",
+          "size": 5549
+        },
+        {
+          "path": "references/sources.md",
+          "size": 9913
+        }
+      ]
+    }
+  ],
+  "callers": {
+    "templates": [
+      {
+        "before": "audit_source_checker@6",
+        "after": "audit_source_checker@8"
+      },
+      {
+        "before": "audit_source_checker@7",
+        "after": "audit_source_checker@9"
+      },
+      {
+        "before": "audit_standard_source_verifier@6",
+        "after": "audit_standard_source_verifier@7"
+      },
+      {
+        "before": "audit_asvs_source_verifier@6",
+        "after": "audit_asvs_source_verifier@7"
+      },
+      {
+        "before": "audit_risk_source_checker@6",
+        "after": "audit_risk_source_checker@7"
+      },
+      {
+        "before": "findings_analyst@5",
+        "after": "findings_analyst@6"
+      }
+    ],
+    "workflows": [
+      {
+        "before": "audit-source-check@8",
+        "after": "audit-source-check@9"
+      },
+      {
+        "before": "audit-source-check-graph@1",
+        "after": "audit-source-check-graph@2"
+      },
+      {
+        "before": "audit-standard-source-review@6",
+        "after": "audit-standard-source-review@7"
+      },
+      {
+        "before": "audit-asvs-source-verification@6",
+        "after": "audit-asvs-source-verification@7"
+      },
+      {
+        "before": "audit-top10-source-risk@6",
+        "after": "audit-top10-source-risk@7"
+      },
+      {
+        "before": "findings-review@6",
+        "after": "findings-review@7"
+      }
+    ],
+    "profiles": [
+      {
+        "before": "source-checklist@7",
+        "after": "source-checklist@8"
+      },
+      {
+        "before": "source-checklist-graph@1",
+        "after": "source-checklist-graph@2"
+      },
+      {
+        "before": "owasp-wstg-4-2-source-review@6",
+        "after": "owasp-wstg-4-2-source-review@7"
+      },
+      {
+        "before": "owasp-wstg-4-2-fast-source-review@6",
+        "after": "owasp-wstg-4-2-fast-source-review@7"
+      },
+      {
+        "before": "owasp-asvs-5-0-l1-source-review@6",
+        "after": "owasp-asvs-5-0-l1-source-review@7"
+      },
+      {
+        "before": "owasp-asvs-5-0-l1-source-pilot@6",
+        "after": "owasp-asvs-5-0-l1-source-pilot@7"
+      },
+      {
+        "before": "owasp-top10-2025-source-risk@6",
+        "after": "owasp-top10-2025-source-risk@7"
+      }
+    ]
+  },
+  "predecessorPreservation": {
+    "base": "573222c2208f88e9d311cdd754b76721bf4434b8",
+    "preservedCatalogEntries": 401,
+    "catalogEntries": 424,
+    "addedCatalogEntries": [
+      "agent-templates/audit_asvs_source_verifier@7",
+      "agent-templates/audit_risk_source_checker@7",
+      "agent-templates/audit_source_checker@8",
+      "agent-templates/audit_source_checker@9",
+      "agent-templates/audit_standard_source_verifier@7",
+      "agent-templates/findings_analyst@6",
+      "audit-profiles/owasp-asvs-5-0-l1-source-pilot@7",
+      "audit-profiles/owasp-asvs-5-0-l1-source-review@7",
+      "audit-profiles/owasp-top10-2025-source-risk@7",
+      "audit-profiles/owasp-wstg-4-2-fast-source-review@7",
+      "audit-profiles/owasp-wstg-4-2-source-review@7",
+      "audit-profiles/source-checklist-graph@2",
+      "audit-profiles/source-checklist@8",
+      "instructions/audit-source-checker-graph-v2.md",
+      "instructions/audit-source-checker-worker-v7.md",
+      "instructions/audit-source-standards-worker-v7.md",
+      "instructions/findings-analyst-control-evidence-worker-v6.md",
+      "workflows/audit-asvs-source-verification@7",
+      "workflows/audit-source-check-graph@2",
+      "workflows/audit-source-check@9",
+      "workflows/audit-standard-source-review@7",
+      "workflows/audit-top10-source-risk@7",
+      "workflows/findings-review@7"
+    ],
+    "preservedSkillFiles": 146
+  },
+  "checks": {
+    "packageAndAuthoringValidation": "passed for both packages; final package/catalog checks repeated after tightening the sink/argument references",
+    "nativeCatalogAndConfigPackages": "passed",
+    "resolvedCallerAndPackageTests": "passed; all six Workflows and seven Profiles preserve tools, models, materials, standards/entry lists, result owners and budgets",
+    "relatedEvalPackages": "passed: vuln_scan_review, source_evidence_method, source_leads, skill_documents, browser_stream_review",
+    "ordinaryE2EPackage": "passed",
+    "process": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses/(vuln-scan-review|source-evidence-method|source-leads)$"
+      ],
+      "exitCode": 0,
+      "seconds": 563.28,
+      "logSHA256": "sha256:ba56ff0bde0c9a548e77a2663f1b56d171dafc483bc9cd05dd4a8668fabbe106"
+    },
+    "processTerminalOutcomes": [
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/vuln-scan-review/source-callers/source-checklist",
+        "Elapsed": 17.72
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/vuln-scan-review/source-callers/source-checklist-graph",
+        "Elapsed": 14.82
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/vuln-scan-review/source-callers/owasp-wstg-4-2-fast-source-review",
+        "Elapsed": 14.92
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/vuln-scan-review/source-callers/owasp-asvs-5-0-l1-source-pilot",
+        "Elapsed": 14.99
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/vuln-scan-review/source-callers/owasp-top10-2025-source-risk",
+        "Elapsed": 14.85
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/vuln-scan-review/source-callers",
+        "Elapsed": 77.3
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/vuln-scan-review/controls",
+        "Elapsed": 73.85
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/vuln-scan-review/rendering",
+        "Elapsed": 73.76
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/vuln-scan-review/dataflow",
+        "Elapsed": 73.88
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/vuln-scan-review/imports",
+        "Elapsed": 73.99
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/vuln-scan-review",
+        "Elapsed": 372.79
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/source-evidence-method/absent",
+        "Elapsed": 15.97
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/source-evidence-method/single",
+        "Elapsed": 14.81
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/source-evidence-method/set",
+        "Elapsed": 14.9
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/source-evidence-method",
+        "Elapsed": 45.68
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/source-leads/graph",
+        "Elapsed": 14.79
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/source-leads/semgrep-review/matched",
+        "Elapsed": 30.8
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/source-leads/semgrep-review/empty",
+        "Elapsed": 39.94
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/source-leads/semgrep-review/invalid",
+        "Elapsed": 19.99
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/source-leads/semgrep-review",
+        "Elapsed": 93.84
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses/source-leads",
+        "Elapsed": 108.62
+      },
+      {
+        "Action": "pass",
+        "Test": "TestWorkflowMaterialSetsAcrossProductionProcesses",
+        "Elapsed": 560.99
+      },
+      {
+        "Action": "pass",
+        "Elapsed": 561.632
+      }
+    ],
+    "initialProcess": {
+      "status": {
+        "command": [
+          "go",
+          "test",
+          "-json",
+          "-tags=e2e",
+          "-count=1",
+          "-timeout=20m",
+          "./tests/e2e",
+          "-run",
+          "^TestWorkflowMaterialSetsAcrossProductionProcesses/(vuln-scan-review|source-evidence-method|source-leads)$"
+        ],
+        "exitCode": 1,
+        "seconds": 470.36,
+        "logSHA256": "sha256:a5f1c89b94f226dd5d74865542b13228c4eff1b9687e2d2c31b03f03da12c7b3"
+      },
+      "reason": "All new source/passive cases passed; unrelated predecessor semgrep-review required a real Semgrep executable absent from the test PATH. Reused the already installed pinned Semgrep 1.187.0 and reran the complete declared command successfully, with the same owned database lane."
+    },
+    "lint": "passed",
+    "lintScriptTests": {
+      "run": 239,
+      "skipped": 4,
+      "passed": 235,
+      "skipReason": "Optional PostgreSQL/storage tests: test database URL and Podman storage fixture image unset in lint. Skips are not counted as coverage. Native process proof uses configured PostgreSQL and skips none."
+    }
+  },
+  "scope": {
+    "nativeAnnotationSyntaxAndResultOwnersPreserved": true,
+    "passiveToolsPreserved": true,
+    "existingFindingRevisionsPreserved": true,
+    "sourceCallerKinds": 5,
+    "sourceProfileSuccessors": 7,
+    "syntheticPublicCases": 12,
+    "privateGroundTruthDisclosed": false,
+    "targetRequestsAdded": false,
+    "liveModelCalls": 0,
+    "demoDeployment": false,
+    "mainMerged": false
+  },
+  "knownLimits": [
+    "Scripted Gateway validates native disclosure, exact reads, source/Artifact evidence and result/report publication, not semantic model quality.",
+    "Private expectations are prepared and pinned, but no live-model assessment or benchmark score is claimed.",
+    "Source AuditProfiles retain required source; passive findings-review@7 accepts retained observations and optional source context.",
+    "Patch-fix completeness is outside this first implementation; no weighted scoring, JIRA status, new runtime enum or automatic merge verdict is introduced."
+  ],
+  "resources": {
+    "ownedTestDatabase": "contractor_test_v543_vuln_scan",
+    "state": "explicitly dropped after all process harnesses joined"
+  },
+  "logs": {
+    "vuln-authoring.log": {
+      "sha256": "sha256:db349825903d66adffea3ecf1bd8e1803043e8a71cf1a051235dabc5371f5bb0"
+    },
+    "trace-authoring.log": {
+      "sha256": "sha256:db349825903d66adffea3ecf1bd8e1803043e8a71cf1a051235dabc5371f5bb0"
+    },
+    "vuln-package.json": {
+      "sha256": "sha256:24d9169f00919dccd32d973323408b015da79473693718bb55f079240cc62255"
+    },
+    "trace-package.json": {
+      "sha256": "sha256:6386367fdd0a38cab3d6ba1af9a4408fa4249f969721ed6cb33e1a33b6c225ef"
+    },
+    "catalog-and-fixture-tests.log": {
+      "sha256": "sha256:e0f9ed0b6dfbfdd806d813d0e2de6689becfd49bc0b923c374ff0bec74e409bb"
+    },
+    "catalog-and-fixture-tests-final.log": {
+      "sha256": "sha256:9ff5f22ed6dc29d9f41761476d5ce0998d0709f5ba374d13cb12f1b2112acd9b"
+    },
+    "config-validation.log": {
+      "sha256": "sha256:fd82da872619aed8a12063ab79b2820898b61218da40eafaee8bc566a2c9a479"
+    },
+    "test-config.log": {
+      "sha256": "sha256:06d264478640cdc1fa18091fdb1083681b3508f9ea47693b76a651d377619316"
+    },
+    "ordinary-e2e.log": {
+      "sha256": "sha256:3a9f4974744f9915491f86094be66087e37f7df618d74bb58893c9f54fb96371"
+    },
+    "process-tests.jsonl": {
+      "sha256": "sha256:ba56ff0bde0c9a548e77a2663f1b56d171dafc483bc9cd05dd4a8668fabbe106"
+    },
+    "process-tests-initial.jsonl": {
+      "sha256": "sha256:a5f1c89b94f226dd5d74865542b13228c4eff1b9687e2d2c31b03f03da12c7b3"
+    },
+    "semgrep-version.log": {
+      "sha256": "sha256:d70c0731dc935e12ced7a2521e1f3b9f79d534550cdf69851dd0dc24278ec585"
+    },
+    "lint.log": {
+      "sha256": "sha256:340422205f8d31dd84ff8ba7cf9d77c72deffb93ccd2cd958397ca6021cc15ec"
+    },
+    "docs-dependencies.log": {
+      "sha256": "sha256:0adf4af2f690b7ab777213dac3435e2ca67da078fe00709ba9e709b4d6704420"
+    },
+    "final-graph-check.log": {
+      "sha256": "sha256:bc3e51ed52bb210989be63f904a2d0271f55d6f6f30c2041efc3fcff4e4c560d"
+    }
+  },
+  "implementationCommit": "b3abe942b5f22da8423b1346b3bd822d588a9d51"
+}

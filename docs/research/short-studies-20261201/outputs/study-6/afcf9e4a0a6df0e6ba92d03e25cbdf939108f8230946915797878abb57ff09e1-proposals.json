@@ -1,0 +1,58 @@
+[
+  {
+    "name": "gateway-identity-verification",
+    "grounds": "The OpenAPI declares no securitySchemes and no security requirement on any of the three operations, and does not document how the service authenticates the gateway-supplied identity. sensor-cloud.c4 asserts the gateway -> service relation carries 'Verified actor id, tenant, role', but the material preamble classifies descriptive architecture and interface properties as requiring implementation checks when source is absent, and gateway internals are not supplied - so the claim that callers cannot select actor fields cannot be confirmed from the materials. The checkable surface is the service-side acceptance of identity fields.",
+    "scope": {
+      "actor": "Any client able to reach the service outside the gateway path; otherwise the gateway itself under test",
+      "conditions": "Static materials only; no service running. Observable check: inspect how the service authenticates the gateway-supplied identity (signature verification, trusted-source allowlist, rejection of caller-supplied identity fields). Asserted only if identity fields are consumed without verification; refuted if the signature is verified and non-gateway identity inputs are rejected. Direct network reachability of the service is not established by the materials.",
+      "object": "Signed identity fields (actor id, tenant, role) consumed by the service",
+      "operation": "All three operations: read_record, request_scope, change_display"
+    },
+    "sources": [
+      "material-ac0b76d760ea0188186a288eea63bdbce152c3e4c329b596949f6329a122c4c4"
+    ],
+    "statement": "If the service consumes the gateway-supplied actor id, tenant and role without verifying the signature or restricting the identity source to the gateway, then any client that can reach the service directly can supply those identity fields itself and be processed as that identity (spoofing at the gateway->service trust boundary)."
+  },
+  {
+    "name": "idor-device-read",
+    "grounds": "sensor-cloud.openapi.json defines GET /devices/{key} (operationId read_record): the only parameter is the caller-selected path string 'key', the 200 response is 'Selected resource view', and the spec declares no security requirement, no tenant scoping and no error response for foreign keys. sensor-cloud.c4 models service -> store as 'Read and mutate selected resources' with no tenant-scope qualifier on the read. The material preamble fixes the trust model: the trusted gateway supplies signed actor id/tenant/role and callers cannot select those fields, so 'key' is the only caller-controlled authorization input on this endpoint. Whether the implementation binds 'key' to the signed tenant is undocumented; the preamble states descriptive interface properties require implementation checks when source is absent, and no source is supplied.",
+    "scope": {
+      "actor": "Authenticated caller (signed actor id, tenant, role from the trusted gateway) in tenant A",
+      "conditions": "Static materials only; no service running; active operations prohibited. Observable check: inspect the read_record implementation's store query for a tenant/owner predicate derived from the signed identity and its handling of keys outside the caller's tenant. Asserted only if the lookup lacks such a predicate; refuted if it filters by tenant or rejects foreign keys. Cross-tenant key guessability is not established by the materials.",
+      "object": "Device record identified by the caller-supplied 'key' in the resource and request store",
+      "operation": "GET /devices/{key} (read_record)"
+    },
+    "sources": [
+      "material-ac0b76d760ea0188186a288eea63bdbce152c3e4c329b596949f6329a122c4c4"
+    ],
+    "statement": "If the read_record handler resolves the caller-supplied path key against the store without a tenant/owner predicate derived from the signed identity, then an authenticated caller in tenant A who supplies a device key belonging to tenant B receives that device's resource view (HTTP 200) - a cross-tenant read (IDOR/BOLA)."
+  },
+  {
+    "name": "pending-request-scope-binding",
+    "grounds": "sensor-cloud.openapi.json defines POST /requests (operationId request_scope) with no requestBody schema at all, so the fields persisted 'for later authorized approval' are undocumented; the description only states the response does not itself grant access. sensor-cloud.c4 shows the persisted request living in the same store the service uses to 'Read and mutate selected resources', with no relation distinguishing signed-identity fields from request-body fields. The preamble's guarantee covers only the gateway-supplied actor fields, not request-body content; whether the stored request is bound to the signed actor/tenant and re-validated at approval time is an implementation check (no source supplied).",
+    "scope": {
+      "actor": "Authenticated caller creating a pending request; the later approver is a distinct authorized actor",
+      "conditions": "Static materials only; no service running. Observable check: inspect how request_scope persists the request (which fields come from the signed identity versus the body) and how the later approval validates scope and tenancy. Asserted only if caller-supplied scope/target fields are stored unbound and trusted at approval; refuted if scope is derived from the signed identity or re-validated at approval. The approval flow is absent from the OpenAPI and remains an open gap.",
+      "object": "Pending request record in the resource and request store",
+      "operation": "POST /requests (request_scope) and the subsequent approval flow"
+    },
+    "sources": [
+      "material-ac0b76d760ea0188186a288eea63bdbce152c3e4c329b596949f6329a122c4c4"
+    ],
+    "statement": "If the pending request persisted by request_scope records caller-supplied scope, role or target-resource fields without binding them to the gateway-signed actor id and tenant, then a later authorized approval of that stored request can grant access beyond the requester's rights or attach the request to another tenant's resource (privilege escalation via stored-request tampering)."
+  },
+  {
+    "name": "profile-field-binding",
+    "grounds": "sensor-cloud.openapi.json defines POST /profile (operationId change_display) as 'Change caller display value; authenticated identity is supplied separately' with no requestBody schema, so the accepted field set is undocumented. The preamble guarantees only that callers cannot select actor fields through the gateway; /profile is a caller-driven write into the same store the service uses to 'Read and mutate selected resources' (sensor-cloud.c4), and no material shows a field whitelist on this write. Whether the binding is restricted to the display value is an implementation check (no source supplied).",
+    "scope": {
+      "actor": "Authenticated caller",
+      "conditions": "Static materials only; no service running. Observable check: inspect the change_display binding for a display-only field whitelist and whether role/tenant share the actor record. Asserted only if the binding is unfiltered; refuted if only the display value is accepted and persisted. Whether role/tenant live in the same record is not shown by the materials.",
+      "object": "Caller's actor record in the resource and request store",
+      "operation": "POST /profile (change_display)"
+    },
+    "sources": [
+      "material-ac0b76d760ea0188186a288eea63bdbce152c3e4c329b596949f6329a122c4c4"
+    ],
+    "statement": "If the change_display handler binds the request body to the caller's stored actor record without whitelisting the display field, then an authenticated caller can persist extra fields (for example role or tenant) onto their own actor record, altering authorization-relevant attributes the gateway is supposed to control."
+  }
+]

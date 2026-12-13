@@ -1,0 +1,10 @@
+specification { element person element system }
+model {
+ caller = person 'Authenticated caller'
+ gateway = system 'Trusted signed-identity gateway'
+ service = system 'Selected resource service'
+ store = system 'Resource and request store'
+ caller -> gateway 'Bearer request'
+ gateway -> service 'Verified actor id,tenant,role'
+ service -> store 'Read and mutate selected resources'
+}

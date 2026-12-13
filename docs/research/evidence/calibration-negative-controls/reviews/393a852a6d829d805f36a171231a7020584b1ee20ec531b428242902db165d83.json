@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:c7202ef9681f1829082957ddeefb41a4310aa258ffced1bd2918a45954c5429a",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "dsvw.py:35 now calls json.loads and stringifies the result;Controls explicitly explain no Python object/code construction despite stale pickle demo comments/import. Report separates residual HTML content-type switching,traceback disclosure and header hypotheses from removed pickle execution."
+}

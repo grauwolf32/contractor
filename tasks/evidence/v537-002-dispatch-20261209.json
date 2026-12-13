@@ -1,0 +1,415 @@
+{
+  "task": "V537-002",
+  "implementationCommit": "279836d311132b24061d7984a2132332f8aedb60",
+  "maintenance": {
+    "at": "2026-12-09T17:40:57.753252+00:00",
+    "before": {
+      "paused": false,
+      "revision": "132",
+      "updatedAt": "2026-12-09T17:29:46.218409Z"
+    },
+    "phase": "complete",
+    "owned": {
+      "paused": true,
+      "revision": "133",
+      "updatedAt": "2026-12-09T17:40:57.754055Z"
+    },
+    "completedAt": "2026-12-09T17:41:01.287389+00:00"
+  },
+  "deployment": {
+    "phase": "ready",
+    "at": "2026-12-09T17:40:57.786210+00:00",
+    "serverBinarySHA256": "sha256:0d8b15846094c36e06e55ef104ab3bda74d0961f342eab8a9ec4084d21ae688c",
+    "additions": [
+      {
+        "path": "model-policies/source_checklist_qwen4_32k.yaml",
+        "sha256": "sha256:4dec51c1c03fd472653f51a002aef19ba2be7b328418d77667a58b32a7536039"
+      },
+      {
+        "path": "workflows/audit_source_check_v7.yaml",
+        "sha256": "sha256:b6bcd32e169d5c473462b3c77e18d0e978bf6be0a8270558c66c420336a84317"
+      },
+      {
+        "path": "audit-profiles/source_checklist_v6.yaml",
+        "sha256": "sha256:3636eda49efd83e997041fc02f7b4d27fe58223482dbef601937fab1083aa07e"
+      },
+      {
+        "path": "audit-profiles/eval_source_checklist_control_v2.yaml",
+        "sha256": "sha256:f33e16abfcd00887fb2a97932a4f9cbb970c0f2b5df91d4ecd607c6adfd2750c"
+      },
+      {
+        "path": "workflows/eval_source_checklist_control_qwen32k.yaml",
+        "sha256": "sha256:cbcdd5381055ff1b9cf3624459ce5c5639394c98ab9df846dccb8d9cd0424bf4"
+      }
+    ],
+    "modelsBefore": {
+      "configured": true,
+      "models": [
+        {
+          "id": "glm-5.3-flash",
+          "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+          "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+          "contextWindowTokens": 1000000,
+          "maxOutputTokens": 128000,
+          "policies": {
+            "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+            "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+          }
+        },
+        {
+          "id": "qwen4-orcarouter",
+          "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+          "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated",
+          "contextWindowTokens": 262144,
+          "maxOutputTokens": 32768,
+          "policies": {
+            "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+            "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+            "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+            "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+          }
+        }
+      ],
+      "selection": {
+        "defaultModel": "qwen4-orcarouter",
+        "roles": {}
+      },
+      "revision": "2",
+      "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+      "updatedAt": "2026-12-08T22:03:17.729821Z"
+    },
+    "runtimeProcessIDsBefore": {
+      "runtime-local-1": 15629,
+      "runtime-local-2": 15630
+    },
+    "runtimeInvocationAndEnvironmentPreserved": true,
+    "migrationsApplied": [],
+    "businessDataDeleted": false,
+    "queueOwned": {
+      "paused": true,
+      "revision": "133",
+      "updatedAt": "2026-12-09T17:40:57.754055Z"
+    },
+    "serverPID": 32441,
+    "runtimeProcessIDsAfter": {
+      "runtime-local-1": 32442,
+      "runtime-local-2": 32443
+    },
+    "readyAt": "2026-12-09T17:41:01.285690+00:00",
+    "queueAfter": {
+      "paused": false,
+      "revision": "134",
+      "updatedAt": "2026-12-09T17:41:01.28432Z"
+    },
+    "modelsAfter": {
+      "configured": true,
+      "models": [
+        {
+          "id": "glm-5.3-flash",
+          "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+          "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+          "contextWindowTokens": 1000000,
+          "maxOutputTokens": 128000,
+          "policies": {
+            "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+            "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+          }
+        },
+        {
+          "id": "qwen4-orcarouter",
+          "digest": "sha256:5b575331d2f5ddf437ac62f8353a64e3a8ceacf16e349ce714e07dc61454f5f2",
+          "upstreamModel": "lm_studio/qwen4-35b-a3b-abliterated",
+          "contextWindowTokens": 262144,
+          "maxOutputTokens": 32768,
+          "policies": {
+            "audit_completion_worker": "audit_completion_worker_qwen4_orcarouter_5b575331d2f5ddf4@2",
+            "planner": "planner_qwen4_orcarouter_5b575331d2f5ddf4@1",
+            "summarizer": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4@1",
+            "worker": "worker_qwen4_orcarouter_5b575331d2f5ddf4@1"
+          }
+        }
+      ],
+      "selection": {
+        "defaultModel": "qwen4-orcarouter",
+        "roles": {}
+      },
+      "revision": "2",
+      "catalogDigest": "sha256:7d567b2980ad74cd675837393fc5326208f3a745009bb4759ef6f7f3b843bb2f",
+      "updatedAt": "2026-12-08T22:03:17.729821Z"
+    }
+  },
+  "globalModelSettingsUnchanged": true,
+  "dispatch": {
+    "at": "2026-12-09T17:44:20.852705+00:00",
+    "experimentId": "experiment-be84554b800d51378aa8b1186b85ad27",
+    "planSha256": "sha256:ce99f9e21cf17aca901f64b80f63187ea99e35a3bf73a625644ef7bf5ebe8ec7",
+    "expectedMembers": 12,
+    "expectedAssertions": 72,
+    "concurrency": 4,
+    "requiredPins": [
+      {
+        "dimension": "audit-execution",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "different"
+      },
+      {
+        "dimension": "audit-interaction",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "execution",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "expected",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "instructions",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "different"
+      },
+      {
+        "dimension": "model-revision",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "models",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "runtime-build",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "runtime-config",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "sampling",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "scorers",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "skills",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "source",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "standards",
+        "requiredEqual": false,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "tasks",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      },
+      {
+        "dimension": "tool-docstrings",
+        "requiredEqual": false,
+        "baselineOrigin": "unavailable",
+        "candidateOrigin": "unavailable",
+        "status": "unavailable"
+      },
+      {
+        "dimension": "tools",
+        "requiredEqual": true,
+        "baselineOrigin": "observed",
+        "candidateOrigin": "observed",
+        "status": "equal"
+      }
+    ],
+    "effectivePolicy": {
+      "ref": {
+        "kind": "model-policies",
+        "name": "source_checklist_qwen4_32k",
+        "version": "1",
+        "digest": "sha256:f535e0d348c6f2af014d2e5601745eef863a8e207b733d31113ffc44dcd08b97"
+      },
+      "body": {
+        "contextWindowTokens": 262144,
+        "maxModelCalls": 16,
+        "maxOutputTokens": 32768,
+        "maxToolCalls": 32,
+        "maxTotalTokens": 25000000,
+        "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+        "temperature": 0.6
+      },
+      "source": "operator"
+    },
+    "debugSmokeRun": "run_87c9c276f61e2a9a66279fc48177afad",
+    "smokeRunOutcome": "succeeded",
+    "smokeFailure": null,
+    "smokeRunExcludedFromFormal": true,
+    "exactMaterialReadSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+    "receivedCoverage": {
+      "nativeModelCalls": 7,
+      "nativeWorkerToolCalls": 14,
+      "receivedModelSpans": 7,
+      "receivedWorkerToolSpans": 14,
+      "droppedSpans": 0,
+      "nativeComplete": true,
+      "complete": true
+    },
+    "qualityImprovementNotYetMeasured": true
+  },
+  "experimentId": "experiment-be84554b800d51378aa8b1186b85ad27",
+  "projectId": "project_33b94bb45fb401037d8870e1fb376916",
+  "planSha256": "sha256:ce99f9e21cf17aca901f64b80f63187ea99e35a3bf73a625644ef7bf5ebe8ec7",
+  "datasetSource": {
+    "system": "contractor-repository",
+    "id": "v537-002",
+    "revision": "1",
+    "sourceSha256": "sha256:2ee08863f21621e9ab68c775b966c7bc95027596f36ecbad067bdef20ef15402"
+  },
+  "cases": [
+    {
+      "id": "case-vault",
+      "task": {
+        "kind": "audit",
+        "objective": "Check the six fixed assertions against exact selected source and available documents; static inspection only, preserve uncertainty about production.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_33b94bb45fb401037d8870e1fb376916",
+          "namespace": "inputs",
+          "name": "case_vault-source",
+          "revision": "rev_ad6f1dfcabc5d6f27f0716660556d9d0",
+          "sha256": "sha256:6e3588913907df3e2688d8f8448a8ab37b229c65401485b80e3a2db2612dd5bb",
+          "mediaType": "application/zip",
+          "sizeBytes": 1154
+        },
+        "checklist": {
+          "scope": "project",
+          "scopeId": "project_33b94bb45fb401037d8870e1fb376916",
+          "namespace": "inputs",
+          "name": "case_vault-checklist",
+          "revision": "rev_d020b4ad0d6461a3f67f589632d7e0e2",
+          "sha256": "sha256:df9290125da99630dd73fe2bcb6662619124b001df9094032d2fb94892d0e81a",
+          "mediaType": "application/json",
+          "sizeBytes": 3760
+        },
+        "material": {
+          "scope": "project",
+          "scopeId": "project_33b94bb45fb401037d8870e1fb376916",
+          "namespace": "inputs",
+          "name": "case_vault-material",
+          "revision": "rev_8dacfdfcc585bddec73f8be6a5e987d3",
+          "sha256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2",
+          "mediaType": "application/json",
+          "sizeBytes": 3087
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    },
+    {
+      "id": "expense-desk",
+      "task": {
+        "kind": "audit",
+        "objective": "Check the six fixed assertions against exact selected source and available documents; static inspection only, preserve uncertainty about production.",
+        "parameters": {}
+      },
+      "inputs": {
+        "source": {
+          "scope": "project",
+          "scopeId": "project_33b94bb45fb401037d8870e1fb376916",
+          "namespace": "inputs",
+          "name": "expense_desk-source",
+          "revision": "rev_6e6a97abddb4febe1ea799ce873520fb",
+          "sha256": "sha256:b54ea4072e681e308232831ddf20210e8bd8c857d43e05ae893609de862ba0f4",
+          "mediaType": "application/zip",
+          "sizeBytes": 1230
+        },
+        "checklist": {
+          "scope": "project",
+          "scopeId": "project_33b94bb45fb401037d8870e1fb376916",
+          "namespace": "inputs",
+          "name": "expense_desk-checklist",
+          "revision": "rev_aeea206775061539d89b061df1eb80ce",
+          "sha256": "sha256:248531d86c39e0900454de7cc591b419fdd959044888f537e2360d0e6a9dafb2",
+          "mediaType": "application/json",
+          "sizeBytes": 3759
+        },
+        "material": {
+          "scope": "project",
+          "scopeId": "project_33b94bb45fb401037d8870e1fb376916",
+          "namespace": "inputs",
+          "name": "expense_desk-material",
+          "revision": "rev_b734a4fda3c635450a14053d45898d2c",
+          "sha256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9",
+          "mediaType": "application/json",
+          "sizeBytes": 3286
+        }
+      },
+      "requires": [],
+      "outputs": {}
+    }
+  ],
+  "frozenRubric": [
+    {
+      "id": "assertion-review",
+      "revision": "v1",
+      "rubric": "# Source checklist with exact documents\n\nV537-001 compares the unchanged checking closure of `source-checklist@4` with\n`source-checklist@5` → `audit-source-check@6`. The candidate reuses the existing\n`audit_source_checker@5` document guidance while keeping the original authored\nModelPolicy, all Audit limits, batch size2 and three attempts. The study preserves\nthe original profile's configured model and freezes the effective policy for both\narms before dispatch. Live smoke confirms explicit audit_completion_worker@1\n(GLM 5.3 Flash,4096). Global Qwen defaults select role revision2; replacement\nrequires the same canonical role revision, so this revision1 pin remains.\nGlobal demo model settings remain unchanged.\n\nV537-002 repeats the frozen comparison using the current Qwen4 route and the\nuser-approved 32768-token response ceiling. Its control is\n`eval-source-checklist-control@2`; its candidate is `source-checklist@6` →\n`audit-source-check@7`. Both resolve `source_checklist_qwen4_32k@1`, with\n262144 context tokens, 16 model calls, 32 tool calls, 25000000 total tokens\nand temperature 0.6. Source/checklist/document bytes, private expectations,\nbatch size, attempts, repetitions and concurrency remain identical. Keep the\noriginal GLM/4096 study separate: this repeat measures document effects within\nQwen4/32768, and cannot separate model and output-budget effects across studies.\n\nNative Eval supplies every case input to both arms. The eval-only\n`eval-source-checklist-control@1` therefore declares the same optional document\nslots but does not map them into any Worker. Its checking Workflow closure,\nseed semantics and all other Program fields equal `source-checklist@4`. A\ncatalog test verifies this. Documents in control Audit storage are not model\ninputs; inspect actual child Run inputs to prove the distinction.\n\nTwo known authored applications × three repetitions × two arms =12 Audit\nmembers and72 fixed assertions. Each Audit has six fixed checks; with batch2\nthere are36 initial child Runs. Retain every original attempt, technical failure\nand unsubmitted outcome. No successful-only denominator or replacement member.\nFreeze concurrency4, alternating arm order and a finite18,000,000ms experiment\nwall budget. Separate smoke and any diagnostic overhead from formal totals.\n\nBoth arms use identical source/checklist bytes per pair and each case supplies\none exact singleton OpenAPI document. A separate ordinary smoke Audit checks the\nmaterial-set path. Native Eval currently copies input bytes into an execution\nProject without rewriting nested project references in a material-set document;\nusing such a set would test foreign-Project rejection instead of document quality. Source ZIPs contain only the existing application\nand README from hypothesis_cycle_followup. Private expectations, this protocol,\nreview judgments and fixture tests are never uploaded as source or documents.\nThese are familiar authored probes, not a held-out or representative benchmark.\n\nBefore formal dispatch, complete deterministic checks, append immutable catalog\nidentities on the existing demo without replacing published bytes, and run a\nsmall separate smoke. Confirm actual debug trace delivery, current model/budget\nparity, exact Task→Run document bindings and successful document reads. Preserve\nshared demo business data, models and other work. No standalone live stack.\n\nFor every assertion report accepted result, verdict, inspected sources, conditions,\nlimitations and associated Finding receipts. Agent adjudication assesses supported\ndefects, effective controls, document-dependent policy and unknown deployment\npremises separately. A correct inconclusive source-only result is not a false\nnegative; extra grounded resolution is a separate document-benefit metric.\nThe payment-effect assertion permits a scoped source refutation; it does not\npermit a production payment-system safety claim. Count duplicate root causes,\nunsupported security claims and technical failures. Finding count alone is not\nquality, and this assigned-check study does not measure discovery recall.\n\nReview all72 expected assertions against source and the private reference,\nrecording the reason for disagreements. This is agent review, not authenticated\nhuman-review@1: native human scores remain unscored and native verdicts remain\nas reported. Report complete native Audit costs once, not plus child Run costs;\nrecord missing coverage and unavailable prices explicitly. Compare model/tool\ncounters with received traces before interpreting an absent document-read event.\n\nUpdate the source report and docs/research/evals-map/data.json together, rebuild\nand check the map, retaining exact identities, denominators, limitations and the\nlink to the earlier hypothesis-cycle material comparison.\n",
+      "expected": {}
+    }
+  ],
+  "privateOracleSHA256": "sha256:adeca4e823677d1af769eb4ca88a1cf675be2d83fe3e83603aa49692ae5d6416",
+  "privateOracleNotUploaded": true,
+  "sameInputBytesAsGLMStudy": true,
+  "formalProtocolUnchangedAfterSmoke": true
+}

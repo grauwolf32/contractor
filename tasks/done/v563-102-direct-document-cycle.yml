@@ -1,0 +1,72 @@
+schema_version: "1.0"
+id: V563-102
+title: Start the checked document cycle directly on source and retain progress across compactions
+milestone: project-workflows-quality
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+depends_on: [V563-101]
+languages: [yaml, markdown]
+goal: Let a source-only request start the document immediately, without spending its context on two general-purpose discovery reports.
+demonstration: >-
+  Exercise each direct builder on the same blinded ownCloud source. Verify that only the document builder uses a model, check the exact output digests and compare published content and budget failures to the frozen series.
+context:
+  authority: >-
+    User 2026-12-13 requested one or two practical iterative methods, a large project comparison and fixes for incomplete generation. The first ownCloud control failed during project discovery with worker_summarization_failed before it could start the document. Agent proposal tests direct assembly with the existing isolated Worker checkpoint mechanism.
+  boundary: >-
+    Use a versioned Workflow only. The existing Worker handles compaction and checked completion. Preserve the Server document comparison, use a manifest of the actual input and delivered documents, and keep report-producing versions for exact callers. Revisit discovery only if its reports improve downstream coverage per budget.
+scope:
+  in:
+    - Direct source builders, optional existing documents and supplied context, exact comparisons and immutable catalog validation.
+    - Separate follow-up on demo with identical input, task, scoring and model placement policy. Preserve the original experiment outcomes.
+  out:
+    - Changing model selections, Run budgets, platform mechanisms, previously published manifests, active target traffic or Audit consumer pins.
+requirements:
+  - id: R1
+    text: Start with one checked builder that can retain recent edits through bounded context compaction. Require the supplied source and allow absent discovery reports.
+  - id: R2
+    text: Use the existing check, manifest and comparison contracts. Document any missing output, failure and remaining coverage separately for each format.
+failure_outcomes:
+  - operation: Document construction
+    permanent: Preserve failure and any existing valid publications. Do not mark an unchecked document successful.
+    retryable: Use the ordinary bounded retry policy.
+    ambiguous: Preserve the existing revision, publication and Eval command receipts.
+    cancelled: Existing Worker cleanup and Run cancellation apply.
+    timeout: Keep the ordinary deadline and cumulative token limit.
+cardinality:
+  - collection: Document and history
+    expected: One source archive with hundreds of registrations and one document.
+    maximum: The existing document and workspace limits and eight Worker checkpoints per invocation.
+    bound: The last four groups and cumulative token and deadline bounds remain active.
+lifecycle:
+  - entity: Direct document Run
+    delete: Ordinary Run deletion.
+    cascade: No new persistence.
+    retention: Use the ordinary output and trace rules.
+acceptance_criteria:
+  - id: A1
+    given: A source ZIP without a seed or prior reports
+    when: A direct Workflow runs
+    then: The checked builder is the only modeled Stage and owns bounded continuation. Old identities remain unchanged.
+  - id: A2
+    given: Successful and failed generation attempts
+    when: The follow-up is assessed
+    then: Verify digests for published outputs and keep failures in the comparison. Recommend only methods supported by evidence.
+tests:
+  - command: go run ./cmd/contractor server config validate --root ./configs
+    covers: [A1]
+  - command: go test ./internal/config/... ./tests/eval/project_workflows
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A2]
+implementation_commit: f8e28147653e186d283180c407eefd4bbe8fe893
+verification:
+  local: >-
+    Shipped configuration validation including the catalog lock, all internal/config packages, tests/eval/project_workflows, make lint, the Eval map build and --check passed.
+  end_to_end: >-
+    On demo both LikeC4 @6 Runs published documents with matching manifest digests and sizes. The two OpenAPI @6 Runs reached the builder and retained 10 and 68 of 131 registrations. Both failed initial compactor admission. The four direct Runs and the eight original Eval members are recorded separately in docs/research/ocis-documentation-20261213/evidence.json.
+  limits: >-
+    The two LikeC4 outputs cite 39 and 6 of 43 service directories. The direct structure is useful but architecture coverage still needs review. Revisit OpenAPI history settings separately. Native verdicts in the original comparison remain inconclusive.

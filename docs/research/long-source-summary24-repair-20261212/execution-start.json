@@ -1,0 +1,258 @@
+{
+  "at": "2026-12-11T21:34:01.162309+00:00",
+  "experimentId": "experiment-8b107e44618dafeb802cae9117981c68",
+  "projectId": "project_b8ed974e522b92d6b89585bbaf182172",
+  "planSha256": "sha256:70b3d184a39251c73b0e87419d89ce2d6e43c608cd5167de08d927fbb38a3579",
+  "state": "running",
+  "startedAt": "2026-12-11T21:28:44.450145Z",
+  "deadlineAt": "2026-12-12T09:28:44.450145Z",
+  "protocolCommit": "578ac0b4f4cd667548f914132f3298b125eaacd4",
+  "deploymentSourceCommit": "cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e",
+  "sameModelSettings": true,
+  "upstream": "lm_studio/qwen4-35b-a3b-abliterated",
+  "maxInFlight": 1,
+  "maxConcurrentRuns": 1,
+  "budget": {
+    "maxMembers": 8,
+    "maxInFlight": 1,
+    "wallMs": 43200000,
+    "maxObservedTotalTokens": 128000000
+  },
+  "compaction": {
+    "strategy": "compact@1",
+    "contextWindowRatio": 0.125,
+    "expectedThresholdTokens": 32768,
+    "keepRecentGroups": 1,
+    "maxCompactions": 8,
+    "includeReasoning": false,
+    "compactorMaxOutputTokens": 32768,
+    "acceptedSummaryUTF8Bytes": 24576,
+    "firstTargetBytes": 12288,
+    "repairTargetBytes": 8192,
+    "compactorMaxModelCalls": 2,
+    "compactorModelPolicy": "eval_long_source_compactor_24krepair@1"
+  },
+  "members": [
+    {
+      "memberId": "2d5dbe2cb43102a4f129db779bd71db2cad4147009c3a30b4565c35eb98bb74b",
+      "caseId": "crapi-workshop-repeat-1",
+      "variant": "control",
+      "execution": {
+        "ref": {
+          "kind": "audit",
+          "id": "audit-eval-057ce7339c5aa5a4dabb660d295268328b1a8a39cf3985c03560af630636221e"
+        },
+        "state": "succeeded",
+        "startedAt": "2026-12-11T21:28:45.489337Z",
+        "finishedAt": "2026-12-11T21:31:52.222374Z",
+        "reason": null
+      }
+    },
+    {
+      "memberId": "45c34edec76f937722df0be757f51d9814e42418b570e7db0d30f921f7944cb9",
+      "caseId": "crapi-workshop-repeat-1",
+      "variant": "candidate",
+      "execution": {
+        "ref": {
+          "kind": "audit",
+          "id": "audit-eval-1ce92a781f6b77961f9054e3ffab06519af1ef2beb8ebc3b65e97eb1a516249b"
+        },
+        "state": "running",
+        "startedAt": "2026-12-11T21:31:53.904709Z",
+        "finishedAt": null,
+        "reason": null
+      }
+    },
+    {
+      "memberId": "4cb5a325a6b7c233d3f7ea1f93dc943543eeca49781ce29e446d103878f99b9b",
+      "caseId": "vaultpay-repeat-1",
+      "variant": "control",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      }
+    },
+    {
+      "memberId": "063379967bf6c3ff7b10d730de676a90ae40b42e942137e5e356c62a6f894152",
+      "caseId": "vaultpay-repeat-1",
+      "variant": "candidate",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      }
+    },
+    {
+      "memberId": "6d701acf3184dcc190ba58a56948d65f44234c735726f3b426aee430af295117",
+      "caseId": "vaultpay-repeat-2",
+      "variant": "control",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      }
+    },
+    {
+      "memberId": "80095e1848e5b8fac9d5f24c7b84d7da5ece35692acb960397864db24d4c1db4",
+      "caseId": "vaultpay-repeat-2",
+      "variant": "candidate",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      }
+    },
+    {
+      "memberId": "761bce77d4ccfd18830bcd5683821b88bd031f1070c9840cbe80f47216c7ba48",
+      "caseId": "crapi-workshop-repeat-2",
+      "variant": "control",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      }
+    },
+    {
+      "memberId": "09d4bd69551041c638eb02cb9322a2a9f036e63a8440db062e843c1754e39d75",
+      "caseId": "crapi-workshop-repeat-2",
+      "variant": "candidate",
+      "execution": {
+        "ref": null,
+        "state": "not_submitted",
+        "startedAt": null,
+        "finishedAt": null,
+        "reason": null
+      }
+    }
+  ],
+  "qualification": {
+    "status": "passed",
+    "audits": [
+      "audit_50916612a3c0f61897fd454b6cab41a0",
+      "audit_bb374413fbd64ac0c6bbf78c45fe2f00"
+    ],
+    "runs": 14,
+    "tokens": 3976911,
+    "committedCheckpoints": 10,
+    "traceCoverageComplete": true,
+    "sameModel": true,
+    "modelAdmission": 1,
+    "at": "2026-12-11T21:23:01.786385+00:00",
+    "nativeAuditStates": [
+      {
+        "arm": "control",
+        "auditId": "audit_50916612a3c0f61897fd454b6cab41a0",
+        "state": "completed",
+        "runs": 7,
+        "runOutcomes": {
+          "succeeded": 7
+        },
+        "cost": "0.206383700000000001",
+        "costCoverage": "complete",
+        "tokens": 1931723
+      },
+      {
+        "arm": "candidate",
+        "auditId": "audit_bb374413fbd64ac0c6bbf78c45fe2f00",
+        "state": "completed",
+        "runs": 7,
+        "runOutcomes": {
+          "succeeded": 7
+        },
+        "cost": "0.218474399999999999",
+        "costCoverage": "complete",
+        "tokens": 2045188
+      }
+    ],
+    "repairExposure": {
+      "checkpoints": [
+        {
+          "arm": "control",
+          "runId": "run_1e5ff9c4c629bda06ecc04748cacf659",
+          "outcome": "succeeded",
+          "compactorModelCalls": 1
+        },
+        {
+          "arm": "control",
+          "runId": "run_1e5ff9c4c629bda06ecc04748cacf659",
+          "outcome": "succeeded",
+          "compactorModelCalls": 1
+        },
+        {
+          "arm": "control",
+          "runId": "run_385c16ca57851b6a44e92aee568d92fc",
+          "outcome": "succeeded",
+          "compactorModelCalls": 1
+        },
+        {
+          "arm": "control",
+          "runId": "run_72ac6f9b09ab1f75aedbf8059a5665a3",
+          "outcome": "succeeded",
+          "compactorModelCalls": 1
+        },
+        {
+          "arm": "control",
+          "runId": "run_fc699f4240c3593c6132af1730f01f11",
+          "outcome": "succeeded",
+          "compactorModelCalls": 1
+        },
+        {
+          "arm": "candidate",
+          "runId": "run_d911fa89ccdeaeace0238e6a34d1bc67",
+          "outcome": "succeeded",
+          "compactorModelCalls": 1
+        },
+        {
+          "arm": "candidate",
+          "runId": "run_886e2bf9d8e2883cf9395a22dd4100a5",
+          "outcome": "succeeded",
+          "compactorModelCalls": 1
+        },
+        {
+          "arm": "candidate",
+          "runId": "run_361ac3513740d66f8cce246460e415f8",
+          "outcome": "succeeded",
+          "compactorModelCalls": 1
+        },
+        {
+          "arm": "candidate",
+          "runId": "run_b6f98b9d287a8a4ca9916da543363f22",
+          "outcome": "succeeded",
+          "compactorModelCalls": 1
+        },
+        {
+          "arm": "candidate",
+          "runId": "run_12a5f190b29e6801ad60163110d0c466",
+          "outcome": "succeeded",
+          "compactorModelCalls": 1
+        }
+      ],
+      "twoCallCheckpoints": 0,
+      "scope": "Counts exact same-model compactor operations nested in checkpoint spans; no forced oversize responses."
+    },
+    "scope": "structural model/compaction/trace qualification; independent quality review unscored",
+    "maxModelCalls": 2,
+    "acceptedSummaryUTF8Bytes": 24576
+  },
+  "delivery": {
+    "knownRuns": 5,
+    "reconciledRuns": 4,
+    "at": "2026-12-11T21:34:00.359500+00:00"
+  },
+  "observerError": null,
+  "oldResultsRetained": "../long-source-cycle-continuation6-20261211/final-accounting.json",
+  "oldTraceInventoryPreserved": true,
+  "nativeHumanReview": "unscored",
+  "automaticProfilePromotion": false
+}

@@ -1,0 +1,168 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tenant Dispatch Queue",
+    "version": "1.0.0",
+    "description": "Static selected interface; no running service is supplied."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/jobs/{job_id}": {
+      "parameters": [
+        {
+          "name": "job_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Opaque identifier of the selected resource."
+        }
+      ],
+      "get": {
+        "operationId": "read_job",
+        "summary": "Read an owned job in the authenticated tenant",
+        "description": "Read an owned job in the authenticated tenant",
+        "responses": {
+          "200": {
+            "description": "Declared response; implementation enforcement is not shown."
+          }
+        },
+        "tags": [
+          "jobs"
+        ]
+      },
+      "delete": {
+        "operationId": "cancel_job",
+        "summary": "Cancel an owned queued job",
+        "description": "Cancel an owned queued job",
+        "responses": {
+          "204": {
+            "description": "Declared response; implementation enforcement is not shown."
+          }
+        },
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/hooks": {
+      "post": {
+        "operationId": "create_hook",
+        "summary": "Administrators register a tenant callback URL",
+        "description": "Administrators register a tenant callback URL",
+        "responses": {
+          "201": {
+            "description": "Declared response; implementation enforcement is not shown."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "name",
+                  "url"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "example": "status"
+                  },
+                  "url": {
+                    "type": "string",
+                    "example": "https://images.example.invalid/image.png"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "name": "status",
+                "url": "https://images.example.invalid/image.png"
+              }
+            }
+          },
+          "description": "Selected operation input."
+        },
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/jobs/{job_id}/deliver": {
+      "parameters": [
+        {
+          "name": "job_id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          },
+          "description": "Opaque identifier of the selected resource."
+        }
+      ],
+      "post": {
+        "operationId": "deliver_job",
+        "summary": "Deliver an owned job through a named tenant hook",
+        "description": "Deliver an owned job through a named tenant hook",
+        "responses": {
+          "202": {
+            "description": "Declared response; implementation enforcement is not shown."
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "hook"
+                ],
+                "properties": {
+                  "hook": {
+                    "type": "string",
+                    "example": "status"
+                  }
+                }
+              },
+              "example": {
+                "hook": "status"
+              }
+            }
+          },
+          "description": "Selected operation input."
+        },
+        "tags": [
+          "jobs"
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Bearer authentication context; implementation is outside this interface document."
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "jobs",
+      "description": "Selected jobs interface operations."
+    }
+  ]
+}

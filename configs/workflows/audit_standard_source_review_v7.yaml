@@ -1,0 +1,90 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: audit-standard-source-review
+  version: '7'
+spec:
+  parameters: {}
+  inputs:
+    source:
+      required: true
+      mediaTypes:
+      - application/zip
+    context:
+      required: true
+      mediaTypes:
+      - application/json
+    material:
+      required: false
+      mediaTypes:
+      - text/plain
+      - application/json
+    materials:
+      required: false
+      materialSet: true
+      mediaTypes:
+      - '*/*'
+  outputs:
+    result:
+      required: true
+      primary: true
+      mediaTypes:
+      - application/json
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: worker@1
+  entryStage: check
+  stages:
+    check:
+      objective: Review one exact standard requirement or scenario against the supplied source and preserve
+        unresolved evidence gaps
+      instructions:
+        ref: instructions/audit-source-standards-worker-v7.md
+      planner: passthrough@1
+      agents:
+        verifier:
+          template: audit_standard_source_verifier@7
+          namespace: audit-standard
+      context:
+        artifacts:
+          source:
+            namespace: inputs
+            name: source
+            required: true
+          context:
+            namespace: inputs
+            name: context
+            required: true
+          material:
+            namespace: inputs
+            name: material
+            required: false
+          materials:
+            namespace: inputs
+            name: materials
+            required: false
+        workspace:
+          mode: overlay
+          sources:
+          - artifact: source
+            target: ''
+      result:
+        artifacts:
+          result:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: audit-standard
+              name: result
+      workflowOutputs:
+        result: result
+      'on':
+        succeeded:
+          succeed: {}
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}

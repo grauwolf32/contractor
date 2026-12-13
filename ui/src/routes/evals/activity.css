@@ -1,0 +1,62 @@
+.eval-activity-tabs {
+  flex-wrap: wrap;
+  column-gap: var(--space-4);
+}
+.eval-observation-filters,
+.eval-observation-facts {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1.5fr) minmax(
+      0,
+      0.75fr
+    );
+  gap: var(--space-3);
+  margin: 0;
+}
+.eval-observation-filters .ui-toolbar {
+  grid-column: 1 / -1;
+}
+.eval-observation-filters label,
+.eval-observation-facts dt {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.eval-observation-facts dd {
+  margin: var(--space-1) 0 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+.eval-activity {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.eval-activity > li {
+  display: grid;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.eval-activity-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.eval-activity-heading > a {
+  font-weight: 700;
+  margin-right: auto;
+}
+.eval-observation {
+  border-inline-start: 2px solid var(--line);
+  padding-inline-start: var(--space-4);
+}
+@container (max-width: 640px) {
+  .eval-observation-filters,
+  .eval-observation-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .eval-activity-heading > a {
+    flex-basis: 100%;
+  }
+}

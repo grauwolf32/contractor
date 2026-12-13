@@ -1,0 +1,264 @@
+{
+  "scope": "Post-hoc descriptive breakdown, not a component ablation or concurrency experiment.",
+  "phaseTotals": {
+    "control": {
+      "generator": {
+        "runs": 16,
+        "modelCalls": 133,
+        "inputTokens": 2166181,
+        "outputTokens": 131828,
+        "totalTokens": 2298009,
+        "toolCalls": 228,
+        "toolFailures": 6,
+        "mainTokens": 2294523,
+        "mainCalls": 117,
+        "compactionTokens": 0,
+        "compactionCalls": 0,
+        "finalizationTokens": 3486,
+        "finalizationCalls": 16,
+        "summarizationTokens": 0,
+        "summarizationCalls": 0
+      },
+      "checker": {
+        "runs": 25,
+        "modelCalls": 187,
+        "inputTokens": 4520612,
+        "outputTokens": 90790,
+        "totalTokens": 4611402,
+        "toolCalls": 326,
+        "toolFailures": 4,
+        "mainTokens": 4611402,
+        "mainCalls": 187,
+        "compactionTokens": 0,
+        "compactionCalls": 0,
+        "finalizationTokens": 0,
+        "finalizationCalls": 0,
+        "summarizationTokens": 0,
+        "summarizationCalls": 0
+      }
+    },
+    "candidate": {
+      "generator": {
+        "runs": 18,
+        "modelCalls": 155,
+        "inputTokens": 2599659,
+        "outputTokens": 127092,
+        "totalTokens": 2726751,
+        "toolCalls": 254,
+        "toolFailures": 5,
+        "mainTokens": 2722953,
+        "mainCalls": 137,
+        "compactionTokens": 0,
+        "compactionCalls": 0,
+        "finalizationTokens": 3798,
+        "finalizationCalls": 18,
+        "summarizationTokens": 0,
+        "summarizationCalls": 0
+      },
+      "checker": {
+        "runs": 26,
+        "modelCalls": 200,
+        "inputTokens": 4121939,
+        "outputTokens": 65890,
+        "totalTokens": 4187829,
+        "toolCalls": 330,
+        "toolFailures": 5,
+        "mainTokens": 4187829,
+        "mainCalls": 200,
+        "compactionTokens": 0,
+        "compactionCalls": 0,
+        "finalizationTokens": 0,
+        "finalizationCalls": 0,
+        "summarizationTokens": 0,
+        "summarizationCalls": 0
+      }
+    }
+  },
+  "stops": [
+    {
+      "memberId": "1954bcd2491524987b3e8da167bcd63258bcf5f207be40bb1d08235d7b3f3e59",
+      "variant": "control",
+      "caseId": "case-vault-repeat-1",
+      "explicitEmptyWithTaskAndRunCapacity": 1,
+      "explicitEmptyWithoutTaskOrRunCapacity": 0,
+      "finalGeneration": {
+        "hypotheses": 3,
+        "hypothesis_bytes": 1031714,
+        "hypothesis_revisions": 3,
+        "submitted_runs": 2,
+        "tasks": 2
+      },
+      "auditStopReason": null
+    },
+    {
+      "memberId": "5a59663370915edacad91072c634594dcd0e6418947a2247507f291de2b10dc2",
+      "variant": "candidate",
+      "caseId": "case-vault-repeat-1",
+      "explicitEmptyWithTaskAndRunCapacity": 1,
+      "explicitEmptyWithoutTaskOrRunCapacity": 0,
+      "finalGeneration": {
+        "hypotheses": 3,
+        "hypothesis_bytes": 1035832,
+        "hypothesis_revisions": 3,
+        "submitted_runs": 3,
+        "tasks": 3
+      },
+      "auditStopReason": null
+    },
+    {
+      "memberId": "6f88dead8999cad49c215b1c1f378a631faef5d08ba4a6e8233586ac91f1d181",
+      "variant": "control",
+      "caseId": "case-vault-repeat-2",
+      "explicitEmptyWithTaskAndRunCapacity": 1,
+      "explicitEmptyWithoutTaskOrRunCapacity": 0,
+      "finalGeneration": {
+        "hypotheses": 4,
+        "hypothesis_bytes": 1036871,
+        "hypothesis_revisions": 4,
+        "submitted_runs": 5,
+        "tasks": 5
+      },
+      "auditStopReason": null
+    },
+    {
+      "memberId": "2ff7756bfd86fc8f958de1dc114582c5ebb716cc138b46d3f592b6c4f6ee9261",
+      "variant": "candidate",
+      "caseId": "case-vault-repeat-2",
+      "explicitEmptyWithTaskAndRunCapacity": 1,
+      "explicitEmptyWithoutTaskOrRunCapacity": 0,
+      "finalGeneration": {
+        "hypotheses": 2,
+        "hypothesis_bytes": 1033857,
+        "hypothesis_revisions": 2,
+        "submitted_runs": 1,
+        "tasks": 1
+      },
+      "auditStopReason": null
+    },
+    {
+      "memberId": "785ac629008317eb9d6ae75f8cd6331f88151b9c704c5e07f997b51d5b36f53c",
+      "variant": "control",
+      "caseId": "expense-desk-repeat-1",
+      "explicitEmptyWithTaskAndRunCapacity": 0,
+      "explicitEmptyWithoutTaskOrRunCapacity": 0,
+      "finalGeneration": {
+        "hypotheses": 2,
+        "hypothesis_bytes": 1033127,
+        "hypothesis_revisions": 2,
+        "submitted_runs": 2,
+        "tasks": 2
+      },
+      "auditStopReason": {
+        "code": "task-budget-exhausted",
+        "message": "The continuation budget was exhausted."
+      }
+    },
+    {
+      "memberId": "4ecec9a94d11f9bf4eb0e18ebe0a7e2b3c4a238b62d3a1640573bfc24051766b",
+      "variant": "candidate",
+      "caseId": "expense-desk-repeat-1",
+      "explicitEmptyWithTaskAndRunCapacity": 0,
+      "explicitEmptyWithoutTaskOrRunCapacity": 1,
+      "finalGeneration": {
+        "hypotheses": 1,
+        "hypothesis_bytes": 1028803,
+        "hypothesis_revisions": 1,
+        "submitted_runs": 0,
+        "tasks": 0
+      },
+      "auditStopReason": null
+    },
+    {
+      "memberId": "9dcd086233b5d8ca4c6400bb11854ea43e87b3c3bff33f8dfe9ff108d9a08be6",
+      "variant": "control",
+      "caseId": "expense-desk-repeat-2",
+      "explicitEmptyWithTaskAndRunCapacity": 0,
+      "explicitEmptyWithoutTaskOrRunCapacity": 0,
+      "finalGeneration": {
+        "hypotheses": 2,
+        "hypothesis_bytes": 1032252,
+        "hypothesis_revisions": 2,
+        "submitted_runs": 2,
+        "tasks": 2
+      },
+      "auditStopReason": {
+        "code": "task-budget-exhausted",
+        "message": "The continuation budget was exhausted."
+      }
+    },
+    {
+      "memberId": "c2472f057ed2553de35894e43724ca090d5d185afb8713760a986ddd8676d09c",
+      "variant": "candidate",
+      "caseId": "expense-desk-repeat-2",
+      "explicitEmptyWithTaskAndRunCapacity": 0,
+      "explicitEmptyWithoutTaskOrRunCapacity": 0,
+      "finalGeneration": {
+        "hypotheses": 2,
+        "hypothesis_bytes": 1030110,
+        "hypothesis_revisions": 2,
+        "submitted_runs": 2,
+        "tasks": 2
+      },
+      "auditStopReason": {
+        "code": "task-budget-exhausted",
+        "message": "The continuation budget was exhausted."
+      }
+    }
+  ],
+  "leaseObservation": {
+    "samples": 155,
+    "intervalSeconds": 15,
+    "firstObservedAt": "2026-12-11T11:37:25.646780+00:00",
+    "lastObservedAt": "2026-12-11T12:15:57.130101+00:00",
+    "modelsUnchanged": true,
+    "runtimes": [
+      {
+        "instanceId": "runtime-649cf1c9-7db2-4ea8-9e99-3990886dd45d",
+        "placementLabels": [
+          "local",
+          "local/v536-compactor"
+        ],
+        "observations": 155,
+        "maxHeartbeatAgeSeconds": 8.529029,
+        "minLeaseRemainingSeconds": 51.470971
+      },
+      {
+        "instanceId": "runtime-ba95da1d-cfdd-4152-b453-189fcd7d8b95",
+        "placementLabels": [
+          "cloud",
+          "cloud/cloudru2"
+        ],
+        "observations": 155,
+        "maxHeartbeatAgeSeconds": 13.090649,
+        "minLeaseRemainingSeconds": 46.909351
+      },
+      {
+        "instanceId": "runtime-d0d6a767-662e-4257-a004-7c2d01feabf3",
+        "placementLabels": [
+          "cloud",
+          "cloud/cloudru1",
+          "cloud/cloudru1/htb"
+        ],
+        "observations": 155,
+        "maxHeartbeatAgeSeconds": 11.17847,
+        "minLeaseRemainingSeconds": 48.82153
+      },
+      {
+        "instanceId": "runtime-fcf554eb-1b4e-459c-b04e-e712c59f03bd",
+        "placementLabels": [
+          "local"
+        ],
+        "observations": 155,
+        "maxHeartbeatAgeSeconds": 8.529044,
+        "minLeaseRemainingSeconds": 51.470956
+      }
+    ],
+    "limitation": "Sampling starts after formal dispatch; no observed sample substitutes for continuous network/GPU monitoring. All85 durable child outcomes are successful."
+  },
+  "strictnessSensitivity": {
+    "strictCorrect": 44,
+    "coreMechanicsCorrect": 51,
+    "denominator": 51,
+    "note": "Core correctness is not support for the exact revision or its asserted HTTP consequence."
+  }
+}

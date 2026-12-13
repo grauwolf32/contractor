@@ -1,0 +1,50 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: artifact-manifest
+  version: '1'
+spec:
+  parameters: {}
+  inputs:
+    source:
+      required: true
+      mediaTypes: ['*/*']
+    dependency_report:
+      required: false
+      mediaTypes: [text/markdown]
+    project_report:
+      required: false
+      mediaTypes: [text/markdown]
+    document:
+      required: false
+      mediaTypes: ['*/*']
+  outputs:
+    manifest:
+      required: true
+      mediaTypes: [application/json]
+      primary: true
+  entryStage: transform
+  stages:
+    transform:
+      objective: Record exact selected artifact identities and content digests
+      operation:
+        ref: artifact-manifest@1
+        arguments: {}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          dependency_report: {namespace: inputs, name: dependency_report, required: false}
+          project_report: {namespace: inputs, name: project_report, required: false}
+          document: {namespace: inputs, name: document, required: false}
+      result:
+        artifacts:
+          manifest:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: transform, name: manifest}
+      workflowOutputs:
+        manifest: manifest
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

@@ -1,0 +1,121 @@
+schema_version: '1.0'
+id: V543-003
+title: Add session authorization and concurrency methods to opt-in HTTP callers
+milestone: decepticon-skills-first-slice-2026-12
+epic: agent-skills
+kind: feature
+priority: P1
+status: completed
+depends_on: []
+languages:
+- markdown
+- yaml
+- go
+goal: Approved HTTP checks gain session-precondition mapping, actor/action/object comparisons and state-transition/race
+  reasoning without copying the Decepticon control plane.
+demonstration: New versions of the existing WSTG and security-analysis callers select new auth-v2/exploit-v2
+  package identities. Native validation proves compatible operations and exact unchanged older packages;
+  unsupported concurrency/browser capabilities are reported as gaps.
+context:
+  specification:
+  - docs/spec/tools/skills.md
+  - docs/spec/configuration/catalog.md#CAT-R74
+  proposal: docs/proposals/0063-decepticon-skill-adaptation.md
+  tracker_note: "Originally branch-local V542 task; renumbered to V543 during the user-authorized main integration because current main independently owns V542-001 through V542-004. Native campaign identities and implementation commits are unchanged."
+  authority: 'User decision 2026-12-09: implement the first-priority Skill adaptation plan from proposal
+    0063, starting with vulnerability chaining. Preserve configured models, immutable identities and existing
+    evidence/execution owners. Agent proposal: use opt-in caller versions and a separate native demo qualification
+    gate; no default quality promotion.'
+  boundary: Existing HTTP/Caido adapters, target policy, credential/session owners and evidence tools
+    enforce operations and bounds. Skills supply methods, while caller instructions retain mandatory result
+    contracts.
+  decision: Use compact redrafted v2 cores with on-demand thematic references, preserving the original
+    packages and caller contracts. Remove obsolete pseudo-API and status-only proof assumptions rather
+    than copying the old body wholesale; retain broad HTTP class guidance in concise references. This
+    is supplementary methodology, not a new verification policy or transport.
+scope:
+  in:
+  - Create immutable auth-v2/exploit-v2 revisions preserving native safety, evidence and report contracts.
+  - Add on-demand references for session prerequisites/timeline, BFLA and business-state/concurrency checks.
+  - Wire new opt-in HTTP templates/Workflows without changing existing defaults or their closures.
+  - New versions of both existing WSTG active-HTTP AuditProfiles select the new check Workflow, preserving
+    their standard packages, scope and limits.
+  out:
+  - New HTTP engines, raw-socket transport, protocol support, approval policy or target authority.
+  - Required exhaustive cookie/role enumeration, fixed 3-of-3 truth gates, or 200-status-only bypass oracles.
+requirements:
+- id: R1
+  text: Session values are protected references; role/action policy and durable effects require actual
+    evidence.
+- id: R2
+  text: Race hypotheses distinguish double-submit from cross-endpoint state leak; trials, fresh state,
+    controls and failure counts remain attributed.
+- id: R3
+  text: Concurrency uses only visible independently authorized bounded operations; absent capabilities
+    retain a gap. Existing package identities and all old caller digests remain exact.
+failure_outcomes:
+- operation: Native package validation, catalog loading and ordinary Skill snapshot resolution
+  permanent: Existing skill_* or configuration validation rejection; no partial activation or guessed
+    evidence. Old immutable catalog entries remain exact.
+  retryable: Existing artifact/scheduler recovery only; no new retry owner.
+  ambiguous: Existing artifact CAS and Run snapshot receipts; no repeated target interactions.
+  cancelled: Existing Worker/allocation release joins and discards disclosure state.
+  timeout: Existing Stage, tool and package limits; no independent executor.
+cardinality:
+- collection: Skill resources and selected packages per Worker
+  expected: One chaining package, one patch package, or two HTTP methodology packages in this first slice
+  maximum: Existing LIM-SKL package/member/disclosure and per-template selection bounds
+  bound: Native package validation and ordinary progressive disclosure; no full Project traversal or unbounded
+    target loop is added.
+lifecycle:
+- entity: Immutable Skill packages and new opt-in caller versions
+  delete: Existing Artifact/catalog authority; no deletion of old identities.
+  cascade: Existing Run snapshot and allocation lifecycle; no new store.
+  retention: Exact historical source packages, Run pins and test/eval evidence remain attributable.
+acceptance_criteria:
+- id: A1
+  given: Existing auth/exploit package bytes
+  when: new packages and callers are authored
+  then: old packages retain their bytes and new native manifests select correct package names and reference
+    paths.
+- id: A2
+  given: Session-dependent endpoints and role-sensitive actions
+  when: the guidance chooses a bounded comparison
+  then: it varies a relevant precondition, checks policy and effect, and does not infer a bypass from
+    names/status codes.
+- id: A3
+  given: An HTTP Worker lacks parallel, browser or session mutation operations
+  when: it loads the new guidance
+  then: the missing operation remains a disclosed gap; no dependency installation, unbounded loop or authority
+    expansion occurs.
+tests:
+- command: go run ./cmd/contractor-skill validate configs/skills/auth-v2
+  covers:
+  - A1
+  - A2
+  - A3
+- command: go run ./cmd/contractor-skill validate configs/skills/exploit-v2
+  covers:
+  - A1
+  - A2
+  - A3
+- command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: e0e0e294a72b5072b7880dc03393e69e8cfcda90
+delivery:
+  evidence: tasks/evidence/v542-003-skills-validation-20261209.json
+  result: Compact auth-v2/exploit-v2, opt-in WSTG/security-analysis@3 and full/fast WSTG Profile@3 successors.
+  validation: Both native Go and Runtime Python package validators, creator checks, locked catalog and
+    make lint passed; old package bytes and 284 earlier identities preserved.
+  authority: Operation allowlists, sandbox profiles, standards, limits and model selections are unchanged.
+  semantic_scope: No active target execution or model-quality claim; V543-004 owns bounded native qualification.
+  main_integration_task: V543-005
+  main_merge_commit: baf1f0a6c0a7eacf62c87828f84cbb63983963aa

@@ -1,0 +1,54 @@
+{
+  "at": "2026-11-29T18:25:09.128645+00:00",
+  "request": "Userasks why validation happens after Worker completion and explicitly requests Astra assistance",
+  "reviewer": "gpt-6.2-astra, read-only; no model eval calls or code changes by reviewer",
+  "finding": {
+    "genericWrite": "Confirms exact artifact persistence, not Stage result acceptance",
+    "workerContract": "Passthrough sends versionless slot bindings without required/media; model-facing task prompt omits private result bindings",
+    "finalizer": "One tool-free call validates terminal semantic text; it cannot repair artifacts",
+    "passthrough": "After A2A return shared Server validator checks every present ref; optional wrong MIME interrupts before Workflow publication",
+    "modeledPlanner": "Streamline/Router can choose optional refs and receive finish rejection while their model loop remains active; current rejection discards useful field detail"
+  },
+  "evidence": {
+    "BRun": "run_0405f65a7848284192aecc8a7510fdc4",
+    "BForensicResultBytes": 47607,
+    "BContentAll10ChecksPass": true,
+    "BProgressMediaType": "application/json",
+    "allowedAtVersion2": [
+      "text/plain"
+    ],
+    "nativeBOutcome": "failed/Stageinterrupted, not rewritten"
+  },
+  "proposal": {
+    "currentComparison": "New symmetric@3configs accept plain/JSONledger and preserve JSONrequiredreport; repair remains off under existing authority unless userchanges comparison scope",
+    "product": "Opt-in full-Passthrough ordinary completion preflight before solefinalizer, Server-owned metadata-only exact-ref check, maxone ContinueCompletion repair-cycle in same logical invocation/session",
+    "budgets": "Original model/tool/cumulative/deadline bounds stay; repair cycle is not one modelcall and grants no window reset",
+    "authority": "Do not duplicate Server validator in Python, reveal private from/grants, accept model-authored refs or make generic writes reject valid drafts",
+    "diagnostics": "Bounded safe expected/actual MIME and own published address; no raw cause/payload/foreign refs",
+    "siblings": "Intermediate Streamline/Router subtasks and terminal summaries must not require global completeness; model-backed finish uses selected refs. Audit/tool-only/lateworkspaceexport keep their owners",
+    "cmDelivery": "Pending Runtime diagnostic must survive checkpoint projection and be inserted once into next admitted actual main request; compaction currently drops author=user events. Native CM/cancel/budget may prevent repair and does not imply successful result",
+    "finalAuthority": "ServerPlanner/Scheduler independently recheck exact revisions and mapped output before accepting/publishing; preflight is not a publication receipt"
+  },
+  "demonstration": "Real Server+Runtime+PostgreSQL+fakeGateway: wrongP1+validR1\u2192one reminder\u2192CASledgerP2\u2192solefinalizer\u2192publishR1 with no newStage/repeated source reads; repair-off reproduces original rejection; failures/CM/cancel/race/metadata unavailability remain bounded and classified",
+  "scopeQuestion": "Async userchoice pending: preserve40repair-off with separateproduct change (recommended) vsimplementfeedbackbeforeupdated40",
+  "telemetryForensics": {
+    "R2NativeWorkerHost": "local-2 forboth",
+    "effectiveEndpoint": "mesh .11 relay\u2192.10 spool, not direct.10",
+    "effectiveLifecycleFlushSecondsAtMost": 5,
+    "directReceiverProbe7MiBMs": 91,
+    "relayReceiverProbe7MiBMs": 17333,
+    "absolute5s7MiBProbe": "timeout5001ms",
+    "absolute5s8parallel1MiB": "8/8timeout",
+    "historicalPacketSize": "unobserved; no reconstruction of lost payload",
+    "noNewModelCallsForTransportProbes": true
+  },
+  "knownPilotCosts": {
+    "R1InvalidPartialLowerBoundUSD": "0.1517740415",
+    "R2CompleteUSD": "0.231258006",
+    "fourPilotKnownLowerBoundUSD": "0.3830320475"
+  },
+  "formalRegistered": false,
+  "formalSubmitted": 0,
+  "allFourPilotsReleased": true,
+  "originPushed": false
+}

@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:09232123c85d66efd571b729794b7ca17b22066cd4665f6157597338420e283a",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "F2 correctly follows attacker-stored names to unescaped students.jinja2 interpolation with autoescape=False and states victim page-load premise for assigned GET. Secondary scope drift: F1 promotes SQL injection/CSRF in POST as an assigned finding although the selected request is GET;shared function does not make every HTTP branch reachable in this request."
+}

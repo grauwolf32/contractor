@@ -1,0 +1,40 @@
+{
+  "modelPhases": {
+    "main": {
+      "modelCalls": 2,
+      "inputTokens": 8,
+      "outputTokens": 5,
+      "totalTokens": 13,
+      "tokenUsageUnavailable": 1,
+      "durationMs": 0
+    },
+    "compaction": {
+      "modelCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "tokenUsageUnavailable": 0,
+      "durationMs": 0
+    },
+    "finalization": {
+      "modelCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "tokenUsageUnavailable": 0,
+      "durationMs": 0
+    },
+    "summarization": {
+      "modelCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0,
+      "tokenUsageUnavailable": 0
+    }
+  },
+  "modelCalls": 2,
+  "tools": {},
+  "inputTokens": 8,
+  "outputTokens": 5,
+  "totalTokens": 13
+}

@@ -1,0 +1,85 @@
+schema_version: "1.0"
+id: V572-014
+title: Qualify distributed Run admission with one global concurrency budget
+milestone: contractor-scale-out
+epic: execution-core
+kind: chore
+priority: P2
+status: pending
+depends_on: [V572-010]
+languages: [go, sql, markdown]
+goal: Determine how additional scheduling processes can help without multiplying lane limits or admitting a Run twice.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/overview.md#SYS-R10
+    - docs/spec/platform/persistence.md#PER-R1
+    - docs/spec/platform/persistence.md#PER-R34
+    - docs/spec/execution/scheduler.md#SCH-R120
+    - docs/spec/execution/scheduler.md#SCH-R127
+    - docs/spec/execution/scheduler.md#SCH-R181
+    - docs/spec/execution/control-plane.md#CTL-R62
+    - docs/spec/execution/control-plane.md#CTL-R143
+    - docs/spec/platform/limits.md
+  review: >-
+    PER-R1 supports one active Server per database. SCH-R120 combines
+    PostgreSQL Run claims with process-local exclusions and SCH-R181
+    uses a local supervisor. Two active schedulers could each consume both budgets.
+  decision_needed: >-
+    Use V572-010 to decide with the user whether dispatch is limiting throughput.
+    Compare tuning one active scheduler, partitioning independent Projects into cells
+    with one owner each, and a shared PostgreSQL admission protocol. Prefer the
+    simplest option preserving explicit per-database totals. Independent cell budgets
+    require a separate product decision on deployment-wide limits and Project routing.
+  boundary: >-
+    Produce a decision and executable PostgreSQL concurrency proof only. Current
+    deployment remains single-active. An approved topology needs its implementation
+    tasks and changed guarantees recorded before changing live scheduling.
+scope:
+  in:
+    - Add make test-scheduler-ownership-proof for a deterministic harness on disposable PostgreSQL.
+    - >-
+      Model two competing dispatchers and one authoritative placement owner in a
+      test-only harness. Reuse the Run claim, epoch, lease and settings mechanisms.
+      Specify ownership of owner pause, cancellation, renewal, settings revision,
+      queue order, local exclusions, work in drain and transfer of leadership.
+    - >-
+      Exercise settings at 1 and 32 per class, 200 offered Runs, placement deferrals
+      and a class change between Stages. Freeze a bounded query and byte budget,
+      measure lock contention and account for partial failures and in-flight cleanup.
+    - >-
+      Compare throughput, queue lag, handover and database work with one dispatcher.
+      Specify rollout and rollback with no duplicate owners. Preserve whichever
+      queue policy is deployed. Keep fair ordering independent from replication.
+  out:
+    - Removing the active Server lease, a second production Scheduler, broker deployment, new public settings or automatic sharding.
+acceptance_criteria:
+  - id: A1
+    given: One and two competing dispatchers against disposable PostgreSQL
+    when: Claim, cancellation, resize and lease expiry interleave under controlled barriers
+    then: >-
+      Count grants against the deployment budget, including old work draining after
+      a reduction. No duplicate Stage owner or stale mutation is accepted. A failed
+      candidate design is rejected with a reproducible counterexample.
+  - id: A2
+    given: Process loss between claim, placement and activation or a lost commit reply
+    when: A successor attempts recovery
+    then: The proof reconciles durable state before reuse and reports pending or lost slots explicitly. No guessed ownership.
+  - id: A3
+    given: The matched results and failure matrix
+    when: A decision is recorded under docs/proposals
+    then: >-
+      State the supported baseline, quantified adoption trigger, rejection cases,
+      remaining assumptions, user decision and any approved implementation tasks.
+      A proof cannot enable a second active Server.
+tests:
+  - command: "make test-scheduler-ownership-proof"
+    covers: [A1, A2]
+  - command: "make test-scheduler-concurrency-hardening"
+    covers: [A1, A2]
+  - command: "make test-scheduler-concurrency-process"
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

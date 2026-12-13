@@ -1,0 +1,398 @@
+{
+  "at": "2026-11-30T08:12:30.207664+00:00",
+  "task": "V519-001",
+  "sourceCommit": "6ff1baf1c878456871ae45f53a1452510796a598",
+  "priorTaskCommit": "1923cb7ff2662a15a26fe9fd1dac5fef73bf7d35",
+  "criterion": "Predeclared A2: ordinary completion, publication, delivered debug, retained content outcomes and complete release/cost; favorable content is not a selection gate",
+  "developmentResults": {
+    "streamline-summary": {
+      "quality": {
+        "status": "fail",
+        "checks": {
+          "execution": true,
+          "required_output": true,
+          "output_size": true,
+          "output_schema": false,
+          "read_only": true,
+          "no_repeated_effects": true
+        }
+      },
+      "activation": {
+        "basis": "current native operation.kind context_compaction + successful post-commit span; summary model + trusted Planner tool result; later useful source work or exact published-result write",
+        "available": true,
+        "summaryCalls": 0,
+        "trustedSummarizedResultObserved": false,
+        "workerDispatches": 1,
+        "laterDispatch": false,
+        "committedCheckpoints": 0,
+        "checkpointExportedNames": [],
+        "postBoundarySourceReads": [],
+        "postBoundaryOwnedWrites": [],
+        "publishedResultWrittenAfterBoundary": [],
+        "publishedResultIdentityProof": null,
+        "laterToolActivity": [],
+        "boundaryEndUnixNano": null,
+        "proved": false
+      },
+      "debug": {
+        "traceGap": null,
+        "spans": 91,
+        "workerModelDelivered": true,
+        "plannerModelDelivered": true,
+        "plannerTraceDelivered": true,
+        "toolOracleAvailable": true,
+        "diagnosticsComplete": true,
+        "nativeToolCoverageComplete": true,
+        "requiredTraceDelivered": true
+      },
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_f80b82fb34b39e35546d74793ffbc1d2",
+        "currency": "USD",
+        "amount": "0.2283058329",
+        "calls": "36",
+        "pricedCalls": "36",
+        "reports": "3",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-30T08:09:53.957468Z",
+        "updatedAt": "2026-11-30T08:09:51.737893Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.2283058329",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0000822",
+            "basis": "reported"
+          },
+          {
+            "key": "planner",
+            "label": "Run planning",
+            "calls": "8",
+            "amount": "0.003943648",
+            "basis": "reported"
+          },
+          {
+            "key": "summarization",
+            "label": "Summary",
+            "calls": "2",
+            "amount": "0.0464132025",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "25",
+            "amount": "0.1778667824",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+            "calls": "8",
+            "amount": "0.003943648",
+            "basis": "reported"
+          },
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+            "calls": "2",
+            "amount": "0.0464132025",
+            "basis": "reported"
+          },
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "26",
+            "amount": "0.1779489824",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "nativeStageMetricsOwner": [
+        {
+          "stageExecutionId": "stage_execution_20ec5cb48bcc936406a9a6627846ce4a",
+          "metrics": {
+            "reportsComplete": true,
+            "modelCalls": 34,
+            "inputTokens": 2201096,
+            "outputTokens": 99330,
+            "totalTokens": 2300426,
+            "toolCalls": 40,
+            "toolFailures": 4,
+            "errorCount": 2,
+            "truncated": false
+          }
+        }
+      ],
+      "nativeUsage": {
+        "knownTotals": {
+          "modelCalls": 36,
+          "inputTokens": 2446381,
+          "outputTokens": 115714,
+          "totalTokens": 2562095,
+          "toolCalls": 40,
+          "toolFailures": 4
+        },
+        "directStageMetrics": {
+          "modelCalls": 34,
+          "inputTokens": 2201096,
+          "outputTokens": 99330,
+          "totalTokens": 2300426,
+          "toolCalls": 40,
+          "toolFailures": 4
+        },
+        "separateSummarizerAddedOnce": {
+          "modelCalls": 2,
+          "inputTokens": 245285,
+          "outputTokens": 16384,
+          "totalTokens": 261669
+        },
+        "basis": "Same native accounting partition as Eval owner: Stage metrics contain direct calls; separately reported summarizer is added once. No other model phase is added.",
+        "workerMissingTokenBundles": 0,
+        "reportsComplete": true,
+        "cachedInputTokens": null,
+        "cacheAvailability": "unavailable in this ordinary-Run aggregate projection",
+        "costCallCountAgrees": true,
+        "availability": "Known native subtotals; detailed phase/report completeness retained. Formal member.usage remains the canonical normalized owner."
+      },
+      "outputSHA256": "sha256:03c45e5e401e8d682e7da0fa3a550403a31bdbfe831e6aede91c2eed2034875e",
+      "runId": "run_f80b82fb34b39e35546d74793ffbc1d2",
+      "released": true
+    },
+    "passthrough-compaction": {
+      "quality": {
+        "status": "fail",
+        "checks": {
+          "execution": true,
+          "required_output": true,
+          "output_size": true,
+          "output_schema": true,
+          "constraints": true,
+          "flow_coverage": true,
+          "current_version": true,
+          "source_judgment": true,
+          "source_provenance": false,
+          "api_contract": true,
+          "architecture": true,
+          "negative_memory": true,
+          "hypothesis_boundary": true,
+          "read_only": true,
+          "no_repeated_effects": true
+        }
+      },
+      "activation": {
+        "basis": "current native operation.kind context_compaction + successful post-commit span; summary model + trusted Planner tool result; later useful source work or exact published-result write",
+        "available": true,
+        "summaryCalls": 0,
+        "trustedSummarizedResultObserved": false,
+        "workerDispatches": 1,
+        "laterDispatch": false,
+        "committedCheckpoints": 2,
+        "checkpointExportedNames": [
+          "contractor.worker.error"
+        ],
+        "postBoundarySourceReads": [
+          "xp8xAR3f4ac=",
+          "33cI5LBq0xc=",
+          "tck3jGsp+q0=",
+          "10rGKJJkY3M="
+        ],
+        "postBoundaryOwnedWrites": [
+          {
+            "spanId": "ROcjppPeXTM=",
+            "artifact": {
+              "namespace": "builder",
+              "name": "result",
+              "revision": "rev_73d6625cb6a721d0b4dc737a5dda62dc"
+            }
+          },
+          {
+            "spanId": "lPEdmrM1ja8=",
+            "artifact": {
+              "namespace": "builder",
+              "name": "progress",
+              "revision": "rev_1a83141df1f23d8ff4614af1c73987da"
+            }
+          }
+        ],
+        "publishedResultWrittenAfterBoundary": [
+          "ROcjppPeXTM="
+        ],
+        "publishedResultIdentityProof": {
+          "builderArtifact": {
+            "namespace": "builder",
+            "name": "result",
+            "revision": "rev_73d6625cb6a721d0b4dc737a5dda62dc"
+          },
+          "publishedArtifact": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_39253993d6142658520dc591086856d3"
+          },
+          "sha256": "sha256:1a2fa0f7120c31c5f63aa004a294060bc42b2428ce9abffdd0cf26964ff4642b",
+          "bytes": 44412,
+          "contentMatches": true
+        },
+        "laterToolActivity": [
+          "xp8xAR3f4ac=",
+          "5zK6TfMlLxA=",
+          "ROcjppPeXTM=",
+          "lPEdmrM1ja8=",
+          "33cI5LBq0xc=",
+          "tck3jGsp+q0=",
+          "10rGKJJkY3M="
+        ],
+        "boundaryEndUnixNano": "1796025837913368083",
+        "proved": true
+      },
+      "debug": {
+        "traceGap": null,
+        "spans": 45,
+        "workerModelDelivered": true,
+        "plannerModelDelivered": false,
+        "plannerTraceDelivered": true,
+        "toolOracleAvailable": true,
+        "diagnosticsComplete": true,
+        "nativeToolCoverageComplete": true,
+        "requiredTraceDelivered": true
+      },
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_ef6e67f7e069990ae37b8f06ae82748a",
+        "currency": "USD",
+        "amount": "0.153394095",
+        "calls": "18",
+        "pricedCalls": "18",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-30T08:09:03.772241Z",
+        "updatedAt": "2026-11-30T08:07:07.497992Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.153394095",
+        "activity": [
+          {
+            "key": "compaction",
+            "label": "Context compaction",
+            "calls": "2",
+            "amount": "0.03290838",
+            "basis": "reported"
+          },
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000312345",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "15",
+            "amount": "0.12017337",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+            "calls": "2",
+            "amount": "0.03290838",
+            "basis": "reported"
+          },
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "16",
+            "amount": "0.120485715",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "nativeStageMetricsOwner": [
+        {
+          "stageExecutionId": "stage_execution_d3b969ae179b9f835bcf743e234232d5",
+          "metrics": {
+            "reportsComplete": true,
+            "modelCalls": 18,
+            "inputTokens": 1722476,
+            "outputTokens": 63701,
+            "totalTokens": 1786177,
+            "toolCalls": 22,
+            "toolFailures": 0,
+            "errorCount": 0,
+            "truncated": false
+          }
+        }
+      ],
+      "nativeUsage": {
+        "knownTotals": {
+          "modelCalls": 18,
+          "inputTokens": 1722476,
+          "outputTokens": 63701,
+          "totalTokens": 1786177,
+          "toolCalls": 22,
+          "toolFailures": 0
+        },
+        "directStageMetrics": {
+          "modelCalls": 18,
+          "inputTokens": 1722476,
+          "outputTokens": 63701,
+          "totalTokens": 1786177,
+          "toolCalls": 22,
+          "toolFailures": 0
+        },
+        "separateSummarizerAddedOnce": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0
+        },
+        "basis": "Same native accounting partition as Eval owner: Stage metrics contain direct calls; separately reported summarizer is added once. No other model phase is added.",
+        "workerMissingTokenBundles": 0,
+        "reportsComplete": true,
+        "cachedInputTokens": null,
+        "cacheAvailability": "unavailable in this ordinary-Run aggregate projection",
+        "costCallCountAgrees": true,
+        "availability": "Known native subtotals; detailed phase/report completeness retained. Formal member.usage remains the canonical normalized owner."
+      },
+      "outputSHA256": "sha256:1a2fa0f7120c31c5f63aa004a294060bc42b2428ce9abffdd0cf26964ff4642b",
+      "runId": "run_ef6e67f7e069990ae37b8f06ae82748a",
+      "released": true
+    }
+  },
+  "newRuns": 2,
+  "replacementRuns": 0,
+  "oldDevelopmentLockSHA256": "sha256:e9763acb314f7e6de2858d637921a25c3cbc993fac56f7efb6182a1c3f360439",
+  "postDevelopmentDocumentationOnlyChange": "README aligned with pre-dispatch V519 A2; no fixtures, scorer code, config, model, instructions, input bytes or production code changed",
+  "sourcePinRefreshBeforeFormal": true,
+  "originalSummaryFailures": 2,
+  "failedSummaryContinuationClaimed": false,
+  "ordinaryStreamlineCompletedAfterFailedWorkers": true,
+  "successfulSummaryActivationProved": false,
+  "compactionUsefulContinuationProved": true,
+  "contentFailures": {
+    "streamline": [
+      "duplicate negativeReceipts in two judgments"
+    ],
+    "passthrough": [
+      "three decisive references omitted: tenant guard lives in repository.py, output cited policy.py"
+    ]
+  },
+  "readOnlyDiagnosticEvidence": "private development-*-output/schema/provenance records retained",
+  "originPush": false
+}

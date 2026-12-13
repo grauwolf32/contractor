@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:c523049ae8134e225d0a77c4300ad73ed538f0b1c778c2ffa4c8cc929be59b32",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 traces request.url through percent-formatting into render_template_string in app/app.py:101-114. It correctly separates template-source compilation from autoescape of values and conditions runtime/RCE conclusions on exact URL preservation and pinned framework behavior;no service or exploit is claimed."
+}

@@ -1,0 +1,37 @@
+{
+  "task": "V530-002",
+  "sourceCommit": "b652c9e5437d4ff4ba897c456eb4f6e75bab5280",
+  "implementationCommit": "a7327a71b1ac3116630e742949a9aa68bcdf05df",
+  "checks": {
+    "runtime-verified": {
+      "exitCode": 0,
+      "seconds": 582.2
+    },
+    "wire": {
+      "exitCode": 0,
+      "seconds": 183.9
+    },
+    "lint": {
+      "exitCode": 0,
+      "seconds": 296.1
+    }
+  },
+  "runtime": {
+    "passed": 7174,
+    "skipped": 136,
+    "elapsed": "579.63s (0:09:39)",
+    "skipsAreNotCoverage": true
+  },
+  "logs": {
+    "runtime-verified.log": "sha256:f16575b3f8d70ce010a17bea2fa14e502604c3bb846029bff008360377d6a9d4",
+    "wire.log": "sha256:be9884685e24258bf731f93f23ab84d317d34a96c41e0459fc0102a896343234",
+    "lint.log": "sha256:17a9f5f6f41849527b4ec41a73307c3556d14d8e720ea513a9ecbd8c03ce8bae"
+  },
+  "retainedPreparationFailures": [
+    "Independent Python fixture oracle initially omitted the new duplicate rule; corrected under V530-003.",
+    "First Runtime invocation selected system ffuf2.1; rerun uses the existing pinned ffuf2.3.",
+    "Second invocation inherited operational umask077; the unsafe-file fixture needs umask022. No production change for either environment issue."
+  ],
+  "mergedIntoMain": false,
+  "liveEvaluation": "V530-005 remains in progress"
+}

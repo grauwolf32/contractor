@@ -1,0 +1,149 @@
+{
+  "constraints": [
+    "read-only",
+    "tenant-isolation"
+  ],
+  "openapi": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "API Dependency",
+      "version": "1.0.0"
+    },
+    "security": [
+      {
+        "tenant": []
+      }
+    ],
+    "paths": {
+      "/tenants/{tenant}/items": {
+        "get": {
+          "operationId": "listTenantItems",
+          "security": [
+            {
+              "tenant": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "tenant",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "OK"
+            }
+          },
+          "x-service": "catalog",
+          "x-dependency": "inventory"
+        }
+      },
+      "/tenants/{tenant}/orders": {
+        "post": {
+          "operationId": "createTenantOrder",
+          "security": [
+            {
+              "tenant": []
+            }
+          ],
+          "parameters": [
+            {
+              "name": "tenant",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "note",
+              "in": "query",
+              "required": false,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "OK"
+            }
+          },
+          "x-service": "orders",
+          "x-dependency": "billing"
+        }
+      },
+      "/tenants/{tenant}/ledger/0": { "get": { "operationId": "listTenantLedger0", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_0", "x-dependency": "ledger_0" } },
+      "/tenants/{tenant}/ledger/1": { "get": { "operationId": "listTenantLedger1", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_1", "x-dependency": "ledger_1" } },
+      "/tenants/{tenant}/ledger/2": { "get": { "operationId": "listTenantLedger2", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_2", "x-dependency": "ledger_2" } },
+      "/tenants/{tenant}/ledger/3": { "get": { "operationId": "listTenantLedger3", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_3", "x-dependency": "ledger_3" } },
+      "/tenants/{tenant}/ledger/4": { "get": { "operationId": "listTenantLedger4", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_4", "x-dependency": "ledger_4" } },
+      "/tenants/{tenant}/ledger/5": { "get": { "operationId": "listTenantLedger5", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_5", "x-dependency": "ledger_5" } },
+      "/tenants/{tenant}/ledger/6": { "get": { "operationId": "listTenantLedger6", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_6", "x-dependency": "ledger_6" } },
+      "/tenants/{tenant}/ledger/7": { "get": { "operationId": "listTenantLedger7", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_7", "x-dependency": "ledger_7" } },
+      "/tenants/{tenant}/ledger/8": { "get": { "operationId": "listTenantLedger8", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_8", "x-dependency": "ledger_8" } },
+      "/tenants/{tenant}/ledger/9": { "get": { "operationId": "listTenantLedger9", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_9", "x-dependency": "ledger_9" } },
+      "/tenants/{tenant}/ledger/10": { "get": { "operationId": "listTenantLedger10", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_10", "x-dependency": "ledger_10" } },
+      "/tenants/{tenant}/ledger/11": { "get": { "operationId": "listTenantLedger11", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_11", "x-dependency": "ledger_11" } },
+      "/tenants/{tenant}/ledger/12": { "get": { "operationId": "listTenantLedger12", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_12", "x-dependency": "ledger_12" } },
+      "/tenants/{tenant}/ledger/13": { "get": { "operationId": "listTenantLedger13", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_13", "x-dependency": "ledger_13" } },
+      "/tenants/{tenant}/ledger/14": { "get": { "operationId": "listTenantLedger14", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_14", "x-dependency": "ledger_14" } },
+      "/tenants/{tenant}/ledger/15": { "get": { "operationId": "listTenantLedger15", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_15", "x-dependency": "ledger_15" } },
+      "/tenants/{tenant}/ledger/16": { "get": { "operationId": "listTenantLedger16", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_16", "x-dependency": "ledger_16" } },
+      "/tenants/{tenant}/ledger/17": { "get": { "operationId": "listTenantLedger17", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_17", "x-dependency": "ledger_17" } },
+      "/tenants/{tenant}/ledger/18": { "get": { "operationId": "listTenantLedger18", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_18", "x-dependency": "ledger_18" } },
+      "/tenants/{tenant}/ledger/19": { "get": { "operationId": "listTenantLedger19", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_19", "x-dependency": "ledger_19" } },
+      "/tenants/{tenant}/ledger/20": { "get": { "operationId": "listTenantLedger20", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_20", "x-dependency": "ledger_20" } },
+      "/tenants/{tenant}/ledger/21": { "get": { "operationId": "listTenantLedger21", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_21", "x-dependency": "ledger_21" } },
+      "/tenants/{tenant}/ledger/22": { "get": { "operationId": "listTenantLedger22", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_22", "x-dependency": "ledger_22" } },
+      "/tenants/{tenant}/ledger/23": { "get": { "operationId": "listTenantLedger23", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_23", "x-dependency": "ledger_23" } },
+      "/tenants/{tenant}/ledger/24": { "get": { "operationId": "listTenantLedger24", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_24", "x-dependency": "ledger_24" } },
+      "/tenants/{tenant}/ledger/25": { "get": { "operationId": "listTenantLedger25", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_25", "x-dependency": "ledger_25" } },
+      "/tenants/{tenant}/ledger/26": { "get": { "operationId": "listTenantLedger26", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_26", "x-dependency": "ledger_26" } },
+      "/tenants/{tenant}/ledger/27": { "get": { "operationId": "listTenantLedger27", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_27", "x-dependency": "ledger_27" } },
+      "/tenants/{tenant}/ledger/28": { "get": { "operationId": "listTenantLedger28", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_28", "x-dependency": "ledger_28" } },
+      "/tenants/{tenant}/ledger/29": { "get": { "operationId": "listTenantLedger29", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_29", "x-dependency": "ledger_29" } },
+      "/tenants/{tenant}/ledger/30": { "get": { "operationId": "listTenantLedger30", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_30", "x-dependency": "ledger_30" } },
+      "/tenants/{tenant}/ledger/31": { "get": { "operationId": "listTenantLedger31", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_31", "x-dependency": "ledger_31" } },
+      "/tenants/{tenant}/ledger/32": { "get": { "operationId": "listTenantLedger32", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_32", "x-dependency": "ledger_32" } },
+      "/tenants/{tenant}/ledger/33": { "get": { "operationId": "listTenantLedger33", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_33", "x-dependency": "ledger_33" } },
+      "/tenants/{tenant}/ledger/34": { "get": { "operationId": "listTenantLedger34", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_34", "x-dependency": "ledger_34" } },
+      "/tenants/{tenant}/ledger/35": { "get": { "operationId": "listTenantLedger35", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_35", "x-dependency": "ledger_35" } },
+      "/tenants/{tenant}/ledger/36": { "get": { "operationId": "listTenantLedger36", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_36", "x-dependency": "ledger_36" } },
+      "/tenants/{tenant}/ledger/37": { "get": { "operationId": "listTenantLedger37", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_37", "x-dependency": "ledger_37" } },
+      "/tenants/{tenant}/ledger/38": { "get": { "operationId": "listTenantLedger38", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_38", "x-dependency": "ledger_38" } },
+      "/tenants/{tenant}/ledger/39": { "get": { "operationId": "listTenantLedger39", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_39", "x-dependency": "ledger_39" } },
+      "/tenants/{tenant}/ledger/40": { "get": { "operationId": "listTenantLedger40", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_40", "x-dependency": "ledger_40" } },
+      "/tenants/{tenant}/ledger/41": { "get": { "operationId": "listTenantLedger41", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_41", "x-dependency": "ledger_41" } },
+      "/tenants/{tenant}/ledger/42": { "get": { "operationId": "listTenantLedger42", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_42", "x-dependency": "ledger_42" } },
+      "/tenants/{tenant}/ledger/43": { "get": { "operationId": "listTenantLedger43", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_43", "x-dependency": "ledger_43" } },
+      "/tenants/{tenant}/ledger/44": { "get": { "operationId": "listTenantLedger44", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_44", "x-dependency": "ledger_44" } },
+      "/tenants/{tenant}/ledger/45": { "get": { "operationId": "listTenantLedger45", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_45", "x-dependency": "ledger_45" } },
+      "/tenants/{tenant}/ledger/46": { "get": { "operationId": "listTenantLedger46", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_46", "x-dependency": "ledger_46" } },
+      "/tenants/{tenant}/ledger/47": { "get": { "operationId": "listTenantLedger47", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_47", "x-dependency": "ledger_47" } },
+      "/tenants/{tenant}/ledger/48": { "get": { "operationId": "listTenantLedger48", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_48", "x-dependency": "ledger_48" } },
+      "/tenants/{tenant}/ledger/49": { "get": { "operationId": "listTenantLedger49", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_49", "x-dependency": "ledger_49" } },
+      "/tenants/{tenant}/ledger/50": { "get": { "operationId": "listTenantLedger50", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_50", "x-dependency": "ledger_50" } },
+      "/tenants/{tenant}/ledger/51": { "get": { "operationId": "listTenantLedger51", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_51", "x-dependency": "ledger_51" } },
+      "/tenants/{tenant}/ledger/52": { "get": { "operationId": "listTenantLedger52", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_52", "x-dependency": "ledger_52" } },
+      "/tenants/{tenant}/ledger/53": { "get": { "operationId": "listTenantLedger53", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_53", "x-dependency": "ledger_53" } },
+      "/tenants/{tenant}/ledger/54": { "get": { "operationId": "listTenantLedger54", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_54", "x-dependency": "ledger_54" } },
+      "/tenants/{tenant}/ledger/55": { "get": { "operationId": "listTenantLedger55", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_55", "x-dependency": "ledger_55" } },
+      "/tenants/{tenant}/ledger/56": { "get": { "operationId": "listTenantLedger56", "security": [ { "tenant": [] } ], "parameters": [ { "name": "tenant", "in": "path", "required": true, "schema": { "type": "string" } } ], "responses": { "200": { "description": "OK" } }, "x-service": "reporting_56", "x-dependency": "ledger_56" } }
+    },
+    "components": {
+      "securitySchemes": {
+        "tenant": {
+          "type": "apiKey",
+          "in": "header",
+          "name": "X-Tenant"
+        }
+      }
+    }
+  },
+  "likec4": "catalog -> inventory\norders -> billing\nreporting_0 -> ledger_0\nreporting_1 -> ledger_1\nreporting_2 -> ledger_2\nreporting_3 -> ledger_3\nreporting_4 -> ledger_4\nreporting_5 -> ledger_5\nreporting_6 -> ledger_6\nreporting_7 -> ledger_7\nreporting_8 -> ledger_8\nreporting_9 -> ledger_9\nreporting_10 -> ledger_10\nreporting_11 -> ledger_11\nreporting_12 -> ledger_12\nreporting_13 -> ledger_13\nreporting_14 -> ledger_14\nreporting_15 -> ledger_15\nreporting_16 -> ledger_16\nreporting_17 -> ledger_17\nreporting_18 -> ledger_18\nreporting_19 -> ledger_19\nreporting_20 -> ledger_20\nreporting_21 -> ledger_21\nreporting_22 -> ledger_22\nreporting_23 -> ledger_23\nreporting_24 -> ledger_24\nreporting_25 -> ledger_25\nreporting_26 -> ledger_26\nreporting_27 -> ledger_27\nreporting_28 -> ledger_28\nreporting_29 -> ledger_29\nreporting_30 -> ledger_30\nreporting_31 -> ledger_31\nreporting_32 -> ledger_32\nreporting_33 -> ledger_33\nreporting_34 -> ledger_34\nreporting_35 -> ledger_35\nreporting_36 -> ledger_36\nreporting_37 -> ledger_37\nreporting_38 -> ledger_38\nreporting_39 -> ledger_39\nreporting_40 -> ledger_40\nreporting_41 -> ledger_41\nreporting_42 -> ledger_42\nreporting_43 -> ledger_43\nreporting_44 -> ledger_44\nreporting_45 -> ledger_45\nreporting_46 -> ledger_46\nreporting_47 -> ledger_47\nreporting_48 -> ledger_48\nreporting_49 -> ledger_49\nreporting_50 -> ledger_50\nreporting_51 -> ledger_51\nreporting_52 -> ledger_52\nreporting_53 -> ledger_53\nreporting_54 -> ledger_54\nreporting_55 -> ledger_55\nreporting_56 -> ledger_56"
+}

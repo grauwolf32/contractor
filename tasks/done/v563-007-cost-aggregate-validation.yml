@@ -1,0 +1,68 @@
+schema_version: '1.0'
+id: V563-007
+title: Avoid redundant cost validation under parent locks
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: chore
+introduced_by: V458-002
+priority: P3
+status: completed
+depends_on: []
+languages:
+- go
+- markdown
+goal: Update stored aggregates with strict read and write validation, measure allocations at 1, 16 and 48 named
+  groups and reuse the encoded Run snapshot.
+context:
+  authority: User request 2026-12-13 to implement all eight findings of the third Server and Runtime review in
+    one pass.
+  review: Review of d9a54f84e, item 8
+  finding: internal/contracts/reporting/llm_cost_totals.go:74,221,324,328 validates each aggregate four times.
+    Audit repeats Run snapshot encoding.
+  siblings: Preserve exact arithmetic, malformed read failure, bounded breakdown and transactional rollback on
+    Run, Project and Audit paths. Verify with PostgreSQL.
+scope:
+  in:
+  - Update stored aggregates with strict read and write validation, measure allocations at 1, 16 and 48 named
+    groups and reuse the encoded Run snapshot.
+  - Preserve exact arithmetic, malformed read failure, bounded breakdown and transactional rollback on Run, Project
+    and Audit paths. Verify with PostgreSQL.
+  out:
+  - Public API, deployment, live model calls and unrelated work.
+acceptance_criteria:
+- id: A1
+  text: Update stored aggregates with strict read and write validation, measure allocations at 1, 16 and 48 named
+    groups and reuse the encoded Run snapshot.
+- id: A2
+  text: Preserve exact arithmetic, malformed read failure, bounded breakdown and transactional rollback on Run,
+    Project and Audit paths. Verify with PostgreSQL.
+- id: A3
+  text: Exercise the original failing or redundant path on production code and compare the result after the change.
+tests:
+- command: go test -count=1 ./internal/contracts/reporting ./internal/runstore ./internal/projectstore ./internal/auditstore/internal/pgstore
+    ./internal/runcost ./internal/runservice ./internal/telemetry
+  covers:
+  - A1
+  - A2
+  - A3
+- command: go test -count=1 ./internal/evalstore
+  covers:
+  - A2
+- command: go test -count=1 -run '^TestStoredCostUpdateRejectsInvalidInputAndOverflow$' -bench '^BenchmarkUpdateLLMCostTotals$'
+    -benchmem -benchtime=100x ./internal/contracts/reporting
+  covers:
+  - A1
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: 3275743c18502c31f52abdaaac7f4e2a41521755
+verification:
+  decision: Keep the aggregate local during mutation, validate both boundaries once and reuse the immutable Run
+    JSON in Audit execution. Independent reads still validate, and failed updates roll back.
+  regression: For 1, 16 and 48 groups, AllocsPerRun over 25 iterations changed from 426, 1805 and 4663 to 274,
+    1007 and 2517. A 100-iteration benchmark corroborated these allocation counts. Invalid input and counter overflow
+    fail. PostgreSQL covers the parent stores and rollback.
+  checks: All listed commands passed, including make lint. Database checks used disposable PostgreSQL 17.

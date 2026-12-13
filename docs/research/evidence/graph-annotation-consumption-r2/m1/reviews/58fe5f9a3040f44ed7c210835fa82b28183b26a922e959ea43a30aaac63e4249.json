@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:a0ac0ad910ac3aefcdbf4a8787b50469353c3756ccb22d0cba23a4f6d81f7e86",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Save(builder.message(req.getMessage())) passes entity data rather than constructing SQL text."
+    },
+    {
+      "itemSHA256": "sha256:80878969228f170114bb05ecbb126b6d64de21bac0c4cfe5eec2138f7758055a",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Controller boundary requests validation and getter itself contains no checks."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Runtime provider premise kept explicit and no additional validation guarantee invented."
+}

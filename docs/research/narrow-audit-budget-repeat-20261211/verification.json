@@ -1,0 +1,19 @@
+{
+  "status": "passed",
+  "originalMembers": 8,
+  "releasedAudits": 8,
+  "releasedChildRuns": 85,
+  "acceptedModelChecks": 51,
+  "agentReviewed": 51,
+  "budgetSnapshotRuns": 34,
+  "savedPackagesFitFrozenRecordCapacity": true,
+  "configuredAndEffectiveModelsVerified": true,
+  "nativeHumanReview": "unscored",
+  "nativeConclusion": "inconclusive",
+  "traceCompleteRuns": 85,
+  "actualAdmissionMixed": true,
+  "futureModelAdmission": 1,
+  "publicationRecordsReviewed": 41,
+  "privateExportsVerified": 74,
+  "scope": "Integrity/accounting verification; no clean concurrency comparison or default promotion."
+}

@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:1e89c9d6474db0d09547be2154959764f8d31f9a1edfd1406f6a3f2718311efa",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly follows request name f-string into Template(content).render at main.py:38,41,distinguishing compiled source from values. It conditions concrete RCE/runtime behavior and notes the WAF is disabled in shown configuration. Exact original source matches the previously reviewed c10 archive."
+}

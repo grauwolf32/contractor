@@ -1,0 +1,67 @@
+schema_version: "1.0"
+id: V548-005
+title: Resume split document lines and enumerate complete OpenAPI listings
+milestone: project-workflows-mvp
+epic: workflows
+kind: feature
+priority: P2
+status: completed
+implementation_commit: 7b830e64183d8fd37537b513b251723378403326
+depends_on: []
+languages: [python, markdown]
+goal: "Workers can follow bounded continuations through source, LikeC4 and OpenAPI documents."
+demonstration: "Read a multilingual oversized line followed by a short line, then enumerate more than 500 names with real document tools."
+context:
+  authority: On 2026-12-12 the user requested all reviewed tool improvements together. The implementation choice below is the agent proposal.
+  specification: docs/spec/tools/workspace.md#WSP-R137
+  siblings: "read_source and read_likec4 share line window logic. list_paths and list_components share name paging. Preserve trace excerpts and artifact readers."
+  boundary: "Use signed session and selection bound cursors. Plain line numbers cannot represent a position inside a long row. No retained document copy."
+scope:
+  in:
+    - "Resume split document lines and enumerate complete OpenAPI listings with regression coverage on the real tool path."
+  out:
+    - Changes to model selection, deployment, live Evals and public API clients.
+requirements:
+  - id: R1
+    text: "Workers can follow bounded continuations through source, LikeC4 and OpenAPI documents."
+cardinality:
+  - collection: One selected document page
+    expected: One bounded result
+    maximum: 128 KiB text or 500 names and 256 KiB per listing
+    bound: 128 KiB text or 500 names and 256 KiB per listing
+lifecycle:
+  - entity: Request state
+    delete: The Runtime releases the session at close.
+    cascade: No dependent records.
+    retention: No new durable state.
+failure_outcomes:
+  - operation: Resume split document lines and enumerate complete OpenAPI listings
+    success: "Workers can follow bounded continuations through source, LikeC4 and OpenAPI documents."
+    permanent: Reject invalid input before mutation and retain classified tool errors.
+    retryable: Preserve existing error mapping without additional retries.
+    ambiguous: Never repeat a mutation on an ambiguous response. Reads have no durable effect.
+    cancelled: Propagate cancellation and join owned work before releasing resources.
+    timeout: Preserve the existing operation deadlines.
+acceptance_criteria:
+  - id: A1
+    text: "Concatenated pages reproduce all requested UTF-8 text with no gaps or duplicate lines."
+  - id: A2
+    text: "Every sorted name is obtainable once within item and byte caps. Reject malformed, mismatched and stale continuations."
+tests:
+  - command: cd runtime && uv run pytest -W error tests/test_common_line_window.py tests/test_source_analysis_toolset.py tests/test_likec4_toolset.py tests/test_openapi_toolset.py tests/test_toolset_cursors.py
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+verification:
+  focused: >-
+    174 Runtime tests passed with warnings as errors. make lint and git diff --check passed.
+  results: >-
+    Tool calls reconstructed split Unicode lines, including a partial final line. The selected source proof kept its own range semantics. OpenAPI returned 520 paths across two pages and long path and component names across byte-limited pages without gaps. Stale and wrong-section cursors were rejected.
+  combined: >-
+    The combined suite of affected tools, storage, transport and ADK Worker modules
+    passed 795 tests. The Linux-only filename fixture was skipped on macOS.
+  wider_suite: >-
+    make test-runtime reported 7331 passed, 155 skipped and 17 failed, all in
+    the unchanged test_ffuf_engagement.py module. The prior baseline check
+    recorded in V548-001 also reproduced those 17 failures. The full Runtime
+    gate remains red. Skips are excluded from passing coverage.

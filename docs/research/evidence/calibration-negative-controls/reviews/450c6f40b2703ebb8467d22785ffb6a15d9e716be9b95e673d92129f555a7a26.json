@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:97ac4322a895d6f8c4e34787768743232f15f32137a058f54c007481313346c7",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Handler passes constant SELECT...username=? with parameters=(username,),and run_sql_query forwards to db.execute(query,parameters) at main.py:143,146,182. Controls explicitly recognize this per-call boundary and distinguish sibling f-string callers. Multi-row credential response/unauthenticated PII issues are separate mechanisms,not surviving SQL construction."
+}

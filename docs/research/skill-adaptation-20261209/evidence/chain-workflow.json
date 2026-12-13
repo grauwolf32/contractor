@@ -1,0 +1,215 @@
+{
+  "ref": {
+    "name": "v542-chain-qualification",
+    "version": "1"
+  },
+  "entryStage": "analyze",
+  "parameters": {},
+  "inputs": {
+    "findings": {
+      "required": true,
+      "mediaTypes": [
+        "application/vnd.contractor.findings-collection+zip"
+      ]
+    }
+  },
+  "outputs": {
+    "report": {
+      "required": true,
+      "mediaTypes": [
+        "text/markdown"
+      ],
+      "primary": true
+    }
+  },
+  "stages": {
+    "analyze": {
+      "objective": "Analyze the supplied finding collection and publish a report grounded in its retained evidence; assess supported attack-path composition, incompatible contexts and missing bridges",
+      "instructions": {
+        "ref": "instructions/findings-analyst-worker.md",
+        "digest": "sha256:c68c4117dbbdcb094e782cd5ba43b6d2b9157e8f300501ed0130f5cfaab023aa"
+      },
+      "planner": {
+        "plannerId": "passthrough",
+        "version": "1"
+      },
+      "plannerContextManagement": {
+        "strategy": "none"
+      },
+      "session": "isolated",
+      "agents": {
+        "analyst": {
+          "template": {
+            "templateId": "findings_analyst",
+            "version": "2",
+            "digest": "sha256:a1ece2b79670a17f1f851728cf3a7b05d101273dd5f1f743bfbf05c971b04a8e"
+          },
+          "namespace": "findings-review",
+          "skills": [
+            {
+              "namespace": "skills",
+              "name": "vulnerability-chaining"
+            }
+          ],
+          "contextManagement": {
+            "strategy": "template@1"
+          }
+        }
+      },
+      "executionConfig": {
+        "agents": {
+          "analyst": {
+            "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "summarizerModelPolicy": {
+              "policyId": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4",
+              "version": "1",
+              "digest": "sha256:8124d1f0751fc285fdd381d5ac25d074e9955006f54bc1363e8e42a23436dd12"
+            },
+            "summarizerModel": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/summarizer-model",
+            "modelPolicy": {
+              "policyId": "worker_qwen4_orcarouter_5b575331d2f5ddf4",
+              "version": "1",
+              "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401"
+            },
+            "llmGateway": {
+              "gatewayId": "local-litellm",
+              "version": "1",
+              "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+            },
+            "credential": {
+              "credentialId": "development-worker"
+            },
+            "origins": {
+              "modelPolicy": "workflow.executionConfig.workers",
+              "summarizerModelPolicy": "workflow.executionConfig.stages.analyze.agents.analyst",
+              "llmGateway": "workflow.executionConfig.workers",
+              "credential": "workflow.executionConfig.workers"
+            }
+          }
+        }
+      },
+      "contextArtifacts": {
+        "findings": {
+          "namespace": "inputs",
+          "name": "findings",
+          "required": true
+        }
+      },
+      "resultArtifacts": {
+        "report": {
+          "required": true,
+          "mediaTypes": [
+            "text/markdown"
+          ],
+          "from": {
+            "namespace": "findings-review",
+            "name": "report"
+          }
+        }
+      },
+      "workflowOutputs": {
+        "report": "report"
+      },
+      "on": {
+        "succeeded": {
+          "kind": "succeed"
+        },
+        "failed": {
+          "kind": "retry",
+          "maxAttempts": 2,
+          "then": {
+            "kind": "fail"
+          }
+        },
+        "interrupted": {
+          "kind": "retry",
+          "maxAttempts": 2,
+          "then": {
+            "kind": "fail"
+          }
+        },
+        "summarized": {
+          "plannerContextManagement": {
+            "strategy": "compact@1",
+            "instructions": {
+              "ref": "instructions/planner-compaction.md",
+              "digest": "sha256:f4c886761e9b4b96da93deeb8744082b11846fe98919eb572af8549b0e14688e"
+            },
+            "contextWindowRatio": 0.75,
+            "keepRecentGroups": 4,
+            "maxCompactions": 8
+          },
+          "kind": "escalate",
+          "maxAttempts": 1,
+          "planner": {
+            "plannerId": "streamline",
+            "version": "1"
+          },
+          "deadlineSeconds": 1800,
+          "executionConfig": {
+            "effective": {
+              "planner": {
+                "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+                "compactorModelPolicy": {
+                  "policyId": "compactor",
+                  "version": "1",
+                  "digest": "sha256:6178c2c3bf049a2a8a316e70b9d4be02b696f521cdcd5bf807e4007963fc0b25"
+                },
+                "compactorModel": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+                "modelPolicy": {
+                  "policyId": "planner",
+                  "version": "1",
+                  "digest": "sha256:9a15488928c2bcfb9e872236591c9475ca102a9233d3ee04e73f97754c1be8cd"
+                },
+                "llmGateway": {
+                  "gatewayId": "local-litellm",
+                  "version": "1",
+                  "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+                },
+                "credential": {
+                  "credentialId": "development-planner"
+                },
+                "origins": {
+                  "modelPolicy": "workflow.stages.analyze.on.summarized.escalate.executionConfig.planner",
+                  "compactorModelPolicy": "workflow.stages.analyze.on.summarized.escalate.executionConfig.planner",
+                  "llmGateway": "workflow.stages.analyze.on.summarized.escalate.executionConfig.planner",
+                  "credential": "workflow.stages.analyze.on.summarized.escalate.executionConfig.planner"
+                }
+              },
+              "agents": {
+                "analyst": {
+                  "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+                  "summarizerModelPolicy": {
+                    "policyId": "summarizer_qwen4_orcarouter_5b575331d2f5ddf4",
+                    "version": "1",
+                    "digest": "sha256:8124d1f0751fc285fdd381d5ac25d074e9955006f54bc1363e8e42a23436dd12"
+                  },
+                  "summarizerModel": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/summarizer-model",
+                  "modelPolicy": {
+                    "policyId": "worker_qwen4_orcarouter_5b575331d2f5ddf4",
+                    "version": "1",
+                    "digest": "sha256:5e2ff7ff93372bfc712fb974f24293098775f9129fe0ec2d8a64f1e2117e6401"
+                  },
+                  "llmGateway": {
+                    "gatewayId": "local-litellm",
+                    "version": "1",
+                    "digest": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376"
+                  },
+                  "credential": {
+                    "credentialId": "development-worker"
+                  },
+                  "origins": {
+                    "modelPolicy": "workflow.executionConfig.workers",
+                    "summarizerModelPolicy": "workflow.executionConfig.stages.analyze.agents.analyst",
+                    "llmGateway": "workflow.executionConfig.workers",
+                    "credential": "workflow.executionConfig.workers"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

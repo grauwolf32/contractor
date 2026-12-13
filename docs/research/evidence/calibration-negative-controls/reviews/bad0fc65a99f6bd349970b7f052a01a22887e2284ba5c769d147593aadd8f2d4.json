@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:2fda300326a159a4c63e5891ea78f2c13a77c0bc060bd1d6af93c470b87844a3",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly follows body user_id into User.query.get at auth_routes.py:140-147 while token_required supplies an unused current_user. It states the any-valid-token prerequisite and source-backed account-target overwrite. Secondary scope/impact claims are not needed to establish this mechanism."
+}

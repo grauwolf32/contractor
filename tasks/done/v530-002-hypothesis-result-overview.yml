@@ -1,0 +1,58 @@
+schema_version: '1.0'
+id: V530-002
+title: Read the selected hypothesis result overview without model pagination
+milestone: audit-maintenance-2026-10
+epic: audits
+kind: defect
+introduced_by: V528-003
+priority: P1
+status: completed
+implementation_commit: a7327a71b1ac3116630e742949a9aa68bcdf05df
+depends_on: []
+languages: [python, yaml, markdown]
+goal: Every continuation can see all selected check outcomes in one bounded call and open exact details only where needed.
+context:
+  authority: User2026-12-02 approves the hypothesis-cycle recommendations with compact implementation and intermediate commits.
+  review: docs/research/hypothesis-cycle-followup-evaluation-20261201.md
+  specification: docs/spec/audits/hypotheses.md#HG-R17
+  finding: runtime/src/contractor_runtime/toolsets/audit_results/proposal_context.py:142 requires offset/limit handling; three of24 live continuations never read the later pages.
+  siblings: Replace this tool's pagination rather than adding a second reader; ordinary exact artifact cursors continue to provide full details. Server history selection and its32 observation bound stay unchanged.
+  boundary: Existing Runtime reader validates normalized result bytes and returns all selected observations with shorter marked excerpts. New immutable generator/profile versions teach the new call. No live-history store or extra controller.
+  alternatives: Raising page size while retaining offsets leaves the avoidable model decision. An unbounded transcript violates context bounds. Use the existing frozen32 observation selection and one64KiB response.
+scope:
+  in:
+    - Replace offset/limit with a no-argument overview; preserve exact identity checks and gaps.
+    - Bound excerpts for all32 observations, reuse shared-result decoding and release large payloads after projection.
+    - Publish new immutable generator instruction/template/workflow/profile versions.
+    - Exercise32 observations, multibyte truncation, shared results, invalid exact references and full-read cursors.
+  out:
+    - Server history selection, new persistence, verdict synthesis, model or budget changes.
+cardinality:
+  - collection: Selected observations
+    maximum: 32 under the existing context contract; at most32 exact result reads, each at most8MiB.
+    bound: Sequential artifact decoding, cache only compact projected items, at most64KiB response with explicit truncation and exact read cursors.
+failure_outcomes:
+  - operation: Read the frozen overview
+    permanent: Invalid exact bytes or membership reject the call with no partial invented verdict.
+    retryable: Ordinary artifact transport errors retain existing classifications.
+    ambiguous: Read-only; no mutation or new receipt.
+    cancelled: Existing joined parser and allocation cancellation.
+    timeout: Existing artifact and invocation deadlines.
+acceptance_criteria:
+  - id: A1
+    text: One real tool call returns all32 selected outcomes with exact task links, gaps and marked bounded excerpts; shared documents are read once.
+  - id: A2
+    text: Foreign/changed result rejection and exact full reads remain intact; no pagination arguments or metadata remain.
+  - id: A3
+    text: Versioned catalog callers resolve, catalog lock validates, complete Runtime suite and lint pass.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: go test ./tests/eval/hypothesis_cycle_followup
+    covers: [A3]
+  - command: make lint
+    covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v530-002-verification-20261202.json
+  outcome: Required deterministic gates passed; native live evaluation remains in V530-005.

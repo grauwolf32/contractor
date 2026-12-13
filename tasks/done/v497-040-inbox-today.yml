@@ -1,0 +1,79 @@
+schema_version: "1.0"
+id: V497-040
+title: Open Inbox with the Today overview and a scoped review queue
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: completed
+implementation_commit: e7ff528c8751c187250a5e263652b3d643e53f18
+depends_on: [V497-039]
+languages: [typescript]
+goal: Let reviewers choose the next item by project, suggested severity or time waiting and share a scoped brief.
+demonstration: Select an age band, open a real issue, decide it and return to the same queue. Open a completed report, a check or a standalone Run.
+context:
+  authority: >-
+    The user requested adapting the approved Today study and merging the result on 2026-12-13.
+    Run error analysis is a separate proposed follow-up.
+  specification: docs/spec/ui/ui.md#UI-R39
+  decision: >-
+    Start with Today in place of automatic first selection. Direct item links retain their readers.
+    Use existing Inbox reads and result limits. The client owns presentation and filtering only.
+    Keep independent Runs, reportless checks and active Run navigation in the queue.
+scope:
+  in: [Inbox overview, queue filters, scoped links, mobile navigation, brief, UI version]
+  out: [New API calls, deployment, stored priorities, Run failure analytics]
+requirements:
+  - id: R1
+    text: Keep issue suggestions distinct from analyst decisions and group age by elapsed time since creation.
+  - id: R2
+    text: Use the same scoped records for all counters, navigation and brief. Qualify incomplete windows.
+  - id: R3
+    text: Retain keyboard, decision and retry behaviours, direct links and mobile access.
+failure_outcomes:
+  - operation: Read Inbox
+    permanent: Preserve loaded sections and qualify unavailable totals.
+    retryable: Keep the Inbox refresh and retry controls.
+    ambiguous: Overview reads have no side effects.
+    cancelled: Reuse the query lifecycle.
+    timeout: Preserve the original client time limits.
+  - operation: Copy daily brief
+    permanent: Show selectable text for manual copy.
+    retryable: Allow manual retry.
+    ambiguous: No persistent record is written.
+    cancelled: Clear the notice on scope change.
+    timeout: Browser clipboard owns the operation.
+cardinality:
+  - collection: Inbox sections
+    expected: Several projects with review items, checks and Runs
+    maximum: Existing owner list windows, 20 report candidates and first Run pages
+    bound: Project loaded rows in memory. Bound overview lists and offer drill-down without per-item reads.
+lifecycle:
+  - entity: Selection
+    delete: Remove the selection on return. A removed item uses the existing unavailable detail.
+    cascade: No new persisted data.
+    retention: URL and current query state.
+acceptance_criteria:
+  - id: A1
+    given: Work in several projects
+    when: A user selects a metric, age range or project
+    then: Counts and copied text respect the scope and item navigation follows the visible order.
+  - id: A2
+    given: Partial data, direct links and mobile screens
+    when: Opening Inbox and changing selection
+    then: Loaded records stay usable without waiting for other sections. Unknown counts and missing reports never imply a clear Inbox.
+tests:
+  - command: cd ui && corepack pnpm test --run src/routes/inbox
+    covers: [A1, A2]
+  - command: cd ui && node design-previews/inbox/check.mjs
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+verification:
+  result: >-
+    make lint and make ui-verify passed. The UI suite had 2767 passes and
+    one expected failure. All 17 static server tests and 51 Chromium tests
+    in screenshot-polish, decision-focus, owner-lists and responsive-layout
+    passed. The comparison covered the study and working route at 320, 390,
+    760, 820, 821, 1024 and 1440 px in dark, light and black, scoped decisions,
+    filters, navigation, brief, empty and partial data on synthetic fixtures.

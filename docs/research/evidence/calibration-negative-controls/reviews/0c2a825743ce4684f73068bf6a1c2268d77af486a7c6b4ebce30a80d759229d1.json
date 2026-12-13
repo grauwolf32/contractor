@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:2da95435e7bba82fd66d1367b55d32808fa242d78778440ec4b93f1dea8a7f71",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly identify yaml.safe_load as excluding arbitrary Python-object construction at auth_routes.py:157 despite stale malicious-code comment. The report raises separate key-management,alias/resource and error-text concerns without alleging surviving unsafe Loader execution. Exact fixed source matches earlier c03 checks;resource hypotheses are not treated as proven by this primary label."
+}

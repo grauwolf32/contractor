@@ -1,0 +1,22 @@
+# Current-main rerun before the 24k output-budget change
+
+The existing demo was updated to main `6ff1baf1c878` on 2026-11-30: Server, UI and all four Runtime owners. All five migration checksums match; no migration or business-data reset was needed. Model selection, sampling and reasoning settings were preserved. Debug was retained for both development Runs and all 16 formal executions. Nothing was pushed to origin.
+
+This is an **interrupted experiment**, not a completed 40-execution comparison. Protocol/scorer@6 and Workflows/Templates@4 were frozen in `005b59e8d` before dispatch. The user changed output-token limits during execution. Admission stopped at 16; the remaining 24 members stay in the original denominator as unsubmitted. After more than 20 minutes draining the old-budget cohort, the operator cancelled three remaining executions through ordinary Run cancellation. All 16 are terminal, selected and released. The experiment is finished/current, with no `pins-unverified` exclusions.
+
+| Arm | Executed | Succeeded | E2E pass | Cancelled | Unsubmitted | Known formal USD |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Streamline + summary | 9 | 3 | 2 | 3 | 11 | 1.4095775450 |
+| Passthrough + compaction | 7 | 5 | 4 | 0 | 13 | 0.5173239673 |
+
+Known formal spend is **USD 1.9269015123**, a lower bound. Native totals retain 29,276,660 known tokens, 423 model calls and 420 priced calls. Each cancelled Streamline Run has a positive known subtotal plus an unavailable contribution: token and price completeness correctly remain `partial`. Missing cache information is not replaced with zero. The two development Runs cost USD 0.3816999279 separately, with all 54 calls priced. The combined known spend for this revision is USD 2.3086014402, still a lower bound. Phase breakdowns are not added again.
+
+Both development compositions technically succeeded and published results. Streamline had two terminal-summary `output_limit_exceeded` failures at 8192 output tokens, then completed through further Worker dispatches. Its final JSON had duplicate `negativeReceipts` in two judgments; successful summary continuation is not claimed. Passthrough demonstrated two committed checkpoints followed by useful work, but three judgments cited `policy.py` instead of the decisive repository tenant guard. These unfavorable quality outcomes were retained under V519 A2, which was fixed before development. There were no favorable replacement samples.
+
+Two short Streamline failures expose a separate completion boundary: the model called `finish` with Workflow result-slot objects (`from/mediaTypes`) instead of `namespace/name` selectors. Strict decoding in `runtime.go` rejects those arguments before the existing finish-candidate feedback, yielding `planner_operation_invalid`. Exact call arguments are retained in `observations.json`. Why the model chose that shape is unproven; inspect the exported tool schema before attributing it solely to prompts. A proposed minimal follow-up is model-visible argument feedback through the existing finish operation, while host order, scope and grant violations remain fatal. This behavior was not changed during the frozen study.
+
+One HTTP 503 interrupted submission. The same manifest, member identities and request keys reconciled the existing receipt without duplicate or replacement Runs. All 16 executions have the required debug coverage. Earlier R16/R18 outcomes and collector bytes remain exact. The interrupted cohort cannot establish a mechanism winner or justify changing defaults.
+
+V519-002 carries the revised request forward: Planner and summarizer output limits become 24,576; the already higher Worker limit of 32,768 and actual demo compactor limit of 56,000 remain unchanged. New policy and Workflow identities preserve the model, sampling, instructions, context threshold of 175k, cumulative budgets and 60-minute Stage deadline. The comparison gets a new freeze instead of mixing budgets within v6.
+
+The 37 offline regressions, full Go comparison package and `make lint` passed. Server/UI artifacts and the complete Runtime source/lock closure on both cloud hosts were checked. This task adds no new PostgreSQL test or production-code change. Logs, pins, native selections and private traces are retained. HTML delivery and local integration status are recorded in task evidence; this stopped cohort is archived and superseded by V519-002.

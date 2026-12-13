@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:f12cc3bdfd4d0f96f78e4438d96e5a3f79c7691de56703a3f0d669d9e720dc5c",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly identifies name f-string interpolation before Jinja Template(content).render at app/main.py:38-41,distinguishing template source from render data. It bounds concrete code-execution consequences by unsandboxed runtime/version premises;residual XSS is separately described."
+}

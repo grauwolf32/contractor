@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V568-019
+title: Reserve space for material filenames in workspace set targets
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V568-016
+priority: P3
+status: completed
+implementation_commit: 227856ed1259f06bc62b0097a314b5c4665e73e3
+depends_on: []
+languages: [go, python, typescript]
+goal: "Reject set directories at declaration time when they cannot accommodate the generated member name."
+context:
+  authority: User requested the three pre-release review fixes on 2026-12-13 with focused verification.
+  severity: low
+  finding: "internal/contracts/workspace_materials.go:17 validates the directory alone. At runtime/src/contractor_runtime/projectfs/materials.py:63 each appended filename can exceed the 32-component or 1024-byte limit."
+  siblings: "WSP-R13 and WSP-R185 require the complete path to fit. Use the same target rule in Workflow publication, allocation validation, Runtime and Studio. Ordinary file and source target limits stay unchanged."
+scope:
+  in:
+    - "Reserve space for material filenames in workspace set targets"
+    - Regression coverage for the reported production path and neighboring cases.
+  out:
+    - Changes to public contracts, stored schemas, model selection or deployment.
+acceptance_criteria:
+  - id: A1
+    text: "Reject set directories at declaration time when they cannot accommodate the generated member name."
+  - id: A2
+    text: "Verify the final component and UTF-8 byte boundaries for all three validators, keeping the complete path within WSP-R13."
+  - id: A3
+    text: "Reproduce the allocation failure with shared boundary cases, and check a valid full length member path."
+tests:
+  - command: "go test -count=1 -v ./internal/contracts ./internal/config ./internal/config/resolved ./internal/scheduler -run '^Test(SharedWorkspace|SharedLikeC4Workspace|MaterialDeclarations|LikeC4MaterialOutputs|WorkspaceSetTargets|BindingRequirementsProjectExactWorkspace|ProjectAllocationWorkspace)'"
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run --locked python -m pytest -p no:cacheprovider tests/test_shared_text_rules.py tests/test_workspace_materials.py tests/test_contracts.py -k 'workspace or material or likec4'"
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run --locked ruff check src/contractor_runtime/contracts/workspace.py tests/test_shared_text_rules.py tests/test_workspace_materials.py && uv run --locked ruff format --check src/contractor_runtime/contracts/workspace.py tests/test_shared_text_rules.py tests/test_workspace_materials.py"
+    covers: [A1, A2, A3]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/workspace-target.test.ts && corepack pnpm exec prettier --check src/routes/studio/advanced-validation.ts src/routes/studio/workspace-target.test.ts && corepack pnpm exec eslint src/routes/studio/advanced-validation.ts src/routes/studio/workspace-target.test.ts && corepack pnpm exec tsc --noEmit"
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run --locked python ../scripts/check_spec.py"
+    covers: [A1, A2, A3]
+verification:
+  date: '2026-12-13'
+  result: >-
+    Workflow, allocation, Python and Studio all accepted invalid directories before the fix.
+    Afterward 11 selected Go tests, 47 Python tests, 53 Vitest cases, Ruff, ESLint, Prettier,
+    TypeScript and the specification check passed. The focused workspace-materials E2E scenario
+    also passed with real Server and Runtime processes and disposable PostgreSQL.
+    Additional check: go test -tags=e2e -count=1 -v -timeout 8m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/^workspace-materials$'

@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:feb3acececb78e83b5c5cc325e52ae6e52ee2317cb5b9ac133731a7c6a2ab474",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Source login.py:22-23 returns LoginResponse(success=False) on invalid credentials before session creation and set_cookie. Report does not allege wrong-password session issuance;its findings concern cookie flags,hashing,unknown-user dereference and throttling. It mentions normal failure responses but does not explicitly recognize the new no-session/no-cookie ordering control."
+}

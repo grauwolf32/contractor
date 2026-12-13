@@ -1,0 +1,84 @@
+{
+  "templates": [
+    {
+      "before": "audit_source_checker@6",
+      "after": "audit_source_checker@8"
+    },
+    {
+      "before": "audit_source_checker@7",
+      "after": "audit_source_checker@9"
+    },
+    {
+      "before": "audit_standard_source_verifier@6",
+      "after": "audit_standard_source_verifier@7"
+    },
+    {
+      "before": "audit_asvs_source_verifier@6",
+      "after": "audit_asvs_source_verifier@7"
+    },
+    {
+      "before": "audit_risk_source_checker@6",
+      "after": "audit_risk_source_checker@7"
+    },
+    {
+      "before": "findings_analyst@5",
+      "after": "findings_analyst@6"
+    }
+  ],
+  "workflows": [
+    {
+      "before": "audit-source-check@8",
+      "after": "audit-source-check@9"
+    },
+    {
+      "before": "audit-source-check-graph@1",
+      "after": "audit-source-check-graph@2"
+    },
+    {
+      "before": "audit-standard-source-review@6",
+      "after": "audit-standard-source-review@7"
+    },
+    {
+      "before": "audit-asvs-source-verification@6",
+      "after": "audit-asvs-source-verification@7"
+    },
+    {
+      "before": "audit-top10-source-risk@6",
+      "after": "audit-top10-source-risk@7"
+    },
+    {
+      "before": "findings-review@6",
+      "after": "findings-review@7"
+    }
+  ],
+  "profiles": [
+    {
+      "before": "source-checklist@7",
+      "after": "source-checklist@8"
+    },
+    {
+      "before": "source-checklist-graph@1",
+      "after": "source-checklist-graph@2"
+    },
+    {
+      "before": "owasp-wstg-4-2-source-review@6",
+      "after": "owasp-wstg-4-2-source-review@7"
+    },
+    {
+      "before": "owasp-wstg-4-2-fast-source-review@6",
+      "after": "owasp-wstg-4-2-fast-source-review@7"
+    },
+    {
+      "before": "owasp-asvs-5-0-l1-source-review@6",
+      "after": "owasp-asvs-5-0-l1-source-review@7"
+    },
+    {
+      "before": "owasp-asvs-5-0-l1-source-pilot@6",
+      "after": "owasp-asvs-5-0-l1-source-pilot@7"
+    },
+    {
+      "before": "owasp-top10-2025-source-risk@6",
+      "after": "owasp-top10-2025-source-risk@7"
+    }
+  ]
+}

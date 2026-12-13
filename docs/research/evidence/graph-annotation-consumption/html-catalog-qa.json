@@ -1,0 +1,52 @@
+{
+  "passed": true,
+  "counts": {
+    "v2": 28,
+    "legacy": 228,
+    "legacyCore": 217,
+    "legacyPlannerIncluded": 11,
+    "recent": 26,
+    "records": 282,
+    "curated": 22,
+    "configOnly": 9,
+    "offline": 2,
+    "release": 2,
+    "legacyNotes": 24,
+    "measuredCurrent": 16
+  },
+  "originalRecordsCompared": 256,
+  "uniqueNavigationIds": 282,
+  "translatedShortLabels": 256,
+  "sourceDigestsVerified": 14,
+  "localLinksVerified": 66,
+  "interactions": [
+    "global search switches to all",
+    "source/ease/mode filters",
+    "sort",
+    "expand/collapse",
+    "cross-reference focus clears hidden filters"
+  ],
+  "layouts": [
+    {
+      "width": 1440,
+      "documentWidth": 1440,
+      "cards": 282,
+      "overflow": []
+    },
+    {
+      "width": 760,
+      "documentWidth": 760,
+      "cards": 282,
+      "overflow": []
+    },
+    {
+      "width": 390,
+      "documentWidth": 390,
+      "cards": 282,
+      "overflow": []
+    }
+  ],
+  "browserErrors": [],
+  "externalRequests": 0,
+  "indexSHA256": "6539685d870f4d3b152bb4fac1206a119286705a663b8a1cbb99274baf632930"
+}

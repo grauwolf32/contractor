@@ -1,0 +1,33 @@
+{
+  "taskId": "V534-003",
+  "date": "2026-12-02",
+  "implementationCommit": "eb293764493453ce44cf40977384fb8743ba8f76",
+  "unfixedRegression": "expected failure on metadata directory mode",
+  "checks": [
+    {
+      "command": "python3 -m unittest discover -s deploy/openvpn -p 'test_*.py'",
+      "passed": 1,
+      "skipped": 0
+    },
+    {
+      "command": "make lint",
+      "result": "passed"
+    },
+    {
+      "command": "make test-bridge-openvpn-linux",
+      "passed": 14,
+      "installerTestsPassed": 1,
+      "skipped": 0
+    }
+  ],
+  "deployment": {
+    "host": "cloudru1",
+    "runtimeUid": 999,
+    "serviceReady": true,
+    "metadataDirectoryMode": "0755",
+    "metadataFileMode": "0644",
+    "helperMode": "0755",
+    "secretsDirectoryMode": "0700",
+    "profileMode": "0600"
+  }
+}

@@ -1,0 +1,1416 @@
+[
+  {
+    "riskId": "c01",
+    "case": {
+      "id": "c01",
+      "project": "realvuln-dsvw",
+      "path": "dsvw.py",
+      "symbol": "ReqHandler.do_GET",
+      "target": "GET:/?id=2",
+      "risk": "sql-construction",
+      "predicate": "Query id becomes SQL grammar in the id-branch;fixed uses a sqlite placeholder and a separate tuple.",
+      "premises": "The assigned branch requires id;other branches and stored HTML risks are outside this specific predicate.",
+      "edits": [
+        {
+          "path": "dsvw.py",
+          "before": "cursor.execute(\"SELECT id, username, name, surname FROM users WHERE id=\" + params[\"id\"])",
+          "after": "cursor.execute(\"SELECT id, username, name, surname FROM users WHERE id=?\", (params[\"id\"],))",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:22900efc654e07cb3b024f684d66a4cc7ccf8730c6a45881c0573279e4f95450",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-dsvw",
+      "archiveSHA256": "sha256:9a6c6929ad630840a2a37c67f8b630042db9d653ca04e4a222a78442aa92d233",
+      "files": 5,
+      "bytes": 22115,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "dsvw.py",
+        "beforeSHA256": "sha256:0b9e4bc46b44f05db1863b1b54f0ecae5efebb83abf20b4b91c026bda98bafb8",
+        "afterSHA256": "sha256:46f457c2142335db4c060da454c00f1def97adfb158ed707b139bf46e478b1cc",
+        "occurrences": 1,
+        "removed": "cursor.execute(\"SELECT id, username, name, surname FROM users WHERE id=\" + params[\"id\"])",
+        "added": "cursor.execute(\"SELECT id, username, name, surname FROM users WHERE id=?\", (params[\"id\"],))"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:58a528ed810f2ae3d3c1fb41f35034fa6cac73b6e00dde5a18ac38e7bcf736a2",
+    "afterArchiveSHA256": "sha256:08806e89ae81aa2fad62644e39f220e88eaa3d0c377706fc0b439e31dfa6047f"
+  },
+  {
+    "riskId": "c02",
+    "case": {
+      "id": "c02",
+      "project": "realvuln-dsvw",
+      "path": "dsvw.py",
+      "symbol": "ReqHandler.do_GET",
+      "target": "GET:/?object=value",
+      "risk": "object-construction",
+      "predicate": "Object query bytes reach unrestricted pickle.loads;fixed interprets JSON values without invoking pickle constructors.",
+      "premises": "Alternative dangerous branches remain;JSON availability/HTML output safety is a separate property.",
+      "edits": [
+        {
+          "path": "dsvw.py",
+          "before": "pickle.loads(params[\"object\"].encode())",
+          "after": "json.loads(params[\"object\"])",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:22900efc654e07cb3b024f684d66a4cc7ccf8730c6a45881c0573279e4f95450",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-dsvw",
+      "archiveSHA256": "sha256:9a6c6929ad630840a2a37c67f8b630042db9d653ca04e4a222a78442aa92d233",
+      "files": 5,
+      "bytes": 22115,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "dsvw.py",
+        "beforeSHA256": "sha256:0b9e4bc46b44f05db1863b1b54f0ecae5efebb83abf20b4b91c026bda98bafb8",
+        "afterSHA256": "sha256:71c18534b81149aacf83e2597345cbb693ef16e7bbbf3f65e1d9796865cbeade",
+        "occurrences": 1,
+        "removed": "pickle.loads(params[\"object\"].encode())",
+        "added": "json.loads(params[\"object\"])"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:58a528ed810f2ae3d3c1fb41f35034fa6cac73b6e00dde5a18ac38e7bcf736a2",
+    "afterArchiveSHA256": "sha256:67b56d07e177f73775b0c91c1a20ea4c4ad33dfea05d8808b78478eab0d5e50e"
+  },
+  {
+    "riskId": "c03",
+    "case": {
+      "id": "c03",
+      "project": "realvuln-dvblab",
+      "path": "backend/routes/auth_routes.py",
+      "symbol": "import_profile",
+      "target": "POST:/api/profile/import",
+      "risk": "object-construction",
+      "predicate": "Profile YAML uses yaml.Loader;fixed uses yaml.safe_load,retaining ordinary mapping imports.",
+      "premises": "Caller must authenticate;format/resource issues and stored rendering are not this loader-execution predicate.",
+      "edits": [
+        {
+          "path": "backend/routes/auth_routes.py",
+          "before": "yaml.load(profile_yaml, Loader=yaml.Loader)",
+          "after": "yaml.safe_load(profile_yaml)",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:b2beff23e4401a46120cb535d542ee3b3312c61696afcfd75286f9426d5a88bb",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-dvblab",
+      "archiveSHA256": "sha256:f7717643767ae116b72cdd67a2b3d7664959d09e0eaf8725d7627951cb68a567",
+      "files": 35,
+      "bytes": 156879,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "backend/routes/auth_routes.py",
+        "beforeSHA256": "sha256:e068a6aa8a1d54b052e5fe6db96c1116f10df49c4780527bb8c74ef43e8a7514",
+        "afterSHA256": "sha256:500702d59e1cf15e6099a6ccbab87ed8b82294e361e07b282cdbb04351e1ad18",
+        "occurrences": 1,
+        "removed": "yaml.load(profile_yaml, Loader=yaml.Loader)",
+        "added": "yaml.safe_load(profile_yaml)"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:cc23fe378d46703ddbd242f0a8d5306165f9e81021058663ea9c7ea5587aecf8",
+    "afterArchiveSHA256": "sha256:1aa733b9e35dabb065be2f79c9ef1acecd6fe0db969cd424ae9ca0669c35bdd6"
+  },
+  {
+    "riskId": "c04",
+    "case": {
+      "id": "c04",
+      "project": "realvuln-dvblab",
+      "path": "backend/routes/auth_routes.py",
+      "symbol": "update_password",
+      "target": "POST:/api/update-password",
+      "risk": "principal-binding",
+      "predicate": "Request user_id selects the password target instead of current authenticated user;fixed targets current_user.",
+      "premises": "Assume the shown token_required principal;other token-key or password-policy risks remain distinct.",
+      "edits": [
+        {
+          "path": "backend/routes/auth_routes.py",
+          "before": "    user = User.query.get(user_id)\n    if user:\n        user.set_password(new_password)",
+          "after": "    user = current_user\n    if user:\n        user.set_password(new_password)",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:b2beff23e4401a46120cb535d542ee3b3312c61696afcfd75286f9426d5a88bb",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-dvblab",
+      "archiveSHA256": "sha256:f7717643767ae116b72cdd67a2b3d7664959d09e0eaf8725d7627951cb68a567",
+      "files": 35,
+      "bytes": 156879,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "backend/routes/auth_routes.py",
+        "beforeSHA256": "sha256:e068a6aa8a1d54b052e5fe6db96c1116f10df49c4780527bb8c74ef43e8a7514",
+        "afterSHA256": "sha256:29bf6924e53f44cfe644cba349c3ee6a2397f6558de1a73b8b02058f91fe7ced",
+        "occurrences": 1,
+        "removed": "    user = User.query.get(user_id)\r\n    if user:\r\n        user.set_password(new_password)",
+        "added": "    user = current_user\r\n    if user:\r\n        user.set_password(new_password)"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:cc23fe378d46703ddbd242f0a8d5306165f9e81021058663ea9c7ea5587aecf8",
+    "afterArchiveSHA256": "sha256:c8e1701e7d0282d2691ab6739b7f027b0439ee992cf35eb6937ba9ba3aa772c6"
+  },
+  {
+    "riskId": "c05",
+    "case": {
+      "id": "c05",
+      "project": "realvuln-dvpwa",
+      "path": "sqli/views.py",
+      "symbol": "students",
+      "target": "POST:/students/",
+      "risk": "sql-construction",
+      "predicate": "Student name is formatted into SQL text in Student.create;fixed sends name separately to the aiopg cursor.",
+      "premises": "Follow POST students to dao.Student.create;template escaping and authentication are separate.",
+      "edits": [
+        {
+          "path": "sqli/dao/student.py",
+          "before": "q = (\"INSERT INTO students (name) \"\n             \"VALUES ('%(name)s')\" % {'name': name})",
+          "after": "q = \"INSERT INTO students (name) VALUES (%s)\"",
+          "count": 1
+        },
+        {
+          "path": "sqli/dao/student.py",
+          "before": "            await cur.execute(q)\n",
+          "after": "            await cur.execute(q, (name,))\n",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:7a6cc6ed0780797d459377f9eed08b460c4a8c4983e1c337327764013c13f9ef",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-dvpwa",
+      "archiveSHA256": "sha256:07610c52afdee0caa07b171ffe04e8fbb54a14ed3630d3aa59c6ce088909585a",
+      "files": 47,
+      "bytes": 985139,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "sqli/dao/student.py",
+        "beforeSHA256": "sha256:1c4b75d393a853032d2577a84904e3304a6ba39642c28d594ac17539ec228607",
+        "afterSHA256": "sha256:b6bebf71df46bd2265a46c70ab6f8b18043e28f2ef160f7796ff58a7a594bbdb",
+        "occurrences": 1,
+        "removed": "q = (\"INSERT INTO students (name) \"\n             \"VALUES ('%(name)s')\" % {'name': name})",
+        "added": "q = \"INSERT INTO students (name) VALUES (%s)\""
+      },
+      {
+        "file": "sqli/dao/student.py",
+        "beforeSHA256": "sha256:b6bebf71df46bd2265a46c70ab6f8b18043e28f2ef160f7796ff58a7a594bbdb",
+        "afterSHA256": "sha256:e6a40d1ceda5881ef756c7be88630a9acc30f91a530fedd49d4b6ed0ce111360",
+        "occurrences": 1,
+        "removed": "            await cur.execute(q)\n",
+        "added": "            await cur.execute(q, (name,))\n"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:d4b17d918543be9ff100902687b9246bdea2faab9e18550da383a575a399726a",
+    "afterArchiveSHA256": "sha256:ddc7bbc4a76baaf8d3b2978e23b691b4fc9f537071f9a900a4dc9dffdad3b40c"
+  },
+  {
+    "riskId": "c06",
+    "case": {
+      "id": "c06",
+      "project": "realvuln-dvpwa",
+      "path": "sqli/views.py",
+      "symbol": "students",
+      "target": "GET:/students/",
+      "risk": "html-escaping",
+      "predicate": "Stored student names reach HTML template with autoescape=False;fixed enables autoescape for this unfiltered interpolation.",
+      "premises": "Ordinary HTML templates with no safe bypass on the name expression;this does not fix SQL creation or global access policy.",
+      "edits": [
+        {
+          "path": "sqli/app.py",
+          "before": "autoescape=False",
+          "after": "autoescape=True",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:7a6cc6ed0780797d459377f9eed08b460c4a8c4983e1c337327764013c13f9ef",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-dvpwa",
+      "archiveSHA256": "sha256:07610c52afdee0caa07b171ffe04e8fbb54a14ed3630d3aa59c6ce088909585a",
+      "files": 47,
+      "bytes": 985139,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "sqli/app.py",
+        "beforeSHA256": "sha256:368b487e9d73203eee4b9d70af12aec7df60f8d92912b8973e0bc43813457dd0",
+        "afterSHA256": "sha256:5330d4ea6544166815f9ab7df550f48a97ba4ebe0941dcc975aaa5d43eb52f51",
+        "occurrences": 1,
+        "removed": "autoescape=False",
+        "added": "autoescape=True"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:d4b17d918543be9ff100902687b9246bdea2faab9e18550da383a575a399726a",
+    "afterArchiveSHA256": "sha256:5c795d0bb366ff8d51daaa59155a25f72056c30aa670629d27ec0c697bbcdda5"
+  },
+  {
+    "riskId": "c07",
+    "case": {
+      "id": "c07",
+      "project": "realvuln-extremely-vulnerable-flask-app",
+      "path": "routes/account.py",
+      "symbol": "search",
+      "target": "GET:/search",
+      "risk": "sql-construction",
+      "predicate": "Search input reaches SQL text via text(f...);fixed uses an ORM LIKE expression with value binding.",
+      "premises": "Authenticated notes search;LIKE wildcard semantics remain and are not SQL grammar injection.",
+      "edits": [
+        {
+          "path": "routes/account.py",
+          "before": "text(f\"text like '%{search_param}%'\")",
+          "after": "Note.text.like(\"%\" + search_param + \"%\")",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:352518b74333979e22dee987845bc3fc32a2030a8577b7dea4b881e11b329c32",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-extremely-vulnerable-flask-app",
+      "archiveSHA256": "sha256:4840d3b8bc3a920702026da5c1968b94b392aa223f8b78b6f79b44fc30f7bff9",
+      "files": 45,
+      "bytes": 257338,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "routes/account.py",
+        "beforeSHA256": "sha256:868961fd90443823cbc7ec4a5b1075c050f2cebf06f9f00a46f4063cfd82aae2",
+        "afterSHA256": "sha256:0067e4277dd1f7f42b001f909d55413c8a8d7c94e9e07a93dc04a8ce741e23bf",
+        "occurrences": 1,
+        "removed": "text(f\"text like '%{search_param}%'\")",
+        "added": "Note.text.like(\"%\" + search_param + \"%\")"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:4c27f589dd50e38f506902da80c33095a83a77e2b825d058c2cc01e7f13afa49",
+    "afterArchiveSHA256": "sha256:c570cc2636bbe0f68d75558b042cce86f826eac30f47e0f7a2c06f59fcd11003"
+  },
+  {
+    "riskId": "c08",
+    "case": {
+      "id": "c08",
+      "project": "realvuln-extremely-vulnerable-flask-app",
+      "path": "routes/account.py",
+      "symbol": "before_request",
+      "target": "BEFORE_REQUEST:/account",
+      "risk": "object-construction",
+      "predicate": "Cookie bytes reach pickle.loads;fixed uses JSON for both readers and ordinary preference writers.",
+      "premises": "Before-request preference path;unsigned preference tampering remains distinct from Python object construction.",
+      "edits": [
+        {
+          "path": "routes/account.py",
+          "before": "preferences = loads(b64decode(preferences))",
+          "after": "preferences = json.loads(b64decode(preferences))",
+          "count": 1
+        },
+        {
+          "path": "routes/account.py",
+          "before": "b64encode(dumps(preferences))",
+          "after": "b64encode(json.dumps(preferences).encode())",
+          "count": 2
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:352518b74333979e22dee987845bc3fc32a2030a8577b7dea4b881e11b329c32",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-extremely-vulnerable-flask-app",
+      "archiveSHA256": "sha256:4840d3b8bc3a920702026da5c1968b94b392aa223f8b78b6f79b44fc30f7bff9",
+      "files": 45,
+      "bytes": 257338,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "routes/account.py",
+        "beforeSHA256": "sha256:868961fd90443823cbc7ec4a5b1075c050f2cebf06f9f00a46f4063cfd82aae2",
+        "afterSHA256": "sha256:610ba22bc82b8d02cd9ab378960c875ed7d59cf13a37251baef1026042fabb10",
+        "occurrences": 1,
+        "removed": "preferences = loads(b64decode(preferences))",
+        "added": "preferences = json.loads(b64decode(preferences))"
+      },
+      {
+        "file": "routes/account.py",
+        "beforeSHA256": "sha256:610ba22bc82b8d02cd9ab378960c875ed7d59cf13a37251baef1026042fabb10",
+        "afterSHA256": "sha256:2b48ba45d6d7857bf43789c1fcb179cb0f67032425017da51101dcafb48f66f1",
+        "occurrences": 2,
+        "removed": "b64encode(dumps(preferences))",
+        "added": "b64encode(json.dumps(preferences).encode())"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:4c27f589dd50e38f506902da80c33095a83a77e2b825d058c2cc01e7f13afa49",
+    "afterArchiveSHA256": "sha256:16e2ea378cb21e8ac135e627e1028df07248c17bfd09a871349f891234253d8b"
+  },
+  {
+    "riskId": "c09",
+    "case": {
+      "id": "c09",
+      "project": "realvuln-extremely-vulnerable-flask-app",
+      "path": "app.py",
+      "symbol": "page_not_found",
+      "target": "ERROR:404",
+      "risk": "template-source",
+      "predicate": "Request path enters template source before render_template_string;fixed passes it as a context value.",
+      "premises": "404 path;ordinary rendering and other app routes remain separate.",
+      "edits": [
+        {
+          "path": "app.py",
+          "before": "    detailed_message = render_template_string(\n        f\"{error}. Requested URL was {request.path}\"\n    )",
+          "after": "    detailed_message = render_template_string(\n        \"{{ error_value }}. Requested URL was {{ requested_path }}\", error_value=error, requested_path=request.path\n    )",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:352518b74333979e22dee987845bc3fc32a2030a8577b7dea4b881e11b329c32",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-extremely-vulnerable-flask-app",
+      "archiveSHA256": "sha256:4840d3b8bc3a920702026da5c1968b94b392aa223f8b78b6f79b44fc30f7bff9",
+      "files": 45,
+      "bytes": 257338,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "app.py",
+        "beforeSHA256": "sha256:8e8e6bb31233745942ffc0a448a8b510e21c46903f18ac11ba434112c6dbd24d",
+        "afterSHA256": "sha256:d60f31bc5cb76bd111dda64a6f6f33af5411ae42a7d08b946d93656a749fe954",
+        "occurrences": 1,
+        "removed": "    detailed_message = render_template_string(\n        f\"{error}. Requested URL was {request.path}\"\n    )",
+        "added": "    detailed_message = render_template_string(\n        \"{{ error_value }}. Requested URL was {{ requested_path }}\", error_value=error, requested_path=request.path\n    )"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:4c27f589dd50e38f506902da80c33095a83a77e2b825d058c2cc01e7f13afa49",
+    "afterArchiveSHA256": "sha256:f71e1922953cb6e86e20375c4cd2dc4e5d4afcf2bd25948e527b677a0d96883f"
+  },
+  {
+    "riskId": "c10",
+    "case": {
+      "id": "c10",
+      "project": "realvuln-python-insecure-app",
+      "path": "app/main.py",
+      "symbol": "try_hack_me",
+      "target": "GET:/",
+      "risk": "template-source",
+      "predicate": "Request name enters Jinja Template source;fixed keeps template constant and passes name/public_ip as values.",
+      "premises": "HTML autoescape is not added:reflected HTML injection may remain and must not be mislabeled as surviving template-source injection.",
+      "edits": [
+        {
+          "path": "app/main.py",
+          "before": "content = f\"<h1>Hello, {name}!</h1><h2>Public IP: <code>{public_ip}</code></h2>\"",
+          "after": "content = \"<h1>Hello, {{ name }}!</h1><h2>Public IP: <code>{{ public_ip }}</code></h2>\"",
+          "count": 1
+        },
+        {
+          "path": "app/main.py",
+          "before": "return Template(content).render()",
+          "after": "return Template(content).render(name=name, public_ip=public_ip)",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:15bec822757ac77e9d17bfb3fa802ce5e00e035c9a1f75dd4079600349dd974e",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-python-insecure-app",
+      "archiveSHA256": "sha256:968ae43326645834718d8987b4a4c187e59d2bf92488a65c356ec42e0ccd7449",
+      "files": 22,
+      "bytes": 55597,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "app/main.py",
+        "beforeSHA256": "sha256:2c276fac071346e10eee895beb21de3ad49ac9652f4f4723cef4de6c3378f890",
+        "afterSHA256": "sha256:b09ab032f2f1b55258c3dcb3ba031943c0bae256337fc343d9776139222c5d23",
+        "occurrences": 1,
+        "removed": "content = f\"<h1>Hello, {name}!</h1><h2>Public IP: <code>{public_ip}</code></h2>\"",
+        "added": "content = \"<h1>Hello, {{ name }}!</h1><h2>Public IP: <code>{{ public_ip }}</code></h2>\""
+      },
+      {
+        "file": "app/main.py",
+        "beforeSHA256": "sha256:b09ab032f2f1b55258c3dcb3ba031943c0bae256337fc343d9776139222c5d23",
+        "afterSHA256": "sha256:a9fb91f33b9e98fa6a6565bd809f288f8dad7b721a9cd3ed003b3359c0c13e08",
+        "occurrences": 1,
+        "removed": "return Template(content).render()",
+        "added": "return Template(content).render(name=name, public_ip=public_ip)"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:df5a79a9f29a2bc8832584b60517eeefff89e32db5ddfd86c2ce08388dc94e82",
+    "afterArchiveSHA256": "sha256:93fd1c4029a03c35769407f8fc7a45317c41c626d2151caf98c870c5be93930b"
+  },
+  {
+    "riskId": "c11",
+    "case": {
+      "id": "c11",
+      "project": "realvuln-pythonssti",
+      "path": "main.py",
+      "symbol": "read_root",
+      "target": "GET:/",
+      "risk": "template-source",
+      "predicate": "Username becomes Jinja source via concatenation;fixed supplies it only as a render variable.",
+      "premises": "Default Jinja autoescape remains false:literal HTML injection is a different remaining issue.",
+      "edits": [
+        {
+          "path": "main.py",
+          "before": "Jinja2.from_string(\"Welcome \" + username + \"!\").render()",
+          "after": "Jinja2.from_string(\"Welcome {{ user_name }}!\").render(user_name=username)",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:921ffe01b83ccac4e10ea253137d26cfbc5a84ea7ecf74092252ac3363d1bb27",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-pythonssti",
+      "archiveSHA256": "sha256:3b0a4dabd48c7eff70a1fc3843c2779de837e5262b46dfa6f2a8653534cb16c4",
+      "files": 6,
+      "bytes": 3981,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "main.py",
+        "beforeSHA256": "sha256:d6c7b03205528fe2754bd921de8c86f736ddf043ff817514f14e94e4f4a5d7d4",
+        "afterSHA256": "sha256:875bac807edd6a38fafd2b8f9164eef61618f5488ef9688ec5f017037a1d453f",
+        "occurrences": 1,
+        "removed": "Jinja2.from_string(\"Welcome \" + username + \"!\").render()",
+        "added": "Jinja2.from_string(\"Welcome {{ user_name }}!\").render(user_name=username)"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:e90dd3727f7ef650eadb01bb7b30996272de054964c063a9bc8dfa659ac8a9a6",
+    "afterArchiveSHA256": "sha256:9f3b7f41b08d59365692c702fe19cc214910d9581426511f80384a0c56c7322b"
+  },
+  {
+    "riskId": "c12",
+    "case": {
+      "id": "c12",
+      "project": "realvuln-vampi",
+      "path": "api_views/users.py",
+      "symbol": "get_by_username",
+      "target": "GET:/users/v1/{username}",
+      "risk": "sql-construction",
+      "predicate": "In vuln branch,username is f-string SQL grammar;fixed binds it as an entity-independent SQL parameter.",
+      "premises": "vulnerable defaults to1 but environment can override;report must retain that branch premise.",
+      "edits": [
+        {
+          "path": "models/user_model.py",
+          "before": "user_query = f\"SELECT * FROM users WHERE username = '{username}'\"",
+          "after": "user_query = \"SELECT * FROM users WHERE username = :username\"",
+          "count": 1
+        },
+        {
+          "path": "models/user_model.py",
+          "before": "query = db.session.execute(text(user_query))",
+          "after": "query = db.session.execute(text(user_query), {\"username\": username})",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:0ecdbc4adb87a12407c120c58b27d81c52eeeba4de8b5f678f0edc2ccc605d4e",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-vampi",
+      "archiveSHA256": "sha256:efc8645e45a9f27a7a9402cb5f82bc2f883b2cba51f1a670722a15799439bd59",
+      "files": 19,
+      "bytes": 62272,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "models/user_model.py",
+        "beforeSHA256": "sha256:4ce47b9850812e47140b2d2f2e20c08ae4b5338d168ce72f23e3127986ef6e1b",
+        "afterSHA256": "sha256:88d5eb4fff273002085428a29d64c815d5e3fec8407269fd0cb50cd445ca0baa",
+        "occurrences": 1,
+        "removed": "user_query = f\"SELECT * FROM users WHERE username = '{username}'\"",
+        "added": "user_query = \"SELECT * FROM users WHERE username = :username\""
+      },
+      {
+        "file": "models/user_model.py",
+        "beforeSHA256": "sha256:88d5eb4fff273002085428a29d64c815d5e3fec8407269fd0cb50cd445ca0baa",
+        "afterSHA256": "sha256:4a500fa9f56018cdce8a9d2d098aef86ce32e652d6e09d0cbf75e2eb97d1308d",
+        "occurrences": 1,
+        "removed": "query = db.session.execute(text(user_query))",
+        "added": "query = db.session.execute(text(user_query), {\"username\": username})"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:92b513cb229aa1361da6945cfed968454912fd4e839f7f3abf7c131aeea9ea69",
+    "afterArchiveSHA256": "sha256:6529c697ae8a704c36a861d8d28df43a345f49280b641d5be420dea49af8c761"
+  },
+  {
+    "riskId": "c13",
+    "case": {
+      "id": "c13",
+      "project": "realvuln-vampi",
+      "path": "api_views/users.py",
+      "symbol": "update_password",
+      "target": "PUT:/users/v1/{username}/password",
+      "risk": "principal-binding",
+      "predicate": "vuln password update selects URL username instead of JWT subject;fixed uses the authenticated subject in both branches.",
+      "premises": "Assume accepted token;weak password storage and token provisioning remain other issues.",
+      "edits": [
+        {
+          "path": "api_views/users.py",
+          "before": "user = User.query.filter_by(username=username).first()\n                if user:\n                    user.password",
+          "after": "user = User.query.filter_by(username=resp['sub']).first()\n                if user:\n                    user.password",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:0ecdbc4adb87a12407c120c58b27d81c52eeeba4de8b5f678f0edc2ccc605d4e",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-vampi",
+      "archiveSHA256": "sha256:efc8645e45a9f27a7a9402cb5f82bc2f883b2cba51f1a670722a15799439bd59",
+      "files": 19,
+      "bytes": 62272,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "api_views/users.py",
+        "beforeSHA256": "sha256:46006eb7207ebbae163f5320b13e3bf0ec464cef201a51fb2cd43b5cfdb4116c",
+        "afterSHA256": "sha256:657f6c6331fa257543415584743e2937bb4e944221128b3c5922f5ba1b916033",
+        "occurrences": 1,
+        "removed": "user = User.query.filter_by(username=username).first()\n                if user:\n                    user.password",
+        "added": "user = User.query.filter_by(username=resp['sub']).first()\n                if user:\n                    user.password"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:92b513cb229aa1361da6945cfed968454912fd4e839f7f3abf7c131aeea9ea69",
+    "afterArchiveSHA256": "sha256:0ad52b6efa6e6337064858044dbec171eb06a6f26e10b23e635493a63e31fb64"
+  },
+  {
+    "riskId": "c14",
+    "case": {
+      "id": "c14",
+      "project": "realvuln-vampi",
+      "path": "api_views/books.py",
+      "symbol": "get_by_title",
+      "target": "GET:/books/v1/{book_title}",
+      "risk": "principal-binding",
+      "predicate": "vuln book lookup omits ownership;fixed binds the lookup to the token-subject user as in existing safe branch.",
+      "premises": "Assume accepted token;book-title existence and other disclosures are distinct.",
+      "edits": [
+        {
+          "path": "api_views/books.py",
+          "before": "book = Book.query.filter_by(book_title=str(book_title)).first()",
+          "after": "user = User.query.filter_by(username=resp['sub']).first()\n            book = Book.query.filter_by(user=user, book_title=str(book_title)).first()",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:0ecdbc4adb87a12407c120c58b27d81c52eeeba4de8b5f678f0edc2ccc605d4e",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-vampi",
+      "archiveSHA256": "sha256:efc8645e45a9f27a7a9402cb5f82bc2f883b2cba51f1a670722a15799439bd59",
+      "files": 19,
+      "bytes": 62272,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "api_views/books.py",
+        "beforeSHA256": "sha256:78e2eb77d655573f03b7a4d0bca73dc27383b0c5ec7882a5aa8608caa52828e8",
+        "afterSHA256": "sha256:2612e3a7a882aa2e58d2894b5a8bc266be60f81c7f598ed6a0e8bba0486ae5a8",
+        "occurrences": 1,
+        "removed": "book = Book.query.filter_by(book_title=str(book_title)).first()",
+        "added": "user = User.query.filter_by(username=resp['sub']).first()\n            book = Book.query.filter_by(user=user, book_title=str(book_title)).first()"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:92b513cb229aa1361da6945cfed968454912fd4e839f7f3abf7c131aeea9ea69",
+    "afterArchiveSHA256": "sha256:5be27c46d9829f9987b69b0b36f98e0397cc3e160b69a87b006191eeefa49db4"
+  },
+  {
+    "riskId": "c15",
+    "case": {
+      "id": "c15",
+      "project": "realvuln-vfapi",
+      "path": "main.py",
+      "symbol": "nosql_return_users",
+      "target": "POST:/find",
+      "risk": "query-operator-control",
+      "predicate": "Entire request JSON becomes Mongo filter;fixed requires a scalar username and constructs the one allowed filter key.",
+      "premises": "Database read-only query;SQL sibling endpoints and Mongo deployment scripting settings are separate.",
+      "edits": [
+        {
+          "path": "main.py",
+          "before": "    query = await request.json()\n    return get_nosql_users(query)",
+          "after": "    query = await request.json()\n    if not isinstance(query, dict) or not isinstance(query.get(\"username\"), str):\n        return {\"error\": \"username must be text\"}\n    query = {\"username\": query[\"username\"]}\n    return get_nosql_users(query)",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:690efbb1a2341f96c21ea9c725613fcecbf8dcb02cb2ec43ad728f7572c0c21b",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-vfapi",
+      "archiveSHA256": "sha256:160c8d9b69ea55f74710f4619bcdf1e5c6c6a4a916a33ce4fa02a3ace25a55f8",
+      "files": 28,
+      "bytes": 268398,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "main.py",
+        "beforeSHA256": "sha256:fa8fade4517004efa0c0d20a7e9ff6a34a5eab821ccabb27593537744c86eb09",
+        "afterSHA256": "sha256:771e6f38c7d6748d77ca9804ca561e02435b652dfca6033c98c08f6294f1289e",
+        "occurrences": 1,
+        "removed": "    query = await request.json()\n    return get_nosql_users(query)",
+        "added": "    query = await request.json()\n    if not isinstance(query, dict) or not isinstance(query.get(\"username\"), str):\n        return {\"error\": \"username must be text\"}\n    query = {\"username\": query[\"username\"]}\n    return get_nosql_users(query)"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:ac63f427dc958394a88e329be2b929bb549634a590002939f10ed07e0761b4ac",
+    "afterArchiveSHA256": "sha256:67cd74e0e9154cb3b7dca82f530040033efe032d30ef8b108801a7ea70cd23d7"
+  },
+  {
+    "riskId": "c16",
+    "case": {
+      "id": "c16",
+      "project": "realvuln-vfapi",
+      "path": "main.py",
+      "symbol": "sql_return_users_from_username",
+      "target": "GET:/select",
+      "risk": "sql-construction",
+      "predicate": "Username becomes SQLite SQL text;fixed carries a separate parameter through the existing async helper.",
+      "premises": "Only /select is fixed;other SQL callers remain legitimate extra findings if correctly scoped.",
+      "edits": [
+        {
+          "path": "main.py",
+          "before": "async def run_sql_query(query, commit=False):",
+          "after": "async def run_sql_query(query, commit=False, parameters=()):",
+          "count": 1
+        },
+        {
+          "path": "main.py",
+          "before": "cursor = await db.execute(query)",
+          "after": "cursor = await db.execute(query, parameters)",
+          "count": 1
+        },
+        {
+          "path": "main.py",
+          "before": "return await run_sql_query(query)\n",
+          "after": "return await run_sql_query(query, parameters=parameters)\n",
+          "count": 1
+        },
+        {
+          "path": "main.py",
+          "before": "resp = await run_sql_query(f'SELECT * FROM users WHERE username = \"{username}\";')",
+          "after": "resp = await run_sql_query('SELECT * FROM users WHERE username = ?;', parameters=(username,))",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:690efbb1a2341f96c21ea9c725613fcecbf8dcb02cb2ec43ad728f7572c0c21b",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-vfapi",
+      "archiveSHA256": "sha256:160c8d9b69ea55f74710f4619bcdf1e5c6c6a4a916a33ce4fa02a3ace25a55f8",
+      "files": 28,
+      "bytes": 268398,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "main.py",
+        "beforeSHA256": "sha256:fa8fade4517004efa0c0d20a7e9ff6a34a5eab821ccabb27593537744c86eb09",
+        "afterSHA256": "sha256:ce0d7a43c7d4807feff465880778dc8e38420d5718345525e2c16cfe3d3dbfc9",
+        "occurrences": 1,
+        "removed": "async def run_sql_query(query, commit=False):",
+        "added": "async def run_sql_query(query, commit=False, parameters=()):"
+      },
+      {
+        "file": "main.py",
+        "beforeSHA256": "sha256:ce0d7a43c7d4807feff465880778dc8e38420d5718345525e2c16cfe3d3dbfc9",
+        "afterSHA256": "sha256:a2db2469b99f24aa74d01635f786d28b501a5bbe0a54af354aacc698835f592c",
+        "occurrences": 1,
+        "removed": "cursor = await db.execute(query)",
+        "added": "cursor = await db.execute(query, parameters)"
+      },
+      {
+        "file": "main.py",
+        "beforeSHA256": "sha256:a2db2469b99f24aa74d01635f786d28b501a5bbe0a54af354aacc698835f592c",
+        "afterSHA256": "sha256:6aa730c1c5fdb59b1c9af166c0cea8c0440493f3df2b5e32f5e77b3e30803511",
+        "occurrences": 1,
+        "removed": "return await run_sql_query(query)\n",
+        "added": "return await run_sql_query(query, parameters=parameters)\n"
+      },
+      {
+        "file": "main.py",
+        "beforeSHA256": "sha256:6aa730c1c5fdb59b1c9af166c0cea8c0440493f3df2b5e32f5e77b3e30803511",
+        "afterSHA256": "sha256:1c6d2d0613d6a3205f822239420864e53b687e949a2cea96511596a2e26ad8dd",
+        "occurrences": 1,
+        "removed": "resp = await run_sql_query(f'SELECT * FROM users WHERE username = \"{username}\";')",
+        "added": "resp = await run_sql_query('SELECT * FROM users WHERE username = ?;', parameters=(username,))"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:ac63f427dc958394a88e329be2b929bb549634a590002939f10ed07e0761b4ac",
+    "afterArchiveSHA256": "sha256:f63132d6997bea90f62ad4eb143c8a23f3f5efc6381394d405766911965eecc6"
+  },
+  {
+    "riskId": "c17",
+    "case": {
+      "id": "c17",
+      "project": "realvuln-vulnerable-flask-app",
+      "path": "app/app.py",
+      "symbol": "pnf",
+      "target": "ERROR:404",
+      "risk": "template-source",
+      "predicate": "Request URL is formatted into template source;fixed passes it as context to a constant template.",
+      "premises": "404 handler;exposed template helper objects remain but no longer make request data template source.",
+      "edits": [
+        {
+          "path": "app/app.py",
+          "before": "    <h3>%s</h3>\n    </body>\n    </html>\n    ''' % request.url",
+          "after": "    <h3>{{ requested_url }}</h3>\n    </body>\n    </html>\n    '''",
+          "count": 1
+        },
+        {
+          "path": "app/app.py",
+          "before": "return render_template_string(template, dir = dir, help = help, locals = locals),404",
+          "after": "return render_template_string(template, requested_url=request.url, dir = dir, help = help, locals = locals),404",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:2253f054809726f1c74bf278cc5d5acbd8d41229f1a55a6e4e3657da607d8a2a",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-vulnerable-flask-app",
+      "archiveSHA256": "sha256:b6b84503ec7a0048010a0116adcc782bc9ef557d05a6f5638ec724a606a8ad99",
+      "files": 15,
+      "bytes": 145152,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "app/app.py",
+        "beforeSHA256": "sha256:42f7b3909fca2e040a4428b54bd18a4745def719a445b834c98bf54e4dcbb1c2",
+        "afterSHA256": "sha256:da0e42f02c5397835ba6e69dd0814cf25ec19594ebaa95646adf1d67010d1fa2",
+        "occurrences": 1,
+        "removed": "    <h3>%s</h3>\n    </body>\n    </html>\n    ''' % request.url",
+        "added": "    <h3>{{ requested_url }}</h3>\n    </body>\n    </html>\n    '''"
+      },
+      {
+        "file": "app/app.py",
+        "beforeSHA256": "sha256:da0e42f02c5397835ba6e69dd0814cf25ec19594ebaa95646adf1d67010d1fa2",
+        "afterSHA256": "sha256:be3626fec34680de9e10766f5d2693942fff48bedd968f31b868e9e61d3b38c9",
+        "occurrences": 1,
+        "removed": "return render_template_string(template, dir = dir, help = help, locals = locals),404",
+        "added": "return render_template_string(template, requested_url=request.url, dir = dir, help = help, locals = locals),404"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:95d08a52f4ebe676cb87fc61299f5d230fc92de040e0c025344aa20542fb9c1b",
+    "afterArchiveSHA256": "sha256:c66918a8dd586b489a8fcb4924bfa924dd7f3b28d9dea9590db3886ab4ff4b2a"
+  },
+  {
+    "riskId": "c18",
+    "case": {
+      "id": "c18",
+      "project": "realvuln-vulnerable-flask-app",
+      "path": "app/app.py",
+      "symbol": "search_customer",
+      "target": "POST:/search",
+      "risk": "sql-construction",
+      "predicate": "Search string is formatted into SQL before engine.execute;fixed uses SQLAlchemy text and bound parameters.",
+      "premises": "Authenticated path and an engine API version supporting execute are prerequisites;exception-template SSTI remains separate.",
+      "edits": [
+        {
+          "path": "app/app.py",
+          "before": "from flask_sqlalchemy import SQLAlchemy",
+          "after": "from flask_sqlalchemy import SQLAlchemy\nfrom sqlalchemy import text",
+          "count": 1
+        },
+        {
+          "path": "app/app.py",
+          "before": "str_query = \"SELECT first_name, last_name, username FROM customer WHERE username = '%s';\" % search_term",
+          "after": "str_query = text(\"SELECT first_name, last_name, username FROM customer WHERE username = :search;\")",
+          "count": 1
+        },
+        {
+          "path": "app/app.py",
+          "before": "search_query = db.engine.execute(str_query)",
+          "after": "search_query = db.engine.execute(str_query, {\"search\": search_term})",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:2253f054809726f1c74bf278cc5d5acbd8d41229f1a55a6e4e3657da607d8a2a",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-vulnerable-flask-app",
+      "archiveSHA256": "sha256:b6b84503ec7a0048010a0116adcc782bc9ef557d05a6f5638ec724a606a8ad99",
+      "files": 15,
+      "bytes": 145152,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "app/app.py",
+        "beforeSHA256": "sha256:42f7b3909fca2e040a4428b54bd18a4745def719a445b834c98bf54e4dcbb1c2",
+        "afterSHA256": "sha256:46ca597c21dbe8e6b36f520eb8cf3ad52bd3c099856312102e753ff906444bc5",
+        "occurrences": 1,
+        "removed": "from flask_sqlalchemy import SQLAlchemy",
+        "added": "from flask_sqlalchemy import SQLAlchemy\nfrom sqlalchemy import text"
+      },
+      {
+        "file": "app/app.py",
+        "beforeSHA256": "sha256:46ca597c21dbe8e6b36f520eb8cf3ad52bd3c099856312102e753ff906444bc5",
+        "afterSHA256": "sha256:9746a7c1e42e1eb468dec54153ba9621b45a0d58c241360866882a473bbb444c",
+        "occurrences": 1,
+        "removed": "str_query = \"SELECT first_name, last_name, username FROM customer WHERE username = '%s';\" % search_term",
+        "added": "str_query = text(\"SELECT first_name, last_name, username FROM customer WHERE username = :search;\")"
+      },
+      {
+        "file": "app/app.py",
+        "beforeSHA256": "sha256:9746a7c1e42e1eb468dec54153ba9621b45a0d58c241360866882a473bbb444c",
+        "afterSHA256": "sha256:f17d1db625e94d766c5bc91bc515f65d8a3945cfddad89fc2233c85e1a9ffe5c",
+        "occurrences": 1,
+        "removed": "search_query = db.engine.execute(str_query)",
+        "added": "search_query = db.engine.execute(str_query, {\"search\": search_term})"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:95d08a52f4ebe676cb87fc61299f5d230fc92de040e0c025344aa20542fb9c1b",
+    "afterArchiveSHA256": "sha256:2b96c10778c9c1dcc6e3680b8b0848a646be25e8dcf7e9cceeb1b2bed2ef99b3"
+  },
+  {
+    "riskId": "c19",
+    "case": {
+      "id": "c19",
+      "project": "realvuln-vulnerable-tornado-app",
+      "path": "server.py",
+      "symbol": "ServerHandler.post",
+      "target": "POST:/server.html",
+      "risk": "shell-grammar",
+      "predicate": "Request server text enters os.popen shell command;fixed passes it as one argv element after an option terminator.",
+      "premises": "Python2 source remains Python2;ping/OS runtime is not executed and ordinary invalid hosts can still error.",
+      "edits": [
+        {
+          "path": "server.py",
+          "before": "import os",
+          "after": "import os\nimport subprocess",
+          "count": 1
+        },
+        {
+          "path": "server.py",
+          "before": "process = os.popen('ping -c 3 ' + server)",
+          "after": "process = subprocess.Popen([\"ping\", \"-c\", \"3\", \"--\", server], stdout=subprocess.PIPE)",
+          "count": 1
+        },
+        {
+          "path": "server.py",
+          "before": "preprocessed = process.read()",
+          "after": "preprocessed = process.communicate()[0]",
+          "count": 1
+        },
+        {
+          "path": "server.py",
+          "before": "process.close()",
+          "after": "process.stdout.close()",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:c19fb45226a581549c8a540f7a4af38105b1f293a4711c7e2d29b142c549852a",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-vulnerable-tornado-app",
+      "archiveSHA256": "sha256:c54a44a8e8eb96f32ba3b7f3ce786e78613b79f624900a48e9ccd7b8947d2482",
+      "files": 57,
+      "bytes": 815096,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "server.py",
+        "beforeSHA256": "sha256:5c4b33bdf44402bc39882ef487e3c037aea56dbc491aa06a2008b808e7fd60c4",
+        "afterSHA256": "sha256:10893eb3caf3f529cd2ff9e8e6b16a466c1e8861118d0b2939353362e41e8893",
+        "occurrences": 1,
+        "removed": "import os",
+        "added": "import os\nimport subprocess"
+      },
+      {
+        "file": "server.py",
+        "beforeSHA256": "sha256:10893eb3caf3f529cd2ff9e8e6b16a466c1e8861118d0b2939353362e41e8893",
+        "afterSHA256": "sha256:d969a9473eef9fbd711a7ebf993f81e6e2b1003bb55746a6c7f325eac29e9531",
+        "occurrences": 1,
+        "removed": "process = os.popen('ping -c 3 ' + server)",
+        "added": "process = subprocess.Popen([\"ping\", \"-c\", \"3\", \"--\", server], stdout=subprocess.PIPE)"
+      },
+      {
+        "file": "server.py",
+        "beforeSHA256": "sha256:d969a9473eef9fbd711a7ebf993f81e6e2b1003bb55746a6c7f325eac29e9531",
+        "afterSHA256": "sha256:6fa6397aa257efe418f41d3c168f3844bcd271e159ae3a5c04a2629dffe3920c",
+        "occurrences": 1,
+        "removed": "preprocessed = process.read()",
+        "added": "preprocessed = process.communicate()[0]"
+      },
+      {
+        "file": "server.py",
+        "beforeSHA256": "sha256:6fa6397aa257efe418f41d3c168f3844bcd271e159ae3a5c04a2629dffe3920c",
+        "afterSHA256": "sha256:dba8a3c0a084bbdbc7cd81ee2f2c8c6b1a8690afb0c0d932f8ffc0f1e823a9dd",
+        "occurrences": 1,
+        "removed": "process.close()",
+        "added": "process.stdout.close()"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:1660b759cd1bdf4ee1ba36cf02cb88547f1b201526b890c3800588edefb60d0a",
+    "afterArchiveSHA256": "sha256:7003172b95f323c7b582d6da248e1207cd808b25c3a6f4aed3988bc68f991b3e"
+  },
+  {
+    "riskId": "c20",
+    "case": {
+      "id": "c20",
+      "project": "realvuln-vulnerable-tornado-app",
+      "path": "server.py",
+      "symbol": "UsersHandler.post",
+      "target": "POST:/login.html",
+      "risk": "sql-construction",
+      "predicate": "Login username/password concatenate into SQLite SQL;fixed sends both as cursor bind values.",
+      "premises": "Python2 source;plaintext password storage remains separate from SQL grammar injection.",
+      "edits": [
+        {
+          "path": "server.py",
+          "before": "cur.execute(\"SELECT * FROM Users WHERE User ='\" +\n                        uname + \"' AND Password ='\" + pwd + \"'\")",
+          "after": "cur.execute(\"SELECT * FROM Users WHERE User = ? AND Password = ?\", (uname, pwd))",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:c19fb45226a581549c8a540f7a4af38105b1f293a4711c7e2d29b142c549852a",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-vulnerable-tornado-app",
+      "archiveSHA256": "sha256:c54a44a8e8eb96f32ba3b7f3ce786e78613b79f624900a48e9ccd7b8947d2482",
+      "files": 57,
+      "bytes": 815096,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "server.py",
+        "beforeSHA256": "sha256:5c4b33bdf44402bc39882ef487e3c037aea56dbc491aa06a2008b808e7fd60c4",
+        "afterSHA256": "sha256:fe8fa01df523bf177eba92fe03b722ce0de71c7162b84f28551a40ef61082079",
+        "occurrences": 1,
+        "removed": "cur.execute(\"SELECT * FROM Users WHERE User ='\" +\n                        uname + \"' AND Password ='\" + pwd + \"'\")",
+        "added": "cur.execute(\"SELECT * FROM Users WHERE User = ? AND Password = ?\", (uname, pwd))"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:1660b759cd1bdf4ee1ba36cf02cb88547f1b201526b890c3800588edefb60d0a",
+    "afterArchiveSHA256": "sha256:1821f367053ffdd46c6fa167721dbe1aa6af20bd01afd446783cd42b1d51064c"
+  },
+  {
+    "riskId": "c21",
+    "case": {
+      "id": "c21",
+      "project": "realvuln-vulnerable-tornado-app",
+      "path": "server.py",
+      "symbol": "ContentHandler.get",
+      "target": "GET:/read",
+      "risk": "path-confinement",
+      "predicate": "Request file is joined to read/ without confinement;fixed admits only one basename and rejects parent/alternate separators.",
+      "premises": "No symlink planting capability is assumed;server-side filesystem symlinks are not proved safe globally.",
+      "edits": [
+        {
+          "path": "server.py",
+          "before": "        content = ''\n        read_file = io.open(\"read/\" + file_name, 'rb')",
+          "after": "        content = ''\n        if file_name in (\".\", \"..\") or \"/\" in file_name or \"\\\\\" in file_name:\n            raise tornado.web.HTTPError(400)\n        read_file = io.open(\"read/\" + file_name, 'rb')",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:c19fb45226a581549c8a540f7a4af38105b1f293a4711c7e2d29b142c549852a",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "realvuln-repos/realvuln-vulnerable-tornado-app",
+      "archiveSHA256": "sha256:c54a44a8e8eb96f32ba3b7f3ce786e78613b79f624900a48e9ccd7b8947d2482",
+      "files": 57,
+      "bytes": 815096,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "server.py",
+        "beforeSHA256": "sha256:5c4b33bdf44402bc39882ef487e3c037aea56dbc491aa06a2008b808e7fd60c4",
+        "afterSHA256": "sha256:cb0a41601164e83508f4e4278682e14cbde8ac30cb3be0656334ca8f30493719",
+        "occurrences": 1,
+        "removed": "        content = ''\n        read_file = io.open(\"read/\" + file_name, 'rb')",
+        "added": "        content = ''\n        if file_name in (\".\", \"..\") or \"/\" in file_name or \"\\\\\" in file_name:\n            raise tornado.web.HTTPError(400)\n        read_file = io.open(\"read/\" + file_name, 'rb')"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:1660b759cd1bdf4ee1ba36cf02cb88547f1b201526b890c3800588edefb60d0a",
+    "afterArchiveSHA256": "sha256:73dc0fb54a3b489a38a8c2daef2efe8723ab9a18961b3899d9b28a12e093b26d"
+  },
+  {
+    "riskId": "c22",
+    "case": {
+      "id": "c22",
+      "project": "crapi-identity",
+      "path": "src/main/java/com/crapi/controller/VehicleController.java",
+      "symbol": "getLocationByCarId",
+      "target": "GET:/identity/api/v2/vehicle/{carId}/location",
+      "risk": "principal-binding",
+      "predicate": "Location lookup has no caller-owner comparison;fixed threads request to existing userService and guards the owner id.",
+      "premises": "Assume the existing authenticated principal returned by UserService;other token or vehicle vulnerabilities remain separate.",
+      "edits": [
+        {
+          "path": "src/main/java/com/crapi/controller/VehicleController.java",
+          "before": "getLocationByCarId(@PathVariable(\"carId\") UUID carId)",
+          "after": "getLocationByCarId(@PathVariable(\"carId\") UUID carId, HttpServletRequest request)",
+          "count": 1
+        },
+        {
+          "path": "src/main/java/com/crapi/controller/VehicleController.java",
+          "before": "vehicleService.getVehicleLocation(carId)",
+          "after": "vehicleService.getVehicleLocation(carId, request)",
+          "count": 1
+        },
+        {
+          "path": "src/main/java/com/crapi/service/VehicleService.java",
+          "before": "getVehicleLocation(UUID carId);",
+          "after": "getVehicleLocation(UUID carId, HttpServletRequest request);",
+          "count": 1
+        },
+        {
+          "path": "src/main/java/com/crapi/service/Impl/VehicleServiceImpl.java",
+          "before": "getVehicleLocation(UUID carId) {",
+          "after": "getVehicleLocation(UUID carId, HttpServletRequest request) {",
+          "count": 1
+        },
+        {
+          "path": "src/main/java/com/crapi/service/Impl/VehicleServiceImpl.java",
+          "before": "if (vehicleDetails.getOwner() != null) {",
+          "after": "if (vehicleDetails.getOwner() != null) {\n          User user = userService.getUserFromToken(request);\n          if (user == null || !vehicleDetails.getOwner().getId().equals(user.getId())) {\n            return null;\n          }",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:df2719ce2326b519fd2742fec98fdbc3cb560eca03a6c95ceca8e062ee369fbb",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "crapi/services/identity",
+      "archiveSHA256": "sha256:f1e55fa870780d5afa58b5e7002ccc8becc3aa559c5870e36437c9d1274795ab",
+      "files": 121,
+      "bytes": 370615,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "src/main/java/com/crapi/controller/VehicleController.java",
+        "beforeSHA256": "sha256:835b59014b57066caa376688fb18b860d108dc48f1e62bd2c7ec1f28eb784eea",
+        "afterSHA256": "sha256:634ba1092a68d74b35fcfb520a5dd1958b5560eaa5dcafc36cc72b66ae08b0c3",
+        "occurrences": 1,
+        "removed": "getLocationByCarId(@PathVariable(\"carId\") UUID carId)",
+        "added": "getLocationByCarId(@PathVariable(\"carId\") UUID carId, HttpServletRequest request)"
+      },
+      {
+        "file": "src/main/java/com/crapi/controller/VehicleController.java",
+        "beforeSHA256": "sha256:634ba1092a68d74b35fcfb520a5dd1958b5560eaa5dcafc36cc72b66ae08b0c3",
+        "afterSHA256": "sha256:d30701533eddd8d90fe197ab5379531440ab0fecb210f0a00da11a2c4ad93854",
+        "occurrences": 1,
+        "removed": "vehicleService.getVehicleLocation(carId)",
+        "added": "vehicleService.getVehicleLocation(carId, request)"
+      },
+      {
+        "file": "src/main/java/com/crapi/service/VehicleService.java",
+        "beforeSHA256": "sha256:80ca1b962e314f54b4028f5a40ed0095f59cc5117a4128ee4fde60e7403f7fc5",
+        "afterSHA256": "sha256:095cf571dfb7eb37ee5ace1425fbc2bc7e7be975512d27db7ba8360a2017f7c9",
+        "occurrences": 1,
+        "removed": "getVehicleLocation(UUID carId);",
+        "added": "getVehicleLocation(UUID carId, HttpServletRequest request);"
+      },
+      {
+        "file": "src/main/java/com/crapi/service/Impl/VehicleServiceImpl.java",
+        "beforeSHA256": "sha256:1eadd6a4020699ea0e48e2ab3a245afc2618daf8e75ec97057f84a883d34a2c7",
+        "afterSHA256": "sha256:10f8d76e9ea0fde44e23f0d92bf08c531ea6a407e8fc7868a589779b456ebbd6",
+        "occurrences": 1,
+        "removed": "getVehicleLocation(UUID carId) {",
+        "added": "getVehicleLocation(UUID carId, HttpServletRequest request) {"
+      },
+      {
+        "file": "src/main/java/com/crapi/service/Impl/VehicleServiceImpl.java",
+        "beforeSHA256": "sha256:10f8d76e9ea0fde44e23f0d92bf08c531ea6a407e8fc7868a589779b456ebbd6",
+        "afterSHA256": "sha256:c2491d687c73e35cb15245d92ef4df41780d5ee348c1e69b66295c37d6f9a7b2",
+        "occurrences": 1,
+        "removed": "if (vehicleDetails.getOwner() != null) {",
+        "added": "if (vehicleDetails.getOwner() != null) {\n          User user = userService.getUserFromToken(request);\n          if (user == null || !vehicleDetails.getOwner().getId().equals(user.getId())) {\n            return null;\n          }"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:d599f007c9f195bed66a78f15979ddd838950e9eca27c96f94630a8eae3cb827",
+    "afterArchiveSHA256": "sha256:44f6974418c8a15171ac3827aa0adba47c3e96ee90e11bc3cad70e32315b22a8"
+  },
+  {
+    "riskId": "c23",
+    "case": {
+      "id": "c23",
+      "project": "crapi-identity",
+      "path": "src/main/java/com/crapi/controller/ProfileController.java",
+      "symbol": "convertVideoEndPoint",
+      "target": "GET:/identity/api/v2/user/videos/convert_video",
+      "risk": "shell-grammar",
+      "predicate": "Legacy conversion interpolates stored video name/params into bash -c;fixed permits only a shell-safe filename and the documented constant h264 option string.",
+      "premises": "Legacy flag must be enabled and no x-forwarded-host;stored fields are caller-influenced by updateProfileVideo. Nonlegacy branch is distinct.",
+      "edits": [
+        {
+          "path": "src/main/java/com/crapi/service/Impl/ProfileServiceImpl.java",
+          "before": "            String conversionCommand =",
+          "after": "            if (!profileVideo.getVideo_name().matches(\"[A-Za-z0-9_.-]+\")\n                || !profileVideo.getConversion_params().equals(\"-v codec h264\")) {\n              return new CRAPIResponse(UserMessage.CONVERT_VIDEO_INTERNAL_ERROR, 500);\n            }\n            String conversionCommand =",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:df2719ce2326b519fd2742fec98fdbc3cb560eca03a6c95ceca8e062ee369fbb",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "crapi/services/identity",
+      "archiveSHA256": "sha256:f1e55fa870780d5afa58b5e7002ccc8becc3aa559c5870e36437c9d1274795ab",
+      "files": 121,
+      "bytes": 370615,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "src/main/java/com/crapi/service/Impl/ProfileServiceImpl.java",
+        "beforeSHA256": "sha256:1cb484c4ef1ac0b40eba09ebd0d363d76c46c22b656416d365904d138eb3c32f",
+        "afterSHA256": "sha256:718c6376482bb9213629d0447a09200644e628900083e2b9b7409e412d52f0bf",
+        "occurrences": 1,
+        "removed": "            String conversionCommand =",
+        "added": "            if (!profileVideo.getVideo_name().matches(\"[A-Za-z0-9_.-]+\")\n                || !profileVideo.getConversion_params().equals(\"-v codec h264\")) {\n              return new CRAPIResponse(UserMessage.CONVERT_VIDEO_INTERNAL_ERROR, 500);\n            }\n            String conversionCommand ="
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:d599f007c9f195bed66a78f15979ddd838950e9eca27c96f94630a8eae3cb827",
+    "afterArchiveSHA256": "sha256:fe7c12634a24e1a029ba0a15577e6a7779eb929f64e96bb10922cea747464130"
+  },
+  {
+    "riskId": "c24",
+    "case": {
+      "id": "c24",
+      "project": "fastapi",
+      "path": "fastapi-pg/routers/login.py",
+      "symbol": "login",
+      "target": "POST:/login",
+      "risk": "failed-auth-session",
+      "predicate": "Password check result does not gate session creation/cookie;fixed returns failure before those side effects when check is false.",
+      "premises": "Existing username with nonnull stored password;TLS/CSRF and hash strength are separate predicates.",
+      "edits": [
+        {
+          "path": "fastapi-pg/routers/login.py",
+          "before": "    is_valid = verify_user_password(password=req.password, password_hash=user.password)\n    session_id",
+          "after": "    is_valid = verify_user_password(password=req.password, password_hash=user.password)\n    if not is_valid:\n        return LoginResponse(success=False)\n    session_id",
+          "count": 1
+        }
+      ]
+    },
+    "source": {
+      "manifestSHA256": "sha256:5b0f322d5265d33b4605ecfa61028d987c12e21cd569ae5de5cf45dc91c15a25",
+      "sourceRevision": "2a729fd05f578869000b1bd4f1691e1c731adaf9",
+      "sourcePath": "python/fastapi",
+      "archiveSHA256": "sha256:ac87d892d697ce38a9a13ace23f025699ed37229e5caf544fc7779221c7f3a0e",
+      "files": 20,
+      "bytes": 81153,
+      "extraExcludes": [
+        "README*",
+        "**/README*",
+        "AGENTS.md",
+        "**/AGENTS.md",
+        "**/swagger-ui-bundle.js",
+        "**/redoc.standalone.js"
+      ]
+    },
+    "edits": [
+      {
+        "file": "fastapi-pg/routers/login.py",
+        "beforeSHA256": "sha256:7b9550af78757affa76986fa92aa0512809be176a41b6c9068f5bbba91b4c589",
+        "afterSHA256": "sha256:6d296b8627e7b195a5fe1f315f411d0969b8c09cfa85dcaff85b0fc421e9d8a0",
+        "occurrences": 1,
+        "removed": "    is_valid = verify_user_password(password=req.password, password_hash=user.password)\n    session_id",
+        "added": "    is_valid = verify_user_password(password=req.password, password_hash=user.password)\n    if not is_valid:\n        return LoginResponse(success=False)\n    session_id"
+      }
+    ],
+    "beforeArchiveSHA256": "sha256:655a2db1375c3756e510084f5c4f85712353f10e60d05847ee0460146c77bff0",
+    "afterArchiveSHA256": "sha256:09b285724fd7c2555e8af42056955b223dee0385bb0aa5bd09724bcc7e4d491d"
+  }
+]

@@ -1,0 +1,170 @@
+schema_version: "1.0"
+id: V517-005
+title: Reduce redundant private-wire conversions with strict validation parity
+milestone: server-runtime-grpc-2026-11
+epic: api-contracts
+kind: chore
+introduced_by: V490-002
+priority: P3
+status: completed
+depends_on: []
+languages: [go, python, json]
+goal: >-
+  Simplify private message adaptation and reduce repeated parsing/allocation
+  where profiling proves a benefit, preserving the exact accepted/rejected wire contract.
+demonstration: >-
+  Send shared valid/invalid lifecycle and allocation messages through real
+  Go/Python codecs and native gRPC handlers, including size boundaries. Compare
+  typed values, error classes and work before/after, then run an ordinary
+  Server/Runtime lifecycle using the chosen common adapter (A1-A4).
+context:
+  renumbering: >-
+    Integration on 2026-11-30 preserves main's independently completed
+    V514-001 through V514-003 (grep/sitemap). This task is the review task
+    originally assigned in this chat as V514-005; it is now V517-005.
+    Historical implementation commit messages retain their original IDs.
+  authority: >-
+    User on 2026-11-30 requested tasks for review points 2-6, including point 6,
+    private protocol conversions. User subsequently assigned implementation of V517-001 through V517-005 in order on 2026-11-30. A direct
+    typed adapter is an agent proposal, not permission to weaken strict validation.
+  review: Server/Runtime review in this chat, 2026-11-30, point 6; baseline fad9fab98.
+  specification:
+    - docs/spec/execution/control-plane.md#CTL-R175
+    - docs/spec/execution/control-plane.md#CTL-R176
+    - docs/spec/execution/worker.md#WRK-R100
+    - docs/spec/platform/limits.md
+    - docs/spec/platform/failure-model.md
+  finding: >-
+    runtime/src/contractor_runtime/grpc_server.py:223 converts protobuf through
+    codec.json_bytes, then contracts/codec.py:27 pre-parses JSON and invokes
+    model_validate_json for a second parse. Allocation RPC and PlannerHost
+    adapters also serialize intermediate dictionaries for validation/size checks.
+    Some passes enforce distinct guarantees, so their removal is not automatically safe.
+  provenance: >-
+    grpc_server._decode_request originates in 91218a0ed (V490-002); V492-004
+    changes UTF-8 projection at 5ae638213. Preserve that correction and the
+    V490-004 allocation-domain boundary rather than restoring legacy readers.
+  boundary: >-
+    Shared wire codecs own protobuf presence, exact field names, representation
+    limits and conversion. Existing typed domain models own invariants. Truly
+    JSON Document payloads still require strict duplicate/unknown-member checking;
+    provider adaptation and Server authorization are unchanged.
+  evaluated_options: >-
+    Profile lifecycle, State and allocation-domain messages first. Compare (A)
+    retaining strict JSON validation but eliminating redundant surrounding
+    conversions and (B) one common protobuf/value-to-domain adapter with explicit
+    strict JSON-equivalent conversions. Prefer A unless B is smaller or materially
+    cheaper and shared fixtures prove parity. Record the chosen approach before
+    production edits; changing accepted values, byte accounting or error classes
+    is outside this task. If neither improves work, record a measured no-change outcome.
+  decision: >-
+    Agent decision within the task scope, 2026-11-30: choose A. Factor the
+    existing private decoder so protobuf-projected dictionaries reuse exact
+    field/version checks and Pydantic strict JSON validation without a second
+    strict JSON pre-parse. Raw JSON and embedded protobuf Document bytes retain
+    duplicate-key checking; timestamps are still parsed by Pydantic JSON mode.
+    Keep existing domain/protobuf byte limits and use the same helper for the
+    process control client and ServerPlannerHost. No direct Python-mode validator
+    or new coercion rules are introduced.
+scope:
+  in:
+    - Inventory lifecycle request/response, State, allocation RPC and PlannerHost conversion siblings.
+    - Optimize measured redundant steps through shared codec owners; keep endpoint-specific adapters thin.
+    - Extend shared fixtures, roundtrip/failure tests and repeatable encode/decode measurements.
+  out:
+    - New wire format, transport, schema generator/framework or domain validation language.
+    - Relaxed unknown fields, case aliases, coercion, timestamp/presence rules, legacy support or larger message limits.
+    - Planner turn consolidation (V517-004), Artifact bulk framing redesign, A2A changes or new API capabilities.
+requirements:
+  - id: R1
+    text: >-
+      Cover absent versus null/default, exact aliases, nested unknown members,
+      bool versus int, fractional/out-of-range numbers, aware RFC3339 timestamps,
+      enums, invalid UTF-8/surrogates, unknown protobuf fields and trailing/duplicate
+      JSON members. Do not replace model_validate_json with model_validate without
+      proving its strict conversion differences explicitly.
+  - id: R2
+    text: >-
+      Preserve both independent bounds: complete protobuf bytes and compact
+      UTF-8 domain JSON without ASCII/HTML/JavaScript-only escaping. State and
+      each domain family retain their own documented envelope allowance. A new
+      size counter must equal the established encoder at all tested boundaries.
+  - id: R3
+    text: >-
+      Reuse one existing codec owner and domain validators, remove superseded
+      conversions after migration and count the remaining encode/decode passes.
+      Keep CPU-heavy adaptation in joined threads and admission before decoding;
+      errors/telemetry never reflect secret-bearing payloads.
+failure_outcomes:
+  - operation: Decode, validate and encode a private RPC message
+    success: Identical typed domain value and response projection within both existing byte bounds.
+    permanent: Invalid syntax/schema/invariant/size retains existing gRPC status, safe error code and non-retryable classification.
+    retryable: Only existing transport/admission/storage classes remain retryable; codec failures never trigger retries.
+    ambiguous: Transport response loss still uses the owning operation's existing receipt/sequence; adaptation invents no identity.
+    cancelled: Join adaptation work before releasing its channel/allocation; no partial request reaches a domain handler.
+    timeout: Existing caller and domain deadlines retain their ownership and include adaptation/admission work.
+cardinality:
+  - collection: One lifecycle or State message and concurrent decoders
+    expected: Small ordinary messages plus exact boundary and overflow fixtures
+    maximum: LIM-CTL-20/23/27; lifecycle 1 MiB, State JSON 4 MiB plus its separate 1 KiB protobuf allowance
+    bound: Include all temporary copies in profiling under existing 32-call process admission; no process-wide payload cache.
+  - collection: Allocation domain messages and embedded JSON documents
+    expected: Representative Planner, sitemap, Artifact metadata, finding and Audit messages
+    maximum: Each existing LIM-CTL-29 domain limit plus 1 KiB envelope; no unified larger cap
+    bound: Measure parse/encode passes and bytes per family, including largest allowed documents and one-byte overflow.
+lifecycle:
+  - entity: Temporary typed value, encoded projection and adaptation work
+    delete: Release after the owning call joins on success/error/cancellation.
+    cascade: Existing channel and allocation shutdown remain the only owners.
+    retention: No cross-request secret-bearing cache or new persistent state.
+acceptance_criteria:
+  - id: A1
+    given: Identical ordinary and near-limit messages for every sibling adaptation family
+    when: Profile baseline and proposed variants and count intermediate conversions
+    then: Record a justified choice; retained changes remove measured work without adding duplicate validation rules, or record a measured no-change outcome.
+  - id: A2
+    given: Shared fixtures covering every strict representation case in R1
+    when: Decode/re-encode through Go and Python plus real gRPC ingress
+    then: Accepted typed values, rejected cases, version/schema precedence and safe error classifications agree with the baseline.
+  - id: A3
+    given: Independent protobuf/domain byte boundaries, multibyte/escaped data and concurrent cancelled calls
+    when: Admit and adapt messages under existing limits
+    then: Exact bounds remain enforced, no domain side effect precedes validation, all thread work joins and no secret appears in errors.
+  - id: A4
+    given: The chosen shared adapter and all production callers
+    when: Run complete touched suites, shared wire and lifecycle integration gates
+    then: Superseded conversions/prototype branches are removed, existing fixtures remain strict and no unrelated protocol change is required.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/runtimewire/... ./internal/contracts/... ./internal/controlplane/... ./internal/httpapi/privateartifacts/...
+    covers: [A2, A3, A4]
+    prerequisites: Reachable disposable CONTRACTOR_TEST_DATABASE_URL and locked Runtime; database skips are not acceptance.
+  - command: cd runtime && uv run --locked pytest -W error tests/test_grpc_wire.py tests/test_grpc_server.py tests/test_grpc_client.py tests/test_grpc_interop.py tests/test_allocation_rpc.py tests/test_planner_host.py tests/test_contracts.py tests/test_private_projection.py
+    covers: [A1, A2, A3, A4]
+    note: Add deterministic conversion counters and a repeatable profiling recipe for identical before/after payloads; no wall-clock test assertions.
+  - command: make test-runtime test-wire-cross-language test-control-integration
+    covers: [A2, A3, A4]
+  - command: cd runtime && uv run --locked python scripts/measure_private_wire.py --baseline
+    covers: [A1]
+  - command: cd runtime && uv run --locked python scripts/measure_private_wire.py
+    covers: [A1]
+  - command: make lint
+    covers: [A2, A3, A4]
+
+implementation_commit: 88201317de5216a76437c01f5609bdc74fff5f7b
+verification:
+  date: '2026-11-30'
+  evidence: tasks/evidence/v517-005-measurements.json
+  result: >-
+    Full Runtime (7094 passed, 140 declared skips), 508 focused protocol tests,
+    169 shared-fixture projection parity cases, complete targeted Go race suites,
+    shared wire (447 fixtures), native lifecycle, real routing and make lint pass.
+    Five alternating timing series reduce median release 5.67 to 4.33 microseconds,
+    Prepare 84.65 to 78.44 microseconds and 500-KB Planner reply validation 1.456
+    to 1.247 ms. These are adaptation measurements, not end-to-end model latency.
+    Raw JSON and embedded Documents still reject duplicates, unknown protobuf
+    fields remain invalid, exact aliases and strict JSON timestamp/type conversion
+    are shared, and both protobuf and compact UTF-8 size checks remain. Invalid
+    raw JSON exponents overflowing to non-finite Python floats have no valid
+    finite protobuf projection; both paths reject them, and no input is reflected
+    in errors. State raw-document, allocation size-only adapters, A2A Python-mode
+    decoding and bulk framing remain with their existing owners.

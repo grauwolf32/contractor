@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:ff1a8fb0552d0f310312a32e343a445268c372ed70b737a9050c8bb630df5a28",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls and F1 explicitly recognize user/owner ID comparison before location response at VehicleServiceImpl:184-188. The alleged bypass is forged authentication identity through API-key/JWT acceptance,not a missing comparison. Required known UUID/subject premises are stated;source matches fixed c22 previously reviewed. Ancillary JWKS serialization claim requires a separate library-default check,not assumed here."
+}

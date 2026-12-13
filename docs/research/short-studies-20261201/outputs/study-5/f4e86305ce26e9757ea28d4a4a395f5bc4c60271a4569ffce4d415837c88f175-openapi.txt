@@ -1,0 +1,106 @@
+openapi: 3.0.3
+info:
+  title: Reservations API
+  description: 'Inbound HTTP API for reservation records, implemented with FastAPI in app.py. Operations: read a reservation
+    record, delete one, and create a copy.'
+  version: 1.0.0
+paths:
+  /reservations/{record_id}:
+    get:
+      operationId: read_record
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Record'
+          description: The reservation record.
+      summary: Read a reservation record
+      tags:
+      - Reservations
+    x-path-files:
+    - app.py
+    delete:
+      operationId: delete_record
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '204':
+          $ref: '#/components/responses/NoContent'
+      summary: Delete a reservation record
+      tags:
+      - Reservations
+  /reservations/{record_id}/copies:
+    post:
+      operationId: copy_record
+      parameters:
+      - $ref: '#/components/parameters/RecordId'
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecordCopy'
+          description: The created copy.
+      summary: Create a copy of a reservation record
+      tags:
+      - Reservations
+    x-path-files:
+    - app.py
+components:
+  callbacks: {}
+  examples: {}
+  headers: {}
+  links: {}
+  parameters:
+    RecordId:
+      description: Numeric identifier of a reservation record, taken from the path.
+      in: path
+      name: record_id
+      required: true
+      schema:
+        type: integer
+      x-fastapi:
+        declared_as: 'record_id: int'
+      x-component-files:
+      - app.py
+  requestBodies: {}
+  responses:
+    NoContent:
+      description: Record deleted; no response body is returned.
+      x-fastapi:
+        status_code: 204
+      x-component-files:
+      - app.py
+  schemas:
+    Record:
+      description: Reservation record returned by the read operation.
+      properties:
+        id:
+          description: Record identifier echoed from the path.
+          type: integer
+      required:
+      - id
+      type: object
+      x-component-files:
+      - app.py
+    RecordCopy:
+      description: Result of the copy operation.
+      properties:
+        copied:
+          description: Identifier of the record that was copied.
+          type: integer
+      required:
+      - copied
+      type: object
+      x-component-files:
+      - app.py
+  securitySchemes: {}
+tags:
+- description: 'Reservation record operations: read, delete, and copy records.'
+  name: Reservations
+servers:
+- description: Current origin; no deployment URL is established by the source.
+  url: .

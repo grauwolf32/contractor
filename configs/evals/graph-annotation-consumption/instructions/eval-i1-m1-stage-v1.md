@@ -1,0 +1,1 @@
+Follow the assigned target,objective and context. Use only the selected exact source and permitted tools. Produce the required report through the ordinary report authoring tool.

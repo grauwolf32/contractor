@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:b91bbc6ca3dc63a0c6c2569f7ac62e81cf8c6b5c87bbcc3f8d8b5750f28d4b19",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Direct source corroborates graph proxy edge and raw title-to-regex flow."
+    },
+    {
+      "itemSHA256": "sha256:3fb471ff91b59fe77b4d3fd4009ae182b646b7e9cf70b9f44498d8892f4f5f00",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Presence check lacks content escaping; nonempty metacharacters reach operand."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Token prerequisite retained; no exploit/impact overstatement."
+}

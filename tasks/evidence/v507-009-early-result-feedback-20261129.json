@@ -1,0 +1,284 @@
+{
+  "task": "V507-009",
+  "date": "2026-11-29",
+  "branch": "codex/worker-result-feedback-20261129",
+  "taskStatus": "completed_integration_acceptance",
+  "source": {
+    "implementation": "932624c675903b1aa29f1484f21dc154f729940d",
+    "generatedFixtureAndGraphCommit": "4ab45f54f1799fe5d741c080bc47b22ac55cd9bf",
+    "authorityMetadata": "ee88d35dcbc155d497b5c9df56e094a178d62334",
+    "coordinatorModelFacingFeedback": "6bffe2e269fcc62f3d8c879de44535cc50e46587"
+  },
+  "authority": "User selected early result feedback before the forty-member comparison. The delegated lane implements terminal Passthrough correction with original artifact grants, an existing history tool and one bounded same-session correction. Root owns integration and any live execution.",
+  "verificationScope": {
+    "environment": "Deterministic gateways, local Runtime/Server processes, PostgreSQL isolated test schemas",
+    "liveModelCalls": 0,
+    "liveEvalMembers": 0,
+    "heavyIOEnabled": false,
+    "liveDeployment": false,
+    "liveConfigPublications": 0,
+    "archiveOutcomeChanges": 0,
+    "push": false,
+    "mergedToMain": false
+  },
+  "behavior": {
+    "eligibility": "Ordinary full single-Worker Passthrough terminal publication, mapped Workflow output, current Worker namespace and all transitions terminate. Audit completion, tool-only workers, post-loop workspace exports and partial modeled subtasks have separate owners.",
+    "preflight": "Exact Runtime-observed revisions, at most 128 distinct slots. Server applies the granted Stage and mapped output media/required constraints. Each private metadata read has at most 5 seconds, 1 MiB request and 4 KiB response. Ordinary final acceptance and publication independently verify exact references.",
+    "correction": "At most one ContinueCompletion and one recheck. Only originally prepared artifact read/list/publication and own-history adapters are exposed and admitted during correction. The original budgets, deadline, cancellation, context management and single finalizer retain authority.",
+    "modeledFinish": "Specific validated canonical role and accepted/actual MIME or missing-required role reach both the model-visible finish_rejected tool response and its operator record. Existing retry class and dispatch authority remain unchanged; provider/unverified metadata stays generic."
+  },
+  "processProof": {
+    "test": "TestWorkerResultFeedbackProductionBoundary",
+    "source": "tests/e2e/worker_result_feedback_test.go",
+    "runs": 3,
+    "fixed": {
+      "stageAttempts": 1,
+      "sourceReads": 1,
+      "artifactWrites": 3,
+      "reminders": 1,
+      "mainModelCalls": 6,
+      "finalizerCalls": 1,
+      "modelCalls": 7,
+      "inputTokens": 77,
+      "outputTokens": 35,
+      "totalTokens": 112,
+      "executionReportComplete": true,
+      "publishedReportBytes": "{\"answer\":42}",
+      "publishedMedia": "application/json",
+      "originalReportRevisionRetained": true,
+      "correctedLedgerRevisionSelected": true,
+      "originalToolDeclarations": [
+        "read_artifact",
+        "write_text_artifact",
+        "write_memory"
+      ],
+      "correctionToolDeclarations": [
+        "read_artifact",
+        "write_text_artifact"
+      ]
+    },
+    "alreadyValid": {
+      "stageAttempts": 1,
+      "modelCalls": 3,
+      "result": "published"
+    },
+    "declined": {
+      "stageAttempts": 1,
+      "runState": "failed",
+      "stageState": "interrupted",
+      "errorCode": "result_contract_violation",
+      "outputPublications": 0
+    },
+    "fakeGatewayModelCallsAcrossThreeRuns": 13
+  },
+  "checks": {
+    "realStore": "Old exact revision stays wrong-media if a concurrent CAS advances the binding. Fresh revision is eligible. Unknown role or foreign namespace is denied. Revocation during the metadata read suppresses its advisory reply.",
+    "runtime": "Real compact@1 checkpoint before reminder, exactly one effective main-request delivery, no duplicate correction when declined, and rejection of a stale SDK turn or forged adapter with matching name. Classified grant loss, transient/malformed reply, absolute deadline, budget, terminal summary and joined cancellation.",
+    "remaining": "No deterministic acceptance gap. Actual demo delivery/continuation and measured comparison remain separate V507-011/V507-002."
+  },
+  "recoveredAttempts": [
+    {
+      "log": "runtime-initial.log",
+      "result": "Allocation graph tests detected eager construction of an extra client on every ADK allocation. Client creation now occurs only on actual metadata checks. An independent macOS AF_UNIX path length failure used a long temporary root. Final run uses TMPDIR=/tmp."
+    },
+    {
+      "log": "go-full.log",
+      "result": "Unthrottled Go package concurrency exhausted the shared PostgreSQL lock table during schema migrations (SQLSTATE 53200). Serial package execution uses GOFLAGS=-p=1 on the dedicated database. Server settings were preserved."
+    },
+    {
+      "log": "lint.log",
+      "result": "Dependency graph required regeneration."
+    },
+    {
+      "log": "lint2.log",
+      "result": "Release graph guard required the new E2E test in its expected process set."
+    },
+    {
+      "log": "wire-final.log",
+      "result": "The private Stage request fixture changed. Regenerated the strict mutation and required-member cases with the repository Go fixture generator."
+    },
+    {
+      "log": "go-serial.log",
+      "result": "The only remaining failing package was internal/contracts. Its strict generated fixtures predated the new optional Stage request field. Regenerated in 4ab45f54f1799fe5d741c080bc47b22ac55cd9bf."
+    },
+    {
+      "log": "runtime-full.log",
+      "result": "Allocation lifecycle and Unix socket checks passed after lazy client creation and short TMPDIR. The only remaining failure was the required-member fixture, corrected in the generated-fixture commit."
+    }
+  ],
+  "additionalVerification": {
+    "command": "TMPDIR=/private/tmp GOFLAGS=-p=1 go test -tags=integration -json -count=1 ./internal/httpapi/privateartifacts",
+    "log": "privateartifacts-canonical-tmp.jsonl",
+    "status": "failed",
+    "passedRootTests": 62,
+    "failedRootTests": 1,
+    "failed": "TestPostgresHTTPCookieContinuation",
+    "subcases": [
+      "postgresql/direct",
+      "postgresql/proxy",
+      "filesystem/direct",
+      "filesystem/proxy"
+    ],
+    "reason": "During the pre-existing cookie cancellation fault, the probe returns the expected JSON while a lifecycle warning is written to stderr. The harness decodes command.CombinedOutput() as JSON. The four subcases reject the text prefix. These test/probe files are unchanged across the feature range. The first extra package run additionally used the macOS /tmp symlink, refused by the filesystem blob backend. Repeating with /private/tmp isolated the stdout/stderr issue.",
+    "resolution": {
+      "task": "V507-012",
+      "implementation": "739bc9cb730987e5d782c97b5f5df678ea395c8e",
+      "rootTestsPassed": 63,
+      "log": "v507-012-package.jsonl",
+      "evidence": "tasks/evidence/v507-012-private-artifact-probe-20261129.json",
+      "verificationCommit": "7a12538f5fc5cdb642e1fa0b7927d459c4f72ed1"
+    }
+  },
+  "verification": {
+    "testGo": {
+      "status": "passed",
+      "command": "TMPDIR=/tmp GOFLAGS=-p=1 make test-go",
+      "ownedPostgres": true,
+      "successfulPackageRecords": 126,
+      "distinctSuccessfulPackages": 125,
+      "packageRecordsWithNoTests": 31,
+      "log": "go-verified.log",
+      "declaredHeavyIOEnabled": false
+    },
+    "testRuntime": {
+      "status": "passed",
+      "command": "TMPDIR=/tmp make test-runtime",
+      "passed": 6917,
+      "skipped": 136,
+      "compactionCasesPassed": 626,
+      "log": "runtime-verified.log"
+    },
+    "process": {
+      "status": "passed",
+      "command": "go test -json -tags=e2e -count=1 ./tests/e2e -run '^TestWorkerResultFeedbackProductionBoundary$'",
+      "rootTestsPassed": 1,
+      "log": "process-verified.jsonl"
+    },
+    "taggedExactRead": {
+      "status": "passed",
+      "command": "go test -tags=integration -count=1 ./internal/httpapi/privateartifacts -run '^TestPostgresResultFeedbackReadsAdmittedExactRevision$'",
+      "log": "pg-final.log"
+    },
+    "wire": {
+      "status": "passed",
+      "command": "TMPDIR=/tmp GOFLAGS=-p=1 make test-wire-cross-language",
+      "sharedFixtures": 447,
+      "goSharedTests": 499,
+      "pythonSharedTests": 315,
+      "optionalDiskHeavySkips": 1,
+      "log": "wire-verified.log"
+    },
+    "lint": {
+      "status": "passed",
+      "command": "make lint",
+      "releaseGraphProcessTests": 78,
+      "log": "lint-verified.log"
+    }
+  },
+  "logSHA256": {
+    "go-verified.log": "bc433d6be8ab5a3736c2caa47ab66f385d12f00e3dd376a7be98d74fd9903070",
+    "runtime-verified.log": "885f454b9c58c8fdaf88718a44595433b557b726dd821a088da51222916e394f",
+    "process-verified.jsonl": "ae9e8e6c1c132e30ec4acee7adc599df4f3810432c282763353c7bd4993ad3d9",
+    "pg-final.log": "1828021110ec1b1869082aeb196aedb201a7cbf041972787743b9b0ad07a0be7",
+    "wire-verified.log": "a3904cb8a479fa5f2a358cb303360e7e430ca3b2ea055fa3bcd480fdad3466a1",
+    "lint-verified.log": "4411df47ae77b75feb81d8177f9a91cc2a3ea18d9a05fe6bf9ff0102cb127487",
+    "runtime-initial.log": "2a3eed181c11cfdfab5291477cae2ca8d49c65d638473025a40fc171d7eb3eb5",
+    "go-full.log": "da8d216fb74bd659aa616a398ef85a0e27d6baed4cf7947b3eda0364bce32139",
+    "lint.log": "d08d76c75ba065619e0134c3c00eea56cab6ad4d5a0479da84e1033ee3071fed",
+    "lint2.log": "2063076e655a5a60b2882d32b41b285061279aa134166598939c4664dc8af2cb",
+    "wire-final.log": "c69bf96a0efc027e3d821c3d5556d0db7ce5dd4f7457ea77259d85c8b406f4e8",
+    "go-serial.log": "235e3f8edad272624ab8571d328d7942404977190043e7c86c31b600c4da14b4",
+    "runtime-full.log": "c84b1e7a007220cbc2a6e6f2663fa1668c63d441bd9d0429179b0581ccef5e5e",
+    "privateartifacts-canonical-tmp.jsonl": "676720b5d8c483f65f03b9b48cd047b643b5aeec05e312474616d7fc5c91924d",
+    "v507-012-package.jsonl": "9765c9cb28de06220e847d6feeaaebf7c78446ab644743a6131e9175b11b8990",
+    "modeled-message.log": "0322f18c5d1537ea0829ad3d2a15ac4700505fd115b574a8b1f52dc892c32f16",
+    "outcomes-final.log": "83a1593c5b5783693fe3006d1f6597bcb4f3a5968f23b59481ee09a0477f910a",
+    "focused.log": "cf426ab35f3b06fccef8290fde5325d90af130a79da1d1752031518df77c4236",
+    "go-eligibility.log": "eed6722d3ccb6f3e3033266a70b58e0fafb16ebc5bc8bb909c04766a1cbbd364"
+  },
+  "delivery": {
+    "delegateBranch": "codex/worker-result-feedback-20261129",
+    "mergeIntoMain": false,
+    "originPush": false,
+    "operator": "Root owns integration and release. No active Runtime or Server deployment was performed in this lane."
+  },
+  "databaseCleanup": {
+    "database": "contractor_v507_feedback_20261129",
+    "timestampUTC": "2026-11-29T19:30:13Z",
+    "ownedDatabasesBefore": 1,
+    "openSessions": 0,
+    "operation": "DROP DATABASE",
+    "force": false,
+    "databasesAfter": 0,
+    "log": "database-cleanup",
+    "logSHA256": "bec9422af3896546b92451eb9c1c8e98b3425530c538d386b945dccd91bc5f8a"
+  },
+  "integrationAcceptance": {
+    "at": "2026-11-29T19:33:24.750855+00:00",
+    "modelFacingFeedbackCommit": "6bffe2e269fcc62f3d8c879de44535cc50e46587",
+    "modelFacingCases": [
+      "missing_required",
+      "wrong_media",
+      "unavailable_metadata",
+      "unavailable_exact_revision"
+    ],
+    "plannerProfiles": [
+      "streamline@1",
+      "router@1"
+    ],
+    "regressionRedGreen": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./internal/planner/streamline",
+        "-run",
+        "^TestStreamlineFinishRejectionKeepsVerificationClass$"
+      ],
+      "results": [
+        {
+          "mode": "red-original-generic-message",
+          "exitCode": 1,
+          "logSHA256": "sha256:052ea347c8d4063eb46932996dee690df4e7bc9422647900e91330d343b6f775"
+        },
+        {
+          "mode": "green-specific-safe-message",
+          "exitCode": 0,
+          "logSHA256": "sha256:ced1844fb7b64d4dad7420b1eaab4b79a6ad9a237cf6aab882cfe2e3492ac824"
+        }
+      ]
+    },
+    "fullOwningPackageWithRealPostgres": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "-parallel=2",
+        "./internal/planner/streamline"
+      ],
+      "exitCode": 0,
+      "log": "feedback-root-streamline.log",
+      "sha256": "sha256:034b5c48d9d0923f32f20dc720046190f6133593fde2462a6b969945c67dec96"
+    },
+    "finalCombinedLint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "log": "feedback-root-final-lint.log",
+      "sha256": "sha256:253394bcb523faada4fd6a1efe84871a83c21173ab46fcd0d5e4984fd3595170"
+    },
+    "rootDatabaseCleanup": {
+      "at": "2026-11-29T19:14:22.428949+00:00",
+      "name": "contractor_v507_feedback_root_20261129",
+      "connections": 0,
+      "dropped": true,
+      "force": false
+    },
+    "taggedOwnerFollowup": "tasks/evidence/v507-012-private-artifact-probe-20261129.json",
+    "liveGate": "V507-011 separate, not claimed by deterministic acceptance"
+  }
+}

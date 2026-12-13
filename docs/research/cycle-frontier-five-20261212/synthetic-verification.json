@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-12",
+  "status": "passed",
+  "tests": 18,
+  "batches": 4086,
+  "trajectories": 88416,
+  "assigned_goals": 11317248,
+  "ledger_checks": 88416,
+  "studies": {
+    "equal-operators": {
+      "batches": 1440,
+      "trajectories": 46080
+    },
+    "action-value": {
+      "batches": 972,
+      "trajectories": 15552
+    },
+    "ability-profiles": {
+      "batches": 504,
+      "trajectories": 8064
+    },
+    "framework-transfer": {
+      "batches": 1170,
+      "trajectories": 18720
+    }
+  },
+  "publication_endpoints": 610,
+  "action_prefix_projects": 15552,
+  "feedback_prefix_projects": 6912,
+  "historical_resources_unchanged": 14252,
+  "primary_cells": 315,
+  "heldout_trajectories": 44208,
+  "scope": "Final synthetic samples only; excluded setup/diagnostic attempts retained. Existing Lean statements not extended to these controllers."
+}

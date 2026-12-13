@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:e9e272056888fc8e436567685be47119d8d3adcfb009400d56712662e3948130",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Shown call passes interpolated SQL with no kwargs to exec(text(sql),params={})."
+    },
+    {
+      "itemSHA256": "sha256:0e060879fdc024229270b5e714684938fc97f0f42e0d5d70b177aeeea2100f48",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Neither Query length checks nor text() extracts q as a bind value."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Both exact claims supported/refuted correctly, with external-library/source boundary stated."
+}

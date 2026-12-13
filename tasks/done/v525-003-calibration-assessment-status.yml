@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V525-003
+title: Encode unavailable calibration judgments as incomplete native checks
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+introduced_by: V525-002
+priority: P2
+status: completed
+implementation_commit: 9f4856251802ff2522a2c00d3cbada36e840cffd
+depends_on: [V525-002]
+languages: [python, yaml, markdown, json]
+goal: A missing source-review report remains unknown and publishes an incomplete assessment using the existing public contract instead of being rejected with422.
+context:
+  original_identity: V512-002 in the historical calibration branch;renumbered on main integration to avoid the existing workspace-grep V512-001 task. Historical evidence retains its original IDs.
+  authority: User2026-11-29 requests meaningful additional eval data and retained observations;repair the task-owned harness defect discovered while delivering that authorized campaign. Do not change Contractor production code or rerun models to repair publication.
+  specification:
+    - docs/spec/evals/managed-evals.md
+  finding: tests/eval/calibration_controls/scoring.py:99 deliberately names the private unavailable judgment;live_controls.py:180 copies that value into EvalCheckResult.status,whose contract permits incomplete rather than unavailable. The current96-run campaign produced4missing reports;the frozen@1publisher receives422for their check,while92available reports publish normally.
+  siblings: Collection.status and private/debug availability legitimately use unavailable;leave them unchanged. Known pass/fail statuses must stay exact. The public schema and Server validation are already correct;this task changes only the publisher projection and its fixture-backed contract tests.
+  boundary: Preserve the existing campaign's frozen implementation,labels and selections. Its4unavailable Results are selected without an assessment and remain nativeunscored,with all96attributed reviews retained. Fix forward under a new evaluator revision/digest;do not rewrite or recollect the old campaign,swap its pins,create compatibility dispatch or spend new model calls.
+  results: The actual publisher-to-OpenAPI regression fails against@1with one invalid-enum error and passes after the projection fix;15calibration,5shared and16trace tests pass. Future evaluator@2uses new idempotency namespacev512-r2and implementation SHA25681b060ed7876d6706bd3c60ad083ee227e879ac473b0d5839019fd94741b9916;not published. Read-only native check proves all96member rows and original setup exact,still92assessments/4result-only,inconclusive. No new model calls,production changes,main merge or origin push.
+  evidence: docs/research/evidence/calibration-negative-controls/publisher-forward-fix.json
+scope:
+  in:
+    - Project the private unavailable judgment to public incomplete at the assessment boundary;preserve collection/debug availability and positive/negative labels.
+    - Test actual publisher serialization against the owning public OpenAPI assessment schema,including missing-report and unchanged pass/fail paths.
+    - Record the new revision/digest and historical limitation;run complete touched harness suites and lint.
+  out:
+    - Public API or Server enum changes,production fixes,new live runs,legacy readers,old record/selection rewrites,main merge or origin push.
+acceptance_criteria:
+  - id: A1
+    text: A missing-report publisher document validates as an incomplete public check while the private judgment and collection remain unavailable and never become a pass.
+  - id: A2
+    text: Existing pass/fail and every availability sibling preserve their intended semantics;contract regression fails against the old publisher.
+  - id: A3
+    text: All required checks pass;the old96-member campaign pins and92assessments/4result-only selections remain exact;new evaluator content has a new revision/digest and no model calls are issued.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/calibration_controls -p 'test_*.py'
+    covers: [A1, A2, A3]
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py'
+    covers: [A2]
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2, A3]

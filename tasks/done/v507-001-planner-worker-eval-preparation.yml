@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: V507-001
+title: Prepare a frozen Streamline summary versus Passthrough compaction Eval
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: []
+languages: [python, go, json, yaml, markdown]
+goal: A reviewable offline package compares the two real execution compositions using identical task inputs and an explicit full-cost quality protocol, without touching the running research.
+context:
+  authority: >-
+    User2026-11-29 explicitly requests preparation of Streamline plus Worker
+    terminal summarization versus Passthrough plus Worker compaction. Live work
+    must follow the current Evals, use the existing demo with debug, and retain
+    quality and full cost of both compositions. Earlier user decision leaves
+    OpenAPI repair disabled. No masking candidate or new stand is requested.
+  specification:
+    - docs/spec/execution/planners.md
+    - docs/spec/execution/worker.md
+    - docs/spec/configuration/workflows.md
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/evals/format.md
+  design: docs/testing/live-models.md
+  boundary: >-
+    Model-backed Streamline starts from admission, dispatches its sole Worker
+    through execute_current_subtask, receives the existing WorkerResult including
+    summarized, and can plan remaining work before finish. It does not use the
+    passthrough-only Scheduler on.summarized escalation. Passthrough dispatches
+    the whole objective once; ordinary Worker compact@1 owns checkpoints.
+    Reuse current Artifact, native Managed Eval usage/selection, Runtime reports,
+    trace observers and deterministic domain validators. No production backend,
+    lifecycle field, accounting ledger or test-only Runtime projection is added.
+  proposal: >-
+    Four cases (one short overhead control, three substantive long analyses),
+    five repetitions and two arms give40expected members. Freeze concurrency8
+    only after observed capacity/admission supports both Planner and Worker
+    allocations. Preserve the configured model, temperature and role routes.
+    Development activation proof precedes held-out publication and may change
+    only new unpublished configuration versions, with all development cost kept.
+scope:
+  in:
+    - Task-owned unpublished immutable candidate configs, ordinary Runtime path and bounded source-derived fixtures.
+    - Closed quality checks, complete-denominator protocol, activation metadata and full-cost ownership.
+    - A read-only readiness gate that blocks until the current60-member study is fully finalized and released.
+    - Offline fixture/scorer regressions and real catalog resolution with lock validation.
+  out:
+    - Publishing configs, creating native experiments, live model calls, service changes, deployment or editing the running research checkout.
+    - New model selection, production defaults, OpenAPI repair or a masking feature.
+acceptance_criteria:
+  - id: A1
+    text: Both candidates resolve through the real catalog, share exact Worker tools/instructions/base model policy and required artifact contract; only the selected Planner and context mechanism differ as documented.
+  - id: A2
+    text: Four reproducible case inputs and private expectations cover short overhead, source evidence, scoped negative observations and API/dependency structure; all40expected identities/order are represented before any live submission.
+  - id: A3
+    text: The protocol separates execution/content/activation/coverage, includes all failed/retry/Planner/summary/compactor/finalizer costs exactly once, and never promotes a partial subtotal to complete.
+  - id: A4
+    text: The read-only gate rejects nonterminal/incomplete prior studies, busy/unready capacity, missing debug prerequisites and unverified model closure without issuing mutation requests. Offline/cross-contract checks and lint pass.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+    covers: [A2, A3, A4]
+  - command: go test -count=1 ./tests/eval/planner_worker_comparison
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
+
+implementation_commit: 897537ba6847165314ca8b35891dc5ceb32b7380
+verification: >-
+  All9offline tests pass, including the real existing OpenAPI validator, strict
+  output/source/negative checks,40stable portable identities, private-resource
+  isolation and readiness rejection paths. The entire new Go package passes
+  actual catalog load and immutable lock extension with both ordinary
+  compositions, same Worker authority and explicit60minute Stage. Ruff and
+  make lint pass. Local authoring package has40members/12public resources and
+  no executable native plan. GET-only demo gate remains blocked on the current
+  campaign and future model/admission/debug proof. Zero config publications,
+  native registrations, service/deployment changes or live model calls.
+  V507-002 remains pending until V500-021 completes; actual development,
+  registration/freeze, dispatch and live quality/cost evidence are outstanding.
+
+identity_reconciliation: >-
+  IncominglocalpreparationwasnamedV503-001beforeintegration. Currentmain already
+  ownsV503-001context-finalization; remapthispreparationtoV507-001andliveexecution
+  toV507-002. Historicalbranchcommitsandexperimentseed503001arepreserved.

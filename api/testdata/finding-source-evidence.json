@@ -1,0 +1,12 @@
+{
+  "schema": "contractor.code-evidence.v1",
+  "source": {
+    "artifact": {"namespace": "inputs", "name": "source", "revision": "revision-1"},
+    "file": "app.py",
+    "startLine": 4,
+    "endLine": 6
+  },
+  "text": "def lookup(item_id):\n    query = \"SELECT * FROM items WHERE id = '\" + item_id + \"'\"\n    return database.execute(query)\n",
+  "origin": "pinned-source",
+  "selectionDigest": "sha256:548d65d9793e220add9e666d14166639080ab021c4488062c79f1216af825736"
+}

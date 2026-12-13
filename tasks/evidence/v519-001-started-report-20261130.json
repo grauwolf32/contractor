@@ -1,0 +1,106 @@
+{
+  "at": "2026-11-30T08:18:10.665606+00:00",
+  "task": "V519-001",
+  "freezeCommit": "005b59e8dba8d858932bb3fd04fd63fc8ba511cd",
+  "checks": {
+    "offline-freeze": {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:6634d9d4892707fc8f72becc7d6be7b361ec7240afe8d26237f88bcedbe8ba5e"
+    },
+    "catalog-freeze": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/eval/planner_worker_comparison"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:1410c93a9beb067e05fc04e6f636063644e3dfa701ad31159e04065b5fcc6688"
+    },
+    "lint-freeze": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:35baef9e280b499bedee7d77da59e5005c0ea16d6f040a97ec24a3778be9ec39"
+    }
+  },
+  "htmlStartedUpdate": {
+    "at": "2026-11-30T08:16:53.555084+00:00",
+    "section": "R19 deployment and rerun started",
+    "htmlBeforeSHA256": "sha256:15756a53e275074400025f3af784432077621ccdb8d05d830dda369cee10fdce",
+    "htmlAfterSHA256": "sha256:a567b7b8f6380f4e781ac7ac43fe992f584d9a1e39d612e6b297e31d8263aabd",
+    "sources": [
+      {
+        "source": "tasks/evidence/v519-001-demo-deployment-20261130.json",
+        "copy": "evidence/r19-demo-deployment-20261130.json",
+        "sha256": "9ccc8587e060dd18802eacdced193d3b3afe9b4de54c2aaf2118df4685f92ef4",
+        "bytes": 4654
+      },
+      {
+        "source": "tasks/evidence/v519-001-development-20261130.json",
+        "copy": "evidence/r19-development-20261130.json",
+        "sha256": "e5993b60961c2002882257537fabdfd459086ad6479f2f7666dd743f659343ab",
+        "bytes": 13724
+      },
+      {
+        "source": "tasks/evidence/v519-001-safe-freeze-20261130.json",
+        "copy": "evidence/r19-safe-freeze-20261130.json",
+        "sha256": "8b48edf754b152527ad8196e034780476b2bd0735d0258b4d1afadedd7ad08dc",
+        "bytes": 6164
+      }
+    ],
+    "priorSnapshotsPreserved": true,
+    "priorSourceCount": 63,
+    "sourceMain": "6ff1baf1c878456871ae45f53a1452510796a598",
+    "originPush": false
+  },
+  "htmlQA": {
+    "status": "passed",
+    "viewports": [
+      {
+        "width": 1440,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 78
+      },
+      {
+        "width": 760,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 78
+      },
+      {
+        "width": 390,
+        "overflow": false,
+        "consoleErrors": 0,
+        "externalRequests": 0,
+        "missingLocalLinks": 0,
+        "links": 78
+      }
+    ],
+    "screenshots": [
+      "r19-1440.png",
+      "r19-760.png",
+      "r19-390.png"
+    ]
+  },
+  "sourceSelectionUnchanged": true,
+  "modelCallsOutsideTwoDevelopmentAndFrozenFormal": 0,
+  "originPush": false
+}

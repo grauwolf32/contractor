@@ -1,0 +1,56 @@
+{
+  "task": "V528-003",
+  "profile": "hypothesis-source-cycle@3",
+  "generator": "audit-hypothesis-source-generation@2",
+  "checks": {
+    "Go touched packages with PostgreSQL": {
+      "passed": 807,
+      "skippedOptionalHeavyIO": 4,
+      "packagesPassed": 7,
+      "packagesWithoutTests": 5
+    },
+    "make test-runtime": {
+      "passed": 7145,
+      "skipped": 140,
+      "compactionSelectedPassed": 627
+    },
+    "make test-wire-cross-language": {
+      "passed": true,
+      "fixtures": 447,
+      "goSharedTests": 502,
+      "pythonSharedTests": 322,
+      "pythonSelectedPassed": 1842,
+      "optionalHeavyIOSkips": 1
+    },
+    "make lint": "passed"
+  },
+  "retainedFailedAttempts": [
+    "Full Runtime:17 failures from installed ffuf2.1 instead of required2.3; rerun uses existing pinned2.3 without production changes.",
+    "Wire:cursor factory test supplied incomplete settings; repaired with real RuntimeSettings.",
+    "Lint:generated dependency graph stale after cursor-sharing import; regenerated through make docs-dependencies."
+  ],
+  "logs": {
+    "v528-003-go-final.jsonl": "sha256:eec65f8fec8298519ba8d9272a6fa88ebc1c3933c2560a695e8421320856de9b",
+    "v528-003-runtime-full.log": "sha256:57843f774c511c8ced5da6b8b9bd9be147050dad761ff6642cc23c132fab72d4",
+    "v528-003-wire-final.log": "sha256:d0eedccf93deb2f86e12a957bc7021b688ad4b8d38e980cb3a26e44463072c11",
+    "v528-003-004-runtime-verified.log": "sha256:04f49814eee08b956be5998a52b0619dc85759747affe1148320a00db17dd43b",
+    "v528-003-004-wire-verified.log": "sha256:12d677b69dd0567139cb015870b7e9d9c72d3b97da4987472b668307f7a47d5e",
+    "v528-003-004-lint-verified.log": "sha256:209a512f524252bf6e227390b9c6d014b72aa8f0afe0344532544cdc8409e8b9",
+    "v528-003-004-lint-final.log": "sha256:ef864737cd4625ee7fc9b1552e449d7ef1bcafa4c84674edaa3421708f641000"
+  },
+  "demoDeployment": "pending V528-005",
+  "merged": false,
+  "runtimeSkipReasons": {
+    "OPS-R1: Linux byte-exact filename/long-path fixture; excluded from macOS acceptance": 2,
+    "run make test-interactsh-protocol for the pinned upstream server": 1,
+    "live LLM Gateway environment is not configured": 4,
+    "OPS-R1: the allocation-scoped Podman backend needs Linux host capabilities (AF_UNIX SOCK_SEQPACKET socket pairs, pidfd_open)": 94,
+    "explicit real-rootless startup capability gate": 2,
+    "explicit real-rootless deployment/workflow gate": 1,
+    "explicit real-rootless command execution gate": 13,
+    "explicit real-rootless owner-process gate": 3,
+    "explicit real Podman release gate": 5,
+    "explicit real gate: make test-podman-supervisor": 11,
+    "real Semgrep executable not installed": 4
+  }
+}

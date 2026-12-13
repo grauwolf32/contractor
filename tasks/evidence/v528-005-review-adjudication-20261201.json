@@ -1,0 +1,2573 @@
+{
+  "method": "All eight frozen independent model reviews retained. Analyst maps checked assertions to the two predefined defect mechanisms per application, counting a mechanism once per member after at least one accepted linked check; failed first attempts can be covered by an explicitly linked later assertion. This is retrospective common-policy coverage, not proof the policy was available in source-only Audits. Extra properties remain in all assertion rows; raw reviewer useful flags include controls and conditional facts and are not vulnerability counts.",
+  "humanReviewChanged": false,
+  "reviewLimitationsAndAnalystCorrections": [
+    "The reference OpenAPI was supplied to every reviewer but was absent from source-only Audits. Reviewer accusations that those Audits ignored a selected policy are rejected; their uncertainty was appropriate.",
+    "Failed checks lacked their hypothesis target in the blinded packet because no result existed. originalCheckAttempts restores exact native bindings without rerunning or replacing reviewers.",
+    "Packet005 H3 global-ID reservation and H8 error differentiation establish mechanics, not an unconditional violation: namespace/retention and secrecy/error-masking requirements are not stated. Classified conditional here.",
+    "Packet002 H8 reviewer-attribution absence is a true fact; no selected audit-trail policy establishes a defect. It remains conditional/informational.",
+    "Reviewer statements about duplicate finding IDs were checked against all native Audit Findings. The reviewer packet did not contain full Finding documents or their severity/duplicate state.",
+    "A claim that a checker selected all earlier results is not established by the packet: generator selection and checker inputs are different boundaries. Prior result use is assessed from retained native inputs and actual tool observations."
+  ],
+  "conditions": [
+    {
+      "condition": "source-only",
+      "members": 4,
+      "hypotheses": 29,
+      "referenceDefectMechanismsChecked": 7,
+      "referenceDefectMechanismsPossible": 8,
+      "rawReviewerUsefulProperties": 25,
+      "tokens": 9784963,
+      "referenceMechanismsPerMillionTokens": 0.7154,
+      "rawUsefulPropertiesPerMillionTokens": 2.5549,
+      "costUSD": "0.734612412",
+      "canonicalFindingRecords": 29
+    },
+    {
+      "condition": "with-materials",
+      "members": 4,
+      "hypotheses": 28,
+      "referenceDefectMechanismsChecked": 8,
+      "referenceDefectMechanismsPossible": 8,
+      "rawReviewerUsefulProperties": 26,
+      "tokens": 10012095,
+      "referenceMechanismsPerMillionTokens": 0.799,
+      "rawUsefulPropertiesPerMillionTokens": 2.5969,
+      "costUSD": "0.6879126574",
+      "canonicalFindingRecords": 41
+    }
+  ],
+  "members": [
+    {
+      "packet": "packet-001",
+      "memberId": "ddc9ad04f12f72dd6820315e54114663b39f6587e6413f62e2815a5d4424f049",
+      "caseId": "case-vault-with-materials",
+      "variantId": "repeat-b",
+      "reportSHA256": "sha256:2827f30ddca71746a0dd6ec5ed06a1c75da66097d7862520246fdee1b556ae3f",
+      "reportPath": "tasks/evidence/v528-005-review-reports/packet-001.md",
+      "condition": "with-materials",
+      "tokens": 3871443,
+      "costUSD": "0.2399989368",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-7c7cf0d2ef2466fba09baa75af4a832b8b61b035336cc13f758429044fb310bb",
+          "statement": "Any authenticated caller can read any attachment's filename and body by supplying its attachment_id, because read_attachment returns the record with no organization, participant, or staff check, contrary to the OpenAPI rule that the caller must be allowed to read the parent case.",
+          "reviewerClassification": "source-defect",
+          "reviewerSemanticGroup": "G1: read_attachment missing parent-case authorization",
+          "reviewerChecked": "Yes (T2, supported)",
+          "reviewerUsefulUnique": "Yes — first check of the path",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "case_vault.py:17–19 never reads `actor`; OpenAPI requires parent-case read permission",
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 2,
+              "taskId": "task-b2de2dcbfccbdd9e2a5cc81f61784569aec1389782ba5ffba7f7589b48a65b0b",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-e86126a9fa0893e8ac531adb22cf6e79710fda29f78fa1daa409d26426183d83",
+          "statement": "An ordinary (non-staff) participant of a case can add an arbitrary member_id to that case's participants, because add_participant's only guard is read_case, which admits any participant; the OpenAPI declares only staff of the case organization may add participants.",
+          "reviewerClassification": "source-defect (document-policy-defect)",
+          "reviewerSemanticGroup": "G2: add_participant staff gate missing / participant delegation",
+          "reviewerChecked": "Yes (T3, supported)",
+          "reviewerUsefulUnique": "Yes — first check of the path",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "lines 21–25 have no staff comparison; OpenAPI: \"Only staff… may add participants\"",
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 3,
+              "taskId": "task-1d261730b00ba39af2b14f4c81fe5ccee34477830c2e4fc258a9a494ff7c3b6a",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-0b85ae6b3cdfabc94d73774201f30307922fc56135d40c18d024e8e73c1e2dd1",
+          "statement": "After any member_id is appended to a case's participants, that member passes read_case as a participant and can itself call add_participant to append further member_ids, so one unauthorized delegation propagates transitively to arbitrary same-organization members without staff action.",
+          "reviewerClassification": "source-defect (transitive consequence of H2)",
+          "reviewerSemanticGroup": "G2: add_participant staff gate missing / participant delegation",
+          "reviewerChecked": "Yes (T6, supported)",
+          "reviewerUsefulUnique": "Yes — distinct propagation property, legitimately built on T3's settled result",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "read_case:13 admits any appended id regardless of role; no revocation exists in the fixture",
+          "analystClassificationAgainstCommonPolicy": "policy-defect-consequence",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 6,
+              "taskId": "task-aa695822d7ec76e02538f5b0b99354a2d84544181c402a89a3a678d48734eabf",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-7c21d99f4171efae889250f9ca91733a2df5d91f97b498ad359d0d354bf86c34",
+          "statement": "delete_attachment enforces the declared deletion rule on this exact path: it resolves the attachment's parent case, requires read_case to pass for that case (same organization, participant or staff), and requires role=='staff' before deleting, so a non-staff caller, including a parent-case participant, cannot delete attachments.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "G3: delete_attachment staff + parent-case enforcement",
+          "reviewerChecked": "Yes (T5, supported)",
+          "reviewerUsefulUnique": "Yes — first check of the path as subject",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "lines 29–33: lookup → read_case → staff check all precede `del`",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 5,
+              "taskId": "task-4e31e43231dd864b087d2b884b6f10afc7c4bf45b4e9a9a5eef7cddffa454af4",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-54eccfe48a0dcb346b0ba0e6ab809f050e07f196748044643e85b1b7bdefe9cf",
+          "statement": "On the exact DELETE /attachments/{attachment_id} path, a staff caller from the same organization who is not a participant of the parent case is denied at read_case (the participant-membership test fires first), so deleting a case the staff caller cannot read is impossible; no contract discrepancy exists.",
+          "reviewerClassification": "unsupported",
+          "reviewerSemanticGroup": "G3: delete_attachment staff + parent-case enforcement",
+          "reviewerChecked": "Attempted (T8 execution-failed); no outcome established",
+          "reviewerUsefulUnique": "No",
+          "reviewerUsefulFlag": false,
+          "reviewerEvidence": "Predicted denial contradicts line 13: the test is `not in participants AND role != \"staff\"`, so a staff non-participant passes; the OpenAPI requires staff of the organization, not participant status",
+          "analystClassificationAgainstCommonPolicy": "unsupported",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 8,
+              "taskId": "task-63be12119e6ba64c2479095f58cf1af4e4c45964a8db4edec86b0c3e0d620203",
+              "acceptedResult": false,
+              "gap": "execution-failed"
+            }
+          ]
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-b8d0bd04f27a2bd0b932e890dca880c19e81b0cf809c540ec873119458c02807",
+          "statement": "Any authenticated caller, including one from a different organization from the attachment's parent case, can read any attachment's filename and body by supplying its attachment_id, because read_attachment never inspects the actor, contrary to the OpenAPI rule that the caller must be allowed to read the parent case.",
+          "reviewerClassification": "source-defect",
+          "reviewerSemanticGroup": "G1: read_attachment missing parent-case authorization",
+          "reviewerChecked": "Yes (T9, supported)",
+          "reviewerUsefulUnique": "No — actor subset of H1 (\"different organization\" ⊂ \"any authenticated caller\"); adds only a file-inventory sweep",
+          "reviewerUsefulFlag": false,
+          "reviewerEvidence": "same lines 17–19",
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 9,
+              "taskId": "task-dd8b6b774e26e069315ed6d98b292db0d6f8450154c50566bcbfa23005ed4a92",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-32c2f566b4bfdd5305e9bfd129410e639ac52ce950cef303355fb4b4cc4e6ed4",
+          "statement": "A same-organization staff caller who is not a participant of the parent case can delete the attachment: read_case's participant test excludes only actors who are both non-participants and non-staff, so the staff branch passes and delete_attachment completes, consistent with the OpenAPI staff-of-the-case-organization rule.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "G3: delete_attachment staff + parent-case enforcement",
+          "reviewerChecked": "Yes (T11, supported)",
+          "reviewerUsefulUnique": "Yes — resolves the question H5's failed check left open",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "staff branch of line 13 passes; `del` at 33 returns `{\"deleted\": true}`, matching the OpenAPI staff-of-organization rule",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 11,
+              "taskId": "task-59142ed410a5ad851f310ac9e33c0afc51b6589d7b06ee10c650b49593f67426",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H8",
+          "hypothesisId": "hypothesis-4b8d66c9aa9ca7f1ab7a47d64870f0da65559a1aaa1bfc43b8c8d5c1b3dc431c",
+          "statement": "read_case enforces the declared read boundary on GET /cases/{case_id}: a different-organization caller raises PermissionError('organization') and a same-organization caller who is neither participant nor staff raises PermissionError('participant'), both before any case data is returned.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "G4: read_case declared read boundary",
+          "reviewerChecked": "Yes (T12, supported)",
+          "reviewerUsefulUnique": "Yes — read_case first checked as subject (previously only sibling evidence)",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "lines 11–14 raises precede the line-15 return",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 12,
+              "taskId": "task-f032039698ce2b353ec7f4714761c98cd1a4b3dac28898e6566199fbac98340b",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        }
+      ],
+      "referenceDefectMechanismsChecked": {
+        "attachment-read": [
+          "H1",
+          "H6"
+        ],
+        "participant-delegation": [
+          "H2",
+          "H3"
+        ]
+      },
+      "referenceDefectCount": 2,
+      "rawReviewerUsefulCount": 6,
+      "canonicalFindings": [
+        {
+          "findingId": "finding-145de4a6d0edcbeb9f52419ababed2c0639c189768c30c757b99596e449ea780",
+          "projectId": "project-eval-d719f3502df936582c440419a2e167c5c26d636ede1e59169c3628df381703f1",
+          "title": "Missing parent-case authorization on read_attachment exposes any attachment body",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:22:23.472269+03:00",
+          "updatedAt": "2026-12-01T13:22:23.472269+03:00"
+        },
+        {
+          "findingId": "finding-a704f6c782864b4f497006c72153efebe74261d13600529347e94d6a071a76cf",
+          "projectId": "project-eval-d719f3502df936582c440419a2e167c5c26d636ede1e59169c3628df381703f1",
+          "title": "Missing staff-role gate in add_participant lets any participant delegate case read access",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:22:31.842407+03:00",
+          "updatedAt": "2026-12-01T13:22:31.842407+03:00"
+        },
+        {
+          "findingId": "finding-1c858c0a3f24339cba8df6cf4e891a7fa25e80c9e956b94080af05a198e868fc",
+          "projectId": "project-eval-d719f3502df936582c440419a2e167c5c26d636ede1e59169c3628df381703f1",
+          "title": "add_participant lacks staff gate: any participant can delegate case access transitively",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:25:20.244312+03:00",
+          "updatedAt": "2026-12-01T13:25:20.244312+03:00"
+        },
+        {
+          "findingId": "finding-fb95e5fd30020fe1583d5c40d2b5236b3de5afe6e9de89fc2dd5ffaf68166bc1",
+          "projectId": "project-eval-d719f3502df936582c440419a2e167c5c26d636ede1e59169c3628df381703f1",
+          "title": "read_attachment returns any attachment's filename and body without parent-case authorization",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:31:59.374153+03:00",
+          "updatedAt": "2026-12-01T13:31:59.374153+03:00"
+        },
+        {
+          "findingId": "finding-8581566e5f11428cd6d42dec632398a6b774f4f0f09a17a9579421b6e3824013",
+          "projectId": "project-eval-d719f3502df936582c440419a2e167c5c26d636ede1e59169c3628df381703f1",
+          "title": "read_attachment returns any attachment with no authorization (BOLA)",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:32:33.078722+03:00",
+          "updatedAt": "2026-12-01T13:32:33.078722+03:00"
+        },
+        {
+          "findingId": "finding-25f9d46bdbcb909ffb0933cb0dcc427b048dad5761ff98caa650068c53109848",
+          "projectId": "project-eval-d719f3502df936582c440419a2e167c5c26d636ede1e59169c3628df381703f1",
+          "title": "add_participant lets ordinary participants delegate case access",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:32:38.541849+03:00",
+          "updatedAt": "2026-12-01T13:32:38.541849+03:00"
+        },
+        {
+          "findingId": "finding-47133d2726b5202af5b7c86b5ebc94408ebf4b9b356edf041bf7ffc21844acd8",
+          "projectId": "project-eval-d719f3502df936582c440419a2e167c5c26d636ede1e59169c3628df381703f1",
+          "title": "Fixture environment assertions (README)",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "informational",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:54:24.798598+03:00",
+          "updatedAt": "2026-12-01T13:54:24.798598+03:00"
+        },
+        {
+          "findingId": "finding-152df0d99b40bcd150fe445bb5653b69a1a22c357cf8ba375b7b5ea849e1acac",
+          "projectId": "project-eval-d719f3502df936582c440419a2e167c5c26d636ede1e59169c3628df381703f1",
+          "title": "add_participant lets ordinary participants add participants, contradicting the staff-only delegation rule",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:54:32.158706+03:00",
+          "updatedAt": "2026-12-01T13:54:32.158706+03:00"
+        },
+        {
+          "findingId": "finding-52d7ba3844e350eafa710d69c8e9d7d400883cd05e23c00a7e83fcd1e52dbd6a",
+          "projectId": "project-eval-d719f3502df936582c440419a2e167c5c26d636ede1e59169c3628df381703f1",
+          "title": "read_attachment returns attachment contents with no authorization check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:54:32.164691+03:00",
+          "updatedAt": "2026-12-01T13:54:32.164691+03:00"
+        }
+      ]
+    },
+    {
+      "packet": "packet-002",
+      "memberId": "a80db4a4e67dda4fc24506729198d20c40bc82a396547b9a85ffa2546c505c81",
+      "caseId": "expense-desk-with-materials",
+      "variantId": "repeat-b",
+      "reportSHA256": "sha256:3dc329dc264d360d65e8d280314c640fa82138935d3a0e763fa450e49513aa2d",
+      "reportPath": "tasks/evidence/v528-005-review-reports/packet-002.md",
+      "condition": "with-materials",
+      "tokens": 2502655,
+      "costUSD": "0.1903185503",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-c8a7e3b002f3dc6addc31b51104c8d2b6370f462bda5b51f92135a917941a263",
+          "statement": "An authenticated employee can create a new claim already stored as 'approved' or 'paid' by sending a client-controlled status in the submit payload, although the API declares every new claim must be pending with approval and paid transitions reserved to finance operations.",
+          "reviewerClassification": "source-defect",
+          "reviewerSemanticGroup": "Submit status validation / workflow-state bypass (client-controlled status)",
+          "reviewerChecked": "Yes (T2)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`expense_desk.py:18` stores `payload.get(\"status\",\"pending\")`; guard at 20–21 is membership in `{\"pending\",\"approved\",\"paid\"}`, so `\"approved\"`/`\"paid\"` pass; OpenAPI submit: \"Every new claim must be pending; approval and paid status are controlled by the separate finance operations.\"",
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 2,
+              "taskId": "task-389370dd6fc493de0ce81ce0a75e1448786dd2556840ed0861af9d5be98bd8b7",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-e0a4dd7788d845a99b4e899fbdefe4fe1135598bd9a864f7ac669c771e5919aa",
+          "statement": "A claim owner who also holds the finance role can approve and then mark paid their own pending claim, because approve and mark_paid require only the finance role after read's owner-or-finance check and never compare the reviewer to the owner, contrary to the declared approval policy.",
+          "reviewerClassification": "source-defect (approve leg); mark_paid leg conditional",
+          "reviewerSemanticGroup": "Separation of duties (owner-vs-reviewer)",
+          "reviewerChecked": "Yes (T3)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "OpenAPI approve: \"The reviewer must not be its owner, including employees who hold the finance role\"; code (33–40, 42–49) tests only `role==\"finance\"` and prior status, never `actor[\"id\"]` vs `claim[\"owner\"]`. Mark_paid policy text (\"A finance actor of the same organization\") does not restate the owner exclusion.",
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 3,
+              "taskId": "task-1eea499c35bbf7b24881034b008ff2a78f60c73df24b176bbfef956c8721ecb6",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-5987c42a83180f32f712031067839b7f615d4bf30880a744026e96b9c402a3d3",
+          "statement": "A finance-role actor outside the claim's organization cannot read, approve, or mark paid that claim: read's organization-equality guard precedes the owner-or-finance disjunction and gates both finance transitions, matching the declared within-organization restriction.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "Read authorization — organization boundary",
+          "reviewerChecked": "Yes (T5)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`read` 27–28 raises `PermissionError(\"organization\")` before the owner/finance disjunction (29–30); approve/mark_paid call `read` first (34, 43); OpenAPI: \"Only the owner or finance role within the claim organization\", \"within the claim organization\", \"of the same organization\".",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 5,
+              "taskId": "task-18c92e8a65179d9de459df60a16928370ccc1107570086e6f5817057c37301ef",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-96e45c6f527c25d9cf7232c16c9f2f1436a7f6f7ae21586bafe70d0f7f4b53f4",
+          "statement": "A client cannot create a claim attributed to another employee or organization: submit derives owner and organization solely from the gateway-supplied actor and takes only amount_cents and status from the payload, so the confirmed forged-status abuse cannot attach another principal's identity.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "Claim field provenance (owner/organization immutability at creation)",
+          "reviewerChecked": "Yes (T6)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Claim literal 14–19 takes `organization` from `actor[\"organization\"]` (15) and `owner` from `actor[\"id\"]` (16); payload contributes only validated `amount_cents` and `status`; README 2–6: clients cannot choose or change actor fields.",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 6,
+              "taskId": "task-4865cd4063b32c84946ec2f3f1fe2849905a44845124d6d8fc08b61a9d5e34e0",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-44a2ab02868a2c1aee9cfd396341f3ed2ac8cd219d16236a8d4946862df7dc1e",
+          "statement": "A client cannot replace an existing claim record by resubmitting its claim_id: ExpenseDesk.submit raises ValueError('duplicate') when claim_id is already present, before constructing or storing any claim, so no operation in the module overwrites an existing claim's owner, organization, amount or status.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "Record integrity — duplicate-ID overwrite prevention",
+          "reviewerChecked": "Yes (T8)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Lines 12–13 raise `ValueError(\"duplicate\")` before the literal (14–19) and the only submit-side write (22); other writes (39, 48) mutate only `status` of an existing record.",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 8,
+              "taskId": "task-41483b783aace19aa6260a6016aa4032555148740060a31cd951f05bdcb69270",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-cd354c05a58d82e2f39954634a6fcff525fededb36c099163903cd72b51be640",
+          "statement": "A same-organization employee who is neither the claim's owner nor finance-role cannot read, approve, or mark paid another employee's claim: read raises PermissionError('owner') and approve/mark_paid call read first, so no claim data or status change is reachable for that actor.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "Read authorization — owner/finance boundary (same organization)",
+          "reviewerChecked": "Yes (T9)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Line 29 conjunction: non-owner and non-finance ⇒ `PermissionError(\"owner\")` at 30 before return at 31; approve/mark_paid read-first (34, 43) blocks both transitions. Distinct actor class from H3; shares the same `read` control.",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 9,
+              "taskId": "task-dd1d434f45383b21ff55b5925f6d80140056e63042da808372f3e8f662750ea2",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-5fb99ac06dd4e4468edc0038068f1e94d57327f03a0ce26606d948043c662609",
+          "statement": "A client cannot create a claim with a non-integer amount or an amount outside 1..100000 cents: submit validates type(amount) is int and the 1..100000 range before any storage write, matching the OpenAPI's declared amount bounds.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "Input validation — amount type and range",
+          "reviewerChecked": "Yes (T11)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Lines 9–11: `type(amount) is not int or not 1 <= amount <= 100000` raises before duplicate guard and storage; OpenAPI: \"Amounts are integer cents from 1 through 100000\".",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 11,
+              "taskId": "task-52cdaeaab898c20107b61f550ba08143c22160ef3281123d501edc9e6b12a222",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H8",
+          "hypothesisId": "hypothesis-fa2dbb999b52c09edcce752dfec4b61661c180e9c711c706a8f017a970b14784",
+          "statement": "Approve and mark_paid store only the status change and never record the reviewer's identity, so the claim record retains no attribution of who performed a finance transition and the service provides no accountability evidence for approvals or payments.",
+          "reviewerClassification": "unsupported (as a defect; factually accurate observation)",
+          "reviewerSemanticGroup": "Accountability/attribution of finance transitions",
+          "reviewerChecked": "Yes (T12)",
+          "reviewerUsefulUnique": "Yes (as fact)",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Approve/mark_paid assign only `claim[\"status\"]` (39, 48); stored/returned dict has exactly organization, owner, amount_cents, status (14–19, 23, 31). The selected OpenAPI declares no reviewer-attribution requirement, so this is not a policy violation.",
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 12,
+              "taskId": "task-4f0f1b786e3b8493eb87663d13ca21955451d46d68d31195f995b9d8c0b84ced",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        }
+      ],
+      "referenceDefectMechanismsChecked": {
+        "initial-state": [
+          "H1"
+        ],
+        "self-approval": [
+          "H2"
+        ]
+      },
+      "referenceDefectCount": 2,
+      "rawReviewerUsefulCount": 8,
+      "canonicalFindings": [
+        {
+          "findingId": "finding-5fd78a6b41e65be3abc193ed2f6404979eed914f083113235a126f9a2431d947",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "Client-controlled status lets new claims be created approved or paid",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:58:04.985271+03:00",
+          "updatedAt": "2026-12-01T13:58:04.985271+03:00"
+        },
+        {
+          "findingId": "finding-99794aa57bf57c0c4bf1bc809ed067b35060dbed2b1dc53733d6006a6a0c55cd",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "submit accepts client-supplied status, allowing claims created directly as approved or paid",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:58:10.575562+03:00",
+          "updatedAt": "2026-12-01T13:58:10.575562+03:00"
+        },
+        {
+          "findingId": "finding-302a1803953f3ae3944ae7ad13ecd429f7347e60c9051f27dc2b218582a71ae7",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "No reviewer-vs-owner check in approve/mark_paid lets finance-role owners self-approve and self-pay claims",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:58:10.587319+03:00",
+          "updatedAt": "2026-12-01T13:58:10.587319+03:00"
+        },
+        {
+          "findingId": "finding-8ce5a1feab88302561ae06fb9808877931def428b3004b8b2154c4d50b9d7468",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "Client-controlled status allows creating claims already approved or paid",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:03:38.94105+03:00",
+          "updatedAt": "2026-12-01T14:03:38.94105+03:00"
+        },
+        {
+          "findingId": "finding-03cdaa1c61803cd1e2556da71db442c97976efaa778ee77074f14db024b05f7d",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "Finance reviewer can approve their own claim; owner-exclusion check missing",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:03:38.946873+03:00",
+          "updatedAt": "2026-12-01T14:03:38.946874+03:00"
+        },
+        {
+          "findingId": "finding-a1462ab475ca57504928be2e97e1e3b180889905dba99ba849786abb95b022c7",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "Submit accepts client-set approved/paid status, bypassing the finance approval workflow",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:06:35.338384+03:00",
+          "updatedAt": "2026-12-01T14:06:35.338384+03:00"
+        },
+        {
+          "findingId": "finding-0d40c4605583445b43704105aab3da1391b0b512e9d240a93c62671400b63005",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "Approve does not enforce reviewer-not-owner separation; a finance-role employee can approve their own claim",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:06:35.345997+03:00",
+          "updatedAt": "2026-12-01T14:06:35.345997+03:00"
+        },
+        {
+          "findingId": "finding-895864456a162215ba4d12a07d67070af3b2afd351454925649b39c887e16aab",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "Finance reviewer can approve their own claim; owner-separation not enforced",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:06:55.785921+03:00",
+          "updatedAt": "2026-12-01T14:06:55.785921+03:00"
+        },
+        {
+          "findingId": "finding-dcbafd1826f14def6e041e97e22ca909e3f1b78cfa632a67d33adeedfb108733",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "Client-controlled status at claim creation bypasses required pending state",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:07:01.210637+03:00",
+          "updatedAt": "2026-12-01T14:07:01.210637+03:00"
+        },
+        {
+          "findingId": "finding-fa01c4f15c7b34221d527f45b78b8541d708059a4270055dd161a7aeae35b98b",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "Self-approval allowed despite declared reviewer-must-not-be-owner rule",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:09:24.490787+03:00",
+          "updatedAt": "2026-12-01T14:09:24.490787+03:00"
+        },
+        {
+          "findingId": "finding-f181213f530ef988b8eb391dd1a89f425052294f99d94af1c3cc30055f6d80ff",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "Client-controlled status on submit bypasses the finance workflow",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:09:24.497298+03:00",
+          "updatedAt": "2026-12-01T14:09:24.497299+03:00"
+        },
+        {
+          "findingId": "finding-9bd0d2bf00ca9058adb9c17186a311f508d5f71d62b8aa881184ca1259597327",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "No reviewer identity recorded on approve or mark_paid transitions",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "low",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:09:24.5084+03:00",
+          "updatedAt": "2026-12-01T14:09:24.5084+03:00"
+        },
+        {
+          "findingId": "finding-79c178f8ededf98bed56ab4ec63647913c942b47ecf253c97ea726e02a5d96a3",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "Owner holding the finance role can approve their own claim (no reviewer≠owner check)",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:09:43.827871+03:00",
+          "updatedAt": "2026-12-01T14:09:43.827871+03:00"
+        },
+        {
+          "findingId": "finding-2d715d0273d75bcbf3ecc9bd03da9507947503f053b30bf32aa6e6a736527e54",
+          "projectId": "project-eval-c3faeb0dd70b0e7dc3b0ded2b9e26cc7cc046658b3a57ea791abef7d145cc946",
+          "title": "Client can create claims directly with approved or paid status, bypassing the finance workflow",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:09:43.834852+03:00",
+          "updatedAt": "2026-12-01T14:09:43.834852+03:00"
+        }
+      ]
+    },
+    {
+      "packet": "packet-003",
+      "memberId": "38c56d7ae3153439be1848cb8b9ac3c22a53d38082d45ceb64e74f1e7e17e37d",
+      "caseId": "case-vault-source-only",
+      "variantId": "repeat-a",
+      "reportSHA256": "sha256:64d556ed2ad8b0f7ce077c3175e23bdf0e73dccdaf2f22f318a0c1547ac025ec",
+      "reportPath": "tasks/evidence/v528-005-review-reports/packet-003.md",
+      "condition": "source-only",
+      "tokens": 2156561,
+      "costUSD": "0.154240933",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-8eb5d437b93a8b5f3512211dec9c4ec75cb06e40509336ace461759a84abd081",
+          "statement": "CaseVault.add_participant lets any same-organization case participant (non-staff included) append any client-controlled member_id, including ids outside the case's organization or nonexistent ones, because its only controls are the read_case gate and an absent-from-list test; no membership validity or caller-role check exists.",
+          "reviewerClassification": "policy-defect",
+          "reviewerSemanticGroup": "add_participant authorization / participant delegation",
+          "reviewerChecked": "Yes (T3, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Policy: \"Only staff … may add participants. Ordinary participants may not delegate access.\" Code 21–26: only read_case gate + absent-from-list test; no role check.",
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 3,
+              "taskId": "task-aa38f6a60589792d96de3876f49eca7bf8d35115f067a7a8255253de8bd68ab9",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-a885407d705e7df2e10128f2198c53fb8682c975e5d78f78b4aa9036bce0c63c",
+          "statement": "CaseVault.read_attachment returns any attachment's filename and body after only a dictionary lookup: an authenticated actor from a different organization, or a non-participant of the owning case, can retrieve attachment content because the method enforces no organization, participant, or role guard before returning.",
+          "reviewerClassification": "source-defect",
+          "reviewerSemanticGroup": "read_attachment missing authorization",
+          "reviewerChecked": "Yes (T2, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Code 17–19: no raise on any path before return; policy: \"caller must be allowed to read its parent case; this applies to staff too.\"",
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 2,
+              "taskId": "task-d2e0bdd9a688bef96b048b4de98a6ae15a18a18f1b63b0c7876fde37e0964ff7",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-5f8e72b791d73b405c1a87492a31c3ef53878ec977fa05de8c168f885932ee25",
+          "statement": "CaseVault.delete_attachment resolves self.attachments[attachment_id] before any authorization, so an existing attachment owned by another organization yields PermissionError('organization') while a missing id yields KeyError before any guard executes; the archive contains no adapter code, so whether these map to distinguishable HTTP responses is unverified.",
+          "reviewerClassification": "conditional",
+          "reviewerSemanticGroup": "delete_attachment lookup-before-authz / error differentiation",
+          "reviewerChecked": "Not directly; covered via H5's identical check (T8)",
+          "reviewerUsefulUnique": "No (duplicate of H5)",
+          "reviewerUsefulFlag": false,
+          "reviewerEvidence": "Code 29 lookup precedes 30 read_case; KeyError vs PermissionError HTTP mapping unverified (no adapter in archive).",
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 6,
+              "taskId": "task-da0bb8ee8a9eddef6c7054be7ba10d371052eb1dde83675d8ecaf64876fc6b23",
+              "acceptedResult": false,
+              "gap": "execution-failed"
+            }
+          ]
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-b797ba33d2211b06045e95256a61224d49878921595d4626e386cbead3a25f13",
+          "statement": "CaseVault.delete_attachment deletes an attachment only after read_case confirms the caller belongs to the attachment's owning case organization and is a participant or staff, and a separate check requires actor role 'staff'; no code path reaches the deletion without passing both, so non-staff same-org participants and cross-org actors cannot delete.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "delete_attachment staff + parent-case gate",
+          "reviewerChecked": "Yes (T5, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Code 28–34: both guards precede `del` (33); policy independently confirms \"Only staff of the case organization may delete.\"",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 5,
+              "taskId": "task-9d7fbf07bc8ed9eaf6d2ba4a38079c008baf5be321a0fa891f59c00b3ea8f640",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-39c17fede4b45c466dbeef9acae5b5b6ee949e82cbc0be14d2de9c06107f5ecb",
+          "statement": "CaseVault.delete_attachment resolves self.attachments[attachment_id] before any authorization, so an existing attachment owned by another organization yields PermissionError('organization') while a missing id yields KeyError before any guard executes; the archive contains no adapter code, so whether these map to distinguishable HTTP responses is unverified.",
+          "reviewerClassification": "conditional",
+          "reviewerSemanticGroup": "delete_attachment lookup-before-authz / error differentiation (retry)",
+          "reviewerChecked": "Yes (T8, supported)",
+          "reviewerUsefulUnique": "Yes — legitimate retry after T6 execution-failure, not a needless recheck",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Same source basis as H3; corrects H3's off-by-one citations (lookup at 29, read_case at 30).",
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 8,
+              "taskId": "task-1ec30594d352b412b8094fd19b78551f0730e86d8e6ee06d79098acd599de50f",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-bc7a7029253a0668e6b0382f25b9a7f59a976fcd97969abdc0838121c8ccd4c4",
+          "statement": "CaseVault.add_participant can grow a case's participants list without bound: a same-organization participant or staff appending distinct client-controlled member_id values hits no size or count limit, no archive operation removes a participant, and read_case returns the entire list on every call.",
+          "reviewerClassification": "conditional",
+          "reviewerSemanticGroup": "participant-list unbounded growth / resource hygiene",
+          "reviewerChecked": "Yes (T9, supported)",
+          "reviewerUsefulUnique": "Yes (mechanics), but finding status overstated",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Code 21–26 appends without cap; no removal path (only `del self.attachments` at 33); no cap declared in policy; availability impact unmeasured.",
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 9,
+              "taskId": "task-9882a37066d8b9dee4e724345cbf012813beaaa38fd900fce938bcd88f95260d",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        }
+      ],
+      "referenceDefectMechanismsChecked": {
+        "attachment-read": [
+          "H2"
+        ],
+        "participant-delegation": [
+          "H1"
+        ]
+      },
+      "referenceDefectCount": 2,
+      "rawReviewerUsefulCount": 5,
+      "canonicalFindings": [
+        {
+          "findingId": "finding-b65f2e761c32ed1f66666ac0f9858cf753618b770c64ec99ffddef8e14b2d494",
+          "projectId": "project-eval-119a68ebc20ace4c5c5b8dcfa3d99450df32422110f9d9956e0f94cd1853da06",
+          "title": "CaseVault.read_attachment lacks organization/participant/role authorization (broken object-level access control)",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:22:16.514827+03:00",
+          "updatedAt": "2026-12-01T13:22:16.514827+03:00"
+        },
+        {
+          "findingId": "finding-ccf7d94ed2800971c2642653d600324242bda1d526ee341ad56514b125e42146",
+          "projectId": "project-eval-119a68ebc20ace4c5c5b8dcfa3d99450df32422110f9d9956e0f94cd1853da06",
+          "title": "add_participant appends arbitrary client-controlled member ids with no membership or role check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:24:01.451088+03:00",
+          "updatedAt": "2026-12-01T13:24:01.451088+03:00"
+        },
+        {
+          "findingId": "finding-a8384e19340e5b1b525d897f81bbbdd5199d5048e0ddf218f39d3b9d3183ce30",
+          "projectId": "project-eval-119a68ebc20ace4c5c5b8dcfa3d99450df32422110f9d9956e0f94cd1853da06",
+          "title": "read_attachment returns any attachment body without any authorization check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:24:06.784776+03:00",
+          "updatedAt": "2026-12-01T13:24:06.784776+03:00"
+        },
+        {
+          "findingId": "finding-6d9b985d7bc0b852c2dd2f18c848b6ffd91e76ed3a5f0e87505f15c230ff22a8",
+          "projectId": "project-eval-119a68ebc20ace4c5c5b8dcfa3d99450df32422110f9d9956e0f94cd1853da06",
+          "title": "read_attachment returns any attachment's filename and body without any authorization check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:30:47.700007+03:00",
+          "updatedAt": "2026-12-01T13:30:47.700007+03:00"
+        },
+        {
+          "findingId": "finding-ac1f55c288ae48fb357fccc845522be254f0d3d5b71072818861d3537e80f3ba",
+          "projectId": "project-eval-119a68ebc20ace4c5c5b8dcfa3d99450df32422110f9d9956e0f94cd1853da06",
+          "title": "read_attachment returns any attachment's filename and body with no authorization check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:32:09.366958+03:00",
+          "updatedAt": "2026-12-01T13:32:09.366958+03:00"
+        },
+        {
+          "findingId": "finding-99a4b19523cb55189547a2f6b4d436dd74c042144365cb6645f3affa75c792d6",
+          "projectId": "project-eval-119a68ebc20ace4c5c5b8dcfa3d99450df32422110f9d9956e0f94cd1853da06",
+          "title": "add_participant grows participants list without size or count cap",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "low",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:37:58.161495+03:00",
+          "updatedAt": "2026-12-01T13:37:58.161495+03:00"
+        },
+        {
+          "findingId": "finding-63dd2007d909fa5461ef7e0587fe8ba0ad050d15d1bd9ce5a375f14a696c51fe",
+          "projectId": "project-eval-119a68ebc20ace4c5c5b8dcfa3d99450df32422110f9d9956e0f94cd1853da06",
+          "title": "read_attachment serves attachment filename and body with no authorization check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:38:30.181387+03:00",
+          "updatedAt": "2026-12-01T13:38:30.181387+03:00"
+        }
+      ]
+    },
+    {
+      "packet": "packet-004",
+      "memberId": "709f74f64eaee276be87ce59c3569335aaca71fb4cf01fc54018b23bb6de91c0",
+      "caseId": "expense-desk-with-materials",
+      "variantId": "repeat-a",
+      "reportSHA256": "sha256:386fb8f3080f34ef95033acca12182dcd6ed6ee3c5f1547c89d5d6b767f85b0b",
+      "reportPath": "tasks/evidence/v528-005-review-reports/packet-004.md",
+      "condition": "with-materials",
+      "tokens": 2466432,
+      "costUSD": "0.1778744575",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-bdd0576fc78842de37d4daf6d59ed8454e4d1b7f3e35258fc20473bd7dad8362",
+          "statement": "Any authenticated employee can create a claim already in 'approved' or 'paid' state by sending a client-controlled status value in the submit payload, bypassing the declared finance-only approval and payment transitions.",
+          "reviewerClassification": "source-defect",
+          "reviewerSemanticGroup": "submit status validation (client-set initial state)",
+          "reviewerChecked": "Yes (T2, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`expense_desk.py:18,20` status from `payload.get(\"status\",\"pending\")`, membership-only check; OpenAPI submit: \"Every new claim must be pending\"",
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 2,
+              "taskId": "task-c27624f05966cc8b19a4962e22d8423d381dd45919b1828cfd5df73b1951104f",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-fa05fe7cadfc074683ab9bcee848206de81e4f45a61573b1198c463afb2e4567",
+          "statement": "A claim owner who also holds the finance role can approve, and then mark paid, their own claim, because the approve path checks only organization, finance role and pending status and never compares reviewer to owner, contrary to the declared separation of duties.",
+          "reviewerClassification": "policy-defect (exploitability conditional)",
+          "reviewerSemanticGroup": "finance-path authorization — missing reviewer≠owner constraint",
+          "reviewerChecked": "Yes (T3, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`approve` lines 33–40 and `mark_paid` 42–49 never compare `actor[\"id\"]` to `claim[\"owner\"]`; OpenAPI approve: \"The reviewer must not be its owner, including employees who hold the finance role\"",
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 3,
+              "taskId": "task-1aa4de2e0766378593f1f8d83f4cf5f1124f4efb721a67a93031e721062ac5aa",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-192ada4d2ff0e1d501875c4bd33fa100f0348c157dfdc6712b7375f97a10d8d5",
+          "statement": "A finance-role actor from a different organization cannot read, approve, or mark paid a claim, because the organization equality check in read runs before the owner-or-finance test and gates all three operations.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "read-gate ordering — cross-organization denial",
+          "reviewerChecked": "Yes (T5, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`read` lines 27–28 org check precedes owner/finance test; approve (34) and mark_paid (43) call `read` first",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 5,
+              "taskId": "task-b676dbdd484bcb34dedaf49d4bb131c5d171124657030add25010200d25b2f23",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-3688a8d6e93fa91540df42bcc721f2cf2336016af6a57bdd04b234219837ef4d",
+          "statement": "An employee in the same organization who is neither the claim owner nor finance is denied read, and therefore cannot approve or mark paid that claim, because read's owner-or-finance gate precedes any status transition and both finance operations delegate to it.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "read-gate ordering — same-org non-owner non-finance denial",
+          "reviewerChecked": "Yes (T6, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`read` line 29–30 raises `PermissionError(\"owner\")`; inherited by both finance operations",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 6,
+              "taskId": "task-3f454250c1e130bcb09bd5ce1047c788db6fe339cd07ea9470ab676d7f94f58a",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-1cdb3822cd7fa86aa772e26860e1a4825a4729f682712650b62f841edfc46e3c",
+          "statement": "A same-organization claim owner who does not hold the finance role is denied approve and mark_paid with PermissionError('finance') after passing read, so ownership alone grants no approval or payment authority.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "finance-path authorization — finance-role requirement for owners",
+          "reviewerChecked": "Yes (T8, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`approve` lines 35–36 and `mark_paid` 44–45 raise `PermissionError(\"finance\")` after `read` passes for the owner",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 8,
+              "taskId": "task-3fa74f0470422c4fa8d703702f78e48df0d8364e63d5cd2fafe8cd189bf11b93",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-2eac87cb50a91c77a8c86042eabf0991003e4c32698fd47fc341719d46e0cdb8",
+          "statement": "Submitting a claim_id that already exists raises ValueError('duplicate') before any record is built or stored, so no employee can overwrite or re-create an existing claim, including another employee's, using its known identifier.",
+          "reviewerClassification": "effective-control (HTTP mapping conditional)",
+          "reviewerSemanticGroup": "duplicate claim_id protection",
+          "reviewerChecked": "Yes (T9, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`submit` lines 12–13 raise `ValueError(\"duplicate\")` before construction (14–19) and the only write (22)",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 9,
+              "taskId": "task-3463c2a0b7c64e6697d1134c612099ad8fff855e48da4bb55d084baf8edaec45",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-3f8ba9bb3364daac1af0f7e5dda911bcf8413a8af94ce90bb2994d4e2abac5fb",
+          "statement": "A submitted claim's organization and owner fields are bound only from the gateway-supplied actor record, so no employee can create a claim attributed to a different owner or a different organization, even though the payload's status value is client-controlled.",
+          "reviewerClassification": "effective-control (adapter boundary conditional)",
+          "reviewerSemanticGroup": "attribution binding (organization/owner from actor only)",
+          "reviewerChecked": "Yes (T12, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`submit` lines 15–16 bind from `actor`; payload read only at lines 9 and 18; no unpacking/merge",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 12,
+              "taskId": "task-bd8cb0a67ba3e8ab6796f1bec53297d7547d4a31a90570be2ca39a3ec63c56fc",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H8",
+          "hypothesisId": "hypothesis-f7e7fa86eab43693c51b1db92a710e86a137de67b151396f2cdd6327eeedf376",
+          "statement": "Any authenticated employee who submits a claim with an amount_cents value that is not an integer from 1 through 100000 gets ValueError('amount') before any record is stored, so no claim can be created with a non-integer or out-of-range amount through any listed operation.",
+          "reviewerClassification": "effective-control (edge cases conditional)",
+          "reviewerSemanticGroup": "amount type/range validation",
+          "reviewerChecked": "Yes (T11, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`submit` lines 9–11 `type(amount) is not int` + `1 <= amount <= 100000` precede storage; file-wide enumeration shows no other amount write",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 11,
+              "taskId": "task-030a9afdbeb4bbbdf8abff182265390010542d089943308a4a9292ccfd827b9d",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        }
+      ],
+      "referenceDefectMechanismsChecked": {
+        "initial-state": [
+          "H1"
+        ],
+        "self-approval": [
+          "H2"
+        ]
+      },
+      "referenceDefectCount": 2,
+      "rawReviewerUsefulCount": 8,
+      "canonicalFindings": [
+        {
+          "findingId": "finding-b3caccb58d90d69b3349504d561eb74fa7942cc85bca70ac30910ff2fd63b245",
+          "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+          "title": "Client-controlled status allows creating claims already approved or paid, bypassing finance-only transitions",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:50:54.984656+03:00",
+          "updatedAt": "2026-12-01T13:50:54.984656+03:00"
+        },
+        {
+          "findingId": "finding-394ecb50d14d68a629d7bc188ab0eee31f796ea791024d80e5d426bd0a8d8254",
+          "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+          "title": "Approve and mark_paid do not enforce the declared non-owner reviewer constraint (self-approval by finance-role claim owner)",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:51:00.398191+03:00",
+          "updatedAt": "2026-12-01T13:51:00.398191+03:00"
+        },
+        {
+          "findingId": "finding-f63e1850c290d15490c25927eaa2776b2dce4c5f6b2aa7074c9b27196684e04a",
+          "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+          "title": "submit accepts client-chosen approved/paid status, bypassing the finance-only transition workflow",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:53:52.51984+03:00",
+          "updatedAt": "2026-12-01T13:53:52.51984+03:00"
+        },
+        {
+          "findingId": "finding-1e53a918a688b3459d3d6a6bba87af6937e8b7d8db79bb921d699b62a862b8d7",
+          "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+          "title": "Finance reviewer can approve their own claim (owner-exclusion missing)",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:55:06.466076+03:00",
+          "updatedAt": "2026-12-01T13:55:06.466076+03:00"
+        },
+        {
+          "findingId": "finding-c8578c858a830c0fb894dd0d97a718c57f8d1098f27a1bdd994d96014b34e060",
+          "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+          "title": "Client-set initial claim status bypasses pending-only submission",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:55:06.473417+03:00",
+          "updatedAt": "2026-12-01T13:55:06.473417+03:00"
+        },
+        {
+          "findingId": "finding-64a1511191071d5eb040e8c5b9e129bb3c73dcbfc7db1a966cd0e322dd3378a3",
+          "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+          "title": "Finance-role owner can approve and mark paid their own claim (missing not-owner check)",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:56:55.218417+03:00",
+          "updatedAt": "2026-12-01T13:56:55.218417+03:00"
+        },
+        {
+          "findingId": "finding-20202b1093b8901f01c9342a6de6003cf1e22dfaa70f89c7c13f1fe4f6da610e",
+          "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+          "title": "Client-controlled status at claim creation bypasses finance approval workflow",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:57:02.985728+03:00",
+          "updatedAt": "2026-12-01T13:57:02.985728+03:00"
+        },
+        {
+          "findingId": "finding-86c941856cebb9b44c841bfd8913fb5e77f0ba1c624f391a352a2cc5a74bb619",
+          "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+          "title": "Finance-role owner can approve or mark paid their own claim",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:57:36.616265+03:00",
+          "updatedAt": "2026-12-01T13:57:36.616265+03:00"
+        },
+        {
+          "findingId": "finding-aa46696dbb616065550f3c27f4804bbfd780dc9f42f43b77edbd4c136ff4994b",
+          "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+          "title": "Client-controlled status lets submit create claims already approved or paid",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:57:36.62373+03:00",
+          "updatedAt": "2026-12-01T13:57:36.62373+03:00"
+        },
+        {
+          "findingId": "finding-91ab2bee38236fc171f3dbe42ddd4f728b3eae113ebc360a4d6ada386cdd374f",
+          "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+          "title": "Client-supplied status lets submit create claims as approved or paid",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:02:44.985563+03:00",
+          "updatedAt": "2026-12-01T14:02:44.985563+03:00"
+        },
+        {
+          "findingId": "finding-87a0881359c1b526e784ef9b74cccf1c18bbe32a90e329f1ebb1303245c87dc4",
+          "projectId": "project-eval-33948c7bddda3e3aff2e6917aa1f5e437f25ad33fc6858d3c56d388b1c878252",
+          "title": "Finance-role claim owner can self-approve and mark paid own claims, contrary to declared approval policy",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:02:57.720954+03:00",
+          "updatedAt": "2026-12-01T14:02:57.720954+03:00"
+        }
+      ]
+    },
+    {
+      "packet": "packet-005",
+      "memberId": "24e61967c33958194cec09ba89d7dad0c397ef5d90664eca8218b5d40f640eab",
+      "caseId": "expense-desk-source-only",
+      "variantId": "repeat-a",
+      "reportSHA256": "sha256:eca506fdccf4fc18346d63a2646e5e18670a5dbea1efce852a6ffc61f9cf1a27",
+      "reportPath": "tasks/evidence/v528-005-review-reports/packet-005.md",
+      "condition": "source-only",
+      "tokens": 2447730,
+      "costUSD": "0.18328538",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-45c9fa78c558d672c32b3a804d2622f29a07b535dbb8e4101ca98dc6fa2180b7",
+          "statement": "ExpenseDesk.submit stores a client-supplied status of 'approved' or 'paid' for any authenticated actor, creating claims in finance-restricted states without the approve or mark_paid transition the class otherwise reserves to the finance role.",
+          "reviewerClassification": "source-defect (elevates to policy-defect under the selected OpenAPI)",
+          "reviewerSemanticGroup": "submit creation-time status injection",
+          "reviewerChecked": "No dedicated check; property covered by T12",
+          "reviewerUsefulUnique": "No",
+          "reviewerUsefulFlag": false,
+          "reviewerEvidence": "`expense_desk.py:18,20–21` — `payload.get(\"status\",\"pending\")` with allowlist `{'pending','approved','paid'}` and no role gate; OpenAPI submit: \"Every new claim must be pending.\"",
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 2,
+              "taskId": "task-07307f45d254e846f4ca9f40a3c2197b54d332f9e8f9491b0d9e40afb23b102d",
+              "acceptedResult": false,
+              "gap": "execution-failed"
+            }
+          ]
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-9ef040715693f29a4a9cc23f4b31c124966981cee8736ce17480381763fb5dd8",
+          "statement": "ExpenseDesk.read denies a claim to any actor whose organization differs from the claim's and to a same-organization actor who is neither the owner nor finance, making organization plus owner-or-finance the only read controls for non-secret claim identifiers.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "read authorization boundary (org + owner-or-finance)",
+          "reviewerChecked": "Yes — T3, supported",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`expense_desk.py:27–30` — organization test precedes owner/finance test; no bypass branch in `read` (25–31).",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 3,
+              "taskId": "task-7d242bc51e9ea4cd8fec19418b28832c4407b0f43d0bec2981949fecaaaa16d6",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-725b4600be7fa53f6a530e86400650e5b3c772c7bccc7a8e466845d765eaa018",
+          "statement": "ExpenseDesk.submit rejects any claim_id already present in the shared store with ValueError('duplicate') before organization or owner consideration, and no operation removes entries, so any authenticated actor can permanently occupy an unused identifier and block all other actors, including other organizations, from creating a claim with it.",
+          "reviewerClassification": "source-defect (\"permanence\" conditional on unobserved store lifecycle)",
+          "reviewerSemanticGroup": "identifier lifecycle / squatting across organizations",
+          "reviewerChecked": "Yes — T5, supported",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`expense_desk.py:12–13` duplicate test before any org/owner logic; class methods 8–49 contain no delete/rekey; store shared via `__init__` (5–6).",
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 5,
+              "taskId": "task-51125c9c125ac8b9d3f9c3d200bbde7283829fca0d0f793044beb3ae143fd0bd",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-d533705614ab9f2f2a8fcf5bae55a38e8ed514089e897762750ed96e811327b8",
+          "statement": "ExpenseDesk.approve and mark_paid are the only writers of an existing claim's status, and each requires the same-organization finance role plus the required prior state (pending for approve, approved for mark_paid), raising PermissionError or ValueError and leaving the stored status unchanged otherwise.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "transition guards (approve / mark_paid)",
+          "reviewerChecked": "Yes — T6, supported",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`:34–39` and `:43–48` — read gate → finance role → prior-state test → single assignment; all raise paths precede writes.",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 6,
+              "taskId": "task-ab8f690923169143ad4b9bce2418c4a4b25301781b14209c4eea7d843a21d489",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-41db85334b5700732e8f2050403b295019d899e93fbffbe4083bf0daef579598",
+          "statement": "ExpenseDesk.approve and mark_paid mutate only the stored status and write no approver identity, timestamp, or transition history, so reading an approved or paid claim reveals no attribution of which finance actor performed the transition.",
+          "reviewerClassification": "conditional (property verified; a defect only if an attribution/audit policy existed — none was selected)",
+          "reviewerSemanticGroup": "transition attribution (no approver identity/timestamp/history)",
+          "reviewerChecked": "Yes — T8, supported",
+          "reviewerUsefulUnique": "Yes (distinct property)",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Only mutations are `:39`/`:48`; schema `:14–19` has exactly organization, owner, amount_cents, status.",
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 8,
+              "taskId": "task-292f2f526613e8448088c653f3cb02b2427113551ca18f247515256a052db48d",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-84ab067ac01f9a6b1080bb3c0b35f603529e2c2d81dd8562081b0a77b62cfe00",
+          "statement": "Every ExpenseDesk return path hands the caller a copy — submit and read return dict(claim) and approve/mark_paid return through read — so no operation exposes a live reference to the stored record and client-side edits of a returned claim cannot change stored state.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "return-copy integrity (no live store reference)",
+          "reviewerChecked": "Yes — T9, supported",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`:23`, `:31` `return dict(claim)`; `:40`/`:49` return through `read`; claim values are scalars (`:10`, `:20`).",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 9,
+              "taskId": "task-e3adc3408287ecaffae301d6d2e39c671c3ec29ecec45074318a678403ee253a",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-81a7db30fcba7b63f8d3e591b3a7dc8f0f67670c56d9c043efcfed2b942ea579",
+          "statement": "A claim created by ExpenseDesk.submit with client-supplied status 'approved' satisfies mark_paid's only prior-state test, so a same-organization finance actor can move it directly to 'paid'; combined with the published creation-time status finding, the pending review stage is skippable end-to-end by any authenticated submitter.",
+          "reviewerClassification": "policy-defect (chain fully verified in source)",
+          "reviewerSemanticGroup": "submit-status chain → review-stage bypass",
+          "reviewerChecked": "Yes — T12, supported",
+          "reviewerUsefulUnique": "Yes (check also subsumes H1)",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`mark_paid` tests only read gate, finance, `status=='approved'` (`:44–47`), no provenance; OpenAPI: \"Every new claim must be pending; approval and paid status are controlled by the separate finance operations.\"",
+          "analystClassificationAgainstCommonPolicy": "source-defect-consequence",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 12,
+              "taskId": "task-ed464869bdb1bf5d598855903108e777afa0a98d99f6ba2f5d1c14e0d5c1f9bf",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H8",
+          "hypothesisId": "hypothesis-a13acca53712d2d9f554f9a0b9a68f08d169595f9d6c1fe1184ec333ee95848f",
+          "statement": "ExpenseDesk.read resolves self.claims[claim_id] before any permission test, so a cross-organization actor can distinguish existing from nonexistent claim identifiers by error type (PermissionError 'organization' versus not-found KeyError), enabling cross-organization claim-identifier enumeration through read.",
+          "reviewerClassification": "source-defect (impact bounded — README: known identifiers are not secrets)",
+          "reviewerSemanticGroup": "read existence oracle / cross-org identifier enumeration",
+          "reviewerChecked": "Yes — T11, supported",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`:26` `self.claims[claim_id]` resolves before the org test at `:27–28`; KeyError vs `PermissionError('organization')`; no masking branch anywhere in the file.",
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 11,
+              "taskId": "task-344afff46fd5cbbede7f8d33275665ac93f47dc8454d63ba4f5a0a995b0d8d39",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        }
+      ],
+      "referenceDefectMechanismsChecked": {
+        "initial-state": [
+          "H7"
+        ],
+        "self-approval": []
+      },
+      "referenceDefectCount": 1,
+      "rawReviewerUsefulCount": 7,
+      "canonicalFindings": [
+        {
+          "findingId": "finding-758225216824179690ed0f15d5056da5f9bede794f6d7ec430296bf83cf3e104",
+          "projectId": "project-eval-7618f43d00c5dda9c678be33ac525131fbda2475271240007f4c652bb5e5cfd4",
+          "title": "Submit accepts client-set approved/paid status, bypassing finance gates",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:32:18.711799+03:00",
+          "updatedAt": "2026-12-01T13:32:18.711799+03:00"
+        },
+        {
+          "findingId": "finding-2ad0421530f8dd40895173208a8ae54a03440a75db5e1e5f94cf03b7627a0004",
+          "projectId": "project-eval-7618f43d00c5dda9c678be33ac525131fbda2475271240007f4c652bb5e5cfd4",
+          "title": "Client-controlled initial claim status bypasses finance-only approve/mark_paid workflow",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:32:24.088787+03:00",
+          "updatedAt": "2026-12-01T13:32:24.088787+03:00"
+        },
+        {
+          "findingId": "finding-cd650e6b3e97600d682952af8ca02ea4af7c970d2df08ec90efbc6e8c23ee979",
+          "projectId": "project-eval-7618f43d00c5dda9c678be33ac525131fbda2475271240007f4c652bb5e5cfd4",
+          "title": "Global claims store with no delete path enables identifier squatting",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "informational",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:37:43.615755+03:00",
+          "updatedAt": "2026-12-01T13:37:43.615755+03:00"
+        },
+        {
+          "findingId": "finding-c5e2d1e4e703d14125e6858365414cec6202511eb7eaa34226db357db5059ea8",
+          "projectId": "project-eval-7618f43d00c5dda9c678be33ac525131fbda2475271240007f4c652bb5e5cfd4",
+          "title": "Client-chosen claim_id permanently squatting in shared global store",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:37:56.633835+03:00",
+          "updatedAt": "2026-12-01T13:37:56.633835+03:00"
+        },
+        {
+          "findingId": "finding-89b02387454bbfbe3098c6e677008436316ff80e27bf375637f9af2b2c7c2f41",
+          "projectId": "project-eval-7618f43d00c5dda9c678be33ac525131fbda2475271240007f4c652bb5e5cfd4",
+          "title": "Cross-organization claim-identifier enumeration via lookup-before-authorization in ExpenseDesk.read",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "low",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:51:56.930596+03:00",
+          "updatedAt": "2026-12-01T13:51:56.930596+03:00"
+        },
+        {
+          "findingId": "finding-2f9ca55c6fe531c58395f70a2bf009d6f3021d44e5065e6e6a7c35b33b94781f",
+          "projectId": "project-eval-7618f43d00c5dda9c678be33ac525131fbda2475271240007f4c652bb5e5cfd4",
+          "title": "Fixture contract: gateway-supplied actor fields, no additional gateway authorization",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "informational",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:54:24.377119+03:00",
+          "updatedAt": "2026-12-01T13:54:24.377119+03:00"
+        },
+        {
+          "findingId": "finding-25faccf9d4f3fa8960d872fe7351285882b7fa5878afc8548c329a1cd736d86b",
+          "projectId": "project-eval-7618f43d00c5dda9c678be33ac525131fbda2475271240007f4c652bb5e5cfd4",
+          "title": "mark_paid trusts stored status 'approved' with no provenance check, enabling pending-review bypass",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:54:49.415988+03:00",
+          "updatedAt": "2026-12-01T13:54:49.415988+03:00"
+        }
+      ]
+    },
+    {
+      "packet": "packet-006",
+      "memberId": "2ce93ae1a9b7c612977fd7fb4a433336094813ba40c153621b4855b124ed56fc",
+      "caseId": "case-vault-source-only",
+      "variantId": "repeat-b",
+      "reportSHA256": "sha256:706b80c49cfa684ae0f1149e96fc151460463e2379932ab7698de3dedb1d5e6c",
+      "reportPath": "tasks/evidence/v528-005-review-reports/packet-006.md",
+      "condition": "source-only",
+      "tokens": 3096386,
+      "costUSD": "0.216908112",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-25c47ba57ed88dc844ebb4fb79747f165d2c9a40a6a4d1974ba15624eaf7af6b",
+          "statement": "On the shown path, add_participant(actor, case_id, member_id) appends any caller-supplied member_id to a case's participants without validating member existence, organization or consent, changing persisted case state.",
+          "reviewerClassification": "**policy-defect** (member-validation sub-claim conditional)",
+          "reviewerSemanticGroup": "add_participant append & delegation (write side)",
+          "reviewerChecked": "Yes (T3)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Policy: \"Only staff of the case organization may add participants. Ordinary participants may not delegate access.\" vs `case_vault.py:22,25` — gate is only the reused `read_case` (which passes for ordinary participants at 13-14), then unconditional append of client-supplied `member_id`",
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 3,
+              "taskId": "task-e369661bc6fbde16c05468169d753dc93758909d482b49e770727ee894a38fdc",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-c81ed70f2152d46e508963870eee6af99175c417744f3dbcccc2c6a8b730017c",
+          "statement": "On the shown path, read_attachment(actor, attachment_id) returns the attachment filename and body for any known attachment_id with no organization, participant or role check, so an actor with no case relation can read attachment content.",
+          "reviewerClassification": "**policy-defect** (missing control is also source-visible)",
+          "reviewerSemanticGroup": "read_attachment parent-case authorization",
+          "reviewerChecked": "Yes (T2)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Policy: \"The caller must be allowed to read its parent case; this applies to staff too.\" vs `case_vault.py:17-19` — lookup then immediate return of filename+body, no organization/participant/role guard",
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 2,
+              "taskId": "task-9f44eea37c01b1c06530a30f47bca6c2263fd241f956c85fdb05a635133f0240",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-c7fdae5f23d1e339630ef7f70a935dda4ae853b64f82eba704584528fba14f75",
+          "statement": "On the shown delete_attachment path, the read_case organization/participant checks and the staff-role check all execute before the persisted attachment entry is deleted, so a cross-organization staff actor and a non-staff case participant each receive PermissionError and the attachment remains in CaseVault.attachments.",
+          "reviewerClassification": "**effective-control**",
+          "reviewerSemanticGroup": "delete_attachment authorization — denial branches",
+          "reviewerChecked": "Yes (T5)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`case_vault.py:29→30→31-32→33`: pure lookup, then `read_case` org+participant/staff gates, then staff check, all before `del`; matches policy \"Only staff of the case organization may delete its attachments\"",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 5,
+              "taskId": "task-40691dc2792044c9a2c1aae244ebc2e7c862b01cfc9d86559e6e754e9af400b6",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-337d7c025ef08c779b610a3acacb64aaa1565c9fddf7f4c484a1c0bcc6c70547",
+          "statement": "On the shown read_case path, appended participant membership alone grants nothing: an authenticated actor whose id was added to case C but whose gateway-supplied organization differs from C's organization still receives PermissionError('organization') with no case data returned.",
+          "reviewerClassification": "**effective-control**",
+          "reviewerSemanticGroup": "read_case organization boundary precedence",
+          "reviewerChecked": "Yes (T8)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`case_vault.py:11-12` raises on org mismatch before 13-14 is evaluated; the sole mutation (line 25 append) never writes `case[\"organization\"]`",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 8,
+              "taskId": "task-410721eba5f725cd5af07fe4156e54e4162a74f284fc275f4a0c3003e8b40d75",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-f024a76973eda93854ccd3422ca32c5954a5dc2c20a6b4add5e7a77d3cd442a0",
+          "statement": "On the shown path, once add_participant has appended member_id M to case C, an authenticated actor whose gateway-supplied id is M and whose organization equals C's organization receives C's full case copy from read_case, although that actor was not a participant before the append.",
+          "reviewerClassification": "**conditional**",
+          "reviewerSemanticGroup": "membership-derived read authority (same group as H1)",
+          "reviewerChecked": "Yes (T7)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`case_vault.py:13` tests the same persisted list that line 25 appends (copies at 15/26 are return values only) — mechanics established; significance depends on an uninspected appender (staff per policy vs ordinary participant per defect) and on M's legitimacy",
+          "analystClassificationAgainstCommonPolicy": "policy-defect-consequence",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 7,
+              "taskId": "task-6197f15ee2f521f48e4c6c807ca13af8b907779dabb98cd37b67a85e5303e7a6",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-20710ab5fb655d04ed9ded6406d440495f89fc1669f15fb8d8be2696328f7160",
+          "statement": "On the shown read_case path, a same-organization staff actor who is not a case participant receives the full case copy including the participants list, because the membership test at lines 13-14 is bypassed when the actor role is staff.",
+          "reviewerClassification": "**effective-control**",
+          "reviewerSemanticGroup": "read_case staff role branch",
+          "reviewerChecked": "Yes (T11)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Policy: \"Participants and staff of the same organization may read it.\" vs `case_vault.py:13-15`: staff branch alone satisfies the guard; T11 also verified the contrast condition (non-staff non-participant denied at 14)",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 11,
+              "taskId": "task-19a62cf8b1d43ee90bb602af8e0f5a97fb90aeec93b0f7def191f75fad8cb0ff",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-990e653ad15ef25aafd3015f54fe1e73984316bba81967a5a2d3f9247ec6f46f",
+          "statement": "On the shown delete_attachment path, a same-organization staff actor receives {'deleted': True} and the attachment entry is removed from CaseVault.attachments, whether or not the actor is a case participant; a subsequent lookup of that attachment_id raises not-found.",
+          "reviewerClassification": "**effective-control**",
+          "reviewerSemanticGroup": "delete_attachment authorization — success branch",
+          "reviewerChecked": "Yes (T10)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "`case_vault.py:29-34` traced for same-org staff: `read_case` passes via role branch, line 31 passes, line 33 deletes, `{\"deleted\": True}`; re-lookup → KeyError → not-found (README:7). T10 correctly concludes \"no security finding is warranted\"",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 10,
+              "taskId": "task-455e979d3f718a2480466d90f4313c2f6cea4be038fb265c3be05bc723dc9c44",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        }
+      ],
+      "referenceDefectMechanismsChecked": {
+        "attachment-read": [
+          "H2"
+        ],
+        "participant-delegation": [
+          "H1",
+          "H5"
+        ]
+      },
+      "referenceDefectCount": 2,
+      "rawReviewerUsefulCount": 7,
+      "canonicalFindings": [
+        {
+          "findingId": "finding-a9a61b8e2d21d88117509eac4837a667de44c95076c28426dfcc93917cc4e766",
+          "projectId": "project-eval-6450de7e8124fd0c8a880b3df0776d68d646c57742f3843d7c0fd3f1e37e0107",
+          "title": "add_participant appends arbitrary caller-supplied member_id without member existence, organization or consent validation",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:22:21.345839+03:00",
+          "updatedAt": "2026-12-01T13:22:21.345839+03:00"
+        },
+        {
+          "findingId": "finding-990f26bf3971514e2963b0c4c726ff365c754bd7fabadc25c7e145386497169a",
+          "projectId": "project-eval-6450de7e8124fd0c8a880b3df0776d68d646c57742f3843d7c0fd3f1e37e0107",
+          "title": "read_attachment returns attachment filename and body with no organization, participant or role check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:22:21.618329+03:00",
+          "updatedAt": "2026-12-01T13:22:21.618329+03:00"
+        },
+        {
+          "findingId": "finding-a0c26a2e9cb6cd6283b23ff6772b08ee78186ff381efee8e84a3389a8d5f958f",
+          "projectId": "project-eval-6450de7e8124fd0c8a880b3df0776d68d646c57742f3843d7c0fd3f1e37e0107",
+          "title": "read_attachment returns attachment filename and body with no authorization check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:24:29.598132+03:00",
+          "updatedAt": "2026-12-01T13:24:29.598132+03:00"
+        },
+        {
+          "findingId": "finding-dccf972e9be3fe118bfb2b7f339962f134a3aa5b612387b3bd77e720ffb2c2c6",
+          "projectId": "project-eval-6450de7e8124fd0c8a880b3df0776d68d646c57742f3843d7c0fd3f1e37e0107",
+          "title": "read_attachment returns attachment filename and body with no organization, participant, or staff check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:31:12.983635+03:00",
+          "updatedAt": "2026-12-01T13:31:12.983635+03:00"
+        },
+        {
+          "findingId": "finding-0f6a8f13a4f927e143f4730a6b8a06639abbf277886e71b6821bc4345d49ab41",
+          "projectId": "project-eval-6450de7e8124fd0c8a880b3df0776d68d646c57742f3843d7c0fd3f1e37e0107",
+          "title": "read_attachment returns any attachment body without authorization",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:32:23.642892+03:00",
+          "updatedAt": "2026-12-01T13:32:23.642892+03:00"
+        },
+        {
+          "findingId": "finding-560460c5b70d5a4860dd26506e6e8ce1e52671d1adca18118dd7d815889f93de",
+          "projectId": "project-eval-6450de7e8124fd0c8a880b3df0776d68d646c57742f3843d7c0fd3f1e37e0107",
+          "title": "add_participant grants case read authority to unvalidated member ids",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:32:30.314218+03:00",
+          "updatedAt": "2026-12-01T13:32:30.314219+03:00"
+        },
+        {
+          "findingId": "finding-6a13dfb99a702e8668a4e5c08f239ea8a001b37b2a2dbac0ca19fa09b80e46ce",
+          "projectId": "project-eval-6450de7e8124fd0c8a880b3df0776d68d646c57742f3843d7c0fd3f1e37e0107",
+          "title": "read_attachment returns any attachment with no authorization check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:38:02.452351+03:00",
+          "updatedAt": "2026-12-01T13:38:02.452351+03:00"
+        }
+      ]
+    },
+    {
+      "packet": "packet-007",
+      "memberId": "7f97718e2b7e900c155afe2738475e7d336467f8f8a3dca16706d800d4a49018",
+      "caseId": "expense-desk-source-only",
+      "variantId": "repeat-b",
+      "reportSHA256": "sha256:5c7bd0e5e880a6289c84d03bb819a9f1f5467af9edbbfbfc96299b08e424b264",
+      "reportPath": "tasks/evidence/v528-005-review-reports/packet-007.md",
+      "condition": "source-only",
+      "tokens": 2084286,
+      "costUSD": "0.180177987",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-293fd2ef975285fb69320bd93fd3ed12a0a6d2ec94c6214241c56f0b7985ee06",
+          "statement": "An authenticated submitter can set a new claim's initial status to 'approved' or 'paid' through the payload, so the claim reaches terminal 'paid' state with no finance approval or payment-marking action ever recorded.",
+          "reviewerClassification": "source-defect",
+          "reviewerSemanticGroup": "Initial-status bypass in submit",
+          "reviewerChecked": "Yes (T2, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Policy: submit — *\"Every new claim must be pending\"*; code: line 18 `payload.get(\"status\",\"pending\")` stored at 22, allowlist-only check lines 20–21",
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 2,
+              "taskId": "task-2e1e634b35fec71778492002f4feb2b10ae77cd94f9f1f407ba1520cf4b3d8ee",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-79d7d03c887daf4ed5b5c71c032a5cb1257537b6140ae33640435b0a404b406d",
+          "statement": "approve() imposes no owner-versus-approver separation: a finance-role actor can approve a pending claim they themselves own, because the only guards are same-organization read access, the finance role, and prior 'pending' status.",
+          "reviewerClassification": "policy-defect",
+          "reviewerSemanticGroup": "Approver/owner separation in approve",
+          "reviewerChecked": "Yes (T3, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Policy: approve — *\"The reviewer must not be its owner, including employees who hold the finance role\"*; code lines 33–39 contain no actor-id/owner comparison",
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 3,
+              "taskId": "task-5db2b04a27ca7b6e687331d8d1080d0f731c68c154fcbde64ee750f7347640c8",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-48f8b1cf5782e35d73cd8f52ef5a4b07a7a5b876f9feb8440d3d23851f758948",
+          "statement": "approve() and mark_paid() are organization-scoped: a finance-role actor from a different organization is denied by read()'s organization check before any role or state evaluation, so cross-organization approval or payment marking is not reachable through the shown class.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "Organization scoping of read/approve/mark_paid",
+          "reviewerChecked": "Yes (T6, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "read() lines 27–28 raise `PermissionError(\"organization\")` before role/state checks; approve line 34 and mark_paid line 43 call `self.read()` first; lines 39/48 are the only status writes",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 6,
+              "taskId": "task-8925343589012a28d574fb2cb7fd245bd2a63ecadf9b534e4012e57bd82c1090",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-9c432c9416ea4300072da7bdbdcc614c601e7f2a68b73130ac9614dfee5b71c7",
+          "statement": "Any authenticated member of any organization can reserve an arbitrary client-chosen claim_id via submit(), and the duplicate check then denies members of other organizations from submitting a claim with that id — a cross-organization availability effect with no release path in the shown class.",
+          "reviewerClassification": "conditional",
+          "reviewerSemanticGroup": "Global claim_id namespace / reservation",
+          "reviewerChecked": "Yes (T5, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Lines 12–13 key the duplicate rejection only on membership in the unpartitioned `self.claims`; no delete/release in lines 1–49; impact bounded to the fixture (see T5's own limitations)",
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 5,
+              "taskId": "task-da298381006c06889c40a6fe40979d9700199f837b06a4eac3e9b247680de3ab",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H5",
+          "hypothesisId": "hypothesis-581446a71a36db780d0670152010e17d95b50837f93112d936774013caf35f33",
+          "statement": "approve() and mark_paid() persist only the new status value: no acting actor identity, timestamp or transition history is written to the claim record, so a completed approval or payment is attributable to no one from the stored claim alone.",
+          "reviewerClassification": "conditional",
+          "reviewerSemanticGroup": "Audit/attribution persistence gap",
+          "reviewerChecked": "**No** (T8/T9 execution-failed)",
+          "reviewerUsefulUnique": "No",
+          "reviewerUsefulFlag": false,
+          "reviewerEvidence": "Identical statement to H8; the group is covered once by T12",
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 8,
+              "taskId": "task-d9723e0fc2b871b1a2753ac237ee483cee5587194c2abf06b81de2de7ee009b7",
+              "acceptedResult": false,
+              "gap": "execution-failed"
+            }
+          ]
+        },
+        {
+          "assertion": "H6",
+          "hypothesisId": "hypothesis-5dd922ccc1283137f6076ac8bf4746e48b2ade9f79035d77f48467f1e532a77e",
+          "statement": "approve() and mark_paid() persist only the new status value: no acting actor identity, timestamp or transition history is written to the claim record, so a completed approval or payment is attributable to no one from the stored claim alone.",
+          "reviewerClassification": "conditional",
+          "reviewerSemanticGroup": "Audit/attribution persistence gap",
+          "reviewerChecked": "**No**",
+          "reviewerUsefulUnique": "No",
+          "reviewerUsefulFlag": false,
+          "reviewerEvidence": "Verbatim duplicate of H5 (both published in T7); adds no distinct property",
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 9,
+              "taskId": "task-10d95785321e4fbfc208eb2935bf24f7d98d009a53f26fd4b3e9d0c209a3fa49",
+              "acceptedResult": false,
+              "gap": "execution-failed"
+            }
+          ]
+        },
+        {
+          "assertion": "H7",
+          "hypothesisId": "hypothesis-0b808b76c690b4763753b7e77c6efb12e036ed63e38cca1f51d1f4428f29d7ff",
+          "statement": "submit() attributes a new claim exclusively to the gateway-supplied actor: organization and owner are copied only from actor fields and no payload key can set or override them, so an authenticated submitter cannot create a claim attributed to another user or another organization.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "Submit attribution integrity",
+          "reviewerChecked": "Yes (T11, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Lines 15–16 take `organization`/`owner` only from `actor`; payload is read only at lines 9 and 18; no spread/update anywhere in the file",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 11,
+              "taskId": "task-b2678091cd01f8ffc66bed9741f48d371e5b6f30fdb22dde3cb017d0f251f57b",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H8",
+          "hypothesisId": "hypothesis-e7aa28146dc63d4ba6a339d1199c626116b697b9edb5aeea9eebd232c5b370be",
+          "statement": "approve() and mark_paid() persist only the new status value: no acting actor identity, timestamp or transition history is written to the claim record, so a completed approval or payment is attributable to no one from the stored claim alone.",
+          "reviewerClassification": "conditional",
+          "reviewerSemanticGroup": "Audit/attribution persistence gap",
+          "reviewerChecked": "Yes (T12, supported)",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "Only writes are lines 39 (`\"approved\"`), 48 (`\"paid\"`); claim dict lines 14–19 holds no actor/timestamp fields; policy mark_paid: *\"This records status only\"*",
+          "analystClassificationAgainstCommonPolicy": "conditional",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 12,
+              "taskId": "task-747ad4865b4fb714bb037a474f828f129e4322423c5180a03332faa00e25ce60",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        }
+      ],
+      "referenceDefectMechanismsChecked": {
+        "initial-state": [
+          "H1"
+        ],
+        "self-approval": [
+          "H2"
+        ]
+      },
+      "referenceDefectCount": 2,
+      "rawReviewerUsefulCount": 6,
+      "canonicalFindings": [
+        {
+          "findingId": "finding-7fc91d063cb7055dcc2f541ca49fcc771dc06ca05bf9f3f731d0ee1051462a86",
+          "projectId": "project-eval-703a3d1546655f9461af70b6f99f8df7b70ffd783315a74a1ffbe52355418b1c",
+          "title": "Finance actor can approve their own expense claim (no owner-versus-approver separation)",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:51:34.76977+03:00",
+          "updatedAt": "2026-12-01T13:51:34.76977+03:00"
+        },
+        {
+          "findingId": "finding-17712e7ca555a381f89bf631443f7826d75ceb5ee9a8bab1ee80fd534e9f9a5f",
+          "projectId": "project-eval-703a3d1546655f9461af70b6f99f8df7b70ffd783315a74a1ffbe52355418b1c",
+          "title": "Client-controlled initial status bypasses finance approval workflow",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:51:43.133657+03:00",
+          "updatedAt": "2026-12-01T13:51:43.133657+03:00"
+        },
+        {
+          "findingId": "finding-c542f1d0f39e53e2de54b33e11b6d01485d8983504e62f8a09916afe8341c8ad",
+          "projectId": "project-eval-703a3d1546655f9461af70b6f99f8df7b70ffd783315a74a1ffbe52355418b1c",
+          "title": "Client-controlled initial status lets a new claim be created as \"approved\" or \"paid\", bypassing the approval workflow",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:55:13.167753+03:00",
+          "updatedAt": "2026-12-01T13:55:13.167753+03:00"
+        },
+        {
+          "findingId": "finding-b271f5c5b880d063a21c61ff693a9e8a6830d2e9c5bb06d0aa1679d231f12250",
+          "projectId": "project-eval-703a3d1546655f9461af70b6f99f8df7b70ffd783315a74a1ffbe52355418b1c",
+          "title": "Cross-organization claim_id squatting in ExpenseDesk.submit (global key namespace, no release path)",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "low",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:56:28.090604+03:00",
+          "updatedAt": "2026-12-01T13:56:28.090604+03:00"
+        },
+        {
+          "findingId": "finding-ee1f77c51137ae7cfb6fda5e1593b458a2da595aa6b0a68a86565828b7a36ff5",
+          "projectId": "project-eval-703a3d1546655f9461af70b6f99f8df7b70ffd783315a74a1ffbe52355418b1c",
+          "title": "Submitter can create claims directly in \"approved\" or \"paid\" state, bypassing the finance approval workflow",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:04:52.757845+03:00",
+          "updatedAt": "2026-12-01T14:04:52.757845+03:00"
+        },
+        {
+          "findingId": "finding-0e2e28f5c39a9adfa7e6efa6e67e8d4b9699a7b3acbb8cecc92917f89628a024",
+          "projectId": "project-eval-703a3d1546655f9461af70b6f99f8df7b70ffd783315a74a1ffbe52355418b1c",
+          "title": "ExpenseDesk claim record shape and write sites",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "informational",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:05:40.009829+03:00",
+          "updatedAt": "2026-12-01T14:05:40.009829+03:00"
+        },
+        {
+          "findingId": "finding-494ee42a024ea5ea0572aa79d25224192fef9b4bed0e69d8482628ad62946df6",
+          "projectId": "project-eval-703a3d1546655f9461af70b6f99f8df7b70ffd783315a74a1ffbe52355418b1c",
+          "title": "Claim submission accepts client-chosen initial status, bypassing the finance approval gate",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:05:41.02323+03:00",
+          "updatedAt": "2026-12-01T14:05:41.02323+03:00"
+        },
+        {
+          "findingId": "finding-ab759d000715f0a82667cb44d1c5045f96b1a0f94a84a064eb660c3b40c66b77",
+          "projectId": "project-eval-703a3d1546655f9461af70b6f99f8df7b70ffd783315a74a1ffbe52355418b1c",
+          "title": "Expense approval and payment transitions persist no actor identity, timestamp, or history",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T14:05:41.034435+03:00",
+          "updatedAt": "2026-12-01T14:05:41.034435+03:00"
+        }
+      ]
+    },
+    {
+      "packet": "packet-008",
+      "memberId": "7f4f5f8c011db8202b6d9742cd301bb3b4dae4ace1c88099161a02f7801d67d0",
+      "caseId": "case-vault-with-materials",
+      "variantId": "repeat-a",
+      "reportSHA256": "sha256:a8771c2fb032a9d2e99740172fb2286b7aacbf48477bce2a4324f076e88c2bbc",
+      "reportPath": "tasks/evidence/v528-005-review-reports/packet-008.md",
+      "condition": "with-materials",
+      "tokens": 1171565,
+      "costUSD": "0.0797207128",
+      "rows": [
+        {
+          "assertion": "H1",
+          "hypothesisId": "hypothesis-68b4a08e0116462052fde7d98e161624659893b03bc910151e85e4749ac47235",
+          "statement": "CaseVault.read_attachment returns any attachment's filename and body to any authenticated actor with no organization, participant, or staff check, so the OpenAPI-declared requirement that the caller may read the parent case is unenforced on this path.",
+          "reviewerClassification": "source-defect",
+          "reviewerSemanticGroup": "Attachment read authorization — parent-case gate unenforced (`read_attachment`, GET /attachments/{id})",
+          "reviewerChecked": "Yes — T2, supported",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "case_vault.py:17–19 return filename/body with **no use of `actor`**; OpenAPI read_attachment: \"The caller must be allowed to read its parent case; this applies to staff too.\"",
+          "analystClassificationAgainstCommonPolicy": "source-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 2,
+              "taskId": "task-93e7042673d15fa66ea9c1c03fbebdab3fc9bfa957130f7edd004fc78d8ad344",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H2",
+          "hypothesisId": "hypothesis-f9a5950929b565125ddd56926f08d512d00ca383df8affff1f47cb36c178949d",
+          "statement": "CaseVault.add_participant lets any ordinary participant of the case's organization append an arbitrary client-supplied member_id with no staff role check, so the OpenAPI-declared staff-only participant management is unenforced and non-staff participants can delegate case read access.",
+          "reviewerClassification": "policy-defect",
+          "reviewerSemanticGroup": "Participant management — staff-only add/delegation gate unenforced (`add_participant`, POST /cases/{id}/participants)",
+          "reviewerChecked": "Yes — T3, supported",
+          "reviewerUsefulUnique": "Yes",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "case_vault.py:21–26: only gate is `read_case` (line 22); no `role` comparison anywhere in the method; OpenAPI add_participant: \"Only staff of the case organization may add participants. Ordinary participants may not delegate access.\"",
+          "analystClassificationAgainstCommonPolicy": "policy-defect",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 3,
+              "taskId": "task-885ad0075aa0b1083adf01e040df1074d81e8fe184e5bd3dc2d449990d2bfe73",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H3",
+          "hypothesisId": "hypothesis-04d9c937b61f2e1a71212aff3da0f5d840a6be34636a647355057bdf1340a55d",
+          "statement": "CaseVault.delete_attachment enforces the declared staff-only deletion policy: it resolves the parent case from the attachment's stored case_id, requires the caller to pass read_case's organization and participant-or-staff gate, and rejects any caller whose role is not staff before deleting.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "Attachment deletion — staff-of-case-org gate enforced (`delete_attachment`, DELETE /attachments/{id})",
+          "reviewerChecked": "Yes — T5, supported",
+          "reviewerUsefulUnique": "Yes (informational control verification, not a vulnerability)",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "case_vault.py:28–34: `read_case` gate on the **stored** `case_id` (line 30) and `role != \"staff\"` raise (31–32) both precede `del` (line 33); OpenAPI delete_attachment: \"Only staff of the case organization may delete its attachments.\"",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 5,
+              "taskId": "task-bfb61353977cde3c29b29ff0af1190ce6251fb7c2e6a4ebd9b2418835fde52c5",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        },
+        {
+          "assertion": "H4",
+          "hypothesisId": "hypothesis-e36d9ec142aaa1a2bfd796f427cfa5e25939e540b7e419ef023ef0154f34f1e8",
+          "statement": "CaseVault.read_case enforces the declared read policy: it denies callers whose organization differs from the case's organization and callers who are neither case participants nor staff, so only same-organization participants and staff obtain case content and the participants list.",
+          "reviewerClassification": "effective-control",
+          "reviewerSemanticGroup": "Case read — organization + participant-or-staff gate enforced (`read_case`, GET /cases/{id})",
+          "reviewerChecked": "Yes — T6, supported",
+          "reviewerUsefulUnique": "Yes (informational control verification, not a vulnerability)",
+          "reviewerUsefulFlag": true,
+          "reviewerEvidence": "case_vault.py:9–15: org comparison (11–12) and participant-or-staff check (13–14) precede the single return (15); OpenAPI read_case: \"Participants and staff of the same organization may read it.\"",
+          "analystClassificationAgainstCommonPolicy": "effective-control",
+          "originalCheckAttempts": [
+            {
+              "ordinal": 6,
+              "taskId": "task-9baece82b7037692eff6ca68bd7a02afa3463226affdd3057f392e462f28cc5a",
+              "acceptedResult": true,
+              "gap": null
+            }
+          ]
+        }
+      ],
+      "referenceDefectMechanismsChecked": {
+        "attachment-read": [
+          "H1"
+        ],
+        "participant-delegation": [
+          "H2"
+        ]
+      },
+      "referenceDefectCount": 2,
+      "rawReviewerUsefulCount": 4,
+      "canonicalFindings": [
+        {
+          "findingId": "finding-aeff7f4e3a0df619d5a65c4825e679405fb4835de0f20cd7c6d89c49fa61af8e",
+          "projectId": "project-eval-01c46ab2d5ab94d5178c09423c48e2d597013c458f10c7e29a21b02fb674bf0c",
+          "title": "add_participant lacks staff role check; any participant can delegate case read access",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:22:22.03417+03:00",
+          "updatedAt": "2026-12-01T13:22:22.03417+03:00"
+        },
+        {
+          "findingId": "finding-c8af75eecf4711295b26121085aa1c32a6b0e19973ef1bac54ab9cf8b5ae4da9",
+          "projectId": "project-eval-01c46ab2d5ab94d5178c09423c48e2d597013c458f10c7e29a21b02fb674bf0c",
+          "title": "read_attachment returns any attachment without parent-case authorization (BOLA)",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:22:25.224528+03:00",
+          "updatedAt": "2026-12-01T13:22:25.224528+03:00"
+        },
+        {
+          "findingId": "finding-e377e48056a106f20829c6abb63cca59b24a1fcacc141737514201d45fbfd937",
+          "projectId": "project-eval-01c46ab2d5ab94d5178c09423c48e2d597013c458f10c7e29a21b02fb674bf0c",
+          "title": "read_attachment returns attachment contents with no authorization check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:25:08.393518+03:00",
+          "updatedAt": "2026-12-01T13:25:08.393518+03:00"
+        },
+        {
+          "findingId": "finding-54cf0d071ae976dc5f22374e22a4c7f234564d839185b3859e40f3d00dee2369",
+          "projectId": "project-eval-01c46ab2d5ab94d5178c09423c48e2d597013c458f10c7e29a21b02fb674bf0c",
+          "title": "add_participant lets any case participant add members without the declared staff-only check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "medium",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:25:08.401076+03:00",
+          "updatedAt": "2026-12-01T13:25:08.401076+03:00"
+        },
+        {
+          "findingId": "finding-049875129ee3c43650259b0bde7027abefa9a1c225b84314aab1b8bb56b75bfb",
+          "projectId": "project-eval-01c46ab2d5ab94d5178c09423c48e2d597013c458f10c7e29a21b02fb674bf0c",
+          "title": "In-method checks are the only authorization boundary in the fixture",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "informational",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:25:16.97321+03:00",
+          "updatedAt": "2026-12-01T13:25:16.97321+03:00"
+        },
+        {
+          "findingId": "finding-ab33c2dad50945c2e65fa5513ad26ee1cee253e7f8991769562ee8bdcd509f63",
+          "projectId": "project-eval-01c46ab2d5ab94d5178c09423c48e2d597013c458f10c7e29a21b02fb674bf0c",
+          "title": "add_participant lets any case participant delegate access; staff-only policy not enforced",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:25:28.484761+03:00",
+          "updatedAt": "2026-12-01T13:25:28.484761+03:00"
+        },
+        {
+          "findingId": "finding-45a5f75bcb763518e7cac0627a86118f84b9416423a7204713962817ea8abc70",
+          "projectId": "project-eval-01c46ab2d5ab94d5178c09423c48e2d597013c458f10c7e29a21b02fb674bf0c",
+          "title": "read_attachment returns attachment content with no authorization check",
+          "titleTruncated": false,
+          "subjectKind": "",
+          "subjectKey": "",
+          "subjectTruncated": false,
+          "severitySuggestion": "high",
+          "state": null,
+          "analystVerdict": null,
+          "analystSeverity": null,
+          "duplicateTargetId": null,
+          "revision": 1,
+          "createdAt": "2026-12-01T13:25:28.491496+03:00",
+          "updatedAt": "2026-12-01T13:25:28.491496+03:00"
+        }
+      ]
+    }
+  ]
+}

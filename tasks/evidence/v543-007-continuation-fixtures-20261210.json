@@ -1,0 +1,148 @@
+{
+  "schema": "audit-continuation-fixture-verification/v1",
+  "task": "V543-007",
+  "date": "2026-12-10",
+  "testedCode": "5b5ec70ba18ecfcc566b0cf11d55c419977e5653",
+  "initialMainMerge": "61c279d56707ca734e24def01f52651e02ce8f5b",
+  "repairMainMerge": "7afc094fde13700abe247d8394a6e95c69c0e2a2",
+  "process": {
+    "status": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestAudit(HypothesisContinuation|ResearchUI)AcrossProductionProcesses$"
+      ],
+      "exitCode": 0,
+      "seconds": 590.46,
+      "logSHA256": "sha256:608a16e0947a90e649ff4831a1f9c3e10fe3979376c6a6a771bbd8292eabbb7b"
+    },
+    "leafOutcomes": [
+      {
+        "Action": "pass",
+        "Test": "TestAuditHypothesisContinuationAcrossProductionProcesses/dynamic-vulnerability-chaining/observed",
+        "Elapsed": 76.84
+      },
+      {
+        "Action": "pass",
+        "Test": "TestAuditHypothesisContinuationAcrossProductionProcesses/dynamic-vulnerability-chaining/protected-with-source",
+        "Elapsed": 74.48
+      },
+      {
+        "Action": "pass",
+        "Test": "TestAuditHypothesisContinuationAcrossProductionProcesses/dynamic-vulnerability-chaining/empty",
+        "Elapsed": 34.86
+      },
+      {
+        "Action": "pass",
+        "Test": "TestAuditHypothesisContinuationAcrossProductionProcesses/ordinary-grounded-v2",
+        "Elapsed": 104.91
+      },
+      {
+        "Action": "pass",
+        "Test": "TestAuditHypothesisContinuationAcrossProductionProcesses/initial=false",
+        "Elapsed": 105.2
+      },
+      {
+        "Action": "pass",
+        "Test": "TestAuditHypothesisContinuationAcrossProductionProcesses/initial=true",
+        "Elapsed": 64.67
+      },
+      {
+        "Action": "pass",
+        "Test": "TestAuditResearchUIAcrossProductionProcesses/continuation",
+        "Elapsed": 107.95
+      },
+      {
+        "Action": "pass",
+        "Test": "TestAuditResearchUIAcrossProductionProcesses/interrupted",
+        "Elapsed": 19.46
+      }
+    ],
+    "passed": 8,
+    "failed": 0,
+    "skipped": 0,
+    "realPostgreSQL": true,
+    "realServerRuntime": true,
+    "scriptedGateway": true,
+    "ownedHTTPFixture": true,
+    "browserConsumersExecuted": true
+  },
+  "checks": {
+    "configValidateWithCatalogLock": "passed on integrated main",
+    "makeTestConfig": "passed on integrated main",
+    "goTestE2EPackage": "passed after fixture correction",
+    "makeLint": "passed after fixture correction"
+  },
+  "resources": {
+    "ownedTestDatabase": "contractor_test_v543_chaining",
+    "state": "dropped",
+    "demoBusinessDataChanged": false,
+    "migrations": [],
+    "paidLiveModelCalls": 0,
+    "demoDeployment": false,
+    "remotePush": false
+  },
+  "logs": {
+    "chaining-main-config-validate.log": {
+      "sha256": "sha256:a0b1ffa0587388a47e72244ebd00962514282b8c450a974b27af50960ad7016f"
+    },
+    "chaining-main-config-tests.log": {
+      "sha256": "sha256:38a63bbe680c57a9836a93c73d064a6620c09cb7bad76dd10d66264b7f26f3a5"
+    },
+    "chaining-repair-e2e-package.log": {
+      "sha256": "sha256:a7b51e115d8e040adb3c67d60c18992a5aa12e5f84054b7f7a9b2e4edac78ef3"
+    },
+    "chaining-repair-lint.log": {
+      "sha256": "sha256:6f57640862aa48a03bc36a50fa7659140306fed1c4fe9a72054f6fd1cd11ef94"
+    },
+    "chaining-main-process.jsonl": {
+      "sha256": "sha256:1f1e9bcb96ef7c62f8719fe50a896a31c981a1067559a749aefed974e5b515d3"
+    },
+    "chaining-continuation-repair.jsonl": {
+      "sha256": "sha256:608a16e0947a90e649ff4831a1f9c3e10fe3979376c6a6a771bbd8292eabbb7b"
+    }
+  },
+  "regressionBefore": {
+    "status": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestAuditHypothesisContinuationAcrossProductionProcesses$"
+      ],
+      "exitCode": 1,
+      "seconds": 458.52,
+      "logSHA256": "sha256:1f1e9bcb96ef7c62f8719fe50a896a31c981a1067559a749aefed974e5b515d3"
+    },
+    "newDynamicCasesPassed": 3,
+    "oldCasesFailed": [
+      "ordinary-grounded-v2: stale exactly-one-observation assertion",
+      "initial=false: stale exactly-one-observation assertion",
+      "initial=true: definite stale If-Match after Server restart"
+    ]
+  },
+  "correction": {
+    "expectedSelectedObservations": "Scenario-specific exact counts, including carried prior results under HG-R4.",
+    "resume": "At most 16 admission attempts; only HTTP 412 re-reads current state/revision, with revision-qualified existing API idempotency keys. Transport, body-read or other HTTP failures fail immediately.",
+    "productionCatalogSkillsChanged": false
+  },
+  "sharedConsumers": [
+    "ordinary continuation",
+    "grounded-v2",
+    "initial generation",
+    "dynamic chaining",
+    "browser continuation",
+    "browser interruption"
+  ]
+}

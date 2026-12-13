@@ -1,0 +1,76 @@
+schema_version: "1.0"
+id: V564-017
+title: "Measure paid recovery after a failed model note on a repeated document series"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-016]
+languages: [python]
+goal: >-
+  Determine whether switching to original rows after note failure recovers
+  later questions at the same cap, and how much the failed preparation costs
+  relative to using fragments from the start.
+demonstration: >-
+  Replay a bounded eight-question series after an observed note cutoff.
+  The original control stops. The alternative retains the failed call's
+  cost and considers a row excerpt for each subsequent question with the
+  remaining budget. Compare both against a fragment-only control.
+context:
+  specification:
+    - docs/spec/evals/format.md#EVF-R137
+    - docs/spec/evals/format.md#EVF-R177
+  design: docs/research/research-cycle-fragments-20261213.md
+  evidence: docs/research/evals-map/evidence/research-cycles-l04.json
+  authority: >-
+    The user requested tasks for problems and improvements from Qwen4
+    comparisons on 2026-12-13. This is a proposed offline experiment.
+    A new live run and a production default are outside this task.
+  observation: >-
+    L04 F07 and F10 at both lengths exhausted the 2,048 token output cap for
+    note creation. These four paid calls cost 13,875 tokens and left 32
+    questions without any answer attempt. The two tables share one report.
+scope:
+  in:
+    - "Test a paid switch on observable creation failure, with exact message, output limit and material identities. Preserve successful notes as controls."
+  out:
+    - "No retry of the summary, new inference, new provider, deployment, model or budget change. Validation of a plausible wrong column belongs to V564-013."
+requirements:
+  - id: R1
+    text: "Freeze the same selection, goals and handoff budget. Trigger only from a failed or invalid note response before revealing later questions. Keep the failed call's full usage."
+  - id: R2
+    text: "Re-evaluate admission for each subsequent fragment. Use a recorded response only when the material revision, prompt, model and cap match exactly. Report unmatched outcomes and subsequent unresolved costs as unknown."
+  - id: R3
+    text: "Report opportunity count, actual answers, spend including failed preparation, truncations, exact fact recall, precision and solved questions. No threshold claim with incomplete coverage. Include a same-budget fragment-only control."
+failure_outcomes:
+  - operation: Read saved local observations
+    permanent: Reject invalid or oversized records and any identity drift.
+    retryable: No automatic retry.
+    ambiguous: Leave a missing alternate observation unknown and do not spend against an invented balance.
+    cancelled: Close inputs and discard partial output.
+    timeout: Finish within the runner deadline or fail without a result.
+cardinality:
+  - collection: Closed local reading paths
+    expected: "24 paired series with eight readings per arm"
+    maximum: "64 cases, 64 KiB of normalized accounting per case, two inputs, three arms and eight questions"
+    bound: "Validate each case before evaluating the first action. At most one transition from a failed note to row extraction."
+lifecycle:
+  - entity: Synthetic replay fixture
+    delete: Study owner removes scratch copies.
+    cascade: No model calls, live entities or infrastructure.
+    retention: Keep synthetic regression inputs and a compact summary.
+acceptance_criteria:
+  - id: A1
+    given: "A measured creation cutoff, an unchanged successful note and a same-request row reading"
+    when: "The study checks eligibility at the remaining budget"
+    then: "Only the failed note switches. Charge all attempts and report coverage and quality against the two controls."
+  - id: A2
+    given: "A changed cap, wrong source revision, missing receipt or insufficient remaining budget"
+    when: "The comparator attempts a recovery"
+    then: "Reject identity drift, separate blocked from unknown questions and prevent credit for unpaid answers."
+tests:
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_research_context.py'"
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

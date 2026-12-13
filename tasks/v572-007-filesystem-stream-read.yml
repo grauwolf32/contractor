@@ -1,0 +1,91 @@
+schema_version: "1.0"
+id: V572-007
+title: Read large filesystem Artifacts with bounded Server buffers
+milestone: contractor-single-server-scale
+epic: projects-artifacts
+kind: feature
+priority: P1
+status: pending
+depends_on: [V572-002]
+languages: [go, python, markdown]
+goal: Remove full Server payload allocations from ordinary filesystem downloads without weakening integrity checks.
+demonstration: >-
+  Download an exact 64 MiB fixture through Runtime Artifact.Read and public HTTP.
+  Compare payload digests, peak live buffer bytes and bytes read from disk with the baseline.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/artifacts/blob-storage.md#BLB-R14
+    - docs/spec/artifacts/blob-storage.md#BLB-R23
+    - docs/spec/artifacts/blob-storage.md#BLB-R46
+    - docs/spec/artifacts/blob-storage.md#BLB-R52
+    - docs/spec/artifacts/blob-storage.md#BLB-R70
+    - docs/spec/execution/control-plane.md#CTL-R177
+    - docs/spec/artifacts/artifact-store.md#ART-R116
+    - docs/spec/platform/limits.md
+  finding: >-
+    internal/artifacts/blob/types.go:50 returns complete bytes and
+    internal/httpapi/privateartifacts/grpc_payload.go:76 reads them before sending frames.
+    The existing gRPC chunk bound alone cannot bound the storage allocation.
+  boundary: >-
+    Prefer verifying a pinned immutable file handle before first success headers,
+    then streaming that same handle. Measure the extra disk pass. Compare a bounded
+    verified spool if stable reads cannot be guaranteed. Retain the current path
+    if neither preserves the integrity contract within the measured budget.
+    Treat that result as a blocked optimization and report the evidence.
+scope:
+  in:
+    - Extend the existing scoped storage boundary with real public download and private Read consumers. Cover ordered ReadPrefixBatch.
+    - Keep PostgreSQL inline behavior and list, metadata and fork costs explicit. Inventory whole-document consumers separately.
+  out:
+    - Changing public bytes or gRPC framing, skipping digest checks, writes, archive preview parsing and global permit changes.
+requirements:
+  - id: R1
+    text: >-
+      Resolve each ref under current grants and pin its exact physical generation before releasing
+      the registry read. No transaction or pool connection spans network delivery.
+      Keep one transfer lease through close and enforce the original aggregate deadline.
+  - id: R2
+    text: >-
+      Bound Server buffers independently of file length. Validate size and digest before declaring
+      success. An interrupted or corrupt stream cannot become a successful short result or cache entry.
+      Update BLB and CTL for any changed read lifecycle, retaining the current wire contract.
+failure_outcomes:
+  - operation: Open, verify and deliver the exact generation
+    permanent: Preserve non-retryable 503 artifact_content_missing and artifact_content_corrupt before success and corresponding RPC errors.
+    retryable: Preserve 503 artifact_transfer_capacity on saturation. No hidden server replay.
+    ambiguous: Abort a partial response. A caller may restart only at the same authorized exact revision.
+    cancelled: Stop producers, join reads and close the handle before returning capacity.
+    timeout: Keep storage verification and socket deadlines distinct. Never renew per chunk.
+cardinality:
+  - collection: Open full-payload transfers per Server
+    expected: One large file plus small readers
+    maximum: LIM-BLB-1, LIM-ART-4 per payload and LIM-CTL-30 per frame
+    bound: Declare and test a fixed buffer count and size per stream. Read prefix members in order without retaining prior bodies.
+lifecycle:
+  - entity: Verified reader
+    delete: The owning handler closes it exactly once on every exit.
+    cascade: Purge and replacement can affect only the recorded generation. No temporary pin survives close.
+    retention: One request only. No raw bytes or backend paths enter logs.
+acceptance_criteria:
+  - id: A1
+    given: Empty, one-byte, chunk-edge, 1 MiB and 64 MiB files on both backends
+    when: Public, private and prefix callers read them
+    then: Bytes and metadata agree. Instrumented live streaming buffers on filesystem have the same finite ceiling at 1 and 64 MiB.
+  - id: A2
+    given: A missing, corrupt, replaced or concurrently deleted generation and a slow or cancelled client
+    when: Verification or delivery stops
+    then: No false success, stale substitution, leaked handle or permit occurs. Real PostgreSQL with one pool connection makes progress.
+tests:
+  - command: "make test-artifact-blob-backends"
+    covers: [A1, A2]
+  - command: "make test-artifact-integration"
+    covers: [A1, A2]
+  - command: "make test-wire-cross-language"
+    covers: [A1]
+  - command: "make measure-capacity"
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2]

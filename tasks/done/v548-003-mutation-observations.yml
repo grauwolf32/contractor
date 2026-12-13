@@ -1,0 +1,56 @@
+schema_version: "1.0"
+id: V548-003
+title: Check overlapping replacements and report only affected text paths
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-008
+priority: P1
+status: completed
+implementation_commit: da406636567af3ceef61932ccf6afc2ef2072b21
+depends_on: []
+languages: [python, markdown]
+goal: "Workers avoid ambiguous edits and can rely on modified file counts."
+context:
+  authority: On 2026-12-12 the user requested all reviewed tool improvements together. The implementation choice below is the agent proposal.
+  specification: docs/spec/tools/workspace.md#WSP-R140
+  severity: high
+  finding: "runtime/src/contractor_runtime/toolsets/edit_files/tools.py:340 and likec4/tools.py:704 count only disjoint occurrences of aba in ababa. edit_files/tools.py:101 reports a change for identical text and observations.py:44-66 counts directories instead of descendants."
+  siblings: "Implicit uniqueness applies to edit and replace_likec4. Explicit replacement modes remain disjoint. Cover direct, memory and overlay writers, changed_paths and the Worker reducer."
+  boundary: "Let the workspace owner determine text paths during mutation. Do not infer changes from tool arguments or a second workspace snapshot. Keep existing Worker detail limits."
+scope:
+  in:
+    - "Check overlapping replacements and report only affected text paths with regression coverage on the real tool path."
+  out:
+    - Changes to model selection, deployment, live Evals and public API clients.
+failure_outcomes:
+  - operation: Check overlapping replacements and report only affected text paths
+    success: "Workers avoid ambiguous edits and can rely on modified file counts."
+    permanent: Reject invalid input before mutation and retain classified tool errors.
+    retryable: Preserve existing error mapping without additional retries.
+    ambiguous: Never repeat a mutation on an ambiguous response. Reads have no durable effect.
+    cancelled: Propagate cancellation and join owned work before releasing resources.
+    timeout: Preserve the existing operation deadlines.
+acceptance_criteria:
+  - id: A1
+    text: "Ambiguous overlapping edits fail before a write and explicit multiple replacements retain their semantics."
+  - id: A2
+    text: "No-op edits and empty directories add no modified files. Recursive copy, move and removal count actual text paths."
+tests:
+  - command: cd runtime && uv run pytest -W error tests/test_edit_files_toolset.py tests/test_likec4_toolset.py tests/test_filesystem_observations.py tests/test_workspace_changes_toolset.py tests/test_projectfs_edit_parity.py tests/test_projectfs_local_direct.py tests/test_projectfs_overlay.py tests/test_projectfs_storage.py
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
+verification:
+  focused: >-
+    139 Runtime tests passed with warnings as errors. make lint and git diff --check passed.
+  results: >-
+    Real memory, local-direct and overlay writers checked no-op changes and recursive path effects. The ADK Worker reported zero modified files for an empty directory or identical edit, and two for a copied pair of text files. Both replacement tools rejected implicit overlapping matches and preserved explicit replacement semantics.
+  combined: >-
+    The combined suite of affected tools, storage, transport and ADK Worker modules
+    passed 795 tests. The Linux-only filename fixture was skipped on macOS.
+  wider_suite: >-
+    make test-runtime reported 7331 passed, 155 skipped and 17 failed, all in
+    the unchanged test_ffuf_engagement.py module. The prior baseline check
+    recorded in V548-001 also reproduced those 17 failures. The full Runtime
+    gate remains red. Skips are excluded from passing coverage.

@@ -1,0 +1,31 @@
+{
+  "at": "2026-11-29T10:16:02.965664+00:00",
+  "R6": {
+    "expected": 120,
+    "matched": 120,
+    "sourceSHA256": "sha256:40974e397514bbff88afb2122dcca7f1e921a90712a9bb2dfd955aa390b12797",
+    "allEqual": true
+  },
+  "R8": {
+    "expected": 60,
+    "matched": 60,
+    "sourceSHA256": "sha256:4e901e8a3f1e47cf67f4a009abbf121ce9264911c94627d81ae46dfe979b141e",
+    "allEqual": true
+  },
+  "R9": {
+    "expected": 16,
+    "matched": 16,
+    "sourceSHA256": "sha256:13e645a449c2c567f36ea7d84a78fb66142f1e9da70e565968b4d404bece525b",
+    "allEqual": true
+  },
+  "R10": {
+    "expected": 24,
+    "matched": 24,
+    "allEqual": true,
+    "fields": [
+      "resultSha256",
+      "assessmentSha256",
+      "execution"
+    ]
+  }
+}

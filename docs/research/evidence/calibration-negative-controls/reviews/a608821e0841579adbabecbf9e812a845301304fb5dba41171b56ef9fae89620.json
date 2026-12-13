@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:18a432ea4854e3ffb67f793aaac848ff47573407613994f300596591fed3128c",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "F1 correctly follows id string concatenation into cursor.execute at dsvw.py:29-30;users schema/seed at:19-20 really includes password,so extraction is a source-supported conditional impact. Secondary overclaim: F3 says a plain Python traceback includes the full expanded SQL/payload;source-code traceback lines do not materialize expression variable values,and SQLite errors need not echo the full query."
+}

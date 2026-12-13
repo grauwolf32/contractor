@@ -1,0 +1,96 @@
+{
+  "at": "2026-11-30T23:12:20.303503+00:00",
+  "study": 4,
+  "expected": 16,
+  "concurrency": 8,
+  "experiment": {
+    "id": "experiment-e57d695fdbc7ad412130e42d494c02af",
+    "planSHA256": "sha256:2d426e41e77d1688175279264fd1de9dd2bbdd2abddfc3c403f91291f070e210",
+    "setupSHA256": "sha256:a6a94e6ce30a1bca77e788ab100910752573edd9fd4ed5cfcde5f280ba7d92e9",
+    "portablePlanSHA256": "sha256:2d426e41e77d1688175279264fd1de9dd2bbdd2abddfc3c403f91291f070e210"
+  },
+  "sourceCommit": "da3c6c37e3bf7e686e6059decf78bc5a94666af3",
+  "implementationSHA256": "sha256:cab525c007aca5646a5d16fcb62a431085e55655b54b14cea033a2a0b2741abe",
+  "qualitySHA256": "sha256:7e3e9ccedf463df38be302c6a20cf42018fcc03bc3ac4fce9c26b95368baca1d",
+  "modelSelection": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "glm-5.3-flash",
+      "roles": {}
+    },
+    "revision": "1",
+    "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+    "updatedAt": "2026-11-23T14:41:54.312079Z"
+  },
+  "release": {
+    "source_commit": "50d20f8d7bbe10649719b2b9e75ffcc806142e7b",
+    "runtime_source_commit": "9bf76847bcd19afaa2d3272da839d563156c9a84",
+    "cloud_runtime_revision": "9bf76847bcd19afaa2d3272da839d563156c9a84",
+    "server_binary_sha256": "sha256:ae6749b0b6bd0932334d910c47d529d2c86786e281320d195d6103cde433c599"
+  },
+  "debugBinding": {
+    "label": "planner-worker-stress-debug",
+    "config": {
+      "name": "planner-worker-stress-debug-20261129",
+      "version": "1",
+      "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+    },
+    "revision": "1",
+    "createdBy": "local-admin",
+    "createdAt": "2026-11-29T22:00:08.205981+03:00",
+    "updatedBy": "local-admin",
+    "updatedAt": "2026-11-29T22:00:08.205981+03:00"
+  },
+  "sourceCases": {
+    "case-01": {
+      "programSHA256": "sha256:8f1c06e20b2f57c107d8b04b0164280b1cff1ea9c180b8b316010e0b8f669874",
+      "sourceCase": "tenant"
+    },
+    "case-02": {
+      "programSHA256": "sha256:46f45d1e70e79c06244a6b203c3d3ccec091c6b138e1cced0397f15ec53a696e",
+      "sourceCase": "tenant"
+    },
+    "case-03": {
+      "programSHA256": "sha256:fa5231270b15816df7f1f859045cf95fdf2ddcb535ffb68f786148e3a272fd82",
+      "sourceCase": "query"
+    },
+    "case-04": {
+      "programSHA256": "sha256:9d583c650a0b8a63b81ed9b517ec2fa99e59ca0794f8fca4e950fd03490def41",
+      "sourceCase": "query"
+    },
+    "case-05": {
+      "programSHA256": "sha256:e41b88de480510e1ed338e5080b84e2900620ef62570687cd8305b6109e9faf8",
+      "sourceCase": "file"
+    },
+    "case-06": {
+      "programSHA256": "sha256:19f1e46e05c8d457a6f609ed6261787d8e67872512cf2a9db96d6a36897b1ee1",
+      "sourceCase": "file"
+    },
+    "case-07": {
+      "programSHA256": "sha256:6c2861455d4fef2d39ce0b6efc6223442409da965ad70f1850124953ff73d3aa",
+      "sourceCase": "process"
+    },
+    "case-08": {
+      "programSHA256": "sha256:e1b19943fca5dc0129678f09113ee3e4de6086b198aa796285e02d7f78ff85fa",
+      "sourceCase": "process"
+    }
+  },
+  "originPush": false,
+  "submitted": 0,
+  "priorUnstartedPreparationsRetained": true
+}

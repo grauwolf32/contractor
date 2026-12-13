@@ -1,0 +1,75 @@
+schema_version: '1.0'
+id: V507-006
+title: Close all TLS forwarder clients before joined retirement
+milestone: server-runtime-grpc-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V490-002
+priority: P1
+status: completed
+depends_on: []
+languages:
+- python
+- markdown
+goal: A failed private RPC returns through its existing bounded recovery path instead of retaining its Planner forever in connection cleanup.
+context:
+  authority: User2026-11-29 explicitly identifies Streamline noncompletion as a defect and asks for diagnosis. Keep configured models, native debug, existing demo, joined cleanup and fencing; no origin push. Compaction nonactivation at this volume is not a defect and does not justify forced activation work.
+  specification:
+  - docs/spec/platform/security.md#SEC-R5
+  - docs/spec/execution/runtime-agent.md#RTA-R58
+  - docs/spec/platform/observability.md#OBS-R130
+  finding: runtime/src/contractor_runtime/_grpc_tls.py:217 awaits asyncio.Server.wait_closed after joining forwarding Tasks, but those Tasks are not the complete owner of the Server accepted transports. A newly scheduled forwarding coroutine can be cancelled before entering its finally, and close_writer's bounded graceful wait can finish with a transport still draining. The Server then waits for clients indefinitely. Live run_203264d9a69fff111a6fce86c748650f on cloudru2 exposes before_model -> RPC release -> connection cleanup -> TLS _close -> asyncio.Server.wait_closed, with no model request phase. This matches the formerly unlocated cleanup wait without claiming an inference cause.
+  siblings: Allocation and bulk RPC pools plus bootstrap/control connections share this forwarder. Cover outgoing Unix clients, rejected/late clients, incoming peers cancelled before their forwarding coroutine starts, and stalled graceful writer close. Preserve actual-peer TLS verification and admission limits.
+  boundary: Existing TLSForwarder owns all accepted resources synchronously and closes admission before cancelling/joining its tasks. Reuse Python3.13 Server client shutdown and socket/transport ownership rather than time out and abandon wait_closed, disable cancellation shielding or remove code70. No new service, registry, retry owner, wire field or configuration selector.
+scope:
+  in:
+  - Settle accepted sockets/transports even if a forwarding task never begins or its bounded graceful close cannot drain.
+  - Real Unix/TLS and allocation RPC regression, including cancellation/repeated close and no leaked client or private directory.
+  - Full affected Runtime suites, lint and real process check; fresh same-demo cloudru2 completion or classified bounded failure with debug and clean release.
+  out:
+  - Changing TLS authority, Gateway/model selection, request deadlines, RPC replay rules, join ownership or fencing to hide the stall.
+failure_outcomes:
+- operation: TLS forwarding retirement
+  permanent: Preserve peer rejection and no application bytes before verification.
+  retryable: Existing RPC caller receives the classified transport failure only after its channel and forwarding resources settle.
+  ambiguous: No RPC or model replay is added; existing receipt and host sequence owners decide replay.
+  cancelled: Close admission and settle accepted resources, including unstarted forwarding tasks, before joined cleanup returns.
+  timeout: Keep handshake and graceful close bounds; terminally abort owned remaining transports, then await actual closure.
+acceptance_criteria:
+- id: A1
+  text: A real accepted Unix client whose forwarding task is cancelled before starting cannot hold wait_closed indefinitely; accepted incoming peers obey the same ownership guarantee.
+- id: A2
+  text: Failed handshake and stalled writer retirement settle without leaking tasks, clients or private socket directories, retaining strict TLS checks and existing recovery/replay behavior.
+- id: A3
+  text: Regression fails on unchanged code; full Runtime, lint and real process gates pass, and fresh same-demo debug evidence verifies cloudru2 progress and release. Historical failed/cancelled diagnostics and cost remain exact.
+tests:
+- command: uv run --project runtime pytest runtime/tests/test_grpc_tls.py runtime/tests/test_allocation_rpc.py
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+- command: CONTRACTOR_TEST_DATABASE_URL=<owned-disposable-db> go test -tags=e2e -count=1 -timeout=20m ./tests/e2e -run '^TestRoutingAndEscalationProductionBoundaries$'
+  covers:
+  - A2
+  - A3
+- command: Fresh bounded ordinary cloudru2 Streamline diagnostic on existing demo with facts-ab-debug
+  covers:
+  - A2
+  - A3
+implementation_commit: e9fc7c2724eb77b8a94f130ef9354de7a6208f9b
+verification:
+  result: passed
+  evidence: tasks/evidence/v507-006-streamline-noncompletion-20261129.json
+  runtime: 6907passed,136declared skips;623selected compaction cases and report verifiers passed
+  live: Actual cloud2 Planner + local Worker succeeded/published/released with20collector spans; native cost complete; all diagnostic overhead retained
+  release: Existing demo same model/schema, all4idle/16slots, native debug retained; test database removed; no origin push

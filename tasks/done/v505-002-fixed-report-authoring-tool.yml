@@ -1,0 +1,72 @@
+schema_version: '1.0'
+id: V505-002
+title: Publish Markdown reports through one fixed-destination model argument
+milestone: runtime-owned-tool-versions-2026-11
+epic: projects-artifacts
+kind: feature
+priority: P2
+status: completed
+depends_on: []
+languages: [python, go, yaml, markdown, json]
+goal: A tracing Worker publishes its required report by supplying only text, without choosing or mistyping its binding or MIME type.
+demonstration: An ordinary trace Workflow selects write_report(text); Runtime publishes analysis/report as text/markdown through the existing Artifact owner and ordinary result publication exposes the required report and workspace exports.
+context:
+  authority: User2026-11-29 explicitly proposes write_report as a narrower write_text_artifact operation with fewer arguments after the Go development probe saved analysis-report instead of required report. Implement the one-argument operation, keep the frozen24 R10 members unchanged, and verify the new candidate separately. Agent proposal narrowed after checking the user-assigned deployment ownership; this lane supplies production-process proof and ready opt-in configs; the user-assigned clone owns the coordinated Server/Runtime demo release.
+  specification:
+    - docs/spec/artifacts/artifact-store.md
+    - docs/spec/tools/toolsets.md
+    - docs/spec/configuration/agent-templates.md
+  boundary: The existing text-artifacts factory owns this fixed-destination authoring operation; reuse WriteTextArtifactTool publication/CAS/redaction/observations. ArtifactStore retains identity,authorization,persistence,retention and reconciliation. No model-selected destination,extra backend,receipt or automatic result synthesis.
+  alternatives: A prose-only instruction now specifies name=report but still exposes three arguments; the user requested the stronger bounded interface. A configurable generalized binding tool is unnecessary for this concrete report caller. Existing generic text authoring has other actual callers and retains its contract.
+  deployment: No source or capability change on the demo until all frozen V505-001 allocations settle. Earlier main merge/deployment and unrelated prompt/Facts work belong to the clone. Record a separate live functional pilot as the next release-owner check; no retrospective R10 scoring changes or competing deployment.
+scope:
+  in:
+    - Explicit write_report(text) selection in text-artifacts@1,Server descriptor and Runtime capability construction,with one recorded tool call and fixed report/text-markdown destination in the Worker namespace.
+    - Shared document-only recovery eligibility in Go/Python and a shared fixture; ordinary version bases,CAS,ambiguous recovery,authorization,size/cancellation/redaction remain owned by existing code.
+    - New immutable trace candidate template/Workflow/instruction paths with write_report only for report authoring; leave existing published versions unchanged.
+    - Real production-process output-contract regression,full touched-package/Runtime/lint/wire checks,and a concrete release-owner handoff for the later existing-demo/debug pilot with the configured model.
+  out:
+    - General destination configuration,new public API fields,automatic report content generation or production-default promotion.
+requirements:
+  - id: R1
+    text: The model declaration exposes exactly required text; name,namespace,media_type,revision and extra arguments are rejected at the ordinary model boundary. Destination is current Worker namespace/report and text/markdown.
+  - id: R2
+    text: Both authoring operations share one implementation for UTF-8/1MiB limits,CAS bases,write fencing,exact reconciliation,returned refs and redacted telemetry. The report operation records write_report exactly once and retains its exact observed ref for finalization.
+  - id: R3
+    text: Existing selected generic tools and all frozen R10 pins remain exact; new versions select write_report explicitly and Runtime advertises it only when implemented.
+failure_outcomes:
+  - operation: Fixed report Artifact publication
+    permanent: Existing Artifact authorization/fencing/CAS/input errors propagate; invalid UTF-8 or payload exceeding1MiB has no write effect.
+    retryable: Existing write_artifact_exact policy alone retries eligible transient transport/storage errors within ordinary allocation deadlines.
+    ambiguous: Replay the same exact bytes/precondition through the existing bounded publisher and reconcile current exact bytes; never create a parallel receipt or silently overwrite.
+    cancelled: Existing allocation-bound Artifact transport and cleanup join own cancellation; the wrapper adds no background work.
+    timeout: Existing Artifact RPC and invocation deadlines own the write; no new timer is introduced.
+cardinality:
+  - collection: One report per selected tool call
+    expected: One binding in the Worker namespace
+    maximum: Existing1MiB UTF-8 authoring limit and ordinary selected-version limits
+    bound: One ordinary bounded Artifact write; no lists or scans.
+lifecycle:
+  - entity: Ordinary report Artifact revision
+    delete: Existing Run/Project Artifact authority and lifecycle
+    cascade: Existing Artifact holds and Run deletion
+    retention: Existing Artifact retention; no separate report state.
+acceptance_criteria:
+  - id: A1
+    text: Native ADK declaration has only text; create/update/conflict and ambiguous publication preserve exact report binding,MIME,selected bases,telemetry identity and observed result provenance; input/UTF-8/byte bounds and authority failures have no unintended writes.
+  - id: A2
+    text: Server/Runtime descriptor and document recovery fixture agree; a real Server+Runtime production-process regression obtains the required report through write_report and ordinary finalization without model-authored structured results.
+  - id: A3
+    text: Full touched packages,Runtime,wire,catalog and lint pass; frozen R10 results remain exact; real production-process report publication and release-owner pilot instructions/limitations are recorded,resources settle and branch is pushed. The new tool is not claimed deployed or live-quality-proven before the coordinated release.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: go test ./internal/config/... ./internal/contracts/...
+    covers: [A2, A3]
+  - command: make test-wire-cross-language
+    covers: [A2, A3]
+  - command: make test-taint-annotations-e2e
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+implementation_commit: 0cc0d3f2accc78f93fc877282c403182fc43e00b

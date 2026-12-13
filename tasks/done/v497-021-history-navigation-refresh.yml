@@ -1,0 +1,57 @@
+schema_version: "1.0"
+id: V497-021
+title: Refresh Finding history when its view is reopened
+milestone: finding-validation-retest-2026-11
+epic: ui
+kind: defect
+introduced_by: V497-003
+priority: P2
+status: completed
+implementation_commit: 83a56bc7346d15d460caa73206e4a6df79fdcab0
+depends_on: []
+languages: [typescript, markdown]
+goal: Show newly retained check results when the owner returns to Finding history after a check finishes elsewhere.
+context:
+  authority: >-
+    User request 2026-11-29 authorizes both review fixes, compact reuse, progress
+    commits and V503 status reconciliation, initially without tests. The subsequent
+    request authorizes merging first and running acceptance afterward.
+  finding: >-
+    ui/src/routes/issues/finding-check-history.tsx:190-198 only refreshes after
+    observing an active Run in the same mount. SourceHistory in
+    ui/src/routes/projects/audits/finding-card.tsx caches its list indefinitely,
+    so returning after completion can hide the accepted result until manual refresh.
+  specification:
+    - docs/spec/ui/ui.md#UI-R249
+    - docs/spec/ui/journeys.md#UIJ-R121
+  siblings: HTTP/source checks share SourceHistory; returning through route, tab or source selection remounts that owner. Mounted active checks already refresh through existing Run queries; immutable record bodies remain cached.
+  decision: Use the existing query's refetch-on-mount policy for the mutable history list. Do not add terminal bookkeeping, another poller or a result cache; keep current pagination, conflict/retry behavior and disclosure state.
+  cardinality: Only the existing loaded cursor chain is refreshed, one bounded request per page; no unopened history or artifact bodies are fetched.
+scope:
+  in:
+    - Existing history query policy and its specification.
+    - Browser regression for leaving cached history, receiving a new retained record and returning without manual refresh.
+  out:
+    - New API/store/polling owners, changed verdicts, analyst mutations or test execution before user authorization.
+acceptance_criteria:
+  - id: A1
+    text: Returning to cached history shows newly retained records without Refresh history or observing an active-to-terminal transition in the returning view.
+  - id: A2
+    text: HTTP/source history retains bounded pagination, error/retry presentation, lazy bodies and existing terminal polling behavior without a refetch loop.
+  - id: A3
+    text: The browser regression fails before the fix and passes afterward; complete UI and mocked-browser gates pass.
+tests:
+  - command: make ui-verify ui-browser-mocked
+    covers: [A1, A2, A3]
+verification:
+  date: "2026-11-29"
+  result: >-
+    A1-A3 pass after merge. Removing refetchOnMount makes the browser regression
+    miss the new history record (expected 1, received 0); restoring the fix passes
+    the full 296-case browser gate across 38 specs, including all six width/theme
+    variants. Full UI passes 234 files/2656 cases with one declared expected
+    failure, plus all 17 static-server tests, generation, lint, typecheck and build.
+    Full repository lint and the real UI-stack also pass. The initial mistaken
+    browser locator variable was corrected and merged before the successful gates.
+  evidence: tasks/evidence/v497-review-fixes-acceptance-20261129.json
+  landing: Implementation and locator correction are merged into main; this commit records post-merge acceptance.

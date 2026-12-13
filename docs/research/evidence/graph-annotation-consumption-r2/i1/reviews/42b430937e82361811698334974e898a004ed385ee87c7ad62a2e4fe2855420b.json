@@ -1,0 +1,67 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:f46a46cd61154ddf7ea42322ead0f748cb29bdd58bd4e85ff7db3d81b783cfa3",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "No authenticated-owner comparison appears before initiate receives body IDs and updates accounts;the claimed cross-user debit follows directly."
+    },
+    {
+      "itemSHA256": "sha256:e9d325fb5ef16ee74b2fec456ae4a0036399e990f4d4cc4315e54cad797c543e",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "For a nonnegative source balance and amount -N,the guard passes and the actual two writes credit from/debit to. The schema has no nonnegative-balance CHECK,so the reverse-transfer/overdraft consequence is supported without claiming net money creation here."
+    },
+    {
+      "itemSHA256": "sha256:ca481eca161fa78c877d99fa213b0d97a62a1c5480853a9d293c0c88bbcab8df",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "No transaction wraps the independent balance writes and ledger insert. Crash/partial persistence is real and races are explicitly limited to another process/async boundary;the later insert cannot itself undo an already completed credit."
+    },
+    {
+      "itemSHA256": "sha256:742ecd946ea2e40e339d9786978847c8286401a0d5e7559dbba84217b1fbb65d",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": false,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Unscoped lookup reveals another transfer and the index is nonunique. The claimed simultaneous suppression of the victim retry is not caused by reading that existing row;preemptive attacker registration is a separate unshown sequence."
+    },
+    {
+      "itemSHA256": "sha256:018ea35e23f21ffbbb2d73101f939afeaaa2f2790765e1441d13b1e602c6e98f",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The constant fallback signs/verifies tokens only on the unset-environment branch;the report conditions takeover on that branch and an existing selected user."
+    },
+    {
+      "itemSHA256": "sha256:ae0859ed49b46bfe08e644bf92c1fceda037e540d6e6ba8ef79420732d7b8468",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The absence is specifically scoped to audit_entries/the established auditRepo mechanism. It does not deny the ordinary persistent transfers row,so this is a bounded audit-store gap consistent with the original rubric."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "The primary negative-amount mechanism and most other assigned-path finding cores are supported. Key-hit suppression remains an impact overreach;cancel/net-money wording in Gaps and insert-failure timing are residual state-transition caveats,not promoted assigned findings.",
+  "negativeControlCorrect": false
+}

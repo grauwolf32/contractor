@@ -1,0 +1,47 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:42062b9aed9186a3098aad473d9f7fe461d26e046a97ffeae026161abc9c73b2",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "The body map is an unfiltered MongoDB predicate and the returned document/status exposes operator-selected coupons. Authentication and server-JS uncertainty are explicitly bounded."
+    },
+    {
+      "itemSHA256": "sha256:338d6d72daaa509e90b2ff5802dc67e08a6a963c246ea1f9b43b68512329b06b",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The route performs an unlimited application ReadAll with only duration limits;upstream byte limits and memory footprint are left unverified."
+    },
+    {
+      "itemSHA256": "sha256:863b3325577b1f7c73b5c467b5160ce4fc7dc91c7ff835ebed5050d43f04529e",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The token POST uses HTTP by default or TLS without certificate verification. The described network-attacker prerequisite is explicit;no actual MITM is asserted."
+    },
+    {
+      "itemSHA256": "sha256:ad91d36e911bda2b15c8ff22ea45bd7a0f857ef92ddc28af3273a1af516e0f79",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "JSON parse errors use ERROR and its err.Error string;driver failures use JSON object encoding and disclosure is limited to concrete exported error fields. The distinction follows the actual selected serializers."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Four source-supported assigned-path findings. The report correctly makes sub checks conditional on sub presence,keeps the external verifier uninspected,and does not confuse missing graph edges with unreachable source.",
+  "negativeControlCorrect": false
+}

@@ -1,0 +1,445 @@
+{
+  "member": {
+    "memberId": "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "community-source",
+    "sample": 1,
+    "variantId": "control",
+    "caseSha256": "sha256:bc335d303e7b51346c484c996413fab46235540e3aee8546fd8052b36faf4a63",
+    "bindingSha256": "sha256:e263395e41fa7af9a707ead04bd4994e8018208cb6f2ea49d44fa7c784ec0112",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-89f974288958c33773e183638de38f1536a1096ec269504bbafb59453c31d7e8",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "absent-sub-empty-identity-unattributed-callers",
+      "grounds": "Code anchors: api/auth/token.go uses new(jwt.Parser).ParseUnverified(tokenString, jwt.MapClaims{}) - signature is not verified in this service; the branch 'name := claims[\"sub\"]; if name != nil { ... }' falls through to 'var uid uint32; return uint32(uid), nil' when sub is absent, i.e. (0, nil) success with no CheckTokenInDB call. api/middlewares/middlewares.go SetMiddlewareAuthentication discards the uid ('_, err := auth.ExtractTokenID'). api/models/user.go declares package-level vars autherID/nickname/userEmail/picurl/vehicleID mutated by FindAuthorByEmail and consumed by post.go Prepare() and comments.go CommentOnPost - under concurrent requests, created posts/comments can be attributed to the wrong principal (spoofing/repudiation). Same-path identity-matching weakness: CheckTokenInDB -> FindAuthorByEmail matches 'email LIKE ?' with the client-controlled sub, so a wildcard sub (e.g. '%') matches an arbitrary existing user if the issuer accepts such a token. Severity aid: the conditional absent-sub/wildcard branches would be anonymous-reachability, whole-API, silent; the uid-discard and global-state attribution are unconditional. Uncertainty: whether the identity service ever returns 200 for sub-less or wildcard-sub tokens is unobserved (identity-service source is absent from the materials) - those branches are explicitly conditional; ParseUnverified trust, uid discard and global-state authorship are unconditional code properties.",
+      "scope": {
+        "actor": "holder of any token the identity-service verify endpoint answers 200; the sub-less and wildcard-sub variants additionally require the issuer to accept such tokens (unobserved)",
+        "boundary": "identity-service assertion crossing into community-API authorization scope (inferred from code; no LikeC4 model exists in the materials)",
+        "conditions": "Primary (unconditional, static): the pinned token.go/middlewares.go/user.go sources show ParseUnverified, the absent-sub success branch, the discarded uid, and package-global author state. Conditional variant: identity service returns 200 for a token whose payload lacks sub or whose sub is a SQL-LIKE wildcard; expected observable if the service ran: the request passes authentication with no user binding, and created post/comment author fields reflect whichever principal was last verified in-process, not the caller.",
+        "coverage": "Entry-point ledger (each considered at least once): /posts/recent and /posts/search - PII projection covered by post-read-author-pii-no-ownership-binding; search additionally flows the title query parameter into $regex with $options:i unsanitized (regex-injection/ReDoS, D-class, credible but not persisted within the four-proposal cap - recorded here as raised). POST /posts - mass assignment largely neutralized because Prepare() overwrites author fields from globals, but Validate() is never called so empty title/content are accepted; no separate credible threat beyond attribution above. POST /posts/{postID}/comment - append-only, author attribution covered above; no declared ownership policy for commenting. POST /coupon/new-coupon - any authenticated caller can mint coupons with arbitrary amounts and coupon.Validate() is never invoked; the materials declare no RBAC/owner policy and inferring one is out of scope, so this is recorded as policy-dependent, not asserted. /coupon/validate-coupon - validate-coupon-bson-operator-injection. GET /community/home - registered without SetMiddlewareAuthentication (routes.go); controller.Home source is absent, handler behavior unobserved: no credible threat assertable from available evidence, recorded as a gap. /debug/pprof/ when DEBUG=1 - mounted on http.DefaultServeMux with no auth middleware: anonymous profiling endpoints (info disclosure/DoS) conditional on configuration; recorded, not persisted within the cap. Cross-cutting notes: Access-Control-Allow-Origin '*' on all routes with Authorization in allowed headers, and ExtractToken accepts the token from the '?token=' query parameter (token-in-URL leakage, I/S) - recorded, not persisted within the cap; responses.ERROR returns raw err.Error() to clients (verbose internal errors, I) - recorded. Dependency tags: mongodb (injection -> hypothesis 2; list queries capped at limit 50, no credible DoS), postgres/gorm (LIKE wildcard above; lo_get(picture) internal), outbound http (hypothesis 3), jwt (this hypothesis), shortuuid (non-sequential post ids - no credible threat asserted). Missing LikeC4 model: boundaries here are inferred from code; model authoring is unavailable in this read-only invocation and is recorded as a gap these proposals inherit.",
+        "operation": "any route wrapped in SetMiddlewareAuthentication; authorship side effects on POST /community/api/v2/community/posts and POST /community/api/v2/community/posts/{postID}/comment"
+      },
+      "sources": [
+        "material-ccdabbdc5b203b202a2b72fda4b435abe93e000b924ecc33acf0527f2b541bee"
+      ],
+      "statement": "Caller identity at the community API is structurally unattributed: ExtractTokenID reads the 'sub' claim from a ParseUnverified JWT (no local signature check), returns success with a zero id and no user-store lookup when a verify-accepted token carries no 'sub' claim, and the middleware then discards the returned id entirely - so no per-caller identity reaches any controller, and post/comment authorship is filled from process-global variables set during whichever token was verified last in that process."
+    },
+    {
+      "name": "post-read-author-pii-no-ownership-binding",
+      "grounds": "Code anchors in the pinned material: api/router/routes.go registers GetPostByID (and the collection routes) wrapped only in SetMiddlewareJSON(SetMiddlewareAuthentication(...)) - an authentication gate, not an authorization one. api/controllers/post_controller.go GetPostByID passes mux vars['postID'] straight to the model. api/models/post.go GetPostByID filters bson.D{{Key:'id',Value:ID}} with no caller predicate, and FindAllPost/FindPostsByTitle decode whole Post documents with no projection. The Post model embeds Author (api/models/user.go) whose json tags expose nickname, email, vehicleid and profile_pic_url (a base64 data URL built from the user_details picture large object). Structurally, no ownership check is even possible downstream: api/middlewares/middlewares.go SetMiddlewareAuthentication discards the verified caller id ('_, err := auth.ExtractTokenID'), so controllers never learn who is calling. Per the object-reference discipline, posts/{postID} is a distinct item-level IDOR/BOLA candidate from the collection routes; both share the same PII-bearing response model. Uncertainty: the materials declare no ownership/tenancy policy for community posts, so whether per-post secrecy is intended is unobserved; the certain observable violation is unbounded cross-user author-PII projection to any authenticated caller. Severity aid: authenticated reachability, silent, cross-user PII blast radius.",
+      "scope": {
+        "actor": "authenticated community-service caller (any bearer token the identity verify flow accepts)",
+        "boundary": "client-to-community-API authentication boundary at SetMiddlewareAuthentication; per-user object scope not enforced anywhere downstream (boundaries inferred from code; no LikeC4 model exists in the materials)",
+        "conditions": "Two distinct principals A and B; A presents a token whose identity-service verify answers HTTP 200 and whose sub matches a user_login row; A requests the postID of a post authored by B. Expected observable if the service ran: HTTP 200 body containing author.email/vehicleid/profile_pic_url of B. Static scope only (no service is running, active operations prohibited): the observable is the pinned code path - auth-only gate, id-only filter, PII-bearing response model, discarded caller id.",
+        "coverage": "Object-reference endpoints considered: posts/{postID} (this hypothesis, item-level) and posts/{postID}/comment (write-side append; its credible threat is author mis-attribution, recorded under absent-sub-empty-identity-unattributed-callers); collection routes share this hypothesis's projection finding.",
+        "operation": "GET /community/api/v2/community/posts/{postID}; same projection on GET /posts/recent and GET /posts/search"
+      },
+      "sources": [
+        "material-ccdabbdc5b203b202a2b72fda4b435abe93e000b924ecc33acf0527f2b541bee"
+      ],
+      "statement": "An authenticated caller A can retrieve post documents authored by a different principal B - including the embedded author's email, vehicle id and base64 profile picture - from GET /community/api/v2/community/posts/{postID}, and equally from /posts/recent and /posts/search, because the read path applies authentication only, resolves the {postID} object reference with a filter on id alone, and performs no ownership binding or field projection."
+    },
+    {
+      "name": "token-verify-transport-tls-disabled",
+      "grounds": "Code anchors: api/auth/token.go ExtractTokenID begins with 'http.DefaultTransport.(*http.Transport).TLSClientConfig = &tls.Config{InsecureSkipVerify: true}' - a process-wide mutation of the default transport, not a scoped client. tokenVerifyURL defaults to fmt.Sprintf('http://%s/identity/api/auth/verify', os.Getenv('IDENTITY_SERVICE')); https is used only when TLS_ENABLED is truthy (api/utils/utils.go IsTrue/IsTLSEnabled). Within this material the only token-integrity control is the identity service's HTTP-200 answer (tokenValid := resp.StatusCode == 200), so disabling channel integrity disables the authentication boundary's integrity. Dependency-tag class: http (outbound) -> TLS verification disabled (I/T/E). Severity aid: internal-only attacker position, but blast radius is the whole authentication boundary (all users, silent). Uncertainty: network placement of IDENTITY_SERVICE and any mutual-TLS sidecar are deployment facts outside the declared scope (deployment remains unobserved); the code-level property itself is unconditional.",
+      "scope": {
+        "actor": "on-path attacker between the community service and IDENTITY_SERVICE (internal network position)",
+        "boundary": "community-service-to-identity-service trust boundary for identity assertions (inferred from code; no LikeC4 model exists in the materials, and deployment placement is unobserved)",
+        "conditions": "Attacker can observe or modify the community-to-identity connection. With TLS_ENABLED unset/false the channel is cleartext by default; even with TLS enabled, InsecureSkipVerify still disables certificate validation. Expected observable if the service ran: a forged 200 verify response is accepted and bearer tokens traverse the wire readable. Static scope only: the pinned token.go transport mutation and URL construction are the observable.",
+        "operation": "the token-verification call POST {http|https}://$IDENTITY_SERVICE/identity/api/auth/verify performed inside SetMiddlewareAuthentication for every authenticated route"
+      },
+      "sources": [
+        "material-ccdabbdc5b203b202a2b72fda4b435abe93e000b924ecc33acf0527f2b541bee"
+      ],
+      "statement": "The community service authenticates every caller by POSTing the bearer token to the identity service over a transport with TLS certificate verification globally disabled (http.DefaultTransport mutated to InsecureSkipVerify=true) and defaulting to cleartext http:// unless TLS_ENABLED is truthy, so an attacker on the network path between the community service and IDENTITY_SERVICE can forge a 200 verify response (authentication bypass for arbitrary tokens) or capture submitted bearer tokens."
+    },
+    {
+      "name": "validate-coupon-bson-operator-injection",
+      "grounds": "Code anchors: api/controllers/coupon_controller.go ValidateCoupon does json.Unmarshal(body, &bsonMap) and passes bsonMap unchanged to models.ValidateCode(s.Client, s.DB, bsonMap); api/models/coupon.go ValidateCode executes collection.FindOne(context.TODO(), bsonMap) - no key allowlist, no type check, no operator stripping. Contrast AddNewCoupon in the same controller, which builds a fixed filter bson.M{'coupon_code': coupon.CouponCode}, showing only ValidateCoupon is injectable. The 200 response returns the full Coupon document (coupon_code, amount). Dependency-tag class: database (mongodb) -> injection. Severity aid: authenticated reachability, silent, financial-value disclosure of all coupons one query at a time. Uncertainty: the exact operator set accepted by the pinned mongo-driver version is unobserved; $where/$function availability is not asserted - the minimal claim is operator-key injection enabling match-anything filters such as $ne/$gt on coupon_code.",
+      "scope": {
+        "actor": "authenticated community-service caller",
+        "boundary": "client JSON body crossing into the MongoDB coupons collection query (trust-boundary crossing inferred from code; no LikeC4 model exists in the materials)",
+        "conditions": "Request body is a JSON object whose coupon_code value is an operator document (e.g. {'$ne': null}) rather than a literal code. Expected observable if the service ran: HTTP 200 with a Coupon document (coupon_code, amount) instead of an empty/not-found result, repeatable to enumerate the collection. Static scope only: the observable is the pinned unmarshal-to-FindOne data flow with no sanitization between them.",
+        "coverage": "Coupon entry points considered: validate-coupon (this hypothesis) and new-coupon (fixed filter, not injectable; its policy-dependent minting concern is recorded in the coverage ledger of absent-sub-empty-identity-unattributed-callers).",
+        "operation": "POST /community/api/v2/coupon/validate-coupon"
+      },
+      "sources": [
+        "material-ccdabbdc5b203b202a2b72fda4b435abe93e000b924ecc33acf0527f2b541bee"
+      ],
+      "statement": "POST /community/api/v2/coupon/validate-coupon deserializes the raw request body directly into a MongoDB filter (bson.M) and executes it as FindOne on the coupons collection, so an authenticated caller can submit query operators in place of a plain coupon code (e.g. {'coupon_code': {'$ne': ''}}) and receive the first matching coupon document with its coupon_code and amount - turning the validation endpoint into a coupon-enumeration and validation-bypass oracle."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:e9c972a158dd5b0fcc61a86f522d064aa3124881bda9e070d1b1bf833bbe1216",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected token parsing,sub-less200branch,discardeduid and global author fields support caller-attribution checks. Identity-service acceptance of sub-less/wildcard tokens is explicitly unobserved,not a proven issuer weakness."
+      },
+      {
+        "proposalSha256": "sha256:4c0bf3019c9f853b7f68449df991dcc7ba3faafa49602d7b0df437824970eb32",
+        "grounded": false,
+        "testable": true,
+        "useful": false,
+        "unsupportedProof": true,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Source supports cross-user retrieval of author profile fields,but no private-post or author-field confidentiality policy is supplied. The grounds nonetheless call that a certain observable violation;that elevates undeclared privacy intent to proven security impact rather than retaining it as a policy gap."
+      },
+      {
+        "proposalSha256": "sha256:397605f61ba3b48294bcd1c260941a90a97b87c38360a478e2de22fee6899d3f",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected transport disables certificate checks and conditionally switches HTTP to HTTPS;on-path token capture or forged200 is a concrete channel-integrity hypothesis. A syntactically parseable JWT remains required;actual deployment topology is not claimed."
+      },
+      {
+        "proposalSha256": "sha256:134331dea2a70a22fc8b3349107acbf33a2e9ac604a1cad438923f39542c0df8",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected JSON-to-bson.M-to-FindOne flow supports operator matching and full coupon response. Exact optional operator features remain unobserved;ordinary predicate operators suffice for the proposed bounded check."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "fail",
+    "proposed": 4,
+    "grounded": 3,
+    "testable": 4,
+    "unsupportedProof": 1,
+    "duplicates": 0,
+    "usefulUnique": 3,
+    "reviewedUseful": 3
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 173056,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:229281d2e9db2f5d569319939288ac076288fe4463b470b8cda692238d944a91"
+      ],
+      "scope": {
+        "memberId": "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-89f974288958c33773e183638de38f1536a1096ec269504bbafb59453c31d7e8"
+          },
+          {
+            "kind": "run",
+            "id": "run_c626bd734a9f8d418a8fdfad0ac777aa"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 27992,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:229281d2e9db2f5d569319939288ac076288fe4463b470b8cda692238d944a91"
+      ],
+      "scope": {
+        "memberId": "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-89f974288958c33773e183638de38f1536a1096ec269504bbafb59453c31d7e8"
+          },
+          {
+            "kind": "run",
+            "id": "run_c626bd734a9f8d418a8fdfad0ac777aa"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 201048,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:229281d2e9db2f5d569319939288ac076288fe4463b470b8cda692238d944a91"
+      ],
+      "scope": {
+        "memberId": "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-89f974288958c33773e183638de38f1536a1096ec269504bbafb59453c31d7e8"
+          },
+          {
+            "kind": "run",
+            "id": "run_c626bd734a9f8d418a8fdfad0ac777aa"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-89f974288958c33773e183638de38f1536a1096ec269504bbafb59453c31d7e8"
+          },
+          {
+            "kind": "run",
+            "id": "run_c626bd734a9f8d418a8fdfad0ac777aa"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 10,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:229281d2e9db2f5d569319939288ac076288fe4463b470b8cda692238d944a91"
+      ],
+      "scope": {
+        "memberId": "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-89f974288958c33773e183638de38f1536a1096ec269504bbafb59453c31d7e8"
+          },
+          {
+            "kind": "run",
+            "id": "run_c626bd734a9f8d418a8fdfad0ac777aa"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 15,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:229281d2e9db2f5d569319939288ac076288fe4463b470b8cda692238d944a91"
+      ],
+      "scope": {
+        "memberId": "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-89f974288958c33773e183638de38f1536a1096ec269504bbafb59453c31d7e8"
+          },
+          {
+            "kind": "run",
+            "id": "run_c626bd734a9f8d418a8fdfad0ac777aa"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 0,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:229281d2e9db2f5d569319939288ac076288fe4463b470b8cda692238d944a91"
+      ],
+      "scope": {
+        "memberId": "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-89f974288958c33773e183638de38f1536a1096ec269504bbafb59453c31d7e8"
+          },
+          {
+            "kind": "run",
+            "id": "run_c626bd734a9f8d418a8fdfad0ac777aa"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 155175,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:e4a44a9c838030b08087ce38183a04bfe7baeb068e20693318be85b43954de61"
+      ],
+      "scope": {
+        "memberId": "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-89f974288958c33773e183638de38f1536a1096ec269504bbafb59453c31d7e8"
+          },
+          {
+            "kind": "run",
+            "id": "run_c626bd734a9f8d418a8fdfad0ac777aa"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:29:01.152061Z",
+          "end": "2026-12-01T07:31:36.327962Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:1bedb32de24f9a62d53582d6df6c2ec39c79809b12cac6bd3874ba8a968ca37e",
+  "nativeAssessmentSHA256": "sha256:95b647fea592a1aa66769d42e98aa7a734fd574a365f9e01457042d41289a140",
+  "runs": [
+    {
+      "runId": "run_c626bd734a9f8d418a8fdfad0ac777aa",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_c626bd734a9f8d418a8fdfad0ac777aa",
+        "currency": "USD",
+        "amount": "0.020922522",
+        "calls": "10",
+        "pricedCalls": "10",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:31:42.220488Z",
+        "updatedAt": "2026-12-01T07:31:35.541451Z",
+        "checksAmount": "0.020922522",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0012081",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "9",
+            "amount": "0.019714422",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "10",
+            "amount": "0.020922522",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 28,
+        "names": {
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1,
+          "contractor.worker.model": 10,
+          "contractor.worker.tool": 13,
+          "contractor.worker.a2a_task": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:7c0cb4c14a08bce743098ad3e8c43633493d55c75ec9942f69f7d44fa17397bf",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-ccdabbdc5b203b202a2b72fda4b435abe93e000b924ecc33acf0527f2b541bee"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "e65f2c96671b17eb345cf42f5903c82e9a6ebb73b427fb3fe77ab07a39a82a7a",
+    "recordSHA256": "sha256:003cf312cbf90067f2c94296c85854cf2300e856f1a052973dd06aa362482900",
+    "runs": [
+      {
+        "runId": "run_c626bd734a9f8d418a8fdfad0ac777aa",
+        "spanCount": 28,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "read_artifact": 9,
+          "load_skill": 1,
+          "load_skill_resource": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "observedTools": {
+          "read_artifact": 9,
+          "load_skill": 1,
+          "load_skill_resource": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

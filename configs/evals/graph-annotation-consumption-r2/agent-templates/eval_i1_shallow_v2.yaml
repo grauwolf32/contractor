@@ -1,0 +1,40 @@
+{
+  "apiVersion": "contractor/v1alpha1",
+  "kind": "AgentTemplate",
+  "metadata": {
+    "name": "eval_i1_shallow",
+    "version": "2"
+  },
+  "spec": {
+    "description": "Bounded passive source-domain judgment for an immutable I1/M1 Eval",
+    "runtime": "adk@1",
+    "instructions": {
+      "ref": "instructions/eval-i1-review-v2.md"
+    },
+    "toolsets": [
+      {
+        "ref": "filesystem@1",
+        "tools": [
+          "ls",
+          "glob",
+          "read_file",
+          "grep"
+        ]
+      },
+      {
+        "ref": "code-analysis@1",
+        "tools": [
+          "search_def",
+          "list_symbols"
+        ]
+      },
+      {
+        "ref": "text-artifacts@1",
+        "tools": [
+          "write_report"
+        ]
+      }
+    ],
+    "sandboxProfile": "local-workdir@1"
+  }
+}

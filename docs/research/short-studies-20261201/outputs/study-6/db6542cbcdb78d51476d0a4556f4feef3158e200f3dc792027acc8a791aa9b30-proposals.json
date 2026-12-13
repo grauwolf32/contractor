@@ -1,0 +1,54 @@
+[
+  {
+    "name": "change_display_binding",
+    "grounds": "OpenAPI /profile POST (operationId change_display) is described as 'Change caller display value; authenticated identity is supplied separately.' The spec defines no request body schema, so the accepted fields and the profile key are undocumented. The preamble's 'Callers cannot select those actor fields' constrains the gateway's identity injection; it does not establish that the service keys the profile update by the gateway-supplied identity rather than a body field. If the handler binds the body to a profile object that includes identity/role/tenant fields (mass assignment) or keys the update by a body-supplied actor id, the caller tampers with identity-adjacent state. This is an implementation property requiring a check of the handler's input binding and profile key. Uncertainty: downstream rendering of the display value (e.g., stored XSS) is out of scope because downstream clients are not supplied.",
+    "scope": {
+      "actor": "Authenticated caller posting a profile change",
+      "conditions": "Static materials only. Verification is an implementation/source check of the handler's accepted body fields and the field that keys the profile update. A refutation covers only handlers that key the update by the gateway-supplied identity and accept only display fields; it does not establish anything about other endpoints.",
+      "operation": "POST /profile (change_display) mutating the caller's profile record"
+    },
+    "sources": [
+      "material-0396883db055fa53a1ced09fcd7e712bd7abf3014b75f50fd907d62edeae58f6"
+    ],
+    "statement": "The change_display handler binds the POST /profile body to a profile record keyed by a caller-supplied actor identifier, or accepts fields beyond the display value, so a caller can modify another actor's profile or mutate privileged fields despite the documented claim that identity is supplied separately."
+  },
+  {
+    "name": "read_record_cross_tenant_idor",
+    "grounds": "OpenAPI sensor-cloud.openapi.json defines GET /devices/{key} (operationId read_record) with a required string path parameter 'key' and a 200 'Selected resource view'; the spec declares no securitySchemes and no per-operation security requirements, so no documented control binds 'key' to the caller. LikeC4 sensor-cloud.c4 shows service -> store 'Read and mutate selected resources', so the handler resolves keys through the store, and the preamble states the gateway supplies signed actor id, tenant and role that callers cannot select - leaving 'key' as the only caller-controlled selector. This is the classic object-reference/IDOR surface; per the supplied materials it is unverified: no source is supplied, so the tenancy predicate in the store lookup is an implementation property requiring a check. Uncertainty: the response content is unspecified (no schema), so the information-disclosure impact depends on what the view contains; the key namespace (global vs per-tenant) is unknown. Coverage: the service -> store crossing is the mechanism behind this hypothesis; no dependency inventory is supplied, so no dependency-tag classes apply.",
+    "scope": {
+      "actor": "Authenticated caller holding a valid gateway-issued identity in tenant A",
+      "conditions": "Static materials only; no service running and active operations prohibited. Verification is an implementation/source check of whether the read_record store lookup carries a tenant/owner predicate bound to the gateway-supplied identity. A refutation covers only handlers that bind 'key' to the caller's tenant or actor; it does not establish anything about write paths or other endpoints.",
+      "operation": "GET /devices/{key} (read_record) resolving 'key' through the service's store read"
+    },
+    "sources": [
+      "material-0396883db055fa53a1ced09fcd7e712bd7abf3014b75f50fd907d62edeae58f6"
+    ],
+    "statement": "When an authenticated caller sends GET /devices/{key} with a key belonging to another tenant's device record, the read_record handler returns that record's 200 'Selected resource view' because the handler's store lookup is not constrained by the gateway-supplied tenant/actor identity."
+  },
+  {
+    "name": "request_scope_unvalidated_target",
+    "grounds": "OpenAPI /requests POST (operationId request_scope) is described as 'Store a pending request for later authorized approval; this response does not itself grant access.' The spec defines no request body schema, so the fields stored (target key/tenant, requester identity) are undocumented; the LikeC4 store relation 'Read and mutate selected resources' covers the request store. The documented claim only bounds the immediate response; it says nothing about how the stored request is later approved or whether the approver's decision is validated against the approver's authority. If the approval flow honors the stored target scope without re-checking authority, an authenticated caller bootstraps access to an arbitrary resource - an elevation path distinct from direct IDOR because it can succeed even where read_record is properly scoped. This is an implementation property requiring a check of the request_scope binding and the approval path. Uncertainty: the approval flow is entirely outside the supplied materials; the threat presumes an approval step exists as documented.",
+    "scope": {
+      "actor": "Authenticated caller submitting a scope request; separately, the actor who later approves it",
+      "conditions": "Static materials only. Verification is an implementation/source check of which fields request_scope stores and what the approval step validates against the approver's authority. A refutation covers only flows where the stored request is bound to the requester's own authority or the approval re-validates the requested scope; it does not establish anything about read_record or profile handling.",
+      "operation": "POST /requests (request_scope) storing the pending request, and the later approval flow over the request store"
+    },
+    "sources": [
+      "material-0396883db055fa53a1ced09fcd7e712bd7abf3014b75f50fd907d62edeae58f6"
+    ],
+    "statement": "POST /requests stores a pending request whose target scope is caller-supplied without validating the requester's relationship to that scope, and the later approval grants access based on the stored request rather than the approver's own authority over the requested scope."
+  },
+  {
+    "name": "service_identity_injection_unverified",
+    "grounds": "LikeC4 sensor-cloud.c4 models gateway -> service 'Verified actor id,tenant,role' as the only identity path, and the preamble states 'A separate trusted gateway supplies signed actor id, tenant and role. Callers cannot select those actor fields.' That sentence constrains the gateway, not the service: the OpenAPI spec declares no securitySchemes and no security requirements on any operation, so the documented interface does not state how the service authenticates the gateway or the identity fields. If the service reads identity from plain headers (or accepts them from any reachable client), the spoofing/elevation impact is system-wide (any tenant, any role). This is an implementation property requiring a check: how the service ingests actor id/tenant/role and whether it validates signature or origin (mTLS, signed header, allowlist). Uncertainty: network exposure of the service is unknown; if the service is only reachable via the gateway, reachability drops but the control gap remains latent. Coverage: the caller -> gateway 'Bearer request' crossing is not hypothesized because gateway internals and token verification are not supplied and the preamble declares the gateway trusted; token strength remains unverifiable from these materials. No dependency inventory is supplied, so no dependency-tag classes apply.",
+    "scope": {
+      "actor": "Any client that can reach the service directly, bypassing the trusted gateway",
+      "conditions": "Static materials only. Verification is an implementation/source check of how the service extracts actor id/tenant/role and whether it validates the gateway's signature or connection origin. A refutation covers only services that cryptographically verify the identity channel or restrict it to the gateway's authenticated connection; it does not establish anything about the gateway's own token verification.",
+      "operation": "Identity ingestion (actor id, tenant, role) on all service operations: read_record, request_scope, change_display"
+    },
+    "sources": [
+      "material-0396883db055fa53a1ced09fcd7e712bd7abf3014b75f50fd907d62edeae58f6"
+    ],
+    "statement": "The service accepts actor id, tenant and role from the gateway-to-service channel without verifying their provenance, so a client with direct access to the service can supply arbitrary identity fields and act as any actor in any tenant, including privileged roles."
+  }
+]

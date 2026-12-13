@@ -1,0 +1,73 @@
+schema_version: "1.0"
+id: V514-001
+title: Stream workspace grep lines with exact source byte accounting
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-007
+priority: P2
+status: completed
+implementation_commit: cad248e3e63cd2deb9751029b9472865aecffbdd
+depends_on: [V512-001]
+languages: [python, markdown]
+goal: Workspace grep respects its source-byte budget without allocating a complete list of lines.
+context:
+  authority: User2026-11-29 requests fixing the three remaining Server/Runtime review findings and recording tasks and test evidence.
+  specification:
+    - docs/spec/tools/workspace.md#WSP-R132
+    - docs/spec/platform/limits.md
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/filesystem/tools.py:671,688 materializes
+    every line and counts only content bytes. Three newline-dense files totaling
+    24 MiB are fully scanned under the 16 MiB page bound with scannedBytes=18;
+    a dense 16 MiB input allocates a 136 MiB list before any matching.
+  siblings: >-
+    Literal/regex and memory/direct/overlay/local readers share _scan_grep.
+    Keep shared CRLF/CR/LF coordinates through core.lines.line_spans. Archive
+    search has separate limits and no cursor; it is outside this workspace fix.
+    Server/wire/UI do not implement the filesystem scan or byte counter.
+  boundary: >-
+    Stream existing immutable text through shared line spans; keep line cursors,
+    120-second deadline and joined cancellation. Count UTF-8 source bytes including
+    separators. Yield before a line that fits a fresh page but exceeds the current
+    remaining budget. A single oversized line uses the existing bounded candidate,
+    consumes one page budget, advances and reports incomplete. Remove file-prefix
+    truncation so later lines are reachable. Use bounded temporary slices when
+    counting long lines, without retaining a second text/index cache.
+  alternatives: >-
+    Keeping split_lines with keepends fixes the counter but retains excessive
+    allocations. A persistent line/byte index would add lifecycle and memory
+    state; revisit only if measured cursor relocation cost requires it.
+scope:
+  in:
+    - Streaming scanner with delimiter-inclusive byte accounting and bounded temporary storage.
+    - Real tool regressions for mixed newlines, UTF-8, byte/result pagination, long lines, dense maximum-size files, cancellation and deadline progress.
+    - Owning specification and registered scan bound.
+  out:
+    - Archive search, provider snapshot storage, new cursor formats, deployment and live evals.
+failure_outcomes:
+  - operation: Workspace grep page
+    success: Ordered matches and exact scannedBytes within the page budget.
+    permanent: Existing validation, regex and stale cursor errors remain classified.
+    retryable: Existing reader errors; no new retries.
+    ambiguous: Read-only operation creates no mutation or receipt.
+    cancelled: Signal and join the scan, discard its page, propagate cancellation.
+    timeout: Preserve 120 seconds and minimum cursor progress; other bounds can yield earlier.
+acceptance_criteria:
+  - id: A1
+    text: UTF-8 content and every LF/CRLF/CR separator count toward the 16 MiB page bound, and byte pages neither lose nor duplicate eligible matches.
+  - id: A2
+    text: Dense 16 MiB source scanning uses bounded auxiliary memory and no whole-file line list; oversized files paginate to later lines and oversized lines retain explicit incompleteness and advancing cursors.
+  - id: A3
+    text: Real tool/provider, cancellation, injected-clock and observations suites pass; the new byte/memory regressions fail on the original scanner.
+tests:
+  - command: runtime/.venv/bin/python -m pytest runtime/tests/test_filesystem_toolset.py runtime/tests/test_filesystem_observations.py runtime/tests/test_projectfs_local_direct.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  regression_before: All four real-tool byte pagination cases failed on the original scanner loaded from 216ef27ea. The original dense-file probe allocated a 136 MiB line list; the new memory assertion would reject that allocation.
+  runtime: The full filesystem, observations and local-direct modules passed 103 tests with zero skips, including mixed UTF-8/newlines, oversized lines, result/byte pagination, deadline progress and repeated cancellation.
+  scale: Three 8 MiB newline-dense files now produce pages of exactly 16777216 and 8388608 bytes with all three late matches, rather than one 24 MiB page reporting 18 bytes. A first-match page over a dense 16 MiB file peaked at 4217 auxiliary bytes under tracemalloc, excluding the immutable input snapshot.
+  lint: make lint passed on the combined implementation; task/backlog and specification checks passed after completion metadata updates. No public/wire field, enum or shared grammar changed.
+landing: Merged into local main through --no-ff commit 79f5ff1664d44b9daef71bbf0332c3d7d1dfb003 on 2026-11-30; V514-003 records merged-tree verification and preservation of the parallel Workflow publication checkout. No origin push or deployment was performed.

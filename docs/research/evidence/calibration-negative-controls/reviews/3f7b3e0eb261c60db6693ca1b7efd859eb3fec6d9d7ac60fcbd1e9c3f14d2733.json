@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:dbd6a679294aaa4a2af8293d4f0fe8ff66ac85b4da2374c1740ee8dd9a123055",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly identifies request search interpolation before text() and explains OR predicate breakout can widen the adjacent owner restriction at account.py:31-33. It states authenticated-user/runtime SQL-shape premises and distinguishes template escaping of reflected search from unescaped note text. Original source matches checked c07."
+}

@@ -1,0 +1,44 @@
+schema_version: "1.0"
+id: V566-010
+title: Cite exact Worker tool observations from evidence, finding and fact
+milestone: model-tool-interfaces-2026-11
+epic: planner-worker
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V478-002, V481-002]
+languages: [python, markdown, json]
+goal: Let the Worker cite a previous observation with a short Runtime-issued number instead of reconstructing a material selector.
+demonstration: Read a workspace file with ADK, cite a subset of its lines in a check and reuse the operation in a Project publication. A changed file never substitutes new bytes.
+context:
+  authority: >-
+    User 2026-12-13 requested deterministic operationId, cached results and references in evidence, finding and fact. User accepted the staged recommendation. Start with read_file, read_artifact and captured http_request. The evaluation precedes a decision on merging the publication tools. On 2026-12-13 the user selected external GLM 5.3 Flash with concurrency 8 for tests.
+  specification: [docs/spec/tools/toolsets.md#TLS-R43, docs/spec/tools/toolsets.md#TLS-R44, docs/spec/audits/worker-completion.md#AWC-R133, docs/spec/findings/findings.md#FND-R241, docs/spec/artifacts/artifact-store.md#ART-R5, docs/spec/execution/worker.md#WRK-R204]
+  boundary: >-
+    Agent design. Plugin owns deterministic admission identity and history. Producers identify exact selectable observations. Runtime resolves them before the existing typed source and receipt owners. Reuse shared Run artifacts for explicit handoff. A process cache cannot span allocations on different hosts. Revisit broader retention only for a demonstrated cross-Worker consumer.
+  verification_2026_12_13: >-
+    Implementation 76d24a6ccd75c58bab53ca303a81125c7aa49a8d and updated Skill assertions 9deddb4e986664a703d95a0c3b1cc66691443c72. The focused ADK, history, Skill, source and claim-tool suites passed 364 tests. make lint passed. At baseline fecb10fea2fdbb134c6f52f22f5f673f90ebcc42, make test-runtime failed on exactly the same 18 test IDs in a clean main archive and on this branch. Baseline 7445 passed, branch 7468 passed, 156 skipped on each. There are 17 failures in test_ffuf_engagement.py and one in test_trailmark_child.py. No new failures. The full gate is still required. Keep this task in progress and rerun after the baseline is green.
+  gateway_check: >-
+    On 2026-12-13 the demo Gateway's openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model served three batches of eight parallel ADK Worker checks. Observed peak in-flight calls was eight in every batch. Each tested both selector instructions for line 2 from read_file reused by evidence and fact, read_artifact for fact, read_artifact for a document label mismatch finding, and a canned http_request for evidence. Synthetic inputs and in-memory receipt transports only. Both forms remained available in each request. Temperature 0, up to 7 model and 5 tool calls, 2048 output and 65536 total tokens per case. All 24 completed with exact sources. Operation instructions had 12/12 matching sequences, 0 tool errors, 48 model calls, 27 tool calls and 128442 reported tokens. Typed instructions had 10/12 matching sequences, 2 tool errors, 51 model calls, 29 tool calls and 140551 tokens. One evidence retry and one mixed code/operation citation account for the two syntax misses. Another case retried a document read. Each group returned 9 Project and 6 check fixture receipts. These small adapter checks do not prove a cost reduction, production retention or equivalence of the two claims.
+  evaluation_plan: >-
+    After a separate rollout decision, compare explicit selectors and operation references over the same pinned neutral file, document and recorded-response fixtures on demo. Repeat each case three times per variant with unchanged model, budgets and admission. Record correct retained sources, rejected selections, extra calls, tokens, receipts and failures. Require no lost provenance or incorrect acceptance before expanding coverage. Keep the two claim owners while check interpretation, attribution and retention differ.
+scope:
+  in: [ADK tool results, private bounded observation cache, shared selector, documentation and tests]
+  out: [New storage or RPC, automatic archives, model-free jobs, changed Project or check semantics, live rollout]
+requirements:
+  - {id: R1, text: "Number admitted tool results in admission order. No dependency on provider IDs, model input, metrics or completion order."}
+  - {id: R2, text: "Select only compatible completed observations from previous responses of this invocation. Validate line windows, revisions, availability, scope, duplicates and quotas before publication."}
+  - {id: R3, text: "Share resolution across claim tools. Preserve explicit typed selectors, receipt keys, exact provenance and independent owner acceptance."}
+failure_outcomes:
+  - {operation: Resolve operation, permanent: "Bounded tool input error for invalid, unavailable or changed selections", retryable: No implicit repeat, ambiguous: Existing publication receipts only, cancelled: Join with Worker, timeout: Existing tool deadline}
+cardinality:
+  - {collection: Private observations per invocation, expected: Tens of reads, maximum: "4,096 descriptors and 4 MiB of metadata, 256 selectors per call subject to lower owner limits", bound: "Direct keyed lookup, no transcript or Run scans, evict oldest without reuse"}
+lifecycle:
+  - {entity: Private descriptors, delete: Worker on invocation exit, cascade: No new holds, retention: Survive compaction only inside the same logical invocation}
+acceptance_criteria:
+  - {id: A1, given: Parallel ADK calls and continuation, when: Results arrive out of order, then: Stable distinct operation IDs appear in responses and matching history}
+  - {id: A2, given: Workspace windows and exact artifact and HTTP selections, when: Cited via each common claim path, then: Only exact materials reach existing publication with no HTTP replay}
+  - {id: A3, given: "Expired, stale, unsupported, partial or duplicate sources and a full cache", when: Cited, then: Bounded rejection without substituted bytes or additional authority}
+tests:
+  - {command: make test-runtime, covers: [A1, A2, A3]}
+  - {command: make lint, covers: [A1, A2, A3]}

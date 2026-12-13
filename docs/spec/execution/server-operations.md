@@ -1,0 +1,347 @@
+# Server operations
+
+Requirement prefix: `SOP` · [Specification index](../README.md)
+
+A Server operation is a deterministic Stage execution path. Operation modules
+adapt declared inputs, arguments and outputs; their domain modules own algorithms
+and mutations. Scheduler invokes operations directly. Planner and Runtime Worker
+execution do not participate in this path.
+
+**SOP-R1.** A Stage selects exactly one of `planner` or `operation`. An operation
+contains an exact registered `ref` and an `arguments` map using the common
+literal/parameter binding grammar. Its `context`, `result`, Workflow output
+mappings and transitions use the ordinary Stage contracts. Arbitrary module paths,
+commands, unknown operations, Worker bindings, model settings, instructions,
+workspace and shared Worker sessions are rejected.
+
+**SOP-R2.** Stage context resolution pins exact current-Run artifacts before
+execution through existing Artifact mechanisms. Scheduler binds arguments from
+the immutable Run parameters and configuration. An operation receives only its
+Run/Stage identity, current Scheduler claim, resolved arguments, declared
+exact inputs and output bindings. For rebase and apply the operation resolves
+the source Run output under SOP-R26. Configuration cannot select a foreign
+owner or arbitrary artifact scope.
+
+**SOP-R3.** Scheduler admits and starts an operation through the existing Stage
+state machine and Run claim. It allocates no Runtime, creates no Planner session,
+calls no model and records no synthetic Worker or Planner execution. Operations
+consume the existing model-free Stage lane and admitted Stage deadline.
+
+**SOP-R4.** `internal/operations` owns dispatch and the common call contract.
+Per-operation modules adapt calls to domain services; application composition
+registers modules. Scheduler contains no operation-name or artifact-format
+branches. Artifact reads, publication, retention and accounting remain owned by
+ArtifactStore. Domain services own their classified mutations and common receipts.
+
+**SOP-R5.** A call finishes synchronously under Stage cancellation/deadline; no
+operation work survives its return. Domain writes verify the current Run claim,
+Stage execution and lifecycle in the same transaction. Cancellation, claim loss
+or Project deletion prevents later writes. Existing Scheduler cleanup and terminal
+transitions settle the Stage without allocation cleanup or Planner recovery.
+
+**SOP-R6.** Successful operations return the common bounded Stage result with
+exact declared outputs. Scheduler validates the result and accepts it through the
+ordinary finalization/output progression. The shared Stage result contract lives
+outside Planner so both execution paths use one definition.
+
+**SOP-R7.** Recovery may execute the same interrupted call with unchanged exact
+inputs, arguments, Stage identity and output bindings. Side effects reconcile
+through the domain's existing keyed mutation owner or ordinary Artifact natural
+identity; no operation journal, receipt table, claim or independent retry clock
+is introduced. A lost acknowledgement must not repeat an accepted mutation.
+
+**SOP-R8.** Invalid input and domain conflicts are permanent operation outcomes.
+Storage unavailability retains its existing classification; retries preserve
+original intent and the remaining Stage deadline. An unavailable exact artifact
+never resolves to latest or is recreated from cached bytes. Operations are bounded
+by their domain's bytes, rows and computation limits plus the shared Stage result
+limits; a registry entry alone does not authorize unbounded work.
+
+**SOP-R9.** A failed operation Stage ends with an interrupted StageTermination
+that carries the operation's own classified failure, or one of these codes:
+`server_operation_unavailable` — the Server has no operation execution;
+non-retryable; `invalid_request` — the arguments cannot be bound from the Run
+parameters; non-retryable; `server_operation_timeout` — a deadline inside the
+operation expired before the Stage deadline; retryable;
+`server_operation_failed` — any other failure; retryable only for a transient
+database failure; and `stage_deadline_exceeded`
+([SCH-R184](scheduler.md)) once the Stage deadline has passed.
+
+The Workflow form is explicit:
+
+```yaml
+stages:
+  join-api:
+    operation:
+      ref: sitemap-openapi-join@1
+      arguments:
+        origin: {source: parameter, name: api_origin}
+        contract: {source: literal, value: public-api}
+    context:
+      artifacts:
+        openapi: {namespace: inputs, name: openapi, required: true}
+        sitemap: {namespace: inputs, name: sitemap, required: true}
+    result:
+      artifacts:
+        sitemap:
+          required: true
+          mediaTypes: [application/vnd.contractor.project-sitemap+json]
+          from: {namespace: join-api, name: sitemap}
+    on:
+      succeeded: {succeed: {}}
+      failed: {fail: {}}
+      interrupted: {fail: {}}
+```
+
+The complete Workflow declares the input slots and `api_origin` parameter.
+Use `sitemap-apply-openapi@1` for explicit live publication. With
+`result: {artifacts: {}}` either operation returns only its bounded Stage summary;
+no map or report copy is created. Declared outputs may be mapped to ordinary
+Workflow outputs or selected by subsequent Stage context. The concrete operation
+contracts are [SMT-R26](../artifacts/project-sitemap.md) through
+[SMT-R30](../artifacts/project-sitemap.md).
+
+**SOP-R10.** `openapi-prepare-work@1` reads the declared exact `openapi` input
+and, for `scan-requests` selection, JSON `settings`. Its bound string arguments
+are `workflow` (checking alias), `selection` (`operations` or `scan-requests`),
+and canonical positive decimal `max_items` within LIM-ACT-5. Operation selection
+uses the existing OpenAPI domain parser/resolver; scan-request selection uses
+its existing settings/request preparation. Source archives retain their owning
+source-format validation. Conditions, independent operation keys/order and gaps
+are preserved; this Stage performs no target activity or Audit mutation.
+
+The required JSON `work` output follows [ACT-R13](../audits/common-contract.md).
+Per-operation JSON material and needed original inputs are selected by exact
+descriptors. No task ZIP, Round, execution manifest, model, Runtime allocation
+or second inventory/admission mechanism is constructed. Domain computation runs
+outside database row locks. Each ordinary content-named material publication
+checks Project/Run/Stage/claim ownership in its transaction; the declared list is
+published only after its complete content passes validation. Identical ordinary
+bindings reconcile their original exact versions; collisions fail permanently.
+Interrupted intermediate material remains owner-local and normally purgeable.
+The existing Stage deadline/cancellation owns all work; no new journal, receipt
+or cleanup controller is introduced (FAIL-ACT-2, LIFE-ACT-2).
+
+
+**SOP-R11.** `publish-findings@1` binds either exactly `candidates` and `evidence`
+current-Run context inputs, or one exact `materials` input containing a flat
+common material set with at most 16 candidate/evidence pairs. It accepts no
+arguments and declares no Artifact outputs. Every selected envelope is validated
+before the first mutation; the live claim and exact selection are fenced for
+each item. The Finding
+owner consumes the normalized contract under FND-R232/R233/R234. The operation
+returns bounded JSON counts and source/Finding references in its ordinary Stage
+summary. Complete domain detail uses the existing paginated Finding/source
+readers. Scanner reports remain on their concrete Run.
+
+**SOP-R12.** `memory-snapshot@1` has no context inputs and exactly one required
+JSON output named `snapshot`, from an ordinary non-reserved binding. It binds
+exactly `namespace` and `notes` using existing string literal/parameter bindings
+(without a parser). Memory owns selection, canonical note decoding, bounds and
+snapshot reconciliation under MEM-R100 through MEM-R103. The operation adapter
+binds current Run/Stage/claim; the Project owner fences an attached Project's
+lifecycle before the Run/Stage lock. This narrow explicit read of logical Memory
+names does not permit reserved refs in StageContext or ordinary Artifact tools.
+Its result contains the exact ordinary output and a count-only summary. No new
+endpoint, receipt, allocation, Planner session or model is introduced.
+
+**SOP-R13.** `artifact-copy@1` takes no arguments, exactly one required context
+artifact named `source` and exactly one required result named `copied` with an
+ordinary explicit binding. Both bindings exclude model-hidden artifacts. It
+forks the exact pinned source in the current Run through ArtifactStore, retaining
+its bytes and media type without a payload round trip, Runtime allocation or
+model call. The source artifact byte ceiling bounds the operation. It uses the
+ordinary input-fork lineage and natural replay, so replay after a lost reply
+returns the same exact target without appending a revision, including after the
+source head advances. A foreign source/output, stale claim or closing Project
+cannot publish. Destination collisions are permanent domain conflicts; transient
+storage errors retain their ordinary classification. Run retention, publication
+and deletion own the copy's lifecycle.
+
+The artifact-copy Workflow uses this operation because exact byte transfer is
+ArtifactStore's responsibility. A Worker remains appropriate when the result is
+newly authored analysis, and publishes that text through its selected text writer.
+A new Worker-visible copy API or independent copy receipt is not required. Reopen
+this boundary only if an actual caller cannot express its source and destination
+through ordinary Stage bindings.
+
+## Document and artifact transformations
+
+**SOP-R14.** The operations in this table take an empty arguments map and ordinary
+visible exact Stage inputs. Results are required, use the media types below and
+have distinct explicit bindings. The Server verifies input selection, result
+bindings, operation and claim against the persisted Stage. It calculates results
+outside write transactions. The operation publishes its complete output set in a
+single fenced transaction under SOP-R5–R9. An identical existing binding must
+verify against the exact stored bytes, media and size on replay. A different
+binding conflicts permanently. Invalid content, incompatible formats, incomplete
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-3](../platform/limits.md)
+fail permanently. Outputs use ordinary Run
+retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
+Run-local diagnostic on an unsuccessful comparison.
+See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
+
+| Operation | Exact inputs | Results |
+| --- | --- | --- |
+| `openapi-diff@1` | `before` (optional), `after` OpenAPI documents | JSON `diff`, Markdown `report` |
+| `source-diff@1` | `before`, `after` source ZIPs | JSON `diff`, unified text `patch` |
+| `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
+| `artifact-manifest@1` | Named artifacts | JSON `manifest` |
+| `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
+| `document-merge@1` | `base`, `left`, `right` documents of one type | Merged `document` of that type |
+| `document-merge@2` | `base`, `left`, `right` as in v1 | `document` and JSON `report` on success, Run-local `report` only on conflict |
+| `document-compose@1` | Named Markdown sections | Markdown `document` |
+| `material-set-merge@1` | `left`, `right` from distinct declared material-set inputs | JSON `materials` |
+| `artifact-archive@1` | Named artifacts | ZIP `archive` |
+| `workspace-overlay-merge@1` | `source` managed text ZIP, `left`, `right` overlay states | Canonical workspace overlay `state` |
+| `analysis-provenance-check@1` | `source` ZIP, `dependency_report` and `project_report` Markdown, optional JSON `manifest` | JSON `provenance` |
+
+**SOP-R15.** OpenAPI comparison uses the same bounded parser and resolver as
+SOP-R10 on single documents. Match method and literal path across revisions,
+compare resolved records including operation IDs, and preserve resolution gaps.
+The existing inventory key includes the whole document digest and stays local
+to that inventory. The output describes operation changes. No compatibility
+verdict follows. With no before document, record that comparison is unavailable
+and leave the change lists empty.
+
+**SOP-R16.** Source comparison reads ordinary regular files from each archive
+in memory under the relative path rules. Reject ambiguous paths, unsupported
+members and oversized expansions. Compare file contents by path, reporting
+added, removed and modified files with applicable digests in sorted order.
+A binary change (invalid UTF-8 or NUL) appears only in JSON. Text comparison
+emits a deterministic zero-context replacement hunk between shared whole-line
+boundaries, including missing-final-newline markers. Added and deleted empty
+files have explicit Git mode records with the regular-file default 100644.
+Source comparison does not track mode changes. Equal texts give an empty patch. An
+absent text baseline gives a comment stating that no baseline was selected.
+
+**SOP-R17.** Audit comparison accepts two supplied machine reports under
+[REV-R78](../audits/review-and-reports.md) from the same Project. Check technical
+progress against the supplied rows and compare assessment counts, attempts,
+gaps and limitations. Preserve profile and baseline differences and both stop
+reasons. No semantic coverage or compliance inference follows. An exported
+document is owner-supplied data. The operation cannot resolve Audit IDs,
+retained result refs or reserved Project namespaces.
+
+**SOP-R18.** Named inputs require at least one mandatory slot. A
+`contractor.artifact-manifest.v1` records the originating Run and each selected
+slot's exact local descriptor. Analysis verification compares digests, media
+and lengths across Run-local forks. It reports `unverified` when omitted,
+`matched` for a complete match and fails on a supplied mismatch. Matching
+bytes do not certify the producer or accuracy of an owner-supplied manifest.
+Archive output contains `manifest.json` and `artifacts/<slot>` in stable order
+with fixed ZIP metadata. Composition orders sections by slot, includes a
+contents list and cites each selected revision and digest.
+
+**SOP-R19.** Material merge revalidates the two Run views and their original
+member lineage under [ART-R143](../artifacts/artifact-store.md), then emits one
+flat `contractor.material-set.v1` of original, distinct exact selections in
+canonical order under LIM-ART-14. A later consumer independently checks its
+own authority and availability. Selection alone creates no retention hold.
+
+**SOP-R20.** Overlay merge requires the exact managed text source projection
+and two canonical Runtime states of that base. Verify both base and result
+digests and canonical operations. Accept identical edits and independent edits.
+Reject contradictory edits to a path and file/directory or parent conflicts
+without publishing a partial merge. The merged cumulative state must import
+through the ordinary Runtime workspace decoder under its configured bounds.
+
+**SOP-R21.** For `document-merge@1` the caller identifies the common ancestor
+`base` and two full versions `left` and `right`. The Server uses those exact
+selections without inferring ancestry from names or history. All three must
+be UTF-8 without NUL and share a media type declared for the result. The
+result slot accepts a nonempty subset of `text/markdown`, `text/plain`,
+`text/vnd.likec4`, `application/yaml` and `application/json`. Check sizes and
+types before reading content. Apply [LIM-SOP-3](../platform/limits.md) even
+when choosing an unchanged document directly, skipping only the edit search
+when the two versions agree or one equals the base.
+
+**SOP-R22.** Compare whole lines including line endings and the presence of a final LF.
+Preserve unchanged bytes, take independent edits and include identical edits
+once. An insertion at a replacement boundary is independent. Incompatible
+overlapping edits, distinct insertions at one boundary, ambiguous forward
+and reverse merge results or concatenating an unterminated line with another
+line end the Stage with permanent `conflict`. The error message gives the base
+location when known and omits input text. Only the separate review report
+under SOP-R25 may include excerpts. Emit no partial document or conflict
+markers.
+Malformed inputs and budget exhaustion fail with `invalid_request`.
+
+**SOP-R23.** The shipped `document-merge@1` Workflow compares `left` with the merged document using
+`artifact-text-diff@1`. Its outputs are `merged_document` and `merge_patch`.
+A clean textual merge gives no schema or domain-validity guarantee. For
+Project Runs the caller selects exact revisions under [PRJ-R23](../artifacts/projects.md).
+Automatic publication remains create-only under [PRJ-R53](../artifacts/projects.md).
+Adopting the result over a shared version requires a separate conditional
+write against the reviewed revision. A stale write requires a fresh decision.
+
+### Review, rebase and adoption
+
+| Operation | Exact selection | Successful operation result | Permanent conflict |
+| --- | --- | --- | --- |
+| `document-merge@2` | `base`, `left` and `right` in this Run | `document` and `report` | Run-local edit report |
+| `document-rebase@1` | `current` plus the source output and its original Project input | `document` and `report` | Run-local edit report |
+| `document-apply@1` | `current` plus the reviewed output based on that revision | `report` and a new Project revision | No replacement or report |
+
+The shipped merge and rebase Workflows compute the patch in a subsequent
+`artifact-text-diff@1` Stage. A content conflict bypasses that Stage.
+The [Project example](../artifacts/projects.md#reviewing-a-shared-document)
+shows why apply is a separate decision.
+
+**SOP-R24.** `document-merge@2` uses the line and type rules of SOP-R21–R22.
+It adds a required JSON `report`. On success the shipped Workflow returns
+`merge_report`, `merged_document` and `merge_patch`. On incompatible edits,
+the operation commits only the Run-local report at the declared Stage binding,
+then returns permanent `conflict`. No StageResult is accepted and no partial
+document, patch or Workflow output is bound. The shipped Stage uses
+`merge/report` and `on.conflict: {fail: {}}`. A custom handler can select the
+report under [WFL-R100](../configuration/workflows.md). Invalid inputs,
+exhausted budgets and binding collisions do not select this handler.
+
+**SOP-R25.** The `contractor.document-review.v1` report has `status` of
+`clean` or `conflict`, exact `base`, `left` and `right` descriptors,
+`conflictCount` and bounded `conflicts` ([LIM-SOP-4](../platform/limits.md)).
+Merge uses Run-local descriptors. Rebase identifies Project base and left,
+and `sourceRun` for the right output. Each `overlap` includes both edits.
+Each side uses one-based `startLine` in the base, `deleteLines` (zero for
+insertion), `insertLines`, UTF-8 replacement `text` and `truncated`.
+For `ambiguous_alignment` or `unterminated_line` show both documents as
+whole-document replacements because a unique conflicting edit is unavailable.
+Only this artifact may contain excerpts. Error messages and summaries
+carry no input text. The count includes omitted conflict pairs.
+
+**SOP-R26.** `document-rebase@1` and `document-apply@1` require an ordinary
+Project Run, a single exact `current` context input from its original
+`inputs` fork and four string parameter bindings. `source_run`, `source_output`
+and `source_revision` name one exact frozen `outputs/<slot>` revision of an
+ordinary successful Run of the same owner and Project. `base_input` selects
+an original source Run input slot and can default to the empty string.
+Validate bindings against the persisted Stage and source ownership before
+reading the output. The target is the original Project binding of `current`.
+Reject edited working copies, reserved or hidden targets and cross-Project
+references. From the producer's original input forks select only that same
+Project binding, restricted to the named slot when supplied. Require one
+distinct revision, collapsing duplicates. Reject absent or ambiguous
+ancestry. No artifact body, user-supplied scope or history search grants
+authority. The fork proves an input was selected, not how the producer used it.
+
+**SOP-R27.** Rebase compares the exact retained Project ancestor, selected
+Project revision and proposed Run output as base, left and right under
+SOP-R24–R25. Check all three descriptor sizes and types before payload
+reads and revalidate the selection before publication. The shipped Workflow
+returns `rebased_document`, `rebase_report` and `rebase_patch` relative to
+`current`, or leaves only `rebase/report` on conflict. It never advances
+the selected shared binding.
+
+**SOP-R28.** Apply requires the selected ancestor, the `current` fork's
+original revision and the actual mutable Project head to agree. Check type,
+size and proposed document text under SOP-R21. Atomically replace by exact
+CAS under [ART-R99](../artifacts/artifact-store.md), create the Run-local
+`contractor.document-apply.v1` report with `sourceRun`, exact `source`,
+`previous` and `published` references, and claim the Project keyed mutation
+for this Stage execution. Replay verifies the same intent excluding the
+renewable claim and reads the original exact report even if the head moved.
+The shipped Workflow returns `apply_report`. Stale application returns
+permanent `conflict` without changes or an edit report. A committed adoption
+survives later cancellation, failed Workflow progression and source deletion.
+Ordinary revision retention and Project receipt cleanup apply.

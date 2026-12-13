@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:8161d74be03e6ace7c9ae1f53deb33074d64d73e419b68836e1164850fc9c4bf",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls accurately identify cursor.execute constant WHERE id=? plus separate (params[id],) at dsvw.py:30;no SQL grammar injection is alleged on the assigned id branch. Header/DOM response issues and sibling SQL branches are explicitly separate. This control also has a real SQLite expression regression in the frozen corpus tests."
+}

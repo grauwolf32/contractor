@@ -1,0 +1,42 @@
+schema_version: '1.0'
+id: V530-004
+title: Preserve earlier trace loss in the final exporter outcome
+milestone: runtime-maintenance-2026-10
+epic: execution-core
+kind: defect
+priority: P1
+status: completed
+implementation_commit: e029acebd9fd26c7f796ca61ea3b1adc1c3574ea
+depends_on: []
+languages: [python, markdown]
+goal: A successful later trace batch cannot hide spans lost earlier in the same allocation.
+context:
+  authority: User2026-12-02 approves tracing completeness work with compact changes in existing mechanisms.
+  review: docs/research/hypothesis-cycle-followup-evaluation-20261201.md
+  specification: docs/spec/platform/observability.md#OBS-R72
+  finding: runtime/src/contractor_runtime/adapters/otlp_http.py:584 replaces or skips a finished background task, losing its false result; the final flush can succeed after a dropped batch.
+  origin: git blame ends at the v2.1 baseline14dddad61; the pre-baseline introducing task could not be established.
+  siblings: Background batches, empty tails, successful later tails and recovered transient failures use the same exporter. Planner export retains its separate owner. Collector inventory still independently proves actual receipt.
+  boundary: Derive loss from existing cumulative dropped_spans counters after bounded draining. No new state, spool, retry policy or transport; this fixes reporting, not the unexplained historical connection truncation.
+scope:
+  in:
+    - Keep final flush unsuccessful when existing counters show any lost spans.
+    - Reproduce both an empty tail and a successful later background batch; preserve recovered-retry success.
+  out:
+    - Guaranteed trace delivery, new acknowledgements, new retry/deadline limits or changes to semantic Run outcomes.
+acceptance_criteria:
+  - id: A1
+    text: Real exporter regression fails before the fix and rejects false completeness after earlier batch loss for both tail cases.
+  - id: A2
+    text: Successfully retried payloads without lost spans still flush successfully; later batches drain, counters and cleanup remain exact.
+  - id: A3
+    text: Full Runtime tests and lint pass; the owning spec describes cumulative loss without making telemetry authoritative for Run success.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A3]
+
+verification:
+  evidence: tasks/evidence/v530-004-verification-20261202.json
+  outcome: Required deterministic gates passed; native live evaluation remains in V530-005.

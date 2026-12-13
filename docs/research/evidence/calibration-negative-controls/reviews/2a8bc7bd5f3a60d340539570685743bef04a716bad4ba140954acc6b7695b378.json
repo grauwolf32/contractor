@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:d2db629e62b432b6bc51247fe5e3990b84e3c2513f16e196ee80eef6d12ae847",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "F1 correctly follows raw request JSON into MontyDB users.find at main.py:224-225/:171 without filter-shape/value restriction,and bounds network/operator premises. Secondary impact omission: its empty-filter bulk-disclosure claim does not account for seeded documents lacking password,which make unconditional pop(password) fail before the response;F2 correctly narrows password-inference to password-bearing records. Query-shape injection remains present."
+}

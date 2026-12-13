@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "task": "V417-010",
+  "series": "R6",
+  "recordedAt": "2026-11-28T17:29:12.162580+00:00",
+  "runId": "run-eval-a5bddc35e758141a861ce85c7f7f5a0f6fa04c9521f35ab3370cfc4a7c949594",
+  "memberId": "35c7ff44c6a02f927cbd421e1870a4a7d58cbf16ccd981f1e72abb37e66d1661",
+  "state": "succeeded",
+  "passed": true,
+  "nativeCounters": {
+    "inputTokens": {
+      "value": 33082,
+      "completeness": "complete"
+    },
+    "outputTokens": {
+      "value": 11296,
+      "completeness": "complete"
+    },
+    "totalTokens": {
+      "value": 44378,
+      "completeness": "complete"
+    },
+    "modelCalls": {
+      "value": 12,
+      "completeness": "complete"
+    },
+    "toolCalls": {
+      "value": 11,
+      "completeness": "complete"
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "completeness": "unavailable"
+    }
+  },
+  "observedZeroCallAllocation": [
+    {
+      "stageExecutionId": "stage_execution_1ddac966df14fdf21df8cd5219a60fd4",
+      "logicalAgent": "planner_executor",
+      "metrics": {
+        "modelCalls": 0,
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "totalTokens": 0
+      }
+    }
+  ],
+  "accounting": "Native44378 total tokens/12calls includes Planner, both Worker attempts and6378 summarizer tokens once. Worker stage summaries8176+29824 exclude summarizer;8176+29824+6378=44378. No local replacement of usage authority.",
+  "debug": "Corrected observer accepted published Worker exporter coverage and closed retained Planner invocation for the exact Stage.",
+  "limits": "This proves the corrected zero-call producer on a real handoff. Cached-input counters remain unavailable and historical R5 partial reports are unchanged."
+}

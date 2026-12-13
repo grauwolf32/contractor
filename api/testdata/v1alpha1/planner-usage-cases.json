@@ -1,0 +1,11 @@
+[
+  {"usage": {"inputTokens": 9000, "outputTokens": 64, "cachedTokens": 12, "totalTokens": 10001}, "valid": true},
+  {"usage": {"inputTokens": 9936, "outputTokens": 64, "cachedTokens": 9936, "totalTokens": 10000}, "valid": true},
+  {"usage": {"inputTokens": 1, "outputTokens": 0, "cachedTokens": 1, "totalTokens": 1}, "valid": true},
+  {"usage": {"inputTokens": 1, "outputTokens": 1, "cachedTokens": 0, "totalTokens": 1}, "valid": false},
+  {"usage": {"inputTokens": 1, "outputTokens": 1, "cachedTokens": 2, "totalTokens": 2}, "valid": false},
+  {"usage": {"inputTokens": 0, "outputTokens": 0, "cachedTokens": 0, "totalTokens": 0}, "valid": false},
+  {"usage": {"inputTokens": 2147483647, "outputTokens": 1, "cachedTokens": 0, "totalTokens": 2147483647}, "valid": false},
+  {"usage": {"inputTokens": 1, "outputTokens": 2, "cachedTokens": 0, "totalTokens": 2147483648}, "valid": false},
+  {"usage": {"inputTokens": 7, "outputTokens": 3, "cachedTokens": 0}, "valid": false}
+]

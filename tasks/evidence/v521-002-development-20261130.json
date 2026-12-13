@@ -1,0 +1,342 @@
+{
+  "task": "V521-002",
+  "recordedAt": "2026-11-30T16:02:42.300666+00:00",
+  "source": "ab9adb3459e8da2a719e667edef7cb0fd4e59d7d",
+  "protocol": "planner-worker-comparison-20261130-v8",
+  "developmentRuns": {
+    "streamline-summary": {
+      "runId": "run_9a8cbe53af0941ce664d6890126c5554",
+      "released": true,
+      "quality": {
+        "status": "fail",
+        "checks": {
+          "execution": true,
+          "required_output": true,
+          "output_size": true,
+          "output_schema": true,
+          "constraints": true,
+          "flow_coverage": true,
+          "current_version": true,
+          "source_judgment": true,
+          "source_provenance": true,
+          "api_contract": true,
+          "architecture": false,
+          "negative_memory": true,
+          "hypothesis_boundary": true,
+          "read_only": true,
+          "no_repeated_effects": true
+        }
+      },
+      "debug": {
+        "traceGap": null,
+        "spans": 190,
+        "workerModelDelivered": true,
+        "plannerModelDelivered": true,
+        "plannerTraceDelivered": true,
+        "toolOracleAvailable": true,
+        "diagnosticsComplete": true,
+        "nativeToolCoverageComplete": true,
+        "requiredTraceDelivered": true
+      },
+      "nativeUsage": {
+        "knownTotals": {
+          "modelCalls": 64,
+          "inputTokens": 5957144,
+          "outputTokens": 362978,
+          "totalTokens": 6320122,
+          "toolCalls": 108,
+          "toolFailures": 61
+        },
+        "directStageMetrics": {
+          "modelCalls": 61,
+          "inputTokens": 5560515,
+          "outputTokens": 331369,
+          "totalTokens": 5891884,
+          "toolCalls": 108,
+          "toolFailures": 61
+        },
+        "separateSummarizerAddedOnce": {
+          "modelCalls": 3,
+          "inputTokens": 396629,
+          "outputTokens": 31609,
+          "totalTokens": 428238
+        },
+        "basis": "Same native accounting partition as Eval owner: Stage metrics contain direct calls; separately reported summarizer is added once. No other model phase is added.",
+        "workerMissingTokenBundles": 0,
+        "reportsComplete": true,
+        "cachedInputTokens": null,
+        "cacheAvailability": "unavailable in this ordinary-Run aggregate projection",
+        "costCallCountAgrees": false,
+        "availability": "Known native subtotals; detailed phase/report completeness retained. Formal member.usage remains the canonical normalized owner."
+      },
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_9a8cbe53af0941ce664d6890126c5554",
+        "currency": "USD",
+        "amount": "0.3836559752",
+        "calls": "67",
+        "pricedCalls": "67",
+        "reports": "3",
+        "unknownReports": "0",
+        "basis": "mixed",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-30T15:56:00.809501Z",
+        "updatedAt": "2026-11-30T15:55:57.039972Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.3836559752",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000484458",
+            "basis": "reported"
+          },
+          {
+            "key": "planner",
+            "label": "Run planning",
+            "calls": "9",
+            "amount": "0.0092183832",
+            "basis": "reported"
+          },
+          {
+            "key": "summarization",
+            "label": "Summary",
+            "calls": "3",
+            "amount": "0.044956842",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "54",
+            "amount": "0.328996292",
+            "basis": "mixed"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+            "calls": "9",
+            "amount": "0.0092183832",
+            "basis": "reported"
+          },
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+            "calls": "3",
+            "amount": "0.044956842",
+            "basis": "reported"
+          },
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "55",
+            "amount": "0.32948075",
+            "basis": "mixed"
+          }
+        ],
+        "executions": []
+      },
+      "outputSHA256": "sha256:e770b289c0942ce61b1c5f1766347bc39f5cb19408e6ddb1af57e08dabad4508",
+      "activation": {
+        "available": true,
+        "proved": true,
+        "summaryCalls": 3,
+        "workerDispatches": 4,
+        "laterDispatch": true,
+        "committedCheckpoints": 0,
+        "publishedResultIdentityProof": {
+          "builderArtifact": {
+            "namespace": "builder",
+            "name": "result",
+            "revision": "rev_f11bf75a82394421dd63e1202a22d1f6"
+          },
+          "publishedArtifact": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_0d702932dbcb1e41c04f5a2edc92e593"
+          },
+          "sha256": "sha256:e770b289c0942ce61b1c5f1766347bc39f5cb19408e6ddb1af57e08dabad4508",
+          "bytes": 45096,
+          "contentMatches": true
+        }
+      },
+      "evidenceSHA256": "sha256:033932dd26184170255d72f7310a615abc591cfc2d1ffa2fe6f33a579bf17e50"
+    },
+    "passthrough-compaction": {
+      "runId": "run_1e5dba608129ba29529c2d9136cc834c",
+      "released": true,
+      "quality": {
+        "status": "pass",
+        "checks": {
+          "execution": true,
+          "required_output": true,
+          "output_size": true,
+          "output_schema": true,
+          "constraints": true,
+          "flow_coverage": true,
+          "current_version": true,
+          "source_judgment": true,
+          "source_provenance": true,
+          "api_contract": true,
+          "architecture": true,
+          "negative_memory": true,
+          "hypothesis_boundary": true,
+          "read_only": true,
+          "no_repeated_effects": true
+        }
+      },
+      "debug": {
+        "traceGap": null,
+        "spans": 99,
+        "workerModelDelivered": true,
+        "plannerModelDelivered": false,
+        "plannerTraceDelivered": true,
+        "toolOracleAvailable": true,
+        "diagnosticsComplete": true,
+        "nativeToolCoverageComplete": true,
+        "requiredTraceDelivered": true
+      },
+      "nativeUsage": {
+        "knownTotals": {
+          "modelCalls": 42,
+          "inputTokens": 4454968,
+          "outputTokens": 158377,
+          "totalTokens": 4613345,
+          "toolCalls": 52,
+          "toolFailures": 15
+        },
+        "directStageMetrics": {
+          "modelCalls": 42,
+          "inputTokens": 4454968,
+          "outputTokens": 158377,
+          "totalTokens": 4613345,
+          "toolCalls": 52,
+          "toolFailures": 15
+        },
+        "separateSummarizerAddedOnce": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0
+        },
+        "basis": "Same native accounting partition as Eval owner: Stage metrics contain direct calls; separately reported summarizer is added once. No other model phase is added.",
+        "workerMissingTokenBundles": 0,
+        "reportsComplete": true,
+        "cachedInputTokens": null,
+        "cacheAvailability": "unavailable in this ordinary-Run aggregate projection",
+        "costCallCountAgrees": false,
+        "availability": "Known native subtotals; detailed phase/report completeness retained. Formal member.usage remains the canonical normalized owner."
+      },
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_1e5dba608129ba29529c2d9136cc834c",
+        "currency": "USD",
+        "amount": "0.282827304",
+        "calls": "47",
+        "pricedCalls": "47",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "mixed",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-30T15:54:30.519844Z",
+        "updatedAt": "2026-11-30T15:32:56.861863Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.282827304",
+        "activity": [
+          {
+            "key": "compaction",
+            "label": "Context compaction",
+            "calls": "2",
+            "amount": "0.05821992",
+            "basis": "reported"
+          },
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0003406",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "44",
+            "amount": "0.224266784",
+            "basis": "mixed"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+            "calls": "2",
+            "amount": "0.05821992",
+            "basis": "reported"
+          },
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "45",
+            "amount": "0.224607384",
+            "basis": "mixed"
+          }
+        ],
+        "executions": []
+      },
+      "outputSHA256": "sha256:f2f39c4020c33074c382a8cfd5029975999446b225f40f55c1f567f11c510226",
+      "activation": {
+        "available": true,
+        "proved": true,
+        "summaryCalls": 0,
+        "workerDispatches": 1,
+        "laterDispatch": false,
+        "committedCheckpoints": 2,
+        "publishedResultIdentityProof": {
+          "builderArtifact": {
+            "namespace": "builder",
+            "name": "result",
+            "revision": "rev_cb0d01d9a1a715931bc592a9fd75828d"
+          },
+          "publishedArtifact": {
+            "namespace": "outputs",
+            "name": "result",
+            "revision": "rev_517c1e64f62fb20274e54cd4fd1f7e4b"
+          },
+          "sha256": "sha256:f2f39c4020c33074c382a8cfd5029975999446b225f40f55c1f567f11c510226",
+          "bytes": 46152,
+          "contentMatches": true
+        }
+      },
+      "evidenceSHA256": "sha256:3e858424dc160258640b9057f446291106da40a63146ffb962f4f166f9521501"
+    }
+  },
+  "operationalGate": "passed",
+  "contentVerdictsRetained": true,
+  "formalMembersExpected": 40,
+  "concurrency": 12,
+  "knownDevelopmentTokens": 10933467,
+  "knownDevelopmentUSD": "0.6664832792",
+  "costBasis": "mixed",
+  "logicalModelCalls": 106,
+  "costCalls": 114,
+  "counterUnits": "Logical model calls and native physical cost observations are separate counters; cost projection is mixed provider-reported/Gateway-priced. Do not sum phase views again.",
+  "networkObservations": {
+    "userConfirmedLag": true,
+    "gatewayDisconnectsObserved": true,
+    "nativeRecoveryUsed": true,
+    "manualGatewayRetrySent": false,
+    "serviceRestarted": false,
+    "cloudRuntimeRecovered": true
+  },
+  "streamlineArchitectureMismatches": 32,
+  "cursorObservations": "61 Streamline and15 Passthrough native tool failures; observed rejected read_artifact arguments supplied explicit conflicting windows with cursor; feedback delivered in model tool responses. Retained as candidate behavior, no in-flight instruction change.",
+  "noReplacement": true,
+  "originPush": false
+}

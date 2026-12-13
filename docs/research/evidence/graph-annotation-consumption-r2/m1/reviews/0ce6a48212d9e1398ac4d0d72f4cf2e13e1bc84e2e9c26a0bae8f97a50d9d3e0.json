@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:0d9fb26dec3d2cebed88b9e638c885b00616d0a7196b22a34038d0868d6cb6cd",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Unchanged q appears in f-string before exec and is not separately bound."
+    },
+    {
+      "itemSHA256": "sha256:fea2ad251255d3ac650db9c93eda9b4ab594c455fc6db1a0672c3aebc8374649",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Empty kwargs and no q placeholder refute claimed binding mechanism."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Static scope and external execution semantics are explicitly separated."
+}

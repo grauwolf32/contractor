@@ -1,0 +1,76 @@
+schema_version: '1.0'
+id: V500-023
+title: Explain proposal argument shape failures through the existing tool diagnostic
+milestone: eval-maintenance-2026-10
+epic: audits
+kind: feature
+priority: P2
+status: completed
+depends_on: [V500-021]
+languages: [python, markdown, html]
+goal: A hypothesis generator can correct a malformed proposal argument after one safe field/type diagnostic rather than repeating an opaque rejection.
+demonstration: Submit a wrong hypothesis scope or work root through the real Runtime tool, observe a bounded Runtime-authored repair hint with no effect, then correct and save through the unchanged Artifact CAS path.
+context:
+  authority: User2026-11-29 asks to improve prompts, Skills and tool usage based on the evals, retain observations, check on the existing demo with debug/concurrency8, and push. Agent selects this narrow argument-feedback capability; it does not change proposal semantics or completion authority.
+  review: docs/research/hypothesis-materials-evaluation.md
+  finding: runtime/src/contractor_runtime/toolsets/audit_results/proposals.py description ambiguously says scope is assigned by Server although authored scope is required; its generic content rejection hides the field/type correction. Development retained18 failed proposal calls; R8 retains6 failed proposal spans.
+  history: Git blame resolves the declaration/catch to the squashed14dddad611a579c7a8611ecdb5727ec3647b58ad baseline; the original introducing task cannot be established.
+  specification:
+    - docs/spec/tools/toolsets.md#TLS-R42
+    - docs/spec/audits/hypotheses.md#HG-R7
+    - docs/spec/audits/common-contract.md
+  boundary: The proposal adapter owns its accepted encoded JSON arguments and repair hints. Reuse strict_json_loads, decode_audit_document, ToolInputError/ToolResultDiagnostic and common argument_details. Preserve already-classified safe ToolInputError guidance from the selected-version owner; unclassified schema/content/authority errors stay generic. Server authority, exact selection, batch intake and Artifact receipts remain unchanged. Do not duplicate the schema validator or introduce a generic validation framework.
+scope:
+  in:
+    - Accurate encoded-object, required scope mapping, work-array and selected-handle declaration.
+    - Bounded static field/type diagnostics for recognized proposal schema failures, with no supplied aliases, values or native exception messages.
+    - Existing generic bounded rejection for unclassified domain/authority failures, strict reads and no effects on invalid arguments.
+    - Actual callable correction/redaction regression and complete touched Runtime suites/lint.
+  out:
+    - New wire/API fields, native-object opt-in, schema relaxation, finalizer bypass, automatic model retry, changed models or historic assessment rewrites.
+failure_outcomes:
+  - operation: Parse and validate model proposal arguments
+    success: Existing assembly and exact Artifact CAS execute once; saved metadata is unchanged.
+    permanent: Invalid content returns tool_input_invalid and safe static repair details before writes; correction needs another ordinary model/tool call.
+    retryable: Infrastructure and Artifact errors preserve existing classifications.
+    ambiguous: Existing exact write reconciliation and selected-version receipts are unchanged.
+    cancelled: Existing joined thread and allocation cancellation own settlement.
+    timeout: Existing invocation and Artifact deadlines remain unchanged.
+cardinality:
+  - collection: Diagnostic fields
+    expected: One recognized field failure per rejected call.
+    maximum: One bounded path and fixed expected/actual JSON type under LIM-TLS-5; no traversal beyond the owning validator failure.
+    bound: Adapter projection includes declared property names only; arbitrary map keys are replaced by a fixed placeholder.
+lifecycle:
+  - entity: Tool diagnostic
+    delete: No new durable entity; retained by ordinary tool metrics/traces.
+    cascade: Existing Run retention.
+    retention: Existing telemetry and Artifact policies.
+acceptance_criteria:
+  - id: A1
+    text: Wrong hypotheses root, scope field and work root receive actionable safe field/type details without writes; corrected content saves through the existing callable/CAS path.
+  - id: A2
+    text: Supplied aliases, values, secrets, malformed JSON/parser messages and unknown fields cannot enter diagnostic text/details; existing authority/cumulative-selection rejection remains strict.
+  - id: A3
+    text: Declaration matches accepted argument representation; full touched Runtime suites and lint pass. Live comparison belongs to the separate immutable candidate pilot and is not an acceptance dependency.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+
+progress:
+  result: >-
+    Shared schema remains the sole accepting validator. At most128direct errors
+    from its proposals branch project one safe field/type detail, with fixed
+    placeholders for supplied map keys and no raw parser/schema text. Existing
+    classified safe selector-owner errors retain their guidance; unclassified
+    errors remain generic. Callable regression proves one failed call/no writes,
+    redaction, corrected exact CAS save and existing cumulative/role conflicts.
+    Unfixed44caa Runtime fails that regression as expected. Full Runtime6846passed/
+    136declaredskips, compaction623selectedcases and both report verifiers pass;
+    full lint passes after generated graph and Ruff corrections. No DB created
+    and no new PostgreSQL or live-model claim. Demo rollout belongs V500-024.
+  evidence: tasks/evidence/v500-023-proposal-argument-feedback-20261129.json
+
+implementation_commit: c7166014d9d10e11c27e331df9d133c36105d288

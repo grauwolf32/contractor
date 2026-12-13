@@ -1,0 +1,53 @@
+{
+  "method": "Encoding-only comparison with a non-dispatched combined-turn proposal. No Server semantics or production speedup inferred.",
+  "cases": [
+    {
+      "turns": 1,
+      "variant": "split",
+      "requests": 3,
+      "json_bytes": 389,
+      "protobuf_bytes": 260,
+      "encode_median_ns": 27625
+    },
+    {
+      "turns": 1,
+      "variant": "combined",
+      "requests": 2,
+      "json_bytes": 367,
+      "protobuf_bytes": 283,
+      "encode_median_ns": 19709
+    },
+    {
+      "turns": 100,
+      "variant": "split",
+      "requests": 300,
+      "json_bytes": 39392,
+      "protobuf_bytes": 26173,
+      "encode_median_ns": 2442708
+    },
+    {
+      "turns": 100,
+      "variant": "combined",
+      "requests": 200,
+      "json_bytes": 36992,
+      "protobuf_bytes": 28373,
+      "encode_median_ns": 1830375
+    },
+    {
+      "turns": 1000,
+      "variant": "split",
+      "requests": 3000,
+      "json_bytes": 396893,
+      "protobuf_bytes": 262873,
+      "encode_median_ns": 24385125
+    },
+    {
+      "turns": 1000,
+      "variant": "combined",
+      "requests": 2000,
+      "json_bytes": 371893,
+      "protobuf_bytes": 284873,
+      "encode_median_ns": 18229875
+    }
+  ]
+}
