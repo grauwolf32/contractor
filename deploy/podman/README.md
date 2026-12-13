@@ -59,7 +59,7 @@ podman build --pull=never --network=none \
 podman image inspect localhost/contractor-python:3.13-slim --format '{{.RepoDigests}}'
 ```
 
-Copy a displayed `localhost/contractor-supervisor@sha256:...` reference into
+Copy a displayed `localhost/contractor-python@sha256:...` reference into
 `CONTRACTOR_TEST_PODMAN_IMAGE` (do not use a mutable tag or image ID), then run:
 
 ```sh

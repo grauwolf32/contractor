@@ -46,6 +46,9 @@ def test_exact_schema_nonzero_result_and_content_free_metrics():
             "command",
             "cwd",
             "timeout_seconds",
+            "action",
+            "session_id",
+            "stdin",
         }
         command = "printf '%s' 'private; $(shell)'; exit 3"
         result = await tool(command, "src")
@@ -267,5 +270,61 @@ def test_adk_rejects_extra_authority_before_binding_without_metric_content(tmp_p
             from datetime import timedelta
 
             await runtime.finalize(datetime.now(UTC) + timedelta(seconds=2))
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "arguments",
+    [
+        {"action": "open", "command": "true"},
+        {"action": "start"},
+        {"action": "start", "command": "cat", "session_id": "1" * 32},
+        {"action": "run", "command": "cat", "stdin": "private"},
+        {"action": "read"},
+        {"action": "write", "session_id": "1" * 32},
+        {"action": "write", "session_id": "1" * 32, "stdin": "a\x00b"},
+        {"action": "write", "session_id": "1" * 32, "stdin": "ю" * 32769},
+        {"action": "write", "session_id": "1" * 32, "stdin": "\ud800"},
+        {"action": "write", "session_id": "1" * 32, "stdin": 123},
+        {"action": "eof", "session_id": "1" * 32, "stdin": "x"},
+        {"action": "stop", "session_id": "1" * 32, "cwd": "dir"},
+        {"action": "read", "session_id": "1" * 32, "timeout_seconds": 300},
+        {"action": "read", "session_id": "1" * 32, "command": "cat"},
+        {"action": "read", "session_id": "x" * 32},
+        {"action": True, "command": "cat"},
+    ],
+)
+def test_session_action_validation_before_execution(arguments):
+    executor = Executor()
+    tool = ExecCommandTool(executor, WorkerStateStore().resources)
+    assert isinstance(tool.contractor_raw_argument_error(arguments), SandboxContractError)
+    assert not executor.calls
+
+
+def test_running_observation_and_session_input_are_content_free_in_metrics():
+    async def scenario():
+        state = WorkerStateStore()
+        token = "b" * 32
+        result = ExecutionResult(
+            ExecutionStatus.RUNNING,
+            None,
+            "answer",
+            "",
+            False,
+            False,
+            8,
+            stdout_bytes=6,
+            session_id=token,
+        )
+        executor = Executor(result)
+        tool = ExecCommandTool(executor, state.resources)
+        observation = await tool(action="write", session_id=token, stdin="private input\n")
+        assert observation["status"] == "running" and observation["sessionId"] == token
+        assert observation["exitCode"] is None and observation["stdout"] == "answer"
+        request = executor.calls[0][0]
+        assert request.stdin == "private input\n"
+        encoded = state.metrics.tool_calls[0].model_dump_json() + repr(request) + repr(result)
+        assert not any(value in encoded for value in (token, "private input", "answer"))
 
     asyncio.run(scenario())

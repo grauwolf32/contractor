@@ -382,11 +382,14 @@ class PodmanLifecycle:
                         await asyncio.sleep(0.01)
 
             await self._operations.run(operation, deadline)
-            self._close_confirmed = True
-            for entry in self._entries.values():
+            entries = tuple(self._entries.values())
+            for entry in entries:
                 entry.removed = True
                 entry.stopped.set()
+            for entry in entries:
+                await entry.executor.join_session(deadline)
             self._entries.clear()
+            self._close_confirmed = True
         finally:
             if self._heartbeat is not None:
                 self._heartbeat.cancel()
@@ -464,6 +467,7 @@ class PodmanAllocation:
                 "stop", allocation=self.allocation_id, deadline=_monotonic(deadline)
             )
             self.stopped.set()
+            await self.executor.join_session(_monotonic(deadline))
 
     async def remove(self, *, deadline: datetime) -> None:
         self.reject()
@@ -473,8 +477,9 @@ class PodmanAllocation:
             await self.owner._client.request(
                 "remove", allocation=self.allocation_id, deadline=_monotonic(deadline)
             )
-            self.removed = True
             self.stopped.set()
+            await self.executor.join_session(_monotonic(deadline))
+            self.removed = True
             if self.owner._entries.get(self.allocation_id) is self:
                 del self.owner._entries[self.allocation_id]
 
