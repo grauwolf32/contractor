@@ -9,6 +9,10 @@ synthesis; original reports and evidence retain their native conclusions.
 The [December 1 short-study summary](short-studies-20261201.md) preserves the
 imported external results with source digests.
 
+[Серверные операции и качество OpenAPI и LikeC4, 13 декабря 2026](server-operations-20261213/README.md) ·
+[Разбор документов по исходникам](server-operations-20261213/quality.md).
+Четыре A/B на Widget Service и отдельная проверка десяти операций Server.
+
 [Длинные циклы и память, 12 декабря 2026](trace-accounting-20261212/README.md) ·
 [Результаты по четырём профилям](trace-accounting-20261212/results.md).
 Автономная проверка воспроизводит восемь позиций и 203 Run по числовому журналу.
