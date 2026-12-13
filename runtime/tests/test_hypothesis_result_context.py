@@ -165,6 +165,8 @@ def test_shared_all_32_results_fit_one_overview_even_with_escaped_text():
         for index in range(32):
             client.add(index)
             observation = client.context["observations"][-1]
+            handle = "material-" + hashlib.sha256(jcs.canonicalize(client.source)).hexdigest()
+            observation["direct_inputs"] = {handle: {"binding": 1, "revision": 1, "created_us": 10}}
             observation["hypothesis"]["statement"] = "Observed " + "\t" * 3000
             item = client.payloads[f"result-{index}"]["items"][0]
             item["rationale"] = "Observed " + "\t" * 3000
@@ -180,6 +182,7 @@ def test_shared_all_32_results_fit_one_overview_even_with_escaped_text():
         }
         assert all(row["result"]["verdict"] == "supported" for row in result["observations"])
         assert all(row["statement_truncated"] for row in result["observations"])
+        assert all(row["grounds"] == ["g1"] for row in result["observations"])
         assert len(client.reads) == 34
 
     asyncio.run(scenario())
@@ -281,5 +284,56 @@ def test_shared_factory_issues_full_read_cursor_from_the_invocation_owner():
         state.resources.artifact_cursors.reset()
         with pytest.raises(ToolInputError):
             state.resources.artifact_cursors.decode(row["readCursor"])
+
+    asyncio.run(scenario())
+
+
+def _origin_examples():
+    return json.loads(
+        (
+            Path(__file__).parents[2] / "api/testdata/audit-common/observation-origins.json"
+        ).read_text()
+    )
+
+
+def test_shared_direct_grounds_compare_only_cited_members_in_selected_exact_revisions():
+    async def scenario():
+        client = ContextClient()
+        examples = _origin_examples()
+        for index, row in enumerate(examples, 1):
+            client.add(index, verdict=row["verdict"], shared="batch")
+            client.context["observations"][-1]["direct_inputs"] = {row["handle"]: row["origin"]}
+            source = row["input"]
+            material = {
+                **source["original"],
+                "scope_kind": "audit",
+                "scope_id": "audit-1",
+                "ref": source["copy"],
+            }
+            client.payloads["batch"]["items"][-1]["evidence"] = [material]
+        client.add(6, shared="batch")
+        client.add(7, verdict=None, gap="worker_output_limit_exceeded")
+        tool, _ = reader(client)
+        rows = (await tool())["observations"]
+        assert len(client.reads) == 3
+        assert [row["grounds"] for row in rows[:5]] == [["g1"], ["g1"], ["g2"], ["g3"], ["g4"]]
+        assert [row.get("earlier_revision", False) for row in rows[:5]] == [
+            case["earlier"] for case in examples
+        ]
+        assert [row["result"]["verdict"] for row in rows[:5]] == [
+            case["verdict"] for case in examples
+        ]
+        assert "grounds" not in rows[5] and "grounds" not in rows[6] and rows[6]["result"] is None
+        assert "created_us" not in json.dumps(rows)
+        # Input presence alone (or an unselected sibling in the same file)
+        # cannot establish that the newer revision was used.
+        del client.context["observations"][3:5]
+        assert all("earlier_revision" not in row for row in (await tool())["observations"])
+        client.context["observations"][1]["direct_inputs"][examples[1]["handle"]] = {
+            **examples[1]["origin"],
+            "binding": 2,
+        }
+        with pytest.raises(ToolInputError):
+            await tool()
 
     asyncio.run(scenario())

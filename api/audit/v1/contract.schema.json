@@ -1361,6 +1361,22 @@
               "workflow"
             ],
             "properties": {
+              "direct_inputs": {
+                "type": "object",
+                "propertyNames": {"pattern": "^material-[a-f0-9]{64}$"},
+                "minProperties": 1,
+                "maxProperties": 32,
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["binding", "revision", "created_us"],
+                  "properties": {
+                    "binding": {"type": "integer", "minimum": 1, "maximum": 32},
+                    "revision": {"type": "integer", "minimum": 1, "maximum": 32},
+                    "created_us": {"type": "integer", "minimum": 1, "maximum": 9007199254740991}
+                  }
+                }
+              },
               "key": {
                 "$ref": "#/$defs/key"
               },

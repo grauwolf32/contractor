@@ -55,10 +55,19 @@ type ProposalBudget struct {
 	SubmittedRuns       int   `json:"submitted_runs"`
 }
 
+// ObservationOrigin identifies a candidate direct input only inside this
+// frozen context. Revision numbers are local labels, never an ordering.
+type ObservationOrigin struct {
+	Binding   int   `json:"binding"`
+	Revision  int   `json:"revision"`
+	CreatedUS int64 `json:"created_us"`
+}
+
 type ProposalObservation struct {
-	TaskID     string      `json:"task_id"`
-	Workflow   string      `json:"workflow"`
-	Key        string      `json:"key"`
-	Gap        string      `json:"gap,omitempty"`
-	Hypothesis *Hypothesis `json:"hypothesis,omitempty"`
+	DirectInputs map[string]ObservationOrigin `json:"direct_inputs,omitempty"`
+	TaskID       string                       `json:"task_id"`
+	Workflow     string                       `json:"workflow"`
+	Key          string                       `json:"key"`
+	Gap          string                       `json:"gap,omitempty"`
+	Hypothesis   *Hypothesis                  `json:"hypothesis,omitempty"`
 }

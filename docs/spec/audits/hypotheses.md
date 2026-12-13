@@ -175,6 +175,10 @@ capacity; they never trigger continuation or starve new observations. The accept
 Task freezes the combined IDs through its existing source field. Observations in
 the materialized context are ordered by accepted Task ordinal. A bounded selection
 may omit older checks and must not be presented as complete history or coverage.
+The private continuation strategy is a pure decision over pinned input roles,
+eligible rows and available capacity. Audit owns reads, retention, claim checks,
+receipt reconciliation and admission. Only accepted work commits the boundary.
+The configured Workflow continues to own proposal generation.
 
 **HG-R14.** Invalid configuration fails before Start. Invalid source/proposal or
 permanent admission failure yields a classified permanent outcome, no partial
@@ -225,6 +229,28 @@ parsing and digest work run off the event loop; repeated shared material within
 one overview is decoded once; only compact projections are cached. The existing selected-version owner pins returned
 selectors. History is always identified as bounded and refers only to the frozen context,
 never a live Audit collection. Full details use the existing exact read cursor.
+
+For each selected check, the same observation query may project up to 32
+input forks from its exact Run. Only a direct project or user revision,
+including one retained Audit input edge, qualifies. Ignore material-set
+containers. An unambiguous exact evidence copy may identify the same input.
+No latest lookup, recursive traversal, additional Artifact read or new hold
+is allowed. Missing or deleted links remain unknown. Server freezes optional
+`direct_inputs` in the existing context, keyed by assigned or retained material
+handle (SHA-256 of the JCS exact descriptor). Each entry has a context-local
+binding label for scope kind, owner, namespace and name, a revision label
+for the exact descriptor and its original immutable creation time in Unix
+microseconds. At most 32 labels of each kind per context and 32 keys per
+observation. A key or revision bound inconsistently invalidates the context.
+
+Runtime intersects those candidates with the verified member's direct
+`evidence` only. It displays distinct local revision handles as `grounds`
+and marks `earlier_revision` only for rows citing a strictly earlier creation
+time than another selected citation of that binding. Ties prove no order.
+Equal content, free text, hypothesis grounds and shared result membership
+cannot establish a link. Neither grouping nor ordering changes any judgment,
+gap, selection, cursor or budget. Drop optional hints as a unit before
+exceeding the context or overview byte limit.
 
 **HG-R18.** The ordinary Run creation transaction freezes `remaining_budget` in
 every proposal context, under the existing Audit/claim row locks. It contains

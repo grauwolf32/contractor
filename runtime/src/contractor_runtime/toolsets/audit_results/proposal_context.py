@@ -88,7 +88,34 @@ def _summary(item):
     return result
 
 
-def _decode_result(value, material, checking):
+def _direct_origins(item, candidates):
+    if not candidates:
+        return []
+    found = {}
+    for source in item["evidence"]:
+        key = "material-" + hashlib.sha256(jcs.canonicalize(source)).hexdigest()
+        if origin := candidates.get(key):
+            found[origin["revision"]] = origin
+    return list(found.values())
+
+
+def _annotate(output):
+    # Compare only actually cited revisions in selected, validated members.
+    # Labels, equal digests and the position in the batch imply no chronology.
+    latest = {}
+    for row in output:
+        for origin in (row["result"] or {}).get("_direct", []):
+            binding = origin["binding"]
+            latest[binding] = max(latest.get(binding, 0), origin["created_us"])
+    for row in output:
+        direct = (row["result"] or {}).pop("_direct", [])
+        if direct:
+            row["grounds"] = [f"g{origin['revision']}" for origin in direct]
+            if any(origin["created_us"] < latest[origin["binding"]] for origin in direct):
+                row["earlier_revision"] = True
+
+
+def _decode_result(value, material, checking, inputs):
     if (
         value.artifact.model_dump(exclude_none=True) != material["ref"]
         or value.media_type != material["media_type"]
@@ -104,7 +131,18 @@ def _decode_result(value, material, checking):
         raise ValueError("checking result media")
     document = decode_audit_document(value.data, schema="contractor.audit.result.v1")
     # Cache only the small projection; never retain 32 whole result documents.
-    return {"items": [{"origin": item["origin"], **_summary(item)} for item in document["items"]]}
+    items = []
+    for item in document["items"]:
+        task = item["origin"].get("task_id")
+        if task in inputs:
+            items.append(
+                {
+                    "origin": item["origin"],
+                    "_direct": _direct_origins(item, inputs[task]),
+                    **_summary(item),
+                }
+            )
+    return {"items": items}
 
 
 def _observation_result(document, observation, original):
@@ -138,6 +176,9 @@ class ReadHypothesisResultsTool(ArtifactTool):
     or erase an accepted conclusion. Summaries are excerpts: truncated_fields
     identifies omitted text; use read_artifact(cursor=readCursor) for exact full
     details in this invocation. Copy the cursor unchanged and omit other arguments.
+    Matching grounds identify direct references to the same exact input here.
+    earlier_revision means another selected reference has a later revision.
+    Missing links are unknown. Neither signal changes a judgment.
     Returns a short overview of up to 32 selected observations without modifying
     Tasks, results or hypotheses. Read exact details when an excerpt is insufficient.
     """
@@ -156,6 +197,7 @@ class ReadHypothesisResultsTool(ArtifactTool):
             observations = trusted.get("observations", [])
             if len(observations) > 32:
                 raise ToolInputError("Selected history exceeds 32 observations.")
+            inputs = {o["task_id"]: o.get("direct_inputs") for o in observations}
             output, decoded = [], {}
             for observation in observations:
                 record = {"task_id": observation["task_id"], "result": None}
@@ -179,7 +221,7 @@ class ReadHypothesisResultsTool(ArtifactTool):
                         value = await self._client.read_artifact(ref, max_bytes=MAX_DOCUMENT_BYTES)
                         try:
                             decoded[key] = await threads.to_thread_until_done(
-                                partial(_decode_result, value, material, checking),
+                                partial(_decode_result, value, material, checking, inputs),
                                 name="audit-proposal-result",
                             )
                         except (ValueError, TypeError, KeyError, RecursionError, ValidationError):
@@ -203,6 +245,7 @@ class ReadHypothesisResultsTool(ArtifactTool):
                     record["material_handle"] = observation["key"]
                     record["readCursor"] = self._cursors.issue(ref)
                 output.append(record)
+            _annotate(output)
             result = {
                 "context": context.artifact.model_dump(exclude_none=True),
                 "remaining_budget": trusted["remaining_budget"],
@@ -212,6 +255,10 @@ class ReadHypothesisResultsTool(ArtifactTool):
                 "observations": output,
             }
             if len(jcs.canonicalize(result)) > MAX_RESULT_OVERVIEW_BYTES:
-                raise ToolInputError("Selected result summary exceeds its response bound.")
+                for row in output:
+                    row.pop("grounds", None)
+                    row.pop("earlier_revision", None)
+                if len(jcs.canonicalize(result)) > MAX_RESULT_OVERVIEW_BYTES:
+                    raise ToolInputError("Selected result summary exceeds its response bound.")
             call.succeed({"observations": len(output)})
             return result

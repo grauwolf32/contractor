@@ -335,6 +335,13 @@ func generationProposalStage(observations int, empty, exploratory bool) domainGa
 			if err != nil || !strings.Contains(string(negative), `"verdict"`) {
 				return nil, fmt.Errorf("prior result omitted")
 			}
+			var batch auditcontract.ResultDocument
+			if json.Unmarshal(negative, &batch) != nil || len(batch.Items) != 1 || !slices.ContainsFunc(batch.Items[0].Evidence, func(m auditcontract.Material) bool {
+				_, linked := selected.Observations[0].DirectInputs[contracts.MaterialHandle(m)]
+				return linked
+			}) {
+				return nil, fmt.Errorf("missing direct source for selected judgment")
+			}
 		}
 		hypotheses, work := "{}", "[]"
 		if !empty {
