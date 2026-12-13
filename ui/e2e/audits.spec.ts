@@ -31,7 +31,11 @@ for (const width of [390, 1440]) {
           .getByText("Paused", { exact: true }),
       ).toBeVisible();
       await page.getByRole("button", { name: "Read saved result" }).click();
-      await expect(page.getByText(/Exact saved observation/)).toBeVisible();
+      await expect(
+        page
+          .getByRole("region", { name: "Result fields", exact: true })
+          .getByText("Exact saved observation", { exact: true }),
+      ).toBeVisible();
       await expect(
         page.getByRole("button", { name: "Download complete Run result" }),
       ).toBeVisible();

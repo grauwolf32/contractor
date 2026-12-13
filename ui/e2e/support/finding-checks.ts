@@ -298,9 +298,12 @@ export async function exerciseFindingChecks(
   await expect(sourceFiles).toHaveCount(3);
   for (const file of await sourceFiles.all())
     await file.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect(
-    sourceResult.getByRole("region", { name: "Code evidence", exact: true }),
-  ).toContainText("fixture-only-key");
+  // The EvidenceRecord can also embed a preview. Check the capture itself.
+  const proof = sourceFiles
+    .filter({ has: page.getByText(/^Retained capture or source [0-9]+$/) })
+    .getByRole("region", { name: "Code evidence", exact: true });
+  await expect(proof).toBeVisible();
+  await expect(proof).toContainText("fixture-only-key");
   await write("DELETE", `/v1/runs/${sourceValidation}`);
   await sourceResult
     .getByRole("button", { name: "Retest this result", exact: true })
