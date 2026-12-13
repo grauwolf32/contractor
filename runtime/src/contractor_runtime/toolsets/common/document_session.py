@@ -35,7 +35,10 @@ class DocumentSession[D]:
     not_loaded_message: str
     not_loaded_code: str | None = None
 
-    def __init__(self, client: ArtifactClient, namespace: str) -> None:
+    def __init__(
+        self, client: ArtifactClient, namespace: str, *, protect_initialization: bool = False
+    ) -> None:
+        self._protect_initialization = protect_initialization
         self._client = client
         self._namespace = namespace
         self._lock = asyncio.Lock()
@@ -72,6 +75,13 @@ class DocumentSession[D]:
 
         raise NotImplementedError
 
+    def _require_initial_target(self, name: str) -> None:
+        if self._protect_initialization and self._client.versions.current(self._namespace, name):
+            raise ToolInputError(
+                f"Document already exists. Use {self.reload_tool} on the current output "
+                "and continue editing it. Do not initialize again or copy a new seed."
+            )
+
     async def load(
         self,
         *,
@@ -90,6 +100,8 @@ class DocumentSession[D]:
         )
         revision = source_ref.revision
         async with self._lock:
+            if namespace != self._namespace or name != target_name:
+                self._require_initial_target(target_name)
             try:
                 value = await self._client.read_artifact(source_ref, max_bytes=self.max_bytes)
             except ArtifactResponseLimitError:

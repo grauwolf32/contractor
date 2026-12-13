@@ -545,10 +545,25 @@ registrations require explicit review and cannot establish exhaustive coverage.
 A truncated inventory, empty contract, missing documented declarations or
 fields, structural error, unavailable validator, incomplete process output or
 other serious issue prevent readiness. Coverage classifies the entire bounded
-validator response before limiting repair details to 100. Only severity-one
-`oas3-missing-example` is nonblocking. Coverage reports its count as
-`missingExampleWarnings` separately from blocking issues. Standalone validation
-retains these warnings in its ordinary issue list.
+validator response before limiting repair details to 100. Report these
+exceptions as separate counts. Keep ordinary validation unchanged.
+
+- `missingExampleWarnings` counts severity-one `oas3-missing-example`.
+- `wireNamingWarnings` counts severity-one `paths-kebab-case`,
+  `path-keys-no-trailing-slash` and `camel-case-properties`. Preserve the
+  actual wire spelling. Vacuum can attach a convention to the entire paths map.
+- `registeredSlashPairs` counts only severity-zero `no-ambiguous-paths`
+  messages naming two exact paths differing by one final slash, the same
+  method twice, and one of the two paths as the issue location. Both literal
+  registrations must be present in one declaring file, cited on both paths
+  with responses. Relative mounts, unknown messages, unsupported pairs and
+  every other severity-zero issue still block. Keep the two distinct
+  registrations in the document and report their ambiguity.
+
+With `check_openapi_coverage` selected, initialization and copying a different
+seed cannot overwrite a selected target. Reloading the same binding and
+revision-checked edits remain available. Unchecked editors retain their
+explicit replacement behavior.
 Avoid executing Vacuum for a batch with known missing operations.
 
 **TLS-R46.** After successful ordinary LikeC4 validation, compile that exact

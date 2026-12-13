@@ -353,3 +353,69 @@ def compare(document: dict[str, Any], expected: Inventory) -> dict[str, Any]:
             if k in METHODS
         ),
     )
+
+
+@dataclass(frozen=True)
+class LintContext:
+    """Corroborated paths and exact slash pairs, scoped to one draft."""
+
+    paths: frozenset[str]
+    aliases: frozenset[tuple[str, str]]
+
+
+def lint_context(document: dict[str, Any], expected: Inventory) -> LintContext:
+    proven: set[tuple[str, str, str]] = set()
+    for decl in expected.declarations:
+        if decl.relative:
+            continue
+        item = _resolve(document, document["paths"].get(decl.path))
+        if decl.file in item.get("x-path-files", []) and _resolve(
+            document, item.get(decl.method)
+        ).get("responses"):
+            proven.add((decl.method, decl.path, decl.file))
+    return LintContext(
+        paths=frozenset(path for _, path, _ in proven),
+        aliases=frozenset(
+            (method.upper(), path)
+            for method, path, file in proven
+            if (method, path + "/", file) in proven
+        ),
+    )
+
+
+_AMBIGUITY = re.compile(
+    r"paths are ambiguous with one another: `([^`]+)` [(]([A-Z]+)[)] and `([^`]+)` [(]([A-Z]+)[)]"
+)
+
+
+def advisory(issue: dict[str, Any], context: LintContext) -> str | None:
+    code = issue.get("code")
+    if issue["severity"] == 1:
+        if code == "oas3-missing-example":
+            return "missingExampleWarnings"
+        # Spelling in a public contract comes from the implementation. Vacuum
+        # can attach these style warnings to the entire paths map.
+        if code in ("camel-case-properties", "paths-kebab-case", "path-keys-no-trailing-slash"):
+            return "wireNamingWarnings"
+    location = issue.get("path")
+    if (
+        not isinstance(location, list)
+        or len(location) != 2
+        or location[0] != "paths"
+        or not isinstance(location[1], str)
+        or location[1] not in context.paths
+    ):
+        return None
+    if issue["severity"] == 0 and code == "no-ambiguous-paths":
+        pair = _AMBIGUITY.fullmatch(issue["message"])
+        if pair:
+            a, method, b, other = pair.groups()
+            short, long = sorted((a, b), key=len)
+            if (
+                method == other
+                and location[1] in (a, b)
+                and long == short + "/"
+                and (method, short) in context.aliases
+            ):
+                return "registeredSlashPairs"
+    return None

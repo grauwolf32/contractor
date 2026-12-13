@@ -2048,7 +2048,7 @@ def test_close_cancels_validation_after_joining_its_preparation(
         vacuum_started = asyncio.Event()
         finish_vacuum = asyncio.Event()
 
-        async def pending_vacuum(source: str, *, coverage_review: bool = False) -> dict[str, Any]:
+        async def pending_vacuum(source: str, *, coverage_review: Any = None) -> dict[str, Any]:
             vacuum_started.set()
             try:
                 await finish_vacuum.wait()
@@ -2235,6 +2235,7 @@ async def make_tools(
     *,
     namespace: str,
     project_workspace: Any = None,
+    checked: bool = False,
 ) -> dict[str, Any]:
     factory = OpenAPIToolsetFactory(lambda _allocation, _settings: client)
     if project_workspace is None:
@@ -2247,7 +2248,11 @@ async def make_tools(
             }
         )
     selected = await factory.create_selected(
-        selected=sorted(factory.exported_tools),
+        selected=sorted(
+            factory.exported_tools
+            if checked
+            else factory.exported_tools - {"check_openapi_coverage"}
+        ),
         allocation_id="allocation-1",
         run_id="run-1",
         namespace=namespace,
@@ -2373,7 +2378,7 @@ def valid_path_item(ref: str | None = None) -> dict[str, Any]:
     }
 
 
-async def clean_vacuum(_source: str, *, coverage_review: bool = False) -> dict[str, Any]:
+async def clean_vacuum(_source: str, *, coverage_review: Any = None) -> dict[str, Any]:
     return {
         "available": True,
         "executionError": None,
@@ -2756,6 +2761,7 @@ def read():
             tmp_path,
             client,
             WorkerState(),
+            checked=True,
             namespace="openapi",
             project_workspace=StaticWorkspaceReader({"orders.py": source}),
         )
@@ -2805,11 +2811,24 @@ def read():
             "schemas", "Order", {"required": ["number", "total"]}, ["orders.py"]
         )
         assert (await check())["ready"] and check.document_ready()
+        client.seed(
+            "inputs",
+            "replacement",
+            "application/yaml",
+            yaml.safe_dump(minimal_document("New")).encode(),
+        )
+        with pytest.raises(ToolInputError, match="already exists"):
+            await tools["initialize_openapi"](title="Reset")
+        with pytest.raises(ToolInputError, match="already exists"):
+            await tools["load_openapi"]("inputs", "replacement")
+        assert check.document_ready()
+        await tools["load_openapi"]("openapi", "openapi")
+        assert (await check())["coverage"]["operations"] == 2
         await tools["set_openapi_info"](title="Updated")
         assert not check.document_ready()
         assert (await check())["ready"]
 
-        async def broken(_: str, *, coverage_review: bool = False) -> dict[str, Any]:
+        async def broken(_: str, *, coverage_review: Any = None) -> dict[str, Any]:
             return {
                 "available": True,
                 "executionError": None,
@@ -2896,6 +2915,7 @@ def test_coverage_classifies_all_example_warnings_before_bounding_details(
             tmp_path,
             MemoryArtifactClient(),
             WorkerState(),
+            checked=True,
             namespace="openapi",
             project_workspace=StaticWorkspaceReader({"books.py": "def books(): return []\n"}),
         )
@@ -2922,3 +2942,57 @@ def test_coverage_classifies_all_example_warnings_before_bounding_details(
         assert not (await check())["ready"]
 
     asyncio.run(scenario())
+
+
+def test_lint_exceptions_require_the_exact_registered_slash_pair() -> None:
+    from contractor_runtime.toolsets.openapi.coverage import Declaration, Inventory, lint_context
+
+    paths = {
+        p: {
+            "get": {"responses": {"200": {"description": "OK"}}},
+            "x-path-files": ["books.py"],
+        }
+        for p in ("/Books", "/Books/")
+    }
+    doc = {"paths": paths}
+    plain = Declaration("get", "/Books", "books.py", 10)
+    trailing = Declaration("get", "/Books/", "books.py", 14)
+    correct = Inventory([plain, trailing])
+    message = "paths are ambiguous with one another: `/Books/` (GET) and `/Books` (GET)"
+    issue = {
+        "severity": 0,
+        "message": message,
+        "code": "no-ambiguous-paths",
+        "path": ["paths", "/Books/"],
+    }
+
+    def report(findings: list[dict[str, Any]], expected: Inventory) -> dict[str, Any]:
+        return openapi_module._vacuum_report(
+            1, json.dumps(findings).encode(), "source", lint_context(doc, expected)
+        )
+
+    findings = [
+        issue,
+        {**issue, "severity": 1, "code": "paths-kebab-case"},
+        {**issue, "severity": 1, "code": "path-keys-no-trailing-slash"},
+    ]
+    reviewed = report(findings, correct)
+    assert reviewed["advisories"] == {"registeredSlashPairs": 1, "wireNamingWarnings": 2}
+    assert not reviewed["issues"]
+    assert (
+        len(openapi_module._vacuum_report(1, json.dumps(findings).encode(), "source")["issues"])
+        == 3
+    )
+    for invalid in (
+        {**issue, "severity": 0, "code": "oas3-schema"},
+        {**issue, "message": message.replace("GET", "POST")},
+        {**issue, "message": message + " extra"},
+        {**issue, "path": ["paths", "/unrelated"]},
+        {**issue, "message": message.replace("/Books/", "/Books/{id}")},
+    ):
+        assert report([invalid], correct)["issues"]
+    assert report([issue], Inventory([plain]))["issues"]
+    paths["/Books/"]["x-path-files"] = ["other.py"]
+    assert report([issue], correct)["issues"]
+    other = Declaration("get", "/Books/", "other.py", 14)
+    assert report([issue], Inventory([plain, other]))["issues"]

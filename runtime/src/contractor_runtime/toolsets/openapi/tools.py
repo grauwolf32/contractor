@@ -165,7 +165,12 @@ class OpenAPIToolsetFactory:
         client = ModelArtifacts(
             self._client_factory(allocation_id, runtime_settings), resources.selected_versions
         )
-        session = _OpenAPISession(client, namespace, project_workspace=project_workspace)
+        session = _OpenAPISession(
+            client,
+            namespace,
+            project_workspace=project_workspace,
+            protect_initialization="check_openapi_coverage" in selected,
+        )
         secrets = runtime_secrets(runtime_settings)
         constructors = {
             "check_openapi_coverage": CheckOpenAPICoverageTool,
@@ -208,8 +213,9 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         namespace: str,
         *,
         project_workspace: WorkspaceReader,
+        protect_initialization: bool,
     ) -> None:
-        super().__init__(client, namespace)
+        super().__init__(client, namespace, protect_initialization=protect_initialization)
         self._project_workspace = project_workspace
         self._inventory: tuple[str, coverage.Inventory] | None = None
 
@@ -249,6 +255,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         document = copy.deepcopy(BASE_DOCUMENT)
         document["info"] = {"title": title, "description": description, "version": version}
         async with self._lock:
+            self._require_initial_target(target_name)
             data = await self._prepare(_prepare_document, document)
             written = await self._write(
                 data, target_name=target_name, expected_revision=expected_revision
@@ -529,8 +536,9 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             return result
         # Avoid executing Vacuum once per unfinished batch. Do not mask errors
         # or CLI failures. Example-only lint is reported separately from validity.
+        lint_context = await self._prepare(coverage.lint_context, document, self._inventory[1])
         validation = await self._validate_current(
-            await self._project_evidence_paths(), coverage_review=True
+            await self._project_evidence_paths(), coverage_review=lint_context
         )
         result["validation"] = validation
         if (
@@ -551,7 +559,10 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             return await self._validating(self._validate_current(project_evidence_paths))
 
     async def _validate_current(
-        self, project_evidence_paths: frozenset[str] | None, *, coverage_review: bool = False
+        self,
+        project_evidence_paths: frozenset[str] | None,
+        *,
+        coverage_review: coverage.LintContext | None = None,
     ) -> dict[str, Any]:
         document, artifact = self._require_document()
         rendered, structural_errors = await self._prepare(
@@ -573,11 +584,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             "validatorExecutionError": vacuum["executionError"],
             "issues": vacuum["issues"],
             "issuesTruncated": vacuum["truncated"],
-            **(
-                {"missingExampleWarnings": vacuum.get("missingExampleWarnings", 0)}
-                if coverage_review
-                else {}
-            ),
+            **vacuum.get("advisories", {}),
         }
 
     def _validation_input(
@@ -1172,7 +1179,11 @@ class CheckOpenAPICoverageTool(_BaseOpenAPITool):
     description = """Compare the current openapi output to supported local source declarations.
     Call after loading the draft and after every batch. Resolve the first gaps
     and repeat until ready. Check other languages, mounts and dynamic routes
-    separately. Missing example warnings do not justify inventing samples.
+    separately. Preserve the exact path spelling in source, including trailing
+    slashes. Do not add a normalized duplicate. Only cite declaring files that
+    support a path. Missing examples and wire naming conventions are reported
+    separately. A verified slash pair requires both registrations in one file.
+    Never reset the draft during repair. Reload the current binding to resume.
 
     Returns:
         Counts, the next gaps, validation when reconciled, and readiness.
@@ -2033,7 +2044,9 @@ def _require_internal_references(document: dict[str, Any]) -> None:
             pending.extend(value)
 
 
-async def _run_vacuum(source_text: str, *, coverage_review: bool = False) -> dict[str, Any]:
+async def _run_vacuum(
+    source_text: str, *, coverage_review: coverage.LintContext | None = None
+) -> dict[str, Any]:
     executable = shutil.which("vacuum")
     if executable is None:
         return {
@@ -2094,7 +2107,10 @@ async def _run_vacuum(source_text: str, *, coverage_review: bool = False) -> dic
 
 
 def _vacuum_report(
-    returncode: int, stdout: bytes, source_text: str, coverage_review: bool = False
+    returncode: int,
+    stdout: bytes,
+    source_text: str,
+    coverage_review: coverage.LintContext | None = None,
 ) -> dict[str, Any]:
     """Turn a finished Vacuum process into the bounded validator result."""
 
@@ -2138,13 +2154,16 @@ def _vacuum_report(
     serious = [item for item in parsed if item["severity"] in {0, 1}]
     # Account for the entire parsed report before limiting repair details.
     # Missing examples must not push a later blocking warning out of view.
-    before = len(serious)
-    if coverage_review:
-        serious = [
-            item
-            for item in serious
-            if item["severity"] != 1 or item.get("code") != "oas3-missing-example"
-        ]
+    advisories: dict[str, int] = {}
+    if coverage_review is not None:
+        blockers = []
+        for issue in serious:
+            category = coverage.advisory(issue, coverage_review)
+            if category is None:
+                blockers.append(issue)
+            else:
+                advisories[category] = advisories.get(category, 0) + 1
+        serious = blockers
     serious.sort(key=lambda item: item["severity"])
     truncated = len(serious) > MAX_VALIDATION_ISSUES
     source_lines = source_text.splitlines()
@@ -2155,7 +2174,7 @@ def _vacuum_report(
             _issue_with_snippet(item, source_lines) for item in serious[:MAX_VALIDATION_ISSUES]
         ],
         "truncated": truncated,
-        **({"missingExampleWarnings": before - len(serious)} if coverage_review else {}),
+        "advisories": advisories,
     }
 
 
