@@ -5,7 +5,7 @@ milestone: project-workflows-quality
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V563-001]
 languages: [yaml, markdown]
 goal: Let a source-only request start the document immediately, without spending its context on two general-purpose discovery reports.
@@ -62,3 +62,11 @@ tests:
     covers: [A1]
   - command: python3 docs/research/evals-map/build.py --check
     covers: [A2]
+implementation_commit: f8e28147653e186d283180c407eefd4bbe8fe893
+verification:
+  local: >-
+    Shipped configuration validation including the catalog lock, all internal/config packages, tests/eval/project_workflows, make lint, the Eval map build and --check passed.
+  end_to_end: >-
+    On demo both LikeC4 @6 Runs published documents with matching manifest digests and sizes. The two OpenAPI @6 Runs reached the builder and retained 10 and 68 of 131 registrations. Both failed initial compactor admission. The four direct Runs and the eight original Eval members are recorded separately in docs/research/ocis-documentation-20261213/evidence.json.
+  limits: >-
+    The two LikeC4 outputs cite 39 and 6 of 43 service directories. The direct structure is useful but architecture coverage still needs review. Revisit OpenAPI history settings separately. Native verdicts in the original comparison remain inconclusive.
