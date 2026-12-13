@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: defect
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 5a211369095749a001ada5d3b317c41084fe17b3
 introduced_by: V497-043
 depends_on: [V497-044]
 languages: [go]
@@ -46,3 +47,9 @@ acceptance_criteria:
 tests:
   - command: go test -tags=integration ./internal/runstore -run 'TestPostgresRun(Performance|Spend|Analytics)'
     covers: [A1]
+verification:
+  result: >-
+    The real PostgreSQL regression failed for both durations and spend before
+    qualifying the score, skipping the second row in both cases. Both cases
+    now pass, along with the performance and spend projections, go vet with
+    the integration tag, the runstore unit suite and the staged browser tests.
