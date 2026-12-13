@@ -5,7 +5,8 @@ milestone: architecture-simplification-2026-12
 epic: ui
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 8a3c7e78c4d47f7d09eaf32f725cc7d4b771f75d
 depends_on: []
 languages: [typescript, go, json, markdown]
 goal: >-
@@ -143,12 +144,5 @@ tests:
     covers: [A1, A2, A3, A4, A5]
   - command: make test-wire-cross-language
     covers: [A1, A4, A5]
-acceptance_progress: >-
-  The sixteen paired cases, 305 real catalog browser cases and thirteen Studio Chromium cases passed,
-  including keyboard use, both widths and three themes. UI verification passed with 2759 ordinary
-  Vitest passes, one expected negative test and 17 Node passes. Lint and the specification check
-  passed. The six integration and race packages passed 2550 cases with no skips. The shared gate
-  covered 463 fixtures with one optional disk-heavy test excluded. V567-015 still needs full acceptance.
-  The full make test-ui-stack gate remains open. In a separate widget test the requested
-  check type is listed after the first page. The test waited for a form field without
-  loading more check types. There is no waiver.
+verification_notes: >-
+  V567-015 is complete. All sixteen paired cases, thirteen Studio Chromium cases and the full browser stack passed. Before and after catalog retirement, 340 and 234 browser cases passed respectively, including 305 and 199 Studio catalog cases. No browser skips or flaky results. UI verification passed in isolation with 2761 ordinary Vitest passes, one expected negative test and 17 Node passes. Lint, spec and six race and integration packages passed. The wire gate passed on a new disposable database with 463 fixtures, 530 Go and 341 Python shared tests and one optional disk-heavy skip. Earlier attempts timed out during Eval fixture insertion. No query limits or fixtures were changed.

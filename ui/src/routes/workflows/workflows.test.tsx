@@ -817,6 +817,9 @@ describe("Workflow routes", () => {
       expect(
         within(source).queryByRole("option", { name: /readme/ }),
       ).toBeNull();
+      await userEvent
+        .setup()
+        .click(screen.getByRole("button", { name: /Show additional/ }));
       const document = screen.getByRole("combobox", { name: "document" });
       expect(within(document).getAllByRole("option")).toHaveLength(1);
       expect(
@@ -889,6 +892,9 @@ describe("Workflow routes", () => {
       },
     );
 
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /Show additional/ }));
     const rulepack = screen.getByRole("combobox", { name: "rulepack" });
     await within(rulepack).findByRole("option", {
       name: /rules\/web@revision-rulepack-1/,
@@ -972,6 +978,9 @@ describe("Workflow routes", () => {
         },
       },
     );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /Show additional/ }));
     const rulepack = screen.getByRole("combobox", { name: "rulepack" });
     await within(rulepack).findByRole("option", {
       name: /rules\/web@revision-rulepack-1/,
@@ -1095,6 +1104,9 @@ describe("Workflow routes", () => {
     await within(source).findByRole("option", {
       name: /inputs\/shared.*application\/zip/,
     });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: /Show additional/ }));
     const rulepack = screen.getByRole("combobox", { name: "rulepack" });
     expect(
       within(rulepack).queryByRole("option", { name: /inputs\/shared/ }),
@@ -1215,6 +1227,9 @@ describe("Workflow routes", () => {
       ).findByRole("option", {
         name: /sources\/project@revision-7/,
       });
+      await userEvent
+        .setup()
+        .click(screen.getByRole("button", { name: /Show additional/ }));
       await screen.findByRole("option", { name: /rules\/owner@revision-7/ });
       await user.selectOptions(
         await screen.findByRole("combobox", { name: "source required" }),
@@ -1350,7 +1365,7 @@ describe("Workflow routes", () => {
     const user = userEvent.setup();
     expect(
       await screen.findByRole("link", {
-        name: /LikeC4 from workspace/,
+        name: /Generate a LikeC4 model/,
       }),
     ).toBeInTheDocument();
     expect(screen.queryByText("No authored description.")).toBeNull();
@@ -1366,7 +1381,7 @@ describe("Workflow routes", () => {
     expect(router.state.location.search).not.toContain("page=");
     expect(
       await screen.findByRole("link", {
-        name: /LikeC4 from workspace/,
+        name: /Generate a LikeC4 model/,
       }),
     ).toBeVisible();
   });
@@ -1768,6 +1783,10 @@ describe("Workflow routes", () => {
         await screen.findByLabelText(/^objective/i),
         "Use the intended replacement",
       );
+      if (!required)
+        await userEvent
+          .setup()
+          .click(screen.getByRole("button", { name: /Show additional/ }));
       await screen.findByRole("option", {
         name: /projects\/source@revision-7/,
       });
@@ -1899,6 +1918,9 @@ describe("Workflow routes", () => {
     await user.type(
       await screen.findByLabelText(/^objective/i),
       "Explicitly omit the unavailable replacement",
+    );
+    await user.click(
+      screen.getByRole("button", { name: /Show additional files/ }),
     );
     await user.click(
       screen.getByRole("button", { name: "Upload local file for source" }),

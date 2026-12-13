@@ -1,4 +1,4 @@
-import { libraryReadableName } from "../catalog/presentation";
+import { workflowDisplayName, workflowDescription } from "./presentation";
 import { useLibraryBrowser } from "../catalog/browser-state";
 import { useId } from "react";
 import { useParams, useSearchParams } from "react-router";
@@ -31,7 +31,7 @@ export function WorkflowListRoute() {
   const shown = groupWorkflowVersions(query.data ?? []).flatMap((family) => {
     const versions = family.versions.filter(
       (w) =>
-        `${w.ref.name} ${w.ref.version} ${w.presentation?.displayName ?? ""} ${w.presentation?.description ?? ""}`
+        `${w.ref.name} ${w.ref.version} ${workflowDisplayName(w)} ${workflowDescription(w)}`
           .toLowerCase()
           .includes(term) &&
         (mode === "all" ||
@@ -122,10 +122,8 @@ export function WorkflowListRoute() {
                   items={shown.map((w) => ({
                     key: w.ref.name,
                     to: `${BASE}/${encodeURIComponent(w.ref.name)}/${encodeURIComponent(w.ref.version)}${browser.search}`,
-                    title:
-                      w.presentation?.displayName ??
-                      libraryReadableName(w.ref.name),
-                    description: w.presentation?.description ?? "",
+                    title: workflowDisplayName(w),
+                    description: workflowDescription(w),
                     kind: "Workflow",
                     icon: "workflow",
                     meta: (

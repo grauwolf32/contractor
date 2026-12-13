@@ -81,9 +81,31 @@ async function installFixture(
     page,
     async (route, request, url) => {
       const path = url.pathname;
+      if (
+        path ===
+          `/v1/projects/${PROJECT_ID}/artifacts/sources/existing/metadata` &&
+        url.searchParams.get("revision") === "older"
+      ) {
+        return fulfillJSON(route, {
+          ...existingArtifact,
+          current: false,
+          artifact: { ...existingArtifact.artifact, revision: "older" },
+        });
+      }
       if (path === "/v1/workflows") {
         await fulfillJSON(route, {
-          items: [workflowSummary(workflow)],
+          items: [
+            workflowSummary(
+              options.optionalInput
+                ? {
+                    ...workflow,
+                    inputs: {
+                      source: { ...workflow.inputs.source!, required: false },
+                    },
+                  }
+                : workflow,
+            ),
+          ],
           page: { hasMore: false },
         });
         return;
@@ -219,6 +241,12 @@ for (const optionalInput of [false, true]) {
     await page
       .locator('[name="parameter-objective"]')
       .fill("Use the newly uploaded revision");
+    if (optionalInput) {
+      await expect(page.locator('[name="artifact-source"]')).toHaveCount(0);
+      await page
+        .getByRole("button", { name: /Show additional materials/ })
+        .click();
+    }
     await page
       .locator('[name="artifact-source"]')
       .selectOption("sources/existing@revision-existing");
@@ -478,3 +506,26 @@ for (const viewport of [
     });
   });
 }
+
+test("material reader carries a historical revision into the project drawer", async ({
+  page,
+}) => {
+  await installFixture(page, mockedAPIOrigin());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(
+    `/projects/${PROJECT_ID}/artifacts/sources/existing?revision=older`,
+  );
+  await page.getByRole("link", { name: "Run a workflow", exact: true }).click();
+  await page
+    .getByRole("button", { name: `Configure ${WORKFLOW_SELECTOR}` })
+    .click();
+  await expect(page.locator('[name="artifact-source"]')).toHaveValue(
+    "sources/existing@older",
+  );
+  await expect(
+    page.getByRole("button", { name: "Confirm input for source" }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+});

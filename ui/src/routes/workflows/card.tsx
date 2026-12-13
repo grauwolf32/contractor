@@ -15,7 +15,11 @@ import {
 import type { WorkflowCompatibility } from "../projects/recommendations";
 import { hasNumericVersions } from "./families";
 import { formatLabel } from "../artifacts/kinds";
-import { workflowDisplayName, workflowSelector } from "./presentation";
+import {
+  workflowDescription,
+  workflowDisplayName,
+  workflowSelector,
+} from "./presentation";
 import { WorkflowVersionSelect, WorkflowVersionTag } from "./version-select";
 import "./cards.css";
 
@@ -84,7 +88,9 @@ export function WorkflowCard({
   const latest = workflow.ref.version === versions[0]?.ref.version;
   const ambiguous =
     matching !== undefined &&
-    Object.values(matching.candidates).some((items) => items.length > 1);
+    Object.entries(workflow.inputs).some(
+      ([name, slot]) => slot.required && !matching.preselected[name],
+    );
   const status =
     matching === undefined ? undefined : matchingStatus(matching, ambiguous);
   const parameters = Object.values(workflow.parameters);
@@ -124,9 +130,9 @@ export function WorkflowCard({
           {plural(versions.length, "version")}
         </span>
       </div>
-      {workflow.presentation?.description ? (
+      {workflowDescription(workflow) ? (
         <p className="workflow-card-description">
-          {workflow.presentation.description}
+          {workflowDescription(workflow)}
         </p>
       ) : null}
       {matching ? (

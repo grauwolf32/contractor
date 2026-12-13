@@ -1,4 +1,5 @@
 import { useId, type ReactNode, type Ref } from "react";
+import { materialLaunchPaths } from "./launch-material";
 import { Link } from "react-router";
 
 import type { ArtifactWriteResponse } from "../../api/artifacts";
@@ -109,7 +110,7 @@ export function MaterialAddedNotice({
   onDismiss: () => void;
   ref?: Ref<HTMLDivElement> | undefined;
 }) {
-  const project = encodeURIComponent(projectId);
+  const paths = materialLaunchPaths(projectId, result.artifact);
   return (
     <StoredNotice
       ref={ref}
@@ -131,8 +132,8 @@ export function MaterialAddedNotice({
           >
             Open material
           </ContextLink>
-          <Link to={`/checks/new?project=${project}`}>Start a check</Link>
-          <Link to={`/projects/${project}/workflows`}>Run a workflow</Link>
+          <Link to={paths.check}>Start a check</Link>
+          <Link to={paths.workflow}>Run a workflow</Link>
         </>
       }
     />

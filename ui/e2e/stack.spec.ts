@@ -909,8 +909,16 @@ test("operates the real single-VM stack without crossing secret boundaries", asy
     .getByRole("button", { name: "Confirm input for source" })
     .click();
   await workflowDialog
-    .getByRole("button", { name: "Confirm input for existing_openapi" })
+    .getByRole("button", { name: /Show additional materials/ })
     .click();
+  const baseline = workflowDialog.locator('[name="artifact-existing_openapi"]');
+  await expect(baseline).toHaveValue("");
+  const seed = await baseline
+    .getByRole("option", { name: /openapi\/ui-stack-openapi-seed@/ })
+    .getAttribute("value");
+  if (!seed) throw new Error("Missing OpenAPI seed revision");
+  await baseline.selectOption(seed);
+  await expect(baseline).toHaveValue(seed);
   await openDetails(
     workflowDialog.locator("details.workflow-optional-parameters"),
   );
