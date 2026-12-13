@@ -272,6 +272,30 @@ document work runs off the event loop and is joined on cancellation, and
 closing any of them closes that session
 ([RTA-R115](../execution/runtime-agent.md)).
 
+For a Stage declaring `existing_openapi` in `context.artifacts`, Scheduler
+projects `openapiDocument` for each `adk@1` Worker with a project workspace
+and `upsert_openapi_path` or `upsert_openapi_paths` from `openapi@1`. The
+optional `seed` member is the exact StageContext pin. The empty object means
+the optional input was explicitly absent. Missing snapshot entries, missing
+required inputs and non-exact seeds are errors. Omit the projection for
+other Workers, including candidate validators. An omitted projection has no
+initialization effect. The projection is part of allocation replay identity.
+
+Runtime prepares the fixed `openapi` binding in the Worker namespace. Resume
+the current document first. Only a definite not-found on that read permits
+copying the exact seed or, if absent, creating OpenAPI 3.0.3 YAML with title
+`API`, version `1.0.0`, empty description, paths and component sections.
+Keep the seed independent. Use ordinary document decoding, limits and
+conditional writes ([ART-R147](../artifacts/artifact-store.md)). Fail preparation
+on invalid or missing pinned data. Preserve Artifact errors' retryability and
+reconcile uncertain writes before accepting the binding. Never substitute a
+blank document for an unreadable one.
+
+The first model response may edit the prepared document. In a prepared
+session `load_openapi` only refreshes that same binding after a conflict.
+Use `set_openapi_info` to refine metadata. The model cannot initialize or
+reset a document. Explicit-load sessions continue to support seed selection.
+
 ### Infrastructure channels
 
 **TLS-R22.** Each exported-tool descriptor declares a fixed subset of the
@@ -630,10 +654,10 @@ pairs and every other severity-zero issue still block. Keep the two distinct
 registrations in the document and report their ambiguity. Ordinary validation
 and independent scoring lack this source context and retain the error.
 
-With `check_openapi_coverage` selected, initialization and copying a different
-seed cannot overwrite a selected target. Reloading the same binding and
-revision-checked edits remain available. Unchecked editors retain their
-explicit replacement behavior.
+In a prepared builder, copying a different seed cannot overwrite the output.
+Explicit-load sessions selecting `check_openapi_coverage` also prohibit copying
+over an already selected target. Reloading the same binding and revision-checked
+edits remain available.
 Avoid executing Vacuum for a batch with known missing operations.
 
 **TLS-R46.** After successful ordinary LikeC4 validation, compile that exact

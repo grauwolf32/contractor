@@ -63,12 +63,20 @@ from contractor_runtime.state import ProcessState, RuntimeState
 from contractor_runtime.telemetry.resources import ProcessReading, ResourceCollector
 from contractor_runtime.threads import consume_task_exception
 from contractor_runtime.toolsets.http.errors import HTTPToolError
+from contractor_runtime.toolsets.openapi.tools import OpenAPIPreparationError
 from contractor_runtime.toolsets.security_findings.collection import FindingsError
 from contractor_runtime.worker.adk_caches import release_adk_tool_caches
 from contractor_runtime.workspace import AllocationWorkspace
 
 
 def _preparation_error(error: Exception) -> AllocationError:
+    if isinstance(error, OpenAPIPreparationError):
+        return AllocationError(
+            "allocation_preparation_failed",
+            "allocation OpenAPI document preparation failed",
+            retryable=error.retryable,
+            status_code=503 if error.retryable else 422,
+        )
     if isinstance(error, AdapterPreparationError):
         return AllocationError(
             "runtime_adapter_prepare_failed",

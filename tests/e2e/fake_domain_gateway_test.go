@@ -586,7 +586,7 @@ func domainGatewayStages() []domainGatewayStage {
 	}, completeCodeAnalysisTools...)
 	openAPIBuilderTools := []string{
 		"changed_paths", "diff", "get_openapi_component", "get_openapi_info", "get_openapi_path",
-		"glob", "grep", "initialize_openapi", "list_openapi_components", "list_openapi_paths",
+		"glob", "grep", "list_openapi_components", "list_openapi_paths",
 		"list_openapi_servers", "list_openapi_tags", "load_openapi", "ls", "read_file",
 		"read_artifact", "rollback_changes", "set_openapi_info", "set_openapi_servers",
 		"set_openapi_tags", "upsert_openapi_component", "upsert_openapi_path", "validate_openapi",
@@ -683,9 +683,7 @@ func openAPIBuildGatewayStage(tools []string) domainGatewayStage {
 		toolGatewayStep("read_source", fixedArguments(map[string]any{
 			"path": "app.py", "start_line": 1, "max_lines": 100,
 		})),
-		toolGatewayStep("load_openapi", stageSourceArguments("existing_openapi", map[string]any{
-			"target_name": "openapi",
-		})),
+		toolGatewayStep("get_openapi_info", fixedArguments(map[string]any{})),
 		toolGatewayStep("upsert_openapi_component", fixedArguments(map[string]any{
 			"section": "schemas", "name": "WidgetResponse",
 			"component": map[string]any{

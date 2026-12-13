@@ -82,6 +82,10 @@ func TestWorkerSettingsRequireCompleteReservationSet(t *testing.T) {
 	}{
 		{"absent", func(_ []controlplane.Reservation) []controlplane.Reservation { return nil }},
 		{"incomplete", func(rs []controlplane.Reservation) []controlplane.Reservation { return rs[:1] }},
+		{"unexpected OpenAPI preparation", func(rs []controlplane.Reservation) []controlplane.Reservation {
+			rs[0].OpenAPIDocument = &contracts.OpenAPIDocument{}
+			return rs
+		}},
 		{"missing config", func(rs []controlplane.Reservation) []controlplane.Reservation {
 			for i := range rs {
 				rs[i].ResolvedRuntimeConfig = nil

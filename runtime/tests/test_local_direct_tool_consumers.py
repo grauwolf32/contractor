@@ -359,11 +359,11 @@ def test_openapi_evidence_uses_current_project_not_stale_scratch(
                 MemoryArtifactClient(),
                 WorkerState(),
                 namespace="openapi",
+                builder=True,
                 project_workspace=session.reader_view(),
             )
             monkeypatch.setattr(openapi_module, "_run_vacuum", clean_vacuum)
             try:
-                await tools["initialize_openapi"](title="Current disk")
                 await tools["upsert_openapi_component"](
                     "schemas", "Response", {"type": "object"}, ["app.py"]
                 )

@@ -992,6 +992,12 @@ See [Server operation limits and formats](../docs/spec/execution/server-operatio
 
 ## Checked document generation
 
+OpenAPI builders declare the optional Stage alias `existing_openapi`.
+During allocation Runtime resumes `openapi/openapi`, copies the pinned
+input when supplied, or starts an OpenAPI 3.0.3 document. Builders can
+edit metadata with `set_openapi_info` immediately. Validators still load
+`openapi_candidate` explicitly. See [TLS-R21](../docs/spec/tools/toolsets.md).
+
 The @5 workspace workflows combine building, local verification and repairs
 in one Worker after discovery. They select `openapi-documents` or
 `likec4-documents` and require a Runtime advertising the corresponding check.

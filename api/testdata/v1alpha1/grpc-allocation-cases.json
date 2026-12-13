@@ -1,6 +1,14 @@
 {
   "valid": [
     {
+      "type": "AllocationSpec",
+      "value": {"openapiDocument": {}}
+    },
+    {
+      "type": "AllocationSpec",
+      "value": {"openapiDocument": {"seed": {"namespace": "inputs", "name": "existing_openapi", "revision": "rev_seed"}}}
+    },
+    {
       "type": "PlannerOperationRequest",
       "value": {
         "apiVersion": "contractor/v1alpha1",
@@ -463,6 +471,10 @@
     }
   ],
   "invalid": [
+    {
+      "type": "AllocationSpec",
+      "value": {"openapiDocument": {"target": "other"}}
+    },
     {
       "type": "PlannerOperationRequest",
       "value": {

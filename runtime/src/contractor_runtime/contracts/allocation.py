@@ -123,6 +123,16 @@ class ReleaseAllocationRequest(VersionedWireModel):
         return _require_text("allocationId", value)
 
 
+class OpenAPIDocument(WireModel):
+    seed: ArtifactRef | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def validate_seed(self) -> Self:
+        if self.seed is not None:
+            self.seed.require_exact()
+        return self
+
+
 class AllocationSpec(VersionedWireModel):
     nullable_fields = frozenset({"workspace", "performance_metrics"})
 
@@ -151,6 +161,9 @@ class AllocationSpec(VersionedWireModel):
     )
     runtime_settings: RuntimeSettings
     resolved_runtime_config_provenance: ResolvedRuntimeConfigProvenance
+    openapi_document: OpenAPIDocument | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     workspace: AllocationWorkspaceSpec | None = None
     performance_metrics: PerformanceMetricsRequest | None = None
 
@@ -175,6 +188,18 @@ class AllocationSpec(VersionedWireModel):
 
     @model_validator(mode="after")
     def validate_spec(self) -> Self:
+        if self.openapi_document is not None and (
+            self.workspace is None
+            or self.agent_template.runtime.runtime_id != "adk"
+            or self.agent_template.runtime.version != "1"
+            or not any(
+                selection.ref.toolset_id == "openapi"
+                and selection.ref.version == "1"
+                and {"upsert_openapi_path", "upsert_openapi_paths"}.intersection(selection.tools)
+                for selection in self.agent_template.toolsets
+            )
+        ):
+            raise ValueError("openapiDocument requires an OpenAPI path author with a workspace")
         assignment = self.engagement.http if self.engagement else None
         materials = self.runtime_settings.http_identities or {}
         identities = assignment.identities if assignment else []

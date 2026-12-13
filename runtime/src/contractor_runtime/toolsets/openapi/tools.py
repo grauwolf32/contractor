@@ -20,8 +20,9 @@ from pydantic import ValidationError
 
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
-from contractor_runtime.artifacts import ArtifactClient
+from contractor_runtime.artifacts import ArtifactAPIError, ArtifactClient
 from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.allocation import OpenAPIDocument
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.process import ProcessOutputLimitError, run_tool_command
 from contractor_runtime.probe import executable_responds
@@ -45,6 +46,7 @@ from contractor_runtime.toolsets.common.document_page import DocumentPage
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
 )
+from contractor_runtime.toolsets.common.document_write import DocumentWriteUnconfirmed
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import SessionArtifactTool
@@ -102,10 +104,16 @@ ALLOWED_COMPONENT_SECTIONS = OPENAPI_30_COMPONENT_SECTIONS | {"pathItems"}
 
 BASE_DOCUMENT: dict[str, Any] = {
     "openapi": "3.0.3",
-    "info": {"title": "", "description": "", "version": "1.0.0"},
+    "info": {"title": "API", "description": "", "version": "1.0.0"},
     "paths": {},
     "components": {section: {} for section in sorted(OPENAPI_30_COMPONENT_SECTIONS)},
 }
+
+
+class OpenAPIPreparationError(Exception):
+    def __init__(self, *, retryable: bool) -> None:
+        super().__init__("OpenAPI document preparation failed")
+        self.retryable = retryable
 
 
 class OpenAPIToolsetFactory:
@@ -115,7 +123,6 @@ class OpenAPIToolsetFactory:
     exported_tools = frozenset(
         {
             "load_openapi",
-            "initialize_openapi",
             "get_openapi_info",
             "set_openapi_info",
             "list_openapi_servers",
@@ -161,6 +168,7 @@ class OpenAPIToolsetFactory:
         resources: ToolResources,
         adapter_handles: AdapterHandles = EMPTY_ADAPTER_HANDLES,
         project_workspace: WorkspaceReader | None = None,
+        openapi_document: OpenAPIDocument | None = None,
     ) -> Mapping[str, Any]:
         del run_id, workspace, adapter_handles
         require_selected_tools(selected, self.exported_tools)
@@ -176,11 +184,20 @@ class OpenAPIToolsetFactory:
             project_workspace=project_workspace,
             protect_initialization="check_openapi_coverage" in selected,
         )
+        if openapi_document is not None:
+            try:
+                await session.prepare(openapi_document.seed)
+            except DocumentWriteUnconfirmed as error:
+                raise OpenAPIPreparationError(retryable=True) from error
+            except ArtifactAPIError as error:
+                raise OpenAPIPreparationError(retryable=error.retryable) from error
+            except ValueError as error:
+                raise OpenAPIPreparationError(retryable=False) from error
+            resources.prepared_document = session.prepared_ref
         secrets = runtime_secrets(runtime_settings)
         constructors = {
             "check_openapi_coverage": CheckOpenAPICoverageTool,
             "load_openapi": LoadOpenAPITool,
-            "initialize_openapi": InitializeOpenAPITool,
             "get_openapi_info": GetOpenAPIInfoTool,
             "set_openapi_info": SetOpenAPIInfoTool,
             "list_openapi_servers": ListOpenAPIServersTool,
@@ -210,7 +227,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     read_tool = "read_openapi_document"
     seed_too_large_message = DOCUMENT_BYTES_MESSAGE
     seed_media_type_message = "OpenAPI seed media type must be application/yaml or application/json"
-    not_loaded_message = "load_openapi or initialize_openapi must be called first"
+    not_loaded_message = "load_openapi must be called first"
 
     def __init__(
         self,
@@ -221,6 +238,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         protect_initialization: bool,
     ) -> None:
         super().__init__(client, namespace, protect_initialization=protect_initialization)
+        self._prepared = False
         self._project_workspace = project_workspace
         self._inventory: tuple[str, coverage.Inventory] | None = None
 
@@ -245,37 +263,40 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         del size
         return _document_state(artifact, target_name, changed=changed, copied=copied)
 
-    async def initialize(
-        self,
-        *,
-        title: str,
-        version: str,
-        description: str,
-        target_name: str,
-        replace_existing: bool,
-    ) -> dict[str, Any]:
-        _require_nonempty("title", title)
-        _require_nonempty("version", version)
-        validate_model_binding(self._namespace, target_name, name_field="target_name")
-        if type(replace_existing) is not bool:
-            raise ToolInputError("replace_existing must be a boolean")
-        expected_revision = self._client.versions.base(self._namespace, target_name)
-        document = copy.deepcopy(BASE_DOCUMENT)
-        document["info"] = {"title": title, "description": description, "version": version}
+    async def prepare(self, seed: ArtifactRef | None) -> None:
+        """Resume the Run output, copy the exact Stage input or create a blank binding."""
+        name = DEFAULT_TARGET_NAME
+        validate_model_binding(self._namespace, name)
         async with self._lock:
-            self._require_initial_target(target_name)
-            if expected_revision is not None and not replace_existing:
-                raise ToolInputError(
-                    "OpenAPI document already exists. Use load_openapi to resume or "
-                    "set_openapi_info to edit metadata. Only use replace_existing=true "
-                    "to discard the document and start over."
-                )
-            data = await self._prepare(_prepare_document, document)
-            written = await self._write(
-                data, target_name=target_name, expected_revision=expected_revision
-            )
-            self._remember(document, target_name, written.artifact)
-            return _document_state(written.artifact, target_name, changed=True, copied=False)
+            try:
+                value = await self._read_seed(ArtifactRef(namespace=self._namespace, name=name))
+            except ArtifactAPIError as error:
+                if error.code != "artifact_not_found":
+                    raise
+                if seed is not None:
+                    validate_model_binding(seed.namespace, seed.name)
+                    value = await self._read_seed(seed.require_exact())
+                    await self._load_value(value, name, None)
+                else:
+                    document = copy.deepcopy(BASE_DOCUMENT)
+                    data = await self._prepare(_prepare_document, document)
+                    written = await self._write(data, target_name=name, expected_revision=None)
+                    self._remember(document, name, written.artifact)
+            else:
+                await self._load_value(value, name, None)
+            self._prepared = True
+
+    def prepared_ref(self) -> ArtifactRef:
+        return self._require_document()[1]
+
+    async def load(self, *, namespace: str, name: str, target_name: str) -> dict[str, Any]:
+        if self._prepared and (namespace, name, target_name) != (
+            self._namespace,
+            DEFAULT_TARGET_NAME,
+            DEFAULT_TARGET_NAME,
+        ):
+            raise ToolInputError("Only reload the current prepared OpenAPI output")
+        return await super().load(namespace=namespace, name=name, target_name=target_name)
 
     async def get_info(self) -> dict[str, Any]:
         async with self._lock:
@@ -763,7 +784,7 @@ class LoadOpenAPITool(_BaseOpenAPITool):
     description = f"""Load an OpenAPI YAML or JSON artifact into the current document session.
 
     Copies the source into the Worker's namespace or resumes the same binding.
-    Call this or initialize_openapi before other OpenAPI operations.
+    Builders already have a document. Only reload their current output after a conflict.
 
     Args:
         namespace: Source artifact namespace.
@@ -797,56 +818,9 @@ class LoadOpenAPITool(_BaseOpenAPITool):
         )
 
 
-class InitializeOpenAPITool(_BaseOpenAPITool):
-    name = "initialize_openapi"
-    description = f"""Create a minimal OpenAPI 3.0.3 YAML document in the Worker's namespace.
-
-    Creates a new document. Use load_openapi to resume or set_openapi_info to update metadata.
-
-    Args:
-        title: Non-empty API title.
-        version: Non-empty API version; defaults to "1.0.0".
-        description: API description; defaults to an empty string.
-        target_name: Destination artifact binding; defaults to "openapi".
-            {BINDING_FORMAT}
-        replace_existing: Set true only to discard a selected document when permitted.
-            Workflows with check_openapi_coverage always require resuming existing work.
-
-    Returns:
-        Exact saved artifact reference, mediaType, targetName and changed/copied flags.
-    """
-
-    async def __call__(
-        self,
-        title: str,
-        version: str = "1.0.0",
-        description: str = "",
-        target_name: str = DEFAULT_TARGET_NAME,
-        replace_existing: bool = False,
-    ) -> dict[str, Any]:
-        arguments = {
-            "content": {"title": title, "version": version, "description": description},
-            "target_name": target_name,
-            "replace_existing": replace_existing,
-        }
-        return await self._call(
-            arguments,
-            self._session.initialize(
-                title=title,
-                version=version,
-                description=description,
-                target_name=target_name,
-                replace_existing=replace_existing,
-            ),
-            _artifact_metric,
-        )
-
-
 class GetOpenAPIInfoTool(_BaseOpenAPITool):
     name = "get_openapi_info"
     description = """Read the current OpenAPI info object.
-
-    Load or initialize the document first.
 
     Returns:
         The info object and exact artifact reference.
@@ -864,7 +838,7 @@ class SetOpenAPIInfoTool(_BaseOpenAPITool):
     name = "set_openapi_info"
     description = """Update the current OpenAPI info object and save with a revision check.
 
-    Load or initialize the document first. Omitted optional fields are preserved.
+    Omitted optional fields are preserved.
 
     Args:
         title: Non-empty API title.
@@ -911,8 +885,6 @@ class ListOpenAPIServersTool(_BaseOpenAPITool):
     name = "list_openapi_servers"
     description = """Read the current OpenAPI server list.
 
-    Load or initialize the document first.
-
     Returns:
         Server objects and the exact artifact reference.
     """
@@ -928,8 +900,6 @@ class ListOpenAPIServersTool(_BaseOpenAPITool):
 class SetOpenAPIServersTool(_BaseOpenAPITool):
     name = "set_openapi_servers"
     description = """Replace the entire OpenAPI server list and save with a revision check.
-
-    Load or initialize the document first.
 
     Args:
         servers: Up to 100 server objects, each with a unique non-empty url and
@@ -949,8 +919,6 @@ class ListOpenAPITagsTool(_BaseOpenAPITool):
     name = "list_openapi_tags"
     description = """Read the current top-level OpenAPI tag declarations.
 
-    Load or initialize the document first.
-
     Returns:
         Tag objects and the exact artifact reference.
     """
@@ -966,8 +934,6 @@ class ListOpenAPITagsTool(_BaseOpenAPITool):
 class SetOpenAPITagsTool(_BaseOpenAPITool):
     name = "set_openapi_tags"
     description = """Replace all top-level OpenAPI tag declarations and save with a revision check.
-
-    Load or initialize the document first.
 
     Args:
         tags: Up to 100 objects with unique non-empty name, optional description,
@@ -985,7 +951,7 @@ class ListOpenAPIPathsTool(_BaseOpenAPITool):
     name = "list_openapi_paths"
     description = """List path keys in the current OpenAPI document.
 
-    Load or initialize the document first. Use get_openapi_path for one definition.
+    Use get_openapi_path for one definition.
 
     Args:
         cursor: Opaque nextCursor from the same document.
@@ -1013,8 +979,6 @@ class GetOpenAPIPathTool(_BaseOpenAPITool):
     name = "get_openapi_path"
     description = """Read one Path Item from the current OpenAPI document.
 
-    Load or initialize the document first.
-
     Args:
         path: Exact API path key, such as "/users/{id}".
 
@@ -1034,7 +998,7 @@ class UpsertOpenAPIPathTool(_BaseOpenAPITool):
     name = "upsert_openapi_path"
     description = """Create or merge an OpenAPI Path Item and save with a revision check.
 
-    Load or initialize the document first. Fields merge recursively; supplied
+    Fields merge recursively; supplied
     lists and reference objects replace existing values. Local $ref values must
     resolve. An OpenAPI 3.0 Path Item cannot itself be a $ref; inline its
     operations instead. Implementation-source evidence is required.
@@ -1070,7 +1034,7 @@ class UpsertOpenAPIPathTool(_BaseOpenAPITool):
 class UpsertOpenAPIPathsTool(_BaseOpenAPITool):
     name = "upsert_openapi_paths"
     description = """Merge one to eight distinct Path Items into the OpenAPI draft atomically.
-    Load or initialize it first. Create referenced components before the batch.
+    Create referenced components before the batch.
     Merge fields recursively as in upsert_openapi_path. Invalid input saves nothing.
 
     Args:
@@ -1091,8 +1055,6 @@ class RemoveOpenAPIPathTool(_BaseOpenAPITool):
     name = "remove_openapi_path"
     description = """Remove an existing OpenAPI path and save with a revision check.
 
-    Load or initialize the document first.
-
     Args:
         path: Exact API path key to remove, such as "/users/{id}".
 
@@ -1107,8 +1069,6 @@ class RemoveOpenAPIPathTool(_BaseOpenAPITool):
 class ListOpenAPIComponentsTool(_BaseOpenAPITool):
     name = "list_openapi_components"
     description = """List component names in a section of the current OpenAPI document.
-
-    Load or initialize the document first.
 
     Args:
         section: schemas, responses, parameters, examples, requestBodies, headers,
@@ -1140,8 +1100,6 @@ class GetOpenAPIComponentTool(_BaseOpenAPITool):
     name = "get_openapi_component"
     description = """Read one named component from the current OpenAPI document.
 
-    Load or initialize the document first.
-
     Args:
         section: schemas, responses, parameters, examples, requestBodies, headers,
             securitySchemes, links, callbacks, or pathItems for OpenAPI 3.1.
@@ -1167,7 +1125,7 @@ class UpsertOpenAPIComponentTool(_BaseOpenAPITool):
     name = "upsert_openapi_component"
     description = """Create or merge an OpenAPI component and save with a revision check.
 
-    Load or initialize the document first. Fields merge recursively; supplied
+    Fields merge recursively; supplied
     lists and reference objects replace existing values. Local $ref values must
     resolve. Implementation-source evidence is required.
 
@@ -1212,7 +1170,7 @@ class RemoveOpenAPIComponentTool(_BaseOpenAPITool):
     name = "remove_openapi_component"
     description = """Remove an existing OpenAPI component and save with a revision check.
 
-    Load or initialize the document first. Remaining local references must resolve.
+    Remaining local references must resolve.
 
     Args:
         section: schemas, responses, parameters, examples, requestBodies, headers,
@@ -1235,7 +1193,7 @@ class ReadOpenAPIDocumentTool(_BaseOpenAPITool):
     name = "read_openapi_document"
     description = """Read the full canonical YAML of the current OpenAPI document for global review.
 
-    Load or initialize the document first. Prefer targeted list/get tools for
+    Prefer targeted list/get tools for
     individual paths or components; full reads have a model output size limit.
 
     Returns:
@@ -1280,7 +1238,7 @@ class ValidateOpenAPITool(_BaseOpenAPITool):
     name = "validate_openapi"
     description = """Validate the current OpenAPI structure, local references and source provenance.
 
-    Load or initialize the document first. Only Vacuum errors (severity 0)
+    Only Vacuum errors (severity 0)
     are returned. Validation does not change the document.
 
     Returns:

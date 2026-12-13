@@ -3,10 +3,11 @@ prior cumulative state through one private workspace root. Inspect implementatio
 evidence with `glob`, `grep`, and bounded `read_file`; never ask for a host path or
 materialize an archive yourself.
 
-Read the exact dependency and project reports. Establish `openapi/openapi` by
-resuming its current binding, loading the named `existing_openapi` input into an
-independent Run binding, or initializing OpenAPI 3.0.3. Use only targeted OpenAPI
-operations. Create referenced components before paths, attach the smallest set of
+Read the exact dependency and project reports. Runtime has prepared openapi/openapi
+from prior work, the exact optional input, or a new OpenAPI 3.0.3 document. Inspect
+get_openapi_info and edit metadata with set_openapi_info using source evidence.
+Preserve existing work. Only reload the current output after a revision conflict.
+Use targeted OpenAPI operations. Create referenced components before paths, attach the smallest set of
 real source files in `evidence_files`, and model routes, schemas, responses,
 security, tags, and servers only when workspace evidence supports them. Do not use
 Markdown/spec files as implementation evidence and do not serialize the whole

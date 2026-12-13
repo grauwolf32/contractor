@@ -480,6 +480,10 @@ class AdkWorkerRuntime:
         state_snapshot: dict[str, Any] | None = None
         self._resources.selected_versions.clear()
         self._resources.selected_versions.assign(request.artifacts.values())
+        # Invocation-local selections are cleared even when the allocation and
+        # its document session survive. Restore only that session's confirmed CAS base.
+        if self._resources.prepared_document is not None:
+            self._resources.selected_versions.observe(self._resources.prepared_document())
         self._resources.invocation_artifacts = MappingProxyType(
             {key: ref.model_copy(deep=True) for key, ref in request.artifacts.items()}
         )

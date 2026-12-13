@@ -216,6 +216,8 @@ A Worker AllocationSpec also carries the Stage's pinned `workerSessionMode`
 ([worker](worker.md)), the sorted `resolvedSkills` list outside the
 digest-bearing AgentTemplate body ([skills](../tools/skills.md)), an optional
 `workspace` value ([workspace](../tools/workspace.md)), an optional
+`openapiDocument` preparation request ([TLS-R21](../tools/toolsets.md)),
+an optional
 Server-pinned completion contract
 ([worker-completion](../audits/worker-completion.md)) and the optional
 `performanceMetrics` field (CTL-R133). Optional `projectId` carries immutable

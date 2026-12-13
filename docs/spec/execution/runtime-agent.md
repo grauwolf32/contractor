@@ -477,7 +477,12 @@ AgentTemplate projection; prepares allocation-local Contractor State,
 instrumentation reducers, the selected tools and the native ADK SkillToolset;
 and then passes only the minimal `WorkerBuildContext` plus the effective
 ModelPolicy selected by the Run's ResolvedExecutionConfig to the in-process
-Worker runtime factory.
+Worker runtime factory. When `openapiDocument` is present, OpenAPI preparation
+completes within this step, before Worker construction and the ready response
+([TLS-R21](../tools/toolsets.md)). An invalid document or unavailable exact
+seed fails preparation without starting the model. The ordinary preparation
+deadline and allocation rollback apply. A confirmed Run binding survives
+rollback and takes precedence on a subsequent allocation.
 
 **RTA-R39.** Preparation step 7: the Runtime Agent configures its own A2A
 Server and Agent Card for that allocation.
