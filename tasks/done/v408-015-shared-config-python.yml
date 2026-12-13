@@ -1,0 +1,43 @@
+schema_version: "1.0"
+id: V408-015
+title: Run the public Audit schema generator with the locked Runtime Python
+milestone: test-gate-cost-2026-10
+epic: quality
+kind: chore
+introduced_by: V64-002
+priority: P1
+status: completed
+depends_on: []
+languages: [python, make]
+goal: Generate and verify the shared schemas on hosts without a system PyYAML installation.
+context:
+  authority: User 2026-12-14 requested investigation and repair of the shared-config-check release failure on 7937f2ba7.
+  finding: >-
+    make/dev.mk:149 and :156 invoke the public Audit generator with python3.
+    The import at scripts/generate_audit_public_schema.py:8 needs PyYAML, already
+    locked in runtime. The two recipes came from 9e803f2fc (V64-002).
+  decision: Keep both targets on the same Runtime environment and retain strict schema drift checks.
+scope:
+  in:
+    - Both shared configuration recipes and a regression covering both modes.
+  out:
+    - New dependencies, generated content, changing the host Python or modifying the active release run.
+acceptance_criteria:
+  - id: A1
+    text: Generation and verification use the locked Runtime Python and pass the correct mode to the public Audit generator.
+  - id: A2
+    text: The complete shared-config-check passes with PyYAML unavailable to system python3 and no generated changes.
+tests:
+  - command: cd runtime && uv run --locked python -m unittest discover -s ../scripts -p test_generate_shared_config.py
+    covers: [A1]
+  - command: make shared-config-check
+    covers: [A1, A2]
+  - command: runtime/.venv/bin/python scripts/check_tasks.py
+    covers: [A1, A2]
+implementation_commit: a79f7ce6975ee7b8a4c3cf515274b05fcbf5185d
+verification: >-
+  The original shared-config-check failed with ModuleNotFoundError under a host
+  Python without PyYAML. Both regression subcases failed before the Make change.
+  Afterwards all four generator tests passed with PostgreSQL 17. The complete
+  shared-config-check including UI generation verification passed with isolated
+  system Python. No generated files changed. Task and whitespace checks passed.

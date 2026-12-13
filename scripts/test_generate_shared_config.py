@@ -57,6 +57,24 @@ def fixture_root(root):
 
 
 class SharedConfigGenerationTests(unittest.TestCase):
+    def test_public_audit_schema_uses_locked_runtime_in_both_modes(self):
+        # Dry-run both real recipes without regenerating clients or touching tracked files.
+        for mode, suffix in (("generate", ""), ("check", " --check")):
+            with self.subTest(mode=mode):
+                plan = subprocess.run(
+                    ["make", "-n", "MAKE=:", "shared-config-" + mode],
+                    cwd=generator.ROOT,
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                    timeout=20,
+                ).stdout.splitlines()
+                script = "generate_audit_public_schema.py"
+                self.assertEqual(
+                    [line for line in plan if script in line],
+                    [f"cd runtime && uv run --locked python ../scripts/{script}{suffix}"],
+                )
+
     def test_changed_source_updates_bindings_and_emits_one_incremental_migration(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

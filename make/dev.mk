@@ -146,14 +146,14 @@ shared-config-generate:
 	cd runtime && uv run python ../scripts/generate_shared_config.py
 	cd runtime && uv run python ../scripts/generate_sitemap_schema.py
 	cd runtime && uv run python ../scripts/generate_audit_runtime_schema.py
-	python3 scripts/generate_audit_public_schema.py
+	cd runtime && uv run --locked python ../scripts/generate_audit_public_schema.py
 	$(MAKE) generate-public-client ui-generate
 
 shared-config-check:
 	cd runtime && uv run python ../scripts/generate_shared_config.py --check
 	cd runtime && uv run python ../scripts/generate_sitemap_schema.py --check
 	cd runtime && uv run python ../scripts/generate_audit_runtime_schema.py --check
-	python3 scripts/generate_audit_public_schema.py --check
+	cd runtime && uv run --locked python ../scripts/generate_audit_public_schema.py --check
 	$(MAKE) ui-generate-check
 
 .PHONY: generate-runtime-wire runtime-wire-check
