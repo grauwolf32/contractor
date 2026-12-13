@@ -39,7 +39,7 @@ tests:
   covers: [A1]
 - command: git check-ignore --no-index .portable/example.zip
   covers: [A2]
-- command: python3 /private/tmp/contractor-v488-main-merge-20261127-0_tfv9ee/install-main.py --verify-only
+- command: python3 ${TMPDIR}/contractor-v488-main-merge-20261127-0_tfv9ee/install-main.py --verify-only
   covers: [A2]
 
 implementation_commit: 9d84161b076edd05d64a521c6be8187ba239ee22

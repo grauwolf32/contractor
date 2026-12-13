@@ -111,27 +111,27 @@
   },
   "logs": [
     {
-      "path": "/tmp/v513-main-go.jsonl",
+      "path": "${TMPDIR}/v513-main-go.jsonl",
       "sha256": "fc7169a47b87fd54f6c00f9753e1ced74c0b39e6b81484bebbd58ded2dfc8f64"
     },
     {
-      "path": "/tmp/v513-main-ui.log",
+      "path": "${TMPDIR}/v513-main-ui.log",
       "sha256": "f8c71ecb4f8e1123667518e59f6271fdc36f461c6c1dad99c40c7d76dcb01781"
     },
     {
-      "path": "/tmp/v513-main-lint.log",
+      "path": "${TMPDIR}/v513-main-lint.log",
       "sha256": "2fb13edadfecbcb4350528ca877a7cfa3b640e4e2778ad4862c3abf08b6d5f18"
     },
     {
-      "path": "/tmp/v513-main-api.log",
+      "path": "${TMPDIR}/v513-main-api.log",
       "sha256": "ecb4c5333d9e2afdd1f3e1ccded9ee09df79bffb162d4e7121d25b9c29f6fabf"
     },
     {
-      "path": "/tmp/v513-main-process.log",
+      "path": "${TMPDIR}/v513-main-process.log",
       "sha256": "126966593d5be43f78615f144933f7370de77d5c3de9d18802a9af6e981cd4bc"
     },
     {
-      "path": "/tmp/v513-main-go-sqlascii.jsonl",
+      "path": "${TMPDIR}/v513-main-go-sqlascii.jsonl",
       "sha256": "c7e3f4ef73664b846738513ffc3df082cdbcadee51ab57b10614878f5c99fc9e"
     }
   ],

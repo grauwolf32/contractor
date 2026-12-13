@@ -8,7 +8,7 @@
   "baseline": {
     "outcome": "Three private action tests failed on clean main before SARIF integration",
     "command": "go test -count=1 ./internal/httpapi/privateartifacts -run ^(TestPentestActionBindsAuthenticatedGrantAndRejectsBodyAuthority|TestPentestActionRechecksCurrentGrantUnderWriteGate|TestPentestActionClassifiedErrorsAreSafeAndStable)$",
-    "log": "/private/tmp/sarif-main-baseline-private-actions.log"
+    "log": "${TMPDIR}/sarif-main-baseline-private-actions.log"
   },
   "checks": [
     {
@@ -16,7 +16,7 @@
       "outcome": "passed",
       "seconds": 49.656,
       "postgres": "dedicated disposable Go database",
-      "log": "/private/tmp/sarif-main-private-final.log"
+      "log": "${TMPDIR}/sarif-main-private-final.log"
     },
     {
       "command": "make test-wire-cross-language verify-public-api test-findings-e2e",
@@ -25,12 +25,12 @@
       "goSharedTests": 364,
       "pythonSharedTests": 272,
       "findingsProcessCases": 14,
-      "log": "/private/tmp/sarif-main-contracts.log"
+      "log": "${TMPDIR}/sarif-main-contracts.log"
     },
     {
       "command": "make lint",
       "outcome": "passed",
-      "log": "/private/tmp/sarif-main-final-lint.log"
+      "log": "${TMPDIR}/sarif-main-final-lint.log"
     },
     {
       "command": "make ui-verify",
@@ -38,7 +38,7 @@
       "uiTestFiles": 208,
       "uiTestsPassed": 2560,
       "existingExpectedFailures": 1,
-      "log": "/private/tmp/sarif-main-ui.log"
+      "log": "${TMPDIR}/sarif-main-ui.log"
     },
     {
       "command": "make test-ui-stack-operations",
@@ -47,19 +47,19 @@
       "skipped": 0,
       "unexpected": 0,
       "flaky": 0,
-      "log": "/private/tmp/sarif-main-browser.log"
+      "log": "${TMPDIR}/sarif-main-browser.log"
     },
     {
       "command": "cd runtime && uv run pytest -W error tests/test_finding_analysis.py tests/test_text_artifacts_toolset.py tests/test_http_capture.py tests/test_security_findings_toolset.py tests/test_findings_reader_toolset.py tests/test_finding_facades.py tests/test_finding_tool_contracts.py",
       "outcome": "passed",
       "tests": 220,
-      "log": "/private/tmp/sarif-main-runtime.log"
+      "log": "${TMPDIR}/sarif-main-runtime.log"
     }
   ],
   "wideGoRun": {
     "command": "go test -tags=integration -p=2 -count=1 -timeout=20m ./internal/artifacts ./internal/auditdomain ./internal/findinganalysis ./internal/findingexport/... ./internal/findingintake ./internal/auditservice ./internal/auditstore/... ./internal/httpapi/... ./internal/publicclient/... ./internal/cli ./internal/app",
     "outcome": "Only privateartifacts failed on its pre-existing stale fixture; every other package passed. The full privateartifacts package then passed after repair.",
-    "log": "/private/tmp/sarif-main-go.log"
+    "log": "${TMPDIR}/sarif-main-go.log"
   },
   "regressions": [
     "The valid request now reaches authenticated grant binding, current write-gate fencing and classified service errors.",

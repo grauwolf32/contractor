@@ -6,18 +6,18 @@
     "oldReceiver": {
       "previousPID": 44483,
       "pid": 69123,
-      "source": "/Users/ruslan/src/contractor/.local/eval-planner-worker-rerun-20261130/receiver-v6.py",
+      "source": "./.local/eval-planner-worker-rerun-20261130/receiver-v6.py",
       "sourceSHA256": "sha256:d6ef4622b020b0ea9f544b44c2bb9637d35d57d3f1c85ca1e495b6f6d0cd1aac",
-      "evidenceRoot": "/Users/ruslan/src/contractor/.local/quality-studies-20261202/cycle-trace-evidence",
-      "previousEvidenceRoot": "/Users/ruslan/src/contractor/.local/hypothesis-cycle-compact-20261202/followup-trace-evidence",
+      "evidenceRoot": "./.local/quality-studies-20261202/cycle-trace-evidence",
+      "previousEvidenceRoot": "./.local/hypothesis-cycle-compact-20261202/followup-trace-evidence",
       "preservedFiles": 687,
       "preservedBytes": 420719348,
       "sameEndpoint": true,
       "actualTraceDelivery": "Pending new separate preflight; all historical gap evidence retained",
       "changedAt": "2026-12-02T14:34:14.300563+00:00",
       "purpose": "V531-001 causal controls after V529-006 trace gap",
-      "previousGapEvidence": "/Users/ruslan/src/contractor/.local/hypothesis-cycle-compact-20261202/followup-trace-evidence/collector-gap",
-      "deliveryVerificationEvidence": "/Users/ruslan/src/contractor/.local/eval-six-20261201/campaign-final-evidence.json",
+      "previousGapEvidence": "./.local/hypothesis-cycle-compact-20261202/followup-trace-evidence/collector-gap",
+      "deliveryVerificationEvidence": "./.local/eval-six-20261201/campaign-final-evidence.json",
       "deliveryVerifiedAt": "2026-12-01T00:16:33.646761+00:00"
     },
     "oldListeners": [
@@ -39,14 +39,14 @@
       "requestId": "51d2bb4779921b1c",
       "status": 503
     },
-    "newEvidenceRoot": "/Users/ruslan/.codex/worktrees/source-workflows-main-20261209/contractor/.local/study-workflow-improvements-20261210/trace-evidence-r3-rollover",
+    "newEvidenceRoot": "${WORKTREES_ROOT}/source-workflows-main-20261209/contractor/.local/study-workflow-improvements-20261210/trace-evidence-r3-rollover",
     "oldEvidenceDeleted": false,
     "sameArgumentsExceptEvidenceRoot": true,
     "state": "listening; new native smoke required",
     "newPID": 84354,
     "oldEvidenceRootsRetained": [
-      "/Users/ruslan/src/contractor/.local/quality-studies-20261202/cycle-trace-evidence",
-      "/Users/ruslan/src/contractor/.local/hypothesis-cycle-compact-20261202/followup-trace-evidence"
+      "./.local/quality-studies-20261202/cycle-trace-evidence",
+      "./.local/hypothesis-cycle-compact-20261202/followup-trace-evidence"
     ],
     "codeAndEndpointUnchanged": true
   },

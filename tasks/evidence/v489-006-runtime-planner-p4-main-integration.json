@@ -63,8 +63,8 @@
     "portable_ignored_untracked": true,
     "accepted_source_identity": true
   },
-  "guard_snapshot": "/private/tmp/contractor-v489-p4-main-4x9o1sze/primary-before.json",
-  "guard_script": "/private/tmp/contractor-v489-p4-main-4x9o1sze/install-main.py",
+  "guard_snapshot": "${TMPDIR}/contractor-v489-p4-main-4x9o1sze/primary-before.json",
+  "guard_script": "${TMPDIR}/contractor-v489-p4-main-4x9o1sze/install-main.py",
   "policy": {
     "p2": "Deferred indefinitely",
     "failure_outcome": "Ordinary interruption and Workflow-governed fresh Stage retry; effects inside interrupted Stage may repeat. Existing durable finalization remains idempotent.",
@@ -73,5 +73,5 @@
   "delivery": "Merged into local main; delivery metadata follows in a descendant commit. No push, deployment, migrations or model calls.",
   "fresh_integration_checks_result": "passed",
   "guard_script_sha256": "b8514f4a7003cafdb11d32083d8602167bcaf6a4f7a246e66f1689eaf7740760",
-  "final_installation_evidence": "/private/tmp/contractor-v489-p4-main-4x9o1sze/preservation-after.json"
+  "final_installation_evidence": "${TMPDIR}/contractor-v489-p4-main-4x9o1sze/preservation-after.json"
 }

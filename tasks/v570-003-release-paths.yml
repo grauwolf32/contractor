@@ -1,0 +1,51 @@
+schema_version: "1.0"
+id: V570-003
+title: Remove workstation paths from the current repository snapshot
+milestone: project-review-v60
+epic: quality
+kind: chore
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown, yaml, json]
+goal: Make the release tree portable while preserving the original research outcomes and evidence trail.
+context:
+  authority: >-
+    User 2026-12-13 requested removal of local paths in the current tree with
+    link and checksum verification. Preserve Git history and leave main alone.
+  finding: >-
+    Hundreds of independent research records and tasks contain workstation home
+    or scratch prefixes. Archived analysis scripts import code from an external
+    checkout. V525-001 also left an unused personal path in the calibration recipe.
+  decision: >-
+    Use relative repository links and logical roots for external records. Preserve
+    measured digests of historical inputs and deliverables. Recompute file inventories
+    over the portable copies and document old and current digests for cross-checks.
+  evidence: tasks/evidence/v570-003-portable-digests.json
+  path_legend: >-
+    Repository paths start at the checkout root. PLAYGROUND_ROOT identifies the
+    external fixture repository. SOURCES_ROOT, WORKTREES_ROOT, REPORTS_ROOT,
+    ARCHIVE_ROOT, TMPDIR and HOME describe storage on the original host.
+    They are symbolic labels in records, not additional Server settings.
+scope:
+  in:
+    - Personal home and host-specific temporary paths, broken local links, archived helper roots, file inventories.
+  out:
+    - Rewriting history, modifying research verdicts, real deployment or frozen API and input fixtures.
+    - Generic system paths, synthetic parser examples, container paths and test literals.
+acceptance_criteria:
+  - id: A1
+    text: No personal home or workstation-specific temporary path remains in tracked files. Portable links resolve.
+  - id: A2
+    text: Rebuilt inventories verify, original historical hashes remain attributable and changed structured files parse.
+  - id: A3
+    text: Calibration fixture, research map and repository quality gates pass.
+tests:
+  - command: PYTHONPATH="$PLAYGROUND_ROOT/evals/src" runtime/.venv/bin/python -m unittest discover -s tests/eval/calibration_controls -p 'test_*.py'
+    covers: [A3]
+  - command: python3 docs/research/evals-map/build.py --check
+    covers: [A1, A2, A3]
+  - command: node --test docs/research/evals-map/browser.test.cjs
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]

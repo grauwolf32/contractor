@@ -52,7 +52,7 @@
     ],
     "race": true,
     "real_postgresql": true,
-    "report": "/private/tmp/contractor-v489-p4/go.jsonl",
+    "report": "${TMPDIR}/contractor-v489-p4/go.jsonl",
     "report_sha256": "771e1020d2e4cd192df4e99e0c9f1769653f60881e5e01ad79572f7569ded78e"
   },
   "runtime": {
@@ -60,7 +60,7 @@
     "skipped": 136,
     "failed": 0,
     "errors": 0,
-    "report": "/private/tmp/contractor-v489-p4/reports/runtime.xml",
+    "report": "${TMPDIR}/contractor-v489-p4/reports/runtime.xml",
     "report_sha256": "d5aa2b20c8e1a14b7c0c26a2fd894910acc59cee059f7432943e06d850756212",
     "elapsed_seconds": 553.22,
     "skipped_by_module": {
@@ -106,10 +106,10 @@
         "command": [
           "make",
           "test-release-process-e2e-a",
-          "RELEASE_REPORTS=/private/tmp/contractor-v489-p4/process-a-reports"
+          "RELEASE_REPORTS=${TMPDIR}/contractor-v489-p4/process-a-reports"
         ],
         "elapsed_seconds": 1083.85,
-        "report": "/private/tmp/contractor-v489-p4/process-a-reports/go-process-a.jsonl",
+        "report": "${TMPDIR}/contractor-v489-p4/process-a-reports/go-process-a.jsonl",
         "report_sha256": "8c6fb52eb51853569c44bf72fef69f18f2df0d20a53912ffe82d393710eb5303",
         "passed_roots": [
           "TestArtifactFilePublicationAcrossProcesses",
@@ -148,10 +148,10 @@
         "command": [
           "make",
           "test-release-process-e2e-b",
-          "RELEASE_REPORTS=/private/tmp/contractor-v489-p4/process-b-reports"
+          "RELEASE_REPORTS=${TMPDIR}/contractor-v489-p4/process-b-reports"
         ],
         "elapsed_seconds": 1058.57,
-        "report": "/private/tmp/contractor-v489-p4/process-b-reports/go-process-b.jsonl",
+        "report": "${TMPDIR}/contractor-v489-p4/process-b-reports/go-process-b.jsonl",
         "report_sha256": "716b0db27e3b1301bae70c3e9186aab71f26994f3c61d51ed4267f338560e433",
         "passed_roots": [
           "TestAuditProgramCatalogReplacementRestartsServer",
@@ -180,10 +180,10 @@
         "command": [
           "make",
           "test-release-process-e2e-c",
-          "RELEASE_REPORTS=/private/tmp/contractor-v489-p4/process-c-reports"
+          "RELEASE_REPORTS=${TMPDIR}/contractor-v489-p4/process-c-reports"
         ],
         "elapsed_seconds": 2048.74,
-        "report": "/private/tmp/contractor-v489-p4/process-c-reports/go-process-c.jsonl",
+        "report": "${TMPDIR}/contractor-v489-p4/process-c-reports/go-process-c.jsonl",
         "report_sha256": "513370f4ef84f705e5f5d3494441d1fbf36c44736ee9fe740b35afc5dc10569e",
         "passed_roots": [
           "TestAgentSkillsMVPProcesses",
@@ -241,7 +241,7 @@
     "python_shared_tests": 300,
     "runtime_shared_selected": 1642,
     "optional_disk_heavy_skipped": 1,
-    "log": "/private/tmp/contractor-v489-p4/wire.log",
+    "log": "${TMPDIR}/contractor-v489-p4/wire.log",
     "log_sha256": "656ac6f9ba3abae9166d75ffcc46f32d2fe43000496ccdae931e0daf226f1f60"
   },
   "checks": {
@@ -251,7 +251,7 @@
         "scripts/release_test_reports.py",
         "run",
         "--report",
-        "/private/tmp/contractor-v489-p4/go.jsonl",
+        "${TMPDIR}/contractor-v489-p4/go.jsonl",
         "--timeout-seconds",
         "2400",
         "--",
@@ -275,7 +275,7 @@
       "command": [
         "make",
         "test-runtime",
-        "RELEASE_REPORTS=/private/tmp/contractor-v489-p4/reports"
+        "RELEASE_REPORTS=${TMPDIR}/contractor-v489-p4/reports"
       ],
       "exit_code": 0,
       "elapsed_seconds": 553.22
@@ -302,7 +302,7 @@
       "command": [
         "make",
         "test-wire-cross-language",
-        "RELEASE_REPORTS=/private/tmp/contractor-v489-p4/wire-reports"
+        "RELEASE_REPORTS=${TMPDIR}/contractor-v489-p4/wire-reports"
       ],
       "exit_code": 0,
       "elapsed_seconds": 274.99
@@ -319,7 +319,7 @@
       "command": [
         "make",
         "test-release-process-e2e-a",
-        "RELEASE_REPORTS=/private/tmp/contractor-v489-p4/process-a-reports"
+        "RELEASE_REPORTS=${TMPDIR}/contractor-v489-p4/process-a-reports"
       ],
       "exit_code": 0,
       "elapsed_seconds": 1083.85
@@ -328,7 +328,7 @@
       "command": [
         "make",
         "test-release-process-e2e-b",
-        "RELEASE_REPORTS=/private/tmp/contractor-v489-p4/process-b-reports"
+        "RELEASE_REPORTS=${TMPDIR}/contractor-v489-p4/process-b-reports"
       ],
       "exit_code": 0,
       "elapsed_seconds": 1058.57
@@ -337,7 +337,7 @@
       "command": [
         "make",
         "test-release-process-e2e-c",
-        "RELEASE_REPORTS=/private/tmp/contractor-v489-p4/process-c-reports"
+        "RELEASE_REPORTS=${TMPDIR}/contractor-v489-p4/process-c-reports"
       ],
       "exit_code": 0,
       "elapsed_seconds": 2048.74
@@ -361,7 +361,7 @@
         "test",
         "-json",
         "-overlay",
-        "/private/tmp/contractor-v489-p4/negative-progression-overlay.json",
+        "${TMPDIR}/contractor-v489-p4/negative-progression-overlay.json",
         "-p",
         "1",
         "-race",
@@ -434,7 +434,7 @@
         "test_process_group": 33492
       }
     },
-    "diagnostics_retained": "/private/tmp/contractor-v489-p4",
+    "diagnostics_retained": "${TMPDIR}/contractor-v489-p4",
     "note": "Fresh loopback-only cluster belongs exclusively to this P4 lane. The interrupted monolithic process run may leave a contractor_process database; all owned non-template databases are inventoried and dropped after all three completed shard process groups/pools stop. No user database, containers or global engine state touched."
   },
   "changed_tracked_source_checksums": {
@@ -461,7 +461,7 @@
       "lint"
     ],
     "elapsed_seconds": 284.5,
-    "log": "/private/tmp/contractor-v489-p4/lint-metadata.log",
+    "log": "${TMPDIR}/contractor-v489-p4/lint-metadata.log",
     "log_sha256": "68b4ca25784cfff00535b32d5b7540c6afe658b39c4db07cec311511b761d96c",
     "source_identity": "All production, tests, contracts, build/check inputs and normative specifications match the implementation commit; only task completion/proposal link/evidence metadata follow.",
     "post_metadata_primary_preservation": "All 12 protected files retain bytes/modes; staged delta and main remain unchanged.",

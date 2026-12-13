@@ -38,7 +38,7 @@
     {
       "name": "merge-corpus",
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/eval-regression-corpus-20261130/runtime/.venv/bin/python",
+        "./.local/worktrees/eval-regression-corpus-20261130/runtime/.venv/bin/python",
         "-m",
         "unittest",
         "discover",

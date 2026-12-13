@@ -88,7 +88,7 @@
   "priorSeriesEvidence": "../long-source-cycle-continuation6-20261211/final-accounting.json",
   "priorTraceInventoryPreserved": true,
   "freshReceiver": {
-    "traceEvidenceRoot": "/Users/ruslan/.codex/worktrees/audit-budget-repeat-20261211/contractor/.local/long-source-summary24-repair-20261212/trace-evidence",
+    "traceEvidenceRoot": "${WORKTREES_ROOT}/audit-budget-repeat-20261211/contractor/.local/long-source-summary24-repair-20261212/trace-evidence",
     "receiverHealthURL": "http://127.0.0.1:16006/healthz",
     "receiverInventoryId": "be15b1e1a58d7e85224e3b6c08324b9da381a5ef150d88f342618690c255a184",
     "receiverBudget": {
@@ -146,12 +146,12 @@
       "runtime-local-1": {
         "sourceFilesMatch": true,
         "files": 4,
-        "release": "/Users/ruslan/src/contractor/.local/demo/releases/summary24-repair-cc543e5bfba1"
+        "release": "./.local/demo/releases/summary24-repair-cc543e5bfba1"
       },
       "runtime-local-2": {
         "sourceFilesMatch": true,
         "files": 4,
-        "release": "/Users/ruslan/src/contractor/.local/demo/releases/summary24-repair-cc543e5bfba1"
+        "release": "./.local/demo/releases/summary24-repair-cc543e5bfba1"
       }
     },
     "serverBinarySHA256": "sha256:214bacf34485cc972eb0b3107d5dbca0f6efd841c5769e75534cae67522fe19d",

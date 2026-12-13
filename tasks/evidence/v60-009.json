@@ -7,7 +7,7 @@
   "environment": {
     "base": "8edeabf21194f5bba8dd258d53a072af713c630e",
     "container": "contractor-v60-deep-review-db",
-    "node_bin": "/home/ruslan/.local/share/pnpm/store/v11/links/@/node/24.20.0/0520f9d6e7528abf408f91c68a98f2ae99c3c1b7765f065d4601595291d3bee2/node_modules/node/bin",
+    "node_bin": "${HOME}/.local/share/pnpm/store/v11/links/@/node/24.20.0/0520f9d6e7528abf408f91c68a98f2ae99c3c1b7765f065d4601595291d3bee2/node_modules/node/bin",
     "db": "disposable PostgreSQL 17, loopback, random port, isolated schemas",
     "go": "go1.25.6",
     "python": "3.13 locked uv",

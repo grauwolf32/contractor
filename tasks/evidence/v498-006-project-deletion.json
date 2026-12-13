@@ -4,7 +4,7 @@
   "status": "verified",
   "base_revision": "b708454f767a73e046294778a27ed0f90a2ac1f3",
   "production_changed": false,
-  "artifacts": "/Users/ruslan/src/contractor/.lean/project-deletion",
+  "artifacts": "./.lean/project-deletion",
   "artifact_policy": "Ignored local models/configs/logs; tracked task, real PostgreSQL regressions and evidence. No CI gate.",
   "source_sha256": {
     "internal/projectlifecycle/deletion_pilot_postgres_test.go": "00a93005b963f7c36751025f481611067336144ed7ee0e3c665de182d946cee8",

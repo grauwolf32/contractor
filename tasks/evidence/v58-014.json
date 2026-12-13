@@ -84,8 +84,8 @@
   "deployment": {
     "revision": "e981099436b55528c6d5f85873ac8bbb692ad852",
     "version": "0.3.3",
-    "release": "/home/ruslan/src/contractor/.local/demo/releases/ui-configuration-cleanup-e9810994-20260920T051925Z",
-    "coreRelease": "/home/ruslan/src/contractor/.local/demo/releases/main-be33cebb-20260919T192159Z",
+    "release": "./.local/demo/releases/ui-configuration-cleanup-e9810994-20260920T051925Z",
+    "coreRelease": "./.local/demo/releases/main-be33cebb-20260919T192159Z",
     "status": "deployed",
     "beforePids": {
       "contractor-demo-ui": "536645",

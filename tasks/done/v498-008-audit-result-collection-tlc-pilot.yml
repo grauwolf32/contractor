@@ -16,7 +16,7 @@ goal: >-
 context:
   authority:
     - "User request 2026-11-28: pilot Audit result collection in TLA+/TLC, covering import plus receipt atomicity, repeated delivery and the Run deletion race; create a task and connect PostgreSQL tests."
-    - "User request 2026-11-28: keep artifacts in /Users/ruslan/src/contractor/.lean/audit-result-collection."
+    - "User request 2026-11-28: keep artifacts in ./.lean/audit-result-collection."
   specification:
     - docs/spec/audits/execution.md#AUX-R31
     - docs/spec/audits/execution.md#AUX-R32
@@ -77,11 +77,11 @@ acceptance_criteria:
   - id: A5
     text: "Required existing store/importer/deletion tests execute; full selected packages and lint pass, skips are explicit, source/model/log hashes are pinned and owned database resources are removed."
 tests:
-  - command: "python3 /Users/ruslan/src/contractor/.lean/audit-result-collection/run.py"
+  - command: "python3 ./.lean/audit-result-collection/run.py"
     covers: [A1, A2]
   - command: "go test -json -race -tags=integration -count=1 -timeout 20m ./internal/auditservice ./internal/auditimport ./internal/auditstore/internal/pgstore ./internal/rundeletion"
     covers: [A3, A4, A5]
-  - command: "python3 /Users/ruslan/src/contractor/.lean/audit-result-collection/verify_postgres.py"
+  - command: "python3 ./.lean/audit-result-collection/verify_postgres.py"
     covers: [A3, A4, A5]
   - command: make lint
     covers: [A5]
@@ -89,7 +89,7 @@ tests:
     covers: [A5]
 verification:
   evidence: tasks/evidence/v498-008-audit-result-collection.json
-  local_report: /Users/ruslan/src/contractor/.lean/audit-result-collection/README.md
+  local_report: ./.lean/audit-result-collection/README.md
   result: >-
     All 41 TLC outcomes match: six baseline graphs exhaust with 124, 182,
     1718, 1718, 968 and 447 distinct states; twelve negative controls fail

@@ -100,7 +100,7 @@ verification: >-
   this negative probe. make lint passed with pinned cached/offline toolchains,
   including all four Runtime import contracts. Ruff, generated dependency
   graph and git diff --check pass. No live Gateway, deployment or database
-  migration was run. Source log: /tmp/runtime-v433-001-lint.log.
+  migration was run. Source log: ${TMPDIR}/runtime-v433-001-lint.log.
 implementation_commit: 629665e8a8a02921cc727b59b0bdac7372159d1a
 landing: >-
   Implemented and verified on codex/runtime-shutdown-deadline; the requested

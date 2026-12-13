@@ -16,7 +16,7 @@ goal: >-
 context:
   authority:
     - "User request 2026-11-28: run the Artifact publication/deletion/purge TLA+/TLC pilot, create a task and connect results to PostgreSQL tests."
-    - "User request 2026-11-28: store artifacts in /Users/ruslan/src/contractor/.lean/artifact-publication."
+    - "User request 2026-11-28: store artifacts in ./.lean/artifact-publication."
   specification:
     - docs/spec/artifacts/artifact-store.md#ART-R99
     - docs/spec/artifacts/projects.md#PRJ-R52
@@ -73,17 +73,17 @@ acceptance_criteria:
   - id: A5
     text: "Full touched packages, exact-test evidence validation and lint pass; no disabled heavy fixture counts as coverage and owned database resources are removed."
 tests:
-  - command: "python3 /Users/ruslan/src/contractor/.lean/artifact-publication/run.py"
+  - command: "python3 ./.lean/artifact-publication/run.py"
     covers: [A1, A2]
   - command: "go test -json -race -tags=integration -count=1 -timeout 20m ./internal/artifacts/postgres ./internal/rundeletion"
     covers: [A3, A4, A5]
-  - command: "python3 /Users/ruslan/src/contractor/.lean/artifact-publication/verify_postgres.py"
+  - command: "python3 ./.lean/artifact-publication/verify_postgres.py"
     covers: [A3, A4, A5]
   - command: make lint
     covers: [A5]
 verification:
   evidence: tasks/evidence/v498-005-artifact-publication.json
-  local_report: /Users/ruslan/src/contractor/.lean/artifact-publication/README.md
+  local_report: ./.lean/artifact-publication/README.md
   result: >-
     Eight finite baseline graphs exhaust without violations: Publication has
     75, 348, 346 and 347 distinct states; GC has 6, 30, 56 and 404. All nine

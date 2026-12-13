@@ -41,7 +41,7 @@
     "skipped": 136,
     "cause": "Runner PATH selected Homebrew ffuf2.1.0-dev instead of provisioned demo ffuf2.3.0; every failed case is ffuf conformance. Corrected PATH, repeated entire Runtime gate successfully.",
     "productionChangeForFailure": false,
-    "retainedLog": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/runtime-unsupported-homebrew-ffuf.log"
+    "retainedLog": "./.local/eval-followups-demo-20261129/runtime-unsupported-homebrew-ffuf.log"
   },
   "instructionVersions": {
     "fact_extractor": "3",
@@ -50,27 +50,27 @@
   },
   "logs": {
     "runtime.log": {
-      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/runtime.log",
+      "path": "./.local/eval-followups-demo-20261129/runtime.log",
       "sha256": "sha256:07e528e5653ef7de009c439a92957a9405a75aeb81a66419a00530a985975344"
     },
     "runtime-unsupported-homebrew-ffuf.log": {
-      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/runtime-unsupported-homebrew-ffuf.log",
+      "path": "./.local/eval-followups-demo-20261129/runtime-unsupported-homebrew-ffuf.log",
       "sha256": "sha256:2eba3bf913ef47ac3f4f4273c12fe6aaddc3239a41427fa9ed7d330c85fb2c65"
     },
     "lint.log": {
-      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/lint.log",
+      "path": "./.local/eval-followups-demo-20261129/lint.log",
       "sha256": "sha256:659ece77721d6126b91ac76b4cbbf86dfd3e5619d0ab412d2c1c5ac25e1cdeee"
     },
     "cursor-process.log": {
-      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/cursor-process.log",
+      "path": "./.local/eval-followups-demo-20261129/cursor-process.log",
       "sha256": "sha256:cbdcf7b5e0a10dbff325126031b27672d1101b0d16a253771fe6725a5a0a58f3"
     },
     "e2e-helpers.log": {
-      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/e2e-helpers.log",
+      "path": "./.local/eval-followups-demo-20261129/e2e-helpers.log",
       "sha256": "sha256:61e9b8b9c4773008ed6d3ef4797ba8ed0aeaa46c8fa50d4564dbab1b260ee489"
     },
     "config-root.log": {
-      "path": "/Users/ruslan/src/contractor/.local/eval-followups-demo-20261129/config-root.log",
+      "path": "./.local/eval-followups-demo-20261129/config-root.log",
       "sha256": "sha256:e29ffa6b121523fda4ab9fb79dbdaf6cfdada5d7ded0f3ec7d32f6998667336c"
     }
   },

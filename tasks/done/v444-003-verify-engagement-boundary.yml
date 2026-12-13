@@ -140,9 +140,9 @@ verification:
         files are identical to the main base. Full Runtime success is not claimed
         for this merge tree; no cases were skipped and no deadline was relaxed.
       logs:
-        - /private/tmp/v444-merge-runtime.log
-        - /private/tmp/v444-merge-runtime-final.log
-        - /private/tmp/v444-merge-scanner-modules.log
-        - /private/tmp/v444-merge-recheck.log
+        - ${TMPDIR}/v444-merge-runtime.log
+        - ${TMPDIR}/v444-merge-runtime-final.log
+        - ${TMPDIR}/v444-merge-scanner-modules.log
+        - ${TMPDIR}/v444-merge-recheck.log
 
 implementation_commit: e2efeeb8910c8e697015527df867c23f34f84671

@@ -81,7 +81,7 @@ tests:
   covers:
   - A2
   - A4
-- command: python3 /private/tmp/contractor-v466-022-merge-20261116-4g3_zcg5/install-main.py --verify-only
+- command: python3 ${TMPDIR}/contractor-v466-022-merge-20261116-4g3_zcg5/install-main.py --verify-only
   covers:
   - A3
 - command: git diff --exit-code 76104ef70bb83a9794c581d48cf7df2efa9d8c7f HEAD -- runtime ui internal tests

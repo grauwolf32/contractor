@@ -91,7 +91,7 @@
         "make",
         "test-worker-summarizer-e2e"
       ],
-      "environment_override": "GOFLAGS retains -p=2 -v and adds -overlay=/home/ruslan/src/contractor/.local/worktrees/v60-deep-review/.local/v60-review/v60-038/process-after.json",
+      "environment_override": "GOFLAGS retains -p=2 -v and adds -overlay=./.local/worktrees/v60-deep-review/.local/v60-review/v60-038/process-after.json",
       "source_commit": "7100eb4171f8009cc7fe0591bb4fff8504313c14",
       "exit_code": 143,
       "status": "interrupted",

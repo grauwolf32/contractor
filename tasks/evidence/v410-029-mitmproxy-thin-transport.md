@@ -22,7 +22,7 @@ admission, session callbacks и lifecycle занимают отдельный к
 ```sh
 uv run --project runtime --locked --with mitmproxy==12.3.1 \
   python scripts/experiments/mitmproxy_thin_transport.py \
-  --output /tmp/contractor-mitmproxy-thin-transport.json
+  --output ${TMPDIR}/contractor-mitmproxy-thin-transport.json
 ```
 
 [Исполняемый прототип](../../scripts/experiments/mitmproxy_thin_transport.py)

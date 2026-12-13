@@ -17,10 +17,10 @@
   "fixture_repair_commit": "1b8e8f11c3117e25c203481d2f9544e0b81d39f0",
   "gates": [
     {
-      "command": "make verify RELEASE_REPORTS=/private/tmp/contractor-v417-merge-y14xlgp4/reports-final",
+      "command": "make verify RELEASE_REPORTS=${TMPDIR}/contractor-v417-merge-y14xlgp4/reports-final",
       "exit_code": 0,
       "log": {
-        "path": "/private/tmp/contractor-v417-merge-y14xlgp4/logs/verify-final.log",
+        "path": "${TMPDIR}/contractor-v417-merge-y14xlgp4/logs/verify-final.log",
         "sha256": "cde6b27b68d0b4eeb1837793b3cda62e1be43e32cb6b50d9309bbbf10e000934"
       },
       "includes": [
@@ -39,7 +39,7 @@
           "pass_package": 119,
           "skip_test": 17
         },
-        "report": "/private/tmp/contractor-v417-merge-y14xlgp4/reports-final/go-unit.jsonl",
+        "report": "${TMPDIR}/contractor-v417-merge-y14xlgp4/reports-final/go-unit.jsonl",
         "sha256": "03618882e947e747523eeba6b117e39bff50c0a27f72988b2183e31ff693ad46",
         "skipped": [
           {
@@ -74,7 +74,7 @@
             "test": "TestSourcePushRejectsRuntimeUnopenableBundleBeforeArtifactRequest/file_and_directory_collide_after_NFC",
             "output": [
               "=== RUN   TestSourcePushRejectsRuntimeUnopenableBundleBeforeArtifactRequest/file_and_directory_collide_after_NFC",
-              "commands_test.go:194: filesystem cannot hold the fixture names: mkdir /private/tmp/TestSourcePushRejectsRuntimeUnopenableBundleBeforeArtifactReques1693966899/001/caf\u00e9: not a directory",
+              "commands_test.go:194: filesystem cannot hold the fixture names: mkdir ${TMPDIR}/TestSourcePushRejectsRuntimeUnopenableBundleBeforeArtifactReques1693966899/001/caf\u00e9: not a directory",
               "--- SKIP: TestSourcePushRejectsRuntimeUnopenableBundleBeforeArtifactRequest/file_and_directory_collide_after_NFC (0.00s)"
             ]
           },
@@ -146,7 +146,7 @@
             "test": "TestSharedBuildAcceptsOnlyRuntimeOpenableFixtureBundles/file_and_directory_names_collide_after_NFC_normalization",
             "output": [
               "=== RUN   TestSharedBuildAcceptsOnlyRuntimeOpenableFixtureBundles/file_and_directory_names_collide_after_NFC_normalization",
-              "bundle_test.go:122: filesystem cannot hold \"caf\u00e9/notes.txt\" beside the other fixture names: mkdir /private/tmp/TestSharedBuildAcceptsOnlyRuntimeOpenableFixtureBundlesfile_and3182188406/001/caf\u00e9: not a directory",
+              "bundle_test.go:122: filesystem cannot hold \"caf\u00e9/notes.txt\" beside the other fixture names: mkdir ${TMPDIR}/TestSharedBuildAcceptsOnlyRuntimeOpenableFixtureBundlesfile_and3182188406/001/caf\u00e9: not a directory",
               "--- SKIP: TestSharedBuildAcceptsOnlyRuntimeOpenableFixtureBundles/file_and_directory_names_collide_after_NFC_normalization (0.00s)"
             ]
           },
@@ -203,7 +203,7 @@
         "failures": 0,
         "errors": 0,
         "report": {
-          "path": "/private/tmp/contractor-v417-merge-y14xlgp4/reports-final/runtime.xml",
+          "path": "${TMPDIR}/contractor-v417-merge-y14xlgp4/reports-final/runtime.xml",
           "sha256": "f931faa93f716fd71f12b063e407b07503bbd415904f8693128e7a6480831ee2"
         }
       },
@@ -230,7 +230,7 @@
       "command": "make verify-public-api",
       "exit_code": 0,
       "log": {
-        "path": "/private/tmp/contractor-v417-merge-y14xlgp4/logs/public-api.log",
+        "path": "${TMPDIR}/contractor-v417-merge-y14xlgp4/logs/public-api.log",
         "sha256": "987d6db80f3678c19659e63cd944ad92e72ce0be3e9bd1b2bc8234cf2eee4be9"
       },
       "operation_coverage_required": true
@@ -241,7 +241,7 @@
       "tests_passed": 239,
       "specs": 33,
       "log": {
-        "path": "/private/tmp/contractor-v417-merge-y14xlgp4/logs/browser.log",
+        "path": "${TMPDIR}/contractor-v417-merge-y14xlgp4/logs/browser.log",
         "sha256": "d78fb25f80dcd14c8087cc285253b3ab8ded46e0f2dac54732182ef82f54de73"
       }
     },
@@ -465,17 +465,17 @@
         }
       },
       "report": {
-        "path": "/Users/ruslan/.codex/worktrees/v417-main-integration/contractor/reports/go-process.jsonl",
+        "path": "${WORKTREES_ROOT}/v417-main-integration/contractor/reports/go-process.jsonl",
         "sha256": "9b19a986a3e6490248372e7f8b54fa07b3a44ea237ef02183b9dbf7a8a6d7d3a"
       },
       "log": {
-        "path": "/private/tmp/contractor-v417-merge-y14xlgp4/logs/process-full.log",
+        "path": "${TMPDIR}/contractor-v417-merge-y14xlgp4/logs/process-full.log",
         "sha256": "a24f69d40a4b0c67192219cd63afc79311c0bfb5de57c10cd9387dd232ec04c3"
       },
       "report_verifiers_passed": 5
     },
     {
-      "command": "python3 /private/tmp/contractor-v417-install-main.py --verify-only",
+      "command": "python3 ${TMPDIR}/contractor-v417-install-main.py --verify-only",
       "exit_code": 0,
       "files_preserved": 6,
       "modes_preserved": true,
@@ -550,7 +550,7 @@
       ],
       "cause": "Malformed test-only flow-style YAML; repaired in V466-017.",
       "log": {
-        "path": "/private/tmp/contractor-v417-merge-y14xlgp4/logs/process.log",
+        "path": "${TMPDIR}/contractor-v417-merge-y14xlgp4/logs/process.log",
         "sha256": "37f2725e5d42a3f0a0653465a906bb368f11bcaaab4dacf04d6f51a436addd83"
       }
     }
@@ -575,7 +575,7 @@
     "No live Gateway quality experiment, deployment or complete release-verify claim."
   ],
   "preservation": {
-    "snapshot_dir": "/private/tmp/contractor-v417-merge-y14xlgp4",
+    "snapshot_dir": "${TMPDIR}/contractor-v417-merge-y14xlgp4",
     "backup_mode": "0700",
     "files": [
       {
@@ -648,7 +648,7 @@
   },
   "installation": {
     "method": "Existing guarded ref advance and selective restore; protected working files are excluded, only their committed index base advances.",
-    "command": "python3 /private/tmp/contractor-v417-install-main.py acd5c5fbdf227368e3ec0816b54863c763e1aaf4 b7aafb9d652e9fbb8882038bb6cbf877b396d18f",
+    "command": "python3 ${TMPDIR}/contractor-v417-install-main.py acd5c5fbdf227368e3ec0816b54863c763e1aaf4 b7aafb9d652e9fbb8882038bb6cbf877b396d18f",
     "exit_code": 0,
     "acceptance_metadata_only_after_verification": true
   },

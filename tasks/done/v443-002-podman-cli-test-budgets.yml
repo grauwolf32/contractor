@@ -19,7 +19,7 @@ context:
     The delayed flood returns sandbox_timeout with the former 150 ms budget and
     sandbox_output_limit with the independent five-second test budget. Whole make test-runtime
     passes 5708 tests with 135 existing optional platform/environment skips; make lint passes.
-    Logs: /tmp/v443-002-podman.log, /tmp/v443-002-runtime.log, /tmp/v443-002-lint.log.
+    Logs: ${TMPDIR}/v443-002-podman.log, ${TMPDIR}/v443-002-runtime.log, ${TMPDIR}/v443-002-lint.log.
   finding: >-
     runtime/tests/test_podman_engine.py:651-667 gives flood, hang and inherited-pipe the same
     150 ms deadline. On this macOS host a new Python child can take 198 ms to start, so a

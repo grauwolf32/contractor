@@ -109,11 +109,11 @@ remaining: []
 verification:
   - >-
     Expanded Python gate passed 590 tests in 19.59 seconds with warnings treated
-    as errors. Log: /tmp/v55-005-runtime-gate.log. PYTHONPATH=runtime/src selects
+    as errors. Log: ${TMPDIR}/v55-005-runtime-gate.log. PYTHONPATH=runtime/src selects
     this checkout when using the shared virtualenv.
   - >-
     Real ffuf v2.3.0 and SQLMap 1.10.9.18#dev binaries were exposed on PATH from
-    /tmp/v55-ffuf-bin and /tmp/v55-sqlmap-bin. All live requests used local loopback
+    ${TMPDIR}/v55-ffuf-bin and ${TMPDIR}/v55-sqlmap-bin. All live requests used local loopback
     fixtures; no external target was scanned. Optional live tests skip when their
     binaries are unavailable.
   - Go configuration tests and go vet ./internal/config passed.

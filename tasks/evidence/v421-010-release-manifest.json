@@ -115,45 +115,45 @@
   "owned_remaining_processes": 0,
   "evidence": {
     "compact": {
-      "path": "/private/tmp/v421-final-compact-754f2b76-e1.json",
+      "path": "${TMPDIR}/v421-final-compact-754f2b76-e1.json",
       "sha256": "d317cbbb8b201eb86ab412e94301821de859393c60b22fc4967e2ffaad7f63d1",
       "bytes": 32994
     },
     "detailed": {
-      "path": "/private/tmp/v421-final-analysis-754f2b76-e1.json",
+      "path": "${TMPDIR}/v421-final-analysis-754f2b76-e1.json",
       "sha256": "d2b6ba4d8a9d2107ab5041e9d7123c48202de41aac81888accf862dd858c4abf",
       "bytes": 3220351
     },
     "observed_suite_timings": {
-      "path": "/private/tmp/v421-final-suite-timings-754f2b76-e1.json",
+      "path": "${TMPDIR}/v421-final-suite-timings-754f2b76-e1.json",
       "sha256": "37677afa83097d4e8a1fb7c5e23f2cf85d42b2e5320afe9a9e37cd853a61bba3",
       "bytes": 53209
     },
     "owned_joined": {
-      "path": "/private/tmp/v421-final-owned-joined-754f2b76-e1.json",
+      "path": "${TMPDIR}/v421-final-owned-joined-754f2b76-e1.json",
       "sha256": "e20f9a4e7bf1ec94bc82b8269aebea5649defd022bab66f6a4fefb712b9cdff6",
       "bytes": 117
     }
   },
   "proof_helpers": {
     "freeze": {
-      "path": "/private/tmp/v421-freeze-linux-release.py",
+      "path": "${TMPDIR}/v421-freeze-linux-release.py",
       "sha256": "d75b251a15d446a43daa15f79d2ee957c2efbad1f578f9a29fc5ba71f6d49d4a"
     },
     "release": {
-      "path": "/private/tmp/v421-linux-release-run.py",
+      "path": "${TMPDIR}/v421-linux-release-run.py",
       "sha256": "1aea5a614567912d26fbe05abaff34a608fab8eecedfb3af468e47e47053c8ab"
     },
     "strict_analysis": {
-      "path": "/private/tmp/v421-release-evidence-summary.py",
+      "path": "${TMPDIR}/v421-release-evidence-summary.py",
       "sha256": "b1a3a6aa43e1127527996089e5980539ae6a055916c80a429af86ee352e0ce98"
     },
     "exit_validators": {
-      "path": "/private/tmp/v421-linux-exit-validators.py",
+      "path": "${TMPDIR}/v421-linux-exit-validators.py",
       "sha256": "1103c686df2bd6fbe057c7ae81fe80d53dd00d00b884a93eb8f56d29f4693668"
     },
     "compact": {
-      "path": "/private/tmp/v421-compact-final-evidence.py",
+      "path": "${TMPDIR}/v421-compact-final-evidence.py",
       "sha256": "7e6b7383d8ea2227330a546d9d15253afd17e49e768a38c1df33d4c551fda9f7"
     }
   },

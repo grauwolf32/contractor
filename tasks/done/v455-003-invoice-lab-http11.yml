@@ -13,15 +13,15 @@ goal: Invoice Lab returns framed HTTP/1.1 responses accepted by the engagement-c
 context:
   reconciliation_2026_11_22:
     authority: User requested reviewing and committing the files left uncommitted in Contractor main.
-    implementation_repository: /Users/ruslan/src/contractor-playground
+    implementation_repository: ${SOURCES_ROOT}/contractor-playground
     implementation_status: The exact implementation_commit exists on codex/v455-003-invoice-http11; it is not merged into the playground main branch. Contractor retains its exact revision and file digests in tests/eval/pentest/playground.lock.json.
     demo_outcome: The replacement Run later failed with worker_budget_exhausted (tool_calls), with no result or finding retained. The completed HTTP framing fix does not complete V411-015 acceptance.
     terminal_outcome_source: tasks/done/v455-004-runtime-trace-delivery.yml
     revalidation: Exact playground revision and all ten file digests match. Fourteen standalone tests and all sixteen private fixture checks pass without skips using podman-machine-default-root; owned fixture containers and volumes are absent. make lint passes with four prerequisite-gated PostgreSQL/Podman script-test skips, which are not passing coverage. Both JSON reports and their cross-references validate. The live demo was not rerun.
   evidence: tasks/evidence/v455-003-invoice-http11-20261107.json
-  playground_repository: /Users/ruslan/src/contractor-playground
+  playground_repository: ${SOURCES_ROOT}/contractor-playground
   playground_branch: codex/v455-003-invoice-http11
-  playground_test_cwd: /Users/ruslan/src/contractor-playground
+  playground_test_cwd: ${SOURCES_ROOT}/contractor-playground
   completion: Verification recorded on 2026-11-07 passed all fourteen standalone tests, sixteen private fixture checks and make lint. The deployed production transport received 401/200/200 with isolated anonymous/Alice/Bob identities; business-state hashes were unchanged across restart. Replacement Audit audit_b54394decf54943e4526c572d4ab82d3 and Run run_780569669abd9ff2027fc32bd2337579 pinned invoice-lab-traces with the existing model. Playground code remains on its implementation branch.
   authority: User request 2026-11-07 fixes and restarts Invoice Lab after the traced V411-015 demonstration failed.
   finding: >-

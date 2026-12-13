@@ -11,7 +11,7 @@
     "go_race_packages": "internal/config/... internal/contracts/... internal/controlplane/... internal/telemetry/...",
     "real_process_root": "TestWorkerSummarizerProductionBoundaries",
     "real_process_package_seconds": 364.354,
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-001-family-isolated.log",
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-001-family-isolated.log",
     "report_sha256": "327cdf2079f7b2e9ab9dcf5fc29d19a461597919a51bc51c42a4cf7a6a2d17d5"
   },
   "full_runtime": {
@@ -20,7 +20,7 @@
     "skipped_not_passing_coverage": 135,
     "terminal_reasoning_projection_cases": 38,
     "required_projection_cases_all_passed": true,
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-complete-runtime.xml",
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-complete-runtime.xml",
     "report_sha256": "eba38112baa56a94f3135ffa0e500f2f0d07701318f83a95022ca978af0f40b8"
   },
   "retained_passing_checks": {
@@ -55,7 +55,7 @@
   "lint": {
     "command": "make lint",
     "exit_code": 0,
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v466-007-lint.log"
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v466-007-lint.log"
   },
   "criteria": {
     "A1": [

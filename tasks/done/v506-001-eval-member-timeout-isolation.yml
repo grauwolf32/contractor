@@ -66,8 +66,8 @@ verification: 'The real-PostgreSQL regression passes for wall and token budget s
   are checked without elapsed-time assertions. go test -json -count=1 ./internal/evalservice ./internal/evalstore
   ./internal/evalcoordinator passed: 278, 181 and 5 passing test/subtest events respectively, no skips.
   The final evalservice rerun also passed all 278 events. make lint passed, including Go vet/static checks,
-  task/spec/fixture checks, Ruff and all four Runtime import contracts. Logs: /tmp/v506-go.jsonl, /tmp/v506-evalservice-final.jsonl,
-  /tmp/v506-001-red.log, /tmp/v506-lint-final.log. The owned disposable PostgreSQL database was dropped
+  task/spec/fixture checks, Ruff and all four Runtime import contracts. Logs: ${TMPDIR}/v506-go.jsonl, ${TMPDIR}/v506-evalservice-final.jsonl,
+  ${TMPDIR}/v506-001-red.log, ${TMPDIR}/v506-lint-final.log. The owned disposable PostgreSQL database was dropped
   and its cluster stopped and removed; the demo stand was untouched.'
 landing: Merged into local main with --no-ff on 2026-11-29 at b0dd6537c260c95a54942f4f3769961d4efc1a0f.
   Post-merge verification and owned PostgreSQL cleanup are recorded in V506-004. No demo deployment or

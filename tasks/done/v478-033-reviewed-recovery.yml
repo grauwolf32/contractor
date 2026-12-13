@@ -87,11 +87,11 @@ verification_notes: >-
   version flags; the temporary binary was removed and the system binary preserved.
   All owned test databases, pools and processes stopped; the isolated PostgreSQL
   cluster and diagnostic overlays were removed. No deployment or live model call.
-  Evidence: /tmp/contractor-fixes-go-final.log,
-  /tmp/contractor-fixes-collection-final.log, /tmp/contractor-fixes-e2e-final.log,
-  /tmp/contractor-fixes-runtime-final.log, /tmp/contractor-fixes-lint-final.log,
-  /tmp/contractor-fixes-runtime-before.log, /tmp/contractor-fixes-go-before.log and
-  /tmp/contractor-fixes-collection-before.log. Branch codex/v478-reviewed-recovery
+  Evidence: ${TMPDIR}/contractor-fixes-go-final.log,
+  ${TMPDIR}/contractor-fixes-collection-final.log, ${TMPDIR}/contractor-fixes-e2e-final.log,
+  ${TMPDIR}/contractor-fixes-runtime-final.log, ${TMPDIR}/contractor-fixes-lint-final.log,
+  ${TMPDIR}/contractor-fixes-runtime-before.log, ${TMPDIR}/contractor-fixes-go-before.log and
+  ${TMPDIR}/contractor-fixes-collection-before.log. Branch codex/v478-reviewed-recovery
   was unmerged at acceptance.
 
 integration_notes: >-

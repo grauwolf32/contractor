@@ -14,7 +14,7 @@
   },
   "concurrency": 4,
   "debug": {
-    "existingDemoCaptureRoot": "/Users/ruslan/src/contractor/.local/demo/run/facts-ab-v2-20261128/evidence",
+    "existingDemoCaptureRoot": "./.local/demo/run/facts-ab-v2-20261128/evidence",
     "retainedRunTraces": 39,
     "retainedSpans": 590,
     "reasoningObserved": true,
@@ -2278,5 +2278,5 @@
     "wire": "passed443fixtures; one optional heavy I/O skip is not coverage",
     "lint": "passed with pinned Node/Corepack/Go/Runtime tools"
   },
-  "evidenceLocation": "/Users/ruslan/src/contractor/.local/eval-context-demo-20261128"
+  "evidenceLocation": "./.local/eval-context-demo-20261128"
 }

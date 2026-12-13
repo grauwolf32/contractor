@@ -14,7 +14,7 @@ public native check status; the rejected original intents remain privately held.
 
 `private-truth.json` and `patch-receipts.json` are evaluator-only materials, never
 uploaded into the source workspace. Report source ZIPs are separately retained in
-[the local HTML delivery](/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-calibration-controls-2026-11-29/index.html)
+the external HTML delivery recorded in [the delivery manifest](delivery.json)
 and the private campaign folder named in `delivery.json`.
 
 The post-hoc semantics proofs refine selectively flagged secondary claims; they

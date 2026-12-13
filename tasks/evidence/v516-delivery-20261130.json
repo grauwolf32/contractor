@@ -5,7 +5,7 @@
   "method": "fast-forward in clean existing main worktree",
   "originPush": false,
   "html": {
-    "path": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+    "path": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
     "section": "R18",
     "sha256": "sha256:15756a53e275074400025f3af784432077621ccdb8d05d830dda369cee10fdce",
     "qa": {

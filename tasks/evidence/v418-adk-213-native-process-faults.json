@@ -210,7 +210,7 @@
       "failure_family": "test_shared_tool_state_joins_repeated_executor_cancellation[completed/failed/timeout-admission/settlement]",
       "diagnosis": "CancelTask can cancel ToolWorker-owned child while A2A producer.cancelling()==0; first implementation wrongly published cancelled status and swallowed external ownership cancellation.",
       "repair": "Keep an explicit cancel_requested flag in the existing live invocation ownership record, set before delegating CancelTask. External cancellation propagates; only genuine child-only cancellation authors terminal status.",
-      "results_preserved": "/private/tmp/contractor-v418010-linux-twh3h7tt/first-gate-artifacts.tar.gz"
+      "results_preserved": "${TMPDIR}/contractor-v418010-linux-twh3h7tt/first-gate-artifacts.tar.gz"
     },
     "native_linux_repeat": {
       "source_base_commit": "ad786a822b4dc642977c85ea8a9be43907f00cfd",
@@ -236,7 +236,7 @@
           "command": [
             "make",
             "test-runtime",
-            "RELEASE_REPORTS=/tmp/v418010-gate-r2/reports"
+            "RELEASE_REPORTS=${TMPDIR}/v418010-gate-r2/reports"
           ],
           "exit_code": 0,
           "label": "runtime",
@@ -248,7 +248,7 @@
             "scripts/release_test_reports.py",
             "verify-runtime",
             "--report",
-            "/tmp/v418010-gate-r2/reports/runtime.xml"
+            "${TMPDIR}/v418010-gate-r2/reports/runtime.xml"
           ],
           "exit_code": 0,
           "label": "verify-runtime",
@@ -330,7 +330,7 @@
     "host_lint": {
       "command": "make lint",
       "exit_code": 0,
-      "log": "/private/tmp/v418-010-lint-final.log"
+      "log": "${TMPDIR}/v418-010-lint-final.log"
     }
   }
 }

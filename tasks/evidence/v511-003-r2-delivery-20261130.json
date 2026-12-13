@@ -70,24 +70,24 @@
       "passed": 6915,
       "skipped": 140,
       "compaction_selected": 626,
-      "log": "/tmp/v511-runtime-combined.log"
+      "log": "${TMPDIR}/v511-runtime-combined.log"
     },
     "final_filesystem": {
       "passed": 103,
       "skipped": 0,
-      "log": "/tmp/v511-final-filesystem.log"
+      "log": "${TMPDIR}/v511-final-filesystem.log"
     },
     "eval_harness": {
       "passed": 10,
-      "log": "/tmp/v511-final-harness.log"
+      "log": "${TMPDIR}/v511-final-harness.log"
     },
     "shared_annotation_harness": {
       "passed": 16,
-      "log": "/tmp/v511-final-shared.log"
+      "log": "${TMPDIR}/v511-final-shared.log"
     },
     "lint": {
       "status": "passed",
-      "log": "/tmp/v511-final-lint.log",
+      "log": "${TMPDIR}/v511-final-lint.log",
       "initialEnvironmentFailure": "First invocation lacked Go in PATH and stopped before checks; rerun with required Go/Node24/tools PATH passed."
     },
     "html_widths": [
@@ -103,7 +103,7 @@
   },
   "html": [
     {
-      "file": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1-r2/index.html",
+      "file": "${REPORTS_ROOT}/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1-r2/index.html",
       "links": 53,
       "layouts": [
         {
@@ -123,7 +123,7 @@
       "externalRequests": 0
     },
     {
-      "file": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+      "file": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
       "links": 64,
       "layouts": [
         {
@@ -144,7 +144,7 @@
     }
   ],
   "delivery": {
-    "archive": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29.zip",
+    "archive": "${REPORTS_ROOT}/AppSec/reports/contractor-research-hypotheses-2026-11-29.zip",
     "archiveSHA256": "788757db2cddad71a6b6412c9486d68e207d6631d9a34c2d2d71675b194e4193",
     "archiveBytes": 5764821,
     "archiveEntries": 162,

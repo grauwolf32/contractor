@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-93 open tasks: 28 in progress, 45 pending, 2 partial, 18 deferred. 2143 finished: 2119 completed, 24 archived.
+94 open tasks: 29 in progress, 45 pending, 2 partial, 18 deferred. 2143 finished: 2119 completed, 24 archived.
 
 ## In progress
 
@@ -38,6 +38,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V570-002](v570-002-sqlstate-fixtures.yml) | quality | chore | P1 | Reuse the named connection failure and the expected Worker token count |
+| [V570-003](v570-003-release-paths.yml) | quality | chore | P1 | Remove workstation paths from the current repository snapshot |
 | [V570-004](v570-004-restore-stage-metrics.yml) | persistence | chore | P1 | Exercise generated Stage token counts during database recovery |
 
 ## Pending
@@ -210,4 +211,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 3 | 24 | 69 | 18 | 48 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 5 | 0 | 31 | 56 | 24 |
-| Quality, CI and process (`quality`) | 14 | 2 | 40 | 173 | 34 |
+| Quality, CI and process (`quality`) | 15 | 2 | 40 | 174 | 34 |

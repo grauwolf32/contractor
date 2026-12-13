@@ -393,7 +393,7 @@
         "command": [
           "make",
           "test-runtime",
-          "RELEASE_REPORTS=/tmp/v418006011-gate/reports"
+          "RELEASE_REPORTS=${TMPDIR}/v418006011-gate/reports"
         ],
         "exit_code": 0,
         "label": "runtime",
@@ -405,7 +405,7 @@
           "scripts/release_test_reports.py",
           "verify-runtime",
           "--report",
-          "/tmp/v418006011-gate/reports/runtime.xml"
+          "${TMPDIR}/v418006011-gate/reports/runtime.xml"
         ],
         "exit_code": 0,
         "label": "verify-runtime",
@@ -427,7 +427,7 @@
           "tests/test_adk_allocation_scale.py",
           "tests/test_adk_runtime_ceilings.py",
           "tests/test_metrics.py",
-          "--junitxml=/tmp/v418006011-gate/reports/006-owner-modules.xml"
+          "--junitxml=${TMPDIR}/v418006011-gate/reports/006-owner-modules.xml"
         ],
         "exit_code": 0,
         "label": "006-owner-modules",

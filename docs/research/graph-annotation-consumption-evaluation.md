@@ -10,7 +10,7 @@ reached peak admission8 on the one existing demo. Both native conclusions are
 There were no retries, repairs, cancellations, unsubmitted members or new stands.
 
 The user-facing HTML is
-`/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1/index.html`.
+`${REPORTS_ROOT}/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1/index.html`.
 The complete282-record catalog also links both measured results. Original
 historical claims and notes remain exact. The full machine evidence is
 [evidence/graph-annotation-consumption/summary.json](evidence/graph-annotation-consumption/summary.json).

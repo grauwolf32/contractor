@@ -3,7 +3,7 @@
   "date": "2026-11-30",
   "task": "V513-003",
   "branch": "codex/workflow-publication",
-  "workspace": "/Users/ruslan/src/contractor-v513",
+  "workspace": "${SOURCES_ROOT}/contractor-v513",
   "delivery": {
     "merged_to_main": false,
     "deployed": false
@@ -20,73 +20,73 @@
   },
   "logs": [
     {
-      "path": "/tmp/v513-001-packages-final.log",
+      "path": "${TMPDIR}/v513-001-packages-final.log",
       "sha256": "6f115059897938ef9c3d6c14a28d46ccb24d042a27e3921e0d0a2e328f0d6da2"
     },
     {
-      "path": "/tmp/v513-003-api.log",
+      "path": "${TMPDIR}/v513-003-api.log",
       "sha256": "015e706286feef22313b56faed41042980fcddef62704bd34f01f634babbe507"
     },
     {
-      "path": "/tmp/v513-003-ui.log",
+      "path": "${TMPDIR}/v513-003-ui.log",
       "sha256": "0ff2dd3ba38696f4b4ef12d86cf965bb40775f26a603f2dd562656fdeed352d7"
     },
     {
-      "path": "/tmp/v513-003-stack-final.log",
+      "path": "${TMPDIR}/v513-003-stack-final.log",
       "sha256": "e1e288dac409a1719f36b6090edddb7b268c2a61ba460feff5302669bab8cefc"
     },
     {
-      "path": "/tmp/v513-002-browser.log",
+      "path": "${TMPDIR}/v513-002-browser.log",
       "sha256": "ea0b898996bcf7b1a952f0a87754b54d4f08b74dc6b7573bcd865938b092dd48"
     },
     {
-      "path": "/tmp/v513-004-all-final.log",
+      "path": "${TMPDIR}/v513-004-all-final.log",
       "sha256": "7226fe44b501637b0c3acccd3a329c6b4f69c8ca405de03aeb1f1ebe962846c0"
     },
     {
-      "path": "/tmp/v513-004-process-final.log",
+      "path": "${TMPDIR}/v513-004-process-final.log",
       "sha256": "86e26c44ebc4837357fa6bf8f0678c96852d595c748144aa544799020f137563"
     },
     {
-      "path": "/tmp/v513-004-regression.log",
+      "path": "${TMPDIR}/v513-004-regression.log",
       "sha256": "2f7de1fd63193bbd1e30a1d4939a3e35b05cef55494241b27d2ace2d5d57f6b2"
     },
     {
-      "path": "/tmp/v513-004-before.log",
+      "path": "${TMPDIR}/v513-004-before.log",
       "sha256": "984b584f8ef77ebd4b16c68d285370431e63a38a838816d6ebff3396e6f76c2d"
     },
     {
-      "path": "/tmp/v513-scale.log",
+      "path": "${TMPDIR}/v513-scale.log",
       "sha256": "d27eafb6d02dbaca5f60531a712d8ab392a20527bb086c8df6f86f682cd1a50b"
     },
     {
-      "path": "/tmp/v513-006-file.log",
+      "path": "${TMPDIR}/v513-006-file.log",
       "sha256": "5721a09538f2b1f42eca09d0474a79f9471368d0a93ae923420e6581e8dda9d6"
     },
     {
-      "path": "/tmp/v513-006-lint.log",
+      "path": "${TMPDIR}/v513-006-lint.log",
       "sha256": "30a410a59b958f553cd1247dc8ffe2aebd38464ebed022ec22e311edf4a8662c"
     },
     {
-      "path": "/tmp/v513-007-lint.log",
+      "path": "${TMPDIR}/v513-007-lint.log",
       "sha256": "690e8994d12e421fdcc1a7f4457cb795ba11046789e6de57957df86639ea6719"
     },
     {
-      "path": "/tmp/v513-accepted-lint-offline.log",
+      "path": "${TMPDIR}/v513-accepted-lint-offline.log",
       "sha256": "aa8c13b682cedcb40000714640e7339faf1fb255a9c88ef5cc0c78c34d84bd3d"
     },
     {
-      "path": "/tmp/v513-accepted-e2e-shards.log",
+      "path": "${TMPDIR}/v513-accepted-e2e-shards.log",
       "sha256": "451cfb957c5c301b3c1b44f36df5c86f8c757fbb2d71e1687f76ce660cb2fbe1"
     },
     {
-      "path": "/tmp/v513-003-e2e.log",
+      "path": "${TMPDIR}/v513-003-e2e.log",
       "sha256": "bd1f78173caf972441e1045e5f3e32d8878f227cb52491955072955fc798f180"
     }
   ],
   "browser_reports": [
     {
-      "path": "/tmp/v513-accepted-ui-evidence/run-3774435687/browser-report.json",
+      "path": "${TMPDIR}/v513-accepted-ui-evidence/run-3774435687/browser-report.json",
       "sha256": "7f4d75dfca128f4ed98e3e5bdc8c71a44a364eb01d9312b6c779f8598d2baf41",
       "stats": {
         "startTime": "2026-11-29T21:08:26.589Z",
@@ -99,7 +99,7 @@
       "errors": []
     },
     {
-      "path": "/tmp/v513-accepted-ui-evidence/run-2385295213/browser-report.json",
+      "path": "${TMPDIR}/v513-accepted-ui-evidence/run-2385295213/browser-report.json",
       "sha256": "4db49c8e1a9293790fa24222d0a1cb92b649db08f527df1a41316cb7263b50fc",
       "stats": {
         "startTime": "2026-11-29T21:07:08.793Z",
@@ -112,7 +112,7 @@
       "errors": []
     },
     {
-      "path": "/tmp/v513-accepted-eval-evidence/browser/native-report.json",
+      "path": "${TMPDIR}/v513-accepted-eval-evidence/browser/native-report.json",
       "sha256": "2f72b5ffe8edc5696f6523745ca7ef3d89f7463dcf600f6dbf1b0f8eda056e8f",
       "stats": {
         "startTime": "2026-11-29T21:08:33.813Z",
@@ -125,7 +125,7 @@
       "errors": []
     },
     {
-      "path": "/tmp/v513-accepted-eval-evidence/browser/external-report.json",
+      "path": "${TMPDIR}/v513-accepted-eval-evidence/browser/external-report.json",
       "sha256": "a65b5bf97ead9a29224c2c75821821a09cbcf635b764a4b251c5ff19a03a7fb5",
       "stats": {
         "startTime": "2026-11-29T21:12:05.163Z",
@@ -155,27 +155,27 @@
     ],
     "screenshots": [
       {
-        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-1440-light.png",
+        "path": "${TMPDIR}/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-1440-light.png",
         "sha256": "a3b6d1333b5f63ea6dff01fb6293e3792098819d7ce83c57d06fa2398bb6e04f"
       },
       {
-        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-390-light.png",
+        "path": "${TMPDIR}/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-390-light.png",
         "sha256": "c82c735a9dc29e53ab188a6920d0a4882ba79d2d3e7e2f8b9d24ac45d050cb0f"
       },
       {
-        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-1440-dark.png",
+        "path": "${TMPDIR}/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-1440-dark.png",
         "sha256": "e593963c61d52656ebb823b5c60841af9cccfeeeb9096d6c5af1f5a8be02c487"
       },
       {
-        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-390-black.png",
+        "path": "${TMPDIR}/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-390-black.png",
         "sha256": "550c366aa4bc7d95f350aac15460de4fc8f67bdd46ecdd25bffb9c10a2b69422"
       },
       {
-        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-1440-black.png",
+        "path": "${TMPDIR}/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-1440-black.png",
         "sha256": "d27718e2dea89a2f0d6fa98ca0f707d52c043d5a2edffba0b91736dddf20b920"
       },
       {
-        "path": "/tmp/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-390-dark.png",
+        "path": "${TMPDIR}/v513-accepted-eval-evidence/browser/native/evals-stack-real-native-se-204e6-pendent-external-inspection-chromium/publication-390-dark.png",
         "sha256": "e7990dbbd901ceca82114deed0ed46bd93817c50e128958d8012800395bd5126"
       }
     ]
@@ -288,7 +288,7 @@
     "shards": {
       "a": {
         "command": "make test-release-process-e2e-a",
-        "report_path": "/Users/ruslan/src/contractor-v513/reports/go-process-a.jsonl",
+        "report_path": "${SOURCES_ROOT}/contractor-v513/reports/go-process-a.jsonl",
         "report_sha256": "eff73713104b49f0ba54bffac96e2b22cecde7650062c727cbd10b5a2831f83d",
         "root_count": 26,
         "passed_roots": [
@@ -327,7 +327,7 @@
       },
       "b": {
         "command": "make test-release-process-e2e-b",
-        "report_path": "/Users/ruslan/src/contractor-v513/reports/go-process-b.jsonl",
+        "report_path": "${SOURCES_ROOT}/contractor-v513/reports/go-process-b.jsonl",
         "report_sha256": "f19052651a0c17b1021cbc052456da00dbfa48700acbeb8a48cca924cdfe239c",
         "root_count": 16,
         "passed_roots": [
@@ -356,7 +356,7 @@
       },
       "c": {
         "command": "make test-release-process-e2e-c",
-        "report_path": "/Users/ruslan/src/contractor-v513/reports/go-process-c.jsonl",
+        "report_path": "${SOURCES_ROOT}/contractor-v513/reports/go-process-c.jsonl",
         "report_sha256": "4df0df7fead69a3c759e9226c7224f8001915ab58f9b7bf03a85d1592f5ff1cd",
         "root_count": 35,
         "passed_roots": [
@@ -421,19 +421,19 @@
     {
       "command": "UV_OFFLINE=1 uv run --project runtime python scripts/check_tasks.py",
       "exit_code": 0,
-      "log_path": "/tmp/v513-close-tasks.log",
+      "log_path": "${TMPDIR}/v513-close-tasks.log",
       "log_sha256": "1b655fb089f849c47320b143bb85d675c5b76bacbe4f13b2ddfff7514d474edb"
     },
     {
       "command": "python3 scripts/check_spec.py",
       "exit_code": 0,
-      "log_path": "/tmp/v513-close-spec.log",
+      "log_path": "${TMPDIR}/v513-close-spec.log",
       "log_sha256": "af4aedbc081e94c6074a85c11832a8c1d225879ae75b5c0ff2054edf51f8ffdd"
     },
     {
       "command": "git diff --check",
       "exit_code": 0,
-      "log_path": "/tmp/v513-close-diff.log",
+      "log_path": "${TMPDIR}/v513-close-diff.log",
       "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
     }
   ]

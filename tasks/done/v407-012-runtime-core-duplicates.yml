@@ -106,7 +106,7 @@ tests:
   - A3
 verification:
   date: '2026-10-23'
-  environment: macOS arm64 worktree /Users/ruslan/src/contractor-wt/d, branch claude/rv-d from ea65cd92,
+  environment: macOS arm64 worktree ${SOURCES_ROOT}/contractor-wt/d, branch claude/rv-d from ea65cd92,
     implementation 17e5c5e9, then claude/review-v407-v409 (b4a6142c, V407-013) merged as fe55fe38 at
     the coordinator's request; Python 3.13.16 with uv sync --locked; Go 1.26.9; Node 24.20 with Corepack
     pnpm; CONTRACTOR_TEST_DATABASE_URL set to contractor_test_d for make lint. The change is Runtime-only,

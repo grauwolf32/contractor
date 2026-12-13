@@ -12,7 +12,7 @@
     },
     "r8": {
       "path": "docs/research/hypothesis-materials-evaluation.md",
-      "sha256": "8285e2d22f313716cc2c2ccdc0830be8c067f29891c09cb45a943b9293003151"
+      "sha256": "62c0c70fb4b31c43f07f14886bdabeb640b891b3eeb1e330014cec6f12af3a82"
     },
     "r9": {
       "path": "docs/research/hypothesis-harness-evaluation.md",
@@ -28,15 +28,15 @@
     },
     "gm1": {
       "path": "docs/research/graph-annotation-consumption-evaluation.md",
-      "sha256": "1a0c7c242af305a4891571d1087022a60c0c27dd2de0aca740f7e59180ec210e"
+      "sha256": "12e66d2e4d785621c178aec475ae52e787d27c98a04fb8e739b256848f5f0797"
     },
     "gm2": {
       "path": "docs/research/graph-annotation-consumption-r2-evaluation.md",
-      "sha256": "68c9e1130c2d2866d93284597e950dffdfa1b620545ab736374842f54fa1fb10"
+      "sha256": "1fc1bb01a47a803d5402d877f7f13fc388d0d068e960059bc1b11e94c18b89c0"
     },
     "cal": {
       "path": "docs/research/calibration-negative-controls-evaluation.md",
-      "sha256": "843aca314090219b6b25e30c2ad34b9318ace3d62d0952baa73f15caa9c910cb"
+      "sha256": "137186f08912c5441c2c1badba421690aacd58d5e70bd1622fdbf6321deeec5f"
     },
     "dev": {
       "path": "docs/research/planner-worker-development-20261129.md",
@@ -108,7 +108,7 @@
     },
     "graphdevdata": {
       "path": "tasks/evidence/v539-002-graph-scale-development.json",
-      "sha256": "8589141974af5db1e874f97d2076691e935b5316a2d3d3c243976845998885c5"
+      "sha256": "8c5fcc834b1583c0aff563148b81c65e435c8f71a8b986a5686e5aaca6f5fe7e"
     },
     "graphdev2": {
       "path": "docs/research/graph-scale-compactor-followup-20261203.md",
@@ -180,7 +180,7 @@
     },
     "workflow544r3gaps": {
       "path": "docs/research/workflow-improvements-20261210/evidence/portable-r3-fixture-and-trace-gaps.json",
-      "sha256": "7bf0e77b92e1429ec512d58ee3506b67e0edd8412d2f30943b7265900f29e8fc"
+      "sha256": "3e7a09c982f30f4521dbb593476461c0dcfc3c7f232231f4d901954afb8c8365"
     },
     "workflow544scanner4": {
       "path": "docs/research/workflow-improvements-20261210/evidence/scanner-r4-results.json",
@@ -240,7 +240,7 @@
     },
     "infra546qualification": {
       "path": "docs/research/narrow-audit-infrastructure-20261211/qualification.json",
-      "sha256": "044eb381c3a822e159450f910da6fe895b476bf1cbacbe00c3fa5a17a2762f27"
+      "sha256": "b5d3ac99d92acf8bf472672b8bb7cc26b6ce551a311ddfd932e248ed21cc5196"
     },
     "infra546verify": {
       "path": "docs/research/narrow-audit-infrastructure-20261211/verification.json",
@@ -252,7 +252,7 @@
     },
     "budget546protocol": {
       "path": "docs/research/narrow-audit-budget-repeat-20261211/protocol.json",
-      "sha256": "e74362d4990914dc907c5b2a4c655baab4a74ecbaaaa34b42160fe4a3b87670c"
+      "sha256": "acea5fd5dd5ca6d38ec701d97efef2a7c4759bacd89dbcb46e391b31439a6b47"
     },
     "budget546steering": {
       "path": "docs/research/narrow-audit-budget-repeat-20261211/execution-steering.json",
@@ -316,7 +316,7 @@
     },
     "trace547protocol": {
       "path": "docs/research/long-source-cycle-budget32k-restart-20261211/qualification-protocol.json",
-      "sha256": "eb3b478e91114ec04b13a3625bd483eac8ff473b8e13a59f1be85fb6a1259c32"
+      "sha256": "4954408c8ff03a9231e1fb35d0a434c4937e61ef81aea0e17bda37c515357ced"
     },
     "long547r2report": {
       "path": "docs/research/long-source-cycle-budget32k-evaluation-20261211.md",
@@ -324,7 +324,7 @@
     },
     "long547r2protocol": {
       "path": "docs/research/long-source-cycle-budget32k-restart-20261211/protocol.json",
-      "sha256": "2aa2309abea3176dbc7374175e5ac72cc38e5c632ffcaac4a66a383d42e6f33b"
+      "sha256": "9e67f2381819ef2bd2ee90df0bc41636e97f6f8d3dec9b3b22036a3b46a8b1f5"
     },
     "long547r2start": {
       "path": "docs/research/long-source-cycle-budget32k-restart-20261211/execution-start.json",
@@ -348,7 +348,7 @@
     },
     "long547c6protocol": {
       "path": "docs/research/long-source-cycle-continuation6-20261211/protocol.json",
-      "sha256": "f1256a97a6f5d0cbd852125236d29abd6ef81dcb4bd9a58def7edf7197ceefbf"
+      "sha256": "db9f326b3e94198dc9db7da8e126abf17c4168c8b3bc7e34b0a262e135bf03a1"
     },
     "long547c6start": {
       "path": "docs/research/long-source-cycle-continuation6-20261211/execution-start.json",
@@ -376,11 +376,11 @@
     },
     "summary547deploy": {
       "path": "docs/research/long-source-summary24-repair-20261212/deployment.json",
-      "sha256": "d23c6cef913670081e68cd1c700b057d23cd324932521ee4253c8537965c88e4"
+      "sha256": "954ce9f50a5bf09fd23b6ae63a4a76e182d6478b8d2555251f89bfda6392eb96"
     },
     "summary547qual": {
       "path": "docs/research/long-source-summary24-repair-20261212/qualification-protocol.json",
-      "sha256": "eb08700a270961edac58a069b553929060e6bb5f8cc0f4b229f8d3f88d8d221d"
+      "sha256": "6338631e15077b5874edf323cc4c05dd8aa18372e86427c30b53ec8c18644aaa"
     },
     "summary547qpassed": {
       "path": "docs/research/long-source-summary24-repair-20261212/qualification.json",
@@ -388,7 +388,7 @@
     },
     "summary547protocol": {
       "path": "docs/research/long-source-summary24-repair-20261212/protocol.json",
-      "sha256": "0a3449b5495746a28947cb57bec443aae738f3a680aa1b8f0d7e8ae4a2f6de3e"
+      "sha256": "e435f840071c6233b76a0311ae984bfffc9fca07bd80f7bc9ef701e9110526ec"
     },
     "summary547start": {
       "path": "docs/research/long-source-summary24-repair-20261212/execution-start.json",

@@ -119,5 +119,5 @@ integration_verification: >-
   133 skipped, 2 explicitly deselected in 758.45 seconds. The exclusions
   remain the inherited V425-001 APFS and V425-002 Trailmark PATH_MAX cases,
   as recorded by V433-005; no further exclusion or waiver was added.
-  Full output: /tmp/runtime-v433-cpu-full.log. The elapsed time is not a
+  Full output: ${TMPDIR}/runtime-v433-cpu-full.log. The elapsed time is not a
   performance claim or a comparison of variants.

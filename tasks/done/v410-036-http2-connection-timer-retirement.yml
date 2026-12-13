@@ -47,9 +47,9 @@ acceptance_criteria:
 - id: A3
   text: The reported retention test fails on the reviewed code, full affected suites and mandatory Python conformance report pass, and lint/spec/task checks pass. Broad Runtime diagnostic results and skips are recorded as observed.
 tests:
-- command: cd runtime && uv run pytest -W error tests/test_bridge_retirement.py tests/test_bridge_ingress.py tests/test_bridge_messages.py tests/test_bridge_framing.py tests/test_bridge_lifecycle.py tests/test_http_engine.py tests/test_http_proxy_bridge.py tests/test_engagement_socket_conformance.py tests/test_nuclei_engagement.py tests/test_engagement_target.py tests/test_engagement_identity.py tests/test_engagement_allocation.py tests/test_audit_http_credentials.py --junitxml=/tmp/v410-bridge-review-focused.xml
+- command: cd runtime && uv run pytest -W error tests/test_bridge_retirement.py tests/test_bridge_ingress.py tests/test_bridge_messages.py tests/test_bridge_framing.py tests/test_bridge_lifecycle.py tests/test_http_engine.py tests/test_http_proxy_bridge.py tests/test_engagement_socket_conformance.py tests/test_nuclei_engagement.py tests/test_engagement_target.py tests/test_engagement_identity.py tests/test_engagement_allocation.py tests/test_audit_http_credentials.py --junitxml=${TMPDIR}/v410-bridge-review-focused.xml
   covers: [A1, A2, A3]
-- command: python3 scripts/test-engagement-http-process.py --verify-python-report /tmp/v410-bridge-review-focused.xml
+- command: python3 scripts/test-engagement-http-process.py --verify-python-report ${TMPDIR}/v410-bridge-review-focused.xml
   covers: [A3]
 - command: make lint
   covers: [A3]

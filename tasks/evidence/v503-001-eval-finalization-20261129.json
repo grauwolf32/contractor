@@ -12,7 +12,7 @@
     "selectedTests": 3,
     "failures": 1,
     "errors": 2,
-    "log": "/tmp/v503-001-regression-before.log"
+    "log": "${TMPDIR}/v503-001-regression-before.log"
   },
   "checks": {
     "make test-context-compaction-eval-fixtures": {
@@ -32,7 +32,7 @@
     "make lint": {
       "status": "passed",
       "excludedGates": [],
-      "log": "/tmp/v503-002-lint.log"
+      "log": "${TMPDIR}/v503-002-lint.log"
     },
     "make lint -o docs-dependencies-check -o ui-gates": {
       "status": "passed",
@@ -54,7 +54,7 @@
       "passed": 2656,
       "expectedFailures": 1,
       "serverTestsPassed": 17,
-      "log": "/tmp/v503-001-final-ui.log"
+      "log": "${TMPDIR}/v503-001-final-ui.log"
     },
     "make test-wire-cross-language": {
       "status": "failed",
@@ -62,7 +62,7 @@
       "passingGoSharedTests": 493,
       "disabledHeavyIOSkips": 1,
       "failureOwner": "V503-003",
-      "log": "/tmp/v503-002-wire.log"
+      "log": "${TMPDIR}/v503-002-wire.log"
     }
   },
   "delivery": {

@@ -72,7 +72,7 @@ verification:
   primary_transfer: >-
     main was advanced to f73627944d110b400b42d0193e5f35bfe2429b18 through native
     three-way checkout, CAS ref update and reattachment. The recoverable snapshot
-    is /private/tmp/v453-main-preserve-ljsa_l2i/snapshot.json. All non-generated
+    is ${TMPDIR}/v453-main-preserve-ljsa_l2i/snapshot.json. All non-generated
     unrelated content and modes were preserved exactly; the plan combines the
     user's edits with the completed-task link. The generated graph was rebuilt
     and its semantic JSON data was verified identical; its previous dirty state

@@ -8,7 +8,7 @@
     "passed": 6219,
     "declared_skips_not_passing_coverage": 135,
     "seconds": 404.47,
-    "junit": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-full-runtime-passed.xml",
+    "junit": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-full-runtime-passed.xml",
     "junit_sha256": "5468ade538b7738c45e0ee6c922f32ab5b30a06fdf9831203e4c3391b7d5207a",
     "source_sha256": {
       "runtime/src/contractor_runtime/redaction.py": "70cb7d8a95062820cba4c354eb20d0260d5eff1bef17de9f343e02aa1e41085f",
@@ -298,13 +298,13 @@
   "focused_runtime": {
     "required_cases": 14,
     "exit_code": 0,
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-runtime-parallel-control.log"
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-runtime-parallel-control.log"
   },
   "process": {
     "command": "go test -tags=e2e -count=1 -timeout=8m -v ./tests/e2e -run '^TestAuditCompaction(PreservesTrustedCompletionAcrossProcesses|LeaseLossAcrossProcesses)$'",
     "exit_code": 0,
     "seconds": 24.452,
-    "report": "/private/tmp/contractor-v417-merge-tucvsa8c/v417-005-process-controls.log",
+    "report": "${TMPDIR}/contractor-v417-merge-tucvsa8c/v417-005-process-controls.log",
     "result_versions": 1,
     "dropped_committed_reply": 1,
     "read_back": 1,

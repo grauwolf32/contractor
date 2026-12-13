@@ -47,5 +47,5 @@ verification:
   - Runtime focused checks passed: 24 adapter/read/action/allocation tests plus 15 fixture/security tests.
   - Live Caido 0.56.2 accepts all 18 static operation documents.
   - Production HTTP request via configured Caido proxy returned 200; filtered history and request detail returned matching normalized timestamps; replay completed.
-  - Private proof is retained at /tmp/contractor-baseline-20260908/caido-production-tool-preflight.json, without credentials or target response bodies.
+  - Private proof is retained at ${TMPDIR}/contractor-baseline-20260908/caido-production-tool-preflight.json, without credentials or target response bodies.
   - Ruff for changed Runtime files and git diff --check passed.

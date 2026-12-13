@@ -4,7 +4,7 @@
   "status": "verified",
   "base_revision": "ec3d31588d0aec2dd86adce997ec1622c6c56ffc",
   "production_changed": false,
-  "local_artifacts": "/Users/ruslan/src/contractor/.lean/stage-execution",
+  "local_artifacts": "./.lean/stage-execution",
   "artifact_policy": "User-requested ignored local models, tools, logs and report; tracked tests and compact task evidence only. No CI gate.",
   "source_sha256": {
     "internal/scheduler/stage_races_postgres_test.go": "9a6fc41aebefa1d5cf49d30d7441da7b15401aad94235ca976b72cc944147294",
@@ -568,9 +568,9 @@
     "model_exit_code": 0,
     "heavy_io_enabled": false,
     "commands": [
-      "python3 /Users/ruslan/src/contractor/.lean/stage-execution/run.py",
+      "python3 ./.lean/stage-execution/run.py",
       "go test -json -race -tags=integration -count=1 -timeout 20m ./internal/scheduler ./internal/runstore",
-      "python3 /Users/ruslan/src/contractor/.lean/stage-execution/verify_postgres.py",
+      "python3 ./.lean/stage-execution/verify_postgres.py",
       "make lint"
     ],
     "implementation_commit": "b9ce06d4f94c5e22e168666ff6cc9fdadcf27c6b"

@@ -92,7 +92,7 @@ verification:
   revision: f41fdbdb18860290634a798c3b60240c37a0c9ee
   environment: Worktree contractor-wt/r1, branch claude/rv-r1 on base 33f73b27, macOS arm64 (Darwin),
     Go 1.26.9 (GOTOOLCHAIN=local), Python 3.13 via uv sync --locked, Node 24.20 with Corepack pnpm, local
-    PostgreSQL 17.11 with CONTRACTOR_TEST_DATABASE_URL=postgres://ruslan@localhost:5432/contractor_test_r1.
+    PostgreSQL 17.11 with CONTRACTOR_TEST_DATABASE_URL=postgres://localhost:5432/contractor_test_r1.
   database_tests_configured: true
   source_recheck: 'Re-verified on 33f73b27: internal/telemetry/policy.go removed one record and re-encoded
     the report per step in NormalizeAllocationReport (62-74) and NormalizeExecutionReport (132-144), and
