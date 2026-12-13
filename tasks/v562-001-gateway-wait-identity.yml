@@ -1,0 +1,49 @@
+schema_version: '1.0'
+id: V562-001
+title: Track Gateway waits by attempt
+milestone: run-admission-gateway-recovery
+epic: execution-core
+kind: defect
+introduced_by: V451-002
+priority: P1
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Waiting, status and manual retry follow live participants. Pending admission still evaluates every candidate
+  route.
+context:
+  authority: User decision 2026-12-13 to address the second Server and Runtime review in one pass.
+  review: Server and Runtime review of b20690145, findings 1–3 and multi-model status
+  finding: internal/gatewayrecovery/requests.go:120,164,167 and waiting.go:97 leak, recreate or clear unrelated
+    waits and report unused routes.
+  siblings: Keep both Worker and Planner bindings, bounded receipts, priority, probe expiry and Stage cleanup.
+  severity: high
+scope:
+  in:
+  - Waiting, status and manual retry follow live participants. Pending admission still evaluates every candidate
+    route.
+  - Check failed then released, terminal replay across attempts, duplicate failure after recovery and unused auxiliary
+    routes.
+  out:
+  - Public wire changes, live dispatch, deployment and unrelated review findings.
+acceptance_criteria:
+- id: A1
+  text: Check failed then released, terminal replay across attempts, duplicate failure after recovery and unused
+    auxiliary routes.
+- id: A2
+  text: Keep both Worker and Planner bindings, bounded receipts, priority, probe expiry and Stage cleanup.
+- id: A3
+  text: Exercise the original failing or excessive work path on the production implementation and rerun after the
+    change.
+tests:
+- command: go test -count=1 ./internal/gatewayrecovery ./internal/scheduler ./internal/runservice
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
