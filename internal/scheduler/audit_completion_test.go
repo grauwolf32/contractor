@@ -4,6 +4,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/runstore"
 )
@@ -22,6 +23,7 @@ func TestAuditCompletionTargetAndPinnedInputs(t *testing.T) {
 		agent.Template.Toolsets = []contracts.ToolsetSelection{{Ref: contracts.ToolsetRef{ToolsetID: "audit-results", Version: "2"}, Tools: []string{"read_audit_task", "submit_result", "submit_results", "evidence"}}}
 		stage.Agents[name] = agent
 	}
+	stage.Context.Artifacts = map[string]resolved.ContextArtifact{"context": {Namespace: "inputs", Name: "context", Required: true}}
 	workflow.stage = stage
 	workflow.workflow.Stages[workflow.stageName] = stage
 	var output contracts.ArtifactRef
@@ -53,6 +55,33 @@ func TestAuditCompletionTargetAndPinnedInputs(t *testing.T) {
 	escalatedBindings, err := auditBindingRequirements(run, escalated, pinned)
 	if err != nil || !reflect.DeepEqual(escalatedBindings[0].CompletionContract, bindings[0].CompletionContract) {
 		t.Fatal("escalation lost contract", err)
+	}
+	wrongSlot := runstore.StageContextSnapshot{Artifacts: map[string]runstore.PinnedContextArtifact{"other": pinned.Artifacts["context"]}}
+	if _, err := auditBindingRequirements(run, workflow, wrongSlot); err == nil {
+		t.Fatal("accepted a pin in another context slot")
+	}
+	otherOwner := run
+	changedContract := *run.AuditCompletion
+	changedContract.Contract.ResultArtifact.Name = "different"
+	otherOwner.AuditCompletion = &changedContract
+	if _, err := auditBindingRequirements(otherOwner, workflow, pinned); err == nil {
+		t.Fatal("accepted another output target")
+	}
+	project := "project"
+	finding := run
+	finding.PublicationMode, finding.ProjectID, finding.AuditSubmissionKey, finding.AuditExecutionID = runstore.PublicationOrdinary, &project, nil, nil
+	check := *run.AuditCompletion
+	check.Finding = &contracts.FindingCheck{FindingID: "item", Revision: 1, ReceiptID: "receipt", Assertion: "check"}
+	finding.AuditCompletion = &check
+	for range 2 {
+		bound, err := auditBindingRequirements(finding, workflow, pinned)
+		if err != nil || len(bound) != 1 || bound[0].ResultFeedback != nil || !reflect.DeepEqual(bound[0].CompletionContract, &check.Contract) {
+			t.Fatalf("project completion: %v", err)
+		}
+	}
+	finding.ProjectID = nil
+	if _, err := auditBindingRequirements(finding, workflow, pinned); err == nil {
+		t.Fatal("missing Project accepted")
 	}
 	changed := exactRef("inputs", "context", "context-r2")
 	pinned.Artifacts["context"] = runstore.PinnedContextArtifact{Required: true, Artifact: &changed}

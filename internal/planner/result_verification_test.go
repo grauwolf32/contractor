@@ -31,6 +31,22 @@ func (r *scriptedMetadataRepository) Metadata(
 	return r.answer(ref)
 }
 
+func (r *scriptedMetadataRepository) ResolveBindings(_ context.Context, _ artifacts.Scope, refs []contracts.ArtifactRef) ([]contracts.ExactArtifact, error) {
+	r.queries++
+	out := make([]contracts.ExactArtifact, len(refs))
+	for i, ref := range refs {
+		m, err := r.answer(ref)
+		if errors.Is(err, artifacts.ErrArtifactNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		out[i] = contracts.ExactArtifact{Ref: m.Ref, MediaType: m.MediaType}
+	}
+	return out, nil
+}
+
 func verificationInspector(t *testing.T, repository *scriptedMetadataRepository) ArtifactInspector {
 	t.Helper()
 	inspector, err := NewArtifactServiceInspector(artifacts.NewService(repository))
@@ -398,6 +414,60 @@ func TestPassthroughSessionWriteFailureKeepsInvocationVerdict(t *testing.T) {
 			if len(report.Errors) != 1 || report.Errors[0].Code != "planner_session_unavailable" ||
 				report.Errors[0].Retryable == nil || *report.Errors[0].Retryable != test.retryable {
 				t.Fatalf("report errors = %+v", report.Errors)
+			}
+		})
+	}
+}
+
+func TestBatchVerificationKeepsOrderedRejectionsAndCancellation(t *testing.T) {
+	contract := map[string]resolved.ArtifactSlot{"alpha": {MediaTypes: []string{"text/plain"}}, "beta": {MediaTypes: []string{"text/plain"}}}
+	result := verificationCandidate(map[string]contracts.ArtifactRef{"alpha": verificationRef("alpha", "r1"), "beta": verificationRef("beta", "r2")})
+	for _, scenario := range []string{"wrong-media-before-outage", "cancel", "wrong-revision", "lost-response"} {
+		t.Run(scenario, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			first := true
+			r := &scriptedMetadataRepository{answer: func(ref contracts.ArtifactRef) (artifacts.Metadata, error) {
+				value := artifacts.Metadata{Ref: ref, MediaType: "text/plain"}
+				switch scenario {
+				case "wrong-media-before-outage":
+					if ref.Name == "beta" {
+						return artifacts.Metadata{}, transientMetadataFailure(ref)
+					}
+					value.MediaType = "application/json"
+				case "cancel":
+					cancel()
+					return artifacts.Metadata{}, ctx.Err()
+				case "wrong-revision":
+					if ref.Name == "beta" {
+						value.Ref = verificationRef("beta", "later")
+					}
+				case "lost-response":
+					if first {
+						first = false
+						return artifacts.Metadata{}, transientMetadataFailure(ref)
+					}
+				}
+				return value, nil
+			}}
+			_, err := RecoverCompletion(ctx, "run-1", contract, Completion{Result: &result}, verificationInspector(t, r))
+			if err == nil {
+				t.Fatal("partially verified completion accepted")
+			}
+			failure := FailureFrom(err)
+			switch scenario {
+			case "wrong-media-before-outage":
+				if failure.Retryable || !strings.Contains(failure.Message, "alpha") || !strings.Contains(failure.Message, "media type") {
+					t.Fatalf("earlier media rejection lost: %+v", failure)
+				}
+			case "wrong-revision":
+				if failure.Retryable || !strings.Contains(failure.Message, "beta") {
+					t.Fatalf("changed revision accepted: %+v", failure)
+				}
+			default:
+				if failure.Code != "result_artifact_unavailable" || !failure.Retryable || (scenario == "cancel" && r.queries != 1) {
+					t.Fatalf("failed read: %+v, %d queries", failure, r.queries)
+				}
 			}
 		})
 	}

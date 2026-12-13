@@ -621,12 +621,12 @@ func domainGatewayStages() []domainGatewayStage {
 	stages = append(stages,
 		workspaceDiscoveryGatewayStage("openapi/dependency_discovery", analystTools, true),
 		workspaceDiscoveryGatewayStage("openapi/project_discovery", analystTools, false),
-		workspaceOpenAPIBuildGatewayStage(openAPIBuilderTools),
-		workspaceOpenAPIValidateGatewayStage(openAPIValidatorTools),
+		workspaceBuildStage(openAPIBuildGatewayStage(openAPIBuilderTools)),
+		openAPIValidateGatewayStage(openAPIValidatorTools),
 		workspaceDiscoveryGatewayStage("likec4/dependency_discovery", analystTools, true),
 		workspaceDiscoveryGatewayStage("likec4/project_discovery", analystTools, false),
-		workspaceLikeC4BuildGatewayStage(likeC4BuilderTools),
-		workspaceLikeC4ValidateGatewayStage(likeC4ValidatorTools),
+		workspaceBuildStage(likeC4BuildGatewayStage(likeC4BuilderTools)),
+		likeC4ValidateGatewayStage(likeC4ValidatorTools),
 	)
 	return stages
 }
@@ -665,33 +665,14 @@ func workspaceDiscoveryGatewayStage(name string, tools []string, dependency bool
 	return domainGatewayStage{name: name, tools: tools, steps: steps}
 }
 
-func workspaceOpenAPIBuildGatewayStage(tools []string) domainGatewayStage {
-	stage := openAPIBuildGatewayStage(tools)
-	stage.steps = append([]domainGatewayStep(nil), stage.steps[1:]...)
-	stage.steps[2] = toolGatewayStep("read_file", fixedArguments(map[string]any{
-		"path": "app.py", "start_line": 1, "max_lines": 100,
-	}))
-	return stage
-}
-
-func workspaceOpenAPIValidateGatewayStage(tools []string) domainGatewayStage {
-	stage := openAPIValidateGatewayStage(tools)
-	stage.steps = append([]domainGatewayStep(nil), stage.steps[1:]...)
-	return stage
-}
-
-func workspaceLikeC4BuildGatewayStage(tools []string) domainGatewayStage {
-	stage := likeC4BuildGatewayStage(tools)
-	stage.steps = append([]domainGatewayStep(nil), stage.steps[1:]...)
-	stage.steps[2] = toolGatewayStep("read_file", fixedArguments(map[string]any{
-		"path": "app.py", "start_line": 1, "max_lines": 100,
-	}))
-	return stage
-}
-
-func workspaceLikeC4ValidateGatewayStage(tools []string) domainGatewayStage {
-	stage := likeC4ValidateGatewayStage(tools)
-	stage.steps = append([]domainGatewayStep(nil), stage.steps[1:]...)
+// Allocation preparation already mounted the source. Adapt the reader in
+// this freshly built script and preserve all report reads and domain loads.
+func workspaceBuildStage(stage domainGatewayStage) domainGatewayStage {
+	for index := range stage.steps {
+		if stage.steps[index].tool == "read_source" {
+			stage.steps[index].tool = "read_file"
+		}
+	}
 	return stage
 }
 

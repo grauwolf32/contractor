@@ -20,15 +20,14 @@ func TestRuntimePlannerKeepsWorkerNamespaceAndSnapshotIsolated(t *testing.T) {
 			ModelPolicy:          contracts.ResolvedModelPolicy{Model: "pinned-planner"},
 			CompactorModelPolicy: &contracts.ResolvedModelPolicy{Model: "pinned-compactor"},
 		}
-		got := executionStage(stage)
-		executor, ok := got.Agents["planner_executor_1"]
-		if !ok || !executor.Template.Runtime.IsPlanner() || executor.Namespace == stage.Agents["builder"].Namespace {
-			t.Fatalf("Planner collided with the Worker's explicit namespace: %+v", got.Agents)
+		executor, err := plannerRequirement(stage)
+		if err != nil || executor.LogicalAgentName != "planner_executor_1" || !executor.AgentTemplate.Runtime.IsPlanner() || executor.Namespace == stage.Agents["builder"].Namespace || executor.WorkerSessionMode != contracts.WorkerSessionIsolated || executor.Workspace != nil {
+			t.Fatalf("incorrect executor role: %+v %v", executor, err)
 		}
 		if len(stage.Agents) != 1 || len(stage.ExecutionConfig.Agents) != 1 || stage.ExecutionConfig.Planner.CompactorModelPolicy == nil {
 			t.Fatal("allocation view changed the pinned Stage snapshot")
 		}
-		selection := got.ExecutionConfig.Agents["planner_executor_1"]
+		selection := executor.RuntimeSelection
 		if selection.ModelPolicy.Model != "pinned-planner" || selection.CompactorModelPolicy != nil {
 			t.Fatalf("Planner allocation selection = %+v", selection)
 		}

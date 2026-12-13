@@ -6,7 +6,7 @@ epic: planner-worker
 kind: chore
 introduced_by: V488-002
 priority: P2
-status: pending
+status: in_progress
 depends_on: []
 languages: [go]
 goal: >-
@@ -14,8 +14,8 @@ goal: >-
   and lifecycle contracts.
 context:
   authority: >-
-    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
-    is an agent proposal for planning only. Existing delivery priorities remain in force.
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
   review: >-
     See B1 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     Recheck the named production paths before implementation.
@@ -78,3 +78,18 @@ tests:
     covers: [A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification_notes:
+  - >-
+    At f26e9ce6a three independent host fields determined whether each operation
+    was legal. The equivalent admission table is now operationState.allows.
+    Ready admits context, before_model or before_compactor. Main and compactor
+    each allow one content capture and model_failed, plus their own matching
+    completion. Only a selected declared tool may run, once. Accepted compaction
+    admits only checkpoint until the marker succeeds. Failure closes admission
+    but leaves the identical last reply replayable. Host removal ends replay.
+  - >-
+    TestOperationPhaseMatrix covers the built-ins and all 15 tools including
+    undeclared and forbidden requests. TestOperationLastReplyAndCaptureBoundary
+    drives both spans through successful and failed reply replay, changed
+    payloads, host removal and the sequence limit. Existing production-host
+    PostgreSQL tests retain dispatch, charges, marker failure and cancellation.

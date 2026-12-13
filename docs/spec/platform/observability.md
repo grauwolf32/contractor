@@ -291,6 +291,23 @@ do not establish whether Gateway or upstream generated the IDs, or their
 relation to a billing row; that requires independent observed linkage.
 
 
+A local auxiliary size rejection emits one best-effort WARNING at the first
+definitive decision. The phase is `worker_summary_admission`,
+`worker_checkpoint_admission` or `planner_checkpoint_admission`. The outcome
+is `rejected` with `dispatchCount` zero for that attempt. `measurementScope`
+distinguishes mandatory input, a reserved estimate, a built document and
+the encoded request (`mandatory`, `estimate`, `document`, `request`).
+`capacityRule` identifies `document`, `context`, `request`, `tail`, `retained`,
+`peak` or invalid `bounds`. Report known `documentBytes`, `inputBytes`,
+`messageCount`, `framingTokens`, `outputReserve`, `effectiveCeiling` and
+`excessBytes` only. Request bytes are measured after encoding. The ceiling
+uses the smaller applicable context and total token limits. Framing and
+output are conservative allowances under PLN-R128. Excess is the deficit
+of the binding rule in bytes, including both copies for peak memory.
+Unknown measurements stay absent. Do not retain prompts, content, arbitrary
+labels or provider text. Successful admission, optional history truncation
+and provider failures produce no such event.
+
 **OBS-R131.** Before controlled fencing/exit, Runtime makes a best-effort bounded
 sample of registered pending operations (LIM-OBS-29). `snapshotTruncated` marks
 a capped sample; this does not certify unregistered process tasks or native/

@@ -68,11 +68,26 @@ DIAGNOSTIC_COUNT_FIELDS = frozenset(
         "invocationRemainingMs",
         "cancellationCount",
         "pendingOperations",
+        "inputBytes",
+        "messageCount",
+        "framingTokens",
+        "outputReserve",
+        "effectiveCeiling",
+        "excessBytes",
+        "documentBytes",
+        "dispatchCount",
     }
 )
 DIAGNOSTIC_TEXT_FIELDS = frozenset({"phase", "ownerPhase", "outcome", "errorCode", "exceptionType"})
+DIAGNOSTIC_ENUM_FIELDS = {
+    "capacityRule": frozenset(
+        {"document", "context", "request", "tail", "retained", "peak", "bounds"}
+    ),
+    "measurementScope": frozenset({"mandatory", "estimate", "document", "request"}),
+}
 DIAGNOSTIC_FIELDS = (
-    DIAGNOSTIC_ID_FIELDS
+    frozenset(DIAGNOSTIC_ENUM_FIELDS)
+    | DIAGNOSTIC_ID_FIELDS
     | DIAGNOSTIC_RESPONSE_ID_FIELDS
     | DIAGNOSTIC_COUNT_FIELDS
     | DIAGNOSTIC_TEXT_FIELDS
@@ -107,6 +122,8 @@ def _diagnostic_scalar(name: str, value: object) -> object:
         return _json_scalar(value)
     if name in DIAGNOSTIC_ID_FIELDS | DIAGNOSTIC_RESPONSE_ID_FIELDS:
         return value if type(value) is str and RESOURCE_ID_PATTERN.fullmatch(value) else _UNSAFE
+    if name in DIAGNOSTIC_ENUM_FIELDS:
+        return value if type(value) is str and value in DIAGNOSTIC_ENUM_FIELDS[name] else _UNSAFE
     if name in DIAGNOSTIC_COUNT_FIELDS:
         return value if type(value) is int and 0 <= value <= MAX_EXACT_INTEGER else _UNSAFE
     if name in DIAGNOSTIC_TEXT_FIELDS:

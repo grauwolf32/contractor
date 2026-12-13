@@ -182,7 +182,6 @@ func bindingRequirements(
 	snapshot []agentskills.RunSkillSnapshot,
 	context runstore.StageContextSnapshot,
 ) ([]controlplane.BindingRequirement, error) {
-	stage = executionStage(stage)
 	workspace, err := projectAllocationWorkspace(stage.Context.Workspace, context)
 	if err != nil {
 		return nil, err
@@ -202,13 +201,28 @@ func bindingRequirements(
 			Name: skill.Name, Artifact: artifact, PackageDigest: skill.PackageDigest,
 		}
 	}
-	names := make([]string, 0, len(stage.Agents))
+	// Sort names before checking individual Workers to preserve both placement
+	// order and the first reported error. The executor has no authored entry.
+	names := make([]string, 0, len(stage.Agents)+1)
 	for name := range stage.Agents {
 		names = append(names, name)
+	}
+	var executor controlplane.BindingRequirement
+	switch stage.Planner.Selector() {
+	case resolved.StreamlinePlanner, resolved.RouterPlanner:
+		executor, err = plannerRequirement(stage)
+		if err != nil {
+			return nil, err
+		}
+		names = append(names, executor.LogicalAgentName)
 	}
 	sort.Strings(names)
 	result := make([]controlplane.BindingRequirement, 0, len(names))
 	for _, name := range names {
+		if name == executor.LogicalAgentName {
+			result = append(result, executor)
+			continue
+		}
 		binding := stage.Agents[name]
 		selection := stage.ExecutionConfig.Agents[name]
 		resolvedSkills := make([]contracts.ResolvedSkill, 0, len(binding.Template.Skills))
@@ -222,22 +236,16 @@ func bindingRequirements(
 		if err := contracts.ValidateResolvedSkills(binding.Template, resolvedSkills); err != nil {
 			return nil, fmt.Errorf("resolve Skills for Agent %q: %w", name, err)
 		}
-		allocationWorkspace := contracts.CloneAllocationWorkspaceSpec(workspace)
-		sessionMode := stage.Session
-		if binding.Template.Runtime.IsPlanner() {
-			allocationWorkspace = nil
-			sessionMode = contracts.WorkerSessionIsolated
-		}
 		result = append(result, controlplane.BindingRequirement{
 			LogicalAgentName:  name,
 			Namespace:         binding.Namespace,
-			WorkerSessionMode: sessionMode,
+			WorkerSessionMode: stage.Session,
 			ContextManagement: contracts.EffectiveContextManagement(binding.ContextManagement, binding.Template),
 			AgentTemplate:     binding.Template,
 			ResolvedSkills:    resolvedSkills,
-			ExecutionConfig:   allocationExecutionConfig(stage, name),
+			ExecutionConfig:   allocationExecutionConfig(selection),
 			RuntimeSelection:  &selection,
-			Workspace:         allocationWorkspace,
+			Workspace:         contracts.CloneAllocationWorkspaceSpec(workspace),
 		})
 	}
 	return result, nil
@@ -289,11 +297,7 @@ func projectAllocationWorkspace(
 	return result, nil
 }
 
-func allocationExecutionConfig(
-	stage resolved.ResolvedStage,
-	logicalAgentName string,
-) controlplane.AllocationExecutionConfig {
-	selection := stage.ExecutionConfig.Agents[logicalAgentName]
+func allocationExecutionConfig(selection resolved.ResolvedConsumerExecutionConfig) controlplane.AllocationExecutionConfig {
 	result := controlplane.AllocationExecutionConfig{
 		ModelPolicy: selection.ModelPolicy.Ref,
 	}

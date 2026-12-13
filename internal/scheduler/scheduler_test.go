@@ -470,8 +470,8 @@ func TestSchedulerBuildsIndependentPinnedPlannerAndWorkerModelAccess(t *testing.
 	workerSelection.Credential = &workerCredential
 	stage.ExecutionConfig.Agents["builder"] = workerSelection
 
-	reservations := schedulerTestReservations(t, executionStage(stage))
-	workerSettings, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), harness.store.run, stage, reservations)
+	reservations := schedulerTestReservations(t, stage)
+	workerSettings, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), harness.store.run, reservations)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -507,7 +507,7 @@ func TestSchedulerBuildsIndependentPinnedPlannerAndWorkerModelAccess(t *testing.
 	) (contracts.SecretString, error) {
 		return contracts.SecretString{}, errors.New("provider leaked worker-secret")
 	})
-	if _, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), harness.store.run, stage, reservations); err == nil ||
+	if _, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), harness.store.run, reservations); err == nil ||
 		strings.Contains(err.Error(), "worker-secret") {
 		t.Fatalf("unsafe credential resolution error = %v", err)
 	}
@@ -590,7 +590,7 @@ func TestSchedulerMaterializesProjectOriginOnlyForHTTPRequestWorkerAndErasesIt(t
 		},
 	}}
 	reservations := schedulerTestReservations(t, stage)
-	settings, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), run, stage, reservations)
+	settings, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), run, reservations)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -606,7 +606,7 @@ func TestSchedulerMaterializesProjectOriginOnlyForHTTPRequestWorkerAndErasesIt(t
 
 	binding.Template.Toolsets[len(binding.Template.Toolsets)-1].Tools = []string{"http_history"}
 	stage.Agents["builder"] = binding
-	withoutHTTP, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), run, stage, reservations)
+	withoutHTTP, err := harness.scheduler.workerExecutionSettingsForRun(t.Context(), run, schedulerTestReservations(t, stage))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3134,14 +3134,19 @@ func schedulerTestResolvedWorkerConfig(selection resolved.ResolvedConsumerExecut
 
 func schedulerTestReservations(t *testing.T, stage resolved.ResolvedStage) []controlplane.Reservation {
 	t.Helper()
-	reservations := make([]controlplane.Reservation, 0, len(stage.Agents))
-	for name, binding := range stage.Agents {
-		runtimeConfig, err := schedulerTestResolvedWorkerConfig(stage.ExecutionConfig.Agents[name], binding.Template.IsToolWorker())
+	bindings, err := bindingRequirements(stage, nil, runstore.StageContextSnapshot{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	reservations := make([]controlplane.Reservation, 0, len(bindings))
+	for _, binding := range bindings {
+		name := binding.LogicalAgentName
+		runtimeConfig, err := schedulerTestResolvedWorkerConfig(*binding.RuntimeSelection, binding.AgentTemplate.IsToolWorker())
 		if err != nil {
 			t.Fatal(err)
 		}
 		reservations = append(reservations, controlplane.Reservation{
-			Grant: controlplane.AllocationGrant{LogicalAgentName: name}, ResolvedRuntimeConfig: &runtimeConfig,
+			Grant: controlplane.AllocationGrant{LogicalAgentName: name}, AgentTemplate: binding.AgentTemplate, ResolvedRuntimeConfig: &runtimeConfig,
 		})
 	}
 	return reservations
@@ -3271,7 +3276,7 @@ func (a *memoryAllocator) reservation(stageExecutionID string) (controlplane.Res
 			WorkerSessionMode: a.workflow.Stages[a.workflow.EntryStage].Session,
 			ContextManagement: contracts.EffectiveContextManagement(binding.ContextManagement, binding.Template),
 			ResolvedSkills:    []contracts.ResolvedSkill{},
-			ExecutionConfig:   allocationExecutionConfig(a.workflow.Stages[a.workflow.EntryStage], "builder"),
+			ExecutionConfig:   allocationExecutionConfig(selection),
 			RuntimeSelection:  &selection,
 		}},
 	})
@@ -3477,7 +3482,7 @@ func (r *memoryPlannerRegistry) Create(
 ) (planner.Planner, error) {
 	r.createCalls++
 	r.invocation = invocation
-	if ref != resolved.PassthroughPlanner && ref != resolved.StreamlinePlanner {
+	if ref != resolved.PassthroughPlanner && ref != resolved.StreamlinePlanner && ref != resolved.RouterPlanner {
 		return nil, errors.New("unexpected Planner ref")
 	}
 	return plannerFunc(func(context.Context) (stageresult.StageContentResult, error) {

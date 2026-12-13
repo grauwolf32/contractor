@@ -6,7 +6,6 @@ import (
 	"fmt"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/planner"
 	"github.com/grauwolf32/contractor/internal/runstore"
@@ -154,33 +153,8 @@ func (s *Scheduler) resumeAborting(
 	if execution.Termination == nil || execution.AbortID == nil || execution.AbortDeadline == nil {
 		return s.failInvalidRunState(ctx, run.RunID, fmt.Errorf("aborting StageExecution is incomplete"))
 	}
-	if reservations == nil && len(workflow.stage.Agents) > 0 {
-		reservations = s.existingLiveReservations(ctx, run, workflow, execution)
-	}
-	fenceContext, cancelFence := s.terminalOperationContext(ctx)
-	_ = s.fenceRecordedAllocations(fenceContext, execution.StageExecutionID, reservations)
-	cancelFence()
-	var reports map[string]reporting.AllocationFinalReport
-	if len(reservations) > 0 && execution.AbortDeadline.After(s.now()) {
-		abortContext, cancelAbort := context.WithDeadline(ctx, *execution.AbortDeadline)
-		var err error
-		reports, err = s.workers.AbortAll(
-			abortContext,
-			reservations,
-			*execution.AbortID,
-			contracts.TerminationError{
-				Code:      execution.Termination.Code,
-				Message:   execution.Termination.Message,
-				Retryable: execution.Termination.Retryable,
-			},
-			*execution.AbortDeadline,
-		)
-		cancelAbort()
-		if err != nil {
-			s.options.Logger.Warn("bounded allocation abort was incomplete", "stage_execution_id", execution.StageExecutionID)
-		}
-	}
-	s.persistReports(ctx, run, workflow, execution, reservations, reports)
+	reservations = s.collectTerminalReports(ctx, run, workflow, execution, reservations)
+
 	commitContext, cancelCommit := s.terminalOperationContext(ctx)
 	state, err := s.store.GetRunState(commitContext, run.RunID)
 	if err != nil {
@@ -188,20 +162,9 @@ func (s *Scheduler) resumeAborting(
 		return err
 	}
 	if state == runstore.RunCancelling {
-		err = s.persistence.CommitTerminationAndFinishRun(
-			commitContext,
-			run.RunID,
-			execution.StageExecutionID,
-			runstore.RunCancelling,
-			runstore.RunCancelled,
-			runstore.Reason{Code: runstore.CancellationUserRequested},
-		)
+		err = s.commitCancelledTermination(commitContext, run.RunID, execution.StageExecutionID)
 		cancelCommit()
-		if err != nil {
-			return err
-		}
-		_ = s.releaseTerminal(execution.StageExecutionID, reservations)
-		return nil
+		return s.releaseAfterCancellation(execution.StageExecutionID, reservations, err)
 	}
 	progression, err := s.buildProgression(
 		commitContext,
@@ -229,19 +192,18 @@ func (s *Scheduler) resumeAborting(
 	if errors.Is(err, runstore.ErrConflict) {
 		stateContext, cancelState := s.terminalOperationContext(ctx)
 		state, loadErr := s.store.GetRunState(stateContext, run.RunID)
-		cancelState()
 		if loadErr == nil && state == runstore.RunCancelling {
-			// resumeAborting reads the state again; the rest of the Run
-			// does not change with it.
-			return s.resumeAborting(ctx, run, workflow, execution, reservations)
+			// The guarded commit rechecks both the claim and cancelling state.
+			// Reuse this state-read budget without fencing or draining again.
+			err = s.commitCancelledTermination(stateContext, run.RunID, execution.StageExecutionID)
+			cancelState()
+			return s.releaseAfterCancellation(execution.StageExecutionID, reservations, err)
 		}
+		cancelState()
 	}
-	if errors.Is(err, runstore.ErrQueuePaused) {
-		_ = s.releaseTerminal(execution.StageExecutionID, reservations)
-	}
-	if err != nil {
-		return err
-	}
-	_ = s.releaseTerminal(execution.StageExecutionID, reservations)
-	return nil
+	return s.releaseAfterProgression(execution.StageExecutionID, reservations, err)
+}
+
+func (s *Scheduler) commitCancelledTermination(ctx context.Context, runID, stageID string) error {
+	return s.persistence.CommitTerminationAndFinishRun(ctx, runID, stageID, runstore.RunCancelling, runstore.RunCancelled, runstore.Reason{Code: runstore.CancellationUserRequested})
 }

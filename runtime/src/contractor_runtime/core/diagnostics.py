@@ -31,6 +31,9 @@ SLOW_PHASE_SECONDS = 30.0
 _PHASES = frozenset(
     {
         "allocation_prepare",
+        "worker_summary_admission",
+        "worker_checkpoint_admission",
+        "planner_checkpoint_admission",
         "request_cycle",
         "transport_attempt",
         "usage_recording",

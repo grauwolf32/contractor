@@ -473,7 +473,7 @@ func TestPreparationAndRecoveredReportRedactionAreIdentical(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	settings, err := prepared.workerExecutionSettingsForRun(t.Context(), run, stage, reservations)
+	settings, err := prepared.workerExecutionSettingsForRun(t.Context(), run, reservations)
 	if err != nil {
 		t.Fatal(err)
 	}

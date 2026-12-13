@@ -1,0 +1,38 @@
+schema_version: '1.0'
+id: V567-023
+title: Keep workspace lifecycle process coverage after archive preparation moved
+milestone: architecture-simplification-2026-12
+epic: workflows
+kind: chore
+introduced_by: V568-005
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go]
+goal: Exercise both document workflows through the required V567-011 lifecycle gate.
+context:
+  review: >-
+    After integrating 703a8c1cf from local main the scripted Gateway reached
+    the final OpenAPI step without observing the expected document revision.
+    The shared scripts no longer begin by opening a ZIP. Workspace wrappers
+    still removed their first step and overwrote the loader at the old index.
+scope:
+  in:
+    - Adapt only the workspace reader in freshly built scripts. Preserve both report reads and domain loads.
+    - Keep the existing exact artifact and process assertions for OpenAPI and LikeC4.
+  out:
+    - No changes to production code, Workflow definitions or transport.
+acceptance_criteria:
+  - id: A1
+    text: Both real project Runs complete with exact outputs and no skipped process checks.
+tests:
+  - command: make test-lifecycle-controls-e2e
+    covers: [A1]
+  - command: make lint
+    covers: [A1]
+verification_notes: >-
+  The former script failed TestProjectWorkspaceLifecycleAcrossProductionProcesses
+  because the OpenAPI loader was overwritten. With just the reader adapted by
+  name, the isolated process test passed without skips for both document paths.
+  The normal make test-lifecycle-controls-e2e invocation then passed, including
+  the local Go to Python artifact copy.

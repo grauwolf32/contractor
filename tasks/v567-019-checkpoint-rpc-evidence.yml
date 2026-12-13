@@ -5,7 +5,7 @@ milestone: architecture-simplification-2026-12
 epic: planner-worker
 kind: chore
 priority: P3
-status: pending
+status: in_progress
 depends_on: [V567-007]
 languages: [go, python, markdown]
 goal: >-
@@ -13,8 +13,12 @@ goal: >-
   while preserving accounting and publication order.
 context:
   authority: >-
-    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
-    is an agent proposal for planning only. Existing delivery priorities remain in force.
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
+  dependency_exception: >-
+    On 2026-12-13 the user authorized dependent implementation after focused
+    checks pass while unrelated aggregate failures remain. Preserve depends_on
+    and all acceptance checks. Leave affected tasks open.
   review: >-
     See B1a in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     Recheck the named production paths before implementation. V517-004 covers an ordinary main-model
@@ -86,3 +90,20 @@ manual_checks:
   - >-
     Attach the reproducible command, revision, scripted scenario matrix, sanitized numeric aggregates
     and decision to the task. Reconcile operation and charge counts against the emitted process evidence.
+verification_notes:
+  - >-
+    Retain the split. See docs/plans/2026-12-13-checkpoint-rpc-evidence.md for
+    the matrix, fault observations, offline comparison and reversal condition.
+    Reproduce with python3 tests/e2e/testdata/checkpoint/measure.py at 60a667279
+    using the locked Runtime and disposable PostgreSQL. The temporary overlay
+    verifies both source and measured blob hashes.
+  - >-
+    All 16 complete process traces yielded 72 operations and no retries.
+    The public totals reconcile to the scripted Gateway. A late SDK error
+    can require a charge without publication. Dropping the final RPC could
+    save at most 107 or 108 protobuf bytes per checkpoint and a sample median
+    of 2.748 ms before any added work. No wire or production change.
+  - >-
+    Both profiles replayed each reply and checked durable marker counts.
+    Thirty Go tests and subtests and 74 Runtime tests passed, zero skips.
+    Full aggregate checks remain required.
