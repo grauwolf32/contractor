@@ -184,6 +184,7 @@ export interface RunList {
 }
 
 export interface InboxData {
+  now: number;
   model: InboxModel;
   summary: InboxSummary;
   issues: AllPossibleIssues;
@@ -194,8 +195,6 @@ export interface InboxData {
   failedRuns: RunList;
   succeededRuns: RunList;
   activeRuns: UseQueryResult<RunPage>;
-  /** Active Runs on the first page, "50+" when it is full; undefined while loading. */
-  activeRunCount: string | undefined;
   /** Project names by ID, for Runs that belong to a project. */
   projectNames: Map<string, string>;
   runStatuses: RunStatuses;
@@ -500,6 +499,7 @@ export function useInboxData(): InboxData {
   }, [queryClient, refetchChecks]);
 
   return {
+    now,
     model,
     summary,
     issues,
@@ -509,10 +509,6 @@ export function useInboxData(): InboxData {
     failedRuns: { query: failed, recent: failedRecent },
     succeededRuns: { query: succeeded, recent: succeededRecent },
     activeRuns: active,
-    activeRunCount:
-      active.data === undefined
-        ? undefined
-        : `${active.data.items.length}${active.data.page.hasMore ? "+" : ""}`,
     projectNames,
     runStatuses,
     workflowOutputs,

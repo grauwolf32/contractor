@@ -1,7 +1,7 @@
 # Inbox Today study
 
-Use the same sample projects to compare automatic opening of the newest item
-with a daily view. The proposal recommends the highest suggested severity,
+Compare the working Inbox with the Today prototype on the same sample projects.
+Both recommend the highest suggested severity,
 then the oldest item in that category. Choose Oldest first to work by age
 instead. Waiting time is measured since creation. It implies no deadline.
 
@@ -29,4 +29,4 @@ node design-previews/inbox/server.mjs
 
 Open [the comparison](http://127.0.0.1:17592/). The standalone file and
 Chromium screenshots are under `.local/inbox-study/` at the project root.
-The study leaves the production Inbox route unchanged.
+Working UI uses the real Inbox route. New design uses the standalone study layout.

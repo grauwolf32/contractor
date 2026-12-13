@@ -30,6 +30,7 @@ function reset() {
     "order",
     "age",
     "queue",
+    "q",
     "origin",
   ])
     query.delete(key);
@@ -66,7 +67,7 @@ window.addEventListener("message", (e) => {
   )
     return;
   back.hidden = e.data.view === "/";
-  if (query.get("version") === "new" && back.hidden) {
+  if (back.hidden) {
     const next = new URLSearchParams(e.data.query);
     reset();
     for (const key of [
@@ -76,6 +77,7 @@ window.addEventListener("message", (e) => {
       "order",
       "age",
       "queue",
+      "q",
       "origin",
     ]) {
       const v = next.get(key);

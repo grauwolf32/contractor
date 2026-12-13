@@ -77,7 +77,7 @@ try {
         state,
     );
   };
-  for (const width of [1440, 1024, 821, 820, 390, 320]) {
+  for (const width of [1440, 1024, 821, 820, 760, 390, 320]) {
     for (const theme of ["dark", "light", "black"]) {
       await visit(width, theme);
       await expect(metrics).toHaveText(["12", "2", "3", "2"]);
@@ -114,6 +114,7 @@ try {
     await expect(detail.locator("h1")).toHaveText("Needs review · " + total);
     await detail.locator(".td-back").click();
   }
+  await expect(metrics).toHaveText(["12", "2", "3", "2"]);
   await f.locator(".td-side select").selectOption("oldest");
   await expect(detail.locator(".td-focus h2")).toContainText(
     "Cancelled orders",
@@ -161,11 +162,75 @@ try {
   await visit(390, "dark", "empty");
   await expect(f.locator(".td-empty")).toContainText("Your inbox is clear");
   await expect(metrics).toHaveCount(0);
+  for (const width of [1440, 1024, 821, 820, 760, 390, 320]) {
+    for (const theme of ["dark", "light", "black"]) {
+      await visit(width, theme, "normal", "production");
+      await expect(metrics).toHaveText(["12", "2", "3", "2"]);
+      await expect(f.locator(".td-age b")).toHaveText(["3", "5", "4"]);
+      await expect(detail.locator(".td-focus h2")).toContainText(
+        "charged twice",
+      );
+      await fit(f, "working-" + width + "-" + theme);
+      await snap(page, "working-" + width + "-" + theme);
+    }
+    await f.locator(".td-age button").last().click();
+    await expect(items).toHaveCount(4);
+    await fit(f, "working-older-" + width);
+    await items.first().click();
+    await expect(detail).toContainText("1 of 4");
+    if (width <= 820) {
+      await detail.getByRole("link", { name: "Inbox", exact: true }).click();
+    } else {
+      await detail.locator(".td-reader-back").click();
+    }
+    await expect(items).toHaveCount(4);
+    await detail.locator(".td-back").click();
+    await expect(metrics).toHaveText(["12", "2", "3", "2"]);
+    if (width <= 820) {
+      await f.getByRole("button", { name: "Queue", exact: true }).click();
+      await expect(f.locator(".td-side")).toBeVisible();
+      await f.locator(".td-link").click();
+      await expect(focus).toBeVisible();
+    }
+  }
   await visit(1440, "dark", "normal", "production");
-  await expect(detail).toContainText("Delivery dates use different time zones");
-  await expect(detail).toContainText("The receipt and the dispatch summary");
-  await expect(detail).not.toContainText("could not be loaded");
-  await snap(page, "original");
+  await expect(metrics).toHaveText(["12", "2", "3", "2"]);
+  await f.locator(".td-side select").selectOption("oldest");
+  await expect(detail.locator(".td-focus h2")).toContainText(
+    "Cancelled orders",
+  );
+  await detail
+    .getByRole("combobox", { name: "Project" })
+    .selectOption("project_billing");
+  await expect(metrics).toHaveText(["3", "1", "1", "0"]);
+  await detail.getByRole("button", { name: "Copy brief" }).click();
+  const scoped = await f.locator("body").evaluate(() => globalThis.brief);
+  assert.match(scoped, /Billing/);
+  assert.doesNotMatch(scoped, /Checkout/);
+  await f.locator(".td-search input").fill("ledger");
+  await expect(f.locator(".inbox-sections .ui-row-control")).toHaveCount(1);
+  await focus.click();
+  await expect(detail).toContainText("1 of 1");
+  await expect(detail).toContainText("Two ledger entries");
+  await visit(1440, "light", "partial", "production");
+  await expect(metrics).toHaveText(["12", "2", "2+", "2"]);
+  await detail.getByRole("button", { name: "Copy brief" }).click();
+  assert.match(
+    await f.locator("body").evaluate(() => globalThis.brief),
+    /Incomplete counts for Reports ready/,
+  );
+  await visit(390, "black", "empty", "production");
+  await expect(f.locator(".td-empty")).toContainText("Your Inbox is clear");
+  await visit(1440, "dark", "normal", "production");
+  await focus.click();
+  await expect(detail).toContainText("1 of 12");
+  await detail.getByRole("button", { name: /Not an issue/ }).click();
+  await detail.getByText("Use issue summary", { exact: true }).click();
+  await detail.getByRole("button", { name: /Record decision/ }).click();
+  await expect(detail).toContainText("1 of 11");
+  await expect(detail).toContainText("Two ledger entries");
+  await f.locator(".td-reader-back").click();
+  await expect(metrics).toHaveText(["11", "2", "3", "2"]);
   await page.getByRole("button", { name: "New design" }).click();
   await expect(metrics).toHaveText(["12", "2", "3", "2"]);
   await page.goto(pathToFileURL(root + "/native/index.html").href);
@@ -183,7 +248,7 @@ try {
   );
   assert.deepEqual(errors, []);
   log(
-    "Inbox comparison passed · 18 layout/theme combinations, filtered counts, item navigation, sample decision, brief, empty and partial data, original and standalone. No API traffic.",
+    "Inbox comparison passed · 42 layout/theme combinations, filtered counts, item navigation, sample decision, brief, empty and partial data, working UI and standalone. No API traffic.",
   );
 } finally {
   await browser.close();
