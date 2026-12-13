@@ -1,0 +1,70 @@
+schema_version: "1.0"
+id: V563-001
+title: Reconcile source documentation with a bounded checked build cycle
+milestone: project-workflows-quality
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, go, yaml, markdown]
+goal: Produce useful OpenAPI and LikeC4 documents from a supplied project with one clear generation path per format and prevent a clean syntax check from hiding unfinished work.
+demonstration: Use a large local fixture, correct partial output in batches and check the exact final revision. Reject incomplete views and an unchanged or stale revision. Validate both immutable Workflow successors.
+context:
+  authority: >-
+    User 2026-12-13 requested fixes for the measured document problems, iterative generation with explicit stopping conditions, broad source coverage and selection of one or two generation methods. User also selected owncloud/ocis Go for a comparison with existing schemas removed from the research copy. Agent proposal uses one workspace family with bounded feedback and no unconditional second model validator.
+  evidence: docs/research/server-operations-20261213/quality.md
+  boundary: >-
+    Runtime document tools own interpretation of the supplied workspace and compiled local documents. The ordinary Worker only handles bounded completion feedback. Keep existing session, Stage retry, export and artifact rules. Unconditional second model passes left 14/16 artifacts unchanged. Reconsider split planning only on measured coverage gain over this approach.
+scope:
+  in:
+    - Explicitly selected revision checks, bounded batches, versioned instructions and catalog, evidence and deterministic quality tests.
+    - Prepare a pinned ownCloud source-only input, held-out reference inventory and an evaluation protocol without prior documents.
+  out:
+    - Network activity against target systems, Audit consumers, changes to prior identities, global model or scheduler changes.
+requirements:
+  - id: R1
+    text: Reconcile supported literal declarations and explicit response contracts with the exact current OpenAPI document. Give the worker limited missing work with diagnostics for unknown coverage.
+  - id: R2
+    text: Check compiled LikeC4 views and relationships. Do not equate syntactic validity with usable diagrams.
+  - id: R3
+    text: Only the current checked document can complete. Require repair on missing checks, stale or incomplete output. Bound retries, preserve ordinary Worker cancellation and state, and keep historical templates unchanged.
+failure_outcomes:
+  - operation: Local read and validation
+    permanent: Bounded correction or ordinary Worker failure without a successful publication.
+    retryable: The existing Stage attempt budget owns retry.
+    ambiguous: Preserve the existing revision-bound writes and recheck the selected version.
+    cancelled: Join owned readers and CLI cleanup.
+    timeout: Keep the Worker deadline and domain validator timeout.
+cardinality:
+  - collection: Workspace and document
+    expected: Several hundred routes across several modules.
+    maximum: Existing workspace and document limits plus explicit source and result bounds.
+    bound: Bound diagnostics and process output, require an explicit account of unsupported inputs.
+lifecycle:
+  - entity: Document check
+    delete: The allocation owns transient state.
+    cascade: It ends with the tool session.
+    retention: Ordinary Run artifacts retain results.
+acceptance_criteria:
+  - id: A1
+    given: A large local API with multiple methods, parameters and known response shapes
+    when: The candidate is incomplete or changes after a check
+    then: Missing operations and contract gaps require correction and a fresh check.
+  - id: A2
+    given: A compiled architecture with an empty detail view or incorrect response arrow
+    when: The model asks to finish
+    then: Return actionable feedback and prevent success until corrected within bounds.
+  - id: A3
+    given: Existing catalog identities and the two new primary generation Workflows
+    when: The catalog and Worker are exercised
+    then: Earlier pins remain intact and checks participate in the ordinary bounded loop.
+tests:
+  - command: cd runtime && uv run --locked pytest -q
+    covers: [A1, A2, A3]
+  - command: go test ./internal/config/... ./tests/eval/project_workflows
+    covers: [A3]
+  - command: go run ./cmd/contractor server config validate --root ./configs
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]

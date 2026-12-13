@@ -649,6 +649,7 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
         "append_likec4",
         "replace_likec4",
         "validate_likec4",
+        "check_likec4_views",
     }
 
 
@@ -1008,5 +1009,66 @@ def test_likec4_rejects_ambiguous_validator_reports(
         result = await tools["validate_likec4"]()
         assert result["valid"] is False
         assert result["validatorExecutionError"] == "LikeC4 returned invalid JSON"
+
+    asyncio.run(scenario())
+
+
+def test_compiled_views_distinguish_replies_and_trivial_detail() -> None:
+    from contractor_runtime.toolsets.likec4.views import review_views
+
+    request = {"source": "client", "target": "catalog", "label": "read"}
+    response = {**request, "label": "200 result"}
+    detail = {"_type": "element", "nodes": [{}], "edges": []}
+    flow = {"_type": "dynamic", "nodes": [{}, {}], "edges": [request, response]}
+    doc = {"elements": {"client": {}, "catalog": {}}, "views": {"detail": detail, "flow": flow}}
+    report = review_views(doc)
+    assert [g["reason"] for g in report["gaps"]] == [
+        "no_visible_relationship",
+        "reply_repeats_request_direction",
+    ]
+    response.update(source="catalog", target="client")
+    detail.update(nodes=[{}, {}], edges=[request])
+    assert not review_views(doc)["gaps"]
+
+
+def test_checked_architecture_uses_export_and_invalidates_on_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        import contractor_runtime.toolsets.likec4.tools as module
+
+        tools = await make_tools(
+            tmp_path, MemoryArtifactClient(), WorkerState(), namespace="likec4"
+        )
+        await tools["write_likec4"](BASE_DOCUMENT)
+        check = tools["check_likec4_views"]
+        seen = []
+        monkeypatch.setattr(module.shutil, "which", lambda _: "/bin/likec4")
+        monkeypatch.setattr(
+            module,
+            "_likec4_report",
+            lambda *_: dict(
+                valid=True,
+                available=True,
+                executionError=None,
+                issues=[],
+                truncated=False,
+                stats={},
+            ),
+        )
+
+        async def run(command: list[str], **kwargs: Any) -> subprocess.CompletedProcess[bytes]:
+            seen.append(command[1])
+            if command[1] == "export":
+                Path(command[command.index("--outfile") + 1]).write_text(
+                    '{"elements":{"a":{},"b":{}},"views":{"context":{"_type":"element","nodes":[{},{}],"edges":[{}]}}}'
+                )
+            return subprocess.CompletedProcess(command, 0, b"{}", b"")
+
+        monkeypatch.setattr(module, "run_tool_command", run)
+        assert (await check())["ready"] and check.document_ready()
+        assert seen == ["validate", "export"]
+        await tools["append_likec4"]("// additional source note\n")
+        assert not check.document_ready()
 
     asyncio.run(scenario())

@@ -34,12 +34,13 @@ The current user-facing Workflow set is:
   retains the scanner report as coverage material, without a vulnerability verdict.
 - `audit-web-nuclei-scan@1` for the `web-scan@1` AuditProfile: one explicit
   target with installed or exact custom rules; see [scanner setup](../runtime/README.md#cli-scanners);
-- `openapi-from-workspace@2` and `likec4-from-workspace@2` for four-Stage local
-  graph-backed analysis and document generation;
-- `openapi-from-workspace-streamline@2` and `likec4-from-workspace-streamline@2`
-  for the same document contracts with a modeled single-Worker Planner;
-- `openapi-from-analysis@1` and `likec4-from-analysis@1` when the caller already
-  has exact dependency and project reports;
+- `openapi-from-workspace@5` and `likec4-from-workspace@5` are the single
+  checked build path per document format for source-based modeling. Start from
+  a source ZIP and optionally a seed. Use the same path for a partial draft.
+  Both preserve the analysis manifest, reports and document comparisons.
+  The builder addresses remaining work in batches and verifies the exact
+  revision before finishing. Earlier workspace, Streamline and analysis-only
+  variants retain exact identities for pinned callers and comparisons.
 - `security-analysis@2` and `taint-trace-from-workspace@2` for their explicit
   focused analysis contracts, and `taint-trace-from-workspace-compact@2`, the
   same trace with opt-in Worker context compaction;
@@ -284,7 +285,7 @@ deadlines remain separate bounds. No aggregate Workflow/Run/Audit token budget
 is introduced. Process-only policies under `configs/e2e` are independent of
 these defaults.
 
-Both current LikeC4 template families select the versionless logical
+The earlier LikeC4 template families select the versionless logical
 `skills/likec4` artifact for detailed DSL guidance while retaining mandatory
 artifact, evidence, validation and completion rules in always-on instructions.
 The package source is `skills/likec4/SKILL.md` plus its on-demand references. It
@@ -985,3 +986,18 @@ OpenAPI publishes `openapi_change_diff` and `openapi_change_report`. LikeC4
 publishes `likec4_change_patch`. Omitting the seed explicitly reports the
 missing baseline. Existing versions remain available under their exact pins.
 See [Server operation limits and formats](../docs/spec/execution/server-operations.md).
+
+## Checked document generation
+
+The @5 workspace workflows combine building, local verification and repairs
+in one Worker after discovery. They select `openapi-documents` or
+`likec4-documents` and require a Runtime advertising the corresponding check.
+An unfinished batch cannot complete on a previous revision. The Worker can
+continue under the configured model budget. Stage retry and the existing
+summarized escalation bound further work and preserve Run-scoped revisions.
+
+Review the validation report alongside the output. The OpenAPI check covers
+a subset of Python and Go registrations. Look for unresolved mounts,
+unsupported frameworks and runtime registration. A clean static check alone
+does not measure recall against the whole application. LikeC4 reviews compiled
+views and recognizable reply labels. Manually verify architectural intent.

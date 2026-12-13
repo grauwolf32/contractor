@@ -44,6 +44,16 @@ class DocumentSession[D]:
         self._document: D | None = None
         self._target_name: str | None = None
         self._revision: str | None = None
+        self._checked: ArtifactRef | None = None
+
+    def checked_current(self, target: str) -> bool:
+        """Only a successful check of the selected output revision permits finish."""
+        return (
+            self._checked is not None
+            and self._target_name == target
+            and self._checked.revision == self._revision
+            and self._client.versions.current(self._namespace, target) == self._checked
+        )
 
     def _decode_seed(self, data: bytes, media_type: str) -> D:
         """Decode and completely validate seed bytes; runs in a worker thread."""
@@ -148,6 +158,7 @@ class DocumentSession[D]:
             self._validation_task = None
 
     def _remember(self, document: D, target_name: str, artifact: ArtifactRef) -> None:
+        self._checked = None
         self._document = document
         self._target_name = target_name
         self._revision = artifact.require_exact().revision

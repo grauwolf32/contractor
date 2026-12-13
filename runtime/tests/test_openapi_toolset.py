@@ -1671,6 +1671,8 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
         "remove_openapi_component",
         "read_openapi_document",
         "validate_openapi",
+        "check_openapi_coverage",
+        "upsert_openapi_paths",
     }
 
 
@@ -2734,3 +2736,144 @@ def test_schema_checks_distinguish_example_data_from_definition_sites(tmp_path: 
         assert example["component"]["value"] == payload
 
     asyncio.run(scenario())
+
+
+def test_document_batch_reconciles_source_and_checks_only_latest_revision(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        source = """from fastapi import FastAPI, status
+app = FastAPI()
+@app.post("/orders", status_code=status.HTTP_201_CREATED)
+def create():
+    return {"number": 123, "total": 42}
+@app.get("/orders")
+def read():
+    return []
+"""
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="openapi",
+            project_workspace=StaticWorkspaceReader({"orders.py": source}),
+        )
+        check = tools["check_openapi_coverage"]
+        monkeypatch.setattr(openapi_module, "_run_vacuum", clean_vacuum)
+        await tools["initialize_openapi"](title="Orders")
+        assert not check.document_ready()
+        assert (await check())["coverage"]["gapCount"] == 2
+        component = {
+            "type": "object",
+            "properties": {"number": {"type": "integer"}, "total": {"type": "integer"}},
+        }
+        await tools["upsert_openapi_component"]("schemas", "Order", component, ["orders.py"])
+        path = {
+            "path": "/orders",
+            "path_item": {
+                "post": {
+                    "responses": {
+                        "201": {
+                            "description": "Created",
+                            "content": {
+                                "application/json": {
+                                    "schema": {"$ref": "#/components/schemas/Order"}
+                                }
+                            },
+                        }
+                    }
+                },
+                "get": {"responses": {"200": {"description": "Listed"}}},
+            },
+            "evidence_files": ["orders.py"],
+        }
+        upsert = tools["upsert_openapi_paths"]
+        for invalid in [
+            [],
+            [path] * 9,
+            [path, path],
+            [path, {**path, "path": "/late", "evidence_files": ["missing.go"]}],
+        ]:
+            with pytest.raises(ToolInputError):
+                await upsert(invalid)
+        assert (await check())["coverage"]["gapCount"] == 2
+        await upsert([path])
+        gap = (await check())["coverage"]["gaps"]
+        assert [(g["reason"], g["status"]) for g in gap] == [("missing_required_fields", "201")]
+        await tools["upsert_openapi_component"](
+            "schemas", "Order", {"required": ["number", "total"]}, ["orders.py"]
+        )
+        assert (await check())["ready"] and check.document_ready()
+        await tools["set_openapi_info"](title="Updated")
+        assert not check.document_ready()
+        assert (await check())["ready"]
+
+        async def broken(_: str) -> dict[str, Any]:
+            return {
+                "available": True,
+                "executionError": None,
+                "issues": [{"severity": 0, "code": "oas3-schema"}],
+                "truncated": False,
+            }
+
+        monkeypatch.setattr(openapi_module, "_run_vacuum", broken)
+        assert not (await check())["ready"] and not check.document_ready()
+
+    asyncio.run(scenario())
+
+
+def test_large_document_batches_retain_final_method_and_nested_group() -> None:
+    from contractor_runtime.toolsets.openapi.coverage import compare, inventory
+
+    source = (
+        """package sample
+import "github.com/go-chi/chi/v5"
+func register(r chi.Router) {
+ r.Route("/docs", func(r chi.Router) {
+    r.Group(func(r chi.Router) {
+"""
+        + "\n".join(f'r.Get("/section{i}", read)' for i in range(600))
+        + """
+    r.Post("/section599", write)
+    r.Get(dynamicPath,read)
+    // r.Get("/ignored", read)
+    })
+ })
+}
+"""
+    )
+    snapshot = asyncio.run(StaticWorkspaceReader({"docs.go": source}).snapshot())
+    declarations = inventory(snapshot)
+    assert len(declarations.declarations) == 601 and declarations.unresolved == 1
+    draft: dict[str, Any] = {"paths": {}}
+    for remaining in range(601, 0, -12):
+        report = compare(draft, declarations)
+        assert report["gapCount"] == remaining and len(report["gaps"]) == min(remaining, 12)
+        for gap in report["gaps"]:
+            draft["paths"].setdefault(gap["path"], {})[gap["method"]] = {
+                "responses": {"200": {"description": "OK"}}
+            }
+    assert sorted(draft["paths"]["/docs/section599"]) == ["get", "post"]
+    assert compare(draft, declarations)["gapCount"] == 0
+
+
+def test_mounted_suffix_requires_matching_source_and_explicit_method() -> None:
+    from contractor_runtime.toolsets.openapi.coverage import compare, inventory
+
+    s = """package sample
+import "github.com/go-chi/chi/v5"
+func register(r chi.Router) {
+ r.Route(config.Root, func(r chi.Router) {
+    r.Get("/part", read)
+ })
+}
+"""
+    snapshot = asyncio.run(StaticWorkspaceReader({"routes.go": s}).snapshot())
+    declarations = inventory(snapshot)
+    item = {"get": {"responses": {"200": {}}}, "x-path-files": ["other.go"]}
+    draft = {"paths": {"/base/part": item}}
+    report = compare(draft, declarations)
+    assert report["relativeDeclarations"] == 1 and report["gapCount"] == 1
+    item["x-path-files"] = ["routes.go"]
+    assert compare(draft, declarations)["gapCount"] == 0

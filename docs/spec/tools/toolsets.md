@@ -518,3 +518,41 @@ Workspace code selection proofs use `contractor.code-source-evidence.v1` and
 `selectionDigest`; the trace Finding call receipt uses
 `contractor.trace-finding-evidence.v1` and `requestDigest`. These identities
 represent source selection and call reconciliation respectively.
+
+## Source documentation
+
+**TLS-R44.** An explicit selection of `check_openapi_coverage` or
+`check_likec4_views` adds a readiness condition to ordinary Worker completion
+([WRK-R209](../execution/worker.md)). Each check binds only the canonical
+current document in the Worker namespace. Loading or updating the document
+invalidates its check. A changed selected revision cannot use a prior pass.
+Checks read the hydrated workspace and current document without executing
+application code or contacting the service. They never write the document.
+Ordinary validation tools retain their existing contract.
+
+**TLS-R45.** `upsert_openapi_paths` accepts a bounded array of distinct
+`path`, `path_item`, `evidence_files` entries. The entire batch uses the same
+source verification, merge semantics, structure checks, single conditional
+Artifact write and reconciliation as a single operation. Reject the entire
+batch on an invalid entry. Reconciliation checks supported Python application
+decorators and Go method registrations against the current document. Report
+literal response keys that must be present in both properties and required.
+For a configured mount, require the literal suffix, method and declaring file
+without inferring the base. Report unresolved constructs separately. The
+inventory describes a static subset. Unsupported languages and dynamic
+registrations require explicit review and cannot establish exhaustive coverage.
+
+A truncated inventory, empty contract, missing documented declarations or
+fields, structural error, unavailable validator, truncated validator output or
+other serious issue prevent readiness. The sole allowed lint exception is a
+severity-one `oas3-missing-example`, which remains visible in validation.
+Avoid executing Vacuum for a batch with known missing operations.
+
+**TLS-R46.** After successful ordinary LikeC4 validation, compile that exact
+document locally using the same supervised command path and temporary project.
+Reject failed, malformed or oversized output, absent views, empty views,
+multi-element models with disconnected single-node or edgeless views, and
+recognized replies repeating the direction of an earlier request with no
+reverse request. Use the compiled source and target. Labels are a heuristic,
+so the Worker must still review semantics. See
+[LIM-TLS-10](../platform/limits.md) for all document check bounds.
