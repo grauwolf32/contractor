@@ -1,0 +1,48 @@
+schema_version: '1.0'
+id: V563-002
+title: Reject contradictory partial provider counters
+milestone: terminal-worker-summarization
+epic: planner-worker
+kind: defect
+introduced_by: V18-003
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- python
+- markdown
+goal: Prevent false context triggers on the ADK Worker and retain useful partial observations.
+context:
+  authority: User request 2026-12-13 to implement all eight findings of the third Server and Runtime review in
+    one pass.
+  review: Review of d9a54f84e, item 2
+  finding: runtime/src/contractor_runtime/llm/usage.py:44 accepts 7168 prompt tokens in a total of 100 when completion
+    is missing. llm/openai.py:398 coerces invalid types.
+  siblings: Use one projection for cached, input and output bounds, budget and phase metrics. Require all canonical
+    Planner counters and check raw provider types before SDK coercion.
+scope:
+  in:
+  - Prevent false context triggers on the ADK Worker and retain useful partial observations.
+  - Use one projection for cached, input and output bounds, budget and phase metrics. Require all canonical Planner
+    counters and check raw provider types before SDK coercion.
+  out:
+  - Public API, deployment, live model calls and unrelated work.
+acceptance_criteria:
+- id: A1
+  text: Prevent false context triggers on the ADK Worker and retain useful partial observations.
+- id: A2
+  text: Use one projection for cached, input and output bounds, budget and phase metrics. Require all canonical
+    Planner counters and check raw provider types before SDK coercion.
+- id: A3
+  text: Exercise the original failing or redundant path on production code and compare the result after the change.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3

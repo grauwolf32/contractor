@@ -41,9 +41,11 @@ def project_token_usage(usage: Any | None) -> TokenUsageProjection:
     output = _counter(usage, "candidates_token_count", positive=False)
     total = _counter(usage, "total_token_count", positive=True)
     cached = _counter(usage, "cached_content_token_count", positive=False)
-    inconsistent = (
-        total is not None and prompt is not None and output is not None and prompt + output > total
-    ) or (prompt is not None and cached is not None and cached > prompt)
+    # Missing counters cannot reduce the minimum implied by the ones we know.
+    minimum = max(prompt or 0, cached or 0) + (output or 0)
+    inconsistent = (total is not None and minimum > total) or (
+        prompt is not None and cached is not None and cached > prompt
+    )
     if inconsistent:
         return TokenUsageProjection(None, None, None, None)
     return TokenUsageProjection(
@@ -66,10 +68,13 @@ def planner_token_usage(usage: Any | None) -> dict[str, int] | None:
 
 
 def _counter(usage: Any | None, name: str, *, positive: bool) -> int | None:
-    value = getattr(usage, name, None) if usage is not None else None
-    if type(value) is not int or value < (1 if positive else 0):
-        return None
-    return value
+    value = provider_counter(getattr(usage, name, None))
+    return None if positive and value == 0 else value
+
+
+def provider_counter(value: object) -> int | None:
+    """Check the original type before SDK conversion can coerce bool, float or str."""
+    return value if type(value) is int and value >= 0 else None
 
 
 def _bounded(value: int | None) -> int | None:

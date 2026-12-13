@@ -2673,8 +2673,10 @@ def test_adk_worker_does_not_guess_missing_usage_for_summarization(tmp_path: Pat
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("completion_tokens", [3, None])
 def test_adk_worker_does_not_trigger_from_inconsistent_provider_usage(
     tmp_path: Path,
+    completion_tokens: int | None,
 ) -> None:
     async def scenario() -> None:
         async def probe() -> dict[str, bool]:
@@ -2683,7 +2685,7 @@ def test_adk_worker_does_not_trigger_from_inconsistent_provider_usage(
         first = tool_call("probe", {}, call_id="inconsistent-usage-probe")
         assert first.usage_metadata is not None
         first.usage_metadata.prompt_token_count = 7168
-        first.usage_metadata.candidates_token_count = 3
+        first.usage_metadata.candidates_token_count = completion_tokens
         first.usage_metadata.total_token_count = 100
         state = WorkerState()
         normal_model = scripted_model([first, terminal_text("Completed normally")])
