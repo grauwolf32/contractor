@@ -164,6 +164,12 @@ DELETE FROM artifact_bindings
 }
 
 var removedAuditProgramProfiles = map[string]bool{
+	"owasp-asvs-5-0-l1-source-pilot@7": true,
+	"owasp-top10-2025-source-risk@7":   true,
+	"owasp-asvs-5-0-l1-source-pilot@6": true,
+	"owasp-top10-2025-source-risk@6":   true,
+	"owasp-asvs-5-0-l1-source-pilot@5": true,
+	"owasp-top10-2025-source-risk@5":   true,
 	"openapi-operation-observe@2":      true,
 	"openapi-operation-trace@2":        true,
 	"owasp-asvs-5-0-l1-source-pilot@4": true,
@@ -176,11 +182,17 @@ var removedAuditProgramProfiles = map[string]bool{
 
 func removeAuditProgramAuthoringEntries(t *testing.T, configRoot string) {
 	t.Helper()
-	// Remove both published versions of the selected program families with their standard sources.
+	// Remove every consumer of the two removed standards from the staged catalog.
 	// Leave the separate planner instruction files intact.
 	for _, relative := range []string{
 		"audit-profiles/openapi_operation_observe_v2.yaml",
 		"audit-profiles/openapi_operation_trace_v2.yaml",
+		"audit-profiles/owasp_asvs_5_0_l1_source_pilot_v7.yaml",
+		"audit-profiles/owasp_top10_2025_source_risk_v7.yaml",
+		"audit-profiles/owasp_asvs_5_0_l1_source_pilot_v6.yaml",
+		"audit-profiles/owasp_top10_2025_source_risk_v6.yaml",
+		"audit-profiles/owasp_asvs_5_0_l1_source_pilot_v5.yaml",
+		"audit-profiles/owasp_top10_2025_source_risk_v5.yaml",
 		"audit-profiles/owasp_asvs_5_0_l1_source_pilot_v4.yaml",
 		"audit-profiles/owasp_top10_2025_source_risk_v4.yaml",
 		"agent-templates/audit_asvs_source_verifier_v4.yaml",

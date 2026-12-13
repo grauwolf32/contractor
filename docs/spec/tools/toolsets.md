@@ -506,7 +506,7 @@ HTTP envelopes, observation snapshots and code proofs share an aggregate 8 MiB p
 (LIM-TLS-9). Referenced artifact payloads keep their owning consumer quotas.
 Unavailable HTTP selectors are safe source-argument errors, distinct from an
 adapter/schema failure. Code ranges contain 1–400 lines. The code adapter
-captures an exact pinned archive region, or verifies an available workspace
+captures an exact region in the prepared original source tree, or verifies an available workspace
 mapping and retains its proof and original source. HTTP adapters select actual
 captures without target replay. Named artifact selectors resolve only through the
 existing private selected-version owner, including its visibility, scope and
@@ -601,7 +601,8 @@ application code or contacting the service. They never write the document.
 Ordinary validation tools retain their existing contract.
 
 **TLS-R45.** `upsert_openapi_paths` accepts a bounded array of distinct
-`path`, `path_item`, `evidence_files` entries. The entire batch uses the same
+`path`, `path_item`, `evidence_files` entries. Each entry may set the boolean
+`replace_evidence` for a complete correction (WSP-R129). The entire batch uses the same
 source verification, merge semantics, structure checks, single conditional
 Artifact write and reconciliation as a single operation. Reject the entire
 batch on an invalid entry. Reconciliation checks supported Python application

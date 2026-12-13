@@ -175,6 +175,15 @@
               "name": "report",
               "required": true
             }
+          },
+          "workspace": {
+            "mode": "overlay",
+            "sources": [
+              {
+                "artifact": "source",
+                "target": ""
+              }
+            ]
           }
         },
         "result": {

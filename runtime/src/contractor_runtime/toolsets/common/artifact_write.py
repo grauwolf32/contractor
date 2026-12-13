@@ -28,14 +28,19 @@ MEDIA_TYPE_FORMAT = (
 )
 
 
-def model_write_target(namespace: str, name: str, media_type: str) -> ArtifactRef:
-    """Check the model's destination before reading payloads or reserving writes."""
+def validate_model_binding(namespace: str, name: str, *, name_field: str = "name") -> None:
+    """Validate visible bindings before selection, I/O or write reservation."""
     require_model_visible_binding(namespace, name)
-    for field, value in (("namespace", namespace), ("name", name)):
+    for field, value in (("namespace", namespace), (name_field, name)):
         try:
             validate_artifact_name(field, value)
         except ValueError:
             raise ToolInputError(f"Invalid {field}. {BINDING_FORMAT}") from None
+
+
+def model_write_target(namespace: str, name: str, media_type: str) -> ArtifactRef:
+    """Check the model's destination before reading payloads or reserving writes."""
+    validate_model_binding(namespace, name)
     try:
         validate_media_type(media_type)
     except ValueError:

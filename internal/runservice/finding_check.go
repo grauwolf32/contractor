@@ -69,7 +69,7 @@ func findingCompletionTarget(w resolved.ResolvedWorkflow, p PublicCreateParams) 
 				return nil, ErrInvalid
 			}
 			if source {
-				method = method || selection.Ref.ToolsetID == "source-analysis" && selection.Ref.Version == "1" && slices.Contains(selection.Tools, "open_source_archive") && slices.Contains(selection.Tools, "read_source")
+				method = method || selection.Ref.ToolsetID == "source-analysis" && selection.Ref.Version == "1" && slices.Contains(selection.Tools, "read_source")
 			} else {
 				method = method || selection.Ref.ToolsetID == "http-tools" && selection.Ref.Version == "1" && slices.Contains(selection.Tools, "http_request")
 			}

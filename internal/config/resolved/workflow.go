@@ -70,6 +70,13 @@ func WorkflowSkillSets(workflow ResolvedWorkflow) [][]string {
 	return result
 }
 
+// AllowsOptionalSource reports when omitting an absent source leaves no
+// other inputs, imported state, or exports to prepare. Stage validation also
+// checks that every consumer can run without a workspace.
+func (w WorkspaceContext) AllowsOptionalSource() bool {
+	return w.Mode == contracts.WorkspaceModeOverlay && len(w.Sources) == 1 && w.State == nil && w.Export == nil
+}
+
 // ValidateStageWorkspace checks a Stage's workspace against the registered
 // descriptors of its Agents' templates: the SandboxProfile a Toolset requires,
 // the workspace mode a SandboxProfile needs, the workspace that
@@ -82,6 +89,7 @@ func ValidateStageWorkspace(
 ) error {
 	registered := registeredDescriptors()
 	workspaceToolsets := false
+	readsSources := false
 	overlayToolset := ""
 	for _, agent := range agents {
 		if err := sandboxToolCompatibility(registered, agent.Template); err != nil {
@@ -89,6 +97,7 @@ func ValidateStageWorkspace(
 		}
 		profile := agent.Template.SandboxProfile.SandboxProfileID + "@" + agent.Template.SandboxProfile.Version
 		required := registered.SandboxProfiles[profile]
+		workspaceToolsets = workspaceToolsets || required.WorkspaceMode != ""
 		if required.WorkspaceMode != "" && (context.Workspace == nil || context.Workspace.Mode != required.WorkspaceMode) {
 			return fmt.Errorf("SandboxProfile %s requires context.workspace.mode %s", profile, required.WorkspaceMode)
 		}
@@ -97,16 +106,28 @@ func ValidateStageWorkspace(
 			if registered.Toolsets[ref].RequiresWorkspace {
 				workspaceToolsets = true
 			}
-			if ref == "workspace-changes@1" || ref == "security-findings-trace@1" {
+			switch ref {
+			case "source-analysis@1":
+				readsSources = true
+				overlayToolset = ref
+			case "workspace-changes@1", "security-findings-trace@1":
 				overlayToolset = ref
 			}
 		}
 	}
-	if workspaceToolsets && context.Workspace == nil {
+	if (workspaceToolsets || readsSources) && context.Workspace == nil {
 		return fmt.Errorf("workspace-dependent Toolsets require context.workspace")
 	}
 	if overlayToolset != "" && context.Workspace != nil && context.Workspace.Mode != contracts.WorkspaceModeOverlay {
 		return fmt.Errorf("%s requires context.workspace.mode overlay", overlayToolset)
+	}
+	if workspace := context.Workspace; workspace != nil {
+		for _, source := range workspace.Sources {
+			binding, exists := context.Artifacts[source.Artifact]
+			if exists && !binding.Required && (!workspace.AllowsOptionalSource() || !readsSources || workspaceToolsets) {
+				return fmt.Errorf("optional workspace source requires a source reader and no mandatory workspace consumers")
+			}
+		}
 	}
 	if context.Workspace == nil || context.Workspace.Export == nil {
 		return nil

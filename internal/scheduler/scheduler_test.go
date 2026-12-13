@@ -283,6 +283,31 @@ func TestBindingRequirementsProjectExactWorkspacePinsForEveryWorker(t *testing.T
 	}
 }
 
+func TestProjectAllocationWorkspaceOptionalSource(t *testing.T) {
+	t.Parallel()
+	workspace := &resolved.WorkspaceContext{
+		Mode: contracts.WorkspaceModeOverlay, Sources: []resolved.WorkspaceSource{{Artifact: "source"}},
+	}
+	snapshot := runstore.StageContextSnapshot{Artifacts: map[string]runstore.PinnedContextArtifact{}}
+	if _, err := projectAllocationWorkspace(workspace, snapshot); err == nil {
+		t.Fatal("missing entry was treated as explicit absence")
+	}
+	snapshot.Artifacts["source"] = runstore.PinnedContextArtifact{Required: true}
+	if _, err := projectAllocationWorkspace(workspace, snapshot); err == nil {
+		t.Fatal("required entry was treated as optional")
+	}
+	snapshot.Artifacts["source"] = runstore.PinnedContextArtifact{}
+	if got, err := projectAllocationWorkspace(workspace, snapshot); err != nil || got != nil {
+		t.Fatalf("absent optional source yielded %+v, %v", got, err)
+	}
+	revision := "rev-2"
+	snapshot.Artifacts["source"] = runstore.PinnedContextArtifact{Artifact: &contracts.ArtifactRef{Namespace: "inputs", Name: "source", Revision: &revision}}
+	got, err := projectAllocationWorkspace(workspace, snapshot)
+	if err != nil || got == nil || len(got.Sources) != 1 || *got.Sources[0].Artifact.Revision != revision {
+		t.Fatalf("present optional source yielded %+v, %v", got, err)
+	}
+}
+
 func TestProjectAllocationWorkspaceRejectsMissingRequiredSource(t *testing.T) {
 	t.Parallel()
 	workspace := &resolved.WorkspaceContext{

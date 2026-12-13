@@ -17,7 +17,11 @@ import time
 from dataclasses import asdict
 from pathlib import Path
 
-from contractor_runtime.sandbox.contracts import ExecutionRequest, SandboxContractError
+from contractor_runtime.sandbox.contracts import (
+    ExecutionRequest,
+    SandboxContractError,
+    SandboxErrorCode,
+)
 from contractor_runtime.sandbox.podman.lifecycle_backend import LifecycleBackend
 from contractor_runtime.sandbox.podman.settings import PodmanSettings
 
@@ -106,14 +110,18 @@ async def serve_owner(
     async def dispatch(message: dict) -> dict:
         op = message.get("op")
         fields = {"op", "deadline"}
-        if op in {"prepare", "stop", "remove", "execute"}:
+        if op in {"prepare", "stop", "remove", "execute", "start"}:
             fields.add("allocation")
             if not isinstance(message.get("allocation"), str):
                 raise ValueError("invalid allocation")
         if op == "prepare":
             fields.update({"root", "lease", "network"})
-        if op == "execute":
+        if op in {"execute", "start"}:
             fields.update({"request", "lease"})
+        if op == "start":
+            fields.add("session")
+        if op == "session_io":
+            fields.update({"target", "request"})
         if op == "probe":
             fields.update({"root", "network"})
         if set(message) != fields:
@@ -140,13 +148,29 @@ async def serve_owner(
             await backend.stop(message["allocation"], deadline=deadline)
         elif op == "remove":
             await backend.remove(message["allocation"], deadline=deadline)
-        elif op == "execute":
+        elif op == "session_io":
+            if not isinstance(message["target"], str) or not isinstance(message["request"], dict):
+                raise ValueError("invalid session request")
+            request = ExecutionRequest(**message["request"])
+            if time.monotonic() >= deadline:
+                raise SandboxContractError(SandboxErrorCode.TIMEOUT)
+            update = backend.interact(message["target"], request)
+            if update is not None:
+                result = asdict(update)
+        elif op in {"execute", "start"}:
             if not isinstance(message["request"], dict):
                 raise ValueError("invalid execution request")
             request = ExecutionRequest(**message["request"])
+            if request.action != ("start" if op == "start" else "run"):
+                raise SandboxContractError(SandboxErrorCode.INVALID_COMMAND)
             backend.pulse(deadline_value(message["lease"]))
             result = asdict(
-                await backend.execute(message["allocation"], request, deadline=deadline)
+                await backend.execute(
+                    message["allocation"],
+                    request,
+                    deadline=deadline,
+                    session_id=message.get("session", ""),
+                )
             )
         elif op == "probe":
             if not isinstance(message["root"], str) or len(message["root"]) > 4096:

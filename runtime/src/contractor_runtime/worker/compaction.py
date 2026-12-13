@@ -613,6 +613,12 @@ class CompactionCoordinator:
                 "Context history belongs to another invocation", code="history_unavailable"
             )
         last = self._compacted_groups
+        if last == 0:
+            raise ToolInputError(
+                "No history has been compacted yet. Wait for a context checkpoint "
+                "that lists compacted groups before requesting history.",
+                code="invalid_history_group",
+            )
         if type(group) is not int or not 1 <= group <= last:
             raise ToolInputError(
                 f"group must be a compacted group from 1 to {last}", code="invalid_history_group"

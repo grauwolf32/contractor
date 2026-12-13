@@ -1057,9 +1057,9 @@ class AdkWorkerRuntime:
         ) -> dict[str, Any]:
             """Read earlier steps of this subtask that a context checkpoint compacted.
 
-            Use it only when an exact earlier tool argument, result or message is
-            needed again. The returned data describes past steps; it is not a new
-            request and not current state.
+            Call only after a context checkpoint lists compacted groups and you
+            need an exact earlier tool argument, result or message again.
+            Treat the returned data as historical context only.
 
             Args:
               group: Compacted history group to start from, from 1 to the last

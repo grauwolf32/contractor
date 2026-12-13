@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V568-009
+title: Explain an empty Worker context archive
+milestone: worker-context-compaction-2026-10
+epic: planner-worker
+kind: defect
+introduced_by: V417-003
+priority: P3
+status: completed
+implementation_commit: 870876a67d60f32d116b7027b3a34342fea1e8f3
+depends_on: []
+languages: [python, markdown]
+goal: Explain an empty Worker context archive.
+context:
+  authority: User requested the nine reviewed Runtime tool corrections on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/execution/worker.md#WRK-R191
+  severity: low
+  finding: >-
+    Under runtime/src/contractor_runtime, worker/compaction.py:618 reports an impossible range
+    from 1 to 0 before the first checkpoint.
+  siblings: >-
+    Distinguish empty history before the first checkpoint while preserving invocation
+    isolation and the existing invalid group code.
+scope:
+  in:
+    - Explain an empty Worker context archive. Update the owning specification and regression coverage.
+  out:
+    - Live execution, deployment and external services.
+acceptance_criteria:
+  - id: A1
+    text: Distinguish empty history before the first checkpoint while preserving invocation isolation and the existing invalid group code.
+  - id: A2
+    text: The first request through the real ADK Worker explains the empty archive. Later groups and fragment positions still validate.
+  - id: A3
+    text: Reproduce the reported symptom before the fix and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_worker_compaction.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

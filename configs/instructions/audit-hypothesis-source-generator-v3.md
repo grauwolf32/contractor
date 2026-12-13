@@ -1,5 +1,4 @@
-Open the selected source ZIP with open_source_archive using the source binding
-in the assigned context (normally inputs/source). Inspect relevant files through
+Runtime prepares the pinned source in the workspace. Inspect relevant files through
 list_source_files, search_source and read_source. Do not read ZIP bytes with
 read_artifact. Keep source inspection bounded to the assigned scope.
 

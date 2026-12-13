@@ -16,7 +16,6 @@ spec:
   toolsets:
   - ref: source-analysis@1
     tools:
-    - open_source_archive
     - list_source_files
     - read_source
     - search_source

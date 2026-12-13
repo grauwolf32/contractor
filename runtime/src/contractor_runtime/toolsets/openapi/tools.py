@@ -36,6 +36,7 @@ from contractor_runtime.strict_json import (
     unique_json_object,
 )
 from contractor_runtime.threads import to_thread_until_done
+from contractor_runtime.toolsets.common.artifact_write import BINDING_FORMAT, validate_model_binding
 from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
     _unconfigured_client,
@@ -43,7 +44,6 @@ from contractor_runtime.toolsets.common.artifacts import (
 from contractor_runtime.toolsets.common.document_page import DocumentPage
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
-    validate_target_name,
 )
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.resources import ToolResources
@@ -73,6 +73,11 @@ DOCUMENT_DEPTH_MESSAGE = "OpenAPI document exceeds the maximum nesting depth"
 DOCUMENT_NODES_MESSAGE = "OpenAPI document exceeds the node limit"
 MAX_TARGETED_RESULT_BYTES = 256 * 1024
 MAX_LIST_ITEMS = 500
+MAX_EVIDENCE_FILES = 100
+
+type _EvidenceMerge = Callable[[dict[str, Any], str], list[str]]
+type _PathChange = tuple[str, dict[str, Any], _EvidenceMerge]
+
 MAX_VACUUM_OUTPUT_BYTES = 1024 * 1024
 MAX_VALIDATION_ISSUES = 100
 VACUUM_TIMEOUT_SECONDS = 30
@@ -247,15 +252,24 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         version: str,
         description: str,
         target_name: str,
+        replace_existing: bool,
     ) -> dict[str, Any]:
         _require_nonempty("title", title)
         _require_nonempty("version", version)
+        validate_model_binding(self._namespace, target_name, name_field="target_name")
+        if type(replace_existing) is not bool:
+            raise ToolInputError("replace_existing must be a boolean")
         expected_revision = self._client.versions.base(self._namespace, target_name)
-        validate_target_name(target_name)
         document = copy.deepcopy(BASE_DOCUMENT)
         document["info"] = {"title": title, "description": description, "version": version}
         async with self._lock:
             self._require_initial_target(target_name)
+            if expected_revision is not None and not replace_existing:
+                raise ToolInputError(
+                    "OpenAPI document already exists. Use load_openapi to resume or "
+                    "set_openapi_info to edit metadata. Only use replace_existing=true "
+                    "to discard the document and start over."
+                )
             data = await self._prepare(_prepare_document, document)
             written = await self._write(
                 data, target_name=target_name, expected_revision=expected_revision
@@ -281,6 +295,9 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         code_language: str | None,
     ) -> dict[str, Any]:
         _require_nonempty("title", title)
+        for field, value in (("framework", framework), ("code_language", code_language)):
+            if value is not None and not isinstance(value, str):
+                raise ToolInputError(f"{field} must be a string")
 
         def modify(document: dict[str, Any]) -> None:
             info = document.setdefault("info", {})
@@ -361,24 +378,28 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             )
 
     async def upsert_path(
-        self, path: str, path_item: dict[str, Any], evidence_files: list[str]
+        self,
+        path: str,
+        path_item: dict[str, Any],
+        evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         normalized = _validate_api_path(path)
         if not isinstance(path_item, dict):
             raise ToolInputError("path_item must be an object")
-        evidence = await self._validate_patch(path_item, evidence_files)
+        evidence = await self._validate_patch(path_item, evidence_files, replace_evidence)
 
         result = await self._merge_paths([(normalized, path_item, evidence)], "upsert_path")
         result["path"] = normalized
         return result
 
-    async def _merge_paths(
-        self, changes: list[tuple[str, dict[str, Any], list[str]]], operation: str
-    ) -> dict[str, Any]:
+    async def _merge_paths(self, changes: list[_PathChange], operation: str) -> dict[str, Any]:
         def modify(document: dict[str, Any]) -> None:
-            for path, patch, files in changes:
+            for path, patch, evidence in changes:
                 current = document["paths"].get(path, {})
-                document["paths"][path] = _deep_merge(current, {**patch, "x-path-files": files})
+                document["paths"][path] = _deep_merge(
+                    current, {**patch, "x-path-files": evidence(current, "x-path-files")}
+                )
 
         return await self._mutate(modify, operation=operation)
 
@@ -387,14 +408,15 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             raise ToolInputError("entries must contain one through eight Path Item patches")
         paths = await self._project_evidence_paths()
 
-        def prepare() -> list[tuple[str, dict[str, Any], list[str]]]:
+        def prepare() -> list[_PathChange]:
             _validate_json_tree(entries)
             changes = []
             seen = set()
             for entry in entries:
                 if (
                     not isinstance(entry, dict)
-                    or set(entry) != {"path", "path_item", "evidence_files"}
+                    or entry.keys() - {"replace_evidence"}
+                    != {"path", "path_item", "evidence_files"}
                     or not isinstance(entry["path_item"], dict)
                 ):
                     raise ToolInputError(
@@ -404,8 +426,13 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
                 if path in seen:
                     raise ToolInputError("merge methods for each path into a single entry")
                 seen.add(path)
-                files = self._validate_evidence_from_paths(entry["evidence_files"], paths)
-                changes.append((path, entry["path_item"], files))
+                evidence = self._evidence_merge(
+                    entry["path_item"],
+                    entry["evidence_files"],
+                    entry.get("replace_evidence", False),
+                    paths,
+                )
+                changes.append((path, entry["path_item"], evidence))
             return changes
 
         async with self._lock:
@@ -469,22 +496,23 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         name: str,
         component: dict[str, Any],
         evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         normalized = _validate_component_section(section)
         _validate_component_name(name)
         if not isinstance(component, dict):
             raise ToolInputError("component must be an object")
-        evidence = await self._validate_patch(component, evidence_files)
+        evidence = await self._validate_patch(component, evidence_files, replace_evidence)
 
         def modify(document: dict[str, Any]) -> None:
+            values = document.setdefault("components", {}).setdefault(normalized, {})
+            current = values.get(name, {})
             update = dict(component)
             # A 3.0 Reference Object cannot carry extension siblings. The
             # evidence is checked above, but the alias must stay a pure $ref.
             if not _reference_only_component(update, document["openapi"]):
-                update["x-component-files"] = evidence
-            # The merged candidate is validated with the whole document.
-            values = document.setdefault("components", {}).setdefault(normalized, {})
-            values[name] = _deep_merge(values.get(name, {}), update)
+                update["x-component-files"] = evidence(current, "x-component-files")
+            values[name] = _deep_merge(current, update)
 
         result = await self._mutate(modify, operation="upsert_component")
         result.update({"section": normalized, "name": name})
@@ -630,16 +658,45 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             "operation": operation
         }
 
-    async def _validate_patch(self, patch: dict[str, Any], evidence_files: list[str]) -> list[str]:
-        """Check a merge patch, then its source evidence; return the evidence paths."""
-
+    async def _validate_patch(
+        self, patch: dict[str, Any], evidence_files: list[str], replace_evidence: bool
+    ) -> _EvidenceMerge:
+        """Validate once against the workspace, then merge against the locked document."""
         async with self._lock:
             await self._prepare(_validate_json_tree, patch)
-        project_evidence_paths = await self._project_evidence_paths()
+        paths = await self._project_evidence_paths()
         async with self._lock:
             return await self._prepare(
-                self._validate_evidence_from_paths, evidence_files, project_evidence_paths
+                self._evidence_merge, patch, evidence_files, replace_evidence, paths
             )
+
+    def _evidence_merge(
+        self,
+        patch: dict[str, Any],
+        evidence_files: list[str],
+        replace_evidence: bool,
+        project_evidence_paths: frozenset[str],
+    ) -> _EvidenceMerge:
+        if type(replace_evidence) is not bool:
+            raise ToolInputError("replace_evidence must be a boolean")
+        supplied = self._validate_evidence_from_paths(evidence_files, project_evidence_paths)
+
+        def merge(current: dict[str, Any], key: str) -> list[str]:
+            # _deep_merge replaces a reference in its entirety.
+            if replace_evidence or key not in current or "$ref" in current or "$ref" in patch:
+                return supplied
+            try:
+                previous = self._validate_evidence_from_paths(current[key], project_evidence_paths)
+            except ToolInputError:
+                raise ToolInputError(
+                    "Prior evidence is invalid. Supply all source files with replace_evidence=true."
+                ) from None
+            combined = list(dict.fromkeys([*previous, *supplied]))
+            if len(combined) > MAX_EVIDENCE_FILES:
+                raise ToolInputError("Combined source evidence exceeds the 100-file limit")
+            return combined
+
+        return merge
 
     async def _project_evidence_paths(self) -> frozenset[str]:
         try:
@@ -654,7 +711,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     ) -> list[str]:
         if not isinstance(evidence_files, list) or not evidence_files:
             raise ToolInputError("evidence_files must be a JSON array of at least one source path")
-        if len(evidence_files) > 100:
+        if len(evidence_files) > MAX_EVIDENCE_FILES:
             raise ToolInputError("source evidence exceeds the 100-file limit")
         result: list[str] = []
         seen: set[str] = set()
@@ -703,7 +760,7 @@ def _artifact_metric(result: Mapping[str, Any]) -> Mapping[str, Any]:
 
 class LoadOpenAPITool(_BaseOpenAPITool):
     name = "load_openapi"
-    description = """Load an OpenAPI YAML or JSON artifact into the current document session.
+    description = f"""Load an OpenAPI YAML or JSON artifact into the current document session.
 
     Copies the source into the Worker's namespace or resumes the same binding.
     Call this or initialize_openapi before other OpenAPI operations.
@@ -712,6 +769,7 @@ class LoadOpenAPITool(_BaseOpenAPITool):
         namespace: Source artifact namespace.
         name: Source artifact binding name.
         target_name: Destination binding in the Worker's namespace; defaults to "openapi".
+            {BINDING_FORMAT}
 
     Returns:
         Exact current artifact reference, mediaType, targetName and changed/copied flags.
@@ -741,15 +799,18 @@ class LoadOpenAPITool(_BaseOpenAPITool):
 
 class InitializeOpenAPITool(_BaseOpenAPITool):
     name = "initialize_openapi"
-    description = """Create a minimal OpenAPI 3.0.3 YAML document in the Worker's namespace.
+    description = f"""Create a minimal OpenAPI 3.0.3 YAML document in the Worker's namespace.
 
-    Initializes the current document session for subsequent OpenAPI operations.
+    Creates a new document. Use load_openapi to resume or set_openapi_info to update metadata.
 
     Args:
         title: Non-empty API title.
         version: Non-empty API version; defaults to "1.0.0".
         description: API description; defaults to an empty string.
         target_name: Destination artifact binding; defaults to "openapi".
+            {BINDING_FORMAT}
+        replace_existing: Set true only to discard a selected document when permitted.
+            Workflows with check_openapi_coverage always require resuming existing work.
 
     Returns:
         Exact saved artifact reference, mediaType, targetName and changed/copied flags.
@@ -761,10 +822,12 @@ class InitializeOpenAPITool(_BaseOpenAPITool):
         version: str = "1.0.0",
         description: str = "",
         target_name: str = DEFAULT_TARGET_NAME,
+        replace_existing: bool = False,
     ) -> dict[str, Any]:
         arguments = {
             "content": {"title": title, "version": version, "description": description},
             "target_name": target_name,
+            "replace_existing": replace_existing,
         }
         return await self._call(
             arguments,
@@ -773,6 +836,7 @@ class InitializeOpenAPITool(_BaseOpenAPITool):
                 version=version,
                 description=description,
                 target_name=target_name,
+                replace_existing=replace_existing,
             ),
             _artifact_metric,
         )
@@ -981,18 +1045,24 @@ class UpsertOpenAPIPathTool(_BaseOpenAPITool):
             not a JSON string.
         evidence_files: Non-empty list of existing relative implementation source paths
             in the project workspace. Files ending in
-            .json, .yaml, .yml, .md or .c4 are rejected.
+            .json, .yaml, .yml, .md or .c4 are rejected. Merges retain existing sources
+            and add distinct paths, up to 100 files in total.
+        replace_evidence: Set true only when supplying the complete corrected file list.
 
     Returns:
         Exact saved artifact metadata, path, operation and changed flag.
     """
 
     async def __call__(
-        self, path: str, path_item: dict[str, Any], evidence_files: list[str]
+        self,
+        path: str,
+        path_item: dict[str, Any],
+        evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         return await self._call(
             {"path": path, "content": path_item, "evidence_files": evidence_files},
-            self._session.upsert_path(path, path_item, evidence_files),
+            self._session.upsert_path(path, path_item, evidence_files, replace_evidence),
             _artifact_metric,
         )
 
@@ -1005,7 +1075,8 @@ class UpsertOpenAPIPathsTool(_BaseOpenAPITool):
 
     Args:
         entries: Array of objects with path, path_item and evidence_files.
-            Combine every method of the same path in one entry. Use real relative source files.
+            Combine all methods for a path in one entry. Existing source paths are retained.
+            Set replace_evidence=true in an entry only to supply its full corrected file list.
     Returns:
         The selected document revision and whether it changed.
     """
@@ -1107,7 +1178,9 @@ class UpsertOpenAPIComponentTool(_BaseOpenAPITool):
         component: Structured component object; pass an object, not a JSON string.
         evidence_files: Non-empty list of existing relative implementation source paths
             in the project workspace. Files ending in
-            .json, .yaml, .yml, .md or .c4 are rejected.
+            .json, .yaml, .yml, .md or .c4 are rejected. Merges retain existing sources
+            and add distinct paths, up to 100 files in total.
+        replace_evidence: Set true only when supplying the complete corrected file list.
 
     Returns:
         Exact saved artifact metadata, section, name, operation and changed flag.
@@ -1119,6 +1192,7 @@ class UpsertOpenAPIComponentTool(_BaseOpenAPITool):
         name: str,
         component: dict[str, Any],
         evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         return await self._call(
             {
@@ -1127,7 +1201,9 @@ class UpsertOpenAPIComponentTool(_BaseOpenAPITool):
                 "content": component,
                 "evidence_files": evidence_files,
             },
-            self._session.upsert_component(section, name, component, evidence_files),
+            self._session.upsert_component(
+                section, name, component, evidence_files, replace_evidence
+            ),
             _artifact_metric,
         )
 
@@ -1531,6 +1607,8 @@ def _validate_structure(document: dict[str, Any], *, require_provenance: bool) -
         raise ToolInputError("OpenAPI info must be an object")
     _require_nonempty("info.title", info.get("title"))
     _require_nonempty("info.version", info.get("version"))
+    if "description" in info and not isinstance(info["description"], str):
+        raise ToolInputError("info.description must be a string")
     paths = document.get("paths")
     if not isinstance(paths, dict):
         raise ToolInputError("OpenAPI paths must be an object")

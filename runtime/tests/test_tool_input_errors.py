@@ -92,11 +92,12 @@ def test_text_write_rejects_invalid_input_and_records_failure(tmp_path, value):
 def test_source_search_validates_before_encoding_metric_arguments(tmp_path, query):
     async def scenario():
         client, state = ReadOnlyArtifactClient(), WorkerState()
+        client.seed("inputs", "source", "application/zip", make_zip({"a.txt": "a"}))
         tools = await source_tools(tmp_path, client, state)
         with pytest.raises(ToolInputError) as caught:
             await tools["search_source"](query)
         assert_repair(caught.value, "query", state.metrics)
-        assert client.read_calls == 0
+        assert client.read_calls == 1  # Only allocation preparation reads the ZIP.
 
     asyncio.run(scenario())
 
@@ -293,12 +294,8 @@ def test_text_artifact_line_errors_reach_the_model(tmp_path):
 def test_source_state_and_path_errors_reach_the_model(tmp_path):
     async def scenario():
         client, state = ReadOnlyArtifactClient(), WorkerState()
-        tools = await source_tools(tmp_path, client, state)
-        with pytest.raises(ValueError) as caught:
-            await tools["read_source"]("app.py")
-        assert_model_facing(caught.value, "must be called first", "source_archive_not_open")
         client.seed("inputs", "source", "application/zip", make_zip({"app.py": "x\n"}))
-        await tools["open_source_archive"]("inputs", "source")
+        tools = await source_tools(tmp_path, client, state)
         with pytest.raises(ValueError) as caught:
             await tools["read_source"]("missing.py")
         assert_model_facing(caught.value, "source path is absent", "source_path_not_found")

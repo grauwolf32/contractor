@@ -101,6 +101,11 @@ spec:
           template: likec4_builder@1
           namespace: likec4
       context:
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: source
+              target: ""
         artifacts:
           material:
             namespace: inputs
@@ -167,6 +172,11 @@ spec:
           template: likec4_validator@1
           namespace: likec4
       context:
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: source
+              target: ""
         artifacts:
           material:
             namespace: inputs

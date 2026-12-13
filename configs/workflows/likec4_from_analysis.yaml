@@ -60,6 +60,11 @@ spec:
           template: likec4_builder@1
           namespace: likec4
       context:
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: source
+              target: ""
         artifacts:
           source: &source_artifact
             namespace: inputs
@@ -118,6 +123,11 @@ spec:
           template: likec4_validator@1
           namespace: likec4
       context:
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: source
+              target: ""
         artifacts:
           source: *source_artifact
           dependency_report:
