@@ -1,0 +1,92 @@
+schema_version: "1.0"
+id: V541-006
+title: Keep evaluation activity in Evals and out of everyday review lists
+milestone: finding-correlation-2026-10
+epic: findings
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V541-005]
+languages: [go, typescript]
+goal: >-
+  Analysts can review ordinary work without evaluation noise, then inspect
+  evaluation findings and their originating work in the Evals UI.
+demonstration: >-
+  Publish from an ordinary Run labelled purpose=eval, as in the four reported
+  portable samples. The issue is absent from ordinary discovery and the review
+  count. Open Evals, filter findings by experiment and sample and inspect the
+  original issue. Add an ordinary observation and verify both views.
+context:
+  authority: >-
+    User 2026-12-13 approved separate discovery for Issues, Projects, Runs and
+    Checks, access from Evals, experiment/variant/case/sample filters, retention
+    of original links and both views for mixed findings.
+  specification: docs/spec/findings/findings.md#FND-R217
+  decision: >-
+    Project names and label prefixes cannot establish evaluation membership.
+    Preserve the registered managed execution link and exact purpose=eval
+    convention. Keep the four attribution fields on the immutable source so
+    Run removal cannot promote an evaluation observation. Show each matching
+    observation with its canonical link in Evals to avoid dropping repetitions.
+    Filter using indexed owner keysets on Server. Filtering only loaded rows in
+    the browser would distort counts and miss later results. Revisit when
+    another durable source of experiment membership becomes available.
+scope:
+  in:
+    - Project, Run, Check and Finding discovery, signed cursors and Evals navigation.
+    - Source attribution backfill from retained provenance, migration and real-store tests.
+    - Public contract, generated clients, user-facing labels and responsive UI tests.
+  out:
+    - Changing queue control, authorization, managed experiment ownership, scoring, finding identity or publishing a deployment.
+requirements:
+  - id: R1
+    text: Keep empty regular projects visible and mixed work available. Never infer membership from names. Project-scoped lists and direct reads remain accessible.
+  - id: R2
+    text: Keep managed and labelled results accessible from Evals, including filters, source identity and navigation to the experiment's findings.
+  - id: R3
+    text: Preserve sources through Run deletion. Existing unregistered, already-purged sources with no surviving purpose have no evidence of Eval membership.
+failure_outcomes:
+  - operation: Owner list
+    permanent: Reject invalid or repeated filters and wrong-scope cursors with 400. Never display foreign data.
+    retryable: Existing storage conflict 503, explicit retry, no implied empty results.
+    ambiguous: Repeat the read. No new mutation or external calls.
+    cancelled: Existing request context cancels database work.
+    timeout: Existing list request budgets.
+  - operation: Source admission and upgrade
+    permanent: Fail the transaction on inconsistent source linkage.
+    retryable: Existing transaction and migration policies.
+    ambiguous: Reconcile with the existing receipt or migration ledger.
+    cancelled: No independent work survives rollback.
+    timeout: Existing migration and admission budgets.
+cardinality:
+  - collection: Arbitrary owner histories and project sources
+    expected: Four samples in the example, multiple pages in ordinary use
+    maximum: Public page bound of 200 plus one sentinel
+    bound: Keyset pages, indexed project membership probes, bounded source metadata and no per-item UI requests.
+lifecycle:
+  - entity: Evaluation attribution
+    delete: Retained with its source through Run and Audit deletion.
+    cascade: Existing Project source cleanup removes it.
+    retention: No new entity, mutation, lease or retention hold.
+acceptance_criteria:
+  - id: A1
+    given: Ordinary, managed and labelled activity
+    when: An owner opens the everyday lists
+    then: Evaluation-only work stays out, mixed work remains reachable, and no existing item is deleted.
+  - id: A2
+    given: Stored sources and an experiment
+    when: An owner opens Evals
+    then: The owner can page and filter observations and open the canonical record. Switching scope invalidates cursors.
+  - id: A3
+    given: Historical rows and a deleted Run
+    when: The database is upgraded and the source read again
+    then: Known attribution survives and unrelated ordinary sources remain ordinary.
+tests:
+  - command: go test -count=1 -json ./internal/persistence/... ./internal/projectstore ./internal/runstore ./internal/auditstore/... ./internal/auditservice ./internal/httpapi/public ./internal/publicclient/...
+    covers: [A1, A2, A3]
+  - command: make verify-public-api
+    covers: [A1, A2]
+  - command: VITEST_MAX_WORKERS=2 make ui-verify
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2, A3]
