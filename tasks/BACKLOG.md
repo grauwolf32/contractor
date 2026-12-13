@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-100 open tasks: 17 in progress, 64 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
+100 open tasks: 18 in progress, 63 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
 
 ## In progress
 
@@ -27,6 +27,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
+| [V567-002](v567-002-reservation-model-routes.yml) | execution-core | chore | P2 | Derive Planner recovery admission and binding from the same reservation |
 | [V567-004](v567-004-prepare-stage-roles.yml) | execution-core | chore | P2 | Build the Stage allocation requirements once and preserve each role through preparation |
 
 ## Pending
@@ -37,7 +38,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
-| [V567-002](v567-002-reservation-model-routes.yml) | chore | P2 | — | Derive Planner recovery admission and binding from the same reservation |
 | [V567-003](v567-003-planner-model-access.yml) | chore | P2 | V567-004 | Remove the duplicate Planner credential read when admission guarantees permit it |
 | [V567-010](v567-010-allocation-cleanup-steps.yml) | chore | P2 | — | Consolidate repeated cleanup mechanics within one Runtime allocation |
 | [V567-011](v567-011-scheduler-terminal-recovery.yml) | chore | P2 | V567-004 | Share terminal Stage recovery mechanics and retain outcome-specific commits |
