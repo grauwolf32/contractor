@@ -130,6 +130,12 @@ set of failure signatures.
 [`api/testdata/v1alpha1/gateway-failure-classification-cases.json`](../../../api/testdata/v1alpha1/gateway-failure-classification-cases.json),
 pins the common classifier used by Runtime Planners and Workers.
 
+A local auxiliary capacity rejection precedes dispatch and does not charge
+a model call. The best-effort [OBS-R130](observability.md) warning neither
+changes the original Worker or Planner failure, cancellation owner and
+deadlines nor adds retries. A Gateway context error remains a provider
+outcome with its existing accounting.
+
 The Runtime Worker's classification of its final failure after the transport
 attempt series, including the explicit `insufficient_quota`, `budget_exceeded`
 and `context_length_exceeded` codes, is owned by
@@ -601,7 +607,7 @@ instead of repeating it.
 
 | ID | Operation | Success | Permanent | Retryable / ambiguous | Cancelled / timeout | Owner |
 | --- | --- | --- | --- | --- | --- | --- |
-| `FAIL-SOP-1` | Compare, verify, merge or package exact Run artifacts | Publish all declared results atomically | Invalid selection, malformed data, incompatible input, limit, merge or binding conflict. No partial output | Existing transient store and Stage retry budget. After a lost acknowledgement reconcile each exact binding by media, size and verified content | Synchronous cancellation and admitted Stage deadline. Check lifecycle and claim in the publication transaction. Already committed results survive | [SOP-R14](../execution/server-operations.md) |
+| `FAIL-SOP-1` | Compare, verify, merge or package exact Run artifacts | Publish all declared results atomically | Invalid selection, malformed data, incompatible input, limit, merge or binding conflict. Document merge returns permanent `conflict` for incompatible edits and `invalid_request` for invalid inputs or work limits. No partial output | Existing transient store and Stage retry budget. After a lost acknowledgement reconcile each exact binding by media, size and verified content | Synchronous cancellation and admitted Stage deadline. Check lifecycle and claim in the publication transaction. Already committed results survive | [SOP-R14](../execution/server-operations.md) |
 
 ## Common Audit document validation
 

@@ -1180,7 +1180,7 @@ kind: AgentTemplate
 
 metadata:
   name: openapi_builder
-  version: "3"
+  version: '1'
 
 spec:
   description: Incrementally builds one evidence-linked OpenAPI document from project source
@@ -1200,18 +1200,14 @@ spec:
         - append_memory
         - search_memory
         - list_memory_tags
-    - ref: source-analysis@1
+    - ref: filesystem@1
+      tools: [ls, glob, read_file, grep]
+    - ref: run-artifacts@1
       tools:
-        - list_source_files
-        - search_source
-        - read_source
-    - ref: text-artifacts@1
-      tools:
-        - read_text_artifact
+        - read_artifact
     - ref: openapi@1
       tools:
         - load_openapi
-        - initialize_openapi
         - get_openapi_info
         - set_openapi_info
         - list_openapi_servers

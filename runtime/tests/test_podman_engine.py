@@ -546,7 +546,8 @@ def test_owner_lock_rejects_unsafe_files(tmp_path: Path, fault: str):
         original.touch(mode=0o600)
         path.hardlink_to(original)
     elif fault == "permissions":
-        path.touch(mode=0o644)
+        path.touch()
+        path.chmod(0o644)
     lock = ServiceOwnerLock(directory, "service")
     if fault == "replacement":
         lock.acquire()

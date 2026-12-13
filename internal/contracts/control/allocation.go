@@ -95,6 +95,7 @@ func validateLifecycleRequest(apiVersion, allocationID, idField, idValue string,
 }
 
 type AllocationSpec struct {
+	OpenAPIDocument                 *contracts.OpenAPIDocument                      `json:"openapiDocument,omitempty"`
 	ProjectID                       *string                                         `json:"projectId,omitempty"`
 	Engagement                      *engagementcontract.AllocationProjection        `json:"engagement,omitempty"`
 	SummarizerModelPolicy           *contracts.ResolvedModelPolicy                  `json:"summarizerModelPolicy,omitempty"`
@@ -137,6 +138,9 @@ func (s AllocationSpec) Validate() error {
 		return err
 	}
 	if err := s.AgentTemplate.Validate(); err != nil {
+		return err
+	}
+	if err := s.OpenAPIDocument.Validate(s.AgentTemplate, s.Workspace); err != nil {
 		return err
 	}
 	if err := contracts.ValidateResolvedSkills(s.AgentTemplate, s.ResolvedSkills); err != nil {

@@ -75,13 +75,6 @@ func compactionInvocation(profile string) planner.Invocation {
 	return invocation
 }
 
-func compactionInspector() *fakeInspector {
-	return &fakeInspector{mediaTypes: map[string]string{
-		refKey(exactRef("builder", "review", "report-r1")): "application/json",
-		refKey(exactRef("builder", "review", "report-r2")): "application/json",
-	}}
-}
-
 func installRequiredEventGuard(t *testing.T, ctx context.Context, pool *pgxpool.Pool, phase, fault string) {
 	t.Helper()
 	prefix := ""

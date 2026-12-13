@@ -6,7 +6,7 @@ epic: execution-core
 kind: chore
 introduced_by: V497-006
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V567-004]
 languages: [go]
 goal: >-
@@ -14,8 +14,12 @@ goal: >-
   each Run kind.
 context:
   authority: >-
-    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
-    is an agent proposal for planning only. Existing delivery priorities remain in force.
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
+  dependency_exception: >-
+    On 2026-12-13 the user authorized dependent implementation after focused
+    checks pass while unrelated aggregate failures remain. Preserve depends_on
+    and all acceptance checks. Leave affected tasks open.
   review: >-
     See B6 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     Recheck the named production paths before implementation.
@@ -80,3 +84,16 @@ tests:
     covers: [A1, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification_notes:
+  - >-
+    RunStore validates publication mode, child identifiers, optional completion
+    and Project ownership together on decode. Finding writes apply that same
+    check before reading the exact context. The guarded UPDATE still enforces
+    the initializing state, mode and single assignment. No extra reads for
+    managed writes. Existing product callers retain ResolveCompletionTarget.
+  - >-
+    Scheduler binds a cloned contract to one eligible passthrough Worker.
+    It checks the required declared context slot and SameExact revision,
+    output ownership and template before handing off. The focused PostgreSQL,
+    configuration, placement, recovery and retention selection passed 29 tests
+    and subtests with no skips. Aggregate verification is still open.

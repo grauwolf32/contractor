@@ -45,6 +45,7 @@ class ToolResources:
     operation_sources: OperationSources = field(default_factory=OperationSources)
     selected_versions: SelectedVersions = field(default_factory=SelectedVersions)
     artifact_cursors: ArtifactReadCursors = field(default_factory=ArtifactReadCursors)
+    prepared_document: Callable[[], ArtifactRef] | None = None
     invocation_artifacts: Mapping[str, ArtifactRef] = field(default_factory=dict)
     metrics: MetricsState = field(default_factory=MetricsState)
     execution: WorkerExecutionState = field(default_factory=WorkerExecutionState)

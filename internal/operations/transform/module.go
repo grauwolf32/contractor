@@ -62,7 +62,7 @@ func failure(err error) error {
 
 // Both reading and writing check the persisted Stage and exact intent. Locks
 // are released during domain work. All outputs commit together, in slot order.
-func (m *module) fenced(ctx context.Context, c operations.Call, fn func(*artifacts.Service, *runstore.PostgresStore) error) error {
+func (m *module) fenced(ctx context.Context, c operations.Call, fn func(*artifacts.Service, *runstore.PostgresStore, map[string]resolved.ArtifactSlot) error) error {
 	return postgres.InTx(ctx, m.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 		runs := runstore.NewPostgresTxStore(tx, m.storage)
 		owner, err := runs.ProjectContext(ctx, c.RunID)
@@ -101,7 +101,7 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(*artifac
 		if selected != len(c.Inputs) {
 			return invalid()
 		}
-		if err := fn(artifacts.NewService(m.storage.TxRepository(tx)), runs.PostgresStore); err != nil {
+		if err := fn(artifacts.NewService(m.storage.TxRepository(tx)), runs.PostgresStore, spec.Result.Artifacts); err != nil {
 			return err
 		}
 		if err := ctx.Err(); err != nil {
@@ -137,7 +137,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	}
 	inputs := map[string]artifactops.Input{}
 	var members []contracts.MaterialDescriptor
-	err = m.fenced(ctx, c, func(service *artifacts.Service, runs *runstore.PostgresStore) error {
+	err = m.fenced(ctx, c, func(service *artifacts.Service, runs *runstore.PostgresStore, slots map[string]resolved.ArtifactSlot) error {
 		if m.ref == contracts.MaterialSetMerge {
 			var err error
 			members, err = mergeInputs(ctx, service, runs, c)
@@ -159,6 +159,11 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			limit := int64(contracts.MaxArtifactPayloadBytes)
 			switch m.ref {
+			case contracts.DocumentMerge:
+				limit = artifactops.MaxDocumentBytes
+				if item.MediaType != exact[0].MediaType || !slices.Contains(slots["document"].MediaTypes, item.MediaType) {
+					return invalid()
+				}
 			case contracts.OpenAPIDiff:
 				limit = scanplan.MaxSourceBytes
 			case contracts.AnalysisProvenanceCheck:
@@ -194,6 +199,10 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		if ctx.Err() != nil {
 			return empty, ctx.Err()
 		}
+		var conflict *artifactops.DocumentConflict
+		if errors.As(err, &conflict) {
+			return empty, &operations.Failure{Code: apierror.Conflict.Code(), Message: conflict.Error()}
+		}
 		if errors.Is(err, artifactops.ErrOverlayConflict) {
 			return empty, &operations.Failure{Code: "invalid_request", Message: "Workspace overlays contain conflicting changes"}
 		}
@@ -204,7 +213,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	}
 	digests := map[string]string{}
 	for name, data := range outputs {
-		if len(data) > contracts.MaxArtifactPayloadBytes || m.shape.Outputs[name] == "" {
+		if len(data) > contracts.MaxArtifactPayloadBytes || len(m.shape.Outputs[name]) == 0 {
 			return empty, invalid()
 		}
 		digests[name] = contentdigest.Bytes(data)
@@ -213,7 +222,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		return empty, invalid()
 	}
 	result := map[string]contracts.ArtifactRef{}
-	err = m.fenced(ctx, c, func(service *artifacts.Service, _ *runstore.PostgresStore) error {
+	err = m.fenced(ctx, c, func(service *artifacts.Service, _ *runstore.PostgresStore, _ map[string]resolved.ArtifactSlot) error {
 		store, err := service.Run(c.RunID)
 		if err != nil {
 			return err
@@ -228,7 +237,10 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		for _, name := range slices.Sorted(maps.Keys(outputs)) {
 			dest := c.Outputs[name]
 			data := outputs[name]
-			media := m.shape.Outputs[name]
+			media := m.shape.Outputs[name][0]
+			if m.ref == contracts.DocumentMerge {
+				media = inputs["base"].Exact.MediaType
+			}
 			prior, err := store.Metadata(ctx, dest)
 			if err == nil {
 				if prior.Digest != digests[name] || prior.Size != int64(len(data)) || prior.MediaType != media {
@@ -313,6 +325,8 @@ func (m *module) compute(ctx context.Context, id string, in map[string]artifacto
 		out["manifest"], err = artifactops.Manifest(id, in)
 	case contracts.ArtifactTextDiff:
 		out["patch"], err = artifactops.TextDiff(in)
+	case contracts.DocumentMerge:
+		out["document"], err = artifactops.MergeDocument(ctx, in["base"], in["left"], in["right"])
 	case contracts.DocumentCompose:
 		out["document"], err = artifactops.Compose(in)
 	case contracts.ArtifactArchive:

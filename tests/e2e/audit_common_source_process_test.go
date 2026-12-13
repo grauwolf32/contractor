@@ -20,9 +20,8 @@ func TestAuditCommonSourcePreparationAcrossProductionProcesses(t *testing.T) {
 	target := startEngagementScanTarget(t, &scanHTTPFixture{})
 	defer target.Close()
 	stages := domainGatewayStages()[:4]
-	// The shipped source program needs no authored OpenAPI. Exercise the ordinary
-	// builder's supported creation tool before its normal edits and validation.
-	stages[2].steps[3] = toolGatewayStep("initialize_openapi", fixedArguments(map[string]any{"title": "Widget Service", "version": "1.0.0", "target_name": "openapi"}))
+	// Runtime has already prepared the seedless output. Only its title needs editing.
+	stages[2].steps[3] = toolGatewayStep("set_openapi_info", fixedArguments(map[string]any{"title": "Widget Service"}))
 	original := stages[2].steps[5].arguments
 	stages[2].steps[5].arguments = func(request map[string]any) (map[string]any, error) {
 		arguments, err := original(request)

@@ -975,6 +975,7 @@ artifacts through ordinary Run creation.
 | `audit-report-diff@1` | Two exported same-Project `report.json` documents as `before` and `after` | Technical progress comparison in JSON and Markdown |
 | `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Exact content manifest |
 | `artifact-text-diff@1` | `before` and `after` text | Unified patch |
+| [`document-merge@1`](../docs/guides/project-workflows.md#merge-independent-document-edits) | Exact common `base`, current `left` and proposed `right` | `merged_document` with the input media type and `merge_patch` against `left`, or a conflict |
 | `document-compose@1` | Markdown `first`, `second`, optional `third` | One Markdown document with contents and sources |
 | `material-set-merge@1` | Exact material sets `left` and `right` | Reusable selection with duplicates collapsed |
 | `artifact-archive@1` | `source`, optionally `document`, `report`, `changes` | ZIP with a manifest and files named by slot |
@@ -990,6 +991,12 @@ and `openapi_change_report`. LikeC4 produces `likec4_change_patch`.
 See [Server operation limits and formats](../docs/spec/execution/server-operations.md).
 
 ## Checked document generation
+
+OpenAPI builders declare the optional Stage alias `existing_openapi`.
+During allocation Runtime resumes `openapi/openapi`, copies the pinned
+input when supplied, or starts an OpenAPI 3.0.3 document. Builders can
+edit metadata with `set_openapi_info` immediately. Validators still load
+`openapi_candidate` explicitly. See [TLS-R21](../docs/spec/tools/toolsets.md).
 
 The @5 workspace workflows combine building, local verification and repairs
 in one Worker after discovery. They select `openapi-documents` or

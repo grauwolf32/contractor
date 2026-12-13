@@ -1,0 +1,81 @@
+schema_version: "1.0"
+id: V568-013
+title: Prepare the OpenAPI builder document during allocation
+milestone: project-workflows-mvp
+epic: workflows
+kind: feature
+priority: P1
+status: completed
+implementation_commit: e8b20977d0e056b343bdbe76c0c9245a2fd4d372
+depends_on: [V568-002, V568-010]
+languages: [go, python, yaml, markdown]
+goal: An OpenAPI builder can inspect and edit its document from the first model response without choosing a seed or creating a binding.
+demonstration: Prepare a builder with an optional exact seed, edit the resulting document, and reallocate against the same Run. The first call sees the saved edits.
+context:
+  authority: >-
+    User decision 2026-12-13 to remove initialize_openapi in favor of deterministic
+    allocation preparation, superseding V568-002's explicit reset option. Apply the
+    same offline correction to the old shipped templates as for V568-010.
+    User decision 2026-12-13 to document Workflow-level artifact mounts and
+    tool-only access as a proposal. Do not implement generic mounts in this task.
+  specification: docs/spec/tools/toolsets.md#TLS-R21
+  proposal: docs/proposals/0066-workflow-artifact-mounts.md
+  decision: >-
+    Server projects the StageContext pin for the existing_openapi role to path authors.
+    Only Runtime reads or creates the document. Invocation inputs arrive too late for
+    preparation and may omit the seed. Revisit the projection if StageContext pins
+    become generally available to preparation. Candidate validators keep explicit loads.
+    Integration with V567 preserves separate Planner reservations. Both Scheduler
+    reservation verification and Runtime replay reject a different projection.
+scope:
+  in:
+    - A proposal for Workflow-level artifact mounts and tool-only access.
+    - Private allocation projection, builder preparation, model tools, catalog, instructions, fixtures and documentation.
+  out:
+    - Public API, live deployments, stored Runs, managed identities, historical Eval pins and LikeC4.
+requirements:
+  - id: R1
+    text: Resume the current output first. Only on definite absence copy the exact optional seed or create a deterministic OpenAPI 3.0.3 YAML document.
+  - id: R2
+    text: Remove the initialization tool and reset instructions. Preserve checked edits, revision fences and invocation isolation.
+failure_outcomes:
+  - operation: Read or conditionally create the builder document
+    permanent: Reject invalid or missing pinned documents before Worker startup. Never discard work or substitute a blank document on error.
+    retryable: Honor existing allocation and Artifact transport failure classes. A fresh preparation resumes a confirmed binding.
+    ambiguous: Use document write reconciliation and refuse mismatched state.
+    cancelled: Join document preparation and unwind allocation resources.
+    timeout: Use the existing allocation preparation deadline and Artifact request limits.
+cardinality:
+  - collection: OpenAPI document per builder
+    expected: One
+    maximum: One output and at most one exact seed
+    bound: Existing 2 MiB document and structural limits. No artifact listing.
+lifecycle:
+  - entity: Prepared document session
+    delete: Close on allocation teardown.
+    cascade: Clear invocation selections on invocation exit.
+    retention: The Run retains the output through ordinary Artifact retention.
+acceptance_criteria:
+  - id: A1
+    given: A builder stage with optional existing_openapi
+    when: Server projects the allocation
+    then: Runtime receives the exact seed or an explicit seedless request. Candidate readers receive neither.
+  - id: A2
+    given: A new, seeded or previously edited output
+    when: Runtime prepares the tools
+    then: The first model response can edit the correct version. Invalid seeds and unreadable outputs cannot cause replacement.
+  - id: A3
+    given: The model registry and shipped catalog
+    when: Selections and instructions resolve
+    then: No builder requests initialization or model-controlled seed selection. The removed tool cannot be selected.
+tests:
+  - command: go test ./internal/contracts/... ./internal/runtimewire ./internal/scheduler ./internal/controlplane ./internal/config/...
+    covers: [A1, A3]
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_openapi_toolset.py tests/test_allocation.py tests/test_contracts.py tests/test_grpc_wire.py tests/test_tool_input_errors.py tests/test_tool_operation_ownership.py tests/test_local_direct_tool_consumers.py
+    covers: [A1, A2, A3]
+  - command: go run ./cmd/contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A3]
+  - command: make test-release-config-fixtures
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]

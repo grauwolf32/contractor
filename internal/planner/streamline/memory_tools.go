@@ -19,43 +19,6 @@ type memoryToolArgs struct {
 	Tags        []string `json:"tags,omitempty"`
 }
 
-type plannerMemoryTool struct {
-	planner   *streamlinePlanner
-	state     *executionState
-	operation string
-	bindings  []workerBinding
-	router    bool
-}
-
-func (t *plannerMemoryTool) run(
-	ctx context.Context,
-	raw any,
-) (map[string]any, error) {
-	args, code := decodeMemoryToolArgs(t.operation, t.router, raw)
-	// Router authority is decided before the remaining semantic shape. This
-	// keeps an absent, stale or operation-ineligible logical Worker in the
-	// memory_forbidden class even when the same model call also contains a
-	// malformed note argument.
-	if t.router && args.WorkerName != "" {
-		if _, allowed := t.planner.resolveWorkerBinding(t.bindings, args.WorkerName); !allowed {
-			code = plannermemory.CodeForbidden
-		}
-	}
-	if code != "" {
-		started := time.Now()
-		binding, _ := t.planner.resolveWorkerBinding(t.bindings, args.WorkerName)
-		failure := planner.Failure{
-			Code: code, Message: "Memory operation failed (" + code + ")", Retryable: false,
-		}
-		t.state.recordTool(
-			t.operation, memoryMetricArguments(t.operation, binding, args), false,
-			time.Since(started), 0, &failure,
-		)
-		return memoryFailureResult(failure), nil
-	}
-	return t.planner.callMemoryTool(ctx, t.state, t.operation, t.bindings, args), nil
-}
-
 func (p *streamlinePlanner) memoryBindings(operation string) []workerBinding {
 	result := make([]workerBinding, 0, len(p.workers))
 	for _, binding := range p.workers {
@@ -71,11 +34,21 @@ func (p *streamlinePlanner) callMemoryTool(
 	state *executionState,
 	operation string,
 	bindings []workerBinding,
-	args memoryToolArgs,
+	values map[string]any,
 ) map[string]any {
+	args, code := decodeMemoryToolArgs(operation, p.profile.routesWorkers, values)
 	started := time.Now()
 	binding, ok := p.resolveWorkerBinding(bindings, args.WorkerName)
+	// Router authority precedes malformed note fields for an unselected Worker.
+	if p.profile.routesWorkers && !ok {
+		code = plannermemory.CodeForbidden
+	}
 	safeArguments := memoryMetricArguments(operation, binding, args)
+	if code != "" {
+		failure := planner.Failure{Code: code, Message: "Memory operation failed (" + code + ")", Retryable: false}
+		state.recordTool(operation, safeArguments, false, time.Since(started), 0, &failure)
+		return memoryFailureResult(failure)
+	}
 	if !ok || binding.memory == nil {
 		failure := planner.Failure{
 			Code: plannermemory.CodeForbidden, Message: "Memory operation is not selected for that logical Worker",
@@ -165,11 +138,8 @@ func memoryFailureResult(failure planner.Failure) map[string]any {
 	}}
 }
 
-func decodeMemoryToolArgs(operation string, router bool, raw any) (memoryToolArgs, string) {
-	values, ok := raw.(map[string]any)
-	if !ok {
-		return memoryToolArgs{}, plannermemory.CodeInvalid
-	}
+func decodeMemoryToolArgs(operation string, router bool, values map[string]any) (memoryToolArgs, string) {
+	var ok bool
 	var result memoryToolArgs
 	allowed := map[string]struct{}{}
 	if router {
@@ -248,22 +218,18 @@ func decodeMemoryToolArgs(operation string, router bool, raw any) (memoryToolArg
 }
 
 func stringArray(value any) ([]string, bool) {
-	switch typed := value.(type) {
-	case []string:
-		return append([]string(nil), typed...), true
-	case []any:
-		result := make([]string, len(typed))
-		for index, item := range typed {
-			var ok bool
-			result[index], ok = item.(string)
-			if !ok {
-				return nil, false
-			}
-		}
-		return result, true
-	default:
+	items, ok := value.([]any)
+	if !ok {
 		return nil, false
 	}
+	result := make([]string, len(items))
+	for i, item := range items {
+		result[i], ok = item.(string)
+		if !ok {
+			return nil, false
+		}
+	}
+	return result, true
 }
 
 func memoryFailure(err error) planner.Failure {

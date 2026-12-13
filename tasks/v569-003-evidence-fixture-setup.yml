@@ -1,0 +1,48 @@
+schema_version: "1.0"
+id: V569-003
+title: Bound queries in the maximum-evidence UI fixture
+milestone: project-review-v60
+epic: ui
+kind: chore
+priority: P2
+status: in_progress
+depends_on: []
+languages: [typescript]
+goal: Keep the 256-file evidence regression inside its existing timeout with focused fixture setup and bounded DOM queries.
+context:
+  authority: User request 2026-12-13 to fix ffuf and the other failing tests on main.
+  review: Local UI verification of main edac01b1ac002a2b64fb2a5f48f800115646316d.
+  finding: >-
+    ui/src/routes/issues/evidence-panel.test.tsx:62-107 consistently exceeds
+    the default five-second timeout although the same behavior completes with
+    a diagnostic fifteen-second budget. Profiling the unchanged production
+    component shows a fast direct fixture and initial render, followed by
+    expensive whole-document Testing Library text and accessible-role scans
+    over 256 evidence files. The final getAllByRole Preview scan alone adds
+    about two seconds. The test also builds the unrelated example corpus even
+    though it needs only one receipt.
+  siblings: >-
+    The other six initially timed-out route cases passed in the focused run
+    without changes. This task changes only the repeatable 256-file fixture;
+    it does not raise any timeout or alter production evidence rendering.
+scope:
+  in:
+    - Build the single FindingProposalReceipt and its 256 evidence files directly with existing test builders.
+    - Query the two preview containers directly and count explicit Preview buttons without an accessible-name scan of the full document.
+    - Preserve the exact two snippets, four artifact requests and 254 explicit Preview assertions.
+  out:
+    - Test timeout increases, reduced evidence cardinality, weaker assertions and production UI changes.
+acceptance_criteria:
+  - id: A1
+    text: The unchanged 256-file scenario passes repeatedly under the default five-second timeout.
+  - id: A2
+    text: Exactly two inline snippets and four artifact reads are observed while all 254 other files retain explicit Preview controls.
+  - id: A3
+    text: The complete evidence-panel module and UI verification pass without a fixture-specific timeout override.
+tests:
+  - command: cd ui && corepack pnpm exec vitest --run src/routes/issues/evidence-panel.test.tsx
+    covers: [A1, A2]
+  - command: cd ui && corepack pnpm exec vitest --run src/routes/issues/evidence-panel.test.tsx -t 'loads only two small source snippets when the source retains 256 files'
+    covers: [A1, A2]
+  - command: make ui-verify
+    covers: [A3]

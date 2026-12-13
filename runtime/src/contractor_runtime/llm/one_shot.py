@@ -78,8 +78,13 @@ class OneShotModel(BaseLlm):
     def _call_limit_error(self) -> Exception:
         raise NotImplementedError
 
+    @property
+    def usage(self) -> Any | None:
+        """Usage survives rejected output, truncation and a refused SDK repair."""
+        return getattr(self._response, "usage_metadata", None)
+
     def _record_usage(self, usage_metadata: Any | None) -> None:
-        raise NotImplementedError
+        """Allow the terminal summarizer to project numeric facts before SDK handling."""
 
     async def generate_content_async(
         self, llm_request: LlmRequest, stream: bool = False

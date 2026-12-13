@@ -24,14 +24,14 @@ from google.adk.models.base_llm import BaseLlm
 from google.adk.sessions import BaseSessionService
 from google.adk.sessions.base_session_service import GetSessionConfig
 from google.genai import types
-from pydantic import BaseModel, ConfigDict, PrivateAttr
+from pydantic import BaseModel, ConfigDict
 
 from contractor_runtime.contracts import CompactWorkerContextManagement, ResolvedModelPolicy
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.context_capacity import (
+    admit_auxiliary_request,
     encoded_content_size,
-    fill_auxiliary_prompt,
-    measure_auxiliary_request,
+    record_rejection,
 )
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
 from contractor_runtime.llm.usage import project_token_usage
@@ -448,12 +448,24 @@ class CompactionCoordinator:
                 cost = group.encoded_evidence + encoded_content_size(wrapper) + int(bool(selected))
                 if cost > remaining:
                     if not selected:
+                        record_rejection(
+                            "worker_checkpoint_admission",
+                            "context",
+                            "mandatory",
+                            excess=cost - remaining,
+                        )
                         raise WorkerCompactionError.failed("input_capacity", retryable=False)
                     break
                 remaining -= cost
             selected.append(group)
             used += group.evidence_size
         if not selected:
+            record_rejection(
+                "worker_checkpoint_admission",
+                "document",
+                "estimate",
+                excess=used + eligible[0].evidence_size - MAX_COMPACTOR_INPUT_BYTES,
+            )
             raise WorkerCompactionError.limit("compactor_input")
         admitted: set[int] = set()
         if include_reasoning:
@@ -800,17 +812,8 @@ class CompactorObserver(Protocol):
 
 
 class _OneShotCompactorModel(OneShotModel):
-    _usage: Any | None = PrivateAttr(default=None)
-
-    @property
-    def usage(self) -> Any | None:
-        return self._usage
-
     def _call_limit_error(self) -> Exception:
         return WorkerCompactionError.failed("call_limit_exceeded")
-
-    def _record_usage(self, usage_metadata: Any | None) -> None:
-        self._usage = usage_metadata
 
 
 @dataclass(frozen=True, slots=True)
@@ -839,12 +842,14 @@ async def run_compactor(
         del callback_context
         if started:
             return
-        if callable(document):
-            await fill_auxiliary_prompt(
-                model.model, llm_request, policy, _COMPACTOR_PREAMBLE, document
-            )
-        capacity = await measure_auxiliary_request(model.model, llm_request)
-        if not capacity.fits(policy):
+        capacity = await admit_auxiliary_request(
+            model.model,
+            llm_request,
+            policy,
+            phase="worker_checkpoint_admission",
+            fill=(_COMPACTOR_PREAMBLE, document) if callable(document) else None,
+        )
+        if capacity is None:
             raise WorkerCompactionError.failed("input_capacity", retryable=False)
         await observer.before_context_compactor_call(invocation_id=invocation_id)
         started = True

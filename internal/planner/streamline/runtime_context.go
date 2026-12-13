@@ -29,13 +29,13 @@ func (h *runtimeHost) checkRuntimeRetained(retained int64) *planner.Error {
 // compactor acceptance, budget, exact-result history and the required marker write.
 func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.PlannerOperation) (any, *planner.Activity, *planner.Error) {
 	c := h.planner.compaction
-	if c == nil || h.nextTool != "" {
+	if c == nil {
 		return nil, nil, invalidRuntimeOperation()
 	}
 	switch request.Name {
 	case "context":
 		var args struct{}
-		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || h.modelPhase != "" || h.checkpointReady {
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil {
 			return nil, nil, invalidRuntimeOperation()
 		}
 		return map[string]any{"objective": h.planner.request.Objective, "plan": planView(h.planner.plan.Snapshot()), "retainedBytes": c.retainedLocked()}, nil, nil
@@ -45,7 +45,7 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 			Input    int64 `json:"inputBytes" strictjson:"required"`
 			Messages int   `json:"messages" strictjson:"required"`
 		}
-		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || h.modelPhase != "" || h.checkpointReady || args.Input < 0 || args.Messages < 1 || args.Messages > maxCompactionGroups {
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || args.Input < 0 || args.Messages < 1 || args.Messages > maxCompactionGroups {
 			return nil, nil, invalidRuntimeOperation()
 		}
 		if failure := h.checkRuntimeRetained(args.Retained); failure != nil {
@@ -64,7 +64,7 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 		if failure := h.state.beforeModel("compaction"); failure != nil {
 			return nil, nil, failure
 		}
-		h.modelPhase = "compaction"
+		h.operation = operationState{phase: compactorInFlight}
 		return map[string]any{"captureContent": h.startModel("model.compact", policy.InferencePolicy().Model)}, nil, nil
 	case "after_compactor":
 		var args struct {
@@ -76,7 +76,7 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 			Content string             `json:"content,omitempty"`
 			Cost    *reporting.LLMCost `json:"cost,omitempty"`
 		}
-		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || h.modelPhase != "compaction" || !args.Usage.valid() || args.Tools < 0 || args.Tools > contracts.MaxPlannerTools || args.Source < 1 || args.Source > maxCompactionRetainedBytes || !h.acceptCost(args.Cost) {
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || !args.Usage.valid() || args.Tools < 0 || args.Tools > contracts.MaxPlannerTools || args.Source < 1 || args.Source > maxCompactionRetainedBytes || !h.acceptCost(args.Cost) {
 			return nil, nil, invalidRuntimeOperation()
 		}
 		usage := &args.Usage
@@ -93,14 +93,14 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 			return nil, nil, failure
 		}
 		h.endModel("succeeded", "", usage)
-		h.modelPhase, h.checkpointReady = "", true
+		h.operation = operationState{phase: checkpointPending}
 		return map[string]string{"summary": summary}, nil, nil
 	case "checkpoint":
 		var args struct {
 			Generation int   `json:"generation" strictjson:"required"`
 			Retained   int64 `json:"retainedBytes" strictjson:"required"`
 		}
-		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || h.modelPhase != "" || !h.checkpointReady || args.Generation != c.generation+1 || h.planner.plan.Snapshot().ActiveDispatch != nil {
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || args.Generation != c.generation+1 || h.planner.plan.Snapshot().ActiveDispatch != nil {
 			return nil, nil, invalidRuntimeOperation()
 		}
 		if failure := h.checkRuntimeRetained(args.Retained); failure != nil {
@@ -111,7 +111,7 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
 		}
 		c.generation++
 		c.history.invalidate()
-		h.checkpointReady = false
+		h.operation = operationState{}
 		return map[string]any{}, nil, nil
 	}
 	return nil, nil, invalidRuntimeOperation()

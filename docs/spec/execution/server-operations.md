@@ -173,8 +173,8 @@ outside write transactions. The operation publishes its complete output set in a
 single fenced transaction under SOP-R5–R9. An identical existing binding must
 verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
-input sets and work beyond [LIM-SOP-1](../platform/limits.md) or
-[LIM-SOP-2](../platform/limits.md) fail permanently. Outputs use ordinary Run
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-3](../platform/limits.md)
+fail permanently. Outputs use ordinary Run
 retention and publication. A reference inside a document conveys no authority.
 See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 
@@ -185,6 +185,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
+| `document-merge@1` | `base`, `left`, `right` documents of one type | Merged `document` of that type |
 | `document-compose@1` | Named Markdown sections | Markdown `document` |
 | `material-set-merge@1` | `left`, `right` from distinct declared material-set inputs | JSON `materials` |
 | `artifact-archive@1` | Named artifacts | ZIP `archive` |
@@ -240,3 +241,30 @@ digests and canonical operations. Accept identical edits and independent edits.
 Reject contradictory edits to a path and file/directory or parent conflicts
 without publishing a partial merge. The merged cumulative state must import
 through the ordinary Runtime workspace decoder under its configured bounds.
+
+**SOP-R21.** For `document-merge@1` the caller identifies the common ancestor
+`base` and two full versions `left` and `right`. The Server uses those exact
+selections without inferring ancestry from names or history. All three must
+be UTF-8 without NUL and share a media type declared for the result. The
+result slot accepts a nonempty subset of `text/markdown`, `text/plain`,
+`text/vnd.likec4`, `application/yaml` and `application/json`. Check sizes and
+types before reading content. Apply [LIM-SOP-3](../platform/limits.md) even
+when choosing an unchanged document directly, skipping only the edit search
+when the two versions agree or one equals the base.
+
+**SOP-R22.** Compare whole lines including line endings and the presence of a final LF.
+Preserve unchanged bytes, take independent edits and include identical edits
+once. An insertion at a replacement boundary is independent. Incompatible
+overlapping edits, distinct insertions at one boundary, ambiguous forward
+and reverse merge results or concatenating an unterminated line with another
+line end the Stage with permanent `conflict`. Report a base location when
+known, never input text. Emit no partial document or conflict markers.
+Malformed inputs and budget exhaustion fail with `invalid_request`.
+
+**SOP-R23.** The shipped Workflow compares `left` with the merged document using
+`artifact-text-diff@1`. Its outputs are `merged_document` and `merge_patch`.
+A clean textual merge gives no schema or domain-validity guarantee. For
+Project Runs the caller selects exact revisions under [PRJ-R23](../artifacts/projects.md).
+Automatic publication remains create-only under [PRJ-R53](../artifacts/projects.md).
+Adopting the result over a shared version requires a separate conditional
+write against the reviewed revision. A stale write requires a fresh decision.
