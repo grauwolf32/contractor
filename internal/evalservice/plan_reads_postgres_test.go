@@ -7,6 +7,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
 
@@ -173,12 +174,24 @@ func (h *serviceHarness) planBytes(t *testing.T, e evalstore.Experiment) []byte 
 type planTransferTracer struct {
 	mu             sync.Mutex
 	full, metadata int
+	memberRows     int64
+	latest         int
 }
 
 var fullPlanProjection = regexp.MustCompile(`\bplan_document\b`)
 
+type memberReadKey struct{}
+
 func (p *planTransferTracer) TraceQueryStart(ctx context.Context, _ *pgx.Conn, data pgx.TraceQueryStartData) context.Context {
 	query := strings.ToLower(data.SQL)
+	if strings.Contains(query, "from eval_members") && strings.Contains(query, "eval_member_projections") && strings.Contains(query, "p.document") {
+		return context.WithValue(ctx, memberReadKey{}, true)
+	}
+	if strings.Contains(query, "q.summary") && strings.Contains(query, "eval_projection_queue") {
+		p.mu.Lock()
+		p.latest++
+		p.mu.Unlock()
+	}
 	if strings.Contains(query, "eval_experiments") && strings.HasPrefix(strings.TrimSpace(query), "select") &&
 		strings.Contains(strings.SplitN(query, "from", 2)[0], "plan_") {
 		p.mu.Lock()
@@ -191,4 +204,55 @@ func (p *planTransferTracer) TraceQueryStart(ctx context.Context, _ *pgx.Conn, d
 	}
 	return ctx
 }
-func (*planTransferTracer) TraceQueryEnd(context.Context, *pgx.Conn, pgx.TraceQueryEndData) {}
+func (p *planTransferTracer) TraceQueryEnd(ctx context.Context, _ *pgx.Conn, d pgx.TraceQueryEndData) {
+	if ctx.Value(memberReadKey{}) == true {
+		p.mu.Lock()
+		p.memberRows += d.CommandTag.RowsAffected()
+		p.mu.Unlock()
+	}
+}
+
+func TestSharedPostgresCollectViewReadsOnlyReadyGeneration(t *testing.T) {
+	h := newHarness(t)
+	e := h.preparedAtNativeCeiling(t, 1)
+	ctx := t.Context()
+	st := evalstore.NewPostgresStore(h.pool, artifactpgtest.NewStorage())
+	claims, err := st.Claim(ctx, "collection", 3*time.Minute, 10)
+	if err != nil || len(claims) != 1 || claims[0].ExperimentID != e.ID {
+		t.Fatalf("claim: %v %v", claims, err)
+	}
+	trace := &planTransferTracer{}
+	config := h.pool.Config()
+	config.ConnConfig.Tracer = trace
+	pool, err := pgxpool.NewWithConfig(ctx, config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	original := h.service.pool
+	h.service.pool = pool
+	defer func() { h.service.pool = original }()
+	initial := projectedMembers(t, h, e.ID)
+	if initial != evaldomain.CollectionBatchSize {
+		t.Fatalf("prepared %d members", initial)
+	}
+	for offset := initial; offset < e.Expected; offset += evaldomain.CollectionBatchSize {
+		if err := h.service.CollectView(ctx, e, claims[0]); err != nil {
+			t.Fatal(err)
+		}
+		view, err := st.LatestView(ctx, e.OwnerID, e.ID)
+		if err != nil || (view != nil) != (offset+evaldomain.CollectionBatchSize >= e.Expected) {
+			t.Fatalf("early or missing publication at %d: %v", offset, err)
+		}
+	}
+	for range 5 {
+		if err := h.service.CollectView(ctx, e, claims[0]); err != nil {
+			t.Fatal(err)
+		}
+	}
+	trace.mu.Lock()
+	defer trace.mu.Unlock()
+	if trace.memberRows != int64(e.Expected) || trace.full != 1 || trace.latest != 0 {
+		t.Errorf("collection transferred %d member rows, %d plans, %d redundant summaries", trace.memberRows, trace.full, trace.latest)
+	}
+}

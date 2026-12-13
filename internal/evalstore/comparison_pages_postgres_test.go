@@ -142,7 +142,7 @@ func seedSelectedView(t *testing.T, pool *pgxpool.Pool, scope Scope, id string, 
 	var view *View
 	mustTx(t, pool, func(st *Store) error {
 		var err error
-		view, err = st.PublishView(ctx, scope, id, claim, evaldomain.Comparison{Baseline: "a", Candidate: "b", Gates: evaldomain.Gates{MinCandidateEndToEndPass: 1}}, true)
+		view, err = publishTestView(ctx, st, scope, id, claim, evaldomain.Comparison{Baseline: "a", Candidate: "b", Gates: evaldomain.Gates{MinCandidateEndToEndPass: 1}}, true)
 		return err
 	})
 	return view
