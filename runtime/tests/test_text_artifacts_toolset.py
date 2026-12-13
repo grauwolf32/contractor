@@ -5,21 +5,25 @@ import json
 import random
 import tracemalloc
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import grpc
 import pytest
 from fakes.artifact_reads import CountingPayload, count_derivations, hold_preparation
+from fakes.model import text_result, tool_call
 from fakes.worker_state import WorkerState
 from google.adk.tools import FunctionTool
 from google.genai import types
 from shared_config_defaults import MAX_ARTIFACT_BYTES
+from test_adk_runtime import FeedbackModel, create_runtime, stage_request
+from test_artifacts import FakeTransport, json_response
 
 import contractor_runtime.toolsets.common.artifact_read_cache as read_cache
 import contractor_runtime.toolsets.run_artifacts.tools as text_module
 from contractor_runtime.artifacts import (
     ArtifactAPIError,
+    ArtifactClient,
     ArtifactResponseLimitError,
     ArtifactValue,
 )
@@ -988,7 +992,7 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
 
 async def make_tools(
     tmp_path: Path,
-    client: MemoryArtifactClient,
+    client: MemoryArtifactClient | ArtifactClient,
     state: WorkerState,
 ) -> dict[str, object]:
     factory = TextArtifactsToolsetFactory(lambda _allocation, _settings: client)
@@ -1251,3 +1255,86 @@ def window_projection(page):
     result["nextStartLine"] = cursor_position(page, "start_line")
     result["nextLineOffset"] = cursor_position(page, "line_offset")
     return result
+
+
+@pytest.mark.parametrize("writer", ["write_artifact", "write_text_artifact"])
+def test_worker_corrects_write_arguments_before_io(tmp_path: Path, writer: str) -> None:
+    async def scenario() -> None:
+        state = WorkerState()
+        transport = FakeTransport(
+            [
+                json_response(
+                    201,
+                    {
+                        "apiVersion": API_VERSION,
+                        "artifact": {
+                            "namespace": "worker-space",
+                            "name": "notes.md",
+                            "revision": "revision-write",
+                        },
+                        "mediaType": "text/markdown",
+                        "size": 5,
+                    },
+                    etag='"revision-write"',
+                )
+            ]
+        )
+        client = ArtifactClient("allocation-1", transport)
+        reads = []
+
+        class Source:
+            async def read_bytes(self, path: str) -> bytes:
+                reads.append(path)
+                return b"Notes"
+
+        if writer == "write_artifact":
+            tools = await RunArtifactsToolsetFactory(lambda *_: client).create_selected(
+                selected=[writer],
+                allocation_id="allocation-1",
+                run_id="run-1",
+                namespace="worker-space",
+                runtime_settings=runtime_settings(),
+                workspace=None,
+                resources=state.resources,
+                project_workspace=Source(),
+            )
+            source = {"namespace": "worker-space", "source_path": "src/notes.md"}
+        else:
+            tools = await make_tools(tmp_path, client, state)
+            source = {"text": "Notes"}
+        valid = dict(source, name="notes.md", media_type="text/markdown")
+        invalid = {"name": "docs/notes.md", "media_type": "text/markdown; charset=utf-8"}
+        if writer == "write_artifact":
+            invalid["namespace"] = "work space"
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                *(
+                    tool_call(writer, valid | {key: value}, call_id=key)
+                    for key, value in invalid.items()
+                ),
+                tool_call(writer, valid, call_id="corrected"),
+                text_result("Done"),
+            ],
+        )
+        runtime = await create_runtime(tmp_path, state, tools, model, max_model_calls=8)
+        try:
+            result = await runtime.invoke(stage_request())
+            assert result.result is not None
+            for index, (field_name, value) in enumerate(invalid.items(), 1):
+                error = model.tool_responses[index][-1]["error"]
+                assert error["code"] == "tool_input_invalid" and not error["retryable"]
+                assert field_name in error["message"]
+                hint = "type/subtype" if field_name == "media_type" else "ASCII"
+                assert hint in error["message"]
+                assert value not in str(error) and "Notes" not in str(error)
+            saved = model.tool_responses[len(invalid) + 1][-1]
+            assert saved["artifact"]["revision"] == "revision-write"
+            assert len(transport.requests) == 1
+            assert reads == (["src/notes.md"] if writer == "write_artifact" else [])
+            description = FunctionTool(tools[writer])._get_declaration().description
+            assert "type/subtype" in description and "ASCII" in description
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
+
+    asyncio.run(scenario())

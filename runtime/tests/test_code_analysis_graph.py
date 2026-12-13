@@ -10,7 +10,11 @@ from platform_markers import linux_filesystem
 
 import contractor_runtime.toolsets.code_analysis.tools as code_analysis
 from contractor_runtime.contracts import RuntimeSettings
-from contractor_runtime.projectfs.storage import ManagedWorkspaceTree, WorkspaceSnapshot
+from contractor_runtime.projectfs.storage import (
+    ManagedWorkspaceTree,
+    WorkspaceSnapshot,
+    WorkspaceTextFile,
+)
 from contractor_runtime.telemetry.metrics import MetricsState
 from contractor_runtime.toolsets.code_analysis.ids import (
     MAX_SYMBOL_ID_BYTES,
@@ -26,6 +30,10 @@ from contractor_runtime.toolsets.code_analysis.tools import (
 )
 from contractor_runtime.toolsets.code_analysis.trailmark_child import (
     _record_strongest_relationship,
+)
+from contractor_runtime.toolsets.code_analysis.trailmark_host import (
+    MAX_GRAPH_FILE_BYTES,
+    _admit_snapshot,
 )
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.workspace import AllocationWorkspace
@@ -825,3 +833,22 @@ def _directories(files: dict[str, str]) -> set[str]:
             result.add(str(parent))
             parent = parent.parent
     return result
+
+
+@pytest.mark.parametrize("with_small", [False, True])
+def test_graph_reports_oversized_source_without_charging_exclusions(with_small: bool) -> None:
+    small = (WorkspaceTextFile("main.ts", "let x", 5),) if with_small else ()
+    large = "//" + "x" * MAX_GRAPH_FILE_BYTES
+    skipped = WorkspaceTextFile("generated.ts", large, len(large))
+    excluded = WorkspaceTextFile("vendor/generated.ts", large, len(large))
+    snapshot = WorkspaceSnapshot(
+        directories=(),
+        files=(*small, skipped, excluded),
+        binary_paths=(),
+        digest="sha256:" + "a" * 64,
+    )
+    admitted, coverage = _admit_snapshot(snapshot)
+    assert admitted == small
+    assert coverage.oversized_files == coverage.excluded_files == 1
+    assert coverage.incomplete
+    assert coverage.reasons == ("byte_limit",)

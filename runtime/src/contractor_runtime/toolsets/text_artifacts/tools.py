@@ -11,16 +11,16 @@ from contractor_runtime import threads
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.artifacts import ArtifactClient, ArtifactValue
-from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts import RuntimeSettings
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.tool_metrics import ToolMetrics
 from contractor_runtime.redaction import runtime_secrets
 from contractor_runtime.strict_json import strict_json_loads
-from contractor_runtime.toolsets.common.artifact_visibility import (
-    require_model_visible_binding,
-)
 from contractor_runtime.toolsets.common.artifact_write import (
+    BINDING_FORMAT,
+    MEDIA_TYPE_FORMAT,
     definite_write_rejection,
+    model_write_target,
     write_artifact_exact,
 )
 from contractor_runtime.toolsets.common.artifacts import (
@@ -85,7 +85,7 @@ class TextArtifactsToolsetFactory:
 class WriteTextArtifactTool(ArtifactTool):
     result_correction_tool = True
     name = "write_text_artifact"
-    description = """Create or update a UTF-8 artifact in the Worker's fixed namespace.
+    description = f"""Create or update a UTF-8 artifact in the Worker's fixed namespace.
 
     Every write replaces the WHOLE document; it never appends. Include all prior
     content that must remain. For a final report, reconcile the required items
@@ -96,9 +96,9 @@ class WriteTextArtifactTool(ArtifactTool):
     before replacing it; a concurrent change requires another read.
 
     Args:
-        name: Destination artifact binding name within the Worker's namespace.
+        name: Binding name within the Worker's namespace. {BINDING_FORMAT}
         text: Complete UTF-8 text, limited to 1 MiB after encoding.
-        media_type: MIME type describing the text, such as "text/markdown".
+        media_type: {MEDIA_TYPE_FORMAT}
 
     Returns:
         Saved artifact metadata including its exact revision, mediaType and size.
@@ -125,8 +125,9 @@ class WriteTextArtifactTool(ArtifactTool):
             "media_type": media_type,
             "content": text,
         }
-        expected_revision = self._client.versions.base(self._namespace, name)
         with self._recorded(arguments) as call:
+            target = model_write_target(self._namespace, name, media_type)
+            expected_revision = self._client.versions.base(self._namespace, name)
             if not isinstance(text, str):
                 raise ToolInputError("text must be a string")
             try:
@@ -134,7 +135,6 @@ class WriteTextArtifactTool(ArtifactTool):
             except UnicodeError:
                 raise ToolInputError("text must be valid UTF-8") from None
             arguments["utf8_size"] = len(data)
-            require_model_visible_binding(self._namespace, name)
             if len(data) > MAX_TEXT_WRITE_BYTES:
                 raise ToolInputError("UTF-8 artifact text exceeds the 1 MiB tool limit")
             if media_type == ANALYSIS_MEDIA_TYPE:
@@ -144,9 +144,7 @@ class WriteTextArtifactTool(ArtifactTool):
                     )
                 except ValueError:
                     raise ToolInputError("finding analysis is invalid") from None
-            elif isinstance(media_type, str) and (
-                media_type == "application/json" or media_type.endswith("+json")
-            ):
+            elif media_type == "application/json" or media_type.endswith("+json"):
                 try:
                     await threads.to_thread_until_done(
                         lambda: strict_json_loads(text), name="text-artifact-json"
@@ -157,11 +155,10 @@ class WriteTextArtifactTool(ArtifactTool):
                         "and no NaN/Infinity; every write replaces the whole artifact, "
                         "so include the full corrected document, not a trailing fragment."
                     ) from None
-            target = ArtifactRef(namespace=self._namespace, name=name)
             self._client.versions.admit_write(target)
             result = await write_artifact_exact(
                 self._client.client,
-                ArtifactRef(namespace=self._namespace, name=name),
+                target,
                 data=data,
                 media_type=media_type,
                 expected_revision=expected_revision,

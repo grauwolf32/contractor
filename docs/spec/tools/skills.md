@@ -831,6 +831,10 @@ or A2A Task and follows the existing Stage preparation termination and retry
 
 **SKL-R111.** A model-issued load or resource error is an ordinary
 bounded Worker tool error and cannot bypass policy (FAIL-SKL-5).
+Every missing resource, including repeated misses in one invocation, returns
+`RESOURCE_NOT_FOUND` with guidance to use the paths listed by `load_skill`.
+It leaves other listed resources available within the existing disclosure
+budget. Each miss retains its charge and counts as a failed tool call.
 
 **SKL-R117.** Run creation and Audit start answer a Skill failure with its
 own public code ([ERR-R14](../platform/errors.md)) and commit nothing. A

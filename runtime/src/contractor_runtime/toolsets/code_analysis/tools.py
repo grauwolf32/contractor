@@ -386,7 +386,11 @@ class _CodeAnalysisSession:
                 cache_invalidations=invalidations,
             )
             if normalized_node_type:
-                symbols = tuple(item for item in symbols if item.node_type == normalized_node_type)
+                symbols = tuple(
+                    match
+                    for item in symbols
+                    if (match := item.for_node_type(normalized_node_type)) is not None
+                )
             rows = [_symbol_row(item) for item in sorted(symbols, key=_symbol_sort_key)]
             value = await self._page(
                 rows,
@@ -925,6 +929,7 @@ class _CodeAnalysisSession:
                 break
             if item.size > MAX_SOURCE_FILE_BYTES:
                 coverage.oversized_files += 1
+                coverage.reasons.add("byte_limit")
                 continue
             if coverage.analyzed_bytes + item.size > MAX_SOURCE_BYTES:
                 coverage.reasons.add("byte_limit")
