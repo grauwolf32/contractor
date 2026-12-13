@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-76 open tasks: 14 in progress, 43 pending, 1 partial, 18 deferred. 2060 finished: 2038 completed, 22 archived.
+77 open tasks: 15 in progress, 43 pending, 1 partial, 18 deferred. 2060 finished: 2038 completed, 22 archived.
 
 ## In progress
 
@@ -25,6 +25,7 @@ the epics are in [epics.yml](epics.yml).
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
 | [V566-001](v566-001-podman-user-tools.yml) | sandbox | feature | P1 | Make user-installed Python libraries and commands usable across Podman calls |
+| [V566-002](v566-002-podman-native-a2a.yml) | sandbox | chore | P2 | Exercise Podman allocation reuse with the native A2A test client |
 
 ## Pending
 
@@ -174,7 +175,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 89 | 57 | 126 |
+| Run execution core (`execution-core`) | 3 | 55 | 89 | 57 | 127 |
 | Planners and the Worker model boundary (`planner-worker`) | 7 | 58 | 78 | 59 | 123 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
@@ -188,7 +189,7 @@ tasks in `introduced_by`.
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 50 | 27 | 91 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 71 | 87 |
-| Podman sandbox (`sandbox`) | 4 | 13 | 2 | 4 | 7 |
+| Podman sandbox (`sandbox`) | 5 | 13 | 2 | 5 | 7 |
 | Web UI (`ui`) | 1 | 66 | 97 | 49 | 101 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 67 | 18 | 45 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |

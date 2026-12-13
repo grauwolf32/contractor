@@ -1,0 +1,40 @@
+schema_version: "1.0"
+id: V566-002
+title: Exercise Podman allocation reuse with the native A2A test client
+milestone: podman-allocation-execution
+epic: sandbox
+kind: chore
+introduced_by: V490-002
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python]
+goal: Restore the Linux Podman lifecycle checks after the private transport migration.
+context:
+  authority: >-
+    Agent-proposed verification repair during the 2026-12-13 rootless Podman change.
+    CTL-R175 requires the native A2A service. Commit 91218a0ed migrated the
+    advertised transport and provided the shared native_client fixture.
+  specification: docs/spec/execution/control-plane.md#CTL-R175
+  finding: >-
+    runtime/tests/test_podman_allocation.py:484 and
+    runtime/tests/test_podman_release_integration.py:118 still requested JSON-RPC.
+    The Linux run failed all four reuse scenarios during client construction
+    with no compatible transports found, before any resume or release assertions.
+scope:
+  in:
+    - Both remaining Podman test clients and their existing lifecycle assertions.
+  out:
+    - Runtime transport, production behavior, network policy and gate selection.
+acceptance_criteria:
+  - id: A1
+    text: The Linux allocation test sends INPUT_REQUIRED, resume and subsequent calls using the native A2A client.
+  - id: A2
+    text: Real Podman retains a file across requests and confirms cleanup after finalize, abort and lease loss.
+tests:
+  - command: cd runtime && CONTRACTOR_RUN_PODMAN_SUPERVISOR_GATE=1 uv run pytest -W error tests/test_podman_allocation.py tests/test_podman_release_integration.py
+    covers: [A1, A2]
+  - command: make test-runtime
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
