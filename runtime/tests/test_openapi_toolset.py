@@ -1521,7 +1521,7 @@ def test_single_schema_combinations_are_preserved_and_empty_ones_rejected(tmp_pa
     asyncio.run(scenario())
 
 
-def test_vacuum_adapter_bounds_and_orders_serious_issues(
+def test_vacuum_adapter_only_reports_errors(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     calls: list[tuple[list[str], dict[str, Any]]] = []
@@ -1554,8 +1554,8 @@ def test_vacuum_adapter_bounds_and_orders_serious_issues(
     monkeypatch.setattr("contractor_runtime.core.process.run_command", AsyncMock(side_effect=run))
     result = asyncio.run(_run_vacuum("alpha\nbeta\n"))
     assert result["executionError"] is None
-    assert [item["severity"] for item in result["issues"]] == [0, 1]
-    assert [item["snippet"] for item in result["issues"]] == ["alpha", "beta"]
+    assert [item["severity"] for item in result["issues"]] == [0]
+    assert [item["snippet"] for item in result["issues"]] == ["alpha"]
     assert all("range" not in item for item in result["issues"])
     assert calls[0][0][:7] == [
         "/opt/bin/vacuum",
@@ -1576,8 +1576,8 @@ def test_vacuum_adapter_builds_snippets_only_for_returned_issues(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     limit = openapi_module.MAX_VALIDATION_ISSUES
-    issues = [{"severity": 1, "message": f"warning {index}"} for index in range(limit + 50)]
-    issues.append({"severity": 0, "message": "error"})
+    issues = [{"severity": 1, "message": "warning"}] * (limit + 50)
+    issues.extend({"severity": 0, "message": f"error {index}"} for index in range(limit + 1))
 
     def run(command: list[str], **_kwargs: Any) -> subprocess.CompletedProcess[bytes]:
         return subprocess.CompletedProcess(command, 1, json.dumps(issues).encode(), b"")
@@ -1595,7 +1595,7 @@ def test_vacuum_adapter_builds_snippets_only_for_returned_issues(
     result = asyncio.run(_run_vacuum("alpha\n"))
     assert result["truncated"]
     assert len(result["issues"]) == len(snippets) == limit
-    assert result["issues"][0]["message"] == "error"
+    assert result["issues"][0]["message"] == "error 0"
 
 
 def test_vacuum_adapter_reports_unavailable_timeout_and_bad_output(
@@ -2898,7 +2898,7 @@ func register(r chi.Router) {
     assert compare(draft, declarations)["gapCount"] == 0
 
 
-def test_coverage_classifies_all_example_warnings_before_bounding_details(
+def test_both_openapi_checks_ignore_advice_before_bounding_errors(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     example = {"severity": 1, "code": "oas3-missing-example", "message": "Missing example"}
@@ -2926,18 +2926,22 @@ def test_coverage_classifies_all_example_warnings_before_bounding_details(
         check = tools["check_openapi_coverage"]
         result = await check()
         assert result["ready"] and check.document_ready()
-        assert result["validation"]["missingExampleWarnings"] == len(findings)
         assert not result["validation"]["issues"]
+        assert "missingExampleWarnings" not in result["validation"]
+        findings.append({**example, "code": "other-warning"})
         regular = await tools["validate_openapi"]()
-        assert not regular["valid"] and regular["issuesTruncated"]
-        assert len(regular["issues"]) == openapi_module.MAX_VALIDATION_ISSUES
+        assert regular["valid"] and not regular["issuesTruncated"]
+        assert regular["issues"] == []
         assert "missingExampleWarnings" not in regular
-        for blocking in [{**example, "code": "other-warning"}, {**example, "severity": 0}]:
-            findings.append(blocking)
-            result = await check()
-            assert not result["ready"] and not check.document_ready()
-            assert result["validation"]["issues"][0]["code"] == blocking["code"]
-            findings.pop()
+        assert (await check())["ready"]
+        findings.append({**example, "severity": 0})
+        result = await check()
+        assert not result["ready"] and not check.document_ready()
+        for validation in (result["validation"], await tools["validate_openapi"]()):
+            assert not validation["valid"]
+            assert not validation["issuesTruncated"]
+            assert [v["severity"] for v in validation["issues"]] == [0]
+        findings.pop()
         findings.append({**example, "message": ""})
         assert not (await check())["ready"]
 
@@ -2977,11 +2981,11 @@ def test_lint_exceptions_require_the_exact_registered_slash_pair() -> None:
         {**issue, "severity": 1, "code": "path-keys-no-trailing-slash"},
     ]
     reviewed = report(findings, correct)
-    assert reviewed["advisories"] == {"registeredSlashPairs": 1, "wireNamingWarnings": 2}
+    assert reviewed["registeredSlashPairs"] == 1
     assert not reviewed["issues"]
     assert (
         len(openapi_module._vacuum_report(1, json.dumps(findings).encode(), "source")["issues"])
-        == 3
+        == 1
     )
     for invalid in (
         {**issue, "severity": 0, "code": "oas3-schema"},
@@ -2996,3 +3000,15 @@ def test_lint_exceptions_require_the_exact_registered_slash_pair() -> None:
     assert report([issue], correct)["issues"]
     other = Declaration("get", "/Books/", "other.py", 14)
     assert report([issue], Inventory([plain, other]))["issues"]
+
+
+def test_shared_vacuum_severity_parity_with_independent_eval() -> None:
+    cases = json.loads(
+        (Path(__file__).parents[2] / "api/testdata/vacuum-severities.json").read_bytes()
+    )
+    assert cases
+    for case in cases:
+        report = openapi_module._vacuum_report(1, json.dumps(case["report"]).encode(), "sample")
+        assert (not report["executionError"] and not report["issues"]) == case["valid"], case[
+            "name"
+        ]

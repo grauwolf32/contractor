@@ -544,21 +544,20 @@ registrations require explicit review and cannot establish exhaustive coverage.
 
 A truncated inventory, empty contract, missing documented declarations or
 fields, structural error, unavailable validator, incomplete process output or
-other serious issue prevent readiness. Coverage classifies the entire bounded
-validator response before limiting repair details to 100. Report these
-exceptions as separate counts. Keep ordinary validation unchanged.
+an unresolved error prevent readiness. Both OpenAPI tools and independent
+project Workflow validation consider only Vacuum severity 0 (errors). Validate
+the entire bounded report before filtering. Levels 1–3 do not appear in tool
+feedback, contribute to truncation, or block completion. Return details for
+at most 100 errors. Invalid reports fail validation.
 
-- `missingExampleWarnings` counts severity-one `oas3-missing-example`.
-- `wireNamingWarnings` counts severity-one `paths-kebab-case`,
-  `path-keys-no-trailing-slash` and `camel-case-properties`. Preserve the
-  actual wire spelling. Vacuum can attach a convention to the entire paths map.
-- `registeredSlashPairs` counts only severity-zero `no-ambiguous-paths`
-  messages naming two exact paths differing by one final slash, the same
-  method twice, and one of the two paths as the issue location. Both literal
-  registrations must be present in one declaring file, cited on both paths
-  with responses. Relative mounts, unknown messages, unsupported pairs and
-  every other severity-zero issue still block. Keep the two distinct
-  registrations in the document and report their ambiguity.
+Source coverage separately reports `registeredSlashPairs` for severity-zero
+`no-ambiguous-paths` messages naming two exact paths differing by one final
+slash, the same method twice, and one of the two paths as the issue location.
+Both literal registrations must be present in one declaring file, cited on
+both paths with responses. Relative mounts, unknown messages, unsupported
+pairs and every other severity-zero issue still block. Keep the two distinct
+registrations in the document and report their ambiguity. Ordinary validation
+and independent scoring lack this source context and retain the error.
 
 With `check_openapi_coverage` selected, initialization and copying a different
 seed cannot overwrite a selected target. Reloading the same binding and

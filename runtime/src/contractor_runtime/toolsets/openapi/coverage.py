@@ -388,15 +388,9 @@ _AMBIGUITY = re.compile(
 )
 
 
-def advisory(issue: dict[str, Any], context: LintContext) -> str | None:
-    code = issue.get("code")
-    if issue["severity"] == 1:
-        if code == "oas3-missing-example":
-            return "missingExampleWarnings"
-        # Spelling in a public contract comes from the implementation. Vacuum
-        # can attach these style warnings to the entire paths map.
-        if code in ("camel-case-properties", "paths-kebab-case", "path-keys-no-trailing-slash"):
-            return "wireNamingWarnings"
+def registered_slash_pair(issue: dict[str, Any], context: LintContext) -> bool:
+    if issue["severity"] != 0 or issue.get("code") != "no-ambiguous-paths":
+        return False
     location = issue.get("path")
     if (
         not isinstance(location, list)
@@ -405,17 +399,15 @@ def advisory(issue: dict[str, Any], context: LintContext) -> str | None:
         or not isinstance(location[1], str)
         or location[1] not in context.paths
     ):
-        return None
-    if issue["severity"] == 0 and code == "no-ambiguous-paths":
-        pair = _AMBIGUITY.fullmatch(issue["message"])
-        if pair:
-            a, method, b, other = pair.groups()
-            short, long = sorted((a, b), key=len)
-            if (
-                method == other
-                and location[1] in (a, b)
-                and long == short + "/"
-                and (method, short) in context.aliases
-            ):
-                return "registeredSlashPairs"
-    return None
+        return False
+    pair = _AMBIGUITY.fullmatch(issue["message"])
+    if not pair:
+        return False
+    a, method, b, other = pair.groups()
+    short, long = sorted((a, b), key=len)
+    return (
+        method == other
+        and location[1] in (a, b)
+        and long == short + "/"
+        and (method, short) in context.aliases
+    )

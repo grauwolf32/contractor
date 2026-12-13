@@ -584,7 +584,11 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             "validatorExecutionError": vacuum["executionError"],
             "issues": vacuum["issues"],
             "issuesTruncated": vacuum["truncated"],
-            **vacuum.get("advisories", {}),
+            **(
+                {"registeredSlashPairs": vacuum.get("registeredSlashPairs", 0)}
+                if coverage_review is not None
+                else {}
+            ),
         }
 
     def _validation_input(
@@ -1181,8 +1185,8 @@ class CheckOpenAPICoverageTool(_BaseOpenAPITool):
     and repeat until ready. Check other languages, mounts and dynamic routes
     separately. Preserve the exact path spelling in source, including trailing
     slashes. Do not add a normalized duplicate. Only cite declaring files that
-    support a path. Missing examples and wire naming conventions are reported
-    separately. A verified slash pair requires both registrations in one file.
+    support a path. Only Vacuum errors are returned. A verified slash pair
+    requires both registrations in one file.
     Never reset the draft during repair. Reload the current binding to resume.
 
     Returns:
@@ -1200,8 +1204,8 @@ class ValidateOpenAPITool(_BaseOpenAPITool):
     name = "validate_openapi"
     description = """Validate the current OpenAPI structure, local references and source provenance.
 
-    Load or initialize the document first. Also runs Vacuum to check serious
-    lint findings. Validation does not change the document.
+    Load or initialize the document first. Only Vacuum errors (severity 0)
+    are returned. Validation does not change the document.
 
     Returns:
         Exact artifact reference, valid, structuralErrors, bounded issues,
@@ -2151,20 +2155,13 @@ def _vacuum_report(
             "issues": [],
             "truncated": False,
         }
-    serious = [item for item in parsed if item["severity"] in {0, 1}]
-    # Account for the entire parsed report before limiting repair details.
-    # Missing examples must not push a later blocking warning out of view.
-    advisories: dict[str, int] = {}
+    # Apply the error threshold before building snippets or limiting the list.
+    serious = [item for item in parsed if item["severity"] == 0]
+    count = len(serious)
     if coverage_review is not None:
-        blockers = []
-        for issue in serious:
-            category = coverage.advisory(issue, coverage_review)
-            if category is None:
-                blockers.append(issue)
-            else:
-                advisories[category] = advisories.get(category, 0) + 1
-        serious = blockers
-    serious.sort(key=lambda item: item["severity"])
+        serious = [
+            item for item in serious if not coverage.registered_slash_pair(item, coverage_review)
+        ]
     truncated = len(serious) > MAX_VALIDATION_ISSUES
     source_lines = source_text.splitlines()
     return {
@@ -2174,7 +2171,7 @@ def _vacuum_report(
             _issue_with_snippet(item, source_lines) for item in serious[:MAX_VALIDATION_ISSUES]
         ],
         "truncated": truncated,
-        "advisories": advisories,
+        **({"registeredSlashPairs": count - len(serious)} if coverage_review is not None else {}),
     }
 
 

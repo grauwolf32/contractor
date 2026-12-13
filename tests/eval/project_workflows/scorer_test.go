@@ -3,8 +3,11 @@ package projectworkflows
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/json"
 	"io"
 	"testing"
+
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 )
 
 func TestSourceFixtureIsSmallAndContainsNoGeneratedSpecifications(t *testing.T) {
@@ -113,5 +116,24 @@ func TestSemanticScorersReturnPredicateCodesWithoutArtifactContent(t *testing.T)
 		if !seen[code] {
 			t.Fatalf("missing predicate %q in %+v", code, score.Failures)
 		}
+	}
+}
+
+func TestSharedVacuumErrorThreshold(t *testing.T) {
+	data := contractstest.ReadFile(t, "api", "testdata", "vacuum-severities.json")
+	var cases []struct {
+		Name   string
+		Report json.RawMessage
+		Valid  bool
+	}
+	if err := json.Unmarshal(data, &cases); err != nil || len(cases) == 0 {
+		t.Fatalf("invalid severity cases: %v", err)
+	}
+	for _, tc := range cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			if err := validateVacuumReport(tc.Report); (err == nil) != tc.Valid {
+				t.Fatalf("expected valid=%t, got error %v", tc.Valid, err)
+			}
+		})
 	}
 }

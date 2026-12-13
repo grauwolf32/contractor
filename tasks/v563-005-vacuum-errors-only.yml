@@ -1,0 +1,63 @@
+schema_version: "1.0"
+id: V563-005
+title: Surface only Vacuum errors in OpenAPI tools and independent scoring
+milestone: project-workflows-quality
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V563-003]
+languages: [python, go, json, markdown]
+goal: Keep lint warnings out of validation feedback and stop spending generation time repairing purely advisory issues.
+demonstration: Feed the same report to Runtime and the independent project Workflow scorer. A warning-only report passes. A final error after hundreds of warnings remains visible and blocks.
+context:
+  authority: >-
+    User 2026-12-13 requested highlighting only serious Vacuum errors. Use the standard severity 0 error level. This supersedes handling severity 1 via individual code exceptions and counts in V563-003 and V563-004. Preserve previous Eval outcomes and exact versioned catalog entries.
+  boundary: >-
+    The Runtime adapter classifies the entire bounded CLI result before returning issues. The independent Go scorer consumes the same severity cases. Do not mask malformed output, unavailable validators or project coverage failures. Only the source-aware checker can distinguish a separately verified registered slash pair.
+scope:
+  in:
+    - Remove warning-specific repair output, counts and classification. Both tool modes and the independent Eval validator ignore levels 1, 2 and 3.
+    - Shared severity fixtures and late-error regression. Use the updated Runtime in the independent ownCloud follow-up.
+  out:
+    - Changing managed Eval plans, rewriting historical results or relaxing structural and evidence checks.
+requirements:
+  - id: R1
+    text: Filter valid Vacuum results for severity 0 before applying the existing detail limit. Preserve failure classification for unusable reports.
+  - id: R2
+    text: Validate Runtime and independent scorer parity using shared cases.
+failure_outcomes:
+  - operation: Vacuum report
+    permanent: Reject invalid or incomplete reports and unverified errors.
+    retryable: No new retries.
+    ambiguous: Validation reads a revision and never changes it.
+    cancelled: Existing child-process cleanup applies.
+    timeout: Preserve the existing CLI and context deadlines.
+cardinality:
+  - collection: Returned issues
+    expected: A few schema errors amid many advisory messages.
+    maximum: The existing stdout byte limit and 100 detailed errors.
+    bound: Filter all parsed messages before creating bounded snippets.
+lifecycle:
+  - entity: Validation result
+    delete: Remains part of existing Run state.
+    cascade: No new storage or entities.
+    retention: Existing Run policy.
+acceptance_criteria:
+  - id: A1
+    given: Only levels 1 through 3
+    when: A valid document is checked
+    then: No advisory messages or counters are surfaced. Both validation paths and independent scoring pass.
+  - id: A2
+    given: A late error or malformed report
+    when: The validator returns
+    then: Severity 0 blocks even after hundreds of warnings. Malformed results still fail. The display cap applies only to errors.
+tests:
+  - command: cd runtime && uv run --locked pytest -q
+    covers: [A1, A2]
+  - command: go test -count=1 ./tests/eval/project_workflows
+    covers: [A1, A2]
+  - command: make test-wire-cross-language
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
