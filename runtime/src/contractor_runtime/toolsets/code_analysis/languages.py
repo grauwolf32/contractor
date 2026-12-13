@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import PurePosixPath
 from types import MappingProxyType
 
@@ -120,7 +120,6 @@ NODE_SPECS = MappingProxyType(
             NodeSpec("function_definition", "name"),
             NodeSpec("async_function_definition", "name"),
             NodeSpec("class_definition", "name"),
-            NodeSpec("decorated_definition", "definition"),
         ),
         Language.JAVASCRIPT: (
             NodeSpec("function_declaration", "name"),
@@ -130,9 +129,6 @@ NODE_SPECS = MappingProxyType(
             NodeSpec("class_expression", "name"),
             NodeSpec("method_definition", "name"),
             NodeSpec("variable_declarator", "name"),
-            NodeSpec("export_statement", ""),
-            NodeSpec("lexical_declaration", ""),
-            NodeSpec("variable_declaration", ""),
         ),
         Language.TYPESCRIPT: (
             NodeSpec("function_declaration", "name"),
@@ -142,9 +138,6 @@ NODE_SPECS = MappingProxyType(
             NodeSpec("class_expression", "name"),
             NodeSpec("method_definition", "name"),
             NodeSpec("variable_declarator", "name"),
-            NodeSpec("export_statement", ""),
-            NodeSpec("lexical_declaration", ""),
-            NodeSpec("variable_declaration", ""),
             NodeSpec("interface_declaration", "name"),
             NodeSpec("type_alias_declaration", "name"),
             NodeSpec("enum_declaration", "name"),
@@ -158,9 +151,6 @@ NODE_SPECS = MappingProxyType(
             NodeSpec("class_expression", "name"),
             NodeSpec("method_definition", "name"),
             NodeSpec("variable_declarator", "name"),
-            NodeSpec("export_statement", ""),
-            NodeSpec("lexical_declaration", ""),
-            NodeSpec("variable_declaration", ""),
             NodeSpec("interface_declaration", "name"),
             NodeSpec("type_alias_declaration", "name"),
             NodeSpec("enum_declaration", "name"),
@@ -299,6 +289,25 @@ NODE_SPECS = MappingProxyType(
 )
 
 
+_JS_WRAPPERS = frozenset({"export_statement", "lexical_declaration", "variable_declaration"})
+_DECLARATION_WRAPPERS = MappingProxyType(
+    {
+        Language.PYTHON: frozenset({"decorated_definition"}),
+        Language.JAVASCRIPT: _JS_WRAPPERS,
+        Language.TYPESCRIPT: _JS_WRAPPERS,
+        Language.TSX: _JS_WRAPPERS,
+    }
+)
+
+
+@dataclass(frozen=True, slots=True)
+class _Wrapper:
+    node_type: str
+    line: int
+    end_line: int
+    column: int
+
+
 @dataclass(frozen=True, slots=True)
 class SymbolRecord:
     name: str
@@ -310,6 +319,21 @@ class SymbolRecord:
     language: str
     start_byte: int
     end_byte: int
+    wrappers: tuple[_Wrapper, ...] = ()
+
+    def for_node_type(self, node_type: str) -> SymbolRecord | None:
+        if self.node_type == node_type:
+            return self
+        for wrapper in self.wrappers:
+            if wrapper.node_type == node_type:
+                return replace(
+                    self,
+                    node_type=node_type,
+                    line=wrapper.line,
+                    end_line=wrapper.end_line,
+                    column=wrapper.column,
+                )
+        return None
 
 
 @dataclass(frozen=True, slots=True)
@@ -422,12 +446,13 @@ def parse_symbols(
         tree = parser.parse(read_chunk)
     root = tree.root_node
     spec_map = {spec.node_type: spec for spec in NODE_SPECS[language]}
-    stack: list[Node] = [root]
+    wrapper_types = _DECLARATION_WRAPPERS.get(language, frozenset())
+    stack: list[tuple[Node, tuple[_Wrapper, ...]]] = [(root, ())]
     symbols: list[SymbolRecord] = []
     symbol_limit_reached = False
     long_names_skipped = False
     while stack:
-        current = stack.pop()
+        current, wrappers = stack.pop()
         spec = spec_map.get(current.type)
         if spec is not None:
             for name, location in _definitions(current, source, spec, language):
@@ -450,10 +475,24 @@ def parse_symbols(
                             language=language.value,
                             start_byte=current.start_byte,
                             end_byte=current.end_byte,
+                            wrappers=wrappers,
                         )
                     )
             if symbol_limit_reached:
                 break
-        for index in range(current.child_count - 1, -1, -1):
-            stack.append(current.children[index])
+        # Only direct wrapper chains belong to a declaration. Nested definitions
+        # inside its body start fresh. No parser node survives in the cache.
+        if current.type in wrapper_types:
+            wrappers = (
+                *wrappers,
+                _Wrapper(
+                    current.type,
+                    current.start_point[0] + 1,
+                    current.end_point[0] + 1,
+                    current.start_point[1],
+                ),
+            )
+        else:
+            wrappers = ()
+        stack.extend((child, wrappers) for child in reversed(current.named_children))
     return ParseResult(tuple(symbols), root.has_error, symbol_limit_reached, long_names_skipped)

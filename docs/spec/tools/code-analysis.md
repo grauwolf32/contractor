@@ -538,7 +538,11 @@ count in coverage only when the file contains the symbol.
 the compact-symbol ceiling (LIM-CAN-7), so results are identical with
 or without the cache.
 
-**CAN-R55.** Results are sorted by path, start line, column, name and
+**CAN-R55.** Search and unfiltered listing count each declaration once, using
+the defining node under JS, TS and TSX export and variable declarations or a
+Python decorator. Enclosing wrappers consume no extra symbol or page slots.
+Distinct definitions of the same name remain separate.
+Results are sorted by path, start line, column, name and
 node type. Each row contains `name`, `path`, `line`, `endLine`, `column`,
 `nodeType`, `language` and an optional definition preview capped at 12 lines
 and 4 KiB (LIM-CAN-21). A caller can use `filesystem@1/read_file` for
@@ -561,7 +565,10 @@ same location fields as `search_def` but no source preview. `language` and
 **CAN-R58.** `node_type` is empty or an exact parser node type. It is
 deliberately language-specific rather than pretending v1 has a lossless common
 symbol-kind taxonomy. A returned row's `nodeType` is a valid exact filter value
-for a subsequent call. Rows are sorted by path, start line, column, name and
+for a subsequent call. An explicit wrapper filter (`export_statement`,
+`lexical_declaration`, `variable_declaration` or `decorated_definition`)
+returns each directly wrapped binding at the wrapper's position with the
+requested node type. Rows are sorted by path, start line, column, name and
 node type.
 
 #### Parsing off the event loop

@@ -1470,3 +1470,69 @@ def test_oversized_source_alone_marks_both_tools_incomplete(tmp_path: Path) -> N
             await tools["list_symbols"].close()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("path", "text", "node_type", "wrappers"),
+    [
+        (
+            f"pages.{suffix}",
+            "export const\ncaption = () => 1;\nfunction page() { const caption = 2; }\n",
+            "variable_declarator",
+            {"export_statement": [1], "lexical_declaration": [1, 3]},
+        )
+        for suffix in ["js", "ts", "tsx"]
+    ]
+    + [
+        (
+            "pages.js",
+            "export var caption = 1;\nfunction page() { var caption = 2; }\n",
+            "variable_declarator",
+            {"export_statement": [1], "variable_declaration": [1, 2]},
+        ),
+        (
+            "pages.py",
+            "@cache\ndef caption(): pass\n"
+            "class Book:\n    @staticmethod\n    def caption(): pass\n",
+            "function_definition",
+            {"decorated_definition": [1, 4]},
+        ),
+    ],
+)
+def test_declaration_wrappers_do_not_multiply_definitions(
+    tmp_path: Path, path: str, text: str, node_type: str, wrappers: dict[str, list[int]]
+) -> None:
+    async def scenario() -> None:
+        tools, _ = await _tools(MutableReader({path: text}), tmp_path)
+        try:
+            first = await tools["search_def"]("caption", limit=1)
+            assert first["observedTotal"] == 2
+            second = await tools["search_def"]("caption", cursor=first["nextCursor"], limit=1)
+            assert not second["nextCursor"]
+            items = first["items"] + second["items"]
+            assert [row["nodeType"] for row in items] == [node_type, node_type]
+            assert items[0]["line"] < items[1]["line"]
+            for wrapper, lines in wrappers.items():
+                listed = await tools["list_symbols"](node_type=wrapper)
+                assert [(row["nodeType"], row["line"]) for row in listed["items"]] == [
+                    (wrapper, line) for line in lines
+                ]
+            listed = await tools["list_symbols"]()
+            assert [row["nodeType"] for row in listed["items"] if row["name"] == "caption"] == [
+                node_type,
+                node_type,
+            ]
+            assert await tools["search_def"]("caption", limit=1) == first
+        finally:
+            await tools["list_symbols"].close()
+
+    asyncio.run(scenario())
+
+
+def test_wrappers_do_not_consume_the_symbol_budget() -> None:
+    language = Language.TYPESCRIPT
+    parsed = parse_symbols(
+        load_parser(language), b"export const {title, subtitle: hint} = page;", "a.ts", language, 2
+    )
+    assert [r.name for r in parsed.symbols] == ["title", "hint"]
+    assert not parsed.symbol_limit_reached
