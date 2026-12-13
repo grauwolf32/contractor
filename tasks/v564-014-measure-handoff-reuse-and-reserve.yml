@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-002, V564-010]
 languages: [python]
 goal: >-
@@ -23,7 +23,10 @@ context:
   authority: >-
     User 2026-12-13 requested a Qwen4 comparison at a common limit of at least
     16k tokens and tasks recording problems and proposed improvements.
-    This offline experiment is an agent proposal. No production change was selected.
+    Follow-up on 2026-12-13 requests a long Qwen4 reuse study at the same
+    16,384-token budget via the existing LiteLLM gateway, separate from demo.
+    The local research harness collects model responses outside the repo.
+    This task owns offline replay of those records. No product change was selected.
   observation: >-
     L02. A single handoff cost 19,108 extra tokens over 24 joint selections and 32,462 extra across sequential selections. No handoff gained a completed question. P09 stopped at the second selector output limit of 5,120 with only 6,275 of 16,384 total tokens spent. This does not identify a safe long-context default.
 scope:

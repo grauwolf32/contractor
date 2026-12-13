@@ -62,3 +62,40 @@ of the table replay or a live Eval.
 * Each file is bounded before parsing. Maximum 32 goals, 32 selected rows,
   64 KiB per overview and 1 MiB of labels, exact reads and other measures
   combined. Invalid pairs fail without quoting the data.
+
+## Paid reuse of one source
+
+```sh
+python3 scripts/research_reuse.py scripts/fixtures/research_context/reuse.jsonl
+```
+
+This separate arithmetic control has one selector (50 tokens), one summary
+(120) and eight readings (90 per original pair or 50 with the summary).
+After three readings the paths tie. The fourth reading saves 40 tokens.
+After eight the paths cost 770 and 570. Sharing the note calls with the
+reserve comparator gives 1,290 physical tokens. These are synthetic inputs.
+See [L03](../../../docs/research/research-cycle-reuse-20261213.md) for measurements.
+
+Each JSON line records a matched case, at most 64 KiB, 64 cases per series.
+All rows share a token budget, a fixed reserve and 1–8 ordered goals. The
+first source is immutable for a series. A note must match that exact revision
+and body digest. The second original is always sent anew. A change of input
+starts a new case. Each goal or answer contains two exact source/value keys
+and their ordering. Null answers are omissions. The collector verifies
+extraction and source identity before encoding keys. The scorer compares
+the resulting keys literally and checks that every call is used.
+
+* A physical call has a unique ID, kind, output limit, finish reason and
+  observed usage. Only identical selection records may span cases. The
+  selector is charged in full on each path. The note paths also pay for
+  creation once and every prompt that consumes it.
+* Each step has one read, or no call and a terminal reason of selection,
+  creation or budget. Keep all unserved goals. Only the rescue arm may add
+  one paid restoration to a read, at most once per case. Shared note answers
+  must agree. The final answer after an attempted restoration is scored.
+* Each prefix reports correct, wrong and absent facts, solved questions,
+  losses and gains relative to original pairs, spend by stage, input and
+  output, truncations, remaining tokens and the number of cases below the
+  reserve. Missing split usage prevents a matched win. The first qualifying
+  prefix requires full service, strictly lower cost and both quality targets.
+  A null crossing means none qualified within the measured horizon.
