@@ -12,6 +12,9 @@ from types import MappingProxyType
 from contractor_runtime.sandbox.contracts import SandboxContractError, SandboxErrorCode
 
 NETWORKED_MODE = "pasta"
+IMAGE_PATH = "/usr/local/bin:/usr/bin:/bin"
+USER_BASE = "/tmp/.local"
+OFFLINE_WHEELS = "/opt/contractor/wheels"
 
 PODMAN_LIMIT_CEILINGS = MappingProxyType(
     {

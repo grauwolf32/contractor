@@ -284,9 +284,10 @@ Run-selected image or resource policy via Runtime labels ([Runtime
 configuration](../configuration/runtime-config.md)).
 
 **EXE-R22.** The Runtime does not pull or build images during allocation
-prepare. Packages and the inert init are provisioned in the approved image;
-the trusted owner and the guardian run on the host. Project-local environments
-can be created from already available dependencies.
+prepare. The approved image supplies the inert init and may include a collection
+of Python wheels. The trusted owner and the guardian run on the host. Workloads
+can create project-local environments or install packages into their own user
+directory (EXE-R128).
 
 **EXE-R23.** Code in `podman@1` has no network access: package downloads and live
 target requests from executed code are unavailable. The separate
@@ -369,6 +370,16 @@ never copied wholesale, and bare Podman environment-inheritance flags are not
 used.
 
 **EXE-R33.** No command may choose its execution user.
+
+**EXE-R128.** Workload commands use `/tmp/.local` as the Python user base and
+search its `bin` directory after the fixed image paths. PID 1 uses only image
+paths. A user install and its scripts share the private temporary filesystem
+(LIM-EXE-5) across calls until container teardown. pip caching and version
+checks default to off. In `podman@1`, pip defaults to local files and wheels
+under `/opt/contractor/wheels` with package index lookup disabled. These
+defaults are conveniences. EXE-R23 and EXE-R125 govern network access even
+when a workload overrides its environment. Installation runs as an ordinary
+command with the same deadlines, output bounds and failure outcomes.
 
 **EXE-R34.** Both Podman profiles use regular Linux container isolation, which shares
 the host kernel; it is not a VM profile. CPU, memory, process and tmpfs limits
@@ -465,7 +476,9 @@ before launch; it is neither clamped silently nor fatal to the allocation
 
 **EXE-R57.** The tool description advertises the operator command maximum and
 the cleanup reserve (LIM-EXE-15): the stop grace plus one second, at most half
-the budget, taken from the same budget.
+the budget, taken from the same budget. It names the allocation's actual
+network mode, user install location, temporary storage limit (LIM-EXE-5),
+per-stream preview and combined output limit (LIM-EXE-8 and LIM-EXE-9).
 
 **EXE-R58.** The Runtime supplies a private allocation-owned execution handle
 only to selected execution tools. It is a sandbox channel distinct from the

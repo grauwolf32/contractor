@@ -14,10 +14,16 @@ from contractor_runtime.sandbox.contracts import (
     ExecutionRequest,
     SandboxContractError,
     SandboxErrorCode,
+    SandboxExecutor,
     selected_executor,
 )
 from contractor_runtime.sandbox.podman.executor import failed
-from contractor_runtime.sandbox.podman.settings import PODMAN_LIMIT_CEILINGS, PodmanSettings
+from contractor_runtime.sandbox.podman.settings import (
+    OFFLINE_WHEELS,
+    PODMAN_LIMIT_CEILINGS,
+    USER_BASE,
+    PodmanSettings,
+)
 from contractor_runtime.toolsets.common.resources import ToolResources
 
 
@@ -65,11 +71,22 @@ class CodeExecutionToolsetFactory:
         return {name: ExecCommandTool(executor, resources, settings=settings) for name in selected}
 
 
-_DESCRIPTION = """Run a shell command in the allocation container.
+_OFFLINE = (
+    f"Network disabled. pip uses local files and any wheels in {OFFLINE_WHEELS}, "
+    "with index lookup disabled."
+)
+_NETWORKED = (
+    "Network enabled under operator policy, without HTTP Toolset target filtering, "
+    "proxy routing or managed credentials."
+)
 
-    Networking is disabled in podman@1 and available in podman-network@1.
-    Networked commands follow the operator network policy, without HTTP Toolset
-    target filtering, proxy routing or managed credentials.
+_DESCRIPTION = """Run a shell command as a non-root user in the allocation container.
+
+    {network}
+    With pip available, use python3 -m pip install --user PACKAGE. Installs under
+    {user_base} persist across commands in this allocation only. Image commands
+    take precedence over user scripts on PATH. The image is read-only.
+    {limits}
     Background processes are forbidden. Timeout or output overflow terminates the
     allocation; partial file changes are not rolled back.
 
@@ -91,7 +108,11 @@ class ExecCommandTool:
     name = "exec_command"
 
     def __init__(
-        self, executor, resources: ToolResources, *, settings: PodmanSettings | None = None
+        self,
+        executor: SandboxExecutor,
+        resources: ToolResources,
+        *,
+        settings: PodmanSettings | None = None,
     ):
         self._executor = executor
         self._resources = resources
@@ -108,7 +129,20 @@ class ExecCommandTool:
             if settings is not None
             else "a short reserve"
         )
-        self.description = _DESCRIPTION.format(maximum=self._maximum, reserve=reserve)
+        limits = (
+            f"Shared /tmp budget {settings.tmpfs_bytes} bytes. Output preview "
+            f"{settings.preview_bytes} bytes per stream, hard limit "
+            f"{settings.output_max_bytes} bytes combined per command."
+            if settings is not None
+            else "Temporary space and command output are bounded."
+        )
+        self.description = _DESCRIPTION.format(
+            network=_NETWORKED if executor.networked else _OFFLINE,
+            user_base=USER_BASE,
+            limits=limits,
+            maximum=self._maximum,
+            reserve=reserve,
+        )
         self.__name__ = self.name
         self.__doc__ = self.description
 
