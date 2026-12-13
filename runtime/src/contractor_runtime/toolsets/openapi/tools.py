@@ -269,6 +269,9 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         code_language: str | None,
     ) -> dict[str, Any]:
         _require_nonempty("title", title)
+        for field, value in (("framework", framework), ("code_language", code_language)):
+            if value is not None and not isinstance(value, str):
+                raise ToolInputError(f"{field} must be a string")
 
         def modify(document: dict[str, Any]) -> None:
             info = document.setdefault("info", {})
@@ -1434,6 +1437,8 @@ def _validate_structure(document: dict[str, Any], *, require_provenance: bool) -
         raise ToolInputError("OpenAPI info must be an object")
     _require_nonempty("info.title", info.get("title"))
     _require_nonempty("info.version", info.get("version"))
+    if "description" in info and not isinstance(info["description"], str):
+        raise ToolInputError("info.description must be a string")
     paths = document.get("paths")
     if not isinstance(paths, dict):
         raise ToolInputError("OpenAPI paths must be an object")

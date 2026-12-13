@@ -1823,6 +1823,12 @@ and missing artifacts return bounded Runtime-authored correction guidance. A
 not-found read retains `artifact_not_found`; it neither becomes an empty document
 nor retries against a guessed namespace or a different revision.
 
+OpenAPI document creation, loading and mutation validate `info.description`
+as text when present before selecting or publishing the document.
+`set_openapi_info` accepts only string values for supplied framework and
+code language updates. Omitted optional fields are preserved and an empty
+description clears the text.
+
 Named task input metadata includes a Runtime-issued start readCursor alongside
 its informational exact ref. This cursor reads the admitted input even after a
 current alias changes. Source archive and OpenAPI/LikeC4 seed selection uses

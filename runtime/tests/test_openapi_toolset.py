@@ -10,7 +10,7 @@ import subprocess
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock
@@ -24,8 +24,10 @@ from document_preparation_probes import (
     yield_to_loop,
 )
 from document_write_faults import FaultInjectingArtifactClient
+from fakes.model import text_result, tool_call
 from fakes.worker_state import WorkerState
 from shared_config_defaults import MAX_ARTIFACT_BYTES
+from test_adk_runtime import FeedbackModel, create_runtime, stage_request
 
 import contractor_runtime.toolsets.openapi.tools as openapi_module
 from contractor_runtime.artifacts import (
@@ -2779,5 +2781,57 @@ def test_incremental_openapi_evidence_survives_reload_and_is_bounded(tmp_path: P
         assert saved["paths"]["/books"]["x-path-files"] == files[100:]
         assert saved["components"]["schemas"]["Book"]["x-component-files"] == files[100:]
         await path.close()
+
+    asyncio.run(scenario())
+
+
+def test_worker_rejects_nontext_openapi_info_before_saving(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        client = MemoryArtifactClient()
+        state = WorkerState()
+        tools = await make_tools(tmp_path, client, state, namespace="api")
+        seed = minimal_document("Books")
+        seed["info"]["description"] = ["bad"]
+        client.seed("inputs", "invalid", "application/json", json.dumps(seed).encode())
+        for option in ("framework", "code_language"):
+            await tools["initialize_openapi"]("Books", target_name=option)
+            with pytest.raises(ToolInputError, match=option):
+                await tools["set_openapi_info"]("Books", **{option: ["bad"]})
+        with pytest.raises(ToolInputError, match="description"):
+            await tools["load_openapi"]("inputs", "invalid")
+        with pytest.raises(ToolInputError, match="description"):
+            await tools["initialize_openapi"]("Books", description=False)
+        writes = client.write_count
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                tool_call("initialize_openapi", {"title": "Books"}, call_id="init"),
+                tool_call(
+                    "set_openapi_info",
+                    {"title": "Books", "description": ["private text"]},
+                    call_id="invalid",
+                ),
+                tool_call("get_openapi_info", {}, call_id="unchanged"),
+                tool_call(
+                    "set_openapi_info",
+                    {"title": "Books", "description": "Catalog"},
+                    call_id="corrected",
+                ),
+                text_result("Done"),
+            ],
+        )
+        runtime = await create_runtime(tmp_path, state, tools, model)
+        try:
+            assert (await runtime.invoke(stage_request())).result is not None
+            initial = model.tool_responses[1][-1]
+            error = model.tool_responses[2][-1]["error"]
+            assert error["code"] == "tool_input_invalid" and "description" in error["message"]
+            assert "private text" not in repr(error)
+            assert model.tool_responses[3][-1]["artifact"] == initial["artifact"]
+            assert client.write_count == writes + 2
+            saved = yaml.safe_load(client.bindings[("api", "openapi")].data)
+            assert saved["info"]["description"] == "Catalog"
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
 
     asyncio.run(scenario())
