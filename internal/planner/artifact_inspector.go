@@ -6,6 +6,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
+	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
@@ -60,4 +61,29 @@ func inspectExact(
 		)
 	}
 	return result, nil
+}
+
+func (i *ArtifactServiceInspector) inspectResultBatch(ctx context.Context, runID string, slots []resolved.ResultSlot) ([]contracts.ExactArtifact, error) {
+	store, err := i.service.Run(runID)
+	if err != nil {
+		return nil, err
+	}
+	refs := make([]contracts.ArtifactRef, len(slots))
+	for index, slot := range slots {
+		if err := slot.Ref.ValidateExact(); err != nil {
+			return nil, err
+		}
+		refs[index] = slot.Ref.Clone()
+	}
+	return store.ResolveBindings(ctx, refs)
+}
+
+func exactResultMetadata(ref contracts.ArtifactRef, value contracts.ExactArtifact) (ArtifactMetadata, error) {
+	if value == (contracts.ExactArtifact{}) {
+		return ArtifactMetadata{}, artifacts.ErrArtifactNotFound
+	}
+	if !value.Ref.SameExact(ref) {
+		return ArtifactMetadata{}, blob.ErrIntegrity
+	}
+	return ArtifactMetadata{MediaType: value.MediaType}, nil
 }

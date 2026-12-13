@@ -621,11 +621,11 @@ func domainGatewayStages() []domainGatewayStage {
 	stages = append(stages,
 		workspaceDiscoveryGatewayStage("openapi/dependency_discovery", analystTools, true),
 		workspaceDiscoveryGatewayStage("openapi/project_discovery", analystTools, false),
-		openAPIBuildGatewayStage(openAPIBuilderTools),
+		workspaceBuildStage(openAPIBuildGatewayStage(openAPIBuilderTools)),
 		openAPIValidateGatewayStage(openAPIValidatorTools),
 		workspaceDiscoveryGatewayStage("likec4/dependency_discovery", analystTools, true),
 		workspaceDiscoveryGatewayStage("likec4/project_discovery", analystTools, false),
-		workspaceLikeC4BuildGatewayStage(likeC4BuilderTools),
+		workspaceBuildStage(likeC4BuildGatewayStage(likeC4BuilderTools)),
 		likeC4ValidateGatewayStage(likeC4ValidatorTools),
 	)
 	return stages
@@ -665,11 +665,14 @@ func workspaceDiscoveryGatewayStage(name string, tools []string, dependency bool
 	return domainGatewayStage{name: name, tools: tools, steps: steps}
 }
 
-func workspaceLikeC4BuildGatewayStage(tools []string) domainGatewayStage {
-	stage := likeC4BuildGatewayStage(tools)
-	stage.steps[2] = toolGatewayStep("read_file", fixedArguments(map[string]any{
-		"path": "app.py", "start_line": 1, "max_lines": 100,
-	}))
+// Allocation preparation already mounted the source. Adapt the reader in
+// this freshly built script and preserve all report reads and domain loads.
+func workspaceBuildStage(stage domainGatewayStage) domainGatewayStage {
+	for index := range stage.steps {
+		if stage.steps[index].tool == "read_source" {
+			stage.steps[index].tool = "read_file"
+		}
+	}
 	return stage
 }
 
@@ -677,7 +680,7 @@ func openAPIBuildGatewayStage(tools []string) domainGatewayStage {
 	return domainGatewayStage{name: "openapi/openapi_build", tools: tools, steps: []domainGatewayStep{
 		toolGatewayStep("read_artifact", stageReadArguments("dependency_report", nil)),
 		toolGatewayStep("read_artifact", stageReadArguments("project_report", nil)),
-		toolGatewayStep("read_file", fixedArguments(map[string]any{
+		toolGatewayStep("read_source", fixedArguments(map[string]any{
 			"path": "app.py", "start_line": 1, "max_lines": 100,
 		})),
 		toolGatewayStep("get_openapi_info", fixedArguments(map[string]any{})),

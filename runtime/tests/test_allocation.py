@@ -176,6 +176,11 @@ def test_openapi_is_prepared_before_worker_creation(tmp_path: Path, invalid_seed
             return
         prepared = await service.prepare(spec)
         assert prepared == await service.prepare(spec)
+        changed = spec.model_copy(deep=True)
+        changed.openapi_document = OpenAPIDocument()
+        with pytest.raises(AllocationError, match="prepare request differs") as conflict:
+            await service.prepare(changed)
+        assert conflict.value.status_code == 409
         assert created == ["Pinned"] and client.write_count == 1
         await service.finalize(
             FinalizeAllocationRequest(

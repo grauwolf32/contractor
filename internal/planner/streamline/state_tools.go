@@ -33,64 +33,55 @@ type stateToolArgs struct {
 	Limit      int
 }
 
-type plannerStateTool struct {
-	planner   *streamlinePlanner
-	state     *executionState
-	operation string
-	bindings  []workerBinding
-	router    bool
-}
-
-func (t *plannerStateTool) run(
-	ctx context.Context,
-	raw any,
-) (map[string]any, error) {
+func (p *streamlinePlanner) callStateTool(
+	ctx context.Context, state *executionState, operation string, raw map[string]any,
+) map[string]any {
 	started := time.Now()
-	args, code := decodeStateToolArgs(t.operation, t.router, raw)
-	binding, bindingOK := t.planner.resolveWorkerBinding(t.bindings, args.WorkerName)
-	if t.router && !bindingOK {
+	args, code := decodeStateToolArgs(operation, p.profile.routesWorkers, raw)
+	binding, bindingOK := p.resolveWorkerBinding(p.stateBindings(operation), args.WorkerName)
+	if p.profile.routesWorkers && !bindingOK {
 		code = stateview.CodeUnavailable
 	}
-	safeArguments := stateMetricArguments(t.operation, binding, args)
+	safeArguments := stateMetricArguments(operation, binding, args)
 	if code != "" {
 		failure := stateToolFailure(&stateview.Error{Code: code, Retryable: false})
-		t.state.recordTool(
-			t.operation, safeArguments, false, time.Since(started), 0, &failure,
+		state.recordTool(
+			operation, safeArguments, false, time.Since(started), 0, &failure,
 		)
-		return stateFailureResult(failure), nil
+		return stateFailureResult(failure)
 	}
 
 	var value any
 	var err error
-	switch t.operation {
+	switch operation {
 	case getWorkspaceCoverageToolName:
-		value, err = t.planner.stateViews.GetWorkspaceCoverage(ctx, binding.logicalName)
+		value, err = p.stateViews.GetWorkspaceCoverage(ctx, binding.logicalName)
 	case listReadFilesToolName:
-		value, err = t.planner.stateViews.ListReadFiles(
+		value, err = p.stateViews.ListReadFiles(
 			ctx, binding.logicalName, args.Cursor, args.Limit,
 		)
 	case listUnreadFilesToolName:
-		value, err = t.planner.stateViews.ListUnreadFiles(
+		value, err = p.stateViews.ListUnreadFiles(
 			ctx, binding.logicalName, args.Cursor, args.Limit,
 		)
 	case getWorkerToolUsageToolName:
-		value, err = t.planner.stateViews.GetWorkerToolUsage(ctx, binding.logicalName)
+		value, err = p.stateViews.GetWorkerToolUsage(ctx, binding.logicalName)
 	default:
 		err = &stateview.Error{Code: stateview.CodeRequestInvalid, Retryable: false}
 	}
 	if err != nil {
 		failure := stateToolFailure(err)
-		t.state.recordTool(
-			t.operation, safeArguments, false, time.Since(started), 0, &failure,
+		state.recordTool(
+			operation, safeArguments, false, time.Since(started), 0, &failure,
 		)
-		return stateFailureResult(failure), nil
+		return stateFailureResult(failure)
 	}
-	output, encodedSize := stateSuccessResult(t.operation, value)
+	output, encodedSize := stateSuccessResult(operation, value)
 	addStateResultMetrics(safeArguments, value)
-	t.state.recordTool(
-		t.operation, safeArguments, true, time.Since(started), encodedSize, nil,
+	state.recordTool(
+		operation, safeArguments, true, time.Since(started), encodedSize, nil,
 	)
-	return output, nil
+	return output
 }
 
 func (p *streamlinePlanner) stateBindings(operation string) []workerBinding {
@@ -103,11 +94,8 @@ func (p *streamlinePlanner) stateBindings(operation string) []workerBinding {
 	return result
 }
 
-func decodeStateToolArgs(operation string, router bool, raw any) (stateToolArgs, string) {
-	values, ok := raw.(map[string]any)
-	if !ok {
-		return stateToolArgs{}, stateview.CodeRequestInvalid
-	}
+func decodeStateToolArgs(operation string, router bool, values map[string]any) (stateToolArgs, string) {
+	var ok bool
 	result := stateToolArgs{Limit: 100}
 	allowed := map[string]struct{}{}
 	if router {
@@ -151,32 +139,13 @@ func decodeStateToolArgs(operation string, router bool, raw any) (stateToolArgs,
 	return result, ""
 }
 
+// The private operation decoder decodes numbers in an untyped map as float64.
 func stateToolInteger(value any) (int, bool) {
-	switch typed := value.(type) {
-	case int:
-		return typed, true
-	case int32:
-		return int(typed), true
-	case int64:
-		if typed < math.MinInt || typed > math.MaxInt {
-			return 0, false
-		}
-		return int(typed), true
-	case float64:
-		if math.IsNaN(typed) || math.IsInf(typed, 0) || typed != math.Trunc(typed) ||
-			typed < float64(math.MinInt) || typed > float64(math.MaxInt) {
-			return 0, false
-		}
-		return int(typed), true
-	case json.Number:
-		parsed, err := typed.Int64()
-		if err != nil || parsed < math.MinInt || parsed > math.MaxInt {
-			return 0, false
-		}
-		return int(parsed), true
-	default:
+	n, ok := value.(float64)
+	if !ok || n != math.Trunc(n) || n < float64(math.MinInt) || n > float64(math.MaxInt) {
 		return 0, false
 	}
+	return int(n), true
 }
 
 func stateToolSchema(

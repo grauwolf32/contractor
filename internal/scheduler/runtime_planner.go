@@ -2,18 +2,18 @@ package scheduler
 
 import (
 	"fmt"
-	"maps"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/helpers/contentdigest"
 )
 
-// executionStage adds the built-in Planner executor only to the allocation
-// view. It never changes the immutable Workflow/Stage snapshot or Worker set.
-func executionStage(stage resolved.ResolvedStage) resolved.ResolvedStage {
-	if stage.Planner.Selector() != resolved.StreamlinePlanner && stage.Planner.Selector() != resolved.RouterPlanner {
-		return stage
+// plannerRequirement projects only the executor. The pinned Worker bindings
+// and their selections never acquire synthetic entries.
+func plannerRequirement(stage resolved.ResolvedStage) (controlplane.BindingRequirement, error) {
+	if stage.ExecutionConfig.Planner == nil {
+		return controlplane.BindingRequirement{}, fmt.Errorf("modeled Planner has no execution selection")
 	}
 	name := "planner_executor"
 	for n := 1; ; n++ {
@@ -43,15 +43,13 @@ func executionStage(stage resolved.ResolvedStage) resolved.ResolvedStage {
 		panic("built-in Planner template cannot be digested")
 	}
 	template.Ref.Digest = digest
-	stage.Agents = maps.Clone(stage.Agents)
-	stage.Agents[name] = resolved.ResolvedAgentBinding{Namespace: name, Template: template}
-	stage.ExecutionConfig.Agents = maps.Clone(stage.ExecutionConfig.Agents)
-	if stage.ExecutionConfig.Planner != nil {
-		selection := *stage.ExecutionConfig.Planner
-		// The Planner invokes its auxiliary model inside its own allocation;
-		// this is not Worker context management.
-		selection.CompactorModelPolicy = nil
-		stage.ExecutionConfig.Agents[name] = selection
-	}
-	return stage
+	selection := *stage.ExecutionConfig.Planner
+	// The compactor runs inside the Planner and owns no Worker policy.
+	selection.CompactorModelPolicy = nil
+	return controlplane.BindingRequirement{
+		LogicalAgentName: name, Namespace: name, WorkerSessionMode: contracts.WorkerSessionIsolated,
+		AgentTemplate: template, ResolvedSkills: []contracts.ResolvedSkill{},
+		ContextManagement: contracts.EffectiveContextManagement(contracts.WorkerContextManagement{}, template),
+		ExecutionConfig:   allocationExecutionConfig(selection), RuntimeSelection: &selection,
+	}, nil
 }

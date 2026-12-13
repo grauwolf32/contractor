@@ -157,7 +157,8 @@ func (s *Scheduler) prepareAndPlan(ctx context.Context, run runstore.WorkflowRun
 type preparedStageWorkers struct {
 	deadline     time.Time
 	reservations []controlplane.Reservation
-	handles      map[string]contracts.WorkerHandle
+	workers      map[string]contracts.WorkerHandle
+	executor     *contracts.WorkerHandle
 }
 
 func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution, stageDeadline time.Time) (*preparedStageWorkers, error) {
@@ -225,7 +226,7 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 		}
 	}
 
-	workerSettings, err := s.workerExecutionSettingsForRun(ctx, run, workflow.stage, reservations)
+	workerSettings, err := s.workerExecutionSettingsForRun(ctx, run, reservations)
 	if err != nil {
 		return nil, s.beginAbort(ctx, run, workflow, execution, reservations, s.credentialFailure(
 			run, execution, "worker_execution_config_unavailable", "Worker execution configuration is unavailable", err,
@@ -255,7 +256,37 @@ func (s *Scheduler) prepareStageWorkers(ctx context.Context, run runstore.Workfl
 		return nil, s.beginAbort(ctx, run, workflow, execution, reservations, stageDeadlineFailure())
 	}
 
-	return &preparedStageWorkers{reservations: reservations, handles: handles, deadline: stageDeadline}, nil
+	prepared, err := collectPreparedHandles(reservations, handles, stageDeadline)
+	if err != nil {
+		return nil, s.beginAbort(ctx, run, workflow, execution, reservations, infrastructureFailure("allocation_preparation_failed", "Invalid prepared allocation set", err))
+	}
+	return prepared, nil
+}
+
+// Collect by verified allocation identity. A returned handle cannot select
+// its own role, replace a sibling, or leak a partial roster to the Planner.
+func collectPreparedHandles(reservations []controlplane.Reservation, handles map[string]contracts.WorkerHandle, deadline time.Time) (*preparedStageWorkers, error) {
+	if len(handles) != len(reservations) {
+		return nil, fmt.Errorf("incomplete prepared allocation set")
+	}
+	prepared := &preparedStageWorkers{reservations: reservations, deadline: deadline, workers: make(map[string]contracts.WorkerHandle, len(handles))}
+	for _, r := range reservations {
+		name := r.Grant.LogicalAgentName
+		h, ok := handles[name]
+		if !ok || h.AllocationID != r.Grant.AllocationID || h.AgentTemplateRef != r.AgentTemplate.Ref || h.WorkerRuntimeRef != r.AgentTemplate.Runtime {
+			return nil, fmt.Errorf("prepared allocation differs from reservation for %q", name)
+		}
+		if r.AgentTemplate.Runtime.IsPlanner() {
+			if prepared.executor != nil {
+				return nil, fmt.Errorf("multiple Planner executors")
+			}
+			detached := h.Clone()
+			prepared.executor = &detached
+		} else {
+			prepared.workers[name] = h
+		}
+	}
+	return prepared, nil
 }
 
 // discardUnadmittedPlacement deletes a deferred Stage's durable allocation

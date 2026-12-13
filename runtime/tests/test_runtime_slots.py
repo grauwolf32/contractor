@@ -363,3 +363,73 @@ def test_neighboring_adk_tools_survive_release_and_callable_cache_clear(
         assert not service._allocations
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    ("resource", "code"),
+    [
+        ("worker", "worker_stop_unconfirmed"),
+        ("tool", "tool_cleanup_unconfirmed"),
+        ("adapter", "runtime_adapter_close_unconfirmed"),
+        ("workspace", "workspace_cleanup_unconfirmed"),
+    ],
+)
+@pytest.mark.parametrize("failure", [OSError, asyncio.CancelledError, TimeoutError])
+def test_stop_failure_keeps_slot_and_sibling_owned(
+    tmp_path, runtime_capabilities, monkeypatch, resource, code, failure
+):
+    from datetime import timedelta
+
+    from test_allocation import NOW
+
+    async def scenario():
+        state, service = await make_service(tmp_path, runtime_capabilities, allocation_slots=2)
+        await service.prepare(make_spec(allocation_id="affected"))
+        await service.prepare(make_spec(allocation_id="peer"))
+        owner = service._allocations["affected"]
+        context = owner._context
+        deadline = NOW + timedelta(seconds=10)
+        exits = []
+        calls = []
+
+        async def fail(*args, **kwargs):
+            calls.append(resource)
+            raise failure("private detail")
+
+        async def stop():
+            if resource == "workspace":
+                await owner._discard_project_workspace_or_exit(context, deadline)
+            else:
+                await owner._stop_producers_or_exit(context, deadline, deadline, kind="finalize")
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(service, "_exit_process", exits.append)
+                if resource == "worker":
+                    patch.setattr(context.worker, "finalize", fail)
+                elif resource == "tool":
+                    patch.setattr(owner._cleanup, "close_producers", fail)
+                elif resource == "adapter":
+                    patch.setattr(context.adapter_host, "terminate", fail)
+                else:
+                    patch.setattr(context, "project_workspace", object())
+                    patch.setattr(owner._cleanup, "project_workspace", fail)
+                if failure is asyncio.CancelledError:
+                    with pytest.raises(asyncio.CancelledError):
+                        await stop()
+                else:
+                    with pytest.raises(AllocationError) as error:
+                        await stop()
+                    assert error.value.code == code
+                    assert not error.value.retryable
+                    assert "private detail" not in str(error.value)
+                assert exits == [70]
+                assert calls == [resource]
+                assert (await state.snapshot("affected")).process_state is ProcessState.FENCED
+                assert (await state.snapshot("peer")).process_state is ProcessState.ALLOCATED
+                with pytest.raises(AllocationError, match="stopping"):
+                    await service.prepare(make_spec(allocation_id="third"))
+        finally:
+            await service.close(10)
+
+    asyncio.run(scenario())
