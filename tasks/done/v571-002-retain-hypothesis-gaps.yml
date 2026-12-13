@@ -6,7 +6,8 @@ epic: audits
 kind: defect
 introduced_by: V571-001
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 969b252595c92d8e902b3e6a9bb4785add24629f
 depends_on: []
 languages: [go]
 goal: "Display the task's technical gap beside an accepted hypothesis verdict in report.md."
@@ -31,3 +32,8 @@ acceptance_criteria:
 tests:
   - command: "go test -count=1 -tags integration -v ./internal/auditstore/internal/pgstore ./internal/auditservice -run '^Test(AuditReport|SharedPostgresAuditReport|PostgresAuditReportSummary|SharedPostgresPartialJudgmentAndSystemStop)'"
     covers: [A1, A2, A3]
+verification:
+  date: '2026-12-13'
+  result: >-
+    Both missing gap cases failed before the fix. All 20 selected Go tests passed after the fix,
+    including PostgreSQL artifact hydration, retained partial judgments and bounded Markdown rendering.

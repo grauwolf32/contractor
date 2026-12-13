@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-113 open tasks: 26 in progress, 67 pending, 2 partial, 18 deferred. 2165 finished: 2141 completed, 24 archived.
+112 open tasks: 25 in progress, 67 pending, 2 partial, 18 deferred. 2166 finished: 2142 completed, 24 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V571-002](v571-002-retain-hypothesis-gaps.yml) | audits | defect | P2 | Show technical gaps beside retained hypothesis outcomes |
 
 ## Pending
 
@@ -238,7 +237,7 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
 | Workflow catalog and document workflows (`workflows`) | 8 | 56 | 38 | 27 | 58 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
-| Audits (`audits`) | 15 | 90 | 116 | 50 | 202 |
+| Audits (`audits`) | 14 | 90 | 116 | 50 | 202 |
 | Evaluations (`evals`) | 16 | 35 | 72 | 73 | 91 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 77 | 99 | 55 | 105 |
