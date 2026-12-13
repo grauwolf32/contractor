@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: d4563cfe38f64964a3f158fd204f61af086081ec
 depends_on: [V497-048]
 languages: [go, typescript]
 goal: Make paired results, Run cohorts and available materials easier to explore.
@@ -61,3 +62,12 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    make lint, make verify-public-api and VITEST_MAX_WORKERS=5 make ui-verify passed.
+    Go tests passed in internal/httpapi/public, internal/runstore and internal/publicclient/...
+    with five additional isolated PostgreSQL analytics tests including cursor coverage.
+    All 73 mocked Chromium scenarios passed, including separation of dataset revisions,
+    snapshot links, label spacing, scope persistence, category filters and mobile layout.
+    After final polish the UI build, ESLint, TypeScript, UI gates and dependency graph
+    check passed. No live demo data was changed.
