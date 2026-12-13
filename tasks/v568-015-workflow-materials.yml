@@ -74,3 +74,26 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  date: '2026-12-13'
+  implementation: 6e84e7ef313e27ab9fa3a1cb1a4e2f3c91f3f926
+  result: >-
+    The shipped openapi-from-materials@1 ran through Server, Runtime and a disposable
+    PostgreSQL database with a scripted Gateway. The test advanced both Project inputs
+    after allocation, read the selected Markdown and opened the image by path, kept
+    the seed extension out of model requests, preserved it in the edited result
+    and required the current revision to pass coverage and validation. No live
+    model or deployment.
+  checks: >-
+    After integrating local main ca6154d70 at 148a37a17, the listed Go packages,
+    production-process scenario, make test-config test-wire-cross-language (462
+    fixtures, one optional disk-heavy test skipped), make lint and make ui-verify
+    passed. The 13 Studio browser cases passed, including form round trips and
+    layout checks at 320, 390 and 1440 pixels across three themes. The focused
+    Runtime suite passed 543 tests. The full run before that merge included
+    ce8c4a81b3d0916218ce11d3b6e01d1313ea7f3f and the real file reader test.
+  remaining: >-
+    Keep in_progress until make test-runtime succeeds. The latest full macOS run
+    reported 7591 passed, 161 skipped and 17 failures, all in test_ffuf_engagement.py.
+    The same group is recorded on main in V458-021 and on earlier baselines in
+    V566-010. No scanner changes or test exclusions were made.
