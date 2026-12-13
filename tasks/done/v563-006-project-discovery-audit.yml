@@ -5,7 +5,7 @@ milestone: project-workflows-quality
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V563-001]
 languages: [yaml, markdown]
 goal: Build a single reusable project overview only when requested. Generate OpenAPI or LikeC4 independently from source with an optional exact report.
@@ -59,3 +59,11 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+implementation_commit: 3a4548495141b67d310aa14378fe1962ef3c04ac
+verification:
+  local: >-
+    The shipped config including its lock, all Go config packages, project_workflows and make lint passed.
+  end_to_end: >-
+    On demo the passive project-discovery Audit on Widget emitted one Markdown project_report, 6368 bytes, with exactly one supporting Task and one Run. Explicit create-only publication into its Project preserved the bytes. Both @6 builders succeeded with exactly source and the same project_report, no dependency_report. Each executed one traced model Stage plus the manifest and comparison. See the ownCloud study journal for exact identities and digests.
+  limits: >-
+    The overview handoff was exercised on the Widget fixture. The large-project series uses only source to measure the independent path. No assumption of the report matching another source snapshot or being beneficial on arbitrary projects.
