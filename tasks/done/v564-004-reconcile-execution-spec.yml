@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 introduced_by: V487-004
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [markdown]
 goal: Let readers trace a Stage and its public projections without inconsistent requirements across domains.
@@ -48,3 +48,20 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 259d32146685f702da4ed7d6e925f35cb590dfe0
+verification:
+  result: >-
+    Reconciled the two Stage execution paths, Planner placement and summary
+    escalation, optional context inputs, result fields, process and allocation
+    state, addressed A2A dispatch, two-phase release and Operations counts.
+    Preserved the ID order of 1915 requirements and 1429 registry entries in
+    the 17 edited Markdown documents. Regenerated the dependency graph.
+  checks: >-
+    All four listed checks passed. Chromium rendered all 54 LikeC4 views
+    and all 37 Mermaid blocks in the edited documents. All 95 distinct
+    explicit method/path examples extracted from inline code matched OpenAPI
+    after path parameter normalization. The initial focused Go run used a
+    symlinked temporary directory on macOS and failed the filesystem fixture.
+    With the documented physical TMPDIR and a disposable PostgreSQL cluster,
+    config/resolved, stageresult, controlplane and scheduler passed with
+    988 test and subtest passes and no skips.
