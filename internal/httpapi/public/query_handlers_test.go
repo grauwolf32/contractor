@@ -871,3 +871,41 @@ func TestRunFailuresCursorAndScope(t *testing.T) {
 		t.Fatalf("second: %d, %+v", second.Code, reads)
 	}
 }
+
+func TestRunSpendScopeAndKeyset(t *testing.T) {
+	fixture := newHandlerFixture(t)
+	const path = "/v1/run-spend?"
+	var reads []runstore.SpendQuery
+	fixture.runs.spendRead = func(q runstore.SpendQuery) (runstore.SpendOverview, error) {
+		reads = append(reads, q)
+		return runstore.SpendOverview{Items: []runstore.SpendRow{{Key: "run-b", Score: "0.15", Tie: "first"}, {Key: "run-a"}}}, nil
+	}
+	for _, invalid := range []string{"days=14", "scope=both", "order=latest", "group=model&order=change", "group=run&order=count", "value=x", "facet=coverage&value=partial", "group=run&facet=day&value=2026-02-31", "group=run&facet=model&value=model:%00", "group=run&facet=workflow", "order=", "group=run&group=project", "projectId=", "cursor=x"} {
+		if r := serveQuery(t, fixture.handler, path+invalid); r.Code != 400 {
+			t.Fatalf("%s: %d", invalid, r.Code)
+		}
+	}
+	const filters = "limit=1&days=30&scope=eval&projectId=shop&group=run&order=latest&facet=model&value=model:abc"
+	first := serveQuery(t, fixture.handler, path+filters)
+	var page struct {
+		Items []runstore.SpendRow `json:"items"`
+		Page  pageInfoResponse    `json:"page"`
+	}
+	decodeQueryResponse(t, first, &page)
+	if first.Code != 200 || len(reads) != 1 || len(page.Items) != 1 || page.Page.NextCursor == nil {
+		t.Fatalf("first: %d %+v", first.Code, page)
+	}
+	q := reads[0]
+	if q.OwnerID != "user-1" || !q.Eval || q.Days != 30 || q.End.Hour() != 0 || q.ProjectID != "shop" || q.Value != "model:abc" || q.Limit != 2 {
+		t.Fatalf("scope: %+v", q)
+	}
+	cursor := "&cursor=" + url.QueryEscape(*page.Page.NextCursor)
+	for _, changed := range []string{"scope=eval", "days=30", "projectId=shop", "order=latest", "&facet=model&value=model:abc"} {
+		if r := serveQuery(t, fixture.handler, path+strings.Replace(filters, changed, "", 1)+cursor); r.Code != 400 {
+			t.Errorf("cursor accepted for %s", changed)
+		}
+	}
+	if r := serveQuery(t, fixture.handler, path+filters+cursor); r.Code != 200 || len(reads) != 2 || reads[1].BeforeScore != "0.15" || reads[1].BeforeTie != "first" || !reads[1].End.Equal(q.End) {
+		t.Fatalf("second: %d %+v", r.Code, reads)
+	}
+}

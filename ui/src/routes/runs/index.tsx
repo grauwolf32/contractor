@@ -6,6 +6,7 @@ import { TERMINAL_RUN_STATES } from "../../api/runs";
 import { useDocumentTitle } from "../../app/document-title";
 import { QueuePanel } from "../queue";
 import { useQueueAdmission } from "./admission";
+import { RunSpendPanel } from "./spend";
 import { RunFailuresPanel } from "./failures";
 import { CompletedRunsPanel } from "./list";
 
@@ -21,16 +22,19 @@ export function RunsRoute() {
   const terminalStateDeepLink = TERMINAL_RUN_STATES.some(
     (state) => state === requestedState,
   );
+  const spend = requestedView === "spend";
   const failures = requestedView === "failures";
   const completed =
     requestedView === "completed" ||
     (requestedView === null && terminalStateDeepLink);
   useDocumentTitle(
-    failures
-      ? "Failures · Runs"
-      : completed
-        ? "Completed · Runs"
-        : "Queue · Runs",
+    spend
+      ? "Spend · Runs"
+      : failures
+        ? "Failures · Runs"
+        : completed
+          ? "Completed · Runs"
+          : "Queue · Runs",
   );
   const admission = useQueueAdmission();
 
@@ -43,8 +47,7 @@ export function RunsRoute() {
               Runs
             </h1>
             <p className="runs-subtitle">
-              Follow active work, review completed runs and investigate
-              recurring failures.
+              Track execution, investigate failures and understand LLM spend.
             </p>
           </div>
           {admission.control}
@@ -56,7 +59,7 @@ export function RunsRoute() {
           <Link
             to="/runs"
             className="runs-view-link"
-            aria-current={completed || failures ? undefined : "page"}
+            aria-current={completed || failures || spend ? undefined : "page"}
           >
             Queue
           </Link>
@@ -74,8 +77,17 @@ export function RunsRoute() {
           >
             Failures
           </Link>
+          <Link
+            to="/runs?view=spend"
+            className="runs-view-link"
+            aria-current={spend ? "page" : undefined}
+          >
+            Spend
+          </Link>
         </nav>
-        {failures ? (
+        {spend ? (
+          <RunSpendPanel />
+        ) : failures ? (
           <RunFailuresPanel />
         ) : completed ? (
           <CompletedRunsPanel />

@@ -1,3 +1,4 @@
+import type { SpendFilters } from "../../api/run-spend";
 import type { FailureFilters } from "../../api/run-failures";
 import { createContext } from "react";
 import { PROJECT_ID_PATTERN, type listProjectRuns } from "../../api/projects";
@@ -20,6 +21,7 @@ type RunListSource = Polling &
         label: "Queue";
         options: NonNullable<Parameters<typeof listRunQueue>[1]>;
       }
+    | { kind: "spend"; label: "Spend"; options: SpendFilters }
     | { kind: "failures"; label: "Failures"; options: FailureFilters }
     | {
         kind: "completed";
@@ -103,6 +105,45 @@ export function readRunListOrigin(value: unknown) {
     if (
       options.membership !== undefined &&
       !QUEUE_MEMBERSHIPS.some((membership) => membership === options.membership)
+    )
+      return undefined;
+  } else if (source.kind === "spend") {
+    if (
+      pathname !== "/runs" ||
+      source.label !== "Spend" ||
+      !only(options, [
+        "scope",
+        "days",
+        "group",
+        "order",
+        "facet",
+        "value",
+        "projectId",
+        "cursor",
+        "limit",
+      ]) ||
+      (options.scope !== "project" && options.scope !== "eval") ||
+      (options.days !== 7 && options.days !== 30) ||
+      options.limit !== 25 ||
+      options.group !== "run" ||
+      (options.order !== "spend" && options.order !== "latest") ||
+      (options.projectId !== undefined &&
+        (typeof options.projectId !== "string" ||
+          !PROJECT_ID_PATTERN.test(options.projectId))) ||
+      (options.facet === undefined
+        ? options.value !== undefined
+        : ![
+            "state",
+            "coverage",
+            "day",
+            "source",
+            "model",
+            "workflow",
+            "project",
+          ].some((v) => v === options.facet) ||
+          typeof options.value !== "string" ||
+          !options.value ||
+          options.value.length > 262)
     )
       return undefined;
   } else if (source.kind === "failures") {

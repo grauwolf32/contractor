@@ -69,6 +69,7 @@ var utf8ByteBoundOwners = map[string]int{
 // checks Eval documents against the embedded Eval JSON Schemas, whose
 // maxLength counts code points as OpenAPI does.
 var requestStringsWithoutByteBound = map[string]string{
+	"GET /v1/run-spend query value":            "model filter counts code points, other facets have ASCII-only grammars",
 	"CreateCredentialRequest/properties/label": "credentials.MaximumCredentialLabel counts code points",
 	"ModelPolicyBody/properties/model":         "config.Manager bounds the model name in code points",
 	"parameters/CatalogQuery":                  "maxCatalogSearchRunes counts code points",
