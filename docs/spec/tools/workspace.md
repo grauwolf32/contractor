@@ -844,6 +844,11 @@ more segments.
 | `read_file(path, start_line=1, max_lines=200, with_line_numbers=False, cursor="")` | Read UTF-8 lines with their original line endings and an optional absolute `N \| ` display prefix. A fresh read at `start_line == totalLines + 1` returns an empty page. Larger values fail with `workspace_line_invalid`. |
 | `grep(pattern, regex, path="", glob="**/*", case_sensitive=true, cursor="", limit=100)` | Bounded text matches with line and truncated excerpt. Required `regex` explicitly selects regular expressions (`true`) or literal text (`false`); no implicit mode or syntax inference. Successful results include the effective `regex` and `caseSensitive` booleans, including empty results. |
 
+On a full `ls` or `glob` page, inspect the remaining paths within the same
+scan budget. Count each inspected path in `scanned`. Continue at the next
+matching path, or the first uninspected path if the budget runs out. Reaching
+the end with no further match returns a complete page with no cursor.
+
 `read_file` reads only the selected file on each call (WSP-R63). Under
 LIM-WSP-12, `returnedBytes` counts UTF-8 bytes of displayed text, including
 any repeated line number prefixes. Line endings are separate metadata.

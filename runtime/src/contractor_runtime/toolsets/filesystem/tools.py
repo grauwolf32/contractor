@@ -604,12 +604,15 @@ def _scan_page(
     result: list[str] = []
     scanned = 0
     index = offset
-    while index < len(paths) and scanned < MAX_SCAN_PATHS and len(result) < limit:
+    while index < len(paths) and scanned < MAX_SCAN_PATHS:
         candidate = paths[index]
-        index += 1
         scanned += 1
         if predicate(candidate):
+            if len(result) == limit:
+                # The cursor must resume at the match we just inspected.
+                break
             result.append(candidate)
+        index += 1
     return result, index, scanned
 
 
