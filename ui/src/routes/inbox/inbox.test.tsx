@@ -237,6 +237,7 @@ function busyServer(): InboxServer {
           "finding_sqli",
           "Order search builds raw SQL",
           20,
+          { severity_suggestion: "medium" },
         ),
       ],
     },
@@ -519,6 +520,65 @@ const FIRST_DECIDED =
   "Decision recorded on “Any user can read any report”: Not an issue.";
 
 describe("Inbox", () => {
+  it("keeps the review age band and order when opening and leaving a scoped reader", async () => {
+    const state = busyServer();
+    const day = 24 * 60;
+    state.findings = {
+      audit_trace: [
+        finding("project_shop", "finding_old", "Old", 7 * day, {
+          severity_suggestion: "low",
+        }),
+        finding("project_shop", "finding_week", "Last week", 7 * day - 1),
+        finding("project_shop", "finding_day", "Yesterday", day),
+        finding("project_shop", "finding_new", "Recent", day - 1),
+      ],
+    };
+    const user = userEvent.setup();
+    const { router } = renderApplication("/", { server: inboxServer(state) });
+    const pane = within(await findDetail());
+    await pane.findByRole("heading", { name: "Last week" });
+    expect(router.state.location.search).toBe("");
+    await user.selectOptions(
+      screen.getAllByRole("combobox", { name: "Review order" })[0]!,
+      "oldest",
+    );
+    await pane.findByRole("heading", { name: "Old" });
+    await user.click(pane.getByRole("button", { name: /1–6 days/ }));
+    await pane.findByRole("heading", { name: "Needs review · 2" });
+    await user.click(pane.getByRole("button", { name: /Yesterday/ }));
+    await waitFor(() =>
+      expect(router.state.location.search).toContain("finding_day"),
+    );
+    expect(new URLSearchParams(router.state.location.search).get("age")).toBe(
+      "1–6 days",
+    );
+    await user.click(pane.getByRole("link", { name: "Needs review" }));
+    await pane.findByRole("heading", { name: "Needs review · 2" });
+    expect(router.state.location.search).toContain("order=oldest");
+    expect(pane.queryByText("Recent")).toBeNull();
+    expect(pane.queryByText("Old")).toBeNull();
+  });
+
+  it("keeps a running check with gaps in both applicable sections of its project", async () => {
+    const state = busyServer();
+    const user = userEvent.setup();
+    renderApplication("/?project=project_shop", { server: inboxServer(state) });
+    const pane = within(await findDetail());
+    await pane.findByText("2 tasks with gaps");
+    expect(
+      pane.queryByText(/crapi-identity/, { selector: "small" }),
+    ).toBeNull();
+    await user.click(pane.getByRole("button", { name: /need attention/ }));
+    await pane.findByRole("heading", { name: "Blocked · 2" });
+    expect(pane.getByText("2 tasks with gaps")).toBeVisible();
+    await user.click(pane.getByRole("button", { name: "Today" }));
+    await user.click(
+      await pane.findByRole("button", { name: /Checks in progress/ }),
+    );
+    await pane.findByRole("heading", { name: "Running · 1" });
+    expect(pane.getByText("1/5")).toBeVisible();
+  });
+
   it("checks manual recovery before cutting to five rows", async () => {
     const state = emptyServer();
     for (let i = 0; i < 6; i++) {
@@ -546,6 +606,9 @@ describe("Inbox", () => {
     } finally {
       gate.resolve();
     }
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: "Open Run" }));
     await waitFor(() =>
       expect(router.state.location.search).toContain("item=run:run_wait_5"),
     );
@@ -646,6 +709,9 @@ describe("Inbox", () => {
     const queryClient = createApplicationQueryClient();
     const { router } = renderApplication("/", { server, queryClient });
     try {
+      await userEvent
+        .setup()
+        .click(await screen.findByRole("button", { name: "Review issue" }));
       await waitFor(() =>
         expect(router.state.location.search).toContain("item=issue:"),
       );
@@ -702,6 +768,9 @@ describe("Inbox", () => {
     const view = renderApplication("/", { server: inboxServer(server) });
     expect(await screen.findByText("At least 1 needs you.")).toBeVisible();
     expect(screen.queryByText("Nothing needs you right now.")).toBeNull();
+    await userEvent
+      .setup()
+      .click(await screen.findByRole("button", { name: "Review issue" }));
     await waitFor(() =>
       expect(view.router.state.location.search).toContain(
         "item=issue:project_shop:finding_partial",
@@ -851,6 +920,7 @@ describe("Inbox", () => {
       name: "Any user can read any report",
     });
 
+    await user.keyboard("j");
     await waitFor(() =>
       expect(router.state.location.search).toBe(
         "?item=issue:project_shop:finding_idor",

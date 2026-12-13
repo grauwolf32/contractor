@@ -354,13 +354,19 @@ The Inbox, its badge and ordinary Issues use ordinary discovery even when
 the same owner has active Evals. Annotations do not block execution or completion. There are no item approval or
 report acceptance requests (ACT-R9).
 
-Desktop entry selects the first loaded item once its section and any
-higher-priority sections settle, including when lower-priority sources are still
-loading or incomplete. Partial-read notices remain in the queue. Explicit item
-links and returning to the queue keep the user's selection. Mobile entry starts
-with the queue. Unselected content is a loading, partial-read,
-selection prompt or empty state; it does not repeat an item's title behind an
-extra Continue action. Selected Findings reuse the complete Issues reader and
+Inbox opens Today on desktop and mobile. Its sections, project filter, age
+bands, and copyable brief use the loaded queue. Review priority uses suggested
+severity, oldest first within the same level. Oldest first is available across
+all levels. Age uses elapsed time since creation, with boundaries at 24 hours
+and seven days. Severity suggestions are distinct from human decisions.
+A check is counted once per section. Ready distinguishes reports from other
+finished results. Running counts checks and keeps active Runs reachable
+separately. Missing and truncated reads qualify affected totals and the brief.
+
+Selecting a section, project or age band scopes the queue and keyboard order.
+Direct item links open the reader without an extra step, including while
+unrelated sections load. Mobile users can open the queue and return to it.
+Selected Findings reuse the complete Issues reader and
 Project annotation owner; selected reports reuse the complete Reports reader,
 status, safe Markdown and downloads. A completed check without an aggregate
 report links to its ordinary task results. Inbox retains its queue navigation

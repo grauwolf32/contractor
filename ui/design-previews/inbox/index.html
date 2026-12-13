@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Inbox · Contractor design study</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100dvh;
+        background: #080b10;
+        color: #e3e8f4;
+        font: 13px system-ui;
+        display: flex;
+        flex-direction: column;
+        color-scheme: dark;
+      }
+      header,
+      nav,
+      aside {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 10px 16px;
+        gap: 10px 20px;
+        background: #111720;
+        border-bottom: 1px solid #293345;
+      }
+      strong {
+        font-size: 15px;
+        letter-spacing: -0.4px;
+      }
+      small {
+        color: #a7b3c4;
+        font-weight: 400;
+        font-size: 12px;
+        margin-left: 6px;
+        letter-spacing: 0;
+      }
+      button,
+      select {
+        font: inherit;
+        font-weight: 550;
+        border-radius: 7px;
+        min-height: 32px;
+        padding: 4px 10px;
+        color: #c0ccdc;
+        background: #161e2a;
+        border: 1px solid #323e4e;
+        cursor: pointer;
+      }
+      nav {
+        padding: 3px;
+        border-radius: 9px;
+        background: #090e15;
+        gap: 3px;
+      }
+      nav button {
+        background: transparent;
+        border-color: transparent;
+      }
+      button:hover,
+      select:hover {
+        color: white;
+        background: #202d41;
+      }
+      nav button[aria-pressed="true"] {
+        color: #e5efff;
+        background: #24334a;
+        border-color: #384b69;
+      }
+      aside {
+        margin-left: auto;
+      }
+      main {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        overflow: hidden;
+      }
+      iframe {
+        position: absolute;
+        left: 50%;
+        border: 0;
+        transform-origin: top center;
+      }
+      @media (max-width: 760px) {
+        header {
+          justify-content: center;
+          padding: 6px;
+          gap: 5px;
+        }
+        aside {
+          margin-left: 0;
+        }
+        strong {
+          display: none;
+        }
+        button,
+        select {
+          font-size: 12px;
+          padding: 2px 6px;
+          min-height: 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Inbox <small>Interactive sample</small></strong>
+      <nav aria-label="Layout">
+        <button data-layout="production">Working UI</button
+        ><button data-layout="new">New design</button>
+      </nav>
+      <button hidden id="back">← Overview</button>
+      <aside>
+        <select aria-label="Data" id="state">
+          <option value="normal">Full data</option>
+          <option value="clear">Reviews done</option>
+          <option value="partial">Partial data</option>
+          <option value="empty">Empty</option>
+        </select>
+        <select aria-label="Theme" id="theme">
+          <option value="dark">Dark</option>
+          <option value="light">Light</option>
+          <option value="black">Black</option>
+        </select>
+        <select aria-label="Width" id="width">
+          <option value="auto">Fit</option>
+          <option>1440</option>
+          <option>1024</option>
+          <option>821</option>
+          <option>820</option>
+          <option>760</option>
+          <option>390</option>
+          <option>320</option>
+        </select>
+      </aside>
+    </header>
+    <main><iframe name="app" title="Inbox preview"></iframe></main>
+    <script type="module" src="./host.ts"></script>
+  </body>
+</html>

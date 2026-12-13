@@ -18,29 +18,25 @@ import {
 } from "../runs/output-model";
 import { checkPath } from "../../modules/checks/links";
 
-/** Section titles, asides and empty states (V3B home mockup). */
+/** Section titles and empty states (V3B home mockup). */
 export const SECTIONS: Readonly<
-  Record<InboxSectionId, { title: string; aside: string; empty: string }>
+  Record<InboxSectionId, { title: string; empty: string }>
 > = {
   decide: {
     title: "Decide",
-    aside: "Only you can decide these",
     empty: "Nothing needs a decision. New possible issues land here.",
   },
   unblock: {
     title: "Unblock",
-    aside: "Stopped and needs a nudge",
     empty: "Nothing is stuck. Failed Runs and stopped checks land here.",
   },
   ready: {
     title: "Ready",
-    aside: "Finished results",
     empty:
       "Nothing finished in the last 7 days. Reports, finished checks and Runs land here.",
   },
   running: {
     title: "Running",
-    aside: "Nothing to do yet",
     empty: "Nothing is running. Checks you start show their progress here.",
   },
 };

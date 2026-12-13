@@ -178,6 +178,7 @@ test("Incomplete Inbox opens a loaded issue and report without Continue", async 
 }) => {
   const fixture = await install(page, { partialInbox: true });
   await page.goto("/");
+  await page.getByRole("button", { name: "Review issue" }).click();
   await expect(
     page.locator(".inbox-full-issue .issues-workspace-title"),
   ).toBeVisible();
