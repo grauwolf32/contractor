@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-99 open tasks: 30 in progress, 49 pending, 2 partial, 18 deferred. 2116 finished: 2092 completed, 24 archived.
+102 open tasks: 33 in progress, 49 pending, 2 partial, 18 deferred. 2116 finished: 2092 completed, 24 archived.
 
 ## In progress
 
@@ -41,6 +41,9 @@ the epics are in [epics.yml](epics.yml).
 | [V567-012](v567-012-worker-completion-authority.yml) | execution-core | chore | P2 | Share completion authority checks for Audit Runs and ordinary Finding checks |
 | [V567-019](v567-019-checkpoint-rpc-evidence.yml) | planner-worker | chore | P3 | Measure the checkpoint confirmation boundary before proposing an RPC change |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
+| [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
+| [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
+| [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 
 ## Pending
 
@@ -211,9 +214,9 @@ tasks in `introduced_by`.
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |
-| Podman sandbox (`sandbox`) | 4 | 16 | 2 | 5 | 7 |
-| Web UI (`ui`) | 2 | 73 | 97 | 50 | 101 |
-| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 47 |
+| Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
+| Web UI (`ui`) | 3 | 73 | 97 | 51 | 101 |
+| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 48 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
-| Quality, CI and process (`quality`) | 12 | 2 | 40 | 169 | 34 |
+| Quality, CI and process (`quality`) | 13 | 2 | 40 | 170 | 34 |
