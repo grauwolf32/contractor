@@ -1,0 +1,85 @@
+schema_version: '1.0'
+id: V567-003
+title: Remove the duplicate Planner credential read when admission guarantees permit it
+milestone: architecture-simplification-2026-12
+epic: execution-core
+kind: chore
+introduced_by: V488-002
+priority: P2
+status: pending
+depends_on: [V567-004]
+languages: [go]
+goal: >-
+  Keep model material in the existing preparation and redaction owners and remove the extra secret-bearing
+  Planner field when its separate check is redundant.
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
+    is an agent proposal for planning only. Existing delivery priorities remain in force.
+  review: >-
+    See A3 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/execution/planners.md#PLN-R88
+    - docs/spec/execution/planners.md#PLN-R135
+    - docs/spec/execution/scheduler.md#SCH-R178
+    - docs/spec/platform/security.md#SEC-R28
+    - docs/spec/platform/security.md#SEC-R88
+    - docs/spec/platform/observability.md
+  finding: >-
+    internal/scheduler/execution_preparation.go:161 materializes the allocation credential and :371 obtains
+    it again for plannerModelAccess. internal/planner/types.go:47 describes a former Go model client.
+    The current consumers include host validation and planner_telemetry.go:109.
+  boundary: >-
+    First establish whether the second read enforces revocation or a distinct failure classification.
+    The simpler safe alternative is a non-secret host selection with a separate required check retained
+    at its existing boundary.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+  decision_needed: >-
+    If a fresh read is contractually required for revocation, preserve it and route the choice back to
+    the user. Reusing the prepared material reduces lookups but cannot replace a required later authorization
+    check. No change to revocation behavior is authorized.
+scope:
+  in:
+    - >-
+      Trace the actual Planner allocation, selected credential identity, validation, redaction inputs,
+      eviction and restart behavior. Compare rotation, revocation and unavailable-store outcomes between
+      PrepareAll and invocation.
+    - >-
+      Keep policy, gateway and credential reference for validation and resource labels. Drop ModelAccess.Token
+      and redundant resolution only where the exact prepared values are available for redaction. Preserve
+      report recovery and the independent telemetry credential.
+  out:
+    - >-
+      Borrowing Worker credentials, widening cache lifetime, logging secret material, weakening validation
+      or masking a new failure as a retry.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      With a counting test resolver, a successful credentialed Planner preparation and invocation reads
+      its inference material once on the ordinary path. An uncredentialed Planner does no lookup. Separate
+      Workers retain their own selection.
+  - id: A2
+    text: >-
+      Exercise eviction, replacement and cancellation with synthetic sentinels. Check captured telemetry,
+      logs and reports for exact redaction, including delayed export. A missing redaction source never
+      permits raw capture.
+  - id: A3
+    text: >-
+      Retain the existing stop/retry outcomes for revoked, empty, missing and transiently unavailable
+      material. If one read cannot meet those outcomes, report the required guarantee and leave the removal
+      pending.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/scheduler ./internal/controlplane/...
+      ./internal/runstore
+    covers: [A1, A3]
+  - command: go test -race -tags=integration -count=1 ./internal/planner/... ./internal/credentials/...
+      ./internal/telemetry/...
+    covers: [A2, A3]
+  - command: make test-e2e
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

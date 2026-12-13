@@ -1,0 +1,145 @@
+schema_version: '1.0'
+id: V567-017
+title: Narrow Workflow transitions to remove model-only escalation if approved
+milestone: architecture-simplification-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: archived
+archive:
+  date: '2026-12-13'
+  previous_status: pending
+  reason: >-
+    User chose to keep model-only escalation on both failed and interrupted. The removal proposal
+    was declined before implementation. The scope, tests and acceptance criteria below are historical.
+depends_on: [V567-013]
+languages: [go, typescript, yaml, sql, markdown]
+goal: >-
+  Simplify the supported failure and interruption transitions while preserving retries, explicit branches
+  and all supported summarized continuations.
+demonstration: >-
+  Validate a fixture with the retired action and show the addressed rejection. Execute a workflow with
+  different failure and interruption branches plus a separate summarized continuation across a restart
+  (A1–A3).
+context:
+  authority: >-
+    User decision on 2026-12-13 for C5, option A. Keep on.failed.escalate and on.interrupted.escalate.
+    This supersedes the proposed removal regardless of measured catalog usage.
+  review: >-
+    See C5 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation. V3-008 introduced bounded escalation. V425-038
+    made the execution patch inline. V378-001 owns the independent summarized handoff.
+  specification:
+    - docs/spec/configuration/workflows.md#WFL-R42
+    - docs/spec/configuration/workflows.md#WFL-R49
+    - docs/spec/configuration/workflows.md#WFL-R86
+    - docs/spec/execution/scheduler.md#SCH-R84
+    - docs/spec/execution/scheduler.md#SCH-R89
+    - docs/spec/execution/scheduler.md#SCH-R171
+    - docs/spec/configuration/agent-templates.md#TPL-R87
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/platform/persistence.md
+    - docs/spec/execution/runs.md
+  finding: >-
+    internal/scheduler/stage_finalization.go:357 has separate failed, interrupted and summarized variants.
+    configs/e2e/workflows/escalating_copy.yaml exercises automatic model switching despite zero such
+    occurrences under the reviewed configs/workflows.
+  boundary: >-
+    Proposed product removal changes behavior. Keep the two failure outcomes independent and preserve
+    their retryable and then semantics. Retain the complete summarized branch and its ordinal until a
+    separately accepted continuation design replaces it.
+  decision: >-
+    Preserve the pinned execution overrides, independent per-outcome counters and then branches.
+    Ordinary retry and a separate fallback Stage have different attempt semantics. C1 can record
+    usage but cannot authorize retirement. Reopen only on an explicit change of product direction.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      After approval and a clean C1 inventory, trace YAML, resolver, snapshot validation, transition
+      counters, stored variants, database constraints, discovery, Studio, generated readers, E2E fixtures,
+      gates and documentation. Remove only the two ordinary escalation paths consistently.
+    - >-
+      Prove all installed/pinned identities remain readable under the approved contract before deleting
+      any path. Reject unsupported authoring deterministically. Record removed states and predicates,
+      including exhaustion and history counters used solely by model switching.
+    - >-
+      Update the public OpenAPI and generated clients together if impacted. Preserve distinct outcome
+      facts and replace obsolete release selectors with positive and negative process coverage.
+  out:
+    - >-
+      No live data conversion, destructive migration, rewrite of immutable catalog identities, compatibility
+      reader, collapse of failed/interrupted, automatic model substitution or removal of summary continuation.
+requirements:
+  - id: R1
+    text: >-
+      Keep strict typed validation on new writes and reads. The only remaining escalate form in this
+      proposal is the current supported summarized continuation. Explicitly document any change to the
+      public API and regenerate affected clients.
+failure_outcomes:
+  - operation: Validate and activate the narrower Workflow grammar
+    permanent: >-
+      Reject unsupported authored transitions with the existing validation class and 400 invalid_request
+      for managed publication. No mutation.
+    retryable: >-
+      No retry for invalid configuration. Preserve existing transient store and publication handling
+      for valid inputs.
+    ambiguous: >-
+      Reconcile an eligible publish with its exact immutable identity and key. Resume Stage changes by
+      existing transition decision.
+    cancelled: Existing request owner joins work. Preserve cancellation and release fences.
+    timeout: Keep current publication and admitted Stage deadlines. No new fallback attempt.
+cardinality:
+  - collection: Stage transitions and attempts
+    expected: One action per outcome and at most one automatic summary handoff per lineage.
+    maximum: Existing resolved snapshot cap of 2 MiB and per-action attempt limits.
+    bound: >-
+      No new history traversal or durable counter. Check the maximum valid retry case and the next attempt.
+lifecycle:
+  - entity: Retained Workflow and execution snapshots
+    delete: Existing owner and retention rules remain. No automatic cleanup for this cutover.
+    cascade: Audit and Eval pins remain exact.
+    retention: An incompatible retained identity blocks removal until separately resolved.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      All inventoried published and retained inputs are supported or the cutover stays blocked. Unknown
+      inventory is never treated as zero. Server, startup, private snapshot checks and Studio agree on
+      the new grammar.
+  - id: A2
+    text: >-
+      The former escalating_copy positive scenario has an explicit rejection case. Retain real positive
+      coverage for different failed and interrupted actions, retry exhaustion, next, terminal fail, successful
+      outcomes and one summary continuation.
+  - id: A3
+    text: >-
+      Real PostgreSQL and process tests recover after lost replies, cancellation and restart with exact
+      attempts and no duplicate publication. Existing unreachable-only variants and counters are removed
+      through all readers. No empty gate selection.
+tests:
+  - command: go test -count=1 ./internal/config/... ./internal/contracts/...
+    covers: [A1, A2]
+  - command: go test -race -tags=integration -count=1 ./internal/scheduler ./internal/controlplane/...
+      ./internal/runstore
+    covers: [A2, A3]
+  - command: make test-config
+    covers: [A1, A2]
+  - command: make test-postgres
+    covers: [A1, A3]
+  - command: make test-e2e
+    covers: [A2, A3]
+  - command: make verify-public-api
+    covers: [A1, A2]
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: make verify-architecture
+    covers: [A3]
+  - command: make verify-public-api-postgres
+    covers: [A1, A3]
+  - command: make test-wire-cross-language
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2, A3]

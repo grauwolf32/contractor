@@ -1,0 +1,82 @@
+schema_version: '1.0'
+id: V567-011
+title: Share terminal Stage recovery mechanics and retain outcome-specific commits
+milestone: architecture-simplification-2026-12
+epic: execution-core
+kind: chore
+introduced_by: MVP-014
+priority: P2
+status: pending
+depends_on: [V567-004]
+languages: [go]
+goal: >-
+  Make post-commit release and cancellation races auditable in both finalization and abort recovery.
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
+    is an agent proposal for planning only. Existing delivery priorities remain in force.
+  review: >-
+    See B5 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R50
+    - docs/spec/execution/scheduler.md#SCH-R52
+    - docs/spec/execution/scheduler.md#SCH-R63
+    - docs/spec/execution/scheduler.md#SCH-R64
+    - docs/spec/execution/scheduler.md#SCH-R67
+    - docs/spec/execution/scheduler.md#SCH-R68
+    - docs/spec/execution/scheduler.md#SCH-R177
+    - docs/spec/platform/persistence.md
+    - docs/spec/platform/lifecycle.md
+  finding: >-
+    internal/scheduler/stage_finalization.go:215 and stage_termination.go:145 recover live reservations,
+    collect reports, check cancellation and act on queue pauses and conflicts. The abort conflict path
+    can re-enter resumeAborting after a second state read.
+  boundary: >-
+    Keep candidate acceptance and termination commits separate. Save operation IDs, original deadlines,
+    fences and Scheduler claim checks as today. Consolidate only branches with equal effects on error
+    and replay.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Write a transition matrix for committed, ambiguous, paused, cancelled, lost-claim and irrecoverable
+      outcomes. Share the identical release decision and report collection setup. Preserve the extra
+      abort fence and finalization publication retry accounting.
+    - >-
+      For a cancellation discovered after a failed commit, avoid a second report pass only if the existing
+      durable facts suffice. Verify idempotent terminal IDs and no extra progression during restart.
+  out:
+    - >-
+      A common controller framework, merging finalizing with aborting, changing transaction boundaries
+      or a new receipt mechanism.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      PostgreSQL tests lose the response before and after each terminal commit. Exactly one decision,
+      output publication or termination is visible. Cancellation after a durable result preserves that
+      result.
+  - id: A2
+    text: >-
+      Pause, replaced claim, stale reservation, expired deadline, missing report and terminating Server
+      operation with no allocations preserve current release and recovery rules. No slot is released
+      on an unresolved commit outside the documented pause exception.
+  - id: A3
+    text: >-
+      Replay and cancellation use the original deadlines and bounded operation counts. Verify the same
+      totals for usage and reports and no repeated model call, including after process restart.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/scheduler ./internal/controlplane/...
+      ./internal/runstore
+    covers: [A1, A2, A3]
+  - command: make test-lifecycle-controls-e2e
+    covers: [A1, A2]
+  - command: make test-scheduler-concurrency-process
+    covers: [A2, A3]
+  - command: make test-e2e
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

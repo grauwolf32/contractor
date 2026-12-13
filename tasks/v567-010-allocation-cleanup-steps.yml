@@ -1,0 +1,78 @@
+schema_version: '1.0'
+id: V567-010
+title: Consolidate repeated cleanup mechanics within one Runtime allocation
+milestone: architecture-simplification-2026-12
+epic: execution-core
+kind: chore
+introduced_by: V468-008
+priority: P2
+status: pending
+depends_on: []
+languages: [python]
+goal: >-
+  Keep cleanup order and failure disposition visible while removing repeated deadline, diagnostic and
+  cancellation plumbing.
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
+    is an agent proposal for planning only. Existing delivery priorities remain in force.
+  review: >-
+    See B4 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/execution/runtime-agent.md#RTA-R91
+    - docs/spec/execution/runtime-agent.md#RTA-R96
+    - docs/spec/execution/runtime-agent.md#RTA-R111
+    - docs/spec/execution/worker.md#WRK-R77
+    - docs/spec/platform/failure-model.md
+    - docs/spec/platform/lifecycle.md
+    - docs/spec/platform/observability.md
+  finding: >-
+    runtime/src/contractor_runtime/allocation/service.py:848-958 repeats deadline and stop-failure handling
+    for HTTP, tools, adapters, workspace and execution. _terminate_owned and _stop_producers_or_exit
+    already own command identity and ordering.
+  boundary: >-
+    Keep each owner responsible for its resource, dependency order and deadline. Merge only identical
+    steps. HTTP propagates its original failure, adapters settle trace flush, and execution has a distinct
+    exception policy.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      List prepare rollback, finalize, abort, release, lease expiry and process-close paths with their
+      owner, order, absolute deadline, workspace disposition, fence and error mapping. Use a local helper
+      for common mechanics where the comparison demonstrates a match.
+    - >-
+      Inject a fault at each shared step and exercise a running sibling allocation. Preserve current
+      process-level failure escalation and cached terminal replay.
+  out:
+    - >-
+      A generic lifecycle registry, changed exit policy, new retries, revised slot semantics or redoing
+      V425-034 prepare rollback. Its remaining acceptance belongs to that task.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Show the compared cleanup paths and removed repetition. Normal cleanup preserves operation IDs,
+      exactly-once producer stop, trace-flush reserve and workspace retention for finalize versus discard
+      for abort.
+  - id: A2
+    text: >-
+      Cancellation, deadline exhaustion and an exception at each step preserve distinct private error
+      codes and fencing. No resource outlives its required join. Unconfirmed cleanup follows the current
+      fatal process policy.
+  - id: A3
+    text: >-
+      Exercise duplicate terminate, loss of a confirmed lease, a release already running, partial prepare
+      and a multi-slot shutdown with an injected clock. A slot never becomes available early.
+tests:
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: make test-lifecycle-controls-e2e
+    covers: [A2, A3]
+  - command: make test-e2e
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
