@@ -196,3 +196,15 @@ func evaluationScope(query url.Values, projectScoped bool) (bool, error) {
 		return false, errInvalidRequest
 	}
 }
+
+func runAnalyticsScope(q url.Values) (string, error) {
+	if !q.Has("scope") {
+		return "project", nil
+	}
+	switch scope := q.Get("scope"); scope {
+	case "project", "eval", "all":
+		return scope, nil
+	default:
+		return "", errInvalidRequest
+	}
+}

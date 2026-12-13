@@ -130,7 +130,13 @@ function PairRow({
     </>
   );
 }
-function ExperimentPicker({ experiment: e }: { experiment: EvalExperiment }) {
+function ExperimentPicker({
+  experiment: e,
+  hub,
+}: {
+  experiment: EvalExperiment;
+  hub: boolean;
+}) {
   const api = usePublicAPI(),
     navigate = useNavigate();
   const query = { limit: 50 };
@@ -147,7 +153,13 @@ function ExperimentPicker({ experiment: e }: { experiment: EvalExperiment }) {
         value={e.experimentId}
         onChange={(ev) => {
           const id = ev.target.value;
-          void navigate(id ? experimentPath(id, "efficiency") : "/evals");
+          void navigate(
+            id
+              ? hub
+                ? "/evals/efficiency?experiment=" + encodeURIComponent(id)
+                : experimentPath(id, "efficiency")
+              : "/evals",
+          );
         }}
       >
         <option value={e.experimentId}>{e.name}</option>
@@ -176,8 +188,10 @@ const filters: Record<Filter, string> = {
 };
 export function EvalEfficiency({
   experiment: e,
+  hub = false,
 }: {
   experiment: EvalExperiment;
+  hub?: boolean;
 }) {
   const api = usePublicAPI();
   const [params, setParams] = useSearchParams();
@@ -220,6 +234,7 @@ export function EvalEfficiency({
   const metric = measure ?? (t && priced(t) && !t.unresolved ? "cost" : "pass");
   const select: Select = (f, s) => {
     const next = new URLSearchParams();
+    if (hub) next.set("experiment", id);
     if (f !== "all") next.set("filter", f);
     if (s) next.set("suiteId", s);
     if (snapshot) next.set("viewSnapshot", snapshot);
@@ -255,7 +270,7 @@ export function EvalEfficiency({
               onRefresh={() => void refresh()}
             />
           </h2>
-          <ExperimentPicker experiment={e} />
+          <ExperimentPicker experiment={e} hub={hub} />
         </div>
         {t && (
           <div className="variants">

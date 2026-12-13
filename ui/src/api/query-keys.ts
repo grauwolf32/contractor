@@ -485,6 +485,8 @@ export const queryKeys = {
       ["evals", "cases", projectId, datasetId, revision] as const,
     lists: ["evals", "list"] as const,
     list: (query: unknown) => ["evals", "list", query] as const,
+    leaderboard: (anchor: string, snapshot: string, peers: unknown) =>
+      ["evals", "leaderboard", anchor, snapshot, peers] as const,
     efficiency: (id: string, query: unknown) =>
       ["evals", "efficiency", id, query] as const,
     cost: (id: string) => ["evals", "cost", id] as const,

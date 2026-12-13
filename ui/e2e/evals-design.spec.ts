@@ -21,8 +21,7 @@ for (const width of [390, 1280]) {
       page.getByRole("link", { name: "New experiment", exact: true }),
     ).toBeVisible();
     const workspace = page.getByLabel("Evaluation workspace", { exact: true });
-    await expect(workspace).not.toBeVisible();
-    await page.getByText("Filter experiments", { exact: true }).click();
+    await expect(workspace).toBeVisible();
     await workspace.selectOption("evaluation-1");
     await expect(page).toHaveURL(/projectId=evaluation-1/);
     await expect(

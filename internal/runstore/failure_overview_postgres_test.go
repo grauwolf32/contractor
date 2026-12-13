@@ -83,11 +83,15 @@ func TestPostgresRunFailures(t *testing.T) {
 		t.Fatalf("group: %+v", group)
 	}
 	q.Cause = ""
-	q.Eval = true
+	q.Scope = "eval"
 	if eval := read(); eval.Failed != 1 || eval.Items[0].RunID != "run-11" {
 		t.Fatalf("eval: %+v", eval)
 	}
-	q.Eval = false
+	q.Scope, q.Days = "all", 7
+	if v := read(); v.Failed != 4 || v.ByScope["project"] != 3 || v.ByScope["eval"] != 1 {
+		t.Fatalf("combined cohort: %+v", v)
+	}
+	q.Scope = "project"
 	q.ProjectID = "absent"
 	if empty := read(); empty.Failed != 0 || empty.Spend.Amount == nil || *empty.Spend.Amount != "0" || len(empty.Items) != 0 || len(empty.Daily) != 7 {
 		t.Fatalf("empty: %+v", empty)

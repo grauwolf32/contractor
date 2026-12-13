@@ -2,41 +2,19 @@ package longsourcecycle_test
 
 import (
 	"context"
-	"os"
-	"path/filepath"
 	"reflect"
-	"runtime"
 	"strings"
 	"testing"
-
-	"github.com/grauwolf32/contractor/internal/configload"
-	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func TestLongStudyPreservesMethodsAndUsesCommonCompaction(t *testing.T) {
-	_, file, _, _ := runtime.Caller(0)
-	repo := filepath.Clean(filepath.Join(filepath.Dir(file), "../../.."))
-	root, managed := filepath.Join(t.TempDir(), "configs"), filepath.Join(t.TempDir(), "managed")
-	if err := os.CopyFS(root, os.DirFS(filepath.Join(repo, "configs"))); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.CopyFS(root, os.DirFS(filepath.Join(repo, "configs/evals/long-source-cycle"))); err != nil {
-		t.Fatal(err)
-	}
-	catalogtest.AddHistory(t, root)
-	if _, err := configload.UpdateCatalogLock(root, managed); err != nil {
-		t.Fatal(err)
-	}
-	snapshot, _, err := configload.LoadUnionReadOnly(root, managed)
-	if err != nil {
-		t.Fatal(err)
-	}
+	snapshot := currentStudyCatalog(t)
 	for arm, originalVersion := range map[string]string{"control": "4", "candidate": "5"} {
 		original, err := snapshot.ResolveAuditProfile(context.Background(), "hypothesis-source-cycle@"+originalVersion)
 		if err != nil {
 			t.Fatal(err)
 		}
-		study, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source-"+arm+"@1")
+		study, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source-"+arm+"@2")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -75,7 +53,7 @@ func TestLongStudyPreservesMethodsAndUsesCommonCompaction(t *testing.T) {
 				}
 			}
 		}
-		smoke, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source-"+arm+"-smoke@1")
+		smoke, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source-"+arm+"-smoke@2")
 		if err != nil || !reflect.DeepEqual(study.Workflows, smoke.Workflows) || smoke.Program.Limits.MaxTasks != 4 || smoke.Program.Limits.MaxSubmittedRuns != 4 {
 			t.Fatal("Bounded qualification must use the exact formal Workflow closures", arm, err)
 		}

@@ -11,7 +11,7 @@ import (
 
 type FailureQuery struct {
 	OwnerID, ProjectID, Cause string
-	Eval                      bool
+	Scope                     string
 	Days, Limit               int
 	AsOf                      time.Time
 	Before                    *time.Time
@@ -62,6 +62,7 @@ type FailureOverview struct {
 	ProjectCount      int64            `json:"projectCount"`
 	AffectedProjects  int64            `json:"affectedProjects"`
 	Spend             FailureSpend     `json:"spend"`
+	ByScope           map[string]int64 `json:"byScope,omitempty"`
 	Daily             []FailureDay     `json:"daily"`
 	Causes            []FailureCause   `json:"causes"`
 	Projects          []FailureProject `json:"projects"`
@@ -81,7 +82,7 @@ func (s *PostgresStore) RunFailures(ctx context.Context, p FailureQuery) (Failur
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
 	var raw []byte
-	err := s.db.QueryRow(ctx, failureOverviewSQL, p.OwnerID, p.Eval, p.AsOf.UTC(), p.Days, p.ProjectID, p.Cause, p.Before, p.BeforeID, p.Limit).Scan(&raw)
+	err := s.db.QueryRow(ctx, failureOverviewSQL, p.OwnerID, p.Scope, p.AsOf.UTC(), p.Days, p.ProjectID, p.Cause, p.Before, p.BeforeID, p.Limit).Scan(&raw)
 	if err != nil {
 		return FailureOverview{}, fmt.Errorf("read Run failures: %w", err)
 	}

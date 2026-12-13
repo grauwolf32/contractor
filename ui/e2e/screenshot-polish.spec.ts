@@ -132,7 +132,16 @@ for (const theme of ["light", "dark", "black"]) {
       await expect(
         workspace.getByPlaceholder("all namespaces"),
       ).not.toBeVisible();
-      await workspace.getByText("Filter by namespace", { exact: true }).click();
+      const searchBox = workspace.getByRole("searchbox");
+      const closed = await searchBox.boundingBox();
+      await workspace.getByText("All namespaces", { exact: true }).click();
+      expect((await searchBox.boundingBox())!.width).toBeCloseTo(
+        closed!.width,
+        0,
+      );
+      expect(
+        (await workspace.locator(".materials-ns-picker").boundingBox())!.width,
+      ).toBeGreaterThanOrEqual(closed!.width);
       await expect(workspace.getByPlaceholder("all namespaces")).toBeVisible();
       await noOverflow(page, width);
       await page.screenshot({

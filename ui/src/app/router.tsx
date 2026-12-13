@@ -152,36 +152,55 @@ export function applicationRoutes(): RouteObject[] {
               ),
             },
             {
-              path: "/evals/workspaces",
-              lazy: lazyRoute(
-                () => import("../routes/projects/list"),
-                "EvaluationListRoute",
-              ),
-            },
-            {
               path: "/evals/new",
               lazy: lazyRoute(
                 () => import("../routes/evals/setup"),
                 "EvalNewRoute",
               ),
             },
-            ...(["findings", "projects", "runs", "checks"] as const).map(
-              (section) => ({
-                path: "/evals/" + section,
-                lazy: lazyElement(
-                  () => import("../routes/evals/activity"),
-                  ({ EvalActivityRoute }) => (
-                    <EvalActivityRoute section={section} />
-                  ),
-                ),
-              }),
-            ),
             {
-              path: "/evals/datasets",
-              lazy: lazyRoute(
-                () => import("../routes/evals/datasets"),
-                "EvalDatasetsRoute",
-              ),
+              lazy: lazyRoute(() => import("../routes/evals/hub"), "EvalHub"),
+              children: [
+                {
+                  path: "/evals/leaderboard",
+                  lazy: lazyRoute(
+                    () => import("../routes/evals/leaderboard"),
+                    "LeaderboardRoute",
+                  ),
+                },
+                {
+                  path: "/evals/efficiency",
+                  lazy: lazyRoute(
+                    () => import("../routes/evals/leaderboard"),
+                    "EfficiencyRoute",
+                  ),
+                },
+                {
+                  path: "/evals/workspaces",
+                  lazy: lazyRoute(
+                    () => import("../routes/projects/list"),
+                    "EvaluationListRoute",
+                  ),
+                },
+                ...(["findings", "projects", "runs", "checks"] as const).map(
+                  (section) => ({
+                    path: "/evals/" + section,
+                    lazy: lazyElement(
+                      () => import("../routes/evals/activity"),
+                      ({ EvalActivityRoute }) => (
+                        <EvalActivityRoute section={section} />
+                      ),
+                    ),
+                  }),
+                ),
+                {
+                  path: "/evals/datasets",
+                  lazy: lazyRoute(
+                    () => import("../routes/evals/datasets"),
+                    "EvalDatasetsRoute",
+                  ),
+                },
+              ],
             },
             {
               path: "/evals/experiments/:experimentId",

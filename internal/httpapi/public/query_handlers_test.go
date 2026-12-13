@@ -840,7 +840,7 @@ func TestRunFailuresCursorAndScope(t *testing.T) {
 		reads = append(reads, q)
 		return runstore.FailureOverview{Items: []runstore.FailedRun{{RunID: "run-b", FinishedAt: q.AsOf.Add(-time.Hour)}, {RunID: "run-a", FinishedAt: q.AsOf.Add(-time.Hour)}}}, nil
 	}
-	for _, invalid := range []string{"days=8", "days=7&days=30", "projectId=", "scope=all", "cause=/", "cursor=x", "limit=0"} {
+	for _, invalid := range []string{"days=8", "days=7&days=30", "projectId=", "scope=both", "cause=/", "cursor=x", "limit=0"} {
 		if r := serveQuery(t, fixture.handler, path+invalid); r.Code != http.StatusBadRequest {
 			t.Fatalf("%s: %d", invalid, r.Code)
 		}
@@ -856,7 +856,7 @@ func TestRunFailuresCursorAndScope(t *testing.T) {
 		t.Fatalf("first: %d, %+v", first.Code, page)
 	}
 	q := reads[0]
-	if q.OwnerID != "user-1" || !q.Eval || q.Days != 30 || q.ProjectID != "shop" || q.Cause != "~other" || q.Limit != 2 {
+	if q.OwnerID != "user-1" || q.Scope != "eval" || q.Days != 30 || q.ProjectID != "shop" || q.Cause != "~other" || q.Limit != 2 {
 		t.Fatalf("scope: %+v", q)
 	}
 	cursor := "&cursor=" + url.QueryEscape(*page.Page.NextCursor)
@@ -869,6 +869,9 @@ func TestRunFailuresCursorAndScope(t *testing.T) {
 	second := serveQuery(t, fixture.handler, path+filters+cursor)
 	if second.Code != 200 || len(reads) != 2 || !reads[1].AsOf.Equal(q.AsOf) || reads[1].BeforeID != "run-b" || reads[1].Before == nil || !reads[1].Before.Equal(page.Items[0].FinishedAt) {
 		t.Fatalf("second: %d, %+v", second.Code, reads)
+	}
+	if r := serveQuery(t, fixture.handler, path+"scope=all"); r.Code != 200 || reads[len(reads)-1].Scope != "all" {
+		t.Fatal("combined scope unavailable")
 	}
 }
 
@@ -896,10 +899,13 @@ func TestRunSpendScopeAndKeyset(t *testing.T) {
 		t.Fatalf("first: %d %+v", first.Code, page)
 	}
 	q := reads[0]
-	if q.OwnerID != "user-1" || !q.Eval || q.Days != 30 || q.End.Hour() != 0 || q.ProjectID != "shop" || q.Value != "model:abc" || q.Limit != 2 {
+	if q.OwnerID != "user-1" || q.Scope != "eval" || q.Days != 30 || q.End.Hour() != 0 || q.ProjectID != "shop" || q.Value != "model:abc" || q.Limit != 2 {
 		t.Fatalf("scope: %+v", q)
 	}
 	cursor := "&cursor=" + url.QueryEscape(*page.Page.NextCursor)
+	if r := serveQuery(t, fixture.handler, path+strings.Replace(filters, "scope=eval", "scope=all", 1)+cursor); r.Code != 400 {
+		t.Fatal("evaluation cursor accepted for all Runs")
+	}
 	for _, changed := range []string{"scope=eval", "days=30", "projectId=shop", "order=latest", "&facet=model&value=model:abc"} {
 		if r := serveQuery(t, fixture.handler, path+strings.Replace(filters, changed, "", 1)+cursor); r.Code != 400 {
 			t.Errorf("cursor accepted for %s", changed)

@@ -6329,6 +6329,11 @@ export interface components {
             page: components["schemas"]["PageInfo"];
         };
         RunPerformance: {
+            /** @description Current window by source when scope is all. Missing sources have no Runs. */
+            byScope?: {
+                project?: components["schemas"]["RunTimingTotals"];
+                eval?: components["schemas"]["RunTimingTotals"];
+            };
             current: components["schemas"]["RunTimingTotals"];
             previous: components["schemas"]["RunTimingTotals"];
             /** Format: int64 */
@@ -6393,6 +6398,11 @@ export interface components {
             usage?: components["schemas"]["RunSpendUsage"];
         };
         RunSpend: {
+            /** @description Current window by source when scope is all. Missing sources have no Runs. */
+            byScope?: {
+                project?: components["schemas"]["RunSpendTotals"];
+                eval?: components["schemas"]["RunSpendTotals"];
+            };
             current: components["schemas"]["RunSpendTotals"];
             previous: components["schemas"]["RunSpendTotals"];
             failed: components["schemas"]["RunSpendTotals"];
@@ -6455,6 +6465,13 @@ export interface components {
         RunFailureCauses: components["schemas"]["RunFailureCause"][];
         RunFailureProjects: components["schemas"]["RunFailureProject"][];
         RunFailures: {
+            /** @description Current window by source when scope is all. Missing sources have no Runs. */
+            byScope?: {
+                /** Format: int64 */
+                project?: number;
+                /** Format: int64 */
+                eval?: number;
+            };
             /** Format: int64 */
             succeeded: number;
             /** Format: int64 */
@@ -8289,6 +8306,8 @@ export interface components {
         };
     };
     parameters: {
+        /** @description Project Runs by default, evaluation Runs only, or both in one aggregate. */
+        RunAnalyticsScope: "project" | "eval" | "all";
         /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
         DiscoveryScope: "project" | "eval";
         RunId: components["schemas"]["ResourceId"];
@@ -12510,8 +12529,8 @@ export interface operations {
     getRunPerformance: {
         parameters: {
             query?: {
-                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
-                scope?: components["parameters"]["DiscoveryScope"];
+                /** @description Project Runs by default, evaluation Runs only, or both in one aggregate. */
+                scope?: components["parameters"]["RunAnalyticsScope"];
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
                 days?: 7 | 30;
@@ -12550,8 +12569,8 @@ export interface operations {
     getRunSpend: {
         parameters: {
             query?: {
-                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
-                scope?: components["parameters"]["DiscoveryScope"];
+                /** @description Project Runs by default, evaluation Runs only, or both in one aggregate. */
+                scope?: components["parameters"]["RunAnalyticsScope"];
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
                 days?: 7 | 30;
@@ -12590,8 +12609,8 @@ export interface operations {
     getRunFailures: {
         parameters: {
             query?: {
-                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
-                scope?: components["parameters"]["DiscoveryScope"];
+                /** @description Project Runs by default, evaluation Runs only, or both in one aggregate. */
+                scope?: components["parameters"]["RunAnalyticsScope"];
                 limit?: components["parameters"]["Limit"];
                 cursor?: components["parameters"]["Cursor"];
                 days?: 7 | 30;

@@ -57,153 +57,129 @@
   margin-left: auto;
 }
 
-.project-card-grid {
+.workspace-shelf {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: minmax(13rem, 24%) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  font-size: 0.81rem;
+  overflow-wrap: anywhere;
 }
-
-.project-card {
-  display: grid;
-  min-height: 20rem;
-  grid-template-rows: auto 1fr auto auto;
-  gap: var(--space-4);
+.workspace-names,
+.workspace-current {
+  border-radius: 0.8rem;
+  border: 1px solid var(--line);
   background: var(--surface);
-  transition:
-    border-color 140ms ease,
-    transform 140ms ease;
+  min-width: 0;
+  overflow: hidden;
 }
-
-.project-card:hover {
-  border-color: var(--accent-line);
-  transform: translateY(-2px);
-}
-
-.project-card.is-deleting {
-  border-color: var(--danger-line);
-  background: var(--danger-bg);
-}
-
-.project-card-eyebrow {
+.workspace-names button,
+.workspace-experiment {
   display: flex;
+  width: 100%;
+  text-align: left;
   align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.project-card-eyebrow span {
-  border: 1px solid var(--danger-line);
-  border-radius: var(--radius-full);
-  color: var(--danger);
-  padding: var(--space-0-5) var(--space-1-5);
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-}
-
-.project-card h3 {
-  font-size: var(--text-lg);
-}
-
-.project-card h3 a {
+  gap: 0.75rem;
+  padding: 1rem;
+  cursor: pointer;
+  background: transparent;
   color: var(--text);
+  border: 0;
+  font: inherit;
+  font-weight: 650;
   text-decoration: none;
 }
-
-.project-card h3 a:hover {
+.workspace-names svg,
+.workspace-experiment svg {
+  flex: none;
   color: var(--accent);
 }
-
-.project-card-description {
-  display: -webkit-box;
-  overflow: hidden;
-  margin: var(--space-3) 0 0;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 4;
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.project-card-meta {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
+.workspace-names button + button,
+.workspace-experiment {
   border-top: 1px solid var(--line);
-  padding-top: var(--space-3);
 }
-
-.project-card-meta div {
-  display: grid;
-  min-width: 0;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  gap: var(--space-2);
+.workspace-names button[aria-pressed="true"] {
+  background: var(--sel);
+  box-shadow: inset 3px 0 var(--info);
 }
-
-.project-card-meta dt {
+.workspace-names span,
+.workspace-experiment span {
+  flex: 1;
+}
+.workspace-shelf small {
+  display: block;
   color: var(--muted);
-  font-size: var(--text-xs);
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 500;
+  font-size: 0.73rem;
 }
-
-.project-card-meta dd {
-  min-width: 0;
+.workspace-current h3,
+.workspace-current h4,
+.workspace-current p {
   margin: 0;
-  overflow-wrap: anywhere;
-  color: var(--muted-strong);
-  font-size: var(--text-xs);
 }
-
-.project-card-open {
-  justify-self: start;
-  font-size: var(--text-sm);
-  font-weight: 750;
+.workspace-current a {
   text-decoration: none;
+  font-weight: 650;
 }
-
-.project-card-actions {
+.workspace-current h3 a {
+  color: var(--text);
+  font-size: 1.15rem;
+}
+.workspace-current p {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0.3rem 0;
+}
+.workspace-current > p {
+  padding: 0 1rem 1rem;
+}
+.workspace-current a:hover {
+  text-decoration: underline;
+}
+.workspace-experiment b {
+  color: var(--muted-strong);
+  font-size: 0.75rem;
+}
+.workspace-names button:hover,
+.workspace-experiment:hover {
+  background: var(--row-hover);
+}
+.workspace-summary,
+.workspace-links {
+  padding: 1rem;
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
 }
-
-@media (max-width: 1100px) {
-  .project-card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.workspace-links {
+  justify-content: flex-start;
+  padding-top: 0;
+}
+.workspace-links a {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.7rem;
+}
+.workspace-current .eval-card-activity {
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+@container evalhub (max-width:48rem) {
+  .workspace-shelf {
+    grid-template-columns: minmax(0, 1fr);
   }
-}
-
-@media (max-width: 640px) {
-  .project-card-grid {
-    grid-template-columns: 1fr;
+  .workspace-names {
+    max-height: 13rem;
+    overflow: auto;
   }
-}
-
-.project-card-grid .project-card {
-  padding: 1.15rem;
-  gap: var(--space-3);
-}
-.project-card-grid .project-card h3 {
-  font-size: var(--text-lg);
-}
-.project-card-grid .project-card-description {
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  min-height: 0;
-  margin-block: var(--space-2-5);
-}
-.project-card-grid .project-card-meta {
-  gap: var(--space-2-5);
-  margin: 0;
-  font-size: var(--text-sm);
-}
-.project-card-grid .project-card-eyebrow:empty {
-  display: none;
-}
-.project-card-grid .project-card-meta code {
-  color: var(--muted);
-  font-size: var(--text-xs);
 }
 .eval-card-activity {
   display: grid;
@@ -244,7 +220,6 @@
   margin: 0;
 }
 
-.evals-page .project-card,
 .eval-detail-page .project-region {
   background-image: none;
 }

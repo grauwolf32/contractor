@@ -18,11 +18,11 @@ func (h *runHandlers) runFailures(w http.ResponseWriter, r *http.Request) error 
 	if err != nil {
 		return err
 	}
-	eval, err := evaluationScope(q, false)
+	scope, err := runAnalyticsScope(q)
 	if err != nil {
 		return err
 	}
-	p := runstore.FailureQuery{OwnerID: principalUserID(r.Context()), Eval: eval, Days: 7, ProjectID: q.Get("projectId"), Cause: q.Get("cause"), Limit: pagelimit.FetchRows(limit), AsOf: h.Now().UTC()}
+	p := runstore.FailureQuery{OwnerID: principalUserID(r.Context()), Scope: scope, Days: 7, ProjectID: q.Get("projectId"), Cause: q.Get("cause"), Limit: pagelimit.FetchRows(limit), AsOf: h.Now().UTC()}
 	if q.Has("days") {
 		switch q.Get("days") {
 		case "7":
@@ -36,7 +36,7 @@ func (h *runHandlers) runFailures(w http.ResponseWriter, r *http.Request) error 
 		return errInvalidRequest
 	}
 	// Freeze the upper boundary for subsequent pages, including across UTC midnight.
-	kind := fmt.Sprintf("run-failures:%q:%t:%d:%q:%q", p.OwnerID, p.Eval, p.Days, p.ProjectID, p.Cause)
+	kind := fmt.Sprintf("run-failures:%q:%s:%d:%q:%q", p.OwnerID, p.Scope, p.Days, p.ProjectID, p.Cause)
 	cursor, err := h.cursors.decodePageCursor(encoded, kind, 3)
 	if err != nil {
 		return err

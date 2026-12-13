@@ -26,7 +26,7 @@ describe("Experiments list", () => {
       within(list).getByRole("heading", { level: 1, name: "Experiments" }),
     ).toBeVisible();
     expect(
-      within(preview()).getByText("Choose an experiment"),
+      screen.getByRole("link", { name: "Leaderboard" }),
     ).toBeInTheDocument();
 
     const row = await within(list).findByRole("link", {
@@ -52,7 +52,9 @@ describe("Experiments list", () => {
     expect(
       await within(cost).findByText("No executions started"),
     ).toBeVisible();
-    expect(row).toHaveAttribute("aria-current", "true");
+    expect(
+      screen.getByRole("link", { name: "Trace instructions" }),
+    ).toHaveAttribute("aria-current", "true");
 
     const detail = preview();
     expect(

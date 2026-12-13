@@ -452,7 +452,10 @@ test("Failures keeps the period totals and source page when drilling into a caus
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
-  await panel.getByRole("combobox", { name: "Run scope" }).selectOption("eval");
+  await panel
+    .getByRole("group", { name: "Run scope" })
+    .getByRole("button", { name: "Evals" })
+    .click();
   await expect(panel.getByText("No failed runs in this period.")).toBeVisible();
   expect(reads.at(-1)?.searchParams.has("projectId")).toBe(false);
   expect(reads.at(-1)?.searchParams.has("cause")).toBe(false);
@@ -791,8 +794,9 @@ test("Spend reconciles the chart and follows model charges into the original Run
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(390);
   await panel
-    .getByRole("combobox", { name: "Scope", exact: true })
-    .selectOption("eval");
+    .getByRole("group", { name: "Run scope" })
+    .getByRole("button", { name: "Evals" })
+    .click();
   await expect(
     panel.getByText("No finished runs", { exact: true }),
   ).toBeVisible();

@@ -135,16 +135,6 @@ export function EvalDatasetsRoute() {
           >
             {projectId ? "Manage workspace" : "Workspaces"}
           </ButtonLink>
-          <ButtonLink
-            size="sm"
-            to={
-              projectId
-                ? "/evals/new?" + new URLSearchParams({ project: projectId })
-                : "/evals/new"
-            }
-          >
-            New experiment
-          </ButtonLink>
         </div>
       )}
       {!projectId ? (
