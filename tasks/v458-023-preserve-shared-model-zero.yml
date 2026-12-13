@@ -1,0 +1,33 @@
+schema_version: "1.0"
+id: V458-023
+title: Preserve measured zero across partial phases of one model
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: defect
+introduced_by: V458-021
+priority: P2
+status: in_progress
+depends_on: []
+languages: [go]
+goal: "Retain explicit zero for partial direct phases of one model in both Run and model Spend rows."
+context:
+  authority: User requested the three pre-release review fixes on 2026-12-13 with focused verification.
+  severity: medium
+  finding: "internal/contracts/reporting/model_token_usage.go:41 and :81 lose an explicit output zero with two partial direct phases using the same model."
+  siblings: "OBS-R133 covers input, output and total. Direct measurements establish presence for a single model. Never assign an ambiguous zero to one of several models. Keep independent summarization and incomplete coverage."
+scope:
+  in:
+    - "Preserve measured zero across partial phases of one model"
+    - Regression coverage for the reported production path and neighboring cases.
+  out:
+    - Changes to public contracts, stored schemas, model selection or deployment.
+acceptance_criteria:
+  - id: A1
+    text: "Retain explicit zero for partial direct phases of one model in both Run and model Spend rows."
+  - id: A2
+    text: "Keep absent fields absent and retain accurate subtotals, partial coverage and independent summarization."
+  - id: A3
+    text: "Reproduce the loss on PostgreSQL and verify correct replacement, phase attribution and replay."
+tests:
+  - command: "go test -count=1 -tags integration -v ./internal/contracts/reporting ./internal/runstore ./internal/telemetry -run '^Test(SharedModelToken|ModelToken|PostgresRunSpend|PostgresCost|MetricsPolicyClonesCost)'"
+    covers: [A1, A2, A3]

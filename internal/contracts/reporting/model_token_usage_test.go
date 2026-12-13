@@ -139,6 +139,35 @@ func TestModelTokensOverflowStableDuringReplacement(t *testing.T) {
 	}
 }
 
+func TestModelTokenPartialPhasesShareOnlyKnownMeasurements(t *testing.T) {
+	zero, calls := int64(0), int64(3)
+	partial := WorkerModelUsage{ModelCalls: 1, TokenUsageUnavailable: 1}
+	m := ExecutionMetrics{ModelCalls: &calls, InputTokens: &zero, TotalTokens: &zero,
+		ModelPhases: &WorkerModelPhases{Main: partial, Compaction: partial, Finalization: partial, Summarization: partial},
+		PhaseModels: map[string]string{"main": "x", "compaction": "x", "finalization": "x", "summarization": "x"},
+		Summarizer:  &WorkerSummarizerMetrics{ModelCalls: 1, TokenUsageUnavailable: 1}}
+	groups := m.TokenContribution().Groups
+	if len(groups) != 2 || groups[0].Model != "x" || !groups[0].Partial || groups[0].Input == nil || *groups[0].Input != 0 ||
+		groups[0].Total == nil || *groups[0].Total != 0 || groups[0].Output != nil || groups[1].Input != nil || groups[1].Total != nil {
+		t.Fatalf("direct zeros or summarizer changed: %+v", groups)
+	}
+	for _, model := range []string{"y", ""} {
+		m.PhaseModels["compaction"] = model
+		if model == "" {
+			delete(m.PhaseModels, "compaction")
+		}
+		groups = m.TokenContribution().Groups
+		if len(groups) != 4 || groups[1].Model != model {
+			t.Fatalf("lost phase assignment: %+v", groups)
+		}
+		for _, g := range groups {
+			if g.Input != nil || g.Total != nil || g.Output != nil || !g.Partial {
+				t.Fatalf("ambiguous zero attributed to a phase: %+v", g)
+			}
+		}
+	}
+}
+
 func TestModelTokenFallbackDoesNotInventValues(t *testing.T) {
 	zero, one, known := int64(0), int64(1), int64(123)
 	m := ExecutionMetrics{ModelCalls: &one, InputTokens: &known, OutputTokens: &zero, TotalTokens: &known,
