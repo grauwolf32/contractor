@@ -1,0 +1,98 @@
+schema_version: "1.0"
+id: V572-004
+title: Reuse bounded symbol data for identical workspace snapshots
+milestone: contractor-single-server-scale
+epic: code-analysis
+kind: feature
+priority: P1
+status: pending
+depends_on: [V572-002]
+languages: [python, go, markdown]
+goal: Reduce repeated parsing on identical source work without returning stale results after edits.
+demonstration: >-
+  Run two authorized symbol lookups in different allocations against equal effective snapshots.
+  Edit one view and repeat both lookups. Only that view should change.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/tools/code-analysis.md#CAN-R22
+    - docs/spec/tools/code-analysis.md#CAN-R24
+    - docs/spec/tools/code-analysis.md#CAN-R25
+    - docs/spec/tools/code-analysis.md#CAN-R27
+    - docs/spec/tools/code-analysis.md#CAN-R33
+    - docs/spec/tools/workspace.md#WSP-R68
+    - docs/spec/tools/workspace.md#WSP-R71
+    - docs/spec/tools/workspace.md#WSP-R72
+    - docs/spec/tools/workspace.md#WSP-R184
+    - docs/spec/execution/runtime-agent.md#RTA-R120
+    - docs/spec/platform/limits.md
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/code_analysis/tools.py:873 acquires a snapshot
+    on each call. The compact symbol cache is currently scoped to one allocation.
+    Parsing cost and snapshot acquisition cost need separate measurements.
+  decision_needed: >-
+    If V572-002 shows repeat parsing dominates, ask the user to select bounded
+    process-local immutable symbol reuse or keep per-session caching and its smaller
+    retention surface. Recommend the former only for measured repeat workloads.
+    Input identity comes from the current snapshot, independently of V572-003.
+scope:
+  in:
+    - Extend the existing compact Tree-sitter cache for the approved workspace modes and update CAN ownership and bounds.
+    - Measure cache hits, full disk walks, files parsed, bytes and invalidations separately.
+  out:
+    - Sharing a mutable parser, AST, Trailmark process, graph, cursor, source text or authority across sessions.
+    - Skipping the disk-authoritative local direct scan, changing tools, or requiring a shared extracted tree.
+requirements:
+  - id: R1
+    text: >-
+      Acquire each current authorized snapshot before lookup. Scope immutable rows by trust domain,
+      effective digest, relative path, language, grammar and extraction policy. Keep coverage,
+      ordering, truncation, per-session cursors and quotas identical to a fresh parse.
+      Mounted reference materials and editable document views stay outside the source index.
+  - id: R2
+    text: >-
+      Publish only complete compact entries. Bound concurrent fills without holding session locks
+      across other readers' I/O. Run blocking parsing off the event loop. Do not retain source previews.
+failure_outcomes:
+  - operation: Resolve compact rows
+    permanent: Preserve existing validation, invalid cursor and unsupported input outcomes. Never cache parse failures.
+    retryable: Bypass a full cache once. Return the original engine classification if computation fails.
+    ambiguous: Treat an unfinished or unverifiable fill as absent. Do not serve partial coverage as complete.
+    cancelled: Join owned parsing before session release. Other readers must observe independent cancellation.
+    timeout: Preserve the per-call snapshot and scan budgets including all waiting.
+cardinality:
+  - collection: Compact rows and in-flight work per Runtime
+    expected: Several equal snapshots across up to four slots
+    maximum: LIM-CAN-3 through LIM-CAN-7 and LIM-CAN-11 per scan, including 20000 files and 100000 symbols
+    bound: Pin finite aggregate process entries, bytes and concurrent builds from the baseline. Charge retained and in-flight rows before insertion.
+lifecycle:
+  - entity: Reusable symbol rows
+    delete: The Runtime retires entries on expiry or pressure. In-use rows remain charged until the last reader releases.
+    cascade: Session close always discards private cursors, parser and graph state. Cached rows retain no Artifact revision.
+    retention: Bound by the approved TTL and process lifetime. No persisted index or lookup without a fresh snapshot.
+acceptance_criteria:
+  - id: A1
+    given: Four equal views and a fitting source fixture with known parser counts
+    when: Independent sessions repeat the same lookup
+    then: A warm hit avoids parsing and matches cold results and coverage. Report digest acquisition separately.
+  - id: A2
+    given: Overlay changes, external same-size and same-mtime edits, changed parser policy and a stale cursor
+    when: The next operation begins
+    then: Changed content cannot reuse outdated rows. Sessions keep independent cursors and errors.
+  - id: A3
+    given: A maximum-size fixture, overflow, cancellation and a failed parse
+    when: Builds contend and sessions close
+    then: Charges stay bounded and no negative or partial cache result escapes. All supported languages have coverage.
+tests:
+  - command: "make test-runtime"
+    covers: [A1, A2, A3]
+  - command: "make test-code-analysis-e2e"
+    covers: [A1, A2]
+  - command: "make test-local-direct-workspace"
+    covers: [A2]
+  - command: "make measure-capacity"
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2, A3]
