@@ -4032,6 +4032,169 @@
         }
       ]
     },
+    "EvalEfficiencyArm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variantId", "passed", "amount", "medianMs"],
+      "properties": {
+        "variantId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalId"
+        },
+        "passed": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "amount": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,42})(\\.[0-9]{0,17}[1-9])?$"
+            },
+            { "type": "null" }
+          ]
+        },
+        "medianMs": {
+          "oneOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+        }
+      }
+    },
+    "EvalEfficiencyTotals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "suiteId",
+        "count",
+        "priced",
+        "timed",
+        "reported",
+        "estimated",
+        "both",
+        "lost",
+        "gain",
+        "miss",
+        "unresolved",
+        "gaps",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "suiteId": { "type": "string", "maxLength": 256 },
+        "count": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "priced": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "timed": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "reported": { "type": "boolean" },
+        "estimated": { "type": "boolean" },
+        "both": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "lost": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "gain": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "miss": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "unresolved": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "gaps": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "a": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalEfficiencyArm"
+        },
+        "b": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalEfficiencyArm"
+        }
+      }
+    },
+    "EvalEfficiencySide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pass", "amount", "priced", "durationMs"],
+      "properties": {
+        "pass": { "oneOf": [{ "type": "boolean" }, { "type": "null" }] },
+        "amount": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,42})(\\.[0-9]{0,17}[1-9])?$"
+            },
+            { "type": "null" }
+          ]
+        },
+        "priced": { "type": "boolean" },
+        "durationMs": {
+          "oneOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+        }
+      }
+    },
+    "EvalEfficiencyItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ordinal",
+        "pairId",
+        "caseId",
+        "sample",
+        "suiteId",
+        "outcome",
+        "a",
+        "b"
+      ],
+      "properties": {
+        "ordinal": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "pairId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalMemberID"
+        },
+        "caseId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalId"
+        },
+        "sample": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "suiteId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalId"
+        },
+        "outcome": {
+          "enum": ["lost", "gain", "miss", "both", "unresolved"],
+          "type": "string"
+        },
+        "a": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalEfficiencySide"
+        },
+        "b": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalEfficiencySide"
+        }
+      }
+    },
+    "EvalEfficiency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "viewSnapshot",
+        "freshness",
+        "total",
+        "suites",
+        "moreSuites",
+        "filteredCount",
+        "items",
+        "page"
+      ],
+      "properties": {
+        "viewSnapshot": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalOpaque"
+        },
+        "freshness": { "enum": ["current", "stale"], "type": "string" },
+        "total": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalEfficiencyTotals"
+        },
+        "suites": {
+          "type": "array",
+          "items": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalEfficiencyTotals"
+          },
+          "maxItems": 100
+        },
+        "moreSuites": { "type": "boolean" },
+        "filteredCount": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalEfficiencyItem"
+          },
+          "maxItems": 100
+        },
+        "page": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvalPage"
+        }
+      }
+    },
     "EvalErrorDetails": {
       "type": "object",
       "additionalProperties": false,
@@ -10987,6 +11150,129 @@
           "items": {
             "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunRepeatDraftNotice"
           }
+        }
+      }
+    },
+    "RunTimingTotals": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "timed",
+        "beforeMs",
+        "afterMs",
+        "elapsedMs",
+        "p90Ms"
+      ],
+      "properties": {
+        "count": { "type": "integer", "minimum": 0, "format": "int64" },
+        "timed": { "type": "integer", "minimum": 0, "format": "int64" },
+        "beforeMs": {
+          "oneOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+        },
+        "afterMs": {
+          "oneOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+        },
+        "elapsedMs": {
+          "oneOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+        },
+        "p90Ms": {
+          "oneOf": [{ "type": "number", "minimum": 0 }, { "type": "null" }]
+        }
+      }
+    },
+    "RunTimingDays": {
+      "type": "array",
+      "minItems": 7,
+      "maxItems": 30,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingDay"
+      }
+    },
+    "RunTimingDay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "stats"],
+      "properties": {
+        "day": { "type": "string", "format": "date" },
+        "stats": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingTotals"
+        }
+      }
+    },
+    "RunTimingDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["createdAt", "finishedAt", "state", "projectName"],
+      "properties": {
+        "createdAt": { "type": "string", "format": "date-time" },
+        "startedAt": { "type": "string", "format": "date-time" },
+        "finishedAt": { "type": "string", "format": "date-time" },
+        "state": {
+          "type": "string",
+          "enum": ["succeeded", "failed", "cancelled"]
+        },
+        "projectName": { "type": "string", "maxLength": 160 }
+      }
+    },
+    "RunTimingRow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "name"],
+      "properties": {
+        "key": { "type": "string", "minLength": 1, "maxLength": 262 },
+        "name": { "type": "string", "maxLength": 262 },
+        "current": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingTotals"
+        },
+        "previous": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingTotals"
+        },
+        "run": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingDetail"
+        }
+      }
+    },
+    "RunPerformance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "current",
+        "previous",
+        "selected",
+        "daily",
+        "projects",
+        "moreProjects",
+        "items",
+        "page"
+      ],
+      "properties": {
+        "current": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingTotals"
+        },
+        "previous": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingTotals"
+        },
+        "selected": { "type": "integer", "minimum": 0, "format": "int64" },
+        "daily": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingDays"
+        },
+        "driver": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingRow"
+        },
+        "projects": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureProjects"
+        },
+        "moreProjects": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunTimingRow"
+          }
+        },
+        "page": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PageInfo"
         }
       }
     },

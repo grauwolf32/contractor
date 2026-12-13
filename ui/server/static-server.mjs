@@ -46,7 +46,7 @@ const CONFIG_KINDS =
 const CLIENT_ROUTE_PATTERNS = [
   /^\/issues\/[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}\/[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$/,
   /^\/reports\/[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$/,
-  /^\/evals\/experiments\/[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}(?:\/(?:overview|comparison|attempts|setup))?$/,
+  /^\/evals\/experiments\/[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}(?:\/(?:overview|comparison|efficiency|attempts|setup))?$/,
   /^\/evals\/experiments\/[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}\/pairs\/[a-f0-9]{64}$/,
   new RegExp(
     `^/catalog/(?:workflows|agents|audit-presets)/${CONFIG_NAME}/${CONFIG_VERSION}$`,

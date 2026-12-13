@@ -414,3 +414,23 @@ export async function listEvalExecutions(
     ),
   );
 }
+
+export type Efficiency = Schema["EvalEfficiency"];
+export type EvalEfficiencyQuery = NonNullable<
+  operations["listEvalEfficiency"]["parameters"]["query"]
+>;
+export async function listEvalEfficiency(
+  api: PublicAPI,
+  id: string,
+  query: EvalEfficiencyQuery = {},
+  signal?: AbortSignal,
+) {
+  return requireData(
+    await api.request((client) =>
+      client.GET("/v1/eval-experiments/{id}/efficiency", {
+        params: { path: { id }, query: { limit: EVAL_PAGE_SIZE, ...query } },
+        ...(signal ? { signal } : {}),
+      }),
+    ),
+  );
+}

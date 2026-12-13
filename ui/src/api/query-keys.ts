@@ -1,3 +1,4 @@
+import type { PerformanceFilters } from "./run-performance";
 import type { SpendFilters } from "./run-spend";
 import type { FailureFilters } from "./run-failures";
 import type { ArtifactArchiveScope } from "./artifact-archive";
@@ -280,6 +281,15 @@ export const queryKeys = {
     toolCallSelection: (runId: string, stageExecutionId: string) =>
       ["attempt-tool-call-selection", runId, stageExecutionId] as const,
     all: ["runs"] as const,
+    performance: (query: PerformanceFilters) =>
+      [
+        "runs",
+        "performance",
+        query.scope,
+        query.days,
+        query.projectId ?? "",
+        query,
+      ] as const,
     spend: (query: SpendFilters) =>
       [
         "runs",
@@ -475,12 +485,14 @@ export const queryKeys = {
       ["evals", "cases", projectId, datasetId, revision] as const,
     lists: ["evals", "list"] as const,
     list: (query: unknown) => ["evals", "list", query] as const,
+    efficiency: (id: string, query: unknown) =>
+      ["evals", "efficiency", id, query] as const,
     cost: (id: string) => ["evals", "cost", id] as const,
     experiment: (experimentId: string | undefined) =>
       ["evals", "experiment", experimentId] as const,
     /** Prefix of one experiment's member, pair or chart projections. */
     projection: (
-      projection: "members" | "pairs" | "chart",
+      projection: "members" | "pairs" | "chart" | "efficiency",
       experimentId: string,
     ) => ["evals", projection, experimentId] as const,
     members: (experimentId: string, query: unknown) =>

@@ -562,6 +562,30 @@ Run token counts cover retained direct stage metrics only. A signed cursor
 binds the owner, UTC boundary, filters and sort. The limit applies only to
 the breakdown, with at most 200 project choices returned independently.
 
+`GET /v1/run-performance` uses the same owner, discovery scope, UTC finish
+windows and project choices as Spend. Only ordered creation, first start
+and finish timestamps contribute to mean elapsed time, the before/after
+means and the discrete 90th percentile. All terminal outcomes count. P90
+drill-down includes ties. The driver has the largest positive mean increase
+among workflow names with at least three timed Runs in each window.
+Missing values sort last. Signed pages bind the owner, UTC boundary, filters,
+grouping and ordering. The daily series and driver are independent of paging.
+Times are milliseconds. Preparation can precede first start, and time after
+start can include waits and retries.
+
+`GET /v1/eval-experiments/{id}/efficiency` uses the same owner, selected view,
+signed cursor and snapshot checks as pair pages. It joins frozen member
+ordinals to their current parent ledgers in one read transaction. Audit
+totals already include child Runs. Each expected pair contributes once,
+including failed and unresolved cases. Pass follows end-to-end quality,
+with incomplete verdicts separate from known failures. Duration uses the
+discrete median of pairs with comparable wall measurements. Coverage counts
+only pairs with both final, complete prices. Known subtotals include partial
+charges. Cost per pass uses total spend divided by passed cases only when
+prices and outcomes are complete and passes are positive. Report totals over
+all suites, return up to 100 suite summaries (including the selected suite)
+and apply filters and pagination only to the ordinal-ordered case list.
+
 ### Live event WebSocket
 
 #### Endpoint and authentication

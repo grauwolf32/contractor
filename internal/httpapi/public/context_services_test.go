@@ -411,3 +411,7 @@ func testProjectEditor(projects projectstore.EditStore, validator testRuntimeCre
 		return validator.ValidateRuntimeCredentialUse(ctx, credentials.RuntimeCredentialUser{UserID: ownerID, Operations: operations}, credentialID, kind)
 	})
 }
+
+func (unservedEvals) Efficiency(context.Context, evalservice.MemberPageParams) (evalservice.Efficiency, error) {
+	return evalservice.Efficiency{}, errEvalsNotServed
+}

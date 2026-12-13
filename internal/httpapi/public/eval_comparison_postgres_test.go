@@ -287,3 +287,35 @@ func TestSharedEvalPostgresDeletedEvidenceInvalidatesSelectedAssessment(t *testi
 		t.Fatal("prior assessment was erased", err)
 	}
 }
+
+func TestSharedEvalPostgresEfficiency(t *testing.T) {
+	h, e, _ := completedEvalFixture(t)
+	base := "/v1/eval-experiments/" + e.ID + "/efficiency"
+	type result struct {
+		evalservice.Efficiency
+		Page evalPageInfo `json:"page"`
+	}
+	read := func(q string) result { return apiDecode[result](t, h.request(t, "GET", base+q, nil, "", "", 200)) }
+	v := read("?limit=2")
+	if v.Total.Count != 4 || v.Total.Timed != 4 || v.Total.A.Median == nil || *v.Total.A.Median != 1000 || len(v.Items) != 2 || !v.Page.HasMore || v.Snapshot != *e.ViewSnapshot || v.FilteredCount != 4 {
+		t.Fatalf("efficiency %+v", v)
+	}
+	next := read("?limit=2&cursor=" + url.QueryEscape(*v.Page.NextCursor))
+	if next.Page.HasMore || len(next.Items) != 2 || next.Items[0].Ordinal <= v.Items[1].Ordinal || next.Total.Count != 4 {
+		t.Fatalf("page %+v", next)
+	}
+	for _, filter := range []string{"lost", "gain", "both", "miss", "unresolved", "gaps"} {
+		page := read("?filter=" + filter)
+		if len(page.Items) != page.FilteredCount {
+			t.Fatal(page)
+		}
+		for _, r := range page.Items {
+			if filter != "gaps" && r.Outcome != filter {
+				t.Fatal(r)
+			}
+		}
+	}
+	h.request(t, "GET", base+"?filter=unknown", nil, "", "", 422)
+	h.request(t, "GET", base+"?viewSnapshot=other", nil, "", "", 409)
+	h.request(t, "GET", base+"?filter=lost&cursor="+url.QueryEscape(*v.Page.NextCursor), nil, "", "", 422)
+}

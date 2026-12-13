@@ -6,6 +6,9 @@ import type { ReactNode } from "react";
  * of their own <svg>; lint rejects new inline SVG icons under src/routes.
  */
 const shapes = {
+  clock: <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 7v5l3 2" />,
+  hourglass: <path d="M6 3H18M6 21H18M7 3V7L17 17V21M17 3V7L7 17V21" />,
+  goal: <path d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 12l3 3 6-7" />,
   calendar: <path d="M3 5h18v16H3ZM3 10h18M8 3v4m8-4v4" />,
   bars: <path d="M3 18h18M5 14V9M12 14V4M19 14v-3" />,
   warning: <path d="M12 3 2 20h20L12 3ZM12 10v4m0 3v.1" />,

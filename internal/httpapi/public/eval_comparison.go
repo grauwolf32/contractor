@@ -16,7 +16,10 @@ import (
 )
 
 func (h *evalHandlers) evalSelectedPageRequest(r *http.Request) (evalservice.MemberPageParams, url.Values, error) {
-	q, limit, err := evalQuery(r, "viewSnapshot", "filter", "variantId", "suiteId", "measurementScope", "binFilter")
+	return h.evalSelection(r, "variantId", "measurementScope", "binFilter")
+}
+func (h *evalHandlers) evalSelection(r *http.Request, extra ...string) (evalservice.MemberPageParams, url.Values, error) {
+	q, limit, err := evalQuery(r, append([]string{"viewSnapshot", "filter", "suiteId"}, extra...)...)
 	p := evalservice.MemberPageParams{OwnerID: principalUserID(r.Context()), ExperimentID: r.PathValue("id"), AfterOrdinal: -1, Limit: limit}
 	if err != nil {
 		return p, q, err
@@ -203,4 +206,24 @@ func evalMarkdownReport(data evalservice.Report) string {
 		}
 	}
 	return out.String()
+}
+
+func (h *evalHandlers) evalEfficiency(w http.ResponseWriter, r *http.Request) error {
+	p, q, err := h.evalSelection(r)
+	if err != nil {
+		return err
+	}
+	data, err := h.Evals.Efficiency(r.Context(), p)
+	if err != nil {
+		return err
+	}
+	page, err := h.evalPage(r, q, data.HasMore, data.Snapshot, strconv.Itoa(data.LastOrdinal))
+	if err != nil {
+		return err
+	}
+	evalJSON(w, http.StatusOK, "Efficiency", struct {
+		evalservice.Efficiency
+		Page evalPageInfo `json:"page"`
+	}{data, page})
+	return nil
 }
