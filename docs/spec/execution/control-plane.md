@@ -1912,7 +1912,9 @@ mismatch of one allocation leaves neighbors' grants intact.
 slot counts partition declared capacity. `state` is an aggregate process
 projection, not a statement that every slot has that state. Principal
 availability is `available` while compatible free slots remain even if other
-allocations run. Runtime process metrics keep their `runtime_process` scope;
+allocations run. Until the first confirmed heartbeat round trip, slots are fenced
+for placement even when the process observes idle. A live incarnation takes
+precedence over a retiring one on the principal card. Runtime process metrics keep their `runtime_process` scope;
 overlapping allocation intervals cannot be summed as independent process use.
 
 

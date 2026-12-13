@@ -9,7 +9,6 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
-	"github.com/grauwolf32/contractor/internal/contracts/control"
 	"github.com/grauwolf32/contractor/internal/contracts/runlabels"
 	"github.com/grauwolf32/contractor/internal/helpers/clone"
 )
@@ -221,11 +220,12 @@ func (r *InMemoryRegistry) reserveAll(
 		}
 		grant.ProjectArtifactReads = projectArtifactReadTargets(grant)
 		// normalizeReservationRequest detached these binding fields; the Registry
-		// takes ownership, then cloneReservation detaches the returned value.
+		// takes ownership. Completion capabilities are already immutable in
+		// the Registry. cloneReservation detaches them for every caller.
 		reservation := Reservation{
 			PlacementLabels:        append([]string{}, entry.registration.PlacementLabels...),
 			CompletionContract:     binding.CompletionContract,
-			CompletionCapabilities: control.NormalizeAgentRegistration(entry.registration).Capabilities,
+			CompletionCapabilities: entry.registration.Capabilities,
 			Grant:                  grant, ControlURL: entry.registration.ControlURL, A2AURL: entry.registration.A2AURL,
 			AgentTemplate:             binding.AgentTemplate,
 			WorkerSessionMode:         binding.WorkerSessionMode,

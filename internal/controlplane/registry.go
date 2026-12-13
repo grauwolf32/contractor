@@ -189,7 +189,7 @@ func (entry *agentEntry) authoritativeIDs() []string {
 }
 
 func (entry *agentEntry) availableSlots() int {
-	if entry.leaseExpired || entry.superseded || entry.principalMissing || entry.predecessors != nil ||
+	if entry.confirmedLeaseDeadline == 0 || entry.leaseExpired || entry.superseded || entry.principalMissing || entry.predecessors != nil ||
 		entry.registration.ObservedState == control.AgentFenced || entry.registration.ObservedState == control.AgentDraining {
 		return 0
 	}

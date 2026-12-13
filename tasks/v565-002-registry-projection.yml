@@ -1,0 +1,40 @@
+schema_version: '1.0'
+id: V565-002
+title: Project the current confirmed Runtime and bound matching work
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V487-004
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+goal: Project the current confirmed Runtime and bound matching work.
+context:
+  authority: User request 2026-12-13 to fix both Server and Runtime reviews together.
+  review: Server and Runtime review 5.5, 5.8–9
+  finding: internal/controlplane/registry_principals.go:126 picks the last heartbeat even from an expired owner.
+    registry_reservations.go:228 normalizes full capabilities per binding and capability_matching.go:102 creates
+    per-search scratch.
+  siblings: Unify capacity readiness for Operations and placement, prefer live incarnations, detach completion
+    facts only and reuse traversal buffers.
+scope:
+  in:
+  - Unify capacity readiness for Operations and placement, prefer live incarnations, detach completion facts only
+    and reuse traversal buffers.
+  - Exercise the production path with deterministic regression coverage.
+  out:
+  - Deployment and live model traffic.
+acceptance_criteria:
+- id: A1
+  text: A late observation cannot replace a live incarnation on the card. Only confirmed capacity is advertised
+    as available.
+- id: A2
+  text: Stable assignments survive augmenting paths and sparse scale tests without per-search allocations or unrelated
+    toolset copies.
+tests:
+- command: go test -count=1 ./internal/controlplane
+  covers:
+  - A1
+  - A2
