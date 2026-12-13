@@ -672,7 +672,7 @@ func (f *fakeArtifactRepository) Metadata(
 	return f.metadataLocked(scope, ref)
 }
 
-func (f *fakeArtifactRepository) DescribeExact(_ context.Context, scope artifacts.Scope, refs []artifacts.ArtifactRef) ([]contracts.ExactArtifact, error) {
+func (f *fakeArtifactRepository) ExactMetadata(_ context.Context, scope artifacts.Scope, refs []artifacts.ArtifactRef) ([]*artifacts.Metadata, error) {
 	if err := artifacts.ValidateScope(scope); err != nil {
 		return nil, err
 	}
@@ -687,13 +687,31 @@ func (f *fakeArtifactRepository) DescribeExact(_ context.Context, scope artifact
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.queryReads++
-	result := make([]contracts.ExactArtifact, 0, len(refs))
-	for _, ref := range refs {
+	result := make([]*artifacts.Metadata, len(refs))
+	for i, ref := range refs {
 		metadata, err := f.metadataLocked(scope, ref)
+		if err == artifacts.ErrArtifactNotFound {
+			continue
+		}
 		if err != nil {
 			return nil, err
 		}
-		result = append(result, metadata.Exact())
+		result[i] = &metadata
+	}
+	return result, nil
+}
+
+func (f *fakeArtifactRepository) DescribeExact(ctx context.Context, scope artifacts.Scope, refs []artifacts.ArtifactRef) ([]contracts.ExactArtifact, error) {
+	values, err := f.ExactMetadata(ctx, scope, refs)
+	if err != nil {
+		return nil, err
+	}
+	result := make([]contracts.ExactArtifact, len(refs))
+	for i, m := range values {
+		if m == nil {
+			return nil, artifacts.ErrArtifactNotFound
+		}
+		result[i] = m.Exact()
 	}
 	return result, nil
 }
