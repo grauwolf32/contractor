@@ -5,7 +5,8 @@ milestone: hub-audit-defects-2026-10
 epic: operations
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 0f2e9b1e4dc838cdaa9d8e1120c2fe07984b78fa
 depends_on: []
 languages: [shell, python]
 goal: Start a local Server and one registered Runtime from a GitHub release on a clean Linux amd64 host.
@@ -42,3 +43,22 @@ tests:
     covers: [A1]
   - command: python3 scripts/release/smoke.py
     covers: [A2, A3]
+verification:
+  date: 2026-12-13
+  results:
+    - >-
+      Built a tag package and a branch package on macOS with pinned upstream
+      archives. Rebuilt from cache offline. The archive is about 190 MiB.
+    - >-
+      Both passed the installer smoke test as a non-root user in isolated
+      Linux amd64 containers without networking. The tag test substituted
+      the downloader and required the exact GitHub URL. The branch test used
+      the adjacent archive. Each exercised real PostgreSQL, Server and Runtime,
+      integrity rejection, restart and existing-directory rejection.
+    - >-
+      actionlint, ShellCheck, Ruff and git diff --check passed. make lint
+      passed on retry (256 script tests, four skipped). The first run hit
+      an intermittent macOS killpg PermissionError in test_release_test_reports.
+  limits: >-
+    No remote publication, GitHub-hosted run, full release-verify or model
+    execution. The user merges the delivery branch separately.
