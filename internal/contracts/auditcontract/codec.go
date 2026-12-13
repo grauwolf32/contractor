@@ -447,6 +447,8 @@ func validProposalContext(value map[string]any) bool {
 		}
 	}
 	tasks := map[string]bool{}
+	origins := map[string]ObservationOrigin{}
+	revisions := map[int]ObservationOrigin{}
 	if observations, ok := value["observations"].([]any); ok {
 		for _, raw := range observations {
 			item := raw.(map[string]any)
@@ -465,6 +467,22 @@ func validProposalContext(value map[string]any) bool {
 				return false
 			}
 			tasks[task] = true
+			if candidates, ok := item["direct_inputs"].(map[string]any); ok {
+				if _, checking := binding["outputs"].(map[string]any)["result"]; !checking || materials[key] == nil {
+					return false
+				}
+				for handle, candidate := range candidates {
+					fields := candidate.(map[string]any)
+					origin := ObservationOrigin{Binding: int(fields["binding"].(float64)), Revision: int(fields["revision"].(float64)), CreatedUS: int64(fields["created_us"].(float64))}
+					if prior, found := origins[handle]; found && prior != origin {
+						return false
+					}
+					if prior, found := revisions[origin.Revision]; found && prior != origin {
+						return false
+					}
+					origins[handle], revisions[origin.Revision] = origin, origin
+				}
+			}
 			if _, found := value["materials"].(map[string]any)[key]; !found {
 				if _, gap := item["gap"]; !gap {
 					return false

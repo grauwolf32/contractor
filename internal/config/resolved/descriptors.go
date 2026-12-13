@@ -121,6 +121,7 @@ var registeredDescriptors = sync.OnceValue(func() descriptorTable {
 // Runtime factories; their presence here must never be interpreted as fleet
 // capability. Only registeredDescriptors reads it.
 func builtInDescriptors() descriptorTable {
+	proposals := toolsetDescriptor{Tools: []string{"read_hypothesis_results", "submit_hypothesis_proposals"}}
 	return descriptorTable{
 		PlannerFactories: map[string]plannerDescriptor{
 			PassthroughPlanner: {SingleAgent: true, ModelFree: true, AgentResults: true},
@@ -142,9 +143,8 @@ func builtInDescriptors() descriptorTable {
 					"exec_command": {channelSandboxExecution},
 				},
 			},
-			"audit-proposals@1": {
-				Tools: []string{"read_hypothesis_results", "submit_hypothesis_proposals"},
-			},
+			"audit-proposals@1": proposals,
+			"audit-proposals@2": proposals,
 			AuditResultsToolsetID + "@" + AuditResultsToolsetVersion: {
 				Tools: []string{ReadAuditTaskTool, SubmitResultTool, SubmitResultsTool, EvidenceTool},
 			},

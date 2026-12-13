@@ -171,7 +171,7 @@ conclusion inconclusive; source adjudication выполнена ассистен
 данных в подтверждённый HTTP-исход. Это предложение, не новый запущенный опыт.
 
 
-## Предложение от 2026-12-13 · [V564-003](../../tasks/v564-003-workflow-result-routing.yml)
+## Предложение от 2026-12-13 · [V564-003](../../tasks/done/v564-003-workflow-result-routing.yml)
 
 [Strategy внутри Audit](0060-hypothesis-centered-audit-structure.md#31-strategy-внутри-audit)
 выбирает наблюдения до запуска Workflow. Для [обоих вариантов сводки](0061-research-context-quality.md#6-порядок-принятия-и-условия-пересмотра-решения)

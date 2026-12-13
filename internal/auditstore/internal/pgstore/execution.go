@@ -145,7 +145,7 @@ func (s *ClaimStore) GetRunCreationIntent(
 		return auditstore.RunCreationIntent{}, err
 	}
 	if len(result.Tasks) == 1 {
-		result.Observations, err = readTaskObservations(ctx, s.db, execution.AuditID, result.Tasks[0].Source.ObservationTaskIDs)
+		result.Observations, err = readTaskObservations(ctx, s.db, execution.AuditID, result.Tasks[0].Source.ObservationTaskIDs, true)
 		if err != nil {
 			return auditstore.RunCreationIntent{}, err
 		}

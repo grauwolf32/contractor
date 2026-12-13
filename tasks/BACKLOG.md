@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-100 open tasks: 16 in progress, 65 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
+97 open tasks: 16 in progress, 62 pending, 1 partial, 18 deferred. 2089 finished: 2065 completed, 24 archived.
 
 ## In progress
 
@@ -81,7 +81,6 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
-| [V564-003](v564-003-workflow-result-routing.yml) | feature | P2 | V564-002 | Restore one clipped qualification inside a selected Workflow overview |
 | [V567-013](v567-013-workflow-usage-inventory.yml) | chore | P2 | — | Inventory authored Workflow options and live consumers before narrowing the DSL |
 | [V567-014](v567-014-auxiliary-policy-defaults.yml) | chore | P3 | V567-013 | Teach Workflow authors when canonical auxiliary policy overrides can be omitted |
 | [V567-015](v567-015-validate-workflow-draft.yml) | feature | P2 | — | Check an applied Workflow draft against the installed catalog without publishing |
@@ -99,7 +98,6 @@ the epics are in [epics.yml](epics.yml).
 | [V411-016](v411-016-pentest-proof-report.yml) | feature | P1 | V411-014 | Show HTTP engagement context and gaps in ordinary retained Audit reports |
 | [V425-017](v425-017-machine-report-ceiling-test.yml) | chore | P3 | — | Drive the cumulative 64 MiB machine report check to its rejection in a test |
 | [V469-004](v469-004-opencode-audit-workflow.yml) | feature | P1 | V469-003 | Ship the minimal OpenCode Audit workflow and environment view |
-| [V564-001](v564-001-audit-observation-origins.yml) | feature | P2 | — | Isolate Audit continuation strategy and show shared grounds in the selected results |
 
 ### Evaluations (`evals`)
 
@@ -110,7 +108,6 @@ the epics are in [epics.yml](epics.yml).
 | [V524-003](v524-003-full-context-control-study.yml) | chore | P2 | V522-002 | Compare context reduction against ordinary full context within each Planner scheme |
 | [V529-006](v529-006-review-followups-demo-proof.yml) | chore | P2 | — | Verify the combined source-review improvements on the existing demo |
 | [V539-002](v539-002-large-cross-file-graph-evaluation.yml) | chore | P2 | — | Evaluate graph navigation and fresh annotations on large cross-file source tasks |
-| [V564-002](v564-002-research-context-accounting.yml) | feature | P2 | V564-001 | Separate Audit selection loss from clipping and measure publication quality |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -204,14 +201,14 @@ tasks in `introduced_by`.
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 29 | 8 | 30 |
-| Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 19 | 2 | 24 |
+| Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 19 | 3 | 25 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 45 | 28 | 25 | 46 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 45 | 28 | 25 | 46 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
-| Audits (`audits`) | 11 | 86 | 115 | 49 | 199 |
-| Evaluations (`evals`) | 13 | 30 | 72 | 72 | 89 |
+| Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
+| Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |
 | Podman sandbox (`sandbox`) | 3 | 13 | 2 | 5 | 7 |
 | Web UI (`ui`) | 2 | 70 | 97 | 50 | 101 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 47 |

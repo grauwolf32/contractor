@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 )
 
@@ -167,9 +168,20 @@ func RemainingTaskCapacity(audit Audit) int {
 		(audit.Limits.MaxRounds-audit.TaskIteration)*audit.Limits.MaxItemsPerRound+audit.Limits.MaxItemsPerRound-audit.IterationTaskCount))
 }
 
+// ObservationInput pairs a verified exact input with its original material.
+// It is ephemeral and cannot grant access to either scope.
+type ObservationInput struct {
+	Original  auditcontract.Material `json:"original"`
+	CreatedUS int64                  `json:"created_us"`
+	Assigned  *contracts.ArtifactRef `json:"assigned"`
+	Local     contracts.ArtifactRef  `json:"local"`
+	Copy      *contracts.ArtifactRef `json:"copy"`
+}
+
 // ContinuationSource is the bounded read projection of one settled Task.
 // Payloads remain exact ordinary Artifacts; this is not another result store.
 type ContinuationSource struct {
+	Inputs     []ObservationInput
 	TaskID     string
 	Workflow   string
 	Ordinal    int

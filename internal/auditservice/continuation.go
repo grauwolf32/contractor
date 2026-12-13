@@ -50,11 +50,8 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 	if err != nil {
 		return auditstore.TaskIntakeResult{}, err
 	}
-	if len(sources.New) == 0 {
-		return auditstore.TaskIntakeResult{Complete: true}, nil
-	}
-	if auditstore.RemainingTaskCapacity(audit) == 0 || audit.ReservedRunCount >= audit.Limits.MaxSubmittedRuns {
-		return auditstore.TaskIntakeResult{Complete: true, GapCode: "task-budget-exhausted"}, nil
+	if stop := continuationStop(audit, sources); stop != nil {
+		return *stop, nil
 	}
 	baseline, err := DecodeBaseline(audit.BaselineSnapshot)
 	if err != nil {
@@ -87,68 +84,15 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 		return auditstore.TaskIntakeResult{}, err
 	}
 
-	if wantsResults {
-		empty, err := strictjson.Canonical(contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: []contracts.MaterialDescriptor{}})
-		if err != nil {
-			return auditstore.TaskIntakeResult{}, err
-		}
-		if budget.CheckSetDocumentBytes(int64(len(empty))) != nil {
-			return auditstore.TaskIntakeResult{Complete: true, GapCode: "material-budget-exhausted"}, nil
-		}
+	decision, err := selectContinuation(sources, wantsResults, budget)
+	if err != nil {
+		return auditstore.TaskIntakeResult{}, err
 	}
-	chosen := []auditstore.ContinuationSource{}
-	results := []auditcontract.Material{}
-	resultKeys := map[string]bool{}
-	selectSource := func(source auditstore.ContinuationSource) (bool, error) {
-		if len(chosen) == contracts.MaxSelectedMaterials {
-			return false, nil
-		}
-		if wantsResults && source.Result != nil && !resultKeys[contracts.MaterialKey(*source.Result)] {
-			preview, err := strictjson.Canonical(contracts.MaterialSet{Schema: contracts.MaterialSetSchema, Materials: append(results, *source.Result)})
-			if err != nil {
-				return false, err
-			}
-			if budget.CheckSetDocumentBytes(int64(len(preview))) != nil {
-				return false, nil
-			}
-			if err := budget.Add(*source.Result); err != nil {
-				return false, nil
-			}
-			results = append(results, *source.Result)
-			resultKeys[contracts.MaterialKey(*source.Result)] = true
-		}
-		chosen = append(chosen, source)
-		return true, nil
-	}
-	for _, source := range sources.New {
-		ok, err := selectSource(source)
-		if err != nil {
-			return auditstore.TaskIntakeResult{}, err
-		}
-		if !ok {
-			break
-		}
-	}
-	if len(chosen) == 0 {
+	if len(decision.ids) == 0 {
 		return auditstore.TaskIntakeResult{Complete: true, GapCode: "material-budget-exhausted"}, nil
 	}
-	// Only the accepted new prefix advances the trigger. Older observations use
-	// spare capacity, newest first, and cannot starve newly settled work.
-	through := chosen[len(chosen)-1].Ordinal
 	if wantsResults {
-		for i := len(sources.Previous) - 1; i >= 0; i-- {
-			ok, err := selectSource(sources.Previous[i])
-			if err != nil {
-				return auditstore.TaskIntakeResult{}, err
-			}
-			if !ok {
-				break
-			}
-		}
-	}
-	slices.SortFunc(chosen, func(a, b auditstore.ContinuationSource) int { return a.Ordinal - b.Ordinal })
-	if wantsResults {
-		selected, err := s.retainResultSet(ctx, audit, &claim, results)
+		selected, err := s.retainResultSet(ctx, audit, &claim, decision.results)
 		if err != nil {
 			return auditstore.TaskIntakeResult{}, err
 		}
@@ -158,11 +102,7 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 			}
 		}
 	}
-	ids := make([]string, 0, len(chosen))
-	for _, source := range chosen {
-		ids = append(ids, source.TaskID)
-	}
-	digest, err := contentdigest.CanonicalJSON(map[string]any{"workflow": alias, "through": through, "tasks": ids, "inputs": inputs})
+	digest, err := contentdigest.CanonicalJSON(map[string]any{"workflow": alias, "through": decision.through, "tasks": decision.ids, "inputs": inputs})
 	if err != nil {
 		return auditstore.TaskIntakeResult{}, err
 	}
@@ -172,9 +112,9 @@ func (s *Service) AcceptContinuation(ctx context.Context, claim auditstore.Contr
 	accepted, err := s.acceptCommonWork(ctx, audit, pinned, baseline, work, params, func(auditcontract.PreparedSelection) auditstore.TaskSource {
 		observed := []string(nil)
 		if wantsResults {
-			observed = ids
+			observed = decision.ids
 		}
-		return auditstore.TaskSource{Kind: "continuation", Key: key, ThroughOrdinal: through, ObservationTaskIDs: observed}
+		return auditstore.TaskSource{Kind: "continuation", Key: key, ThroughOrdinal: decision.through, ObservationTaskIDs: observed}
 	})
 	return auditstore.TaskIntakeResult{Changed: err == nil && !accepted.Replayed}, err
 }
