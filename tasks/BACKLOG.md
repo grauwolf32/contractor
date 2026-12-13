@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-100 open tasks: 18 in progress, 63 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
+100 open tasks: 19 in progress, 62 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
 
 ## In progress
 
@@ -29,6 +29,7 @@ the epics are in [epics.yml](epics.yml).
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V567-002](v567-002-reservation-model-routes.yml) | execution-core | chore | P2 | Derive Planner recovery admission and binding from the same reservation |
 | [V567-004](v567-004-prepare-stage-roles.yml) | execution-core | chore | P2 | Build the Stage allocation requirements once and preserve each role through preparation |
+| [V567-005](v567-005-stage-result-rules.yml) | planner-worker | chore | P2 | Share Stage candidate rules while preserving independent acceptance checks |
 
 ## Pending
 
@@ -52,7 +53,6 @@ the epics are in [epics.yml](epics.yml).
 | [V469-001](v469-001-opencode-audit-prototype.yml) | chore | P1 | — | Prove two ordinary Runs can reuse one OpenCode Audit container |
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V567-001](v567-001-planner-tool-dispatch.yml) | chore | P3 | — | Remove obsolete Go adapters from Planner Memory and State dispatch |
-| [V567-005](v567-005-stage-result-rules.yml) | chore | P2 | — | Share Stage candidate rules while preserving independent acceptance checks |
 | [V567-006](v567-006-batch-planner-artifact-reads.yml) | chore | P2 | V567-005 | Batch exact result metadata reads for Planner candidates |
 | [V567-007](v567-007-planner-operation-phases.yml) | chore | P2 | — | Make the legal Planner host transitions explicit |
 | [V567-008](v567-008-auxiliary-inference.yml) | chore | P2 | — | Share final request admission and one-shot response handling across auxiliary calls |

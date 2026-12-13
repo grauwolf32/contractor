@@ -4,14 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
-	"slices"
 	"sort"
 	"strings"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
-	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
@@ -144,26 +141,19 @@ func (s *Scheduler) validateCandidate(
 			return fmt.Errorf("summary artifact differs from its exact text version")
 		}
 	}
-	names := sortedArtifactNames(result.Artifacts)
-	for _, name := range names {
-		if _, declared := stage.Result.Artifacts[name]; !declared {
-			return fmt.Errorf("undeclared Stage result artifact %q", name)
+	slots, violation := stage.Result.OrderedSlots(result)
+	if violation != nil {
+		if violation.MissingRequired {
+			return fmt.Errorf("required Stage result artifact %q is missing", violation.Name)
 		}
+		return fmt.Errorf("undeclared Stage result artifact %q", violation.Name)
 	}
-	if result.Outcome == stageresult.StageSucceeded {
-		for _, name := range slices.Sorted(maps.Keys(stage.Result.Artifacts)) {
-			if _, present := result.Artifacts[name]; stage.Result.Artifacts[name].Required && !present {
-				return fmt.Errorf("required Stage result artifact %q is missing", name)
-			}
+	refs := make([]contracts.ArtifactRef, len(slots))
+	for i, slot := range slots {
+		if slot.Reserved() {
+			return fmt.Errorf("Stage result artifact %q identifies a reserved Memory binding", slot.Name)
 		}
-	}
-	refs := make([]contracts.ArtifactRef, len(names))
-	for i, name := range names {
-		ref := result.Artifacts[name]
-		if artifactpolicy.IsReservedMemoryBinding(ref.Namespace, ref.Name) {
-			return fmt.Errorf("Stage result artifact %q identifies a reserved Memory binding", name)
-		}
-		refs[i] = ref
+		refs[i] = slot.Ref
 	}
 	var resolvedArtifacts []*ResolvedArtifact
 	if len(refs) > 0 {
@@ -173,14 +163,16 @@ func (s *Scheduler) validateCandidate(
 			return verificationFailure(fmt.Errorf("verify Stage result artifacts: %w", err))
 		}
 	}
-	mediaTypes := make(map[string]string, len(names))
-	for i, name := range names {
-		ref, resolvedArtifact := refs[i], resolvedArtifacts[i]
+	if len(resolvedArtifacts) != len(slots) {
+		return verificationFailure(fmt.Errorf("incomplete Stage result metadata batch"))
+	}
+	mediaTypes := make(map[string]string, len(slots))
+	for i, slot := range slots {
+		name, resolvedArtifact := slot.Name, resolvedArtifacts[i]
 		if resolvedArtifact == nil {
 			return verificationFailure(fmt.Errorf("verify Stage result artifact %q: %w", name, artifacts.ErrArtifactNotFound))
 		}
-		if !ref.SameExact(resolvedArtifact.Ref) ||
-			!contracts.AcceptsMediaType(stage.Result.Artifacts[name].MediaTypes, resolvedArtifact.MediaType) {
+		if !slot.Ref.SameExact(resolvedArtifact.Ref) || !slot.Accepts(resolvedArtifact.MediaType) {
 			return fmt.Errorf("Stage result artifact %q differs from its declared exact version or media type", name)
 		}
 		mediaTypes[name] = resolvedArtifact.MediaType
