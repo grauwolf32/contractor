@@ -5,7 +5,7 @@ milestone: model-response-recovery-2026-11
 epic: planner-worker
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, go]
 goal: >-
@@ -94,3 +94,39 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
+
+implementation_commit: 14d2e7e4e65f1568780a44f77552de17d0651376
+verification:
+  result: >-
+    All listed commands passed. The real Server and ADK Runtime test used a
+    scripted Gateway and a private PostgreSQL database. Three fact receipts
+    remained after an attempted fourth publication duplicated the first.
+    The corrective request received tool_call_not_executed. Session probes
+    counted exactly two charged main replies after consecutive empty STOP,
+    thought-only STOP or length responses. The separate finalizer still ran
+    at most once.
+  boundaries: >-
+    Compare the tool name and JSON arguments on the corrective batch only.
+    Reject exact duplicates including uncertain admissions, parallel siblings
+    and reads. Preserve ordinary intentional repeats and independent tasks.
+    Changed arguments and separate logical invocations still require domain
+    idempotency. No deployment or live inference was performed.
+  regression: >-
+    Parallel tool dispatch exposed an ordering regression when hashing inside
+    individual callbacks. The final implementation hashes the persisted batch
+    off the event loop before dispatch. The interruption, cancellation and
+    invalid argument cases passed after this change.
+  checks: >-
+    Verified catalog lock, generated clients, public API and 465 shared
+    fixtures (one optional heavy case skipped). UI tests passed, including
+    2780 browser-client cases plus one expected failure and 17 server cases.
+    Runtime passed 7625 cases with 161 skips and 670 compaction cases covered.
+    The final Runtime rerun excluded test_ffuf_engagement.py after the full
+    run reported 17 proxy-related failures in that separate module.
+  supplementary_process_checks: >-
+    The wider group reached its 33-minute aggregate timeout during a separate
+    material-set case. Audit continuation, retired catalog selection and all
+    seven fact recovery scenarios passed before the timeout. The remaining
+    affected tests passed in separate runs for project facts, reader, empty
+    and limited replies and the review-fixture@3 material-set case. No full
+    material-set suite pass is claimed.
