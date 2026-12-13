@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-99 open tasks: 30 in progress, 49 pending, 2 partial, 18 deferred. 2121 finished: 2097 completed, 24 archived.
+98 open tasks: 29 in progress, 49 pending, 2 partial, 18 deferred. 2122 finished: 2098 completed, 24 archived.
 
 ## In progress
 
@@ -29,7 +29,6 @@ the epics are in [epics.yml](epics.yml).
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-001](v567-001-planner-tool-dispatch.yml) | planner-worker | chore | P3 | Remove obsolete Go adapters from Planner Memory and State dispatch |
-| [V567-006](v567-006-batch-planner-artifact-reads.yml) | planner-worker | chore | P2 | Batch exact result metadata reads for Planner candidates |
 | [V567-007](v567-007-planner-operation-phases.yml) | planner-worker | chore | P2 | Make the legal Planner host transitions explicit |
 | [V567-008](v567-008-auxiliary-inference.yml) | planner-worker | chore | P2 | Share final request admission and one-shot response handling across auxiliary calls |
 | [V567-009](v567-009-capacity-diagnostics.yml) | planner-worker | feature | P2 | Explain auxiliary input-capacity rejections using measured numeric facts |
@@ -156,7 +155,7 @@ the epics are in [epics.yml](epics.yml).
 | [V425-014](v425-014-runtime-tests-fail-on-macos.yml) | chore | P3 | — | Make the Runtime process-liveness assertions able to fail on macOS |
 | [V433-005](v433-005-runtime-resource-bounds-gate.yml) | chore | P3 | — | Verify the Runtime resource-bound fixes and reconcile the review dispositions |
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
-| [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | V567-001, V567-006, V567-007, V567-008, V567-009, V567-010, V567-011, V567-012, V567-013, V567-014 | Verify the consolidated execution paths and document remaining product decisions |
+| [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | V567-001, V567-007, V567-008, V567-009, V567-010, V567-011, V567-012, V567-013, V567-014 | Verify the consolidated execution paths and document remaining product decisions |
 
 ## Partial (non-blocking)
 
@@ -198,7 +197,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 6 | 55 | 93 | 64 | 134 |
-| Planners and the Worker model boundary (`planner-worker`) | 17 | 61 | 82 | 66 | 135 |
+| Planners and the Worker model boundary (`planner-worker`) | 16 | 61 | 82 | 66 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
