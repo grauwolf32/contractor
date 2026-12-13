@@ -40,7 +40,7 @@ PostgreSQL by default or a configured filesystem backend.
 
 [![Contractor architecture: control plane, Runtime Agents, allocations, and infrastructure adapters](docs/assets/architecture-overview.png)](docs/assets/architecture-overview.png)
 
-Explore the 52 views in the [LikeC4 model](docs/spec/artitecture.likec4) with
+Explore the 54 views in the [LikeC4 model](docs/spec/artitecture.likec4) with
 `likec4 start docs/spec`. Start at **System Context** and follow the links to
 Server operations, Runtime allocations, Project data and Audit results.
 `make verify-architecture` validates the model. The illustration above is

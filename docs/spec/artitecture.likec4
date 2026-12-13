@@ -101,6 +101,42 @@ model {
     #contractor
   }
 
+  browserApp = system 'React application in the browser' {
+    #contractor
+
+    router = component 'React Router — route parameters, filters and active selection' {
+      #contractor
+    }
+
+    projects = component 'Projects — activity, review queue and portfolio spend' {
+      #contractor
+    }
+
+    checks = component 'Checks — Audit list, progress and selected workspace' {
+      #contractor
+    }
+
+    issues = component 'Issues — canonical findings, states and review filters' {
+      #contractor
+    }
+
+    queries = component 'TanStack Query — shared owner lists, Project index and cost queries' {
+      #contractor
+    }
+
+    transport = component 'Public API adapter — generated types and authenticated requests' {
+      #contractor
+    }
+
+    router -> projects 'Open portfolio or Project'
+    router -> checks 'Open checks or one Audit'
+    router -> issues 'Open issues or one finding'
+    projects -> queries 'Read Project activity, findings awaiting review and cost in batches of eight Projects'
+    checks -> queries 'Join owner Audits with the Project index and selected progress'
+    issues -> queries 'Read owner findings and active checks with bounded pagination'
+    queries -> transport 'Fetch pages and refresh cached data'
+  }
+
   llmGateway = system 'LLM Gateway — LiteLLM or compatible backend' {
     #external
   }
@@ -905,6 +941,14 @@ model {
         #contractor #optional
       }
 
+      contextArchive = component 'ContextArchive — invocation-local index of complete groups and committed history' {
+        #contractor #optional
+      }
+
+      transcriptRecorder = component 'TranscriptRecorder — bounded, redacted groups for a terminal summary' {
+        #contractor #optional
+      }
+
       completionGate = component 'Worker Completion Boundary — trusted continue / complete / fail before terminal publication' {
         #contractor
       }
@@ -913,7 +957,7 @@ model {
         #contractor
       }
 
-      terminalSummarizer = component 'Terminal Summarizer — pinned instructions, separate one-call policy and bounded transcript' {
+      terminalSummarizer = component 'Terminal summarization — WorkerCompletionPipeline and its one-shot TerminalSummarizer' {
         #contractor #optional
       }
 
@@ -1037,6 +1081,14 @@ model {
         #contractor
       }
 
+      auxiliaryCapacity = component 'Auxiliary context admission — measure the encoded ADK request against the effective ModelPolicy' {
+        #contractor
+      }
+
+      requestEncoder = component 'Gateway request encoder — completion_request and compact UTF-8 JSON serialization' {
+        #contractor
+      }
+
       modelClient = component 'Runtime model client — pinned Gateway route, usage and retry classification' {
         #contractor #optional
       }
@@ -1047,8 +1099,15 @@ model {
     agentControl.sharedServices -> allocationCapabilities.podmanLifecycle 'Own startup recovery and shared engine access'
     agentControl.sharedServices -> allocationCapabilities.httpBridge 'Provide a process transport factory with isolated allocation handles'
     agentControl.slotManager -> workerExecution.toolRuntime 'Prepare selected model-free callable'
-    workerExecution.workerRuntime -> workerExecution.workerCompaction 'Use observed prompt usage and the selected context policy'
+    workerExecution.workerRuntime -> workerExecution.workerCompaction 'Checkpoint at a prompt, model-call or tool-call boundary in an isolated session'
+    workerExecution.workerCompaction -> workerExecution.contextArchive 'Commit only the selected prefix and retain the suffix for the next turn'
+    workerExecution.terminalSummarizer -> workerExecution.transcriptRecorder 'Read complete groups for the terminal projection'
+    workerExecution.workerCompaction -> allocationCapabilities.auxiliaryCapacity 'Size the checkpoint against the envelope and check each request before admission'
+    workerExecution.terminalSummarizer -> allocationCapabilities.auxiliaryCapacity 'Reserve mandatory input, fit recent evidence and verify the final request'
+    workerExecution.plannerLoop -> allocationCapabilities.auxiliaryCapacity 'Check the selected Planner compaction request before reporting its size to the host'
     workerExecution.workerCompaction -> allocationCapabilities.modelClient 'Account summary work under the pinned compactor policy'
+    allocationCapabilities.auxiliaryCapacity -> allocationCapabilities.requestEncoder 'Measure the complete request with instructions, schema and escaping'
+    allocationCapabilities.modelClient -> allocationCapabilities.requestEncoder 'Serialize the payload before sending it to the Gateway'
     workerExecution.workerRuntime -> allocationCapabilities.browserTools 'Bind selected browser tools to the allocation'
     workerExecution.workerRuntime -> allocationCapabilities.sitemapTools 'Construct explicitly selected sitemap operations'
     allocationCapabilities.browserTools -> allocationCapabilities.httpBridge 'Use the allocation transport for browser sessions'
@@ -1147,6 +1206,11 @@ model {
   runtimeAgent.allocationCapabilities.auditResultCollector -> server.auditCoordination.auditService 'SubmitAuditEvidence and SubmitAuditJudgments for assigned work'
   runtimeAgent.allocationCapabilities.sitemapCollector -> server.orchestration.projectSitemap 'Allocation.CollectSitemap — bound observation batches'
   runtimeAgent.allocationCapabilities.sitemapTools -> server.orchestration.projectSitemap 'Allocation.MutateSitemap and SnapshotSitemap'
+  browser -> browserApp.router 'Navigate the React application'
+  browserApp.transport -> server.productSurface.publicApi 'List Projects'
+  browserApp.transport -> server.productSurface.auditApi 'List owner Audits and load check details'
+  browserApp.transport -> server.productSurface.findingApi 'List canonical owner findings'
+  browserApp.transport -> server.productSurface.costApi 'Read Project spend and coverage'
   browser -> webUi 'Load client bundle + public runtime API URL' #contextOnly
   browser -> server.productSurface.authApi 'Direct login / session / logout with credentialed CORS'
   browser -> server.productSurface.publicApi 'Direct authenticated Project, Run and Queue queries/mutations'
@@ -1656,10 +1720,10 @@ views {
       title 'mTLS control'
     }
     include runtimeAgent.agentControl -> server with {
-      title 'Bootstrap, register and heartbeat'
+      title 'Register and heartbeat'
     }
     include server -> runtimeAgent.workerExecution with {
-      title 'A2AService over gRPC'
+      title 'A2A dispatch'
     }
     include runtimeAgent.agentControl -> runtimeAgent.workerExecution with {
       title 'Own Planner and Worker slots'
@@ -1674,16 +1738,16 @@ views {
       title 'Artifacts and domain RPCs'
     }
     include runtimeAgent.workerExecution -> server with {
-      title 'PlannerOperation callbacks'
+      title 'Planner callbacks'
     }
     global predicate withoutContextOnly
 
-    autoLayout LeftRight 100 70
+    autoLayout TopBottom 110 110
   }
 
   view productSurface {
     title '05 / Surface / Browser and API'
-    description 'Node serves static files. Browser sessions and authenticated API clients reach Go directly. Follow the domain links for findings, Evals and Project maps.'
+    description 'Node serves the React bundle and public configuration. The browser and other authenticated clients call Go directly. Open Web UI to trace the Projects, Checks and Issues overviews.'
 
     include browser with {
       title 'User Browser'
@@ -1691,6 +1755,7 @@ views {
     }
     include webUi with {
       title 'Web UI'
+      navigateTo browserOverviews
     }
     include server.productSurface.authApi with {
       title 'Login & Session API'
@@ -2334,7 +2399,7 @@ views {
 
   view workerSessions {
     title '12 / Runtime / Sessions and Result Paths'
-    description 'The Worker carries bounded state across the selected session mode. Optional context compaction runs during work. Finalization, terminal summarization and trusted Audit completion have separate contracts.'
+    description 'A Worker uses one context policy. An isolated compact@1 checkpoint resumes the invocation. A terminal@1 summary ends it. Ordinary finalization and trusted Audit completion have separate contracts.'
 
     include runtimeAgent.workerExecution.a2aServer with {
       title 'Allocation A2A Server'
@@ -2359,7 +2424,8 @@ views {
       title 'Result Finalizer'
     }
     include runtimeAgent.workerExecution.terminalSummarizer with {
-      title 'Terminal Summarizer (optional)'
+      title 'Terminal summary'
+      navigateTo workerContext
     }
     include runtimeAgent.allocationCapabilities.modelClient with {
       title 'Model Client (optional)'
@@ -2370,7 +2436,8 @@ views {
     }
 
     include runtimeAgent.workerExecution.workerCompaction with {
-      title 'Context compaction'
+      title 'Context checkpoint'
+      navigateTo workerContext
     }
 
     // Show only the relationships relevant to this view.
@@ -2397,7 +2464,7 @@ views {
       title 'Check ordinary terminal text'
     }
     include runtimeAgent.workerExecution.workerRuntime -> runtimeAgent.workerExecution.terminalSummarizer with {
-      title 'Configured terminal summary'
+      title 'terminal@1 / finish'
     }
     include runtimeAgent.workerExecution.workerRuntime -> runtimeAgent.allocationCapabilities.modelClient with {
       title 'Semantic turns'
@@ -2412,10 +2479,10 @@ views {
       title 'Pinned URL / token'
     }
     include runtimeAgent.workerExecution.workerRuntime -> runtimeAgent.workerExecution.workerCompaction with {
-      title 'Prompt usage threshold'
+      title 'compact@1 / resume'
     }
     include runtimeAgent.workerExecution.workerCompaction -> runtimeAgent.allocationCapabilities.modelClient with {
-      title 'Summary policy'
+      title 'Checkpoint and optional repair'
     }
     global predicate withoutContextOnly
 
@@ -3813,19 +3880,19 @@ views {
 
     exclude * -> *
     include browser -> server.productSurface.gitKeyApi with {
-      title 'Replace/remove; clear secret input'
+      title 'Replace or remove key'
     }
     include apiClient -> server.productSurface.gitKeyApi with {
-      title 'Existing owner API / CSRF contract'
+      title 'Owner settings'
     }
     include server.productSurface.gitKeyApi -> server.identityConfiguration.gitKeyService with {
-      title 'Validate key; return only fingerprint/type/time'
+      title 'Validate key'
     }
     include server.identityConfiguration.gitKeyService -> artifactDatabase.gitKeys with {
-      title 'Authenticated ciphertext; no key readback'
+      title 'Save encrypted key'
     }
     include server.identityConfiguration.gitKeyService -> credentialMasterKey with {
-      title 'Startup integrity / admitted import decryption'
+      title 'Decrypt for Git import'
     }
 
     autoLayout LeftRight 100 70
@@ -3866,6 +3933,16 @@ views {
     include podmanContainer with {
       title 'Allocation container'
     }
+    include podmanContainer.imageSupervisor with {
+      title 'Image PID 1'
+    }
+    include podmanContainer.command with {
+      title 'Command process'
+    }
+    include runtimeWorkspaceStorage with {
+      title 'Allocation workspace'
+      navigateTo runtimeFilesystems
+    }
 
     include runtimeAgent.agentControl.sharedServices with {
       title 'Process services'
@@ -3874,13 +3951,13 @@ views {
 
     exclude * -> *
     include runtimeAgent.agentControl.slotManager -> runtimeAgent.allocationCapabilities.podmanLifecycle with {
-      title 'Own prepare / finalize / release; fence uncertainty'
+      title 'Prepare, finalize and release'
     }
     include runtimeAgent.agentControl.capabilityProbe -> runtimeAgent.allocationCapabilities.podmanLifecycle with {
       title 'Advertise only after complete real probes'
     }
     include runtimeAgent.allocationCapabilities.podmanLifecycle -> runtimeAgent.allocationCapabilities.workspaceProvider with {
-      title 'Hydrate first; remove files after container'
+      title 'Keep files through teardown'
     }
     include runtimeAgent.allocationCapabilities.podmanLifecycle -> runtimeAgent.allocationCapabilities.podmanClient with {
       title 'Exact create / stop / remove / owner recovery'
@@ -3895,25 +3972,31 @@ views {
       title 'Hold ownership until no writers remain'
     }
     include runtimeAgent.allocationCapabilities.codeExecutionTools -> podmanGuardian with {
-      title 'Verify descendants; uncertain outcome stops container'
+      title 'Verify process cleanup'
     }
     include runtimeAgent.allocationCapabilities.podmanClient -> podmanPolicy with {
-      title 'Opt-in; exact digest / owner / finite limits'
+      title 'Image and limits'
     }
     include runtimeAgent.allocationCapabilities.podmanClient -> localPodmanEngine with {
       title 'Structured argv / exact IDs / bounded output'
     }
     include localPodmanEngine -> podmanContainer with {
-      title 'Verified lifecycle; /workspace RW, /tmp tmpfs'
+      title 'Own container lifecycle'
     }
     include podmanGuardian -> podmanContainer with {
-      title 'Freeze/inventory; kill on EOF/expiry/uncertainty'
+      title 'Stop on lost lease'
     }
 
+    include podmanContainer.imageSupervisor -> podmanContainer.command with {
+      title 'Reap orphan processes'
+    }
+    include podmanContainer.command -> runtimeWorkspaceStorage with {
+      title 'Mounted workspace'
+    }
     include runtimeAgent.agentControl.sharedServices -> runtimeAgent.allocationCapabilities.podmanLifecycle with {
       title 'Startup recovery'
     }
-    autoLayout LeftRight 100 70
+    autoLayout TopBottom 100 110
   }
 
   view serverPerformance {
@@ -5348,6 +5431,164 @@ views {
       title 'Associated child Runs'
     }
     global predicate withoutContextOnly
+
+    autoLayout TopBottom 100 70
+  }
+
+  view workerContext {
+    title '53 / Runtime / Context selection and admission'
+    description 'A checkpoint leaves later groups in the live session. A terminal summary flags omitted history. The local check uses the Gateway encoder and reserves framing and output. If the request still exceeds capacity, input_capacity ends the attempt before dispatch or charge.'
+
+    include runtimeAgent.workerExecution.workerRuntime with {
+      title 'ADK Worker'
+      navigateTo workerSessions
+    }
+    include runtimeAgent.workerExecution.workerCompaction with {
+      title 'compact@1 / resume'
+    }
+    include runtimeAgent.workerExecution.terminalSummarizer with {
+      title 'terminal@1 / finish'
+    }
+    include runtimeAgent.workerExecution.contextArchive with {
+      title 'Context archive'
+    }
+    include runtimeAgent.workerExecution.transcriptRecorder with {
+      title 'Transcript recorder'
+    }
+    include runtimeAgent.workerExecution.plannerLoop with {
+      title 'Planner compaction'
+      navigateTo plannerAndA2A
+    }
+    include runtimeAgent.allocationCapabilities.auxiliaryCapacity with {
+      title 'Local capacity check'
+    }
+    include runtimeAgent.allocationCapabilities.modelClient with {
+      title 'Model client'
+      navigateTo modelRecovery
+    }
+    include runtimeAgent.allocationCapabilities.requestEncoder with {
+      title 'Gateway request encoder'
+    }
+
+    exclude * -> *
+    include runtimeAgent.workerExecution.workerRuntime -> runtimeAgent.workerExecution.workerCompaction with {
+      title 'Isolated checkpoint'
+    }
+    include runtimeAgent.workerExecution.workerRuntime -> runtimeAgent.workerExecution.terminalSummarizer with {
+      title 'Terminal result'
+    }
+    include runtimeAgent.workerExecution.workerCompaction -> runtimeAgent.workerExecution.contextArchive with {
+      title 'Oldest eligible prefix'
+    }
+    include runtimeAgent.workerExecution.terminalSummarizer -> runtimeAgent.workerExecution.transcriptRecorder with {
+      title 'Newest complete groups'
+    }
+    include runtimeAgent.workerExecution.workerCompaction -> runtimeAgent.allocationCapabilities.auxiliaryCapacity with {
+      title 'Fit and verify checkpoint'
+    }
+    include runtimeAgent.workerExecution.terminalSummarizer -> runtimeAgent.allocationCapabilities.auxiliaryCapacity with {
+      title 'Fit and verify summary'
+    }
+    include runtimeAgent.workerExecution.plannerLoop -> runtimeAgent.allocationCapabilities.auxiliaryCapacity with {
+      title 'Verify selected input'
+    }
+    include runtimeAgent.allocationCapabilities.auxiliaryCapacity -> runtimeAgent.allocationCapabilities.requestEncoder with {
+      title 'Measure full request'
+    }
+    include runtimeAgent.allocationCapabilities.modelClient -> runtimeAgent.allocationCapabilities.requestEncoder with {
+      title 'Encode for dispatch'
+    }
+    global predicate withoutContextOnly
+
+    autoLayout TopBottom 100 70
+  }
+
+  view browserOverviews {
+    title '54 / Surface / Projects, Checks and Issues'
+    description 'React renders the three overviews from bounded pages in one shared query cache. Partial counts describe the loaded records. Portfolio spend expands in batches of eight Projects. Browser requests go directly to the public Go API.'
+
+    include browser with {
+      title 'User browser'
+    }
+    include webUi with {
+      title 'Static Node service'
+      navigateTo productSurface
+    }
+    include browserApp.router with {
+      title 'React Router'
+    }
+    include browserApp.projects with {
+      title 'Projects'
+    }
+    include browserApp.checks with {
+      title 'Checks'
+    }
+    include browserApp.issues with {
+      title 'Issues'
+    }
+    include browserApp.queries with {
+      title 'TanStack Query'
+    }
+    include browserApp.transport with {
+      title 'Public API client'
+    }
+    include server.productSurface.publicApi with {
+      title 'Projects API'
+      navigateTo workspaceLifecycle
+    }
+    include server.productSurface.auditApi with {
+      title 'Audits API'
+      navigateTo audits
+    }
+    include server.productSurface.findingApi with {
+      title 'Findings API'
+      navigateTo projectFindings
+    }
+    include server.productSurface.costApi with {
+      title 'LLM cost API'
+      navigateTo reportedCosts
+    }
+
+    exclude * -> *
+    include browser -> webUi with {
+      title 'Bundle and API URL'
+    }
+    include browser -> browserApp.router with {
+      title 'Navigate'
+    }
+    include browserApp.router -> browserApp.projects with {
+      title 'Portfolio'
+    }
+    include browserApp.router -> browserApp.checks with {
+      title 'Check list'
+    }
+    include browserApp.router -> browserApp.issues with {
+      title 'Review list'
+    }
+    include browserApp.projects -> browserApp.queries with {
+      title 'Activity and spend'
+    }
+    include browserApp.checks -> browserApp.queries with {
+      title 'Progress by Project'
+    }
+    include browserApp.issues -> browserApp.queries with {
+      title 'Findings and active checks'
+    }
+    include browserApp.queries -> browserApp.transport with {
+      title 'Fetch and refresh'
+    }
+    include browserApp.transport -> server.productSurface.publicApi with {
+      title 'Project index'
+    }
+    include browserApp.transport -> server.productSurface.auditApi with {
+      title 'Owner Audits'
+    }
+    include browserApp.transport -> server.productSurface.findingApi with {
+      title 'Canonical findings'
+    }
+    include browserApp.transport -> server.productSurface.costApi with {
+      title 'Cost and coverage'
+    }
 
     autoLayout TopBottom 100 70
   }

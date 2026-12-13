@@ -24,6 +24,11 @@ context:
     - api/v1alpha1/runtime.proto
     - runtime/src/contractor_runtime
     - internal/persistence/table_ownership.txt
+    - ui/src/api/cross-project.ts
+    - ui/src/routes/projects/project-activity.ts
+    - ui/src/routes/projects/portfolio-data.ts
+    - ui/src/routes/checks/index.tsx
+    - ui/src/routes/issues/data.ts
 scope:
   in:
     - Reconcile the component model, focused views, navigation and linked overview text.

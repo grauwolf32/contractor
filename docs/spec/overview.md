@@ -124,6 +124,10 @@ flowchart LR
 Open the [LikeC4 model](artitecture.likec4) with `likec4 start docs/spec`.
 From **System Context**, follow **Contractor Server** to the Stage paths,
 **Runtime Agent** to allocation ownership or **PostgreSQL** to durable state.
+In **Browser and API**, open **Web UI** to see how Projects, Checks and
+Issues share cached data. In **Sessions and Result Paths**, open **Context
+checkpoint** or **Terminal summary** to trace the selection of complete
+event groups and the capacity check before a model call.
 The separate illustration below gives a high-level view of one allocation.
 
 [![Contractor architecture: control plane, Runtime Agents, allocations, and infrastructure adapters](../assets/architecture-overview.png)](../assets/architecture-overview.png)
