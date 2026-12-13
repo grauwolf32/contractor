@@ -958,9 +958,9 @@ collection-specific recursive input handling
 requesting any allocation, Scheduler resolves every present context binding to
 its exact current revision, which must resolve to a retained version, and
 records that version in the durable StageContext. It records explicit absence
-for each missing optional binding, and the resolved artifact mapping passed to
-Planner omits those absent entries. A missing required binding prevents Worker
-allocation and Planner or Session creation; the abort path and its
+for each missing optional binding. The Planner receives that alias with a
+nil ref. A Server operation receives only present inputs ([SCH-R15](../execution/scheduler.md)).
+A missing required binding prevents both paths from starting. The abort path and its
 `context_artifact_missing` StageTermination are owned by
 [Scheduler](../execution/scheduler.md).
 

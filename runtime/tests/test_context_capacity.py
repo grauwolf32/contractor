@@ -8,7 +8,7 @@ from google.adk.models.llm_request import LlmRequest
 from google.genai import types
 
 from contractor_runtime.llm.context_capacity import (
-    auxiliary_request_fits,
+    auxiliary_request_headroom,
     measure_auxiliary_request,
 )
 from contractor_runtime.llm.request import completion_request
@@ -22,12 +22,10 @@ def test_shared_auxiliary_capacity_cases() -> None:
     )
     assert fixture["cases"]
     for case in fixture["cases"]:
-        assert (
-            auxiliary_request_fits(
-                case["inputBytes"], case["messages"], case["window"], case["output"], case["total"]
-            )
-            is case["fits"]
-        ), case["name"]
+        remaining = auxiliary_request_headroom(
+            case["inputBytes"], case["messages"], case["window"], case["output"], case["total"]
+        )
+        assert (remaining >= 0) is case["fits"], case["name"]
 
 
 def test_capacity_measures_unicode_instructions_and_response_schema() -> None:

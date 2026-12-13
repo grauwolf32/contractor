@@ -6,6 +6,7 @@ import asyncio
 import contextlib
 from collections.abc import Callable, Mapping
 from dataclasses import replace
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from google.adk.models.base_llm import BaseLlm
@@ -287,7 +288,8 @@ class WorkerCompletionPipeline:
                 invocation_id,
                 projection_failed=self._plugin.projection_failed,
             )
-            prompt = build_summarizer_prompt(
+            prompt = partial(
+                build_summarizer_prompt,
                 request,
                 observations,
                 groups,
