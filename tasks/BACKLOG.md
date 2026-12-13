@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-91 open tasks: 26 in progress, 45 pending, 2 partial, 18 deferred. 2147 finished: 2123 completed, 24 archived.
+92 open tasks: 27 in progress, 45 pending, 2 partial, 18 deferred. 2147 finished: 2123 completed, 24 archived.
 
 ## In progress
 
@@ -37,6 +37,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
+| [V570-005](v570-005-release-capture-reap.yml) | quality | defect | P2 | Preserve the report limit error when macOS denies a signal to an exiting process |
 
 ## Pending
 
@@ -201,11 +202,11 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 55 | 37 | 27 | 57 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
-| Audits (`audits`) | 10 | 87 | 115 | 49 | 199 |
+| Audits (`audits`) | 10 | 87 | 115 | 49 | 200 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 90 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 4 | 75 | 99 | 52 | 104 |
 | Operations, authentication, CLI and deployment (`operations`) | 3 | 24 | 69 | 18 | 48 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 13 | 2 | 40 | 174 | 34 |
+| Quality, CI and process (`quality`) | 14 | 2 | 41 | 174 | 34 |
