@@ -124,7 +124,17 @@ func TestAcceptedChainingDependencyBytesRemainExact(t *testing.T) {
 		t.Fatal("Invalid accepted dependency fixture", err)
 	}
 	for name, digest := range expected {
-		raw, err := os.ReadFile(filepath.Join(root, name))
+		// The acceptance record predates workspace preparation. Keep the
+		// current contract test above on the unmodified shipped catalog.
+		source := root
+		switch name {
+		case "agent-templates/vulnerability_chain_analyst.yaml",
+			"agent-templates/vulnerability_chain_verifier.yaml",
+			"workflows/vulnerability_chain_proposals.yaml",
+			"workflows/vulnerability_chaining.yaml":
+			source = filepath.Join(filepath.Dir(file), "testdata/before-workspace")
+		}
+		raw, err := os.ReadFile(filepath.Join(source, name))
 		if err != nil || contentdigest.Bytes(raw) != digest {
 			t.Fatal("Accepted dependency changed", name, err)
 		}

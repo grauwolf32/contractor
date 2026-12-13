@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-112 open tasks: 24 in progress, 68 pending, 2 partial, 18 deferred. 2169 finished: 2145 completed, 24 archived.
+112 open tasks: 24 in progress, 68 pending, 2 partial, 18 deferred. 2170 finished: 2146 completed, 24 archived.
 
 ## In progress
 
@@ -235,7 +235,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 56 | 38 | 28 | 58 |
+| Workflow catalog and document workflows (`workflows`) | 8 | 56 | 38 | 28 | 59 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
 | Audits (`audits`) | 14 | 90 | 116 | 50 | 203 |
 | Evaluations (`evals`) | 17 | 36 | 72 | 74 | 91 |
@@ -244,4 +244,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 71 | 23 | 51 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 14 | 2 | 41 | 177 | 34 |
+| Quality, CI and process (`quality`) | 14 | 2 | 41 | 178 | 34 |

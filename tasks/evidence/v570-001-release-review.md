@@ -1,9 +1,9 @@
 # Contractor · обзор кандидата на 13 декабря 2026 года
 
-**Рекомендация — отложить выпуск.** Установка и перенос данных проверены
-на PostgreSQL 17.11, но семь тестов Eval воспроизводимо падают. Полный
-релизный набор ещё не подтверждён. Демо и ветка main не менялись в рамках
-этой подготовки.
+**Рекомендация — дождаться полной проверки релиза.** Установка и перенос
+данных проверены на PostgreSQL 17.11. Семь ошибок Eval, обнаруженных при
+исходном обзоре, разобраны при последующей подготовке. Полный релизный
+набор ещё не подтверждён.
 
 Сравнение охватывает локальный main `07656f870` относительно
 `release/v.2.2` (`f8a9d8c44`, 1 декабря). Это 860 коммитов и 2 670
@@ -44,7 +44,7 @@ UI в этих двух срезах имеет версии 0.11.57 и 1.8.2.
 
 ## Решения перед выпуском
 
-1. **Исправить исторические сценарии Eval.** Команда
+1. **Исторические сценарии Eval разобраны.** При исходном обзоре команда
    `go test -count=1 ./tests/e2e ./tests/eval/... ./tests/internal/...`
    дала 316 успешных проверок, семь ошибок и один пропуск живой проверки.
    Такие же семь ошибок уже зафиксированы [при сокращении каталога](../v563-108-retire-catalog-versions.yml).
@@ -54,9 +54,15 @@ UI в этих двух срезах имеет версии 0.11.57 и 1.8.2.
 
    | Пакет в tests/eval | Наблюдение |
    | --- | --- |
-   | [context_compaction](../../tests/eval/context_compaction/validation_pilot_catalog_test.go) | Один сценарий выбирает удалённый `initialize_openapi`. |
-   | [long_source_cycle](../../tests/eval/long_source_cycle/catalog_test.go) и [workflow_improvements](../../tests/eval/workflow_improvements/catalog_test.go) | Три проверки первого пакета и одна второго требуют явного `context.workspace`. |
+   | [context_compaction](../../tests/eval/context_compaction/validation_pilot/README.md) | Один сценарий выбирает удалённый `initialize_openapi`. |
+   | [long_source_cycle](../../tests/eval/long_source_cycle/catalog_test.go) и [workflow_improvements](../../tests/eval/workflow_improvements/README.md) | Три проверки первого пакета и одна второго требуют явного `context.workspace`. |
    | [fact_workflows](../../tests/eval/fact_workflows/catalog_test.go) и [http_discovery](../../tests/eval/http_discovery/catalog_test.go) | Изменились байты `source_findings_review.yaml` и `vulnerability_chain_analyst.yaml`. |
+
+   При повторной проверке на основе `eecc96f51` с отдельной PostgreSQL
+   прошла 321 проверка. Пропущен только сценарий с живой моделью.
+   Два завершённых исследования вынесены в [отдельную проверку архива](../../docs/testing/README.md#current-eval-checks-and-frozen-research).
+   Три сравнения длинных циклов остались в обычном наборе. Две проверки
+   исторических зависимостей используют исходные файлы и контрольные суммы.
 
 2. **Сверить закреплённые версии на конкретном стенде.** В поставке
    25 профилей и 76 версий Workflow. 41 старая версия профилей и 65 версий

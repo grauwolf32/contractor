@@ -2,37 +2,18 @@ package longsourcecycle_test
 
 import (
 	"context"
-	"os"
-	"path/filepath"
 	"reflect"
-	"runtime"
 	"testing"
-
-	"github.com/grauwolf32/contractor/internal/configload"
 )
 
 func TestCapacityRepeatChangesOnlyAuxiliaryOutputAndResearchIdentities(t *testing.T) {
-	_, file, _, _ := runtime.Caller(0)
-	repo := filepath.Clean(filepath.Join(filepath.Dir(file), "../../.."))
-	root, managed := filepath.Join(t.TempDir(), "configs"), filepath.Join(t.TempDir(), "managed")
-	for _, source := range []string{"configs", "configs/evals/long-source-cycle", "configs/evals/long-source-cycle-budget32k"} {
-		if err := os.CopyFS(root, os.DirFS(filepath.Join(repo, source))); err != nil {
-			t.Fatal(err)
-		}
-	}
-	if _, err := configload.UpdateCatalogLock(root, managed); err != nil {
-		t.Fatal(err)
-	}
-	snapshot, _, err := configload.LoadUnionReadOnly(root, managed)
-	if err != nil {
-		t.Fatal(err)
-	}
+	snapshot := currentStudyCatalog(t)
 	for _, arm := range []string{"control", "candidate"} {
-		before, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source-"+arm+"@1")
+		before, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source-"+arm+"@2")
 		if err != nil {
 			t.Fatal(err)
 		}
-		after, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source32k-"+arm+"@1")
+		after, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source32k-"+arm+"@2")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -69,12 +50,12 @@ func TestCapacityRepeatChangesOnlyAuxiliaryOutputAndResearchIdentities(t *testin
 		if !reflect.DeepEqual(before.Program, after.Program) {
 			t.Fatal("Formal work caps, continuation, objective or inputs changed", arm)
 		}
-		smoke, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source32k-"+arm+"-smoke@1")
+		smoke, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source32k-"+arm+"-smoke@2")
 		if err != nil || smoke.Program.Limits.MaxTasks != 7 || smoke.Program.Limits.MaxSubmittedRuns != 7 || len(smoke.Workflows) != len(after.Workflows) {
 			t.Fatal("Seven-Task qualification bounds", arm, err)
 		}
 		// Resolve again: the normalized comparison above changes only local copies.
-		formal, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source32k-"+arm+"@1")
+		formal, err := snapshot.ResolveAuditProfile(context.Background(), "eval-long-source32k-"+arm+"@2")
 		if err != nil || !reflect.DeepEqual(formal.Workflows, smoke.Workflows) {
 			t.Fatal("Qualification must exercise the exact formal Workflow closures", arm, err)
 		}

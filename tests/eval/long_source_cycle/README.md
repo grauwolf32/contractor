@@ -1,5 +1,13 @@
 # Long source-cycle comparison
 
+The three Go catalog tests compare the methods against the current workspace
+contract. In a private directory they create generator and formal/smoke profile
+versions `@2` with the explicit source workspace and matching references.
+The normal loader locks and resolves these versions. They exist only for the
+tests and have no experiment results. All recorded outcomes below still belong
+to the original `@1` studies. Run `make test-eval-history` to verify those
+inputs before comparing historical results.
+
 V547-001 tests the profile4/5 methods on two larger existing local Playground
 projects, crAPI Workshop and VaultPay, with two repetitions/arm (eight original
 native Audit members). The configured local Qwen and one-member/model admission

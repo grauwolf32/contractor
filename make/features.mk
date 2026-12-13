@@ -91,6 +91,11 @@ test-artifact-history-postgres: require-database
 test-artifact-history-e2e: require-database runtime-venv
 	$(call run-family-test,go test -tags=e2e -count=1 -timeout=10m ./tests/e2e -run '^TestArtifactHistoryAcrossProductionProcesses$$')
 
+# Completed studies have frozen inputs and no current Runtime dependency.
+.PHONY: test-eval-history
+test-eval-history:
+	python3 tests/eval/verify_history.py
+
 # Offline recorded providers and private scorers; the Go catalog suite is
 # already in test-go during consolidated release verification.
 .PHONY: test-context-compaction-eval-fixtures

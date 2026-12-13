@@ -650,6 +650,31 @@ cancellation, lease loss and timeout. The proxy parser/delegation tests use real
 loopback HTTP/TLS IPC. This explicit installed-engine gate complements the
 ordinary deterministic Nuclei gate; a missing scanner fails its prerequisites.
 
+### Current Eval checks and frozen research
+
+The normal Go suite resolves current catalogs, including the three
+[long-cycle comparisons](../../tests/eval/long_source_cycle/README.md).
+The [source validation pilot](../../tests/eval/context_compaction/validation_pilot/README.md)
+and [Workflow comparison](../../tests/eval/workflow_improvements/README.md)
+are complete. Their overlays depend on retired tool or workspace contracts.
+The shared scorers and current compaction checks still run offline.
+
+Run `make test-eval-history` to check the file inventory and SHA-256 digests
+of those two overlays and the three original long-cycle catalogs against
+[the frozen inventory](../../tests/eval/history.sha256). This optional check
+needs Python 3 and the checkout alone. It never loads an old catalog into
+Server or dispatches work. A match proves byte preservation only. New studies
+need separate identities and their own evidence.
+
+The Fact and discovery tests still check the shipped contracts. For historical
+byte checks they use [retired manifests](../../tests/internal/catalogtest/README.md)
+and exactly seven replaced originals retained in each package's
+`testdata/before-workspace`. The three Fact files come from `419f2ffc7` and
+the four discovery files from `8416ac59e`. The [24 changed pins](../../tests/eval/fact_workflows/testdata/catalog-transitions.json)
+record the transition from `b4c4ffa73` to `603dde34f`. Both sides are compared
+against the original Fact manifest and the current lock. The remaining 179
+pins must match directly. These checks do not read Git history.
+
 ## Worker context compaction release gate
 
 `make test-worker-compaction-e2e` runs complete component packages, the owning
