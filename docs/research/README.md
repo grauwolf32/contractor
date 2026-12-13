@@ -9,6 +9,10 @@ synthesis; original reports and evidence retain their native conclusions.
 The [December 1 short-study summary](short-studies-20261201.md) preserves the
 imported external results with source digests.
 
+[OpenAPI и LikeC4 по коду ownCloud, 13 декабря 2026](ocis-documentation-20261213/README.md) ·
+[Как измеряли покрытие](ocis-documentation-20261213/method.md).
+Сравнение двух версий Workflow на Go-коде без готовых схем.
+
 [Серверные операции и качество OpenAPI и LikeC4, 13 декабря 2026](server-operations-20261213/README.md) ·
 [Разбор документов по исходникам](server-operations-20261213/quality.md).
 Четыре A/B на Widget Service и отдельная проверка десяти операций Server.
