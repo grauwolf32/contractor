@@ -5,7 +5,7 @@ milestone: architecture-simplification-2026-12
 epic: workflows
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: []
 languages: [go, typescript, yaml, markdown]
 goal: >-

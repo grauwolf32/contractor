@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-91 open tasks: 23 in progress, 48 pending, 2 partial, 18 deferred. 2135 finished: 2111 completed, 24 archived.
+91 open tasks: 24 in progress, 47 pending, 2 partial, 18 deferred. 2135 finished: 2111 completed, 24 archived.
 
 ## In progress
 
@@ -30,6 +30,7 @@ the epics are in [epics.yml](epics.yml).
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-013](v567-013-workflow-usage-inventory.yml) | workflows | chore | P2 | Inventory authored Workflow options and live consumers before narrowing the DSL |
+| [V567-015](v567-015-validate-workflow-draft.yml) | workflows | feature | P2 | Check an applied Workflow draft against the installed catalog without publishing |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
@@ -76,7 +77,6 @@ the epics are in [epics.yml](epics.yml).
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
 | [V567-014](v567-014-auxiliary-policy-defaults.yml) | chore | P3 | V567-013 | Teach Workflow authors when canonical auxiliary policy overrides can be omitted |
-| [V567-015](v567-015-validate-workflow-draft.yml) | feature | P2 | — | Check an applied Workflow draft against the installed catalog without publishing |
 
 ### Audits (`audits`)
 
