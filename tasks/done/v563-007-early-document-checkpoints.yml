@@ -5,7 +5,7 @@ milestone: project-workflows-quality
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V563-001, V563-004, V563-005]
 languages: [yaml, markdown]
 goal: Give the isolated OpenAPI builder room for a first checkpoint and prompt it to include operation identities in each batch.
@@ -61,3 +61,11 @@ tests:
     covers: [A1]
   - command: python3 docs/research/evals-map/build.py --check
     covers: [A2]
+implementation_commit: d1d76b2761f84329d320b73ddc2e092a260d8e5d
+verification:
+  local: >-
+    The shipped config and catalog lock, internal/config packages, tests/eval/project_workflows, make lint and the Eval map build with --check passed. The 21 browser checks and separate interactions with all five new cards and their local sources passed.
+  end_to_end: >-
+    Two source-only demo Runs on the same Qwen route preserved 116 and 46 of 131 registrations. Every operation in both drafts had a unique ID. Both Runs reached compaction, with 19 and 14 model calls for it, respectively. Neither published an OpenAPI document. Both failed with summary_too_large and ineffective in opposite orders. See docs/research/ocis-documentation-20261213/README.md and evidence.json for measurement and interruption details.
+  limits: >-
+    These results qualify draft retention only. They do not establish reliable completion, coverage of the 15 mounted declarations or response fidelity. No seeded continuation was submitted. A separate rollout replaced the demo selection after both attempts.
