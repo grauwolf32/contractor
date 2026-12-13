@@ -50,6 +50,21 @@ func (r scanMetadataRepository) Metadata(
 	return r.read(ctx, ref)
 }
 
+func (r scanMetadataRepository) ResolveBindings(ctx context.Context, scope artifacts.Scope, refs []contracts.ArtifactRef) ([]contracts.ExactArtifact, error) {
+	values := make([]contracts.ExactArtifact, len(refs))
+	for i, ref := range refs {
+		metadata, err := r.Metadata(ctx, scope, ref)
+		if errors.Is(err, artifacts.ErrArtifactNotFound) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		values[i] = contracts.ExactArtifact{Ref: metadata.Ref, MediaType: metadata.MediaType}
+	}
+	return values, nil
+}
+
 // newScanInspector is the production artifact inspector over an artifacts.Service
 // whose repository answers the metadata of Run runID with read.
 func newScanInspector(runID string, read scanMetadataReader) (*planner.ArtifactServiceInspector, error) {
