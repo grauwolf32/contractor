@@ -11,8 +11,36 @@ from contractor_runtime.artifacts import (
     ArtifactValue,
 )
 from contractor_runtime.contracts import ArtifactRef, ArtifactWriteResult
+from contractor_runtime.contracts.artifacts import validate_artifact_name, validate_media_type
+from contractor_runtime.core.input_errors import ToolInputError
+from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
 
 AUTHORITY_DENIALS = frozenset({"allocation_write_fenced", "artifact_access_denied"})
+
+
+BINDING_FORMAT = (
+    "Use 1 to 128 ASCII letters, digits, dots, underscores or hyphens. "
+    "Start with a letter or digit. Paths are invalid."
+)
+MEDIA_TYPE_FORMAT = (
+    "Use lowercase type/subtype without parameters or wildcards, e.g. text/markdown "
+    "(up to 255 characters)."
+)
+
+
+def model_write_target(namespace: str, name: str, media_type: str) -> ArtifactRef:
+    """Check the model's destination before reading payloads or reserving writes."""
+    require_model_visible_binding(namespace, name)
+    for field, value in (("namespace", namespace), ("name", name)):
+        try:
+            validate_artifact_name(field, value)
+        except ValueError:
+            raise ToolInputError(f"Invalid {field}. {BINDING_FORMAT}") from None
+    try:
+        validate_media_type(media_type)
+    except ValueError:
+        raise ToolInputError(f"Invalid media_type. {MEDIA_TYPE_FORMAT}") from None
+    return ArtifactRef(namespace=namespace, name=name)
 
 
 def definite_write_rejection(error: ArtifactAPIError) -> bool:
