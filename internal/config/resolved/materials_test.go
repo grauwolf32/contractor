@@ -2,6 +2,7 @@ package resolved
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -86,6 +87,22 @@ func TestMaterialDeclarations(t *testing.T) {
 	stage.Context.Artifacts["extra"] = ContextArtifact{Namespace: "inputs", Name: "extra"}
 	w.Files = append(w.Files, WorkspaceFile{Artifact: "extra", Target: "extra"})
 	reject(stage)
+}
+
+func TestWorkspaceSetTargetsReserveMemberName(t *testing.T) {
+	stage := materialStage()
+	stage.Context.Artifacts["refs"] = ContextArtifact{Namespace: "inputs", Name: "refs", Required: true}
+	w := stage.Context.Workspace
+	for _, target := range []string{strings.Repeat("x/", 30) + "x", strings.Repeat("x", 945)} {
+		w.Sets = []WorkspaceSource{{Artifact: "refs", Target: target}}
+		if err := validateStageMaterials(stage); err != nil {
+			t.Fatal(err)
+		}
+		w.Sets[0].Target += "/x"
+		if validateStageMaterials(stage) == nil {
+			t.Error("accepted a directory without room for a generated filename")
+		}
+	}
 }
 
 func TestLikeC4MaterialOutputsAndSources(t *testing.T) {

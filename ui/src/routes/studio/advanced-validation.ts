@@ -4,6 +4,8 @@ import type { Problem } from "./validation";
 
 const toolName = /^[A-Za-z_][A-Za-z0-9_]{0,63}$/;
 const bytes = (value: string) => new TextEncoder().encode(value).length;
+// WSP-R185 reserves one generated filename, including a longest extension.
+const setMemberSuffix = "/material-" + "0".repeat(64) + ".json";
 const mapping = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const bindingName = (value: unknown): value is string =>
@@ -265,6 +267,14 @@ export function validateAdvanced(draft: Draft): Problem[] {
                 !isWorkspaceTarget(target)
               )
                 error([...fp, "target"], "Use a nonempty relative file path.");
+              else if (
+                group === "sets" &&
+                !isWorkspaceTarget(target + setMemberSuffix)
+              )
+                error(
+                  [...fp, "target"],
+                  "Leave room for material filenames. Use at most 31 directories and 945 UTF-8 bytes.",
+                );
               else {
                 if (
                   paths.some(

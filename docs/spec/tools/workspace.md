@@ -359,6 +359,10 @@ to this Run. Verify each digest, byte length and media type. Under the
 declared directory use the frozen handle and an extension derived from the
 media type (`.md`, `.json`, `.yaml`, `.c4`, `.svg`, `.png`, `.jpg` or
 `.txt` for remaining accepted text). Apply WSP-R13 to the complete path.
+At declaration and allocation, reserve one component and 79 UTF-8 bytes
+for the slash, 73-byte handle and longest extension (`.json` or `.yaml`).
+Set directory targets therefore allow up to 31 components and 945 UTF-8
+bytes, including when a selection is empty or absent.
 A supplied empty set creates an empty directory. An absent optional set
 reserves its target without adding a directory. At Task and Run admission,
 count the normalized members of each mounted set per Stage (LIM-WSP-19).

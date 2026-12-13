@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-114 open tasks: 26 in progress, 68 pending, 2 partial, 18 deferred. 2169 finished: 2145 completed, 24 archived.
+115 open tasks: 27 in progress, 68 pending, 2 partial, 18 deferred. 2169 finished: 2145 completed, 24 archived.
 
 ## In progress
 
@@ -33,6 +33,7 @@ the epics are in [epics.yml](epics.yml).
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
 | [V568-018](v568-018-check-workspace-set-counts.yml) | workflows | defect | P2 | Reject too many mounted set members before Run dispatch |
+| [V568-019](v568-019-reserve-material-member-path.yml) | workflows | defect | P3 | Reserve space for material filenames in workspace set targets |
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
@@ -237,7 +238,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 56 | 39 | 28 | 59 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 56 | 40 | 28 | 60 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
 | Audits (`audits`) | 14 | 90 | 116 | 50 | 203 |
 | Evaluations (`evals`) | 17 | 36 | 72 | 74 | 91 |
