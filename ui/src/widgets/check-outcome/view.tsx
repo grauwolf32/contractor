@@ -27,7 +27,7 @@ interface Props {
   };
 }
 
-function Brief({ text, id }: { text: string; id: string }) {
+export function Brief({ text, id }: { text: string; id: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
   const [feedback, setFeedback] = useState("");
   async function copy() {

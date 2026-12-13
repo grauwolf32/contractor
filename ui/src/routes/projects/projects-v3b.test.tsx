@@ -6,6 +6,7 @@ import {
   findingSummary,
 } from "../../test/builders";
 import { deferred } from "../../test/deferred";
+import { costFixture } from "../../test/llm-cost-fixtures";
 import { ownerListResponse } from "../../test/owner-lists";
 
 import type { ArtifactMetadata } from "../../api/artifacts";
@@ -125,6 +126,7 @@ const workflow: WorkflowSummary = {
 };
 
 interface FakeServer {
+  price?: (projectId: string) => Response;
   projects: Project[];
   projectPage?: (url: URL) => Response;
   ownerFindings?: (url: URL) => Response;
@@ -157,6 +159,12 @@ function serve(server: FakeServer) {
     fakeServer({}, async (request, url) => {
       requests.push(request.clone());
       const path = url.pathname;
+      if (
+        server.price &&
+        path.startsWith("/v1/projects/") &&
+        path.endsWith("/llm-cost")
+      )
+        return server.price(path.split("/")[3]!);
       if (
         path.startsWith("/v1/runs/") &&
         path.includes("/artifacts/") &&
@@ -369,6 +377,66 @@ const projectA = projectFixture("project_a", {
 });
 const projectB = projectFixture("project_b", { name: "Project B" });
 const projectC = projectFixture("project_c", { name: "Project C" });
+
+describe("Project portfolio", () => {
+  it("keeps precise sub-cent amounts, missing data and explicit zero distinct", async () => {
+    const prices = new Map([
+      ["project_a", "0.006"],
+      ["project_b", "0.006"],
+      ["project_c", "0"],
+    ]);
+    const { user } = renderAt(
+      {
+        projects: [
+          projectA,
+          projectB,
+          projectC,
+          projectFixture("project_d", { name: "Unpriced" }),
+        ],
+        price: (id) => {
+          const amount = prices.get(id);
+          if (amount === undefined)
+            return failure(503, "storage_transaction_conflict");
+          const value = costFixture("project", id);
+          return json({
+            ...value,
+            amount,
+            checksAmount: amount,
+            standaloneAmount: "0",
+            basis: id === "project_b" ? "estimated" : "reported",
+            activity: [{ ...value.activity[0], amount }],
+            models: [{ ...value.models[0], amount }],
+          });
+        },
+      },
+      "/projects",
+    );
+    const area = within(
+      await screen.findByRole("region", { name: "Project portfolio" }),
+    );
+    const spend = await area.findByRole("button", {
+      name: /LLM spend.*0.01.*Partial.*Mixed sources.*3 of 4/,
+    });
+    await user.click(spend);
+    expect(area.getAllByText("<$0.01")).toHaveLength(2);
+    expect(area.getByText("$0.00")).toBeVisible();
+    expect(area.getByText("Unavailable")).toBeVisible();
+    expect(area.getByRole("button", { name: "Retry prices" })).toBeEnabled();
+  });
+  it("keeps an incomplete empty inventory distinct from a new account", async () => {
+    renderAt(
+      {
+        projects: [],
+        projectPage: () => failure(503, "storage_transaction_conflict"),
+      },
+      "/projects",
+    );
+    expect(
+      await screen.findByText(/Project inventory unavailable/),
+    ).toBeVisible();
+    expect(screen.queryByText("Create your first project")).toBeNull();
+  });
+});
 
 describe("Projects list pane", () => {
   it.each([true, false])(
@@ -664,7 +732,7 @@ describe("New project", () => {
     expect(router.state.historyAction).toBe("REPLACE");
     expect(screen.queryByRole("dialog")).toBeNull();
     await act(() => router.navigate(-1));
-    expect(await screen.findByText("Choose a project")).toBeVisible();
+    expect(await screen.findByText("Portfolio overview")).toBeVisible();
     expect(router.state.location.pathname).toBe("/projects");
     expect(router.state.location.search).toBe("");
     expect(screen.queryByRole("dialog", { name: "New project" })).toBeNull();

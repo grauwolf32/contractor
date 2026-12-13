@@ -7,6 +7,7 @@ import {
   finding,
   findingSummary,
   report,
+  workspace,
 } from "../src/test/builders";
 import { ownerListResponse } from "../src/test/owner-lists";
 import {
@@ -248,6 +249,8 @@ for (const width of [1440, 390]) {
       { session: authSession("owner", ["user"]) },
     );
     await page.goto("/projects");
+    if (width === 390)
+      await page.getByRole("link", { name: "Project list" }).click();
     const projectList = page.getByRole("region", {
       name: "Projects",
       exact: true,
@@ -341,6 +344,10 @@ for (const width of [1440, 390]) {
               summary: `Retained result for ${selected.projectId}.`,
             }),
           );
+        if (url.pathname.endsWith("/workspace"))
+          return fulfillJSON(route, workspace(selected));
+        if (url.pathname !== `/v1/audits/${selected.auditId}`)
+          return fulfillEmptyPageOrNotFound(route);
         return fulfillJSON(route, selected, 200, {
           ETag: `"${selected.revision}"`,
         });
@@ -436,6 +443,7 @@ test("Project search explains a failed continuation and retries the complete inv
     return fulfillEmptyPageOrNotFound(route);
   });
   await page.goto("/projects");
+  await page.getByRole("link", { name: "Project list" }).click();
   const list = page.getByRole("region", { name: "Projects", exact: true });
   await list
     .getByRole("searchbox", { name: "Filter projects" })

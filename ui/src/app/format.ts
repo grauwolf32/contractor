@@ -262,7 +262,10 @@ export function usdUnits(amount: string): bigint {
 /** Display rounding only: all totals and exact details stay decimal strings. */
 export function formatUSD(amount: string | null): string {
   if (amount === null) return "—";
-  const units = usdUnits(amount);
+  return formatUSDUnits(usdUnits(amount));
+}
+
+export function formatUSDUnits(units: bigint): string {
   if (units > 0n && units < 10n ** 16n) return "<$0.01";
   const cents = (units + 5n * 10n ** 15n) / 10n ** 16n;
   return (
