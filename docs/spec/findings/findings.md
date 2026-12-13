@@ -1396,15 +1396,16 @@ inferred links or web previews.
 
 The configuration catalog provides these opt-in configurations:
 
-**FND-R147.** `openapi-operation-trace@1` binds
-`audit-openapi-operation-trace@1` and `audit_openapi_operation_tracer@1`. It
+**FND-R147.** `openapi-operation-trace@3` binds
+`audit-openapi-operation-trace@3` and `audit_openapi_operation_tracer@3`. It
 retains the structural graph and source tools, adds text evidence writing and
 `finding`, and uses human-required finding confirmation. Its canonical results
 carry the client keys of successful proposals; `operation-resolution`
 coverage keeps its existing meaning.
 
-**FND-R148.** `findings-review@1` uses `findings_analyst@1`, accepts only
-the required `findings` collection input and publishes a Markdown `report`.
+**FND-R148.** `findings-review@7` uses `findings_analyst@6`, requires a
+`findings` collection and publishes a Markdown `report`. Supporting `material`
+and `materials` are optional.
 It selects `list_findings`, `read_artifact` and text report writing. Its
 generic analysis requires no hypothesis, annotation, OpenAPI input or Audit
 origin.
@@ -2079,7 +2080,7 @@ hypothesis context document with matching system ID/revision, bounded by LIM-ACT
 The reader exposes its exact local descriptor as `hypothesis_snapshot`. Context is
 not proof evidence and survives through the collection's ordinary ownership.
 
-**FND-R229.** The ordinary `project-findings-review@1` Workflow selects the live
+**FND-R229.** The ordinary `project-findings-review@5` Workflow selects the live
 reader, canonical detail read, explicit selection and exact collection reader.
 It exposes its frozen `selected-findings` collection as the ordinary optional
 `selection` output for later exact input handoff/publication, writes an
