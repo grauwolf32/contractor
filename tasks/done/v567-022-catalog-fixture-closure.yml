@@ -6,7 +6,8 @@ epic: planner-worker
 kind: chore
 introduced_by: V542-003
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 6172cadc94e6a004d078793bdc5b9bb82650b838
 depends_on: []
 languages: [go]
 goal: Keep the mandatory V567 Worker summary gate runnable against the current catalog.
@@ -32,3 +33,9 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification_notes:
+  - >-
+    Both failures reproduced on clean main at 67981736a. All 13 top-level configuration tests
+    passed under make test-hardening-matrices with no skips, including staged removal of 14
+    identities and exact checks on the remaining catalog. The Worker summarizer process gate
+    and make lint passed.
