@@ -34,7 +34,7 @@ type RunDetail struct {
 	// The records below are keyed by StageExecution ID. Metrics are optional
 	// diagnostics: a failed read leaves the map empty.
 	Allocations map[string][]runstore.StageAllocation
-	Metrics     map[string]telemetry.StageMetricsRecord
+	Metrics     map[string]telemetry.AttemptMetrics
 	Plans       map[string]planner.PlannerPlanProjection
 	Resources   map[string][]telemetry.AllocationResourceSummary
 }
@@ -59,7 +59,7 @@ type PlannerPlanReader interface {
 }
 
 type StageMetricsReader interface {
-	GetStageMetricsBatch(context.Context, []string) (map[string]telemetry.StageMetricsRecord, error)
+	GetStageMetricsBatch(context.Context, []string) (map[string]telemetry.AttemptMetrics, error)
 }
 
 type AllocationResourceReader interface {
@@ -173,7 +173,7 @@ func readRunDetail(ctx context.Context, stores RunDetailStores, ownerID, runID s
 // query per collection, including Stages without allocations or metrics.
 func readStageRecords(ctx context.Context, stores RunDetailStores, ownerID string, detail *RunDetail) error {
 	detail.Allocations = make(map[string][]runstore.StageAllocation)
-	detail.Metrics = make(map[string]telemetry.StageMetricsRecord)
+	detail.Metrics = make(map[string]telemetry.AttemptMetrics)
 	detail.Plans = make(map[string]planner.PlannerPlanProjection)
 	detail.Resources = make(map[string][]telemetry.AllocationResourceSummary)
 	if len(detail.Executions) == 0 {

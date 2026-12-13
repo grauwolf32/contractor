@@ -837,3 +837,21 @@ def test_shared_model_phases_project_existing_summarization_without_a_second_own
         report.metrics.model_phases.summarization.total_tokens
         == report.metrics.summarizer.total_tokens
     )
+
+
+def test_shared_summary_logical_cost_floor_preserves_unobserved_call() -> None:
+    state = MetricsState()
+    state.record_model_call()
+    state.llm_cost.observe("model", {"llm_provider-x-litellm-response-cost": "0.02"}, b"")
+    state.record_summarizer_attempt(
+        succeeded=True,
+        model_calls=1,
+        input_tokens=2,
+        output_tokens=1,
+        total_tokens=3,
+        token_usage_unavailable=0,
+    )
+    metrics = state.build_report(report_id="summary-cost", duration_ms=1).metrics
+    assert metrics.model_calls == 1
+    assert metrics.llm_cost.calls == 2
+    assert sum(group.calls for group in metrics.llm_cost.groups) == 1

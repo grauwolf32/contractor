@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-78 open tasks: 13 in progress, 46 pending, 1 partial, 18 deferred. 2062 finished: 2040 completed, 22 archived.
+78 open tasks: 13 in progress, 46 pending, 1 partial, 18 deferred. 2070 finished: 2048 completed, 22 archived.
 
 ## In progress
 
@@ -176,8 +176,8 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 89 | 57 | 126 |
-| Planners and the Worker model boundary (`planner-worker`) | 7 | 58 | 78 | 59 | 123 |
+| Run execution core (`execution-core`) | 3 | 55 | 92 | 58 | 129 |
+| Planners and the Worker model boundary (`planner-worker`) | 7 | 58 | 79 | 59 | 124 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
@@ -187,12 +187,12 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 46 |
 | Workflow catalog and document workflows (`workflows`) | 7 | 43 | 28 | 22 | 45 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 50 | 27 | 91 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 50 | 27 | 92 |
 | Audits (`audits`) | 11 | 86 | 115 | 49 | 199 |
-| Evaluations (`evals`) | 12 | 30 | 71 | 71 | 87 |
+| Evaluations (`evals`) | 12 | 30 | 72 | 71 | 88 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 68 | 97 | 49 | 101 |
-| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 67 | 18 | 45 |
+| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 47 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
 | Quality, CI and process (`quality`) | 11 | 2 | 40 | 166 | 34 |

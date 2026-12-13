@@ -227,3 +227,49 @@ func TestPrincipalPageObservesOneRegistryInstant(t *testing.T) {
 		}
 	}
 }
+
+func TestPrincipalAvailabilityFollowsConfirmedIncarnation(t *testing.T) {
+	clock := newTestClock()
+	r := newTestRegistry(t, clock)
+	p := testPrincipal("e")
+	a := testRegistration("initial-runtime")
+	catalog := &principalOperationsCatalogFake{principal: agentprincipal.Principal{
+		RuntimeAgentID: p.RuntimeAgentID, Labels: []string{}, LabelRevision: 1,
+		CreatedAt: clock.Now(), UpdatedAt: clock.Now(), CreatedBy: "runtime-registration", UpdatedBy: "runtime-registration",
+	}}
+	service, err := NewPrincipalOperations(catalog, r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(id string, want RuntimeAgentPrincipalAvailability) {
+		t.Helper()
+		view, err := service.Get(t.Context(), p.RuntimeAgentID)
+		if err != nil || view.Live == nil || view.Live.InstanceID != id || view.Availability != want ||
+			(view.Live.AvailableSlots > 0) != (want == PrincipalAvailable) {
+			t.Fatalf("expected %s %s: %+v %v", id, want, view, err)
+		}
+	}
+	if _, err := r.RegisterAuthenticated(p, a); err != nil {
+		t.Fatal(err)
+	}
+	check(a.InstanceID, PrincipalSlotUnavailable)
+	send := func(seq uint64) {
+		t.Helper()
+		if _, err := r.HeartbeatAuthenticated(p.RuntimeAgentID, heartbeat(a.InstanceID, seq, seq-1)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	send(1)
+	check(a.InstanceID, PrincipalSlotUnavailable)
+	send(2)
+	check(a.InstanceID, PrincipalAvailable)
+	if _, err = r.ReserveAll(slotRequest(t, "stage-old", 1)); err != nil {
+		t.Fatal(err)
+	}
+	clock.Advance(61 * time.Second)
+	b := testRegistration("next-runtime")
+	registerReadyAs(t, r, p, b)
+	clock.Advance(time.Second)
+	send(3)
+	check(b.InstanceID, PrincipalAvailable)
+}

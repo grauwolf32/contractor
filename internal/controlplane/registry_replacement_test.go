@@ -28,8 +28,15 @@ func TestReservationRemovalUnblocksReplacement(t *testing.T) {
 			clock.Advance(2 * time.Second)
 			replacement := testRegistration("new-owner")
 			replacement.ControlURL, replacement.A2AURL = old.ControlURL, old.A2AURL
+			intermediate := replacement
+			intermediate.InstanceID = "intermediate-owner"
+			registerReadyAs(t, registry, principal, intermediate)
+			if len(registry.PlacementCandidates()) != 0 {
+				t.Fatal("intermediate process bypassed old owner")
+			}
+			clock.Advance(61 * time.Second)
 			registerReadyAs(t, registry, principal, replacement)
-			if registry.agents[replacement.InstanceID].blockedByInstanceID == nil || len(registry.PlacementCandidates()) != 0 {
+			if registry.agents[replacement.InstanceID].predecessors == nil || len(registry.PlacementCandidates()) != 0 {
 				t.Fatal("replacement must wait for the old allocation")
 			}
 			switch operation {

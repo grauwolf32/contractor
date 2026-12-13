@@ -1,6 +1,7 @@
 package evalservice
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"testing"
@@ -65,6 +66,31 @@ func TestEvalSummarizerUsageAndKnownBudgetShareStoredReportAuthority(t *testing.
 				wantTokens = 120
 				coverage = "partial"
 			}
+			stage := run + "-stage"
+			repo := telemetry.NewRepository(pool)
+			before, err := repo.GetStageMetricsBatch(t.Context(), []string{stage})
+			if _, ok := before[stage]; err != nil || !ok || before[stage].Summary.ReportsComplete {
+				t.Fatalf("missing started Planner: %+v %v", before, err)
+			}
+			partial, err := observedRunUsage(t, pool, run)
+			if err != nil || partial.TotalTokens.Value == nil || *partial.TotalTokens.Value != wantTokens || partial.TotalTokens.Completeness != "partial" || partial.ModelCalls.Completeness != "partial" {
+				t.Fatalf("missing Planner usage: %+v %v", partial, err)
+			}
+			now := time.Now().UTC()
+			var zero int64
+			if err := repo.RecordPlannerReport(t.Context(), telemetry.PlannerReportEnvelope{
+				StageExecutionID: stage, SessionID: stage + "-session", InvocationID: stage + "-invocation",
+				StartedAt: now, FinishedAt: now.Add(time.Second), ReportSchemaVersion: contracts.APIVersion,
+				Report: reporting.ExecutionReport{ReportID: "planner-" + stage, Complete: true, ToolCalls: []reporting.ToolCallRecord{}, Errors: []reporting.ExecutionError{},
+					Metrics: reporting.ExecutionMetrics{ModelCalls: &zero, InputTokens: &zero, OutputTokens: &zero, TotalTokens: &zero, Tools: map[string]reporting.ToolMetrics{}},
+				},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			rebuilt, err := repo.RebuildStageMetrics(t.Context(), stage, contracts.APIVersion)
+			if err != nil || !rebuilt.Summary.ReportsComplete || rebuilt.Summary.TotalTokens != 120 {
+				t.Fatalf("direct summary: %+v %v", rebuilt.Summary, err)
+			}
 			for range 2 {
 				usage, err := observedRunUsage(t, pool, run)
 				if err != nil || usage.ModelCalls.Value == nil || *usage.ModelCalls.Value != 3 || usage.TotalTokens.Value == nil || *usage.TotalTokens.Value != wantTokens || usage.TotalTokens.Completeness != coverage {
@@ -77,6 +103,17 @@ func TestEvalSummarizerUsageAndKnownBudgetShareStoredReportAuthority(t *testing.
 				foreign, err := store.KnownTokens(t.Context(), "foreign", "run", &run)
 				if err != nil || foreign != 0 {
 					t.Fatalf("foreign budget %d %v", foreign, err)
+				}
+			}
+			for _, path := range [][]string{{"workers", "builder", "reportId"}, {"planner", "toolCalls"}, {"runtime", "builder", "adapters"}} {
+				if _, err := pool.Exec(t.Context(), `UPDATE stage_metrics SET metrics=metrics #- $2::text[] WHERE stage_execution_id=$1`, stage, path); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := observedRunUsage(t, pool, run); !errors.Is(err, errStoredMetrics) {
+					t.Fatalf("missing %v: %v", path, err)
+				}
+				if _, err := repo.RebuildStageMetrics(t.Context(), stage, contracts.APIVersion); err != nil {
+					t.Fatal(err)
 				}
 			}
 		})

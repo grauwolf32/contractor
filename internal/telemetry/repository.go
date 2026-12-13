@@ -268,10 +268,7 @@ func receiptTime(at time.Time) time.Time {
 }
 
 func reportCostContribution(id string, receivedAt time.Time, report reporting.ExecutionReport) reporting.CostContribution {
-	var calls int64
-	if report.Metrics.ModelCalls != nil {
-		calls = *report.Metrics.ModelCalls
-	}
+	calls := report.Metrics.LogicalModelCalls()
 	return reporting.CostContribution{ReportID: id, ReceivedAt: receivedAt, Complete: report.Complete, ModelCalls: calls, Cost: report.Metrics.LLMCost}
 }
 
@@ -326,7 +323,7 @@ func (r *Repository) RebuildStageMetrics(
 	); err != nil {
 		return StageMetricsRecord{}, fmt.Errorf("persist StageMetrics: %w", err)
 	}
-	if result.Metrics, err = decodeStoredStageMetrics(storedMetrics); err != nil {
+	if result.Metrics, err = reporting.DecodeStoredStageMetrics(storedMetrics); err != nil {
 		return StageMetricsRecord{}, fmt.Errorf("decode StageMetrics: %w", err)
 	}
 	if result.Summary, err = decodeStoredSummary(storedSummary); err != nil {

@@ -154,3 +154,20 @@ func TestCapabilityMatchingPlacesThirtyTwoBindingsAcrossFleet(t *testing.T) {
 		instances[reservation.Grant.RuntimeInstanceID] = true
 	}
 }
+
+func TestSparseMatchingReusesSearchBuffers(t *testing.T) {
+	const n = 1000
+	edges := make([][]int, n)
+	for i := range edges {
+		edges[i] = []int{i}
+	}
+	allocations := testing.AllocsPerRun(5, func() {
+		assigned, ok := matchCapabilityCandidates(edges, n)
+		if !ok || len(assigned) != n || assigned[n-1] != n-1 {
+			t.Fatal("incomplete assignment")
+		}
+	})
+	if allocations > 8 {
+		t.Fatalf("allocated %.0f times for a sparse graph", allocations)
+	}
+}

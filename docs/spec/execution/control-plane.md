@@ -748,7 +748,10 @@ Plane repeats the idempotent `release` action (FAIL-CTL-7).
 
 **CTL-R49.** An allocation-free re-registration after local
 watchdog expiry starts a fresh Control Plane claim deadline, so the Runtime's
-new local deadline cannot outlive Server authority.
+new local deadline cannot outlive Server authority. When the process reports
+`fenced` with no observed allocations and the Registry has neither allocations
+nor pending release acknowledgements, reply `reregister` even if the Server
+lease is still live. Ordinary heartbeat echoes cannot clear a process fence.
 
 **CTL-R50.** After Registry loss, an echoed ack from the
 former Control Plane process is not recognized because the new in-memory entry
@@ -1273,7 +1276,8 @@ startup with `--allocation-slots`: an integer from 1 through 4, default 4
 lifecycle lock. Different Runtime processes may declare different capacities.
 Capacity is part of immutable registration identity; changing it requires a
 restart with a fresh `instance_id`, including a restart at lower capacity under
-the same certificate principal. Ordinary predecessor reconciliation applies.
+the same certificate principal. Every unreleased predecessor of that principal on the same endpoint blocks
+placement, including across successive restarts.
 
 **CTL-R142.** A preparing, active, draining or fenced allocation consumes its
 slot until confirmed cleanup and the existing two-phase release complete.
@@ -1908,7 +1912,9 @@ mismatch of one allocation leaves neighbors' grants intact.
 slot counts partition declared capacity. `state` is an aggregate process
 projection, not a statement that every slot has that state. Principal
 availability is `available` while compatible free slots remain even if other
-allocations run. Runtime process metrics keep their `runtime_process` scope;
+allocations run. Until the first confirmed heartbeat round trip, slots are fenced
+for placement even when the process observes idle. A live incarnation takes
+precedence over a retiring one on the principal card. Runtime process metrics keep their `runtime_process` scope;
 overlapping allocation intervals cannot be summed as independent process use.
 
 

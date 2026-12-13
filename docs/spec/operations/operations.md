@@ -850,7 +850,9 @@ observations; an absent baseline is unknown.
 **OPS-R89.** Rates and durations use monotonic elapsed time; display and
 history use UTC timestamps.
 
-**OPS-R90.** Skipped ticks are not replayed in a catch-up burst.
+**OPS-R90.** Skipped ticks are not replayed in a catch-up burst. Database
+coverage and the next size check use the scheduled minute of the cycle,
+independent of query duration. Rates use actual elapsed time.
 
 **OPS-R91.** Every sample group carries its own `observedAt`, last
 attempt and result, coverage and bounded status (`ok`, `partial`,
@@ -1165,7 +1167,9 @@ coverage.
 not counted repeatedly as new measurements.
 
 **OPS-R160.** Minute boundaries, partial windows and missing
-samples must have deterministic, tested behaviour.
+samples must have deterministic, tested behaviour. A gauge observed exactly
+at a minute boundary closes that minute even after a gap. It serves only
+as a baseline for the next minute.
 
 **OPS-R161.** Restart, writer loss and disabled periods produce gaps. Fine
 history is volatile; minute history survives restart (LIFE-OPS-7).

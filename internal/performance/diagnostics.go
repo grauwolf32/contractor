@@ -52,7 +52,9 @@ type Diagnostics struct {
 	lastSample       time.Time
 	previousDatabase Database
 	previousAt       time.Time // retains monotonic component for rates
+	previousSlot     time.Time // scheduled intervals, independent of query completion jitter
 	lastSizeAttempt  time.Time
+	nextSizeSlot     time.Time
 }
 
 func NewDiagnostics(options DiagnosticOptions) *Diagnostics {
@@ -99,6 +101,7 @@ func (d *Diagnostics) Cycle(ctx context.Context) {
 	if ctx.Err() != nil {
 		return
 	}
+	slot := d.clock.Now().Truncate(DatabaseInterval)
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	if d.backend == nil && d.open != nil {
@@ -117,7 +120,10 @@ func (d *Diagnostics) Cycle(ctx context.Context) {
 	if start.IsZero() || start.After(at) {
 		start = at
 	}
-	expected := max(uint64(1), uint64(at.Sub(start)/DatabaseInterval))
+	expected := uint64(1)
+	if !d.previousSlot.IsZero() && slot.After(d.previousSlot) {
+		expected = uint64(slot.Sub(d.previousSlot) / DatabaseInterval)
+	}
 	if known {
 		if db.Commits != nil {
 			rates, rateReason := databaseRates(d.previousDatabase, db, at.Sub(d.previousAt))
@@ -131,7 +137,7 @@ func (d *Diagnostics) Cycle(ctx context.Context) {
 			known = false
 			reason = ReadFailed
 		} else {
-			d.previousDatabase, d.previousAt = db, at
+			d.previousDatabase, d.previousAt, d.previousSlot = db, at, slot
 		}
 	}
 	d.mu.Lock()
@@ -152,7 +158,8 @@ func (d *Diagnostics) Cycle(ctx context.Context) {
 	}
 	d.view.Database = &db
 	d.mu.Unlock()
-	if d.lastSizeAttempt.IsZero() || at.Sub(d.lastSizeAttempt) >= DatabaseSizeInterval {
+	if !slot.Before(d.nextSizeSlot) || at.Before(d.lastSizeAttempt) {
+		d.nextSizeSlot = slot.Add(DatabaseSizeInterval)
 		previous := d.lastSizeAttempt
 		d.lastSizeAttempt = at
 		if previous.IsZero() || previous.After(at) {
@@ -250,8 +257,16 @@ func (d *Diagnostics) Observe(sample Sample) {
 	}
 	end := d.minuteStart.Add(time.Minute)
 	if sample.ObservedAt.After(end) {
-		d.emitMinute()
+		// A baseline alone does not form an observation in (start, end].
+		if len(d.samples) > 0 && d.samples[len(d.samples)-1].ObservedAt.After(d.minuteStart) {
+			d.emitMinute()
+		} else {
+			d.view.SkippedMinutes++
+		}
 		next := sample.ObservedAt.Truncate(time.Minute)
+		if sample.ObservedAt.Equal(next) {
+			next = next.Add(-time.Minute)
+		}
 		if skipped := int64(next.Sub(d.minuteStart)/time.Minute) - 1; skipped > 0 {
 			d.view.SkippedMinutes += uint64(skipped)
 		}
