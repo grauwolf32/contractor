@@ -2286,3 +2286,15 @@ accepted media type. Runtime places the reminder after effective context
 projection on the next admitted main request. A checkpoint preserves the
 pending reminder and the consumed repair allowance. A summary, deadline or
 budget stop before delivery keeps its ordinary outcome.
+
+### Current document completion
+
+**WRK-R209.** For ordinary Workers explicitly selecting document checks
+([TLS-R47](../tools/toolsets.md)), before accepting terminal text require a
+successful check of the selected output revision. While a check is pending,
+continue the same logical invocation with a tool-specific reminder. On
+exhaustion return `worker_result_missing`. These continuations share the
+existing session, accumulated usage, budget and deadline. They do not request
+a finalizer, extend a deadline, create another Stage or grant tools.
+[LIM-WRK-41](../platform/limits.md) bounds premature finishes. Ordinary tool
+turns, explicit Stage retry, summarization and escalation retain their limits.

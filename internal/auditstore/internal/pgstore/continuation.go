@@ -43,12 +43,12 @@ func (s *QueryStore) ContinuationTasks(ctx context.Context, ownerID, auditID, al
 	if err != nil {
 		return selected, err
 	}
-	selected.New, err = scanContinuationSources(rows, auditID, audit.TaskCount)
+	selected.New, err = scanContinuationSources(rows, auditID, audit.TaskCount, false)
 	rows.Close() // Release the read before the bounded point lookup, including MaxConns=1.
 	if err != nil || len(selected.New) == 0 {
 		return selected, err
 	}
-	selected.Previous, err = readTaskObservations(ctx, s.db, auditID, previousIDs)
+	selected.Previous, err = readTaskObservations(ctx, s.db, auditID, previousIDs, false)
 	for _, source := range selected.Previous {
 		if source.Ordinal > after {
 			return selected, errStoredTask
@@ -57,13 +57,21 @@ func (s *QueryStore) ContinuationTasks(ctx context.Context, ownerID, auditID, al
 	return selected, err
 }
 
-func scanContinuationSources(rows pgx.Rows, auditID string, taskCount int) ([]auditstore.ContinuationSource, error) {
+func scanContinuationSources(rows pgx.Rows, auditID string, taskCount int, origins bool) ([]auditstore.ContinuationSource, error) {
 	selected := []auditstore.ContinuationSource{}
 	for rows.Next() {
 		var source auditstore.ContinuationSource
 		var hypothesis, result []byte
-		if err := rows.Scan(&source.TaskID, &source.Ordinal, &source.Workflow, &hypothesis, &result, &source.GapCode); err != nil {
+		var inputs []byte
+		destinations := []any{&source.TaskID, &source.Ordinal, &source.Workflow, &hypothesis, &result, &source.GapCode}
+		if origins {
+			destinations = append(destinations, &inputs)
+		}
+		if err := rows.Scan(destinations...); err != nil {
 			return nil, err
+		}
+		if len(inputs) > 0 && (strictjson.Decode(inputs, &source.Inputs) != nil || len(source.Inputs) > contracts.MaxSelectedMaterials) {
+			return nil, errStoredTask
 		}
 		if !contracts.ValidName(source.Workflow) {
 			return nil, errStoredTask
@@ -96,19 +104,24 @@ func scanContinuationSources(rows pgx.Rows, auditID string, taskCount int) ([]au
 
 // Exact observation IDs belong to the accepted continuation source. This is a
 // point lookup of at most 32 immutable Task snapshots, never a history rescan.
-func readTaskObservations(ctx context.Context, db persistencepostgres.DBTX, auditID string, ids []string) ([]auditstore.ContinuationSource, error) {
+func readTaskObservations(ctx context.Context, db persistencepostgres.DBTX, auditID string, ids []string, origins bool) ([]auditstore.ContinuationSource, error) {
 	if len(ids) == 0 {
 		return []auditstore.ContinuationSource{}, nil
 	}
 	if len(ids) > contracts.MaxSelectedMaterials {
 		return nil, auditstore.ErrInvalid
 	}
-	rows, err := db.Query(ctx, taskObservationsSQL, auditID, ids)
+	query, args := taskObservationsSQL, []any{auditID, ids}
+	if origins {
+		query = taskObservationOriginsSQL
+		args = append(args, contracts.MaxSelectedMaterials)
+	}
+	rows, err := db.Query(ctx, query, args...)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	selected, err := scanContinuationSources(rows, auditID, auditprofile.MaxAuditItemsTotal)
+	selected, err := scanContinuationSources(rows, auditID, auditprofile.MaxAuditItemsTotal, origins)
 	if err != nil {
 		return nil, err
 	}

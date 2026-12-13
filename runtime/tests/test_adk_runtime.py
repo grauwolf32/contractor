@@ -4663,3 +4663,30 @@ def worker_policy() -> ResolvedModelPolicy:
         maxTotalTokens=32768,
         temperature=0.1,
     )
+
+
+@pytest.mark.parametrize("eventual_success", [True, False])
+def test_document_finish_requires_checked_output_with_bounded_reminders(
+    tmp_path: Path, eventual_success: bool
+) -> None:
+    async def scenario() -> None:
+        state = WorkerState()
+        tools = await selected_tools(tmp_path, FakeArtifactClient(), state)
+        guard = tools["write_text_artifact"]
+        seen = []
+
+        def ready() -> bool:
+            seen.append(True)
+            return eventual_success and len(seen) == 2
+
+        guard.document_ready = ready
+        model = scripted_model([terminal_text("Finished") for _ in range(4)])
+        runtime = await create_runtime(tmp_path, state, tools, model)
+        result = await runtime.invoke(stage_request())
+        if eventual_success:
+            assert result.result is not None and len(seen) == 2
+        else:
+            assert result.failure is not None and result.failure.code == "worker_result_missing"
+            assert len(seen) == 4
+
+    asyncio.run(scenario())

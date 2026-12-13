@@ -1,0 +1,75 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+
+metadata:
+  name: project-discovery
+  version: '1'
+
+spec:
+  parameters: {}
+  inputs:
+    source:
+      required: true
+      mediaTypes: [application/zip]
+  outputs:
+    project_report:
+      required: true
+      primary: true
+      mediaTypes: [text/markdown]
+  executionConfig:
+    workers:
+      modelPolicy: worker@1
+      compactorModelPolicy: compactor@1
+      llmGateway: local-litellm@1
+      credential: development-worker
+  entryStage: overview
+  stages:
+    overview:
+      objective: Write one reusable project overview from the source snapshot
+      instructions:
+        ref: instructions/project-overview-task.md
+      planner: passthrough@1
+      agents:
+        writer:
+          template: project_overview_writer@1
+          namespace: analysis
+          contextManagement:
+            strategy: compact@1
+            instructions:
+              ref: instructions/worker-compaction.md
+            includeReasoning: false
+            contextWindowRatio: 0.5
+            keepRecentGroups: 4
+            maxCompactions: 8
+      context:
+        artifacts:
+          source:
+            namespace: inputs
+            name: source
+            required: true
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: source
+              target: ""
+          export:
+            state: workspace_state
+            diff: workspace_diff
+      result:
+        artifacts:
+          project_report:
+            required: true
+            mediaTypes: [text/markdown]
+            from: {namespace: analysis, name: project}
+          workspace_state:
+            required: true
+            mediaTypes: [application/vnd.contractor.workspace-overlay+json]
+          workspace_diff:
+            required: true
+            mediaTypes: [text/x-diff]
+      workflowOutputs:
+        project_report: project_report
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

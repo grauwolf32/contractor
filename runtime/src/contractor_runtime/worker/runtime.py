@@ -680,6 +680,18 @@ class AdkWorkerRuntime:
             and self._feedback_client_factory is not None
         )
         correction_used = False
+        # A check belongs to the explicitly selected document tool. It never
+        # runs model code or publishes artifacts at a terminal boundary.
+        checks = (
+            [
+                tool
+                for tool in self._context.tools.values()
+                if callable(getattr(tool, "document_ready", None))
+            ]
+            if completion is None
+            else []
+        )
+        document_reminders = 0
         model = self._model
         try:
             if completion is not None:
@@ -878,6 +890,23 @@ class AdkWorkerRuntime:
                         # No finalizer call starts once the deadline has passed.
                         deadline.check()
                     outcome = None
+                    if checks and candidate is not None:
+                        pending = next((t for t in checks if not t.document_ready()), None)
+                        if pending is not None:
+                            if document_reminders >= 3:
+                                return _failure(
+                                    "worker_result_missing",
+                                    "Current document did not pass the required check",
+                                    False,
+                                ), False
+                            document_reminders += 1
+                            sdk_invocation_id = self._start_continuation(invocation_id)
+                            prompt = (
+                                f"Continue the same document. Call {pending.name} on the current "
+                                "output, resolve the reported gaps in batches and check again. "
+                                "Only finish after ready=true for the final revision."
+                            )
+                            continue
                     if can_check and candidate is not None:
                         failure = self._pipeline.terminal_text_failure(candidate)
                         if failure is not None:

@@ -19,6 +19,7 @@ MAX_RESULT_TEXT_BYTES = 192
 MAX_RESULT_LIST_ITEMS = 1
 MAX_RESULT_LIST_TEXT_BYTES = 64
 MAX_RESULT_OVERVIEW_BYTES = 65536
+MAX_QUALIFICATION_BYTES = 512
 
 
 async def read_proposal_context(client, namespace, run_id):
@@ -88,7 +89,71 @@ def _summary(item):
     return result
 
 
-def _decode_result(value, material, checking):
+def _direct_origins(item, candidates):
+    if not candidates:
+        return []
+    found = {}
+    for source in item["evidence"]:
+        key = "material-" + hashlib.sha256(jcs.canonicalize(source)).hexdigest()
+        if origin := candidates.get(key):
+            found[origin["revision"]] = origin
+    return list(found.values())
+
+
+def _annotate(output):
+    # Compare only actually cited revisions in selected, validated members.
+    # Labels, equal digests and the position in the batch imply no chronology.
+    latest = {}
+    for row in output:
+        for origin in (row["result"] or {}).get("_direct", []):
+            binding = origin["binding"]
+            latest[binding] = max(latest.get(binding, 0), origin["created_us"])
+    for row in output:
+        direct = (row["result"] or {}).pop("_direct", [])
+        if direct:
+            row["grounds"] = [f"g{origin['revision']}" for origin in direct]
+            if any(origin["created_us"] < latest[origin["binding"]] for origin in direct):
+                row["earlier_revision"] = True
+
+
+class _Qualification:
+    """One invocation-local candidate. A shared document can arrive out of order."""
+
+    def __init__(self):
+        self.index = None
+        self.change = None
+
+    def consider(self, index, summary, item):
+        if self.index is not None and self.index <= index:
+            return
+        for field in ("limitations", "tested_conditions"):
+            if field not in summary["truncated_fields"]:
+                continue
+            # Reserve the first clipped field even if the restoration cannot fit.
+            self.index, self.change = index, None
+            markers = [key for key in summary["truncated_fields"] if key != field]
+            before = {field: summary[field], "truncated_fields": summary["truncated_fields"]}
+            after = {field: item[field], "truncated_fields": markers}
+            allowance = len(jcs.canonicalize(before)) + MAX_QUALIFICATION_BYTES
+            if (
+                sum(map(len, item[field])) <= allowance
+                and len(jcs.canonicalize(after)) <= allowance
+            ):
+                self.change = after
+            return
+
+    def restore(self, overview, ordinary_bytes):
+        if self.change is None:
+            return
+        row = overview["observations"][self.index]
+        prior = row["result"]
+        expanded = {**prior, **self.change}
+        extra = len(jcs.canonicalize(expanded)) - len(jcs.canonicalize(prior))
+        if ordinary_bytes + extra <= MAX_RESULT_OVERVIEW_BYTES:
+            row["result"] = expanded
+
+
+def _decode_result(value, material, checking, inputs, qualification):
     if (
         value.artifact.model_dump(exclude_none=True) != material["ref"]
         or value.media_type != material["media_type"]
@@ -104,7 +169,22 @@ def _decode_result(value, material, checking):
         raise ValueError("checking result media")
     document = decode_audit_document(value.data, schema="contractor.audit.result.v1")
     # Cache only the small projection; never retain 32 whole result documents.
-    return {"items": [{"origin": item["origin"], **_summary(item)} for item in document["items"]]}
+    items = []
+    for item in document["items"]:
+        task = item["origin"].get("task_id")
+        if task in inputs:
+            index, candidates = inputs[task]
+            summary = _summary(item)
+            if qualification is not None:
+                qualification.consider(index, summary, item)
+            items.append(
+                {
+                    "origin": item["origin"],
+                    "_direct": _direct_origins(item, candidates),
+                    **summary,
+                }
+            )
+    return {"items": items}
 
 
 def _observation_result(document, observation, original):
@@ -138,13 +218,28 @@ class ReadHypothesisResultsTool(ArtifactTool):
     or erase an accepted conclusion. Summaries are excerpts: truncated_fields
     identifies omitted text; use read_artifact(cursor=readCursor) for exact full
     details in this invocation. Copy the cursor unchanged and omit other arguments.
+    Matching grounds identify direct references to the same exact input here.
+    earlier_revision means another selected reference has a later revision.
+    Missing links are unknown. Neither signal changes a judgment.
     Returns a short overview of up to 32 selected observations without modifying
     Tasks, results or hypotheses. Read exact details when an excerpt is insufficient.
     """
 
-    def __init__(self, client, metrics, secrets, namespace, run_id, versions=None, *, cursors=None):
+    def __init__(
+        self,
+        client,
+        metrics,
+        secrets,
+        namespace,
+        run_id,
+        versions=None,
+        *,
+        cursors=None,
+        restore_qualification=False,
+    ):
         super().__init__(client, metrics, secrets)
         self._namespace, self._run_id = namespace, run_id
+        self._restore_qualification = restore_qualification
         self._versions = versions if versions is not None else SelectedVersions()
         self._cursors = cursors if cursors is not None else ArtifactReadCursors()
 
@@ -156,6 +251,12 @@ class ReadHypothesisResultsTool(ArtifactTool):
             observations = trusted.get("observations", [])
             if len(observations) > 32:
                 raise ToolInputError("Selected history exceeds 32 observations.")
+            qualification = _Qualification() if self._restore_qualification else None
+            members = {}
+            for index, obs in enumerate(observations):
+                if selected := trusted["materials"].get(obs["key"]):
+                    key = jcs.canonicalize(selected)
+                    members.setdefault(key, {})[obs["task_id"]] = (index, obs.get("direct_inputs"))
             output, decoded = [], {}
             for observation in observations:
                 record = {"task_id": observation["task_id"], "result": None}
@@ -175,11 +276,14 @@ class ReadHypothesisResultsTool(ArtifactTool):
                         in trusted["program"]["workflows"][observation["workflow"]]["outputs"]
                     )
                     key = (ref.namespace, ref.name, ref.revision, checking)
+                    inputs = members[jcs.canonicalize(material)]
                     if key not in decoded:
                         value = await self._client.read_artifact(ref, max_bytes=MAX_DOCUMENT_BYTES)
                         try:
                             decoded[key] = await threads.to_thread_until_done(
-                                partial(_decode_result, value, material, checking),
+                                partial(
+                                    _decode_result, value, material, checking, inputs, qualification
+                                ),
                                 name="audit-proposal-result",
                             )
                         except (ValueError, TypeError, KeyError, RecursionError, ValidationError):
@@ -203,6 +307,7 @@ class ReadHypothesisResultsTool(ArtifactTool):
                     record["material_handle"] = observation["key"]
                     record["readCursor"] = self._cursors.issue(ref)
                 output.append(record)
+            _annotate(output)
             result = {
                 "context": context.artifact.model_dump(exclude_none=True),
                 "remaining_budget": trusted["remaining_budget"],
@@ -211,7 +316,15 @@ class ReadHypothesisResultsTool(ArtifactTool):
                 "observation_count": len(observations),
                 "observations": output,
             }
-            if len(jcs.canonicalize(result)) > MAX_RESULT_OVERVIEW_BYTES:
-                raise ToolInputError("Selected result summary exceeds its response bound.")
+            ordinary_bytes = len(jcs.canonicalize(result))
+            if ordinary_bytes > MAX_RESULT_OVERVIEW_BYTES:
+                for row in output:
+                    row.pop("grounds", None)
+                    row.pop("earlier_revision", None)
+                ordinary_bytes = len(jcs.canonicalize(result))
+                if ordinary_bytes > MAX_RESULT_OVERVIEW_BYTES:
+                    raise ToolInputError("Selected result summary exceeds its response bound.")
+            if qualification is not None:
+                qualification.restore(result, ordinary_bytes)
             call.succeed({"observations": len(output)})
             return result

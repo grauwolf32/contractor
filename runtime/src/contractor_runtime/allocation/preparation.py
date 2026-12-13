@@ -153,6 +153,7 @@ class AllocationPreparation:
             )
             self.project_workspace = await hydrate_workspace(
                 provider=self._factories.workspace_provider,
+                podman=sandbox.ref in PODMAN_PROFILES,
                 spec=spec.workspace,
                 artifact_reader=artifact_reader,
                 allocation_id=spec.allocation_id,

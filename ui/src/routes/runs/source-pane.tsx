@@ -1,3 +1,4 @@
+import { getRunFailures, type FailureOverview } from "../../api/run-failures";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactNode } from "react";
 import { Link } from "react-router";
@@ -15,7 +16,8 @@ import { EmptyState, ListPane, ListRow, PaneLayout } from "../../ui";
 import { RunStateChip } from "./components";
 import type { RunListOrigin } from "./source-context";
 
-type SourcePage = RunPage | Awaited<ReturnType<typeof listRunQueue>>;
+type SourcePage =
+  FailureOverview | RunPage | Awaited<ReturnType<typeof listRunQueue>>;
 
 /** The same one page that supplied the clicked Run, with no view switcher. */
 function SourceRunList({
@@ -28,33 +30,37 @@ function SourceRunList({
   const api = usePublicAPI();
   const source = origin.runSource;
   const queryKey =
-    source.kind === "queue"
-      ? queryKeys.queue.list(
-          source.options.state,
-          source.options.membership,
-          source.options.cursor,
-        )
-      : source.kind === "completed"
-        ? queryKeys.runs.list(
+    source.kind === "failures"
+      ? queryKeys.runs.failures(source.options)
+      : source.kind === "queue"
+        ? queryKeys.queue.list(
             source.options.state,
+            source.options.membership,
             source.options.cursor,
-            (source.options.labelSelectors ?? []).map(
-              ({ key, value }) => `${key}=${value}`,
-            ),
-            "terminal",
           )
-        : queryKeys.projects.runView(source.projectId, source.options);
+        : source.kind === "completed"
+          ? queryKeys.runs.list(
+              source.options.state,
+              source.options.cursor,
+              (source.options.labelSelectors ?? []).map(
+                ({ key, value }) => `${key}=${value}`,
+              ),
+              "terminal",
+            )
+          : queryKeys.projects.runView(source.projectId, source.options);
   const query = useQuery<SourcePage>({
     queryKey,
-    queryFn: () =>
-      source.kind === "queue"
-        ? listRunQueue(api, source.options)
-        : source.kind === "completed"
-          ? listRuns(api, source.options)
-          : listProjectRuns(api, {
-              projectId: source.projectId,
-              ...source.options,
-            }),
+    queryFn: ({ signal }) =>
+      source.kind === "failures"
+        ? getRunFailures(api, source.options, signal)
+        : source.kind === "queue"
+          ? listRunQueue(api, source.options)
+          : source.kind === "completed"
+            ? listRuns(api, source.options)
+            : listProjectRuns(api, {
+                projectId: source.projectId,
+                ...source.options,
+              }),
     refetchInterval:
       source.refreshMs === undefined
         ? false
@@ -63,7 +69,9 @@ function SourceRunList({
             ...(source.settleWhenTerminal
               ? {
                   settled: (page: SourcePage) =>
-                    page.items.every((run) => isTerminalRunState(run.state)),
+                    page.items.every(
+                      (run) => "code" in run || isTerminalRunState(run.state),
+                    ),
                 }
               : {}),
           }),
@@ -127,7 +135,11 @@ function SourceRunList({
                       </>
                     }
                     meta={[
-                      <RunStateChip key="state" state={run.state} size="sm" />,
+                      <RunStateChip
+                        key="state"
+                        state={"code" in run ? "failed" : run.state}
+                        size="sm"
+                      />,
                       <code key="id" title={run.runId}>
                         {compactId(run.runId)}
                       </code>,
@@ -135,7 +147,11 @@ function SourceRunList({
                         {finished ? "Finished" : "Updated"}{" "}
                         <RecordedTime
                           display="clock"
-                          value={finished ?? run.updatedAt}
+                          value={
+                            "updatedAt" in run
+                              ? (finished ?? run.updatedAt)
+                              : run.finishedAt
+                          }
                         />
                       </span>,
                     ]}

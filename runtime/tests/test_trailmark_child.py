@@ -283,7 +283,7 @@ def test_mirror_admission_is_lexicographic_bounded_and_reports_coverage(
                 "excludedFiles": 0,
                 "parseErrors": 0,
                 "incomplete": True,
-                "reasons": ["file_limit"],
+                "reasons": ["byte_limit", "file_limit"],
             }
         finally:
             await host.close()

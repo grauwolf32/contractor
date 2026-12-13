@@ -257,13 +257,14 @@ environment spelling and the implementation ceilings are documented in the
 | Setting | Policy |
 | --- | --- |
 | enabled | False unless explicitly enabled |
-| image | Required preinstalled OCI image pinned by digest |
+| image | One preinstalled Python 3 image pinned by digest |
 | engine | Local rootless Podman; no remote URL or socket selection |
 | owner identity | Stable unique local Runtime service identity, held under an exclusive ownership lock (EXE-R48) |
 | cpu | 2 vCPU by default (LIM-EXE-2); positive operator-configured limit |
 | memory | 2 GiB by default (LIM-EXE-3); positive operator-configured hard limit |
 | pids | 256 by default (LIM-EXE-4); includes command children and the inert container PID 1, not the host guardian |
 | tmpfs | 256 MiB by default (LIM-EXE-5) for private temporary files |
+| Workspace quota | Disabled unless explicitly enabled. Each enabled slot has its own filesystem capped at 2 GiB by default (LIM-EXE-19) |
 | network | `none` in `podman@1`; fixed rootless `pasta` in operator-enabled `podman-network@1` |
 | network profile enabled | False unless explicitly enabled with immutable Runtime startup policy |
 | command timeout | 60 seconds default (LIM-EXE-6), 300 seconds operator maximum by default (LIM-EXE-7) |
@@ -385,13 +386,29 @@ command with the same deadlines, output bounds and failure outcomes.
 the host kernel; it is not a VM profile. CPU, memory, process and tmpfs limits
 are enforced by the runtime and the OS, not by model instructions.
 
-**EXE-R35.** There is no per-allocation hard disk quota for the `/workspace`
-bind mount. Workspace acquisition limits do not stop an executing process from
-filling that filesystem; operators own dedicated workspace capacity and any
-filesystem quotas ([WSP-R95](workspace.md)).
+**EXE-R35.** The operator may enable a hard capacity ceiling for the
+`/workspace` bind on both Podman profiles (LIM-EXE-19). Before discovery,
+the operator provisions a separate fixed-size, private writable filesystem
+per configured allocation slot. After owner recovery the provider verifies
+all slots, distinct devices, service ownership and total filesystem capacity.
+A missing, shared or oversized slot withholds both profiles (FAIL-EXE-7).
+An allocation exclusively reserves a verified slot before hydration. Identity
+and capacity are rechecked before use, including the actual bind before
+container creation. No unbounded substitution is allowed.
 
-**EXE-R36.** Deployment documentation must state this limitation explicitly,
-and capability diagnostics must not claim a disk limit that is not enforced.
+Hydrated inputs, host edits, metadata and command writes share the space.
+Usable bytes can be lower than the ceiling. Exhaustion during preparation
+uses `workspace_capacity_exceeded`. A full filesystem during a command returns
+the ordinary OS write error to that command and can leave partial files.
+Release reuses a slot only after confirmed removal of the container and the
+marked directory. Unconfirmed cleanup retains ownership for recovery.
+Operators keep the mounts stable until service shutdown. With the policy
+off, the bind has no Runtime-enforced disk quota. Workspace API limits remain
+independent ([WSP-R95](workspace.md)).
+
+**EXE-R36.** Deployment documentation must describe the opt-in policy and
+its provisioning requirements. Successful capability diagnostics report
+whether enforcement is active and include the ceiling only when verified.
 
 ### Allocation preparation
 
@@ -479,6 +496,7 @@ the cleanup reserve (LIM-EXE-15): the stop grace plus one second, at most half
 the budget, taken from the same budget. It names the allocation's actual
 network mode, user install location, temporary storage limit (LIM-EXE-5),
 per-stream preview and combined output limit (LIM-EXE-8 and LIM-EXE-9).
+It includes the workspace ceiling only when enabled (LIM-EXE-19).
 
 **EXE-R58.** The Runtime supplies a private allocation-owned execution handle
 only to selected execution tools. It is a sandbox channel distinct from the
@@ -739,7 +757,7 @@ RTA-R14](../execution/runtime-agent.md) (LIM-RTA-3 to LIM-RTA-5).
 
 **EXE-R110.** Enabling a setting alone is not a capability. Bounded startup
 discovery checks local engine access, rootless configuration, cgroup and
-resource support, pinned image availability, a compatible supervisor, bind
+resource support, the pinned image and Python 3 interpreter, a compatible supervisor, bind
 access and UID mapping, execution, descendant cleanup, liveness expiry and
 confirmed container removal.
 
@@ -827,6 +845,7 @@ Limits ([registry](../platform/limits.md)):
 - LIM-EXE-16 — one active command per allocation (EXE-R62).
 - LIM-EXE-17 — one cleanup task per release (EXE-R96).
 - LIM-EXE-18 — 10 seconds host guardian liveness cap (EXE-R108).
+- LIM-EXE-19 — optional per-slot workspace capacity (EXE-R35).
 - Owned elsewhere: the 60-second total Podman discovery budget (LIM-RTA-3),
   the 30-second shared profile and execution probe (LIM-RTA-4) and its
   8-second cleanup reserve (LIM-RTA-5) in [Runtime

@@ -287,7 +287,7 @@ func (c WorkerContextManagement) validateCompaction() error {
 // Its context/output roles are pinned separately by the Run owner.
 func (t ResolvedAgentTemplate) SelectsHypothesisProposals() bool {
 	for _, selected := range t.Toolsets {
-		if selected.Ref.ToolsetID == "audit-proposals" && selected.Ref.Version == "1" {
+		if selected.Ref.ToolsetID == "audit-proposals" && (selected.Ref.Version == "1" || selected.Ref.Version == "2") {
 			for _, tool := range selected.Tools {
 				if tool == "submit_hypothesis_proposals" {
 					return true

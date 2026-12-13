@@ -1,3 +1,4 @@
+import type { RunSummary } from "../../api/runs";
 /**
  * Display labels and tones of Run parts: stage attempts, Planner subtasks,
  * pinned configurations and output publications. Run states themselves are
@@ -81,4 +82,10 @@ export function publicationStatusLabel(
   status: PublicationStatus,
 ): VocabularyLabel {
   return labelOf(PUBLICATION_STATUS_LABELS, status);
+}
+
+export function elapsedOnPage(run: RunSummary) {
+  if (!run.finishedAt) return undefined;
+  const ms = Date.parse(run.finishedAt) - Date.parse(run.createdAt);
+  return Number.isFinite(ms) && ms >= 0 ? ms : undefined;
 }

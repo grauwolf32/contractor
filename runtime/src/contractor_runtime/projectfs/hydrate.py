@@ -102,13 +102,14 @@ async def hydrate_workspace(
     artifact_reader: ArtifactReader,
     allocation_id: str,
     timeout_seconds: float,
+    podman: bool = False,
 ) -> DirectWorkspaceSession:
     if timeout_seconds <= 0:
         raise WorkspacePreparationError(
             "workspace_capacity_exceeded", retryable=True, status_code=503
         )
     try:
-        storage = await provider.create(allocation_id)
+        storage = await provider.create(allocation_id, podman=podman)
     except asyncio.CancelledError:
         raise
     except Exception:
@@ -136,9 +137,12 @@ async def hydrate_workspace(
                 content_root.mkdir(mode=0o700)
                 return RootedLocalFilesystem(content_root, limits)
 
-            accumulator.local = await to_thread_until_done(
-                initialize_local, name="workspace-zip-hydration"
-            )
+            try:
+                accumulator.local = await to_thread_until_done(
+                    initialize_local, name="workspace-zip-hydration"
+                )
+            except OSError:
+                raise _capacity() from None
         source_origins: dict[str, tuple[ArtifactRef, str]] = {}
         for source in spec.sources:
             if time.monotonic() >= deadline:
@@ -208,6 +212,10 @@ async def hydrate_workspace(
                             ),
                             name="workspace-zip-hydration",
                         )
+                    except WorkspaceStorageError as error:
+                        if str(error) != "workspace_unavailable":
+                            raise
+                        raise _capacity() from None
                     except OSError:
                         raise _capacity() from None
             except (WorkspaceStateError, WorkspaceStorageError):
@@ -289,7 +297,7 @@ def _extract_archive(
         raise
     except (ProjectPathError, zipfile.BadZipFile, NotImplementedError, EOFError, UnicodeError):
         raise _invalid_source() from None
-    except OSError:
+    except (OSError, WorkspaceStorageError):
         raise _capacity() from None
 
 
