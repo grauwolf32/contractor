@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V568-016
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 0ebacfa65279542fa3daec8a175e198469d220a7
 depends_on: []
 languages: [go]
 goal: "Reject a Stage mounting 33 entries from 32 unique sources before dispatch."
@@ -35,3 +36,9 @@ tests:
     covers: [A1, A2, A3]
   - command: "cd runtime && uv run --locked python ../scripts/check_spec.py"
     covers: [A1, A2, A3]
+verification:
+  date: '2026-12-13'
+  result: >-
+    The new PostgreSQL test reproduced admission of 33 paths before the fix. The 9 selected Go tests
+    and 26 Runtime cases passed. The same selection on different Stages still works.
+    The specification check passed. The Go selection passed again after the directory validation change.
