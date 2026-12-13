@@ -91,3 +91,8 @@ verification_notes:
     the earlier lookup failure, Scheduler checks reserved names before its batch.
     TestStageResultExactEncodedLimitAndIndependentRead verifies 262144 and 262145
     encoded bytes and removes a revision between the two independent checks.
+  - >-
+    The PostgreSQL Stage lifecycle test mutates an already validated exact-fit
+    candidate by one byte. EnterFinalizing returns ErrInvalid and the Stage stays
+    running without a candidate. The same transaction path accepts the original
+    and publishes the full summary and pinned revision unchanged.
