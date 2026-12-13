@@ -1,6 +1,6 @@
 {
   "schema_version": "2.0",
-  "scope": "Six shipped common programs. Assertion programs are temporarily absent and must regain real execution coverage with their rewrite. No model-quality claim.",
+  "scope": "Six common program regressions pinned to their original process fixtures. Current shipped selectors are checked separately by TestAuditProgramsResolveAsRunnableMVPProfiles. No model-quality claim.",
   "programs": [
     {
       "profile": "openapi-operation-observe@1",

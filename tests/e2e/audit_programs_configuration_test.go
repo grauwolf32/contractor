@@ -12,6 +12,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/configload/configloadtest"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func TestAuditProgramsE2EConfigurationLoads(t *testing.T) {
@@ -71,7 +72,8 @@ func TestAuditProgramCatalogRemovalConfigurationClosure(t *testing.T) {
 }
 
 func TestAuditInvestigationInstructionCatalog(t *testing.T) {
-	snapshot, _, err := configload.LoadUnionReadOnly(filepath.Join(repoRoot(t), "configs"), filepath.Join(t.TempDir(), "managed"))
+	root := catalogtest.WithHistory(t, filepath.Join(repoRoot(t), "configs"))
+	snapshot, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,10 +103,11 @@ func TestAuditInvestigationInstructionCatalog(t *testing.T) {
 	}
 }
 
-// The shipped Audit definitions must hydrate source before any model call.
+// The original @3 Audit definitions must hydrate source before any model call.
 // An archive opener otherwise fails on valid project names such as App::Identity.
 func TestAuditSourceWorkspaceCatalog(t *testing.T) {
-	snapshot, _, err := configload.LoadUnionReadOnly(filepath.Join(repoRoot(t), "configs"), filepath.Join(t.TempDir(), "managed"))
+	root := catalogtest.WithHistory(t, filepath.Join(repoRoot(t), "configs"))
+	snapshot, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -39,9 +39,8 @@ func liveAliasSHA256(model string) string {
 	return hex.EncodeToString(digest[:])
 }
 
-func copyLiveConfiguration(t *testing.T, repositoryRoot, target string, settings liveSettings) ([]liveModelSelection, error) {
+func copyLiveConfiguration(t *testing.T, source, target string, settings liveSettings) ([]liveModelSelection, error) {
 	t.Helper()
-	source := filepath.Join(repositoryRoot, "configs")
 	if err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr

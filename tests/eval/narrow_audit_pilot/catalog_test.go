@@ -9,14 +9,12 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/configload"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func TestPilotPreservesModelToolsScopeAndBudgets(t *testing.T) {
 	_, file, _, _ := runtime.Caller(0)
-	root := filepath.Join(t.TempDir(), "configs")
-	if err := os.CopyFS(root, os.DirFS(filepath.Join(filepath.Dir(file), "../../../configs"))); err != nil {
-		t.Fatal(err)
-	}
+	root := catalogtest.WithHistory(t, filepath.Join(filepath.Dir(file), "../../../configs"))
 	managed := filepath.Join(t.TempDir(), "managed")
 	snapshot, _, err := configload.LoadUnionReadOnly(root, managed)
 	if err != nil {

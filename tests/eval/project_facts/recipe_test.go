@@ -12,6 +12,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/evaldomain"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func TestFrozenMemoryExtractionRecipeUsesNativeContracts(t *testing.T) {
@@ -171,9 +172,9 @@ func TestFactsCandidateRecipePreservesBaselineAndPinsNewSelection(t *testing.T) 
 	if len(d.Comparison.AllowedDifferences) != 2 || d.Comparison.AllowedDifferences[0] != "instructions" || d.Comparison.AllowedDifferences[1] != "audit-execution" {
 		t.Fatal("unexpected candidate differences")
 	}
-	// Validate the shipped production selector as well as the opt-in Audit profiles.
+	// The comparison pins both historical extraction versions.
 	repository := filepath.Join("..", "..", "..")
-	catalog, _, err := configload.LoadUnionReadOnly(filepath.Join(repository, "configs"), filepath.Join(t.TempDir(), "managed"))
+	catalog, _, err := configload.LoadUnionReadOnly(catalogtest.WithHistory(t, filepath.Join(repository, "configs")), filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}

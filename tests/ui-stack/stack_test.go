@@ -35,6 +35,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/localpki"
 	"github.com/grauwolf32/contractor/internal/persistence/postgrestest"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -150,7 +151,7 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		modelGateway.URL(), credentialManager.URL(),
 	)
 	if managedEvals {
-		stageManagedEvalConfiguration(t, repositoryRoot, configRoot)
+		stageManagedEvalConfiguration(t, configRoot)
 	}
 	managedConfigRoot := filepath.Join(temporaryRoot, "managed-configs")
 	if err := os.MkdirAll(managedConfigRoot, 0o750); err != nil {
@@ -893,6 +894,8 @@ func stageUIStackConfiguration(
 	if err != nil {
 		t.Fatalf("stage UI-stack configuration: %v", err)
 	}
+	// Browser journeys exercise version selection and exact historical repeats.
+	catalogtest.AddHistory(t, target)
 	// Keep the e2e model and budgets under a distinct fixture identity.
 	workerBytes, err := os.ReadFile(filepath.Join(source, "e2e", "model-policies", "worker.yaml"))
 	if err != nil {

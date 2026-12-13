@@ -6,15 +6,15 @@ retains their exact outputs. A completed Run does not imply a verified security
 property. An exploratory result can contain observations and limitations
 without a hypothesis, verdict or Project Finding.
 
-The current shipped programs are:
+The following programs are available in the shipped catalog.
 
 | Profile | Selected inputs | Work |
 | --- | --- | --- |
-| `openapi-operation-observe@1` | Source ZIP and OpenAPI | Separate passive operation observations |
-| `openapi-operation-trace@1` | Source ZIP and OpenAPI | Source tracing with optional evidenced Project problems |
+| `openapi-operation-observe@3` | Source ZIP and OpenAPI | Separate passive operation observations |
+| `openapi-operation-trace@3` | Source ZIP and OpenAPI | Source tracing with optional evidenced Project problems |
 | `openapi-sqlmap-scan@1` | OpenAPI, engagement and execution parameters | Separate selected request checks using SQLMap |
 | `openapi-nuclei-scan@1` | OpenAPI, engagement and execution parameters | Separate selected URL/template checks using Nuclei |
-| `source-openapi-sqlmap-scan@1` | Source ZIP, engagement and execution parameters | Ordinary source-to-OpenAPI Run, preparation and request checks |
+| `source-openapi-sqlmap-scan@2` | Source ZIP, engagement and execution parameters | Ordinary source-to-OpenAPI Run, preparation and request checks |
 | `web-scan@1` | Target, engagement and optional rulepack | One Task for the selected target |
 | `hypothesis-source-cycle@5` | Source ZIP; optional text/JSON document or material set | Generate hypotheses, check source, then generate follow-ups from settled results |
 

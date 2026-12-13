@@ -16,6 +16,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/configload/configloadtest"
 	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 type upgrade struct {
@@ -40,7 +41,7 @@ type upgradeManifest struct {
 func load(t *testing.T) (string, upgradeManifest, *config.Snapshot) {
 	t.Helper()
 	_, source, _, _ := runtime.Caller(0)
-	root := filepath.Clean(filepath.Join(filepath.Dir(source), "../../.."))
+	root := filepath.Dir(catalogtest.WithHistory(t, filepath.Join(filepath.Dir(source), "../../../configs")))
 	data, err := os.ReadFile(filepath.Join(filepath.Dir(source), "testdata/upgrades.json"))
 	if err != nil {
 		t.Fatal(err)
