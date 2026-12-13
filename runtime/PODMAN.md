@@ -159,6 +159,29 @@ No remote engine, host socket, arbitrary mount, host environment inheritance,
 privileged mode or skill-script mount is introduced. The workspace bind has no
 per-allocation hard disk quota; API acquisition limits do not enforce disk quota.
 
+## Python packages and user commands
+
+The non-root workload can install Python libraries and command-line tools
+without changing the project. For example, with a compatible wheel and its
+dependencies in the [approved image](../deploy/podman/README.md#offline-python-wheels),
+run `python3 -m pip install --user PACKAGE` in one command. Later commands in
+the allocation can import the library or call its CLI from any working directory.
+The shell searches `/usr/local/bin:/usr/bin:/bin` first. Use the absolute
+`/tmp/.local/bin/NAME` to select a user command with the same name.
+
+Workload exec sets `PYTHONUSERBASE=/tmp/.local`, appends its `bin` to PATH
+and disables pip's cache and version check by default. These files compete
+with other temporary files for the allocation's tmpfs and memory budgets.
+They disappear at teardown. A larger tmpfs still shares the memory limit.
+The separate writable project bind has no such quota.
+
+The offline container sets `PIP_NO_INDEX=1` and
+`PIP_FIND_LINKS=/opt/contractor/wheels`. A local wheel path also works.
+Missing packages fail through normal pip exit handling. The network profile
+keeps normal pip source selection under deployment network policy. Workloads
+can change pip options. Only the container network policy enforces isolation.
+No host pip configuration or credentials are passed through.
+
 ## Private execution boundary
 
 `ExecutionRequest(command, cwd="", timeout_seconds=60)` bounds UTF-8 shell text
@@ -222,7 +245,8 @@ Creation uses the pinned image with pull disabled, keep-id UID/GID mapping,
 private namespaces, no network, dropped capabilities, no-new-privileges,
 explicit resource limits and disabled persistent container logging. Image volumes,
 health checks, proxy inheritance and default container environment are disabled.
-The fixed container environment is PATH, HOME=/tmp and LANG. The only project
+The fixed container environment includes the image PATH, HOME=/tmp, LANG
+and the offline pip defaults described above when selected. The only project
 bind is the trusted hydrated `run_workdir` at `/workspace`; `/tmp` is bounded
 tmpfs. Bind propagation is private and nonrecursive, with private SELinux
 relabeling rather than disabled host confinement or recursive ownership changes.

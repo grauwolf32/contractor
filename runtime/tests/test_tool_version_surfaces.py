@@ -3,6 +3,7 @@
 import ast
 import inspect
 import sys
+from types import SimpleNamespace
 
 from contractor_runtime.factories import built_in_factories
 from contractor_runtime.toolsets.code_execution.tools import (
@@ -68,7 +69,11 @@ def test_all_registered_model_tool_schemas_hide_technical_versions(tmp_path):
             if ref == "security-findings-trace@1" and name == "finding":
                 cls = TraceFindingTool
             assert name == "finding" or len(candidates) == 1
-            owner = ExecCommandTool(None, None) if cls is ExecCommandTool else object.__new__(cls)
+            owner = (
+                ExecCommandTool(SimpleNamespace(networked=False), None)
+                if cls is ExecCommandTool
+                else object.__new__(cls)
+            )
             if cls is not ExecCommandTool:
                 owner.__name__, owner.__doc__ = name, _description(cls)
             schema = (

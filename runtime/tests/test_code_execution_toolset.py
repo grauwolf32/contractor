@@ -23,6 +23,8 @@ from contractor_runtime.toolsets.common.execution import SandboxExecutionFailed
 
 
 class Executor:
+    networked = False
+
     def __init__(self, result=None):
         self.calls = []
         self.result = result or ExecutionResult(
@@ -88,6 +90,29 @@ def test_invalid_arguments_launch_nothing(args):
         assert executor.calls == [] and state.resources.execution.failure is None
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("networked", [False, True])
+def test_description_tracks_the_allocation_even_when_both_profiles_are_available(networked):
+    settings = PodmanSettings(
+        enabled=True,
+        network_enabled=True,
+        image="private.example/image@sha256:" + "a" * 64,
+        owner="private-owner",
+        tmpfs_bytes=67108864,
+        preview_bytes=4096,
+        output_max_bytes=131072,
+    )
+    executor = Executor()
+    executor.networked = networked
+    tool = ExecCommandTool(executor, WorkerStateStore().resources, settings=settings)
+    description = FunctionTool(tool)._get_declaration().description
+    assert ("Network enabled under operator policy" in description) is networked
+    assert ("Network disabled" in description) is not networked
+    assert ("/opt/contractor/wheels" in description) is not networked
+    assert "python3 -m pip install --user" in description and "/tmp/.local" in description
+    assert all(f"{n} bytes" in description for n in (67108864, 4096, 131072))
+    assert "private.example" not in description and "private-owner" not in description
 
 
 def test_operator_maximum_is_advertised_and_larger_timeouts_are_rejected():

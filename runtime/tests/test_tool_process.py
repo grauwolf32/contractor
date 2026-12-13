@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import errno
 import json
 import os
 import signal
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from fakes.clock import advance_clock, run_with_advanceable_clock
@@ -286,6 +288,77 @@ def test_proxy_async_cancellation_survives_a_failed_ca_cleanup(
         assert launcher.active_temporary_roots == ()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("group", ["absent", "present", "denied"])
+def test_darwin_denied_stop_requires_group_absence_after_reap(monkeypatch, group):
+    stop = process_module._stop
+    killpg = os.killpg
+    signals = []
+
+    async def stop_after_exit(process):
+        # Pin the order of the race without changing the command or its output.
+        await process.wait()
+        await stop(process)
+
+    def signal_group(pid, sig):
+        signals.append(sig)
+        if sig == signal.SIGKILL or group == "denied":
+            raise PermissionError(errno.EPERM, "signal denied")
+        if group == "absent":
+            return killpg(pid, sig)
+        return None
+
+    async def scenario():
+        monkeypatch.setattr(process_module, "sys", SimpleNamespace(platform="darwin"))
+        monkeypatch.setattr(process_module, "_stop", stop_after_exit)
+        monkeypatch.setattr(os, "killpg", signal_group)
+        expected = ProcessOutputLimitError if group == "absent" else PermissionError
+        with pytest.raises(expected) as raised:
+            await run_command(
+                [sys.executable, "-c", "print('x' * 5000)"],
+                env={},
+                timeout=30,
+                max_output_bytes=1000,
+            )
+        assert signals == [signal.SIGKILL, 0]
+        if group == "absent":
+            assert raised.value.stdout == b"x" * 1000
+
+    asyncio.run(scenario())
+
+
+def test_darwin_denied_stop_of_live_leader_fails_closed(monkeypatch):
+    async def scenario():
+        child = await asyncio.create_subprocess_exec(
+            sys.executable, "-c", "import time; time.sleep(60)", start_new_session=True
+        )
+        waiting = asyncio.Event()
+        wait = child.wait
+
+        async def observe_wait():
+            waiting.set()
+            return await wait()
+
+        def denied(pid, sig):
+            assert pid == child.pid and sig == signal.SIGKILL
+            raise PermissionError(errno.EPERM, "signal denied")
+
+        monkeypatch.setattr(process_module, "sys", SimpleNamespace(platform="darwin"))
+        monkeypatch.setattr(os, "killpg", denied)
+        monkeypatch.setattr(child, "wait", observe_wait)
+        try:
+            stopping = asyncio.create_task(process_module._stop(child))
+            await asyncio.wait_for(waiting.wait(), 10)
+            advance_clock(process_module._DARWIN_REAP_SECONDS)
+            with pytest.raises(PermissionError):
+                await asyncio.wait_for(stopping, 10)
+            assert child.returncode is None
+        finally:
+            child.kill()
+            await wait()
+
+    run_with_advanceable_clock(scenario())
 
 
 def test_proxy_async_child_outcomes_reach_the_caller_unwrapped(

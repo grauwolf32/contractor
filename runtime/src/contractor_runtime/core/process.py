@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import asyncio
+import errno
 import os
 import signal
 import subprocess
+import sys
 from collections.abc import Mapping, Sequence
 from contextlib import suppress
 from pathlib import Path
 from typing import Protocol
 
 from contractor_runtime.core.async_tasks import join_owned_task
+
+_DARWIN_REAP_SECONDS = 1.0
 
 
 class ProcessOutputLimitError(RuntimeError):
@@ -49,8 +53,17 @@ async def _join_cleanup(task: asyncio.Task[None]) -> bool:
 async def _stop(process: asyncio.subprocess.Process) -> None:
     # Descendants can retain pipes after the leader exits. The complete process
     # group must stop even when the requested command has already returned.
-    with suppress(ProcessLookupError):
+    denied = None
+    try:
         os.killpg(process.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    except PermissionError as error:
+        # Darwin can report EPERM while the last member is exiting. Let
+        # asyncio reap it, but never wait indefinitely after a denied signal.
+        if sys.platform != "darwin" or error.errno != errno.EPERM:
+            raise
+        denied = error
     # A descendant that left the group (setsid, daemons) survives killpg and may
     # hold our pipes open indefinitely. Never wait for its EOF: close our ends,
     # which also lets wait() finish once the killed leader is reaped.
@@ -59,7 +72,20 @@ async def _stop(process: asyncio.subprocess.Process) -> None:
         pipe = transport.get_pipe_transport(fd)
         if pipe is not None:
             pipe.close()
-    await process.wait()
+    if denied is None:
+        await process.wait()
+        return
+    try:
+        async with asyncio.timeout(_DARWIN_REAP_SECONDS):
+            await process.wait()
+    except TimeoutError:
+        raise denied from None
+    # A reaped leader alone says nothing about surviving group members.
+    try:
+        os.killpg(process.pid, 0)
+    except ProcessLookupError:
+        return
+    raise denied
 
 
 async def run_command(

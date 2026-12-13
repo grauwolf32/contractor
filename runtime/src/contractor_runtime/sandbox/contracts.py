@@ -185,6 +185,11 @@ class SandboxIdentity:
 
 
 class SandboxExecutor(Protocol):
+    @property
+    def networked(self) -> bool:
+        """Whether this allocation selected the networked execution profile."""
+        ...
+
     async def execute(self, request: ExecutionRequest, *, deadline: datetime) -> ExecutionResult:
         """Includes guard wait, command and confirmed descendant cleanup; no replay."""
         ...

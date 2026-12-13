@@ -759,6 +759,7 @@ its owning requirement.
 | `LIM-RTA-14` | 24-hour non-sliding TTL from completed download; 60-second maintenance interval | Process-lifetime archive reuse and expiry | Runtime cache monotonic clock | [RTA-R123](../execution/runtime-agent.md) |
 | `LIM-RTA-15` | 64 entries per admission or expiry pass; at most 4,096 flat prior-process files inspected at startup | LRU/expiry and marker-owned startup cleanup work | Runtime cache maintenance and file owner | [RTA-R123](../execution/runtime-agent.md) |
 | `LIM-RTA-16` | 256 KiB | One model-visible OpenAPI full read, targeted read or name page after UTF-8 JSON encoding | Runtime OpenAPI document session, including metadata and cursor | [RTA-R115](../execution/runtime-agent.md) |
+| `LIM-RTA-17` | 1 second | Child reap after macOS denies a process-group stop with EPERM | Runtime bounded subprocess cleanup | [RTA-R63](../execution/runtime-agent.md) |
 | `LIM-RUN-1` | exactly 1 Idempotency-Key per create-Run request | POST /v1/runs (and the Project create-Run endpoint that reuses the header) | Server create-Run handler | [RUN-R17](../execution/runs.md) |
 | `LIM-RUN-2` | at most 1,024 attempts representable | StageExecution attempt numbers of a WorkflowRun, including manual-continuation attempts | Server (manual continuation / Scheduler attempt numbering) | [RUN-R54](../execution/runs.md) |
 | `LIM-RUN-3` | at most 32 entries | WorkflowRun metadata-label map | Server create-Run validation and label storage; Runtime validates the wire bounds of runMetadataLabels | [RUN-R61](../execution/runs.md) |

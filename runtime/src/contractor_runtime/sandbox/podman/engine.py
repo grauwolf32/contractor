@@ -32,7 +32,7 @@ from contractor_runtime.sandbox.podman.io import (
     remaining,
 )
 from contractor_runtime.sandbox.podman.ownership import ContentPin, ServiceOwnerLock
-from contractor_runtime.sandbox.podman.settings import PodmanSettings
+from contractor_runtime.sandbox.podman.settings import IMAGE_PATH, OFFLINE_WHEELS, PodmanSettings
 
 LABEL_PREFIX = "io.contractor.sandbox."
 MAX_OWNED_CONTAINERS = 1024
@@ -519,6 +519,12 @@ class PodmanEngine:
         settings = self._settings
         if not (settings.image is not None):
             raise RuntimeError("Expected settings.image is not None")
+        # Pin pip defaults to this allocation's mode, even on a network-capable Runtime.
+        pip_defaults = (
+            ("--env=PIP_NO_INDEX=1", f"--env=PIP_FIND_LINKS={OFFLINE_WHEELS}")
+            if record.network == "none"
+            else ()
+        )
         labels = {
             "managed": "1",
             "owner": self._owner,
@@ -562,9 +568,10 @@ class PodmanEngine:
             "--http-proxy=false",
             "--env-host=false",
             "--unsetenv-all",
-            "--env=PATH=/usr/local/bin:/usr/bin:/bin",
+            f"--env=PATH={IMAGE_PATH}",
             "--env=HOME=/tmp",
             "--env=LANG=C.UTF-8",
+            *pip_defaults,
             settings.image,
         )
 
