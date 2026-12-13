@@ -831,3 +831,43 @@ func tamperCursor(value string) string {
 }
 
 func timeTestPointer(value time.Time) *time.Time { return &value }
+
+func TestRunFailuresCursorAndScope(t *testing.T) {
+	fixture := newHandlerFixture(t)
+	const path = "/v1/run-failures?"
+	var reads []runstore.FailureQuery
+	fixture.runs.failureRead = func(q runstore.FailureQuery) (runstore.FailureOverview, error) {
+		reads = append(reads, q)
+		return runstore.FailureOverview{Items: []runstore.FailedRun{{RunID: "run-b", FinishedAt: q.AsOf.Add(-time.Hour)}, {RunID: "run-a", FinishedAt: q.AsOf.Add(-time.Hour)}}}, nil
+	}
+	for _, invalid := range []string{"days=8", "days=7&days=30", "projectId=", "scope=all", "cause=/", "cursor=x", "limit=0"} {
+		if r := serveQuery(t, fixture.handler, path+invalid); r.Code != http.StatusBadRequest {
+			t.Fatalf("%s: %d", invalid, r.Code)
+		}
+	}
+	const filters = "limit=1&days=30&scope=eval&projectId=shop&cause=~other"
+	first := serveQuery(t, fixture.handler, path+filters)
+	var page struct {
+		Items []runstore.FailedRun `json:"items"`
+		Page  pageInfoResponse     `json:"page"`
+	}
+	decodeQueryResponse(t, first, &page)
+	if first.Code != 200 || len(reads) != 1 || len(page.Items) != 1 || page.Page.NextCursor == nil {
+		t.Fatalf("first: %d, %+v", first.Code, page)
+	}
+	q := reads[0]
+	if q.OwnerID != "user-1" || !q.Eval || q.Days != 30 || q.ProjectID != "shop" || q.Cause != "~other" || q.Limit != 2 {
+		t.Fatalf("scope: %+v", q)
+	}
+	cursor := "&cursor=" + url.QueryEscape(*page.Page.NextCursor)
+	for _, changed := range []string{"scope=eval", "projectId=shop", "days=30", "cause=~other"} {
+		other := strings.Replace(filters, "&"+changed, "", 1)
+		if r := serveQuery(t, fixture.handler, path+other+cursor); r.Code != http.StatusBadRequest {
+			t.Fatalf("cursor accepted for %s", other)
+		}
+	}
+	second := serveQuery(t, fixture.handler, path+filters+cursor)
+	if second.Code != 200 || len(reads) != 2 || !reads[1].AsOf.Equal(q.AsOf) || reads[1].BeforeID != "run-b" || reads[1].Before == nil || !reads[1].Before.Equal(page.Items[0].FinishedAt) {
+		t.Fatalf("second: %d, %+v", second.Code, reads)
+	}
+}

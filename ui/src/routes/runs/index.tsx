@@ -6,6 +6,7 @@ import { TERMINAL_RUN_STATES } from "../../api/runs";
 import { useDocumentTitle } from "../../app/document-title";
 import { QueuePanel } from "../queue";
 import { useQueueAdmission } from "./admission";
+import { RunFailuresPanel } from "./failures";
 import { CompletedRunsPanel } from "./list";
 
 /**
@@ -20,10 +21,17 @@ export function RunsRoute() {
   const terminalStateDeepLink = TERMINAL_RUN_STATES.some(
     (state) => state === requestedState,
   );
+  const failures = requestedView === "failures";
   const completed =
     requestedView === "completed" ||
     (requestedView === null && terminalStateDeepLink);
-  useDocumentTitle(completed ? "Completed · Runs" : "Queue · Runs");
+  useDocumentTitle(
+    failures
+      ? "Failures · Runs"
+      : completed
+        ? "Completed · Runs"
+        : "Queue · Runs",
+  );
   const admission = useQueueAdmission();
 
   return (
@@ -35,8 +43,8 @@ export function RunsRoute() {
               Runs
             </h1>
             <p className="runs-subtitle">
-              Workflow Runs: active work waits in the Queue, finished Runs and
-              their results are in Completed.
+              Follow active work, review completed runs and investigate
+              recurring failures.
             </p>
           </div>
           {admission.control}
@@ -48,7 +56,7 @@ export function RunsRoute() {
           <Link
             to="/runs"
             className="runs-view-link"
-            aria-current={completed ? undefined : "page"}
+            aria-current={completed || failures ? undefined : "page"}
           >
             Queue
           </Link>
@@ -59,8 +67,21 @@ export function RunsRoute() {
           >
             Completed
           </Link>
+          <Link
+            to="/runs?view=failures"
+            className="runs-view-link"
+            aria-current={failures ? "page" : undefined}
+          >
+            Failures
+          </Link>
         </nav>
-        {completed ? <CompletedRunsPanel /> : <QueuePanel />}
+        {failures ? (
+          <RunFailuresPanel />
+        ) : completed ? (
+          <CompletedRunsPanel />
+        ) : (
+          <QueuePanel />
+        )}
       </section>
     </div>
   );

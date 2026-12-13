@@ -191,7 +191,7 @@ function RunFacts({ run }: { run: RunStatus }) {
           value:
             run.projectId === undefined ? undefined : (
               <Link to={`/projects/${encodeURIComponent(run.projectId)}`}>
-                <code>{run.projectId}</code>
+                <code title={run.projectId}>{compactId(run.projectId)}</code>
               </Link>
             ),
         },
@@ -397,13 +397,14 @@ function RunBody({
         </div>
       )}
       <RunTriageSummary run={run} triage={triage} onOpenAttempt={openAttempt} />
+      {run.state === "succeeded" && <RunOutputGallery run={run} />}
       <LLMCostPanel
         scope="run"
         id={run.runId}
         active={!isTerminalRunState(run.state)}
         refreshKey={`${run.state}:${run.updatedAt}`}
       />
-      <RunOutputGallery run={run} />
+      {run.state !== "succeeded" && <RunOutputGallery run={run} />}
       <RunOutputPublications run={run} />
       <section
         className="runs-technical runs-block-section"

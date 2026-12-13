@@ -667,11 +667,8 @@ test("operates the real single-VM stack without crossing secret boundaries", asy
     "Runtime infrastructure configuration",
   );
   await page.goto("/runs?view=completed");
-  await openDetails(
-    page.locator("details.run-label-filters").filter({
-      has: page.getByText("Metadata & eval filters", { exact: true }),
-    }),
-  );
+  await page.getByRole("button", { name: /Metadata & eval filters/ }).click();
+  await page.getByRole("button", { name: "Evaluation", exact: true }).click();
   await page.getByLabel("Eval ID").fill("ui-stack-eval-01");
   await page.getByLabel("Eval leg").fill("a");
   await page.getByRole("button", { name: "Apply eval filters" }).click();
