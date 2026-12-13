@@ -33,7 +33,11 @@ acceptance_criteria:
     text: Reload a saved path and a schema with two contributors. Duplicate, replacement and over-limit edits must leave a consistent revision.
   - id: A3
     text: Reproduce the reported symptom before the fix and verify the corrected tool result.
+  - id: A4
+    text: Apply identical merge and explicit correction semantics to batch edits introduced on main. Test renamed files on local direct storage.
 tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_local_direct_tool_consumers.py tests/test_openapi_toolset.py
+    covers: [A4]
   - command: cd runtime && uv run --locked pytest -W error -rs tests/test_openapi_toolset.py
     covers: [A1, A2, A3]
   - command: make lint
