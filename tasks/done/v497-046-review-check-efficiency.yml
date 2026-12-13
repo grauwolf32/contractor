@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 8eb060416248c14ca5d50d887534c69fc786248d
 depends_on: [V497-045]
 languages: [go, typescript]
 goal: Compare review throughput and attributed decisions with Check spend.
@@ -57,3 +58,13 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  result: >-
+    make lint and make verify-public-api passed. An isolated PostgreSQL cluster
+    passed the auditstore, auditservice, public HTTP and public client suites.
+    The public tests cover 201 Issues, cursor isolation and a 10.25 to 2 numeric
+    page boundary, original attribution, latest severity and partial prices.
+    UI generation, lint, types, unit and server tests, build, 8 analytics and 25
+    existing queue and review browser scenarios passed. The two rounding tests
+    also passed separately. The demo candidate served the new build on an
+    isolated port. No schema migration or new execution was needed.
