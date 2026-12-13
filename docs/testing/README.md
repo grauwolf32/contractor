@@ -318,6 +318,14 @@ uses `make -k` and uploads its log and available evidence as a
 `reports-<stage>` artifact even when it fails. Locally,
 `make -k release-verify` reports every failing stage in one run.
 
+Pushes to `release/**` run the [Linux package workflow](../../.github/workflows/release-package.yml).
+Its Actions artifact contains the archive, checksum and installer. Unzip it
+and run `bash install.sh` in that directory. A `v*` tag push runs the same
+packaging job after `release-verify` passes, then publishes those files as
+a GitHub Release. Manual CI runs do not publish. To reproduce the package
+test on Linux amd64, run `bash scripts/release/build.sh` and
+`python3 scripts/release/smoke.py` from the repository root as a regular user.
+
 CI stages share a pnpm store cache keyed by runner OS and architecture plus
 the UI package manifest, lockfile, workspace policy and Node version file.
 The pinned pnpm resolves its store path from `ui/`; `node_modules` is not cached.

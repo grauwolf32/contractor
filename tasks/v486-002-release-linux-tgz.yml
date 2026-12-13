@@ -1,0 +1,44 @@
+schema_version: "1.0"
+id: V486-002
+title: Ship a one-command Linux Server and Runtime release
+milestone: hub-audit-defects-2026-10
+epic: operations
+kind: chore
+priority: P2
+status: in_progress
+depends_on: []
+languages: [shell, python]
+goal: Start a local Server and one registered Runtime from a GitHub release on a clean Linux amd64 host.
+context:
+  authority:
+    - date: 2026-12-13
+      source: user
+      decision: Package Server and Runtime for release branches in CI and give each GitHub release an installer with a README one-liner.
+  decision: >-
+    Branch pushes retain CI artifacts. Only verified v* tags publish GitHub Releases.
+    Ship the production Python interpreter and dependencies privately because Runtime
+    reuses its interpreter for subprocesses. Include the private PostgreSQL prerequisite
+    to support first launch without privileged system installation. Revisit for other
+    host architectures or managed deployments.
+scope:
+  in:
+    - Build one checked Linux amd64 archive and a matching installer, with a pinned digest and release URL.
+    - Start an isolated loopback stack as a regular user and retain its state across restarts.
+    - Exercise the extracted package with real processes and document the one-liner.
+  out:
+    - UI, optional external tools and models, system services, upgrades and live publication during development.
+    - Changes to .portable, authentication, deployment defaults or the existing release gate.
+acceptance_criteria:
+  - id: A1
+    text: Pushes to release/** build a downloadable package. Successful tag gates publish the same format including install.sh.
+  - id: A2
+    text: The README command selects the latest release. The installer rejects corrupted bytes before extraction and refuses to replace an installation.
+  - id: A3
+    text: A fresh non-root installation starts PostgreSQL, migrates, serves the API and registers one Runtime. Shutdown stops the stack and restart preserves state.
+tests:
+  - command: make lint
+    covers: [A1, A2]
+  - command: bash scripts/release/build.sh
+    covers: [A1]
+  - command: python3 scripts/release/smoke.py
+    covers: [A2, A3]
