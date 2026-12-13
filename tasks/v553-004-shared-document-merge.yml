@@ -7,7 +7,7 @@ kind: feature
 priority: P1
 status: in_progress
 depends_on: [V553-001]
-languages: [go, yaml, typescript, markdown]
+languages: [go, python, yaml, typescript, markdown]
 goal: Combine independent Run contributions without silently overwriting a concurrent Project edit.
 demonstration: >-
   Select a retained base, the current result and a second proposed version in
@@ -22,7 +22,8 @@ context:
     - docs/spec/execution/server-operations.md#SOP-R23
   authority: >-
     User 2026-12-13 selected independent Runs working from one base with
-    Server-side merge and conflict detection. Agent proposal uses explicit
+    Server-side merge and conflict detection and requested focused verification.
+    Agent proposal uses explicit
     three-way line merging and pairwise repetition for more contributors.
   decision: >-
     Project Run input forks pin the three owner-selected versions (PRJ-R23).
@@ -82,7 +83,9 @@ tests:
     covers: [A3]
   - command: make verify-public-api-postgres
     covers: [A3]
-  - command: make ui-verify
+  - command: cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts --maxWorkers=1 --testTimeout=30000
+    covers: [A3]
+  - command: python3 scripts/check_release_verify_graph.py
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
