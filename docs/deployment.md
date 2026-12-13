@@ -24,6 +24,34 @@ polling rather than exiting.
 
 ## Install the release
 
+### Local Linux package
+
+The [README command](../README.md#get-started) runs the latest GitHub Release's
+installer. Use a regular account with a terminal, Bash, curl, tar, gzip,
+sha256sum and flock on glibc Linux x86_64 (CI uses Ubuntu 24.04). Review
+`install.sh` before running it if you prefer. It checks the archive against the
+SHA-256 embedded at build time and refuses to replace an existing `./contractor`.
+For a pinned or disconnected install, copy `install.sh` and
+`contractor-linux-amd64.tgz` from the same release into an empty directory
+and run `bash install.sh ./contractor-linux-amd64.tgz`.
+
+The package contains the Go CLI and Server in `bin/contractor` and a
+`bin/contractor-runtime` launcher with its private Python 3.13 environment,
+the shipped configuration and PostgreSQL 17. The first launch initializes a
+private database using a Unix socket, applies migrations and creates the local
+CA and certificates. Enter the admin password twice (at least 12 bytes).
+The public API, control plane and Runtime use loopback ports 8080, 8443 and
+9443. Keep `contractor/.local/` private. It holds the database, keys, password
+hash and the CLI bearer token in `secrets/api-token`.
+
+The stack runs in the foreground. Ctrl-C stops the services. Run
+`./contractor/start.sh` to reuse this installation. Back up the stopped
+installation before making changes. This installer handles fresh installs only.
+Provision the [model gateway](#llm-gateway), optional workflow tools and UI
+separately. See the [local guide](guides/local-stack.md) for credential settings.
+
+### Service installation
+
 Build the commands and install locked Runtime/UI dependencies using
 [development setup](development.md#build-the-commands). The following commands
 assume `contractor` is on `PATH`. On a service host, install the built binaries,
