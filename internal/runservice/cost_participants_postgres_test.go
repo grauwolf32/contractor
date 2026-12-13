@@ -270,13 +270,13 @@ func TestSharedPostgresExpectedCostSlotsReplayRollbackAndLateDelivery(t *testing
 	}
 	f.requireCosts(t, "", "0", "0", "unavailable", false)
 	var wg sync.WaitGroup
-	errors := make(chan error, 8)
+	registrationErrors := make(chan error, 8)
 	for range 8 {
-		wg.Go(func() { errors <- f.registerWorker(t) })
+		wg.Go(func() { registrationErrors <- f.registerWorker(t) })
 	}
 	wg.Wait()
-	close(errors)
-	for err := range errors {
+	close(registrationErrors)
+	for err := range registrationErrors {
 		if err != nil {
 			t.Fatal(err)
 		}
