@@ -5,7 +5,7 @@ milestone: architecture-layers-2026-10
 epic: quality
 kind: chore
 priority: P3
-status: in_progress
+status: completed
 depends_on: [V564-005, V553-005]
 languages: [likec4, markdown, png]
 goal: >-
@@ -55,3 +55,18 @@ tests:
     covers: [A2]
   - command: make lint
     covers: [A2]
+implementation_commit: 005ac31df4de73b7d46f2f9bd1e9d48bbe0924ac
+verification:
+  result: >-
+    The model preserves every previous view ID and adds six focused views.
+    Server owns Stage transitions, canonical plans, dispatch and adoption.
+    Runtime runs Streamline and Router in dedicated slots. The model,
+    illustrations and specifications follow the four composed strategies
+    and preparation-time credential resolution in main 52ecdc4bb.
+  checks: >-
+    All listed commands passed. LikeC4 1.56.0 exported 60 views covering
+    223 elements. Navigation from System Context and back took at most
+    four links per direction. Verified explicit relationships and guide
+    paths. Chromium opened all 60 views both locally and offline, rendered
+    20 Mermaid diagrams and checked the four execution details in the
+    generated dependency graph. Reviewed both replacement PNGs.
