@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: V566-002
+id: V566-022
 title: Exercise Podman allocation reuse with the native A2A test client
 milestone: podman-allocation-execution
 epic: sandbox
@@ -50,4 +50,7 @@ verification:
   checks: >-
     make lint and make test-runtime with the isolated toolchain passed.
     The latter reported 7386 passes and 194 skips including external tools and
-    Linux-only tests. See V566-001 for host failures and test image scope.
+    Linux-only tests. See V566-021 for host failures and test image scope.
+  tracking: >-
+    The implementation subject uses the earlier branch-local ID ending in 002.
+    The task was renumbered during integration to avoid an independent main task.

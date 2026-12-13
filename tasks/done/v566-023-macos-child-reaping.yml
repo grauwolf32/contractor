@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: V566-003
+id: V566-023
 title: Preserve bounded command outcomes when macOS reports a zombie-only group
 milestone: project-review-v60
 epic: execution-core
@@ -69,3 +69,6 @@ verification:
     The first host run also encountered 17 optional external engine failures.
     The isolated toolchain does not demonstrate that coverage. No external
     programs, external checks or release verification selections were changed.
+  tracking: >-
+    The implementation subject uses the earlier branch-local ID ending in 003.
+    The task was renumbered during integration to avoid an independent main task.

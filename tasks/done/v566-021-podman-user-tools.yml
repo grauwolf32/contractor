@@ -1,5 +1,5 @@
 schema_version: "1.0"
-id: V566-001
+id: V566-021
 title: Make user-installed Python libraries and commands usable across Podman calls
 milestone: podman-allocation-execution
 epic: sandbox
@@ -90,7 +90,7 @@ verification:
     Local Linux arm64 rootless Podman 6.1.4 in the macOS VM. All 14 real
     execution cases passed and a combined invocation of test_podman*.py
     and test_code_execution_toolset.py with both real gates enabled passed
-    all 366 without skips after V566-002. The same Containerfile with the
+    all 366 without skips after V566-022. The same Containerfile with the
     locally cached Python 3.13 Slim base produced the pinned test image.
     A derivative image with the fixture wheel also passed a separate offline
     install by name and CLI invocation with unchanged workspace digest.
@@ -102,6 +102,9 @@ verification:
     including both report verifiers. No skipped external engine coverage claimed.
   limits: >-
     The original host PATH run failed 17 external ffuf cases and one independent
-    subprocess check tracked by V566-003. The isolated toolchain excludes optional
+    subprocess check tracked by V566-023. The isolated toolchain excludes optional
     external programs. No changes to those tests or programs. The catalog base
     Python 3.12, full release gate and deployment were not exercised.
+  tracking: >-
+    The implementation subject uses the earlier branch-local ID ending in 001.
+    The task was renumbered during integration to avoid an independent main task.
