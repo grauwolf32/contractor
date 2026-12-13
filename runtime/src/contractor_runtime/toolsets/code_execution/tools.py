@@ -80,7 +80,7 @@ _NETWORKED = (
     "proxy routing or managed credentials."
 )
 
-_DESCRIPTION = """Run a shell command as a non-root user in the allocation container.
+_DESCRIPTION = """Run a shell command as a non-root user in the Python 3 allocation container.
 
     {network}
     With pip available, use python3 -m pip install --user PACKAGE. Installs under
@@ -136,6 +136,11 @@ class ExecCommandTool:
             if settings is not None
             else "Temporary space and command output are bounded."
         )
+        if settings is not None and settings.workspace_limit is not None:
+            limits += (
+                f" /workspace holds at most {settings.workspace_limit} bytes including inputs."
+                " Check available space with df -k /workspace."
+            )
         self.description = _DESCRIPTION.format(
             network=_NETWORKED if executor.networked else _OFFLINE,
             user_base=USER_BASE,

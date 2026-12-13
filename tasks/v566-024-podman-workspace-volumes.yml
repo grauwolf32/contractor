@@ -1,0 +1,114 @@
+schema_version: "1.0"
+id: V566-024
+title: Enforce opt-in limits on Python Podman workspace volumes
+milestone: podman-allocation-execution
+epic: sandbox
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V566-021]
+languages: [python]
+goal: >-
+  Bound aggregate storage used by a Worker across hydration, edits and commands
+  without giving a rootless Runtime or its Python container mount privileges.
+demonstration: >-
+  Run a real rootless Python command against a small dedicated volume. Multiple
+  files exhaust its space, another allocation still writes, and releasing the
+  first allocation makes its volume reusable without exposing prior content.
+context:
+  specification:
+    - docs/spec/tools/code-execution.md#EXE-R35
+    - docs/spec/tools/code-execution.md#EXE-R36
+    - docs/spec/tools/workspace.md#WSP-R95
+  authority: >-
+    User 2026-12-13 selected Python only and explicit Runtime quota policy
+    requiring prepared filesystems per slot. Existing installations must work
+    without opting in. User 2026-12-13 set the standard quota to 2 GiB per
+    slot when enabled. User 2026-12-13 excludes disk-heavy tests from ordinary
+    make gates. Simulate exhaustion there. Real filling requires both explicit
+    test opt-ins and stays bounded to a 16 MiB test volume.
+    The single approved Python image is selected by operator
+    digest. Agent proposal: keep this existing selector and verify Python 3
+    during discovery. Revisit a catalog when a second image has a caller.
+    Bounded volumes cover the shared host bind and concurrent file writes.
+    Per-file limits or post-command scans cannot give the same guarantee.
+scope:
+  in:
+    - A positive optional operator ceiling and one dedicated fixed-size filesystem per Runtime slot.
+    - Validate all volumes after owner recovery, reserve before hydration, recheck before bind.
+    - Both Podman profiles, diagnostics, model guidance and Linux provisioning instructions.
+  out:
+    - Online resize, automatic provisioning, elevated Runtime privileges and additional image families.
+    - Changes to model, Workflow, placement and wire resource selection.
+requirements:
+  - id: R1
+    text: Without a quota retain the existing local provider. With one never fall back to unbounded storage.
+  - id: R2
+    text: Validate capacity, volume isolation and owner. Keep cleanup marker-based and guard slot reuse until cleanup.
+  - id: R3
+    text: Report the enforced ceiling only for a verified workspace. Keep Python and network selection operator-owned.
+failure_outcomes:
+  - operation: Inspect and reserve local volumes for a probe or allocation
+    permanent: Withhold Podman for missing, aliased or oversized volumes at startup. Other profiles remain eligible.
+    retryable: An unavailable slot at prepare returns workspace_capacity_exceeded under ordinary preparation policy.
+    ambiguous: Keep a slot after uncertain cleanup and recover only authenticated stale workspaces on restart.
+    cancelled: Join file operations and roll back a new workspace before reuse.
+    timeout: Existing probe, allocation and cleanup deadlines own work. No polling or retries inside the provider.
+  - operation: Write to a volume
+    permanent: A full volume returns the normal OS write failure to the command. No automatic replay.
+    retryable: Workspace preparation capacity errors use the existing preparation outcome.
+    ambiguous: Preserve partial command writes until explicit edits or ordinary release.
+    cancelled: Stop writers before cleanup via the existing execution lifecycle.
+    timeout: Existing workspace and command deadlines apply.
+cardinality:
+  - collection: Operator volumes per Runtime
+    expected: One per configured allocation slot
+    maximum: MAX_ALLOCATION_SLOTS
+    bound: Check fixed names once per discovery and the selected volume before use. No workload scans per command.
+lifecycle:
+  - entity: Private workspace on a dedicated operator volume
+    delete: The provider removes its marked directory after confirmed container removal.
+    cascade: Hydrated files and workload writes go with the workspace. The operator mount stays.
+    retention: Uncertain cleanup retains the slot for recovery. The operator keeps mounts stable until service shutdown.
+acceptance_criteria:
+  - id: A1
+    given: Quota omitted or invalid CLI and environment values
+    when: Runtime parses settings and probes Python
+    then: Omission keeps the previous behavior, invalid bounds fail, and the Python 3 digest policy is explicit.
+  - id: A2
+    given: Missing, shared, replaced or oversized volumes
+    when: Discovery or allocation runs
+    then: No unbounded Podman execution occurs and ordinary storage remains available.
+  - id: A3
+    given: Independent prepared volumes and concurrent allocations
+    when: A command fills a volume and its allocation is released
+    then: A sibling can still write. The cleaned volume can be reused. Failed cleanup does not recycle it.
+tests:
+  - command: make test-podman-unit
+    covers: [A1, A2, A3]
+  - command: make test-podman-matrix
+    covers: [A1, A2]
+  - command: make test-runtime
+    covers: [A1, A2, A3]
+  - command: cd runtime && uv run --locked pytest -W error tests/test_podman*.py tests/test_code_execution_toolset.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  date: '2026-12-13'
+  linux: >-
+    Real rootless Podman on Linux arm64 with two private ext4 test mounts.
+    The two real Podman gates and the volume fixture ran together. 383 cases
+    passed. The CLI deployment case lacked Go in the VM, then passed alone
+    with the Go 1.26.10 toolchain. All 384 cases covered, no skips. With
+    a 16 MiB ceiling the Python command reached ENOSPC across several files,
+    the sibling continued writing and a fresh allocation reused clean storage.
+    Separately used the Runtime parser with the quota enabled, no byte override
+    and two 2 GiB ext4 devices. Both concurrent containers reported 2040373248
+    bytes of filesystem capacity and discovery reported a 2147483648 byte
+    upper bound. The standard-size devices were not filled. Removed all four
+    mounts, backing files, the test image and temporary VM work directory.
+  limits: >-
+    The pinned Python 3.12 base pull timed out. Used the cached Python 3.13 Slim
+    base with the same supervisor and image recipe for real container tests.
+    No demo deployment, full PostgreSQL release gate or heavy disk fixtures.

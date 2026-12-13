@@ -100,6 +100,7 @@ def test_description_tracks_the_allocation_even_when_both_profiles_are_available
         image="private.example/image@sha256:" + "a" * 64,
         owner="private-owner",
         tmpfs_bytes=67108864,
+        workspace_quota=True,
         preview_bytes=4096,
         output_max_bytes=131072,
     )
@@ -112,6 +113,8 @@ def test_description_tracks_the_allocation_even_when_both_profiles_are_available
     assert ("/opt/contractor/wheels" in description) is not networked
     assert "python3 -m pip install --user" in description and "/tmp/.local" in description
     assert all(f"{n} bytes" in description for n in (67108864, 4096, 131072))
+    assert "Python 3" in description
+    assert "/workspace holds at most 2147483648 bytes" in description
     assert "private.example" not in description and "private-owner" not in description
 
 
@@ -133,6 +136,7 @@ def test_operator_maximum_is_advertised_and_larger_timeouts_are_rejected():
         )
         tool = tools["exec_command"]
         declaration = FunctionTool(tool)._get_declaration()
+        assert "/workspace holds at most" not in declaration.description
         assert "from 1 to 300 seconds" in declaration.description
         assert "up to 6 seconds kept for cleanup" in declaration.description
         too_long = {"command": "make", "timeout_seconds": 301}

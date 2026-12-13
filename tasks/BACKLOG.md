@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-100 open tasks: 16 in progress, 65 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
+101 open tasks: 17 in progress, 65 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
 
 ## In progress
 
@@ -27,6 +27,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
+| [V566-024](v566-024-podman-workspace-volumes.yml) | sandbox | feature | P1 | Enforce opt-in limits on Python Podman workspace volumes |
 
 ## Pending
 
@@ -212,7 +213,7 @@ tasks in `introduced_by`.
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 11 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 13 | 30 | 72 | 72 | 89 |
-| Podman sandbox (`sandbox`) | 3 | 13 | 2 | 5 | 7 |
+| Podman sandbox (`sandbox`) | 4 | 14 | 2 | 5 | 7 |
 | Web UI (`ui`) | 2 | 70 | 97 | 50 | 101 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 47 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |

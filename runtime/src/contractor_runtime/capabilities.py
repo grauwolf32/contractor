@@ -19,6 +19,7 @@ from contractor_runtime.contracts import (
 )
 from contractor_runtime.factories import FactoryRegistry
 from contractor_runtime.projectfs import WorkspaceCapabilitySnapshot
+from contractor_runtime.projectfs.provider import VolumeUnavailable
 from contractor_runtime.sandbox.contracts import (
     EXECUTION_TOOLSET,
     PODMAN_NETWORK_PROFILE,
@@ -292,7 +293,14 @@ async def _probe_podman(factories, deadline, timeout):
     started = time.monotonic()
     try:
         async with asyncio.timeout(end - started):
-            storage = await provider.create("podman-capability-probe")
+            try:
+                storage = await provider.create("podman-capability-probe", podman=True)
+            except VolumeUnavailable:
+                # No container has started. Leave unrelated profiles available.
+                _log_probe(
+                    PODMAN_PROFILE, "sandbox", "resources", _duration_ms(started, time.monotonic())
+                )
+                return
             root = Path(storage.root) / "run_workdir"
             await asyncio.to_thread(root.mkdir, mode=0o700)
             result = await lifecycle.probe(root, deadline=end)

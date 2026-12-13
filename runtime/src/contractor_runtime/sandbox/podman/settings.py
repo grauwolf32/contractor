@@ -22,6 +22,7 @@ PODMAN_LIMIT_CEILINGS = MappingProxyType(
         "memory_bytes": 64 << 30,
         "pids": 4096,
         "tmpfs_bytes": 4 << 30,
+        "workspace_bytes": 64 << 30,
         "command_max_seconds": 3600,
         "prepare_max_seconds": 120,
         "stop_grace_seconds": 30,
@@ -43,6 +44,8 @@ class PodmanSettings:
     memory_bytes: int = 2 << 30
     pids: int = 256
     tmpfs_bytes: int = 256 << 20
+    workspace_quota: bool = False
+    workspace_bytes: int = 2 << 30
     command_max_seconds: int = 300
     prepare_max_seconds: int = 30
     stop_grace_seconds: int = 5
@@ -50,6 +53,8 @@ class PodmanSettings:
     output_max_bytes: int = 1 << 20
 
     def __post_init__(self) -> None:
+        if type(self.workspace_quota) is not bool:
+            raise ValueError("podman workspace quota must be boolean")
         if type(self.network_enabled) is not bool:
             raise ValueError("podman network enabled must be boolean")
         if self.network_enabled and not self.enabled:
@@ -80,6 +85,10 @@ class PodmanSettings:
         if self.tmpfs_bytes > self.memory_bytes:
             raise ValueError("podman tmpfs maximum must not exceed memory maximum")
 
+    @property
+    def workspace_limit(self) -> int | None:
+        return self.workspace_bytes if self.workspace_quota else None
+
     def validate_network(self, mode: str) -> None:
         if mode != "none" and (not self.network_enabled or mode != NETWORKED_MODE):
             raise SandboxContractError(SandboxErrorCode.INCOMPATIBLE)
@@ -102,21 +111,33 @@ def add_podman_arguments(parser: argparse.ArgumentParser, values: Mapping[str, s
         type=_boolean,
         default=values.get("CONTRACTOR_PODMAN_NETWORK_ENABLED", "false"),
     )
+    parser.add_argument(
+        "--podman-workspace-quota",
+        type=_boolean,
+        default=values.get("CONTRACTOR_PODMAN_WORKSPACE_QUOTA", "false"),
+    )
     for name in ("image", "owner", *PODMAN_LIMIT_CEILINGS):
         parser.add_argument(
             "--podman-" + name.replace("_", "-"),
             type=float if name == "cpus" else (str if name in {"image", "owner"} else int),
-            default=values.get("CONTRACTOR_PODMAN_" + name.upper(), getattr(defaults, name)),
+            default=values.get(
+                "CONTRACTOR_PODMAN_" + name.upper(),
+                None if name == "workspace_bytes" else getattr(defaults, name),
+            ),
         )
 
 
 def podman_settings(parser: argparse.ArgumentParser, args: argparse.Namespace) -> PodmanSettings:
     try:
+        if args.podman_workspace_bytes is not None and not args.podman_workspace_quota:
+            parser.error("--podman-workspace-bytes requires --podman-workspace-quota true")
         return PodmanSettings(
+            workspace_quota=args.podman_workspace_quota,
             **{
                 name: getattr(args, "podman_" + name)
                 for name in ("enabled", "network_enabled", "image", "owner", *PODMAN_LIMIT_CEILINGS)
-            }
+                if getattr(args, "podman_" + name) is not None
+            },
         )
     except ValueError as error:
         parser.error(str(error))
