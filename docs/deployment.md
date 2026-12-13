@@ -37,9 +37,10 @@ and run `bash install.sh ./contractor-linux-amd64.tgz`.
 
 The package contains the Go CLI and Server in `bin/contractor` and a
 `bin/contractor-runtime` launcher with its private Python 3.13 environment,
-the shipped configuration and PostgreSQL 17. The first launch initializes a
-private database using a Unix socket, applies migrations and creates the local
-CA and certificates. Enter the admin password twice (at least 12 bytes).
+the shipped configuration and PostgreSQL 17. The test data in `configs/e2e/`
+and `configs/fixtures/` is available only in the source checkout.
+The first launch initializes a private database using a Unix socket, applies
+migrations and creates the local CA and certificates. Enter the admin password twice (at least 12 bytes).
 The public API, control plane and Runtime use loopback ports 8080, 8443 and
 9443. Keep `contractor/.local/` private. It holds the database, keys, password
 hash and the CLI bearer token in `secrets/api-token`.
