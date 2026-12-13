@@ -1,0 +1,59 @@
+schema_version: '1.0'
+id: V563-002
+title: Reject contradictory partial provider counters
+milestone: terminal-worker-summarization
+epic: planner-worker
+kind: defect
+introduced_by: V18-003
+priority: P2
+status: completed
+depends_on: []
+languages:
+- python
+- markdown
+goal: Prevent false context triggers on the ADK Worker and retain useful partial observations.
+context:
+  authority: User request 2026-12-13 to implement all eight findings of the third Server and Runtime review in
+    one pass.
+  review: Review of d9a54f84e, item 2
+  finding: runtime/src/contractor_runtime/llm/usage.py:44 accepts 7168 prompt tokens in a total of 100 when completion
+    is missing. llm/openai.py:398 coerces invalid types.
+  siblings: Use one projection for cached, input and output bounds, budget and phase metrics. Require all canonical
+    Planner counters and check raw provider types before SDK coercion.
+scope:
+  in:
+  - Prevent false context triggers on the ADK Worker and retain useful partial observations.
+  - Use one projection for cached, input and output bounds, budget and phase metrics. Require all canonical Planner
+    counters and check raw provider types before SDK coercion.
+  out:
+  - Public API, deployment, live model calls and unrelated work.
+acceptance_criteria:
+- id: A1
+  text: Prevent false context triggers on the ADK Worker and retain useful partial observations.
+- id: A2
+  text: Use one projection for cached, input and output bounds, budget and phase metrics. Require all canonical
+    Planner counters and check raw provider types before SDK coercion.
+- id: A3
+  text: Exercise the original failing or redundant path on production code and compare the result after the change.
+tests:
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: 265a2e7501bb60778b064b5e5d4ccfe3776c96b1
+verification:
+  decision: Check original counter types before the SDK converts them. Reject inconsistent partial bundles using
+    the known input or cached minimum plus output. A consistent prompt alone still informs context selection.
+  regression: With 7168 prompt tokens and missing output, a total of 100 produces no summarizer call and an unavailable
+    observation. A consistent total of 7200 still triggers summarization.
+  checks: All listed commands passed, including make lint. The full Runtime gate with the V550-002 isolated toolchain
+    passed with 7384 tests and 193 skips. Both report verifiers passed. On the host, 904 focused tests passed.
+    The full host run had 7405 passes, 155 skips and the 17 previously documented failures in the unchanged test_ffuf_engagement.py.
+    Skipped external integrations are unverified. Both production-process routing and Worker summarization scenarios
+    passed with a test Gateway.

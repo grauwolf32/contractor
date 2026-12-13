@@ -16,7 +16,7 @@ WITH effective AS (
     ORDER BY logical_agent_name,
              ((report->'worker'->>'complete')::boolean
               AND (report->'runtime'->>'complete')::boolean) DESC,
-             received_at DESC, report_id
+             received_at DESC, report_id COLLATE "C"
 )
 SELECT stage_execution_id, allocation_id, logical_agent_name,
        report_schema_version, report, received_at, expires_at

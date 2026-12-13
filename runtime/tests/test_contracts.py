@@ -239,7 +239,10 @@ def test_shared_llm_cost_cases() -> None:
     schema = private_validator(INDEX["valid"][filename]["schema"])
     for case in cases["reports"]:
         report = json.loads((FIXTURES / "valid" / filename).read_text())
-        report["report"]["worker"]["metrics"]["llmCost"] = case["cost"]
+        metrics = report["report"]["worker"]["metrics"]
+        metrics["llmCost"] = case["cost"]
+        if "modelCalls" in case:
+            metrics["modelCalls"] = case["modelCalls"]
         try:
             decode_private(VALID_MODELS[filename], json.dumps(report).encode())
         except PrivateProtocolDecodeError:

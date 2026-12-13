@@ -412,7 +412,10 @@ rather than account consumption.
 observations from the existing Gateway transport, separate from token and
 logical model-call counters. Its `calls` covers observed transport attempts,
 with the logical model-call count as an unpriced lower bound when transport
-observations are unavailable;
+observations are unavailable. When both counts are present, `llmCost.calls`
+must be at least `modelCalls`. Reject a smaller value both on report receipt
+and when reading a stored contribution. An absent report leaves its expected
+slot unknown. Extra physical attempts are valid.
 `groups` partitions the priced subset by selected model, phase (`main`,
 `compaction`, `finalization`, `summarization`) and source (`provider`,
 `gateway`). A provider cost forwarded by LiteLLM retains provider provenance;
@@ -447,7 +450,11 @@ retried and received-but-rejected responses. Auxiliary calls belong to the
 existing allocation or Planner report. Cost metadata must not change model
 selection, inference success, cancellation, limits or retry policy. No model
 call is repeated to recover accounting. Only the closed metadata above is
-retained; credentials, raw headers, prompts and responses are excluded.
+retained. Credentials, raw headers, prompts and responses are excluded.
+A successful OpenRouter response shares the strict inference decode with
+cost observation. Use the original decimal price before binary rounding.
+A malformed price still contributes one attempt without a known amount.
+A rejected envelope can still supply an independent header observation.
 
 **OBS-R123.** Durable cost uses compact fields on existing records, with no
 additional tables. A new parent stores the compact known-empty object `{}`;
@@ -460,6 +467,17 @@ ordinary Run participant, never another Project charge. Report receipt,
 participant replacement and all parent deltas commit in one existing transaction,
 with each store writing only its owned records. Replay and an obsolete
 incomplete report cannot charge again.
+
+An allocation report is complete only when both sections are complete.
+A complete report takes precedence. Among incomplete reports the newest
+original receipt wins, with PostgreSQL microsecond precision and the lowest
+bytewise report ID breaking ties. Redelivery preserves the first receipt time.
+Only terminal Stages can lose diagnostics to expiry. Once terminal, a
+participant with a retained observation ignores a different incomplete report
+in both diagnostics and cost. Its delivery time cannot prove that it is newer
+than an expired receipt. An empty slot may still receive its first report
+and a late complete report may still supersede partial information. Revisit
+this rule if participants acquire an independent durable revision order.
 
 Before a Planner starts or a Worker allocation is admitted, its creation
 transaction registers an expected report slot in that participant's existing

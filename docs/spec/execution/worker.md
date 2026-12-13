@@ -1354,9 +1354,13 @@ does not replace the normal Worker policy's hard cumulative `maxTotalTokens`.
 and therefore cannot trigger the affected rule. A zero-valued total produced by
 an adapter for an omitted provider `usage` object is also unavailable.
 
-**WRK-R138.** Non-negative counters are internally
-inconsistent when `prompt + completion > total` or cached input exceeds prompt
-input. Runtime then drops that response's token counters closed, increments
+**WRK-R138.** Only non-negative integer counters in the original response
+are evidence. Missing or mistyped components are unavailable. Counters are
+inconsistent when cached input exceeds known prompt input or the known
+minimum of input and completion exceeds a known positive total. For this
+check, use the larger of available prompt and cached counts as the input
+lower bound and zero for any unknown lower bound. Never infer a missing
+counter from that bound. On a contradiction Runtime drops that response's token counters closed, increments
 `tokenUsageUnavailable`, and lets the independent model-call and tool-call
 limits continue to bound execution.
 

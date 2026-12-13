@@ -26,6 +26,12 @@ def test_partial_usage_keeps_independently_reported_prompt_evidence() -> None:
 @pytest.mark.parametrize(
     "usage",
     [
+        SimpleNamespace(prompt_token_count=7168, total_token_count=100),
+        SimpleNamespace(candidates_token_count=11, total_token_count=10),
+        SimpleNamespace(cached_content_token_count=11, total_token_count=10),
+        SimpleNamespace(
+            cached_content_token_count=8, candidates_token_count=3, total_token_count=10
+        ),
         SimpleNamespace(
             prompt_token_count=11,
             candidates_token_count=7,

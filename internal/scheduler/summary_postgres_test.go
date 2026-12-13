@@ -115,7 +115,7 @@ func (m *summaryScript) run(ctx context.Context, f *streamline.Factory, stage st
 		if _, e := op("before_model", map[string]any{"retainedBytes": 0}); e != nil {
 			return contracts.PlannerOperationResult{}, e
 		}
-		if _, e := op("after_model", map[string]any{"inputTokens": 1, "outputTokens": 1, "cachedTokens": 0, "calls": []string{name}}); e != nil {
+		if _, e := op("after_model", map[string]any{"usage": map[string]any{"inputTokens": 1, "outputTokens": 1, "cachedTokens": 0, "totalTokens": 2}, "calls": []string{name}}); e != nil {
 			return contracts.PlannerOperationResult{}, e
 		}
 		return op(name, args)

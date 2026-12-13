@@ -8,7 +8,7 @@ import pytest
 from google.adk.models.llm_request import LlmRequest
 from google.genai import types
 
-from contractor_runtime.llm.client import new_gateway_client
+from contractor_runtime.llm.client import GatewayRequestError, new_gateway_client
 from contractor_runtime.llm.cost import CostCollector, model_cost_phase
 from contractor_runtime.llm.openai import GatewayModelError, OpenAICompatibleGatewayLlm
 
@@ -210,5 +210,85 @@ def test_cancelled_response_keeps_observed_header_and_closes_stream(header, raw,
             assert collector.snapshot(0).calls == 1
             assert collector.snapshot(0).groups[0].amount == expected
             await handle.close()
+
+    asyncio.run(scenario())
+
+
+def test_openrouter_single_decode_keeps_exact_money_and_adapter_types(monkeypatch):
+    body = (
+        b'{"choices":[{"message":{"content":"'
+        + b"x" * (512 * 1024)
+        + b'"}}],"usage":{"cost":0.123456789012345678},"extra":[0.123456789012345679,2.0]}'
+    )
+    loads = json.loads
+    decodes = 0
+
+    def counted(data, *args, **kwargs):
+        nonlocal decodes
+        if data == body:
+            decodes += 1
+        return loads(data, *args, **kwargs)
+
+    async def scenario():
+        collector = CostCollector()
+        sent = 0
+
+        async def send(request):
+            nonlocal sent
+            sent += 1
+            if sent == 1:
+                return httpx.Response(503, content=b'{"usage":{"cost":1e9999999999999999999}}')
+            return httpx.Response(200, content=body)
+
+        async def no_wait(_):
+            pass
+
+        monkeypatch.setattr(json, "loads", counted)
+        monkeypatch.setattr("contractor_runtime.llm.client.sleep", no_wait)
+        async with httpx.AsyncClient(transport=httpx.MockTransport(send)) as client:
+            handle = new_gateway_client(
+                base_url="http://gateway.test/v1",
+                api_key=None,
+                timeout_seconds=10,
+                http_client=client,
+            )
+            handle.cost_observer = collector.observe
+            result = await handle.complete({"model": "openrouter/test"})
+            await handle.close()
+        assert decodes == 1
+        assert type(result["usage"]["cost"]) is float
+        assert all(type(value) is float for value in result["extra"])
+        assert result["usage"]["cost"] == result["extra"][0]
+        cost = collector.snapshot(1)
+        assert sent == cost.calls == 2
+        assert [(g.calls, g.amount) for g in cost.groups] == [(1, "0.123456789012345678")]
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("body", [b'{"usage":{"cost":1,"cost":2}}', b'{"x":NaN}', b"{} {}"])
+def test_openrouter_invalid_envelope_keeps_header_observation(body):
+    async def scenario():
+        collector = CostCollector()
+
+        async def send(request):
+            return httpx.Response(
+                200, content=body, headers={"llm_provider-x-litellm-response-cost": "0.02"}
+            )
+
+        async with httpx.AsyncClient(transport=httpx.MockTransport(send)) as client:
+            handle = new_gateway_client(
+                base_url="http://gateway.test/v1",
+                api_key=None,
+                timeout_seconds=10,
+                http_client=client,
+            )
+            handle.cost_observer = collector.observe
+            with pytest.raises(GatewayRequestError) as caught:
+                await handle.complete({"model": "openrouter/test"})
+            assert caught.value.provider_error_type == "InvalidGatewayResponse"
+            await handle.close()
+        cost = collector.snapshot(0)
+        assert cost.calls == 1 and cost.groups[0].amount == "0.02"
 
     asyncio.run(scenario())

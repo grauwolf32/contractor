@@ -114,17 +114,15 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 		value = map[string]any{"guidance": guidance, "plan": planView(h.planner.plan.Snapshot()), "captureContent": capture}
 	case "after_model":
 		var args struct {
-			Input   int32              `json:"inputTokens" strictjson:"required"`
-			Output  int32              `json:"outputTokens" strictjson:"required"`
-			Cached  int32              `json:"cachedTokens" strictjson:"required"`
+			Usage   modelUsage         `json:"usage" strictjson:"required"`
 			Calls   []string           `json:"calls" strictjson:"required"`
 			Content string             `json:"content,omitempty"`
 			Cost    *reporting.LLMCost `json:"cost,omitempty"`
 		}
-		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || args.Input < 0 || args.Output < 0 || args.Cached < 0 || h.modelPhase != "main" || !h.acceptCost(args.Cost) {
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || !args.Usage.valid() || h.modelPhase != "main" || !h.acceptCost(args.Cost) {
 			return reply, invalidRuntimeOperation()
 		}
-		usage := &modelUsage{PromptTokenCount: args.Input, CandidatesTokenCount: args.Output, CachedContentTokenCount: args.Cached}
+		usage := &args.Usage
 		rejected, err := h.state.afterModel(usage, args.Calls, h.allowed)
 		if len(args.Content) <= telemetry.MaxContentBytes && len(args.Content) > 0 {
 			telemetry.CapturePlannerOutput(h.modelSpan, func() any { return json.RawMessage(args.Content) })
@@ -145,29 +143,23 @@ func (h *runtimeHost) execute(ctx context.Context, request contracts.PlannerOper
 		}
 		value = map[string]bool{"rejected": rejected}
 		event = h.activity()
-		event.InputTokens, event.OutputTokens = int64(args.Input), int64(args.Output)
+		event.InputTokens, event.OutputTokens = int64(usage.PromptTokenCount), int64(usage.CandidatesTokenCount)
 		if !rejected {
 			event.FunctionCalls = append(event.FunctionCalls, args.Calls...)
 		}
 	case "model_failed":
 		var args struct {
-			Cost  *reporting.LLMCost `json:"cost,omitempty"`
-			Kind  string             `json:"kind" strictjson:"required"`
-			Code  string             `json:"code" strictjson:"required"`
-			Usage *struct {
-				Input  int32 `json:"inputTokens" strictjson:"required"`
-				Output int32 `json:"outputTokens" strictjson:"required"`
-			} `json:"usage" strictjson:"required,nullable"`
-			EmptyStop     bool `json:"emptyStop" strictjson:"required"`
-			OutputLimited bool `json:"outputLimited" strictjson:"required"`
+			Cost          *reporting.LLMCost `json:"cost,omitempty"`
+			Kind          string             `json:"kind" strictjson:"required"`
+			Code          string             `json:"code" strictjson:"required"`
+			Usage         *modelUsage        `json:"usage" strictjson:"required,nullable"`
+			EmptyStop     bool               `json:"emptyStop" strictjson:"required"`
+			OutputLimited bool               `json:"outputLimited" strictjson:"required"`
 		}
-		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || h.modelPhase == "" || !h.acceptCost(args.Cost) || (args.Usage != nil && (args.Usage.Input < 0 || args.Usage.Output < 0)) {
+		if strictjson.DecodeNonNull(request.Arguments, &args) != nil || h.modelPhase == "" || (args.Usage != nil && !args.Usage.valid()) || !h.acceptCost(args.Cost) {
 			return reply, invalidRuntimeOperation()
 		}
-		var usage *modelUsage
-		if args.Usage != nil {
-			usage = &modelUsage{PromptTokenCount: args.Usage.Input, CandidatesTokenCount: args.Usage.Output}
-		}
+		usage := args.Usage
 		switch args.Kind {
 		case "invalid_response":
 			h.endModel("failed", "planner_gateway_invalid_response", usage)

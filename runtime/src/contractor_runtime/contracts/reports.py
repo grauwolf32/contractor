@@ -208,6 +208,12 @@ class ExecutionMetrics(WireModel):
     worker_budget: WorkerBudgetMetrics | None = None
     summarizer: WorkerSummarizerMetrics | None = None
 
+    @model_validator(mode="after")
+    def validate_cost_coverage(self) -> Self:
+        if self.llm_cost is not None and self.llm_cost.calls < (self.model_calls or 0):
+            raise ValueError("LLM cost omits logical model calls")
+        return self
+
     @field_validator("tools")
     @classmethod
     def validate_tools(cls, value: dict[str, ToolMetrics]) -> dict[str, ToolMetrics]:

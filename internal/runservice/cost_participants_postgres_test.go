@@ -2,6 +2,7 @@ package runservice
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 	"sync"
 	"testing"
@@ -320,5 +321,36 @@ func TestSharedPostgresExpectedCostSlotsReplayRollbackAndLateDelivery(t *testing
 		}
 	}
 	// Active work with fully reported costs is pending, never final complete.
+	f.requireCosts(t, "0.3", "0", "2", "pending", false)
+}
+
+func TestSharedPostgresContradictoryCostLeavesParticipantSlotsUnknown(t *testing.T) {
+	f := newCostParticipantFixture(t)
+	ctx := t.Context()
+	if err := f.registerWorker(t); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.participants.StartPlanner(ctx, f.start); err != nil {
+		t.Fatal(err)
+	}
+	worker, planner := f.worker, f.planner
+	calls := int64(7)
+	worker.Report.Worker.Metrics.ModelCalls = &calls
+	worker.Report.Worker.Metrics.LLMCost = &reporting.LLMCost{Currency: "USD", Groups: []reporting.LLMCostGroup{}}
+	planner.Report.Metrics.ModelCalls = &calls
+	if err := f.reports.RecordAllocationReport(ctx, worker); !errors.Is(err, telemetry.ErrInvalid) {
+		t.Fatalf("Worker: %v", err)
+	}
+	if err := f.reports.RecordPlannerReport(ctx, planner); !errors.Is(err, telemetry.ErrInvalid) {
+		t.Fatalf("Planner: %v", err)
+	}
+	f.requireCosts(t, "", "2", "2", "unavailable", false)
+	// The same receipt identities must still be usable after rejection.
+	if err := f.reports.RecordAllocationReport(ctx, f.worker); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.reports.RecordPlannerReport(ctx, f.planner); err != nil {
+		t.Fatal(err)
+	}
 	f.requireCosts(t, "0.3", "0", "2", "pending", false)
 }

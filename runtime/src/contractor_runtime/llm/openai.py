@@ -23,6 +23,7 @@ from contractor_runtime.llm.client import GatewayClientHandle, GatewayRequestErr
 from contractor_runtime.llm.errors import GatewayModelError, _AdapterFailure
 from contractor_runtime.llm.request import completion_request
 from contractor_runtime.llm.response import empty_stop_response
+from contractor_runtime.llm.usage import provider_counter
 from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.threads import to_thread_until_done
 
@@ -395,11 +396,11 @@ def _usage_metadata(usage: Any) -> types.GenerateContentResponseUsageMetadata | 
     if not isinstance(prompt_details, Mapping) or not isinstance(completion_details, Mapping):
         raise _AdapterFailure("InvalidGatewayUsage")
     return types.GenerateContentResponseUsageMetadata(
-        prompt_token_count=usage.get("prompt_tokens"),
-        candidates_token_count=usage.get("completion_tokens"),
-        total_token_count=usage.get("total_tokens"),
-        cached_content_token_count=prompt_details.get("cached_tokens"),
-        thoughts_token_count=completion_details.get("reasoning_tokens"),
+        prompt_token_count=provider_counter(usage.get("prompt_tokens")),
+        candidates_token_count=provider_counter(usage.get("completion_tokens")),
+        total_token_count=provider_counter(usage.get("total_tokens")),
+        cached_content_token_count=provider_counter(prompt_details.get("cached_tokens")),
+        thoughts_token_count=provider_counter(completion_details.get("reasoning_tokens")),
     )
 
 

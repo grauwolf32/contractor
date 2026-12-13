@@ -16,7 +16,7 @@ from contractor_runtime.llm.context_capacity import measure_auxiliary_request
 from contractor_runtime.llm.cost import model_cost_phase
 from contractor_runtime.llm.errors import GatewayModelError
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
-from contractor_runtime.llm.usage import valid_token_usage
+from contractor_runtime.llm.usage import planner_token_usage
 from contractor_runtime.planner.host import PlannerStoppedError
 from contractor_runtime.threads import to_thread_until_done
 
@@ -251,7 +251,8 @@ class Conversation:
                 except Exception as caught:
                     error = caught
         response = one_shot.response
-        if response is None or not valid_token_usage(response.usage_metadata):
+        usage = planner_token_usage(response.usage_metadata) if response is not None else None
+        if response is None or usage is None:
             if response is None and error is not None:
                 raise error
             await operation(
@@ -265,7 +266,6 @@ class Conversation:
                 },
             )
             raise failed("invalid")
-        usage = response.usage_metadata
         parts = (response.content.parts if response.content else []) or []
         metadata = response.custom_metadata or {}
         reason = metadata.get(
@@ -277,9 +277,7 @@ class Conversation:
             }.get(response.finish_reason, ""),
         )
         arguments = {
-            "inputTokens": usage.prompt_token_count or 0,
-            "outputTokens": usage.candidates_token_count or 0,
-            "cachedTokens": usage.cached_content_token_count or 0,
+            "usage": usage,
             "text": "".join(
                 part.text for part in parts if part.text is not None and not part.thought
             ),
@@ -323,7 +321,7 @@ class _CompactorModel(OneShotModel):
                 # provider tool call or structured-output repair may enter ADK.
                 yield LlmResponse()
         except GatewayModelError as error:
-            if not valid_token_usage(error.usage_metadata):
+            if not planner_token_usage(error.usage_metadata):
                 raise
             metadata = error.response_metadata or {"finish_reason": "", "tool_calls": False}
             if error.provider_error_type != "EmptyGatewayResponse" and not metadata["tool_calls"]:

@@ -755,3 +755,22 @@ def test_reasoning_only_history_turn_keeps_an_empty_assistant_message():
 
     content = types.Content(role="model", parts=[types.Part(text="earlier thought", thought=True)])
     assert _content_messages(content) == [{"role": "assistant", "content": ""}]
+
+
+@pytest.mark.parametrize("counter", [True, "7168", 7168.0, -1])
+def test_provider_usage_types_checked_before_sdk_conversion(counter) -> None:
+    response = _to_llm_response(
+        {
+            "choices": [{"finish_reason": "stop", "message": {"content": "ok"}}],
+            "usage": {
+                "prompt_tokens": counter,
+                "completion_tokens": 3,
+                "total_tokens": 7200,
+                "prompt_tokens_details": {"cached_tokens": counter},
+            },
+        }
+    )
+    usage = response.usage_metadata
+    assert usage is not None
+    assert usage.prompt_token_count is None and usage.cached_content_token_count is None
+    assert usage.candidates_token_count == 3 and usage.total_token_count == 7200

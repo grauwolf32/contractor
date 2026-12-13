@@ -10,6 +10,10 @@ import (
 	"github.com/jackc/pgx/v5"
 )
 
+// ErrObsoletePartialReport asks the receipt owner to roll back a stale
+// diagnostic insertion along with the no-op cost replacement.
+var ErrObsoletePartialReport = errors.New("obsolete partial cost report")
+
 type LLMCostReport struct {
 	StageExecutionID string
 	AllocationID     string // Empty identifies the Stage's single Planner.
@@ -21,7 +25,7 @@ type LLMCostChange struct {
 	ProjectID, AuditExecutionID *string
 	Previous                    *reporting.CostContribution
 	Next                        reporting.CostContribution
-	RunTotal                    reporting.LLMCostTotals
+	RunTotal                    reporting.LLMCostSnapshot
 	Changed                     bool
 }
 
@@ -37,7 +41,8 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 		return result, err
 	}
 	var total, prior []byte
-	err := s.db.QueryRow(ctx, costRunContextSQL, p.StageExecutionID).Scan(&result.RunID, &result.OwnerID, &result.ProjectID, &result.AuditExecutionID, &total)
+	var stageState StageExecutionState
+	err := s.db.QueryRow(ctx, costRunContextSQL, p.StageExecutionID).Scan(&result.RunID, &result.OwnerID, &result.ProjectID, &result.AuditExecutionID, &total, &stageState)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return result, ErrNotFound
 	}
@@ -65,14 +70,18 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 	if err != nil {
 		return result, fmt.Errorf("%w: invalid cost replay", ErrConflict)
 	}
+	// Only terminal stages can lose receipts to expiry. A later partial
+	// delivery can no longer prove it supersedes the retained observation.
+	// Missing slots and late complete reports still settle normally.
+	if stageState.Terminal() && !p.Contribution.Complete && p.Contribution.ReportID != "" &&
+		result.Previous != nil && result.Previous.ReportID != "" && result.Previous.ReportID != p.Contribution.ReportID {
+		return result, ErrObsoletePartialReport
+	}
 	if !result.Changed {
 		return result, nil
 	}
-	result.RunTotal, err = reporting.DecodeLLMCostTotals(total)
+	result.RunTotal, err = reporting.UpdateLLMCostTotals(total, result.Previous, &result.Next, result.Role, result.AuditExecutionID != nil)
 	if err != nil {
-		return result, err
-	}
-	if err := result.RunTotal.ReplaceCostContribution(result.Previous, &result.Next, result.Role, result.AuditExecutionID != nil, result.Next.ReceivedAt); err != nil {
 		return result, err
 	}
 	encoded, err := json.Marshal(result.Next)
@@ -87,11 +96,7 @@ func (s *PostgresStore) ApplyLLMCostReport(ctx context.Context, p LLMCostReport)
 	if err != nil {
 		return result, err
 	}
-	encoded, err = result.RunTotal.Encode()
-	if err != nil {
-		return result, err
-	}
-	_, err = s.db.Exec(ctx, updateRunCostSQL, result.RunID, encoded)
+	_, err = s.db.Exec(ctx, updateRunCostSQL, result.RunID, result.RunTotal.JSON())
 	return result, err
 }
 

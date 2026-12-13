@@ -1309,7 +1309,10 @@ Network, hashing and file work run outside event-loop bookkeeping; blocking
 work uses `threads.to_thread_until_done`. A cancelled leader joins its local
 work before releasing reservations; coalesced waiters may fetch with their own
 grants after its completion. No fill outlives the allocation that supplied its
-grant. Cleanup uncertainty retains the full charge and disables population.
+grant. Eviction and failed-fill cleanup settle the removal outcome and
+charge before propagating caller cancellation, including repeated cancellation.
+Confirmed removal refunds the charge. Cleanup uncertainty retains the full
+charge and disables population.
 
 **RTA-R123.** Entries are reusable only in one process lifetime and within the
 non-sliding download TTL (LIM-RTA-14). Expired entries cannot serve new readers;

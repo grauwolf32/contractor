@@ -416,7 +416,7 @@ func (m ExecutionMetrics) Validate() error {
 		}
 	}
 	if m.LLMCost != nil {
-		if err := m.LLMCost.Validate(); err != nil {
+		if err := m.LLMCost.validateCoverage(m.ModelCalls); err != nil {
 			return err
 		}
 	}

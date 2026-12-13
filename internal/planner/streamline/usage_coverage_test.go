@@ -1,8 +1,12 @@
 package streamline
 
 import (
+	"encoding/json"
 	"testing"
 	"time"
+
+	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 )
 
 // The same executionState owns Streamline and Router, main and compactor calls.
@@ -15,7 +19,7 @@ func TestPlannerMixedUsageRetainsKnownSubtotalAndPendingPhase(t *testing.T) {
 				if err := state.beforeModel("main"); err != nil {
 					t.Fatal(err)
 				}
-				if _, err := state.afterModel(&modelUsage{PromptTokenCount: 8, CandidatesTokenCount: 5}, nil, nil); err != nil {
+				if _, err := state.afterModel(&modelUsage{PromptTokenCount: 8, CandidatesTokenCount: 5, TotalTokenCount: 15}, nil, nil); err != nil {
 					t.Fatal(err)
 				}
 				if err := state.beforeModel(phase); err != nil {
@@ -25,17 +29,17 @@ func TestPlannerMixedUsageRetainsKnownSubtotalAndPendingPhase(t *testing.T) {
 				case "provider-failure":
 					state.providerFailure()
 				case "known-rejected":
-					state.rejectedGatewayResponse(&modelUsage{PromptTokenCount: 2, CandidatesTokenCount: 1})
+					state.rejectedGatewayResponse(&modelUsage{PromptTokenCount: 2, CandidatesTokenCount: 1, TotalTokenCount: 4})
 				case "known-budget":
-					state.limits.MaxTokens = 14
-					if err := state.chargeUsage(&modelUsage{PromptTokenCount: 2, CandidatesTokenCount: 1}); err == nil {
+					state.limits.MaxTokens = 18
+					if err := state.chargeUsage(&modelUsage{PromptTokenCount: 2, CandidatesTokenCount: 1, TotalTokenCount: 4}); err == nil {
 						t.Fatal("budget did not fail")
 					}
 				}
 				report := state.report("usage-coverage", time.Second, nil)
-				want, missing := int64(13), uint64(1)
+				want, missing := int64(15), uint64(1)
 				if outcome == "known-rejected" || outcome == "known-budget" {
-					want, missing = 16, 0
+					want, missing = 19, 0
 				}
 				if *report.Metrics.TotalTokens != want || *report.Metrics.ModelCalls != 2 || !report.Complete {
 					t.Fatalf("known subtotal lost: %+v", report)
@@ -49,6 +53,43 @@ func TestPlannerMixedUsageRetainsKnownSubtotalAndPendingPhase(t *testing.T) {
 					t.Fatal(err)
 				}
 			})
+		}
+	}
+}
+
+func TestSharedPlannerUsage(t *testing.T) {
+	var rows []struct {
+		Usage json.RawMessage
+		Valid bool
+	}
+	data := contractstest.ReadFile(t, "api", "testdata", "v1alpha1", "planner-usage-cases.json")
+	if err := json.Unmarshal(data, &rows); err != nil || len(rows) == 0 {
+		t.Fatalf("usage cases: %v", err)
+	}
+	for _, row := range rows {
+		var usage modelUsage
+		if got := strictjson.DecodeNonNull(row.Usage, &usage) == nil && usage.valid(); got != row.Valid {
+			t.Errorf("%s accepted=%v", row.Usage, got)
+		}
+	}
+}
+
+func TestPlannerTotalBudgetUsesProviderTotal(t *testing.T) {
+	for _, total := range []int32{9999, 10000, 10001} {
+		s := newExecutionState(Limits{MaxModelCalls: 3, MaxTokens: 10000})
+		if err := s.beforeModel("main"); err != nil {
+			t.Fatal(err)
+		}
+		_, err := s.afterModel(&modelUsage{PromptTokenCount: 9000, CandidatesTokenCount: 64, TotalTokenCount: total}, nil, nil)
+		if (err != nil) != (total > 10000) {
+			t.Fatalf("total=%d after model: %v", total, err)
+		}
+		if got := s.beforeModel("main"); (got != nil) != (total >= 10000) {
+			t.Fatalf("total=%d before model: %v", total, got)
+		}
+		m := s.report("total", time.Second, nil).Metrics
+		if *m.TotalTokens != int64(total) || m.ModelPhases.Main.TotalTokens != uint64(total) {
+			t.Fatal(m)
 		}
 	}
 }
