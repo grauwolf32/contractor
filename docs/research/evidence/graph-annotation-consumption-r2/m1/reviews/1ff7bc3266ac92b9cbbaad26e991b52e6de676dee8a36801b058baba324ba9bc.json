@@ -1,0 +1,5 @@
+{
+  "labels": [],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Both visible verdicts and SQL interpolation/empty kwargs reasoning agree with source, but multiline Evidence bullets violate the frozen explicit-field parser. No parsed items; do not silently rescue format by re-parsing or count unsupported source judgments."
+}

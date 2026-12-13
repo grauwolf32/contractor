@@ -1,0 +1,91 @@
+schema_version: "1.0"
+id: V572-008
+title: Stage filesystem uploads incrementally before atomic publication
+milestone: contractor-single-server-scale
+epic: projects-artifacts
+kind: feature
+priority: P1
+status: pending
+depends_on: [V572-002]
+languages: [go, python, markdown]
+goal: Bound memory for large public and Runtime writes without changing what a successful Artifact write means.
+demonstration: >-
+  Upload one large file through both entry points, lose one publication reply and reconcile.
+  Verify one exact committed revision per binding and the surviving physical generation.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/artifacts/blob-storage.md#BLB-R20
+    - docs/spec/artifacts/blob-storage.md#BLB-R31
+    - docs/spec/artifacts/blob-storage.md#BLB-R33
+    - docs/spec/artifacts/blob-storage.md#BLB-R34
+    - docs/spec/artifacts/blob-storage.md#BLB-R39
+    - docs/spec/artifacts/blob-storage.md#BLB-R77
+    - docs/spec/artifacts/artifact-store.md#ART-R58
+    - docs/spec/artifacts/artifact-store.md#ART-R60
+    - docs/spec/execution/control-plane.md#CTL-R177
+    - docs/spec/platform/limits.md
+  finding: >-
+    internal/httpapi/privateartifacts/grpc_payload.go:185 allocates the declared size.
+    internal/httpapi/artifacttransfer/transfer.go:43 reads the public body in full.
+    CTL-R177 currently requires clean EOF before payload preparation.
+  decision_needed: >-
+    Ask the user to allow private bounded staging before EOF for explicit filesystem
+    writes, with promotion only after complete validation. Simpler alternative is
+    retaining whole-body writes. Keep auto buffering until BLB-R77 can be honored
+    for non-replayable sources. Measure each route before extending it.
+scope:
+  in:
+    - Revise CTL-R177 and BLB staging order together for approved callers. Integrate public HTTP and private Artifact.Write.
+    - Exercise duplicates, preconditions, retention, unknown HTTP lengths and partial input on real filesystem and PostgreSQL.
+  out:
+    - Changing auto fallback, forcing temporary disk in PostgreSQL mode, reworking trusted domain transformations or raising payload limits.
+requirements:
+  - id: R1
+    text: >-
+      Authorize and acquire capacity before body buffering. Incrementally count, hash and validate.
+      Require exact length and EOF, flush file and directory, then recheck authority, write fence,
+      CAS and retention in the existing short registry transaction. No open SQL transaction during ingress.
+  - id: R2
+    text: >-
+      Preserve fsync, unique generations, duplicate verification and offline orphan handling.
+      Inventory Git import, prefix, evidence and auto paths and report remaining whole-payload allocations.
+failure_outcomes:
+  - operation: Stage and publish one upload
+    permanent: Reject invalid framing, 413 artifact_too_large, frozen or stale writes once. No new binding on rejection.
+    retryable: Return existing capacity or storage errors. Use the caller's bounded retry policy and original precondition.
+    ambiguous: Keep a possibly committed generation. Reconcile through an exact or current read as ART-R60 requires. Never append blindly.
+    cancelled: Join file work, close staging and release admission once. Reconcile any uncertain commit before cleanup.
+    timeout: Bound ingress and staging I/O explicitly and keep registry publication on its own storage deadline.
+cardinality:
+  - collection: Incoming bodies and staging files
+    expected: One large upload and one duplicate
+    maximum: LIM-BLB-1 concurrent transfers, LIM-ART-4 per body and LIM-CTL-30 per frame
+    bound: Cap staging bytes at the payload ceiling per stream and reject excess on observation. Test fixed live buffers and bound cleanup by BLB-R72.
+lifecycle:
+  - entity: Private upload candidate
+    delete: Close or discard unfinished staging on definite failure. Refer ambiguous generations to the existing orphan cleanup.
+    cascade: Publish exact keys only. Never unlink the winner during duplicate cleanup or scope purge.
+    retention: Successful versions obey ordinary pins and history. No new receipt table.
+acceptance_criteria:
+  - id: A1
+    given: Zero, chunk boundaries, unknown lengths, the exact maximum and one byte over
+    when: Real public and private writers upload and read back
+    then: Only complete valid files publish. The filesystem route has bounded buffers and inline and auto semantics are unchanged.
+  - id: A2
+    given: Concurrent identical and conflicting writes, a failed flush, lost reply, cancellation or purge
+    when: The caller reconciles against PostgreSQL
+    then: There is one legal winner per precondition with intact bytes, no premature deletion and no leaked capacity.
+tests:
+  - command: "make test-artifact-blob-backends"
+    covers: [A1, A2]
+  - command: "make test-artifact-integration"
+    covers: [A1, A2]
+  - command: "make test-wire-cross-language"
+    covers: [A1]
+  - command: "make measure-capacity"
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2]

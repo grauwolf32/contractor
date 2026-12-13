@@ -1,0 +1,54 @@
+schema_version: '1.0'
+id: V530-005
+title: Correct reviewer evidence and evaluate the compact hypothesis cycle
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+introduced_by: V528-005
+priority: P1
+status: completed
+implementation_commit: 835370ad5fbacbfaf6243b49a25cb803e0eb3811
+depends_on: []
+languages: [python, yaml, markdown]
+goal: The repeated demo Eval measures useful unique checks with truthful material availability, failed-check links and received trace completeness.
+context:
+  authority: User2026-12-02 accepts the recommended compact fixes followed by a small repeated Eval; keep the configured model,16k ceiling, existing demo and frequent commits.
+  review: docs/research/hypothesis-cycle-followup-evaluation-20261201.md
+  finding: The earlier local reviewer packet builder omitted Task hypothesis targets when no result existed and mixed reference policy with materials available to the original check. Findings were inferred from narrative references rather than their retained claims.
+  siblings: All eight reviewer packets use one bounded builder; complete trace checks compare Worker counters separately from Planner calls and retain partial members.
+  live_preconditions: V530-001 through V530-004 must finish deterministic verification and be delivered on the existing demo before formal dispatch. Offline harness work is independent.
+  boundary: Reuse the native Eval, ordinary artifacts, current receiver and exact source receipts. A compact builder assembles review evidence; model review is not human scoring. Preserve prior reports and native results.
+  review_repetition: Agent decision2026-12-02 after R1 produced only3/8 reports (three output limits and two Gateway failures). Remove duplicated claim/storage payloads from reviewer receipts, preserve exact linkage, and run all eight packets once more under fresh identities at concurrency4. Keep every original reviewer outcome and cost; formal Eval membership and model remain unchanged.
+  result: docs/research/hypothesis-cycle-compact-evaluation-20261202.md
+scope:
+  in:
+    - Explicit original material availability, exact Task-to-hypothesis binding for failed checks and retained Finding claims/receipt identities in reviewer packets.
+    - New immutable reviewer and smoke configs; unchanged fixture source archives and private references outside Audit inputs.
+    - Existing-demo preflight followed by eight members at frozen concurrency4, same two apps/source-only-or-OpenAPI/two repeats and unchanged Audit limits.
+    - Reconcile received span identities/counts and native loss counters; retain failures, costs and missing coverage without replacing members.
+    - Wait for all members and reviewer Runs, inspect useful unique checks and duplicate Finding correlation, record limitations and cleanup the owned test database.
+  out:
+    - New benchmark framework, statistical generalization, model changes, historical rewrites, semantic deduplication, origin push or main merge.
+acceptance_criteria:
+  - id: A1
+    text: Reviewer packet regressions preserve failed-check targets and distinguish unavailable original documents from reference policy, with actual Finding claims and bounded input/output.
+  - id: A2
+    text: Eight formal members and eight separate reviewers are terminal/released, with exact inputs/configs, all failures and costs retained.
+  - id: A3
+    text: Received Worker model/tool counts and native drops determine evidence completeness; neither successful export nor missing data implies complete coverage.
+  - id: A4
+    text: Report states full-cycle behavior, material benefit, unique-check yield, remaining duplicates and limitations; all listed deterministic gates pass.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/hypothesis_cycle_followup -p 'test_*.py'
+    covers: [A1, A3]
+  - command: go test ./tests/eval/hypothesis_cycle_followup
+    covers: [A1, A4]
+  - command: make lint
+    covers: [A4]
+  - command: Existing demo eight-member Eval with independent review and retained received-trace reconciliation
+    covers: [A2, A3, A4]
+
+verification:
+  evidence: tasks/evidence/v530-005-completion-20261202.json
+  adjudication: tasks/evidence/v530-005-review-adjudication-20261202.json
+  outcome: All eight members and16 reviewer Runs are terminal/released. Formal Runs87/88 succeed,23/23 continuations read complete selected history, and received traces reconcile for every Run. Independent reports cover5/8 members; all57 assertions have separate agent adjudication. Two missing hypothesis bindings, one checker failure, one intake gap and remaining duplicate/quality limits are retained. Native human review stays unscored and conclusion inconclusive. All listed deterministic checks pass; owned test database removed. Branch not merged or pushed.

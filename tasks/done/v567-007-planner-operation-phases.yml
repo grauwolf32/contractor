@@ -1,0 +1,101 @@
+schema_version: '1.0'
+id: V567-007
+title: Make the legal Planner host transitions explicit
+milestone: architecture-simplification-2026-12
+epic: planner-worker
+kind: chore
+introduced_by: V488-002
+priority: P2
+status: completed
+implementation_commit: c421b923367fd364cd3884ed8e60e3b17a477314
+depends_on: []
+languages: [go]
+goal: >-
+  Make each operation legal in a known phase while retaining the existing operation sequence, replay
+  and lifecycle contracts.
+context:
+  authority: >-
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
+  review: >-
+    See B1 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/execution/planners.md#PLN-R127
+    - docs/spec/execution/planners.md#PLN-R130
+    - docs/spec/execution/planners.md#PLN-R136
+    - docs/spec/execution/planners.md#PLN-R137
+    - docs/spec/execution/control-plane.md#CTL-R176
+    - docs/spec/platform/failure-model.md
+    - docs/spec/platform/limits.md
+  finding: >-
+    internal/planner/streamline/runtime.go:22 and runtime_context.go:30 infer legal actions from modelPhase,
+    nextTool and checkpointReady. Checks recur across main inference, content capture, compaction, tool
+    dispatch and failure handling.
+  boundary: >-
+    Keep the per-host mutex, last reply and sequence checks outside the transition logic. Server owns
+    the phase and the operation effects. Runtime still owns the model loop. A failed operation must be
+    replayable by the current identical request.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Derive a legal operation table from both files before editing. Model ready, main in flight, expected
+      named tool, compactor in flight and checkpoint pending in one local representation. Attach the
+      expected name only in its valid phase.
+    - >-
+      Cover model_content once per open span, finish recovery, rejected selection, model_failed, terminal
+      errors and close. Keep generation and accounting with their current owners.
+  out:
+    - >-
+      No new RPC, host persistence, general state-machine library, change to retry count or native session
+      resume. The checkpoint RPC study is independent.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Every current operation is tested in legal and forbidden phases. A forbidden operation cannot dispatch
+      a tool, append a checkpoint or charge new usage. Preserve the existing error and span termination
+      rules.
+  - id: A2
+    text: >-
+      With an identical lost-reply retry, there is one charge, event and effect. A changed body for the
+      same sequence, gap, stale allocation or completed invocation is rejected. Test the final legal
+      sequence and the first excess operation.
+  - id: A3
+    text: >-
+      A scripted Router and Streamline cover valid finish, invalid-response recovery, compaction marker
+      failure and cancellation while an admitted operation is in flight. Validate the existing latest-reply
+      memory bound and join before release.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/planner/... ./internal/httpapi/privateartifacts
+      ./internal/scheduler
+    covers: [A1, A2, A3]
+  - command: make test-wire-cross-language
+    covers: [A1, A2]
+  - command: make test-e2e
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification_notes:
+  - >-
+    At f26e9ce6a three independent host fields determined whether each operation
+    was legal. The equivalent admission table is now operationState.allows.
+    Ready admits context, before_model or before_compactor. Main and compactor
+    each allow one content capture and model_failed, plus their own matching
+    completion. Only a selected declared tool may run, once. Accepted compaction
+    admits only checkpoint until the marker succeeds. Failure closes admission
+    but leaves the identical last reply replayable. Host removal ends replay.
+  - >-
+    TestOperationPhaseMatrix covers the built-ins and all 15 tools including
+    undeclared and forbidden requests. TestOperationLastReplyAndCaptureBoundary
+    drives both spans through successful and failed reply replay, changed
+    payloads, host removal and the sequence limit. Existing production-host
+    PostgreSQL tests retain dispatch, charges, marker failure and cancellation.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The operation matrix and
+  ordered replay checks passed. The cross-language gate passed on the tree merged in dd8e1f75f.

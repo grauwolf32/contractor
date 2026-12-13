@@ -1,0 +1,105 @@
+{
+  "startedAt": 1795986313.884363,
+  "settled": {
+    "dde84f59a6255f84e0f853a9bbda2ac919102c4832178ed522e8f2330153a59c": {
+      "knownTokens": 185753,
+      "completeness": "complete"
+    },
+    "42b430937e82361811698334974e898a004ed385ee87c7ad62a2e4fe2855420b": {
+      "knownTokens": 176551,
+      "completeness": "complete"
+    },
+    "6d1bea6d4da91f0f36430937d01158ec51ab1561990d05c5fdb3e388d0e4190a": {
+      "knownTokens": 63464,
+      "completeness": "complete"
+    },
+    "22a9d1d4ae5bcc4d59f7fad9120b5238c93a4c5ee4d5cbf4d8aad60068bba613": {
+      "knownTokens": 283412,
+      "completeness": "complete"
+    },
+    "c0706b532cd607c195b1db63cde4980e1d04f7ba55c447b83e7d34910eacd193": {
+      "knownTokens": 235885,
+      "completeness": "complete"
+    },
+    "f4134738830d456276822f51dea49401f35b02142f15e7f0f9374be19cb80d7f": {
+      "knownTokens": 102976,
+      "completeness": "complete"
+    },
+    "39145675549a39438ec67dca15f9ecdb2ccc75fa709663432bbf957a842293d6": {
+      "knownTokens": 161821,
+      "completeness": "complete"
+    },
+    "8b356fcadcfb891809cf312a826b55e93d0ad1f60fc78d7e23e55d452ed01530": {
+      "knownTokens": 145110,
+      "completeness": "complete"
+    },
+    "0ce8b4cdb7ba54f1ec239a1f484318c914dffd26da8921dc33991cb2deb3915c": {
+      "knownTokens": 98370,
+      "completeness": "complete"
+    },
+    "ad6cf31645e75fb5276efccf396f9c6b391d934c58394ce1dc8af43e2e314539": {
+      "knownTokens": 88288,
+      "completeness": "complete"
+    },
+    "03fa7a4c1c4820c050cf94390272aa4dc8c50ffdfee989e76e97fe549ae025e5": {
+      "knownTokens": 177469,
+      "completeness": "complete"
+    },
+    "6c40555a3a2f43fdc50616aaa95c742470c6722d4f86765413121aef594b44e1": {
+      "knownTokens": 103979,
+      "completeness": "complete"
+    },
+    "02cc8852ff94ec3da0b515d5206bc78ca42930ce5988868b908d9b1e37c6c72f": {
+      "knownTokens": 315720,
+      "completeness": "complete"
+    },
+    "d574c892e259d3826b990f45583d36124322024ece3976cd8b266d74aebd8f5b": {
+      "knownTokens": 66242,
+      "completeness": "complete"
+    },
+    "6c25a23ef907fbdb6e4ea6309c394ceb10e29857f4ad4b5a00b4cb26efc6d9dc": {
+      "knownTokens": 79389,
+      "completeness": "complete"
+    },
+    "2be72863049f371afa5a9e6941863b0a88e31403f69e1c9e2c53a470791e4b30": {
+      "knownTokens": 64300,
+      "completeness": "complete"
+    },
+    "0d362c2a058df68ac77b03efdfbaa7493fde83a5851a6fe95eb5e071811e83a7": {
+      "knownTokens": 69342,
+      "completeness": "complete"
+    },
+    "054a70ecd6d5895df415bd2e73bea5dc65668eeebf1eee348da82f4314fe43d2": {
+      "knownTokens": 176771,
+      "completeness": "complete"
+    },
+    "c74088d9676c2b3f49e3cc963b15ceee309d9c63d674a72bed201cff7c6c9a99": {
+      "knownTokens": 186507,
+      "completeness": "complete"
+    },
+    "1686de47b73f178cc17eaba9eca0ab4711a2fb92c0ad4b62a7d0125776005718": {
+      "knownTokens": 210583,
+      "completeness": "complete"
+    },
+    "89b7f12f38ec923302131f8475ef1689acf28383cf5305d1722ea8fbedd07f19": {
+      "knownTokens": 161120,
+      "completeness": "complete"
+    },
+    "d9e24747e2d5976d87a887b0e511be88914d178f753c9d02196e5bd4baed6479": {
+      "knownTokens": 265147,
+      "completeness": "complete"
+    },
+    "567b92bfbf890dd7250b738f914183ceda5f823333636c92424a11902e416969": {
+      "knownTokens": 309203,
+      "completeness": "complete"
+    },
+    "90f08d9653ce5fb6b067554430dbc0fd815204d56762e504ff9c5400758fbcc1": {
+      "knownTokens": 250016,
+      "completeness": "complete"
+    }
+  },
+  "stopReason": null,
+  "peakActive": 8,
+  "expected": 24,
+  "unsubmitted": []
+}

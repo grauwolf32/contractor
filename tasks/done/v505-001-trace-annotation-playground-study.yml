@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V505-001
+title: Evaluate source-bound trace annotation quality across Playground languages
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P2
+status: completed
+depends_on: [V500-024]
+languages: [python, yaml, markdown, json]
+goal: Measure whether ordinary tracing publishes correctly placed and evidence-supported annotations on several Playground projects, identify failure classes and compare a bounded general improvement.
+context:
+  authority: User2026-11-29 assigns prior prompt/tool/main/deployment work to another clone and asks this lane to evaluate trace_annotations on several Playground projects, determine quality/problems and improve the tracing path. Existing demo only, debug delivery before series, configured model unchanged and OpenRouter concurrency8 remain authorized.
+  specification:
+    - docs/spec/tools/code-analysis.md
+    - docs/spec/tools/workspace.md
+    - docs/spec/tools/skills.md
+    - docs/spec/evals/managed-evals.md
+  proposal: Four small pinned Playground projects cover Python, Java, Go and TypeScript. Inspect neutral source and existing private trace cases before freezing a proposed24-member comparison (four heldout targets,three repeats per arm); at most two distinct development probes precede freeze. Exact target selectors contain no vulnerability answer. Retain private expectations outside source ZIPs. The current weak substring scorer is diagnostic only; new strict scoring credits actual canonical inserted comments resolved to declarations, with attributed review of argument states,calls,controls,sinks and gaps. Candidate methodology is chosen after development evidence, receives new immutable identities,and does not encode fixture bug/file/sink answers.
+  boundary: Runtime owns annotation syntax, structural resolution and workspace mutation. Ordinary Artifact/overlay/result owners retain publication. Eval reuses those parsers and public APIs; report text alone cannot prove annotation coverage or security validity. No second stand, scanner/target execution or new tracing backend.
+scope:
+  in:
+    - Freeze corpus,neutral selectors,private labels,scorer/config/Skill/Runtime/SDK/model pins and global dispatch order before heldout calls.
+    - New opt-in eval Workflow outputs expose existing workspace state/diff through ordinary publication; strict structural and independent semantic measures include failures and incomplete usage.
+    - Existing demo/debug,capacity-safe concurrency8,full cumulative usage/cost and safe tool diagnostics; preserve earlier R6/R8/R9 results and other lanes' work.
+    - Evidence-backed narrow configuration or code improvement with a separately frozen repeated comparison; scoped defects get their own tasks before production code changes.
+    - Repository report and separate extension of requested HTML,checks and final branch push; merge/deployment belongs to the other lane.
+  out:
+    - Production default/model changes,benchmark-specific prompt tuning,rewriting old scores,confirmed exploitation or population-wide quality claims.
+acceptance_criteria:
+  - id: A1
+    text: Corpus and scoring have exact pins; actual source declarations/comments and annotation-only mutations determine structural credit. Report-only names,wrong-file/wrong-target/orphan comments and unsupported control/sink assertions cannot silently pass.
+  - id: A2
+    text: Frozen repeated multi-project members execute on existing demo with verified debug/concurrency8,unchanged model and complete fixed denominator; raw exact artifacts,known/unknown costs and failures are retained.
+  - id: A3
+    text: Attributed semantic review and native immutable result/assessment selections support a measured baseline/candidate conclusion,including improvement limits and independent annotation-role/call/argument-state findings.
+  - id: A4
+    text: Applicable offline/catalog/Skill/lint checks pass,report/HTML render correctly,owned resources settle,earlier study selections remain exact and branch is pushed with merge status explicit.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A4]
+  - command: contractor server config validate --root ./configs
+    covers: [A1, A4]
+implementation_commit: f8838cca445832851ca1a16f9a7febe5c7e6dfca

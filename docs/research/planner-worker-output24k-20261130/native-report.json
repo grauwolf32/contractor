@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "contractor.eval-report/v1",
+  "experimentId": "experiment-70ef0b11d2a402ec7aa2e9d7cba29a37",
+  "planSha256": "sha256:944cd78c198bf35e3d8964e5867b0953f0cf1aabae518b67df1c4819edb4b677",
+  "viewSnapshot": "view-da0970b71299aee5ab158950cbd461028e4869fe234f040abf265d0562534318",
+  "summary": {
+    "counts": {
+      "passthrough-compaction": {
+        "expected": 20,
+        "eligible": 20,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 20,
+        "terminal": 20,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 18,
+        "scored": 20,
+        "qualityPassed": 11,
+        "executionSucceeded": 18,
+        "endToEndPassed": 11
+      },
+      "streamline-summary": {
+        "expected": 20,
+        "eligible": 20,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 20,
+        "terminal": 20,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 19,
+        "scored": 20,
+        "qualityPassed": 12,
+        "executionSucceeded": 19,
+        "endToEndPassed": 12
+      }
+    },
+    "quality": {
+      "passthrough-compaction": {
+        "executionSuccess": {
+          "numerator": 18,
+          "denominator": 20,
+          "value": 0.9
+        },
+        "endToEndPass": {
+          "numerator": 11,
+          "denominator": 20,
+          "value": 0.55
+        },
+        "conditionalQuality": {
+          "numerator": 11,
+          "denominator": 20,
+          "value": 0.55
+        }
+      },
+      "streamline-summary": {
+        "executionSuccess": {
+          "numerator": 19,
+          "denominator": 20,
+          "value": 0.95
+        },
+        "endToEndPass": {
+          "numerator": 12,
+          "denominator": 20,
+          "value": 0.6
+        },
+        "conditionalQuality": {
+          "numerator": 12,
+          "denominator": 20,
+          "value": 0.6
+        }
+      }
+    },
+    "terminalPairs": 20,
+    "completeQualityPairs": 17,
+    "completeTokenPairs": 20,
+    "conclusion": "inconclusive"
+  },
+  "sources": [
+    {
+      "system": "security-playground",
+      "id": "planner-worker-comparison-20261130-v7",
+      "revision": "revision-ce9216bb7e17f57817197503b567f573",
+      "sourceSha256": "sha256:37481ccb4ea6177f244200bcbd7d94fbe44cc8db1f4e01aa6a99ba4735928583"
+    },
+    {
+      "system": "external",
+      "id": "planner-worker-domain",
+      "revision": null,
+      "sourceSha256": null
+    }
+  ],
+  "pairCount": 20
+}

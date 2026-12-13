@@ -1,0 +1,88 @@
+{
+  "mediaType": "application/vnd.contractor.project-sitemap-context+json",
+  "snapshot": {
+    "schema": "project-sitemap-context@1",
+    "source": {
+      "namespace": "sitemap",
+      "name": "map",
+      "revision": "map-original-r7"
+    },
+    "inputs": [
+      {
+        "ref": {
+          "namespace": "review",
+          "name": "sitemap-input-guide",
+          "revision": "file-r1"
+        },
+        "digest": "sha256:d38b11e92fe917c1c65737043830e1432eddb059068f277b911b11f7ed067615",
+        "mediaType": "application/json",
+        "sizeBytes": 49
+      }
+    ],
+    "selection": {
+      "revision": "map-original-r7",
+      "groups": [
+        "96c0b899863d13f0cc899e4ea97e8aa2504d2c79d6ecf246a80d429c245c7e82"
+      ]
+    },
+    "document": {
+      "version": "project-sitemap@1",
+      "projection": "sitemap-safe-projection@1",
+      "groups": [
+        {
+          "id": "96c0b899863d13f0cc899e4ea97e8aa2504d2c79d6ecf246a80d429c245c7e82",
+          "origin": "https://example.test",
+          "method": "GET",
+          "route": "/guide",
+          "structural": [],
+          "members": [],
+          "declarations": [
+            {
+              "rule": true,
+              "provenance": {
+                "sourceId": "schema",
+                "kind": "openapi"
+              },
+              "pointer": "",
+              "parameters": []
+            }
+          ],
+          "omitted": 0
+        }
+      ],
+      "sources": [
+        {
+          "provenance": {
+            "sourceId": "schema",
+            "kind": "openapi"
+          },
+          "generation": 1,
+          "artifact": {
+            "ref": {
+              "namespace": "review",
+              "name": "sitemap-input-guide",
+              "revision": "file-r1"
+            },
+            "digest": "sha256:d38b11e92fe917c1c65737043830e1432eddb059068f277b911b11f7ed067615",
+            "mediaType": "application/json",
+            "sizeBytes": 49
+          },
+          "policyDigest": "3a9189d1395bf6d6a7fb72ea423d724b41b6ecec124dc43a19fd589350dd851e"
+        }
+      ],
+      "rules": [
+        {
+          "sourceId": "schema",
+          "origin": "https://example.test",
+          "method": "GET",
+          "path": "/guide",
+          "pointer": "",
+          "parameters": [],
+          "structural": []
+        }
+      ],
+      "markers": [],
+      "gaps": []
+    }
+  }
+}

@@ -1,0 +1,428 @@
+{
+  "at": "2026-11-30T17:31:42.576393+00:00",
+  "task": "V522-002",
+  "runId": "run_eb6d88ed3d78635eb315ca599552e5c0",
+  "error": "worker_output_limit_exceeded",
+  "observedWorkerOutputLimit": 32768,
+  "quality": {
+    "status": "fail",
+    "checks": {
+      "execution": false,
+      "required_output": false,
+      "read_only": true,
+      "no_repeated_effects": true
+    }
+  },
+  "activation": {
+    "basis": "current native operation.kind context_compaction + successful post-commit span; summary model + trusted Planner tool result; later useful source work or exact published-result write",
+    "available": true,
+    "summaryCalls": 0,
+    "trustedSummarizedResultObserved": false,
+    "workerDispatches": 0,
+    "laterDispatch": false,
+    "committedCheckpoints": 1,
+    "checkpointExportedNames": [
+      "contractor.worker.error"
+    ],
+    "postBoundarySourceReads": [
+      "OZ6hpQrosFE=",
+      "ITIZkXt0LoY=",
+      "O9neVwPV44Q="
+    ],
+    "postBoundaryOwnedWrites": [
+      {
+        "spanId": "0e5ETR1R9PY=",
+        "artifact": {
+          "namespace": "builder",
+          "name": "progress",
+          "revision": "rev_edb733afa2f66c88261a86a82afcce02"
+        }
+      },
+      {
+        "spanId": "phTQ9znHf4o=",
+        "artifact": {
+          "namespace": "builder",
+          "name": "progress",
+          "revision": "rev_2014968bf1143890a73e1659b073d364"
+        }
+      }
+    ],
+    "publishedResultWrittenAfterBoundary": [],
+    "publishedResultIdentityProof": null,
+    "laterToolActivity": [
+      "OZ6hpQrosFE=",
+      "0e5ETR1R9PY=",
+      "ITIZkXt0LoY=",
+      "phTQ9znHf4o=",
+      "O9neVwPV44Q="
+    ],
+    "boundaryEndUnixNano": "1796059106496890833",
+    "proved": true
+  },
+  "debug": {
+    "traceGap": null,
+    "spans": 50,
+    "workerModelDelivered": true,
+    "plannerModelDelivered": false,
+    "plannerTraceDelivered": true,
+    "toolOracleAvailable": true,
+    "diagnosticsComplete": true,
+    "nativeToolCoverageComplete": true,
+    "requiredTraceDelivered": true
+  },
+  "nativeUsage": {
+    "knownTotals": {
+      "modelCalls": 19,
+      "inputTokens": 2052550,
+      "outputTokens": 189901,
+      "totalTokens": 2242451,
+      "toolCalls": 26,
+      "toolFailures": 9
+    },
+    "directStageMetrics": {
+      "modelCalls": 19,
+      "inputTokens": 2052550,
+      "outputTokens": 189901,
+      "totalTokens": 2242451,
+      "toolCalls": 26,
+      "toolFailures": 9
+    },
+    "separateSummarizerAddedOnce": {
+      "modelCalls": 0,
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "totalTokens": 0
+    },
+    "basis": "Same native accounting partition as Eval owner: Stage metrics contain direct calls; separately reported summarizer is added once. No other model phase is added.",
+    "workerMissingTokenBundles": 0,
+    "reportsComplete": true,
+    "cachedInputTokens": null,
+    "cacheAvailability": "unavailable in this ordinary-Run aggregate projection",
+    "costCallCountAgrees": true,
+    "availability": "Known native subtotals; detailed phase/report completeness retained. Formal member.usage remains the canonical normalized owner."
+  },
+  "cost": {
+    "scope": "run",
+    "scopeId": "run_eb6d88ed3d78635eb315ca599552e5c0",
+    "currency": "USD",
+    "amount": "0.1767103395",
+    "calls": "19",
+    "pricedCalls": "19",
+    "reports": "2",
+    "unknownReports": "0",
+    "basis": "reported",
+    "coverage": "complete",
+    "pending": false,
+    "historicalGap": false,
+    "asOf": "2026-11-30T17:31:23.027334Z",
+    "updatedAt": "2026-11-30T17:28:28.633815Z",
+    "checksAmount": "0",
+    "standaloneAmount": "0.1767103395",
+    "activity": [
+      {
+        "key": "compaction",
+        "label": "Context compaction",
+        "calls": "1",
+        "amount": "0.0193984875",
+        "basis": "reported"
+      },
+      {
+        "key": "worker",
+        "label": "Worker analysis",
+        "calls": "18",
+        "amount": "0.157311852",
+        "basis": "reported"
+      }
+    ],
+    "models": [
+      {
+        "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+        "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+        "calls": "1",
+        "amount": "0.0193984875",
+        "basis": "reported"
+      },
+      {
+        "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "calls": "18",
+        "amount": "0.157311852",
+        "basis": "reported"
+      }
+    ],
+    "executions": []
+  },
+  "modelResponseMetadata": [
+    {
+      "spanId": "zd2Bt3JBNwc=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796058793603268000",
+      "end": "1796058796033749917",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "2700",
+        "gen_ai.usage.output_tokens": "195",
+        "gen_ai.usage.cache_read.input_tokens": "0",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "n0EpLpuqAeg=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796058796056692000",
+      "end": "1796058887759918958",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "32307",
+        "gen_ai.usage.output_tokens": "16989",
+        "gen_ai.usage.cache_read.input_tokens": "0",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "3uLgBRqS9Vw=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796058887768644000",
+      "end": "1796058956641657166",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "61210",
+        "gen_ai.usage.output_tokens": "17760",
+        "gen_ai.usage.cache_read.input_tokens": "0",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "MfjVd0Npshw=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796058956658350000",
+      "end": "1796058976850742208",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "92298",
+        "gen_ai.usage.output_tokens": "3876",
+        "gen_ai.usage.cache_read.input_tokens": "29184",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "OZjZCxTBmdk=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796058976865948000",
+      "end": "1796058981490865750",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "94818",
+        "gen_ai.usage.output_tokens": "399",
+        "gen_ai.usage.cache_read.input_tokens": "87552",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "p8RoF2upIuk=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796058981499610000",
+      "end": "1796058987318082042",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "123688",
+        "gen_ai.usage.output_tokens": "176",
+        "gen_ai.usage.cache_read.input_tokens": "94720",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "V9pu5BQPrSo=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796058987328303000",
+      "end": "1796059011763890208",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "152555",
+        "gen_ai.usage.output_tokens": "6681",
+        "gen_ai.usage.cache_read.input_tokens": "94720",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "Hz/7fyRwBa4=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796059011785227000",
+      "end": "1796059043427425292",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "185602",
+        "gen_ai.usage.output_tokens": "6965",
+        "gen_ai.usage.cache_read.input_tokens": "152448",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "md54SD+1+Wk=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796059043449631000",
+      "end": "1796059106496121959",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+        "gen_ai.usage.input_tokens": "124441",
+        "gen_ai.usage.output_tokens": "14397",
+        "gen_ai.usage.cache_read.input_tokens": "0"
+      }
+    },
+    {
+      "spanId": "WelCBo8//us=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796059106498994000",
+      "end": "1796059135289863583",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "38602",
+        "gen_ai.usage.output_tokens": "7529",
+        "gen_ai.usage.cache_read.input_tokens": "105",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "DBss9oRqkb0=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796059135312089000",
+      "end": "1796059167475843333",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "72952",
+        "gen_ai.usage.output_tokens": "8604",
+        "gen_ai.usage.cache_read.input_tokens": "38570",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "iMjZVnlpq98=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796059167493333000",
+      "end": "1796059180337367625",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "108145",
+        "gen_ai.usage.output_tokens": "1902",
+        "gen_ai.usage.cache_read.input_tokens": "1280",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "/5x/NdbuOyI=",
+      "status": "STATUS_CODE_ERROR",
+      "start": "1796059180346733000",
+      "end": "1796059316813022084",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "137143",
+        "gen_ai.usage.output_tokens": "32768",
+        "gen_ai.usage.cache_read.input_tokens": "4864",
+        "error.type": "OutputTokenLimitExceeded",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "4L7G8RCD5uc=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796059316818880000",
+      "end": "1796059425993767750",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "137143",
+        "gen_ai.usage.output_tokens": "17267",
+        "gen_ai.usage.cache_read.input_tokens": "15872",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "EnWlF4b+UFg=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796059425998463000",
+      "end": "1796059441555616708",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "137347",
+        "gen_ai.usage.output_tokens": "529",
+        "gen_ai.usage.cache_read.input_tokens": "20736",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "G2B2dmHL/Mw=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796059441560792000",
+      "end": "1796059538345029000",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "137490",
+        "gen_ai.usage.output_tokens": "20146",
+        "gen_ai.usage.cache_read.input_tokens": "22784",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "ULnDI8PG0zI=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796059538351911000",
+      "end": "1796059550511187291",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "137825",
+        "gen_ai.usage.output_tokens": "459",
+        "gen_ai.usage.cache_read.input_tokens": "22784",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "fzKtpBgIjhg=",
+      "status": "STATUS_CODE_OK",
+      "start": "1796059550516163000",
+      "end": "1796059562514352833",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "138022",
+        "gen_ai.usage.output_tokens": "491",
+        "gen_ai.usage.cache_read.input_tokens": "22784",
+        "gen_ai.response.finish_reasons": null
+      }
+    },
+    {
+      "spanId": "iUN491C9S74=",
+      "status": "STATUS_CODE_ERROR",
+      "start": "1796059562518899000",
+      "end": "1796059707496578958",
+      "metadata": {
+        "operation.kind": "model",
+        "model.alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+        "gen_ai.usage.input_tokens": "138262",
+        "gen_ai.usage.output_tokens": "32768",
+        "gen_ai.usage.cache_read.input_tokens": "23040",
+        "error.type": "OutputTokenLimitExceeded",
+        "gen_ai.response.finish_reasons": null
+      }
+    }
+  ],
+  "evidenceSHA256": "sha256:45c1fd2470b2555d416e2b398ab284318d243fcf99e1f96a89f2c7d532f9615b",
+  "formalSubmitted": 0,
+  "replacementRuns": 0,
+  "originPush": false
+}

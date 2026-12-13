@@ -1,0 +1,70 @@
+{
+  "date": "2026-11-30",
+  "campaign": "2026-11-29",
+  "conclusions": [
+    "Поиск: все 103 наблюдаемых grep вызова явно передали regex; 67 шаблонов с | использовали regex=true. Случаев прежней ошибки «альтернация как literal» не наблюдалось; отсутствующих обязательных аргументов и неизвестных tool names также 0.",
+    "I1: graph 9/12 против shallow без graph 10/12 строгих end-to-end passes. В R1 было 5/12 в обоих плечах. У варианта без graph на 26,79% меньше tokens и на 21,85% ниже reported cost; 12 пар на четырёх известных проектах не доказывают ненужность graph для крупных программ.",
+    "I1: принятый ожидаемый риск найден в 8/9 positive reports с graph и 9/9 без graph. Число принятых Findings — 35/39 и 34/35. Точность ядра гипотез улучшилась, но это in-sample повтор после разбора тех же кейсов; общий эффект одной правки не выделен.",
+    "M1: исходники 10/12 против исходники+аннотации 11/12 E2E. Распознанные claims корректны 22/22 в каждом плече (22/24 запланированных); два отчёта с верными видимыми вердиктами не прошли прежний формат Evidence. Это проверка двух готовых утверждений, а не качества генерации всех гипотез.",
+    "M1: annotations прочитаны во всех 12/12 treatments, но экономии не получилось: $0.082935961 против $0.0826232445, tokens 1 408 853 против 1 416 891. Историческая подготовка аннотаций стоит отдельно $0.5804756830; общий fresh pipeline здесь не измерялся.",
+    "Native выводы сохранены: I1 inconclusive (одна неполная quality pair после output-limit failure), M1 regressions при фиксированном требовании 100% candidate E2E. Это не тест R2−R1 и не основание менять defaults.",
+    "Debug: delivery verified 48/48, dropped spans 0, Worker model-span counts совпали с native phase counters для всех 48. Collector-gap отсутствует. Это ограниченная проверка доставки, а не обещание полного SDK capture.",
+    "Остаточные дефекты: один worker_output_limit_exceeded без публикации; None.+пояснение вместо строго пустого Findings; многострочный Evidence; сокращённые пути/имена методов, которые frozen citation parser принял за несуществующие файлы; отдельные ошибочные последствия отрицательных self-transfer и read-only idempotency replay."
+  ],
+  "searchSummary": "103 grep: 79 regex=true, 24 regex=false; режим в результате совпал с аргументом 103/103. Все 67 шаблонов с | — regex=true; literal-альтернаций 0 (в R1 15 из 96 вызовов). 35 пустых результатов, но каждый скан завершён: incomplete=false и truncated=false; пустой результат сам по себе не доказывает отсутствие потока. Ошибок grep 0. По наблюдаемым model tool calls — 0 неизвестных инструментов и 0 пропущенных required arguments.",
+  "quantitative": {
+    "formalReportedUSD": "0.4985432600",
+    "developmentReportedUSD": "0.012686930",
+    "formalTotalTokens": 6803162,
+    "formalModelCalls": 533,
+    "formalToolCalls": 1006,
+    "formalNativeToolFailures": 8,
+    "i1NoGraphTokenReductionPercent": 26.79,
+    "i1NoGraphCostReductionPercent": 21.85,
+    "m1AnnotationCostChangePercent": 0.38,
+    "grepCalls": 103,
+    "grepRegex": 79,
+    "grepLiteral": 24,
+    "regexAlternation": 67,
+    "literalAlternation": 0,
+    "grepEmpty": 35,
+    "unknownTools": 0,
+    "missingRequiredArguments": 0
+  },
+  "limits": [
+    "Same curator source review with partial arm/outcome/cost masking; not independent human review or exploit verification. All 48 labels frozen before arm/cost analysis.",
+    "No scorer/corpus/prompt change or favorable rerun after formal dispatch; all 48 expected outcomes retained.",
+    "Original finding-core rubric accepts structural nonatomicity even when a secondary insert-failure example confuses credit-before-insert timing. Those caveats and noncritical Gaps errors remain explicit in labels. Item precision is not every-sentence fidelity.",
+    "Citation gate checks recognized path:line spans and bounds, not semantic grounding. Basename and method:line shorthand can fail as nonexistent paths, while compound line lists can be ignored. Do not fix selected historical results post hoc.",
+    "Failed output-limit Run has complete known token/cost counters; report-content quality is unavailable. No evidence of timeout/Runtime loss in that member.",
+    "No cache counters available; known root usage and reported prices complete 48/48. Cost is reported, not verified provider billing; source curation/assessment labor unmetered.",
+    "Global scheduler was independently 12; both native campaign plans stayed frozen at maxInFlight8, observed peak8. One idle fenced Runtime was recovered by coordinator before admission with same source; readiness successor preserves original I1 pins."
+  ],
+  "nextEvalProposals": [
+    {
+      "priority": 1,
+      "proposal": "Validate report fields and canonical full source paths before publication through the existing result-feedback owner; bounded correction. New scorer/config identities and separate fixed denominator; keep R1/R2 unchanged.",
+      "measure": "publication, format, citations, correction calls/cost, end-to-end"
+    },
+    {
+      "priority": 2,
+      "proposal": "Held-out cross-file graph tasks including TypeScript object-literal members; compare actual activation, source fallback and quality at equal budgets.",
+      "measure": "supported expected risks, empty navigation, tokens, E2E"
+    },
+    {
+      "priority": 3,
+      "proposal": "Counterfactual source tests: distinct vs same account, positive/zero/negative, crash at each write, idempotency read hit vs preemptive insertion. Teach general per-write reasoning, no fixture-specific prompt answers.",
+      "measure": "per-sentence causal correctness, conserved value, branch and timing conditions"
+    },
+    {
+      "priority": 4,
+      "proposal": "Harder ambiguous/incorrect annotations and fresh paired producer-consumer pipeline instead of already-solved binary claims.",
+      "measure": "incremental quality, actual note use, producer+consumer full cost, reuse break-even"
+    },
+    {
+      "priority": 5,
+      "proposal": "Independent re-review/sensitivity analysis of mixed findings and citation-parser false positives under a new evaluator version.",
+      "measure": "inter-review agreement, semantic vs syntax failures, no historical selection rewrite"
+    }
+  ]
+}

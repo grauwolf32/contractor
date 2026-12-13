@@ -1,0 +1,24 @@
+{
+  "coverage": {
+    "observed": 96
+  },
+  "workerToolSpans": 1825,
+  "toolCounts": {
+    "ls": 186,
+    "read_file": 791,
+    "grep": 281,
+    "graph_summary": 89,
+    "find_symbol": 111,
+    "find_callees": 74,
+    "write_report": 93,
+    "glob": 92,
+    "find_callers": 29,
+    "attack_surface": 57,
+    "entrypoint_paths_to": 20,
+    "paths_between": 1,
+    "search_def": 1
+  },
+  "nonOKToolSpans": 36,
+  "collectorGap": false,
+  "completeSDKCapture": false
+}

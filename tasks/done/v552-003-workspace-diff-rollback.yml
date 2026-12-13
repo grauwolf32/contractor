@@ -1,0 +1,45 @@
+schema_version: "1.0"
+id: V552-003
+title: Preserve empty file changes and skip unchanged workspace restores
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: defect
+introduced_by: V11-009
+priority: P1
+status: completed
+implementation_commit: 81a04962b1d9e3955a54535ca645620338db52d2
+depends_on: []
+languages: [python, markdown]
+goal: Preserve empty file changes and skip unchanged workspace restores.
+context:
+  authority: On 2026-12-12 the user requested all eight reviewed tool fixes together. The implementation and grouping are agent proposals.
+  specification: [docs/spec/tools/workspace.md#WSP-R104]
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, projectfs/overlay.py:894 renders a new or removed empty file as no lines. At :462 even a clean subtree rollback invalidates a prepared export. toolsets/workspace_changes/tools.py:166 always reports a change.
+  siblings: >-
+    Apply a real Git patch from paged and exported diffs. Compare scoped changes under the overlay lock and forward the outcome through the storage view and tool.
+scope:
+  in:
+    - Preserve empty file changes and skip unchanged workspace restores with regression tests through the Runtime tools.
+  out:
+    - Live runs, deployment, model selection, Server storage and public API changes.
+acceptance_criteria:
+  - id: A1
+    text: An empty file can be created or removed in a mixed patch with exact resulting bytes and paths.
+  - id: A2
+    text: Unchanged path and whole-tree restores preserve export validity and return false. Real restores report true and keep conflicts intact.
+  - id: A3
+    text: Reproduce the original failure on the real tool or workspace path and retain automated regression coverage.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_projectfs_*.py tests/test_workspace_changes_toolset.py tests/test_edit_files_toolset.py tests/test_filesystem_toolset.py tests/test_toolset_cursors.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+verification:
+  focused: >-
+    236 tests passed. One Linux-only filename test was skipped on macOS and is excluded. Git applied mixed empty-file and ordinary changes with the expected contents. A prepared export remained valid after a clean rollback.
+  combined: >-
+    The combined affected Runtime suite passed 826 tests with warnings as errors.
+    One Linux-only local filename test was skipped on macOS. make lint and
+    git diff --check passed. No live model or deployment was used.

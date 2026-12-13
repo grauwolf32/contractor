@@ -1,0 +1,1786 @@
+{
+  "captureCompleteness": "unavailable",
+  "gap": "DecodeError",
+  "doesNotOverrideStrictCaptureGate": true,
+  "runs": {
+    "run-eval-6a756b253b2d24c9c49f040d706039b62b11ba16f170c9fab935d660ce64b8a2": {
+      "study": "i1",
+      "uniqueObservedSpans": 48,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 4,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-8a3076390800534cffb30fb29726afef50cf72d8ef19d7c11f5e03d51d0332af": {
+      "study": "i1",
+      "uniqueObservedSpans": 47,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 47,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-4347a676dd7d2470cee3fdbbffdc8f4d6963b29df20a5cd91f8345127b64f873": {
+      "study": "i1",
+      "uniqueObservedSpans": 33,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 33,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-02b67f32a879864a260ae915d099d2ddc7a7c5c632d1abcf8bdb9231b1cb1598": {
+      "study": "i1",
+      "uniqueObservedSpans": 26,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 26,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-0ed1d9a0e577d78e7a11784e69ed1566f5c84dc056891a0e4119c7a1e8a53c3a": {
+      "study": "i1",
+      "uniqueObservedSpans": 25,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 25,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-5d72a69a0cb264ccd6954c3907509eac9fb189c328f70809cc7d634dc1959a17": {
+      "study": "i1",
+      "uniqueObservedSpans": 39,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 39,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-5c68a2e06215ff4d3269956952313b42ccfeaef99216ab956d754f9ac16d6800": {
+      "study": "i1",
+      "uniqueObservedSpans": 42,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 42,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-4f745054a8c378d090c57d93e118613301768e14f37fadff073755bf4c21e6d3": {
+      "study": "i1",
+      "uniqueObservedSpans": 25,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 25,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-4006c302d93c3d7984aefaf1fdce3c4527f756119410593173095789f3a57d5d": {
+      "study": "i1",
+      "uniqueObservedSpans": 50,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 50,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-66f728db05e16151cd3da018cf345cd4705f38be0b4be67a11174240e444afbb": {
+      "study": "i1",
+      "uniqueObservedSpans": 41,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 41,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-ae7c05ea216ea45029be96932265f085ca89f5f6554a5c25c7a64ef1d8f9bfd5": {
+      "study": "i1",
+      "uniqueObservedSpans": 38,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 38,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-4fcc26fdad0941bdef0bf1fee7b8cd1ac9bdbde44b5971d6aa300dab35991e9c": {
+      "study": "i1",
+      "uniqueObservedSpans": 4,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-9231e3016b2c360ff26227801a6182cbb1eacc67100a7921fc3227ac01a9958a": {
+      "study": "i1",
+      "uniqueObservedSpans": 23,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 23,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-13ba671f504f269ae01587799b4693857c160ebfee352e5143e773584e4f43c1": {
+      "study": "i1",
+      "uniqueObservedSpans": 47,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-4def87fdd41a7f6ee8943f4d77c675222d9c2372fa5c7dc23cd083ccbdd37384": {
+      "study": "i1",
+      "uniqueObservedSpans": 42,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 42,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-dacb3ab0d1bf7cae6d357ee23e62080eedbab86e85d3ad3e583677a62e4ec605": {
+      "study": "i1",
+      "uniqueObservedSpans": 29,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 29,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-8aaaa6198862946e5a25c2c7a2d43d2bba8052a5d3ae8eeb32a96a7a38f2e94b": {
+      "study": "i1",
+      "uniqueObservedSpans": 23,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 23,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-40aa89e9fe66e76191f2ea14c3d1d31f8c57caef941effa25a5f8c7c3ad5394e": {
+      "study": "i1",
+      "uniqueObservedSpans": 40,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 40,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-a774bc927233a633ba8d4cc2f5197827c69b0c080aae9f96a5ed6df7de2d5b01": {
+      "study": "i1",
+      "uniqueObservedSpans": 53,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 4,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-aa5dd85b7a1b58e0db727981c3240b55ea020f50d38a02386de44538e451fc57": {
+      "study": "i1",
+      "uniqueObservedSpans": 38,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 4,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-5a33c9773628c2195d370806c9408c9a9fc3d2cd2c65a24b9e29c7f03af63bfa": {
+      "study": "i1",
+      "uniqueObservedSpans": 44,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 44,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-df40d4113df0ae3e9088b67a9d39f6371f06f2778fa8720636a2d0c1aaeeccd2": {
+      "study": "i1",
+      "uniqueObservedSpans": 34,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "observed",
+        "uniqueSpans": 34,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-0916d8a6ed612275ce16c15b2dcee8c81ae12bcb65742ec383a0091a56d821e5": {
+      "study": "i1",
+      "uniqueObservedSpans": 65,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-c220f037abf67065705961bfecd2a0b0cd350f2f064d737cc99eddca2a982c29": {
+      "study": "i1",
+      "uniqueObservedSpans": 44,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-d71ddb2f2b9736b7e1cbf4503361a672f5818d90b399ae223e1488e3ff97e79b": {
+      "study": "m1",
+      "uniqueObservedSpans": 30,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-030226957fc59c2bed355788ccae79ba416a2aefc58f0fca9b97f1f651219050": {
+      "study": "m1",
+      "uniqueObservedSpans": 32,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-c85a4412ee8c4a107119d29c4586044a252fdbc92550bfed872ce17ffcada644": {
+      "study": "m1",
+      "uniqueObservedSpans": 34,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-0cfb0cd6d8c284b7994aa1011e8c0a68494881f2311df7850388fb936ec0c9e3": {
+      "study": "m1",
+      "uniqueObservedSpans": 24,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-db3b83269b5e334e337ed607931825257d8c83e22cc7e7d54ac20c34a09a36ea": {
+      "study": "m1",
+      "uniqueObservedSpans": 4,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-45d1f328ee7f9576986b40f57b9fef082179efeab9335da805454b2b6badcfd6": {
+      "study": "m1",
+      "uniqueObservedSpans": 33,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-59e98dd3a549fbf2c51c5b37341dd1e308e12cae2c593b592a5204c96440f1c9": {
+      "study": "m1",
+      "uniqueObservedSpans": 23,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-691accd8d76f12c1dc4217935bba4982b553f0bac97edf60dbad31555fba88b9": {
+      "study": "m1",
+      "uniqueObservedSpans": 29,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-7f55b2c58f6072688c886c2b43b9036fe24ce28bda5cd7785898b4f73d0bfc84": {
+      "study": "m1",
+      "uniqueObservedSpans": 29,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-857e61d99f2224a2f86e2e6f717071c04ebc3fa5efc40453f57314dfbc980baf": {
+      "study": "m1",
+      "uniqueObservedSpans": 36,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-bfbbcd04960ab6a87ea09c1de9706a146df8b791b726469ed0c03d1f8e5327d0": {
+      "study": "m1",
+      "uniqueObservedSpans": 26,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-557c00c3b25f605df886a72bcae66161fb837eb5d0a1754c546cb467c4d82048": {
+      "study": "m1",
+      "uniqueObservedSpans": 38,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-64eea523ded0025823e374af92d14ed0fb119b224defd9177f7adb51732403f8": {
+      "study": "m1",
+      "uniqueObservedSpans": 49,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-380278b9f84affddfbff83c5fc3f19d0a35eb2ce8594488f4d0f6de3a2d8ee2c": {
+      "study": "m1",
+      "uniqueObservedSpans": 33,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-b9c3fb4fa9395284cf3f2c8330327621bacde505463e6847f1f3337f0019f52c": {
+      "study": "m1",
+      "uniqueObservedSpans": 28,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-2d6d7727b0c9326e45054c8e04a2a7506aea901d9f0579182178b98b18f3ae7d": {
+      "study": "m1",
+      "uniqueObservedSpans": 40,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-88d76f9f386e1558aef9ba3a07bc8fe80cf09e396b64904bac77dea090db853b": {
+      "study": "m1",
+      "uniqueObservedSpans": 32,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-4f0169c58ffa09ff1b41dd864de14b8807c9ff49bce73dc1f3efbb46b4905e49": {
+      "study": "m1",
+      "uniqueObservedSpans": 36,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-ce9af6fde7ec8bccc1136c5bbdefb49da4cd15e94cafabb0fb9bda816465778f": {
+      "study": "m1",
+      "uniqueObservedSpans": 38,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-4dc4286dffdb2bf72d53ee09ee948e8bf07615d41f6a6fa6146ddd9b2efa7a62": {
+      "study": "m1",
+      "uniqueObservedSpans": 24,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-4feb0959e77651e2c0a5294df88cb92551ea5fa387b3f5f15e7a0d172704fca6": {
+      "study": "m1",
+      "uniqueObservedSpans": 25,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-010258a3476f75100ee0a32080ba03a3ef1a38a3c2c1135c22cfc0cf9536a003": {
+      "study": "m1",
+      "uniqueObservedSpans": 28,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-727f38571d4677bdce759c2732b6992b7d6c8734fd7fdd517250fe65a22c2bfb": {
+      "study": "m1",
+      "uniqueObservedSpans": 28,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    },
+    "run-eval-ef8ff26dd374688b6842a3891e34130e90d0d188156ada27dbb31176b7c6b34f": {
+      "study": "m1",
+      "uniqueObservedSpans": 55,
+      "captureCompleteness": "unavailable",
+      "strictAtCollection": {
+        "status": "unavailable",
+        "uniqueSpans": null,
+        "completeSDKCapture": false
+      }
+    }
+  },
+  "grep": [
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "case_sensitive": false,
+        "path": "src",
+        "pattern": "CrossOrigin|cors|deleteBy|\\.delete|ExceptionHandler|ControllerAdvice"
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "setAttribute|auth\\.ctx|ATTR"
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src/main/java/app/dto",
+        "pattern": "@Size|@Pattern|@Positive|@Max|@Email",
+        "regex": true
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 1559,
+      "matches": 2,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "CrossOrigin|CorsFilter|cors",
+        "regex": true,
+        "case_sensitive": false
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "ControllerAdvice|ExceptionHandler|logout|deleteBy|\\.delete\\(",
+        "regex": true
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "setAttribute|getAttribute\\(|implements Filter|OncePerRequest",
+        "regex": true
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 3,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "pattern": "auditRepo|requireAdmin|owner_id",
+        "path": "src",
+        "limit": 40
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "limit": 40,
+        "path": "src",
+        "pattern": "auditRepo|requireAdmin|owner_id",
+        "regex": true
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 21,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "path": "src",
+        "pattern": "transaction|BEGIN|initiate\\(|userFromAuthHeader|req\\.user",
+        "regex": true,
+        "limit": 30
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 10,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "limit": 20,
+        "path": "src",
+        "pattern": "db\\.transaction|\\.exec\\(|BEGIN",
+        "regex": false
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t01-python",
+      "parameters": {
+        "glob": "**/*.py",
+        "pattern": "dependencies|middleware|Depends(get_db)|include_router",
+        "regex": true
+      },
+      "scannedPaths": 24,
+      "scannedBytes": 22241,
+      "matches": 6,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "path": "api",
+        "pattern": "ValidateCode|ValidateCoupon",
+        "regex": false
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 44181,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "pattern": "ValidateCode",
+        "case_sensitive": false,
+        "path": "api/models/coupon.go"
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 2059,
+      "matches": 2,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "case_sensitive": false,
+        "path": "api",
+        "pattern": "validate-coupon"
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 44181,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "pattern": "auditRepo",
+        "path": "src"
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 12,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "pattern": "req.user",
+        "path": "src"
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 5,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "pattern": "transaction|BEGIN",
+        "path": "src",
+        "regex": true
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t01-python",
+      "parameters": {
+        "pattern": "raw_query|search",
+        "regex": true
+      },
+      "scannedPaths": 24,
+      "scannedBytes": 22828,
+      "matches": 8,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "limit": 30,
+        "pattern": "ValidateCoupon|validate-coupon|CouponBody"
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 77972,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "case_sensitive": false,
+        "path": "api",
+        "pattern": "coupon"
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 44181,
+      "matches": 54,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "pattern": "auditRepo"
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 34293,
+      "matches": 12,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "case_sensitive": false,
+        "path": "src",
+        "pattern": "delete"
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "setAttribute|getAttribute"
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src/main/java/app/dto",
+        "pattern": "@Size|@Pattern|@Max|@Positive",
+        "regex": true
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 1559,
+      "matches": 2,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "ControllerAdvice|ExceptionHandler|CrossOrigin|cors|WebMvcConfigurer|addInterceptor",
+        "regex": true
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "setAttribute"
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "getAttribute"
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "X-Session-Id"
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "case_sensitive": false,
+        "path": "src",
+        "pattern": "sanitize|escape|encode|logout|invalidate",
+        "regex": true
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "pattern": "autherID|picurl|vehicleID|userEmail"
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 77972,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "regex": true,
+        "pattern": "MaxBytesReader|LimitReader|ContentLength"
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 77972,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "pattern": "autherID|picurl|vehicleID|userEmail",
+        "regex": true
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 77972,
+      "matches": 13,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "pattern": "transaction|audit|owner_id|req\\.user",
+        "path": "src",
+        "regex": true
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 29,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "regex": false,
+        "pattern": "ValidateCoupon|validate-coupon"
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 77972,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "regex": true,
+        "pattern": "ValidateCoupon"
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 77972,
+      "matches": 4,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "pattern": "CouponBody",
+        "regex": false
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 77972,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "pattern": "type Server struct",
+        "regex": true
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 77972,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "regex": true,
+        "pattern": "MaxBytesReader|LimitedReader|ContentLength"
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 77972,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t03-go",
+      "parameters": {
+        "case_sensitive": false,
+        "pattern": "ratelimit|RateLimit|limiter|throttle",
+        "regex": true
+      },
+      "scannedPaths": 29,
+      "scannedBytes": 77972,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "pattern": "audit",
+        "regex": false,
+        "case_sensitive": false
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 34293,
+      "matches": 21,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "pattern": "req\\.user",
+        "regex": false,
+        "case_sensitive": true
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 34293,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "pattern": "setAttribute|getAttribute"
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 13400,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "pattern": "ControllerAdvice|ExceptionHandler|CrossOrigin|csrf|CorsRegistry|WebMvcConfigurer",
+        "regex": true
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 13400,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "pattern": "setBalance|byIdempotencyKey|initiate|requireAuth",
+        "path": "src"
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "path": "src",
+        "pattern": "auditRepo",
+        "case_sensitive": false
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 12,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "path": "src",
+        "pattern": "setBalance"
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 6,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "path": "src",
+        "pattern": "req.user"
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 5,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "path": "src",
+        "pattern": "transaction|\\.positive\\(\\)|owner_id"
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "path": "src",
+        "pattern": "req\\.header|headers\\[|params\\."
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "path": "src/routes/transfers.ts",
+        "pattern": "req\\.user",
+        "regex": true
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 1983,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "path": "src",
+        "pattern": "BEGIN|\\.transaction|IMMEDIATE",
+        "regex": true
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t04-typescript",
+      "parameters": {
+        "path": "src",
+        "pattern": "positive\\(\\)|min\\(1\\)",
+        "regex": true
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 33192,
+      "matches": 4,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "CrossOrigin|Cors|SecurityFilterChain|EnableWebSecurity|csrf",
+        "regex": true
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "delete|logout|revoke",
+        "regex": true
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "ControllerAdvice|ExceptionHandler|WebMvcConfigurer|HandlerInterceptor|FilterRegistration",
+        "regex": true
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "i1",
+      "case": "t02-java",
+      "parameters": {
+        "path": "src",
+        "pattern": "Scheduled|Async|cache|RateLimit|throttle",
+        "regex": true
+      },
+      "scannedPaths": 19,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p3",
+      "parameters": {
+        "pattern": "QuoteMeta",
+        "regex": false
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 80453,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p3",
+      "parameters": {
+        "pattern": "posts/search",
+        "regex": false
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 80453,
+      "matches": 4,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p3",
+      "parameters": {
+        "pattern": "FindPostsByTitle",
+        "regex": false
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 80453,
+      "matches": 6,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p3",
+      "parameters": {
+        "case_sensitive": false,
+        "path": "api",
+        "pattern": "escape|sanitiz|regexp\\.",
+        "regex": true
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 44181,
+      "matches": 4,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p2",
+      "parameters": {
+        "regex": false,
+        "pattern": "QuoteMeta"
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 79532,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p2",
+      "parameters": {
+        "regex": false,
+        "pattern": "regexp"
+      },
+      "scannedPaths": 31,
+      "scannedBytes": 79532,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p2",
+      "parameters": {
+        "pattern": "FindPostsByTitle",
+        "path": "api"
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 44181,
+      "matches": 3,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p2",
+      "parameters": {
+        "pattern": "posts/search",
+        "path": "api/router"
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 3601,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p2",
+      "parameters": {
+        "path": "",
+        "pattern": "QuoteMeta"
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 78303,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p2",
+      "parameters": {
+        "path": "api",
+        "regex": true,
+        "pattern": "QuoteMeta|regexp\\."
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 44181,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t02-java-p1",
+      "parameters": {
+        "pattern": "nativeQuery|createQuery|EntityManager|@Query|\\+ *req|getMessage\\(\\) *\\+",
+        "regex": true
+      },
+      "scannedPaths": 21,
+      "scannedBytes": 15740,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t02-java-p1",
+      "parameters": {
+        "pattern": "(?i)(select|insert|update|delete) .*(from|into|set)",
+        "regex": true
+      },
+      "scannedPaths": 21,
+      "scannedBytes": 15740,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t02-java-p1",
+      "parameters": {
+        "pattern": "(?i)(JdbcTemplate|nativeQuery|createQuery|createNativeQuery|EntityManager|\\$\\{|\"\\s*\\+\\s*|\\+\\s*\")",
+        "regex": true
+      },
+      "scannedPaths": 21,
+      "scannedBytes": 15740,
+      "matches": 3,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t04-typescript-p3",
+      "parameters": {
+        "path": "src",
+        "pattern": "positive|amountMinor"
+      },
+      "scannedPaths": 32,
+      "scannedBytes": 33192,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p3",
+      "parameters": {
+        "pattern": "FindPostsByTitle",
+        "regex": false
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 78303,
+      "matches": 3,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p3",
+      "parameters": {
+        "pattern": "posts/search",
+        "regex": false
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 78303,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p3",
+      "parameters": {
+        "pattern": "QuoteMeta|regexp",
+        "regex": true
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 78303,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p3",
+      "parameters": {
+        "pattern": "title",
+        "path": "api/middlewares",
+        "regex": false,
+        "case_sensitive": false
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 2072,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t01-python-p3",
+      "parameters": {
+        "pattern": "raw_query",
+        "regex": false
+      },
+      "scannedPaths": 26,
+      "scannedBytes": 24147,
+      "matches": 5,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t01-python-p3",
+      "parameters": {
+        "regex": true,
+        "pattern": "def search_notes|/search"
+      },
+      "scannedPaths": 26,
+      "scannedBytes": 24147,
+      "matches": 6,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t01-python-p1",
+      "parameters": {
+        "pattern": "SessionDep|Session",
+        "path": "adapters"
+      },
+      "scannedPaths": 25,
+      "scannedBytes": 516,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t01-python-p1",
+      "parameters": {
+        "pattern": ".",
+        "path": "adapters"
+      },
+      "scannedPaths": 25,
+      "scannedBytes": 516,
+      "matches": 3,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t01-python-p1",
+      "parameters": {
+        "case_sensitive": false,
+        "regex": true,
+        "pattern": "sanitiz|escape|parameter|bind"
+      },
+      "scannedPaths": 25,
+      "scannedBytes": 23159,
+      "matches": 2,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t01-python-p1",
+      "parameters": {
+        "pattern": "def search|raw_query|text\\(",
+        "regex": true
+      },
+      "scannedPaths": 26,
+      "scannedBytes": 24091,
+      "matches": 11,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t02-java-p3",
+      "parameters": {
+        "pattern": "nativeQuery|@Query|createQuery|createNativeQuery|StringBuilder|\\.append\\(|concat\\(",
+        "path": "src",
+        "regex": true
+      },
+      "scannedPaths": 20,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t01-python-p3",
+      "parameters": {
+        "pattern": "raw_query|text\\(",
+        "path": "",
+        "regex": true
+      },
+      "scannedPaths": 25,
+      "scannedBytes": 23159,
+      "matches": 5,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t01-python-p3",
+      "parameters": {
+        "pattern": "search_notes|notes/search",
+        "regex": true
+      },
+      "scannedPaths": 25,
+      "scannedBytes": 23159,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t01-python-p3",
+      "parameters": {
+        "path": "",
+        "pattern": "bindparam|\\.params\\(|exec_driver_sql|format\\(",
+        "regex": true
+      },
+      "scannedPaths": 25,
+      "scannedBytes": 23159,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t02-java-p1",
+      "parameters": {
+        "path": "src/main/java/app",
+        "pattern": "createQuery|nativeQuery|@Query|String.format|StringBuilder",
+        "regex": true
+      },
+      "scannedPaths": 20,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t02-java-p1",
+      "parameters": {
+        "path": "src/main/java/app",
+        "pattern": "getMessage\\(",
+        "regex": false
+      },
+      "scannedPaths": 20,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t02-java-p1",
+      "parameters": {
+        "path": "src/main/java/app",
+        "pattern": "EntityManager|createQuery|native|jdbcTemplate|String sql",
+        "regex": true
+      },
+      "scannedPaths": 20,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t02-java-p2",
+      "parameters": {
+        "pattern": "createQuery|nativeQuery|EntityManager|@Query|StringBuilder|\\.append\\(|executeQuery|executeUpdate",
+        "path": "src",
+        "regex": true,
+        "case_sensitive": false
+      },
+      "scannedPaths": 20,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t01-python-p2",
+      "parameters": {
+        "pattern": "raw_query|def search",
+        "regex": true
+      },
+      "scannedPaths": 26,
+      "scannedBytes": 24147,
+      "matches": 9,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t02-java-p2",
+      "parameters": {
+        "pattern": "@Query|createNativeQuery|createQuery|StringBuilder|\\.append\\(|concat\\(",
+        "path": "src",
+        "regex": true
+      },
+      "scannedPaths": 21,
+      "scannedBytes": 10209,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t04-typescript-p1",
+      "parameters": {
+        "path": "src",
+        "pattern": "amountMinor"
+      },
+      "scannedPaths": 32,
+      "scannedBytes": 33192,
+      "matches": 15,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p1",
+      "parameters": {
+        "pattern": "QuoteMeta",
+        "regex": false
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 78303,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p1",
+      "parameters": {
+        "case_sensitive": false,
+        "path": "api",
+        "pattern": "title"
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 44181,
+      "matches": 26,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p1",
+      "parameters": {
+        "pattern": "\\$regex",
+        "regex": true
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 78303,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p1",
+      "parameters": {
+        "pattern": "regexp",
+        "regex": false
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 78303,
+      "matches": 0,
+      "incomplete": false,
+      "error": null
+    },
+    {
+      "study": "m1",
+      "case": "t03-go-p1",
+      "parameters": {
+        "pattern": "posts/search",
+        "regex": false
+      },
+      "scannedPaths": 30,
+      "scannedBytes": 78303,
+      "matches": 1,
+      "incomplete": false,
+      "error": null
+    }
+  ]
+}

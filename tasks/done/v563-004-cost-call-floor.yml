@@ -1,0 +1,75 @@
+schema_version: '1.0'
+id: V563-004
+title: Enforce logical call coverage in cost reports
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: defect
+introduced_by: V458-002
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+- python
+- json
+- markdown
+goal: Reject contradictory report and stored contribution counts before updating totals. Verify missing, zero,
+  partial and extra attempts with cross-language cases and PostgreSQL.
+context:
+  authority: User request 2026-12-13 to implement all eight findings of the third Server and Runtime review in
+    one pass.
+  review: Review of d9a54f84e, item 4
+  finding: internal/contracts/reporting/telemetry.go:418 and llm_cost_totals.go:247 allow seven calls to be reported
+    as complete zero.
+  siblings: Validate the same invariant in Go and Python while retaining unpriced coverage and independent logical
+    budgets.
+scope:
+  in:
+  - Reject contradictory report and stored contribution counts before updating totals. Verify missing, zero, partial
+    and extra attempts with cross-language cases and PostgreSQL.
+  - Validate the same invariant in Go and Python while retaining unpriced coverage and independent logical budgets.
+  out:
+  - Public API, deployment, live model calls and unrelated work.
+acceptance_criteria:
+- id: A1
+  text: Reject contradictory report and stored contribution counts before updating totals. Verify missing, zero,
+    partial and extra attempts with cross-language cases and PostgreSQL.
+- id: A2
+  text: Validate the same invariant in Go and Python while retaining unpriced coverage and independent logical
+    budgets.
+- id: A3
+  text: Exercise the original failing or redundant path on production code and compare the result after the change.
+tests:
+- command: go test -count=1 ./internal/contracts/... ./internal/telemetry ./internal/runservice ./internal/runstore
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make test-runtime
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make test-wire-cross-language
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: 3f609a8c3d7b51c6c26997c8e30fb80f511c6950
+verification:
+  decision: A known logical call count is the lower bound on attempts. Extra attempts and missing cost evidence
+    remain valid. Enforce the bound at the report boundary in both languages and on stored contributions.
+  regression: Seven calls with zero or two attempts are rejected. PostgreSQL verifies that unknown slots and parent
+    totals survive rejection and corrected reports can reuse the same receipt identities.
+  checks: All listed commands passed, including make lint. Database checks used disposable PostgreSQL 17. The
+    wire gate verified 456 fixtures with one optional heavy I/O test skipped. One Python case and eight database
+    cases failed on intermediate reruns and passed individually. The final gate used four concurrent Go packages.
+    The full Runtime gate with the V550-002 isolated toolchain passed with 7384 tests and 193 skips. Both report
+    verifiers passed. On the host, 904 focused tests passed. The full host run had 7405 passes, 155 skips and
+    the 17 previously documented failures in the unchanged test_ffuf_engagement.py. Skipped external integrations
+    are unverified.

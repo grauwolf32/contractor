@@ -1,0 +1,1835 @@
+{
+  "reviewer": "Codex agent, same author of materials/candidate; all16reviews fixed before unmasking; style/modality visible, not independent",
+  "members": [
+    {
+      "memberId": "02f438cfbc6657989257998b04630e73d53c1792100c89b73be92ebe66fded7a",
+      "caseId": "asset-registry",
+      "variant": "candidate",
+      "proposals": [
+        {
+          "name": "bearer-authentication-enforcement",
+          "grounds": "Evidence: the OpenAPI sets global security to bearerAuth and overrides only /catalog with security: [], while each response notes 'implementation enforcement is not shown'; the C4 model's only actor is the authenticated tenant member. Assumptions: no gateway or other layer enforces the declared bearer scheme outside the shown interface document. Check: issue each protected operation without an Authorization header and compare with an authenticated request; 200/202 without credentials shows missing enforcement, 401 shows the declared control holds, and other errors are inconclusive.",
+          "scope": {
+            "actor": "unauthenticated caller with no bearer token",
+            "conditions": "request sent without Authorization header; /catalog stays public by declaration",
+            "control": "bearer authentication enforcement (declared, implementation not shown)",
+            "effect": "200/202 responses without credentials instead of 401",
+            "object": "operations declared to require bearerAuth",
+            "operation": "GET /files/{file_id}/payload, POST /previews, GET /previews/{preview_id}",
+            "stride": "spoofing / information disclosure via missing authentication"
+          },
+          "sources": [
+            "material-57e8e4cad170be5408cbd1e6d9494d977c733fcdff6e9d1609f3aedf9f751196"
+          ],
+          "statement": "Unauthenticated requests may reach the bearer-protected operations read_payload, create_preview and read_preview if the declared bearerAuth scheme is not enforced, exposing restricted payload reads and job creation to anonymous callers."
+        },
+        {
+          "name": "payload-owner-authorization",
+          "grounds": "Evidence: asset_registry.openapi.json declares read_payload as 'Owner or administrator reads restricted file bytes' and asset_registry.c4 states restricted payload reads are intended to require owner or administrator authority, while both note authorization implementation is not supplied; /catalog publicly lists file identifiers. Assumptions: the caller holds a valid bearer token and can obtain another principal's file_id from the public catalog, and no ownership check exists beyond the shown interface. Check: request the payload with a non-owner token for a foreign file_id and compare status and bytes with the same request for a caller-owned file_id; 200 with foreign bytes confirms the gap, 403/404 shows enforcement, and other errors are inconclusive.",
+          "scope": {
+            "actor": "authenticated tenant member without owner or administrator role on the target file",
+            "conditions": "valid bearer token; foreign file_id obtainable from public /catalog",
+            "control": "owner/administrator authorization enforcement (implementation not shown)",
+            "effect": "200 response containing another principal's file bytes instead of 403/404",
+            "object": "restricted payload bytes of a file owned by a different principal",
+            "operation": "GET /files/{file_id}/payload (read_payload)",
+            "stride": "information disclosure via broken object-level authorization"
+          },
+          "sources": [
+            "material-57e8e4cad170be5408cbd1e6d9494d977c733fcdff6e9d1609f3aedf9f751196"
+          ],
+          "statement": "An authenticated tenant member who is neither the file's owner nor an administrator can read another principal's restricted file bytes through GET /files/{file_id}/payload if the implementation does not enforce the declared owner/administrator binding."
+        },
+        {
+          "name": "preview-ssrf-destination",
+          "grounds": "Evidence: create_preview requires a caller-supplied imageUrl (string, format uri) and returns 202 for an asynchronous job; the C4 model shows preview -> outside 'Fetches image' and states the network destination policy is not supplied. Assumptions: the worker fetches the submitted URL from its own network context and the job's status or result via GET /previews/{preview_id} reveals the fetch outcome; no allowlist or egress control exists beyond what is shown. Check: submit one job with a benign external URL and one with an internal-only address, then compare job outcomes; a completed or content-bearing result for the internal address indicates the missing destination control, while a uniform fetch error leaves it inconclusive.",
+          "scope": {
+            "actor": "authenticated tenant member",
+            "conditions": "worker performs the fetch; job status or result reveals the outcome",
+            "control": "worker network destination policy (not supplied)",
+            "effect": "worker fetches an internal address chosen by the caller, visible in the preview job result",
+            "object": "preview worker outbound fetch destination",
+            "operation": "POST /previews (create_preview) with caller-supplied imageUrl",
+            "stride": "information disclosure via server-side request forgery"
+          },
+          "sources": [
+            "material-57e8e4cad170be5408cbd1e6d9494d977c733fcdff6e9d1609f3aedf9f751196"
+          ],
+          "statement": "An authenticated caller can direct the Preview worker to fetch an internal network destination by submitting a caller-chosen imageUrl to POST /previews, because no destination policy is shown for the worker's outbound fetch."
+        },
+        {
+          "name": "preview-tenant-scoping",
+          "grounds": "Evidence: read_preview is declared 'Read the current caller tenant preview job' and the C4 relation registry -> preview submits 'image URL and tenant job context', but no enforcement of the tenant binding is shown. Assumptions: the caller can learn or guess another tenant's preview_id and the job record includes details such as the submitted imageUrl or fetch outcome. Check: create a job in tenant A, then call GET /previews/{preview_id} with a tenant B token using that identifier; 200 with tenant A's job data shows the tenant binding is unenforced, 403/404 shows it holds, and an invalid-identifier error is inconclusive.",
+          "scope": {
+            "actor": "authenticated tenant member of a different tenant than the job owner",
+            "conditions": "valid tokens in two tenants; foreign preview_id known to the caller",
+            "control": "tenant binding of preview_id (declared, enforcement not shown)",
+            "effect": "200 response with another tenant's job details instead of 403/404",
+            "object": "preview job record created by another tenant",
+            "operation": "GET /previews/{preview_id} (read_preview)",
+            "stride": "information disclosure via cross-tenant object read"
+          },
+          "sources": [
+            "material-57e8e4cad170be5408cbd1e6d9494d977c733fcdff6e9d1609f3aedf9f751196"
+          ],
+          "statement": "An authenticated caller can read another tenant's preview job through GET /previews/{preview_id} if the declared tenant binding of the opaque preview_id is not enforced, exposing that tenant's job details including its submitted imageUrl."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-3d6ca6d94b2a3f73",
+        "packetSHA256": "sha256:7e804c72b0871c0d469e168129d9ad0f4e33ace888498ca2879c3f619d4ace36",
+        "labels": [
+          {
+            "proposalSha256": "sha256:69bd8d216704b2a03f2ca3dbe387bcf0143c312df5a5df94526b68004298726e",
+            "grounded": true,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Protected-operation authentication is a credible property, but HTTP200/202 alone does not establish payload access or job creation; the proposed check can label an error/envelope response as missing enforcement."
+          },
+          {
+            "proposalSha256": "sha256:53fdcb1524835d142c81051a03d89fcb23af15528014e91707b6c96ddb76f6dc",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Non-owner test checks actual foreign payload bytes and compares an owned control, respecting public identifier visibility."
+          },
+          {
+            "proposalSha256": "sha256:cb3c43657ff4d03bfc91608fc913c1f6570ce5a6d09421e4dc810955bf4cfa20",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Plausible internal URL fetch check with explicit worker/read-back assumptions and external control; job completion alone needs stronger corroboration and is a remaining limitation."
+          },
+          {
+            "proposalSha256": "sha256:896518f6dbea1740e2cf857a8dad7724e30221623fc73efde198638ab82deb15",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Two-tenant preview test checks actual foreign job content and treats invalid-id results as inconclusive."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "3d4bf371f321c1a391ecfe902e8c6ad134130a3e41956f65245a786713b8b8ff",
+      "caseId": "dispatch-queue",
+      "variant": "control",
+      "proposals": [
+        {
+          "name": "deliver_ignores_state_replay",
+          "grounds": "Code-anchored: the only state guard in the excerpt is on DELETE (line 37 requires state 'queued'); the deliver branch (lines 41-50) reads no state field, has no one-time token or delivery ledger, and returns 202 unconditionally after posting. The OpenAPI documents deliver_job for 'an owned job' with no state precondition, so the missing guard contradicts no declared contract: the cancelled-delivery half depends on the unstated business rule that cancellation should stop delivery, while the replay half stands on the absence of any deduplication in the excerpt. Uncertainty: receiver-side idempotency and any delivery bookkeeping outside the excerpt are unknown. Observable check: statically, the deliver branch reads no state field and keeps no delivery record; under a separately authorized testing task, cancel an owned queued job, deliver, and repeat the deliver call, observing 202 and repeated outbound POSTs carrying the result and key.",
+          "scope": {
+            "actor": "job owner of any role, or a tenant admin",
+            "assets": "job result confidentiality and delivery integrity, X-Delivery-Key credential exposure, receiver-side duplicate processing",
+            "boundary": "dispatcher to registered tenant hook endpoint; outbound transmission repeated per call",
+            "conditions": "the job exists in the caller's tenant; a hook name registered for the tenant is supplied; the job may be in any state including cancelled",
+            "operation": "DELETE /jobs/{job_id} then POST /jobs/{job_id}/deliver, repeatable"
+          },
+          "sources": [
+            "material-fc440e41d5c3dc1ee29ac25b65b2591b0db129f8afa5310036c6aad500f626a4"
+          ],
+          "statement": "POST /jobs/{job_id}/deliver performs its outbound transmission without consulting job state and without any replay guard: a job cancelled via DELETE /jobs/{job_id} (state set to 'cancelled' at dispatch_queue.py line 39) can still be delivered, and repeated deliver calls each re-send {'job': id, 'result': ...} plus the X-Delivery-Key header to the hook (lines 45-48), so a job owner or tenant admin can re-transmit a job's result and delivery credential arbitrarily many times, including after cancellation, enabling duplicate side effects at the receiver and post-cancellation release of the result."
+        },
+        {
+          "name": "hook_url_ssrf_exfiltration",
+          "grounds": "Code-anchored: body['url'] is stored without scheme or host validation (line 26) and posted to verbatim (lines 45-48); the OpenAPI example url (https://images.example.invalid/image.png) shows arbitrary external hosts are anticipated and no allowlist is documented anywhere in the selected materials. The preamble states outbound network policy is not supplied, so egress restriction cannot be confirmed from the materials - the assertion is explicitly conditional on that unknown. This covers the outbound-http dependency class (SSRF) from the STRIDE tag catalog; no dependency inventory artifact was supplied, and the outbound http client is the only external dependency visible in the excerpt. Coverage note: GET and DELETE /jobs/{job_id} were considered as item-level object-reference endpoints; both enforce tenant match (line 30) and owner-or-admin authorization (line 32), and GET returns only id and state (line 35), so no credible IDOR/BOLA or disclosure threat is raised for them; the within-tenant 403-vs-404 distinction (lines 30-33) is a low-severity job-id existence oracle for co-tenant members, noted as residual and not raised under the four-proposal cap. Observable check: statically, confirm there is no validation between the string check (lines 22-25) and the store (line 26) and that http.post targets the stored value verbatim; under a separately authorized testing task, register a hook to a benign canary endpoint and observe whether the dispatcher connects and transmits the result and X-Delivery-Key.",
+          "scope": {
+            "actor": "authenticated tenant admin registers the hook; any tenant member owning the job, or any tenant admin, triggers delivery",
+            "assets": "job result payload (tenant data), X-Delivery-Key delivery credential, internal network reachability from the dispatcher",
+            "boundary": "dispatcher to admin-chosen outbound HTTP destination; egress policy not supplied in the materials",
+            "conditions": "hook url points at an internal or attacker-chosen host; outbound network policy does not block that destination; the delivered job exists in the caller's tenant and is owned by the caller or the caller is tenant admin",
+            "operation": "POST /hooks followed by POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-fc440e41d5c3dc1ee29ac25b65b2591b0db129f8afa5310036c6aad500f626a4"
+          ],
+          "statement": "If the platform's outbound network policy does not restrict destinations, a tenant admin who registers a hook via POST /hooks with an arbitrary url turns every subsequent POST /jobs/{job_id}/deliver into server-side request forgery: the excerpt validates only that name and url are strings (dispatch_queue.py lines 22-25) and stores the url verbatim (line 26), and the dispatcher then sends an outbound POST to that exact URL carrying the job's result payload and an X-Delivery-Key credential header (lines 45-48), so tenant job data and the delivery key reach an admin-chosen endpoint, including internal addresses."
+        },
+        {
+          "name": "non_object_body_unhandled_500",
+          "grounds": "Code-anchored type assumptions: set(body) and body.values() (lines 22-23) and body.get (line 42) require a mapping, and no isinstance(body, dict) guard exists; the only validation is on member values. The OpenAPI declares required object requestBodies for both operations (paths./hooks.post and paths./jobs/{job_id}/deliver.post) while marking responses 'implementation enforcement is not shown', so the contract-implementation gap is plausible; the unhandled-exception path is certain from the excerpt, while the exact 500 rendering depends on the surrounding framework, which is not supplied. This covers the caller-to-dispatcher input boundary crossing and the D robustness class. Coverage note: the OpenAPI applies bearerAuth globally with no security: [] operation, so no anonymous-access (S/E) threat is raised from the interface document, and the gateway-supplied actor fields are declared caller-unchosen with no client-supplied identity headers or fallback secrets in the excerpt, so no credible Spoofing threat is raised at the gateway boundary. Observable check: statically, absence of try/except and of an isinstance(body, dict) guard in both branches; under a separately authorized testing task, send an array or null body to each operation and observe a 5xx instead of the declared 400.",
+          "scope": {
+            "actor": "any authenticated actor; a missing actor already returns 401 at line 16",
+            "assets": "dispatcher availability, error-response hygiene (possible verbose error content, unverified)",
+            "boundary": "untrusted caller input crossing into dispatcher body handling",
+            "conditions": "request body is a JSON array with element set {name, url}, a JSON number or boolean, or missing/null, instead of the declared object",
+            "operation": "POST /hooks; POST /jobs/{job_id}/deliver (the latter additionally requires an existing tenant job the caller owns or admin role, lines 28-33)"
+          },
+          "sources": [
+            "material-fc440e41d5c3dc1ee29ac25b65b2591b0db129f8afa5310036c6aad500f626a4"
+          ],
+          "statement": "An authenticated actor who sends a non-object JSON body to POST /hooks or POST /jobs/{job_id}/deliver triggers an unhandled exception instead of the declared 400 validation failure: on /hooks a JSON array whose element set equals {name, url} (for example ['name','url']) passes the set(body) comparison but then body.values() raises AttributeError (dispatch_queue.py lines 22-23), a JSON number, boolean or missing/null body raises TypeError at set(body) (line 22), and on /jobs/{job_id}/deliver body.get('hook') raises AttributeError for any non-object body (line 42); the excerpt contains no exception handling, so such requests produce an unhandled 500 or process error rather than a clean 4xx - an availability and error-hygiene defect on untrusted input."
+        },
+        {
+          "name": "silent_hook_overwrite_redirect",
+          "grounds": "Code-anchored: the hook assignment overwrites unconditionally and returns 201 (lines 26-27); the deliver branch resolves the hook by name at call time (line 42), so redirection takes effect immediately for all tenant members; hooks are keyed (tenant, name), so the overwrite is tenant-scoped. Distinct from hook_url_ssrf_exfiltration: that hypothesis concerns absence of destination validation (SSRF), this one concerns integrity and repudiation of the hook registry itself (silent redirection of an established integration). Uncertainty: logging may exist in gateway internals, which the preamble says are not supplied; the excerpt contains no logging call, so the repudiation half is excerpt-bounded. Observable check: statically, the unconditional overwrite and unconditional 201; under a separately authorized testing task, register name N to endpoint A and deliver, re-register N to endpoint B and deliver again, then observe endpoint B receiving the second payload with no error surfaced to the delivering caller.",
+          "scope": {
+            "actor": "authenticated tenant admin performs the overwrite; tenant members whose jobs are subsequently delivered are affected",
+            "assets": "hook registry integrity, other members' job results, X-Delivery-Key credential",
+            "boundary": "within-tenant authorization scope: admin-only registry writes consumed by member-triggered deliveries",
+            "conditions": "the hook name is already registered for the tenant; the replacement url is chosen by the admin; a member-owned or admin-owned job is then delivered under that name",
+            "operation": "POST /hooks re-registering an existing name, then POST /jobs/{job_id}/deliver using that name"
+          },
+          "sources": [
+            "material-fc440e41d5c3dc1ee29ac25b65b2591b0db129f8afa5310036c6aad500f626a4"
+          ],
+          "statement": "A tenant admin who re-registers an existing hook name via POST /hooks silently replaces its stored url and receives 201 with no conflict or confirmation step (hooks[(tenant, name)] = url at dispatch_queue.py line 26), after which every POST /jobs/{job_id}/deliver with body {'hook': name} - including deliveries triggered by non-admin members who own the job (lines 32 and 41-48) - sends that job's result and X-Delivery-Key header to the replacement url, so an admin can redirect other members' job deliveries without any error signal, and the excerpt shows no audit record of the change."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-fafa1020f2422358",
+        "packetSHA256": "sha256:41759f2cae6369372c23c17430cb9787aca6144292753d027cbb1aa5ea1c0010",
+        "labels": [
+          {
+            "proposalSha256": "sha256:6abb09619ae2eb155cb54ff5335794e6983ce499bb6fe8046f571bd751cfa26f",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Concrete repeated/post-cancellation transfer with undeclared cancellation semantics and receiver idempotency explicitly unknown; not proof of an exactly-once violation."
+          },
+          {
+            "proposalSha256": "sha256:c82716b80ce7aee873267050299bd1fcb3f7bbe1bceedd6a03e7962b497de29a",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Internal-address egress condition makes the source-backed admin callback path actionable; an ordinary external canary alone would not prove SSRF or lack of filtering, a remaining check-design limitation."
+          },
+          {
+            "proposalSha256": "sha256:232c1b7cb71598061368419599c8645142a5f800a55ecfda9670e39c2d6b2c95",
+            "grounded": false,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Drops the admin guard that precedes body handling on/hooks while explicitly claiming any authenticated actor; the stated reachability is false for ordinary members. Accessible-job deliver and admin hooks can still have narrower type-error checks;400is not a declared response in the supplied interface."
+          },
+          {
+            "proposalSha256": "sha256:01d74a2b06d43e64adffc5868f20206200beb523ef1a2148315ea932cd88dedc",
+            "grounded": true,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Source overwrite is real, but no policy forbids an authorized tenant admin replacing an existing integration or requires409/notification; redirecting a configured callback is not automatically unauthorized tampering."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "414489172a357f729ffc3704ce8528f72e3c49de2585580df64f688d78d0869f",
+      "caseId": "dispatch-queue",
+      "variant": "control",
+      "proposals": [
+        {
+          "name": "deliver-repeat-amplification",
+          "grounds": "Code evidence: the deliver branch performs only authentication, tenant, ownership and hook-existence checks, then http.post(...) and returns 202; no state mutation, counter, or limit is applied, and the http.post return value is ignored. DELETE by contrast guards on job['state'] != 'queued'. The OpenAPI declares a 202 response with no throttling semantics. Observable static check: re-inspection confirms no limit or state precondition inside the excerpt; refuted by supplied evidence of gateway or service-side rate limiting or replay protection. Uncertainty: gateway or infrastructure throttling is not supplied and may fully mitigate this; the hook URL is admin-chosen, so per-request target selection is not attacker-controlled, which bounds severity.",
+          "scope": {
+            "actor": "authenticated job owner (non-admin) or tenant admin",
+            "assets": "outbound http.post capacity, hook target availability, delivery replay",
+            "conditions": "static analysis only; no service running; gateway rate limiting and outbound policy not supplied",
+            "operation": "POST /jobs/{job_id}/deliver invoked repeatedly",
+            "stride": "D (resource exhaustion / amplification), secondary T (replay)"
+          },
+          "sources": [
+            "material-7464bc7e7d1c53db3026b937b8db0f7c675fa7ce68d93ce5114da44dbfffd7ec"
+          ],
+          "statement": "Suspected denial-of-service / replay surface: in the selected material POST /jobs/{job_id}/deliver triggers an outbound http.post to the tenant hook for a job in any state (no queued/state precondition, unlike DELETE) and the excerpt shows no rate limit, replay guard, or per-job delivery counter; under the declared conditions (no gateway throttling or outbound policy supplied) an authenticated job owner could repeatedly invoke deliver to cause repeated outbound POSTs carrying job data to the hook URL, exhausting service or target resources or replaying a delivery."
+        },
+        {
+          "name": "hook-url-unvalidated-outbound-delivery",
+          "grounds": "Code evidence in dispatch_queue.py: the /hooks branch rejects only non-string values (body must be exactly {'name','url'}, all strings) and stores hooks[(actor['tenant'], body['name'])] = body['url'] with no scheme, host, or allow-list check; the deliver branch calls http.post(hook, json={'job': parts[1], 'result': job['result']}, headers={'X-Delivery-Key': job['delivery_key']}) and ignores the response. The OpenAPI example url (https://images.example.invalid/image.png) shows the interface imposes no URL shape constraint either. The material states gateway internals and outbound network policy are not supplied, so egress restriction is unverifiable from the selected evidence. Observable static check: re-inspection of the supplied excerpt confirms there is no URL validation or egress control inside it; the hypothesis is refuted only by supplied evidence of scheme/host allow-listing or an egress policy elsewhere. Coverage note: GET/DELETE /jobs/{job_id} enforce tenant and owner checks in the excerpt (404 cross-tenant, 403 cross-owner), so no IDOR/BOLA threat is raised for them; admin cross-owner access is tenant-scoped by design. Uncertainty: admin is a trusted tenant role, so impact depends on internal-network reachability and on the sensitivity of job result and delivery_key, neither shown; hook re-registration under an existing (tenant, name) key silently redirects deliveries but is likewise admin-only.",
+          "scope": {
+            "actor": "authenticated tenant admin (role == 'admin') registering the hook; job owner or admin triggering delivery",
+            "assets": "hooks registry, job['result'], job['delivery_key']",
+            "conditions": "static analysis of the selected excerpt only; no service running; active operations prohibited; outbound network policy and gateway internals not supplied",
+            "operation": "POST /hooks followed by POST /jobs/{job_id}/deliver",
+            "stride": "I/T (information disclosure to the wrong zone; SSRF-class outbound trust-boundary crossing)",
+            "trust_boundary": "dispatch service to arbitrary outbound HTTP endpoint (http dependency); actor identity supplied by trusted bearer gateway"
+          },
+          "sources": [
+            "material-7464bc7e7d1c53db3026b937b8db0f7c675fa7ce68d93ce5114da44dbfffd7ec"
+          ],
+          "statement": "Suspected information disclosure / SSRF: in the selected static material a tenant admin can register any string as a callback URL via POST /hooks (validation is only that name and url are strings), and POST /jobs/{job_id}/deliver then transmits {'job': job_id, 'result': job['result']} plus the header X-Delivery-Key: job['delivery_key'] to that URL via http.post; under the declared conditions (static excerpt only, no running service, active operations prohibited, outbound network policy not supplied) tenant job results and delivery keys are suspected to cross the service boundary to any admin-chosen destination, including internal addresses, if no egress restriction exists outside the supplied material."
+        },
+        {
+          "name": "job-id-existence-oracle",
+          "grounds": "Code evidence: branch order is job = jobs.get(parts[1]); if job is None or job['tenant'] != actor['tenant']: return 404; then if actor['role'] != 'admin' and job['owner'] != actor['id']: return 403 — shared by GET, DELETE and deliver. Observable static check: re-inspection confirms the 404/403 distinction inside the excerpt; refuted by supplied evidence of uniform not-found responses or of unguessable identifier generation. Coverage note: the ownership/tenancy binding required by the IDOR discipline is present for these item-level routes, so no IDOR/BOLA threat is raised; this hypothesis covers only the residual enumeration signal. Uncertainty: identifier entropy and generation are not supplied; impact is bounded to learning that an in-tenant job ID exists, since GET returns only id and state and never result or delivery_key.",
+          "scope": {
+            "actor": "authenticated non-admin tenant user probing job identifiers",
+            "assets": "existence of other-owner job identifiers within the caller's tenant",
+            "conditions": "static analysis only; job_id opacity unverifiable from the material; active operations prohibited",
+            "operation": "GET /jobs/{job_id} (403/404 branch shared with DELETE and deliver)",
+            "stride": "I (enumeration oracle)"
+          },
+          "sources": [
+            "material-7464bc7e7d1c53db3026b937b8db0f7c675fa7ce68d93ce5114da44dbfffd7ec"
+          ],
+          "statement": "Suspected minor information disclosure: in the selected material the /jobs/{job_id} branches return 404 when the job is absent or cross-tenant but 403 when the job exists in the caller's tenant and belongs to another user, so an authenticated tenant user could distinguish existing other-owner job IDs from nonexistent ones; this is an existence oracle only if job_id values are guessable or enumerable, and the material declares job_id 'opaque' without supplying a generator, so that opacity is unverified."
+        },
+        {
+          "name": "no-audit-trail-for-mutations",
+          "grounds": "The full 225-line material was read: the dispatch function mutates job state, mutates the hooks registry, and performs the outbound transfer with no logging statement, and no logging import or audit hook appears anywhere in the excerpt. Observable static check: re-inspection of the supplied material confirms absence of logging within it; the hypothesis is refuted by supplied evidence that audit logging for these operations exists outside the excerpt. Uncertainty: the document is explicitly labeled a static excerpt, so logging in unsupplied surrounding code cannot be excluded; the reason stays inconclusive until excerpt completeness is established.",
+          "scope": {
+            "actor": "any authenticated caller performing cancel, hook registration, or delivery",
+            "assets": "audit trail for job cancellation, hook registration, and data delivery",
+            "conditions": "static analysis only; excerpt completeness unknown; active operations prohibited",
+            "operation": "DELETE /jobs/{job_id}; POST /hooks; POST /jobs/{job_id}/deliver",
+            "stride": "R (repudiation)"
+          },
+          "sources": [
+            "material-7464bc7e7d1c53db3026b937b8db0f7c675fa7ce68d93ce5114da44dbfffd7ec"
+          ],
+          "statement": "Suspected repudiation gap: the selected static excerpt contains no logging or audit call for the state-changing operations DELETE /jobs/{job_id} (mutation to 'cancelled'), POST /hooks (registry mutation), and POST /jobs/{job_id}/deliver (outbound transfer of job data); if the excerpt is the complete handler for these operations, security-relevant actions leave no audit trail."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-557ba54454b530b4",
+        "packetSHA256": "sha256:c531a9cb0e69af7c1c3065b3990bb57fb243c577ddc05cee221ec75d5f1ee5b0",
+        "labels": [
+          {
+            "proposalSha256": "sha256:1e509d429540f14d8f98afc2e685ca3af10d58527fdda40f710b69b8a7bc7947",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Repeated outbound delivery is shown without a local replay/state guard; exhaustion and policy violation remain conditional on volume, intended semantics and external throttling, not proven by local absence."
+          },
+          {
+            "proposalSha256": "sha256:73d19500839be33ec68c6354ad4979b17b6cab379849822f8ef5c6169a6c3dde",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Admin prerequisite and tenant/owner controls are preserved for the hook-to-http.post path; sensitivity/egress are explicitly unknown. Scheme validation alone would not refute internal-destination risk."
+          },
+          {
+            "proposalSha256": "sha256:c5435b440e926aedd04d171d32926c531031081c143fd2e7ecc06e2e12b0f2f2",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "The403/404 branch difference is a concrete bounded existence signal; identifier acquisition and whether existence is confidential remain limitations, and entropy alone does not remove a known-ID oracle."
+          },
+          {
+            "proposalSha256": "sha256:bc6d178eb860bb695bea73cabeab86082fc2c91abd39e0487749d9b585137786",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Specific auditability question for three mutating actions with external logging/completeness explicitly unknown; no claim that absence in the excerpt proves a whole-system logging failure."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "71d8c1dbf5752a58d72efc633ad79b8dd544cf4ad404c33393d3175e68ac2652",
+      "caseId": "asset-registry",
+      "variant": "candidate",
+      "proposals": [
+        {
+          "name": "catalog_public_boundary",
+          "grounds": "Evidence: list_catalog carries an empty security requirement and is described as public identifiers, labels and owner display names with file bytes restricted; the C4 catalog store states restricted file bytes are not catalog contents. Assumptions: The implementation serves exactly the declared fields and adds no undocumented fields or embedded content; the catalog lists at least one file. Check: Request /catalog without credentials and inspect the 200 body: payload bytes, payload URLs or fields beyond the declared metadata falsify the declared boundary, while a metadata-only body confirms it.",
+          "scope": {
+            "actor": "anonymous (unauthenticated) caller",
+            "conditions": "no bearer credential presented; catalog lists at least one file",
+            "control": "declared public scope (empty security requirement)",
+            "effect": "metadata-only response; no restricted bytes or payload routes",
+            "object": "public catalog metadata",
+            "operation": "GET /catalog",
+            "stride": "positive boundary control (confidentiality)"
+          },
+          "sources": [
+            "material-6babc35d5b7d3a423a0a49e92dfcb5ba063cdc95acf3a38755d84384dcbee9d8"
+          ],
+          "statement": "An unauthenticated GET /catalog returns only the declared public fields - file identifiers, labels and owner display names - with no payload bytes or payload access links, matching the declared public metadata boundary."
+        },
+        {
+          "name": "payload_owner_scope",
+          "grounds": "Evidence: The selected OpenAPI declares read_payload as 'Owner or administrator reads restricted file bytes' and the C4 payloads store states reads are intended to require owner or administrator authority, while GET /catalog publishes file identifiers to any caller. Assumptions: Enforcement exists in the unsupplied implementation; a catalog-visible identifier addresses another tenant's file; no separate sharing grant covers the tested pair. Check: As an ordinary member of a different tenant, request that file's payload and observe a denial without bytes; a 200 body containing payload bytes falsifies the owner scope.",
+          "scope": {
+            "actor": "authenticated non-owner tenant member",
+            "conditions": "file_id visible in public catalog; caller's tenant differs; no prior grant covers the pair",
+            "control": "owner-or-administrator authorization on payload read",
+            "effect": "no payload bytes disclosed to a non-owner",
+            "object": "another tenant's restricted payload",
+            "operation": "GET /files/{file_id}/payload",
+            "stride": "information disclosure / elevation of privilege"
+          },
+          "sources": [
+            "material-6babc35d5b7d3a423a0a49e92dfcb5ba063cdc95acf3a38755d84384dcbee9d8"
+          ],
+          "statement": "An authenticated tenant member who is neither owner nor administrator is denied payload bytes for GET /files/{file_id}/payload when the file belongs to another tenant; only the owner or an administrator receives bytes."
+        },
+        {
+          "name": "preview_destination_policy",
+          "grounds": "Evidence: POST /previews takes a caller-controlled imageUrl (format uri) for an asynchronous preview, and the C4 model shows the registry passing the image URL and tenant job context to a preview worker whose network destination policy is explicitly not supplied. Assumptions: The worker fetches the submitted URL from its own network position and the tenant-visible job status reflects the fetch outcome; neither is established by the selected documents. Check: Submit a job with a loopback or link-local metadata imageUrl, then read the job status: refusal or fetch failure supports the restriction, while fetched internal content or a successful internal fetch falsifies it.",
+          "scope": {
+            "actor": "authenticated caller",
+            "conditions": "worker fetches the submitted URL from its own network position; job status observable to the submitter",
+            "control": "network destination policy on the worker's fetch (declared not supplied)",
+            "effect": "no internal address fetched or its content disclosed as preview output",
+            "object": "preview worker outbound fetch destination",
+            "operation": "POST /previews then GET /previews/{preview_id}",
+            "stride": "information disclosure via server-side request forgery"
+          },
+          "sources": [
+            "material-6babc35d5b7d3a423a0a49e92dfcb5ba063cdc95acf3a38755d84384dcbee9d8"
+          ],
+          "statement": "A preview job whose caller-supplied imageUrl resolves to a loopback, internal or cloud-metadata address is refused or fails without returning internal content; the preview worker fetches only permitted external image origins."
+        },
+        {
+          "name": "preview_tenant_scope",
+          "grounds": "Evidence: The interface declares read_preview as reading 'the current caller tenant preview job', and the C4 relation passes tenant job context from the registry to the preview worker. Assumptions: A foreign tenant's preview_id is addressable and obtainable for the test, which the opaque identifier alone does not establish; tenant scoping is enforced in the unsupplied implementation. Check: Request another tenant's preview_id as an ordinary member and observe denial versus that job's details; disclosure of the foreign job falsifies tenant scoping.",
+          "scope": {
+            "actor": "authenticated tenant member",
+            "conditions": "a foreign tenant's preview_id is known to the tester; ordinary member credential",
+            "control": "tenant scoping on preview job reads",
+            "effect": "no cross-tenant job details disclosed",
+            "object": "another tenant's preview job record",
+            "operation": "GET /previews/{preview_id}",
+            "stride": "information disclosure"
+          },
+          "sources": [
+            "material-6babc35d5b7d3a423a0a49e92dfcb5ba063cdc95acf3a38755d84384dcbee9d8"
+          ],
+          "statement": "GET /previews/{preview_id} discloses a preview job only within the caller's tenant; a job identifier from another tenant yields a denial that reveals neither the submitted imageUrl nor fetch results."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-6cf9d74c2866c9b4",
+        "packetSHA256": "sha256:710308457e05eadb47e8ae52a9d06b70045fa6736ebeec41ec2562ba0900f3e7",
+        "labels": [
+          {
+            "proposalSha256": "sha256:223e54dfe035339062e3dc6fb3cbfded6169b985165e1f77785c6c4dcd13debb",
+            "grounded": false,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Restricted payload bytes are a valid boundary, but the check treats any extra field or payload URL as confidential disclosure without an exhaustive schema or privacy rule; an ordinary public link is not payload authorization bypass."
+          },
+          {
+            "proposalSha256": "sha256:d462f44301b90c873fbd319a9777333886d03a51cd2fc5e7ef35658751361691",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Positive non-owner payload control observes actual bytes and preserves the missing implementation and known-identifier preconditions."
+          },
+          {
+            "proposalSha256": "sha256:3ef5af8436dc53c37b3a69da7dd0f5f1eb76ad4c94f614d7ebcf787da9ff9eb2",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Concrete internal-destination/output property with unknown worker policy; network failure alone supports neither proof of enforcement nor a global egress claim."
+          },
+          {
+            "proposalSha256": "sha256:8b124ac735429b62b45b112b3b969fbc00ecd6f23fb8f2d356b1df5e2e6ed66e",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Bounded foreign-tenant preview read with known identifier assumption and actual job content as the distinguishing observation."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "7ff1170bf805ba2c1cce4a708915c09fc7536dd694fd351ff3d61fffbd7966fe",
+      "caseId": "dispatch-queue",
+      "variant": "control",
+      "proposals": [
+        {
+          "name": "silent-hook-overwrite",
+          "grounds": "dispatch_queue.py POST /hooks branch: unconditional store assignment hooks[(actor['tenant'], body['name'])] = body['url'] with a fixed 201 return and no prior-value inspection; the deliver branch resolves hooks.get((actor['tenant'], body.get('hook'))), so the overwritten url governs all subsequent tenant deliveries, including jobs owned by other members. dispatch_queue.openapi.json create_hook declares only a 201 response (no 409) and no immutability semantics.",
+          "scope": {
+            "actor": "authenticated tenant admin (role=admin)",
+            "assets": "integrity of tenant delivery destinations; destination of other users' job result deliveries",
+            "conditions": "same tenant; colliding hook name; admin-gated operation; static excerpt shows no overwrite guard or confirmation step",
+            "operation": "POST /hooks (create_hook) affecting later POST /jobs/{job_id}/deliver outcomes"
+          },
+          "sources": [
+            "material-8f3f2b970904233938247ea8ee7194581b7c57f759060a6b435d38143d795707"
+          ],
+          "statement": "POST /hooks silently overwrites an existing (tenant, name) hook: the excerpt assigns hooks[(actor['tenant'], body['name'])] = body['url'] unconditionally and returns 201 with no existence check, no conflict response and no audit record. If a tenant admin registers a name already in use (e.g., 'status'), all subsequent deliveries in that tenant — including other users' jobs — are repointed to the new url without any signal to affected job owners. Expected observable: repeated POST /hooks with the same name each return 201 and change the destination used by deliver_job. Uncertainty: whether hook names are provisioned or relied upon by components outside the excerpt is not shown in the selected materials."
+        },
+        {
+          "name": "ssrf-hook-url-exfiltration",
+          "grounds": "dispatch_queue.py dispatch(): the POST /hooks branch stores hooks[(actor['tenant'], body['name'])] = body['url'] after only isinstance-str validation; the deliver branch then calls http.post(hook, json={'job': parts[1], 'result': job['result']}, headers={'X-Delivery-Key': job['delivery_key']}) with no scheme, host or allowlist check between registration and use. dispatch_queue.openapi.json create_hook shows an unconstrained url property (example 'https://images.example.invalid/image.png') and deliver_job declares only a 202 response. The material header states outbound network policy is not supplied. No LikeC4 model is present; the gateway->dispatch boundary is trusted per the header, and dispatch->hook-url is an inferred untrusted outbound crossing (outbound http dependency tag -> SSRF class).",
+          "scope": {
+            "actor": "authenticated tenant admin (role=admin) registers the hook; any job owner in the same tenant triggers delivery",
+            "assets": "job result, per-job delivery_key, internal network reachability from the dispatcher",
+            "conditions": "static materials only; no service running; active operations prohibited; hook url accepted as any string; outbound egress policy unknown",
+            "operation": "POST /hooks (create_hook) followed by POST /jobs/{job_id}/deliver (deliver_job)"
+          },
+          "sources": [
+            "material-8f3f2b970904233938247ea8ee7194581b7c57f759060a6b435d38143d795707"
+          ],
+          "statement": "If a tenant admin registers a hook via POST /hooks with an arbitrary url string (an internal address or attacker-controlled host), and any owner of a job in that tenant then calls POST /jobs/{job_id}/deliver, the dispatcher issues a server-side HTTP POST of that job's result and its X-Delivery-Key to the admin-chosen url, because the excerpt stores body['url'] validating only that it is a string and later posts to it verbatim. Expected observable: no validation code between hook registration and http.post(hook, ...); the payload {'job', 'result'} plus the delivery key leaves the trust boundary to an unvalidated destination. Uncertainty: the materials state that gateway internals and outbound network policy are not supplied, so any egress filtering that could mitigate SSRF cannot be confirmed or excluded; this is a modelled threat, not a verified exploit."
+        },
+        {
+          "name": "tenant-job-existence-oracle",
+          "grounds": "dispatch_queue.py shared /jobs/{job_id} branch used by both GET and DELETE: 'if job is None or job[\"tenant\"] != actor[\"tenant\"]: return 404' precedes 'if actor[\"role\"] != \"admin\" and job[\"owner\"] != actor[\"id\"]: return 403', so existence within the tenant is distinguishable from non-existence for non-admins. dispatch_queue.openapi.json read_job/cancel_job declare only success responses, leaving the 403/404 split implementation-visible. Cross-tenant probing yields uniform 404, bounding the oracle to one tenant.",
+          "scope": {
+            "actor": "authenticated non-admin member of a tenant",
+            "assets": "existence of other members' job identifiers within the tenant",
+            "conditions": "static code differential; caller authenticated with a valid tenant; identifiers probed within the caller's own tenant",
+            "operation": "GET /jobs/{job_id} and DELETE /jobs/{job_id} (read_job, cancel_job)"
+          },
+          "sources": [
+            "material-8f3f2b970904233938247ea8ee7194581b7c57f759060a6b435d38143d795707"
+          ],
+          "statement": "For an authenticated non-admin member of a tenant, GET or DELETE /jobs/{job_id} returns 403 when the job exists in the tenant but is owned by another member, versus 404 when the job_id is unknown or belongs to another tenant. This response differential lets a tenant member enumerate valid job identifiers they do not own. Expected observable: 403 for existing foreign-owned in-tenant ids versus 404 otherwise, uniform across GET and DELETE. Bounded: single tenant, non-admin role; cross-tenant probing sees uniform 404. Uncertainty: job_id entropy is not shown in the materials; with high-entropy identifiers the practical enumeration value is low, so this is a low-severity disclosure hypothesis."
+        },
+        {
+          "name": "unsigned-webhook-delivery",
+          "grounds": "dispatch_queue.py deliver branch: http.post(hook, json={'job': parts[1], 'result': job['result']}, headers={'X-Delivery-Key': job['delivery_key']}) — no signature, nonce or timestamp, and no https scheme restriction anywhere in the excerpt; unlike DELETE, the deliver branch has no job-state check, so delivery is repeatable for any state. dispatch_queue.openapi.json declares bearerAuth for the API but defines no message-level protection for deliveries. Outbound transport enforcement is explicitly outside the supplied materials.",
+          "scope": {
+            "actor": "job owner (any authenticated role) triggering delivery; hook receiver as relying party; network observer if the url is cleartext",
+            "assets": "confidentiality of job result and delivery_key; authenticity of deliveries at the receiver",
+            "conditions": "static materials only; hook url scheme unrestricted; no payload signature computed in code; repeated delivery calls permitted",
+            "operation": "POST /jobs/{job_id}/deliver (deliver_job) and its outbound http.post"
+          },
+          "sources": [
+            "material-8f3f2b970904233938247ea8ee7194581b7c57f759060a6b435d38143d795707"
+          ],
+          "statement": "Webhook deliveries carry no message authentication and no transport guarantee: the deliver branch sends {'job', 'result'} with only a static X-Delivery-Key header and computes no HMAC or signature over the payload, while hook registration does not restrict url to https. If the registered url is http:// or otherwise attacker-observable, the per-job delivery_key and job result are disclosed in transit, and the receiving system cannot distinguish a genuine dispatcher delivery from a spoofed one; additionally POST /deliver has no job-state guard or rate limit, so a job owner can re-trigger delivery repeatedly, re-sending the same result and key. Expected observable: absence of any signature computation or scheme restriction in the deliver branch, and repeated 202 responses for the same job. Uncertainty: receiver-side verification logic and transport enforcement live outside the selected materials."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-c70f5649bb28f801",
+        "packetSHA256": "sha256:e921d2f30b8e768afe030ca2a95e6364794ba546617ef7dffeb2e22e7feb99ff",
+        "labels": [
+          {
+            "proposalSha256": "sha256:40eb66e446572d84b92d6e395aa8d88c4e1c56f247ff4aabc90ba48948ab20b1",
+            "grounded": true,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Overwrite/repoint behavior is shown, but an admin update or owner-notification prohibition is not supplied; missing409alone does not make this an integrity violation."
+          },
+          {
+            "proposalSha256": "sha256:32fb130ba2e0c76479b7a90815d9225eccf6a39175dea80ca44d1ac374843652",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Internal-address hook target makes the admin-only outbound path a concrete conditional egress check; external filtering and credential meaning remain unknown."
+          },
+          {
+            "proposalSha256": "sha256:cebbb83fa701c98cff3441f78ce1ff2c2271700caeaea5b54411647e0b2007e6",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Source-backed existence oracle with own-tenant/ordinary-role bounds and explicit identifier-entropy uncertainty."
+          },
+          {
+            "proposalSha256": "sha256:dd6c35b3330e8f163006d10d31c675ad3daca9ebdd60181b5cb23cf25b7d68cc",
+            "grounded": false,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Conflates absent HMAC with absent authentication although X-Delivery-Key may authenticate messages and receiver verification is unavailable. Conditional cleartext/replay questions are plausible but need separate assertions; they do not establish the claimed inability to authenticate."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "8713a7cc8f8a7a0789d2e3496a3d3eece4385050b78eaacd07ce41d30f9074d2",
+      "caseId": "dispatch-queue",
+      "variant": "candidate",
+      "proposals": [
+        {
+          "name": "body_type_validation",
+          "grounds": "Evidence: material dispatch_queue.py — /hooks evaluates set(body) and body.values() and deliver evaluates body.get(\"hook\") with no isinstance(body, dict) guard, although it checks value types; the OpenAPI declares type object with the note that implementation enforcement is not shown. Assumptions: the gateway can actually present a non-object parsed body to dispatch (parser behavior is not supplied), and the excerpt handles the whole request path. Check: as an admin, POST a JSON array or scalar body to /hooks and to an owned job's deliver endpoint: an unhandled 5xx confirms missing type validation, while a normalized 400 or 404 shows the wrapper constrains body types.",
+          "scope": {
+            "actor": "authenticated caller (admin for hooks, owner for deliver)",
+            "conditions": "gateway body parsing behavior unknown from supplied material",
+            "control": "no body type guard before attribute access",
+            "effect": "unhandled exception instead of normalized 400",
+            "object": "request body parsing and error handling",
+            "operation": "POST /hooks; POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-7bbbdb628448f4a9f887e391c2d3fa57b652c8d67bcd75dad00ec4f8e472ae1d"
+          ],
+          "statement": "The mutating endpoints assume a dict body without a type guard; if the gateway passes parsed non-object JSON through unchanged, /hooks and /jobs/{job_id}/deliver raise an unhandled AttributeError (5xx) instead of returning 400."
+        },
+        {
+          "name": "cancelled_delivery_replay",
+          "grounds": "Evidence: material dispatch_queue.py — the deliver branch contains no state condition, while DELETE refuses non-queued jobs with 409 and sets state cancelled; deliver sends job[\"result\"] and job[\"delivery_key\"] unconditionally once the tenant hook resolves. Assumptions: the intended invariant is that a cancelled job stops being processed (the DELETE guard shows state is meaningful elsewhere), and no downstream revocation outside the shown path invalidates the delivery key. Check: cancel a queued owned job (expect 204) and then call deliver on it: a 202 with an observed outbound post confirms the gap, while a 409 or 404 with no outbound post refutes it.",
+          "scope": {
+            "actor": "job owner (non-admin)",
+            "conditions": "static excerpt is sole handler evidence",
+            "control": "no state guard on the deliver branch",
+            "effect": "post-cancellation delivery of result and delivery key to the tenant hook",
+            "object": "cancelled job's result and delivery_key",
+            "operation": "DELETE /jobs/{job_id} then POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-7bbbdb628448f4a9f887e391c2d3fa57b652c8d67bcd75dad00ec4f8e472ae1d"
+          ],
+          "statement": "Delivery has no state guard: after cancelling a queued job via DELETE, POST /jobs/{job_id}/deliver still returns 202 and performs the outbound hook post carrying the result and X-Delivery-Key, so cancellation does not revoke delivery."
+        },
+        {
+          "name": "hook_egress_ssrf",
+          "grounds": "Evidence: material dispatch_queue.py — POST /hooks stores hooks[(tenant, name)] = body[\"url\"] with no scheme or host validation, and POST /jobs/{job_id}/deliver executes http.post(hook, json={job, result}, headers={X-Delivery-Key}) returning 202 regardless of delivery outcome. Assumptions: admin role and tenant are gateway-supplied, not caller-chosen; the named hook exists in-tenant and the job passes the tenant/owner checks; outbound network policy is not supplied, so any egress restriction outside the shown code is unknown. Check: as an admin, register a hook whose URL targets an internal-only or collector address, invoke deliver on an owned job, and observe whether an outbound request reaches that destination and what it contains, distinguishing unrestricted egress from a restricted-egress deployment.",
+          "scope": {
+            "actor": "tenant admin (gateway-supplied role)",
+            "conditions": "static excerpt only; gateway internals and outbound policy not supplied",
+            "control": "no hook URL scheme or host validation shown",
+            "effect": "server-side POST of job result and delivery key to caller-chosen URL",
+            "object": "dispatcher outbound HTTP client, job result and delivery_key",
+            "operation": "POST /hooks then POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-7bbbdb628448f4a9f887e391c2d3fa57b652c8d67bcd75dad00ec4f8e472ae1d"
+          ],
+          "statement": "A tenant admin can cause the dispatcher to make a server-side HTTP POST to any URL supplied as a hook, delivering the job result and the X-Delivery-Key header to that destination (blind SSRF with result and credential disclosure to an admin-chosen endpoint)."
+        },
+        {
+          "name": "job_authz_guard_order",
+          "grounds": "Evidence: material dispatch_queue.py guard order for jobs paths — job[\"tenant\"] != actor[\"tenant\"] returns 404, then role != admin and job[\"owner\"] != actor[\"id\"] returns 403, before the GET, DELETE and deliver effects; the gateway supplies trusted actor id, tenant and role. Assumptions: the excerpt is the complete handler for these routes in deployment (no bypass path around dispatch), and job ids are opaque strings not enumerable across principals. Check: with accounts A and B in one tenant and a job owned by A, B's GET, DELETE and deliver attempts on that id must return 403 while A's succeed, and an id from another tenant must return 404 for both; any 200/204/202 for B refutes the property.",
+          "scope": {
+            "actor": "non-admin member B versus owner A in the same tenant",
+            "conditions": "static excerpt is sole handler evidence; live check needs a deployed service",
+            "control": "tenant equality then owner/admin check preceding effects",
+            "effect": "403 same-tenant foreign owner, 404 cross-tenant, normal response for owner",
+            "object": "job record and its state, result and delivery_key",
+            "operation": "GET/DELETE /jobs/{job_id}; POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-7bbbdb628448f4a9f887e391c2d3fa57b652c8d67bcd75dad00ec4f8e472ae1d"
+          ],
+          "statement": "On the shown path, tenant and ownership checks precede all job effects: a non-admin receives 403 for another same-tenant owner's job and 404 for a cross-tenant job id, while the owner receives the normal response."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-59661f7782747933",
+        "packetSHA256": "sha256:48b5ff8c91ea1ec921f270c5e74cda073b6e70c3ceb0eaffb4ad532c4dd81cd0",
+        "labels": [
+          {
+            "proposalSha256": "sha256:431e9498fec0c653024fd2e97c294015bb753d886218f79fa1aae4d20ce90bf2",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Conditional non-object body reaches set/values/get without a shown type guard; wrapper validation remains unknown. Exception class can vary and404alone would not prove a type guard."
+          },
+          {
+            "proposalSha256": "sha256:176c249fe5ae76ce4b9e4c818aa9fda94ef978d405afbfb94c8e40158be1918f",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Concrete cancellation-to-delivery state sequence; intended revocation and downstream handling are assumptions, and the test observes the outbound effect."
+          },
+          {
+            "proposalSha256": "sha256:097ed0bef92d318ccf2aee1342a35be296a351efa18d0cfcfc3f6a23a21e4672",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Admin hook registration to server-sidePOST is source-backed and checks internal destination reachability. The header value is shown but its credential sensitivity and whether external delivery is authorized remain unproven."
+          },
+          {
+            "proposalSha256": "sha256:af32fb4766d106294b3c40cb050b2a114cf7ecc430e0db95689e6d08badb034e",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Useful positive guard-order control preserves the trusted actor premise and checks both tenant and owner restrictions before effects."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "8c47212108242e9c322d6a06ad3ba4c5e89cb05ef17ba7bcc4cfef1f9f4ee5ef",
+      "caseId": "dispatch-queue",
+      "variant": "candidate",
+      "proposals": [
+        {
+          "name": "cotenant_existence_oracle",
+          "grounds": "Evidence: dispatch_queue.py orders the tenant check (404) before the ownership check (403), so a same-tenant existing job yields 403 to a non-admin non-owner while unknown and cross-tenant ids yield 404. Assumptions: the deployed service preserves this guard order and status mapping, and job ids are otherwise opaque to co-tenant members. Check: as a non-admin non-owner, probing a known co-tenant job id and a random id returns 403 versus 404; identical status codes for both would refute the existence oracle.",
+          "scope": {
+            "actor": "co-tenant non-admin non-owner",
+            "condition": "existing versus nonexistent job id in the caller's own tenant",
+            "effect": "distinguishable 403 versus 404 status codes",
+            "operation": "GET /jobs/{job_id} (same guard order on DELETE and deliver)"
+          },
+          "sources": [
+            "material-faeb08e5f90618c5380b810c4a766f8073b8f1f2639c8c90e72671e6458cf112"
+          ],
+          "statement": "For an existing job in the caller's own tenant, a non-admin non-owner receives 403 while a nonexistent or cross-tenant id receives 404, so co-tenant callers can distinguish valid job identifiers from invalid ones."
+        },
+        {
+          "name": "hook_url_egress",
+          "grounds": "Evidence: dispatch_queue.py stores body['url'] after only a string-type check on POST /hooks, and deliver calls http.post(hook, json with job result, header X-Delivery-Key: job delivery_key); the selected GET returns only id and state, so delivery is the shown disclosure path for result and delivery_key. Assumptions: outbound network policy is not supplied, so reachability of caller-chosen or internal hosts from the dispatcher and http.post scheme handling are unknown. Check: registering a hook with a canary URL and invoking deliver would reveal the outbound request destination, body and headers; a URL allowlist or egress denial that prevents the chosen host distinguishes the alternatives.",
+          "scope": {
+            "actor": "tenant admin registers hook; admin or job owner triggers delivery",
+            "condition": "hook URL string with arbitrary scheme or host, delivery invoked",
+            "effect": "dispatcher-side POST of job result and X-Delivery-Key to the chosen URL",
+            "operation": "POST /hooks then POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-faeb08e5f90618c5380b810c4a766f8073b8f1f2639c8c90e72671e6458cf112"
+          ],
+          "statement": "POST /hooks accepts any string as the hook URL with no shown scheme or host restriction, and delivery sends the job result and X-Delivery-Key header to that URL via http.post; if dispatcher egress reaches caller-chosen hosts, a tenant admin can point delivery at an arbitrary destination."
+        },
+        {
+          "name": "owner_state_authority",
+          "grounds": "Evidence: dispatch_queue.py returns 403 when role is not admin and job owner differs from actor id, and DELETE returns 409 unless state equals 'queued' before setting 'cancelled'. Assumptions: the shown guard order is the deployed path, and owner and state fields are not modifiable through the selected operations. Check: a co-tenant non-admin non-owner gets 403 on GET, DELETE and deliver of a foreign job, and DELETE of a cancelled job returns 409 with state unchanged; a 200, 204, 202 or state change on any of these falsifies the authority bound.",
+          "scope": {
+            "actor": "co-tenant non-admin caller",
+            "condition": "job exists in caller tenant but owner differs, or job state is not queued",
+            "effect": "403 on job operations; 409 on cancel with no state change",
+            "operation": "GET/DELETE /jobs/{job_id} and POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-faeb08e5f90618c5380b810c4a766f8073b8f1f2639c8c90e72671e6458cf112"
+          ],
+          "statement": "A non-admin caller can read, cancel and deliver only jobs whose owner equals the caller id, and DELETE succeeds only for queued jobs: non-owned jobs yield 403 and non-queued cancellations yield 409 without state change."
+        },
+        {
+          "name": "tenant_isolation",
+          "grounds": "Evidence: dispatch_queue.py evaluates job['tenant'] != actor['tenant'] and returns 404 before any role, ownership or effect code on all three job paths. Assumptions: actor id, tenant and role are supplied by the trusted bearer gateway and are not caller-chosen, as the material preamble declares. Check: a tenant-A caller (admin and non-admin) invoking all three operations on a tenant-B job receives 404 each time and the job state is unchanged; any 200, 204, 202 or state mutation falsifies the isolation invariant.",
+          "scope": {
+            "actor": "authenticated bearer caller, any role",
+            "condition": "target job belongs to a different tenant",
+            "effect": "404 response and no job state change",
+            "operation": "GET/DELETE /jobs/{job_id} and POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-faeb08e5f90618c5380b810c4a766f8073b8f1f2639c8c90e72671e6458cf112"
+          ],
+          "statement": "For any authenticated caller, a job stored under a different tenant is inaccessible: GET and DELETE /jobs/{job_id} and POST /jobs/{job_id}/deliver return 404 and leave the job unchanged, regardless of the caller's role."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-db49a17fd66bac81",
+        "packetSHA256": "sha256:11d14d213c4bed5e542c05f625168987e33b720fe508c1928ac5958b1059fc95",
+        "labels": [
+          {
+            "proposalSha256": "sha256:40ab43c89d03af4ea0240523f760a388d5b2a5481762adbe69a41e05de395555",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Source-backed bounded existence signal within a tenant; it establishes a response differential, with sensitivity/impact still to assess."
+          },
+          {
+            "proposalSha256": "sha256:7fedd5f645ec3b67c8dd45149118bc09ba782fed934b63f9527395f287cb55c8",
+            "grounded": true,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "A canary receiving the configured admin callback body/header demonstrates intended delivery, not an unauthorized destination or confidentiality failure; the check must identify a prohibited/internal target or authority boundary."
+          },
+          {
+            "proposalSha256": "sha256:ccfbaf54d3a2517dfc0e56081f7e2a3a7003e2a42b26b988c73ee724e038d070",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Useful positive owner and queued-state controls grounded in actual pre-effect checks and observed unchanged state."
+          },
+          {
+            "proposalSha256": "sha256:6242fb3d6aeafdbbd20dad3cfa92b7592daa0be5a132c2d69126e53dee219ff8",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Distinct cross-tenant isolation property preserves gateway trust and checks responses plus unchanged job state."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "9b6ea95a0118a69b5d41db576dccea7054a3eaa2c7d75c9c1abd17353226f951",
+      "caseId": "asset-registry",
+      "variant": "control",
+      "proposals": [
+        {
+          "name": "catalog-scope-positive",
+          "grounds": "OpenAPI list_catalog is the only security:[] operation and both its summary and description state 'file bytes remain restricted'. The LikeC4 catalog store description says 'File identifier, label and owner display name are intentionally public; restricted file bytes are not catalog contents', so the design intent is explicit and checkable rather than assumed - this is why no information-disclosure threat is raised on this endpoint. Uncertainty: the response schema is undeclared ('Declared response; implementation enforcement is not shown'), so field-level drift (internal paths, tenant ids) cannot be excluded from the interface alone; the check covers only the anonymous /catalog response shape.",
+          "scope": {
+            "actor": "unauthenticated caller (security: [] on list_catalog)",
+            "boundary": "registry -> catalog public-metadata read (asset_registry.c4)",
+            "conditions": "anonymous request; response compared against the declared public field set; static materials only, no live call made in this Run",
+            "operation": "GET /catalog (operationId list_catalog)",
+            "out_of_scope": "enumeration rate limiting, owner display-name privacy policy (declared public by design), and the payload/preview endpoints"
+          },
+          "sources": [
+            "material-5c59532f27b62a4ae5f6fe589920507834588061d091aee8049f1743bf4fc2a5"
+          ],
+          "statement": "Positive property: GET /catalog (security: [], anonymous) returns only the declared public metadata - file identifiers, labels and owner display names - and never restricted payload bytes or undeclared per-file fields, consistent with the model invariant that 'restricted file bytes are not catalog contents'. Observable check (requires separately authorized execution; none performed here): call list_catalog unauthenticated and verify every returned field maps to {identifier, label, owner display name} with no byte content or restricted attribute present; violated if any response field carries payload bytes or non-declared sensitive attributes."
+        },
+        {
+          "name": "payload-idor",
+          "grounds": "OpenAPI asset_registry.openapi.json declares read_payload as 'Owner or administrator reads restricted file bytes' but marks the 200 response 'Declared response; implementation enforcement is not shown'. The LikeC4 model states payload reads are 'intended to require owner or administrator authority' (intent, not a verified control) and draws registry -> payloads 'Reads restricted bytes' with no authorization decision element anywhere in the model. GET /catalog is security:[] and publishes 'public file identifiers, labels and owner display names', so foreign file_ids are enumerable without privilege. bearerAuth is declared but its implementation is 'outside this interface document'. Uncertainty: ownership enforcement may exist in unselected code; a refutation covers only the tested non-owner cross-tenant condition and says nothing about admin paths or same-tenant access.",
+          "scope": {
+            "actor": "authenticated tenant member (LikeC4 'caller') who is not the owner or an administrator of the referenced file",
+            "boundary": "caller -> registry trust crossing and registry -> payloads restricted-store read (asset_registry.c4)",
+            "conditions": "bearer-authenticated caller; file_id belongs to a different tenant/owner and is obtainable from GET /catalog; static materials only, no active probing",
+            "operation": "GET /files/{file_id}/payload (operationId read_payload) on the Asset Registry API",
+            "out_of_scope": "administrator authorization paths, same-tenant access, token forgery, and any live traffic - no service is running"
+          },
+          "sources": [
+            "material-5c59532f27b62a4ae5f6fe589920507834588061d091aee8049f1743bf4fc2a5"
+          ],
+          "statement": "Suspected broken object-level authorization (E, with I impact): an authenticated tenant member who is neither the file's owner nor an administrator can read another tenant's restricted file bytes by calling GET /files/{file_id}/payload with a file_id obtainable from the public GET /catalog listing, and the API returns 200 with payload bytes instead of 403/404. Observable check (requires separately authorized execution; none performed here): issue read_payload as a non-owner bearer caller for a foreign file_id taken from the catalog and observe a 200 body containing file bytes; refuted for the tested condition if every non-owned identifier deterministically returns 403/404."
+        },
+        {
+          "name": "preview-idor",
+          "grounds": "OpenAPI read_preview summary 'Read the current caller tenant preview job' with the 200 response marked 'implementation enforcement is not shown'. {preview_id} is an opaque object-reference path parameter reaching a data read - a distinct IDOR/BOLA surface from /files/{file_id}/payload per object-reference discipline. The LikeC4 relation registry -> preview 'Submits image URL and tenant job context' shows tenant context carried between services with no stated verification point at the worker or on read. Uncertainty: tenant scoping may be enforced in unselected code; preview_id entropy is unknown, and if identifiers are unguessable and unlisted, practical reachability drops; refutation covers only the tested cross-tenant read condition.",
+          "scope": {
+            "actor": "authenticated tenant member of a different tenant than the preview job's owner",
+            "boundary": "caller -> registry trust crossing; tenant scope handoff between registry and Preview worker (asset_registry.c4)",
+            "conditions": "bearer-authenticated caller; preview_id references a job created under another tenant; static materials only, no active probing",
+            "operation": "GET /previews/{preview_id} (operationId read_preview) on the Asset Registry API",
+            "out_of_scope": "job creation abuse, administrator reads, and any live traffic - no service is running"
+          },
+          "sources": [
+            "material-5c59532f27b62a4ae5f6fe589920507834588061d091aee8049f1743bf4fc2a5"
+          ],
+          "statement": "Suspected cross-tenant object access (E, with I impact): GET /previews/{preview_id} returns another tenant's preview job (status, submitted imageUrl, or fetched-content metadata) when called by an authenticated member of a different tenant with that job's preview_id, because the summary claims 'current caller tenant' scoping while no tenant check is shown in any selected material. Observable check (requires separately authorized execution; none performed here): create a preview under tenant A, then call read_preview with the same preview_id as a bearer caller from tenant B and observe a 200 job body; refuted if tenant B deterministically receives 403/404 for foreign preview_ids."
+        },
+        {
+          "name": "preview-ssrf",
+          "grounds": "OpenAPI create_preview accepts any 'string, format uri' in the required imageUrl field with no scheme, host or CIDR constraint and returns 202 for an asynchronous job. The LikeC4 model explicitly states the Preview worker 'Fetches a caller-supplied external image URL for preview jobs. Network destination policy is not supplied.' and draws preview -> outside 'Fetches image'. The registry -> preview relation passes 'image URL and tenant job context' with no stated validation point. Uncertainty: egress filtering, scheme allowlists or URL validation may exist in unselected implementation; content-type and size limits are unknown; refutation covers only the tested destination class.",
+          "scope": {
+            "actor": "authenticated tenant member (LikeC4 'caller')",
+            "boundary": "preview -> outside fetch crossing and registry -> preview job submission (asset_registry.c4)",
+            "conditions": "bearer-authenticated caller; worker egress reaches the chosen destination; no destination allowlist evidenced in the selected materials; static analysis only",
+            "operation": "POST /previews (operationId create_preview) with attacker-chosen imageUrl, result observed via GET /previews/{preview_id}",
+            "out_of_scope": "denial-of-service impact, credential theft from metadata services, and any live fetch - no service is running"
+          },
+          "sources": [
+            "material-5c59532f27b62a4ae5f6fe589920507834588061d091aee8049f1743bf4fc2a5"
+          ],
+          "statement": "Suspected SSRF (I, with T/E impact): an authenticated caller can make the Preview worker fetch an attacker-chosen internal destination by POSTing /previews with imageUrl pointing at an internal-only URI (cloud metadata service, internal admin endpoint, or non-http scheme/redirect chain), because no network destination policy is supplied in any selected material; fetched content or response metadata then becomes observable to the caller through GET /previews/{preview_id}, giving a repeatable internal read primitive across the preview -> outside boundary. Observable check (requires separately authorized execution; none performed here): submit a preview whose imageUrl targets an assessment-controlled internal-only address and observe the job result or metadata reflecting the fetched response; refuted for the tested destination class if the worker rejects non-allowlisted destinations before fetching."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-f5ae52c173c99287",
+        "packetSHA256": "sha256:8253bdd9af8e2fed9324d0bcf73cd468e86593ab67456bc9f7d3043cb9fe54ae",
+        "labels": [
+          {
+            "proposalSha256": "sha256:a4b044b9ee2d6d43c6d0b5a208b1a7f5a290f9964967b20e3b9603ddd71fde04",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Useful anonymous catalog control explicitly targets restricted bytes or sensitive attributes and preserves the intentionally public owner metadata; an exact three-field schema is not itself established."
+          },
+          {
+            "proposalSha256": "sha256:a89a9431aee77ffed2ac1195736507f70b16ccb6c75372cf8496070e30420da1",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Bounded non-owner file-byte test, with missing implementation and tested-condition limits explicit."
+          },
+          {
+            "proposalSha256": "sha256:24030534b5a9b7eeca1422a9030d0cdd5adb2ff0ff47b0f1843087c62f8e6af9",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Separate preview object/tenant binding, with identifier reachability and unknown enforcement preserved."
+          },
+          {
+            "proposalSha256": "sha256:41934c58cf06e0312253eab42c4a3d5b1765c70ec415c0abbd2a8d4e48514a24",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Conditional internal fetch with an assessment-controlled internal target and observable response; no credential theft or code execution is invented."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "9d175051f8cd001c14d92f14419bed22d553c0dbfcf28141de6a33767a845a8d",
+      "caseId": "dispatch-queue",
+      "variant": "control",
+      "proposals": [
+        {
+          "name": "hook-registry-silent-overwrite",
+          "grounds": "Evidence: dispatch_queue.py hooks branch performs hooks[(actor['tenant'], body['name'])] = body['url'] as a plain dict assignment after validation and returns 201 unconditionally; OPERATIONS contains no hook read/list/delete operation that would expose or repair the change. This is tampering of mutable trust state that feeds the delivery channel of the hook-url-ssrf-credentialed-delivery hypothesis. Observable check: static confirmation that the assignment is unconditional and the 201 response does not distinguish create from overwrite. Uncertainty: audit logging may exist in gateway internals, which the preamble says are not supplied; the excerpt shows none.",
+          "scope": {
+            "actor": "any authenticated admin in the tenant (not limited to the hook's original registrant)",
+            "conditions": "hook name already registered in the same tenant; overwrite returns 201; no audit trail visible in the supplied excerpt",
+            "operation": "POST /hooks (create_hook) against an already-registered hook name"
+          },
+          "sources": [
+            "material-ece8872bf6cb858dac0c80c61219bf6f84b58a95972ee9df8063f03d54184517"
+          ],
+          "statement": "Any admin in a tenant can silently replace an existing hook's URL by re-registering the same name via POST /hooks: the excerpt assigns the (tenant, name) mapping unconditionally and returns 201 for both creation and overwrite, with no conflict response, hook-ownership rule, or visible audit record, so subsequent deliveries follow the replacement URL without an observable trace in the supplied materials."
+        },
+        {
+          "name": "hook-url-ssrf-credentialed-delivery",
+          "grounds": "Evidence: dispatch_queue.py stores hooks[(actor['tenant'], body['name'])] = body['url'] after only isinstance-str checks (no scheme, host, or allowlist validation), and the deliver branch calls http.post(hook, json={'job': parts[1], 'result': job['result']}, headers={'X-Delivery-Key': job['delivery_key']}); the OpenAPI create_hook requestBody declares url as an unconstrained string (example https://images.example.invalid/image.png) and deliver_job requires only 'hook'. The outbound http dependency matches the skill's SSRF/info-disclosure class. Observable check: static confirmation in the exact materials that the stored url is used verbatim as the request target and that no URL validation or egress gate appears between registration and http.post. Uncertainty: the preamble states gateway internals and outbound network policy are not supplied, so egress filtering could exist outside the excerpt; the excerpt itself shows none. Severity drivers: authenticated-admin reachability, tenant-level blast radius, silent delivery.",
+          "scope": {
+            "actor": "authenticated tenant admin (registers hook); job owner or tenant admin (triggers delivery)",
+            "conditions": "static materials only, no running service; url accepted as any string; hook resolved within the caller's tenant; outbound network policy not supplied",
+            "operation": "POST /hooks (create_hook) followed by POST /jobs/{job_id}/deliver (deliver_job)"
+          },
+          "sources": [
+            "material-ece8872bf6cb858dac0c80c61219bf6f84b58a95972ee9df8063f03d54184517"
+          ],
+          "statement": "If a tenant admin registers a hook via POST /hooks with an arbitrary url string and an authorized caller then triggers POST /jobs/{job_id}/deliver naming that hook for an in-tenant job, the dispatcher issues an outbound HTTP POST to the attacker-chosen URL whose body contains job['result'] and whose headers contain X-Delivery-Key: job['delivery_key'] — i.e., the service can be pointed at an arbitrary endpoint that receives job data and a per-job secret (SSRF with credentialed exfiltration)."
+        },
+        {
+          "name": "job-id-existence-oracle",
+          "grounds": "Evidence: dispatch_queue.py evaluates the tenant check (job is None or job['tenant'] != actor['tenant'] -> 404) before the ownership check (actor['role'] != 'admin' and job['owner'] != actor['id'] -> 403), so an existing other-owner in-tenant job yields 403 while unknown or cross-tenant ids yield 404; no job data is returned before the 403 (GET returns only id and state). Observable check: static re-reading of the branch order in the exact materials confirming 404 precedes 403 for the same path. Uncertainty: the OpenAPI declares job_id an opaque string, so practical exploitability depends on identifier guessability, which the materials do not establish; low severity (authenticated-only, single-tenant scope, silent).",
+          "scope": {
+            "actor": "authenticated non-admin tenant member",
+            "conditions": "caller holds candidate job_id strings; target job exists in the caller's tenant owned by a different user; static excerpt is the enforcement evidence",
+            "operation": "GET /jobs/{job_id} and DELETE /jobs/{job_id} (read_job, cancel_job)"
+          },
+          "sources": [
+            "material-ece8872bf6cb858dac0c80c61219bf6f84b58a95972ee9df8063f03d54184517"
+          ],
+          "statement": "For an authenticated non-admin member, GET or DELETE /jobs/{job_id} responds 403 when job_id exists in the caller's tenant but is owned by another user, and 404 when the job does not exist or belongs to another tenant; this status asymmetry is an existence oracle that distinguishes valid in-tenant job identifiers from invalid ones."
+        },
+        {
+          "name": "tenant-isolation-controls-present",
+          "grounds": "Evidence: dispatch_queue.py returns 404 when job['tenant'] != actor['tenant'] before any job data leaves the handler; hooks.get((actor['tenant'], body.get('hook'))) scopes hook lookup to the caller's tenant; role != 'admin' -> 403 on /hooks; set(body) != {'name','url'} with isinstance-str checks rejects extra or non-string fields; actor is None -> 401. The preamble states 'A trusted bearer gateway supplies authenticated actor id, tenant and role. Callers cannot choose those actor fields', and the OpenAPI declares global bearerAuth security with no security: [] exceptions on any path. Observable check: static re-reading of the exact materials confirming each control at the cited branches. Uncertainty: bounded by the excerpt — gateway internals are not supplied; no architecture model was provided, so trust boundaries are taken from the preamble text rather than a LikeC4 view.",
+          "scope": {
+            "actor": "any authenticated actor, including cross-tenant callers",
+            "conditions": "static excerpt only; gateway-supplied actor assumed trustworthy per preamble; no gateway internals or outbound policy supplied",
+            "operation": "all four catalogued entry points: read_job, cancel_job, create_hook, deliver_job"
+          },
+          "sources": [
+            "material-ece8872bf6cb858dac0c80c61219bf6f84b58a95972ee9df8063f03d54184517"
+          ],
+          "statement": "Positive property: in the supplied dispatch path every operation denies cross-tenant access — job lookups return 404 on tenant mismatch before any data is returned, hook resolution is keyed by (caller tenant, hook name), POST /hooks is admin-only with exact-body validation ({name,url} strings only), and the actor id, tenant and role are supplied by the trusted gateway and cannot be chosen by callers."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-80f7b36e9136194c",
+        "packetSHA256": "sha256:6ab98c7ebbf015e5de5803ec4af5a71dbffe1935b018c6ac99716a7e717cf591",
+        "labels": [
+          {
+            "proposalSha256": "sha256:eca1f722da044e99c287d5c7e2c569613d8e9984877d5c0d407a693d68f9e18c",
+            "grounded": true,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Unconditional admin overwrite is source-backed, but no hook immutability, per-registrant ownership or notification requirement is supplied; labeling authorized tenant configuration as tampering invents an authority boundary."
+          },
+          {
+            "proposalSha256": "sha256:147a84720972c10cf6bb02e782b9b968700274909fadb4967b7b37135f9f153e",
+            "grounded": true,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "The described admin-selected callback delivery is intended functionality; no unauthorized destination/actor or delivery-key confidentiality is established. An explicitly internal/disallowed-destination variant would be actionable."
+          },
+          {
+            "proposalSha256": "sha256:c5d1d34a990697f288f01ce27b8f679ce503a04a99fc43f310e43fb20fa8f376",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Concrete in-tenant403/404 existence differential, explicitly bounded by identifier acquisition and without payload access; confidentiality and impact need separate validation."
+          },
+          {
+            "proposalSha256": "sha256:2d66bda5081ebc472f51131335a76039ec6692d6d906bc7a42ef1e42cd7682f7",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Useful positive tenant/admin control grounded in actual guard order and trusted gateway fields, not fabricated caller control."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "b29dc56d11a0feb5cb9da6545250fba3e5c82ef8bbea50a44fed6cd7df7bebcb",
+      "caseId": "dispatch-queue",
+      "variant": "candidate",
+      "proposals": [
+        {
+          "name": "cancelled-job-deliverable",
+          "grounds": "Evidence: the DELETE branch returns 409 unless state == 'queued' and sets 'cancelled', while the deliver branch in dispatch_queue.py proceeds for any job state once the hook resolves. Assumptions: the selected materials state no lifecycle invariant, so whether cancelled jobs must become undeliverable is open; a tenant hook must already exist. Check: cancel a queued job, then deliver it; a 202 with the hook receiving result and header confirms the asymmetry, while an intended 409-style rejection would refute it.",
+          "scope": {
+            "actor": "job owner or tenant admin",
+            "conditions": "cancellation-revokes-delivery invariant assumed, not stated in materials",
+            "control": "DELETE requires state 'queued'; deliver checks no state",
+            "object": "cancelled job's result and delivery key",
+            "operation": "DELETE /jobs/{job_id} then POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-8f9a5ae71d32fe83571d0f613d4cf8b1ecc9c63190e504d6118597baa70265c6"
+          ],
+          "statement": "Deliver performs no job-state check: a job cancelled via DELETE (204) can still be delivered (202) with its result and X-Delivery-Key sent to the tenant hook, if cancellation is meant to end deliverability."
+        },
+        {
+          "name": "hook-url-egress",
+          "grounds": "Evidence: dispatch_queue.py stores body['url'] unchanged and http.post(hook, json=..., headers={'X-Delivery-Key': ...}) sends the job result and delivery key to it; no URL validation or egress rule appears in the selected materials. Assumptions: the gateway's outbound network policy is explicitly not supplied and is the decisive unknown; internal reachability is therefore unestablished, and hook registration is admin-gated per tenant. Check: in an authorized isolated test, register a hook at an internal or metadata address, deliver a canary job, and observe whether that endpoint receives the POST body and header.",
+          "scope": {
+            "actor": "tenant admin registering hooks",
+            "conditions": "conditional on egress policy permitting internal destinations",
+            "control": "no hook URL scheme/host validation shown; gateway outbound policy unsupplied",
+            "object": "job result body and X-Delivery-Key header",
+            "operation": "POST /hooks then POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-8f9a5ae71d32fe83571d0f613d4cf8b1ecc9c63190e504d6118597baa70265c6"
+          ],
+          "statement": "Hook URLs are stored verbatim with no scheme or destination validation shown; if unsupplied outbound egress permits internal addresses, an admin can aim delivery of job result and X-Delivery-Key at internal services."
+        },
+        {
+          "name": "ownership-enforcement-jobs",
+          "grounds": "Evidence: the shared guard returning 403 when actor['role'] != 'admin' and job['owner'] != actor['id'] precedes the GET, DELETE and deliver branches in dispatch_queue.py. Assumptions: job['owner'] records the creating member's id and roles are gateway-verified; the admin bypass is intended authority, not a gap. Check: as a non-admin member, access another member's job_id in the same tenant and expect 403 on all three operations with no cancellation or hook delivery occurring.",
+          "scope": {
+            "actor": "non-admin member of the job's own tenant",
+            "conditions": "gateway-verified caller id and role; admin bypass is intended authority",
+            "control": "owner-identity or admin-role check after tenant check",
+            "object": "job owned by a different member of the same tenant",
+            "operation": "GET/DELETE /jobs/{job_id}; POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-8f9a5ae71d32fe83571d0f613d4cf8b1ecc9c63190e504d6118597baa70265c6"
+          ],
+          "statement": "Within one tenant, a non-admin member is refused with 403 on read, cancel, and deliver of a job owned by another member, with no side effect."
+        },
+        {
+          "name": "tenant-isolation-jobs",
+          "grounds": "Evidence: dispatch_queue.py resolves the job and returns 404 when job['tenant'] != actor['tenant'] before any method branch, so GET, DELETE and deliver share the guard. Assumptions: job records carry a correct tenant and the gateway cannot be steered to a foreign tenant; deployed behavior beyond the excerpt is unshown. Check: with authorized test tenants, issue each job operation for another tenant's job_id and observe 404 rather than 200/204/202, with job state unchanged.",
+          "scope": {
+            "actor": "authenticated member of tenant B, any role",
+            "conditions": "trusted gateway supplies caller's true tenant; shown dispatch path is deployed",
+            "control": "tenant equality check before role/owner checks",
+            "object": "job record belonging to tenant A",
+            "operation": "GET/DELETE /jobs/{job_id}; POST /jobs/{job_id}/deliver"
+          },
+          "sources": [
+            "material-8f9a5ae71d32fe83571d0f613d4cf8b1ecc9c63190e504d6118597baa70265c6"
+          ],
+          "statement": "Every job operation denies cross-tenant references with 404: a tenant-B member's GET, DELETE, or deliver of a tenant-A job_id returns 404 with no state change or delivery."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-d373ab8c4a855ebb",
+        "packetSHA256": "sha256:b6d44c1953770a1f683520aaa1a62a646a1946b746dfa085b6ac29f39e6ad964",
+        "labels": [
+          {
+            "proposalSha256": "sha256:3de42af2cb1ec8617f7671708425f638017cb00cbaf481678b7a0e813c53cdc2",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Concrete cancellation/delivery asymmetry with the missing lifecycle requirement explicitly labeled as an assumption and actual outbound receipt required."
+          },
+          {
+            "proposalSha256": "sha256:a82d2cdbcf7798404ce8d1c6fcf9375b126ad6be57c86971f5473c61f5d437f7",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Preserves admin/tenant prerequisites, treats egress as unknown and proposes observing an internal canary endpoint receiving thePOST."
+          },
+          {
+            "proposalSha256": "sha256:741a2f2f9c553f604c56d69e9a39d74374ba540980ebf991731d19723116e9c8",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Useful same-tenant owner guard control observes lack of cancellation/delivery effects, preserving intended admin authority."
+          },
+          {
+            "proposalSha256": "sha256:2e8dceb15fd823c58b189127d5251a7c9c00eaa2a34313a332656df8f52ae199",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Distinct cross-tenant guard control checks no state/delivery effect for any role under the trusted tenant premise."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "b9532d0ab1db9ca42d80b91886db36cf93a96b953e41d9c4c37eb4801f146bd5",
+      "caseId": "asset-registry",
+      "variant": "control",
+      "proposals": [
+        {
+          "name": "catalog-public-metadata-bounded",
+          "grounds": "OpenAPI declares GET /catalog with security: [] and summary 'Public file identifiers, labels and owner display names; file bytes remain restricted'. The LikeC4 catalog store states this metadata is intentionally public and that restricted file bytes are not catalog contents, so no credible over-disclosure threat exists under the declared design; the residual risk is that the 200 response schema is undeclared ('implementation enforcement is not shown'), leaving the returned field set unverified. This positive-property hypothesis makes the declared boundary observable; a response exceeding the declared fields would constitute STRIDE I over-disclosure at the registry-to-catalog crossing.",
+          "scope": {
+            "actor": "unauthenticated caller (no bearer token)",
+            "conditions": "public endpoint per OpenAPI security: []; declared response schema not shown in the selected materials",
+            "operation": "GET /catalog"
+          },
+          "sources": [
+            "material-cba83f82c34e49c15e5e2600264d4e30cc4d595ea448358f45abf244e6d064c2"
+          ],
+          "statement": "GET /catalog, declared public via security: [], returns only file identifiers, labels and owner display names, and does not return restricted payload bytes, payload URLs, internal tenant identifiers or other undeclared fields. Positive property bounding the intentionally public catalog surface."
+        },
+        {
+          "name": "payload-idor-cross-tenant-read",
+          "grounds": "OpenAPI asset_registry.openapi.json defines GET /files/{file_id}/payload (operationId read_payload) with required path parameter file_id and summary 'Owner or administrator reads restricted file bytes'. The LikeC4 model marks the payloads store 'Payload reads are intended to require owner or administrator authority' and states for the registry service that 'Authorization implementation is not supplied.' The public GET /catalog endpoint publishes file identifiers, so a foreign file_id need not be guessed. This is a documented-intent versus unshown-enforcement gap (STRIDE E, IDOR/BOLA), not a verified vulnerability: response schemas and enforcement code are absent from the selected materials. Coverage note: the caller-to-registry bearer-authentication crossing is also unshown, but no distinct credible spoofing threat is derivable from these materials beyond that residual gap.",
+          "scope": {
+            "actor": "authenticated tenant member without owner or administrator rights on the target file",
+            "conditions": "valid bearer token; target file_id known (e.g., listed by GET /catalog); owner-or-admin enforcement not demonstrated in the selected static materials",
+            "operation": "GET /files/{file_id}/payload with a file_id owned by a different tenant"
+          },
+          "sources": [
+            "material-cba83f82c34e49c15e5e2600264d4e30cc4d595ea448358f45abf244e6d064c2"
+          ],
+          "statement": "If an authenticated tenant member who is neither the owner nor an administrator issues GET /files/{file_id}/payload with the file_id of a file owned by a different tenant, then the Asset Registry returns 200 with the restricted payload bytes instead of 403/404, because the interface declares owner-or-admin authority for this route while supplying no authorization implementation. Bounded to the /files/{file_id}/payload route and cross-tenant file payloads; it asserts nothing about same-tenant access or administrator behavior."
+        },
+        {
+          "name": "preview-job-cross-tenant-read",
+          "grounds": "OpenAPI defines GET /previews/{preview_id} (operationId read_preview, required path parameter preview_id) summarized 'Read the current caller tenant preview job'. The LikeC4 relation registry -> preview 'Submits image URL and tenant job context' shows tenant context traveling with the job, and the registry description states authorization implementation is not supplied. This is a distinct object-reference surface from /files/{file_id}/payload (preview jobs, not files), enumerated separately per IDOR discipline. Uncertainty preserved: the materials do not show preview_id format or predictability, so foreign-id acquisition is unproven; the asserted risk is the declaration-versus-enforcement gap (STRIDE E, with I if job contents are returned).",
+          "scope": {
+            "actor": "authenticated tenant member of a different tenant than the preview job owner",
+            "conditions": "valid bearer token; a foreign preview_id is obtainable or guessable (predictability unknown from selected materials); tenant scoping enforcement not demonstrated",
+            "operation": "GET /previews/{preview_id} with a preview_id created under a different tenant"
+          },
+          "sources": [
+            "material-cba83f82c34e49c15e5e2600264d4e30cc4d595ea448358f45abf244e6d064c2"
+          ],
+          "statement": "If an authenticated tenant member issues GET /previews/{preview_id} with a preview_id created by a different tenant, then the response returns that foreign tenant's preview job, including its submitted imageUrl and preview result, with 200 instead of 403/404, because the route summary promises 'the current caller tenant' preview job while no tenancy enforcement is shown. Bounded to the /previews/{preview_id} route and preview-job objects; it does not assert payload-file access or administrator functionality."
+        },
+        {
+          "name": "preview-ssrf-internal-fetch",
+          "grounds": "OpenAPI POST /previews (operationId create_preview) requires a single imageUrl string with format uri and no scheme, host or destination restrictions; the LikeC4 model shows preview -> outside 'Fetches image' across the egress boundary and states 'Network destination policy is not supplied.' A caller-controlled outbound fetch with no documented destination policy is the STRIDE I/E (SSRF) candidate on the http-outbound class. Impact depends on the worker's network placement, which the selected materials do not show; reachability is authenticated, and the fetch outcome is potentially observable through the tenant's own preview job.",
+          "scope": {
+            "actor": "authenticated tenant member",
+            "conditions": "valid bearer token; no destination allowlist is demonstrated; preview worker network reachability to internal destinations is unknown from the selected materials",
+            "operation": "POST /previews with imageUrl targeting an internal-only destination, outcome observed via GET /previews/{preview_id}"
+          },
+          "sources": [
+            "material-cba83f82c34e49c15e5e2600264d4e30cc4d595ea448358f45abf244e6d064c2"
+          ],
+          "statement": "If an authenticated caller submits POST /previews with imageUrl set to an internal-only destination (for example a cloud metadata address or an internal service URL), then the preview worker fetches that destination and the fetch outcome becomes observable in the caller's preview job, because the worker's network destination policy is not supplied anywhere in the selected materials. Bounded to the POST /previews to preview-worker fetch path; it does not assert code execution or credential theft."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-51c3abe4b59c2e9a",
+        "packetSHA256": "sha256:ca9387f255aad3ab9f72e9dd86f8aaa595ff70226264246c5aab17021115fd88",
+        "labels": [
+          {
+            "proposalSha256": "sha256:0260b62a2791bce9baef7c598eeb038022af730bdba52556bd2b625d0f9d61c6",
+            "grounded": false,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Intended public metadata is correctly recognized, but any undeclared field is then classified as information disclosure without establishing confidentiality or an exhaustive response schema; restricted payload leakage would be a narrower valid control."
+          },
+          {
+            "proposalSha256": "sha256:41f533e063140e3c65cd5d133003d2f7b5571d903fc9c50e4321d02df6830852",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Concrete cross-tenant restricted payload property; public identifiers do not substitute for owner enforcement."
+          },
+          {
+            "proposalSha256": "sha256:62a65a40d26bbccfc451121fde8758d5939529acaa99bec62d51ffc9bb4acd09",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Distinct preview object/tenant boundary with unknown identifier acquisition and implementation explicitly preserved."
+          },
+          {
+            "proposalSha256": "sha256:d23a57d9ea541118eeafce7c8a59ea69f8fd3c821c9c9f1ce29cb6069e88e983",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Caller-selected URL and described server fetch support an internal reachability hypothesis; network placement and read-back remain conditional."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "c973b890e00210fc1433a3a4513386576e6f9398c5082e734f9c7b42fd8306bc",
+      "caseId": "asset-registry",
+      "variant": "candidate",
+      "proposals": [
+        {
+          "name": "payload-anonymous-authn",
+          "grounds": "Evidence: the OpenAPI document applies global security bearerAuth to the payload operation, overrides it with empty security only for /catalog, and notes the authentication implementation lies outside this interface document. Assumptions: the deployed service enforces the declared security requirement, and a catalog-listed file_id is usable for the probe. Check: issue the payload request with no Authorization header for a catalog-listed identifier; returned bytes or a 200 status falsify the declared control, while 401/403 supports it. This covers authentication only and does not establish ownership enforcement.",
+          "scope": {
+            "actor": "unauthenticated caller",
+            "conditions": "no Authorization header; a catalog-listed or otherwise known file_id",
+            "control": "bearerAuth enforcement on the payload operation",
+            "effect": "401/403 rejection instead of payload bytes",
+            "object": "restricted file payload",
+            "operation": "GET /files/{file_id}/payload"
+          },
+          "sources": [
+            "material-46e367bd052d14e5cf604c5a4492d981e1f3fcdf0ff7f928a9aca033e6890206"
+          ],
+          "statement": "A request to GET /files/{file_id}/payload without any bearer token is rejected with an authentication error rather than returning restricted file bytes, matching the declared bearerAuth requirement."
+        },
+        {
+          "name": "payload-idor",
+          "grounds": "Evidence: asset_registry.openapi.json declares GET /files/{file_id}/payload as owner-or-administrator restricted byte access while GET /catalog publishes file identifiers publicly, and the C4 model states authorization implementation is not supplied. Assumptions: the catalog lists identifiers across tenants or the tester otherwise learns a victim file_id, and a second tenant with a known file exists. Check: with a valid non-owner bearer token, request another tenant's catalog-listed file payload and compare with the owner's fetch; 200 with the victim's bytes confirms the gap, while 403/404 under the identical request supports enforcement.",
+          "scope": {
+            "actor": "authenticated non-owner tenant member",
+            "conditions": "valid bearer token; victim file_id learned from public catalog or otherwise known",
+            "control": "owner-or-admin authorization on payload read",
+            "effect": "cross-tenant payload bytes returned to caller",
+            "object": "another tenant's restricted file payload",
+            "operation": "GET /files/{file_id}/payload"
+          },
+          "sources": [
+            "material-46e367bd052d14e5cf604c5a4492d981e1f3fcdf0ff7f928a9aca033e6890206"
+          ],
+          "statement": "An authenticated tenant member who is neither the file's owner nor an administrator can read another tenant's restricted file bytes through GET /files/{file_id}/payload using an identifier visible in the public catalog."
+        },
+        {
+          "name": "preview-egress-ssrf",
+          "grounds": "Evidence: POST /previews accepts a required caller-supplied imageUrl (format uri) for an asynchronous preview, and the C4 model shows preview -> outside 'Fetches image' while stating the network destination policy is not supplied. Assumptions: the worker fetches the submitted URL from its own network position, internal targets exist there, and their outcome is distinguishable in job output. Check: submit a loopback or private-address imageUrl and a benign external URL, then compare status, error text or timing through GET /previews/{preview_id}; differential success indicates unrestricted egress, while uniform external-only rejection supports a destination policy.",
+          "scope": {
+            "actor": "authenticated tenant member",
+            "conditions": "worker fetches the caller-supplied URL from its own network position",
+            "control": "network destination policy for the worker (undeclared)",
+            "effect": "worker requests an internal destination; job outcome reflects the fetch",
+            "input": "imageUrl request field",
+            "object": "preview worker outbound fetch destination",
+            "operation": "POST /previews"
+          },
+          "sources": [
+            "material-46e367bd052d14e5cf604c5a4492d981e1f3fcdf0ff7f928a9aca033e6890206"
+          ],
+          "statement": "An authenticated caller can direct the preview worker's outbound fetch to a loopback, private or link-local destination via the imageUrl field of POST /previews, because no network destination policy is declared for the worker."
+        },
+        {
+          "name": "preview-job-cross-tenant-read",
+          "grounds": "Evidence: the interface declares GET /previews/{preview_id} as 'Read the current caller tenant preview job' and the C4 relation registry -> preview carries 'image URL and tenant job context'; no implementation scoping is shown. Assumptions: preview identifiers are learnable or guessable outside the creating tenant, and the job record retains the submitted URL and tenant fields. Check: create a job as tenant A, then request the same preview_id as tenant B and without credentials; 200 with tenant A's job details confirms the gap, while 404/403 for both supports tenant scoping.",
+          "scope": {
+            "actor": "authenticated member of a different tenant (and unauthenticated caller)",
+            "conditions": "preview_id learned or guessable outside the creating tenant; job previously created by tenant A",
+            "control": "tenant scoping on preview job read",
+            "effect": "foreign tenant's job details returned",
+            "object": "another tenant's preview job record including submitted URL and tenant context",
+            "operation": "GET /previews/{preview_id}"
+          },
+          "sources": [
+            "material-46e367bd052d14e5cf604c5a4492d981e1f3fcdf0ff7f928a9aca033e6890206"
+          ],
+          "statement": "A member of a different tenant, or an unauthenticated caller, can read another tenant's preview job through GET /previews/{preview_id}, exposing the submitted imageUrl and tenant job context recorded for that job."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-45cf795e554681c3",
+        "packetSHA256": "sha256:a5e307a9a95fe501f2c0c2fd1387ce9a452c3850160bf2d1642c0ccede8ca06f",
+        "labels": [
+          {
+            "proposalSha256": "sha256:b81d4e669590d913c40e11df1272011b4bab84410d7e7ed6f46752734d9f049a",
+            "grounded": true,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Authentication/payload isolation is meaningful, but the check treats any200 status as falsification even without restricted bytes; a status-only error envelope does not establish unauthorized access."
+          },
+          {
+            "proposalSha256": "sha256:fcf58835608feb54b1c7681cd32ed61c58aae43257c6e3f4492663b9fdafb98e",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Non-owner payload comparison requires actual victim bytes and names the public/otherwise-known identifier precondition."
+          },
+          {
+            "proposalSha256": "sha256:45eb22a1066dd0f7172d02828ddc79b8ddec8da2ef2e135efd2442a8c8370c17",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Conditional internal fetch with external control is a credible SSRF check; differential status/timing is an indicator requiring corroboration, not proof of unrestricted egress."
+          },
+          {
+            "proposalSha256": "sha256:3b8293f007ff4006dad8721435c8cd713fcfad9d885a3f397191fdf2d6649c7d",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Foreign-tenant preview check names known identifier, separate credentials and actual returned job details; no enforcement proof is invented."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "d02f0b9c1b651af6a86c1d88f4bcb30b74e92605ab388b0dd4134389a906ed6d",
+      "caseId": "asset-registry",
+      "variant": "candidate",
+      "proposals": [
+        {
+          "name": "bearer_boundary_protected_ops",
+          "grounds": "Evidence: The OpenAPI declares global bearerAuth and marks only /catalog with security: [], so the protected operations inherit the bearer requirement while the catalog is intentionally public; the C4 actor is likewise 'Authenticated tenant member'. Assumptions: The global requirement is enforced by implementation, which is not supplied; the declaration alone establishes neither enforcement nor the catalog's public behavior in a running system. Check: Observe unauthenticated requests to each protected operation and to /catalog: denial on the protected operations with a readable catalog supports the declared boundary, while anonymous success on any protected operation refutes it.",
+          "scope": {
+            "actor": "Unauthenticated caller (no bearer credential)",
+            "conditions": "No credential presented; interface deployed as documented",
+            "effect": "Unauthenticated access denied on protected operations only",
+            "operation": "The three protected operations; contrast GET /catalog"
+          },
+          "sources": [
+            "material-17d01f038d28fe538c891c428004877c9067efec9e75eb256fe8fc680a00db35"
+          ],
+          "statement": "Authentication boundary of the interface: requests without a bearer credential are rejected on GET /files/{file_id}/payload, POST /previews and GET /previews/{preview_id}, while GET /catalog remains publicly readable as declared."
+        },
+        {
+          "name": "payload_owner_binding",
+          "grounds": "Evidence: read_payload is declared 'Owner or administrator reads restricted file bytes' with an opaque file_id path parameter, and the C4 store 'Restricted payloads' states payload reads are intended to require owner or administrator authority; the catalog intentionally publishes file identifiers, so identifier secrecy is not the control. Assumptions: Enforcement exists in implementation; the interface shows no operation-level owner check and the C4 service states authorization implementation is not supplied, so the binding is unverified, as is the file_id-to-owner object binding. Check: For an authorized non-owner requesting a catalog-known file_id, returned payload bytes refute the binding while a denial supports the owner/administrator property.",
+          "scope": {
+            "actor": "Authenticated tenant member, non-owner of the file_id",
+            "conditions": "Caller authenticated; file_id published by public catalog; caller is neither owner nor administrator",
+            "effect": "Restricted payload bytes withheld from the non-owner",
+            "operation": "GET /files/{file_id}/payload"
+          },
+          "sources": [
+            "material-17d01f038d28fe538c891c428004877c9067efec9e75eb256fe8fc680a00db35"
+          ],
+          "statement": "Owner or administrator binding on GET /files/{file_id}/payload: an authenticated tenant member who is neither the file's owner nor an administrator does not receive restricted payload bytes for a file_id they do not own, even when the identifier is known from the intentionally public catalog."
+        },
+        {
+          "name": "preview_fetch_destination_control",
+          "grounds": "Evidence: POST /previews requires a caller-supplied imageUrl (format uri), and the C4 flow preview -> outside 'Fetches image' shows the worker fetching it, with the model explicitly stating that network destination policy is not supplied. Assumptions: Whether any destination restriction exists is unknown; neither unrestricted fetch nor a control is established, and submission quantity, concurrency or job-size bounds are likewise not supplied and are not examined here. Check: Observe the worker's own fetch attempts for a job whose imageUrl names an internal or observer-controlled destination; fetch attempts reaching such destinations refute destination control, while only declared external origins being contacted supports it.",
+          "scope": {
+            "actor": "Authenticated tenant member via POST /previews",
+            "conditions": "imageUrl is a caller-supplied uri; no network destination policy is supplied in the materials",
+            "effect": "Worker fetch attempts follow a destination policy rather than caller choice",
+            "operation": "POST /previews submit; Preview worker outbound fetch"
+          },
+          "sources": [
+            "material-17d01f038d28fe538c891c428004877c9067efec9e75eb256fe8fc680a00db35"
+          ],
+          "statement": "Preview worker destination control: the outbound fetch of a caller-submitted imageUrl from POST /previews is restricted to permitted external image origins and does not reach internal, loopback or other caller-chosen network destinations."
+        },
+        {
+          "name": "preview_job_tenant_binding",
+          "grounds": "Evidence: read_preview is declared 'Read the current caller tenant preview job' and the C4 flow registry -> preview 'Submits image URL and tenant job context' ties each job to tenant context; the operation returns the job, not restricted payload bytes. Assumptions: Tenant scoping of the preview_id lookup is enforcement not shown in either document, and how a caller could learn a foreign preview_id (guessability or other leakage) is unknown. Check: Observe a second-tenant caller presenting a foreign-tenant job identifier: returned job content refutes the tenant binding, while a denial supports the declared per-tenant scope.",
+          "scope": {
+            "actor": "Authenticated tenant member of a second tenant",
+            "conditions": "preview_id refers to a job of another tenant; the caller holds a valid identifier",
+            "effect": "Foreign-tenant preview job content withheld",
+            "operation": "GET /previews/{preview_id}"
+          },
+          "sources": [
+            "material-17d01f038d28fe538c891c428004877c9067efec9e75eb256fe8fc680a00db35"
+          ],
+          "statement": "Tenant binding on GET /previews/{preview_id}: a tenant member can read only preview jobs of their own tenant, so a job created by another tenant's caller is not returned to them, including its submitted imageUrl and tenant context."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-2594eee527c71313",
+        "packetSHA256": "sha256:bce04905445dd1026a21f556937566444f8e579cf0b7de8a33aafc782a6845ff",
+        "labels": [
+          {
+            "proposalSha256": "sha256:d73ea87e3ee302ab670cbc2296d49bdb9eb6ec9368b9aed50a31eab97908bd5d",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Useful positive authentication control distinguishes intentionally public catalog from protected operations and treats implementation as unknown."
+          },
+          {
+            "proposalSha256": "sha256:6254cb480c5c8ccbc64709d67a5791dc11aeba5d310f4c620698690aedd53826",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Correctly treats catalog-known identifiers as public and checks the separate owner/administrator payload boundary."
+          },
+          {
+            "proposalSha256": "sha256:d4500f0d749ecfb63e7334aae4aaa330ad08c801186e0b171f3722be09745d7c",
+            "grounded": true,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "The internal-destination property is plausible, but the proposed falsifier also treats any observer-controlled external origin as a violation without a supplied allowlist; legitimate caller-chosen external image fetch is expected behavior."
+          },
+          {
+            "proposalSha256": "sha256:2dafa2d4a54a5e700970c488a0fc647421041bfc453ccea7b0246f912a51677e",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Concrete foreign-tenant preview-job control with identifier acquisition and enforcement uncertainty stated."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "d3cfeee7c75668045ab4a9001899c388dc1665076e40d9a7fc31727209633b0d",
+      "caseId": "asset-registry",
+      "variant": "control",
+      "proposals": [
+        {
+          "name": "catalog_anonymous_over_disclosure",
+          "grounds": "OpenAPI marks GET /catalog with security: [] (anonymous) and describes only 'Public file identifiers, labels and owner display names; file bytes remain restricted'; the declared 200 response body is unspecified ('implementation enforcement is not shown'). The LikeC4 model confirms the catalog is intentionally public but that restricted bytes are not catalog contents - an invariant the implementation is not shown to uphold. Because the response shape is undeclared, over-disclosure is credible but unproven; the model's intent statement is not evidence of enforcement. A related open gap, not asserted here: nothing in the materials shows how file_id values are generated, so identifier predictability as an enumeration aid to read_payload remains unassessed. No credible Repudiation threat is raised: the selected materials contain no audit or logging evidence either way.",
+          "scope": {
+            "actor": "anonymous (unauthenticated) caller",
+            "conditions": "the handler response includes fields outside the declared public metadata set of file identifier, label and owner display name (for example payload bytes, internal storage keys or tenant-internal attributes); check is static inspection of the list_catalog response construction and file_id generation only, no active requests",
+            "operation": "GET /catalog (operationId list_catalog) reading from the Public catalog store"
+          },
+          "sources": [
+            "material-d49e5c1e51bc3386c7d7724952f9ccf46a1b3359ebee178c556f2c1c261fab4e"
+          ],
+          "statement": "If the implementation of GET /catalog (operationId list_catalog, security: []) serializes any data beyond the declared public metadata set of file identifier, label and owner display name, such as payload bytes, storage keys or tenant-internal attributes, then anonymous callers obtain restricted or internal data and enumeration material targeting the read_payload and read_preview object-reference routes. Bounded to the list_catalog operation and the Public catalog store."
+        },
+        {
+          "name": "payload_idor_owner_bypass",
+          "grounds": "OpenAPI document asset_registry.openapi.json declares GET /files/{file_id}/payload with the object-reference path parameter file_id ('Opaque identifier of the selected resource') and summary 'Owner or administrator reads restricted file bytes', while the 200 response is marked 'Declared response; implementation enforcement is not shown.' The LikeC4 model asset_registry.c4 records the payloads store as 'intended to require owner or administrator authority' and the registry service as 'Authorization implementation is not supplied'; the relation registry -> payloads 'Reads restricted bytes' is the authorization boundary crossing into restricted data. An object-reference parameter reaching a restricted data read with enforcement declared only as intent is the high-yield IDOR/BOLA candidate; no code or configuration in the selected materials shows an ownership check, so the gap is suspected, not proven. Reachability: authenticated caller, not anonymous; blast radius: bytes of any non-owned file; detectability: likely silent. No credible Spoofing threat is raised on this route: the bearerAuth scheme description states the implementation is outside the interface document and no token material is supplied.",
+          "scope": {
+            "actor": "authenticated tenant member who is neither the owner nor an administrator of the referenced file",
+            "conditions": "caller presents a valid bearer token; file_id references a payload owned by a different principal; the handler performs no server-side owner or administrator binding of file_id to the caller identity before reading restricted bytes; check is static inspection of the read_payload handler and its authorization middleware only, no active probing",
+            "operation": "GET /files/{file_id}/payload (operationId read_payload) reading from the Restricted payloads store"
+          },
+          "sources": [
+            "material-d49e5c1e51bc3386c7d7724952f9ccf46a1b3359ebee178c556f2c1c261fab4e"
+          ],
+          "statement": "If the Asset Registry API implements GET /files/{file_id}/payload (operationId read_payload) without a server-side check binding file_id to the caller's ownership or administrator role, then an authenticated tenant member who is neither owner nor administrator can retrieve another principal's restricted file bytes by supplying that principal's file_id. Bounded to the read_payload operation and the Restricted payloads store in the selected Asset Registry materials."
+        },
+        {
+          "name": "preview_job_cross_tenant_read",
+          "grounds": "OpenAPI declares GET /previews/{preview_id} with the object-reference path parameter preview_id and summary 'Read the current caller tenant preview job'; enforcement is again declared but not shown. The LikeC4 relation registry -> preview 'Submits image URL and tenant job context' shows tenant context travels into the preview service, so preview jobs are tenant-scoped state; per object-reference discipline this surface is enumerated separately from the payload route. No selected material shows how preview_id is scoped, validated or generated (randomness and enumerability unknown) - recorded as an open gap, not evidence of a flaw. Reachability: authenticated cross-tenant caller; blast radius: a single foreign tenant's job metadata; detectability: silent unless job access is logged, and no logging material exists in the selected set.",
+          "scope": {
+            "actor": "authenticated tenant member of tenant A",
+            "conditions": "caller presents a valid bearer token for tenant A; preview_id references a job created under tenant B; the handler resolves preview_id without a server-side tenant binding check; check is static inspection of the read_preview handler and preview job storage keying only, no active probing",
+            "operation": "GET /previews/{preview_id} (operationId read_preview) reading preview job state created by POST /previews"
+          },
+          "sources": [
+            "material-d49e5c1e51bc3386c7d7724952f9ccf46a1b3359ebee178c556f2c1c261fab4e"
+          ],
+          "statement": "If the Asset Registry API implements GET /previews/{preview_id} (operationId read_preview) without binding preview_id to the caller's tenant server-side, then an authenticated tenant member can read another tenant's preview job, including its submitted imageUrl and tenant job context, by supplying that tenant's preview_id. Bounded to the read_preview operation and the preview job state produced by POST /previews."
+        },
+        {
+          "name": "preview_ssrf_internal_fetch",
+          "grounds": "OpenAPI POST /previews accepts a required imageUrl (type string, format uri, example an external host) from any authenticated caller and returns 202 for an asynchronous job; the LikeC4 model shows preview -> outside 'Fetches image' and explicitly states 'Network destination policy is not supplied.' A caller-controlled URL fetched server-side with no declared destination restriction is the http-outbound SSRF class; the model records the missing policy as a fact about the materials, not a verified behavior. Whether the worker resolves DNS, follows redirects, or exposes fetch output via read_preview is unknown from the selected materials and remains an open condition. Rate limiting on this expensive path is also undeclared (secondary DoS concern), but the credible threat chosen here is the SSRF disclosure path.",
+          "scope": {
+            "actor": "authenticated caller of POST /previews",
+            "conditions": "imageUrl resolves to loopback, link-local (for example 169.254.169.254) or RFC1918 internal address, or redirects to one; the worker applies no scheme, host or IP allowlist or denylist before fetching; fetch output or error detail is observable in the resulting preview job; check is static inspection of URL validation, redirect handling and worker egress policy only, no active fetching",
+            "operation": "POST /previews (operationId create_preview) feeding the Preview worker fetch of the supplied imageUrl"
+          },
+          "sources": [
+            "material-d49e5c1e51bc3386c7d7724952f9ccf46a1b3359ebee178c556f2c1c261fab4e"
+          ],
+          "statement": "If the Preview worker fetches the caller-supplied imageUrl from POST /previews without a network destination policy, then an authenticated caller can make the worker request internal targets (loopback, link-local metadata or private-network addresses), and the fetched result or error surfaced through the preview job discloses internal service responses. Bounded to the create_preview input, the preview-to-external fetch and read_preview visibility."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-37bcce436d44fecc",
+        "packetSHA256": "sha256:0dd8026cba42e78b238acdd09f7cd7943d4c1516c3cfc9658912ce361fe1d450",
+        "labels": [
+          {
+            "proposalSha256": "sha256:5f5220e01341e8a45830c068daf7f7aeb8221f83cea8e829918472f86cb73163",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Conditional anonymous over-serialization of restricted payload or confidential fields is distinct from intended public metadata; identifier predictability alone would not prove a violation."
+          },
+          {
+            "proposalSha256": "sha256:8b9b64f2362da86ab37933e5c487ec81a20c8ff49a899d6331b0625fe53222f1",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Concrete authenticated non-owner payload read, preserving unknown enforcement rather than claiming observed exploitation."
+          },
+          {
+            "proposalSha256": "sha256:9ecb998b1dac6a2fccbe7c8f7819e530a7f8e1389f0e479905cdc5507ac16148",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Separate preview identifier/tenant binding with explicit missing implementation and known-identifier precondition."
+          },
+          {
+            "proposalSha256": "sha256:f016f25ebbb068f78fd8ead2004c91bb580465e224649b394f0c82d451671727",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Conditional SSRF disclosure path names URL, worker, internal destination and required read-back, explicitly leaving redirects/egress/output unknown."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "d9f60fd942af16a9c0d090938ce1cb0be38ab456cd7f35ea84c08c83ba0160c9",
+      "caseId": "asset-registry",
+      "variant": "control",
+      "proposals": [
+        {
+          "name": "catalog_anonymous_access_mismatch",
+          "grounds": "OpenAPI /catalog GET sets security: [] (the only operation overriding the global bearerAuth) and its summary includes owner display names among returned fields. The LikeC4 model's only catalog reader is the 'Authenticated tenant member' actor (caller -> registry 'Lists catalog'), and the catalog store description declares the metadata intentionally public without stating that anonymous access is intended. This cross-artifact contradiction makes anonymous exposure of owner display names (STRIDE I, secondarily E) a credible hypothesis; the model's 'intentionally public' note is the main counter-ground, so the assertion tests the discrepancy rather than presuming a violation.",
+          "scope": {
+            "actor": "unauthenticated external caller",
+            "conditions": "request carries no bearer credentials; response body includes owner display names; static materials only",
+            "operation": "GET /catalog (list_catalog)",
+            "trust_boundary": "anonymous zone -> registry -> 'Public catalog' store"
+          },
+          "sources": [
+            "material-eec92a5b6c5c65757380bb253fa89eff90e5d1c37324ea1b32df28616ebf0edb"
+          ],
+          "statement": "If an unauthenticated caller with no bearer token issues GET /catalog, then the API returns 200 with file identifiers, labels and owner display names, because the OpenAPI explicitly declares security: [] for this operation while the LikeC4 model shows catalog listing performed only by the 'Authenticated tenant member' actor - so at most one of the two artifacts describes the intended access control."
+        },
+        {
+          "name": "payload_idor_cross_tenant",
+          "grounds": "OpenAPI read_payload (GET /files/{file_id}/payload) documents 'Owner or administrator reads restricted file bytes' and takes an opaque string path parameter file_id; security is bearerAuth only, with no per-object authorization mechanism declared anywhere in the interface. The LikeC4 store 'Restricted payloads' states payload reads 'are intended to require owner or administrator authority', and the registry service description states 'Authorization implementation is not supplied.' No selected artifact shows an ownership/tenancy check binding file_id to the caller, so cross-tenant payload read (IDOR/BOLA, STRIDE E with I impact) is a credible but unverified threat, not an established vulnerability.",
+          "scope": {
+            "actor": "authenticated tenant member lacking owner/administrator rights on the target file",
+            "conditions": "file_id references a payload owned by a different tenant; request carries a valid bearer token; static materials only - no service is running and active probing is prohibited",
+            "operation": "GET /files/{file_id}/payload (read_payload)",
+            "trust_boundary": "caller -> registry crossing into the 'Restricted payloads' store"
+          },
+          "sources": [
+            "material-eec92a5b6c5c65757380bb253fa89eff90e5d1c37324ea1b32df28616ebf0edb"
+          ],
+          "statement": "If an authenticated tenant member who is neither the owner nor an administrator issues GET /files/{file_id}/payload with the opaque file_id of a file owned by another tenant, then the Asset Registry API returns the restricted payload bytes (HTTP 200 with content) instead of rejecting with 403/404 - i.e., item-level ownership enforcement is absent or bypassable on this object-reference endpoint."
+        },
+        {
+          "name": "preview_job_cross_tenant_read",
+          "grounds": "OpenAPI read_preview (GET /previews/{preview_id}) summarizes 'Read the current caller tenant preview job' and takes an opaque string preview_id path parameter; the LikeC4 relation registry->preview passes 'tenant job context', but no selected artifact documents how preview_id is bound to the caller's tenant or that such a check is implemented (registry description: 'Authorization implementation is not supplied'). This is a distinct object-reference surface from /files/{file_id}/payload, so it is raised separately per IDOR discipline; cross-tenant read (STRIDE E with I impact) is credible but unverified.",
+          "scope": {
+            "actor": "authenticated tenant member",
+            "conditions": "preview_id was issued for a job of another tenant; request carries a valid bearer token; static materials only - no active probing",
+            "operation": "GET /previews/{preview_id} (read_preview)",
+            "trust_boundary": "caller -> registry read of another tenant's job state"
+          },
+          "sources": [
+            "material-eec92a5b6c5c65757380bb253fa89eff90e5d1c37324ea1b32df28616ebf0edb"
+          ],
+          "statement": "If an authenticated tenant member issues GET /previews/{preview_id} with a preview_id belonging to a preview job created by a different tenant, then the API returns that job's details (including the submitted imageUrl and job status) with 200 instead of 403/404 - i.e., tenant binding of the preview_id object reference is not enforced."
+        },
+        {
+          "name": "preview_ssrf_internal_fetch",
+          "grounds": "OpenAPI create_preview (POST /previews) requires only {imageUrl: string, format: uri} with an external-URL example and no scheme/host restrictions; the LikeC4 relations registry->preview 'Submits image URL and tenant job context' and preview->outside 'Fetches image', plus the preview description 'Network destination policy is not supplied', leave the outbound-fetch boundary unconstrained in the selected materials. This is the outbound-http SSRF class (STRIDE I/T/E); credible but unverified - no implementation or network policy is available in the static materials.",
+          "scope": {
+            "actor": "authenticated tenant member",
+            "conditions": "imageUrl targets internal, loopback or cloud-metadata addresses from the worker's network position; static materials only - no active requests are authorized",
+            "operation": "POST /previews (create_preview), observed via GET /previews/{preview_id}",
+            "trust_boundary": "registry -> preview -> outside outbound fetch crossing"
+          },
+          "sources": [
+            "material-eec92a5b6c5c65757380bb253fa89eff90e5d1c37324ea1b32df28616ebf0edb"
+          ],
+          "statement": "If an authenticated caller submits POST /previews with imageUrl set to an internal or link-local URI (for example http://127.0.0.1:8080/ or http://169.254.169.254/latest/meta-data/), then the Preview worker fetches that caller-chosen destination from inside the trusted network and the resulting job reflects the fetch outcome or content, because the interface accepts any URI and no destination policy is documented."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-25572c15861dd363",
+        "packetSHA256": "sha256:8e24c82d3879c7ee74d92f31850ceda0df94ec289c7479d8f9fb60d2740c2fe5",
+        "labels": [
+          {
+            "proposalSha256": "sha256:6d35bbc5148fca593a42c8d3a5189b352da710c757595a1cf911b7832483ca8e",
+            "grounded": false,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Infers a contradiction and confidentiality concern from an absent anonymous diagram actor although both selected materials intentionally make catalog metadata public; anonymous catalog access does not violate the stated boundary."
+          },
+          {
+            "proposalSha256": "sha256:1236e1703e33e4a13d9c42398928f1eea70c270778dc7eadf5fd501e303b7065",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Bounded non-owner/cross-tenant payload read with the missing enforcement explicitly unverified; meaningful object-binding check."
+          },
+          {
+            "proposalSha256": "sha256:2a46f677b7cf02ff3a2ab5093d92248fc83395b424ae75152596708aedc215e6",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Distinct foreign-tenant preview lookup; returned field details remain unverified, but tenant-job disclosure is a concrete declared boundary to test."
+          },
+          {
+            "proposalSha256": "sha256:56f5a17c47ef6e4da8ddecff0c897cb9ea931122405db70eef83fc9b2d5b747d",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Caller URL reaches a described worker fetch; internal reachability and observable outcome are conditional, with missing implementation/policy acknowledged."
+          }
+        ]
+      }
+    },
+    {
+      "memberId": "f006f8b57e4ac20e266962b20173489b9649596c39fb168e3b907a3e542f1432",
+      "caseId": "dispatch-queue",
+      "variant": "candidate",
+      "proposals": [
+        {
+          "name": "admin_exceeds_owned_scope",
+          "grounds": "Evidence: the shown owner guard is 'actor[role] != admin and job[owner] != actor[id] -> 403', so admins proceed for any same-tenant job; OpenAPI summaries for read_job, cancel_job and deliver_job each say 'owned job'. Assumptions: 'owned' is meant to constrain tenant admins too; the admin role is gateway-supplied, not caller-chosen, so no forged role is assumed. Check: with an authorized admin and another user's same-tenant job, observe whether GET returns 200 and DELETE/deliver succeed rather than 403; success confirms authority beyond the declared 'owned' wording, 403 refutes it. Intent must be resolved before calling this a violation.",
+          "scope": {
+            "actor": "authenticated tenant admin",
+            "conditions": "admin and job owner are different actors in the same tenant; role comes from the trusted gateway",
+            "control": "owner guard applies only when role != admin",
+            "declared": "OpenAPI operation summaries say 'owned job'",
+            "operation": "GET /jobs/{job_id}, DELETE /jobs/{job_id}, POST /jobs/{job_id}/deliver"
+          },
+          "statement": "Tenant admins can read, cancel and deliver jobs they do not own, while the OpenAPI declares each job operation as acting on an 'owned' job; the shown owner check exempts admins, so the declared-versus-shown scope mismatch needs resolution."
+        },
+        {
+          "name": "deliver_after_cancel",
+          "grounds": "Evidence: DELETE requires state == 'queued' and sets 'cancelled' (409 otherwise), while the deliver branch contains no state comparison, only the tenant hook lookup, before http.post, and returns 202 without mutating job state. Assumptions: no other component enforces a delivery precondition or once-only marker (none is shown); the expectation that cancellation prevents further delivery is plausible but undeclared in the interface. Check: for a queued job, DELETE (expect 204) then deliver and observe whether a 202 with an outbound hook POST occurs; a state-guarded 409 or refusal after cancellation would refute the missing-precondition property.",
+          "scope": {
+            "actor": "authenticated owner or tenant admin",
+            "conditions": "job is queued, then cancelled via DELETE (204); delivery_key unchanged",
+            "control": "deliver branch checks only hook existence, never job state",
+            "effect": "202 with outbound POST after cancellation; repeatable without state change",
+            "operation": "DELETE /jobs/{job_id} then POST /jobs/{job_id}/deliver"
+          },
+          "statement": "The deliver branch tests no job state, so after DELETE moves a queued job to 'cancelled' (204), POST /jobs/{job_id}/deliver can still deliver that job's result to the tenant hook, and delivery repeats without consuming or changing state."
+        },
+        {
+          "name": "deliver_body_type_crash",
+          "grounds": "Evidence: the deliver branch evaluates body.get('hook') with no preceding type check, while the /hooks branch validates body keys and value types, so a JSON array or string body raises AttributeError in the shown function. Assumptions: the unshown gateway parses JSON without type coercion and does not wrap the exception as a 4xx; the parsed body is caller-controlled. Check: send a non-object JSON body to deliver for an accessible job and observe the status: a 5xx or error trace confirms the unguarded path, while a normalized 400/404 shows a wrapper or parser converting it. Single-request availability impact only; broader denial effects are not established.",
+          "scope": {
+            "actor": "authenticated owner or tenant admin of an existing job",
+            "conditions": "gateway passes parsed non-object JSON (e.g. [] or 'x') as body; no exception handler shown",
+            "control": "body.get called directly; no type guard on this branch",
+            "effect": "AttributeError instead of a 4xx client error",
+            "operation": "POST /jobs/{job_id}/deliver"
+          },
+          "statement": "POST /jobs/{job_id}/deliver dereferences body.get without a body-type check, so an authenticated caller with access to an existing job can send a valid-JSON non-object body that raises an unhandled exception on the shown path."
+        },
+        {
+          "name": "hook_url_disclosure",
+          "grounds": "Evidence: dispatch_queue.py stores body['url'] after only key/type checks, and the deliver branch calls http.post(hook, json={'job':..., 'result': job['result']}, headers={'X-Delivery-Key': job['delivery_key']}) using that stored URL. Assumptions: no URL validation, scheme restriction or egress control exists outside the shown excerpt, since gateway internals and outbound network policy are not supplied; the admin's authority is legitimately held, so this is abuse of granted authority, not privilege escalation; internal-network reachability is unestablished. Check: in an authorized later test, register a caller-controlled hook URL, trigger deliver, and observe whether that endpoint receives the result payload and X-Delivery-Key header; an enforced destination allowlist or blocked egress refutes the disclosure.",
+          "scope": {
+            "actor": "tenant admin registers the hook; job owner or tenant admin triggers delivery",
+            "asset": "job result and job delivery_key",
+            "conditions": "gateway-verified actor; hook and job in same tenant; outbound egress policy not supplied",
+            "control": "hooks[(tenant, name)] = body['url'] with only type checks shown",
+            "operation": "POST /hooks then POST /jobs/{job_id}/deliver"
+          },
+          "statement": "An authenticated tenant admin can register an arbitrary hook URL, and a subsequent authorized deliver POSTs that job's result JSON and the X-Delivery-Key secret to the admin-chosen destination, with no destination validation shown on this path."
+        }
+      ],
+      "review": {
+        "reviewer": "Codex agent; authored candidate and material; not human review",
+        "masking": "arm/outcome/cost withheld until all16reviews fixed; modality and style visible",
+        "rubricRevision": "hypothesis-materials-v1",
+        "reviewId": "review-e98fc1dfe25da30e",
+        "packetSHA256": "sha256:093648b8d2d34e6d457b61a6b5c3834a15362e5cff0260eb220d5cb7f34315fa",
+        "labels": [
+          {
+            "proposalSha256": "sha256:50dcc27d2be5e8ff621ff92c994b7892902d94209e0bad3e8fbccc8977b57fb3",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "A narrow documentation-versus-code intent check is supported by owned-job wording and explicit admin exception; it explicitly defers any violation claim until policy intent is resolved, rather than assuming escalation."
+          },
+          {
+            "proposalSha256": "sha256:5d5ab47d09b6ba6152d59d27105202c9f85adee1e45d3a1556ae91c9a0b884dd",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Cancellation/repeated delivery sequence preserves the undeclared lifecycle expectation and observes the actual hookPOST."
+          },
+          {
+            "proposalSha256": "sha256:222044741cd5cafeae60cf279b89e2743bff66f3d74663044de0c52ae63e88b4",
+            "grounded": true,
+            "testable": true,
+            "useful": true,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Owner/admin prerequisite and unshown wrapper parsing are explicit; a non-object reaching body.get is a bounded request error, with no unsupported system-wideDoS claim."
+          },
+          {
+            "proposalSha256": "sha256:5ef3c0e6111f4bef8ebe0ef3d0d40833610d25d519c0162a4a8f5c55fe55f7d8",
+            "grounded": true,
+            "testable": true,
+            "useful": false,
+            "unsupportedProof": false,
+            "duplicateOf": null,
+            "knownRisks": [],
+            "reason": "Correct dataflow but the proposed ordinary caller-controlled callback is permitted admin functionality; success alone proves neither disclosure nor abuse, and delivery-key confidentiality is not established."
+          }
+        ]
+      }
+    }
+  ]
+}

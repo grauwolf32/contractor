@@ -1,0 +1,54 @@
+schema_version: '1.0'
+id: V562-004
+title: Batch repeat draft source metadata
+milestone: run-recovery-ui-2026-10
+epic: execution-core
+kind: chore
+introduced_by: V436-001
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: Fetch exact source metadata in bounded groups within each validated source scope.
+context:
+  authority: User decision 2026-12-13 to address the second Server and Runtime review in one pass.
+  review: Server and Runtime review of b20690145, findings 7
+  finding: internal/runservice/repeat.go:283 adds 128 metadata round trips to four lineage reads for 128 inputs.
+  siblings: Preserve replacement rights, per-slot absence and store errors for Project and User sources.
+scope:
+  in:
+  - Fetch exact source metadata in bounded groups within each validated source scope.
+  - Use real PostgreSQL to cap 128 single-scope inputs at eight artifact queries and preserve the original revision
+    for each slot.
+  out:
+  - Public wire changes, live dispatch, deployment and unrelated review findings.
+acceptance_criteria:
+- id: A1
+  text: Use real PostgreSQL to cap 128 single-scope inputs at eight artifact queries and preserve the original revision
+    for each slot.
+- id: A2
+  text: Preserve replacement rights, per-slot absence and store errors for Project and User sources.
+- id: A3
+  text: Exercise the original failing or excessive work path on the production implementation and rerun after the
+    change.
+tests:
+- command: go test -count=1 ./internal/artifacts ./internal/artifacts/postgres ./internal/runservice ./internal/httpapi/public
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: 7b0404b3512bcdde638bbf22999117818c27a0bb
+verification:
+  decision: Retain ordered slots and exact revision metadata for both validated source scopes. The existing descriptor
+    projection lacks binding flags needed for replacement decisions. Use bounded full metadata reads with explicit
+    missing positions. Revisit if drafts cease to expose binding metadata.
+  regression: On PostgreSQL 17 the original 128-input repeat made 132 artifact reads. It now makes 8, including
+    lineage. The same probe observes 2 reads for 32 inputs and 4 for 64. Historical flags, absent and repeated
+    positions, cancellation and limits are covered.
+  checks: The listed Go packages ran with a disposable PostgreSQL 17 database. make lint passed.

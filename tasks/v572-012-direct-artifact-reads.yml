@@ -1,0 +1,96 @@
+schema_version: "1.0"
+id: V572-012
+title: Fetch authorized workspace archives directly from object storage
+milestone: contractor-scale-out
+epic: projects-artifacts
+kind: feature
+priority: P2
+status: pending
+depends_on: [V572-011]
+languages: [go, python, protobuf, markdown]
+goal: Reduce Server network load on cold workspace reads while keeping every Artifact decision on Server.
+demonstration: >-
+  On a cache miss the Runtime prepares a pinned source from the object store.
+  Verify the exact bytes and show the Server handles authorization and metadata only.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R116
+    - docs/spec/artifacts/artifact-store.md#ART-R120
+    - docs/spec/artifacts/blob-storage.md#BLB-R1
+    - docs/spec/artifacts/blob-storage.md#BLB-R60
+    - docs/spec/execution/control-plane.md#CTL-R177
+    - docs/spec/execution/runtime-agent.md#RTA-R120
+    - docs/spec/tools/workspace.md#WSP-R39
+    - docs/spec/platform/limits.md
+  finding: >-
+    Today the entire source crosses the Server even for remote Runtimes. V572-011
+    changes physical storage but the Server still mediates the payload.
+  decision_needed: >-
+    Compare the existing gRPC stream against direct reads under the same V572-011
+    load. Ask the user whether measured Server egress justifies a new transport
+    and what in-flight revocation guarantee is required. Prefer a short-lived,
+    exact-generation read only where revocation semantics are enforceable.
+    Keep the mediated path if the guarantee cannot be met.
+scope:
+  in:
+    - Define the exact read capability, expiry, loss, cancellation and authorization contract before changing ART, BLB, CTL or wire fixtures.
+    - >-
+      Use local workspace ZIP hydration as the first production caller. Add
+      make test-direct-archive-read for cold and warm cache runs, metadata and egress.
+  out:
+    - Public URLs, bucket-wide authority, exposing access material to Workers, direct uploads or moving CAS and retention out of PostgreSQL.
+requirements:
+  - id: R1
+    text: >-
+      Server checks the current allocation, scope, revision and grant. Bind any approved transport
+      to one immutable generation, one read and a finite lifetime. Avoid exposing keys or links
+      in model inputs, events, public APIs and telemetry. Never transfer authority through a cache hit.
+  - id: R2
+    text: >-
+      Runtime verifies size, media, digest and exact provenance before use. Account for direct
+      bytes and in-flight work. Noneligible backends retain their normal authorized gRPC path.
+      Measure the remaining upload traffic separately. If it dominates, propose
+      a separate staged upload task with Server verification and an exact CAS
+      commit. Record the reversal trigger for returning to mediated reads.
+failure_outcomes:
+  - operation: Authorize and consume an exact archive read
+    permanent: Preserve denial, purged revision, invalid media and integrity errors. Never bypass denial through another route.
+    retryable: Retry transient failures only with current authorization, capped attempts and backoff within the original Prepare deadline.
+    ambiguous: Discard incomplete local bytes and reconcile the same exact ref with Server. Never substitute a newer head.
+    cancelled: Cancel and join object reads before allocation release. Invalidate pending use according to the agreed revocation rule.
+    timeout: Bound capability lifetime by the approved lease and operation budgets. Expiry never extends Prepare.
+cardinality:
+  - collection: Authorized archive requests per Runtime
+    expected: One cold miss per distinct eligible archive
+    maximum: LIM-WSP-1 sources per workspace and LIM-ART-4 bytes per source
+    bound: Keep bounded in-flight requests and aggregate bytes, including concurrent fills and waiters under LIM-RTA-13.
+lifecycle:
+  - entity: Temporary exact read authority
+    delete: Server controls issuance and revocation. Runtime discards it immediately after use or loss.
+    cascade: No new permanent pin. Concurrent purge must yield complete verified bytes or an explicit failure.
+    retention: Only for the approved allocation lifetime and shorter read deadline. Never persist or log it.
+acceptance_criteria:
+  - id: A1
+    given: The same exact ZIP on three backends, warm and cold
+    when: The real Runtime hydrates an authorized workspace
+    then: Results and HTTP or RPC classifications match. Only a cold eligible object read bypasses Server payload delivery.
+  - id: A2
+    given: Revocation, expiry, changed head, corruption, interruption and release
+    when: A transfer starts or completes at the boundary
+    then: No unauthorized use, poisoned cache or surviving transfer occurs. A transport rollback keeps exact reads functional.
+tests:
+  - command: "make test-direct-archive-read"
+    covers: [A1, A2]
+  - command: "make test-object-storage"
+    covers: [A1, A2]
+  - command: "make test-wire-cross-language"
+    covers: [A1, A2]
+  - command: "make test-project-workspaces-e2e"
+    covers: [A1, A2]
+  - command: "make test-runtime"
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

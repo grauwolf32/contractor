@@ -1,0 +1,97 @@
+schema_version: "1.0"
+id: V564-014
+title: "Measure when a paid compact handoff saves tokens without losing facts"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-002, V564-010]
+languages: [python]
+goal: >-
+  Find a measured reuse count at which a paid note becomes cheaper than resending originals without missing the predeclared quality thresholds. Expose exhaustion of an individual call despite unused task budget.
+demonstration: >-
+  Replay one delivered pair into one, two, four and eight downstream readings. Charge note creation once per material revision, compare with raw resends, and report when any savings disappear after fallback reads.
+context:
+  specification:
+    - docs/spec/evals/format.md#EVF-R137
+    - docs/spec/evals/format.md#EVF-R177
+    - docs/spec/audits/hypotheses.md#HG-R19
+  proposal: docs/proposals/0061-research-context-quality.md
+  design: docs/research/research-cycle-reading-20261213.md
+  evidence: docs/research/evals-map/evidence/research-cycles-l02.json
+  authority: >-
+    User 2026-12-13 requested a Qwen4 comparison at a common limit of at least
+    16k tokens and tasks recording problems and proposed improvements.
+    Follow-up on 2026-12-13 requests a long Qwen4 reuse study at the same
+    16,384-token budget via the existing LiteLLM gateway, separate from demo.
+    The local research harness collects model responses outside the repo.
+    This task owns offline replay of those records. No product change was selected.
+  observation: >-
+    L02. A single handoff cost 19,108 extra tokens over 24 joint selections and 32,462 extra across sequential selections. No handoff gained a completed question. P09 stopped at the second selector output limit of 5,120 with only 6,275 of 16,384 total tokens spent. This does not identify a safe long-context default.
+scope:
+  in:
+    - "Use bounded closed examples and actual usage records to compare both handoffs on the same selected sources. Add per-call output limits, shared-prefix attribution, fallback reads and a fixed reserve comparison to the offline report."
+  out:
+    - "Installing a default retry policy, changing configured models or concurrency, product-side caches, charging a past example as a new call or authorizing a live evaluation."
+requirements:
+  - id: R1
+    text: "Freeze document families, budgets and number of reuses in advance. Keep both arms on the same goals and permit one paid original restoration only as a separate comparator. Exclude stale notes after any source revision change."
+  - id: R2
+    text: "Account for prompt, completion, truncation, note creation, reuse and optional rereads. Shared work is paid once physically and fully within each counterfactual. Separate a call limit from total budget exhaustion. Never invent missing usage."
+  - id: R3
+    text: "Report exact fact recall, precision and solved questions for each reuse count, including losses on stable controls. A qualifying point requires recall above 80%, precision above 93%, complete measurement and lower matched spend. Explicitly allow no qualifying point."
+failure_outcomes:
+  - operation: Load and score a frozen local fixture
+    permanent: Reject invalid or oversized records with a case identifier and no invented observations.
+    retryable: No automatic retry of invalid or incomplete inputs.
+    ambiguous: Preserve the original record and require a distinct replay identity for corrected inputs.
+    cancelled: Stop work, discard partial aggregates and close any owned process before returning.
+    timeout: No network calls. Finish within the runner deadline or fail without a partial success claim.
+cardinality:
+  - collection: Offline study inputs
+    expected: One pair of readings per assigned case
+    maximum: "Up to 64 paired cases, 2 inputs and 8 downstream readings per case. At most one optional restoration per case. Validate each action against the frozen case budget."
+    bound: Validate the declared size before processing each case and reject over-limit input.
+lifecycle:
+  - entity: Local comparison fixture
+    delete: The study owner removes disposable copies after verification.
+    cascade: No live entities, credentials or background jobs are created.
+    retention: Keep immutable synthetic fixtures and a compact report with the change.
+acceptance_criteria:
+  - id: A1
+    given: "one paid note reused across multiple observations"
+    when: "costs are aggregated"
+    then: "one creation is charged, each consumption is counted and the reported crossover can be recomputed"
+  - id: A2
+    given: "a selector hits its output cap while the total still has capacity"
+    when: "the next decision is scored"
+    then: "the report shows both limits, preserves the failed control and permits no uncharged recovery"
+  - id: A3
+    given: "a changed source revision, missing usage, or a loss below either threshold"
+    when: "the comparator checks a proposed crossover"
+    then: "stale notes are rejected and no cost-quality win is declared for that point"
+tests:
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_research_context.py'"
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+implementation_commit: a146666649b4647e22c4d128ba6aee04e714c08c
+verification:
+  report: docs/research/research-cycle-reuse-20261213.md
+  measurements: docs/research/evals-map/evidence/research-cycles-l03.json
+  results: >-
+    On 12 matched pairs with 8 assigned questions each and two lengths, the
+    first qualifying reading was 4 with text, 7 without and 5 pooled. One
+    raw request was withheld on step 8. Dropping that entire pair from both
+    lengths preserves the crossovers through 8. All 423 model receipts
+    (470,100 tokens) and 72 Strategy decisions were checked offline.
+    An independent decimal replay matched the 72 prefix summaries.
+  gates: >-
+    All 15 research-context tests, make lint, map generation and check, 21
+    browser tests and the L03 links passed. The local report was exercised
+    at 390, 760 and 1440 px. No new native Eval or demo writes.
+  limits: >-
+    New questions over previously used reports, one trajectory per condition.
+    All three restores succeeded. The reserve changed no admission or cap.
+    The price differences are specific to these documents and this caller.

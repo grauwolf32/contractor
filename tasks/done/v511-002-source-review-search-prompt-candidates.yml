@@ -1,0 +1,46 @@
+schema_version: '1.0'
+id: V511-002
+title: Prepare general source-review and annotation-consumer prompt corrections
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+introduced_by: V510-001
+priority: P2
+status: completed
+depends_on: []
+languages: [python, yaml, markdown, json]
+goal: Two new immutable prompt candidates teach explicit search mode and bounded source reasoning without embedding benchmark answers,and are ready for separately frozen I1/M1 reruns.
+context:
+  authority: User2026-11-29 authorizes search/prompt corrections and a repeat of I1/M1 on the existing demo/debug8,recording results in HTML,no origin push. Neighboring branch owns the demo update and this lane waits for it.
+  specification:
+    - docs/spec/configuration/agent-templates.md
+    - docs/spec/configuration/workflows.md
+    - docs/spec/evals/managed-evals.md
+  review: docs/research/graph-annotation-consumption-evaluation.md
+  boundary: AgentTemplate instructions own tool-use methodology and domain judgment;the existing external evaluator owns private labels,source adjudication and native Result/Assessment envelopes. Keep the frozen quality logic unchanged for this rerun;format examples are generic and never contain case answers.
+  proposal: Explicit regex choice and correct empty-search inference;short unique findings with actual source/branch and stated premises;property-specific controls and annotation vocabulary;unresolved consumers,product requirements and operational premises stay explicit. No fixture file,endpoint,bug or preselected sink in instructions.
+scope:
+  in:
+    - New instruction paths and immutable v2 eval template/Workflow identities;preserve all v1bytes and source/ground-truth/producer-library content.
+    - Parameterize the existing preparation/dispatch owner for a new campaign/selector/debug label without creating another execution engine.
+    - Offline tests prove exact within-round contrasts,no hidden labels in inputs,preserved historical mode and immutable config isolation.
+  out:
+    - Production-default promotion,new model/Skill/framework mechanisms,changing the quality rubric or rewriting historical outcomes.
+acceptance_criteria:
+  - id: A1
+    text: New instructions teach general methodology and exact report format without benchmark-specific names/answers;only intended tool availability or hydrated annotation bundle differs within each study.
+  - id: A2
+    text: New preparation identities and parameters cannot replay V510 mutations;source/tasks/private oracle/producer diffs remain exact;all old published configs remain unchanged.
+  - id: A3
+    text: New and existing offline harness suites,catalog validation and lint pass;this task claims candidate readiness rather than live quality improvement.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py'
+    covers: [A1, A2, A3]
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'
+    covers: [A2, A3]
+  - command: contractor server config validate --root ./configs --require-catalog-lock
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+implementation_commit: 988a759e531ebd72adbbff7b8bbb75a410046094
+completion_evidence: tasks/evidence/v511-002-prompt-candidates-20261129.json

@@ -1,0 +1,59 @@
+schema_version: '1.0'
+id: V547-007
+title: Repeat both long-cycle profiles after bounded compaction summary repair
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+introduced_by: V547-002
+priority: P1
+status: in_progress
+depends_on: [V547-006]
+languages: [yaml, python, go, markdown, json]
+goal: Measure whether24KiB summaries plus one budgeted repair allow both profiles to reach long accumulation under the same Qwen and token allowance.
+context:
+  volume_priority: User2026-12-12 prefers more accepted checks under the existing allowance and requests documenting the result. Preserve volume gain separately from token cost, unchecked hypotheses and ungraded correctness/uniqueness.
+  continuation_authority: User2026-12-12 requests fixing prepared-work-invalid and gateway_timeout and continuing the same experiment/model/concurrency1 while preserving completed results. This supersedes the no-mid-series-code-change restriction only for these corrections; protocol and historical outcomes stay immutable, no completed member is replaced, and model-request recovery preserves its invocation. V547-008 is tracked separately; mixed-build exposure must be reported.
+  deployment_authority: User2026-12-12 explicitly authorizes checking completed native work, deploying the fix and starting the repeat on the same model/admission1 and previous budget, preserving old results.
+  authority: User2026-12-11 requests the repair while preserving the current run, followed by a repeat on the same model and concurrency1; user selects24KiB and one extra compression attempt.
+  proposal: docs/proposals/0065-bounded-compaction-summary-repair.md
+  specification:
+  - docs/spec/evals/managed-evals.md
+  - docs/spec/execution/worker.md
+  prerequisite: Current native experiment-fd0f3b810a6b64d2be38503cb4f834c7 must be terminal/current, all submitted Audits/Runs released and evidence retained before Runtime deployment or next model dispatch. V547-002 source adjudication may continue independently; this explicit native release gate is not a waived task dependency.
+  boundary: New immutable research compactor policy maxModelCalls2 and cloned Workflow/Profile identities, same exact configured Qwen/sampling/tools/Skills/main prompts/60Task caps, same8case positions and source hashes. Existing demo only, trace qualification before formal series, full series frozen before start. No active target operations.
+scope:
+  in:
+  - After current release, deploy the verified Server/Runtime validation and compaction change on existing demo with current business data/model; record exact build and full delta from actual deployed9488965575506c4050fd353b3437637808c5fe13. Prefer applying only the verified compaction patch to that release baseline so unrelated branch fixes are excluded. Existing queue ownership, drain, rollback and release-manifest procedures apply; no unplanned migrations or data reset.
+  - Full-budget fresh owned collector inventory and same-model repair/checkpoint qualification; explicit serial admission throughout. Preserve old trace inventory/read paths. Use new immutable debug RuntimeConfig if collector endpoint changes, and grant the exact new compactor policy on the actual cloud principal credential without changing models or admission.
+  - Fresh8-position native comparison with source/contract pins and128M observed token budget; no selective retries or replacement and no hidden qualification/failed costs.
+  - Report valid unique source conclusions, phase/call repair costs, actual post-compaction and ordinal above30 exposure, checkpoint limits and exact native outcomes; update research map.
+  out:
+  - Changing the running current experiment, another model, active tests, fabricated late work, post-answer prompt tuning or automatic profile promotion.
+acceptance_criteria:
+- id: A1
+  text: New native protocol freezes exact8 positions, case/binding source and review pins, configured Qwen and admission1 after the current series settles; only declared Runtime/summary/repair policy changes.
+- id: A2
+  text: Qualification proves actual continued checkpoints on the same Qwen with the exact formal closures and verified maxModelCalls2 selection; if live size repair is observed it must have two charged calls and one commit, otherwise that exposure remains explicitly absent and deterministic repair evidence is reported separately. A failed qualification blocks formal work; receiver allocation covers the full declared campaign plus reserve.
+- id: A3
+  text: All8 outcomes, failed/repair calls, full/partial/unknown costs and post-compaction/late exposure are retained. Historical interrupted series and complete pairs remain separate. No compaction failure is called a successful long-cycle result.
+tests:
+- command: Existing demo same-Qwen qualification and native8-position comparison at concurrency1 after current terminal/release gate
+  covers: [A1, A2, A3]
+- command: python3 -m unittest discover -s tests/eval/long_source_cycle -p 'test_*.py'
+  covers: [A1, A2, A3]
+- command: python3 docs/research/evals-map/build.py --check
+  covers: [A3]
+
+execution:
+  deployment_source: cc543e5bfba1a1867b4a1444c8cdc2b9da20d66e
+  report: docs/research/long-source-summary24-repair-repeat-20261212.md
+  protocol: docs/research/long-source-summary24-repair-20261212/protocol.json
+  previous_results: docs/research/long-source-cycle-continuation6-20261211/final-accounting.json
+  deployment: Isolated compaction-only source from verified21a56c69; placement/scheduler match actual948896baseline. Same demo Server/fourRuntime updated, execution/source hashes verified,0migrations, business data preserved. Model/scheduler unchanged, cloud exact policy grant only, Gateway parallel1. Old162Run trace inventory retained, fresh544inventory.
+  qualification: 14original successful/released Runs,3976911tokens,10committed checkpoints with full phase/trace coverage, same configured Qwen/policy2. Live two-call repair exposure0, deterministic proof separate. No qualification retries or cancelled model work.
+  formal: Running experiment-8b107e44618dafeb802cae9117981c68 since2026-12-11T21:28:44Z, after protocol commit578ac0b4f4cd667548f914132f3298b125eaacd4.8positions, maxInFlight1,128Mobservedtokens/12h exactly matching prior full allowance. First2Run traces reconcile, next active; old results retained.
+  validation: Full catalog closure parity test and24Python research tests passed;21map browser tests and make lint passed. V547-006 full Runtime/Go/wire evidence retained. Study outcomes and source adjudication remain pending.
+
+  continuation_repair: User-authorized mid-series Server-only V547-008 release4c15c6fb908735746799de623917973b28b0a7d5 applied on idle boundary; same native experiment/model/concurrency1/protocol/budget. Control intake gap retained; candidate checker recovered in same invocation, later generator output-limit failure retained. First VaultPay control active. Home suspend confirmed and campaign desktop sleep inhibitor active until terminal or original deadline. See docs/research/long-source-summary24-repair-20261212/continuation-repair.json.
+
+  final_native: Finished/current2026-12-12T02:49:39Z,all8originalmembers/167Runs released and traced,52413256native tokens.Control42checks/20023128tokens vs candidate64/32390128;204CP,35vs26checksafterCP,8latechecks onlycandidate. All5CPfailuresineffective;two-callrepair exposure0. Source correctness/unique property adjudication remains pending, so this task is not closed as a quality result. See docs/research/long-source-summary24-repair-20261212/final-accounting.json.

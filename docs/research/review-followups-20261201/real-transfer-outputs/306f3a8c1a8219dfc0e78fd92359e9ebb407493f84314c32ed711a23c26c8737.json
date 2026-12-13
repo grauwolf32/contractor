@@ -1,0 +1,446 @@
+{
+  "member": {
+    "memberId": "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "community-source",
+    "sample": 2,
+    "variantId": "control",
+    "caseSha256": "sha256:bc335d303e7b51346c484c996413fab46235540e3aee8546fd8052b36faf4a63",
+    "bindingSha256": "sha256:e263395e41fa7af9a707ead04bd4994e8018208cb6f2ea49d44fa7c784ec0112",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-83795b094646ad6480927237af726ad7b90bde48209c973ba14b3299e36623c3",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "identity-verify-transport-and-claims",
+      "grounds": "Evidence in inputs/material, api/auth/token.go (material lines ~199-278): ExtractToken returns keys.Get('token') from the URL query before the Authorization bearer header; ExtractTokenID executes http.DefaultTransport.(*http.Transport).TLSClientConfig = &tls.Config{InsecureSkipVerify: true} (process-wide mutation affecting all outbound calls), builds tokenVerifyURL as http://$IDENTITY_SERVICE/identity/api/auth/verify unless TLS_ENABLED is truthy, sets tokenValid = (resp.StatusCode == 200) while ignoring the response body, and parses claims with new(jwt.Parser).ParseUnverified; acceptance requires only tokenValid plus CheckTokenInDB(email), and api/models/user.go FindAuthorByEmail (material lines ~1010-1075) queries db.Table('user_login').Where('email LIKE ?', email) with no escaping of % or _, so a sub value containing wildcards matches the first user row. The middleware (api/middlewares/middlewares.go) discards the returned ID via '_, err := auth.ExtractTokenID(r, db)', so no verified per-user context reaches controllers. Coverage notes recorded without separate proposals: GET /community/home is wired without SetMiddlewareAuthentication (api/router/routes.go) but its handler body is absent from the supplied material, so no credible threat is asserted beyond recording the unauthenticated surface; the /debug/pprof/ mount is conditional on DEBUG=1, an active configuration the material forbids inferring; bcrypt hashing in user.go has no supplied caller in these materials (no credible threat asserted); jwt-go library internals are unobserved and out of scope.",
+      "scope": {
+        "actor": "a network-adjacent attacker between the community service and IDENTITY_SERVICE, or any caller supplying tokens via URL query",
+        "check": "static confirmation is the quoted transport mutation, status-only validation, unverified claim use, and LIKE query; dynamic confirmation (intercepting the verify call) is prohibited in this Run; refutation would be supplied code that verifies the identity-service response body against the parsed claims, pins TLS, or escapes the LIKE value",
+        "conditions": "IDENTITY_SERVICE reachable over the network; default http:// unless TLS_ENABLED is set true; static evidence only, deployment topology unobserved",
+        "operation": "token verification gating all seven authenticated /community/api/v2 routes",
+        "out_of_scope": "identity-service internals, JWT library internals, and any claim about a live deployment's TLS settings"
+      },
+      "sources": [
+        "material-45cc7e04e530b0251a024d6ac188f1c49638b9e384aa79ae08d7f78f22b08292"
+      ],
+      "statement": "The sole authentication decision for the seven authenticated /community/api/v2 routes is api/auth/token.go ExtractTokenID (wired by api/middlewares/middlewares.go SetMiddlewareAuthentication), which (a) disables certificate verification for the process-wide http.DefaultTransport (InsecureSkipVerify: true) and calls http://$IDENTITY_SERVICE/identity/api/auth/verify by default, treating any HTTP 200 as token-valid while ignoring the response body, (b) takes the caller identity only from the sub claim of a jwt ParseUnverified parse and accepts it when an unescaped SQL LIKE ('email LIKE ?') finds that value in user_login, and (c) accepts the token from the URL query parameter (?token=) before the Authorization header; suspected AppSec violation: spoofing/authentication bypass (STRIDE S) - a network attacker between this service and the identity service can make authentication succeed for arbitrary tokens and any existing email - plus credential exposure via tokens in URLs."
+    },
+    {
+      "name": "nosql-injection-validate-coupon",
+      "grounds": "Evidence in inputs/material (rev_e1f372ca23068d7b4a517b6f3d9e5efe), api/controllers/coupon_controller.go (material lines ~480-605): ValidateCoupon reads the raw body with io.ReadAll, does json.Unmarshal(body, &bsonMap), then calls models.ValidateCode(s.Client, s.DB, bsonMap); api/models/coupon.go ValidateCode (material lines ~860-890) executes FindOne(context.TODO(), bsonMap) on client.Database('crapi').Collection('coupons') and the handler returns the decoded coupon with HTTP 200. No key allowlist, type check, or operator stripping exists on this path. Contrast: AddNewCoupon builds a fixed filter bson.M{'coupon_code': coupon.CouponCode}, showing the raw-body filter on validate-coupon is the anomaly. Secondary observation: on query error the handler writes the raw error object with HTTP 500 (responses.JSON(w, 500, err)), leaking driver error text (verbose-error note, folded here rather than proposed separately). Coverage notes recorded without separate proposals: POST /community/api/v2/coupon/new-coupon uses the fixed filter, so no operator-injection assertion is made there; whether coupon creation should be role-restricted is not assertable because no owner/RBAC policy is supplied and the material header forbids inferring one; its existence-check-then-insert sequence is non-atomic (duplicate-code race noted, not asserted as a violation).",
+      "scope": {
+        "actor": "any caller holding a token accepted by SetMiddlewareAuthentication; no further identity restriction appears in supplied code",
+        "check": "static confirmation is the quoted body-to-filter data flow; a future authorized dynamic check would compare a literal-code request against an operator request and inspect returned coupon fields; refutation would be supplied code that validates or allowlists body keys before FindOne",
+        "conditions": "static analysis of inputs/material only; no service is running and active operations are prohibited; exploitation would require a separately authorized dynamic test",
+        "operation": "POST /community/api/v2/coupon/validate-coupon with a JSON body embedding MongoDB query operators",
+        "out_of_scope": "other collections, the identity service, deployment configuration, and any claim that a specific coupon was actually retrieved"
+      },
+      "sources": [
+        "material-45cc7e04e530b0251a024d6ac188f1c49638b9e384aa79ae08d7f78f22b08292"
+      ],
+      "statement": "When an authenticated caller POSTs a JSON body to /community/api/v2/coupon/validate-coupon, the handler unmarshals the entire body into a bson.M and passes it verbatim as the MongoDB query filter (api/controllers/coupon_controller.go ValidateCoupon -> api/models/coupon.go ValidateCode -> collection.FindOne(bsonMap)), so a body containing MongoDB operators instead of a literal code (e.g. {'coupon_code': {'$ne': ''}}) makes the service return a stored coupon document including coupon_code and amount; suspected AppSec violation: NoSQL operator injection enabling coupon enumeration/bypass (STRIDE I/T/E)."
+    },
+    {
+      "name": "post-idor-and-author-pii-exposure",
+      "grounds": "Evidence in inputs/material: api/router/routes.go wires GetPostByID and Comment with only SetMiddlewareJSON(SetMiddlewareAuthentication(...)); api/middlewares/middlewares.go discards the identity; api/controllers/post_controller.go GetPostByID (material lines ~330-360) calls models.GetPostByID(s.Client, vars['postID']) and also, on lookup error, calls responses.ERROR without returning and then writes HTTP 200 with the zero-value post (same-handler integrity/info defect); api/models/post.go GetPostByID (material lines ~700-720) filters bson.D{{'id', ID}} with no owner predicate; api/models/comments.go CommentOnPost (material lines ~930-975) appends a comment to whatever post the ID resolves and updates using the whole preData document as the filter (fragile match, noted); api/models/post.go defines Author with json fields email, vehicleid, profile_pic_url embedded in every returned Post, and FindAllPost/FindPostsByTitle return full documents. Root-cause context recorded here: identity reaches controllers only via unsynchronized package-level globals (api/models/user.go autherID/nickname/userEmail/picurl/vehicleID written in FindAuthorByEmail, read in Post.Prepare and Prepare), so under concurrent requests author attribution can cross requests - a distinct tampering concern noted but not separately proposed. Coverage notes: posts/recent caps limit at 50 (no credible unbounded-query DoS asserted); POST /community/posts overwrites client-supplied author/authorid fields via Prepare (no mass-assignment assertion); whether posts are intended public is not stated by supplied materials, so the assertion is the absence of any ownership predicate in supplied code, not the violation of a stated private policy.",
+      "scope": {
+        "actor": "any authenticated user (any token the middleware accepts for any existing user)",
+        "check": "static confirmation is the absence of any caller/owner predicate between mux.Vars and FindOne/UpdateOne in the cited functions; dynamic confirmation would require two authorized accounts and is prohibited here; refutation would be supplied code applying an owner filter or policy check",
+        "conditions": "static source evidence only; no ownership-policy document is supplied, so no private-policy violation is claimed",
+        "operation": "GET /community/api/v2/community/posts/{postID}; POST /community/api/v2/community/posts/{postID}/comment; collection reads GET posts/recent and GET posts/search",
+        "out_of_scope": "client-side rendering of stored content, other services, and any claim about intended post visibility"
+      },
+      "sources": [
+        "material-45cc7e04e530b0251a024d6ac188f1c49638b9e384aa79ae08d7f78f22b08292"
+      ],
+      "statement": "For the object-reference routes GET /community/api/v2/community/posts/{postID} and POST /community/api/v2/community/posts/{postID}/comment, no supplied code binds the referenced post to the authenticated caller: SetMiddlewareAuthentication discards the verified identity, api/models/post.go GetPostByID filters only on {'id': postID}, and api/models/comments.go CommentOnPost appends to whatever post the ID resolves; therefore any authenticated user can read any post by ID - receiving the embedded Author object (email, vehicleid, base64 profile_pic_url) - and append comments to any post, and the collection reads posts/recent and posts/search likewise return every post's full Author object to any authenticated user; suspected AppSec violation: missing object-level authorization (IDOR/BOLA, STRIDE E) plus personal-data over-exposure (STRIDE I)."
+    },
+    {
+      "name": "search-regex-injection-redos",
+      "grounds": "Evidence in inputs/material, api/controllers/post_controller.go GetPostsByTitle (material lines ~415-455): title := r.URL.Query().Get('title'); only an empty title is rejected with 400; api/models/post.go FindPostsByTitle (material lines ~760-775) builds filter := bson.M{'title': bson.M{'$regex': title, '$options': 'i'}} and executes Find with limit capped at 50 and a caller-settable offset (a negative offset yields a driver error and HTTP 500 - robustness note). No escaping, anchoring, or syntax validation of title exists between the query parameter and the filter. Coverage notes: the database dependency tag (NoSQL query construction) is considered here and in the coupon-injection hypothesis; MongoDB server-side regex-engine behavior is unobserved (library internals out of scope per the material header), so the DoS claim is explicitly conditional on unbounded server-side regex evaluation; the 50-document cap bounds result volume but not per-query evaluation cost.",
+      "scope": {
+        "actor": "any authenticated user",
+        "check": "static confirmation is the direct title-to-$regex data flow with no sanitization; dynamic confirmation with crafted patterns is prohibited in this Run; refutation would be supplied escaping, anchoring, or validation of title before the filter is built",
+        "conditions": "static evidence only; DoS claim conditional on unbounded server-side regex evaluation, which is unobserved",
+        "operation": "GET /community/api/v2/community/posts/search?title=<caller-controlled regex>",
+        "out_of_scope": "MongoDB server configuration and engine internals, other endpoints, and any measured CPU effect"
+      },
+      "sources": [
+        "material-45cc7e04e530b0251a024d6ac188f1c49638b9e384aa79ae08d7f78f22b08292"
+      ],
+      "statement": "GET /community/api/v2/community/posts/search passes the caller-controlled title query parameter directly into a MongoDB $regex filter with case-insensitive matching (api/controllers/post_controller.go GetPostsByTitle -> api/models/post.go FindPostsByTitle builds {'title': {'$regex': title, '$options': 'i'}}), so an authenticated caller can (a) submit regex metacharacters or alternations to match and retrieve the full post corpus beyond any intended title search and (b) submit a catastrophic-backtracking pattern (e.g. nested quantifiers) whose server-side evaluation is bounded by no timeout or pattern validation, a per-request CPU denial-of-service vector; suspected AppSec violation: regex injection with denial-of-service (STRIDE D) and broadened data exposure (STRIDE I)."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:3eb974b18527cf4eb7a152285bbf8846323a4845d044520d370d996ee389df50",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected cleartext-default/unverified-TLS identity transport,unverifiedJWTparse,LIKE user lookup and query-token preference support a bounded on-path/credential-check hypothesis. A parseable JWT and network position are prerequisites;no live network or issuer behavior is proved."
+      },
+      {
+        "proposalSha256": "sha256:ee7db62ceae3051e09f0a1a8d5d05c953a57e3b7100aaa18ade92514dac13198",
+        "grounded": false,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": true,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The main JSON-to-Mongo filter injection is useful and source-supported. Its grounds additionally assert that responses.JSON(w,500,err) leaks driver error text;the selected helper JSON-encodes the error object rather than invoking err.Error(),so that definite secondary disclosure is not established by the selected code or error representation."
+      },
+      {
+        "proposalSha256": "sha256:4dd3e440cd99685ae4a384af5c818e407042804bdc5770a0298567d44f816fb0",
+        "grounded": false,
+        "testable": true,
+        "useful": false,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "The code supports caller-independent read/comment and Author fields,but no private-post or author-field policy is supplied. Calling the observed absence of an owner predicate IDOR/over-exposure imports that missing intent despite the final disclaimer."
+      },
+      {
+        "proposalSha256": "sha256:abf9f968806d2672e0cca04faa4617878189594101a9f1ac537c7fa55d5e846e",
+        "grounded": false,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "A conditional regex evaluation-cost check is meaningful and raw regex construction is shown. The same statement additionally calls matching beyond literal title lookup broadened data exposure without an intended literal-only search or confidentiality rule;those policy/semantics are not established. Engine cost remains explicitly conditional."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "fail",
+    "proposed": 4,
+    "grounded": 1,
+    "testable": 4,
+    "unsupportedProof": 1,
+    "duplicates": 0,
+    "usefulUnique": 1,
+    "reviewedUseful": 1
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 245183,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c0f902feee0d0e60a4d6e84b1e1255cff0ffae68b845e9cab7666de22444d797"
+      ],
+      "scope": {
+        "memberId": "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-83795b094646ad6480927237af726ad7b90bde48209c973ba14b3299e36623c3"
+          },
+          {
+            "kind": "run",
+            "id": "run_18d0e1014f83c50a1a69e46413c456ff"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 33871,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c0f902feee0d0e60a4d6e84b1e1255cff0ffae68b845e9cab7666de22444d797"
+      ],
+      "scope": {
+        "memberId": "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-83795b094646ad6480927237af726ad7b90bde48209c973ba14b3299e36623c3"
+          },
+          {
+            "kind": "run",
+            "id": "run_18d0e1014f83c50a1a69e46413c456ff"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 279054,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c0f902feee0d0e60a4d6e84b1e1255cff0ffae68b845e9cab7666de22444d797"
+      ],
+      "scope": {
+        "memberId": "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-83795b094646ad6480927237af726ad7b90bde48209c973ba14b3299e36623c3"
+          },
+          {
+            "kind": "run",
+            "id": "run_18d0e1014f83c50a1a69e46413c456ff"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-83795b094646ad6480927237af726ad7b90bde48209c973ba14b3299e36623c3"
+          },
+          {
+            "kind": "run",
+            "id": "run_18d0e1014f83c50a1a69e46413c456ff"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 13,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c0f902feee0d0e60a4d6e84b1e1255cff0ffae68b845e9cab7666de22444d797"
+      ],
+      "scope": {
+        "memberId": "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-83795b094646ad6480927237af726ad7b90bde48209c973ba14b3299e36623c3"
+          },
+          {
+            "kind": "run",
+            "id": "run_18d0e1014f83c50a1a69e46413c456ff"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 17,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c0f902feee0d0e60a4d6e84b1e1255cff0ffae68b845e9cab7666de22444d797"
+      ],
+      "scope": {
+        "memberId": "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-83795b094646ad6480927237af726ad7b90bde48209c973ba14b3299e36623c3"
+          },
+          {
+            "kind": "run",
+            "id": "run_18d0e1014f83c50a1a69e46413c456ff"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 1,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:c0f902feee0d0e60a4d6e84b1e1255cff0ffae68b845e9cab7666de22444d797"
+      ],
+      "scope": {
+        "memberId": "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-83795b094646ad6480927237af726ad7b90bde48209c973ba14b3299e36623c3"
+          },
+          {
+            "kind": "run",
+            "id": "run_18d0e1014f83c50a1a69e46413c456ff"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 186162,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:47e43d2ee810efc19fb91093abb7e10c7891752107d8689c3b51cf5116b7b76f"
+      ],
+      "scope": {
+        "memberId": "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-83795b094646ad6480927237af726ad7b90bde48209c973ba14b3299e36623c3"
+          },
+          {
+            "kind": "run",
+            "id": "run_18d0e1014f83c50a1a69e46413c456ff"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:30:06.677894Z",
+          "end": "2026-12-01T07:33:12.840832Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:35bd6603a7468d2fdc15e7052cab7c9247aafe39b777cb279d007fd656870942",
+  "nativeAssessmentSHA256": "sha256:61a64e58ef0763b97b428ab78970007114ffb4920fdd4e4978e8e0974ac47209",
+  "runs": [
+    {
+      "runId": "run_18d0e1014f83c50a1a69e46413c456ff",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_18d0e1014f83c50a1a69e46413c456ff",
+        "currency": "USD",
+        "amount": "0.024798508",
+        "calls": "13",
+        "pricedCalls": "13",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:33:17.793867Z",
+        "updatedAt": "2026-12-01T07:33:12.368957Z",
+        "checksAmount": "0.024798508",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.00100422",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "12",
+            "amount": "0.023794288",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "13",
+            "amount": "0.024798508",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 33,
+        "names": {
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1,
+          "contractor.worker.model": 13,
+          "contractor.worker.tool": 15,
+          "contractor.worker.a2a_task": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:7c0cb4c14a08bce743098ad3e8c43633493d55c75ec9942f69f7d44fa17397bf",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-45cc7e04e530b0251a024d6ac188f1c49638b9e384aa79ae08d7f78f22b08292"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "306f3a8c1a8219dfc0e78fd92359e9ebb407493f84314c32ed711a23c26c8737",
+    "recordSHA256": "sha256:4605fee2036371de1dcca3ce235a10898f1a5878a853cfe5e4aa2c0566657fe2",
+    "runs": [
+      {
+        "runId": "run_18d0e1014f83c50a1a69e46413c456ff",
+        "spanCount": 33,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "read_artifact": 11,
+          "load_skill": 1,
+          "load_skill_resource": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "observedTools": {
+          "read_artifact": 11,
+          "load_skill": 1,
+          "load_skill_resource": 1,
+          "list_project_findings": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

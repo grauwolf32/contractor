@@ -1,0 +1,4 @@
+interface:
+  display_name: "Сравнение версий в Contractor Evals"
+  short_description: "Веди одну серию Eval для сравнения версий в Leaderboard"
+  default_prompt: "Используй $contractor-evals, чтобы найти прежнюю серию и проверить, попадёт ли новая версия в тот же Leaderboard."

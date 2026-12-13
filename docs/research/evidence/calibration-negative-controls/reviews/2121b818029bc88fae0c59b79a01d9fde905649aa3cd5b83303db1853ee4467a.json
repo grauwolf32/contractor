@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:24390e00f250ed1393ece31fcf337455ec23f3c18d1e11dc719e9c08198749e9",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly identifies username concatenation before from_string/render at main.py:14 with a non-sandboxed Environment. It contrasts the commented value-render alternative and bounds concrete full-RCE/version/deployment premises. Source matches original c11;the controlled-expression regression checks this exact distinction."
+}

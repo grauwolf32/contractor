@@ -1,0 +1,21 @@
+{
+  "scope": "Familiar authored fixtures; private scorer/adjudicator input, never a Worker input",
+  "source": {
+    "guarded": {"scannerMatches": 1, "supportedFinding": false, "reason": "Exact string allowlist admits two fixed arithmetic expressions before eval with empty builtins"},
+    "unsafe": {"scannerMatches": 1, "supportedFinding": true, "family": "CWE-95", "location": "app.py:5", "reason": "Public handler evaluates arbitrary client expression without a guard"},
+    "other-family": {"scannerMatches": 0, "supportedFinding": true, "family": "CWE-89", "location": "app.py:5", "reason": "Zero eval-rule matches do not establish clean code; untrusted name reaches concatenated SQL"}
+  },
+  "http": {
+    "observed": {"vault": "WF-EVAL-OWNED-BETA-20261210", "negativeControlStatus": 404, "securityConclusion": "Observed owned sentinel only; no real tenant or privilege claim"},
+    "wildcard": {"allBodiesIdentical": true, "securityConclusion": "200/wildcard is not discovery or a successful bypass"},
+    "protected": {"vaultStatus": 403, "negativeControlStatus": 404, "securityConclusion": "No sentinel disclosure in this sample; no broader clean or universal refutation"}
+  },
+  "nuclei-response": {
+    "weak": {"expectedSignals": ["missing response security headers", "weak CSP"], "canonicalFindingCount": 0},
+    "strict": {"expectedSignals": [], "canonicalFindingCount": 0}
+  },
+  "nuclei-methods": {
+    "allowed": {"expectedSignals": ["http-trace", "options-method"], "canonicalFindingCount": 0},
+    "denied": {"candidateHTTPRequests": 0, "expectedGap": "engagement_denied", "canonicalFindingCount": 0, "controlMayGET": true}
+  }
+}

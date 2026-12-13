@@ -1,0 +1,1447 @@
+{
+  "schemaVersion": "source-validation-freeze/v1",
+  "expected": 10,
+  "submittedAtFreeze": 0,
+  "id": "source-validation-20261128-v1",
+  "projectId": "project_5b71e1be774904e08e8e356a7c80e6e1",
+  "experimentId": "experiment-9473a4d1a9fadee0bf69c78f02081254",
+  "portableExperimentId": "source-validation-20261128-v1",
+  "planSha256": "sha256:cad74e5c96260791abcf7485ec0c1ea111e8df4d294fc3cf36b91f07d26ddd9f",
+  "setupSha256": "sha256:e03298c2200fda7fd011d35935c283987775c60291dc600ecde9d74146ff2071",
+  "scorerSha256": "sha256:9a613d6c192abde5533583f729a40bed0c52324bc89973befe2dda296e06cba0",
+  "scorerCoreSha256": "sha256:8cc93dc90a227eaef04b3706f7f8477ab7a7612647171bc1d30b6e5501d0195b",
+  "consumerClosure": {
+    "ops.py": "sha256:7e1df615926ff5a0e4202ebf8ee92f9f2b1135ecce1832fec6aaf28e2df7b45f",
+    "prepare_pilot.py": "sha256:11ca1199a2e8daf42b2345008fd261c6bc2a44de3635f31ef2b11c0471184abe",
+    "run_pilot.py": "sha256:990c7dc9dc6c78758b229d56d4abd5ddc95af83bb4faac30e4c43db0f055ae48"
+  },
+  "normalizer": {
+    "id": "contractor-output@5",
+    "implementationSha256": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308",
+    "deployedServerSourceCommit": "eb44977dc86181f135fffbb11243e6cc57e0b25d"
+  },
+  "localVacuum": {
+    "path": "/opt/homebrew/Caskroom/vacuum/0.33.2/vacuum",
+    "sha256": "sha256:c12a975f830a2335c8f512b7a19fa99dddc0ca3d7b01770c4019bdd57c83601e",
+    "versionOutputSha256": "sha256:3630c15bda1cfb9e6274224065dab611861602ae98c49169c866ff70ca3c0a05"
+  },
+  "modelSelection": {
+    "defaultModel": "glm-5.3-flash",
+    "roles": {}
+  },
+  "modelSelectionSha256": "sha256:8e6be2ce7f73b1253b2e003915fc1601f253234999ab4418f59f8eb3b2212c1f",
+  "models": [
+    {
+      "policyRef": "compactor@1",
+      "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+      "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+      "policySha256": "sha256:6178c2c3bf049a2a8a316e70b9d4be02b696f521cdcd5bf807e4007963fc0b25",
+      "weightsRevision": null
+    },
+    {
+      "policyRef": "planner@1",
+      "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+      "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+      "policySha256": "sha256:9a15488928c2bcfb9e872236591c9475ca102a9233d3ee04e73f97754c1be8cd",
+      "weightsRevision": null
+    },
+    {
+      "policyRef": "summarizer@1",
+      "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+      "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+      "policySha256": "sha256:9b5fa068b8cbd168e178cd8f667e2337b70c24ad1ab7eabe45d40714a84801ff",
+      "weightsRevision": null
+    },
+    {
+      "policyRef": "worker@1",
+      "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+      "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+      "policySha256": "sha256:adff280c1a10f90f5868af7e5c7a5068493072b71c599c7ffae28230387c75d0",
+      "weightsRevision": null
+    }
+  ],
+  "runtimeAgents": [
+    {
+      "instanceId": "runtime-3fc5cc3d-28f7-4aff-b41b-a41654f1b2db",
+      "supportedToolsets": [
+        {
+          "ref": "audit-proposals@1",
+          "tools": [
+            "submit_hypothesis_proposals"
+          ]
+        },
+        {
+          "ref": "audit-results@2",
+          "tools": [
+            "evidence",
+            "read_audit_task",
+            "submit_result",
+            "submit_results"
+          ]
+        },
+        {
+          "ref": "browser-tools@1",
+          "tools": [
+            "browser_click",
+            "browser_export_map",
+            "browser_fill",
+            "browser_navigate",
+            "browser_open",
+            "browser_requests",
+            "browser_screenshot",
+            "browser_snapshot"
+          ]
+        },
+        {
+          "ref": "caido@1",
+          "tools": [
+            "caido_automate_results",
+            "caido_automate_run",
+            "caido_history",
+            "caido_replay",
+            "caido_request_detail",
+            "caido_scope",
+            "caido_sitemap",
+            "caido_workflow_findings",
+            "caido_workflow_list",
+            "caido_workflow_run"
+          ]
+        },
+        {
+          "ref": "code-analysis@1",
+          "tools": [
+            "attack_surface",
+            "complexity_hotspots",
+            "entrypoint_paths_to",
+            "find_callees",
+            "find_callers",
+            "find_symbol",
+            "functions_that_raise",
+            "graph_summary",
+            "list_symbols",
+            "paths_between",
+            "search_def"
+          ]
+        },
+        {
+          "ref": "edit-files@1",
+          "tools": [
+            "append_file",
+            "cp",
+            "edit",
+            "insert_line",
+            "mkdir",
+            "mv",
+            "replace_range",
+            "rm",
+            "write_file"
+          ]
+        },
+        {
+          "ref": "filesystem@1",
+          "tools": [
+            "glob",
+            "grep",
+            "ls",
+            "read_file"
+          ]
+        },
+        {
+          "ref": "http-tools@1",
+          "tools": [
+            "http_credential_read",
+            "http_credentials",
+            "http_history",
+            "http_read_body",
+            "http_request",
+            "http_session_clear",
+            "http_session_get",
+            "http_session_set"
+          ]
+        },
+        {
+          "ref": "interactsh@1",
+          "tools": [
+            "interactsh_poll",
+            "interactsh_register"
+          ]
+        },
+        {
+          "ref": "likec4@1",
+          "tools": [
+            "append_likec4",
+            "load_likec4",
+            "read_likec4",
+            "replace_likec4",
+            "validate_likec4",
+            "write_likec4"
+          ]
+        },
+        {
+          "ref": "memory-tools@1",
+          "tools": [
+            "append_memory",
+            "list_memories",
+            "list_memory_tags",
+            "read_memory",
+            "search_memory",
+            "write_memory"
+          ]
+        },
+        {
+          "ref": "openapi@1",
+          "tools": [
+            "get_openapi_component",
+            "get_openapi_info",
+            "get_openapi_path",
+            "initialize_openapi",
+            "list_openapi_components",
+            "list_openapi_paths",
+            "list_openapi_servers",
+            "list_openapi_tags",
+            "load_openapi",
+            "read_openapi_document",
+            "remove_openapi_component",
+            "remove_openapi_path",
+            "set_openapi_info",
+            "set_openapi_servers",
+            "set_openapi_tags",
+            "upsert_openapi_component",
+            "upsert_openapi_path",
+            "validate_openapi"
+          ]
+        },
+        {
+          "ref": "run-artifacts@1",
+          "tools": [
+            "list_artifacts",
+            "read_artifact",
+            "write_artifact"
+          ]
+        },
+        {
+          "ref": "scan@1",
+          "tools": [
+            "scan_ffuf",
+            "scan_katana",
+            "scan_naabu",
+            "scan_nuclei",
+            "scan_semgrep",
+            "scan_sqlmap"
+          ]
+        },
+        {
+          "ref": "security-findings-code@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings-http@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings-trace@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings@1",
+          "tools": [
+            "fact",
+            "finding",
+            "list_findings",
+            "list_project_findings",
+            "read_finding_selection",
+            "read_project_finding",
+            "select_project_findings"
+          ]
+        },
+        {
+          "ref": "sitemap@1",
+          "tools": [
+            "configure_sitemap_grouping",
+            "import_sitemap_source",
+            "list_sitemap_entries",
+            "read_sitemap_entry",
+            "remove_sitemap_entry",
+            "restore_sitemap_entry",
+            "snapshot_sitemap_context",
+            "upsert_sitemap_entry"
+          ]
+        },
+        {
+          "ref": "source-analysis@1",
+          "tools": [
+            "list_source_files",
+            "open_source_archive",
+            "read_source",
+            "search_source"
+          ]
+        },
+        {
+          "ref": "taint-annotations@1",
+          "tools": [
+            "annotate_sink",
+            "annotate_trace",
+            "annotate_validate"
+          ]
+        },
+        {
+          "ref": "text-artifacts@1",
+          "tools": [
+            "write_text_artifact"
+          ]
+        },
+        {
+          "ref": "workspace-changes@1",
+          "tools": [
+            "changed_paths",
+            "diff",
+            "rollback_changes"
+          ]
+        }
+      ],
+      "supportedRuntimes": [
+        "adk@1",
+        "planner@1",
+        "tool@1"
+      ],
+      "supportedRuntimeAdapters": [
+        "caido-graphql@1",
+        "http-proxy@1",
+        "http-target@1",
+        "interactsh-http@1",
+        "otlp-http@1"
+      ]
+    },
+    {
+      "instanceId": "runtime-5969098b-5c01-4885-83af-24d261afea76",
+      "supportedToolsets": [
+        {
+          "ref": "audit-proposals@1",
+          "tools": [
+            "submit_hypothesis_proposals"
+          ]
+        },
+        {
+          "ref": "audit-results@2",
+          "tools": [
+            "evidence",
+            "read_audit_task",
+            "submit_result",
+            "submit_results"
+          ]
+        },
+        {
+          "ref": "caido@1",
+          "tools": [
+            "caido_automate_results",
+            "caido_automate_run",
+            "caido_history",
+            "caido_replay",
+            "caido_request_detail",
+            "caido_scope",
+            "caido_sitemap",
+            "caido_workflow_findings",
+            "caido_workflow_list",
+            "caido_workflow_run"
+          ]
+        },
+        {
+          "ref": "code-analysis@1",
+          "tools": [
+            "attack_surface",
+            "complexity_hotspots",
+            "entrypoint_paths_to",
+            "find_callees",
+            "find_callers",
+            "find_symbol",
+            "functions_that_raise",
+            "graph_summary",
+            "list_symbols",
+            "paths_between",
+            "search_def"
+          ]
+        },
+        {
+          "ref": "code-execution@1",
+          "tools": [
+            "exec_command"
+          ]
+        },
+        {
+          "ref": "edit-files@1",
+          "tools": [
+            "append_file",
+            "cp",
+            "edit",
+            "insert_line",
+            "mkdir",
+            "mv",
+            "replace_range",
+            "rm",
+            "write_file"
+          ]
+        },
+        {
+          "ref": "filesystem@1",
+          "tools": [
+            "glob",
+            "grep",
+            "ls",
+            "read_file"
+          ]
+        },
+        {
+          "ref": "http-tools@1",
+          "tools": [
+            "http_credential_read",
+            "http_credentials",
+            "http_history",
+            "http_read_body",
+            "http_request",
+            "http_session_clear",
+            "http_session_get",
+            "http_session_set"
+          ]
+        },
+        {
+          "ref": "interactsh@1",
+          "tools": [
+            "interactsh_poll",
+            "interactsh_register"
+          ]
+        },
+        {
+          "ref": "likec4@1",
+          "tools": [
+            "append_likec4",
+            "load_likec4",
+            "read_likec4",
+            "replace_likec4",
+            "validate_likec4",
+            "write_likec4"
+          ]
+        },
+        {
+          "ref": "memory-tools@1",
+          "tools": [
+            "append_memory",
+            "list_memories",
+            "list_memory_tags",
+            "read_memory",
+            "search_memory",
+            "write_memory"
+          ]
+        },
+        {
+          "ref": "openapi@1",
+          "tools": [
+            "get_openapi_component",
+            "get_openapi_info",
+            "get_openapi_path",
+            "initialize_openapi",
+            "list_openapi_components",
+            "list_openapi_paths",
+            "list_openapi_servers",
+            "list_openapi_tags",
+            "load_openapi",
+            "read_openapi_document",
+            "remove_openapi_component",
+            "remove_openapi_path",
+            "set_openapi_info",
+            "set_openapi_servers",
+            "set_openapi_tags",
+            "upsert_openapi_component",
+            "upsert_openapi_path",
+            "validate_openapi"
+          ]
+        },
+        {
+          "ref": "run-artifacts@1",
+          "tools": [
+            "list_artifacts",
+            "read_artifact",
+            "write_artifact"
+          ]
+        },
+        {
+          "ref": "scan@1",
+          "tools": [
+            "scan_ffuf",
+            "scan_katana",
+            "scan_naabu",
+            "scan_nuclei",
+            "scan_semgrep",
+            "scan_sqlmap"
+          ]
+        },
+        {
+          "ref": "security-findings-code@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings-http@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings-trace@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings@1",
+          "tools": [
+            "fact",
+            "finding",
+            "list_findings",
+            "list_project_findings",
+            "read_finding_selection",
+            "read_project_finding",
+            "select_project_findings"
+          ]
+        },
+        {
+          "ref": "sitemap@1",
+          "tools": [
+            "configure_sitemap_grouping",
+            "import_sitemap_source",
+            "list_sitemap_entries",
+            "read_sitemap_entry",
+            "remove_sitemap_entry",
+            "restore_sitemap_entry",
+            "snapshot_sitemap_context",
+            "upsert_sitemap_entry"
+          ]
+        },
+        {
+          "ref": "source-analysis@1",
+          "tools": [
+            "list_source_files",
+            "open_source_archive",
+            "read_source",
+            "search_source"
+          ]
+        },
+        {
+          "ref": "taint-annotations@1",
+          "tools": [
+            "annotate_sink",
+            "annotate_trace",
+            "annotate_validate"
+          ]
+        },
+        {
+          "ref": "text-artifacts@1",
+          "tools": [
+            "write_text_artifact"
+          ]
+        },
+        {
+          "ref": "workspace-changes@1",
+          "tools": [
+            "changed_paths",
+            "diff",
+            "rollback_changes"
+          ]
+        }
+      ],
+      "supportedRuntimes": [
+        "adk@1",
+        "planner@1",
+        "tool@1"
+      ],
+      "supportedRuntimeAdapters": [
+        "caido-graphql@1",
+        "http-proxy@1",
+        "http-target@1",
+        "interactsh-http@1",
+        "otlp-http@1"
+      ]
+    },
+    {
+      "instanceId": "runtime-be90ee95-793d-4ddc-8112-d968f9446da3",
+      "supportedToolsets": [
+        {
+          "ref": "audit-proposals@1",
+          "tools": [
+            "submit_hypothesis_proposals"
+          ]
+        },
+        {
+          "ref": "audit-results@2",
+          "tools": [
+            "evidence",
+            "read_audit_task",
+            "submit_result",
+            "submit_results"
+          ]
+        },
+        {
+          "ref": "caido@1",
+          "tools": [
+            "caido_automate_results",
+            "caido_automate_run",
+            "caido_history",
+            "caido_replay",
+            "caido_request_detail",
+            "caido_scope",
+            "caido_sitemap",
+            "caido_workflow_findings",
+            "caido_workflow_list",
+            "caido_workflow_run"
+          ]
+        },
+        {
+          "ref": "code-analysis@1",
+          "tools": [
+            "attack_surface",
+            "complexity_hotspots",
+            "entrypoint_paths_to",
+            "find_callees",
+            "find_callers",
+            "find_symbol",
+            "functions_that_raise",
+            "graph_summary",
+            "list_symbols",
+            "paths_between",
+            "search_def"
+          ]
+        },
+        {
+          "ref": "code-execution@1",
+          "tools": [
+            "exec_command"
+          ]
+        },
+        {
+          "ref": "edit-files@1",
+          "tools": [
+            "append_file",
+            "cp",
+            "edit",
+            "insert_line",
+            "mkdir",
+            "mv",
+            "replace_range",
+            "rm",
+            "write_file"
+          ]
+        },
+        {
+          "ref": "filesystem@1",
+          "tools": [
+            "glob",
+            "grep",
+            "ls",
+            "read_file"
+          ]
+        },
+        {
+          "ref": "http-tools@1",
+          "tools": [
+            "http_credential_read",
+            "http_credentials",
+            "http_history",
+            "http_read_body",
+            "http_request",
+            "http_session_clear",
+            "http_session_get",
+            "http_session_set"
+          ]
+        },
+        {
+          "ref": "interactsh@1",
+          "tools": [
+            "interactsh_poll",
+            "interactsh_register"
+          ]
+        },
+        {
+          "ref": "likec4@1",
+          "tools": [
+            "append_likec4",
+            "load_likec4",
+            "read_likec4",
+            "replace_likec4",
+            "validate_likec4",
+            "write_likec4"
+          ]
+        },
+        {
+          "ref": "memory-tools@1",
+          "tools": [
+            "append_memory",
+            "list_memories",
+            "list_memory_tags",
+            "read_memory",
+            "search_memory",
+            "write_memory"
+          ]
+        },
+        {
+          "ref": "openapi@1",
+          "tools": [
+            "get_openapi_component",
+            "get_openapi_info",
+            "get_openapi_path",
+            "initialize_openapi",
+            "list_openapi_components",
+            "list_openapi_paths",
+            "list_openapi_servers",
+            "list_openapi_tags",
+            "load_openapi",
+            "read_openapi_document",
+            "remove_openapi_component",
+            "remove_openapi_path",
+            "set_openapi_info",
+            "set_openapi_servers",
+            "set_openapi_tags",
+            "upsert_openapi_component",
+            "upsert_openapi_path",
+            "validate_openapi"
+          ]
+        },
+        {
+          "ref": "run-artifacts@1",
+          "tools": [
+            "list_artifacts",
+            "read_artifact",
+            "write_artifact"
+          ]
+        },
+        {
+          "ref": "scan@1",
+          "tools": [
+            "scan_ffuf",
+            "scan_katana",
+            "scan_naabu",
+            "scan_nuclei",
+            "scan_semgrep",
+            "scan_sqlmap"
+          ]
+        },
+        {
+          "ref": "security-findings-code@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings-http@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings-trace@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings@1",
+          "tools": [
+            "fact",
+            "finding",
+            "list_findings",
+            "list_project_findings",
+            "read_finding_selection",
+            "read_project_finding",
+            "select_project_findings"
+          ]
+        },
+        {
+          "ref": "sitemap@1",
+          "tools": [
+            "configure_sitemap_grouping",
+            "import_sitemap_source",
+            "list_sitemap_entries",
+            "read_sitemap_entry",
+            "remove_sitemap_entry",
+            "restore_sitemap_entry",
+            "snapshot_sitemap_context",
+            "upsert_sitemap_entry"
+          ]
+        },
+        {
+          "ref": "source-analysis@1",
+          "tools": [
+            "list_source_files",
+            "open_source_archive",
+            "read_source",
+            "search_source"
+          ]
+        },
+        {
+          "ref": "taint-annotations@1",
+          "tools": [
+            "annotate_sink",
+            "annotate_trace",
+            "annotate_validate"
+          ]
+        },
+        {
+          "ref": "text-artifacts@1",
+          "tools": [
+            "write_text_artifact"
+          ]
+        },
+        {
+          "ref": "workspace-changes@1",
+          "tools": [
+            "changed_paths",
+            "diff",
+            "rollback_changes"
+          ]
+        }
+      ],
+      "supportedRuntimes": [
+        "adk@1",
+        "planner@1",
+        "tool@1"
+      ],
+      "supportedRuntimeAdapters": [
+        "caido-graphql@1",
+        "http-proxy@1",
+        "http-target@1",
+        "interactsh-http@1",
+        "otlp-http@1"
+      ]
+    },
+    {
+      "instanceId": "runtime-bfeb9cc7-8826-4522-a680-8e89ac4cbdf8",
+      "supportedToolsets": [
+        {
+          "ref": "audit-proposals@1",
+          "tools": [
+            "submit_hypothesis_proposals"
+          ]
+        },
+        {
+          "ref": "audit-results@2",
+          "tools": [
+            "evidence",
+            "read_audit_task",
+            "submit_result",
+            "submit_results"
+          ]
+        },
+        {
+          "ref": "browser-tools@1",
+          "tools": [
+            "browser_click",
+            "browser_export_map",
+            "browser_fill",
+            "browser_navigate",
+            "browser_open",
+            "browser_requests",
+            "browser_screenshot",
+            "browser_snapshot"
+          ]
+        },
+        {
+          "ref": "caido@1",
+          "tools": [
+            "caido_automate_results",
+            "caido_automate_run",
+            "caido_history",
+            "caido_replay",
+            "caido_request_detail",
+            "caido_scope",
+            "caido_sitemap",
+            "caido_workflow_findings",
+            "caido_workflow_list",
+            "caido_workflow_run"
+          ]
+        },
+        {
+          "ref": "code-analysis@1",
+          "tools": [
+            "attack_surface",
+            "complexity_hotspots",
+            "entrypoint_paths_to",
+            "find_callees",
+            "find_callers",
+            "find_symbol",
+            "functions_that_raise",
+            "graph_summary",
+            "list_symbols",
+            "paths_between",
+            "search_def"
+          ]
+        },
+        {
+          "ref": "edit-files@1",
+          "tools": [
+            "append_file",
+            "cp",
+            "edit",
+            "insert_line",
+            "mkdir",
+            "mv",
+            "replace_range",
+            "rm",
+            "write_file"
+          ]
+        },
+        {
+          "ref": "filesystem@1",
+          "tools": [
+            "glob",
+            "grep",
+            "ls",
+            "read_file"
+          ]
+        },
+        {
+          "ref": "http-tools@1",
+          "tools": [
+            "http_credential_read",
+            "http_credentials",
+            "http_history",
+            "http_read_body",
+            "http_request",
+            "http_session_clear",
+            "http_session_get",
+            "http_session_set"
+          ]
+        },
+        {
+          "ref": "interactsh@1",
+          "tools": [
+            "interactsh_poll",
+            "interactsh_register"
+          ]
+        },
+        {
+          "ref": "likec4@1",
+          "tools": [
+            "append_likec4",
+            "load_likec4",
+            "read_likec4",
+            "replace_likec4",
+            "validate_likec4",
+            "write_likec4"
+          ]
+        },
+        {
+          "ref": "memory-tools@1",
+          "tools": [
+            "append_memory",
+            "list_memories",
+            "list_memory_tags",
+            "read_memory",
+            "search_memory",
+            "write_memory"
+          ]
+        },
+        {
+          "ref": "openapi@1",
+          "tools": [
+            "get_openapi_component",
+            "get_openapi_info",
+            "get_openapi_path",
+            "initialize_openapi",
+            "list_openapi_components",
+            "list_openapi_paths",
+            "list_openapi_servers",
+            "list_openapi_tags",
+            "load_openapi",
+            "read_openapi_document",
+            "remove_openapi_component",
+            "remove_openapi_path",
+            "set_openapi_info",
+            "set_openapi_servers",
+            "set_openapi_tags",
+            "upsert_openapi_component",
+            "upsert_openapi_path",
+            "validate_openapi"
+          ]
+        },
+        {
+          "ref": "run-artifacts@1",
+          "tools": [
+            "list_artifacts",
+            "read_artifact",
+            "write_artifact"
+          ]
+        },
+        {
+          "ref": "scan@1",
+          "tools": [
+            "scan_ffuf",
+            "scan_katana",
+            "scan_naabu",
+            "scan_nuclei",
+            "scan_semgrep",
+            "scan_sqlmap"
+          ]
+        },
+        {
+          "ref": "security-findings-code@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings-http@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings-trace@1",
+          "tools": [
+            "finding"
+          ]
+        },
+        {
+          "ref": "security-findings@1",
+          "tools": [
+            "fact",
+            "finding",
+            "list_findings",
+            "list_project_findings",
+            "read_finding_selection",
+            "read_project_finding",
+            "select_project_findings"
+          ]
+        },
+        {
+          "ref": "sitemap@1",
+          "tools": [
+            "configure_sitemap_grouping",
+            "import_sitemap_source",
+            "list_sitemap_entries",
+            "read_sitemap_entry",
+            "remove_sitemap_entry",
+            "restore_sitemap_entry",
+            "snapshot_sitemap_context",
+            "upsert_sitemap_entry"
+          ]
+        },
+        {
+          "ref": "source-analysis@1",
+          "tools": [
+            "list_source_files",
+            "open_source_archive",
+            "read_source",
+            "search_source"
+          ]
+        },
+        {
+          "ref": "taint-annotations@1",
+          "tools": [
+            "annotate_sink",
+            "annotate_trace",
+            "annotate_validate"
+          ]
+        },
+        {
+          "ref": "text-artifacts@1",
+          "tools": [
+            "write_text_artifact"
+          ]
+        },
+        {
+          "ref": "workspace-changes@1",
+          "tools": [
+            "changed_paths",
+            "diff",
+            "rollback_changes"
+          ]
+        }
+      ],
+      "supportedRuntimes": [
+        "adk@1",
+        "planner@1",
+        "tool@1"
+      ],
+      "supportedRuntimeAdapters": [
+        "caido-graphql@1",
+        "http-proxy@1",
+        "http-target@1",
+        "interactsh-http@1",
+        "otlp-http@1"
+      ]
+    }
+  ],
+  "concurrency": 4,
+  "repetitions": 5,
+  "seed": 500014,
+  "budgets": {
+    "wallMs": 86400000,
+    "memberMs": 14400000,
+    "cleanupMs": 60000,
+    "maxInFlight": 4
+  },
+  "inputPins": {
+    "source": {
+      "sha256": "sha256:8114ab561de22cf070cc3a09279b79581d450e3b8f52ee1d3c100f85a7408527",
+      "sizeBytes": 985,
+      "mediaType": "application/zip"
+    },
+    "dependency_report": {
+      "sha256": "sha256:67e132d189fb78a96315ea8365a9a46f46e801b2ff535ef496ad1722b4c9daad",
+      "sizeBytes": 326,
+      "mediaType": "text/markdown"
+    },
+    "project_report": {
+      "sha256": "sha256:aaaf66cd81b1994bf409e92a328fccb09b16a2062aff163e83281d313436895c",
+      "sizeBytes": 408,
+      "mediaType": "text/markdown"
+    }
+  },
+  "resources": [
+    {
+      "path": "/v1/configurations/agent-templates/validation_pilot_builder_none/versions/1",
+      "sha256": "sha256:9135eb9218e40bbe66880a0333b6ba81efdfd06845844fde50d856eebc50b3a7"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/validation_pilot_builder_none/versions/1/instructions",
+      "sha256": "sha256:c0e342924c15bfdccaebc5d24d95cf235d50117cfe7303e3073847fa33a267c6"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/validation_pilot_validator/versions/1",
+      "sha256": "sha256:f664de1fffa892a587b8d71626d653de263484af1be692891ec4611a5a6d1b95"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/validation_pilot_validator/versions/1/instructions",
+      "sha256": "sha256:6586649282deeb4d17524860bd5ce47d95a0e09e16dc44a6887c470f91940534"
+    },
+    {
+      "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+      "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+    },
+    {
+      "path": "/v1/configurations/model-policies/compactor/versions/1",
+      "sha256": "sha256:5dfc5e7352f70db2ba47b36313021265db807678e3074c2532a492c8a8aa3174"
+    },
+    {
+      "path": "/v1/configurations/model-policies/planner/versions/1",
+      "sha256": "sha256:91eb6eeafccec01698c69fe926a2c80533364e1fa4d5df6bc8cb20c8fb115c76"
+    },
+    {
+      "path": "/v1/configurations/model-policies/summarizer/versions/1",
+      "sha256": "sha256:608e6ee3095503269fdbaed00a41ed311e49db3c70b88255d5f9f7dda8c8ae96"
+    },
+    {
+      "path": "/v1/configurations/model-policies/worker/versions/1",
+      "sha256": "sha256:81d9c524886a167001185b57dc4e7bb13b553c4435af42c55b5091aeeff85682"
+    },
+    {
+      "path": "/v1/workflows/validation-pilot-none/versions/1",
+      "sha256": "sha256:8de813dcef60c9edb0a164811363b5d0574cfd5ab3a5aebc50328b1958138ff7"
+    },
+    {
+      "path": "/v1/workflows/validation-pilot-repair/versions/1",
+      "sha256": "sha256:439b7b57561adf0efd7e7c968ecbfdcf3c8e28223b598f55ae00739493f56ef4"
+    }
+  ],
+  "memberOrder": [
+    "979336d5a3318db30afaecd11eb9c57da593c385d54ca1fd26fb6c424ecf67f9",
+    "7f97f1ad946008a9bd274a6f751e0ca97fe0c38eb54f678d46f0743e99bb69c2",
+    "5a55a0bd17c18e1264ef7e7cafc776a64a3b9738b2cfedecd3d9a5fccb9f1e43",
+    "cae8fa2f1780cb3e4e3edc8b6e10916910b9ee449d6569476262e25ad79c0422",
+    "a2f629297ed61c7113fa11aa29c9a12b2f371d00ff81c8650d0ea9ca7a8207eb",
+    "4752eb3b4ab46ae7c7770e673f0d6f70eb013a7d589a9ebcb4bd1b4183759bf8",
+    "fd37b5e75e96228e6582ea972b68dc1e07a16ffa77a3b97b6dcd60d66f259ea7",
+    "6ec295372414aa01f66f588d8c6e2cf15b8d38fbe8802b501e0291476cb27226",
+    "64f4b14aa6124d29dbb5cdc0523507f595d02940f478eb8b3f4495cad0e2b118",
+    "3ce226ad203885de825e097b9e9ac95e55cdb7e1d94b1d25bb6bfef0dfbe5ea4"
+  ],
+  "members": [
+    {
+      "binding_sha256": "sha256:160a2c16106545729ae05f3f26c2b30736472ec6d50d2e3892c11bff40af6924",
+      "case_id": "fastapi-source",
+      "case_sha256": "sha256:b6aceb76398e874feac64ee3eb39976ea11785886e2ee2d34ef1bbcc51d4dae0",
+      "eligibility": "eligible",
+      "member_id": "4752eb3b4ab46ae7c7770e673f0d6f70eb013a7d589a9ebcb4bd1b4183759bf8",
+      "reason": null,
+      "sample": 1,
+      "suite_id": "source-validation",
+      "variant_id": "none"
+    },
+    {
+      "binding_sha256": "sha256:d2706939999f2877e6a37b57b43df4fccdf3f8b0de04c0bd84084a8773a5f99d",
+      "case_id": "fastapi-source",
+      "case_sha256": "sha256:b6aceb76398e874feac64ee3eb39976ea11785886e2ee2d34ef1bbcc51d4dae0",
+      "eligibility": "eligible",
+      "member_id": "3ce226ad203885de825e097b9e9ac95e55cdb7e1d94b1d25bb6bfef0dfbe5ea4",
+      "reason": null,
+      "sample": 1,
+      "suite_id": "source-validation",
+      "variant_id": "repair"
+    },
+    {
+      "binding_sha256": "sha256:160a2c16106545729ae05f3f26c2b30736472ec6d50d2e3892c11bff40af6924",
+      "case_id": "fastapi-source",
+      "case_sha256": "sha256:b6aceb76398e874feac64ee3eb39976ea11785886e2ee2d34ef1bbcc51d4dae0",
+      "eligibility": "eligible",
+      "member_id": "a2f629297ed61c7113fa11aa29c9a12b2f371d00ff81c8650d0ea9ca7a8207eb",
+      "reason": null,
+      "sample": 2,
+      "suite_id": "source-validation",
+      "variant_id": "none"
+    },
+    {
+      "binding_sha256": "sha256:d2706939999f2877e6a37b57b43df4fccdf3f8b0de04c0bd84084a8773a5f99d",
+      "case_id": "fastapi-source",
+      "case_sha256": "sha256:b6aceb76398e874feac64ee3eb39976ea11785886e2ee2d34ef1bbcc51d4dae0",
+      "eligibility": "eligible",
+      "member_id": "7f97f1ad946008a9bd274a6f751e0ca97fe0c38eb54f678d46f0743e99bb69c2",
+      "reason": null,
+      "sample": 2,
+      "suite_id": "source-validation",
+      "variant_id": "repair"
+    },
+    {
+      "binding_sha256": "sha256:160a2c16106545729ae05f3f26c2b30736472ec6d50d2e3892c11bff40af6924",
+      "case_id": "fastapi-source",
+      "case_sha256": "sha256:b6aceb76398e874feac64ee3eb39976ea11785886e2ee2d34ef1bbcc51d4dae0",
+      "eligibility": "eligible",
+      "member_id": "6ec295372414aa01f66f588d8c6e2cf15b8d38fbe8802b501e0291476cb27226",
+      "reason": null,
+      "sample": 3,
+      "suite_id": "source-validation",
+      "variant_id": "none"
+    },
+    {
+      "binding_sha256": "sha256:d2706939999f2877e6a37b57b43df4fccdf3f8b0de04c0bd84084a8773a5f99d",
+      "case_id": "fastapi-source",
+      "case_sha256": "sha256:b6aceb76398e874feac64ee3eb39976ea11785886e2ee2d34ef1bbcc51d4dae0",
+      "eligibility": "eligible",
+      "member_id": "fd37b5e75e96228e6582ea972b68dc1e07a16ffa77a3b97b6dcd60d66f259ea7",
+      "reason": null,
+      "sample": 3,
+      "suite_id": "source-validation",
+      "variant_id": "repair"
+    },
+    {
+      "binding_sha256": "sha256:160a2c16106545729ae05f3f26c2b30736472ec6d50d2e3892c11bff40af6924",
+      "case_id": "fastapi-source",
+      "case_sha256": "sha256:b6aceb76398e874feac64ee3eb39976ea11785886e2ee2d34ef1bbcc51d4dae0",
+      "eligibility": "eligible",
+      "member_id": "5a55a0bd17c18e1264ef7e7cafc776a64a3b9738b2cfedecd3d9a5fccb9f1e43",
+      "reason": null,
+      "sample": 4,
+      "suite_id": "source-validation",
+      "variant_id": "none"
+    },
+    {
+      "binding_sha256": "sha256:d2706939999f2877e6a37b57b43df4fccdf3f8b0de04c0bd84084a8773a5f99d",
+      "case_id": "fastapi-source",
+      "case_sha256": "sha256:b6aceb76398e874feac64ee3eb39976ea11785886e2ee2d34ef1bbcc51d4dae0",
+      "eligibility": "eligible",
+      "member_id": "979336d5a3318db30afaecd11eb9c57da593c385d54ca1fd26fb6c424ecf67f9",
+      "reason": null,
+      "sample": 4,
+      "suite_id": "source-validation",
+      "variant_id": "repair"
+    },
+    {
+      "binding_sha256": "sha256:160a2c16106545729ae05f3f26c2b30736472ec6d50d2e3892c11bff40af6924",
+      "case_id": "fastapi-source",
+      "case_sha256": "sha256:b6aceb76398e874feac64ee3eb39976ea11785886e2ee2d34ef1bbcc51d4dae0",
+      "eligibility": "eligible",
+      "member_id": "cae8fa2f1780cb3e4e3edc8b6e10916910b9ee449d6569476262e25ad79c0422",
+      "reason": null,
+      "sample": 5,
+      "suite_id": "source-validation",
+      "variant_id": "none"
+    },
+    {
+      "binding_sha256": "sha256:d2706939999f2877e6a37b57b43df4fccdf3f8b0de04c0bd84084a8773a5f99d",
+      "case_id": "fastapi-source",
+      "case_sha256": "sha256:b6aceb76398e874feac64ee3eb39976ea11785886e2ee2d34ef1bbcc51d4dae0",
+      "eligibility": "eligible",
+      "member_id": "64f4b14aa6124d29dbb5cdc0523507f595d02940f478eb8b3f4495cad0e2b118",
+      "reason": null,
+      "sample": 5,
+      "suite_id": "source-validation",
+      "variant_id": "repair"
+    }
+  ],
+  "runtimeAttestationSha256": "sha256:3860e6cd8b5b9ae2078b11024cf24ed694c183402d5e30bfdc4ede82440e6005",
+  "debugDeliveryEvidenceSha256": "sha256:b38c1112abcc3cd6e885ae12667d77ace01ff59a662339c18af2b0379910e3a4",
+  "limits": [
+    "One fixed fixture/five repetitions; no default or model promotion.",
+    "None baseline means no Worker compaction/terminal summary; repair adds real validator Stage and its actual overhead.",
+    "Source fixtures are analyzed, never executed/deployed.",
+    "Observed same policy/model alias is not proof of provider weights/checkpoints."
+  ],
+  "serverSourceCommit": "eb44977dc86181f135fffbb11243e6cc57e0b25d",
+  "nativeComparison": {
+    "baseline": "none",
+    "candidate": "repair",
+    "requiredEqual": [
+      "source",
+      "tasks"
+    ],
+    "allowedDifferences": [
+      "instructions",
+      "workflow"
+    ],
+    "gates": {
+      "minCandidateEndToEndPass": 1,
+      "maxQualityDrop": 0,
+      "maxTotalTokensRatio": 1.0
+    }
+  },
+  "portableComparison": {
+    "allowed_differences": [
+      "instructions",
+      "workflow",
+      "skill_refs"
+    ],
+    "baseline": "none",
+    "candidate": "repair",
+    "required_equal": [
+      "source",
+      "tasks",
+      "scorers"
+    ]
+  },
+  "portablePins": {
+    "none": {
+      "adapter_build": {
+        "origin": "observed",
+        "value": "sha256:a0a91752b9b33694f6bf4b91cf25af29b10db30dfb3c31e8a65590a31116ed88"
+      },
+      "effective_budgets": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "expected": {
+        "origin": "observed",
+        "value": "sha256:8798aaa6596d5fe9f317fd59a6361e9ceed568f84e2dc3c84233b947834f6111"
+      },
+      "instructions": {
+        "origin": "observed",
+        "value": "sha256:482f4857185db8c24f6d89afabdb3aa97266f9118d9fa799c5bea1804385cb29"
+      },
+      "model": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "model_revision": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "runtime_build": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "sampling": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "scorers": {
+        "origin": "observed",
+        "value": "sha256:7e6e052c82c942facdde72cd2820bffc269563116cb6309a097458004207d3e7"
+      },
+      "skill_refs": {
+        "origin": "observed",
+        "value": "sha256:8c9026242fad775f7c00e69eb450c1ab90beb627d7fc12a9ba22cad225718640"
+      },
+      "skills": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "source": {
+        "origin": "observed",
+        "value": "sha256:19c327e7c1df00dd834c150b33d8333a213f719d5b912f9d4ba9ca52e6068af7"
+      },
+      "tasks": {
+        "origin": "observed",
+        "value": "sha256:80b23b11a3a326908d23c4e35bae58ce07a509d67488b93633135b64695b0dad"
+      },
+      "tools": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "workflow": {
+        "origin": "observed",
+        "value": "sha256:8de813dcef60c9edb0a164811363b5d0574cfd5ab3a5aebc50328b1958138ff7"
+      }
+    },
+    "repair": {
+      "adapter_build": {
+        "origin": "observed",
+        "value": "sha256:a0a91752b9b33694f6bf4b91cf25af29b10db30dfb3c31e8a65590a31116ed88"
+      },
+      "effective_budgets": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "expected": {
+        "origin": "observed",
+        "value": "sha256:8798aaa6596d5fe9f317fd59a6361e9ceed568f84e2dc3c84233b947834f6111"
+      },
+      "instructions": {
+        "origin": "observed",
+        "value": "sha256:5c5633c1daf587ba7715d579807b7d2cabdef07e888d34b7cd8f2c3fa5d78ef7"
+      },
+      "model": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "model_revision": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "runtime_build": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "sampling": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "scorers": {
+        "origin": "observed",
+        "value": "sha256:7e6e052c82c942facdde72cd2820bffc269563116cb6309a097458004207d3e7"
+      },
+      "skill_refs": {
+        "origin": "observed",
+        "value": "sha256:ef2b22b037a0bf30be1f7744eb1291b76c6f79a6ef307e7935a4a62ed44d2de4"
+      },
+      "skills": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "source": {
+        "origin": "observed",
+        "value": "sha256:19c327e7c1df00dd834c150b33d8333a213f719d5b912f9d4ba9ca52e6068af7"
+      },
+      "tasks": {
+        "origin": "observed",
+        "value": "sha256:80b23b11a3a326908d23c4e35bae58ce07a509d67488b93633135b64695b0dad"
+      },
+      "tools": {
+        "origin": "unavailable",
+        "value": null
+      },
+      "workflow": {
+        "origin": "observed",
+        "value": "sha256:439b7b57561adf0efd7e7c968ecbfdcf3c8e28223b598f55ae00739493f56ef4"
+      }
+    }
+  },
+  "preflightRejection": {
+    "modelCalls": 0,
+    "nativeExperimentCreated": false,
+    "reason": "portable skill_refs includes per-stage empty Skill lists; added validator Stage changes structural map despite both arms having no Skills",
+    "declaration": "skill_refs allowed difference; configured model and input equality preserved"
+  }
+}

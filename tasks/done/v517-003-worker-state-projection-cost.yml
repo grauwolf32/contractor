@@ -1,0 +1,153 @@
+schema_version: "1.0"
+id: V517-003
+title: Reduce Worker State snapshot copying and envelope accounting cost
+milestone: server-runtime-review-2026-10
+epic: planner-worker
+kind: chore
+introduced_by: V407-011
+priority: P2
+status: completed
+depends_on: []
+languages: [python]
+goal: >-
+  Keep tool/model callbacks and State reads responsive as retained telemetry
+  grows, without delaying authoritative counters or changing exported snapshots.
+demonstration: >-
+  Drive real instrumentation and WorkerStateStore with 0, 100 and 1000 retained
+  tool records, concurrent State reads and invocation completion. Compare complete
+  snapshots and reports, count repeated work and measure callback/copy cost before
+  and after, including capacity-four allocation execution (A1-A4).
+context:
+  renumbering: >-
+    Integration on 2026-11-30 preserves main's independently completed
+    V514-001 through V514-003 (grep/sitemap). This task is the review task
+    originally assigned in this chat as V514-003; it is now V517-003.
+    Historical implementation commit messages retain their original IDs.
+  authority: >-
+    User on 2026-11-30 requested tasks for review points 2-6, including point 4,
+    WorkerState materialization. User subsequently assigned implementation of V517-001 through V517-005 in order on 2026-11-30. The internal
+    representation and optimization sequence are agent proposals.
+  review: Server/Runtime review in this chat, 2026-11-30, point 4; baseline fad9fab98.
+  specification:
+    - docs/spec/execution/worker.md#WRK-R100
+    - docs/spec/execution/worker.md#WRK-R105
+    - docs/spec/execution/worker.md#WRK-R109
+    - docs/spec/execution/worker.md#WRK-R160
+    - docs/spec/execution/worker.md#WRK-R169
+    - docs/spec/platform/observability.md#OBS-R41
+    - docs/spec/platform/limits.md
+  finding: >-
+    runtime/src/contractor_runtime/worker/instrumentation.py:1038 publishes State
+    from callbacks. worker/state.py:380 runs full envelope fitting and returns
+    copy.deepcopy(candidate) under the lock on the event loop (:406); snapshot
+    also deep-copies under that lock (:352). Record-level metric projection is
+    already cached; this is residual whole-snapshot cost, not repeated model_dump.
+  evidence: >-
+    Local Python 3.13.16 probe, 20 repetitions, production MetricsState and
+    WorkerStateStore, fixture configuration and 3000-character tool path values:
+    100 records/315626 JSON bytes, median sync 0.760 ms and snapshot copy 0.194 ms;
+    1000 records/3154228 bytes, 6.791 ms and 2.048 ms respectively. No model or
+    network call was measured; these are workload-specific observations.
+  prior_work: >-
+    V407-011 caches immutable record projections, removes discarded copies and
+    retains independent deep snapshots; its verification explicitly leaves return
+    copying as the dominant residual cost. Shallow blame stops at 14dddad61.
+    Preserve V418-006 session work and existing release/cache regressions. No
+    quadratic ADK history-retention defect was established in this review.
+  boundary: >-
+    Metrics reducers own authoritative aggregates/detail retention; WorkerStateStore
+    owns revisioned bounded State; ADK sessions receive the required contractor
+    subtree. Reports, budgets and lifecycle do not depend on a deferred view cache.
+  design: >-
+    First compare a small JSON-tree copier with generic deepcopy, preserving the
+    independent deep-copy contract and existing publication points. Then consider
+    bounded section-size/projection reuse only where exact envelope accounting
+    and alias isolation are proven. Simpler alternative is the copier alone.
+    Do not add a generic persistent data-structure library or debounce publication.
+scope:
+  in:
+    - Snapshot reads/returns, invocation publications, exact envelope fitting and existing metric projection reuse.
+    - Shared/isolated sessions, finalizer/summarizer, completion, overflow and concurrent read/update paths.
+    - Deterministic operation-count/aliasing tests and reproducible allocation-scale profiling.
+  out:
+    - Changed publication cadence, stale cached reads, altered State fields/revisions or delayed budget accounting.
+    - Removal of the ADK contractor subtree, changed detail retention/truncation order or raised envelope limits.
+    - Model selection, transcript semantics, new background publishers or unbounded caches.
+requirements:
+  - id: R1
+    text: >-
+      Every committed mutation increments its revision and returns the same
+      independent deep snapshot as before. Concurrent reads observe one committed
+      revision; mutation of a returned nested value cannot affect the store,
+      reducer, ADK session or previous completed invocation.
+  - id: R2
+    text: >-
+      Keep exact complete-JSON byte admission and overflow selection, including
+      escaping/multibyte data and revision-conflict retries. Cache keys/size
+      contributions only for owner-controlled immutable values; evict them with
+      retained records. Existing record serialization-count guarantees still hold.
+  - id: R3
+    text: >-
+      Reduce measured whole-snapshot work on callbacks without moving heavy
+      parsing onto the event loop. Any offloaded work uses joined thread ownership;
+      do not hold a lock across an unbounded wait or let work survive release.
+      If lock mechanics change, update WRK-R160 while retaining atomic read isolation.
+failure_outcomes:
+  - operation: Publish or read a Worker State revision
+    success: Exact bounded committed snapshot with current counters and monotonic revision.
+    permanent: Invalid transforms keep the old State; preserve existing classified boundary errors.
+    retryable: Revision conflicts retry from current authoritative input under the existing owner, without double charging.
+    ambiguous: A lost State response is a read/revision outcome, never authorization to replay a tool/model mutation.
+    cancelled: Preserve existing publication/lifecycle cancellation behavior and join any introduced thread work before release.
+    timeout: Existing read, invocation and allocation deadlines retain their separate owners.
+cardinality:
+  - collection: Retained metric detail and all State copies/caches per allocation
+    expected: 0/100/1000 tool records and ordinary/near-limit observations
+    maximum: LIM-OBS-4/5 detail caps; LIM-WRK-17 complete State JSON is 4 MiB; Runtime holds at most four allocations
+    bound: >-
+      Measure transient copies as well as retained cache bytes; caches share the
+      existing allocation/detail lifecycle and cannot grow with historical revisions.
+lifecycle:
+  - entity: State snapshots and any size/projection cache
+    delete: Evict with detail removal, replaced invocation and allocation release.
+    cascade: No cache roots retain released tool instances, session owners or allocation credentials.
+    retention: Previous returned snapshots remain independent; only the existing completed-invocation slot is canonical.
+acceptance_criteria:
+  - id: A1
+    given: Before/after tool/model callbacks, concurrent reads, completion and both session modes
+    when: Publish and mutate returned nested snapshots
+    then: Revisions, exact fields, report aggregates, session mirrors and isolation match baseline behavior.
+  - id: A2
+    given: Near-4-MiB State, escaped UTF-8, detail overflow and a revision conflict during fitting
+    when: Admission and retry execute
+    then: Exact envelope size, truncation order and untouched input match the existing reference; no stale size cache admits overflow.
+  - id: A3
+    given: 0/100/1000-record workloads and unchanged repeated reads/publications
+    when: Profile both revisions and count serialization/copy work with deterministic instrumentation
+    then: Record reduced callback/copy cost and bounded memory; existing serialize-once guarantees pass and tests use no elapsed-time thresholds.
+  - id: A4
+    given: Four active allocations and cancellation during State publication/read
+    when: Complete, abort and release while State work is pending
+    then: All work joins, caches are collectible and no sibling allocation loses authority or receives another allocation's State.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error tests/test_worker_state.py tests/test_instrumentation.py tests/test_metrics.py tests/test_performance_contracts.py tests/test_adk_runtime.py tests/test_agent_state_endpoint.py tests/test_adk_allocation_scale.py tests/test_session_lifecycle.py
+    covers: [A1, A2, A3, A4]
+    note: Add a repeatable profiling mode/recipe for the fixed workloads and retain before/after data with acceptance evidence.
+  - command: make test-runtime
+    covers: [A1, A2, A3, A4]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
+
+implementation_commit: 4e4fceea7bd8f7d6906265c01d9ecde7910ae34f
+verification:
+  date: '2026-11-30'
+  evidence: tasks/evidence/v517-003-measurements.json
+  result: >-
+    Full Runtime gate passed with 7094 tests and 140 declared skips, including
+    627 compaction cases; 360 focused State/instrumentation/session/scale tests
+    and make lint pass. The first full run had 17 ffuf failures from an installed
+    2.1.0-dev engine; all 18 ffuf cases and the full rerun pass with pinned 2.3.0.
+    At 1000 retained records, median State sync decreases 6.026 to 4.915 ms,
+    and independent snapshot copy 1.808 to 0.692 ms. Retained the simple JSON-tree
+    copier only; no size cache, publication debounce or changed lock protocol.
+    Existing overflow, revision retry, session mirror and release regressions pass.

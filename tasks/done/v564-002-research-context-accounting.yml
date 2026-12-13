@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V564-002
+title: Separate Audit selection loss from clipping and measure publication quality
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-001]
+languages: [python]
+goal: Distinguish missing sources, unselected observations, clipped excerpts, incorrect judgments and withheld publication.
+demonstration: Replay the table example with the same selected observations and two excerpts. Separately omit the relevant observation from selection. Locate the first visible difference and cost.
+context:
+  specification: [docs/spec/evals/format.md#EVF-R119, docs/spec/evals/format.md#EVF-R137, docs/spec/evals/format.md#EVF-R146, docs/spec/evals/format.md#EVF-R177]
+  proposal: docs/proposals/0061-research-context-quality.md
+  authority: User 2026-12-13 requested Strategy inside Audit with existing mechanisms and simple schemas for noisy model input. Offline paired scoring is an agent proposal.
+scope:
+  in: [Offline scorer and local report on closed labeled examples using real overview fixtures and recorded usage]
+  out: [Live series, new telemetry or model self-reporting, pricing estimates, automated policy changes]
+requirements:
+  - {id: R1, text: "Use existing TaskSource IDs and exact fixture revisions to distinguish selection from presentation. Hold selection fixed across excerpt variants. Compare visible text, judgment and publication with hidden labels. Missing attribution stays unknown."}
+  - {id: R2, text: "Pair the same goals and limits. Count one outcome per goal including gaps. Missing records stay unknown and block complete scores. Report correct, wrong and absent. Recall = correct / all goals. Precision = correct / published. Empty denominators are undefined."}
+  - {id: R3, text: "Reconcile observed tokens once per call including compaction. Mark cached or repeated input as subsets. Show missing coverage. Report token delta and relative overhead only for complete pairs with nonzero baseline. Keep bytes separate."}
+failure_outcomes:
+  - {operation: Local replay, permanent: Reject invalid or duplicate keys before comparison, retryable: None, ambiguous: Pure scoring, cancelled: Discard incomplete comparison, timeout: Caller owns deadline}
+cardinality:
+  - {collection: One pair at a time, expected: 2 goals, maximum: 32 goals per pair, bound: "Two 64 KiB overviews and up to 1 MiB combined labels and recorded measures per pair. Stream into fixed counters."}
+lifecycle:
+  - {entity: Offline aggregate, delete: Caller, cascade: No product data, retention: Output to stdout without source content}
+acceptance_criteria:
+  - {id: A1, given: One correct and one schema-valid wrong publication plus one absent answer, when: Scored with repeated grounds, then: "Recall 1/3 and precision 1/2. An unselected row is distinct from a selected but clipped row."}
+  - {id: A2, given: Zero publications or incomplete usage, when: Compared at equal limits, then: "Undefined precision or unknown overhead as applicable, no double count or invented zero"}
+  - {id: A3, given: "Hidden labels, a maximum pair and a duplicate or oversized pair", when: Replayed, then: "Labels stay hidden, maximum fits and invalid pairs fail visibly"}
+tests:
+  - {command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_research_context.py'", covers: [A1, A2, A3]}
+  - {command: make lint, covers: [A1, A2, A3]}
+implementation_commit: 8ff9377a90c0033bc06a74bd2a577828bb0db19d
+verification:
+  gates: Seven closed replay tests and make lint passed.
+  report: scripts/fixtures/research_context/README.md
+  finding: >-
+    On the same frozen selection the ordinary view retained one of two
+    qualifications. One exact cursor response of 1158 bytes restored the second.
+    The independent accounting control checks recall 1/3 and precision 1/2.
+    Downstream quality and usage in the document replay remain unknown.
+    This supports only an opt-in comparison of one local restoration.

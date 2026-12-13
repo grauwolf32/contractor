@@ -1,0 +1,14 @@
+{
+  "source": {
+    "sha256": "sha256:ae7ca27bf1de917f1240e38a37af8ef242f5b655158c4e19ded2b43a31754405",
+    "sizeBytes": 13415
+  },
+  "openapi": {
+    "sha256": "sha256:4f072fe95a24194b4c4fa3dee27c49bb123d71baaa84bf9e29addb3bd8b15fae",
+    "sizeBytes": 19541
+  },
+  "likec4": {
+    "sha256": "sha256:76fb21f2ed99a582277331596edc0474a92f578e9ca15c038fdbe71b012fc747",
+    "sizeBytes": 2737
+  }
+}

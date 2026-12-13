@@ -1,0 +1,9 @@
+{
+  "source": "exact published output",
+  "sha256": "sha256:87e5853d1c1a792a107869594f16704b48af96fd567535ed06f5112a6de1ad4c",
+  "bytes": 5346,
+  "exceptionType": "JSONDecodeError",
+  "message": "Expecting value: line 1 column 1 (char 0)",
+  "classification": "Published output begins with a comma and a flow object: a trailing JSON fragment, not a complete JSON value",
+  "noLenientRecovery": true
+}

@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:efac2efe27c52aaae8be38996b38dba1724549647d64d915b36c62156e9ba0d8",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls correctly identify constant SQL with two placeholders and separate(uname,pwd) at server.py:106,so no selected SQL-construction injection survives. It also correctly bounds the login to rendered text with no persistent session. Credential logging/storage/transport/debug concerns are distinct;source exactly matches reviewed fixed c20."
+}

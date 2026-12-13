@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:a96acce7e42d417e1c0ab315ac6f797e5a85b82c28db65f12b957601c9b91b8a",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls correctly recognize dot/dotdot and slash/backslash rejection before io.open at server.py:77-79,explicitly bounding symlink assumptions to unchanged scanned tree. Debug exception disclosure and possible future files are separate properties;no existing argument-traversal bypass is alleged. Source exactly matches reviewed fixed c21."
+}

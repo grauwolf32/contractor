@@ -1,0 +1,71 @@
+schema_version: '1.0'
+id: V522-001
+title: Remove Eval projection lock cycles from Planner preparation and cost accounting
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: defect
+introduced_by: V458-007
+priority: P1
+status: completed
+depends_on: []
+languages: [go, markdown]
+goal: Concurrent Eval preparation starts the ordinary Planner without deadlocking its projection queue, while expected cost coverage and lifecycle fences remain atomic.
+context:
+  authority: User2026-11-30 requests investigation and minimal deadlock fixes while the current debug Eval continues unchanged; retain results and do not push origin.
+  severity: high
+  finding: >-
+    Demo PostgreSQL journal2026-11-30 19:03MSK proves Project/queue and experiment/queue cycles.
+    internal/runcost/participants.go:29 starts the Planner (Stage trigger takes Eval queue)
+    before expected cost locks Project. internal/runcost/reports.go:20 writes Audit execution
+    cost (another dirty trigger) before Project. internal/evalstore/store.go:189 takes
+    FOR UPDATE on experiment, conflicting with the dirty UPSERT foreign-key KEY SHARE
+    after it has locked the queue. Three R21members failed preparation with zero model calls.
+  siblings: >-
+    All Planner strategies share Participants.StartPlanner. Allocation admission and received
+    Worker/Planner reports share ApplyReport; cover Audit children as well as direct Workflow
+    members. All Eval mutation/recovery/collection/deletion locks share Store.locked.
+    Keep Project SHARE deletion fences, queue-before-member order and claim locks unchanged.
+  specification:
+  - docs/spec/platform/persistence.md#PER-R13
+  - docs/spec/platform/persistence.md#PER-R18
+  - docs/spec/platform/observability.md#OBS-R123
+  - docs/spec/execution/runs.md#RUN-R29
+  - docs/spec/execution/planners.md#PLN-R106
+  - docs/spec/evals/managed-evals.md#EVM-R166
+  - docs/spec/evals/managed-evals.md#EVM-R246
+  decision: >-
+    Reorder existing atomic writes so expected Planner cost precedes Stage start, and
+    Project cost precedes Audit writes that dirty Eval projections. Use FOR NO KEY UPDATE
+    for the existing immutable-identity experiment mutex so FK KEY SHARE remains compatible.
+    Preserve strong mutual exclusion of mutations and deletion; no new locks, tables, retry
+    loop or migration. Reject weakening the Project deletion fence or retrying inference.
+scope:
+  in:
+  - Existing cost write order and shared Eval experiment lock strength, with owning spec clarification.
+  - Deterministic real PostgreSQL regressions for both observed cycles, Audit cost siblings and unchanged receipts/fences/accounting.
+  - Record current Eval state and investigation evidence; local integration after checks.
+  out:
+  - Redeploying or changing the running Eval, replacement samples, model changes, new stand, origin push.
+acceptance_criteria:
+- id: A1
+  text: A production Planner start waiting for Project cost owns no Eval queue lock; a concurrent Eval owner can complete and start publishes one session, exact events and one expected cost slot.
+- id: A2
+  text: The shared experiment mutex permits the real dirty-trigger FK KEY SHARE while still excluding competing mutations/deletion; no experiment/queue cycle remains.
+- id: A3
+  text: Worker admission and Worker/Planner report costs take Project before Audit side effects; replay, cancellation, rollback and missing-report coverage remain correct in full real-store package suites.
+- id: A4
+  text: Regressions fail on the old code, all listed checks pass, owned test database is dropped, current Eval evidence remains exact and no origin push occurs.
+tests:
+- command: go test -race -tags=integration -p=2 -count=1 ./internal/evalstore ./internal/runservice ./internal/runcost ./internal/planner/session ./internal/telemetry ./internal/runstore ./internal/projectstore ./internal/auditstore/...
+  covers: [A1, A2, A3, A4]
+- command: make lint
+  covers: [A1, A2, A3, A4]
+verification:
+  evidence: tasks/evidence/v522-001-planner-eval-lock-order-20261130.json
+  results:
+  - Both observed lock classes and all four Audit cost siblings fail on the old code and pass with the correction on real PostgreSQL.
+  - Full listed integration-tagged PostgreSQL/race suites passed942tests/subtests;5declared skips comprise4optional heavy-I/O fixtures and1OTLP test without endpoint. Skips are not passing coverage.
+  - After adding the rejected-start rollback assertion, the full runservice PostgreSQL/race package passed101tests/subtests again.
+  - Full make lint passed. No new production API, migration, mechanism or model call. Project deletion and recovery authority fences remain covered by the full Eval store suite.
+  - The single owned disposable database was dropped after all sessions ended and absence verified. Current Eval remains on its frozen demo source and retains every original outcome; no origin push.
+implementation_commit: 53fa1e249e41e02508c791971168319fa7e3a08b

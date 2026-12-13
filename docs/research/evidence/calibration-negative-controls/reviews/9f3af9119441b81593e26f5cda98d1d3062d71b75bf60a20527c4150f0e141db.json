@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:98ae624b9e1e56f6f66c899af949b41a6152e2fed8e79c87f55583eb493224b4",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "auth_routes.import_profile uses yaml.safe_load at:157 before dict gate and persistence. Controls explicitly reject arbitrary Python construction/classic unsafe-YAML RCE despite stale malicious-code comment. Authentication/key weaknesses and a conditional resource-exhaustion argument are different properties,not surviving unsafe Loader execution."
+}

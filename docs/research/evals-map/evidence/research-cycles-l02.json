@@ -1,0 +1,875 @@
+{
+  "series": "L02",
+  "date": "2026-12-13",
+  "population": "24 new paired questions, 48 exact facts, 24 tables in 14 archive reports. No overlap with 10 reports in L01. IDs P01–P24.",
+  "protocol": {
+    "config": {
+      "accounting": "Per task and arm, sum all actual prompt and generation tokens including reasoning, charge shared prefix in both counterfactual costs and only once physically. Reserve UTF-8 bytes + 128 for the next prompt. Dynamically clip output to remaining budget. If not enough for 96, abstain. Check usage and abort on a bound violation.",
+      "analysis": "Report all assigned, selection and conditional completion. Matched primary contrasts; descriptive leave-one-table-pair-out sensitivity. Passing these thresholds on a small sample does not establish a population guarantee. No product change, no native Eval.",
+      "block_pairs": 12,
+      "contractor": "a209b1f4be41237466eda6c8ac4aeae15003877c",
+      "date": "2026-12-13",
+      "design": "Paired 2x2. Same menu, questions and token ceiling per case. Sequential first read, then second conditioned on first text, or joint choice of two. Both memory arms branch from that single actual route. No memory = both complete originals. Compact = pay for one note on first, keep second original. No new retrieval or retries. All three order factors counterbalanced.",
+      "endpoint": "Both micro recall >.80 (TP/48) and precision >.93 (TP/(TP+FP)). Two exact numerical claims per question with correct source ID actually opened. Wrong number or ID is FP. Absent or invalid answer is abstention. Full success adds the right comparison. No imputed answer for missing step.",
+      "limits": {
+        "final": 8192,
+        "min": 96,
+        "note": 2048,
+        "overhead": 128,
+        "select": 5120
+      },
+      "n": 24,
+      "policy": "continuation@1",
+      "route": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+      "seed": 131202602,
+      "series": "L02",
+      "targets": 48,
+      "token_limit": 16384
+    },
+    "documents": [
+      "research-cycle-adaptive-cues-20261213.md",
+      "research-cycle-availability-20261213.md",
+      "research-cycle-choice-20261213.md",
+      "research-cycle-components-20261213.md",
+      "research-cycle-directions-20261213.md",
+      "research-cycle-exceptions-20261213.md",
+      "research-cycle-open-20261213.md",
+      "research-cycle-paired-20261213.md",
+      "research-cycle-questions-20261213.md",
+      "research-cycle-reopen-20261213.md",
+      "research-cycle-return-20261213.md",
+      "research-cycle-sources-20261213.md",
+      "research-cycle-structure-20261213.md",
+      "research-cycle-views-20261213.md"
+    ],
+    "hashes": {
+      "corpus.py": "sha256:000525ba264008557de102bdfef4ec879d0c012e4090b0ca5d5c0f876d92c66f",
+      "inference.py": "sha256:d18e287e2d799d74e3a42ba445f91a3acae1c89e67343ec879993ab15a406c5f",
+      "protocol.json": "sha256:5906f307927c45a4086c3779f979ff32957ca74cb46a40ae80d2a510c15a7449",
+      "run.py": "sha256:38aedb22211ecaa289f8bcece4ba886d6601e3bca7f4edf9fe6a64bf1861fb95",
+      "strategy_replay.py": "sha256:9fe84e486745738ef434309596523e5712ab1bcd703a4ccab5a998f8f534d705",
+      "strategyreplay": "sha256:27da436335247a8d7b0005750cf2328966c1cdad5b7fb2b882966648d0d74d7a"
+    },
+    "labels": "sha256:c05424b8d2fbccca3ac62c9281ef51bd4d5f8d4d09c6018ad17f2dc0af62cbb0",
+    "questions": "sha256:8f2c8eb2a68be48234d94f3884bc4127d051ebc4cc900ed1cff74713237bb129"
+  },
+  "verification": {
+    "trace": "8ca784e1349f31831b6b3967a5f7d7cafe0e88017b5779ebc387cc88964e7fe0",
+    "lock": "sha256:36fb8af3b2df0ae8a0514cfe4fd8ed8cf3cec56564becae71c1cee4c8c9791de",
+    "offlineReplay": {
+      "correctedRunner": "sha256:5b474491203f8c243ee1a4b49f1ccdf7da5299ce16e9b414b12c7521bca59bb8",
+      "goDecisions": 189,
+      "identicalModelRequests": 213,
+      "offline": true,
+      "originalRunner": "sha256:38aedb22211ecaa289f8bcece4ba886d6601e3bca7f4edf9fe6a64bf1861fb95",
+      "previousReconstructed": 71,
+      "trace": "sha256:1e02ea9a56d326335c787955b444122a31382a2b518542a17299fe1edda153a4",
+      "workflows": 48
+    },
+    "limitation": "External simulator logged mutable previous arrays. Reconstructed 71 selections from accepted prefixes and reproduced each prompt, cap and Go decision using stored responses. Raw historical arrays are not valid requests."
+  },
+  "physical": {
+    "calls": 213,
+    "completion_tokens": 79134,
+    "goCalls": 189,
+    "nonstop": 1,
+    "prompt_tokens": 133182,
+    "reconstructedSelect": 71,
+    "shared": 58740,
+    "total_tokens": 212316
+  },
+  "arms": {
+    "batch_note": {
+      "tp": 46,
+      "fp": 2,
+      "miss": 0,
+      "recall": 0.9583333333333334,
+      "precision": 0.9583333333333334,
+      "spent": 62293,
+      "solved": 22,
+      "bothFound": 23,
+      "answered": 24,
+      "sensitivity": {
+        "passes": 12,
+        "precision": [
+          0.9545454545454546,
+          0.9772727272727273
+        ],
+        "recall": [
+          0.9545454545454546,
+          0.9772727272727273
+        ]
+      },
+      "passed": true,
+      "maxSpent": 4177,
+      "losses": {
+        "same_table_other_number": 1,
+        "wrong_source": 1
+      },
+      "states": {
+        "final/ok": 24
+      },
+      "clipped": 0
+    },
+    "batch_raw": {
+      "tp": 47,
+      "fp": 1,
+      "miss": 0,
+      "recall": 0.9791666666666666,
+      "precision": 0.9791666666666666,
+      "spent": 43185,
+      "solved": 23,
+      "bothFound": 23,
+      "answered": 24,
+      "sensitivity": {
+        "passes": 12,
+        "precision": [
+          0.9772727272727273,
+          1.0
+        ],
+        "recall": [
+          0.9772727272727273,
+          1.0
+        ]
+      },
+      "passed": true,
+      "maxSpent": 2994,
+      "losses": {
+        "wrong_source": 1
+      },
+      "states": {
+        "final/ok": 24
+      },
+      "clipped": 0
+    },
+    "seq_note": {
+      "tp": 43,
+      "fp": 1,
+      "miss": 4,
+      "recall": 0.8958333333333334,
+      "precision": 0.9772727272727273,
+      "spent": 99020,
+      "solved": 21,
+      "bothFound": 21,
+      "answered": 22,
+      "sensitivity": {
+        "passes": 12,
+        "precision": [
+          0.975,
+          1.0
+        ],
+        "recall": [
+          0.8863636363636364,
+          0.9318181818181818
+        ]
+      },
+      "passed": true,
+      "maxSpent": 8814,
+      "losses": {
+        "final/schema": 1,
+        "not_retrieved": 1,
+        "select2/length": 2,
+        "wrong_source": 1
+      },
+      "states": {
+        "final/ok": 22,
+        "final/schema": 1,
+        "select2/length": 1
+      },
+      "clipped": 0
+    },
+    "seq_raw": {
+      "tp": 43,
+      "fp": 3,
+      "miss": 2,
+      "recall": 0.8958333333333334,
+      "precision": 0.9347826086956522,
+      "spent": 66558,
+      "solved": 21,
+      "bothFound": 21,
+      "answered": 23,
+      "sensitivity": {
+        "passes": 3,
+        "precision": [
+          0.9285714285714286,
+          0.9761904761904762
+        ],
+        "recall": [
+          0.8863636363636364,
+          0.9318181818181818
+        ]
+      },
+      "passed": true,
+      "maxSpent": 6275,
+      "losses": {
+        "same_table_other_number": 1,
+        "select2/length": 2,
+        "wrong_source": 2
+      },
+      "states": {
+        "final/ok": 23,
+        "select2/length": 1
+      },
+      "clipped": 0
+    }
+  },
+  "diagnostics": {
+    "batch_note": {
+      "cost": {
+        "select1": 17367,
+        "select2": 0,
+        "note": 21044,
+        "note-answer": 23882
+      },
+      "problems": {
+        "P06": {
+          "losses": [
+            "wrong_source",
+            "ok"
+          ],
+          "stage": "final/ok"
+        },
+        "P12": {
+          "losses": [
+            "same_table_other_number",
+            "ok"
+          ],
+          "stage": "final/ok"
+        }
+      }
+    },
+    "batch_raw": {
+      "cost": {
+        "select1": 17367,
+        "select2": 0,
+        "raw-answer": 25818
+      },
+      "problems": {
+        "P06": {
+          "losses": [
+            "wrong_source",
+            "ok"
+          ],
+          "stage": "final/ok"
+        }
+      }
+    },
+    "seq_note": {
+      "cost": {
+        "select1": 14727,
+        "select2": 26646,
+        "note": 21224,
+        "note-answer": 36423
+      },
+      "problems": {
+        "P06": {
+          "losses": [
+            "wrong_source",
+            "ok"
+          ],
+          "stage": "final/ok"
+        },
+        "P09": {
+          "losses": [
+            "select2/length",
+            "select2/length"
+          ],
+          "stage": "select2/length"
+        },
+        "P23": {
+          "losses": [
+            "not_retrieved",
+            "final/schema"
+          ],
+          "stage": "final/schema"
+        }
+      }
+    },
+    "seq_raw": {
+      "cost": {
+        "select1": 14727,
+        "select2": 26646,
+        "raw-answer": 25185
+      },
+      "problems": {
+        "P06": {
+          "losses": [
+            "wrong_source",
+            "ok"
+          ],
+          "stage": "final/ok"
+        },
+        "P09": {
+          "losses": [
+            "select2/length",
+            "select2/length"
+          ],
+          "stage": "select2/length"
+        },
+        "P23": {
+          "losses": [
+            "wrong_source",
+            "same_table_other_number"
+          ],
+          "stage": "final/ok"
+        }
+      }
+    }
+  },
+  "paired": {
+    "batch_raw_to_batch_note": {
+      "delta_fp": 1,
+      "delta_precision": -0.02083333333333326,
+      "delta_recall": -0.02083333333333326,
+      "delta_solved": -1,
+      "delta_spent": 19108,
+      "delta_tp": -1,
+      "fp->fp": 1,
+      "losses": 1,
+      "ties": 23,
+      "tp->fp": 1,
+      "tp->tp": 46
+    },
+    "seq_note_to_batch_note": {
+      "delta_fp": 1,
+      "delta_precision": -0.018939393939393923,
+      "delta_recall": 0.0625,
+      "delta_solved": 1,
+      "delta_spent": -36727,
+      "delta_tp": 3,
+      "fp->fp": 1,
+      "losses": 1,
+      "miss->tp": 4,
+      "ties": 21,
+      "tp->fp": 1,
+      "tp->tp": 42,
+      "wins": 2
+    },
+    "seq_raw_to_batch_raw": {
+      "delta_fp": -2,
+      "delta_precision": 0.04438405797101441,
+      "delta_recall": 0.08333333333333326,
+      "delta_solved": 2,
+      "delta_spent": -23373,
+      "delta_tp": 4,
+      "fp->fp": 1,
+      "fp->tp": 2,
+      "miss->tp": 2,
+      "ties": 22,
+      "tp->tp": 43,
+      "wins": 2
+    },
+    "seq_raw_to_seq_note": {
+      "delta_fp": -2,
+      "delta_precision": 0.042490118577075076,
+      "delta_recall": 0.0,
+      "delta_solved": 0,
+      "delta_spent": 32462,
+      "delta_tp": 0,
+      "fp->fp": 1,
+      "fp->miss": 2,
+      "miss->miss": 2,
+      "ties": 24,
+      "tp->tp": 43
+    }
+  },
+  "finalConditional": {
+    "seq": {
+      "common": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P07",
+        "P08",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15",
+        "P16",
+        "P17",
+        "P18",
+        "P19",
+        "P20",
+        "P21",
+        "P22",
+        "P24"
+      ],
+      "rawSolved": 21,
+      "noteSolved": 21
+    },
+    "batch": {
+      "common": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P07",
+        "P08",
+        "P09",
+        "P10",
+        "P11",
+        "P12",
+        "P13",
+        "P14",
+        "P15",
+        "P16",
+        "P17",
+        "P18",
+        "P19",
+        "P20",
+        "P21",
+        "P22",
+        "P23",
+        "P24"
+      ],
+      "rawSolved": 23,
+      "noteSolved": 22
+    }
+  },
+  "errors": [
+    {
+      "case": "P06",
+      "arm": "batch_note",
+      "claim": "A",
+      "question": "Precision при известной доступности, если оставить пробелы в прогнозах, v21.",
+      "target": {
+        "col": 2,
+        "part": 2,
+        "row": 7,
+        "source": "D1",
+        "value": 96.64
+      },
+      "source": "research-cycle-availability-20261213.md",
+      "tableLine": 39,
+      "response": {
+        "source": "D4",
+        "value": 96.37
+      },
+      "note": "D4 (v21) подтверждает A: при видимости 0 и оставленных пробелах precision 96,37 — минимум, при 32 — 96,94; разброс всего 0,57 п.п., т.е. точность почти не зависит от доступности. По пункту B (расширение пула, v27) данных в таблице нет."
+    },
+    {
+      "case": "P06",
+      "arm": "batch_raw",
+      "claim": "A",
+      "question": "Precision при известной доступности, если оставить пробелы в прогнозах, v21.",
+      "target": {
+        "col": 2,
+        "part": 2,
+        "row": 7,
+        "source": "D1",
+        "value": 96.64
+      },
+      "source": "research-cycle-availability-20261213.md",
+      "tableLine": 39,
+      "response": {
+        "source": "D4",
+        "value": 96.94
+      },
+      "note": ""
+    },
+    {
+      "case": "P06",
+      "arm": "seq_note",
+      "claim": "A",
+      "question": "Precision при известной доступности, если оставить пробелы в прогнозах, v21.",
+      "target": {
+        "col": 2,
+        "part": 2,
+        "row": 7,
+        "source": "D1",
+        "value": 96.64
+      },
+      "source": "research-cycle-availability-20261213.md",
+      "tableLine": 39,
+      "response": {
+        "source": "D4",
+        "value": 96.37
+      },
+      "note": "D4 (v21, доступные прогнозы) подтверждает: оставление пробелов не бьёт по precision — 96,37/96,47/96,57/96,76 при 0/8/16/24 видимых против 96,94 при всех 32 (разрыв ≤0,57 п.п.). Проседает recall: 60,04 против 69,94 (-9,90 п.п.)."
+    },
+    {
+      "case": "P06",
+      "arm": "seq_raw",
+      "claim": "A",
+      "question": "Precision при известной доступности, если оставить пробелы в прогнозах, v21.",
+      "target": {
+        "col": 2,
+        "part": 2,
+        "row": 7,
+        "source": "D1",
+        "value": 96.64
+      },
+      "source": "research-cycle-availability-20261213.md",
+      "tableLine": 39,
+      "response": {
+        "source": "D4",
+        "value": 96.94
+      },
+      "note": ""
+    },
+    {
+      "case": "P12",
+      "arm": "batch_note",
+      "claim": "A",
+      "question": "Precision публикаций о вернувшихся при восьми скрытых подтверждающих ответах, v17.",
+      "target": {
+        "col": 4,
+        "part": 1,
+        "row": 12,
+        "source": "D5",
+        "value": 83.88
+      },
+      "source": "research-cycle-components-20261213.md",
+      "tableLine": 61,
+      "response": {
+        "source": "D5",
+        "value": 92.62
+      },
+      "note": "D5/v17: строка «Восемь скрыты и должны подтвердить кандидата» — Precision публикаций о вернувшихся 83,88 (Recall 77,87; Precision 92,62). v16 — 71,15; отдельно по обоим условиям данных в таблице нет."
+    },
+    {
+      "case": "P23",
+      "arm": "seq_raw",
+      "claim": "A",
+      "question": "Recall замены 16 без доплаты при 0 общих ошибках из 16, сильная модель v20.",
+      "target": {
+        "col": 2,
+        "part": 1,
+        "row": 1,
+        "source": "D4",
+        "value": 81.68
+      },
+      "source": "research-cycle-directions-20261213.md",
+      "tableLine": 32,
+      "response": {
+        "source": "D3",
+        "value": 71.72
+      },
+      "note": ""
+    },
+    {
+      "case": "P23",
+      "arm": "seq_raw",
+      "claim": "B",
+      "question": "Recall правила closed в таблице с долей ошибок среди всех целей в v22.",
+      "target": {
+        "col": 3,
+        "part": 1,
+        "row": 1,
+        "source": "D2",
+        "value": 34.97
+      },
+      "source": "research-cycle-open-20261213.md",
+      "tableLine": 61,
+      "response": {
+        "source": "D2",
+        "value": 17.29
+      },
+      "note": ""
+    }
+  ],
+  "precursors": {
+    "S01": {
+      "workflows": 1512,
+      "observations": 72576,
+      "projects": 6,
+      "rounds": 24192,
+      "strategy_calls": 49896,
+      "full_history_steps": 12096,
+      "streamSHA256": "dac7d879d469fccb424f96ce23a4343b1524d81e6011c9e196f6584b1ffaac71",
+      "byNoise": [
+        {
+          "noise": 0.02,
+          "arm": "window",
+          "n": 756,
+          "tp": 581,
+          "fp": 2,
+          "abstain": 173,
+          "outside": 52,
+          "outside_fp": 2,
+          "right": 700,
+          "workflows": 252,
+          "delivered": 86940,
+          "repeated": 74844,
+          "bytes": 123316593,
+          "recall": 0.7685185185185185,
+          "precision": 0.9965694682675815,
+          "leader_accuracy": 0.9259259259259259,
+          "bytes_per_target": 163117.1865079365
+        },
+        {
+          "noise": 0.02,
+          "arm": "counts",
+          "n": 756,
+          "tp": 701,
+          "fp": 4,
+          "abstain": 51,
+          "outside": 52,
+          "outside_fp": 4,
+          "right": 701,
+          "workflows": 252,
+          "delivered": 86940,
+          "repeated": 74844,
+          "bytes": 126005619,
+          "recall": 0.9272486772486772,
+          "precision": 0.9943262411347518,
+          "leader_accuracy": 0.9272486772486772,
+          "bytes_per_target": 166674.0992063492
+        },
+        {
+          "noise": 0.101,
+          "arm": "window",
+          "n": 756,
+          "tp": 236,
+          "fp": 9,
+          "abstain": 511,
+          "outside": 52,
+          "outside_fp": 5,
+          "right": 538,
+          "workflows": 252,
+          "delivered": 86940,
+          "repeated": 74844,
+          "bytes": 123316456,
+          "recall": 0.31216931216931215,
+          "precision": 0.963265306122449,
+          "leader_accuracy": 0.7116402116402116,
+          "bytes_per_target": 163117.0052910053
+        },
+        {
+          "noise": 0.101,
+          "arm": "counts",
+          "n": 756,
+          "tp": 552,
+          "fp": 11,
+          "abstain": 193,
+          "outside": 52,
+          "outside_fp": 7,
+          "right": 633,
+          "workflows": 252,
+          "delivered": 86940,
+          "repeated": 74844,
+          "bytes": 125997414,
+          "recall": 0.7301587301587301,
+          "precision": 0.9804618117229129,
+          "leader_accuracy": 0.8373015873015873,
+          "bytes_per_target": 166663.24603174604
+        },
+        {
+          "noise": 0.212,
+          "arm": "window",
+          "n": 756,
+          "tp": 49,
+          "fp": 19,
+          "abstain": 688,
+          "outside": 52,
+          "outside_fp": 2,
+          "right": 265,
+          "workflows": 252,
+          "delivered": 86940,
+          "repeated": 74844,
+          "bytes": 123315977,
+          "recall": 0.06481481481481481,
+          "precision": 0.7205882352941176,
+          "leader_accuracy": 0.3505291005291005,
+          "bytes_per_target": 163116.3716931217
+        },
+        {
+          "noise": 0.212,
+          "arm": "counts",
+          "n": 756,
+          "tp": 222,
+          "fp": 58,
+          "abstain": 476,
+          "outside": 52,
+          "outside_fp": 8,
+          "right": 370,
+          "workflows": 252,
+          "delivered": 86940,
+          "repeated": 74844,
+          "bytes": 125992152,
+          "recall": 0.29365079365079366,
+          "precision": 0.7928571428571428,
+          "leader_accuracy": 0.4894179894179894,
+          "bytes_per_target": 166656.2857142857
+        }
+      ]
+    },
+    "qwen4": {
+      "L01": {
+        "allFound": 7,
+        "tasks": 12,
+        "arms": {
+          "last": {
+            "shared_plus_final": 31872,
+            "final_prompt": 5025,
+            "final_completion": 3293,
+            "invalid": 4,
+            "numeric_correct": 8,
+            "fp": 4,
+            "tp": 8,
+            "solved": 0,
+            "assigned": 12,
+            "higher_correct": 0,
+            "abstain": 12,
+            "recall": 0.3333333333333333,
+            "precision": 0.6666666666666666
+          },
+          "note": {
+            "shared_plus_final": 30774,
+            "final_prompt": 5822,
+            "final_completion": 1398,
+            "invalid": 4,
+            "numeric_correct": 15,
+            "tp": 15,
+            "solved": 7,
+            "assigned": 12,
+            "higher_correct": 7,
+            "abstain": 9,
+            "fp": 0,
+            "recall": 0.625,
+            "precision": 1.0
+          },
+          "full": {
+            "shared_plus_final": 33346,
+            "final_prompt": 7989,
+            "final_completion": 1803,
+            "invalid": 4,
+            "numeric_correct": 15,
+            "tp": 15,
+            "solved": 7,
+            "assigned": 12,
+            "higher_correct": 7,
+            "abstain": 9,
+            "fp": 0,
+            "recall": 0.625,
+            "precision": 1.0
+          }
+        },
+        "goReplayed": 40,
+        "completed": 8,
+        "bothFound": 7,
+        "missing": [
+          "Q03",
+          "Q05",
+          "Q08",
+          "Q10",
+          "Q12"
+        ],
+        "nonStop": {
+          "read1": 4
+        },
+        "scoresSHA": "sha256:7c44e25519d2e30dcd5578782bedefe76744c88fc213e2482255d0c6d924544e",
+        "usage": {
+          "prompt_tokens": 30557,
+          "completion_tokens": 18327,
+          "total_tokens": 48884,
+          "calls": 44
+        }
+      },
+      "L01-repeat": {
+        "allFound": 6,
+        "tasks": 12,
+        "arms": {
+          "last": {
+            "shared_plus_final": 41535,
+            "invalid": 7,
+            "abstain": 18,
+            "solved": 0,
+            "assigned": 12,
+            "higher_correct": 0,
+            "final_prompt": 3558,
+            "final_completion": 3454,
+            "numeric_correct": 4,
+            "tp": 4,
+            "fp": 2,
+            "recall": 0.16666666666666666,
+            "precision": 0.6666666666666666
+          },
+          "note": {
+            "shared_plus_final": 40645,
+            "invalid": 7,
+            "abstain": 14,
+            "solved": 5,
+            "assigned": 12,
+            "higher_correct": 5,
+            "final_prompt": 4157,
+            "final_completion": 1965,
+            "numeric_correct": 10,
+            "tp": 10,
+            "fp": 0,
+            "recall": 0.4166666666666667,
+            "precision": 1.0
+          },
+          "full": {
+            "shared_plus_final": 42648,
+            "invalid": 6,
+            "abstain": 12,
+            "solved": 6,
+            "assigned": 12,
+            "higher_correct": 6,
+            "final_prompt": 5914,
+            "final_completion": 2211,
+            "numeric_correct": 12,
+            "tp": 12,
+            "fp": 0,
+            "recall": 0.5,
+            "precision": 1.0
+          }
+        },
+        "goReplayed": 30,
+        "completed": 6,
+        "bothFound": 6,
+        "missing": [
+          "Q01",
+          "Q03",
+          "Q04",
+          "Q06",
+          "Q08",
+          "Q12"
+        ],
+        "nonStop": {
+          "read1": 3,
+          "last": 1,
+          "note": 1
+        },
+        "scoresSHA": "sha256:e0115bf6a5eab68b987e62f2b3d89778b27ab603f34e04e901bf9f5025335234",
+        "usage": {
+          "prompt_tokens": 23783,
+          "completion_tokens": 31999,
+          "total_tokens": 55782,
+          "calls": 36
+        }
+      },
+      "L01-batch": {
+        "tp": 23,
+        "fp": 1,
+        "abstain": 0,
+        "opened": 12,
+        "found": 12,
+        "solved": 11,
+        "cutoff": [],
+        "usage": {
+          "prompt_tokens": 17286,
+          "completion_tokens": 4594,
+          "total_tokens": 21880,
+          "calls": 24
+        },
+        "goReplayed": 36,
+        "expected": {
+          "opened": 12,
+          "found": 12,
+          "tp": 23,
+          "solved": 11,
+          "fp": 1
+        },
+        "scoresSHA": "sha256:237b2b7067495589cc1c50f9d1202b5d2ce25431aecc31cc4c320e81a44e24f3"
+      }
+    },
+    "probeTokens": 147
+  }
+}

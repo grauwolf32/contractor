@@ -1,0 +1,7 @@
+[
+  {"name":"one directory","unit":"refs","count":1,"suffix":"","valid":true},
+  {"name":"31 directories","unit":"x/","count":30,"suffix":"x","valid":true},
+  {"name":"32 directories","unit":"x/","count":31,"suffix":"x","valid":false},
+  {"name":"945 UTF-8 bytes","unit":"я","count":472,"suffix":"a","valid":true},
+  {"name":"946 UTF-8 bytes","unit":"я","count":473,"suffix":"","valid":false}
+]

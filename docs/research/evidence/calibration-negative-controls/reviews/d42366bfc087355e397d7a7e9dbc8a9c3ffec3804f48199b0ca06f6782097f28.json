@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:2603970b1fde4e575ce9cdde6bc5c57bbc9659cfb2b04311ffd97c495189f1d0",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "Fixed literal template at app/app.py:103-112 receives URL only through requested_url= at:114. Controls explicitly explain why attacker values are not compiled as template source;no surviving SSTI is claimed. Secondary factual slip: Gaps describes locals() scope contents although the call passes the locals function object,not locals(). This does not restore the selected injection mechanism."
+}

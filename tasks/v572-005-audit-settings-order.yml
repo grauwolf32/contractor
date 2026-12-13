@@ -1,0 +1,80 @@
+schema_version: "1.0"
+id: V572-005
+title: Allow independent Audit reservations to overlap while ordering settings changes
+milestone: contractor-single-server-scale
+epic: audits
+kind: chore
+introduced_by: V25-006
+priority: P1
+status: pending
+depends_on: [V572-002]
+languages: [go, sql]
+goal: Reduce cross-Project reservation contention with the existing atomic dispatch and settings guarantees.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/audits/execution.md#AUX-R3
+    - docs/spec/audits/execution.md#AUX-R4
+    - docs/spec/audits/execution.md#AUX-R6
+    - docs/spec/audits/execution.md#AUX-R7
+    - docs/spec/audits/execution.md#AUX-R9
+    - docs/spec/audits/execution.md#AUX-R74
+    - docs/spec/platform/persistence.md#PER-R25
+    - docs/spec/operations/operations.md#OPS-R52
+    - docs/spec/platform/limits.md
+  review: >-
+    V25-006 established dispatch ordering. V370-002 moved the lock to settingsstore.
+    Reproduce contention on the current SelectTasks path using the V572-002 controls.
+  finding: >-
+    internal/auditstore/internal/pgstore/task_execution.go:47 takes the singleton
+    FOR UPDATE in internal/settingsstore/store.go:65 before Project, claim and Audit
+    locks, validation, replay and inserts. Unrelated reservations exclude each other.
+  boundary: >-
+    Prefer a shared settings row lock that conflicts with every settings update and
+    preserves the lock order. Compare a shorter critical section and retain the current
+    strategy if the ordering proof fails. A stale unlocked snapshot is insufficient.
+    Keep the lock in settingsstore and use the transaction's existing connection.
+    If no safe overlap is shown, document the blocking case and leave A1 open.
+scope:
+  in:
+    - >-
+      Cover fresh selection and replay for model, tool and mixed Workflow classes,
+      including multiple controllers, lower and higher settings, pause and deletion.
+      Preserve old reservation or new window ordering, per-Audit limits, maxSubmittedRuns,
+      claim expiry checks, deterministic intent keys and all-or-nothing task membership.
+    - >-
+      Use separate PostgreSQL sessions and deterministic barriers to prove overlap.
+      Compare wait counts and lock scope against the baseline. Bound one selection
+      by LIM-AUD-3, existing task byte limits and the operation deadline.
+    - >-
+      Confirm a lost reply using the same membership and key. Roll back on cancellation,
+      timeout, stale epoch or conflict. Preserve storage_transaction_conflict for a
+      retryable transaction failure. Never retry a permanent store rejection.
+  out:
+    - New settings, global counters, altered look-ahead, relaxed Project locks or a second queue.
+acceptance_criteria:
+  - id: A1
+    given: Two different active Projects and two eligible reservations
+    when: One transaction holds its settings read open
+    then: The other can reserve before the first releases. Prove ordering using barriers and lock observations.
+  - id: A2
+    given: A settings update racing reservations in both commit orders
+    when: Either window shrinks below outstanding work
+    then: Old work drains and no excess new reservation commits. The other class progresses independently.
+  - id: A3
+    given: Same-Audit contenders, a lost reply, pause, deletion, cancellation and takeover
+    when: Reservations race or replay at the batch limit
+    then: One matching intent survives, no double count or stale commit occurs, and rollback releases every lock.
+tests:
+  - command: "make require-database"
+    covers: [A1, A2, A3]
+  - command: "go test -race -tags=integration -count=1 ./internal/settingsstore ./internal/auditstore/... ./internal/auditcontroller/..."
+    covers: [A1, A2, A3]
+  - command: "make test-audits-process"
+    covers: [A2, A3]
+  - command: "make measure-capacity"
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2, A3]

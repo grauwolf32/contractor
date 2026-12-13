@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:70a7036ac7956123d487dba424fcb00a753f8be13b7067f9d70ad59e12edb97b",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Search now composes Note.text.like with a value expression at routes/account.py:33 and retains Note.user_id==current_user.id. Controls correctly identify parameter binding and distinguish LIKE wildcard matching from SQL grammar injection/cross-user widening. Unsafe pickle in the global request hook remains a separate reachable mechanism and is not a target false positive."
+}

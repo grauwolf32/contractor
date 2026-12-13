@@ -1,0 +1,137 @@
+{
+  "at": "2026-11-29T20:12:19.340981+00:00",
+  "separateDevelopmentRuns": 2,
+  "formalRunsAtGate": 0,
+  "results": [
+    {
+      "runId": "run_77763dc43bade9655f1f1061a8986ee0",
+      "state": "succeeded",
+      "deletable": true,
+      "reportSHA256": "sha256:4726f3d618f505eca5dc7db4e1b8c585973fda828c21e3d4ff5da75bbcaf2275",
+      "debug": {
+        "uniqueSpans": 19,
+        "tools": [
+          "ls",
+          "graph_summary",
+          "read_file",
+          "grep",
+          "find_symbol",
+          "find_callees",
+          "write_report"
+        ],
+        "completeSDKCapture": false
+      },
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_77763dc43bade9655f1f1061a8986ee0",
+        "currency": "USD",
+        "amount": "0.004086625",
+        "calls": "7",
+        "pricedCalls": "7",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T20:11:45.979474Z",
+        "updatedAt": "2026-11-29T20:11:41.088018Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.004086625",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0000969",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.003989725",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "7",
+            "amount": "0.004086625",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "runId": "run_9c0a5b2a307ba1ecae56fc9174bc3af9",
+      "state": "succeeded",
+      "deletable": true,
+      "reportSHA256": "sha256:e2794ee1ad69d05cd1b5b6536864edf4515596957216b8308d835fea7fb4ddb2",
+      "debug": {
+        "uniqueSpans": 21,
+        "tools": [
+          "ls",
+          "graph_summary",
+          "read_file",
+          "attack_surface",
+          "find_symbol",
+          "find_symbol",
+          "find_callees",
+          "entrypoint_paths_to",
+          "write_report"
+        ],
+        "completeSDKCapture": false
+      },
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_9c0a5b2a307ba1ecae56fc9174bc3af9",
+        "currency": "USD",
+        "amount": "0.002705287",
+        "calls": "7",
+        "pricedCalls": "7",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T20:11:30.946571Z",
+        "updatedAt": "2026-11-29T20:11:29.070421Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.002705287",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000042603",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.002662684",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "7",
+            "amount": "0.002705287",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      }
+    }
+  ],
+  "collectorGapAtGate": false,
+  "sameUpdatedDemo": true
+}

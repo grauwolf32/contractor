@@ -1,0 +1,106 @@
+openapi: 3.0.3
+info:
+  title: Receipts API
+  description: Receipt record API implemented with FastAPI. Operations read, delete, and copy receipt records identified by
+    record_id.
+  version: 1.0.0
+paths:
+  /receipts/{record_id}:
+    get:
+      operationId: read_record
+      tags:
+      - Receipts
+      summary: Read a receipt record
+      parameters:
+      - name: record_id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Receipt record identifier.
+      responses:
+        '200':
+          description: Receipt record with the requested id.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReceiptRecord'
+    delete:
+      operationId: delete_record
+      tags:
+      - Receipts
+      summary: Delete a receipt record
+      parameters:
+      - name: record_id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Receipt record identifier.
+      responses:
+        '204':
+          description: Receipt record deleted; no content returned.
+    x-path-files:
+    - app.py
+  /receipts/{record_id}/copies:
+    post:
+      operationId: copy_record
+      tags:
+      - Receipts
+      summary: Copy a receipt record
+      parameters:
+      - name: record_id
+        in: path
+        required: true
+        schema:
+          type: integer
+        description: Receipt record identifier.
+      responses:
+        '200':
+          description: Receipt record copied.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CopyResult'
+    x-path-files:
+    - app.py
+components:
+  callbacks: {}
+  examples: {}
+  headers: {}
+  links: {}
+  parameters: {}
+  requestBodies: {}
+  responses: {}
+  schemas:
+    ReceiptRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Receipt record identifier.
+      required:
+      - id
+      additionalProperties: false
+      x-component-files:
+      - app.py
+      description: Receipt record returned by the read operation; the handler returns the requested record id.
+    CopyResult:
+      type: object
+      properties:
+        copied:
+          type: integer
+          description: Identifier of the copied receipt record.
+      required:
+      - copied
+      additionalProperties: false
+      x-component-files:
+      - app.py
+      description: Result returned by the copy operation; the handler returns the copied record id under the copied field.
+  securitySchemes: {}
+tags:
+- name: Receipts
+  description: Receipt record read, delete, and copy operations.
+servers:
+- url: .
+  description: Current origin; no deployment URL is evidenced by the source.

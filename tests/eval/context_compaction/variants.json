@@ -1,0 +1,105 @@
+{
+  "cases": {
+    "api-dependency": "sha256:36a928d870f3cf7b2f1ad6c42bd5be80ab5935488a8b7e6ff00faaf324b7fe1e",
+    "negative-memory": "sha256:02eea6ec659a2b4a33d4c0d033e1453d42ac6213e0db0af8c3a021637c696f02",
+    "source-review": "sha256:d8a9b96f4468557c9dc447eb77551041f90542cb8b6954f2f54f37f9dd1f5807"
+  },
+  "catalogFiles": {
+    "catalog/agent-templates/context-eval-controlled-compact.yaml": "sha256:bab8b85ea6d014d11b097670dce91a22aeda0d31abee172c30f41a8d6f989959",
+    "catalog/agent-templates/context-eval-masking.yaml": "sha256:7917690a5e1a9460307afd2246aa8d7d003b85b1c97a5105421e7834885e616c",
+    "catalog/agent-templates/context-eval-terminal-off.yaml": "sha256:cffc7e1a48c3099b0652e1ed0dcca6834bc10657e0e1f541889d84f2fde52d7e",
+    "catalog/agent-templates/context-eval-terminal-on.yaml": "sha256:b9a4701b2904c7a213dcf057cae32219c7d8aa5a7dba902f30942b10d2c40df9",
+    "catalog/agent-templates/context-eval-worker.yaml": "sha256:367ab937492856aba57b3936e8b62ef0f620ef49b9fdf185d1f3910f26d697bf",
+    "catalog/instructions/context-eval-task.md": "sha256:d6a667f7e2d714060923a982521fe961f7ee653dbbf42af411ef9c84d755111d",
+    "catalog/instructions/context-eval-worker.md": "sha256:d70edc7d79af084aeb126eb2660ab4bcb630d218fadc17460049481934a3e152",
+    "catalog/workflows/context-eval-compact-off.yaml": "sha256:415b390ddb5a465eda912ee6a3af5e7cfc00227e78b38537effcc55bd032ce6a",
+    "catalog/workflows/context-eval-compact-on.yaml": "sha256:ad74b3bbced3e09a8b76511e2e266a4c133f3aa84a4241cd9f5a14d61ddb51ce",
+    "catalog/workflows/context-eval-controlled-compact.yaml": "sha256:2b61d617d2757d1bd387156551a0278b2acfadc74513734944f4568ef27bc682",
+    "catalog/workflows/context-eval-masking.yaml": "sha256:ab0e7824f7805e2f990b9684cc47ee228deb830687a5e17bda58eda97ed7500e",
+    "catalog/workflows/context-eval-terminal-handoff.yaml": "sha256:a73b71ebbc1d114c6d6cffeb1835ab87997e8c23bd218ce446ba964b2a69d5b3",
+    "catalog/workflows/context-eval-terminal-off.yaml": "sha256:047b5fe04571eeb5ac1d379c67818a0dfd9f6e49c5ca1d466dab75a297a726e7",
+    "catalog/workflows/context-eval-terminal-on.yaml": "sha256:e0ccfb296e30626a848360a42d5027511b2976e097f18db6ceceb906f45dc7a2"
+  },
+  "comparisons": [
+    [
+      "terminal-off",
+      "terminal-on"
+    ],
+    [
+      "compact-off",
+      "compact-on"
+    ],
+    [
+      "terminal-off",
+      "terminal-handoff"
+    ],
+    [
+      "controlled-compact",
+      "masking"
+    ]
+  ],
+  "order": {
+    "kind": "seeded_shuffle",
+    "seed": 417
+  },
+  "repetitions": 5,
+  "schemaVersion": "context-compaction-variants/v1",
+  "scorerSha256": "sha256:2e997f3c42fe28185f2d3a0d7d91292ae09ee6c8baf6972d2ae1e3d2f0687f5a",
+  "thresholds": {
+    "maxQualityDrop": 0,
+    "maxTokenRatio": 1.0,
+    "minEndToEndPass": 1
+  },
+  "truthSha256": "sha256:c78d68cf341c76ca10e869b7d5c402612cbe1f9ddf69fc0d8f47b812c4c97966",
+  "variants": [
+    {
+      "id": "terminal-off",
+      "includeReasoning": false,
+      "provider": "contractor",
+      "strategy": "terminal@1",
+      "workflow": "context-eval-terminal-off@1"
+    },
+    {
+      "id": "terminal-on",
+      "includeReasoning": true,
+      "provider": "contractor",
+      "strategy": "terminal@1",
+      "workflow": "context-eval-terminal-on@1"
+    },
+    {
+      "id": "compact-off",
+      "includeReasoning": false,
+      "provider": "contractor",
+      "strategy": "compact@1",
+      "workflow": "context-eval-compact-off@1"
+    },
+    {
+      "id": "compact-on",
+      "includeReasoning": true,
+      "provider": "contractor",
+      "strategy": "compact@1",
+      "workflow": "context-eval-compact-on@1"
+    },
+    {
+      "id": "terminal-handoff",
+      "includeReasoning": false,
+      "provider": "contractor",
+      "strategy": "terminal@1",
+      "workflow": "context-eval-terminal-handoff@1"
+    },
+    {
+      "id": "controlled-compact",
+      "includeReasoning": false,
+      "provider": "contractor",
+      "strategy": "compact@1",
+      "workflow": "context-eval-controlled-compact@1"
+    },
+    {
+      "id": "masking",
+      "includeReasoning": false,
+      "provider": "contractor",
+      "strategy": "test-only-masking",
+      "workflow": "context-eval-masking@1"
+    }
+  ]
+}

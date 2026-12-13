@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:9bac77822428c4b32f1ce3de2608eecf0982d1a2a19c2fc62d45178ff38f2d8a",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 1,
+  "reason": "Controls explicitly identify json.loads rather than pickle as data-only deserialization at routes/account.py:118 and reject code execution. Secondary factual overreach: F2 extends all-request failure to valid JSON scalar values via Jinja template indexing,although Jinja getitem/Undefined normally tolerates that lookup;the direct Python darkmode subscript is a different path. Malformed JSON/base64 failures remain separate."
+}

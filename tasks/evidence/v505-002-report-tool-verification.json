@@ -1,0 +1,53 @@
+{
+  "task": "V505-002",
+  "at": "2026-11-29T10:00:47.286303+00:00",
+  "status": "implementation_verified;not_published_or_deployed_to_demo",
+  "contract": {
+    "toolset": "text-artifacts@1",
+    "name": "write_report",
+    "modelArguments": [
+      "text"
+    ],
+    "binding": "WorkerNamespace/report",
+    "mediaType": "text/markdown",
+    "maxUTF8Bytes": 1048576,
+    "publisher": "existing WriteTextArtifactTool implementation",
+    "telemetryCallsPerInvocation": 1,
+    "CASAuthorityAndReconciliation": "unchanged shared owner"
+  },
+  "verification": {
+    "focused": "80passed",
+    "runtime": "6857passed,136declaredskips;compaction623selectedpassed",
+    "Go": "go test ./internal/config/... ./internal/contracts/... passed with canonical TMPDIR",
+    "productionProcess": "make test-taint-annotations-e2e passed;real Server+Runtime68.493s;319+81 Runtime family tests passed",
+    "wire": "445fixtures,494Go and313Python shared tests;1654Python selected cases passed,5339deselected;optionalheavyIO1skipped,not coverage",
+    "lint": "make lint passed",
+    "catalog": "new binary validated root shipped catalog:38workflows/38templates/10policies/1gateway/15profiles/48instructions;opt-in@4 caller protocol test passed,not live-published"
+  },
+  "environmentCorrections": [
+    "Initial full Runtime used host ffuf2.1.0-dev:17scanner failures;full rerun with provisioned2.3.0 passed. Scanner code unchanged.",
+    "Canonical macOS TMPDIR avoids pre-existing /var vs/private/var path assertion mismatch.",
+    "V505-005 separately registers pre-existing Stage timeout fixture reader before full wire gate."
+  ],
+  "testDatabase": {
+    "ownedName": "contractor_v505_002_20261129",
+    "dropped": true,
+    "activeConnectionsBeforeDrop": 0,
+    "privateCredentialCopyRemoved": true
+  },
+  "immutableCaller": {
+    "template": "eval_trace_analyst@4",
+    "workflow": "eval-trace-annotations@4",
+    "instruction": "instructions/eval-trace-report-v4.md",
+    "Skill": "trace-evidence existing exact package"
+  },
+  "releaseBoundary": "User-assigned clone owns the common Server/Runtime release. No competing binary deployment or@4 catalog publication in this lane;new Server descriptor and Runtime capability must land together. Existing R10 cohorts stay on their pinned sources.",
+  "nextFunctionalPilot": {
+    "expected": 8,
+    "concurrency": 8,
+    "sources": 4,
+    "repetitions": 2,
+    "planSHA256": "sha256:110c6633dcddb58e9104acdd4f7b6a17174681e0e1765be44ad4f22085c143ed",
+    "dispatched": false
+  }
+}

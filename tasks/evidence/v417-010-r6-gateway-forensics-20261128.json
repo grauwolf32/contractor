@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "research-evidence/v1",
+  "task": "V417-010",
+  "kind": "additive-read-only-forensics",
+  "recordedAt": "2026-11-28T19:01:30.649677+00:00",
+  "runId": "run-eval-59ed8dffa888fadd2423c81af061bad36f1edc84732f55f0209cbc3361b7954e",
+  "authority": "User explicitly authorized side-chat coordination/read-only investigation; no model/service/config/schema writes.",
+  "windowUTC": {
+    "from": "2026-11-28T17:41:30Z",
+    "to": "2026-11-28T18:02:10Z"
+  },
+  "sources": [
+    "Existing root Podman contractor-litellm timestamped access logs",
+    "Existing contractor-litellm-postgres public.LiteLLM_SpendLogs and LiteLLM_ErrorLogs; only ID/model/time/status/retry aggregates selected",
+    "cloudru2 journal filtered by _SYSTEMD_USER_UNIT=contractor-runtime-cloudru2-1.service",
+    "Existing demo Server journal and retained target-Run OTLP"
+  ],
+  "gateway": {
+    "terminalSpendRows": 311,
+    "logicalModels": [
+      "openrouter/z-ai/glm-5.3-flash"
+    ],
+    "allTerminalRowsSuccess": true,
+    "attemptedRetries": 0,
+    "maximumTerminalDurationMs": 97236,
+    "latestTerminalEndUTC": "2026-11-28T18:02:27.192Z",
+    "http200AccessCompletions": 312,
+    "errorLogRows": 0,
+    "accessCountCaveat": "Access window counts completions; one call started before startTime selection.",
+    "distinctSessionIds": 311,
+    "requestTagSets": 1,
+    "targetRunOrTraceMatches": 0,
+    "spendLogsMetadataNullRows": 311,
+    "evalInformationNullRows": 311,
+    "temporalCandidate": {
+      "requestId": "gen-1795887705-OUoVpUri7VMD6FiNUbdT",
+      "startUTC": "2026-11-28T17:41:44.753Z",
+      "endUTC": "2026-11-28T17:43:11.061Z",
+      "durationMs": 86308,
+      "status": "success",
+      "maxRetries": 0,
+      "attemptedRetries": 0,
+      "attribution": "UNLINKED. Matching time does not establish this as the target Run."
+    }
+  },
+  "targetOtlp": {
+    "files": 1,
+    "spans": 4,
+    "workerOrModelResponseSpans": 0,
+    "providerRequestIds": 0,
+    "failedPlannerCause": "planner_cancelled"
+  },
+  "lifecycle": {
+    "runtimeOnlyRegistrationAndStopFailureObserved": true,
+    "serverWarnings": 3,
+    "serverWarningTimesUTC": [
+      "2026-11-28T18:01:44Z",
+      "2026-11-28T18:01:46Z",
+      "2026-11-28T18:01:51Z"
+    ],
+    "durableHistoricalHeartbeatTimeline": false,
+    "heartbeatRetention": "128 responses in memory; no retained20m history",
+    "recoveryReceipts": "Process memory; Stage cleanup releases/removes them"
+  },
+  "conclusion": "Exact waiting owner unproven. Concurrent successful requests do not support a complete Gateway outage, but terminal-only logs cannot exclude an outstanding call without a terminal row. A callback proves assembly only. Do not attribute the temporal candidate or suppress joined cleanup/fencing.",
+  "loggingFollowup": "Existing task V500-012 adds safe phase/correlation/deadline records; optional observed Gateway/provider response IDs are proposed to link future received responses before later close/join stalls. No historic cause inferred.",
+  "contentReadOrEmitted": {
+    "payloads": false,
+    "messages": false,
+    "responseBodies": false,
+    "headers": false,
+    "credentials": false,
+    "environmentValues": false,
+    "URLs": false
+  },
+  "originalR6OutcomesRewritten": false
+}

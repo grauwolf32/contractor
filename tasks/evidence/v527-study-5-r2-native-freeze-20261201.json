@@ -1,0 +1,72 @@
+{
+  "at": "2026-11-30T23:12:21.406681+00:00",
+  "study": 5,
+  "expected": 8,
+  "concurrency": 8,
+  "experiment": {
+    "id": "experiment-cd3d1433e227ed7845de1a6ebcbdba1f",
+    "planSHA256": "sha256:cc176a3630e8774b3bc7e39509db9421e24427d79ff3a019042e55d4aca2e824",
+    "setupSHA256": "sha256:da86e26b12a2edaa6385cc79b45602daf49763a3026c628d621f5b8098134ac3",
+    "portablePlanSHA256": "sha256:cc176a3630e8774b3bc7e39509db9421e24427d79ff3a019042e55d4aca2e824"
+  },
+  "sourceCommit": "3ba202b7ceabad44fec6a1a9dd9bee6dbfd708f0",
+  "implementationSHA256": "sha256:cab525c007aca5646a5d16fcb62a431085e55655b54b14cea033a2a0b2741abe",
+  "qualitySHA256": "sha256:7e3e9ccedf463df38be302c6a20cf42018fcc03bc3ac4fce9c26b95368baca1d",
+  "modelSelection": {
+    "configured": true,
+    "models": [
+      {
+        "id": "glm-5.3-flash",
+        "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+        "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+        "contextWindowTokens": 1000000,
+        "maxOutputTokens": 128000,
+        "policies": {
+          "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+          "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+        }
+      }
+    ],
+    "selection": {
+      "defaultModel": "glm-5.3-flash",
+      "roles": {}
+    },
+    "revision": "1",
+    "catalogDigest": "sha256:7a216c9be6b4e6493f6a3a5876548b9edd21d559799536bc5ad5d51beccdfcff",
+    "updatedAt": "2026-11-23T14:41:54.312079Z"
+  },
+  "release": {
+    "source_commit": "50d20f8d7bbe10649719b2b9e75ffcc806142e7b",
+    "runtime_source_commit": "9bf76847bcd19afaa2d3272da839d563156c9a84",
+    "cloud_runtime_revision": "9bf76847bcd19afaa2d3272da839d563156c9a84",
+    "server_binary_sha256": "sha256:ae6749b0b6bd0932334d910c47d529d2c86786e281320d195d6103cde433c599"
+  },
+  "debugBinding": {
+    "label": "planner-worker-stress-debug",
+    "config": {
+      "name": "planner-worker-stress-debug-20261129",
+      "version": "1",
+      "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+    },
+    "revision": "1",
+    "createdBy": "local-admin",
+    "createdAt": "2026-11-29T22:00:08.205981+03:00",
+    "updatedBy": "local-admin",
+    "updatedAt": "2026-11-29T22:00:08.205981+03:00"
+  },
+  "sourceCases": {
+    "case-01": {
+      "programSHA256": "sha256:5b698a0319dd9d352cc739aad5709d152282a9ca2ecca84dd5cbd89bc5169444",
+      "sourceCase": "receipts"
+    },
+    "case-02": {
+      "programSHA256": "sha256:8f775490abce7b832fc395ae0dda5d7eae43259dafe0eb1f70960acb53c1ea6b",
+      "sourceCase": "reservations"
+    }
+  },
+  "originPush": false,
+  "submitted": 0,
+  "priorUnstartedPreparationsRetained": true
+}

@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:aaa0c1a28dc02203c3a84c3d81964dbfca24e26f6f48615307e404e5dd18ef3c",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 accurately identifies request.path interpolated into render_template_string source at app.py:31-33 before later HTML escaping. It explicitly states URL/PATH_INFO decoding and full-RCE runtime premises,and distinguishes template evaluation from output escaping. Source matches the preselected unsafe template-source flow."
+}

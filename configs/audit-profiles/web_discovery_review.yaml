@@ -1,0 +1,112 @@
+{
+  "apiVersion": "contractor/v1alpha1",
+  "kind": "AuditProfile",
+  "metadata": {
+    "name": "web-discovery-review",
+    "version": "1"
+  },
+  "spec": {
+    "schema": "contractor.audit.program.v1",
+    "inputs": {
+      "brief": {
+        "required": true,
+        "media_types": [
+          "text/plain",
+          "text/markdown"
+        ]
+      },
+      "engagement": {
+        "required": true,
+        "media_types": [
+          "application/vnd.contractor.engagement+json"
+        ]
+      },
+      "source": {
+        "required": false,
+        "media_types": [
+          "application/zip"
+        ]
+      },
+      "materials": {
+        "required": false,
+        "media_types": [
+          "application/json"
+        ]
+      },
+      "wordlist": {
+        "required": true,
+        "media_types": [
+          "text/vnd.contractor.wordlist",
+          "text/plain"
+        ]
+      }
+    },
+    "parameters": {
+      "target": {
+        "required": true
+      }
+    },
+    "workflows": {
+      "review": {
+        "ref": "web-discovery-review@1",
+        "inputs": {
+          "context": {
+            "source": "task-context"
+          },
+          "engagement": {
+            "source": "audit-input",
+            "name": "engagement"
+          },
+          "brief": {
+            "source": "audit-input",
+            "name": "brief"
+          },
+          "source": {
+            "source": "audit-input",
+            "name": "source"
+          },
+          "documents": {
+            "source": "audit-input",
+            "name": "materials"
+          },
+          "wordlist": {
+            "source": "audit-input",
+            "name": "wordlist"
+          }
+        },
+        "parameters": {},
+        "outputs": {
+          "result": "result"
+        },
+        "max_attempts": 1,
+        "parameter_inputs": {
+          "target": "target"
+        }
+      }
+    },
+    "hypotheses": {},
+    "initial_work": [
+      {
+        "key": "discover-and-review",
+        "workflow": "review",
+        "objective": "Discover bounded paths with the exact selected wordlist and engagement, then inspect relevant fresh HTTP controls and observable effects. Scanner matches and wildcard responses are leads only. Record accepted exact discovery/HTTP evidence and scoped limitations without a hypothesis verdict."
+      }
+    ],
+    "limits": {
+      "max_tasks": 1,
+      "max_iterations": 1,
+      "max_tasks_per_iteration": 1,
+      "batch_size": 1,
+      "max_submitted_runs": 1,
+      "max_attempts": 1,
+      "deadline_seconds": 7200,
+      "max_evidence_bytes": 33554432,
+      "max_hypotheses": 1,
+      "max_hypothesis_revisions": 1,
+      "max_hypothesis_bytes": 32768
+    },
+    "policy": {
+      "active_operations": "allowed"
+    }
+  }
+}

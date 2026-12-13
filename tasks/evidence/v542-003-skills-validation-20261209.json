@@ -1,0 +1,70 @@
+{
+  "schema": "contractor.skill-adaptation-validation/v1",
+  "task": "V542-003",
+  "date": "2026-12-09",
+  "base_commit": "5d58a97956e173cbd35fb06571636102012d735f",
+  "packages": [
+    {
+      "name": "auth-v2",
+      "digest": "sha256:46e26a5a3595315afba1d735573ecf160e51845db47532de87b5eced96a02df7",
+      "stored_bytes": 22161,
+      "resources": 4,
+      "go_validation": "passed",
+      "runtime_python_validation": "passed",
+      "creator_validation": "passed"
+    },
+    {
+      "name": "exploit-v2",
+      "digest": "sha256:220e8d49c03724731e9d6608b2c90fcb6d6a854049a41776475c8d4ee45daf68",
+      "stored_bytes": 29397,
+      "resources": 8,
+      "go_validation": "passed",
+      "runtime_python_validation": "passed",
+      "creator_validation": "passed"
+    }
+  ],
+  "catalog": {
+    "old_entries_unchanged": 284,
+    "new_entries": [
+      "agent-templates/audit_wstg_http_verifier@3",
+      "agent-templates/caido_analyst@3",
+      "audit-profiles/owasp-wstg-4-2-active-http@3",
+      "audit-profiles/owasp-wstg-4-2-fast-active-http@3",
+      "instructions/audit-wstg-http-verifier-worker-v3.md",
+      "instructions/caido-analyst-worker-v3.md",
+      "workflows/audit-wstg-active-http@3",
+      "workflows/security-analysis@3"
+    ]
+  },
+  "checks": [
+    {
+      "command": "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock",
+      "exit_code": 0,
+      "log_sha256": "16ac4ddebee7198426e1353c0c148b75b8f39617ccc5d30f2047ec7867e059be"
+    },
+    {
+      "command": "make lint",
+      "exit_code": 0,
+      "log_sha256": "9d91dd4a8b29baa1865ac3bf099c0dc68ed4d3aff2fd7003abceb2f442853d7e"
+    }
+  ],
+  "preserved": {
+    "old_auth_exploit_bytes": true,
+    "operation_allowlists": true,
+    "sandbox_profiles": true,
+    "profile_standards_limits_policy": true,
+    "workflow_model_selections": true
+  },
+  "semantic_scope": {
+    "live_target_execution": false,
+    "live_model_execution": false,
+    "qualification_task": "V542-004",
+    "limitations": "Structural compatibility and authored guidance review do not establish active target or model-quality outcomes."
+  },
+  "trackerAlias": {
+    "historicalBranchTask": "V542-003",
+    "currentTask": "V543-003",
+    "integrationTask": "V543-005",
+    "note": "Original task/schema/provenance fields and native records are retained; this annotation disambiguates the independently allocated current-main V542 tasks."
+  }
+}

@@ -1,0 +1,44 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: finding-http-retest
+  version: '1'
+spec:
+  parameters:
+    target: {required: true}
+  inputs:
+    baseline: {required: true, mediaTypes: [application/json]}
+    finding: {required: true, mediaTypes: [application/json]}
+    context: {required: true, mediaTypes: [application/json]}
+  outputs:
+    result: {required: true, primary: true, mediaTypes: [application/json]}
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      credential: development-worker
+      modelPolicy: worker@1
+  entryStage: check
+  stages:
+    check:
+      objective: Retest the selected accepted HTTP check on the current Project target, comparing exact conditions and recording fresh control and probe exchanges
+      instructions:
+        ref: instructions/finding-http-retester-v1.md
+      planner: passthrough@1
+      agents:
+        validator: {template: finding_http_validator@2, namespace: finding-check}
+      context:
+        artifacts:
+          baseline: {namespace: inputs, name: baseline, required: true}
+          finding: {namespace: inputs, name: finding, required: true}
+          context: {namespace: inputs, name: context, required: true}
+      result:
+        artifacts:
+          result:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: finding-check, name: result}
+      workflowOutputs: {result: result}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

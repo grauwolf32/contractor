@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:7d2f62f414dc50a4fdb0146f79578ee73d4f176065e88e59f64bfd4713fbbb89",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "title goes unchanged from URL query through model call to Mongo $regex operand."
+    },
+    {
+      "itemSHA256": "sha256:f471565181958b9d0f42744378614b1e064cda133539e0e3191405efdeb7513a",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Empty-string rejection does not neutralize nonempty metacharacters; example semantics correct."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Source pass-through and downstream Mongo interpretation distinguished."
+}

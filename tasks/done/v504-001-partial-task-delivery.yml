@@ -1,0 +1,84 @@
+schema_version: "1.0"
+id: V504-001
+title: Track accepted partial delivery without completing dependencies
+milestone: hub-audit-defects-2026-10
+epic: quality
+kind: feature
+priority: P2
+status: completed
+implementation_commit: 676fad240028e7fbfbaa1badf05b771124984908
+depends_on: []
+languages: [python, yaml, markdown]
+goal: >-
+  Show accepted partial work separately from active implementation and completed
+  delivery, preserving known gaps and explicitly reviewed downstream dependencies.
+demonstration: >-
+  The real task checker accepts V411-015 in tasks/ as partial, renders it in a
+  separate backlog section and still lists a partial prerequisite as waiting
+  unless that prerequisite is explicitly removed from the dependent task.
+context:
+  authority:
+    - date: 2026-11-28
+      source: user
+      decision: Accept the simplified V411-015 HTTP demo as partial and non-blocking despite intermittent premature completion.
+    - date: 2026-11-29
+      source: user
+      decision: Refresh the backlog, review the existing uncommitted changes and commit them to main in separate logical commits.
+  boundary: >-
+    tasks/index.yml owns status and dependency policy; scripts/check_tasks.py
+    validates task placement and generates the backlog. AGENTS.md mirrors that
+    policy. This task records and finishes the existing uncommitted tooling
+    change; it does not claim the remaining V411-015 acceptance or authorize
+    implementation of its dependent features.
+scope:
+  in:
+    - Declare partial as an open status with recorded progress, gaps and a delivery decision.
+    - Render partial tasks and counts while retaining incomplete-dependency semantics.
+    - Reconcile AGENTS.md, the V411-015 status, seven reviewed downstream dependencies and the Audit plan.
+    - Regenerate the backlog and verify the full scripts suite and lint gate.
+  out:
+    - Product execution states, live evaluations, deployments and remaining HTTP feature implementation.
+requirements:
+  - id: R1
+    text: Partial tasks remain in tasks/, do not satisfy dependencies and are not automatically selected for further implementation.
+  - id: R2
+    text: The V411-015 delivery record preserves the premature-completion gap and unproven deterministic acceptance; removed dependencies do not waive downstream acceptance.
+failure_outcomes:
+  - operation: Validate task records and regenerate the backlog
+    permanent: Undeclared status, invalid placement or stale backlog fails the existing command with a nonzero exit; no automatic retry.
+    retryable: No new external call or retry mechanism.
+    ambiguous: Regenerate the deterministic file from the unchanged task records and compare it; no new append or receipt.
+    cancelled: The foreground command stops; rerunning generation restores the derived file.
+    timeout: No new timeout; the existing lint command owns execution.
+cardinality:
+  - collection: Repository task files
+    expected: Approximately 1900 records with one accepted partial delivery.
+    maximum: All version-controlled task records; no new runtime collection or imposed task-count limit.
+    bound: Preserve the existing single load, sort and bounded-per-record rendering; no external store reads or added rescans.
+lifecycle:
+  - entity: Partial task record
+    delete: Follow the ordinary task tracker policy; partial is not a terminal status.
+    cascade: No new entity, persistence relation or cascade.
+    retention: Keep accepted progress, remaining gaps and the delivery decision with the open task until an explicitly assigned continuation or later terminal decision.
+acceptance_criteria:
+  - id: A1
+    given: Partial, pending, in-progress and finished fixture records
+    when: The full task-checker test module runs
+    then: Partial is accepted only in tasks/, counted as open, rendered separately and retained as a waiting dependency.
+  - id: A2
+    given: The reviewed V411-015 delivery decision and current repository records
+    when: The backlog is regenerated and the repository lint gate runs
+    then: Policy, instructions, task status, explicit downstream dependencies and the generated backlog agree without claiming V411-015 completion.
+tests:
+  - command: cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_*.py'
+    covers: [A1]
+  - command: make tasks-backlog
+    covers: [A2]
+  - command: make lint
+    covers: [A1, A2]
+verification:
+  date: '2026-11-29'
+  scripts: Full scripts unittest discovery passed; 235 tests ran with four skips.
+  backlog: make tasks-backlog passed; all 1861 task records are consistent.
+  lint: make lint passed with the existing project-local Go and Node toolchains; the initial invocation without Go failed before the gate could run.
+  review: Local documentation links and the pinned historical evidence test names were checked; no product execution behavior or remaining V411-015 acceptance is claimed.

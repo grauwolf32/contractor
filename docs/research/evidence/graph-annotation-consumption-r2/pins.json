@@ -1,0 +1,299 @@
+{
+  "i1": {
+    "schemaVersion": "source-graph-annotations-live/v2",
+    "campaign": "i1-m1-r2-20261129-i1",
+    "debugLabel": "planner-worker-stress-debug",
+    "debugLabelSelection": {
+      "label": "planner-worker-stress-debug",
+      "config": {
+        "name": "planner-worker-stress-debug-20261129",
+        "version": "1",
+        "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+      },
+      "revision": "1",
+      "createdBy": "local-admin",
+      "createdAt": "2026-11-29T22:00:08.205981+03:00",
+      "updatedBy": "local-admin",
+      "updatedAt": "2026-11-29T22:00:08.205981+03:00"
+    },
+    "qualitySHA256": "sha256:a9197c9dd5e719f10fad8fad8a2732af0db47ba4dd986a26468d12e0b6fda21e",
+    "study": "i1",
+    "expected": 24,
+    "concurrency": 8,
+    "implementationSHA256": "sha256:fd9aac7f3d8877b3fb16552d2f26216fc1ad52bea8a3e325ff5d5192dcf35864",
+    "runtimeIds": [
+      "runtime-86ece583-c48f-4bd7-a1f9-7d43de248860",
+      "runtime-a47704cd-e447-4475-91ed-4306ef32dbff",
+      "runtime-ce7faa85-18c4-4ce7-bd46-e8ef41caa509",
+      "runtime-e467570b-d603-4794-b49a-f1d8a67ca9e6"
+    ],
+    "resources": [
+      {
+        "path": "/v1/configurations/agent-templates/eval_i1_graph/versions/2",
+        "sha256": "sha256:8274ea901b51d2f20c3341add11e20e4c9cac4bad37b162cf437cb7d2014dbb0"
+      },
+      {
+        "path": "/v1/configurations/agent-templates/eval_i1_graph/versions/2/instructions",
+        "sha256": "sha256:085840bcc4a8a4436c1d4ec62a6d57ed3b69e534adbc37e637a25b0ef935874a"
+      },
+      {
+        "path": "/v1/configurations/agent-templates/eval_i1_shallow/versions/2",
+        "sha256": "sha256:792f8363316c4143be18f7a9202d7da0287acc13d3a365e9e49571111e80e1d9"
+      },
+      {
+        "path": "/v1/configurations/agent-templates/eval_i1_shallow/versions/2/instructions",
+        "sha256": "sha256:3364aafdd5bbaf62139081951bc24e96109997ebef4b7d5dbbc318757c83ea6d"
+      },
+      {
+        "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+        "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+      },
+      {
+        "path": "/v1/configurations/model-policies/eval-i1-m1/versions/1",
+        "sha256": "sha256:7f5d915a104fe503c590418afb1c12a9f89b68b330b72f764ada7a7f479c3434"
+      },
+      {
+        "path": "/v1/operations/runtime-configs/planner-worker-stress-debug-20261129/versions/1",
+        "sha256": "sha256:08f57a3ef0ce1d8bea36df8b0b639979b4e72ee354d0725d38f6198315c2b3da"
+      },
+      {
+        "path": "/v1/operations/runtime-labels/planner-worker-stress-debug",
+        "sha256": "sha256:c6fe4f8eb16626bf87e22cf25921ef6480b70635bf3082131597dc59a86e37d0"
+      },
+      {
+        "path": "/v1/workflows/eval-i1-graph/versions/2",
+        "sha256": "sha256:91033b4be19a9bdc2345cfd5ed3b15e92fb6eb59cc13ade5199f7ac08b085d33"
+      },
+      {
+        "path": "/v1/workflows/eval-i1-shallow/versions/2",
+        "sha256": "sha256:dd0dc408745d6cda137e704ba32add4674ce49c6af8082ee3f270558e2a60af9"
+      }
+    ],
+    "truthSHA256": "sha256:f49367535cc328ae50a26835e8ed339865fb2fdab4e016e44b1d448f3891c364",
+    "producerLibrarySHA256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "experiment": {
+      "id": "experiment-b3255650f52420827176cc9517dcb798",
+      "planSHA256": "sha256:f18ee62e645b870135c0251cf5b6b0d1ff6739652ec441bec8acb72883ae7c33",
+      "setupSHA256": "sha256:fc4f2755a1d1bce3462dd9f0b6a1834fc971d99ec2e82a30b823533affca6ad6",
+      "portablePlanSHA256": "sha256:f18ee62e645b870135c0251cf5b6b0d1ff6739652ec441bec8acb72883ae7c33"
+    },
+    "operationalAttestation": {
+      "phase": "final_before_first_dispatch",
+      "at": "2026-11-29T21:04:14.884366+00:00",
+      "previousManifestSHA256": "sha256:a6cfdad10f24ec1d47cbea5f649281e0c39c7d9c4d0ded2411c0a0963f5c4fa3",
+      "sameSourceCommit": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+      "removedFencedRuntimeIds": [
+        "runtime-5d66fded-597d-4573-87c9-31949fa62311"
+      ],
+      "newRuntimeIds": [
+        "runtime-a47704cd-e447-4475-91ed-4306ef32dbff"
+      ],
+      "nativePlanUnchanged": true,
+      "immutableConfigModelQualityPinsUnchanged": true,
+      "reason": "Normal same-source owner recovery after completed externalcalibration;no inference occurred under original I1operational snapshot"
+    },
+    "inputHashes": {
+      "t01-python": {
+        "sourceCase": "t01-python",
+        "programSHA256": "sha256:68e2fb8a5c80b3bbc97d93ae93217749f1ddb7391a10ac756faf46f37c6dc8c6",
+        "inputs": {
+          "source": "sha256:68e2fb8a5c80b3bbc97d93ae93217749f1ddb7391a10ac756faf46f37c6dc8c6"
+        }
+      },
+      "t02-java": {
+        "sourceCase": "t02-java",
+        "programSHA256": "sha256:119fb01d7789cd311ec5290be2bfbc1f218bccc51d6771637a6611c838828084",
+        "inputs": {
+          "source": "sha256:119fb01d7789cd311ec5290be2bfbc1f218bccc51d6771637a6611c838828084"
+        }
+      },
+      "t03-go": {
+        "sourceCase": "t03-go",
+        "programSHA256": "sha256:e8f61d91216ee933313e727ea220351a93efdc4d4fa6bf1324b3804be26a9c0a",
+        "inputs": {
+          "source": "sha256:e8f61d91216ee933313e727ea220351a93efdc4d4fa6bf1324b3804be26a9c0a"
+        }
+      },
+      "t04-typescript": {
+        "sourceCase": "t04-typescript",
+        "programSHA256": "sha256:ee69c69381a4b8d04914ecb2e90f4e765b6150a713facdd4512b18916d545440",
+        "inputs": {
+          "source": "sha256:ee69c69381a4b8d04914ecb2e90f4e765b6150a713facdd4512b18916d545440"
+        }
+      }
+    },
+    "reviewFrozenSHA256": "sha256:03b948a088a22a4264aa22bf163b4401a16275fdeadeb8199b1d6060b12369f7",
+    "nativeMaxInFlight": 8
+  },
+  "m1": {
+    "schemaVersion": "source-graph-annotations-live/v2",
+    "campaign": "i1-m1-r2-20261129-m1",
+    "debugLabel": "planner-worker-stress-debug",
+    "debugLabelSelection": {
+      "label": "planner-worker-stress-debug",
+      "config": {
+        "name": "planner-worker-stress-debug-20261129",
+        "version": "1",
+        "digest": "sha256:a0b2add185dc5e49425475677c84e12dca46492164d6d3bb2f1e1c086416d122"
+      },
+      "revision": "1",
+      "createdBy": "local-admin",
+      "createdAt": "2026-11-29T22:00:08.205981+03:00",
+      "updatedBy": "local-admin",
+      "updatedAt": "2026-11-29T22:00:08.205981+03:00"
+    },
+    "qualitySHA256": "sha256:a9197c9dd5e719f10fad8fad8a2732af0db47ba4dd986a26468d12e0b6fda21e",
+    "study": "m1",
+    "expected": 24,
+    "concurrency": 8,
+    "implementationSHA256": "sha256:fd9aac7f3d8877b3fb16552d2f26216fc1ad52bea8a3e325ff5d5192dcf35864",
+    "runtimeIds": [
+      "runtime-86ece583-c48f-4bd7-a1f9-7d43de248860",
+      "runtime-a47704cd-e447-4475-91ed-4306ef32dbff",
+      "runtime-ce7faa85-18c4-4ce7-bd46-e8ef41caa509",
+      "runtime-e467570b-d603-4794-b49a-f1d8a67ca9e6"
+    ],
+    "resources": [
+      {
+        "path": "/v1/configurations/agent-templates/eval_m1_verifier/versions/2",
+        "sha256": "sha256:dd9e4ac1248d786f99d1c44763f32b66bbbc79a0f84e183f4292b6aef8569361"
+      },
+      {
+        "path": "/v1/configurations/agent-templates/eval_m1_verifier/versions/2/instructions",
+        "sha256": "sha256:4427bb2cb0614cb139a8f330b7b63b4e928b90f8661c2f5cbb6cc545cb83bfb9"
+      },
+      {
+        "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+        "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+      },
+      {
+        "path": "/v1/configurations/model-policies/eval-i1-m1/versions/1",
+        "sha256": "sha256:7f5d915a104fe503c590418afb1c12a9f89b68b330b72f764ada7a7f479c3434"
+      },
+      {
+        "path": "/v1/operations/runtime-configs/planner-worker-stress-debug-20261129/versions/1",
+        "sha256": "sha256:08f57a3ef0ce1d8bea36df8b0b639979b4e72ee354d0725d38f6198315c2b3da"
+      },
+      {
+        "path": "/v1/operations/runtime-labels/planner-worker-stress-debug",
+        "sha256": "sha256:c6fe4f8eb16626bf87e22cf25921ef6480b70635bf3082131597dc59a86e37d0"
+      },
+      {
+        "path": "/v1/workflows/eval-m1-annotations/versions/2",
+        "sha256": "sha256:a53be7250662e42a22b3a2b5dbc4f4b295ce8a71ef4637294bc72dcf63261d58"
+      },
+      {
+        "path": "/v1/workflows/eval-m1-source/versions/2",
+        "sha256": "sha256:0cde7931a3e714fcc86aaa493afb8f66e6e5b96daeb6c279aac7c8e9bf34d83b"
+      }
+    ],
+    "truthSHA256": "sha256:6377fa33083b820f597fd360f6b6c336498788002ea3121149e35f47a76aa87a",
+    "producerLibrarySHA256": "sha256:e61be697418ee57fea2e687e23c75b5020ac4d0572f4f6b54b0ce0d98c98d8eb",
+    "experiment": {
+      "id": "experiment-897cce497e4f49eab92e79310f6f5657",
+      "planSHA256": "sha256:bf9d001ae5b4cd9a8336e85ef2c021e8f8850e63b76bc498734b2b3004c69c1d",
+      "setupSHA256": "sha256:4ad0fa274e635f61eee212fcc695052bb7c1b5c2758e0c775fb42cb3b680afe9",
+      "portablePlanSHA256": "sha256:bf9d001ae5b4cd9a8336e85ef2c021e8f8850e63b76bc498734b2b3004c69c1d"
+    },
+    "inputHashes": {
+      "t01-python-p1": {
+        "sourceCase": "t01-python",
+        "programSHA256": "sha256:68e2fb8a5c80b3bbc97d93ae93217749f1ddb7391a10ac756faf46f37c6dc8c6",
+        "inputs": {
+          "source": "sha256:587cd83c7c85c4ec78b9a328ec6f7ad4a75ca60f75c2efe72290d5b33901f5db",
+          "annotated_source": "sha256:1381a4be8735c4aa80b5c0cd9e6dd2c9a4da286ad90be8b63aa4e789dff9dbaa"
+        }
+      },
+      "t01-python-p2": {
+        "sourceCase": "t01-python",
+        "programSHA256": "sha256:68e2fb8a5c80b3bbc97d93ae93217749f1ddb7391a10ac756faf46f37c6dc8c6",
+        "inputs": {
+          "source": "sha256:587cd83c7c85c4ec78b9a328ec6f7ad4a75ca60f75c2efe72290d5b33901f5db",
+          "annotated_source": "sha256:087d3f0d499f28b776239897dfbfbd0a50314847dc8ce8af3e3a894714697d37"
+        }
+      },
+      "t01-python-p3": {
+        "sourceCase": "t01-python",
+        "programSHA256": "sha256:68e2fb8a5c80b3bbc97d93ae93217749f1ddb7391a10ac756faf46f37c6dc8c6",
+        "inputs": {
+          "source": "sha256:587cd83c7c85c4ec78b9a328ec6f7ad4a75ca60f75c2efe72290d5b33901f5db",
+          "annotated_source": "sha256:2ddf6bf6b3c5aba6170c1d6d7f500d12aceec09b02529897c86c33d4618eb347"
+        }
+      },
+      "t02-java-p1": {
+        "sourceCase": "t02-java",
+        "programSHA256": "sha256:119fb01d7789cd311ec5290be2bfbc1f218bccc51d6771637a6611c838828084",
+        "inputs": {
+          "source": "sha256:b40459720dc5dd1a26b1f9028f843086dc6d3c2bb5630e996b9a892c8b7b255b",
+          "annotated_source": "sha256:9607f7cfc7b5f48be33229536a19fb065dd95eef923203918f64bfc77a00d8e5"
+        }
+      },
+      "t02-java-p2": {
+        "sourceCase": "t02-java",
+        "programSHA256": "sha256:119fb01d7789cd311ec5290be2bfbc1f218bccc51d6771637a6611c838828084",
+        "inputs": {
+          "source": "sha256:b40459720dc5dd1a26b1f9028f843086dc6d3c2bb5630e996b9a892c8b7b255b",
+          "annotated_source": "sha256:fa515a3ba9428a6167f38a1ee2083a07965b026d0f9bd6c539b778f1638686d2"
+        }
+      },
+      "t02-java-p3": {
+        "sourceCase": "t02-java",
+        "programSHA256": "sha256:119fb01d7789cd311ec5290be2bfbc1f218bccc51d6771637a6611c838828084",
+        "inputs": {
+          "source": "sha256:b40459720dc5dd1a26b1f9028f843086dc6d3c2bb5630e996b9a892c8b7b255b",
+          "annotated_source": "sha256:55e427052afe9d6e14371c642473acad730be971d350366ee20411da54afcde8"
+        }
+      },
+      "t03-go-p1": {
+        "sourceCase": "t03-go",
+        "programSHA256": "sha256:e8f61d91216ee933313e727ea220351a93efdc4d4fa6bf1324b3804be26a9c0a",
+        "inputs": {
+          "source": "sha256:22bdc01e2b29901a33845d502ffcedda063b0e437b613ceb9b2cf2f88eb7cb48",
+          "annotated_source": "sha256:a5bdfbc4f2daff6bac596b921a9013bd7b113bc22114e3dbca62f0dbd45e99c6"
+        }
+      },
+      "t03-go-p2": {
+        "sourceCase": "t03-go",
+        "programSHA256": "sha256:e8f61d91216ee933313e727ea220351a93efdc4d4fa6bf1324b3804be26a9c0a",
+        "inputs": {
+          "source": "sha256:22bdc01e2b29901a33845d502ffcedda063b0e437b613ceb9b2cf2f88eb7cb48",
+          "annotated_source": "sha256:48a4e0d4c3710926fcc42e204b5739e45b598e08be12385b07a76f36a5f3361b"
+        }
+      },
+      "t03-go-p3": {
+        "sourceCase": "t03-go",
+        "programSHA256": "sha256:e8f61d91216ee933313e727ea220351a93efdc4d4fa6bf1324b3804be26a9c0a",
+        "inputs": {
+          "source": "sha256:22bdc01e2b29901a33845d502ffcedda063b0e437b613ceb9b2cf2f88eb7cb48",
+          "annotated_source": "sha256:7d58142526e9905e1a4878963b038a9bcabdc9684fddc992a2e6067449f0c088"
+        }
+      },
+      "t04-typescript-p1": {
+        "sourceCase": "t04-typescript",
+        "programSHA256": "sha256:ee69c69381a4b8d04914ecb2e90f4e765b6150a713facdd4512b18916d545440",
+        "inputs": {
+          "source": "sha256:8c131cbb6a91bdaa59d7d1ccac9a7db6ed00fb5f76a7734da91755eea7f9196b",
+          "annotated_source": "sha256:1db1d1ff24d1dc3dda5ba22f9e7761940335b84e60c995618a6577511ff9b36a"
+        }
+      },
+      "t04-typescript-p2": {
+        "sourceCase": "t04-typescript",
+        "programSHA256": "sha256:ee69c69381a4b8d04914ecb2e90f4e765b6150a713facdd4512b18916d545440",
+        "inputs": {
+          "source": "sha256:8c131cbb6a91bdaa59d7d1ccac9a7db6ed00fb5f76a7734da91755eea7f9196b",
+          "annotated_source": "sha256:6c45df130e9fca339af538e22a28b135a870a4068d7afa453c40606120a0692b"
+        }
+      },
+      "t04-typescript-p3": {
+        "sourceCase": "t04-typescript",
+        "programSHA256": "sha256:ee69c69381a4b8d04914ecb2e90f4e765b6150a713facdd4512b18916d545440",
+        "inputs": {
+          "source": "sha256:8c131cbb6a91bdaa59d7d1ccac9a7db6ed00fb5f76a7734da91755eea7f9196b",
+          "annotated_source": "sha256:da7387ef711760d77dfdeb929519196437e70ea619e83e4b259a3824a296a95b"
+        }
+      }
+    },
+    "reviewFrozenSHA256": "sha256:26ad270a2a6fbc3dfc34221306fbac185cdcef440282a4c5ab9659b7dc07213d",
+    "nativeMaxInFlight": 8
+  }
+}

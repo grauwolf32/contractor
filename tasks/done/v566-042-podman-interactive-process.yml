@@ -1,0 +1,89 @@
+schema_version: '1.0'
+id: V566-042
+title: Keep one bounded interactive command across Podman tool calls
+milestone: podman-allocation-execution
+epic: sandbox
+kind: feature
+priority: P1
+status: completed
+depends_on: [V566-021]
+languages: [python]
+goal: >-
+  Allow a Worker to start a Python interpreter or a long-running command,
+  observe new output and supply stdin across calls within one allocation.
+demonstration: >-
+  Preserve a variable across Python inputs, read both streams, send EOF,
+  then read the written project file and run another command. Verify that
+  early stop and teardown leave no writer.
+context:
+  specification:
+    - docs/spec/tools/code-execution.md#EXE-R53
+    - docs/spec/tools/code-execution.md#EXE-R79
+    - docs/spec/tools/workspace.md#WSP-R79
+  authority: >-
+    User 2026-12-13 requested interactive sessions and delegated the choice
+    after discussion of PTY. Agent choice is one foreground Podman exec with
+    separate pipes, explicit session ID and the existing process deadline.
+    Terminal emulation merges streams and requires line discipline. Revisit
+    when a specific program needs a terminal. The surviving owner retains
+    the launch and the guard until the same completion proof as a normal run.
+    User 2026-12-13 excludes disk-heavy tests from ordinary gates.
+scope:
+  in: [Existing exec_command, host owner, interactive stdin and bounded output, teardown]
+  out: [PTY, detached daemons, persistent cross-allocation state, new profiles or host tools]
+requirements:
+  - {id: R1, text: Keep ordinary calls synchronous and support start/read/write/eof/stop on one process.}
+  - {id: R2, text: Bound input and output across the whole session and reject stale IDs without writes.}
+  - {id: R3, text: Never release the workspace to other operations while unconfirmed writers remain.}
+failure_outcomes:
+  - operation: Interactive start and I/O
+    permanent: Reject invalid or stale input before sending it. No automatic replay.
+    retryable: Read while running exposes only new bounded output. No automatic command retry.
+    ambiguous: Abort on transport uncertainty and use existing confirmed cleanup.
+    cancelled: Revoke through the existing owner. Keep the workspace fenced until removal.
+    timeout: The initial deadline covers the entire session including lock wait and cleanup.
+  - operation: Session termination
+    permanent: EOF permits normal completion. Explicit hard stop retires the execution container.
+    retryable: Reuse the existing owner cleanup and release path only.
+    ambiguous: Never report successful termination without owner confirmation.
+    cancelled: Teardown joins the in-flight launch on its allocation lane.
+    timeout: Existing operation and cleanup budgets govern removal. A failure fences execution.
+cardinality:
+  - collection: Interactive commands
+    expected: Zero or one per allocation
+    maximum: One per slot
+    bound: 64 KiB total stdin, existing per-stream previews and cumulative hard output bound.
+lifecycle:
+  - entity: Pending or running interactive process
+    delete: The user may close stdin or stop the command. Allocation teardown revokes it.
+    cascade: Session pipes and pending output disappear on consumption or release.
+    retention: Memory only during this allocation.
+acceptance_criteria:
+  - {id: A1, given: An ordinary or malformed call, when: Submitted, then: Preserve the original result shape and reject invalid inputs before launch.}
+  - {id: A2, given: A real Python process, when: Written and polled over several calls, then: State and streams survive and EOF permits another command.}
+  - {id: A3, given: A live interactive command, when: Stopped or revoked, then: The execution scope cannot write after confirmed cleanup.}
+tests:
+  - command: make test-podman-unit
+    covers: [A1, A2, A3]
+  - command: make test-podman-matrix
+    covers: [A1]
+  - command: cd runtime && CONTRACTOR_RUN_PODMAN_SUPERVISOR_GATE=1 uv run --locked pytest -W error tests/test_podman_execution_integration.py
+    covers: [A2, A3]
+  - command: cd runtime && uv run --locked pytest -W error tests/test_code_execution_toolset.py tests/test_tool_version_surfaces.py tests/test_podman*.py
+    covers: [A1, A2, A3]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2, A3]
+implementation_commit: d7d5b4ef2b1dfab5ee8303c699f40315b81fe568
+verification:
+  date: '2026-12-13'
+  result: >-
+    On macOS, make test-podman-unit, make test-podman-matrix, check_spec
+    and make lint passed. The focused Runtime run passed 273 tests with
+    135 opt-in skips. On Linux arm64 with rootless Podman 6.1.4 and the
+    minimal Python image, all 17 execution integration cases passed.
+    A separate local scripted ADK Worker used the returned session ID
+    to set x = 21, print 42 and close Python normally via EOF.
+    The additional owner, capabilities, supervisor, coordination, transport
+    and toolset suite passed 121 tests on repeat. Its first run reported
+    one liveness probe failure. Both isolated startup cases then passed
+    before the full repeat. No heavy I/O flag or live model was used.

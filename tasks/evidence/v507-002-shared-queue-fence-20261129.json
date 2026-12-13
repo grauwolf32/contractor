@@ -1,0 +1,134 @@
+{
+  "at": "2026-11-29T21:00:44.749710+00:00",
+  "task": "V507-002",
+  "scope": "read-only shared demo queue investigation;beforeourformal0",
+  "runtime": "runtime-5d66fded-597d-4573-87c9-31949fa62311",
+  "host": "cloudru1",
+  "snapshot": {
+    "allocations": 0,
+    "busySlots": 0,
+    "fencedSlots": 4,
+    "pendingReleaseAllocations": 0,
+    "freshHeartbeat": true
+  },
+  "safeJournal": {
+    "rowsRead": 11,
+    "inputBytes": 27654,
+    "truncated": false,
+    "levelCounts": {
+      "warning": 11
+    },
+    "interesting": [
+      {
+        "timestamp": "2026-11-29T20:36:26.432143+00:00",
+        "level": "warning",
+        "category": "control_heartbeat_failed",
+        "exceptionType": "TimeoutError"
+      },
+      {
+        "timestamp": "2026-11-29T20:36:31.863382+00:00",
+        "level": "warning",
+        "category": "control_heartbeat_failed",
+        "exceptionType": "TimeoutError"
+      },
+      {
+        "timestamp": "2026-11-29T20:36:37.680002+00:00",
+        "level": "warning",
+        "category": "control_heartbeat_failed",
+        "exceptionType": "TimeoutError"
+      },
+      {
+        "timestamp": "2026-11-29T20:36:44.935328+00:00",
+        "level": "warning",
+        "category": "control_heartbeat_failed",
+        "exceptionType": "TimeoutError"
+      },
+      {
+        "timestamp": "2026-11-29T20:36:53.246753+00:00",
+        "level": "warning",
+        "category": "control_heartbeat_failed",
+        "exceptionType": "TimeoutError"
+      },
+      {
+        "timestamp": "2026-11-29T20:37:02.714116+00:00",
+        "level": "warning",
+        "category": "control_heartbeat_failed",
+        "exceptionType": "TimeoutError"
+      },
+      {
+        "timestamp": "2026-11-29T20:38:18.256737+00:00",
+        "level": "warning",
+        "category": "control_heartbeat_failed",
+        "exceptionType": "TimeoutError"
+      },
+      {
+        "timestamp": "2026-11-29T20:38:23.639625+00:00",
+        "level": "warning",
+        "category": "control_heartbeat_failed",
+        "exceptionType": "TimeoutError"
+      },
+      {
+        "timestamp": "2026-11-29T20:38:29.726930+00:00",
+        "level": "warning",
+        "category": "control_heartbeat_failed",
+        "exceptionType": "TimeoutError"
+      },
+      {
+        "timestamp": "2026-11-29T20:39:53.105929+00:00",
+        "level": "warning",
+        "category": "control_heartbeat_failed",
+        "exceptionType": "TimeoutError"
+      },
+      {
+        "timestamp": "2026-11-29T20:39:58.511212+00:00",
+        "level": "warning",
+        "category": "control_heartbeat_failed",
+        "exceptionType": "TimeoutError"
+      }
+    ],
+    "interestingOmitted": 0
+  },
+  "inferenceCause": "not established",
+  "hypothesis": "local control lease expiry after repeated heartbeat TimeoutError;idle local expiry may differ from server lease expiry",
+  "codeCandidate": {
+    "runtime": "LeaseWatchdog.acknowledge refuses expired generation;register required",
+    "server": "heartbeatAction reregister onlyentry.leaseExpired with empty allocations/releaseacks",
+    "limit": "Candidate counterexample only;past exacttiming not proven;no production patch"
+  },
+  "recoveryOwner": "RootV507coordinator;explicittransfer completed;one ordinary restart,no bypass",
+  "modelsOrRunsStarted": 0,
+  "noFencingBypass": true,
+  "queueOrder": [
+    "calibration finalize",
+    "I1/M1",
+    "this40"
+  ],
+  "recovery": {
+    "at": "2026-11-29T21:01:35.719820+00:00",
+    "atReady": "2026-11-29T21:03:32.378295+00:00",
+    "phase": "ready",
+    "previousInstance": "runtime-5d66fded-597d-4573-87c9-31949fa62311",
+    "newInstance": "runtime-a47704cd-e447-4475-91ed-4306ef32dbff",
+    "sourceCommit": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "restartCount": 1,
+    "availableSlots": 16,
+    "otherInstancesPreserved": true,
+    "sourceChanged": false,
+    "modelsChanged": false,
+    "queueChanged": false,
+    "schedulerObserved": {
+      "maxConcurrentRuns": 12,
+      "maxConcurrentToolRuns": 8,
+      "revision": "5",
+      "updatedAt": "2026-11-29T20:36:05.404318Z"
+    },
+    "schedulerNote": "Global admission12/revision5 already changed20:36:05UTC before recovery;preserved. Chosen Eval parallelism remains8.",
+    "operatorPostcheckError": {
+      "exceptionType": "NameError",
+      "phase": "after_successful_restart_before_poll",
+      "serviceRestartRepeated": false,
+      "reconciliation": "Retained phase/one restart;completed only observations against original deployment model/scheduler and current frozen I1debug binding"
+    }
+  },
+  "recoveryRecordSHA256": "sha256:4dea78ab7c8aa137c10ceb79faa5ccd28d9985080d5438c55c33123cdc0a9bd0"
+}

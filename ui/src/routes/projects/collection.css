@@ -1,0 +1,225 @@
+/* Evaluation workspaces (/evals/workspaces, /evals/workspaces/:projectId). */
+
+/* ---------- Projects list (base rules; this sheet refines them below) ---------- */
+
+.empty-state {
+  min-height: 19rem;
+  margin-top: 3rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 0.8rem;
+  background: var(--surface);
+  padding: 3rem;
+}
+
+.empty-state span {
+  display: inline-block;
+  border: 1px solid var(--accent-line);
+  border-radius: 999px;
+  background: var(--accent-dark);
+  color: var(--accent);
+  padding: 0.3rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.empty-state p {
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .empty-state {
+    min-height: 0;
+    padding: 1.25rem;
+  }
+}
+
+.project-list-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-5) 0 var(--space-4);
+}
+
+.project-list-heading .projects-filter {
+  flex: 1 1 0;
+  max-width: 32rem;
+  min-width: 0;
+}
+
+.project-list-heading > .ui-caption {
+  min-width: 4.25rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.project-list-heading > .ui-btn {
+  margin-left: auto;
+}
+
+.workspace-shelf {
+  display: grid;
+  grid-template-columns: minmax(13rem, 24%) minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+  font-size: 0.81rem;
+  overflow-wrap: anywhere;
+}
+.workspace-names,
+.workspace-current {
+  border-radius: 0.8rem;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  min-width: 0;
+  overflow: hidden;
+}
+.workspace-names button,
+.workspace-experiment {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  cursor: pointer;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  font: inherit;
+  font-weight: 650;
+  text-decoration: none;
+}
+.workspace-names svg,
+.workspace-experiment svg {
+  flex: none;
+  color: var(--accent);
+}
+.workspace-names button + button,
+.workspace-experiment {
+  border-top: 1px solid var(--line);
+}
+.workspace-names button[aria-pressed="true"] {
+  background: var(--sel);
+  box-shadow: inset 3px 0 var(--info);
+}
+.workspace-names span,
+.workspace-experiment span {
+  flex: 1;
+}
+.workspace-shelf small {
+  display: block;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.73rem;
+}
+.workspace-current h3,
+.workspace-current h4,
+.workspace-current p {
+  margin: 0;
+}
+.workspace-current a {
+  text-decoration: none;
+  font-weight: 650;
+}
+.workspace-current h3 a {
+  color: var(--text);
+  font-size: 1.15rem;
+}
+.workspace-current p {
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin: 0.3rem 0;
+}
+.workspace-current > p {
+  padding: 0 1rem 1rem;
+}
+.workspace-current a:hover {
+  text-decoration: underline;
+}
+.workspace-experiment b {
+  color: var(--muted-strong);
+  font-size: 0.75rem;
+}
+.workspace-names button:hover,
+.workspace-experiment:hover {
+  background: var(--row-hover);
+}
+.workspace-summary,
+.workspace-links {
+  padding: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.workspace-links {
+  justify-content: flex-start;
+  padding-top: 0;
+}
+.workspace-links a {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.5rem;
+  padding: 0.45rem 0.7rem;
+}
+.workspace-current .eval-card-activity {
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+@container evalhub (max-width:48rem) {
+  .workspace-shelf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .workspace-names {
+    max-height: 13rem;
+    overflow: auto;
+  }
+}
+.eval-card-activity {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-block: 1px solid var(--line);
+  font-size: var(--text-sm);
+  color: var(--muted-strong);
+}
+.eval-card-activity > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.eval-card-activity a,
+.eval-card-labels {
+  overflow-wrap: anywhere;
+}
+.eval-workspace-settings > summary {
+  cursor: pointer;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+}
+.eval-workspace-settings .project-region {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+.eval-workspace-target {
+  display: grid;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.eval-workspace-target > h4 {
+  margin: 0;
+}
+
+.eval-detail-page .project-region {
+  background-image: none;
+}

@@ -1,0 +1,2295 @@
+{
+  "series": "L05",
+  "date": "2026-12-13",
+  "native": "External simulator with serial Qwen4 via LiteLLM. No native Contractor Eval or demo writes.",
+  "protocol": {
+    "config": {
+      "answer": 1536,
+      "arms": "Original A, Qwen4 note up to 300 chars from A before questions, or deterministic question-specific excerpt. Prose ranks paragraphs by matched 5-letter prefixes weighted by document frequency and normalized by length. Take paragraphs within half of top score, fall back on no match or more than 2. Code selects named functions by AST with transitive local callees and module setup; full input if no entry point or all needed. No answering by retrieval. No rescue after a failed note.",
+      "budget": 16384,
+      "cost": "UTF8+128 allowance before each call. Charge actual input + completion on each path incl selector, summary, excerpt and resends. Share only identical requests and caps within pair, pay once physically. No model charge for local deterministic processing. If not admitted retain both misses. Do not retry.",
+      "design": "8 Russian prose selections from previously unused METHODS reports and 8 real Python 3.13 standard library excerpts (functions via AST without docstrings, necessary constants). Separate 8-pair rotations by 3. One ordered selection of two of five sources, A changed, B intact, 8 successive questions with distinct facts from each. Each source occurs once per role. Per A: 4 direct, 2 paraphrases and 2 combined questions, rotated order. No future question or label visible. Stateless responses with rotating arm order. Each medium has different content; compare methods within medium.",
+      "id": "L05",
+      "lengths": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "max_note_chars": 300,
+      "metric": "Exact numeric value + delivered ID for each of two facts. Both facts and correct ordering to solve. Recall = correct / assigned; precision = correct / emitted. Per k 1..8: strict R>.80 P>.93, lower spend and full paired attempt coverage with known costs. Show all assigned, pairwise and three-way common attempts, coverage loss vs reading loss, first and sustained crossings. Leave one document (both roles) out. Descriptive only.",
+      "minimum": 96,
+      "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+      "note": 2048,
+      "rev": "27440219a44f0312b2a7ee904b5cf2d5230d07a9",
+      "seed": 1312202605,
+      "select": 2048,
+      "strategy": "continuation@1"
+    },
+    "hashes": {
+      "corpus.py": "sha256:d211817b88e8be7189380cff2ed9cb845402fc81da827b134df66bc94da608a6",
+      "inference.py": "sha256:d18e287e2d799d74e3a42ba445f91a3acae1c89e67343ec879993ab15a406c5f",
+      "protocol.json": "sha256:4493e7ce97556d092a2bfe6c9c534da5d069d9e0e391039c581c35be5b83ea3d",
+      "run.py": "sha256:99e39d39cf97650d59981017f28b4ccae219b4223edee1c455581c5958497e88",
+      "strategy_replay.py": "sha256:9fe84e486745738ef434309596523e5712ab1bcd703a4ccab5a998f8f534d705",
+      "strategyreplay": "sha256:e8121a29c79365b08e0b71c499245b6f3561d79594eb0f9d805a43abdee8b3bf"
+    },
+    "labels": "sha256:126442b61029574944667991c457ea870ad13c206991a4b672bc1bebe056845f",
+    "source": "sha256:ac16a2001ef7d828ccc97486a1e288bc3c0fde1334dae48c2afd4d5302592bfa"
+  },
+  "lock": "sha256:dfbc3d81efaef97767722836e241796240853839daca3e6d6383d7f2db935fe4",
+  "ledger": "sha256:f0683766846d5c2f64f45d3631e9795fe8ad59e3379c1cfd061a4e4127e88c77",
+  "analysis": "sha256:daf7ba3ff7d495fd9ce98921da0347473b57a1c2a46efce9bae8ab699949e697",
+  "checks": {
+    "analyze.py": "sha256:cfb32e653a174f43c14276017c8f2421ac4c4cd14d6bff6758daa13c53fa458c",
+    "verify.py": "sha256:6d42b00cb10ae79e67406a5fd28da2fb975a7c7230a5f4d53468e05386d8dc6d",
+    "common.py": "sha256:bb93fb85ea0976c0362b2bfa86869c15a079428b68285ba5ecebda3522e18a0a"
+  },
+  "documents": {
+    "_pydatetime.py": "9a6652ecbdc8bcb9774136febc36b13f99aa926c7b42c19ac77e6c84128560a4",
+    "_pydecimal.py": "c65bff8ef6f98ab99bb3d6a476fbf5cbb8f8bf150d4888906ebcdd7b2d76ed5d",
+    "adaptive-allocation/METHODS.md": "0aad139c89bf07dac9efddd68404757ff4c27b8cc5e7588797150e60b1842538",
+    "bisect.py": "f1cf7b85fc36b5da249813fc5ab97d9464f8cc1bc817f7146206fa2713e35999",
+    "calendar.py": "519c59b7a52e45f9c8056ed8cc8cede5be4bfa16d2179c1db1b01688ac1935b3",
+    "cautious-revision/METHODS.md": "e1c0675f61c81904cb779956a5f7e0e21427e647fd58939ca1a063e0c2699813",
+    "class-pool/METHODS.md": "568115e83a46f240559fa4ae6abf4e6afed34e6ca48a395972f479b919bca48b",
+    "colorsys.py": "65e3dfbf7bad61d4d7d7731a69dd7e75a347fd350d91327a51010a94e6fd2f1d",
+    "difflib.py": "1593ae08143632f4f81fea3beeeb279d803f8a9be922b12fe79664d78bba879d",
+    "heapq.py": "6d43277e5c76fc0f073cd388fcff852d14d068f6bb6d4886c340f8b75a1229a9",
+    "intent-adaptation/METHODS.md": "316eb935b66d162d746a5579a3da8e9fbfdbbd96b01dba105ed9f18dc806e249",
+    "long-horizon/METHODS.md": "f42fb9d72a33e248cd79247751c5a058e0ceaeaaaad5e7121fedad077510cd69",
+    "statistics.py": "80b677e786418c299ced99993f4a89804d4532e0b5e26971286713a6de538c18",
+    "strength-frontier/METHODS.md": "340048017efa41058a2db50fab011bb182877b5f3ab5277cc1d57dc2eb3cd2c5",
+    "thinned-targeting/METHODS.md": "7b23a7260a39fcdcca68a14d5bd3abc02abfa0492ece7ed04aca1a04f4f3dafa",
+    "token-budget/METHODS.md": "b0ea6406a6d22d4c26d75d4df4cbf9356b9d71f6826af0786067c8492c0884aa"
+  },
+  "physical": {
+    "complete_calls": 307,
+    "decisions": 48,
+    "digest": "sha256:90fdf8a8c964ff73aa76c25b465d40a53b0637e44a7051c5a5de74d3198761f7",
+    "expected_calls": 307,
+    "input_subsets": {
+      "cached_input_tokens": {
+        "calls": 0,
+        "observed": null
+      },
+      "repeated_input_tokens": {
+        "calls": 0,
+        "observed": null
+      }
+    },
+    "input_tokens": 269194,
+    "logical_calls": 361,
+    "observed_tokens": 405927,
+    "output_tokens": 136733,
+    "recorded_calls": 307,
+    "total_tokens": 405927
+  },
+  "units": "Each medium contains 8 pairs, 8 ordered questions/series, 2 facts/question. P01-P08 are prose and C01-C08 are Python. Each of 128 distinct facts occurs once in each source role, 256 assigned facts. Ordered pair chosen once from 5. All logical paths pay full usage. Prefix k includes the first read. Matched requires all queries attempted on each compared path. Assigned includes all failures and missed requests. All-three-served drops entire incomplete pairs after measurement. Sensitivity drops a source in both roles.",
+  "prefix_columns": "cost,correct,wrong,absent,solved,served,gained,lost,capped,cheaper",
+  "group_columns": "questions,correct,wrong,absent,solved,A_correct,A_wrong,A_absent",
+  "views": {
+    "prose": {
+      "n": 8,
+      "best_full": [
+        "raw",
+        "raw",
+        "fragment",
+        "raw",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment"
+      ],
+      "matched": {
+        "fragment_note": {
+          "first": null,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 3,
+          "sustained": null
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": null,
+          "sustained": null
+        }
+      },
+      "assigned": {
+        "fragment_note": {
+          "first": null,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 3,
+          "sustained": 5
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": 1,
+          "sustained": null
+        }
+      },
+      "unserved_pairs": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08"
+      ],
+      "retrieval": {
+        "one": 49,
+        "original": 6,
+        "two": 9
+      },
+      "invisible": 6,
+      "clipped": 0,
+      "creation": {
+        "length": 6,
+        "ok": 2
+      },
+      "selected": 8,
+      "states": {
+        "fragment": {
+          "length": 4,
+          "ok": 55,
+          "schema": 5
+        },
+        "note": {
+          "budget": 1,
+          "creation": 48,
+          "length": 3,
+          "ok": 12
+        },
+        "raw": {
+          "budget": 9,
+          "length": 5,
+          "ok": 49,
+          "schema": 1
+        }
+      },
+      "by_prefix": {
+        "raw": [
+          "13444,14,0,2,7,8,0,0,1,0",
+          "23961,30,0,2,15,16,0,0,1,0",
+          "37636,42,0,6,21,24,0,0,2,0",
+          "52065,56,0,8,28,32,0,0,3,0",
+          "62257,72,0,8,36,40,0,0,3,0",
+          "74533,85,1,10,42,48,0,0,4,0",
+          "83332,96,2,14,47,54,0,0,4,0",
+          "84878,96,2,30,47,55,0,0,5,0"
+        ],
+        "note": [
+          "23766,4,0,12,2,2,0,5,6,1",
+          "26518,7,1,24,3,4,0,12,6,2",
+          "29977,9,1,38,4,6,0,17,7,6",
+          "32569,13,1,50,6,8,0,22,7,7",
+          "34847,16,2,62,7,10,0,29,7,7",
+          "36956,20,2,74,9,12,0,33,7,7",
+          "39595,22,2,88,9,14,0,38,8,7",
+          "41954,22,2,104,9,15,0,38,9,6"
+        ],
+        "fragment": [
+          "11342,11,1,4,5,8,0,2,0,6",
+          "21622,25,1,6,12,16,0,3,1,5",
+          "30964,40,2,6,19,24,1,3,1,7",
+          "43051,50,2,12,24,32,1,5,3,7",
+          "51392,66,2,12,32,40,1,5,3,7",
+          "62241,79,3,14,38,48,2,6,4,8",
+          "71667,93,3,16,45,56,5,7,4,8",
+          "81148,106,4,18,51,64,11,7,4,4"
+        ]
+      },
+      "costs_at_8": {
+        "raw": {
+          "answer": 83093,
+          "answer_in": 59706,
+          "answer_out": 23387,
+          "calls": 63,
+          "capped": 5,
+          "input": 61075,
+          "note": 0,
+          "output": 23803,
+          "reduced": 7,
+          "select": 1785,
+          "max_series": 11206
+        },
+        "note": {
+          "answer": 21291,
+          "answer_in": 12684,
+          "answer_out": 8607,
+          "calls": 31,
+          "capped": 9,
+          "input": 18499,
+          "note": 18878,
+          "output": 23455,
+          "reduced": 2,
+          "select": 1785,
+          "max_series": 12800
+        },
+        "fragment": {
+          "answer": 79363,
+          "answer_in": 52701,
+          "answer_out": 26662,
+          "calls": 72,
+          "capped": 4,
+          "input": 54070,
+          "note": 0,
+          "output": 27078,
+          "reduced": 1,
+          "select": 1785,
+          "max_series": 12171
+        }
+      },
+      "group_counts": {
+        "alias": {
+          "fragment": [
+            16,
+            31,
+            1,
+            0,
+            15,
+            15,
+            1,
+            0
+          ],
+          "note": [
+            16,
+            2,
+            0,
+            30,
+            1,
+            1,
+            0,
+            15
+          ],
+          "raw": [
+            16,
+            21,
+            1,
+            10,
+            10,
+            11,
+            0,
+            5
+          ]
+        },
+        "combined": {
+          "fragment": [
+            16,
+            18,
+            2,
+            12,
+            8,
+            9,
+            1,
+            6
+          ],
+          "note": [
+            16,
+            8,
+            0,
+            24,
+            4,
+            4,
+            0,
+            12
+          ],
+          "raw": [
+            16,
+            26,
+            0,
+            6,
+            13,
+            13,
+            0,
+            3
+          ]
+        },
+        "deps": {
+          "fragment": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "note": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "hidden": {
+          "fragment": [
+            6,
+            0,
+            0,
+            12,
+            0,
+            0,
+            0,
+            6
+          ],
+          "note": [
+            6,
+            2,
+            0,
+            10,
+            1,
+            1,
+            0,
+            5
+          ],
+          "raw": [
+            6,
+            12,
+            0,
+            0,
+            6,
+            6,
+            0,
+            0
+          ]
+        },
+        "literal": {
+          "fragment": [
+            32,
+            57,
+            1,
+            6,
+            28,
+            29,
+            0,
+            3
+          ],
+          "note": [
+            32,
+            12,
+            2,
+            50,
+            4,
+            5,
+            2,
+            25
+          ],
+          "raw": [
+            32,
+            49,
+            1,
+            14,
+            24,
+            24,
+            1,
+            7
+          ]
+        },
+        "named": {
+          "fragment": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "note": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "one": {
+          "fragment": [
+            49,
+            81,
+            3,
+            14,
+            39,
+            41,
+            1,
+            7
+          ],
+          "note": [
+            49,
+            13,
+            1,
+            84,
+            5,
+            6,
+            1,
+            42
+          ],
+          "raw": [
+            49,
+            70,
+            2,
+            26,
+            34,
+            35,
+            1,
+            13
+          ]
+        },
+        "original": {
+          "fragment": [
+            6,
+            12,
+            0,
+            0,
+            6,
+            6,
+            0,
+            0
+          ],
+          "note": [
+            6,
+            6,
+            0,
+            6,
+            3,
+            3,
+            0,
+            3
+          ],
+          "raw": [
+            6,
+            10,
+            0,
+            2,
+            5,
+            5,
+            0,
+            1
+          ]
+        },
+        "two": {
+          "fragment": [
+            9,
+            13,
+            1,
+            4,
+            6,
+            6,
+            1,
+            2
+          ],
+          "note": [
+            9,
+            3,
+            1,
+            14,
+            1,
+            1,
+            1,
+            7
+          ],
+          "raw": [
+            9,
+            16,
+            0,
+            2,
+            8,
+            8,
+            0,
+            1
+          ]
+        },
+        "visible": {
+          "fragment": [
+            58,
+            106,
+            4,
+            6,
+            51,
+            53,
+            2,
+            3
+          ],
+          "note": [
+            58,
+            20,
+            2,
+            94,
+            8,
+            9,
+            2,
+            47
+          ],
+          "raw": [
+            58,
+            84,
+            2,
+            30,
+            41,
+            42,
+            1,
+            15
+          ]
+        }
+      },
+      "all_three_served": null,
+      "sensitivity": {
+        "raw": {
+          "quality_pass": 0,
+          "first": null,
+          "ranges": {
+            "recall": [
+              0.7291666666666666,
+              0.78125
+            ],
+            "precision": [
+              0.9722222222222222,
+              0.9868421052631579
+            ]
+          }
+        },
+        "note": {
+          "quality_pass": 0,
+          "first": {
+            "None": 8
+          },
+          "ranges": {
+            "recall": [
+              0.09375,
+              0.22916666666666666
+            ],
+            "precision": [
+              0.9,
+              0.9285714285714286
+            ]
+          }
+        },
+        "fragment": {
+          "quality_pass": 8,
+          "first": {
+            "3": 6,
+            "1": 1,
+            "2": 1
+          },
+          "ranges": {
+            "recall": [
+              0.8020833333333334,
+              0.8541666666666666
+            ],
+            "precision": [
+              0.9534883720930233,
+              0.9761904761904762
+            ]
+          }
+        }
+      }
+    },
+    "code": {
+      "n": 8,
+      "best_full": [
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        null
+      ],
+      "matched": {
+        "fragment_note": {
+          "first": null,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 1,
+          "sustained": null
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": null,
+          "sustained": null
+        }
+      },
+      "assigned": {
+        "fragment_note": {
+          "first": 1,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 1,
+          "sustained": 1
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": 1,
+          "sustained": null
+        }
+      },
+      "unserved_pairs": [
+        "C01",
+        "C03",
+        "C04",
+        "C05",
+        "C06"
+      ],
+      "retrieval": {
+        "deps": 12,
+        "named": 34,
+        "original": 18
+      },
+      "invisible": 0,
+      "clipped": 0,
+      "creation": {
+        "length": 3,
+        "ok": 5
+      },
+      "selected": 8,
+      "states": {
+        "fragment": {
+          "budget": 1,
+          "length": 1,
+          "ok": 62
+        },
+        "note": {
+          "budget": 1,
+          "creation": 24,
+          "length": 6,
+          "ok": 33
+        },
+        "raw": {
+          "budget": 3,
+          "ok": 61
+        }
+      },
+      "by_prefix": {
+        "raw": [
+          "12952,16,0,0,7,8,0,0,0,0",
+          "23805,32,0,0,15,16,0,0,0,0",
+          "34947,47,1,0,22,24,0,0,0,0",
+          "46402,62,2,0,29,32,0,0,0,0",
+          "57285,78,2,0,36,40,0,0,0,0",
+          "68115,94,2,0,44,48,0,0,0,0",
+          "77910,108,2,2,51,55,0,0,0,0",
+          "85116,120,2,6,57,61,0,0,0,0"
+        ],
+        "note": [
+          "26790,8,0,8,3,5,0,4,4,0",
+          "33350,15,1,16,6,10,0,9,5,0",
+          "39088,25,1,22,11,15,1,12,5,3",
+          "45590,35,1,28,16,20,2,15,5,4",
+          "52406,43,1,36,20,25,2,18,6,5",
+          "61460,49,1,46,22,30,2,24,8,5",
+          "69055,56,2,54,25,35,3,29,9,4",
+          "73234,64,2,62,29,39,4,32,9,4"
+        ],
+        "fragment": [
+          "12798,14,0,2,6,8,0,1,1,4",
+          "21747,30,0,2,14,16,0,1,1,7",
+          "31283,45,1,2,21,24,0,1,1,7",
+          "40944,61,1,2,29,32,1,1,1,7",
+          "50437,77,1,2,37,40,2,1,1,8",
+          "59300,93,1,2,45,48,2,1,1,8",
+          "69307,109,1,2,53,56,3,1,1,7",
+          "76613,123,1,4,60,63,4,1,1,7"
+        ]
+      },
+      "costs_at_8": {
+        "raw": {
+          "answer": 82972,
+          "answer_in": 65852,
+          "answer_out": 17120,
+          "calls": 69,
+          "capped": 0,
+          "input": 67520,
+          "note": 0,
+          "output": 17596,
+          "reduced": 0,
+          "select": 2144,
+          "max_series": 12698
+        },
+        "note": {
+          "answer": 53478,
+          "answer_in": 33563,
+          "answer_out": 19915,
+          "calls": 55,
+          "capped": 9,
+          "input": 39700,
+          "note": 17612,
+          "output": 33534,
+          "reduced": 1,
+          "select": 2144,
+          "max_series": 13208
+        },
+        "fragment": {
+          "answer": 74469,
+          "answer_in": 56220,
+          "answer_out": 18249,
+          "calls": 71,
+          "capped": 1,
+          "input": 57888,
+          "note": 0,
+          "output": 18725,
+          "reduced": 1,
+          "select": 2144,
+          "max_series": 13079
+        }
+      },
+      "group_counts": {
+        "alias": {
+          "fragment": [
+            16,
+            29,
+            1,
+            2,
+            13,
+            15,
+            0,
+            1
+          ],
+          "note": [
+            16,
+            17,
+            1,
+            14,
+            7,
+            8,
+            1,
+            7
+          ],
+          "raw": [
+            16,
+            29,
+            1,
+            2,
+            13,
+            15,
+            0,
+            1
+          ]
+        },
+        "combined": {
+          "fragment": [
+            16,
+            32,
+            0,
+            0,
+            16,
+            16,
+            0,
+            0
+          ],
+          "note": [
+            16,
+            14,
+            0,
+            18,
+            6,
+            7,
+            0,
+            9
+          ],
+          "raw": [
+            16,
+            32,
+            0,
+            0,
+            15,
+            16,
+            0,
+            0
+          ]
+        },
+        "deps": {
+          "fragment": [
+            12,
+            24,
+            0,
+            0,
+            12,
+            12,
+            0,
+            0
+          ],
+          "note": [
+            12,
+            3,
+            1,
+            20,
+            1,
+            1,
+            1,
+            10
+          ],
+          "raw": [
+            12,
+            24,
+            0,
+            0,
+            12,
+            12,
+            0,
+            0
+          ]
+        },
+        "hidden": {
+          "fragment": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "note": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "literal": {
+          "fragment": [
+            32,
+            62,
+            0,
+            2,
+            31,
+            31,
+            0,
+            1
+          ],
+          "note": [
+            32,
+            33,
+            1,
+            30,
+            16,
+            16,
+            1,
+            15
+          ],
+          "raw": [
+            32,
+            59,
+            1,
+            4,
+            29,
+            30,
+            0,
+            2
+          ]
+        },
+        "named": {
+          "fragment": [
+            34,
+            66,
+            0,
+            2,
+            33,
+            33,
+            0,
+            1
+          ],
+          "note": [
+            34,
+            44,
+            0,
+            24,
+            21,
+            22,
+            0,
+            12
+          ],
+          "raw": [
+            34,
+            63,
+            1,
+            4,
+            30,
+            32,
+            0,
+            2
+          ]
+        },
+        "one": {
+          "fragment": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "note": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "original": {
+          "fragment": [
+            18,
+            33,
+            1,
+            2,
+            15,
+            17,
+            0,
+            1
+          ],
+          "note": [
+            18,
+            17,
+            1,
+            18,
+            7,
+            8,
+            1,
+            9
+          ],
+          "raw": [
+            18,
+            33,
+            1,
+            2,
+            15,
+            17,
+            0,
+            1
+          ]
+        },
+        "two": {
+          "fragment": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "note": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "raw": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "visible": {
+          "fragment": [
+            64,
+            123,
+            1,
+            4,
+            60,
+            62,
+            0,
+            2
+          ],
+          "note": [
+            64,
+            64,
+            2,
+            62,
+            29,
+            31,
+            2,
+            31
+          ],
+          "raw": [
+            64,
+            120,
+            2,
+            6,
+            57,
+            61,
+            0,
+            3
+          ]
+        }
+      },
+      "all_three_served": {
+        "n": 3,
+        "matched": {
+          "fragment_note": {
+            "first": 1,
+            "sustained": 1
+          },
+          "fragment_raw": {
+            "first": 1,
+            "sustained": 1
+          },
+          "note_fragment": {
+            "first": null,
+            "sustained": null
+          },
+          "note_raw": {
+            "first": null,
+            "sustained": null
+          },
+          "raw_fragment": {
+            "first": null,
+            "sustained": null
+          },
+          "raw_note": {
+            "first": 1,
+            "sustained": 1
+          }
+        },
+        "at_8": {
+          "raw": "29740,47,1,0,21,24,0,0,0,0",
+          "note": "39581,37,1,10,17,24,1,5,5,0",
+          "fragment": "26083,47,1,0,22,24,1,0,0,3"
+        }
+      },
+      "sensitivity": {
+        "raw": {
+          "quality_pass": 8,
+          "first": null,
+          "ranges": {
+            "recall": [
+              0.9166666666666666,
+              0.9895833333333334
+            ],
+            "precision": [
+              0.9777777777777777,
+              0.9895833333333334
+            ]
+          }
+        },
+        "note": {
+          "quality_pass": 0,
+          "first": {
+            "None": 8
+          },
+          "ranges": {
+            "recall": [
+              0.3854166666666667,
+              0.6666666666666666
+            ],
+            "precision": [
+              0.95,
+              0.9814814814814815
+            ]
+          }
+        },
+        "fragment": {
+          "quality_pass": 8,
+          "first": {
+            "2": 5,
+            "1": 3
+          },
+          "ranges": {
+            "recall": [
+              0.9479166666666666,
+              1.0
+            ],
+            "precision": [
+              0.9891304347826086,
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "all": {
+      "n": 16,
+      "best_full": [
+        "raw",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        "fragment",
+        null
+      ],
+      "matched": {
+        "fragment_note": {
+          "first": null,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 2,
+          "sustained": null
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": null,
+          "sustained": null
+        }
+      },
+      "assigned": {
+        "fragment_note": {
+          "first": 2,
+          "sustained": null
+        },
+        "fragment_raw": {
+          "first": 2,
+          "sustained": 2
+        },
+        "note_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "note_raw": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_fragment": {
+          "first": null,
+          "sustained": null
+        },
+        "raw_note": {
+          "first": 1,
+          "sustained": null
+        }
+      },
+      "unserved_pairs": [
+        "C01",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "P08"
+      ],
+      "retrieval": {
+        "deps": 12,
+        "named": 34,
+        "one": 49,
+        "original": 24,
+        "two": 9
+      },
+      "invisible": 6,
+      "clipped": 0,
+      "creation": {
+        "length": 9,
+        "ok": 7
+      },
+      "selected": 16,
+      "states": {
+        "fragment": {
+          "budget": 1,
+          "length": 5,
+          "ok": 117,
+          "schema": 5
+        },
+        "note": {
+          "budget": 2,
+          "creation": 72,
+          "length": 9,
+          "ok": 45
+        },
+        "raw": {
+          "budget": 12,
+          "length": 5,
+          "ok": 110,
+          "schema": 1
+        }
+      },
+      "by_prefix": {
+        "raw": [
+          "26396,30,0,2,14,16,0,0,1,0",
+          "47766,62,0,2,30,32,0,0,1,0",
+          "72583,89,1,6,43,48,0,0,2,0",
+          "98467,118,2,8,57,64,0,0,3,0",
+          "119542,150,2,8,72,80,0,0,3,0",
+          "142648,179,3,10,86,96,0,0,4,0",
+          "161242,204,4,16,98,109,0,0,4,0",
+          "169994,216,4,36,104,116,0,0,5,0"
+        ],
+        "note": [
+          "50556,12,0,20,5,7,0,9,10,1",
+          "59868,22,2,40,9,14,0,21,11,2",
+          "69065,34,2,60,15,21,1,29,12,9",
+          "78159,48,2,78,22,28,2,37,12,11",
+          "87253,59,3,98,27,35,2,47,13,12",
+          "98416,69,3,120,31,42,2,57,15,12",
+          "108650,78,4,142,34,49,3,67,17,11",
+          "115188,86,4,166,38,54,4,70,18,10"
+        ],
+        "fragment": [
+          "24140,25,1,6,11,16,0,3,1,10",
+          "43369,55,1,8,26,32,0,4,2,12",
+          "62247,85,3,8,40,48,1,4,2,14",
+          "83995,111,3,14,53,64,2,6,4,14",
+          "101829,143,3,14,69,80,3,6,4,15",
+          "121541,172,4,16,83,96,4,7,5,16",
+          "140974,202,4,18,98,112,8,8,5,15",
+          "157761,229,5,22,111,127,15,8,5,11"
+        ]
+      },
+      "costs_at_8": {
+        "raw": {
+          "answer": 166065,
+          "answer_in": 125558,
+          "answer_out": 40507,
+          "calls": 132,
+          "capped": 5,
+          "input": 128595,
+          "note": 0,
+          "output": 41399,
+          "reduced": 7,
+          "select": 3929,
+          "max_series": 12698
+        },
+        "note": {
+          "answer": 74769,
+          "answer_in": 46247,
+          "answer_out": 28522,
+          "calls": 86,
+          "capped": 18,
+          "input": 58199,
+          "note": 36490,
+          "output": 56989,
+          "reduced": 3,
+          "select": 3929,
+          "max_series": 13208
+        },
+        "fragment": {
+          "answer": 153832,
+          "answer_in": 108921,
+          "answer_out": 44911,
+          "calls": 143,
+          "capped": 5,
+          "input": 111958,
+          "note": 0,
+          "output": 45803,
+          "reduced": 2,
+          "select": 3929,
+          "max_series": 13079
+        }
+      },
+      "group_counts": {
+        "alias": {
+          "fragment": [
+            32,
+            60,
+            2,
+            2,
+            28,
+            30,
+            1,
+            1
+          ],
+          "note": [
+            32,
+            19,
+            1,
+            44,
+            8,
+            9,
+            1,
+            22
+          ],
+          "raw": [
+            32,
+            50,
+            2,
+            12,
+            23,
+            26,
+            0,
+            6
+          ]
+        },
+        "combined": {
+          "fragment": [
+            32,
+            50,
+            2,
+            12,
+            24,
+            25,
+            1,
+            6
+          ],
+          "note": [
+            32,
+            22,
+            0,
+            42,
+            10,
+            11,
+            0,
+            21
+          ],
+          "raw": [
+            32,
+            58,
+            0,
+            6,
+            28,
+            29,
+            0,
+            3
+          ]
+        },
+        "deps": {
+          "fragment": [
+            12,
+            24,
+            0,
+            0,
+            12,
+            12,
+            0,
+            0
+          ],
+          "note": [
+            12,
+            3,
+            1,
+            20,
+            1,
+            1,
+            1,
+            10
+          ],
+          "raw": [
+            12,
+            24,
+            0,
+            0,
+            12,
+            12,
+            0,
+            0
+          ]
+        },
+        "hidden": {
+          "fragment": [
+            6,
+            0,
+            0,
+            12,
+            0,
+            0,
+            0,
+            6
+          ],
+          "note": [
+            6,
+            2,
+            0,
+            10,
+            1,
+            1,
+            0,
+            5
+          ],
+          "raw": [
+            6,
+            12,
+            0,
+            0,
+            6,
+            6,
+            0,
+            0
+          ]
+        },
+        "literal": {
+          "fragment": [
+            64,
+            119,
+            1,
+            8,
+            59,
+            60,
+            0,
+            4
+          ],
+          "note": [
+            64,
+            45,
+            3,
+            80,
+            20,
+            21,
+            3,
+            40
+          ],
+          "raw": [
+            64,
+            108,
+            2,
+            18,
+            53,
+            54,
+            1,
+            9
+          ]
+        },
+        "named": {
+          "fragment": [
+            34,
+            66,
+            0,
+            2,
+            33,
+            33,
+            0,
+            1
+          ],
+          "note": [
+            34,
+            44,
+            0,
+            24,
+            21,
+            22,
+            0,
+            12
+          ],
+          "raw": [
+            34,
+            63,
+            1,
+            4,
+            30,
+            32,
+            0,
+            2
+          ]
+        },
+        "one": {
+          "fragment": [
+            49,
+            81,
+            3,
+            14,
+            39,
+            41,
+            1,
+            7
+          ],
+          "note": [
+            49,
+            13,
+            1,
+            84,
+            5,
+            6,
+            1,
+            42
+          ],
+          "raw": [
+            49,
+            70,
+            2,
+            26,
+            34,
+            35,
+            1,
+            13
+          ]
+        },
+        "original": {
+          "fragment": [
+            24,
+            45,
+            1,
+            2,
+            21,
+            23,
+            0,
+            1
+          ],
+          "note": [
+            24,
+            23,
+            1,
+            24,
+            10,
+            11,
+            1,
+            12
+          ],
+          "raw": [
+            24,
+            43,
+            1,
+            4,
+            20,
+            22,
+            0,
+            2
+          ]
+        },
+        "two": {
+          "fragment": [
+            9,
+            13,
+            1,
+            4,
+            6,
+            6,
+            1,
+            2
+          ],
+          "note": [
+            9,
+            3,
+            1,
+            14,
+            1,
+            1,
+            1,
+            7
+          ],
+          "raw": [
+            9,
+            16,
+            0,
+            2,
+            8,
+            8,
+            0,
+            1
+          ]
+        },
+        "visible": {
+          "fragment": [
+            122,
+            229,
+            5,
+            10,
+            111,
+            115,
+            2,
+            5
+          ],
+          "note": [
+            122,
+            84,
+            4,
+            156,
+            37,
+            40,
+            4,
+            78
+          ],
+          "raw": [
+            122,
+            204,
+            4,
+            36,
+            98,
+            103,
+            1,
+            18
+          ]
+        }
+      },
+      "all_three_served": {
+        "n": 3,
+        "matched": {
+          "fragment_note": {
+            "first": 1,
+            "sustained": 1
+          },
+          "fragment_raw": {
+            "first": 1,
+            "sustained": 1
+          },
+          "note_fragment": {
+            "first": null,
+            "sustained": null
+          },
+          "note_raw": {
+            "first": null,
+            "sustained": null
+          },
+          "raw_fragment": {
+            "first": null,
+            "sustained": null
+          },
+          "raw_note": {
+            "first": 1,
+            "sustained": 1
+          }
+        },
+        "at_8": {
+          "raw": "29740,47,1,0,21,24,0,0,0,0",
+          "note": "39581,37,1,10,17,24,1,5,5,0",
+          "fragment": "26083,47,1,0,22,24,1,0,0,3"
+        }
+      },
+      "sensitivity": {
+        "raw": {
+          "quality_pass": 16,
+          "first": null,
+          "ranges": {
+            "recall": [
+              0.8214285714285714,
+              0.8705357142857143
+            ],
+            "precision": [
+              0.9787234042553191,
+              0.9848484848484849
+            ]
+          }
+        },
+        "note": {
+          "quality_pass": 0,
+          "first": {
+            "None": 16
+          },
+          "ranges": {
+            "recall": [
+              0.26339285714285715,
+              0.38392857142857145
+            ],
+            "precision": [
+              0.9375,
+              0.9625
+            ]
+          }
+        },
+        "fragment": {
+          "quality_pass": 16,
+          "first": {
+            "2": 10,
+            "1": 6
+          },
+          "ranges": {
+            "recall": [
+              0.8794642857142857,
+              0.9151785714285714
+            ],
+            "precision": [
+              0.9752475247524752,
+              0.9855769230769231
+            ]
+          }
+        }
+      }
+    }
+  },
+  "posthoc": {
+    "unit": "Common attempted prefix within each series. Capped replies are attempted and scored as missing. Unattempted suffixes excluded only here. Columns are attempted, solved, correct, wrong, absent, cumulative tokens including the prefix. Report additional questions separately by arm.",
+    "views": {
+      "prose": {
+        "shared_three": {
+          "fragment": [
+            13,
+            11,
+            23,
+            1,
+            2,
+            18497
+          ],
+          "raw": [
+            13,
+            13,
+            26,
+            0,
+            0,
+            21010
+          ],
+          "note": [
+            13,
+            9,
+            22,
+            2,
+            2,
+            21475
+          ]
+        },
+        "shared_raw_fragment": {
+          "fragment": [
+            55,
+            44,
+            91,
+            3,
+            16,
+            70475
+          ],
+          "raw": [
+            55,
+            47,
+            96,
+            2,
+            12,
+            84878
+          ]
+        },
+        "fragment_extra": {
+          "fragment": [
+            9,
+            7,
+            15,
+            1,
+            2,
+            null
+          ]
+        },
+        "raw_extra": {
+          "raw": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        "completed_note_series": 2,
+        "note_at8_when_created": [
+          22,
+          2,
+          8,
+          24946
+        ],
+        "matched_steps": {
+          "fragment": {
+            "raw": [
+              3,
+              5,
+              6
+            ]
+          },
+          "note": {
+            "raw": []
+          }
+        },
+        "common_A": {
+          "all": {
+            "planned": 64,
+            "both": 55,
+            "same_receipt": 5,
+            "visible": 49,
+            "fragment_A": 46,
+            "fragment_B": 45,
+            "fragment_wrongA": 1,
+            "fragment_solved": 44,
+            "fragment_absentA": 8,
+            "fragment_length": 4,
+            "raw_A": 48,
+            "raw_B": 48,
+            "raw_wrongA": 1,
+            "raw_solved": 47,
+            "raw_absentA": 6,
+            "raw_length": 5
+          },
+          "changed": {
+            "planned": 58,
+            "both": 50,
+            "same_receipt": 0,
+            "visible": 44,
+            "fragment_A": 41,
+            "fragment_B": 40,
+            "fragment_wrongA": 1,
+            "fragment_solved": 39,
+            "fragment_absentA": 8,
+            "fragment_length": 4,
+            "raw_A": 43,
+            "raw_B": 43,
+            "raw_wrongA": 1,
+            "raw_solved": 42,
+            "raw_absentA": 6,
+            "raw_length": 5
+          },
+          "original": {
+            "planned": 6,
+            "both": 5,
+            "same_receipt": 5,
+            "visible": 5,
+            "fragment_A": 5,
+            "fragment_B": 5,
+            "fragment_wrongA": 0,
+            "fragment_solved": 5,
+            "fragment_absentA": 0,
+            "fragment_length": 0,
+            "raw_A": 5,
+            "raw_B": 5,
+            "raw_wrongA": 0,
+            "raw_solved": 5,
+            "raw_absentA": 0,
+            "raw_length": 0
+          },
+          "hidden": {
+            "planned": 6,
+            "both": 6,
+            "same_receipt": 0,
+            "visible": 0,
+            "fragment_A": 0,
+            "fragment_B": 0,
+            "fragment_wrongA": 0,
+            "fragment_solved": 0,
+            "fragment_absentA": 6,
+            "fragment_length": 3,
+            "raw_A": 6,
+            "raw_B": 6,
+            "raw_wrongA": 0,
+            "raw_solved": 6,
+            "raw_absentA": 0,
+            "raw_length": 0
+          }
+        }
+      },
+      "code": {
+        "shared_three": {
+          "fragment": [
+            37,
+            34,
+            71,
+            1,
+            2,
+            46849
+          ],
+          "raw": [
+            37,
+            33,
+            72,
+            2,
+            0,
+            54423
+          ],
+          "note": [
+            37,
+            27,
+            60,
+            2,
+            12,
+            62454
+          ]
+        },
+        "shared_raw_fragment": {
+          "fragment": [
+            61,
+            58,
+            119,
+            1,
+            2,
+            74047
+          ],
+          "raw": [
+            61,
+            57,
+            120,
+            2,
+            0,
+            85116
+          ]
+        },
+        "fragment_extra": {
+          "fragment": [
+            2,
+            2,
+            4,
+            0,
+            0,
+            null
+          ]
+        },
+        "raw_extra": {
+          "raw": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        "completed_note_series": 5,
+        "note_at8_when_created": [
+          64,
+          2,
+          14,
+          64817
+        ],
+        "matched_steps": {
+          "fragment": {
+            "raw": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "note": {
+            "raw": []
+          }
+        },
+        "common_A": {
+          "all": {
+            "planned": 64,
+            "both": 61,
+            "same_receipt": 17,
+            "visible": 61,
+            "fragment_A": 60,
+            "fragment_B": 59,
+            "fragment_wrongA": 0,
+            "fragment_solved": 58,
+            "fragment_absentA": 1,
+            "fragment_length": 1,
+            "raw_A": 61,
+            "raw_B": 59,
+            "raw_wrongA": 0,
+            "raw_solved": 57,
+            "raw_absentA": 0,
+            "raw_length": 0
+          },
+          "changed": {
+            "planned": 46,
+            "both": 44,
+            "same_receipt": 0,
+            "visible": 44,
+            "fragment_A": 43,
+            "fragment_B": 43,
+            "fragment_wrongA": 0,
+            "fragment_solved": 43,
+            "fragment_absentA": 1,
+            "fragment_length": 1,
+            "raw_A": 44,
+            "raw_B": 43,
+            "raw_wrongA": 0,
+            "raw_solved": 42,
+            "raw_absentA": 0,
+            "raw_length": 0
+          },
+          "original": {
+            "planned": 18,
+            "both": 17,
+            "same_receipt": 17,
+            "visible": 17,
+            "fragment_A": 17,
+            "fragment_B": 16,
+            "fragment_wrongA": 0,
+            "fragment_solved": 15,
+            "fragment_absentA": 0,
+            "fragment_length": 0,
+            "raw_A": 17,
+            "raw_B": 16,
+            "raw_wrongA": 0,
+            "raw_solved": 15,
+            "raw_absentA": 0,
+            "raw_length": 0
+          },
+          "hidden": {}
+        }
+      },
+      "all": {
+        "shared_three": {
+          "fragment": [
+            50,
+            45,
+            94,
+            2,
+            4,
+            65346
+          ],
+          "raw": [
+            50,
+            46,
+            98,
+            2,
+            0,
+            75433
+          ],
+          "note": [
+            50,
+            36,
+            82,
+            4,
+            14,
+            83929
+          ]
+        },
+        "shared_raw_fragment": {
+          "fragment": [
+            116,
+            102,
+            210,
+            4,
+            18,
+            144522
+          ],
+          "raw": [
+            116,
+            104,
+            216,
+            4,
+            12,
+            169994
+          ]
+        },
+        "fragment_extra": {
+          "fragment": [
+            11,
+            9,
+            19,
+            1,
+            2,
+            null
+          ]
+        },
+        "raw_extra": {
+          "raw": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            null
+          ]
+        },
+        "completed_note_series": 7,
+        "note_at8_when_created": [
+          86,
+          4,
+          22,
+          89763
+        ],
+        "matched_steps": {
+          "fragment": {
+            "raw": [
+              2,
+              3,
+              4,
+              5,
+              6
+            ]
+          },
+          "note": {
+            "raw": []
+          }
+        },
+        "common_A": {
+          "all": {
+            "planned": 128,
+            "both": 116,
+            "same_receipt": 22,
+            "visible": 110,
+            "fragment_A": 106,
+            "fragment_B": 104,
+            "fragment_wrongA": 1,
+            "fragment_solved": 102,
+            "fragment_absentA": 9,
+            "fragment_length": 5,
+            "raw_A": 109,
+            "raw_B": 107,
+            "raw_wrongA": 1,
+            "raw_solved": 104,
+            "raw_absentA": 6,
+            "raw_length": 5
+          },
+          "changed": {
+            "planned": 104,
+            "both": 94,
+            "same_receipt": 0,
+            "visible": 88,
+            "fragment_A": 84,
+            "fragment_B": 83,
+            "fragment_wrongA": 1,
+            "fragment_solved": 82,
+            "fragment_absentA": 9,
+            "fragment_length": 5,
+            "raw_A": 87,
+            "raw_B": 86,
+            "raw_wrongA": 1,
+            "raw_solved": 84,
+            "raw_absentA": 6,
+            "raw_length": 5
+          },
+          "original": {
+            "planned": 24,
+            "both": 22,
+            "same_receipt": 22,
+            "visible": 22,
+            "fragment_A": 22,
+            "fragment_B": 21,
+            "fragment_wrongA": 0,
+            "fragment_solved": 20,
+            "fragment_absentA": 0,
+            "fragment_length": 0,
+            "raw_A": 22,
+            "raw_B": 21,
+            "raw_wrongA": 0,
+            "raw_solved": 20,
+            "raw_absentA": 0,
+            "raw_length": 0
+          },
+          "hidden": {
+            "planned": 6,
+            "both": 6,
+            "same_receipt": 0,
+            "visible": 0,
+            "fragment_A": 0,
+            "fragment_B": 0,
+            "fragment_wrongA": 0,
+            "fragment_solved": 0,
+            "fragment_absentA": 6,
+            "fragment_length": 3,
+            "raw_A": 6,
+            "raw_B": 6,
+            "raw_wrongA": 0,
+            "raw_solved": 6,
+            "raw_absentA": 0,
+            "raw_length": 0
+          }
+        }
+      }
+    }
+  },
+  "notes": [
+    "Eight disjoint document identities per medium; passage selections are not whole books or modules. Python source normalized via the AST, with no docstrings. References checked with CPython 3.13 calls before the series.",
+    "One measurement per condition. A is the only source compressed or shortened. B is unchanged. The two media have different tasks; do not infer a causal language effect.",
+    "The visibility check asks whether the original evidence anchors or named definitions survived selection. It does not guarantee reasoning or rule out an answer from knowledge."
+  ]
+}

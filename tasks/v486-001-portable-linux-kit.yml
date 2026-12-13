@@ -1,0 +1,52 @@
+schema_version: "1.0"
+id: V486-001
+title: Prepare a portable Linux Contractor installation
+milestone: hub-audit-defects-2026-10
+epic: operations
+kind: chore
+priority: P3
+status: in_progress
+depends_on: []
+languages: [shell, python]
+goal: Install the pinned Contractor Server, Runtime, UI, and source-analysis dependencies from a Git checkout on disconnected Linux x86_64.
+context:
+  authority:
+    - date: 2026-11-25
+      source: user
+      decision: Prepare a compact Git-transferable bundle under .portable, including compiled Tree-sitter grammars, Trailmark, and useful supporting tools.
+  main_reconciliation_2026_11_29: >-
+    User requests review and separate commits of the existing main changes.
+    Preserve the recorded verification as historical results and keep this task
+    in_progress: .portable/ is ignored by Git and its payload is not part of
+    this task-card commit. This reconciliation does not rerun Linux installs
+    or establish the Git-transfer acceptance criterion.
+  specification:
+    - docs/spec/operations/operations.md#OPS-R1
+    - docs/spec/tools/code-analysis.md#CAN-R47
+  boundary: >-
+    The bundle assembles build outputs and pinned public dependencies into
+    an isolated directory and seeds the service account's parser cache for
+    the Trailmark child. The operator provides PostgreSQL,
+    local Gateway access, service configuration and credentials through the
+    ordinary deployment interface.
+scope:
+  in:
+    - Bundle a Linux x86_64 Server and UI, isolated Python environment inputs, grammars, and document validators with a verified manifest.
+    - Document installation and check the installed tools without downloading dependencies.
+  out:
+    - Deploying live services, shipping application data or credentials, or changing the Runtime capability contract.
+acceptance_criteria:
+  - id: A1
+    text: A Git checkout contains the prepared payload, with every file below the GitHub per-file ceiling, and the installer rejects a missing or damaged payload.
+  - id: A2
+    text: The offline install can create a new prefix, load all bundled grammars and Trailmark, and start the packaged command and UI entry points on Linux x86_64.
+tests:
+  - command: bash .portable/install.sh --verify
+    covers: [A1]
+  - command: bash .portable/install.sh /absolute/disposable-prefix
+    covers: [A2]
+verification_results:
+  - "bash .portable/install.sh --verify passed. Scratch copies with a missing and a damaged parser archive were both rejected. A disposable Git index accepted all files; the largest blob is 92,714,380 bytes."
+  - "Fresh non-root offline installs passed on Ubuntu 24.04 (glibc 2.39) and Debian 12 (glibc 2.36) in Linux VMs with amd64 userspace under Rosetta and only loopback."
+  - "All 100 wheels installed from the local archive. Smoke loaded 32 language-pack grammars and the Circom, MASM and SQL bindings, built and queried a Trailmark graph, and received HTTP 200 from the UI health endpoint and root."
+  - "Ubuntu fixture applied migration 000001 to disposable PostgreSQL 17.12, reached Server and UI readiness, and registered Runtime via mTLS. Debian fixture ran the pinned LikeC4 and Vacuum validators against local test documents."

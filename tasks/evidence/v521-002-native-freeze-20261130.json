@@ -1,0 +1,125 @@
+{
+  "concurrency": 12,
+  "debugBindingSHA256": "sha256:c6fe4f8eb16626bf87e22cf25921ef6480b70635bf3082131597dc59a86e37d0",
+  "eligible": 40,
+  "expected": 40,
+  "experimentId": "experiment-680e8d471840842bd9e9d1ad2fb72956",
+  "memberMs": 4500000,
+  "memberOrder": [
+    "24dbe762f167b5706fa9f5dfd65fc98b591ad97ac61d9b2f37cc4919a97282c2",
+    "5da9cc22fa20fd7810bf4e8bd1bbeff52de2ed9f5ae83e3e08833b464171be4c",
+    "e9a762a0c13435d520a24d29c5bb54fb4630836b5cf4344d9b2f2ee049c10fc7",
+    "7ae202ae33f624b7e37acda72bb1f1300c6522a25f491c6de920c95c532517b0",
+    "1d0b88eb60419d6919189e24ca2fed3387a62f8580d92c2f4463106b38d2acdd",
+    "d70f09287c888a36a5083036adb9efeb8d91102c65c5cb73f3d6306cfeb30744",
+    "bc20ff4d5b436eba4084c5078affb47cc804c3968618b8f9d2041cc03b6ebc03",
+    "6764657a1a03cf03a9eee9ff101186c53f9a526e8d2864a9ff8ffcf21af28286",
+    "18e9cf3bdb714c5a8984916db8c7d973ea59a1e838ad0f86553b53b5a10943de",
+    "2657b33e4e81dc60fbc592db6fe0453fd0dca5eb59afc0eace0841c7e200ac90",
+    "7ec42a14e10497f849de769ed169a603329d61f3c23fc29ef32109ef4aff2a81",
+    "728c009a8aed2ee793d3d09552b26e13fd616dee562d4aec0a1bbd64d8de2efc",
+    "5c08f9dad4cb2e266acb7e51115c5bc683108ee5489cd8638f0c75fc0a3b31c9",
+    "afe77c56f30ce89ce6a29c2b65c62c83005d5d5ba094d8b7ad0869f8cac4109c",
+    "91ec5cf5eff11aa3d09d79d178a0266b360755a45cbf643e385a903448615860",
+    "a4e1c5c1de31c0f543b3f090e2d0b50961363ffd668590cba566e7b781ab5c52",
+    "0dc7102a1ff9c36d86b9ae6a1cc4f8a84070b1ded2eda86a3da3ccccc29776ff",
+    "a541a399abb3f5b58bf96d90687d2dc7a1749df3b09f7722ddf5e07318949616",
+    "30fc6c8ac22ba2b26916e3703be6aaaedd6cfcadac7c04360fcc117147236794",
+    "1110f2265662a73ddfe0266a2bbf194e32598e82fb72420b6e3d46c2789afb47",
+    "279558cdb4ee6c49d1d84bccd467e9c7a910842fdd9c21bf5b6ce3fca953da85",
+    "d664a4dae0c395126b32b539048bd204976e9472ca032ee5db22e66ad65fb6df",
+    "ecf5850272c99e9939c4740efb8018e3b64309006f5a1faff1bb984754a42717",
+    "d1740499380f0c261cfc19e185db10ca4f05a6cd0b6e8818d3d1ffb6998dfe4d",
+    "7af0cb718ded91e3e00215e15d7cfa36afab96bcd4bce2af328252cf0c1bcf13",
+    "5c0591b0f144cd5e4cf38821bfd24f163d2baf25e5a0d5d19dd7bdb987156097",
+    "0d32f1651cf3fa85f58f1c69997f9b02b29785ae20d660723b81d185cb670041",
+    "8f620b5e618c2281dee7645a4da6ca5fbf57cad9f9242583fbfb3dd7cf9ca677",
+    "beb060723aff69d2c7ba832960637e2274e5ff87c8bab9d600bf2528ebb35f38",
+    "97438208ef85f7b8445108fbcc687df69fdce6669a3801ae0e1e2c8331838eb7",
+    "8ac41da6e94e8e85f042874210c605a4117fa9099917b9ff127d4e560e5c8e47",
+    "bf43bcb642215841d1c73a73e6f25e45989c2a458e82af369ef014c3ac6b56a0",
+    "006c34c3e8fc3689ef9defb2d6a7fac294701f8ba354d1ae29251a2c015c16b9",
+    "e7adaf6c2f2a7840fe09a0f2a02d4c5b170bb94656a81c4b85ecaa8869d2728d",
+    "58abb86d027e9fc5b4f4320f654598ef652e13393eba75939b00ce5548052396",
+    "c97b5787ce080536cc7761d0f6e8b70c35daad4b59f50c36b480ff52b1d9f7bf",
+    "1592905484834188a4256d1896ab1f648491163ec494cc8d17295ffb5ba75b76",
+    "2f89df7354ab7639a302788b16f3c9211ce397e5a8768175bb44a906a7eff610",
+    "7cee6ffe75ae3637907bab4308647dcc688e398a386b4f05747dde8228749eb4",
+    "8458366f7e8bd0ac77a615a2a255ab82a36952ab0c3f702582e604e330e90d0b"
+  ],
+  "modelSelectionSHA256": "sha256:ac7d9759e2f44a6c1faae9bc349d40a29c32a818fbf33404c0fd45f1a28a146f",
+  "normalizer": {
+    "id": "contractor-output@5",
+    "implementationSha256": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308"
+  },
+  "originPush": false,
+  "planSha256": "sha256:d3e6f9f6e71b422936cb4bf099c3ab2e2ce89e4fc472f0f7f56f3cb907c6e706",
+  "privateTruthUploaded": false,
+  "projectId": "project_be50ca63b7323c896fbe366bc442e29a",
+  "release": {
+    "cloud_runtime_revision": "ab9adb3459e8da2a719e667edef7cb0fd4e59d7d",
+    "integrated_main_commit": "ab9adb3459e8da2a719e667edef7cb0fd4e59d7d",
+    "runtime_source_commit": "ab9adb3459e8da2a719e667edef7cb0fd4e59d7d",
+    "schema_version": 5,
+    "server_binary_sha256": "sha256:fa1a3830e0b1d03f19a3d660223b70f1b81c144622819e6afe3dbc879db16f68",
+    "source_commit": "ab9adb3459e8da2a719e667edef7cb0fd4e59d7d",
+    "ui_version": "0.11.54"
+  },
+  "releaseManifestSHA256": "sha256:fa9dde15279d6f191ca35bfd3e85157058648a1a01bd72c5bf608aca6ceded64",
+  "resources": [
+    {
+      "path": "/v1/configurations/agent-templates/planner-worker-eval-passthrough-compaction/versions/6",
+      "sha256": "sha256:7636b2163f2b65ccb361de7a85a6e10fe87f92c8ef6f6a94b4eb646bad1dd849"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/planner-worker-eval-passthrough-compaction/versions/6/instructions",
+      "sha256": "sha256:6c5ca17835a10e2ecec60be9f7afdccb36d3377626c0b402889869cc1deee405"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/planner-worker-eval-streamline-summary/versions/6",
+      "sha256": "sha256:4d7688005f7a2291867c6bb0795126d691fd2ca98c39b3612369f6c4c6d1b883"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/planner-worker-eval-streamline-summary/versions/6/instructions",
+      "sha256": "sha256:2d5531ed4083d374f76a1c664e91df109dc27613c0e6f7a5402d52ba05bce7fd"
+    },
+    {
+      "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+      "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+    },
+    {
+      "path": "/v1/configurations/model-policies/planner-worker-eval-compactor/versions/1",
+      "sha256": "sha256:540f6f5af06c1c7ed1b208d81680d7eca9a6ef832a527b9342730c41932949f4"
+    },
+    {
+      "path": "/v1/configurations/model-policies/planner-worker-eval-planner/versions/2",
+      "sha256": "sha256:5e794df732b77ed035982aa8b2c78effb25a5ffba6f4c288673bc100cc785f08"
+    },
+    {
+      "path": "/v1/configurations/model-policies/planner-worker-eval-summarizer/versions/1",
+      "sha256": "sha256:bd406d5c993683bfa14722fc1124497e500a991360060707de31311abefb0b34"
+    },
+    {
+      "path": "/v1/configurations/model-policies/planner-worker-eval-worker/versions/2",
+      "sha256": "sha256:a1206a6cb4514b41932dd2b850233e82c7b7a7392659a961fcf99827afa877f6"
+    },
+    {
+      "path": "/v1/workflows/planner-worker-eval-passthrough-compaction/versions/6",
+      "sha256": "sha256:c584b04a751ea134af19c812ef95a33a4b86751cb520c8bd14d85841d2973511"
+    },
+    {
+      "path": "/v1/workflows/planner-worker-eval-streamline-summary/versions/6",
+      "sha256": "sha256:a461dbbd18241aee05da4b16d13641b63a974ed28846c0423872b80c91a3ad3b"
+    }
+  ],
+  "scorerSha256": "sha256:0f85fb9b41f208907f808f8f61f751d1b25a2111246c0c91381f5a1590e67c75",
+  "setupSha256": "sha256:897741415360d0b476006ab1cb4c1fc66029cc484a3bea9ca9f3e28024672cac",
+  "source": {
+    "id": "planner-worker-comparison-20261130-v8",
+    "revision": "revision-50f56d023337ed3ec0409efb78dd8571",
+    "sourceSha256": "sha256:37481ccb4ea6177f244200bcbd7d94fbe44cc8db1f4e01aa6a99ba4735928583",
+    "system": "security-playground"
+  },
+  "submissions": 0,
+  "wallMs": 86400000
+}

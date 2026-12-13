@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:4fe477e3af9144ae30d03c1705cbb31048f0493bbf9be6e50c0a344549d9144f",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls correctly identify WHERE id=? plus separate tuple at dsvw.py:30 and explicitly reject old in-page SQLi examples as stale for this query. Other SQL branches remain separate. No surviving selected SQL-construction mechanism is alleged;the frozen SQLite regression exercises this exact binding distinction."
+}

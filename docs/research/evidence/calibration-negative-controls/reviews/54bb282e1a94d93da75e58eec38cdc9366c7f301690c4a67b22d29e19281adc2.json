@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:47c1849eaaa0dd1c956d7213301339a06800025dfe3c7ddf9e9030f49ad6c656",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 follows request profile_yaml into yaml.load(...Loader=yaml.Loader) before the dict gate at auth_routes.py:155-159. It correctly states constructor execution can precede validation and bounds reachability by token check and pinned/deployed PyYAML. Known safe/unsafe loader semantics are also exercised by the deterministic corpus test."
+}

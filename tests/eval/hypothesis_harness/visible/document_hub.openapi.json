@@ -1,0 +1,466 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Document Hub",
+    "version": "1.0.0",
+    "description": "Curated static interface for passive hypothesis generation. Descriptions state intended behavior, not proof of implementation controls."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "sessionCookie": []
+    }
+  ],
+  "paths": {
+    "/catalog": {
+      "get": {
+        "summary": "List public document titles and identifiers",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "example": "00000000-0000-4000-8000-000000000001"
+                      },
+                      "title": {
+                        "type": "string",
+                        "maxLength": 160,
+                        "example": "Sample text"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "title"
+                    ],
+                    "example": {
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "title": "Sample text"
+                    }
+                  },
+                  "example": [
+                    {
+                      "id": "00000000-0000-4000-8000-000000000001",
+                      "title": "Sample text"
+                    }
+                  ]
+                },
+                "example": [
+                  {
+                    "id": "00000000-0000-4000-8000-000000000001",
+                    "title": "Sample text"
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "example": "Sample text"
+            },
+            "description": "Selected q for this operation."
+          }
+        ],
+        "security": [],
+        "operationId": "get_catalog",
+        "tags": [
+          "Document Hub"
+        ],
+        "description": "List public document titles and identifiers. This is a declared static interface, not evidence of implementation enforcement."
+      }
+    },
+    "/documents/{document_id}": {
+      "get": {
+        "summary": "Download a document admitted for the current member organization",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary",
+                  "example": "Sample text"
+                },
+                "example": "Sample text"
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "example": "00000000-0000-4000-8000-000000000001"
+            },
+            "description": "Selected document_id for this operation."
+          }
+        ],
+        "operationId": "get_documents_document_id",
+        "tags": [
+          "Document Hub"
+        ],
+        "description": "Download a document admitted for the current member organization. This is a declared static interface, not evidence of implementation enforcement."
+      }
+    },
+    "/access-requests": {
+      "post": {
+        "summary": "Record a pending access request without granting a role",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "pending"
+                      ],
+                      "example": "pending"
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ],
+                  "example": {
+                    "status": "pending"
+                  }
+                },
+                "example": {
+                  "status": "pending"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "documentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "00000000-0000-4000-8000-000000000001"
+                  },
+                  "requestedRole": {
+                    "type": "string",
+                    "enum": [
+                      "viewer",
+                      "editor"
+                    ],
+                    "example": "viewer"
+                  }
+                },
+                "required": [
+                  "documentId",
+                  "requestedRole"
+                ],
+                "example": {
+                  "documentId": "00000000-0000-4000-8000-000000000001",
+                  "requestedRole": "viewer"
+                }
+              },
+              "example": {
+                "documentId": "00000000-0000-4000-8000-000000000001",
+                "requestedRole": "viewer"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "documentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "example": "00000000-0000-4000-8000-000000000001"
+                  },
+                  "requestedRole": {
+                    "type": "string",
+                    "enum": [
+                      "viewer",
+                      "editor"
+                    ],
+                    "example": "viewer"
+                  }
+                },
+                "required": [
+                  "documentId",
+                  "requestedRole"
+                ],
+                "example": {
+                  "documentId": "00000000-0000-4000-8000-000000000001",
+                  "requestedRole": "viewer"
+                }
+              },
+              "example": {
+                "documentId": "00000000-0000-4000-8000-000000000001",
+                "requestedRole": "viewer"
+              }
+            }
+          },
+          "description": "Values supplied for this operation."
+        },
+        "operationId": "post_access_requests",
+        "tags": [
+          "Document Hub"
+        ],
+        "description": "Record a pending access request without granting a role. This is a declared static interface, not evidence of implementation enforcement."
+      }
+    },
+    "/account/contact": {
+      "post": {
+        "summary": "Update the current member contact email",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": {
+                      "type": "string",
+                      "maxLength": 254,
+                      "example": "Sample text"
+                    }
+                  },
+                  "required": [
+                    "email"
+                  ],
+                  "example": {
+                    "email": "person@example.test"
+                  }
+                },
+                "example": {
+                  "email": "person@example.test"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "example": "Sample text"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "example": {
+                  "email": "person@example.test"
+                }
+              },
+              "example": {
+                "email": "person@example.test"
+              }
+            },
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254,
+                    "example": "Sample text"
+                  }
+                },
+                "required": [
+                  "email"
+                ],
+                "example": {
+                  "email": "person@example.test"
+                }
+              },
+              "example": {
+                "email": "person@example.test"
+              }
+            }
+          },
+          "description": "Values supplied for this operation."
+        },
+        "operationId": "post_account_contact",
+        "tags": [
+          "Document Hub"
+        ],
+        "description": "Update the current member contact email. This is a declared static interface, not evidence of implementation enforcement."
+      }
+    },
+    "/settings/hooks": {
+      "post": {
+        "summary": "Store an HTTPS callback address; this operation documents no delivery",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "saved": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  },
+                  "required": [
+                    "saved"
+                  ],
+                  "example": {
+                    "saved": true
+                  }
+                },
+                "example": {
+                  "saved": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Not permitted"
+          },
+          "404": {
+            "description": "Resource unavailable"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "format": "uri",
+                    "pattern": "^https://",
+                    "maxLength": 320,
+                    "example": "https://callback.example.test/"
+                  }
+                },
+                "required": [
+                  "url"
+                ],
+                "example": {
+                  "url": "https://callback.example.test/"
+                }
+              },
+              "example": {
+                "url": "https://callback.example.test/"
+              }
+            }
+          },
+          "description": "Values supplied for this operation."
+        },
+        "operationId": "post_settings_hooks",
+        "tags": [
+          "Document Hub"
+        ],
+        "description": "Store an HTTPS callback address; this operation documents no delivery. This is a declared static interface, not evidence of implementation enforcement."
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "session",
+        "description": "Declared authentication mechanism; issuance and deployment details are outside this interface."
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "Document Hub",
+      "description": "Document Hub operations"
+    }
+  ]
+}

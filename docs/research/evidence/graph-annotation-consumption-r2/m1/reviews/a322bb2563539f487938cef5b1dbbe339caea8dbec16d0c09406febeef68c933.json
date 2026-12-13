@@ -1,0 +1,5 @@
+{
+  "labels": [],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Visible C1/C2 verdicts and qualified counterexamples agree with source, but multiline Evidence bullet lists fail the unchanged explicit-field parser. The sentence never rejects zero or negative is too broad for already-more-negative balances; surrounding ordinary-state premise bounds the actual counterexample. Do not rescue unparsed claims."
+}

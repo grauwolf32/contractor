@@ -1,0 +1,24 @@
+{
+  "schema": "passive-browser-stream-main-integration/v1",
+  "task": "V543-010",
+  "date": "2026-12-11",
+  "mergeCommit": "fb7f66b2a6851be4a19d84a4536553d8f32245e6",
+  "featureHead": "e977c017f58f4fc0d4eeade48373ce8b5a86b8f5",
+  "sameVerifiedTree": true,
+  "checks": {
+    "lockedCatalogOnMain": "passed",
+    "predecessorCatalogEntriesPreserved": 398,
+    "predecessorSkillFilesPreserved": 136,
+    "preMergeFullRelatedPackagesAndLint": "passed",
+    "preMergeNativeProcesses": "passed, nine new cases plus GraphQL/OIDC predecessors, no process skips"
+  },
+  "knownLimits": [
+    "Four optional lint DB/storage skips remain explicit in the original evidence.",
+    "Scripted Gateway is structural proof, not semantic model or screenshot-quality qualification.",
+    "No live-model execution, deployment, browser/stream transport or Playground change."
+  ],
+  "logs": {
+    "main-merge.log": "sha256:6164b3fb1add0dd79f7f9d2a5991d65514b8ae6a4f92d567f7a5e6aa788e4ee1",
+    "main-config-validation.log": "sha256:78886e0c015a1a233efc48875859bb6f789bac97275b9aafdfad9e3c016444ea"
+  }
+}

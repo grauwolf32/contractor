@@ -1,0 +1,529 @@
+{
+  "repositoryCommit": "fefe64e8273f7c18683e2ba266ff808b5c41cfd1",
+  "sourceManifest": {
+    "crapi-workshop": {
+      "sha256": "sha256:7d870d6342d0947e675047381b5eb9a6f53e850e7c5c0474696a9ecc42af88f7",
+      "archiveBytes": 49307,
+      "sourceBytes": 138103,
+      "files": [
+        {
+          "path": "__init__.py",
+          "bytes": 558,
+          "lines": 12,
+          "sha256": "sha256:0d5b8eed9826e03c68355888cd0ba405eef77428b963b31b61846ec4c03398be"
+        },
+        {
+          "path": "core/__init__.py",
+          "bytes": 0,
+          "lines": 0,
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "core/management/__init__.py",
+          "bytes": 0,
+          "lines": 0,
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "core/management/commands/seed_database.py",
+          "bytes": 8736,
+          "lines": 262,
+          "sha256": "sha256:edb37c35236ca5dc05634f6bedbbb1f825d32e3ea0df96558e83b7474af1c69b"
+        },
+        {
+          "path": "crapi/__init__.py",
+          "bytes": 558,
+          "lines": 12,
+          "sha256": "sha256:0d5b8eed9826e03c68355888cd0ba405eef77428b963b31b61846ec4c03398be"
+        },
+        {
+          "path": "crapi/admin.py",
+          "bytes": 1083,
+          "lines": 31,
+          "sha256": "sha256:615f775f57301f899a3a21a087f517ce2255471dafde00dd43bab6d4157f0743"
+        },
+        {
+          "path": "crapi/apps.py",
+          "bytes": 8021,
+          "lines": 239,
+          "sha256": "sha256:808ac20e907386f0120a74feabe4365b4bcc1bdccbc2127d93e7be18134e5f4e"
+        },
+        {
+          "path": "crapi/mechanic/__init__.py",
+          "bytes": 558,
+          "lines": 12,
+          "sha256": "sha256:0d5b8eed9826e03c68355888cd0ba405eef77428b963b31b61846ec4c03398be"
+        },
+        {
+          "path": "crapi/mechanic/models.py",
+          "bytes": 2674,
+          "lines": 90,
+          "sha256": "sha256:7ed57802732a97af19418b3a44ab796d01a137ec42b8541c85c9b89ffdb1f194"
+        },
+        {
+          "path": "crapi/mechanic/serializers.py",
+          "bytes": 3523,
+          "lines": 137,
+          "sha256": "sha256:c9aa764279465abc9f14a5457dfcfee53d3e56120a551ba7c6fff3907180f0b3"
+        },
+        {
+          "path": "crapi/mechanic/urls.py",
+          "bytes": 1630,
+          "lines": 46,
+          "sha256": "sha256:71827f3da6fb806172edd044349890dbe2d3e37e92d2a0657ce5f4eacf756ff9"
+        },
+        {
+          "path": "crapi/mechanic/views.py",
+          "bytes": 16742,
+          "lines": 460,
+          "sha256": "sha256:037f0ebb9045b21a9ee838e5f32fa1be5da17d978f719a8a738f4bbb15426521"
+        },
+        {
+          "path": "crapi/merchant/__init__.py",
+          "bytes": 558,
+          "lines": 12,
+          "sha256": "sha256:0d5b8eed9826e03c68355888cd0ba405eef77428b963b31b61846ec4c03398be"
+        },
+        {
+          "path": "crapi/merchant/serializers.py",
+          "bytes": 2318,
+          "lines": 78,
+          "sha256": "sha256:8d33776701a5186d479f72b0bb50d34a44312604cfeaff4314a3415eaca68212"
+        },
+        {
+          "path": "crapi/merchant/urls.py",
+          "bytes": 951,
+          "lines": 29,
+          "sha256": "sha256:d45ca0ef9945085fdf0f0f5129139a7b62c1bde929e38d293239e4ce2e3b8119"
+        },
+        {
+          "path": "crapi/merchant/views.py",
+          "bytes": 7740,
+          "lines": 200,
+          "sha256": "sha256:118fbc0232b24093ece778ab173948026242fb67ee12199ef788ff2162627981"
+        },
+        {
+          "path": "crapi/migrations/0001_initial.py",
+          "bytes": 10304,
+          "lines": 282,
+          "sha256": "sha256:48569c7ec5272788c665fbe5c6f1d1ef573f06a326461935e69200b9e30457fd"
+        },
+        {
+          "path": "crapi/migrations/0002_order_transaction_id.py",
+          "bytes": 412,
+          "lines": 19,
+          "sha256": "sha256:ea875953e30c5f1aa7435c909ae23bb18a7bc447491736f070f6d0c006754f41"
+        },
+        {
+          "path": "crapi/migrations/0003_alter_appliedcoupon_id_alter_mechanic_id_and_more.py",
+          "bytes": 1095,
+          "lines": 38,
+          "sha256": "sha256:77839e3614e6f928ff1302454b8b2b85bc0c8030496bd0e1ccc8dcf9ea840636"
+        },
+        {
+          "path": "crapi/migrations/0004_alter_servicerequest_status_servicecomment.py",
+          "bytes": 1480,
+          "lines": 47,
+          "sha256": "sha256:16ed1741c05aa27f8dfb7115f363e924d4ddf4c4b5869273abd2d80ad4b8958d"
+        },
+        {
+          "path": "crapi/migrations/__init__.py",
+          "bytes": 558,
+          "lines": 12,
+          "sha256": "sha256:0d5b8eed9826e03c68355888cd0ba405eef77428b963b31b61846ec4c03398be"
+        },
+        {
+          "path": "crapi/models.py",
+          "bytes": 558,
+          "lines": 12,
+          "sha256": "sha256:0d5b8eed9826e03c68355888cd0ba405eef77428b963b31b61846ec4c03398be"
+        },
+        {
+          "path": "crapi/shop/__init__.py",
+          "bytes": 558,
+          "lines": 12,
+          "sha256": "sha256:0d5b8eed9826e03c68355888cd0ba405eef77428b963b31b61846ec4c03398be"
+        },
+        {
+          "path": "crapi/shop/models.py",
+          "bytes": 2992,
+          "lines": 108,
+          "sha256": "sha256:ecd4a22243288175a9d3ffc477bb3995a23a3d88748bf8579d72b1c49a975a65"
+        },
+        {
+          "path": "crapi/shop/serializers.py",
+          "bytes": 1967,
+          "lines": 85,
+          "sha256": "sha256:308422deefbea3cb4a997a39f98dbbc5dcf4e107043a86ee30739c339a8f24d7"
+        },
+        {
+          "path": "crapi/shop/urls.py",
+          "bytes": 1320,
+          "lines": 36,
+          "sha256": "sha256:5f2eae16f5e64552e779d6e5aec01bb50c929f74572c40ca78a7f72db4739f61"
+        },
+        {
+          "path": "crapi/shop/views.py",
+          "bytes": 16422,
+          "lines": 433,
+          "sha256": "sha256:2a7002e0d47f6bf958742a45bfd098f37b7a563c9e90242dfa213f6972550f49"
+        },
+        {
+          "path": "crapi/urls.py",
+          "bytes": 922,
+          "lines": 26,
+          "sha256": "sha256:17f964523d598375553993dffc947850676252a3bfce35680865ceee1608ea39"
+        },
+        {
+          "path": "crapi/user/__init__.py",
+          "bytes": 558,
+          "lines": 12,
+          "sha256": "sha256:0d5b8eed9826e03c68355888cd0ba405eef77428b963b31b61846ec4c03398be"
+        },
+        {
+          "path": "crapi/user/models.py",
+          "bytes": 3835,
+          "lines": 133,
+          "sha256": "sha256:9306cc7aeaa8c9e47a90b10bae0ba80b8d9ff1eba12fd9ecc096ec4ca5bab28b"
+        },
+        {
+          "path": "crapi/user/sapps.py",
+          "bytes": 748,
+          "lines": 26,
+          "sha256": "sha256:e9b7c71f5d2d5981bdd7948ff5235573be7bd079dfbad815886ef3f60fdcbd10"
+        },
+        {
+          "path": "crapi/user/serializers.py",
+          "bytes": 1540,
+          "lines": 66,
+          "sha256": "sha256:f10c601e815a44427ed2fa6143952a5ccd3173547312ba7894658793a5b2fb2a"
+        },
+        {
+          "path": "crapi/user/urls.py",
+          "bytes": 837,
+          "lines": 26,
+          "sha256": "sha256:a6cc6277113677762c836cdad3b026393a43aff82734f5c38779766a9a92c180"
+        },
+        {
+          "path": "crapi/user/views.py",
+          "bytes": 2587,
+          "lines": 72,
+          "sha256": "sha256:6ddcfbe25bac927d8a2b1d5ddf6aadfc0e04cfe596ca412afbaa071c92912f16"
+        },
+        {
+          "path": "crapi_site/__init__.py",
+          "bytes": 558,
+          "lines": 12,
+          "sha256": "sha256:0d5b8eed9826e03c68355888cd0ba405eef77428b963b31b61846ec4c03398be"
+        },
+        {
+          "path": "crapi_site/settings.py",
+          "bytes": 8053,
+          "lines": 264,
+          "sha256": "sha256:67dbebe1ca0a807eac413a98102b917f55ade7fda8b67b70ba5f0afb5e4d05ad"
+        },
+        {
+          "path": "crapi_site/urls.py",
+          "bytes": 1477,
+          "lines": 38,
+          "sha256": "sha256:2c61570eea6a5039392a6be8dcf8c881492144d8688ef356e3dc1bdb39dc9ca4"
+        },
+        {
+          "path": "crapi_site/wsgi.py",
+          "bytes": 957,
+          "lines": 30,
+          "sha256": "sha256:94443864c1f77cf07b6332209e9bbb31a5d39a33355e917f5d33c0360509abcd"
+        },
+        {
+          "path": "dev-requirements.txt",
+          "bytes": 45,
+          "lines": 2,
+          "sha256": "sha256:22beb4b67c7fc9e799c4282eb796015830671af5a9b1011183b70a8336f25723"
+        },
+        {
+          "path": "manage.py",
+          "bytes": 1190,
+          "lines": 35,
+          "sha256": "sha256:8aa2e1d9240ce0828af9417fcafd0c97e6eefa27bbd62bb0c858f83cc6a827e5"
+        },
+        {
+          "path": "requirements.txt",
+          "bytes": 569,
+          "lines": 26,
+          "sha256": "sha256:276a51256ddaba8819b9e96578ae56b43f76d671913b9e4c275f1d36c1839c69"
+        },
+        {
+          "path": "setup.py",
+          "bytes": 813,
+          "lines": 26,
+          "sha256": "sha256:44b644337306d71260d68e0be15ed5f7119125994372b77869f650a11f9e0149"
+        },
+        {
+          "path": "utils/__init__.py",
+          "bytes": 558,
+          "lines": 12,
+          "sha256": "sha256:0d5b8eed9826e03c68355888cd0ba405eef77428b963b31b61846ec4c03398be"
+        },
+        {
+          "path": "utils/helper.py",
+          "bytes": 178,
+          "lines": 6,
+          "sha256": "sha256:9b7344f4a5d67bcc97ee3947bce1feaa4376b0702647b2e357d3919aee5941b6"
+        },
+        {
+          "path": "utils/jwt.py",
+          "bytes": 3486,
+          "lines": 90,
+          "sha256": "sha256:3fb53749f509c4e0f021ff023469c4a92ba9486727f6a8aef9c6f0803e6dd8b6"
+        },
+        {
+          "path": "utils/logging.py",
+          "bytes": 934,
+          "lines": 26,
+          "sha256": "sha256:d830ad032a4d24711fd9491ab6017b513886cf182ac4d764a6277927e08e5d33"
+        },
+        {
+          "path": "utils/messages.py",
+          "bytes": 2408,
+          "lines": 55,
+          "sha256": "sha256:31c28da6099629c830f0efe097411cc17af5edcfaeed5c210ae780e3aebd11cf"
+        },
+        {
+          "path": "utils/mock_methods.py",
+          "bytes": 3690,
+          "lines": 133,
+          "sha256": "sha256:953a94f25fbf93d6c1927a2d9af3dffa673dfc76a192dff98105fac4f1329475"
+        },
+        {
+          "path": "utils/service_report.html",
+          "bytes": 8844,
+          "lines": 227,
+          "sha256": "sha256:46296a793af3184f291c1048fe578ecff6ef6090122d19f4a6e38c2346ead170"
+        }
+      ],
+      "fileCount": 49,
+      "lineCount": 4047,
+      "omittedPaths": [
+        ".dockerignore",
+        ".env",
+        ".gitignore",
+        "Dockerfile",
+        "LICENSE.upstream.md",
+        "build-image.bat",
+        "build-image.sh",
+        "certs/server.crt",
+        "certs/server.key",
+        "crapi/mechanic/tests.py",
+        "crapi/merchant/tests.py",
+        "crapi/shop/tests.py",
+        "crapi/tests.py",
+        "crapi/user/tests.py",
+        "health.sh",
+        "runner.sh"
+      ],
+      "boundary": "Only selected UTF-8 implementation files below source; no project metadata, ground truth, cases, seeds, tests or spoiler README."
+    },
+    "vaultpay": {
+      "sha256": "sha256:7b7b657b8a8f028f753d9e16d5f9a81783bbe5ec64ae8bb62f15efbd1d26b741",
+      "archiveBytes": 17599,
+      "sourceBytes": 35557,
+      "files": [
+        {
+          "path": "package.json",
+          "bytes": 761,
+          "lines": 30,
+          "sha256": "sha256:604c60842c3a7e64b517d1945e2af1d2dd10f732e43ad3aed93a2ce8f5ba9950"
+        },
+        {
+          "path": "src/db/connection.ts",
+          "bytes": 535,
+          "lines": 19,
+          "sha256": "sha256:ef016be1ed39e236e7781243d95e30ecc9a252c7fd34f16bc1bf2a84fd42590e"
+        },
+        {
+          "path": "src/db/repos/accounts.ts",
+          "bytes": 883,
+          "lines": 32,
+          "sha256": "sha256:475b6a7851cc53619e4a36900c702764aa3cb2d74e1674d09d2d5ecab97a0f3e"
+        },
+        {
+          "path": "src/db/repos/audit.ts",
+          "bytes": 511,
+          "lines": 18,
+          "sha256": "sha256:6c2f873ba884e65c4707f72b2b83fc963c778e22b64880416f14a1a06657f5f4"
+        },
+        {
+          "path": "src/db/repos/cards.ts",
+          "bytes": 1005,
+          "lines": 40,
+          "sha256": "sha256:94273341aa3727e22d68431048d38c8289bfc5b2f8fe30525f49ce86e82441ce"
+        },
+        {
+          "path": "src/db/repos/promos.ts",
+          "bytes": 635,
+          "lines": 19,
+          "sha256": "sha256:19b878872d00add227f21830161facf4ed582e600fed25f4e0037065c86b1405"
+        },
+        {
+          "path": "src/db/repos/transfers.ts",
+          "bytes": 1454,
+          "lines": 52,
+          "sha256": "sha256:103535606b019bb9fe69841d078b016a97116a9b51ff766fd9ce71a672eef14c"
+        },
+        {
+          "path": "src/db/repos/users.ts",
+          "bytes": 1026,
+          "lines": 41,
+          "sha256": "sha256:dad22dce530b34c033028a5d5feabc68d6db81f1205bf4d267fba240642ba42a"
+        },
+        {
+          "path": "src/db/schema.sql",
+          "bytes": 2238,
+          "lines": 67,
+          "sha256": "sha256:c4e4b4304e3a66f8c7cbbd2db3c5b1fc186816048fb70128bd4cc6d9c78a5814"
+        },
+        {
+          "path": "src/index.ts",
+          "bytes": 1226,
+          "lines": 40,
+          "sha256": "sha256:be4905571d527302a6753021b2a593fba53c0f569cc8df92e3fbbed4133af35f"
+        },
+        {
+          "path": "src/middleware/auth.ts",
+          "bytes": 538,
+          "lines": 26,
+          "sha256": "sha256:c2e0076ed3584c7fb0d8cd77753bfaf9b62491b26b2416e2b6e711d95ef673c7"
+        },
+        {
+          "path": "src/middleware/errors.ts",
+          "bytes": 509,
+          "lines": 17,
+          "sha256": "sha256:32cb0c7ee948a103801eb54fd98863158fef17f60b06c433c16d779c6bd1ec5c"
+        },
+        {
+          "path": "src/middleware/requireAdmin.ts",
+          "bytes": 532,
+          "lines": 17,
+          "sha256": "sha256:d6f439fc986772815797498c6da82361b977b01232c55382192b6347c06e23fb"
+        },
+        {
+          "path": "src/routes/accounts.ts",
+          "bytes": 1247,
+          "lines": 44,
+          "sha256": "sha256:e74c74c5e03570e575a747c8beb930d3653e5e042f19eba8319c16b911d6e5af"
+        },
+        {
+          "path": "src/routes/admin.ts",
+          "bytes": 667,
+          "lines": 28,
+          "sha256": "sha256:1ab71ff0bb30f08bb0decb29f74c0461703ebe71d9d8f522e7d6a7f946ee8328"
+        },
+        {
+          "path": "src/routes/auth.ts",
+          "bytes": 2665,
+          "lines": 92,
+          "sha256": "sha256:f26f73b2ee0bd1e5212a9a98db8f094d96702fbf83652eeac11679f72f7441cc"
+        },
+        {
+          "path": "src/routes/cards.ts",
+          "bytes": 1522,
+          "lines": 53,
+          "sha256": "sha256:3ec3532bd6935ffa18532b1a52104f78cbd7866bdd5f94d3547c3d32fe2d37da"
+        },
+        {
+          "path": "src/routes/fx.ts",
+          "bytes": 448,
+          "lines": 17,
+          "sha256": "sha256:9e949324142b05596d845491e807e5a77705375a9a6ad694a1ea339a518431d2"
+        },
+        {
+          "path": "src/routes/me.ts",
+          "bytes": 323,
+          "lines": 15,
+          "sha256": "sha256:8b9652e7d64adbbe27690bcb94aab9f9cd3a78c27651d4ce98586b0b0e8642f0"
+        },
+        {
+          "path": "src/routes/promos.ts",
+          "bytes": 706,
+          "lines": 25,
+          "sha256": "sha256:ff502569f4da53d6ee8f70e0918bf5c2002881bd40e4c17fc148263209c1a5c7"
+        },
+        {
+          "path": "src/routes/transfers.ts",
+          "bytes": 2052,
+          "lines": 69,
+          "sha256": "sha256:e2f05c5d7c483cb7be356949a929e004303b17c6eefe693d836154fd5ac49929"
+        },
+        {
+          "path": "src/routes/webhooks.ts",
+          "bytes": 1622,
+          "lines": 59,
+          "sha256": "sha256:5d13c97810449be541b49a5bbacdef282bb3218b1be15a339ac6d1a74a3d9566"
+        },
+        {
+          "path": "src/services/auth.ts",
+          "bytes": 2285,
+          "lines": 83,
+          "sha256": "sha256:a09756f9356bb827f73bfedff4fd17fbbfca23aa915457e4c9445f866ae44268"
+        },
+        {
+          "path": "src/services/crypto.ts",
+          "bytes": 1021,
+          "lines": 30,
+          "sha256": "sha256:83cbc5200e74751ff41d0efed944e24dfaeb8f42b11389b030da78e646ebd55c"
+        },
+        {
+          "path": "src/services/fx.ts",
+          "bytes": 828,
+          "lines": 29,
+          "sha256": "sha256:c36f0c9e41072ae079f7c0d5ea0466a45bcf1ca5f2eccd5b8e779de144d57eb6"
+        },
+        {
+          "path": "src/services/promos.ts",
+          "bytes": 1290,
+          "lines": 43,
+          "sha256": "sha256:45905496c2e0b23622d0b8a43829e85fec924cbc3be2c190ed93be7c7b35b950"
+        },
+        {
+          "path": "src/services/transfers.ts",
+          "bytes": 2448,
+          "lines": 67,
+          "sha256": "sha256:753306be51ecd27dfb4f434474a9a0b32edf7b516937b657f472ae4563016d75"
+        },
+        {
+          "path": "src/types/models.ts",
+          "bytes": 1155,
+          "lines": 61,
+          "sha256": "sha256:f104636b1fcf186fd78cf93de99d7768dd0852d79d2b6c0dc20ed865a19d1658"
+        },
+        {
+          "path": "src/types/requests.ts",
+          "bytes": 1882,
+          "lines": 55,
+          "sha256": "sha256:2f5fa066d3866e108a2898fec2ee5e6b17ab1785b3599332730b5ddaa43794f2"
+        },
+        {
+          "path": "src/types/responses.ts",
+          "bytes": 1156,
+          "lines": 59,
+          "sha256": "sha256:c1c64f760c1479454f08c32b7daefe0a0bed285ac3249c45d559e0bed564abc1"
+        },
+        {
+          "path": "tsconfig.json",
+          "bytes": 387,
+          "lines": 17,
+          "sha256": "sha256:c3fbaf9ad66bead6a1d76e87a1b41039777285149ba94fd61ff7fdd44487a1b3"
+        }
+      ],
+      "fileCount": 31,
+      "lineCount": 1264,
+      "omittedPaths": [
+        "README.md"
+      ],
+      "boundary": "Only selected UTF-8 implementation files below source; no project metadata, ground truth, cases, seeds, tests or spoiler README."
+    }
+  },
+  "contractSHA256": "sha256:d36d456c0bb6941c062b8c3d869b4c8b9fee740d32f47ac14c90bd16ee188de5",
+  "oracleUploaded": false,
+  "priorFamiliarity": "Existing Playground fixtures; disjoint from R2 tiny applications, not a held-out private corpus."
+}

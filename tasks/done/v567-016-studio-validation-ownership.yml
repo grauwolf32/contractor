@@ -1,0 +1,148 @@
+schema_version: '1.0'
+id: V567-016
+title: Retire duplicate Workflow semantic checks from Studio after server parity
+milestone: architecture-simplification-2026-12
+epic: ui
+kind: chore
+priority: P2
+status: completed
+implementation_commit: 8a3c7e78c4d47f7d09eaf32f725cc7d4b771f75d
+depends_on: []
+languages: [typescript, go, json, markdown]
+goal: >-
+  Show syntax, form and graph errors immediately in Studio, including offline. Use the Server resolver
+  for Workflow execution semantics on explicit Validate and independently on Publish.
+context:
+  authority: >-
+    User decision on 2026-12-13 for C4, option B. Retain immediate local YAML syntax, editor field
+    and graph structure checks. Move duplicated Workflow execution semantics to the Server.
+    The user also selected explicit Validate and independent Publish for C3 on 2026-12-13.
+    On 2026-12-13 the user authorized starting V567-016 after the focused
+    Validate checks passed, before V567-015 closes. V567-015 and V567-016
+    both remain open until full acceptance. The API, PostgreSQL integration
+    and Studio browser checks passed on the implementation branch. The
+    aggregate stack includes local false positives that V567-016 addresses.
+  dependency_exception: >-
+    The initial prerequisite V567-015 is now an acceptance requirement.
+    Use its real validation endpoint. Retain the full verification commands
+    on both tasks, and close V567-015 before V567-016.
+  review: >-
+    See C4 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation. Git blame for the local validation entry
+    points stops at the 14dddad61 baseline. V513-002 introduced the publication consumer, leaving the
+    checks intact.
+  specification:
+    - docs/spec/ui/ui.md#UI-R252
+    - docs/spec/ui/ui.md#UI-R253
+    - docs/spec/configuration/catalog.md#CAT-R83
+    - docs/spec/configuration/workflows.md#WFL-R92
+    - docs/spec/api/public-api.md
+  finding: ui/src/routes/studio/validation.ts:149 and advanced-validation.ts:43 span 1,065 lines at review,
+    including unrelated editor helpers and non-Workflow kinds. Context management, transitions and nested
+    execution selections overlap Go rules.
+  boundary: >-
+    Studio owns immediate feedback on YAML syntax, basic field input, entry Stage, transition targets,
+    graph cycles and reachability. Server still validates the full graph and owns Planner and Worker
+    compatibility, ExecutionConfig, context management, artifact flow and installed references.
+    Preserve safe rendering, import, export, the CLI path and local feedback for other draft kinds.
+  design:
+    - docs/design/ui/editor-studio.md
+    - docs/design/ui/README.md
+    - ui/src/ui/README.md
+  decision: >-
+    Keeping all domain checks duplicates Server rules. Syntax-only feedback would delay discovery of
+    broken graph edits. Keep the graph checks local and cover shared cases on both sides. Retire a
+    semantic check only after proving equivalent Server coverage. Revisit this split if offline
+    authoring requires a specific execution rule or local and Server graph verdicts diverge.
+  implementation:
+    retained: >-
+      YAML structure, fields and selection syntax (including credential ID and inline null grammar),
+      workspace paths, aliases, UI-R257 bounds, graph traversal and the advisory warning about
+      a known later producer. The warning has no equivalent publication rejection because external
+      Project files may already exist. Other draft kinds keep their local checks.
+    server_regressions:
+      - >-
+        TestSharedWorkflowDraftChecks exercises the same four graph edits and twelve execution
+        edits as Studio. Direct Publish runs before Validate. Includes unknown override targets,
+        empty selection, missing policy, Planner cardinality, context strategy, unassigned result
+        namespace, undeclared bindings, incompatible media, duplicate mapping and output missing
+        on one path into a join.
+      - >-
+        TestSharedPlannerFactCases, TestSharedServerOperationStageCases,
+        TestServerOperationRejectsConflictingOrUnboundConfiguration and TestSharedDocumentTransitions
+        cover Planner descriptors, model-free operations and conflict applicability.
+      - >-
+        TestSharedWorkflowContextManagementCases, TestInlineEscalationRejectsInvalidShapesAndConsumers
+        and TestExecutionConfigRejectsConsumerIncompatibilityAndInvalidWorkflowPatches cover context
+        strategies, nested selections, inheritance and effective consumer compatibility.
+      - >-
+        TestOptionalSourceReaderWorkspace, TestMaterialDeclarations,
+        TestWorkspaceContextRejectsAliasesTargetsAndModeMismatch and TestWorkspaceToolsetAndResultCrossValidation
+        cover optional source eligibility, material consumers and runtime-owned exports, including
+        mode, distinct slots, producer and media requirements.
+    production_delta: >-
+      Against e76d205be, validation.ts, advanced-validation.ts, the retired planners.ts and inspector.tsx
+      together add 92 and remove 428 lines, a net reduction of 336. No production Go changes for this task.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Classify checks in validation.ts and advanced-validation.ts by owner. Keep graph traversal for
+      missing entry or transition targets, cycles and unreachable Stages. Separate it from the analysis
+      of required artifacts across branches, output bindings and media compatibility.
+    - >-
+      Map each retired execution rule to a Server regression case. Preserve structural checks shared
+      with other draft kinds. Update UI documentation and any shared fixtures and gates affected by
+      removing a TypeScript consumer.
+    - >-
+      Route diagnostics to the current field or document, preserve selection and undo, ensure offline
+      import/export, and version the UI. Retain capability-aware publication and exact-key replay.
+  out:
+    - >-
+      No removal of unresolved checks, mandatory successful draft preflight before Publish, whole-editor
+      rewrite or fallback Server emulator in TypeScript.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Each removed domain rule has an authoritative regression case. Shared grammar fixtures still cover
+      every remaining consumer. Invalid rendering inputs cannot break the graph or erase YAML.
+  - id: A2
+    text: >-
+      Exercise users with and without Operations capability, dirty YAML, old responses, unmounted editors,
+      unavailable Server, unknown publication result and refresh failure. The UI distinguishes local
+      checks, Server checks and confirmed publication.
+  - id: A3
+    text: >-
+      Run browser tests at 390 px and desktop in light, dark and black themes. Record the removed checks
+      and net production source delta. Non-Workflow drafts and keyboard navigation remain functional.
+  - id: A4
+    text: >-
+      With the Server unavailable, invalid YAML and malformed field values still produce local feedback.
+      Delete a referenced Stage, introduce a cycle and disconnect a Stage in separate drafts. Each edit
+      shows the correct graph error without a network request. Undo clears the corresponding error.
+      Exercise matching graph fixtures through the Server resolver as well.
+  - id: A5
+    text: >-
+      For structurally valid drafts with incompatible Planner and Worker settings, invalid ExecutionConfig,
+      invalid context management or a missing required artifact on one incoming branch, Studio makes no
+      automatic request and reports only the local result. Explicit Validate identifies each error.
+      Direct Publish independently rejects each invalid draft. A subsequent edit clears stale feedback.
+tests:
+  - command: make ui-verify
+    covers: [A1, A2, A3, A4, A5]
+  - command: make test-ui-stack
+    covers: [A2, A3, A4, A5]
+  - command: go test -race -tags=integration -count=1 ./internal/config/... ./internal/httpapi/public/...
+      ./internal/app
+    covers: [A1, A4, A5]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2, A3, A4, A5]
+  - command: make test-wire-cross-language
+    covers: [A1, A4, A5]
+verification_notes: >-
+  V567-015 is complete. All sixteen paired cases, thirteen Studio Chromium cases and the full browser stack passed. Before and after catalog retirement, 340 and 234 browser cases passed respectively, including 305 and 199 Studio catalog cases. No browser skips or flaky results. UI verification passed in isolation with 2761 ordinary Vitest passes, one expected negative test and 17 Node passes. Lint, spec and six race and integration packages passed. The wire gate passed on a new disposable database with 463 fixtures, 530 Go and 341 Python shared tests and one optional disk-heavy skip. Earlier attempts timed out during Eval fixture insertion. No query limits or fixtures were changed.

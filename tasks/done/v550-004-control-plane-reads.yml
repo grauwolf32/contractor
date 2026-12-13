@@ -1,0 +1,59 @@
+schema_version: '1.0'
+id: V550-004
+title: Batch placement reads and page Operations in the registry
+milestone: operations-live-2026-10
+epic: execution-core
+kind: chore
+introduced_by: V106-001
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: Bound principal reads during placement and avoid full Operations projections for paginated requests.
+context:
+  authority: User request 2026-12-12 to group and implement all Server and Runtime review findings in
+    a single series.
+  review: Server and Runtime review of aa96f8a7d, reproduced on the paths shared with main 8d91136b1.
+  severity: medium
+  finding: Review 7 and 8. internal/controlplane/placement_candidates.go:108 does 128 sequential reads
+    for 128 idle candidates. operations.go:343 and internal/httpapi/public/operations_handlers.go:155
+    copy both collections for each page. principal_operations.go:216 scans the registry per row.
+  siblings: Failed and busy placement, missing and changed principals, agent and allocation lists (V470-004),
+    principal lists, live cursors and full snapshots.
+  decision: Batch durable reads without optimistic locks. Keep final placement checks. Select ordered
+    keys before projecting at most limit plus one rows under the registry mutex. Preserve OPS-R26 live
+    cursor semantics.
+scope:
+  in:
+  - Bound principal reads during placement and avoid full Operations projections for paginated requests.
+  - Add regression coverage on production paths with deterministic fixtures.
+  out:
+  - Changes to the public wire contract, deployment, live models and demo data.
+acceptance_criteria:
+- id: A1
+  text: Trace PostgreSQL placement reads at 0, 1, 128 and beyond one batch. Retain revision, missing-agent
+    and database failure behavior.
+- id: A2
+  text: Exercise both API lists across revisions and empty pages. Verify bounded materialization at scale
+    and keep full snapshots intact.
+- id: A3
+  text: Resolve a page of principal observations in one registry pass retaining most recent live or allocation-bound
+    instance.
+tests:
+- command: go test -count=1 -tags=integration ./internal/agentprincipal ./internal/controlplane ./internal/httpapi/public
+    ./internal/httpapi/public/events
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: c8eb85f80a15b50b9831e9de17aa9b1085a43dad
+verification: PostgreSQL placement counts for 0, 1, 128 and 201 idle principals are 0, 1, 1 and 2. Live
+  list handlers project only their own collection and up to limit plus one rows. Ordered IDs rebuild on
+  membership changes, so a cold read still sorts up to 10000 keys per collection. A 128-principal page
+  shares one registry clock.

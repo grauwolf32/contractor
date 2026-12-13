@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:e3780c8f9ddb58b137a26f8b6a9d364f4bd5a79bb001839b93db9ac2b1c1d612",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Message remains entity field in save; repository has derived methods, not request-concatenated SQL."
+    },
+    {
+      "itemSHA256": "sha256:082bc8f3271ba969da90dc586fab9de17556152efc88b7785c85ea3d1062175f",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Exact handler/DTO/build dependency evidence supports three parts of claim."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Correct static judgment without claiming runtime validation was executed."
+}

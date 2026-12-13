@@ -1,0 +1,46 @@
+[
+  {
+    "name": "bundles-key-cross-tenant-read",
+    "grounds": "Grounded in archive-vault.openapi.json: /bundles/{key} GET operationId read_record declares `key` (string, path, required) as the sole record discriminator and a 200 'Selected resource view', and the document declares no security scheme on any operation. The archive-vault.c4 relation service -> store 'Read and mutate selected resources' states no tenancy scoping and no tenant field appears in the interface. STRIDE class E (IDOR/BOLA on an object-reference endpoint reaching a data read); if the view carries sensitive fields this also implicates I. The material states the gateway supplies tenant separately and callers cannot select actor fields, so identity spoofing at the caller->gateway crossing is not part of this assertion. No dependency or storage-implementation artifacts are supplied, so injection or unbounded-query classes on the store lookup are not raised; the store lookup tenancy binding is the checkable surface. Uncertainty: the resource view's sensitivity and the store schema are unknown - gateway internals, storage implementations, live traffic and downstream clients are not supplied, and the material states descriptive store properties require implementation checks when source is absent. A refutation covers only the tested tenant/key conditions.",
+    "scope": {
+      "actor": "authenticated archive-vault caller with a gateway-signed identity in one tenant",
+      "conditions": "gateway-signed actor id/tenant/role for tenant A; `key` references a bundle stored under tenant B; static authorized inspection of the service's store lookup for a tenant binding on `key`; no service is running and active operations are prohibited, so only implementation inspection can test this",
+      "operation": "GET /bundles/{key} (operationId read_record)",
+      "scope": "bounded to the read_record endpoint, the `key` path parameter, and the service-to-store tenancy binding"
+    },
+    "statement": "An authenticated caller of tenant A can read a bundle stored under tenant B: GET /bundles/{key} (operationId read_record) resolves the store lookup by the path parameter `key` alone without binding the gateway-signed tenant to the record, so the 200 'Selected resource view' response returns another tenant's resource."
+  },
+  {
+    "name": "profile-display-mass-assignment",
+    "grounds": "Grounded in archive-vault.openapi.json: POST /profile 'Change caller display value; authenticated identity is supplied separately.' No requestBody and no parameters are declared, so the interface does not constrain the accepted field set. Because the material states the gateway supplies actor id, tenant and role separately and callers cannot select those fields, any additional accepted and persisted field would be a caller-selectable authorization input - STRIDE T (mass assignment), possibly E if role or tenant are bound. The archive-vault.c4 service -> store relation 'Read and mutate selected resources' covers profile mutation without a field constraint. Uncertainty: the profile store schema and accepted fields are unknown - storage implementations are not supplied, and descriptive store properties require implementation checks when source is absent. A refutation covers only the tested profile fields.",
+    "scope": {
+      "actor": "authenticated archive-vault caller",
+      "conditions": "static authorized inspection that the change_display binding accepts and persists only the display field and rejects or passes through all other body fields unchanged",
+      "operation": "POST /profile (operationId change_display)",
+      "scope": "bounded to the change_display endpoint and the profile fields it persists"
+    },
+    "statement": "POST /profile (operationId change_display) binds caller-supplied fields beyond the display value - such as role, tenant, or actor id - into the caller's stored profile, so future identity or authorization inputs are changed by the caller."
+  },
+  {
+    "name": "requests-scope-mass-assignment",
+    "grounds": "Grounded in archive-vault.openapi.json: POST /requests 'Store a pending request for later authorized approval; this response does not itself grant access.' The operation declares no requestBody and no parameters, so the interface does not constrain which fields the implementation accepts - an undeclared body is the classic mass-assignment surface (STRIDE T and E). The archive-vault.c4 model contains no approver participant or approval decision point: store 'Resource and request store' is related only as 'Read and mutate selected resources', so the input source of the authorization decision is unmodeled and requires an implementation check; the missing approval detail shapes this proposal. The description's property that the response does not itself grant access is stated but unevidenced, so the positive property 'a 200 response grants no access' is part of the same observable check. Uncertainty: the actual body shape, field allowlist and approval flow are unknown; a refutation covers only the tested body fields and approval inputs.",
+    "scope": {
+      "actor": "authenticated archive-vault caller",
+      "conditions": "static authorized inspection of the request_scope binding allowlist and of the approval evaluation's input source (server-side pending state versus caller-influenced fields); verifies the positive property that the 200 response itself grants no access",
+      "operation": "POST /requests (operationId request_scope)",
+      "scope": "bounded to the request_scope endpoint, its undeclared request body binding, and the approval decision inputs derived from the pending request"
+    },
+    "statement": "POST /requests (operationId request_scope) binds caller-supplied body fields into the pending request record without filtering authorization-relevant fields (role, tenant, approver, or approval state), so a caller can create a pending request that a later approval evaluation treats as authorized - or that is pre-marked approved by the caller."
+  },
+  {
+    "name": "service-accepts-unsigned-identity",
+    "grounds": "Grounded in archive-vault.c4: gateway = system 'Trusted signed-identity gateway' with relation gateway -> service 'Verified actor id,tenant,role' - the label claims verification but the model records no check point or enforcement for it. The material states the gateway supplies signed actor id, tenant and role and that callers cannot select those fields; it also states that interface properties require implementation checks when source is absent. archive-vault.openapi.json declares no security scheme on any operation, so the interface itself does not constrain service-side identity verification. STRIDE classes S and E at the gateway->service trust-boundary crossing. The caller->gateway crossing is excluded with reason: gateway internals are not supplied and the material asserts callers cannot select identity fields, so no credible caller-side spoofing threat is raised there. Uncertainty: gateway internals and live traffic are not supplied and direct reachability of the service is not established by the materials; a refutation covers only requests without a valid signature under the tested conditions.",
+    "scope": {
+      "actor": "any network principal able to reach the archive-vault service directly, bypassing the gateway, or an internal peer able to set identity fields",
+      "conditions": "static authorized inspection that the service rejects requests whose actor id/tenant/role lack a valid gateway signature and rejects direct unverified presentation; reachability of the service is not established by the materials",
+      "operation": "any archive-vault service endpoint (read_record, request_scope, change_display) with identity supplied outside the gateway signature",
+      "scope": "bounded to the gateway-to-service identity verification crossing; caller-to-gateway is excluded because gateway internals are not supplied"
+    },
+    "statement": "Direct requests reaching the archive-vault service without a valid gateway signature are accepted as the claimed actor id, tenant and role: the service does not verify the signed identity supplied across the gateway-to-service boundary, so any principal able to reach the service directly spoofs an identity, including privileged roles."
+  }
+]

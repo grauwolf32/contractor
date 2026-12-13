@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:ea0057d8bd1c8e7071d43f95894f8eab5c881cdabc366be44cd156b2198c3c50",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 traces URL-decoded object data through encode into unrestricted pickle.loads at dsvw.py:34-35;it notes id/v branch precedence and ASCII-pickle transport premise. It bounds source/container network and process privilege conditions and does not claim an executed exploit. Original source matches previously checked c02."
+}

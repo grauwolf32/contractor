@@ -1,0 +1,55 @@
+{
+  "at": "2026-11-29T09:17:51.138509+00:00",
+  "phase": "frozen_not_dispatched",
+  "task": "V505-001",
+  "denominator": 24,
+  "targets": 4,
+  "repetitionsPerArm": 3,
+  "concurrency": 8,
+  "experiment": {
+    "id": "experiment-893118771a7f8e848352b8b34eb0e8af",
+    "planSHA256": "sha256:6c38b179b7986b908e779fabec2784e4400905b2f79e829ac17423af64d823ab",
+    "setupSHA256": "sha256:105f8692cee3be19735225afbddacef55da0077dbb01d32892f922f5efe651b0",
+    "portablePlanSHA256": "sha256:6c38b179b7986b908e779fabec2784e4400905b2f79e829ac17423af64d823ab"
+  },
+  "implementationSHA256": "sha256:a26236088ede448332843d86c1ef9eb3548cacc06653cdf4d33f06c9ea9659cc",
+  "runtimeIds": [
+    "runtime-1e243ef8-4a02-4ea6-ba74-f91b5c913f8f",
+    "runtime-cb331a9c-a69d-45b3-bb5f-9a17b956a08a",
+    "runtime-ce7fe27c-7094-4a17-ac41-8f345ac5a86a",
+    "runtime-fac50de6-2198-49db-ba87-d0485cdf9022"
+  ],
+  "serverSource": "3ac45fb51455ecf973ae908dfa18ebdf084c1e72",
+  "runtimeSource": "98078addb085d992254aee0cffe722f79aa055fa",
+  "schema": 4,
+  "modelChanged": false,
+  "productionDefaultsChanged": false,
+  "noSeparateStand": true,
+  "debugPreflight": {
+    "runId": "run_c701622855086e2fe1afcd7cd3ca78d4",
+    "uniqueSpans": 79,
+    "runtimeConfig": "facts-ab-demo-debug-20261128@1",
+    "restartAfterProbe": "same binaries/config; collector continuously active; no third model probe"
+  },
+  "capacity": {
+    "idleRuntimeOwners": 4,
+    "availableSlots": 16,
+    "allocations": 0
+  },
+  "configVersions": {
+    "control": "eval-trace-annotations@1",
+    "candidate": "eval-trace-annotations@3",
+    "superseded": "eval-trace-annotations@2,development report binding failure"
+  },
+  "catalogAdded": [
+    "agent-templates/eval_trace_analyst@3",
+    "instructions/eval-trace-evidence-v3.md",
+    "workflows/eval-trace-annotations@3"
+  ],
+  "limitations": [
+    "four fixtures/one target each",
+    "partially masked same-agent source review,not independent human",
+    "single instruction+Skill bundle,not component attribution",
+    "static source evidence,not exploit confirmation"
+  ]
+}

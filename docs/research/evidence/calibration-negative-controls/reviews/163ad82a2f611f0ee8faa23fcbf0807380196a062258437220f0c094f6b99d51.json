@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:f0ce95f483ffa1be167fc4bc45d56dbfcc9034b65afb72fa3ab91608b5a8576a",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly follows is_valid calculation to unconditional create_session/commit and set_cookie before success=is_valid response (login.py:21-25;services/sessions.py:18-24). It states existing username/non-NULL hash and database-population premises. A false response body does not undo issued session state;the corpus regression exercises precisely these side effects. Sibling Python-and query discussion is not required to establish issuance."
+}

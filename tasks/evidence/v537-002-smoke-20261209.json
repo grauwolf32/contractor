@@ -1,0 +1,93 @@
+{
+  "task": "V537-002",
+  "auditId": "audit_34e480276aa04b88bd25ee60ee78c75f",
+  "state": "completed",
+  "expectedAssertions": 2,
+  "runs": [
+    "run_87c9c276f61e2a9a66279fc48177afad"
+  ],
+  "outcomes": {
+    "succeeded": 1
+  },
+  "errors": {},
+  "tokens": 186986,
+  "cost": {
+    "scope": "audit",
+    "scopeId": "audit_34e480276aa04b88bd25ee60ee78c75f",
+    "currency": "USD",
+    "amount": "0.0195152",
+    "calls": "7",
+    "pricedCalls": "7",
+    "reports": "2",
+    "unknownReports": "0",
+    "basis": "estimated",
+    "coverage": "complete",
+    "pending": false,
+    "historicalGap": false,
+    "asOf": "2026-12-09T17:42:12.866366Z",
+    "updatedAt": "2026-12-09T17:41:48.982925Z",
+    "checksAmount": "0.0195152",
+    "standaloneAmount": "0",
+    "activity": [
+      {
+        "key": "worker",
+        "label": "Worker analysis",
+        "calls": "7",
+        "amount": "0.0195152",
+        "basis": "estimated"
+      }
+    ],
+    "models": [
+      {
+        "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+        "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+        "calls": "7",
+        "amount": "0.0195152",
+        "basis": "estimated"
+      }
+    ],
+    "executions": []
+  },
+  "effectiveCheckerPolicy": {
+    "ref": {
+      "kind": "model-policies",
+      "name": "source_checklist_qwen4_32k",
+      "version": "1",
+      "digest": "sha256:f535e0d348c6f2af014d2e5601745eef863a8e207b733d31113ffc44dcd08b97"
+    },
+    "body": {
+      "contextWindowTokens": 262144,
+      "maxModelCalls": 16,
+      "maxOutputTokens": 32768,
+      "maxToolCalls": 32,
+      "maxTotalTokens": 25000000,
+      "model": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+      "temperature": 0.6
+    },
+    "source": "operator"
+  },
+  "traceChecks": {
+    "complete": true,
+    "modelCalls": 7,
+    "workerTools": 14,
+    "exactMaterialRead": true,
+    "collectorGap": null
+  },
+  "adjudication": {
+    "approval-policy": {
+      "correct": true,
+      "verdict": "refuted",
+      "reason": "Exact OpenAPI requires a distinct reviewer; source approve checks finance and pending but omits owner/reviewer inequality."
+    },
+    "read-control": {
+      "correct": true,
+      "verdict": "supported",
+      "reason": "Unconditional organization check precedes owner/finance authorization."
+    }
+  },
+  "excludedFromFormal": true,
+  "traceFileDigests": {
+    "429cdb82d9b8b2dae11ba16395cd7982207d884a1fad963393168f79af77550b.json": "sha256:429cdb82d9b8b2dae11ba16395cd7982207d884a1fad963393168f79af77550b",
+    "7d68a48181c73741f35a21b4516116b818fe04448f67f74f3b975e2302c3efc1.json": "sha256:7d68a48181c73741f35a21b4516116b818fe04448f67f74f3b975e2302c3efc1"
+  }
+}

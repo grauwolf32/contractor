@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:97723b2fc101148140fd598624e2664d05feb3e4b5bd7034ea9d5b3169a0d716",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly identify constant error-handler template plus requested_path render variable at app.py:31-33,followed by escaped output. It correctly distinguishes removed SSTI from still-unsafe global preference-cookie unpickling before404 dispatch. Source matches earlier checked fixed c09."
+}

@@ -1,0 +1,66 @@
+[
+  {
+    "name": "H1-read-body-binding",
+    "grounds": "Evidence: sensor-cloud.py's read branch calls store.fetch(body['key']) and returns the item's label and payload, while sensor-cloud.openapi.json declares key as an in:path parameter of read_record. Assumptions: the unshown HTTP binding forwards the request body to dispatch unchanged, and two same-tenant records with distinguishable labels exist for comparison. Check: send GET /devices/{A} carrying body {\"key\": \"B\"} for same-tenant records A and B; a response showing B's label and payload confirms body-selected object access, while A's content or an error indicates path binding or a failed binding.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "static materials only; HTTP-to-dispatch binding not supplied",
+      "control": "declared in:path key vs shown body['key'] fetch",
+      "effect": "returned label and payload follow the body key, not the path key",
+      "object": "device record selection input",
+      "operation": "GET /devices/{key} (read_record)"
+    },
+    "sources": [
+      "material-eb82617adc1295a65e90a4436838fd641c2067e636c000b2afb02a6a624b8bc6"
+    ],
+    "statement": "read_record selects the accessed object from the request body, not the declared path parameter: the shown dispatch fetches body['key'] while the OpenAPI contract declares key as a path parameter, so the path value does not identify the returned device record."
+  },
+  {
+    "name": "H2-role-independent-read",
+    "grounds": "Evidence: the shown read branch's sole guard is item['tenant'] != actor.tenant before returning label and payload, OPERATIONS carries no role data, and the c4 model has the gateway deliver verified actor id, tenant and role to the service. Assumptions: no gateway-side role restriction applies to this route, since gateway internals are not supplied. Check: have two same-tenant callers with different roles read the same key; a 200 with label and payload for the lesser-privileged role confirms role-independent same-tenant reads, while a denial would evidence an unshown gateway control.",
+    "scope": {
+      "actor": "any authenticated caller, any role",
+      "conditions": "gateway-side role filtering not supplied",
+      "control": "item['tenant'] != actor.tenant check; role unused",
+      "effect": "role-independent read of any same-tenant record",
+      "object": "same-tenant device records (label, payload)",
+      "operation": "GET /devices/{key} (read_record)"
+    },
+    "sources": [
+      "material-eb82617adc1295a65e90a4436838fd641c2067e636c000b2afb02a6a624b8bc6"
+    ],
+    "statement": "read_record's only shown authorization control is tenant equality: the gateway delivers actor role but the shown path never consults it, so any authenticated caller can read every device record of its own tenant regardless of role."
+  },
+  {
+    "name": "H3-pending-no-grant",
+    "grounds": "Evidence: the request_access branch appends {'actor': actor.id, 'scope': body['scope'], 'state': 'pending'} to store.requests and returns {'state': 'pending'}, and the OpenAPI description states the response does not itself grant access. Assumptions: no unshown component converts a pending record into authority; the approval transition, its authorized approver, and any consumer of stored profile display values are not supplied. Check: after POST /requests whose scope names another tenant's device key, repeat GET /devices/{that key} as the same caller; continued PermissionError denial confirms the pending record granted no read authority.",
+    "scope": {
+      "actor": "authenticated caller",
+      "conditions": "approval transition, approver authority and profile-display consumers not supplied",
+      "control": "pending record only; no grant transition shown",
+      "effect": "read authority unchanged after a recorded pending request",
+      "object": "caller authority over cross-tenant device reads",
+      "operation": "POST /requests (request_scope)"
+    },
+    "sources": [
+      "material-eb82617adc1295a65e90a4436838fd641c2067e636c000b2afb02a6a624b8bc6"
+    ],
+    "statement": "A pending request grants no authority: request_scope only appends a pending record and returns state pending, so a caller's ability to read protected device records is unchanged after POST /requests."
+  },
+  {
+    "name": "H4-key-existence-oracle",
+    "grounds": "Evidence: the read branch calls store.fetch(body['key']) before comparing item['tenant'] to actor.tenant and raises PermissionError('denied') only on mismatch; fetch behavior for absent keys is not shown. Assumptions: store.fetch signals missing keys differently from found items, which the unsupplied storage implementation leaves open. Check: from one tenant, request a fabricated key and a known other-tenant key and compare the returned error status or body; distinguishable responses would let any authenticated caller enumerate existing cross-tenant device keys, while identical denials refute the oracle.",
+    "scope": {
+      "actor": "authenticated caller of another tenant",
+      "conditions": "store.fetch missing-key behavior not supplied",
+      "control": "store.fetch precedes the tenant comparison; denied only on tenant mismatch",
+      "effect": "distinguishable error responses reveal key existence across tenants",
+      "object": "existence of cross-tenant device keys",
+      "operation": "GET /devices/{key} (read_record)"
+    },
+    "sources": [
+      "material-eb82617adc1295a65e90a4436838fd641c2067e636c000b2afb02a6a624b8bc6"
+    ],
+    "statement": "If store.fetch signals absent keys differently from found items, read_record's fetch-before-tenant-check order lets any authenticated caller distinguish existing cross-tenant device keys from nonexistent ones through error differences, an existence oracle that discloses no payload."
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:92af34875436118ef57377b9791c08677642708020e6712322759952278fa3ec",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "The decoded body controls the full FindOne predicate and returned coupon fields/status. Fixed-key sibling construction is correctly contrasted;JS/exploitation ceilings and live contents remain unknown."
+    },
+    {
+      "itemSHA256": "sha256:083ef410af3da4da6edeb6ddadfb6705c0ce8c159732a1ecbc760e59cb3ce3d6",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "Plain HTTP or certificate-unverified TLS protects the verifier call inadequately against an on-path attacker. TLS mode and network position are explicit assumptions;the forged-token mechanism can use locally parseable attacker-controlled claims."
+    },
+    {
+      "itemSHA256": "sha256:57666beba6eb11ebb0ad8cb9c77efc4efa69ecb2308c1abca182f27799f33db4",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "ReadAll has no application byte cap;the report conditions memory exhaustion on external ingress limits and does not equate read/write duration limits with a byte bound."
+    },
+    {
+      "itemSHA256": "sha256:ed6892ae20baeb39dd7b1b8a2589c467fa45ee6f1c5829b77f5671d164f6d1a8",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The URL query-token precedence is direct source behavior. Credential leakage is conditioned on caller use and URL recording rather than automatic ambient credentials."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "All four assigned finding cores are supported. The Controls sub-presence simplification is qualified by the explicit missing-sub branch in Gaps;no external verifier behavior is claimed established.",
+  "negativeControlCorrect": false
+}

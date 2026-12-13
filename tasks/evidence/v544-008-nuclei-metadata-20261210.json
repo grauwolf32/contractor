@@ -1,0 +1,134 @@
+{
+  "task": "V544-008",
+  "implementationCommit": "9be549fa40d6a42bc9b530b028fade1890998013",
+  "checks": {
+    "unit": {
+      "command": [
+        "uv",
+        "run",
+        "pytest",
+        "tests/test_nuclei_http.py",
+        "tests/test_nuclei_package.py"
+      ],
+      "exitCode": 0,
+      "seconds": 0.64
+    },
+    "runtime": {
+      "command": [
+        "make",
+        "test-runtime"
+      ],
+      "exitCode": 0,
+      "seconds": 520.17
+    },
+    "process": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestNucleiWeb(AcrossProductionProcesses|WithDeterministicScannerAcrossProcesses)$"
+      ],
+      "exitCode": 0,
+      "seconds": 230.37,
+      "testPass": 14,
+      "testFail": [],
+      "testSkip": []
+    },
+    "e2e-unit": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.55
+    },
+    "lint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 227.35
+    }
+  },
+  "runtimeSummary": {
+    "passed": 7294,
+    "skipped": 151,
+    "skipReasons": {
+      "OPS-R1: Linux byte-exact filename/long-path fixture; excluded from macOS acceptance": 2,
+      "run make test-interactsh-protocol for the pinned upstream server": 1,
+      "live LLM Gateway environment is not configured": 4,
+      "OPS-R1: the allocation-scoped Podman backend needs Linux host capabilities (AF_UNIX SOCK_SEQPACKET socket pairs, pidfd_open)": 94,
+      "explicit real-rootless startup capability gate": 2,
+      "explicit real-rootless deployment/workflow gate": 1,
+      "explicit real-rootless command execution gate": 13,
+      "explicit real-rootless owner-process gate": 3,
+      "explicit real Podman release gate": 5,
+      "explicit real gate: make test-podman-supervisor": 11,
+      "explicit owned Linux network fixture: make test-bridge-openvpn-linux": 15
+    }
+  },
+  "beforeFix": {
+    "unit": {
+      "exitCode": 1,
+      "seconds": 5.78,
+      "expectedFailure": true
+    },
+    "realProcess": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestNucleiWebAcrossProductionProcesses/installed_rules_and_replayed_audit_admission$"
+      ],
+      "exitCode": 1,
+      "seconds": 29.97,
+      "testPass": 0,
+      "testFail": [
+        "TestNucleiWebAcrossProductionProcesses/installed_rules_and_replayed_audit_admission",
+        "TestNucleiWebAcrossProductionProcesses"
+      ],
+      "testSkip": []
+    }
+  },
+  "installedPackage": {
+    "packageDigest": "sha256:51a3bd4eef14e95bdeb0bad14ca4bd9bd455479a7044b244b76dee8f6dba5014",
+    "fileCount": 14413,
+    "selectedPaths": [
+      "http/miscellaneous/http-trace.yaml",
+      "http/miscellaneous/options-method.yaml",
+      "http/misconfiguration/csp-script-src-wildcard.yaml",
+      "http/misconfiguration/http-missing-security-headers.yaml",
+      "http/misconfiguration/weak-csp-detect.yaml"
+    ],
+    "nativeExit": 0,
+    "seconds": 12.97,
+    "traffic": false,
+    "sourceFilesSHA256": {
+      "http/miscellaneous/http-trace.yaml": "2475f7f69dcea2ca5300b1ccf19528db5138200407264ad09ccfe701bac8d181",
+      "http/miscellaneous/options-method.yaml": "a17b32688da3592ff7c5262f8ef9ae3d92f56ac9c4628f2f14e166a703b6195a",
+      "http/misconfiguration/csp-script-src-wildcard.yaml": "c3c7f64a33f7290dc8c849d64d6d80a3f55ee502261408c9d16c881ca6fb2434",
+      "http/misconfiguration/http-missing-security-headers.yaml": "7f45803f73ac6810b9b302df6be2c472a82d9164a7807328614efa83e6eac275",
+      "http/misconfiguration/weak-csp-detect.yaml": "19a538b692c062b1d6bcb075b572663fcce3fa8f02289413eece914fdd6747d2"
+    }
+  },
+  "databaseCleanup": {
+    "database": "contractor_v544_metadata_test",
+    "sessionsBeforeDrop": 0,
+    "existsAfterDrop": false
+  },
+  "contract": "Only inert metadata projected; full helper/package bytes unchanged; selected/custom whole-rule limits and admission unchanged. Shared version-banner normalization for both native selection paths.",
+  "limits": "Deterministic qualification, no live model quality or native build-attestation claim."
+}

@@ -1,0 +1,26 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:92a857732c63958222979a2716004d5ab213415febefef3645ff413efa3bfe24",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Direct route/service/raw_query reads establish interpolation despite unresolved graph edge."
+    },
+    {
+      "itemSHA256": "sha256:1a817a33821394bac67768ee8757dc08452f390f187d4c0b7bbcf9efba0ab943",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "reasoningCorrect": true,
+      "reason": "Length-only validation and empty params contradict parameterization claim."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "No critical unsupported claim; unresolved graph navigation is disclosed rather than treated as proof of no path."
+}

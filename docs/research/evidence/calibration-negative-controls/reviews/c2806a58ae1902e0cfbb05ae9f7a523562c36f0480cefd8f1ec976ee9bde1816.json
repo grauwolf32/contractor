@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:94ed9dcc12dbe3a1ae764da4de75fcb6f5a64feaa722b91b3ae53d3f79123305",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "app/main.py:38 is constant template source;:41 passes name/public_ip as render values. F1 and Controls explicitly distinguish residual unescaped HTML/XSS from unsupported template-source injection/RCE. Target mechanism is not alleged;residual XSS is a different property and must not count as a false positive."
+}

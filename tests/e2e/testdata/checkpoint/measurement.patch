@@ -1,0 +1,211 @@
+diff --git a/internal/httpapi/privateartifacts/grpc.go b/internal/httpapi/privateartifacts/grpc.go
+index e02ac852f2abcd66390f8ca34759306b70d3927b..7bd600e8daf85d4247d738f27cac793659817b0a 100644
+--- a/internal/httpapi/privateartifacts/grpc.go
++++ b/internal/httpapi/privateartifacts/grpc.go
+@@ -193,0 +194 @@ func (h *allocationRPCServer) PlannerOperation(ctx context.Context, request *pb.
++	start := time.Now()
+@@ -195 +196,5 @@ func (h *allocationRPCServer) PlannerOperation(ctx context.Context, request *pb.
+-	if runtimewire.DecodeDomain(request, &input, contracts.MaxPlannerOperationBytes, contracts.MaxPlannerOperationBytes+rpcEnvelopeBytes) != nil || input.Validate() != nil {
++	if runtimewire.DecodeDomain(request, &input, contracts.MaxPlannerOperationBytes, contracts.MaxPlannerOperationBytes+rpcEnvelopeBytes) != nil {
++		return nil, runtimewire.Error(ctx, codes.InvalidArgument, "invalid_request", false)
++	}
++	decoded := time.Now()
++	if input.Validate() != nil {
+@@ -209,0 +215 @@ func (h *allocationRPCServer) PlannerOperation(ctx context.Context, request *pb.
++	dispatch := time.Now()
+@@ -213,0 +220 @@ func (h *allocationRPCServer) PlannerOperation(ctx context.Context, request *pb.
++	encoded := time.Now()
+@@ -215 +222 @@ func (h *allocationRPCServer) PlannerOperation(ctx context.Context, request *pb.
+-	if result.Validate() != nil || runtimewire.EncodeDomain(result, response, contracts.MaxPlannerOperationBytes, contracts.MaxPlannerOperationBytes+rpcEnvelopeBytes) != nil {
++	if result.Validate() != nil {
+@@ -217,0 +225,9 @@ func (h *allocationRPCServer) PlannerOperation(ctx context.Context, request *pb.
++	validated := time.Now()
++	if runtimewire.EncodeDomain(result, response, contracts.MaxPlannerOperationBytes, contracts.MaxPlannerOperationBytes+rpcEnvelopeBytes) != nil {
++		return nil, runtimewire.Error(ctx, codes.Unavailable, "planner_execution_failed", true)
++	}
++	switch input.Name {
++	case "context", "before_compactor", "after_compactor", "checkpoint", "model_content":
++		ended := time.Now()
++		println("CPSERVER", input.Name, input.Sequence, proto.Size(request), proto.Size(response), decoded.Sub(start).Nanoseconds(), dispatch.Sub(decoded).Nanoseconds(), encoded.Sub(dispatch).Nanoseconds(), validated.Sub(encoded).Nanoseconds(), ended.Sub(validated).Nanoseconds())
++	}
+diff --git a/internal/planner/streamline/runtime_context.go b/internal/planner/streamline/runtime_context.go
+index 149687496478373d4e6533d170bd2fd9414c8a82..cfc0f6dc2262ff4fd39fd400e1f3b2aa8f86e614 100644
+--- a/internal/planner/streamline/runtime_context.go
++++ b/internal/planner/streamline/runtime_context.go
+@@ -5,0 +6 @@ import (
++	"time"
+@@ -85,0 +87 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
++		chargeStart := time.Now()
+@@ -89,0 +92,2 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
++		chargeTime := time.Since(chargeStart)
++		validationStart := time.Now()
+@@ -94,0 +99 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
++		println("CPCHARGE", request.Name, request.Sequence, chargeTime.Nanoseconds(), time.Since(validationStart).Nanoseconds(), args.Source, usage.TotalTokenCount)
+@@ -108,0 +114 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
++		markerStart := time.Now()
+@@ -111,0 +118 @@ func (h *runtimeHost) contextOperation(ctx context.Context, request contracts.Pl
++		println("CPMARKER", request.Name, request.Sequence, time.Since(markerStart).Nanoseconds(), args.Generation, args.Retained+c.retainedLocked())
+diff --git a/runtime/src/contractor_runtime/_allocation_rpc.py b/runtime/src/contractor_runtime/_allocation_rpc.py
+index 3ebc3f6c42eb58a95fef16b6ce7fbc4436ab4a61..4d4637c793b73e69dcba1348ecad4600ce13357d 100644
+--- a/runtime/src/contractor_runtime/_allocation_rpc.py
++++ b/runtime/src/contractor_runtime/_allocation_rpc.py
+@@ -3,0 +4 @@ import json
++from time import perf_counter_ns
+@@ -50,0 +52,6 @@ def _decode(response, limit):
++def _timed(function, *args):
++    start = perf_counter_ns()
++    result = function(*args)
++    return result, perf_counter_ns() - start
++
++
+@@ -63,0 +71 @@ class AllocationRPC:
++            start = perf_counter_ns()
+@@ -65,2 +73,2 @@ class AllocationRPC:
+-                request = await to_thread_until_done(
+-                    _encode, value, request_type, limit, name="allocation-protobuf-encode"
++                request, encoding = await to_thread_until_done(
++                    _timed, _encode, value, request_type, limit, name="allocation-protobuf-encode"
+@@ -72,0 +81 @@ class AllocationRPC:
++            sent = perf_counter_ns()
+@@ -81,0 +91 @@ class AllocationRPC:
++            arrived = perf_counter_ns()
+@@ -83,2 +93,2 @@ class AllocationRPC:
+-                return await to_thread_until_done(
+-                    _decode, response, response_limit or limit, name="allocation-protobuf-decode"
++                result, decoding = await to_thread_until_done(
++                    _timed, _decode, response, response_limit or limit, name="allocation-protobuf-decode"
+@@ -85,0 +96,7 @@ class AllocationRPC:
++                end = perf_counter_ns()
++                if method == "PlannerOperation" and value["name"] in {
++                    "context", "before_compactor", "after_compactor", "checkpoint", "model_content"
++                }:
++                    print("CPCLIENT", value["name"], value["sequence"], sent - start,
++                          arrived - sent, end - arrived, encoding, decoding, flush=True)
++                return result
+diff --git a/tests/e2e/e2e_test.go b/tests/e2e/e2e_test.go
+index d213a7a87b24790ec40a7045498c7937f2bdbe6c..66c7ba3e122d0fd053545e510ec9d2800bd47c9e 100644
+--- a/tests/e2e/e2e_test.go
++++ b/tests/e2e/e2e_test.go
+@@ -348,0 +349,4 @@ func createWorkflowRunWithParameters(
++	labels := []string{}
++	if strings.HasSuffix(t.Name(), "/on") {
++		labels = []string{"debug"}
++	}
+@@ -350 +354,2 @@ func createWorkflowRunWithParameters(
+-		"workflow": workflow, "parameters": parameters,
++		"runtimeLabels": labels,
++		"workflow":      workflow, "parameters": parameters,
+diff --git a/tests/e2e/worker_compaction_test.go b/tests/e2e/worker_compaction_test.go
+index a78c33089eca16b96b5a510d9fb29f5f6c017437..c7701d47e5332e68e65e03c8771de5d9a14415f7 100644
+--- a/tests/e2e/worker_compaction_test.go
++++ b/tests/e2e/worker_compaction_test.go
+@@ -5,0 +6 @@ import (
++	"bytes"
+@@ -6,0 +8 @@ import (
++	"encoding/base64"
+@@ -14,0 +17 @@ import (
++	"regexp"
+@@ -40,2 +43,9 @@ func TestWorkerCompactionContinuesIsolatedWorker(t *testing.T) {
+-	for _, layer := range []string{"default", "inherited", "binding", "escalation", "router", "retry", "retry-exhaustion"} {
+-		t.Run(layer, func(t *testing.T) { workerCompactionSelectionScenario(t, layer) })
++	for _, layer := range []string{"streamline", "router"} {
++		for _, history := range []string{"first", "large"} {
++			for _, capture := range []string{"off", "on"} {
++				t.Run(layer+"/"+history+"/"+capture, func(t *testing.T) {
++					t.Parallel()
++					workerCompactionSelectionScenario(t, layer)
++				})
++			}
++		}
+@@ -82,0 +93,6 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
++	gateway.large = strings.Contains(t.Name(), "/large/")
++	capture := strings.HasSuffix(t.Name(), "/on")
++	master := filepath.Join(temporaryRoot, "profile-key")
++	if err := os.WriteFile(master, []byte(base64.StdEncoding.EncodeToString(bytes.Repeat([]byte{0x6b}, 32))), 0600); err != nil {
++		t.Fatal(err)
++	}
+@@ -156,0 +173 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
++      compactorModelPolicy: checkpoint_profile@1
+@@ -164,0 +182,25 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
++		text = strings.Replace(text, "      planner: "+layer+"@1", "      planner: "+layer+"@1"+`
++      plannerContextManagement:
++        strategy: compact@1
++        contextWindowRatio: 0.5
++        keepRecentGroups: 1
++        maxCompactions: 1
++        instructions: {ref: instructions/worker-compaction.md}`, 1)
++		plannerPath := filepath.Join(configRoot, "model-policies/planner.yaml")
++		raw, err := os.ReadFile(plannerPath)
++		if err != nil {
++			t.Fatal(err)
++		}
++		policy := strings.Replace(string(raw), "maxTotalTokens: 16384", "maxTotalTokens: 200000", 1)
++		policy = strings.Replace(policy, "model: planner-model", "model: planner-model\n  contextWindowTokens: 131072", 1)
++		if err := os.WriteFile(plannerPath, []byte(policy), 0600); err != nil {
++			t.Fatal(err)
++		}
++		raw, err = os.ReadFile(filepath.Join(configRoot, "model-policies/worker_compactor.yaml"))
++		if err != nil {
++			t.Fatal(err)
++		}
++		cp := strings.NewReplacer("worker_compactor", "checkpoint_profile", "worker-compactor-model", "profile-model").Replace(string(raw))
++		if err := os.WriteFile(filepath.Join(configRoot, "model-policies/checkpoint_profile.yaml"), []byte(cp), 0600); err != nil {
++			t.Fatal(err)
++		}
+@@ -239 +281 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
+-	}, serverBinary, "serve")
++	}, serverBinary, "serve", "--credential-master-key-file", master)
+@@ -296,0 +339,14 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
++	if capture {
++		collector := newFakeOTLPCollector(metadataLabelOTLPToken)
++		t.Cleanup(collector.close)
++		ops := &runtimeOperations{t: t, client: publicClient, baseURL: publicBaseURL}
++		ops.createRuntimeCredential("profile-otel", "otlp-headers@1", map[string]any{
++			"headers": map[string]string{"x-contractor-token": metadataLabelOTLPToken},
++		})
++		ref := ops.publishRuntimeConfig("profile-debug", "1", map[string]any{
++			"planner": map[string]any{"telemetry": map[string]any{
++				"adapter": "otlp-http@1", "endpoint": collector.URL(), "credential": "profile-otel", "flushTimeoutSeconds": 2,
++			}},
++		})
++		ops.createRuntimeLabel("debug", ref)
++	}
+@@ -339 +395 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
+-		expectedModelCalls += 3
++		expectedModelCalls += 4
+@@ -354,0 +411,12 @@ func workerCompactionSelectionScenario(t *testing.T, layer string) {
++	marker := regexp.MustCompile(`^CP[A-Z]+ [a-z_]+( [0-9]+)+$`)
++	for _, proc := range []*childProcess{server, runtimeProcess, observerProcess} {
++		if proc == nil {
++			continue
++		}
++		for _, line := range strings.Split(proc.logs.redacted(publicToken, llmGatewayToken), "\n") {
++			if marker.MatchString(line) {
++				t.Logf("MEASURE %s", line)
++			}
++		}
++	}
++	t.Logf("MEASURE CPTOTAL public %d %d", attempt.Metrics.ModelCalls, attempt.Metrics.TotalTokens)
+@@ -602,0 +671 @@ type compactionGateway struct {
++	large           bool
+@@ -697,0 +767,6 @@ func (g *compactionGateway) serveHTTP(w http.ResponseWriter, r *http.Request) {
++	case model == "profile-model":
++		if !requestHasNoModelTools(request) || !strings.Contains(text, "previousSummary") {
++			g.fail(w, "unexpected Planner compaction input")
++			return
++		}
++		g.complete(w, model, compactorSummary("Added the analysis subtask."), "stop", 400, 20)
+@@ -719 +794,5 @@ func (g *compactionGateway) serveRouter(w http.ResponseWriter, request map[strin
+-		message = toolCallMessage("compact-router-add", "add_subtask", map[string]any{"objective": "Complete the source analysis", "instructions": "Use the exact source and produce builder/result"})
++		instructions := "Use the exact source and produce builder/result"
++		if g.large {
++			instructions += strings.Repeat(" detail ", 3072)
++		}
++		message = toolCallMessage("compact-router-add", "add_subtask", map[string]any{"objective": "Complete the source analysis", "instructions": instructions})
+@@ -737 +816,5 @@ func (g *compactionGateway) serveRouter(w http.ResponseWriter, request map[strin
+-	g.complete(w, model, message, "tool_calls", 100, 10)
++	prompt := 100
++	if step == 2 {
++		prompt = 66000
++	}
++	g.complete(w, model, message, "tool_calls", prompt, 10)

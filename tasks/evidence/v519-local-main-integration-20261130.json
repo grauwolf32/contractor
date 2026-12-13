@@ -1,0 +1,15 @@
+{
+  "at": "2026-11-30T08:57:01.166265+00:00",
+  "tasks": [
+    "V519-001",
+    "V519-002"
+  ],
+  "mainCommit": "2ce9e82afdbea5854e740f07dbbcfa6b63fc7e0e",
+  "implementationHead": "78211a3bb8aba343e02386af2e7bbf020eae310c",
+  "deployedProductionSource": "6ff1baf1c878456871ae45f53a1452510796a598",
+  "productionDiffToMain": [],
+  "oldCohortArchived": true,
+  "newBudgetPublished": true,
+  "newStudyStillInProgress": true,
+  "originPush": false
+}

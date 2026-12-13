@@ -1,0 +1,8 @@
+{
+  "schemaVersion": "hypothesis-evaluation-pins/v1",
+  "playgroundSourceRevision": "7f4ead9a2d60e5b6dc09ce19026b6f06ece4c5d5",
+  "applicationSnapshotSHA256": "sha256:ae7ca27bf1de917f1240e38a37af8ef242f5b655158c4e19ded2b43a31754405",
+  "privateOracleCasesSHA256": "sha256:c9d107db7101da0c22ba6e2d8b96bc3017581306f734812c1713fd1a378dcf14",
+  "privateOracleCasesModelVisible": false,
+  "configuredModelProjectionSHA256": "sha256:ad965ffb8bb3ea2d44b2c8e3a8b562ecdc7f3edda8838b07c4c4fd153e612bed"
+}

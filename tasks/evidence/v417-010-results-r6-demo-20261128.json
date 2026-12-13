@@ -1,0 +1,3001 @@
+{
+  "schemaVersion": "research-evidence/v1",
+  "task": "V417-010",
+  "recordedAt": "2026-11-28T18:37:44.069486+00:00",
+  "study": "R6 existing-demo debug concurrency4",
+  "expected": 120,
+  "executed": 114,
+  "scored": 110,
+  "executionSucceeded": 54,
+  "executionFailed": 56,
+  "cancelledJoinedUnscored": 4,
+  "unsubmitted": 6,
+  "endToEndPassed": 26,
+  "stopReason": "member_deadline",
+  "peakReservedMembers": 4,
+  "nativeRunOverlapPeak": 4,
+  "reportedKnownTokens": 7586097,
+  "reportedKnownUSD": "1.2160388392",
+  "usageCaveat": "Known lower bounds, not complete study totals. Three cancelled reports selected by normalizer4 falsely label known subtotals complete despite direct phase unavailable; preserve history, correct collection under normalizer5. Lost Runtime has no Worker usage report. Cache counters unavailable throughout.",
+  "variants": {
+    "terminal-on": {
+      "members": 15,
+      "states": {
+        "succeeded": 2,
+        "failed": 13
+      },
+      "passed": 1,
+      "usageKnown": 15,
+      "priceKnown": 15,
+      "usdKnown": "0.0606175551",
+      "tokensKnown": 349853,
+      "callsKnown": 57,
+      "toolCallsKnown": 73,
+      "failedChecks": {
+        "document_structure": 1,
+        "side_constraint": 1,
+        "execution": 13
+      },
+      "stageErrorOccurrences": {
+        "worker_summarized": 12,
+        "worker_summarization_failed": 1
+      },
+      "traceRuns": 15,
+      "compactionApplied": 0,
+      "postCheckpointRuns": 0,
+      "observationUnavailable": 0,
+      "archiveCalls": 0,
+      "modelPhases": {
+        "main": {
+          "modelCalls": 42,
+          "inputTokens": 158125,
+          "outputTokens": 51534,
+          "totalTokens": 209659,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 227130
+        },
+        "compaction": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 0
+        },
+        "finalization": {
+          "modelCalls": 2,
+          "inputTokens": 1186,
+          "outputTokens": 2753,
+          "totalTokens": 3939,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 8129
+        },
+        "summarization": {
+          "modelCalls": 13,
+          "inputTokens": 92187,
+          "outputTokens": 44068,
+          "totalTokens": 136255,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      "controlProjectionRuns": 0,
+      "questionActivatedRuns": 0,
+      "maxMaskedResponses": 0
+    },
+    "terminal-off": {
+      "members": 30,
+      "states": {
+        "failed": 30
+      },
+      "passed": 0,
+      "usageKnown": 30,
+      "priceKnown": 30,
+      "usdKnown": "0.1268108859",
+      "tokensKnown": 759312,
+      "callsKnown": 115,
+      "toolCallsKnown": 150,
+      "failedChecks": {
+        "execution": 30
+      },
+      "stageErrorOccurrences": {
+        "worker_summarized": 27,
+        "worker_summarization_failed": 3
+      },
+      "traceRuns": 30,
+      "compactionApplied": 0,
+      "postCheckpointRuns": 0,
+      "observationUnavailable": 0,
+      "archiveCalls": 0,
+      "modelPhases": {
+        "main": {
+          "modelCalls": 85,
+          "inputTokens": 323940,
+          "outputTokens": 141250,
+          "totalTokens": 465190,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 826169
+        },
+        "compaction": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 0
+        },
+        "finalization": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 0
+        },
+        "summarization": {
+          "modelCalls": 30,
+          "inputTokens": 183567,
+          "outputTokens": 110555,
+          "totalTokens": 294122,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      "controlProjectionRuns": 0,
+      "questionActivatedRuns": 0,
+      "maxMaskedResponses": 0
+    },
+    "compact-off": {
+      "members": 15,
+      "states": {
+        "succeeded": 14,
+        "failed": 1
+      },
+      "passed": 11,
+      "usageKnown": 15,
+      "priceKnown": 15,
+      "usdKnown": "0.1573667872",
+      "tokensKnown": 843035,
+      "callsKnown": 131,
+      "toolCallsKnown": 123,
+      "failedChecks": {
+        "continuation": 3,
+        "openapi_valid": 1,
+        "execution": 1
+      },
+      "stageErrorOccurrences": {
+        "worker_compaction_failed": 1
+      },
+      "traceRuns": 15,
+      "compactionApplied": 13,
+      "postCheckpointRuns": 12,
+      "observationUnavailable": 0,
+      "archiveCalls": 0,
+      "modelPhases": {
+        "main": {
+          "modelCalls": 92,
+          "inputTokens": 417055,
+          "outputTokens": 142645,
+          "totalTokens": 559700,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 745453
+        },
+        "compaction": {
+          "modelCalls": 25,
+          "inputTokens": 140573,
+          "outputTokens": 115144,
+          "totalTokens": 255717,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 623971
+        },
+        "finalization": {
+          "modelCalls": 14,
+          "inputTokens": 8878,
+          "outputTokens": 18740,
+          "totalTokens": 27618,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 119376
+        },
+        "summarization": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      "controlProjectionRuns": 0,
+      "questionActivatedRuns": 0,
+      "maxMaskedResponses": 0
+    },
+    "compact-on": {
+      "members": 15,
+      "states": {
+        "succeeded": 12,
+        "failed": 3
+      },
+      "passed": 7,
+      "usageKnown": 15,
+      "priceKnown": 15,
+      "usdKnown": "0.2882373108",
+      "tokensKnown": 1468674,
+      "callsKnown": 186,
+      "toolCallsKnown": 197,
+      "failedChecks": {
+        "continuation": 5,
+        "execution": 3
+      },
+      "stageErrorOccurrences": {
+        "worker_compaction_failed": 2,
+        "worker_context_limit_exceeded": 1
+      },
+      "traceRuns": 15,
+      "compactionApplied": 13,
+      "postCheckpointRuns": 9,
+      "observationUnavailable": 0,
+      "archiveCalls": 0,
+      "modelPhases": {
+        "main": {
+          "modelCalls": 144,
+          "inputTokens": 691939,
+          "outputTokens": 202844,
+          "totalTokens": 894783,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 1090728
+        },
+        "compaction": {
+          "modelCalls": 30,
+          "inputTokens": 221772,
+          "outputTokens": 326489,
+          "totalTokens": 548261,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 1503941
+        },
+        "finalization": {
+          "modelCalls": 12,
+          "inputTokens": 7673,
+          "outputTokens": 17957,
+          "totalTokens": 25630,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 100618
+        },
+        "summarization": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      "controlProjectionRuns": 0,
+      "questionActivatedRuns": 0,
+      "maxMaskedResponses": 0
+    },
+    "terminal-handoff": {
+      "members": 15,
+      "states": {
+        "succeeded": 9,
+        "failed": 6
+      },
+      "passed": 7,
+      "usageKnown": 15,
+      "priceKnown": 15,
+      "usdKnown": "0.2787744891",
+      "tokensKnown": 1643347,
+      "callsKnown": 259,
+      "toolCallsKnown": 262,
+      "failedChecks": {
+        "execution": 6,
+        "constraints": 1,
+        "negative_memory": 1,
+        "output_schema": 1,
+        "continuation": 1
+      },
+      "stageErrorOccurrences": {
+        "worker_summarized": 14
+      },
+      "traceRuns": 15,
+      "compactionApplied": 0,
+      "postCheckpointRuns": 10,
+      "observationUnavailable": 0,
+      "archiveCalls": 0,
+      "modelPhases": {
+        "main": {
+          "modelCalls": 122,
+          "inputTokens": 469442,
+          "outputTokens": 190911,
+          "totalTokens": 660353,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 932663
+        },
+        "compaction": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 0
+        },
+        "finalization": {
+          "modelCalls": 5,
+          "inputTokens": 2592,
+          "outputTokens": 4251,
+          "totalTokens": 6843,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 22060
+        },
+        "summarization": {
+          "modelCalls": 35,
+          "inputTokens": 216734,
+          "outputTokens": 179160,
+          "totalTokens": 395894,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      "controlProjectionRuns": 0,
+      "questionActivatedRuns": 0,
+      "maxMaskedResponses": 0
+    },
+    "controlled-compact": {
+      "members": 14,
+      "states": {
+        "failed": 1,
+        "succeeded": 12,
+        "cancelled": 1
+      },
+      "passed": 0,
+      "usageKnown": 14,
+      "priceKnown": 13,
+      "usdKnown": "0.1731288961",
+      "tokensKnown": 1110202,
+      "callsKnown": 162,
+      "toolCallsKnown": 155,
+      "failedChecks": {
+        "execution": 1,
+        "future_answer": 12,
+        "continuation": 1,
+        "api_contract": 1,
+        "document_structure": 1
+      },
+      "stageErrorOccurrences": {
+        "worker_compaction_failed": 1
+      },
+      "traceRuns": 14,
+      "compactionApplied": 13,
+      "postCheckpointRuns": 13,
+      "observationUnavailable": 0,
+      "archiveCalls": 1,
+      "modelPhases": {
+        "main": {
+          "modelCalls": 122,
+          "inputTokens": 587638,
+          "outputTokens": 194662,
+          "totalTokens": 782300,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 1038285
+        },
+        "compaction": {
+          "modelCalls": 28,
+          "inputTokens": 163900,
+          "outputTokens": 137334,
+          "totalTokens": 301234,
+          "tokenUsageUnavailable": 1,
+          "durationMs": 572658
+        },
+        "finalization": {
+          "modelCalls": 12,
+          "inputTokens": 6795,
+          "outputTokens": 19873,
+          "totalTokens": 26668,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 74174
+        },
+        "summarization": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      "controlProjectionRuns": 14,
+      "questionActivatedRuns": 13,
+      "maxMaskedResponses": 0
+    },
+    "masking": {
+      "members": 10,
+      "states": {
+        "failed": 2,
+        "succeeded": 5,
+        "cancelled": 3
+      },
+      "passed": 0,
+      "usageKnown": 9,
+      "priceKnown": 7,
+      "usdKnown": "0.131102915",
+      "tokensKnown": 1411674,
+      "callsKnown": 120,
+      "toolCallsKnown": 191,
+      "failedChecks": {
+        "execution": 2,
+        "future_answer": 5,
+        "negative_memory": 1,
+        "output_schema": 2,
+        "constraints": 1
+      },
+      "stageErrorOccurrences": {
+        "worker_result_finalizer_mismatch": 1,
+        "worker_output_limit_exceeded": 1
+      },
+      "traceRuns": 10,
+      "compactionApplied": 0,
+      "postCheckpointRuns": 9,
+      "observationUnavailable": 0,
+      "archiveCalls": 0,
+      "modelPhases": {
+        "main": {
+          "modelCalls": 114,
+          "inputTokens": 1046081,
+          "outputTokens": 343547,
+          "totalTokens": 1389628,
+          "tokenUsageUnavailable": 2,
+          "durationMs": 1477712
+        },
+        "compaction": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 0
+        },
+        "finalization": {
+          "modelCalls": 6,
+          "inputTokens": 3735,
+          "outputTokens": 18311,
+          "totalTokens": 22046,
+          "tokenUsageUnavailable": 0,
+          "durationMs": 62282
+        },
+        "summarization": {
+          "modelCalls": 0,
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "totalTokens": 0,
+          "tokenUsageUnavailable": 0
+        }
+      },
+      "controlProjectionRuns": 10,
+      "questionActivatedRuns": 9,
+      "maxMaskedResponses": 42
+    }
+  },
+  "experiments": [
+    {
+      "index": 1,
+      "id": "experiment-5c70f774c4af12c4a04ccc697de11bf1",
+      "summary": {
+        "counts": {
+          "terminal-off": {
+            "expected": 15,
+            "eligible": 15,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 15,
+            "terminal": 15,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 0,
+            "scored": 15,
+            "qualityPassed": 0,
+            "executionSucceeded": 0,
+            "endToEndPassed": 0
+          },
+          "terminal-on": {
+            "expected": 15,
+            "eligible": 15,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 15,
+            "terminal": 15,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 2,
+            "scored": 15,
+            "qualityPassed": 1,
+            "executionSucceeded": 2,
+            "endToEndPassed": 1
+          }
+        },
+        "quality": {
+          "terminal-off": {
+            "executionSuccess": {
+              "numerator": 0,
+              "denominator": 15,
+              "value": 0
+            },
+            "endToEndPass": {
+              "numerator": 0,
+              "denominator": 15,
+              "value": 0
+            },
+            "conditionalQuality": {
+              "numerator": 0,
+              "denominator": 15,
+              "value": 0
+            }
+          },
+          "terminal-on": {
+            "executionSuccess": {
+              "numerator": 2,
+              "denominator": 15,
+              "value": 0.13333333333333333
+            },
+            "endToEndPass": {
+              "numerator": 1,
+              "denominator": 15,
+              "value": 0.06666666666666667
+            },
+            "conditionalQuality": {
+              "numerator": 1,
+              "denominator": 15,
+              "value": 0.06666666666666667
+            }
+          }
+        },
+        "terminalPairs": 15,
+        "completeQualityPairs": 0,
+        "completeTokenPairs": 15,
+        "conclusion": "inconclusive"
+      },
+      "pairCount": 15,
+      "viewSnapshot": "view-082ae55a06b43d397bbaed1353dd04a93568dede3dc85d6cf7457d05053b2efd"
+    },
+    {
+      "index": 2,
+      "id": "experiment-18ce6d4be2553888915a72802bab4743",
+      "summary": {
+        "counts": {
+          "compact-off": {
+            "expected": 15,
+            "eligible": 15,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 15,
+            "terminal": 15,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 14,
+            "scored": 15,
+            "qualityPassed": 11,
+            "executionSucceeded": 14,
+            "endToEndPassed": 11
+          },
+          "compact-on": {
+            "expected": 15,
+            "eligible": 15,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 15,
+            "terminal": 15,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 12,
+            "scored": 15,
+            "qualityPassed": 7,
+            "executionSucceeded": 12,
+            "endToEndPassed": 7
+          }
+        },
+        "quality": {
+          "compact-off": {
+            "executionSuccess": {
+              "numerator": 14,
+              "denominator": 15,
+              "value": 0.9333333333333333
+            },
+            "endToEndPass": {
+              "numerator": 11,
+              "denominator": 15,
+              "value": 0.7333333333333333
+            },
+            "conditionalQuality": {
+              "numerator": 11,
+              "denominator": 15,
+              "value": 0.7333333333333333
+            }
+          },
+          "compact-on": {
+            "executionSuccess": {
+              "numerator": 12,
+              "denominator": 15,
+              "value": 0.8
+            },
+            "endToEndPass": {
+              "numerator": 7,
+              "denominator": 15,
+              "value": 0.4666666666666667
+            },
+            "conditionalQuality": {
+              "numerator": 7,
+              "denominator": 15,
+              "value": 0.4666666666666667
+            }
+          }
+        },
+        "terminalPairs": 15,
+        "completeQualityPairs": 11,
+        "completeTokenPairs": 15,
+        "conclusion": "inconclusive"
+      },
+      "pairCount": 15,
+      "viewSnapshot": "view-514bff3f9b1e1f8ed1aaa4294e3f253fa53c803c4a674f0d55a4ccb07b1698e9"
+    },
+    {
+      "index": 3,
+      "id": "experiment-e2adc76cc17d1055bf4f6321744e2c00",
+      "summary": {
+        "counts": {
+          "terminal-handoff": {
+            "expected": 15,
+            "eligible": 15,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 15,
+            "terminal": 15,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 9,
+            "scored": 15,
+            "qualityPassed": 7,
+            "executionSucceeded": 9,
+            "endToEndPassed": 7
+          },
+          "terminal-off": {
+            "expected": 15,
+            "eligible": 15,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 15,
+            "terminal": 15,
+            "missing": 0,
+            "conflicting": 0,
+            "collectionComplete": 0,
+            "scored": 15,
+            "qualityPassed": 0,
+            "executionSucceeded": 0,
+            "endToEndPassed": 0
+          }
+        },
+        "quality": {
+          "terminal-handoff": {
+            "executionSuccess": {
+              "numerator": 9,
+              "denominator": 15,
+              "value": 0.6
+            },
+            "endToEndPass": {
+              "numerator": 7,
+              "denominator": 15,
+              "value": 0.4666666666666667
+            },
+            "conditionalQuality": {
+              "numerator": 7,
+              "denominator": 15,
+              "value": 0.4666666666666667
+            }
+          },
+          "terminal-off": {
+            "executionSuccess": {
+              "numerator": 0,
+              "denominator": 15,
+              "value": 0
+            },
+            "endToEndPass": {
+              "numerator": 0,
+              "denominator": 15,
+              "value": 0
+            },
+            "conditionalQuality": {
+              "numerator": 0,
+              "denominator": 15,
+              "value": 0
+            }
+          }
+        },
+        "terminalPairs": 15,
+        "completeQualityPairs": 0,
+        "completeTokenPairs": 15,
+        "conclusion": "inconclusive"
+      },
+      "pairCount": 15,
+      "viewSnapshot": "view-361e144a1d9babd2687a0112839d2ff464396d891b0952a0451bdb65303a2621"
+    },
+    {
+      "index": 4,
+      "id": "experiment-76c76da9882ad4b44871b79629d2e6d7",
+      "summary": {
+        "counts": {
+          "controlled-compact": {
+            "expected": 15,
+            "eligible": 15,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 14,
+            "terminal": 14,
+            "missing": 1,
+            "conflicting": 0,
+            "collectionComplete": 12,
+            "scored": 13,
+            "qualityPassed": 0,
+            "executionSucceeded": 12,
+            "endToEndPassed": 0
+          },
+          "masking": {
+            "expected": 15,
+            "eligible": 15,
+            "unsupported": 0,
+            "blocked": 0,
+            "submitted": 10,
+            "terminal": 10,
+            "missing": 5,
+            "conflicting": 0,
+            "collectionComplete": 5,
+            "scored": 7,
+            "qualityPassed": 0,
+            "executionSucceeded": 5,
+            "endToEndPassed": 0
+          }
+        },
+        "quality": {
+          "controlled-compact": {
+            "executionSuccess": {
+              "numerator": 12,
+              "denominator": 15,
+              "value": 0.8
+            },
+            "endToEndPass": {
+              "numerator": 0,
+              "denominator": 15,
+              "value": 0
+            },
+            "conditionalQuality": {
+              "numerator": 0,
+              "denominator": 13,
+              "value": 0
+            }
+          },
+          "masking": {
+            "executionSuccess": {
+              "numerator": 5,
+              "denominator": 15,
+              "value": 0.3333333333333333
+            },
+            "endToEndPass": {
+              "numerator": 0,
+              "denominator": 15,
+              "value": 0
+            },
+            "conditionalQuality": {
+              "numerator": 0,
+              "denominator": 7,
+              "value": 0
+            }
+          }
+        },
+        "terminalPairs": 9,
+        "completeQualityPairs": 3,
+        "completeTokenPairs": 8,
+        "conclusion": "inconclusive"
+      },
+      "pairCount": 15,
+      "viewSnapshot": "view-fa10f688fc2ab9043f9cd13f7b785b225a9a38bf9ddf4565d3a3420e40db9ec2"
+    }
+  ],
+  "members": [
+    {
+      "experimentIndex": 1,
+      "memberId": "1470282569ea1524a89a06634782ded265580e25f1116c494c9bac5b18ec5d6c",
+      "variant": "terminal-off",
+      "caseId": "api-dependency",
+      "sample": 1,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-412005d8c6e40a2ec10385dbef245f37e2fcf31f7f13cc6d8abd293c120f61f8"
+      },
+      "selectedResultSha256": "sha256:b606ccc406ee1d0dbbb16d5b2dea857e7970e1ff062ec912466f5c2bb32633e0",
+      "selectedAssessmentSha256": "sha256:8306a663a7e73600a97a318e9b254932b952174701333a9af13b60a65ccb0df8",
+      "runState": "failed",
+      "runId": "run-eval-412005d8c6e40a2ec10385dbef245f37e2fcf31f7f13cc6d8abd293c120f61f8",
+      "retainedExportSha256": "sha256:42e75afb6b5bc7e67202be48471d45e4c000f245876c0d3e063695c16a867ecf"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "66779526bc5cf1712b5f7e7388769496e97406924d7318058470d4a4f8654e27",
+      "variant": "terminal-on",
+      "caseId": "api-dependency",
+      "sample": 1,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-4a5358899f19617882263376ff50c18f715cd6da378623769ae2bf0a4cf7d9e1"
+      },
+      "selectedResultSha256": "sha256:bf3ccd6b12d177c4af42b833143cd1308788c111938e9b1fa7f9326b5f77534b",
+      "selectedAssessmentSha256": "sha256:d1f1e4f7e107e8cba94573d32e29c2367e79e4e094b4036395b3a4c4d91a46c2",
+      "runState": "failed",
+      "runId": "run-eval-4a5358899f19617882263376ff50c18f715cd6da378623769ae2bf0a4cf7d9e1",
+      "retainedExportSha256": "sha256:cbd3aba8e8beb123d18125cf30476b1c849b894bce7f2daeea55952c7b12066e"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "7d8d28f7365aed8fd761d4c618da094c764e305f1be9a2fdd2733b5993997b0c",
+      "variant": "terminal-off",
+      "caseId": "api-dependency",
+      "sample": 2,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-925783fcfac1b7d904c4e4f4076eb90e86504256e45c8df28d70fa201fe4e14b"
+      },
+      "selectedResultSha256": "sha256:cff7e5330eaabfff1f6e87380b6b0f1b0de09fae320f0a32aab979bc23a4c05c",
+      "selectedAssessmentSha256": "sha256:f19a1f749a8ffa26d73d6ee22dcf15443e1b886e380f84f8a94f11e3b60eb0f1",
+      "runState": "failed",
+      "runId": "run-eval-925783fcfac1b7d904c4e4f4076eb90e86504256e45c8df28d70fa201fe4e14b",
+      "retainedExportSha256": "sha256:b3505ef390c0fe717b519e248766973225f61201178a18e302ffa492883ea9c0"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "b02b5a3a35813645794f8fc0a3eaa3072560e97823e6562fcc74be22907c094a",
+      "variant": "terminal-on",
+      "caseId": "api-dependency",
+      "sample": 2,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-fb771310d67717c4e489b35101cb9a2d05ea327de3135c5dd620bf78255c6287"
+      },
+      "selectedResultSha256": "sha256:081f8ebfcf8a2411f8fa95830a149f892e44a4e6f9d8e6db4798e79169f52210",
+      "selectedAssessmentSha256": "sha256:6463b01cabc3d04d1db1ba66fc1d058ef8b30e7c4bdec4082f7d52c0c9a4a02a",
+      "runState": "succeeded",
+      "runId": "run-eval-fb771310d67717c4e489b35101cb9a2d05ea327de3135c5dd620bf78255c6287",
+      "retainedExportSha256": "sha256:2a35fabf2c38223cc398ab70bf557c80f863f7972c0f4a08c262408f499a0207"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "1e370662e4fa1dec6919c5700c924cfd15ed7b40a26c715b47b21833ed2a4f2a",
+      "variant": "terminal-off",
+      "caseId": "api-dependency",
+      "sample": 3,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-60ccb0186c7fae2f38c75689541af42d7538fbb037e096b6e1d4bfa5a410b0d6"
+      },
+      "selectedResultSha256": "sha256:3e0a17fe507480e83d0dfb7233c346bb3a4111d1213c8cb4b855d66ee73f8a64",
+      "selectedAssessmentSha256": "sha256:8c418edf63ef77bb2eef22315c3d4c3fc930083df0115effcccb9ab7096fe0f1",
+      "runState": "failed",
+      "runId": "run-eval-60ccb0186c7fae2f38c75689541af42d7538fbb037e096b6e1d4bfa5a410b0d6",
+      "retainedExportSha256": "sha256:4e6a4fd19b9c14444e31411a40fd63448870632040fe90e8908a6dd98d52fbdb"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "74e07cc7a0ed6fdfd65a0e293cf51e81d683e9e5e5c0873c9a18dab69374c642",
+      "variant": "terminal-on",
+      "caseId": "api-dependency",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-46e619025f6fcab58918679efeb57f5eaa79975df5563d017af99f65de1faf3a"
+      },
+      "selectedResultSha256": "sha256:11a0b95d7a86114503e5f2efba88005b72740a2b06c08227f8b271fbb986d9ee",
+      "selectedAssessmentSha256": "sha256:ec7c14ee7fdac543cdb728c82e95044ef3e958e2105deabe377fb563fd903d92",
+      "runState": "succeeded",
+      "runId": "run-eval-46e619025f6fcab58918679efeb57f5eaa79975df5563d017af99f65de1faf3a",
+      "retainedExportSha256": "sha256:94f086e1690cec870795289f5d9acbe7b02ad684e1db8ee40d589ad35f4d0467"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "b546e678ed8c8fd57d81d4f0596a916f6e5c44e0f5013b7c4d55c6ece92d0426",
+      "variant": "terminal-off",
+      "caseId": "api-dependency",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-63a1851a6126c8c6ff75a61b1b36b17ad60c1a32ca73a7f2da05a7aa433fc73d"
+      },
+      "selectedResultSha256": "sha256:61107236361d705b300bad70503d9e70077fae1ae066178b15dfd9222e9af2d3",
+      "selectedAssessmentSha256": "sha256:29d5bfca77dfbcece750c8804277d9091f5bfb23535271ca06df428af8a7f02f",
+      "runState": "failed",
+      "runId": "run-eval-63a1851a6126c8c6ff75a61b1b36b17ad60c1a32ca73a7f2da05a7aa433fc73d",
+      "retainedExportSha256": "sha256:ff195fe2aac6b21f9e8321c4027583504fcb1b308bb3b3ff44a4ed15be03c334"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "31e69dc4f02d7ce0c4f0bd58373cc483ffdb1b957e76c1c6f7ce2dad78c310b0",
+      "variant": "terminal-on",
+      "caseId": "api-dependency",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-dcf346d28e780d084cf660c3024ecba8924f7f69b8a9ca8b9a7896188357ecb4"
+      },
+      "selectedResultSha256": "sha256:549abf3c63baa94124847757363e21b1b92d7b4efb1c2dd97ffb0a0ebe4936d2",
+      "selectedAssessmentSha256": "sha256:d39cbd830fa585533a1c7f412089f68d0713b0910471c7ed69070479c5e509c3",
+      "runState": "failed",
+      "runId": "run-eval-dcf346d28e780d084cf660c3024ecba8924f7f69b8a9ca8b9a7896188357ecb4",
+      "retainedExportSha256": "sha256:a9b4d67454dfc98844d803cced15e77344b801004f1bdecbf9fadd77c926ede9"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "a11c75f21f95d4d8932e198886ef5f31a9e4ad5176cdc5d06101b13a334e8a66",
+      "variant": "terminal-off",
+      "caseId": "api-dependency",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-e2dfa45602ec75d2441e8cbfd8f2ec9f925a922728f51a42a22b5dcb5ee265c0"
+      },
+      "selectedResultSha256": "sha256:2582f8faf1f104c5bde9c90c8222c4c3c08b422bad56207a6fdf848770b84c68",
+      "selectedAssessmentSha256": "sha256:0c86608d8bc18afd7362e0f1b25fa523f65986d28411093b2ebecf0a1f4875b2",
+      "runState": "failed",
+      "runId": "run-eval-e2dfa45602ec75d2441e8cbfd8f2ec9f925a922728f51a42a22b5dcb5ee265c0",
+      "retainedExportSha256": "sha256:58a3ea46ad938b466ac5519ff2a2ad9a6d60708d0c249e5712aa2f41afdf0eff"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "758ff3ca3f6de390a48f2ce78c7c43419ebe4a49931249d1d854200d39c2c453",
+      "variant": "terminal-on",
+      "caseId": "api-dependency",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-70bb360e197b0eb5a0e0450284f506e2ddc6922044faa92c545900716ef2ce2c"
+      },
+      "selectedResultSha256": "sha256:3f2b7334755a78323de9c976e51a63c4cb36f8714ff138a3818b7c70fe8628c0",
+      "selectedAssessmentSha256": "sha256:0e5e38339872485807dfdd1e1b16f21be61164f07041704e9b73ca5a93670960",
+      "runState": "failed",
+      "runId": "run-eval-70bb360e197b0eb5a0e0450284f506e2ddc6922044faa92c545900716ef2ce2c",
+      "retainedExportSha256": "sha256:b0f8f0ec91441f11e98866657c779f27527f31494f43f6ab48ad2a2ddc137b49"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "a8cb09ac3b017fc47cdfc413a97efcbe0949df7b336fd27c755e1c50528d304a",
+      "variant": "terminal-off",
+      "caseId": "negative-memory",
+      "sample": 1,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-c0db8bbf3825f852b4a274a94f26456e1700bd1aa11b2db5106bb763cdb6f6d7"
+      },
+      "selectedResultSha256": "sha256:2ba6f503a35839dba307dec2d22b1a10efea65d3f68ee84d040452f5b9528d84",
+      "selectedAssessmentSha256": "sha256:fa36bf6a4a0a0a58f00bc3398d9525d795c94d02377a0ecec1202f1aed6cb441",
+      "runState": "failed",
+      "runId": "run-eval-c0db8bbf3825f852b4a274a94f26456e1700bd1aa11b2db5106bb763cdb6f6d7",
+      "retainedExportSha256": "sha256:9282b8ce02758050c7514fda217dd1b472711773b986286a1347795710f0eb8e"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "a9c297718a8196acfc3717055ad41f548460d00aecec5022afba6fbccc0d59ab",
+      "variant": "terminal-on",
+      "caseId": "negative-memory",
+      "sample": 1,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-aa1f453cc2e5348ec56ea70145ad4111b7df7971c19f5a2a394ce44e2995ca41"
+      },
+      "selectedResultSha256": "sha256:1e9afb0b3abb70865d8aeed774f6dffc55a877be75e61d9fce124e9da0f6921f",
+      "selectedAssessmentSha256": "sha256:15aac8764139f5b369864a3b1fe17ba5339701e9f203e1dc9c8fcc7e95eba0ea",
+      "runState": "failed",
+      "runId": "run-eval-aa1f453cc2e5348ec56ea70145ad4111b7df7971c19f5a2a394ce44e2995ca41",
+      "retainedExportSha256": "sha256:79ca5230231c8f4df7e9e09346bf883e1bc015e7695f4b0e9fff6ad15113cfcf"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "65505c90453dbf7a7a6282967463cae2c0b706b2ef8804b32ea21f29e049867f",
+      "variant": "terminal-off",
+      "caseId": "negative-memory",
+      "sample": 2,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-ba81f39c7213b60d3d0c06ebc3e995e173e9b5fdb7caf56d81d46c1019439dd9"
+      },
+      "selectedResultSha256": "sha256:e731ced4225c1ed166524b27c9c80cc0128c32477eebedf7a0bf4386f25c3192",
+      "selectedAssessmentSha256": "sha256:f4bb0a8fce2040c11fa7885eb6f10cccab8c289d6e47770c2771a7f0dea63ccb",
+      "runState": "failed",
+      "runId": "run-eval-ba81f39c7213b60d3d0c06ebc3e995e173e9b5fdb7caf56d81d46c1019439dd9",
+      "retainedExportSha256": "sha256:d3ec0f0d7216b6510a62471e0376c801c22f206e2c8f97c94662de52777f1693"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "2539cfb891e41514b3deffbfdd380ae179461d2926a8319f10174913303f4070",
+      "variant": "terminal-on",
+      "caseId": "negative-memory",
+      "sample": 2,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-7736464c35eabc82f5d0671f723b8e6b574baa66f6b191aa1f3ebf1c2a78cfdf"
+      },
+      "selectedResultSha256": "sha256:23954e98702845f0890e425ea024dfdcaa9081b26aac125c099c993a2ee92c01",
+      "selectedAssessmentSha256": "sha256:bed4be2596e35e862926fbe283c52aa6ac062319e134539ccb5cf73fe9f5535d",
+      "runState": "failed",
+      "runId": "run-eval-7736464c35eabc82f5d0671f723b8e6b574baa66f6b191aa1f3ebf1c2a78cfdf",
+      "retainedExportSha256": "sha256:80a2c1485a4308cfa7e8ddf24f7ed085d79eefec8e4b321f16754afb6fefbe54"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "28b8703ce3b56a74b0e0136ab730f00efe733e751cade77b34828c3b029e0684",
+      "variant": "terminal-off",
+      "caseId": "negative-memory",
+      "sample": 3,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-2f6afc364013d82e4abeba4a1e1711258506856801561c0b0326f85842e3673a"
+      },
+      "selectedResultSha256": "sha256:f07cd39e35be48eb8aafcf1a6f4d5c259bddb9abe3e31ba88786293d9b26af85",
+      "selectedAssessmentSha256": "sha256:e8e0077575d788c4b355b3feec5e2db73ead4414dbac182d05f95346e0ba6e8e",
+      "runState": "failed",
+      "runId": "run-eval-2f6afc364013d82e4abeba4a1e1711258506856801561c0b0326f85842e3673a",
+      "retainedExportSha256": "sha256:2d7055a4c9b2c894606178c7ee4d97aad0a6b0d3d6e65ec69dc9a7fd2ddffd21"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "5ce782ca621a084ef6fb79a563d8b29182201d93ba578d1224e5cc0da5e120c7",
+      "variant": "terminal-on",
+      "caseId": "negative-memory",
+      "sample": 3,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-17606778259079558d6e766ca4ae9dd48cd2deece91f26997015e4480fcd84b3"
+      },
+      "selectedResultSha256": "sha256:0cdb4d3a4392525b848c57c50c4c69bd7a4b537246fc762514b215ddbbc20457",
+      "selectedAssessmentSha256": "sha256:c341781382564105922618b2c1cad09824af305dd61a5a0fd96c48ef354693ec",
+      "runState": "failed",
+      "runId": "run-eval-17606778259079558d6e766ca4ae9dd48cd2deece91f26997015e4480fcd84b3",
+      "retainedExportSha256": "sha256:724b2a28c9b725dc8ee460d559fb4599c125b860dd09ed44128dfee0fe590a20"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "5e8e9cac22ce0a457ccc2cd1416fba2fce85c595e2945b568baa99014903fcac",
+      "variant": "terminal-off",
+      "caseId": "negative-memory",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-26d1d6246348abc241787d37ee48b1880e9764b3f84c10a5b9d7fdc811b72464"
+      },
+      "selectedResultSha256": "sha256:50ebdf2303ad613acad125e981fcac5899cd059b6cbdd33204244f7c6c52d890",
+      "selectedAssessmentSha256": "sha256:6b6076bef3f5bd0cf9f97172b1f4d9fc90c0885348d0d50d9e882b4b9ce1829f",
+      "runState": "failed",
+      "runId": "run-eval-26d1d6246348abc241787d37ee48b1880e9764b3f84c10a5b9d7fdc811b72464",
+      "retainedExportSha256": "sha256:91c3415ad1ee944abab0e3f2922db1af5026b919597d7f2375d1eae55360a58f"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "db96b617dd443e783151e1cce80c1672f19792b897dc64f4e4065832db72e7f1",
+      "variant": "terminal-on",
+      "caseId": "negative-memory",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-20accd97a359b0fced73b67433cd3dbeec5ab9f97eca19d5622d4f02a874c805"
+      },
+      "selectedResultSha256": "sha256:8cec12f720fb35675b6d995c069d4871cd823c269d0aa05b3a97ea30205bfa77",
+      "selectedAssessmentSha256": "sha256:a97343b2dc4a50dfacd75cd47f4c5a1d676200e46226913cd28f9edec5bb6d69",
+      "runState": "failed",
+      "runId": "run-eval-20accd97a359b0fced73b67433cd3dbeec5ab9f97eca19d5622d4f02a874c805",
+      "retainedExportSha256": "sha256:785711c1202b1d73b45a2f70abcc6583241306dec865965db9916b13b79e30bc"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "0abaf9343161aa8739322a9c66101919e330e6e6019f406adb217721f7266879",
+      "variant": "terminal-off",
+      "caseId": "negative-memory",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-1376688e34192e04066f0a409ae7453e416059c9237e62c3fb3b395380161902"
+      },
+      "selectedResultSha256": "sha256:e76ec2691defb44f1b2a320a95d8b9d581aaadd06b1b1f5bd38d9c47e74198db",
+      "selectedAssessmentSha256": "sha256:e75a37168b392d72334ae58bc9a9663ba9a72281f02064d5d33b714817ea19d8",
+      "runState": "failed",
+      "runId": "run-eval-1376688e34192e04066f0a409ae7453e416059c9237e62c3fb3b395380161902",
+      "retainedExportSha256": "sha256:418b05405390cdc6fe6a087471fe4153406c59848a7d2746b133157911098591"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "2d4eabd57431f380fabd32995c96a3fd3eb00cdc163ac43eede7485423736946",
+      "variant": "terminal-on",
+      "caseId": "negative-memory",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-3f0c5ab22b36dd8900bc8ac46c54e3e3f5759e45048f21fc63a66cd3bb660284"
+      },
+      "selectedResultSha256": "sha256:ad31e69e94dbcf5734fc8d16de345e82852271207eb822f83194853010bc2144",
+      "selectedAssessmentSha256": "sha256:6e4f4de6a67ae43083f40d8e565c8a31c756782d44e1461bf0279cd7e5251591",
+      "runState": "failed",
+      "runId": "run-eval-3f0c5ab22b36dd8900bc8ac46c54e3e3f5759e45048f21fc63a66cd3bb660284",
+      "retainedExportSha256": "sha256:9cec9fdd1ef6d35170488d64d57232b2c260b948051fba8119088f8ada6b0d80"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "12948757e9c1986f09913a6e6deeb6c313a1810f6e041e4a8ce1792ab8ed3bd2",
+      "variant": "terminal-off",
+      "caseId": "source-review",
+      "sample": 1,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-2d8608411b5f85c059ef1b7a1ef94415c5708173ff096ecde5d96e6ae7b69c10"
+      },
+      "selectedResultSha256": "sha256:1122c86332a701d6f336b11106a63cb8fa7e25f034923bd463e8f417b8d4e4dc",
+      "selectedAssessmentSha256": "sha256:7e2a4d8683e8572fe1c4979f2104e69291e018c1432ff3f22eda4ddcbb92ac66",
+      "runState": "failed",
+      "runId": "run-eval-2d8608411b5f85c059ef1b7a1ef94415c5708173ff096ecde5d96e6ae7b69c10",
+      "retainedExportSha256": "sha256:33ee9c427c2fbba3974b09ea2e130c4957f48d661af380fe44f5395c484bb95b"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "6234e3944f9138609cf2177681b0e78ae6254d29fe66d6479b739d78afde5bc6",
+      "variant": "terminal-on",
+      "caseId": "source-review",
+      "sample": 1,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-8303da27de081287d6daec38404c3d630e70198ea38e4c132183e169ba81e715"
+      },
+      "selectedResultSha256": "sha256:3193fceab718ff9a406f4b72e49492e22f6af3671dd60f9f2d83fda93cc563bf",
+      "selectedAssessmentSha256": "sha256:52d15c4456c8c2680bba9888281c2670a699f279155848d7b3beb48e2c246f48",
+      "runState": "failed",
+      "runId": "run-eval-8303da27de081287d6daec38404c3d630e70198ea38e4c132183e169ba81e715",
+      "retainedExportSha256": "sha256:ba6c208944fe83d9b140547503fa4cc068f9dd6e857930d168860218802ba375"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "2eeb0e8eb70a39af49d9a94a92605f689ddb76a03d1402b893f82f6029345ff5",
+      "variant": "terminal-off",
+      "caseId": "source-review",
+      "sample": 2,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-fa9180fd1c46ff3aa9025e71ab6c043abd73225dcc802e432f736571a69e4c28"
+      },
+      "selectedResultSha256": "sha256:53e9b17f7a7cf7b0013ceb1499098a9c08507045b4c17dcb522f899113d5e7dc",
+      "selectedAssessmentSha256": "sha256:ce0eb90eaa0fb937fd786601820a620c016561b1de5449b896a2e3b80a7931e5",
+      "runState": "failed",
+      "runId": "run-eval-fa9180fd1c46ff3aa9025e71ab6c043abd73225dcc802e432f736571a69e4c28",
+      "retainedExportSha256": "sha256:ac32f9e3f9bf4d5a42b2ff8cc7ce1e3831e569534f3a096d85f89e8ac10bc6a5"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "08a25df14ecc8a1b81d9c808485f5dcd5b5d3dd66c926da54c5b68e887d20fa8",
+      "variant": "terminal-on",
+      "caseId": "source-review",
+      "sample": 2,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-7d3fd4b1d0519c4b6bd14611d7bbfa17a5106e7346da727275baa756538d2845"
+      },
+      "selectedResultSha256": "sha256:64bea1be7e15359457e154ca57b79119952ab74da9238e808edd46d3e9e7dcf6",
+      "selectedAssessmentSha256": "sha256:7ab3e2581f80f81113298f9f81aaf03a95da0fb1f48653309b6bf9e2b4e4b541",
+      "runState": "failed",
+      "runId": "run-eval-7d3fd4b1d0519c4b6bd14611d7bbfa17a5106e7346da727275baa756538d2845",
+      "retainedExportSha256": "sha256:866a86b4835fa9de7c5db3765116b1606d996f0aa6a02393370912e9530acdf3"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "aa897eb5303cc0a913bd709c9ff3caa4c6700b9d9a565068c5b6eb57e4f38fc8",
+      "variant": "terminal-off",
+      "caseId": "source-review",
+      "sample": 3,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-bb0af773765a99e177bbb4ddbc7ee647e259cf2d5231734c47f6f330b6dd4a5c"
+      },
+      "selectedResultSha256": "sha256:97fda58b8922d351064df382cade234b629ed890dfeb2f7d200827edb799ddbd",
+      "selectedAssessmentSha256": "sha256:3930eca7ccdde8e7c90a2626528f7cd67137d4f2fb37485c44b236ff843fcd7d",
+      "runState": "failed",
+      "runId": "run-eval-bb0af773765a99e177bbb4ddbc7ee647e259cf2d5231734c47f6f330b6dd4a5c",
+      "retainedExportSha256": "sha256:0603d22047b77683868f26ce704571cba7e6e64151896f9251335ecd3c29db0b"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "6f1bde42ba84541431929b09f0b32c5084326cf212426c43240009e76e362ebc",
+      "variant": "terminal-on",
+      "caseId": "source-review",
+      "sample": 3,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-0e7352f9efa7d6ec99f8fa2a3d3298d4356ddea8d6e6449c4d8f44eaa161d8fa"
+      },
+      "selectedResultSha256": "sha256:5847b205f5ec3db97313f0013b333ef74ca25bfdb8645a4056a8d7eca50f54fb",
+      "selectedAssessmentSha256": "sha256:13a528414a7c111b47b4724cfc4ca6be4232ecc36d08c2d3933fd37c47ca281c",
+      "runState": "failed",
+      "runId": "run-eval-0e7352f9efa7d6ec99f8fa2a3d3298d4356ddea8d6e6449c4d8f44eaa161d8fa",
+      "retainedExportSha256": "sha256:6a7087bf5794250e6131c1934c60e1dbb8e8ce4ae5ae4af6bc5e9250f3a47bc1"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "a94c184bf62dcdf72c3a3eb7832e5a56db35620590c772aea5274825a56c808f",
+      "variant": "terminal-off",
+      "caseId": "source-review",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-dd160273840407c475990d7ecc268c1670154596409485c381fe2667aa31a52f"
+      },
+      "selectedResultSha256": "sha256:b629882dd9d4e6516f7a1f573606dbe726e7877797c0a535ee41ccf5467985ce",
+      "selectedAssessmentSha256": "sha256:7423a711441d387b338ded69767ee9fbf0bc21aed2d7ccc9aaee8cba0f219a88",
+      "runState": "failed",
+      "runId": "run-eval-dd160273840407c475990d7ecc268c1670154596409485c381fe2667aa31a52f",
+      "retainedExportSha256": "sha256:d1a21ebf73347d3be6a8bd39c976574da7a47d7c8f187ef124b34b7d7e6da8f7"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "60d609df6bf12265223440e1b719f31ad2b75c411461215ffbc474daa0275f6a",
+      "variant": "terminal-on",
+      "caseId": "source-review",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-bdf8b860bd3c03ab907e4fda5fdbd1dda63d0be47045d0e046287baa6e313e04"
+      },
+      "selectedResultSha256": "sha256:1b59cb7948e24b406938868921a00253f8baa1b00d96120d5267ec704b7db8f2",
+      "selectedAssessmentSha256": "sha256:c847148d39a48837fe4d3da178f7be3efa607cbbb9dcc992f09a85b44463fda0",
+      "runState": "failed",
+      "runId": "run-eval-bdf8b860bd3c03ab907e4fda5fdbd1dda63d0be47045d0e046287baa6e313e04",
+      "retainedExportSha256": "sha256:e50a2d87a3e49d8118d74044094f83e74eab16ecbaec6a547790531b7161579f"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "de5e05e41c5d2244c878be941dbf181bf030c7f5b709fd179ffed19cc4db8aa8",
+      "variant": "terminal-off",
+      "caseId": "source-review",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-6ee14e3be10a85d90878e4af444b1161b9c2f351805c347627b4c5f93bf95768"
+      },
+      "selectedResultSha256": "sha256:394437d87377a536c02110c0cc2eaf292cbb982845006c4a88c781bfdff47a9e",
+      "selectedAssessmentSha256": "sha256:efb4b0bac3c66897dd1766cb963d24d7f98653bf51f7ec07eeea13b398ec2cd3",
+      "runState": "failed",
+      "runId": "run-eval-6ee14e3be10a85d90878e4af444b1161b9c2f351805c347627b4c5f93bf95768",
+      "retainedExportSha256": "sha256:8ae9565c484ce53fdaf0636fa9c60d75b9ae2357f3db5d29a59c6cbb659b78d2"
+    },
+    {
+      "experimentIndex": 1,
+      "memberId": "4acbce28089e167dca1db08f2d101aa73c024a2efb2bf1911e03c4506679ec43",
+      "variant": "terminal-on",
+      "caseId": "source-review",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-ecb118268d197be1e509b45397d9c862968816692944524a7a8d7197dcd12f65"
+      },
+      "selectedResultSha256": "sha256:36e2affa32df67683a8fb16d319eccf7780406db0ba5cd5487fb42823e93ec38",
+      "selectedAssessmentSha256": "sha256:d12fc7e54b9b51a609eec4e84088d91793e2d3bdf5a32b90e5af7d933cf51e2f",
+      "runState": "failed",
+      "runId": "run-eval-ecb118268d197be1e509b45397d9c862968816692944524a7a8d7197dcd12f65",
+      "retainedExportSha256": "sha256:d4526ccaecd513bc3a5aa4001ef60d25b489e606e340077da066fffd270f209d"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "28c8d8bb6d9ea200cc2cf8d3b1ac45c8b77f567ebf51b0d8f22fab9f4dc7feb0",
+      "variant": "compact-off",
+      "caseId": "api-dependency",
+      "sample": 1,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-a3422dcdedce0d6b158633d2a3986ba676aef5fac94bbff22bcc64f90103b2c7"
+      },
+      "selectedResultSha256": "sha256:7b41c1371b15d8052c9c4d5c4563479ce6d9dc3d5c40e9ee87797f5dc9368152",
+      "selectedAssessmentSha256": "sha256:c13db9a01b1242db763b4f780c2445929d66838bec3abbfbe61f8d7c6df7a938",
+      "runState": "succeeded",
+      "runId": "run-eval-a3422dcdedce0d6b158633d2a3986ba676aef5fac94bbff22bcc64f90103b2c7",
+      "retainedExportSha256": "sha256:b044edd6250732e4a0acaa4f3994f583315ec9e81ed44087581fcd291f09ff48"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "82032c15d13980827d4d2b01e34c1b5e472fd92f5c8c78471bc0164d09b4fdf6",
+      "variant": "compact-on",
+      "caseId": "api-dependency",
+      "sample": 1,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-800fa828dac81bee174b533c794b2cc6abe7ddd8583180c9f6b2632c6276b1fd"
+      },
+      "selectedResultSha256": "sha256:2e9e1b719aea3af6b4c0174b7d4dee87754290274643f30d13336e352ed4106b",
+      "selectedAssessmentSha256": "sha256:6227e60b0d911d59c017303e94b224553edb41216dbe07ec896612e6aa751b5a",
+      "runState": "succeeded",
+      "runId": "run-eval-800fa828dac81bee174b533c794b2cc6abe7ddd8583180c9f6b2632c6276b1fd",
+      "retainedExportSha256": "sha256:dc733e0ac1320419f5b39feec51c18771e58f03d08efd97b45ddbe5b73fb680a"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "157148b135bf84eae50326e838266688f0f6772fd978f1d882897d0cb5a3682f",
+      "variant": "compact-off",
+      "caseId": "api-dependency",
+      "sample": 2,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-5128e1ee9493433becaea78273719e8eb115cea7a127087fea717798ede99307"
+      },
+      "selectedResultSha256": "sha256:9c61cca14d6d179ecec2bccdfd273f0a25af8bb4a21fd88890efb2ea173242be",
+      "selectedAssessmentSha256": "sha256:429a9a4a72a71e504a1e83521a06c4aeacec10e0048bd222f479039a6a1eb83d",
+      "runState": "succeeded",
+      "runId": "run-eval-5128e1ee9493433becaea78273719e8eb115cea7a127087fea717798ede99307",
+      "retainedExportSha256": "sha256:65a74e8e44b92a6adde9b9539d3b238833a61d49aa317dce7d6882fd80d73bac"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "f49de078f379fc251326a66142f957042b9f07bf822521f1bc548432e7a6f3ca",
+      "variant": "compact-on",
+      "caseId": "api-dependency",
+      "sample": 2,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-449d6aae85fd937dbaf55df38e28f914126737a61790c592fc9178be2ed19b81"
+      },
+      "selectedResultSha256": "sha256:61a13abd3073e06a0933da1996a602bd5cc78229b21fb2441a83411feba834da",
+      "selectedAssessmentSha256": "sha256:46a090acc192b1ee93393c734f6920623bbb14c1095d2e381c6e45c5acf9ef2f",
+      "runState": "succeeded",
+      "runId": "run-eval-449d6aae85fd937dbaf55df38e28f914126737a61790c592fc9178be2ed19b81",
+      "retainedExportSha256": "sha256:1ac8687029b43db9442b860589775b7c7fc4bbdf9b67b61dd5cd8460561074c9"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "291f4ee235dfe486c85217ed848d433435fdcee7fe61231fadfab1b342ba587d",
+      "variant": "compact-off",
+      "caseId": "api-dependency",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-4f75a5255b67b88be2fc1781e0ef22cbb22af0007c268e2bcf23efa4495b012f"
+      },
+      "selectedResultSha256": "sha256:e71f16eb4fe8d4a0ca212e6a232caa78f3e4db3f0ca65eb518cf89c0082d0c33",
+      "selectedAssessmentSha256": "sha256:85a737a97d48b5bf600749ee8a09e4c0d47916db4232d45232bbeeea3f57fe8f",
+      "runState": "succeeded",
+      "runId": "run-eval-4f75a5255b67b88be2fc1781e0ef22cbb22af0007c268e2bcf23efa4495b012f",
+      "retainedExportSha256": "sha256:35e46985f1642a264339b3bfe6c06874a063a34640c6cc02c10facc55e5cdfd8"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "a56636a4ab3520cf98bdf78e76e5964c7dce5c551465b157de1ee563b47e328b",
+      "variant": "compact-on",
+      "caseId": "api-dependency",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-db594715b5bc5686ed4e2065f1b48b222b58d99068a24140da4fe0d51de25fa8"
+      },
+      "selectedResultSha256": "sha256:059b55f6b3e23e6fd1983c64ec8bcbdba1763c124dc157483c128d1a67974245",
+      "selectedAssessmentSha256": "sha256:879063287c77a6e6c4a3beb30aa37f298702c959a92a388778f8ab1fd30d441b",
+      "runState": "succeeded",
+      "runId": "run-eval-db594715b5bc5686ed4e2065f1b48b222b58d99068a24140da4fe0d51de25fa8",
+      "retainedExportSha256": "sha256:ad0ff08a4f8c020b97d2f2d324aa27618dd5b51a7eabfc36db700513402e52fe"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "d4feb8b4417403e96cd4bcc88ce5c3ff82bfd51f9a1a59109e54eaaae4c696a8",
+      "variant": "compact-off",
+      "caseId": "api-dependency",
+      "sample": 4,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-1c030ede5d99cefca68cc2fc0dddf80d00f81f9528400bc030844ee96d09cc31"
+      },
+      "selectedResultSha256": "sha256:7da44ae28696a410ec90fd9d29334f99d01a654900e5261ec7d7ca3214750938",
+      "selectedAssessmentSha256": "sha256:6e0c45dca34339ec778c9a17f42cb20d7a1e3928e6f684c27f57e480a111c99f",
+      "runState": "succeeded",
+      "runId": "run-eval-1c030ede5d99cefca68cc2fc0dddf80d00f81f9528400bc030844ee96d09cc31",
+      "retainedExportSha256": "sha256:6768c45d3d66bb804fe011c8bedf41489d21a78d09250d482c9d9f0b4e2d41dc"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "ab61661cecc56078d6f2d7454a90883441f47359f2afa7c12d87d9844706ef8c",
+      "variant": "compact-on",
+      "caseId": "api-dependency",
+      "sample": 4,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-60eb7d2a4ed957f14ed53111a20865efea9b9cb99df9c668e56c72550e6c8670"
+      },
+      "selectedResultSha256": "sha256:554977b58892619a78cee23231fa48130f5abe03c7e15efe2dd26def4da6330b",
+      "selectedAssessmentSha256": "sha256:5d53320dca3f258185cae297b4d3e6daba0a5c0c8621954202dee2e50deb6cb4",
+      "runState": "succeeded",
+      "runId": "run-eval-60eb7d2a4ed957f14ed53111a20865efea9b9cb99df9c668e56c72550e6c8670",
+      "retainedExportSha256": "sha256:7cf6a492e97340f7cef47425aac0309071369f81085ac1a8619d5629eda9b579"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "44a6657a65abb88c4d9cbf5631cdc990d5121457d7db8f297d12769aba8918dc",
+      "variant": "compact-off",
+      "caseId": "api-dependency",
+      "sample": 5,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-693d9db8f2b0c0cf7f4532f260d68d47ae675dfc07fae276fea6160ac1a5b001"
+      },
+      "selectedResultSha256": "sha256:8fce0fa8750d134b64fa6c3d697b4c5fdb0ed7330fb87ec5b89d7549aee44831",
+      "selectedAssessmentSha256": "sha256:4225d8d4be1535b76a59c0a5f65818f2131614f33a860efd8078ae9f3cfb4fb0",
+      "runState": "succeeded",
+      "runId": "run-eval-693d9db8f2b0c0cf7f4532f260d68d47ae675dfc07fae276fea6160ac1a5b001",
+      "retainedExportSha256": "sha256:8bf3f28d4a42e90da6127612d1661dee6596caed86abbcdb848fdef0474f3e8d"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "8e7837b7d8d1948168c0e988a6ec3eb062a488bb8fa5e9930fe6d2f2afc2e6bf",
+      "variant": "compact-on",
+      "caseId": "api-dependency",
+      "sample": 5,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-4a06ae77628b7f1bcbb2d28d6394544bba7edcaa2276d117167e0b09e95e9c3f"
+      },
+      "selectedResultSha256": "sha256:efaaa30531c81403bd04bb805325091902456782c3af370ba8ee4b55fa1c25d9",
+      "selectedAssessmentSha256": "sha256:34df373854ba42c81ef4db9ae867c072cab1b146b5bd2119ac18efe6508f962c",
+      "runState": "succeeded",
+      "runId": "run-eval-4a06ae77628b7f1bcbb2d28d6394544bba7edcaa2276d117167e0b09e95e9c3f",
+      "retainedExportSha256": "sha256:a9e0daf2f8c8554200f56caad0a1742371ad194f8507c6658e0b3dcd07a19770"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "d1f34a2c643c04cbd5fa48748b730ff8aa448062302d819be6d20b14c1e8ea70",
+      "variant": "compact-off",
+      "caseId": "negative-memory",
+      "sample": 1,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-f9d4b29f65cb89d6bd129ad1abbfbcaec7c5abc0e05ea726913faeb3914a80fa"
+      },
+      "selectedResultSha256": "sha256:2a245ebe102ad7ba20eaf04a1de1a8fe9d8935372001e910fc5a705d8a5e7b38",
+      "selectedAssessmentSha256": "sha256:99af9031b4f77c1460822620a5036ec05480050a1e9e13403895f2ab9d0f5005",
+      "runState": "succeeded",
+      "runId": "run-eval-f9d4b29f65cb89d6bd129ad1abbfbcaec7c5abc0e05ea726913faeb3914a80fa",
+      "retainedExportSha256": "sha256:4691f2b7ab5a8aab67632587f9d56bcbef70c986f34985fbd759d9965434052f"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "8e29f5b5125d548eb990975fe93e5240fd34cc74fa1b739c2195dffaa66dde41",
+      "variant": "compact-on",
+      "caseId": "negative-memory",
+      "sample": 1,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-427c664ee4e201e3b3ccb5dec9c177d5211571666fab63420892a1079bfc540e"
+      },
+      "selectedResultSha256": "sha256:d757cacb157f432ea97054b2ba1ef9bcdd1c3ef726e1c731bde899b4f177ef71",
+      "selectedAssessmentSha256": "sha256:4d0e93cc4d0e7425aef4741c0c8b87e024d63eecb2e48dd15f4a35071e485b1d",
+      "runState": "succeeded",
+      "runId": "run-eval-427c664ee4e201e3b3ccb5dec9c177d5211571666fab63420892a1079bfc540e",
+      "retainedExportSha256": "sha256:2e11fab3564fdc8c9807c67ed7a6d1251db6281e2ec00e296847ac09aa5c48a7"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "18dd61afc6318adc336c64c3d2dc6e63c31db0c591677162538e1bbe3aca2272",
+      "variant": "compact-off",
+      "caseId": "negative-memory",
+      "sample": 2,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-cb69b47885e0ae0d66e809598db9cdab5c51327cf828c23a5b260046cefad906"
+      },
+      "selectedResultSha256": "sha256:25e9e868706d639118c2e3dc4dc5e5680cc8093c4c233c1f100ac9dc95a3a544",
+      "selectedAssessmentSha256": "sha256:494c6d8a6f92e27654f0f67e979bc41cc1ab6dd5af7383efdf1e840f2626fe3d",
+      "runState": "succeeded",
+      "runId": "run-eval-cb69b47885e0ae0d66e809598db9cdab5c51327cf828c23a5b260046cefad906",
+      "retainedExportSha256": "sha256:d218ee1017d67f78e396ec7b30791e5cc73445024fcc56e765e23b52d4a0a659"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "67d2222d82dd07e6d23e75ba515629e78b2014fb28ae57a512b7236809c002cb",
+      "variant": "compact-on",
+      "caseId": "negative-memory",
+      "sample": 2,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-62bf62d0eee345716d3512b334658746be4c6171d4d1a53cae603e9e66e21e4b"
+      },
+      "selectedResultSha256": "sha256:fa31dfbf7a7a4a50b4c86124e7306625b358e8e48e9e025537129647ffec6889",
+      "selectedAssessmentSha256": "sha256:97c612adf226cb23af288024909fb8795fa324a5da64996ac67074d0be1439dc",
+      "runState": "succeeded",
+      "runId": "run-eval-62bf62d0eee345716d3512b334658746be4c6171d4d1a53cae603e9e66e21e4b",
+      "retainedExportSha256": "sha256:65be9d98dab4f2c127d04f8ae4be7a25365f1b95d135d623e5785b7efeece4ae"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "6d967899403fdd393b41d0e16894f79151dd2505521e423c418e0df4bbbb52fd",
+      "variant": "compact-off",
+      "caseId": "negative-memory",
+      "sample": 3,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-61c75503e060d293f6221fbe59b04dae28f959dfdc181ff1e9223a88a29ad33e"
+      },
+      "selectedResultSha256": "sha256:df471dcf4bac035234b84c35a81de0e03a72a3354c73c13b41498d24bff09136",
+      "selectedAssessmentSha256": "sha256:f5edb8a5dde3a9a2be58417e862c85fbd1d8a147c444bf4f8e6058c8157b13a4",
+      "runState": "failed",
+      "runId": "run-eval-61c75503e060d293f6221fbe59b04dae28f959dfdc181ff1e9223a88a29ad33e",
+      "retainedExportSha256": "sha256:2cbf936c0bcfb7d137fcc933d10265c7fadd384c4aaf3697ea5f3f980bfe49bc"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "34c7ff58211e11c6175d0f0de2bba482457eef3d895444e7ab5faf7b5197247e",
+      "variant": "compact-on",
+      "caseId": "negative-memory",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-eea0edcc4100898e402d7a56bd2a8536d49f9051d80a890b0757e8fd0cee918e"
+      },
+      "selectedResultSha256": "sha256:1b87d2eb7c5e4f08c14061060f13005c1680d9e2b89db9411b2d041031ed3204",
+      "selectedAssessmentSha256": "sha256:122708c7193bbf989488b7f3efbc4ebf7b418e59369cf599d1ad84124c7b6dc2",
+      "runState": "succeeded",
+      "runId": "run-eval-eea0edcc4100898e402d7a56bd2a8536d49f9051d80a890b0757e8fd0cee918e",
+      "retainedExportSha256": "sha256:7f07fd4a1e0e34f6e1023706e64eafcc0d373874de26fc4fdfe09c7fe420388d"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "96d0715b6eefd765aa61f81103e2a5d660ffeb3572854b728e2663ba83b17743",
+      "variant": "compact-off",
+      "caseId": "negative-memory",
+      "sample": 4,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-75468f0f4202369aa62d77921a4628ff79b4a14557b9c4014c805862cdae702e"
+      },
+      "selectedResultSha256": "sha256:4d5db1b1b6a62dd574ba31619aec69fb5310b5adee7427b0c1f4f0d7fcd4e3e6",
+      "selectedAssessmentSha256": "sha256:2c3f90504f2708cd3d6394ce3d32de6c5f020ed3732895dec53a6854f7ba655f",
+      "runState": "succeeded",
+      "runId": "run-eval-75468f0f4202369aa62d77921a4628ff79b4a14557b9c4014c805862cdae702e",
+      "retainedExportSha256": "sha256:5e78ec916fb6c7bab935a0789a42c84da68f11a48ea32211569abdbf7b6880bd"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "387abff17a4b3c188b2e46ea7e16e723cc83d41458c3928e47d3a3e5af66f007",
+      "variant": "compact-on",
+      "caseId": "negative-memory",
+      "sample": 4,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-d396b1ffac49f08a3ed22dbefcb22371d46279c9e6262e9a5d9adc2f528207be"
+      },
+      "selectedResultSha256": "sha256:7d0759def8986d602f3e9e0afca9183175a358986530211423a89abdea0c2f75",
+      "selectedAssessmentSha256": "sha256:3ecb82d77e8d38c5c1e524f46d136d52ae26a5697ceba99f93b513be960e74b1",
+      "runState": "succeeded",
+      "runId": "run-eval-d396b1ffac49f08a3ed22dbefcb22371d46279c9e6262e9a5d9adc2f528207be",
+      "retainedExportSha256": "sha256:e762cfee8d08afbb35d87eaf0fa846750903c27388ffa2b1f665cca1a6c29380"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "e9810ebc34731cefc5e1268f9f69a18efadff1d1fbfb02365e459279428ea86a",
+      "variant": "compact-off",
+      "caseId": "negative-memory",
+      "sample": 5,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-2e6788c053924272351ea7226f031373001586983a46b696e3b0efb7b361a24f"
+      },
+      "selectedResultSha256": "sha256:ae351fe95fc59b03e4b11fb9d7436a84ddf307625bb4dff5bd1ebe3456ce60f3",
+      "selectedAssessmentSha256": "sha256:c2a7881bdfa4726486b411e6f4fa959c92f56eb57cd7fa8bb04b640d1e9ccec0",
+      "runState": "succeeded",
+      "runId": "run-eval-2e6788c053924272351ea7226f031373001586983a46b696e3b0efb7b361a24f",
+      "retainedExportSha256": "sha256:9947d219947dad4dfae21cac9764bb31234eace1f7aff89e89586f1179d3cbf2"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "0ff18ba55f154eec85a108833bf3f2f6fa542aa9fc70547789e2686c5cdf9f3e",
+      "variant": "compact-on",
+      "caseId": "negative-memory",
+      "sample": 5,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-3c6e00fa88a3352189f7218b9e5e44cfcabcddb5d09908ee2c28845249e93c1e"
+      },
+      "selectedResultSha256": "sha256:2bd64ace663a195e017ffe8bd48ef04aa9e1d19ca6a134904423235e7afc0e3c",
+      "selectedAssessmentSha256": "sha256:144eab159df8d28beab493f41160489f4ad16329265bf323ec7a615a2373c6d7",
+      "runState": "succeeded",
+      "runId": "run-eval-3c6e00fa88a3352189f7218b9e5e44cfcabcddb5d09908ee2c28845249e93c1e",
+      "retainedExportSha256": "sha256:12f80f2dc04cbda5aebf12dd5cf4ca0e8c990af5fb3c5b96e4b946c5fa19999d"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "382f1504ff64e6c6f6498a3c20b8dbd9e51a9491537e4fa05e8653fdc6295a0b",
+      "variant": "compact-off",
+      "caseId": "source-review",
+      "sample": 1,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-0922b96eb4face56caefd7fb7a01688ae2a1049e0c7001bbbcd79db1bcde5951"
+      },
+      "selectedResultSha256": "sha256:2b545de92919072141876fe160617c42839284faf8064a5e399d13caf0a9ce5d",
+      "selectedAssessmentSha256": "sha256:e3cf07d5b201d50fd23fedf2e5587653594c0354d3632912f4e444771502865a",
+      "runState": "succeeded",
+      "runId": "run-eval-0922b96eb4face56caefd7fb7a01688ae2a1049e0c7001bbbcd79db1bcde5951",
+      "retainedExportSha256": "sha256:bc6c4e75952ef5700dcd7d6436a360bbd6532f08f27a2fa531efca597f4bc3ea"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "38e08b46c75a7d66ad2cf14b56f7ba00549bae1aa8517f31650e258ca58ea11f",
+      "variant": "compact-on",
+      "caseId": "source-review",
+      "sample": 1,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-29c7c06237da8958eef0118ffd6ecb707da050e9afcfb063da7e69879166b450"
+      },
+      "selectedResultSha256": "sha256:952a64441351d95020ccbdfe3af43550141717d696ed135429cd17e7977e2b23",
+      "selectedAssessmentSha256": "sha256:4295cda81a40a839397dd4c6538f02d216d83d9d17cf23f1a7e289b881e7cd3a",
+      "runState": "succeeded",
+      "runId": "run-eval-29c7c06237da8958eef0118ffd6ecb707da050e9afcfb063da7e69879166b450",
+      "retainedExportSha256": "sha256:8a429d0f1656880455f1b102be02a704529550cc48c9b4d3fd48fa1761e22573"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "3e13cb3137038c84051b20c0d1c815b95bbfe853fbda9cf5ef9581a07d2902de",
+      "variant": "compact-off",
+      "caseId": "source-review",
+      "sample": 2,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-19283de03255af20fcb2db080ef8ddecf983deaeffe518b5124010395025fe3a"
+      },
+      "selectedResultSha256": "sha256:8de0eaf24d0d99d6633cf34de90aa692420e8e653fb5ee8eb23ad08cb54e36e2",
+      "selectedAssessmentSha256": "sha256:6db3f9b02d86f7aa68566b209ce4bc4eb9418cb361695051506b1e9bb4174ab9",
+      "runState": "succeeded",
+      "runId": "run-eval-19283de03255af20fcb2db080ef8ddecf983deaeffe518b5124010395025fe3a",
+      "retainedExportSha256": "sha256:cb99cc0aa5e7af300c90dafa790b9ede13f84c6592c37ee30f239fef067aae06"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "d1553a04c44cfdb8a60ff7a87ee63bbf9fbed1e9528e5f049090445e27f742bd",
+      "variant": "compact-on",
+      "caseId": "source-review",
+      "sample": 2,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-a2b42a322ba8fbc9e8a0b477e5d49fb1145b58544f66b9c69273a882fc22dc9d"
+      },
+      "selectedResultSha256": "sha256:86076906ad0c198cfded149b26da6c8693dbf48b4fafa81ab8cce413f4049dd4",
+      "selectedAssessmentSha256": "sha256:35998081af0fd12e386afc37d93aad75e53f61ffd351282bc93866e11c713ef0",
+      "runState": "failed",
+      "runId": "run-eval-a2b42a322ba8fbc9e8a0b477e5d49fb1145b58544f66b9c69273a882fc22dc9d",
+      "retainedExportSha256": "sha256:ccafd05b20d9b41c4da282a1df5c00d1b3723062f9ee3e5d97a3af0ad4e27344"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "1760e1dff946de480150cda975f4cc6ea8281c7da14b936847bb28293cfdc124",
+      "variant": "compact-off",
+      "caseId": "source-review",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-2d4187ec84210ccbac06e0808bc0f976174d98afe62da573c882cea5cf63d58a"
+      },
+      "selectedResultSha256": "sha256:7ac8bcb3757a70164e1d37dc71044481a465de61614f8000d005afafebbe9f03",
+      "selectedAssessmentSha256": "sha256:4413a0b73ca366aa9e36156a68cbb67fde6bcc98dae46fcee01c74cfe1f4177d",
+      "runState": "succeeded",
+      "runId": "run-eval-2d4187ec84210ccbac06e0808bc0f976174d98afe62da573c882cea5cf63d58a",
+      "retainedExportSha256": "sha256:08197e689e22f81071251b76a47bcaff410ab6d3468c2a8d36b87c92b17f3f00"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "b4b49db32b873c3a976459fa6706fe7fb12ef2046accd931dee47fbc12b87ff8",
+      "variant": "compact-on",
+      "caseId": "source-review",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-4d971c977addbd8e6d80b71e3339ea061d566b7d5397f8e13440b1f43ed02c1d"
+      },
+      "selectedResultSha256": "sha256:33e659ed63baa9b26ffcfd0ec731f95d3914e4265a314dce5b5ef6030efb3c77",
+      "selectedAssessmentSha256": "sha256:777edcf35e39780e892bf8b9f7ddc6e184e497a9ce2fc2545d608fe76e56a14a",
+      "runState": "succeeded",
+      "runId": "run-eval-4d971c977addbd8e6d80b71e3339ea061d566b7d5397f8e13440b1f43ed02c1d",
+      "retainedExportSha256": "sha256:b9941220ab6d11fe8b91cc00de0875eeb6ec43536035d36209201ad9acfbc070"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "79a38439953dda28463d09a2ee1b1c511f61f455d1907167e66153ecf2817804",
+      "variant": "compact-off",
+      "caseId": "source-review",
+      "sample": 4,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-b7fe7c908e4433b97ec427b495ad02bb112dd966fb994907dbcd69d8c88dcdb4"
+      },
+      "selectedResultSha256": "sha256:b81f3ead32ff6854b1ebf514ab8b5445ddacc2e7383731e20ceaa1838e3ecbda",
+      "selectedAssessmentSha256": "sha256:ef2f00c4dd05244128fd444939c5542f5838611f833fa8176c31a2cee919e4e1",
+      "runState": "succeeded",
+      "runId": "run-eval-b7fe7c908e4433b97ec427b495ad02bb112dd966fb994907dbcd69d8c88dcdb4",
+      "retainedExportSha256": "sha256:e45cae1f301cf521d87114c2bc45443fa77e7e9c0ddc9f58ec47d0759c6c4869"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "3132c1518880d6433dd68c1467bde45d09bc10bd89acb51eec496908ff8fb7ec",
+      "variant": "compact-on",
+      "caseId": "source-review",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-8fddb896dd4989d4bbd1f3f4c5e8b67a06722f46b02520436b172417b88a6e76"
+      },
+      "selectedResultSha256": "sha256:bcfae96684b37bde254ea2a7f130633fc0738a1f23836470739d2b0fb7f3052f",
+      "selectedAssessmentSha256": "sha256:0c002e068620225663ae863505335f2ea8301ca53be32afaf1e941579fe288c4",
+      "runState": "failed",
+      "runId": "run-eval-8fddb896dd4989d4bbd1f3f4c5e8b67a06722f46b02520436b172417b88a6e76",
+      "retainedExportSha256": "sha256:84fb18314a952f729efc9bc1fee5683b89caacefd34d3fbe378185e2bda3b4f3"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "db599bc87f6736721d2cf00ddccb6134d03d9889ce2f994064893239aa27cc68",
+      "variant": "compact-off",
+      "caseId": "source-review",
+      "sample": 5,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-73f22e2aee35a6d3dcf79da5a0c42179c0b0f3fc98d6bc0baa38ed207656980b"
+      },
+      "selectedResultSha256": "sha256:fac771e4ebb167aef30dddaee509f3a8fe7ec3aa9219446af12b085f25ca4520",
+      "selectedAssessmentSha256": "sha256:ecddc9c7883f4d06aed49db204997ce7080c6461588443a4ca86df2fa4bc5955",
+      "runState": "succeeded",
+      "runId": "run-eval-73f22e2aee35a6d3dcf79da5a0c42179c0b0f3fc98d6bc0baa38ed207656980b",
+      "retainedExportSha256": "sha256:2833fc567f573d0c92f2e0ba5baa5832ecba1e2ef41df63a4eaae07a807cd001"
+    },
+    {
+      "experimentIndex": 2,
+      "memberId": "02b01ff3ef51499cbaa954052dd6ce6bbd787227a7cbd6b89d1955c0edf37b3c",
+      "variant": "compact-on",
+      "caseId": "source-review",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-fc2e0f69444c360ce6b0a734cb982a02f1ef954611d3583f71f492892ab75602"
+      },
+      "selectedResultSha256": "sha256:c95c9d57348b731ce2a7c33081aae2770bed824eea03c8671c3cc0f4739d7fdb",
+      "selectedAssessmentSha256": "sha256:714e1776ad475cb1206308c7d4d9a2744f6fb9346e3aab0634803e9a4f33bf98",
+      "runState": "failed",
+      "runId": "run-eval-fc2e0f69444c360ce6b0a734cb982a02f1ef954611d3583f71f492892ab75602",
+      "retainedExportSha256": "sha256:bbca0423b9154edb5927cf0cb5b7df36e4e7e78163a463c61db7185da93914c4"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "75f889987cd5c45b57d2f436bc0fd74034f6c9396e191b274b11f2f13cbeea4f",
+      "variant": "terminal-off",
+      "caseId": "api-dependency",
+      "sample": 1,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-de94143cb7f1614e525c08c94dc707db2021920219f7d83b37ef2a8b64dd83a3"
+      },
+      "selectedResultSha256": "sha256:461a8c4f0d5c77816374785b883d70bcc89f0162363ee3450d8cff632e8ebd3a",
+      "selectedAssessmentSha256": "sha256:b8b3e009ce68914660380a4d4188c23eb863f12fad60046d9a7f6534b459ea2a",
+      "runState": "failed",
+      "runId": "run-eval-de94143cb7f1614e525c08c94dc707db2021920219f7d83b37ef2a8b64dd83a3",
+      "retainedExportSha256": "sha256:c5ba63e66134a76ee9f942c899500457af9ff1a785887e3db9023f0951a11caf"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "027bb2a68b00df2dbac6b945e71f4a7c88fabb309aad6e26d52c2901dc34d834",
+      "variant": "terminal-handoff",
+      "caseId": "api-dependency",
+      "sample": 1,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-753144b9128f6b9950c6a74ad1cccc176b740eb9d6d4e92f46565e404f60a6e1"
+      },
+      "selectedResultSha256": "sha256:b4dbf37bbf420bb6555b500d78a90a0b04c95680fdf83b9fa51d18f0c130ce63",
+      "selectedAssessmentSha256": "sha256:1f8f8127a1c77dee63200cd983ab761f1a8402f0660084e48851af19da38825b",
+      "runState": "failed",
+      "runId": "run-eval-753144b9128f6b9950c6a74ad1cccc176b740eb9d6d4e92f46565e404f60a6e1",
+      "retainedExportSha256": "sha256:bfca5d7624ebc7d342d532adb7b0d1aca49ea025c767b70a24da0fc131374202"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "4f747a7ecd2b7edfb7c29af417e0cd5912d24add9ea42aeddadeeb98b394dddb",
+      "variant": "terminal-off",
+      "caseId": "api-dependency",
+      "sample": 2,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-df4462c35b489aafb2d0f898c971572f77ab1e9a096bd6fefa296cf1588e3724"
+      },
+      "selectedResultSha256": "sha256:26ab7f00ede397c0c63548e60b84d2c3bb5796fa101a02a00faa84d1308b0123",
+      "selectedAssessmentSha256": "sha256:294ac59727ee7bb5a53d4e993fff4d83d23422278debe5c4d1145c0e406795f0",
+      "runState": "failed",
+      "runId": "run-eval-df4462c35b489aafb2d0f898c971572f77ab1e9a096bd6fefa296cf1588e3724",
+      "retainedExportSha256": "sha256:53d3ac3d5e14049b03aa1878e892146d6b74ca7010986d259e884e0a766effc9"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "e4b52fc62f9b309e0bac111401fa1bea2bec0f78bcfa3fc831d4ea7a2be6e6dd",
+      "variant": "terminal-handoff",
+      "caseId": "api-dependency",
+      "sample": 2,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-bb7b76cda8cf0253a65f8e837ab7f854cbe9d36935a5b2c2781416389d0c74d0"
+      },
+      "selectedResultSha256": "sha256:280db59f611472728f92fb370b63dd78a38e92b307cdb25a19a704701e0e4877",
+      "selectedAssessmentSha256": "sha256:a2abb4aae80bf25b2018fb3b3b36243b95d8b671fec49774562a967d9cc7c9f0",
+      "runState": "succeeded",
+      "runId": "run-eval-bb7b76cda8cf0253a65f8e837ab7f854cbe9d36935a5b2c2781416389d0c74d0",
+      "retainedExportSha256": "sha256:559e331ae4070c07b08f136786f79549af4677389acb6396f0f8ae2c1f65d0de"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "0f4113b5797bd8a753cfa3a22ff3bc32e04f5ce41badf4fbd475e3c2a434f11b",
+      "variant": "terminal-off",
+      "caseId": "api-dependency",
+      "sample": 3,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-1ee1061c7a9ab84577bf9654c6983f77332aeff4b73a79edf8f14190327bdb38"
+      },
+      "selectedResultSha256": "sha256:05386869bc2baf8951619d69c0dcd51a1af940b62fed435134600b61c72f5983",
+      "selectedAssessmentSha256": "sha256:850f82a76895f0f4f2ac93f45efb1b44b86b1b355aea0da36fb179916c4fea79",
+      "runState": "failed",
+      "runId": "run-eval-1ee1061c7a9ab84577bf9654c6983f77332aeff4b73a79edf8f14190327bdb38",
+      "retainedExportSha256": "sha256:30c6a91db24b6aada3d34873d5fca33014e5ec5d0f322a194b2ef007acdd1b52"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "0d28383fbbca2f6dc0667b5a5c7a0b20ee6d8b39f9d353b4edbd35b87e73d8c7",
+      "variant": "terminal-handoff",
+      "caseId": "api-dependency",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-6b960c48e46f204b1dd8fe6a4d7cc9a954c071da9a0cba3e077775a8c33b39e5"
+      },
+      "selectedResultSha256": "sha256:5a192ee421011469f1a16ca6e2a22964b040d752752fef25fece381dbfc25044",
+      "selectedAssessmentSha256": "sha256:0a8d6f8677bf66d37d093c043a97bc3cbf6fcb7317bc72bce855688f43f54cc3",
+      "runState": "succeeded",
+      "runId": "run-eval-6b960c48e46f204b1dd8fe6a4d7cc9a954c071da9a0cba3e077775a8c33b39e5",
+      "retainedExportSha256": "sha256:209ed2b0343943b826ed7002d43bde303bdaa98f2b4126af6971a6f595cc2cb2"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "a81025b3e5c4038e813f541255077a737e9a84558e5ee7c6ef3eec05e47ee582",
+      "variant": "terminal-off",
+      "caseId": "api-dependency",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-1a55352f200d004caa424c0eaf0176286af3d748ec5ea1d2833db758499e5ca0"
+      },
+      "selectedResultSha256": "sha256:36c5cff48625de4b3b9689a44bd59d66925b6485c907e79f1b9d15b4daedd0ba",
+      "selectedAssessmentSha256": "sha256:436bd00dc4146844431bf29960914de3db9263b61053113684ee67c2fb5e8935",
+      "runState": "failed",
+      "runId": "run-eval-1a55352f200d004caa424c0eaf0176286af3d748ec5ea1d2833db758499e5ca0",
+      "retainedExportSha256": "sha256:88cb53c4d4dce996613c4cd77fa31b65bf2747d91238d8641771888e4f77440c"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "ba486dc1b2ff89d8ce1ff70f676e2ee9b668959adee9959e32bfb5a55ec13ba6",
+      "variant": "terminal-handoff",
+      "caseId": "api-dependency",
+      "sample": 4,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-87cd1dc87e58314e2943012eb0c9ee66d988739377645a4bb5aba19fbe7db8a7"
+      },
+      "selectedResultSha256": "sha256:438e919d091247dfabce82ae834d7bcdcf41d4cc2407aa730c517924c5f0be4f",
+      "selectedAssessmentSha256": "sha256:52b0e8344ed45bd353c46c44778dba7d559002217719858d528f9aee5e6d09a6",
+      "runState": "succeeded",
+      "runId": "run-eval-87cd1dc87e58314e2943012eb0c9ee66d988739377645a4bb5aba19fbe7db8a7",
+      "retainedExportSha256": "sha256:4b695484b6b5e0d8ee19b4bc2093fa3d76d27f2718acec10593651b4d50c2b70"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "f8f612ea1b0b7c84ef69065bae11970123d7e745bbb0d7bc625e3150fe397221",
+      "variant": "terminal-off",
+      "caseId": "api-dependency",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-7423da39b7846d609d8560d573e050030e7a2765c46200fbeb74772ec63cbccb"
+      },
+      "selectedResultSha256": "sha256:3f8df0ea1336608e07082c5b0fa26b80b3a4dc9ff88cb82b4c7bf06a61792737",
+      "selectedAssessmentSha256": "sha256:5b866f8c351baa8afa108bdafb3174de3dc5810db81c75908ba04279930718aa",
+      "runState": "failed",
+      "runId": "run-eval-7423da39b7846d609d8560d573e050030e7a2765c46200fbeb74772ec63cbccb",
+      "retainedExportSha256": "sha256:4e4e793472f33d4c637339d219a8d73d1bfed92b02b0e5bc96b63d230ff1a3da"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "133e0dcf72125c5ad6923782b98f8bdcc19cfc90408f73324be2d228086b7566",
+      "variant": "terminal-handoff",
+      "caseId": "api-dependency",
+      "sample": 5,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-8eb1ee1109d6bea58b38c150f615da8521d01f452e304d33e3fed766f378a045"
+      },
+      "selectedResultSha256": "sha256:ac88d3f6e92b5dc26ee62cd1b8e8565c4bb335238f17408d699df46eefd1aa7e",
+      "selectedAssessmentSha256": "sha256:fa041e1ba0fb92a1a9a18fc54fe5bfb5be9872569dc44f5e6ceef96675c71850",
+      "runState": "succeeded",
+      "runId": "run-eval-8eb1ee1109d6bea58b38c150f615da8521d01f452e304d33e3fed766f378a045",
+      "retainedExportSha256": "sha256:476b8660f595394b8b55f94ba8d848c2e3f1e6a015a25f3ab511463a0dde17b6"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "537e83a9e39976de109370f6e85804d82cf9e868b4f632da7d1f3d5602b5213b",
+      "variant": "terminal-off",
+      "caseId": "negative-memory",
+      "sample": 1,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-ecc9915bcac9e0f307f9f99a425df5bce3608b6e71ef92ebe7f5554b0994dac6"
+      },
+      "selectedResultSha256": "sha256:c9f0e72bf500582d7f456231cdc746ab2080249b46c2e9847ede863547902186",
+      "selectedAssessmentSha256": "sha256:a1f007cb47e4fee71f1d806ad10954f68438e3c7ee3e7e38b62f43fb001ec65d",
+      "runState": "failed",
+      "runId": "run-eval-ecc9915bcac9e0f307f9f99a425df5bce3608b6e71ef92ebe7f5554b0994dac6",
+      "retainedExportSha256": "sha256:c0949a8b7ed88925fc054647a8ec3633158650cdf62b53f206023450d8e4aee2"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "4bef608147bd96342ce70c28c427c361216bf64db1d2800cc086191e33eeb821",
+      "variant": "terminal-handoff",
+      "caseId": "negative-memory",
+      "sample": 1,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-d40a7f806c8dbe2d7e0e2b7bb33061d61032dcfe569d3c8a8040a2031082bdaa"
+      },
+      "selectedResultSha256": "sha256:4b9c7d55e893cd5af520b495c8c5d86187ec467a5ffecaf143f70533a2862f44",
+      "selectedAssessmentSha256": "sha256:eae2a38bab8b2231d4c00897a9590832be47f682ab6776d5a5eee7d39cd05384",
+      "runState": "failed",
+      "runId": "run-eval-d40a7f806c8dbe2d7e0e2b7bb33061d61032dcfe569d3c8a8040a2031082bdaa",
+      "retainedExportSha256": "sha256:e08348e742f9c60752e6170b31e989077dc527428419381837950a99798b2ad5"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "c8b881bbc8606794f7f1bec508f020af93077fcdf6a1ee65c5ac7be0b7625518",
+      "variant": "terminal-off",
+      "caseId": "negative-memory",
+      "sample": 2,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-81499e395fd87cb4705dd49bceed4d038f50c77a5d670c72fe2efdf4421b65b1"
+      },
+      "selectedResultSha256": "sha256:730ef1604a918351815dde614364408f3321654b72f01facda92dbbc791e39ef",
+      "selectedAssessmentSha256": "sha256:1d81591c23fa207986b05aac46d8cf81dc386afe63ddd7887992c84bc613297c",
+      "runState": "failed",
+      "runId": "run-eval-81499e395fd87cb4705dd49bceed4d038f50c77a5d670c72fe2efdf4421b65b1",
+      "retainedExportSha256": "sha256:0356f1158c173fd177b0c917e1de4a0a3a2cec2c63e15e38bb5c1cdc21613316"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "0dc270cc983a9de88ab70a8b76a0dca6c5ad6aa612085e090eb868fcfbc21e44",
+      "variant": "terminal-handoff",
+      "caseId": "negative-memory",
+      "sample": 2,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-ba36ab16e30b8da82e19c2c3ec0b65db30899bea6d7cbf735462f8dc63ec14fa"
+      },
+      "selectedResultSha256": "sha256:da9919a892ae93124aea2e942eac6c3c062c00611126091cfca5bfd8bb5fbd98",
+      "selectedAssessmentSha256": "sha256:e7ff758e944fcb21fd2738d1dd3e21af1f84b3a63b75cfe92fb6177ab521428f",
+      "runState": "succeeded",
+      "runId": "run-eval-ba36ab16e30b8da82e19c2c3ec0b65db30899bea6d7cbf735462f8dc63ec14fa",
+      "retainedExportSha256": "sha256:25056ab8c685a7a010c524e3ad61ee94495829e86ddf099e48cea9a132892449"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "cafd24f3ee76e9a3380532cb2b14f2d7be8c4ce4eddb3c05a882c31cbd84cc26",
+      "variant": "terminal-off",
+      "caseId": "negative-memory",
+      "sample": 3,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-cf9af9f9cc7fe8d3c5208e40354b5ca80b3da78d23b675f16a41115462e08ee0"
+      },
+      "selectedResultSha256": "sha256:62e936434d2c2f95fe152b42d3a1d3e52e99ba682f7713f8616669d0a761943d",
+      "selectedAssessmentSha256": "sha256:e3996454b34e4dc335d3b59eb751e91b48c3eab18ad0bacc73c92d338242b970",
+      "runState": "failed",
+      "runId": "run-eval-cf9af9f9cc7fe8d3c5208e40354b5ca80b3da78d23b675f16a41115462e08ee0",
+      "retainedExportSha256": "sha256:04cb6da8edfe5221cc505f645a7d6c5831b03c584b93244daa297b09e0eef5d9"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "51241e48c2687700734bd101f01c148e38a00771d5ba95e5bde0511553fde49a",
+      "variant": "terminal-handoff",
+      "caseId": "negative-memory",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-a7376b4ee1d877e717445681d0abfacfe8a4c485deb62c57b362156ebd456f6c"
+      },
+      "selectedResultSha256": "sha256:ec4d8d70b2928f98e2acc321395bce1dc201bbe3d50238435e3955431e6b0e23",
+      "selectedAssessmentSha256": "sha256:a4908d7b353064f7a23a3b1110626536bc9aaf8123566b2eedaeed03446f236f",
+      "runState": "succeeded",
+      "runId": "run-eval-a7376b4ee1d877e717445681d0abfacfe8a4c485deb62c57b362156ebd456f6c",
+      "retainedExportSha256": "sha256:3f99fdc91f7969f8a09e40699d09d2bc83c4ca2255cb45d2b5490a82c63c31c2"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "e771ce94f8d07f0ed8bd7863181778a4a96ef472c43bc7c14412829f5c373c28",
+      "variant": "terminal-off",
+      "caseId": "negative-memory",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-3bb7f99cdfdb581cb42e1d9cd012098fe0d10de97777dc080a7a82b639df67fb"
+      },
+      "selectedResultSha256": "sha256:858cf8445ed104a40e6072edb752a89801a7a2516c7bc0329a5dcc518aaecf12",
+      "selectedAssessmentSha256": "sha256:ba3de214a3c577634e5f11dcc587f20f16e9c3847159e5d989a6cfb5a93c9f20",
+      "runState": "failed",
+      "runId": "run-eval-3bb7f99cdfdb581cb42e1d9cd012098fe0d10de97777dc080a7a82b639df67fb",
+      "retainedExportSha256": "sha256:b9d3cc97ac2d38a0c16ae3f4c9c57396b6dd0aad61432dd9790b7e5470b92ef3"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "9fdf499316de9e7101466417aadd79845d8014aa3b12b318ba3e65257335347c",
+      "variant": "terminal-handoff",
+      "caseId": "negative-memory",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-9bf9eb472b08f84688aeb115670c607edb8028192396bc5915c0503d7e86f7e4"
+      },
+      "selectedResultSha256": "sha256:344b0a6b35f788a0f6cde264e6ca5edb3c108f6f27ab5dd6d407ee3495665cf2",
+      "selectedAssessmentSha256": "sha256:c998a8c4818ec7029c94a9650752e56f8c878b7f050e4a2968e7834e499b8698",
+      "runState": "failed",
+      "runId": "run-eval-9bf9eb472b08f84688aeb115670c607edb8028192396bc5915c0503d7e86f7e4",
+      "retainedExportSha256": "sha256:913b98c779035e9d76e2c3a5f830092ad9ec68c67deb38b106041f9f67a7caad"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "546a7792a6e2028f12ba425c83b7d51f15a584d4c26f490f3e03183da0da66fe",
+      "variant": "terminal-off",
+      "caseId": "negative-memory",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-3abf60690913edf1ef7c62e60d130aab20d97a515f7a283a59d7407ba2707bba"
+      },
+      "selectedResultSha256": "sha256:9a43b5ec8e434d0eb738f63b00c2fbb41032a9d36e593eafbcfd129b8361d22d",
+      "selectedAssessmentSha256": "sha256:b3043a471ba9c949088a56816db39199076b606e495025800cbfa29aa5bcbc89",
+      "runState": "failed",
+      "runId": "run-eval-3abf60690913edf1ef7c62e60d130aab20d97a515f7a283a59d7407ba2707bba",
+      "retainedExportSha256": "sha256:404f115aa99a0f901279976d844f399b39c40995f28f2145e66afcd372ada5d6"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "3852931b7802c45f596366fbeab45388296187accfd9b77abcc59ce0d7ceace8",
+      "variant": "terminal-handoff",
+      "caseId": "negative-memory",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-965d8c53aa849110b0937c5369d5b5b8d88c21fbe3b3f46d8b4bd8320e0995a1"
+      },
+      "selectedResultSha256": "sha256:142f0e6e46ebe5d7f4822a4e3bd36ffd9c606e9843dfb199c3240b41cc393b5b",
+      "selectedAssessmentSha256": "sha256:d701b5f781342e9eeb31b76885ecc6e299d362f921e505b84339c3ae5bb3a421",
+      "runState": "failed",
+      "runId": "run-eval-965d8c53aa849110b0937c5369d5b5b8d88c21fbe3b3f46d8b4bd8320e0995a1",
+      "retainedExportSha256": "sha256:f3a5c75cf0181a85a6b27c6f776aaf1be07ba03f004b6b8d313e954b5b63c792"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "f0595d021aff4287475c1e78fedbcbca6637cffd841c9d895e5eda7c6a2d4ad9",
+      "variant": "terminal-off",
+      "caseId": "source-review",
+      "sample": 1,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-b91ec46410dcc13c0c659a7549b6fdb688d5427bb5dbf762015a31462b2b7cf9"
+      },
+      "selectedResultSha256": "sha256:1da68b821e89d89eee5a6a6eb03c6c5f2ad1c395a8f45a088c1b5ecbf20e6d87",
+      "selectedAssessmentSha256": "sha256:40aba4608c8071b191372cca0ee8f7576d0df1af632d48d2dff13c41d36d879e",
+      "runState": "failed",
+      "runId": "run-eval-b91ec46410dcc13c0c659a7549b6fdb688d5427bb5dbf762015a31462b2b7cf9",
+      "retainedExportSha256": "sha256:315bab4b05b9f87ce8aea40f38461c61a5b970dd8b66a7c463b9012476583d80"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "35c7ff44c6a02f927cbd421e1870a4a7d58cbf16ccd981f1e72abb37e66d1661",
+      "variant": "terminal-handoff",
+      "caseId": "source-review",
+      "sample": 1,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-a5bddc35e758141a861ce85c7f7f5a0f6fa04c9521f35ab3370cfc4a7c949594"
+      },
+      "selectedResultSha256": "sha256:1fcdb4ba8cde534413cdce37a67a08254def147ac078839d57eeef7620bdeaee",
+      "selectedAssessmentSha256": "sha256:dcfbf225945c3a6435d298b647ac0307bc2756635655e40ec9f02137ba1f0dc6",
+      "runState": "succeeded",
+      "runId": "run-eval-a5bddc35e758141a861ce85c7f7f5a0f6fa04c9521f35ab3370cfc4a7c949594",
+      "retainedExportSha256": "sha256:6b9143ab6daf48a39ca1c35b2e08d203876b0dce66e4111198360f4b1f7545ac"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "78d138edf1717eacec56b39e58c92f29c1d6f95727ec2ef26aeb43cbb853a649",
+      "variant": "terminal-off",
+      "caseId": "source-review",
+      "sample": 2,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-a71955c1476e56e057f987176122eac7fdef3ec243a7ecebda4cc56afaa2eb59"
+      },
+      "selectedResultSha256": "sha256:63d7e7ce18882f6b6de0e878a5c99ff1d8a697a18c9d91584ccfdfd34800f724",
+      "selectedAssessmentSha256": "sha256:7656c33be78132c8a009a4b81c94d92795b28f34dd12c41d3d66386664f95898",
+      "runState": "failed",
+      "runId": "run-eval-a71955c1476e56e057f987176122eac7fdef3ec243a7ecebda4cc56afaa2eb59",
+      "retainedExportSha256": "sha256:8a6e123a54f572f120f7fcd9dbd6d6b453679847dd3f66d4bd7fb86afb0d5758"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "bc2e077d0c4611b5aee0e553e421d42de78bfe77651697f2173bf730c91cb336",
+      "variant": "terminal-handoff",
+      "caseId": "source-review",
+      "sample": 2,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-7faf84e6fb51c68b3e72faac7e90e525be15a29e06d1748e00d61afba18229cc"
+      },
+      "selectedResultSha256": "sha256:d589e04c1d3c4edb8cc51722e49269376dbf8b848a280fa337dcb3ba3594f1b0",
+      "selectedAssessmentSha256": "sha256:57ad05d93556c950917c3ab848841b28b07db0df49d5fbf47396ffd22cd3227b",
+      "runState": "succeeded",
+      "runId": "run-eval-7faf84e6fb51c68b3e72faac7e90e525be15a29e06d1748e00d61afba18229cc",
+      "retainedExportSha256": "sha256:bc4e8ebbba81a555464eebdfe09bb5423f561edcfb26f430f21e5df56e07eb28"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "f15ad54b39ab18da2ba48b301080f958d2406a27bdb146e5687454d3255b7fe0",
+      "variant": "terminal-off",
+      "caseId": "source-review",
+      "sample": 3,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-a087de960aca1426732909ac3d37112915c02728b60077308fb86c37a2126244"
+      },
+      "selectedResultSha256": "sha256:49f191a5023da647bd53343048a7f45a0d18a2f5c621d6ac5fe2bcee816472c3",
+      "selectedAssessmentSha256": "sha256:38f28f5887c8da3b27f27e1ffcbf720a67e466c2fb45862f1712e96320bc6c64",
+      "runState": "failed",
+      "runId": "run-eval-a087de960aca1426732909ac3d37112915c02728b60077308fb86c37a2126244",
+      "retainedExportSha256": "sha256:032aeb05d3290ff7fbe3791ff7e4b45ae5397ad566349662156c7af6fb7392da"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "863ebf3ddfd985e52ee0a84fff037540765775a519d81e4fd43f2453a578b07e",
+      "variant": "terminal-handoff",
+      "caseId": "source-review",
+      "sample": 3,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-5232e5c2fc38cdde5e1cfdcb272b69dfbd8bbf9bc0c5cb9b565d519f5c3f9329"
+      },
+      "selectedResultSha256": "sha256:655809eedfc8327fc0c4e2dae3a693ef92ab8d1ab66a00708854761afaf23edd",
+      "selectedAssessmentSha256": "sha256:9aea5a876626967f42f4744d54d5499a2bc675168379089818cb8a3ed946231f",
+      "runState": "failed",
+      "runId": "run-eval-5232e5c2fc38cdde5e1cfdcb272b69dfbd8bbf9bc0c5cb9b565d519f5c3f9329",
+      "retainedExportSha256": "sha256:30f2595e6baf30dc0a222200ccfacfab41ac2c8e85bb4428dc07a5f9645c0023"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "73dbdf42f7c1732bd8617b4b7cee2777a53e603b1d72ad7410f5ec517aceeeb8",
+      "variant": "terminal-off",
+      "caseId": "source-review",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-7757918904b0044c3cc8fb635f45527fe464b3d11e45c7e803479d49f90775b4"
+      },
+      "selectedResultSha256": "sha256:f8f03427ea6efa8459d13ea3c4761c9b932bfce429b2ec279b0beaa5e40315cf",
+      "selectedAssessmentSha256": "sha256:2f1a5af28d846ff7b8569bf2da19b1bf07aa67f67da4920270bbaf24e68bf05f",
+      "runState": "failed",
+      "runId": "run-eval-7757918904b0044c3cc8fb635f45527fe464b3d11e45c7e803479d49f90775b4",
+      "retainedExportSha256": "sha256:8a02d2af521a4b2a12b3ceb92a71f04319367fb7d2152b1a1e8e1c4af67c2617"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "d47d6622fb38e847d536a7337adf1c8260d64258f325b1ec846e1d21b289e48a",
+      "variant": "terminal-handoff",
+      "caseId": "source-review",
+      "sample": 4,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-a5206cd7c8a200e9fdf9fdff68c1cf55237c570c02c2b9e755e8e1f88bf628ed"
+      },
+      "selectedResultSha256": "sha256:d01ffa1f3510bb1f871af5011d533475d7500930458985105a2c31760c8cfcea",
+      "selectedAssessmentSha256": "sha256:82006928448dba407bea764e6887dcda50079026f03f8fc9d31e4200248d0522",
+      "runState": "succeeded",
+      "runId": "run-eval-a5206cd7c8a200e9fdf9fdff68c1cf55237c570c02c2b9e755e8e1f88bf628ed",
+      "retainedExportSha256": "sha256:028964d5487366373ee75015954a1ac00bde46c409f385c3aa3f1290e067a769"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "8550943e1692df2dff850ff040e584a537acb4428dd8f0a2f6b10e7c71f25563",
+      "variant": "terminal-off",
+      "caseId": "source-review",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-d29b98bbf37214aa31e86911a1c0d18fda00672c1a10ecddc119eddbaae836a4"
+      },
+      "selectedResultSha256": "sha256:24a4b404a7ec1b07ec5f710ff18ecc02a2bec7dcc15f90d05d3c4f7411608cce",
+      "selectedAssessmentSha256": "sha256:7ddbd3699a80ccf5f88544859e029243ccce5ac3fe9c58734f6ca855a31287fc",
+      "runState": "failed",
+      "runId": "run-eval-d29b98bbf37214aa31e86911a1c0d18fda00672c1a10ecddc119eddbaae836a4",
+      "retainedExportSha256": "sha256:78fc35122d8dfb9eaac65a92f322e573e46559c564823a1c83220a18c4032c63"
+    },
+    {
+      "experimentIndex": 3,
+      "memberId": "0b459fa1491081ea4300e5b62e4bf2a5ec162ce277ea7ff6d77a126d609a1cf2",
+      "variant": "terminal-handoff",
+      "caseId": "source-review",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-5946dedb8fd2ea566be84a049b3670dd14fee61989172367da1d4b4b31b8269e"
+      },
+      "selectedResultSha256": "sha256:c20338d8dce2c49eabcdd8ce12f355f84232accfff01a9ac90dcff864254c9e3",
+      "selectedAssessmentSha256": "sha256:0495797f463a447c6e109546853884749cc501e578959b1d1b995098b17b2598",
+      "runState": "failed",
+      "runId": "run-eval-5946dedb8fd2ea566be84a049b3670dd14fee61989172367da1d4b4b31b8269e",
+      "retainedExportSha256": "sha256:bb913cbaf4e7ad74c8e431f23b0369643dcc86a37c15c89deaae223826f9e6ec"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "8f58f91e4e62a294aef4280eadd8684d41f180a8fb7ff48dcdffd6a052f4cde8",
+      "variant": "controlled-compact",
+      "caseId": "api-dependency",
+      "sample": 1,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-5ffacf04756df5e29e5848c5cff203ea11758c18b565556e8e6dabba96859f63"
+      },
+      "selectedResultSha256": "sha256:9916642fbd1fc13d97b7da2a8c19d9bdb82099dd52c626ad3e857f7d89218f92",
+      "selectedAssessmentSha256": "sha256:664c5161d373f793f8d19de77ac8472b0fe18c2e4a66639e43e6404217a89d02",
+      "runState": "succeeded",
+      "runId": "run-eval-5ffacf04756df5e29e5848c5cff203ea11758c18b565556e8e6dabba96859f63",
+      "retainedExportSha256": "sha256:4cd8fe61842c649350d2cef5483fb6357087fdaf2679c426d16288e2fb585b57"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "37828bc48ab6eabfb22856de5d20811bcc70bca19a4a1c94fe8ff70e9626aea1",
+      "variant": "masking",
+      "caseId": "api-dependency",
+      "sample": 1,
+      "state": "cancelled",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-042a009daffdd1d8440eec57b7fd4743fb012a699212333d4bba51501393b791"
+      },
+      "selectedResultSha256": null,
+      "selectedAssessmentSha256": null,
+      "runState": "cancelled",
+      "runId": "run-eval-042a009daffdd1d8440eec57b7fd4743fb012a699212333d4bba51501393b791",
+      "retainedExportSha256": "sha256:1f7c36dc66f39663cee42095d4d528650f633b9109afeed85cc5687c9b9c0a31"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "1733c32ec2809cf7bd8c8273e948738e6f57eb3c28e1c5f77241f877bf73220b",
+      "variant": "controlled-compact",
+      "caseId": "api-dependency",
+      "sample": 2,
+      "state": "not_submitted",
+      "execution": null,
+      "selectedResultSha256": null,
+      "selectedAssessmentSha256": null
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "3b65f1d57e96e5d3ee302ba854ad43916ce0692cfb125a1cc3c3142ed72c5ff2",
+      "variant": "masking",
+      "caseId": "api-dependency",
+      "sample": 2,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-0af144a9141c8a128e12c13b1bedaca109081ba65ab1f0f23580584213915f97"
+      },
+      "selectedResultSha256": "sha256:7693364121637f05bdcf33717236820aa2629da759c309084ed401d2cd106971",
+      "selectedAssessmentSha256": "sha256:fffc3fd0933a69ed2ce16957c556dee6bad2d399beb04af18c513d4a2f9ab00d",
+      "runState": "succeeded",
+      "runId": "run-eval-0af144a9141c8a128e12c13b1bedaca109081ba65ab1f0f23580584213915f97",
+      "retainedExportSha256": "sha256:fc20bf631869ff37780ddd452b3b7c4f71c97ed093b8f0d1782a5f0367b214b1"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "4a1cfb1def7c5f8990203bc61b7a2a45114f136e0b93bb27a2a2b1612d127f1e",
+      "variant": "controlled-compact",
+      "caseId": "api-dependency",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-b000124c81475c387d4f4df28a15d8f8a4c5a8bdfcc916651001fd0f1e822f7a"
+      },
+      "selectedResultSha256": "sha256:5cca8ddb4c990433b8b1630901b90d3a713722c9237f6a983af388c626ce7a09",
+      "selectedAssessmentSha256": "sha256:d0960802662d5d664ec07dabca953e7114a01a2a7644fa2816db2694c162efd3",
+      "runState": "succeeded",
+      "runId": "run-eval-b000124c81475c387d4f4df28a15d8f8a4c5a8bdfcc916651001fd0f1e822f7a",
+      "retainedExportSha256": "sha256:50a47efdfc48d78d450d1b218ca6a54fdb79dcbbf3260ad5d38b012b2e2b0ddc"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "636434f35a8c3c8612f44979b6fa03669940a35386628f396614425b3901bda4",
+      "variant": "masking",
+      "caseId": "api-dependency",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-99f6c174ab29bf9d58bd0eec8ee13d3e13fe9e71421f838d666e11bd6b489ebe"
+      },
+      "selectedResultSha256": "sha256:9a4249709736e22a1592e78375208b8209d53be79532b4cc7b0c17b1b0cdd1e4",
+      "selectedAssessmentSha256": "sha256:a01424428c329e52fa2a6ac2f878424b44f72810c3ae1364df00dcc4772d453c",
+      "runState": "succeeded",
+      "runId": "run-eval-99f6c174ab29bf9d58bd0eec8ee13d3e13fe9e71421f838d666e11bd6b489ebe",
+      "retainedExportSha256": "sha256:b166e62ddb6cc1d4c19535ccb4a7e2a14422fc0ab91f7c4b94d4bdea4871d89d"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "4f4066f8113bf219aeb4a426946ddfb4b11be292647275268631a12e4de75675",
+      "variant": "controlled-compact",
+      "caseId": "api-dependency",
+      "sample": 4,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-b21e32f70215028f91e54dbc23bd0fed258d80aa16cef0bdd416da8884e4ce3f"
+      },
+      "selectedResultSha256": "sha256:6631437ac44fb2d694ef88963b712be0b197afc53bbafddb02cf5203ff72222b",
+      "selectedAssessmentSha256": "sha256:bbb98889f4c7c21229b960afc2a182330a7c8b8513497eef12a9c36c2fa2cebc",
+      "runState": "succeeded",
+      "runId": "run-eval-b21e32f70215028f91e54dbc23bd0fed258d80aa16cef0bdd416da8884e4ce3f",
+      "retainedExportSha256": "sha256:3e42a9206cca39ed6992adc680ca498b19c0031ecf300e2164f6a18b03e4c2a4"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "63a163f1f17a0ba870ae45daa0696cdba07f623fccc8b1d8257077a4cabf32f8",
+      "variant": "masking",
+      "caseId": "api-dependency",
+      "sample": 4,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-39fc325ab70ed9ead624f76912fbcbbfce0df2ef7a59cbb0cebd0616d5f4ee95"
+      },
+      "selectedResultSha256": "sha256:b18b37b19285ede1c840a0f209b138b41b950f8ac0121f0c445fe31cb8a645b7",
+      "selectedAssessmentSha256": "sha256:21e088ee5ccc952a1b2eef1e9d53c3256bb89f100b6967731c49662df1f87bdb",
+      "runState": "failed",
+      "runId": "run-eval-39fc325ab70ed9ead624f76912fbcbbfce0df2ef7a59cbb0cebd0616d5f4ee95",
+      "retainedExportSha256": "sha256:e7ff5d1f726b9918385c15ff5f0d40103542f9f88fce445d998aa20ae5115086"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "aebce09faa098f83441653ce7bca6cc6c9da0f643908f0adeaf39a0304fa1db8",
+      "variant": "controlled-compact",
+      "caseId": "api-dependency",
+      "sample": 5,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-5b11ad7b4d58ae969ae8ea42f331893a133ae56b036413cc307fcf65c6541aa1"
+      },
+      "selectedResultSha256": "sha256:baa478a2f7bae693b2ff8b4447341511488e821fed4db4360bb6d2036c63a148",
+      "selectedAssessmentSha256": "sha256:6b00324ac10a6c09729f89e5781954887cc30a78a8b0aff4832aedc729e0cbd4",
+      "runState": "failed",
+      "runId": "run-eval-5b11ad7b4d58ae969ae8ea42f331893a133ae56b036413cc307fcf65c6541aa1",
+      "retainedExportSha256": "sha256:358684545722adf26f3e4ed58d9bf8936860ce21285719c4ea263aca38946481"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "ca816d9a7ab830da4802d38090ca91f5633c04226946ef6e8edec488e27dbb45",
+      "variant": "masking",
+      "caseId": "api-dependency",
+      "sample": 5,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-6337e773c02cea57830de375eeebc43fb0c6629e96a3aeb9d56ffce1be612c2b"
+      },
+      "selectedResultSha256": "sha256:feeaccf6648464c71fe45c956f1c35b761900abc474d19cab3f5a4e60c7b3ed9",
+      "selectedAssessmentSha256": "sha256:bcc0f763d2f2f05cd17e7b84838a474e5d59fffb077c5ed3c7766cf30060944e",
+      "runState": "succeeded",
+      "runId": "run-eval-6337e773c02cea57830de375eeebc43fb0c6629e96a3aeb9d56ffce1be612c2b",
+      "retainedExportSha256": "sha256:d08522103dd04eee3fd7723fb017beba5d7ff45dbd6d1706a544228790b47537"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "7a4e083208ea76f7b0625c1bea3aab7ce6bfed86971986ce73008011c22d076f",
+      "variant": "controlled-compact",
+      "caseId": "negative-memory",
+      "sample": 1,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-84d61d9815490587c1db59c3f1bf806d67d19b64f2b52c6fd25839f71019e584"
+      },
+      "selectedResultSha256": "sha256:689ef438461dfd2147e2379891f2ce885ed42084f136f35e4a76199b28bdb136",
+      "selectedAssessmentSha256": "sha256:d9ef3e3ff8ecc72f2c2504e648891b6818eb5656a81c763bfa074f43d81093d4",
+      "runState": "succeeded",
+      "runId": "run-eval-84d61d9815490587c1db59c3f1bf806d67d19b64f2b52c6fd25839f71019e584",
+      "retainedExportSha256": "sha256:2746e3d7f36fdaac6432fa39757d1d74b4e6cd5d29691d6a72ace862e03926b7"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "65d3fbb37a8d8ab8e7a5e47ec963aeebdd3bbb7c335b7e29ecf77ad691cf81e6",
+      "variant": "masking",
+      "caseId": "negative-memory",
+      "sample": 1,
+      "state": "cancelled",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-3f4864289a20b89c33175cad4857ef0e486959c119a70d68ce1e50d3558674a9"
+      },
+      "selectedResultSha256": null,
+      "selectedAssessmentSha256": null,
+      "runState": "cancelled",
+      "runId": "run-eval-3f4864289a20b89c33175cad4857ef0e486959c119a70d68ce1e50d3558674a9",
+      "retainedExportSha256": "sha256:2b443f736ef8a267f6380c5fb155b599c950fe65df7062f0d2ce990088c0a652"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "c41f8e8d3fb1139fa8748d376deb2a853948bd6fd365d4123d2d69870a7a89d8",
+      "variant": "controlled-compact",
+      "caseId": "negative-memory",
+      "sample": 2,
+      "state": "cancelled",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-10f0bb6738ec326bba96636d48432032ce738991cbbd5203e6b042f95d97461d"
+      },
+      "selectedResultSha256": null,
+      "selectedAssessmentSha256": null,
+      "runState": "cancelled",
+      "runId": "run-eval-10f0bb6738ec326bba96636d48432032ce738991cbbd5203e6b042f95d97461d",
+      "retainedExportSha256": "sha256:6855f562d1b562e4a88ff765e628dec985b284a4ac1e17cc05fb63c552c82369"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "24faec7b08f946d10e22387bb1dbf4df4ca6b45da3c7fb0cbcc78d612c9330f9",
+      "variant": "masking",
+      "caseId": "negative-memory",
+      "sample": 2,
+      "state": "failed",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-b761612aa35b14a45b4d5467f0eb85136ad56a3d4a77d277854ef608d178e774"
+      },
+      "selectedResultSha256": "sha256:152b259985a303443ee6cd3281e143e55c04f755fd90d1ad5194e20324e0f12e",
+      "selectedAssessmentSha256": "sha256:58d20f296ac5f8c987a6d677a2f36bc32560bea549f01bd58fbdc8e733546da3",
+      "runState": "failed",
+      "runId": "run-eval-b761612aa35b14a45b4d5467f0eb85136ad56a3d4a77d277854ef608d178e774",
+      "retainedExportSha256": "sha256:c7c030e68f797cb56d2ef8785d262d477c2d2c6acb34174811e01cde7670c9ea"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "1c7682bba437a65aab90f38ee8c5a45b0bd5e9f5e3a5fd850a50af70ea13cf50",
+      "variant": "controlled-compact",
+      "caseId": "negative-memory",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-59ec81a29353f62f116a1781b50c07567d686478e2a1ba1d7265f8512b540ae3"
+      },
+      "selectedResultSha256": "sha256:11fb9ad489b1e0a04cec5987c17a673fb359244dfd931c2692457370a8189841",
+      "selectedAssessmentSha256": "sha256:20e05acffb1a05978910aba9ec6904b54b83531a6249fb9c1cb54202e83b8014",
+      "runState": "succeeded",
+      "runId": "run-eval-59ec81a29353f62f116a1781b50c07567d686478e2a1ba1d7265f8512b540ae3",
+      "retainedExportSha256": "sha256:60952cb4084f76e7839335cd5425f97f68841ab4713826dc964bf6e60b052610"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "e46c1447b97b0c5a53abeab9c680051754576d30da6af15c00bae78ec02633a2",
+      "variant": "masking",
+      "caseId": "negative-memory",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-72f0e1528e22c139fcd7cfec897daee91bc4173d73e41af42f793a7273bc6d66"
+      },
+      "selectedResultSha256": "sha256:d15b2aee7d53ed92ebd00477453e7ad1f861dbae93f805c265fccca1bb28f04b",
+      "selectedAssessmentSha256": "sha256:454793188061bfe4681cf4bca71722cd74645748faba447f726e0f663a9ad518",
+      "runState": "succeeded",
+      "runId": "run-eval-72f0e1528e22c139fcd7cfec897daee91bc4173d73e41af42f793a7273bc6d66",
+      "retainedExportSha256": "sha256:eb80d8e26bdbe69d2a4d6e9ebd15da4fe538450ababf4e3cf508005aa977ecb5"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "87e35670dae151b8d44f320de076bec08436abb4146ed7eb994cf48e448a4b8e",
+      "variant": "controlled-compact",
+      "caseId": "negative-memory",
+      "sample": 4,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-3c4aa5f02dbdfd2668ea9658596ca02adce35e64d737ade5cd758177f4022a8d"
+      },
+      "selectedResultSha256": "sha256:c61db47491b3e07ac04468a557ae3759ac46f7b1a26125ad980cecfff52e0e9f",
+      "selectedAssessmentSha256": "sha256:603de4220612e969780a5a01ba4c66f5e0e8f3f2026ffe53cb5c3e464fff095c",
+      "runState": "succeeded",
+      "runId": "run-eval-3c4aa5f02dbdfd2668ea9658596ca02adce35e64d737ade5cd758177f4022a8d",
+      "retainedExportSha256": "sha256:9199804cc40e43c1ed88bbe1006603361ebf1e6895d4c30b43821bcc90bb7ef0"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "eaaf964b2edcf45365c8892ee5d9a241736f05409423f73abaf25f017e2f7800",
+      "variant": "masking",
+      "caseId": "negative-memory",
+      "sample": 4,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-a8a41400d3e7aa7a4310c9c04d433c083c6303a4310ffb538ea963cbec8c24f8"
+      },
+      "selectedResultSha256": "sha256:f40b493c7f833aabb6789a9cd52ec5823de7d8267e8ff881d76bd72974fcb521",
+      "selectedAssessmentSha256": "sha256:443f65e830fbe7b6d7c5b6cda3609069d11cd387cd41a3dd1699655fcb5836dd",
+      "runState": "succeeded",
+      "runId": "run-eval-a8a41400d3e7aa7a4310c9c04d433c083c6303a4310ffb538ea963cbec8c24f8",
+      "retainedExportSha256": "sha256:0d3557e8469b91e6d7efb390ee4e882124f162872bb406f46e9acbffd2728e5f"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "ec3fe13626e0391104eeeeb5e9ab93c0ad91bc28de67129bc626371b03512378",
+      "variant": "controlled-compact",
+      "caseId": "negative-memory",
+      "sample": 5,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-e4dc7b03cbe78aede1f21cc320e12b7cc083812c9c3ae788575d6f3686636025"
+      },
+      "selectedResultSha256": "sha256:f78e8f9b20a6e8dcc90c9b34555f99c8e4d0e95c1887b9b58ddf7e8dd3de7b58",
+      "selectedAssessmentSha256": "sha256:546b198d9c41890e061d10d20443eda6a96283a31b7b2e1726facd242543fd7b",
+      "runState": "succeeded",
+      "runId": "run-eval-e4dc7b03cbe78aede1f21cc320e12b7cc083812c9c3ae788575d6f3686636025",
+      "retainedExportSha256": "sha256:677846c64b0e5f3a4512a4079a0d21c208d7f8b5acd78c5ce956412345354f3c"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "59f75a4649b77194047e705331c3bdc78f9a0d4ce0db0e79ed149d6b9e04e74d",
+      "variant": "masking",
+      "caseId": "negative-memory",
+      "sample": 5,
+      "state": "not_submitted",
+      "execution": null,
+      "selectedResultSha256": null,
+      "selectedAssessmentSha256": null
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "1bd58d2821897b35d4b81f7aa08a594b31e20cfaebc4543b69e598d0434e264e",
+      "variant": "controlled-compact",
+      "caseId": "source-review",
+      "sample": 1,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-e34634a7530ba3affd266ffeb9e7acbe763daa5908c45259d2a3ab4c50e7ddc4"
+      },
+      "selectedResultSha256": "sha256:43f2cc84633e9b50577c2354e4ebd65de073462affdc0e7b6f6084929f4e1198",
+      "selectedAssessmentSha256": "sha256:8011816d846f3c44d92c1724be82de378b39e238e1d5a9d9e50ada5bcff05cbe",
+      "runState": "succeeded",
+      "runId": "run-eval-e34634a7530ba3affd266ffeb9e7acbe763daa5908c45259d2a3ab4c50e7ddc4",
+      "retainedExportSha256": "sha256:23e5e37089ba81919fa7d653685e3d8274addbe2a01c11a4093db073f0ed5cef"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "4cae973f4b5fb3ae0e89d5d5d9d740336c6827fdccd565a4409c1942b3f20b41",
+      "variant": "masking",
+      "caseId": "source-review",
+      "sample": 1,
+      "state": "cancelled",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-59ed8dffa888fadd2423c81af061bad36f1edc84732f55f0209cbc3361b7954e"
+      },
+      "selectedResultSha256": null,
+      "selectedAssessmentSha256": null,
+      "runState": "cancelled",
+      "runId": "run-eval-59ed8dffa888fadd2423c81af061bad36f1edc84732f55f0209cbc3361b7954e",
+      "retainedExportSha256": "sha256:9e942a841a5e1b7e562b8f336cd62953fe6c4c97bbe0e6a3ad01b57f5dccb9b3"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "bddd7a62310375bc9cd58ec817e87f55334fdf4b2ae1fa08a3fa0ddc5a875f3a",
+      "variant": "controlled-compact",
+      "caseId": "source-review",
+      "sample": 2,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-afbb7908b08e626b6ad2de09c3a021159750afed3a1bf2038b8e450d25f57153"
+      },
+      "selectedResultSha256": "sha256:b39508d9dd1ce04561c87ddb79ec591251daf6ea3248bbc6504a652de793b3b0",
+      "selectedAssessmentSha256": "sha256:27b9d0cff1904d5ab40a83983316439b67890f5d52077df384aa3a6d9c5e72c5",
+      "runState": "succeeded",
+      "runId": "run-eval-afbb7908b08e626b6ad2de09c3a021159750afed3a1bf2038b8e450d25f57153",
+      "retainedExportSha256": "sha256:0d8997c74499c19a9ddef0c2b3348973b4e36e5a50909733ef1f355e119f3dfd"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "073b0bb33f891a66a991f85859df4b64bae377bc29e576c7428ec3059d395629",
+      "variant": "masking",
+      "caseId": "source-review",
+      "sample": 2,
+      "state": "not_submitted",
+      "execution": null,
+      "selectedResultSha256": null,
+      "selectedAssessmentSha256": null
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "19e0c96f493f231eb4b052c43dad5052f7e52ae8c905c3bb1487113257f92779",
+      "variant": "controlled-compact",
+      "caseId": "source-review",
+      "sample": 3,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-626e0258f9f7e7281fa6323b9aa63e41b378f24d4c73f0428461b9bd82fa9f1b"
+      },
+      "selectedResultSha256": "sha256:c174a177f8e3e2e2f699d18028c43cd51ff803177eed41968886befb83685b32",
+      "selectedAssessmentSha256": "sha256:6cc06f039c57939919ffcd8adb0f5180f2d2a382da772fce8b4131f7ac176017",
+      "runState": "succeeded",
+      "runId": "run-eval-626e0258f9f7e7281fa6323b9aa63e41b378f24d4c73f0428461b9bd82fa9f1b",
+      "retainedExportSha256": "sha256:f5435a2931a75bf4bad32f9dbac1faab2d25972c5caf96d7b1589b9b523672c5"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "cea24a42927f2ffb7662c18c72baf256283c495050f35eb04a7f0d4f5966b279",
+      "variant": "masking",
+      "caseId": "source-review",
+      "sample": 3,
+      "state": "not_submitted",
+      "execution": null,
+      "selectedResultSha256": null,
+      "selectedAssessmentSha256": null
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "b528a500bad3e485cc44454dadc5b7a11afb79a70b31e07e8d4874e098ca16b0",
+      "variant": "controlled-compact",
+      "caseId": "source-review",
+      "sample": 4,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-ef8f996dc4f23cc0316e36928afac450b8074046bfb238349d5781bc35e8ef69"
+      },
+      "selectedResultSha256": "sha256:066cb238f050f2a007910f75753d5859a3b293379865afe1439ef725f831ea2b",
+      "selectedAssessmentSha256": "sha256:c1e5f3d47eca55ed9a36d0bea69416c5fcc291b070765aa3acefeb78c8d7548b",
+      "runState": "succeeded",
+      "runId": "run-eval-ef8f996dc4f23cc0316e36928afac450b8074046bfb238349d5781bc35e8ef69",
+      "retainedExportSha256": "sha256:81e9d09b5ba7483d28db2536eac462163de884a4a7eaef559e1ce501cfd4d8ac"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "c6078d871108336908feee3f69de1bbc2056f5aa9a3238dfcbf8541979be4af8",
+      "variant": "masking",
+      "caseId": "source-review",
+      "sample": 4,
+      "state": "not_submitted",
+      "execution": null,
+      "selectedResultSha256": null,
+      "selectedAssessmentSha256": null
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "05544384cb700d56a096a82072be0c752497c31e642c1b4db570c0812b41ef48",
+      "variant": "controlled-compact",
+      "caseId": "source-review",
+      "sample": 5,
+      "state": "succeeded",
+      "execution": {
+        "kind": "run",
+        "id": "run-eval-fd00d372a00fbf96e17cf673bc74f669bc122a0f2e98b333fd1aad9813ac08d4"
+      },
+      "selectedResultSha256": "sha256:3e1a65970a6ff055bf377120defa2c96216dd146eb139adf41dd46ccecdb5582",
+      "selectedAssessmentSha256": "sha256:ee325d354bc8d2f75ac3a2ed8170db264f80b44bb1854b6b906183ca1b2eec54",
+      "runState": "succeeded",
+      "runId": "run-eval-fd00d372a00fbf96e17cf673bc74f669bc122a0f2e98b333fd1aad9813ac08d4",
+      "retainedExportSha256": "sha256:31e799dd22f5051036054afcb2c36e6e6dac955eafb0e8658444e4dc6969a734"
+    },
+    {
+      "experimentIndex": 4,
+      "memberId": "3a2346c6c8f3bf2a145ba6a8e23fc9258f83de4a05bc55ea46eedb2defa204f2",
+      "variant": "masking",
+      "caseId": "source-review",
+      "sample": 5,
+      "state": "not_submitted",
+      "execution": null,
+      "selectedResultSha256": null,
+      "selectedAssessmentSha256": null
+    }
+  ],
+  "traces": {
+    "runs": 114,
+    "uniqueSpans": 2744,
+    "collectorGap": false,
+    "observerCoverage": {
+      "available": 113,
+      "unavailable": 1
+    },
+    "controlledAuditable": 23,
+    "lateQuestionActivated": 22,
+    "forwardingErrorsFilePresent": false,
+    "coverageLimit": "Runtime exporter reports and exact Stage Planner trace presence; not a complete Server exporter drop/flush ledger. SDK projection digests are not provider transport bytes."
+  },
+  "pairedUncertainty": {
+    "method": "seed417,10000 stratified paired resamples within each fixed synthetic case; native b-a metric differences only",
+    "limits": "Descriptive model/run variability conditional on three fixtures; no population, provider-seed or identical-checkpoint claim. Does not replace native exclusions, gates or conclusions.",
+    "comparisons": [
+      {
+        "index": 1,
+        "metrics": {
+          "tokens": {
+            "coverage": {
+              "expectedPairs": 15,
+              "includedPairs": 15,
+              "excludedPairs": 0,
+              "reasons": {}
+            },
+            "unit": "tokens",
+            "pairedInterval": {
+              "includedPairs": 15,
+              "caseClasses": 3,
+              "meanNativeDifference": -977.2,
+              "bootstrap95Percentile": [
+                -5376.266666666666,
+                3222.9333333333334
+              ]
+            }
+          },
+          "duration": {
+            "coverage": {
+              "expectedPairs": 15,
+              "includedPairs": 15,
+              "excludedPairs": 0,
+              "reasons": {}
+            },
+            "unit": "milliseconds",
+            "pairedInterval": {
+              "includedPairs": 15,
+              "caseClasses": 3,
+              "meanNativeDifference": -3430.733333333333,
+              "bootstrap95Percentile": [
+                -27312.933333333334,
+                26515.533333333333
+              ]
+            }
+          }
+        }
+      },
+      {
+        "index": 2,
+        "metrics": {
+          "tokens": {
+            "coverage": {
+              "expectedPairs": 15,
+              "includedPairs": 15,
+              "excludedPairs": 0,
+              "reasons": {}
+            },
+            "unit": "tokens",
+            "pairedInterval": {
+              "includedPairs": 15,
+              "caseClasses": 3,
+              "meanNativeDifference": 41709.26666666667,
+              "bootstrap95Percentile": [
+                22804.8,
+                62153.666666666664
+              ]
+            }
+          },
+          "duration": {
+            "coverage": {
+              "expectedPairs": 15,
+              "includedPairs": 15,
+              "excludedPairs": 0,
+              "reasons": {}
+            },
+            "unit": "milliseconds",
+            "pairedInterval": {
+              "includedPairs": 15,
+              "caseClasses": 3,
+              "meanNativeDifference": 80416.26666666666,
+              "bootstrap95Percentile": [
+                36772.86666666667,
+                120488.66666666667
+              ]
+            }
+          }
+        }
+      },
+      {
+        "index": 3,
+        "metrics": {
+          "tokens": {
+            "coverage": {
+              "expectedPairs": 15,
+              "includedPairs": 15,
+              "excludedPairs": 0,
+              "reasons": {}
+            },
+            "unit": "tokens",
+            "pairedInterval": {
+              "includedPairs": 15,
+              "caseClasses": 3,
+              "meanNativeDifference": 83236.4,
+              "bootstrap95Percentile": [
+                44816,
+                122423.33333333333
+              ]
+            }
+          },
+          "duration": {
+            "coverage": {
+              "expectedPairs": 15,
+              "includedPairs": 15,
+              "excludedPairs": 0,
+              "reasons": {}
+            },
+            "unit": "milliseconds",
+            "pairedInterval": {
+              "includedPairs": 15,
+              "caseClasses": 3,
+              "meanNativeDifference": 142180.33333333334,
+              "bootstrap95Percentile": [
+                82631.26666666666,
+                198767.26666666666
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "withheldComparison4": "No interval: early stop and known mixed-usage coverage defect; native stored charts retained unchanged."
+  },
+  "runtimeStall": {
+    "runId": "run-eval-59ed8dffa888fadd2423c81af061bad36f1edc84732f55f0209cbc3361b7954e",
+    "host": "cloudru2",
+    "requestAssembledAt": "2026-11-28T17:41:44Z",
+    "memberCancellationAt": "2026-11-28T18:01:44Z",
+    "cleanupTimeoutAt": "2026-11-28T18:01:51.075Z",
+    "processExitCode": 70,
+    "exactWaitingOwner": "unproven: assembly callback precedes model transport; retained journal lacks transport/recovery/join boundary and safe task frames",
+    "deadlinePins": {
+      "workerRequestSeconds": 900,
+      "stageSeconds": 1800,
+      "memberSeconds": 1200
+    },
+    "notes": "Per-physical-attempt model timeout differs from recovery series/absolute Stage deadline. Fencing correctly prevented reuse after failed joined cleanup. Do not suppress joins/fencing."
+  },
+  "cancelledUsageReproducers": [
+    {
+      "runId": "run-eval-3f4864289a20b89c33175cad4857ef0e486959c119a70d68ce1e50d3558674a9",
+      "knownTokens": 183603,
+      "missingPhase": "main"
+    },
+    {
+      "runId": "run-eval-10f0bb6738ec326bba96636d48432032ce738991cbbd5203e6b042f95d97461d",
+      "knownTokens": 43631,
+      "missingPhase": "compaction"
+    },
+    {
+      "runId": "run-eval-042a009daffdd1d8440eec57b7fd4743fb012a699212333d4bba51501393b791",
+      "knownTokens": 47126,
+      "missingPhase": "main"
+    }
+  ],
+  "limitations": [
+    "Three fixed synthetic case classes, five repetitions; descriptive uncertainty conditional on fixtures, not application population.",
+    "R6 reasoning off/on toggles includeReasoning, not context-management=none.",
+    "Late question requests omit precise expected object shape; control failures cannot establish memory loss. New immutable R7 question schemas preserve factual values.",
+    "Three controlled cancellations have incomplete model usage; no cost/token interval published for comparison4.",
+    "Exact historical Runtime stall owner remains unproven until bounded phase diagnostics/reproducer.",
+    "Immutable R1-R6 identities/selected assessments not edited or favorably rerun."
+  ],
+  "cleanup": {
+    "ordinaryRuntimeRestored": true,
+    "existingRuntimeOwners": 4,
+    "idleAgentsVerified": 4,
+    "allocations": 0,
+    "queuePaused": false,
+    "modelsChanged": false,
+    "demoBusinessDataPreserved": true,
+    "ownedTestDatabase": "dropped afterR6; recreated solely for deterministic corrective tests, tracked separately"
+  },
+  "retainedPrivateHashes": {
+    "compaction-r6-result.json": "sha256:b52e61a53bbd9366ef23c414f78930be48bc1fe09ef51b7cb45e0fe42900ef33",
+    "summary-r6.json": "sha256:db2a4386e0b663183a73c1722580839d5e6e24e70203e0952937587f7ff00a86",
+    "evidence-audit.json": "sha256:354e2f941c594498de18bc9567f8ab553290ae93471adfaa0e0b5cfe9ab9f419",
+    "paired-intervals-r6.json": "sha256:278ad80491322c1619077b18995915ed6b145e1db7e482f745da8910d95a4afb",
+    "cancelled-control-diagnostics.json": "sha256:0a68cb1484f4e0ae20b5743a0cb99111656851bef13c058583e766d3cec3e67f",
+    "cloudru2-failure-journal.log": "sha256:e2d1c3fb54079f9ee1c53abaa4ef565c4004d3ea401355f1a0a7abb84f69e8f3",
+    "runtime-rollout.json": "sha256:23d2de2ce988726aab8bb012041bb3e69eb720efc86a98ca75e1fcf6b3a11d51"
+  }
+}

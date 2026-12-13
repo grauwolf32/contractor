@@ -1,0 +1,55 @@
+schema_version: "1.0"
+id: V497-050
+title: Serve direct links to the Evals leaderboard and efficiency views
+milestone: ui-journey-usability
+epic: ui
+kind: defect
+priority: P1
+status: completed
+implementation_commit: 25d2455aa9bb8c327892bb8f56af97b91cb40f32
+introduced_by: V497-049
+depends_on: [V497-049]
+languages: [typescript]
+goal: Make opening or refreshing either Evals analytics URL work on the deployed UI server.
+demonstration: Load both analytics tabs directly and with a selected experiment.
+context:
+  authority: User-requested demo rollout on 2026-12-13 reproduced HTTP 404 on the staged UI.
+  specification: docs/spec/ui/ui.md#UI-R48
+  decision: Add both exact client routes to the production static server.
+scope:
+  in: [Static server routes, direct link tests]
+  out: [Changes to API or experiment selection]
+requirements:
+  - id: R1
+    text: Serve the UI entry point for both analytics routes while rejecting unknown paths.
+failure_outcomes:
+  - operation: Open a deep link
+    permanent: Unknown routes keep their 404.
+    retryable: Retry the navigation after a transient server error.
+    ambiguous: Read only.
+    cancelled: No state change.
+    timeout: Existing HTTP timeout.
+cardinality:
+  - collection: New static routes
+    expected: Two
+    maximum: Two
+    bound: Literal pathname set.
+lifecycle:
+  - entity: Client route
+    delete: Remove the entry when retiring the corresponding tab.
+    cascade: No new data.
+    retention: No new data.
+acceptance_criteria:
+  - id: A1
+    given: The production UI server
+    when: Opening the leaderboard and efficiency pages with and without query parameters
+    then: Both return the UI shell and unrelated Evals paths still return HTTP 404.
+tests:
+  - command: cd ui && corepack pnpm test:server
+    covers: [A1]
+verification:
+  result: >-
+    The regression test failed with HTTP 404 before the fix. All 17 UI server
+    tests then passed, along with Prettier and ESLint on both files. The staged
+    production static server served the new URLs directly and passed all 73
+    mocked Chromium scenarios. Existing asset paths remained accessible.

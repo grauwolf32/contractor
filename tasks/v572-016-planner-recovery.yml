@@ -1,0 +1,77 @@
+schema_version: "1.0"
+id: V572-016
+title: Measure lost Planner work and prove safe restart at a completed subtask
+milestone: contractor-scale-out
+epic: planner-worker
+kind: chore
+priority: P2
+status: pending
+depends_on: [V572-010]
+languages: [go, python, markdown]
+goal: Quantify work repeated after interruption and identify which completed results can safely be reused.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R96
+    - docs/spec/execution/scheduler.md#SCH-R98
+    - docs/spec/execution/scheduler.md#SCH-R99
+    - docs/spec/execution/scheduler.md#SCH-R100
+    - docs/spec/execution/planners.md#PLN-R107
+    - docs/spec/execution/planners.md#PLN-R116
+    - docs/spec/execution/planners.md#PLN-R124
+    - docs/spec/execution/planners.md#PLN-R127
+    - docs/spec/artifacts/artifact-store.md#ART-R60
+    - docs/spec/platform/limits.md
+  review: >-
+    A confirmed context compaction marker from V567-019 does not authorize resuming
+    an invocation. SCH-R99 already recovers a durable candidate. SCH-R100 and
+    PLN-R107 deliberately interrupt a live Planner without a candidate.
+  decision_needed: >-
+    Compare the existing Stage retry with a fresh invocation using only server-verified
+    completed subtask outputs. Prefer existing retry until repeated cost is material
+    and idempotent work can be distinguished from an effect of unknown outcome.
+    The user decides which Workflow semantics may change.
+scope:
+  in:
+    - >-
+      Add make test-planner-recovery-proof. Use deterministic Streamline and Router
+      fixtures with a scripted Gateway, real Server, Runtime and disposable PostgreSQL.
+      Interrupt before dispatch, after Worker output, after durable acknowledgement,
+      with a lost reply and after the Stage candidate commits.
+    - >-
+      Compare a fresh Stage retry and an isolated continuation prototype. Account for
+      exact revisions, call receipts, plan order, progress, charged usage, deadlines,
+      unchanged authority and remaining retry budgets. Bound records under LIM-PLN-9
+      and the existing plan and Artifact limits. Include exact maximum and overflow.
+    - >-
+      Exercise cancellation, expired claims, Project purge, missing evidence and a
+      non-repeatable fixture operation. Preserve current handling of uncertain effects.
+      Specify cleanup, invalidation and rollback. Record incremental storage and lost work.
+  out:
+    - Resuming live model calls or sandbox sessions, shipping new recovery semantics, changing compaction or enabling new Workflows.
+acceptance_criteria:
+  - id: A1
+    given: Each interruption point and both Planner strategies
+    when: The supported process restarts
+    then: Completed Stages and accepted candidates survive, unfinished attempts follow declared policy and replayed work and cost are measured.
+  - id: A2
+    given: Missing, ambiguous, stale and verified progress records
+    when: The prototype builds a fresh invocation
+    then: Only exact completed work is reusable. Unknown effects never trigger a blind repeat, double publication, double billing or false completion.
+  - id: A3
+    given: Storage growth, interruption frequency and measured repeat costs
+    when: Reviewing the trade-off
+    then: Record an adopt or retain recommendation, explicit disqualifiers and separate implementation tasks if the user approves an altered guarantee.
+tests:
+  - command: "make test-planner-recovery-proof"
+    covers: [A1, A2]
+  - command: "make test-streamline"
+    covers: [A1, A2]
+  - command: "make test-lease-integration"
+    covers: [A1]
+  - command: "make test-scheduler-concurrency-process"
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

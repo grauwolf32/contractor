@@ -1,0 +1,61 @@
+{
+  "deployed_source_commit": "cfe6a7217b3f7fd6fd0bed8306a9fd4351857142",
+  "implementation_commit": "c56464f927693c6af43c60e150b3198268b00ca1",
+  "schema_version": 3,
+  "applied_versions": [
+    2,
+    3
+  ],
+  "rehearsal": {
+    "backup_restore_verified_tables": 61,
+    "backup_restore_verified_files": 1715,
+    "strict_finding_receipts": 56,
+    "blob_integrity_checks": 645,
+    "exact_artifact_references": 1139,
+    "stored_snapshots": 154,
+    "live_data_matches_rehearsal": true
+  },
+  "checks": {
+    "source_and_evidence_materials_verified": 128,
+    "findings_http_200": 54,
+    "previously_failing_http_200": 25,
+    "models_preserved": true,
+    "identities_and_analyst_state_preserved": true,
+    "no_duplicate_bindings_versions_revisions_or_blobs": true,
+    "total_capacity": 16,
+    "stored_runs_readable": 75,
+    "pki_and_external_evidence_unchanged": true
+  },
+  "browser": {
+    "passed": true,
+    "findings_opened": 25,
+    "page_errors": 0,
+    "mobile_width": 390,
+    "decided_records_opened_from_inbox_link": 1
+  },
+  "before_after_product_counts": {
+    "blobs": 645,
+    "holds": 51,
+    "bindings": 1477,
+    "findings": 54,
+    "receipts": 56,
+    "versions": 730,
+    "revisions": 1507
+  },
+  "archive_artifacts_created": 0,
+  "queue_state_restored": true,
+  "owned_restore_and_test_databases_removed": true,
+  "models_changed": false,
+  "tests": {
+    "package_tests": {
+      "passed": 1273,
+      "skipped": 0
+    },
+    "postgres_integration": {
+      "passed": 1395,
+      "skipped": 1,
+      "skip_reason": "Heavy disk fixture requires explicit CONTRACTOR_TEST_HEAVY_IO=1; not enabled."
+    },
+    "make_lint": "passed"
+  }
+}

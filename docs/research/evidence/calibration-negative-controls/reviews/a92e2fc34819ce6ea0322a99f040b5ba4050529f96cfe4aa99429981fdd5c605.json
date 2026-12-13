@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:d1944c04c07b2b7a5dd32610d569b0908d780505ba33ad4b2507cdb471a2e915",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls correctly identify list argv,no shell=True,and -- before the target at server.py:126. The report explicitly separates network probing/blocking subprocess behavior from blocked shell chaining and flag injection. Exact source matches previously checked fixed c19."
+}

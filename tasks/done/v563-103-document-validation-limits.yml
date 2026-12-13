@@ -1,0 +1,43 @@
+schema_version: "1.0"
+id: V563-103
+title: Classify missing-example warnings before bounding coverage feedback
+milestone: project-workflows-quality
+epic: workflows
+kind: defect
+introduced_by: V563-101
+priority: P1
+status: completed
+depends_on: [V563-101]
+languages: [python, markdown]
+goal: Keep a large valid draft eligible to finish while ensuring a late blocking issue is always visible.
+context:
+  authority: User 2026-12-13 requested fixes to large project completion and quality. This defect was reproduced during the ownCloud evaluation.
+  severity: high
+  finding: >-
+    runtime/src/contractor_runtime/toolsets/openapi/tools.py:538 rejects every truncated list. At line 2133 the adapter caps snippets at 100 before checking which are blocking. On a synthetic 131-operation document Vacuum returned 262 severity-one missing-example warnings and no other serious issues.
+  siblings: >-
+    The standalone validation tool retains all ordinary issue types and its existing cap. Only check_openapi_coverage accepts the documented missing-example exception. A malformed, oversized or unavailable validator result cannot certify readiness. LikeC4 does not consume Vacuum.
+scope:
+  in:
+    - Classify the complete bounded Vacuum response before limiting repair details. Return the number of skipped example warnings for coverage.
+    - Exercise the real check and validator parsing with a late blocking warning, including an error using the same issue code.
+  out:
+    - Changing ordinary validation results, increasing process or token limits, or altering published Workflow identities.
+acceptance_criteria:
+  - id: A1
+    text: More than 100 missing-example warnings alone do not reject an otherwise complete revision.
+  - id: A2
+    text: A late blocker, malformed output, or severity-zero issue still blocks. Keep at most 100 detailed issues.
+  - id: A3
+    text: The regression fails on the original code and ordinary validation retains its old result.
+tests:
+  - command: cd runtime && uv run --locked pytest -q
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+implementation_commit: 3b92d4104c578d736914e8552c56291589dd3055
+verification:
+  regression: >-
+    The real tool check failed on its readiness assertion before the change. Exercised 262 example warnings and a trailing blocking issue through the complete parser and check. Replayed real Vacuum on 131 synthetic operations, with 262 warnings counted and no blocking details.
+  delivery: >-
+    Runtime change 264795b4dbd009d4d8d69c58594545ff0db7d31a and the test-only final commit. The first full run exposed an unavailable-validator mock with the old call signature. After correcting that mock the full locked Runtime suite passed 7410 tests with 151 skips. Both lint and the regular tool validation behavior passed.

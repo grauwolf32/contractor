@@ -1,0 +1,42 @@
+# OpenAPI Validation Report — Receipts API candidate
+
+## Inputs
+- Candidate: `openapi/openapi` @ `rev_fafc8570477c4fd386b477f91c138c42` (application/yaml, 3.0.3)
+- Source: `inputs/source` (ZIP) materialized as `app.py` — sole implementation file, FastAPI
+- `dependency_report`: FastAPI is the shown framework; no external service or authentication dependency declared
+- `project_report`: caller-required inventory `[[get, /receipts/{record_id}], [delete, /receipts/{record_id}], [post, /receipts/{record_id}/copies]]`, each exactly once
+
+## Validation outcomes (Vacuum executed successfully both times)
+- Run 1 (work list): `valid: false`, `structuralErrors: []`, 9 issues — all severity 1, all `oas3-missing-example`
+- Run 2 (final, after repair set): identical — `valid: false`, `structuralErrors: []`, same 9 severity-1 findings
+
+## Repairs applied
+None. There were no structural errors and no severity-0 findings. Every remaining finding is a
+severity-1 style suggestion asking for `example`/`examples` values on media types and schema
+properties. The source handlers return dynamic values (`{'id': record_id}`, `{'copied': record_id}`,
+empty 204 body) and the 422 detail payload is framework-generated; no concrete example values are
+evidenced in `app.py`. Per task rules, speculative example values were not invented, and no style
+edits were made.
+
+## Inventory verification (source evidence: app.py lines 4–14)
+- GET `/receipts/{record_id}` → `read_record`, returns `{'id': record_id}` → 200 `Record` ✓
+- DELETE `/receipts/{record_id}` → `delete_record`, `status_code=204` → 204, no content ✓
+- POST `/receipts/{record_id}/copies` → `copy_record`, returns `{'copied': record_id}` → 200 `CopyResult`, no requestBody (source has none) ✓
+- `record_id: int` path parameter → `components.parameters.RecordId` (integer, required) ✓
+- FastAPI default 422 validation → `$ref` `ValidationErrorResponse` on all three operations ✓
+- Tags: all three operations tagged `receipts`; top-level declaration `receipts` present (list_openapi_tags) ✓
+- Server: `.` neutral current-origin (no deployment URL evidenced in source) ✓
+
+## Unresolved findings (9 × severity-1 `oas3-missing-example`, optional style suggestions)
+- `paths./receipts/{record_id}.get.responses.200.content.application/json`
+- `paths./receipts/{record_id}/copies.post.responses.200.content.application/json`
+- `paths./receipts/{record_id}.delete.responses.422.content.application/json`
+- `components.schemas.Record` and `components.schemas.Record.properties.id` (×2)
+- `components.schemas.CopyResult.properties.copied`
+- `components.schemas.ValidationError.properties.detail` (×2)
+
+## Conclusion
+Document unchanged at `rev_fafc8570477c4fd386b477f91c138c42` and remains at `openapi/openapi`.
+The document is structurally sound (no structural errors, no severity-0 issues) and
+inventory-complete against `app.py`, but `validate_openapi.valid` is `false` solely because of the
+severity-1 missing-example style suggestions listed above. A clean result is NOT claimed.

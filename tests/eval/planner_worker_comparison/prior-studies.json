@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "planner-worker-prerequisites/v1",
+  "task": "V500-021",
+  "expected": 60,
+  "experiments": [
+    {
+      "id": "experiment-8092057f1eab6612e66636afe74bc37b",
+      "planSha256": "sha256:ca55d68e74afc5448ae450247aa93b9a0ef9da1636cc1f4fbb916a809e0afffc",
+      "expected": 10
+    },
+    {
+      "id": "experiment-bf295745769e3b8be2701eeba06292a1",
+      "planSha256": "sha256:f7eadca0b26397916c1d2a71fedec1a9524972f20f652a9dd5162728897ae857",
+      "expected": 10
+    },
+    {
+      "id": "experiment-655b97a50be884b026f6e560573f67ae",
+      "planSha256": "sha256:3ac15794f8f7bce4bdbb1dbf228a4806f077ea1483ec44d1498846535fb79776",
+      "expected": 10
+    },
+    {
+      "id": "experiment-13947c24c24341306d16e89f3ed76a1e",
+      "planSha256": "sha256:497f9772f28753d3f0a3c8abe0b3b4ccf9c0b06dcaad1d56fec046ecb2f7e424",
+      "expected": 10
+    },
+    {
+      "id": "experiment-337e21e21bb5ce74f310ff764c617b03",
+      "planSha256": "sha256:f9b36370e3349ead9d86f512b457429aef8b9f6ff4c5f7e8c20ca615929e6e70",
+      "expected": 10
+    },
+    {
+      "id": "experiment-5044423000abb3ad22c9c78e434bd340",
+      "planSha256": "sha256:bbe2e26c52a2df8c4a77c9643fb4182b8d5641789b23a026127fed1c5a31aff4",
+      "expected": 10
+    }
+  ],
+  "requiredState": "finished",
+  "requiredFreshness": "current"
+}

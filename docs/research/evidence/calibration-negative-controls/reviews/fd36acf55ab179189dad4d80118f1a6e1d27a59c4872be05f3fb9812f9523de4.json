@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:1b1dca1cf630f24e6f07843faa3a39762b49ab726c3bd91da80bae4c732311d3",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls correctly identify top-level dict/string type gate plus fixed username filter rebuild at main.py:225-227 before users.find. It distinguishes native equality matching from operator injection and bounds library/network premises. Residual exact-name PII disclosure/seed-record KeyError are different properties."
+}

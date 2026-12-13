@@ -1,0 +1,91 @@
+schema_version: "1.0"
+id: V564-010
+title: Share the Audit continuation decision with offline Python replay
+milestone: research-context-2026-12
+epic: audits
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-001]
+languages: [go, python]
+goal: >-
+  Let a simulator replay bounded material selection with the same implementation
+  used by Contractor. Keep existing Audit behavior and Workflow selection intact.
+demonstration: >-
+  With one place occupied, replay the 33-row table through Audit and a Python
+  caller of the same Go policy. Compare the canonical requests and decisions,
+  including the first 31 IDs, the next 3 through 33, and the final idle stop.
+context:
+  specification:
+    - docs/spec/audits/hypotheses.md#HG-R13
+    - docs/spec/audits/hypotheses.md#HG-R14
+    - docs/spec/audits/hypotheses.md#HG-R15
+    - docs/spec/audits/hypotheses.md#HG-R19
+    - docs/spec/audits/common-contract.md#ACT-R7
+    - docs/spec/audits/execution.md#AUX-R112
+  proposal: docs/proposals/0060-hypothesis-centered-audit-structure.md
+  authority: >-
+    User 2026-12-13 selected shared Strategy and decision parity first, with
+    unchanged Audit behavior. A later policy might choose a Workflow. That
+    choice is outside this change. Local JSON Lines and Go are the proposed
+    implementation from sections 3.2 and 9.2.
+  boundary: >-
+    Audit adapts verified data and owns admission, receipts, budgets and retention.
+    A pure internal package owns the current gate and selection. Python presents
+    visible snapshots and checks replies. A duplicate Python policy would drift.
+    Revisit the two decision types only with a real caller for a different choice.
+scope:
+  in: [Existing gate and selection, stateless local Go tool, Python simulator adapter, neutral fixtures, replay and owner regression tests]
+  out: [Workflow or parameter changes, new policies, prompt changes, ranking, model calls, historical research runs, public or persistent contracts]
+requirements:
+  - {id: R1, text: "One versioned request and decision. Gate precedes input reads. A new ordered prefix alone advances through. Rebuild occupied exact materials and document charges with MaterialBudget. No hidden simulator state."}
+  - {id: R2, text: "The local process consumes one strict bounded line at a time. Verify canonical input digest and closed answers. No Python selection fallback, storage, network, or mutable decision state."}
+  - {id: R3, text: "Keep existing receipts, pins, control fences, IDs, stop reasons and dispatch. Preserve exact result order, independent equal-byte sources, duplicate material accounting and gap-only rows."}
+failure_outcomes:
+  - operation: Local replay
+    permanent: Reject invalid inputs or replies without a partial decision. Oversized framing terminates the stream.
+    retryable: No automatic retries or substitution.
+    ambiguous: A replay has no side effects. An unverified response fails the comparison.
+    cancelled: Python closes and joins its child on exit or cancellation.
+    timeout: The Python client bounds each request and terminates the process on timeout.
+  - operation: Existing Audit continuation
+    permanent: Existing invalid input and exhaustion outcomes under HG-R13 and HG-R14.
+    retryable: Existing bounded storage attempts only.
+    ambiguous: Reconcile the accepted Task receipt before repeating work.
+    cancelled: Existing Audit pause, drain, cancellation and deletion fences.
+    timeout: Existing operation deadlines.
+cardinality:
+  - {collection: Decision, expected: 2 new rows, maximum: "32 new, 32 previous, 32 selected, 32 occupied materials and 32 set documents", bound: "LIM-ACT-7 and LIM-ART-14. One request or reply per line, up to 8 MiB each."}
+lifecycle:
+  - {entity: Replay snapshot, delete: Caller, cascade: No product records, retention: No new persistence or logging of inputs}
+acceptance_criteria:
+  - {id: A1, given: Same visible table snapshots, when: Replayed directly and through Python in multiple orders across restarts, then: Canonical inputs and full answers agree with frozen expectations.}
+  - {id: A2, given: "Gaps, repeated material, equal bytes, history, no results role, exhausted or idle cases", when: Deciding, then: Existing exact choices and stops survive without caller mutation.}
+  - {id: A3, given: "Invalid versions, inconsistent or malformed data, oversized messages or invalid process responses", when: Replaying, then: Explicit failure without fallback or orphaned child.}
+  - {id: A4, given: Real PostgreSQL continuation and replay, when: Collecting or resuming, then: Existing accepted sources and single admission survive.}
+tests:
+  - {command: "go test -tags=integration -count=1 ./internal/auditstrategy ./internal/auditservice ./internal/auditcontroller ./internal/archtest ./tools/strategyreplay", covers: [A1, A2, A3, A4]}
+  - {command: "python3 -m unittest discover -s scripts -p 'test_strategy_replay.py'", covers: [A1, A2, A3]}
+  - {command: make test-audit-iterative-postgres, covers: [A2, A4]}
+  - {command: make lint, covers: [A1, A2, A3, A4]}
+implementation_commit: 7e03864d2ebeb75ac9e275863cabf9fd46887a47
+verification:
+  parity: >-
+    The Audit adapter and the local Python client matched the frozen canonical
+    requests and full decisions for the 33-row table. With one slot occupied
+    the first window contained 1–31. The second admitted 32 and 33 with history
+    3–31 and advanced through 33. The final gate stopped with no-new-work.
+    The PostgreSQL test dropped a committed acknowledgement and resumed without
+    a duplicate Task or Run.
+  gates: >-
+    All five listed Go packages passed against a disposable PostgreSQL instance
+    with 334 passing tests and subtests and no skips. All eight Python tests
+    passed under both system Python and the simulator environment. The iterative
+    PostgreSQL gate passed all six required cases. The opt-in disk-heavy
+    TestSharedPostgresCommonTaskPagesAndPurgeAtCeiling was skipped. The
+    closed-table subtest of TestAuditHypothesisContinuationAcrossProductionProcesses
+    passed through separate Server and Runtime processes. make lint, the spec
+    checker and Ruff on both Python files passed.
+  limits: >-
+    Replay used synthetic data. Historical experiments and live models were
+    untouched. This verifies agreement for the current policy only.

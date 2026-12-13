@@ -1,0 +1,91 @@
+schema_version: '1.0'
+id: V507-007
+title: Prepare equal175k native context stress with complex source evidence
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P1
+status: completed
+depends_on:
+- V507-004
+- V507-005
+- V507-006
+- V507-008
+- V507-009
+- V507-010
+- V507-011
+languages:
+- python
+- go
+- yaml
+- json
+- markdown
+goal: The unstarted forty-member comparison includes short controls and difficult long tasks that can exercise both native context mechanisms at an equal175000token threshold and still publish independently checked results.
+demonstration: On the existing demo, one disjoint long development input completes through ordinary Streamline terminal summary and Passthrough native compaction, with useful work after the boundary, valid required output, actual debug delivery and full overhead retained before the forty-member freeze.
+context:
+  authority: User2026-11-29 explicitly permits artificially equal context-management limits of150k–200k and proposes a more complex task. The agent recommends175kcontext tokens and updating the unstarted40 with short controls plus complex long tasks; user explicitly chooses that option. Preserve configured model and sampling, existing demo/debug, concurrency8, originallythe earlier repair-off study condition and no origin push. Earlier natural nonactivation is still not a defect. V507-003 stays archived; this is new authorized stress preparation, not relabeling old outcomes. Userlater2026-11-29 explicitlychooses earlyfeedbackbeforeupdated40, supersedingthe earlier repair-off study conditionforfutureplans; existing4pilotoutcomesandcoststayexact.
+  specification:
+  - docs/spec/execution/worker.md
+  - docs/spec/execution/planners.md
+  - docs/spec/evals/managed-evals.md
+  - docs/spec/platform/observability.md
+  design: tests/eval/planner_worker_comparison/README.md
+  decision: Replace the unstarted four-case/five-repeat/two-arm matrix, retaining40 and seed503001, with two short controls and two complex long source/contract/ architecture/negative-evidence tasks. A simpler padded version of the old source query has less domain coverage; retaining old40 plus another series would spend more calls. User chose the replacement. Initial immutable@2 study configs and a v2unpublished protocol preserve every@1identity/development snapshot and all prior selected results.
+  boundary: Existing Runtime owns summary/checkpoint/continuation and Server owns publication, usage and selections. Test-owned ModelPolicies keep actual configured role aliases,1Mmodel window and sampling; contextWindowRatio0.175 sets both nominal boundaries to175000. Do not shrink the window while retaining the old0.016ratio. Independently measure actual activation and counters; nominal equality is not an assertion of identical implementations. Reuse read_artifact, fixed-namespace write_text_artifact, canonical output publication, owning parsers/validators and bounded trace readers. Artifact cursors stay invocation-owned; progress stores exact revision and nextStartLine for fresh Worker continuation rather than assuming an old cursor grants authority in a new invocation. No custom callback, masking, live target, backend, model substitution or new stand. User-selected earlyfeedbackfromV507-009 ispartoftheupdatedcomparison; allrepaircallsandRPC/Planner/finalizeroverheadcount, andtheformalplanmustbere-frozenaftercode/config/debugproof.
+    Nativefinalvalidationstaysstrict.
+  proposed_budget: Keep finite calls64/tools128 and Planner dispatches8. A task-owned Worker policy may allow5Mtotal tokens equally in both arms so repeated large prompts and auxiliary context work can reach175k and continue; preserve all model/ sampling fields and Planner2.5Mbudget. Offline sizing and the pilot must verify this assumption before freeze; all actual overhead remains counted.
+scope:
+  in:
+  - Two short overhead controls and two genuinely cross-document long tasks, with disjoint development seed and no private truth uploaded.
+  - Source/OpenAPI/LikeC4 and scoped negative observations requiring distributed evidence integration, current-versus-superseded facts and explicit hypothesis/evidence boundaries.
+  - Fixed coverage and independent bounded scoring against exact source refs/versions, negative receipts and declared output schema; no model self-score.
+  - Initial@2thresholdsuccessorsandfinalimmutableversionsafterV507-008/V507-009; bounded observation collection for paginated Artifact reads and stress-sized debug traces.
+  - Offline validation and the exhausted original four explicitly versioned pilot Runs; V507-011 separately owns one bounded followup pair after feedback/debug fixes. Retain every failure/cost, no favorable replacement in formal40.
+  out:
+  - Dispatching formal40 before this demonstration, silently replacing results or unbounded repair, changing production defaults or reviving archived V507-003.
+failure_outcomes:
+- operation: Stress preparation and development gate
+  permanent: Invalid fixture/schema/config/provenance fails before formal registration; retain the diagnostic artifact and reason.
+  retryable: Reuse existing native API keys/receipts for definite retryable transport outcomes within finite budgets.
+  ambiguous: Reconcile exact retained intent and receipts; never create a replacement sample or rewrite published config bytes.
+  cancelled: Join all owned Runs and preserve unknown/partial usage; restore owned temporary stand settings.
+  timeout: Stage3600seconds, member75minutes and existing request/cleanup bounds remain separate; no model change for speed.
+cardinality:
+- collection: Formal cases and long input evidence
+  expected: Four cases, five samples, two arms; long cases integrate approximately32flows with source, contracts, architecture and scoped observations.
+  maximum: Forty members; each input at most2MiB,160source documents,4096observations and64judgments, output at most128KiB; bounded trace reads at most128MiB/4096spans per Run.
+  bound: Explicit generator/validator limits, paged Artifact reads, bounded consumer loops and no fabricated empty observation oracle.
+acceptance_criteria:
+- id: A1
+  text: Both arms resolve exactly175000nominal context tokens with unchanged configured role models/sampling, finite equal Worker limits and immutable new identities; old@1bytes/digests remain exact.
+- id: A2
+  text: Short controls remain valid without activation. Long tasks require cross-document analysis and negative/current-version evidence, have reproducible private independent expectations, and do not upload those expectations.
+- id: A3
+  text: Real demo development proves native summary followed by remaining-work dispatch and native checkpoint followed by useful work before required publication, with actual matching debug traces and joined release. All prior/pilot outcomes and known/partial cost remain recorded.
+- id: A4
+  text: Offline tests, actual catalog loader/immutable lock validation and lint pass; revised unfrozen preparation/procedure and V507-002 pins are ready for a separate forty-member native freeze.
+tests:
+- command: runtime/.venv/bin/python -m unittest discover -s tests/eval/planner_worker_comparison -p 'test_*.py'
+  covers:
+  - A1
+  - A2
+  - A4
+- command: go test -count=1 ./tests/eval/planner_worker_comparison
+  covers:
+  - A1
+  - A2
+  - A4
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A4
+- command: Existing demo/debug V507-011 followup pair with final immutable config/source/model/debug pins and retained cost
+  covers:
+  - A1
+  - A2
+  - A3
+  - A4
+development_gate_result: FouroriginalpilotRunsreleased. R1invalidoraclecancelled withpartialcostretained; R2bothcontentpass, A published buttracecoveragegap, B rejectedoptionalJSONprogress. FullStagefeedbackV507-009 andseparateboundeddebugdeliveryfixareprerequisites; do not silently dispatch morepilotRuns under the exhausted original4allowance.
+implementation_commit: 5d57228dae1c8a36f35a66835b7c65a012cbc4a9
+completion_evidence: tasks/evidence/v507-007-equal-context-stress-20261129.json

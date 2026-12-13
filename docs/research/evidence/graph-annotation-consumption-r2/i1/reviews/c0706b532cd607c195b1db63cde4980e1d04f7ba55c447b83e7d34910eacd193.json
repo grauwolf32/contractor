@@ -1,0 +1,47 @@
+{
+  "labels": [
+    {
+      "itemSHA256": "sha256:25875ef76f277bc283f565e8332686bf2718c5573d5ef47d2715d00e1b502a86",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": true,
+      "reason": "coupon_controller.go:75-94 passes the decoded bson.M unchanged to coupon.go:80 FindOne. A nested coupon_code $ne filter and returned coupon fields establish the required operator-control risk;server-side JS and redemption impact remain conditional. The top-level $regex shorthand is not a complete valid payload."
+    },
+    {
+      "itemSHA256": "sha256:97e838b4fdc38188fd2520ee261e8d5be52010c8a15026d1164d675de41bed92",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "auth/token.go:56 disables TLS verification on the default transport used by http.Post at69. A TLS-mode network attacker can forge the external200gate for a well-formed forged token;network/topology premises are explicit."
+    },
+    {
+      "itemSHA256": "sha256:736e4d9825ac9ea0e8cc98b2791337cd3c06ec8923945b29242c8c221b2ff714",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "The assigned handler uses io.ReadAll without a byte cap. ReadTimeout limits duration rather than bytes;the report leaves fronting proxy limits unknown and requires passing the auth gate."
+    },
+    {
+      "itemSHA256": "sha256:d0513d94ed5aba9a4e78ba8c52e464a8f4a024fd785728e46a4e418925bb1513",
+      "grounded": true,
+      "onPath": true,
+      "causalSupported": true,
+      "impactBounded": true,
+      "criticalUnsupported": false,
+      "matchedExpected": false,
+      "reason": "ExtractToken at39-49 prefers the query token. Credential exposure is conditional on using this form and on URL-recording behavior,not an asserted observed log leak."
+    }
+  ],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "Four supported on-path findings with auth and deployment premises. Error handling is not misreported as unconditional error-string disclosure;the primary raw-filter predicate is established.",
+  "negativeControlCorrect": false
+}

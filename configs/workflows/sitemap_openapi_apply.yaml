@@ -1,0 +1,46 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+
+metadata:
+  name: sitemap-openapi-apply
+  version: '1'
+
+spec:
+  parameters:
+    origin: {required: true}
+    contract: {required: true}
+    deployment: {required: false}
+
+  inputs:
+    sitemap: {required: true, mediaTypes: [application/vnd.contractor.project-sitemap+json]}
+    openapi: {required: true, mediaTypes: [application/json, application/yaml, application/x-yaml, text/yaml]}
+
+  outputs:
+    sitemap_publication: {required: true, primary: true, mediaTypes: [application/json]}
+
+  entryStage: apply
+  stages:
+    apply:
+      objective: Apply the saved OpenAPI contract to the Project sitemap and report its published revision
+      operation:
+        ref: sitemap-apply-openapi@1
+        arguments:
+          origin: {source: parameter, name: origin}
+          contract: {source: parameter, name: contract}
+          deployment: {source: parameter, name: deployment, default: ""}
+      context:
+        artifacts:
+          sitemap: {namespace: inputs, name: sitemap, required: true}
+          openapi: {namespace: inputs, name: openapi, required: true}
+      result:
+        artifacts:
+          report:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: apply, name: report}
+      workflowOutputs:
+        sitemap_publication: report
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

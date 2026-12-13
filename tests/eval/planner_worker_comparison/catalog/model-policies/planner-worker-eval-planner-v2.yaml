@@ -1,0 +1,13 @@
+apiVersion: contractor/v1alpha1
+kind: ModelPolicy
+metadata:
+  name: planner-worker-eval-planner
+  version: '2'
+spec:
+  model: openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model
+  contextWindowTokens: 1000000
+  maxOutputTokens: 24576
+  maxModelCalls: 64
+  maxWorkerCalls: 8
+  maxTotalTokens: 2500000
+  temperature: 0.6

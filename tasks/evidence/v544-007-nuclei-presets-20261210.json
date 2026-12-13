@@ -1,0 +1,124 @@
+{
+  "task": "V544-007",
+  "checks": {
+    "catalog": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/nuclei_presets"
+      ],
+      "exitCode": 0,
+      "seconds": 1.32,
+      "testPass": 3,
+      "testSkip": []
+    },
+    "process": {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestNucleiWebAcrossProductionProcesses/shipped-presets$"
+      ],
+      "exitCode": 0,
+      "seconds": 126.51,
+      "testPass": 6,
+      "testSkip": []
+    },
+    "native-gate": {
+      "command": [
+        "make",
+        "test-nuclei-web-installed"
+      ],
+      "exitCode": 0,
+      "seconds": 226.21
+    },
+    "config": {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 2.66
+    },
+    "e2e-unit": {
+      "command": [
+        "go",
+        "test",
+        "-count=1",
+        "./tests/e2e"
+      ],
+      "exitCode": 0,
+      "seconds": 3.09
+    },
+    "lint": {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 226.86
+    }
+  },
+  "sourceCatalog": {
+    "oldEntriesPreserved": 388,
+    "newEntries": 392,
+    "additions": [
+      "agent-templates/audit-nuclei-scan@2",
+      "audit-profiles/openapi-nuclei-response-policy@1",
+      "audit-profiles/web-nuclei-http-methods@1",
+      "workflows/audit-openapi-nuclei-scan@2"
+    ]
+  },
+  "fullInstalledPackageQualification": "tasks/evidence/v544-008-demo-20261210.json",
+  "realProcessProof": {
+    "focusedCasesIncludingParents": 6,
+    "focusedSkips": 0,
+    "responsePolicySelected": 3,
+    "httpMethodsSelected": 2,
+    "informationalMatchesObserved": {
+      "responsePolicy": 11,
+      "httpMethods": 2
+    },
+    "modelCalls": 0,
+    "canonicalFindings": 0,
+    "deniedAndMismatchedRequestsAtTarget": 0,
+    "exactOperationAndMethodScope": true,
+    "nativeProviderErrorsRetainedInToolReports": true,
+    "genericPlannerFailure": "scan_incomplete"
+  },
+  "developmentFailures": {
+    "initialFocusedProcess": {
+      "exitCode": 1,
+      "seconds": 122.12,
+      "pass": 0,
+      "fail": 6,
+      "skip": 0,
+      "observedPositiveInformationalMatches": {
+        "responsePolicy": 11,
+        "httpMethods": 2
+      },
+      "reason": "Test expectation used raw results instead of the existing compact findingSummary, and provider error instead of generic planner scan_incomplete. Update assertions to retained native tool report. No production behavior changed."
+    },
+    "secondFocusedProcess": {
+      "exitCode": 1,
+      "seconds": 123.45,
+      "pass": 0,
+      "fail": 6,
+      "skip": 0,
+      "reason": "Generic metrics loop inspected the Server-owned preparation Stage (which has no Runtime metrics). Restrict the model-free telemetry assertion to the actual scanner Stage, as existing native scanner acceptance does."
+    }
+  },
+  "cleanup": {
+    "database": "contractor_v544_nuclei_test",
+    "sessionsBeforeDrop": 0,
+    "existsAfterDrop": false
+  },
+  "limits": "Installed-engine conformance is an explicit opt-in gate requiring the provisioned immutable full package; no download or coverage claim for JS/raw/CORS/cookies. No live-model quality claim or default promotion."
+}

@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:9cb32033a018fb6ed6efadbb0ff79b90551af8d0fec98ae664af2b4fd4530b1a",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly follows path username through get_by_username into User.get_user f-string wrapped by text then session.execute at models/user_model.py:71-74. text() does not make already-interpolated SQL safe. It states vulnerable=1/default-image premise,contrasts parameterized non-vuln branch,and limits stacked-statement claims;plaintext-password column really exists."
+}

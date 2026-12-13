@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-03",
+  "base_commit": "4baa207646336ec5487b0132fb8fb16aef0d6cf4",
+  "branch": "codex/review-fixes-20261203",
+  "lint": {
+    "command": "make lint",
+    "exit_code": 0
+  },
+  "limits": [
+    "No demo deployment or live model calls.",
+    "Full release-verify was not run."
+  ],
+  "task": "V536-001",
+  "outcome": "Cleanup of a rejected VPN create preserves foreign routes; successful owned deletion retires its recovery record.",
+  "regression_before": {
+    "failed": 3,
+    "cases": [
+      "foreign unreachable default",
+      "foreign non-default route",
+      "owned removal retry and record retirement"
+    ]
+  },
+  "verification": {
+    "command": "cd runtime && uv run --locked pytest tests/test_vpn_owner.py tests/test_vpn_client.py tests/test_vpn_linux.py tests/test_vpn_controlled_linux.py",
+    "passed": 56,
+    "skipped": 14,
+    "skip_reason": "Opt-in Linux network fixtures were not executed on macOS."
+  }
+}

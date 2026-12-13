@@ -1,0 +1,55 @@
+/* Number labels are presentation only and do not enter the literal source text. */
+.materials-source-reader .materials-numbered-source[data-numbered="true"] {
+  white-space: normal;
+  padding: var(--space-3) 0;
+}
+.materials-source-line {
+  position: relative;
+  display: block;
+  min-height: 1.7em;
+  padding: 0 var(--space-3) 0 var(--source-gutter, var(--space-12));
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.materials-source-line::before {
+  content: attr(data-line);
+  position: absolute;
+  left: 0;
+  width: calc(var(--source-gutter, var(--space-12)) - 2ch);
+  text-align: right;
+  color: var(--muted);
+  user-select: none;
+}
+.materials-numbered-source[data-wrap="false"] .materials-source-line {
+  white-space: pre;
+  min-width: max-content;
+}
+.materials-source-line[data-selected="true"] {
+  background: var(--code-hl);
+  box-shadow: inset 3px 0 var(--link);
+}
+.materials-source-reader .materials-source-tools {
+  border-bottom: 1px solid var(--line);
+  padding-block: var(--space-1-5);
+  gap: var(--space-1);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.materials-source-tools > span {
+  align-self: stretch;
+  margin-right: auto;
+  display: flex;
+  align-items: center;
+  border-bottom: 2px solid var(--link);
+  margin-bottom: calc(-1 * var(--space-1-5));
+  padding-bottom: var(--space-1-5);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+.materials-source-tools .ui-btn[aria-pressed="true"] {
+  background: var(--sel);
+  color: var(--accent);
+}
+:where(.materials-preview-shell) .materials-source-tools > span {
+  display: none;
+}

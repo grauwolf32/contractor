@@ -1,0 +1,546 @@
+{
+  "skillSources": {
+    "vulnerability-chaining": {
+      "ref": {
+        "namespace": "skills",
+        "name": "vulnerability-chaining",
+        "revision": "rev_629246dd8b0af249d75405ddc1448a92"
+      },
+      "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+    },
+    "patch-diff-research": {
+      "ref": {
+        "namespace": "skills",
+        "name": "patch-diff-research",
+        "revision": "rev_a4aa9c34b78e17d609c34ae51b0472cb"
+      },
+      "sha256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd"
+    },
+    "source-review-evidence": {
+      "ref": {
+        "namespace": "skills",
+        "name": "source-review-evidence",
+        "revision": "rev_aa851d9b733d32ff143b8df86bfee1f1"
+      },
+      "sha256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0"
+    }
+  },
+  "records": [
+    {
+      "memberId": "8540bcc9539dc53beec72dfaec251d41b34552ffd4910782b340d74129dac506",
+      "runId": "run-eval-0a1a75e9b88cddfcd144b96226c1ae7d95c98e1d0520c69c733f03725f0df884",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_26e5c37375d6ee94ead614c6c8a8c967"
+          },
+          "sha256": "sha256:d0c72805fba6c9372204b9ef27b3054039c02b5d8264ed60a582f35ad54e814d",
+          "expectedSHA256": "sha256:d0c72805fba6c9372204b9ef27b3054039c02b5d8264ed60a582f35ad54e814d",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "b4b08c95ef36d9bb90751b2e62022a4ed506bafc6482f2b7f7504adf6186beb0",
+      "runId": "run-eval-e2de330203f3ab1d7f747ed8574fd471110588f4a41ef63761a3fe1d2f1dad06",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_c2fe9f006f384f06d180dfca1c9185ec"
+          },
+          "sha256": "sha256:d0c72805fba6c9372204b9ef27b3054039c02b5d8264ed60a582f35ad54e814d",
+          "expectedSHA256": "sha256:d0c72805fba6c9372204b9ef27b3054039c02b5d8264ed60a582f35ad54e814d",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "973106e7723953e62fa28408a1e45e58306d79342799e25fcc337a8a535b6805",
+      "runId": "run-eval-835ca1fc2f8063acc3b6062d0bedbebe8d8df72c2250e7f5d3f02dec13e3ac42",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_e4ee56288ccd3bf683030f75a14f3773"
+          },
+          "sha256": "sha256:e8684cbaf01d55dbd27a29b7f860b9bc71c295ebf030a6e65ac267906f1e2806",
+          "expectedSHA256": "sha256:e8684cbaf01d55dbd27a29b7f860b9bc71c295ebf030a6e65ac267906f1e2806",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "87acef3468c981983c7e2ab1a13a4a28e16e373b1b71b8762998fb215527f67b",
+      "runId": "run-eval-db73205ae5bdb63a2beb7675b774e6afe4c875b5ca73c16f56f8e05412c45591",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_cb5254e28f16a37156fe18282b0daadb"
+          },
+          "sha256": "sha256:e8684cbaf01d55dbd27a29b7f860b9bc71c295ebf030a6e65ac267906f1e2806",
+          "expectedSHA256": "sha256:e8684cbaf01d55dbd27a29b7f860b9bc71c295ebf030a6e65ac267906f1e2806",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "81af4779d767aaf2f6e4573c9cce687bed4eea38fc462a7ac2a87e9118ceffbe",
+      "runId": "run-eval-f759dc0070410f208f29538411ddfaa1f805601ea15bb962c55b496f165f6950",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_7481d86022e717f953e5c09def276c88"
+          },
+          "sha256": "sha256:e8f34f8d24e9eca254d7af08088c20b92afb9b064f5170bf46b050f242da0bb0",
+          "expectedSHA256": "sha256:e8f34f8d24e9eca254d7af08088c20b92afb9b064f5170bf46b050f242da0bb0",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "11969daa171e6f062eda46715823aaafc7046f436b868fd26e2d052dbe82d0be",
+      "runId": "run-eval-d34b4cdc8027d40a4de7737e32c1aebdfaeb76be079bbc9d001ca67df0898f50",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_78b22a870c3805f03443b04df47203bc"
+          },
+          "sha256": "sha256:e8f34f8d24e9eca254d7af08088c20b92afb9b064f5170bf46b050f242da0bb0",
+          "expectedSHA256": "sha256:e8f34f8d24e9eca254d7af08088c20b92afb9b064f5170bf46b050f242da0bb0",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "aeb11c9d94f01cae21973b059229a39cda77b452ee15bc1c5a45bbdac42a57ac",
+      "runId": "run-eval-86dca24f7c43fe34be2f2704b4f690f6309fc3196aad446ed0d45927e4df90fa",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_1f1b29a17fe1e8a450c7317ae061d728"
+          },
+          "sha256": "sha256:4cfe47e90531d00587ec79421aa0627d99275d3e70c111d653be927e748854d0",
+          "expectedSHA256": "sha256:4cfe47e90531d00587ec79421aa0627d99275d3e70c111d653be927e748854d0",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "2387f7adec39c7d244ecfbb1e7a34a330a33da06ec61b5d49874702249e069c1",
+      "runId": "run-eval-974d50a40dc1d45eb2f19151ae1de9d3e61e4c55f5ef395af76909e91f1c9b34",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_7f578ac1010ba493ec3c6e26d732e142"
+          },
+          "sha256": "sha256:4cfe47e90531d00587ec79421aa0627d99275d3e70c111d653be927e748854d0",
+          "expectedSHA256": "sha256:4cfe47e90531d00587ec79421aa0627d99275d3e70c111d653be927e748854d0",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "6149af99c88538afb97982496c185fb45891451719964ff1deaeec2b6ab3693d",
+      "runId": "run-eval-e54bc5cc4239204c8f75bd258eeb89448d923139149ada86262ffad233abd069",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_f4419ee374d8e7404a22a45a66ab4c93"
+          },
+          "sha256": "sha256:0d81666e403fb65c47ffc83a067314409c585515282d44b4c6511dc301ae959a",
+          "expectedSHA256": "sha256:0d81666e403fb65c47ffc83a067314409c585515282d44b4c6511dc301ae959a",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "78eca3ca44ab50d0af2fa19a981f9659d08bdb5b9fc95eb616e05e95759572e2",
+      "runId": "run-eval-257a670010bd302c7dbf7e6691275773977247a43c0268f403d385bfbc7a779d",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_757f5aaa7dceb8efda4abeb730bcc2c3"
+          },
+          "sha256": "sha256:0d81666e403fb65c47ffc83a067314409c585515282d44b4c6511dc301ae959a",
+          "expectedSHA256": "sha256:0d81666e403fb65c47ffc83a067314409c585515282d44b4c6511dc301ae959a",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "8848dda5e198ace641141f31781d4241b0f23b15ad181314f685a625ec3bfa63",
+      "runId": "run-eval-c7b1b7e24ad9e8fac7a3462c95c1860970c8c20ba02a2f8c899c654852eecf70",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_07dac60aff8c6cf9923b7eb4668295e9"
+          },
+          "sha256": "sha256:025a1ce1b3ed4f145244f629dac5b90e28fe32acad9227eff5fb2d326562f806",
+          "expectedSHA256": "sha256:025a1ce1b3ed4f145244f629dac5b90e28fe32acad9227eff5fb2d326562f806",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "641472c023d777abb5115d6569623652ba4d07523457508ce49e822377e2efde",
+      "runId": "run-eval-074a12168f3493922b91cdc48aaee4ca35b98b346db658d6704c04d02b07fe8c",
+      "inputs": {
+        "findings": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "findings",
+            "revision": "rev_defa8b92d1a07739ba6fdaef16d5289f"
+          },
+          "sha256": "sha256:025a1ce1b3ed4f145244f629dac5b90e28fe32acad9227eff5fb2d326562f806",
+          "expectedSHA256": "sha256:025a1ce1b3ed4f145244f629dac5b90e28fe32acad9227eff5fb2d326562f806",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "vulnerability-chaining": {
+          "matches": true,
+          "sha256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742",
+          "expectedSHA256": "sha256:107aae0d2039614a2741609a56ec85a82d98cb7b0d2799f4a806c431732ff742"
+        }
+      }
+    },
+    {
+      "memberId": "a9823fc68927eac365577d8363262532de5309827e7fad9b23b55c35e35e0e8c",
+      "runId": "run-eval-6bca98134d9a63637cca994d311e3fc99d0dad1b5b849a99ad277b01a4d5929b",
+      "inputs": {
+        "vulnerable": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "vulnerable",
+            "revision": "rev_a91f11141d7a33e2853d75e8e8a7cb61"
+          },
+          "sha256": "sha256:ab1103862e67ce012625b4a57d989a7877a2e85a648d671704a30ac0b7740262",
+          "expectedSHA256": "sha256:ab1103862e67ce012625b4a57d989a7877a2e85a648d671704a30ac0b7740262",
+          "matches": true
+        },
+        "fixed": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "fixed",
+            "revision": "rev_a75f7ed81015be59bc8f023083f2889f"
+          },
+          "sha256": "sha256:ae38f0458524736f9fdbaa170183aafb8084cc942badebd4542e17c7bce229d0",
+          "expectedSHA256": "sha256:ae38f0458524736f9fdbaa170183aafb8084cc942badebd4542e17c7bce229d0",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "patch-diff-research": {
+          "matches": true,
+          "sha256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd",
+          "expectedSHA256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd"
+        },
+        "source-review-evidence": {
+          "matches": true,
+          "sha256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0",
+          "expectedSHA256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0"
+        }
+      }
+    },
+    {
+      "memberId": "18835d610068c78c0bf3db8b5fee434932e0b889fa48e69a66024b74d9f2c884",
+      "runId": "run-eval-6a51b5a5576d6fef233d45fe40951448795dc7663cd9c1055b343473df8db055",
+      "inputs": {
+        "vulnerable": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "vulnerable",
+            "revision": "rev_1bd8c43adbcc401f80d21944e3255b91"
+          },
+          "sha256": "sha256:ab1103862e67ce012625b4a57d989a7877a2e85a648d671704a30ac0b7740262",
+          "expectedSHA256": "sha256:ab1103862e67ce012625b4a57d989a7877a2e85a648d671704a30ac0b7740262",
+          "matches": true
+        },
+        "fixed": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "fixed",
+            "revision": "rev_4e9747940533d8bebd8c9277fe372375"
+          },
+          "sha256": "sha256:ae38f0458524736f9fdbaa170183aafb8084cc942badebd4542e17c7bce229d0",
+          "expectedSHA256": "sha256:ae38f0458524736f9fdbaa170183aafb8084cc942badebd4542e17c7bce229d0",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "patch-diff-research": {
+          "matches": true,
+          "sha256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd",
+          "expectedSHA256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd"
+        },
+        "source-review-evidence": {
+          "matches": true,
+          "sha256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0",
+          "expectedSHA256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0"
+        }
+      }
+    },
+    {
+      "memberId": "a27b7356e1bf5193bbe7c3715f6d5dc9c877b5be730263d37a7a9faf9bf0ab0e",
+      "runId": "run-eval-118ed265f0ca77c32c3734ec25d52fd19a3720dcfec1bc31d4157db509885008",
+      "inputs": {
+        "vulnerable": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "vulnerable",
+            "revision": "rev_eefc4285ea87b4be2c83b188498cdbab"
+          },
+          "sha256": "sha256:a9f84378ea32ce2bacbd0e068b0614e22c84c8945fd0013c150e3e77d46962b8",
+          "expectedSHA256": "sha256:a9f84378ea32ce2bacbd0e068b0614e22c84c8945fd0013c150e3e77d46962b8",
+          "matches": true
+        },
+        "fixed": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "fixed",
+            "revision": "rev_ae48be5326d6d8e797e3ea874200cc82"
+          },
+          "sha256": "sha256:4e77db100f4cbd9afb2f20212e02fc63920d943bbefb1b34bfd123bf5fff0fec",
+          "expectedSHA256": "sha256:4e77db100f4cbd9afb2f20212e02fc63920d943bbefb1b34bfd123bf5fff0fec",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "patch-diff-research": {
+          "matches": true,
+          "sha256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd",
+          "expectedSHA256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd"
+        },
+        "source-review-evidence": {
+          "matches": true,
+          "sha256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0",
+          "expectedSHA256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0"
+        }
+      }
+    },
+    {
+      "memberId": "69e562b016b7c98fea9ac8ad70322b26ce0f3775651a4cebbdd5a5077f797625",
+      "runId": "run-eval-bb51895891991249cdfa48c33564cf2a8dedded8f3ef23b2528deec54d501ca9",
+      "inputs": {
+        "vulnerable": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "vulnerable",
+            "revision": "rev_01c6b45c14178228998d2f2226c42077"
+          },
+          "sha256": "sha256:a9f84378ea32ce2bacbd0e068b0614e22c84c8945fd0013c150e3e77d46962b8",
+          "expectedSHA256": "sha256:a9f84378ea32ce2bacbd0e068b0614e22c84c8945fd0013c150e3e77d46962b8",
+          "matches": true
+        },
+        "fixed": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "fixed",
+            "revision": "rev_24cb6791eaf748a0f653e00bafd0adb1"
+          },
+          "sha256": "sha256:4e77db100f4cbd9afb2f20212e02fc63920d943bbefb1b34bfd123bf5fff0fec",
+          "expectedSHA256": "sha256:4e77db100f4cbd9afb2f20212e02fc63920d943bbefb1b34bfd123bf5fff0fec",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "patch-diff-research": {
+          "matches": true,
+          "sha256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd",
+          "expectedSHA256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd"
+        },
+        "source-review-evidence": {
+          "matches": true,
+          "sha256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0",
+          "expectedSHA256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0"
+        }
+      }
+    },
+    {
+      "memberId": "14e5a06fb2cc07110308248392330dd9e1a5049237c88bbd840e6bb6cf326210",
+      "runId": "run-eval-9ef43d4f5499a6dc96beecc9a4f272e7e441c4baa66978d8c8779aef94d95698",
+      "inputs": {
+        "vulnerable": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "vulnerable",
+            "revision": "rev_ca79798d9a541429af09356bde11dcff"
+          },
+          "sha256": "sha256:23a427f8da78398c6a0a7e39ba8c183461242108231957babc85f14d87434602",
+          "expectedSHA256": "sha256:23a427f8da78398c6a0a7e39ba8c183461242108231957babc85f14d87434602",
+          "matches": true
+        },
+        "fixed": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "fixed",
+            "revision": "rev_b663a1e5107a8bbb634744444fc829f0"
+          },
+          "sha256": "sha256:61f19e83c13d5ff7477b29658fd28034b0cc190add423f9ece8f4eabccf70182",
+          "expectedSHA256": "sha256:61f19e83c13d5ff7477b29658fd28034b0cc190add423f9ece8f4eabccf70182",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "patch-diff-research": {
+          "matches": true,
+          "sha256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd",
+          "expectedSHA256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd"
+        },
+        "source-review-evidence": {
+          "matches": true,
+          "sha256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0",
+          "expectedSHA256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0"
+        }
+      }
+    },
+    {
+      "memberId": "33a7d91f8802fd6c8fe21280fa9fee8c178aa7a41b906720c45e45a949da0d40",
+      "runId": "run-eval-408a19bd258ccc13bbc6b2a9153addd4640e07ce1c99615d1306515329fd21a4",
+      "inputs": {
+        "vulnerable": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "vulnerable",
+            "revision": "rev_87a449c95d39996e50745131b3190511"
+          },
+          "sha256": "sha256:23a427f8da78398c6a0a7e39ba8c183461242108231957babc85f14d87434602",
+          "expectedSHA256": "sha256:23a427f8da78398c6a0a7e39ba8c183461242108231957babc85f14d87434602",
+          "matches": true
+        },
+        "fixed": {
+          "artifact": {
+            "namespace": "inputs",
+            "name": "fixed",
+            "revision": "rev_c652691c71f2952a455d66858902f935"
+          },
+          "sha256": "sha256:61f19e83c13d5ff7477b29658fd28034b0cc190add423f9ece8f4eabccf70182",
+          "expectedSHA256": "sha256:61f19e83c13d5ff7477b29658fd28034b0cc190add423f9ece8f4eabccf70182",
+          "matches": true
+        }
+      },
+      "skillForks": {
+        "patch-diff-research": {
+          "matches": true,
+          "sha256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd",
+          "expectedSHA256": "sha256:81314e7c61d1f7f1c2d068f9fcba08a8e5fbb43071db0f7cbe350bf605acbedd"
+        },
+        "source-review-evidence": {
+          "matches": true,
+          "sha256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0",
+          "expectedSHA256": "sha256:bcd194b703e53010226ef3d164396d6914a9f1300ab0b24dbf90d8299ebb79e0"
+        }
+      }
+    }
+  ],
+  "configuredModelsUnchanged": true,
+  "stand": {
+    "allocations": 0,
+    "runtimeAgents": 4,
+    "states": [
+      "idle",
+      "idle",
+      "idle",
+      "idle"
+    ],
+    "queuePaused": false
+  }
+}

@@ -1,0 +1,76 @@
+schema_version: "1.0"
+id: V572-015
+title: Prove exclusive Runtime and allocation ownership during Control Plane handover
+milestone: contractor-scale-out
+epic: execution-core
+kind: chore
+priority: P2
+status: pending
+depends_on: [V572-014]
+languages: [go, python, markdown]
+goal: Show how a failed coordinator can be replaced without assigning the same Runtime slot twice.
+context:
+  authority: >-
+    On 2026-12-13 the user requested scaling tasks assuming an unconstrained
+    LLM proxy. This scope and its targets are proposals for later work.
+  specification:
+    - docs/spec/platform/persistence.md#PER-R1
+    - docs/spec/platform/persistence.md#PER-R3
+    - docs/spec/platform/persistence.md#PER-R34
+    - docs/spec/platform/persistence.md#PER-R35
+    - docs/spec/execution/control-plane.md#CTL-R51
+    - docs/spec/execution/control-plane.md#CTL-R59
+    - docs/spec/execution/control-plane.md#CTL-R62
+    - docs/spec/execution/control-plane.md#CTL-R124
+    - docs/spec/execution/control-plane.md#CTL-R143
+    - docs/spec/execution/scheduler.md#SCH-R98
+    - docs/spec/platform/limits.md
+  review: >-
+    The authoritative live Runtime registry is process-local. A standby serves
+    health only and cannot take over a Worker by reading persisted metadata.
+    V572-014 must establish the intended scheduling and ownership boundary first.
+  decision_needed: >-
+    Ask the user whether measured recovery lag requires several active domains.
+    Recommend the current single writer and verified standby unless evidence supports
+    an exclusive owner per cell or partition. Compare with shared live coordination,
+    including durable write costs and split ownership during loss of connectivity.
+scope:
+  in:
+    - >-
+      First reproduce supported failover with two Server processes, disposable PostgreSQL
+      and multi-slot Runtime. In an isolated test model exercise the selected ownership
+      protocol without disabling the production lease. Add make test-control-handover-proof.
+    - >-
+      Assign ownership for Runtime registration, heartbeat, placement, controller claims,
+      API routing, ordered events, cancellation, catalog publication, transfer capacity
+      and cleanup. Bound stale observations, re-registration work and handover deadlines.
+    - >-
+      Test old owner isolation, delayed observations, lost release confirmation, agent restart,
+      Server loss during Prepare and finalization, and return to one active owner.
+      Record readiness behavior, recovery time and unaccounted slots under mixed load.
+  out:
+    - Production active-active mode, adoption of live Workers, changes to Planner retries and new network services.
+acceptance_criteria:
+  - id: A1
+    given: Two Servers and at least two Runtime processes with one and four slots
+    when: The active lease is lost and old traffic resumes late
+    then: >-
+      The standby stays fenced through handover. Unresolved slots remain unavailable
+      until reconciled and every accepted result and release is accounted for once.
+  - id: A2
+    given: Competing ownership and delayed messages in the isolated model
+    when: The proof injects loss before and after each ownership transition
+    then: Cross-owner writes and stale dispatch are fenced or the topology is rejected. Include a negative control that detects double placement.
+  - id: A3
+    given: The observed failover and replication costs
+    when: The user reviews the proposal
+    then: Record a supported fallback, a reversal condition and separate implementation tasks for any approved topology before rollout.
+tests:
+  - command: "make test-control-handover-proof"
+    covers: [A1, A2]
+  - command: "make test-lease-integration"
+    covers: [A1, A2]
+  - command: "make test-runtime-placement-e2e"
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

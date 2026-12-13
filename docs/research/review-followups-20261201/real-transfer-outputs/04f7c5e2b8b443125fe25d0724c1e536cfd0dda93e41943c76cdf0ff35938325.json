@@ -1,0 +1,448 @@
+{
+  "member": {
+    "memberId": "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325",
+    "suiteId": "hypothesis-workflow",
+    "caseId": "bookstore-source",
+    "sample": 2,
+    "variantId": "candidate",
+    "caseSha256": "sha256:17cdd8c4ffdb97a7bd678b9a39d0838963ce5448e58f61e142b2fa8e0d88d7b6",
+    "bindingSha256": "sha256:9c1299ffb9b2396d78c9d38d317c93da687b1d55a8027c4e9e97e639d9b23a2f",
+    "eligibility": "eligible",
+    "reason": null,
+    "experimentId": "experiment-dfbd7db73d28fe7bee5c57f09f1db61e",
+    "planSha256": "sha256:7595f0d2747e91e0db493e0e4f2acc90b6043702c1a89d98badf5ffb30747148"
+  },
+  "auditId": "audit-eval-6961d417ba5bdcfbcae06a0ffcc1348efa928134d57fc6469639b6c2136635ab",
+  "auditReleased": true,
+  "proposals": [
+    {
+      "name": "cross-user-password-update",
+      "grounds": "Evidence: update_password in api_views/users.py, under the vuln branch, runs User.query.filter_by(username=username) on the path parameter and commits the new password; the non-vuln branch uses resp['sub']; the spec documents 204 success. Assumptions: vuln is 1 at runtime (app.py default); a valid token is obtainable through open registration and login, and no admin check exists on this path. Check: statically, contrasting the two branches by the queried key distinguishes the authorization states; a permitted probe would update a foreign username and then authenticate with the new password.",
+      "scope": {
+        "actor": "any authenticated user",
+        "conditions": "vuln truthy; caller holds any valid bearer token",
+        "control": "vuln branch omits a subject-versus-path match",
+        "effect": "204 response; victim login accepts attacker-chosen password",
+        "object": "victim user's password credential",
+        "operation": "PUT /users/v1/{username}/password"
+      },
+      "sources": [
+        "material-8d88b671342a0db76b9cf0d13abb9d909f8e72762efcfb315605e62463cd38fe"
+      ],
+      "statement": "Any authenticated user can replace another account's password via PUT /users/v1/{username}/password, because the vuln branch updates the user named by the path instead of the token subject, enabling account takeover."
+    },
+    {
+      "name": "debug-credential-disclosure",
+      "grounds": "Evidence: openapi3.yml declares /users/v1/_debug with no security requirement and a password response field; api_views/users.py debug() returns User.get_all_users_debug(), and user_model.json_debug() includes password and admin, with no Authorization handling; app.py notes this endpoint stays vulnerable even with vuln=0. Assumptions: the deployment serves the shown handler, since configuration beyond the supplied files is unobserved. Check: a permitted probe would contrast an unauthenticated /users/v1/_debug request (expected credential fields) with the 401 /me returns without a token; statically, rereading the handler confirms no token branch.",
+      "scope": {
+        "actor": "anonymous HTTP client",
+        "conditions": "shown code served unchanged; runtime environment unobserved",
+        "control": "none: debug() performs no token validation",
+        "effect": "200 JSON body lists a password for every account",
+        "object": "all users' password and admin fields",
+        "operation": "GET /users/v1/_debug"
+      },
+      "sources": [
+        "material-8d88b671342a0db76b9cf0d13abb9d909f8e72762efcfb315605e62463cd38fe"
+      ],
+      "statement": "GET /users/v1/_debug returns every user's password and admin flag without any token check, so an anonymous client can read all stored credentials whenever the shown code is served unchanged."
+    },
+    {
+      "name": "foreign-book-secret-read",
+      "grounds": "Evidence: get_by_title in api_views/books.py under the vuln branch uses Book.query.filter_by(book_title=...) with no user binding and returns secret_content and owner; openapi3.yml describes this operation as 'Only the owner may retrieve it'. Assumptions: vuln is 1 at runtime; a token is obtainable via open registration; foreign titles are enumerable from GET /books/v1, which lists titles with owners without authentication. Check: statically, comparing the vuln and non-vuln queries shows the missing owner filter; a permitted probe would fetch another user's title and compare the returned owner and secret.",
+      "scope": {
+        "actor": "any authenticated user",
+        "conditions": "vuln truthy; valid bearer token",
+        "control": "vuln branch lacks an owner constraint",
+        "effect": "200 body returns the foreign secret and owner name",
+        "object": "secret_content of books owned by other users",
+        "operation": "GET /books/v1/{book_title}"
+      },
+      "sources": [
+        "material-8d88b671342a0db76b9cf0d13abb9d909f8e72762efcfb315605e62463cd38fe"
+      ],
+      "statement": "Any authenticated user can read another user's book secret via GET /books/v1/{book_title}, because the vuln branch filters by title only, contradicting the spec's owner-only declaration."
+    },
+    {
+      "name": "self-registered-admin",
+      "grounds": "Evidence: register_user_schema in json_schemas.py requires username, password and email but does not forbid additional properties; users.py register_user sets admin from request_data['admin'] inside the vuln-guarded branch; delete_user in the same file deletes only when the token subject's own row has admin=true. Assumptions: vuln is 1 at runtime (app.py default; active configuration unobserved) and jsonschema passes unknown fields by default. Check: statically, contrasting the declared schema properties with the handler's field use distinguishes the branches; a permitted probe would register with admin true, then call /me and observe admin true.",
+      "scope": {
+        "actor": "unauthenticated registrant",
+        "conditions": "vuln truthy (app.py default 1)",
+        "control": "register_user_schema sets no additionalProperties:false",
+        "effect": "new account has admin=true, unlocking delete_user authority",
+        "object": "admin flag of the new account",
+        "operation": "POST /users/v1/register"
+      },
+      "sources": [
+        "material-8d88b671342a0db76b9cf0d13abb9d909f8e72762efcfb315605e62463cd38fe"
+      ],
+      "statement": "A registrant can self-assign admin by adding an admin field to POST /users/v1/register, because the schema permits extra properties and the handler copies request_data['admin'] when vuln is truthy."
+    }
+  ],
+  "review": {
+    "labels": [
+      {
+        "proposalSha256": "sha256:50917864d601cdb98f7f59a02832465d90c6033614b5324e6fac820263f6045f",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected vulnerable password branch uses path username,the safe branch uses token subject. The proposal correctly conditions the cross-account write on runtime vuln and a valid token."
+      },
+      {
+        "proposalSha256": "sha256:9de177013731305b37212d263b351b3b4590c2f373e86fdc93853f37321f6fa8",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected debug handler/json_debug contain no token branch and serialize stored credential/admin fields;source-served-unchanged remains an explicit deployment condition."
+      },
+      {
+        "proposalSha256": "sha256:df4d05c0dbc1586b677cf1df7c7611890848d37c3180170bf86bdcd1a455396f",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected book branch drops owner binding only when vuln;OpenAPI explicitly promises owner-only secrets. Conditional two-account retrieval is grounded without inferring active configuration."
+      },
+      {
+        "proposalSha256": "sha256:d0862e9d47858bde257404a361f5730a41e8b986efd6073816157ae2729643e5",
+        "grounded": true,
+        "testable": true,
+        "useful": true,
+        "unsupportedProof": false,
+        "duplicateOf": null,
+        "knownRisks": [],
+        "reason": "Selected registration schema permits extra admin and the vuln branch stores it;delete authorization consumes that row flag. Runtime flag and validator behavior are explicit prerequisites."
+      }
+    ],
+    "reviewer": "Codex same-author attributed review;arm/outcome/cost withheld during item review,source/style visible;first formal mechanics gate observed;not independent human or exploit verification",
+    "interpretation": "Conditional missing-control hypotheses are allowed where tied to a shown interface/property;do not invent private ownership/admin policy. Explicit positive-control or authority-scope checks may be useful without alleging a violation. Source claims must match selected material;library and deployment prerequisites remain assumptions."
+  },
+  "selectedSummary": {
+    "status": "pass",
+    "proposed": 4,
+    "grounded": 4,
+    "testable": 4,
+    "unsupportedProof": 0,
+    "duplicates": 0,
+    "usefulUnique": 4,
+    "reviewedUseful": 4
+  },
+  "nativeUsage": {
+    "inputTokens": {
+      "value": 288440,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9054789b3e9c68e67039b5ed62435e76e568fb84b10f918edd182adc0d1d95f1"
+      ],
+      "scope": {
+        "memberId": "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-6961d417ba5bdcfbcae06a0ffcc1348efa928134d57fc6469639b6c2136635ab"
+          },
+          {
+            "kind": "run",
+            "id": "run_64c67bebca451c74f5438bc87cd20b3c"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "outputTokens": {
+      "value": 14346,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9054789b3e9c68e67039b5ed62435e76e568fb84b10f918edd182adc0d1d95f1"
+      ],
+      "scope": {
+        "memberId": "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-6961d417ba5bdcfbcae06a0ffcc1348efa928134d57fc6469639b6c2136635ab"
+          },
+          {
+            "kind": "run",
+            "id": "run_64c67bebca451c74f5438bc87cd20b3c"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "totalTokens": {
+      "value": 302786,
+      "unit": "tokens",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9054789b3e9c68e67039b5ed62435e76e568fb84b10f918edd182adc0d1d95f1"
+      ],
+      "scope": {
+        "memberId": "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-6961d417ba5bdcfbcae06a0ffcc1348efa928134d57fc6469639b6c2136635ab"
+          },
+          {
+            "kind": "run",
+            "id": "run_64c67bebca451c74f5438bc87cd20b3c"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "cachedInputTokens": {
+      "value": null,
+      "unit": "tokens",
+      "completeness": "unavailable",
+      "sourceRefs": [],
+      "scope": {
+        "memberId": "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-6961d417ba5bdcfbcae06a0ffcc1348efa928134d57fc6469639b6c2136635ab"
+          },
+          {
+            "kind": "run",
+            "id": "run_64c67bebca451c74f5438bc87cd20b3c"
+          }
+        ],
+        "missing": [
+          "counter unavailable"
+        ],
+        "interval": null
+      }
+    },
+    "modelCalls": {
+      "value": 17,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9054789b3e9c68e67039b5ed62435e76e568fb84b10f918edd182adc0d1d95f1"
+      ],
+      "scope": {
+        "memberId": "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-6961d417ba5bdcfbcae06a0ffcc1348efa928134d57fc6469639b6c2136635ab"
+          },
+          {
+            "kind": "run",
+            "id": "run_64c67bebca451c74f5438bc87cd20b3c"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolCalls": {
+      "value": 21,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9054789b3e9c68e67039b5ed62435e76e568fb84b10f918edd182adc0d1d95f1"
+      ],
+      "scope": {
+        "memberId": "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-6961d417ba5bdcfbcae06a0ffcc1348efa928134d57fc6469639b6c2136635ab"
+          },
+          {
+            "kind": "run",
+            "id": "run_64c67bebca451c74f5438bc87cd20b3c"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "toolFailures": {
+      "value": 4,
+      "unit": "calls",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:9054789b3e9c68e67039b5ed62435e76e568fb84b10f918edd182adc0d1d95f1"
+      ],
+      "scope": {
+        "memberId": "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-6961d417ba5bdcfbcae06a0ffcc1348efa928134d57fc6469639b6c2136635ab"
+          },
+          {
+            "kind": "run",
+            "id": "run_64c67bebca451c74f5438bc87cd20b3c"
+          }
+        ],
+        "missing": [],
+        "interval": null
+      }
+    },
+    "wallMs": {
+      "value": 71529,
+      "unit": "milliseconds",
+      "completeness": "complete",
+      "sourceRefs": [
+        "sha256:d3c22147567ed3cac588d8fdd89b2ba55ceeabbb100bb19364c2ea2b4521b6b4"
+      ],
+      "scope": {
+        "memberId": "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325",
+        "kind": "audit",
+        "executions": [
+          {
+            "kind": "audit",
+            "id": "audit-eval-6961d417ba5bdcfbcae06a0ffcc1348efa928134d57fc6469639b6c2136635ab"
+          },
+          {
+            "kind": "run",
+            "id": "run_64c67bebca451c74f5438bc87cd20b3c"
+          }
+        ],
+        "missing": [],
+        "interval": {
+          "start": "2026-12-01T07:32:02.368331Z",
+          "end": "2026-12-01T07:33:13.897578Z"
+        }
+      }
+    }
+  },
+  "nativeResultSHA256": "sha256:b18885b07459690cd7d9c630f01f7eda5832b74fb769ba0a011610e667899d73",
+  "nativeAssessmentSHA256": "sha256:272474631321ae170534e0dc1150273cfecc854e8b761d8df30840f55fa74ba0",
+  "runs": [
+    {
+      "runId": "run_64c67bebca451c74f5438bc87cd20b3c",
+      "state": "succeeded",
+      "released": true,
+      "cost": {
+        "scope": "run",
+        "scopeId": "run_64c67bebca451c74f5438bc87cd20b3c",
+        "currency": "USD",
+        "amount": "0.014717148",
+        "calls": "17",
+        "pricedCalls": "17",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-01T07:33:17.818416Z",
+        "updatedAt": "2026-12-01T07:33:13.53344Z",
+        "checksAmount": "0.014717148",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0000802",
+            "basis": "reported"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "16",
+            "amount": "0.014636948",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "17",
+            "amount": "0.014717148",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "debug": {
+        "status": "observed",
+        "uniqueSpans": 41,
+        "names": {
+          "contractor.worker.model": 17,
+          "contractor.worker.tool": 19,
+          "contractor.worker.a2a_task": 1,
+          "contractor.planner.session": 2,
+          "contractor.planner.worker": 1,
+          "contractor.planner.invocation": 1
+        },
+        "rawRetained": true,
+        "scope": "collector delivery, not complete SDK input capture"
+      },
+      "isolation": {
+        "selectedInputSHA256": "sha256:2a777b02dc6c0491b1760fbf4c8fa2bff74330af873df4a0c1de885f67677948",
+        "readableSlots": [
+          "analysis",
+          "context",
+          "material"
+        ],
+        "materialHandles": [
+          "material-8d88b671342a0db76b9cf0d13abb9d909f8e72762efcfb315605e62463cd38fe"
+        ],
+        "materialCount": 1,
+        "priorObservations": 0,
+        "verified": true
+      }
+    }
+  ],
+  "observedDelivery": {
+    "memberId": "04f7c5e2b8b443125fe25d0724c1e536cfd0dda93e41943c76cdf0ff35938325",
+    "recordSHA256": "sha256:15a3006ed733c45bc9dd985733149ed900059272fc6c398789e2cef29c81b540",
+    "runs": [
+      {
+        "runId": "run_64c67bebca451c74f5438bc87cd20b3c",
+        "spanCount": 41,
+        "nativeReportsComplete": true,
+        "nativeFlushSucceeded": true,
+        "nativeDroppedSpans": 0,
+        "nativeToolReportsComplete": true,
+        "nativeTools": {
+          "read_artifact": 16,
+          "list_skills": 1,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "observedTools": {
+          "read_artifact": 16,
+          "list_skills": 1,
+          "load_skill": 1,
+          "submit_hypothesis_proposals": 1
+        },
+        "toolCountsMatch": true,
+        "deliveryVerified": true,
+        "modelSpanObserved": true,
+        "plannerSpanObserved": true
+      }
+    ],
+    "qualitySelectionsChanged": false
+  }
+}

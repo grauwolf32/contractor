@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "task": "V417-010",
+  "series": "R6",
+  "recordedAt": "2026-11-28T17:45:53.062219+00:00",
+  "phase": "handoff comparison complete; controlled pair still running",
+  "experimentId": "experiment-e2adc76cc17d1055bf4f6321744e2c00",
+  "nativeSummary": {
+    "counts": {
+      "terminal-handoff": {
+        "expected": 15,
+        "eligible": 15,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 15,
+        "terminal": 15,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 9,
+        "scored": 15,
+        "qualityPassed": 7,
+        "executionSucceeded": 9,
+        "endToEndPassed": 7
+      },
+      "terminal-off": {
+        "expected": 15,
+        "eligible": 15,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 15,
+        "terminal": 15,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 0,
+        "scored": 15,
+        "qualityPassed": 0,
+        "executionSucceeded": 0,
+        "endToEndPassed": 0
+      }
+    },
+    "quality": {
+      "terminal-handoff": {
+        "executionSuccess": {
+          "numerator": 9,
+          "denominator": 15,
+          "value": 0.6
+        },
+        "endToEndPass": {
+          "numerator": 7,
+          "denominator": 15,
+          "value": 0.4666666666666667
+        },
+        "conditionalQuality": {
+          "numerator": 7,
+          "denominator": 15,
+          "value": 0.4666666666666667
+        }
+      },
+      "terminal-off": {
+        "executionSuccess": {
+          "numerator": 0,
+          "denominator": 15,
+          "value": 0
+        },
+        "endToEndPass": {
+          "numerator": 0,
+          "denominator": 15,
+          "value": 0
+        },
+        "conditionalQuality": {
+          "numerator": 0,
+          "denominator": 15,
+          "value": 0
+        }
+      }
+    },
+    "terminalPairs": 15,
+    "completeQualityPairs": 0,
+    "completeTokenPairs": 15,
+    "conclusion": "inconclusive"
+  },
+  "usageProof": "v417-010-r6-first-handoff-usage-20261128.json",
+  "observation": "All30 outcomes retained. Core token/call usage complete; actual zero-call executor report verified. Native comparison remains authoritative; do not infer summary validity from a fluent artifact alone."
+}

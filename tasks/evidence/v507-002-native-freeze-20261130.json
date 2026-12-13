@@ -1,0 +1,193 @@
+{
+  "experimentId": "experiment-c7ff054071fb5a88214b1c674202085d",
+  "projectId": "project_52bb31fc0d7a379cceecc43d23a6bd91",
+  "planSha256": "sha256:12a3dde23e51d618e8f80fb29f2c0038fd54b0f01bf3fa0778a336742985a310",
+  "setupSha256": "sha256:6acf61dfc7a1cc424a0c8010528ebbd94133f223fb69a363c35760403381125d",
+  "scorerSha256": "sha256:46befcda51ab429044955bdb2ff8ce99fd80aa7c3bf79e3cb047145149bd7adc",
+  "source": {
+    "id": "planner-worker-comparison-20261129-v5",
+    "revision": "revision-43f0a8d7aac29dbb448b9ac526b94a33",
+    "sourceSha256": "sha256:37481ccb4ea6177f244200bcbd7d94fbe44cc8db1f4e01aa6a99ba4735928583",
+    "system": "security-playground"
+  },
+  "memberOrder": [
+    "5f074a2fa99c2db8616aeee4982a556a4a88768f919c4fc3db6a0d36660cf032",
+    "e8e1cbf9d085675fa164fad2e08e97248d7ff3c26e3e02e1e50ce270b26a4a66",
+    "8cd49289331704082c01cb37a73f4915669cbbf9c513271a7555a8271d28d997",
+    "9768b1be3c66f0e0890f69699a74bb69db6de9561117ce0dc1fb2453ee7d2539",
+    "78675c4ea44d4649c605a6243983ce843e744d7f51efce913b6d805e26ea875d",
+    "20d82c9cad9dcc407b48a82cfd83fa4580b5ae9f45aa9ab48093c0bc11da980e",
+    "0a4e68f2af6dcfe6272ba4aa5973f8c7badb55adc3d43b9e800b980fec8430ee",
+    "82a98cf665236056155d5a7f84e7bbce564b9e91762f1b8be341e4a990fb3e3b",
+    "9187b75c22412456ddd0e34bd6b9da5f4fd43fd826c91085a6b4681113165506",
+    "7f09e9824e197d0ca59ca96e8503a99d8fd71ef048ae1a4f6779951b85450e5c",
+    "05e75ee9860136d75f45ca3f41ea42590b0b8a22268e5de72fc467aae4935289",
+    "e40808232ff1e5417845be7846186bb094ee8542cabdd42b1063743aac6c9098",
+    "0ba8cc0b244064db0a8a21a0ffca38cf8ec5fcd7748e5ec575be30c31a6bffe2",
+    "5d0eb1ebcc188a3d05a3cf572d42b20a84ecfb6aec1be970b6cd56d9df7f1a9a",
+    "d4ab9dbf676d1a428ca3531bc98b1f254cd4d993cd2c1453b838cd16208e1037",
+    "8a155c571c1aeec364db86007716f35e4bd08742c05f6328b3ff37b5609b70a4",
+    "991ec86777a0f834e24c69f8fdb85af23aee3db01ea0efabb5c43a3ded61708e",
+    "735b9d69ab675b493c9df78b1e983e9d53b48977d49eb202708dcad5cf0eece7",
+    "fd0b86c579d566d1bc78e3555d94f70c711c16e36c12f1839980a826d77da43d",
+    "b9d692f82964931c87c1544bb5ff82867dccec84e9d3c7146e12c8db2532da68",
+    "3ea210bde786ff3aecf89c96f5986549752cfa80b546a8233cc7447b9aa9a53e",
+    "c24247d4f5d0dc6f67d6d75195b4b362199bef7cf68be2be4b8b71924dde86a2",
+    "4246bca728845f8e89bde8f6559868cd66f07596f87644505b643d54f8cb43d2",
+    "264c08db9833d06aa4a4c84efe833c6aea64ea6c28463636c185f6c3808e40d4",
+    "1e51e715e5b0df8852deeb6b4579009d73f1e000af5e654f9eeb8fb52ff36519",
+    "ee8aad84cc3004d82c79428a05455a6d4140eeb4b9fc17797efebde1af18da40",
+    "00c702aeeedd963fb83a721bc3864f3e37ab346b05d16c54b4d882c4831d9125",
+    "bac9baaa4863b0a845edb205f66a118a51800ddf2e6ddb1bad70b2d3788d87de",
+    "bdd9363f2f3d5aee5af374dd5e82f06c8c39582a21f7874149a25b74be725fbb",
+    "6e8becef33df698a080133432338fdf60b980b7a26186acf7c8c5a8cb0ecaf0d",
+    "51a0ac2756fbad325c6bde696ce66c964c4f3393e28a4c38e869f7c7cc03821d",
+    "65f8463e0149a1e4f4511050455f7291d9cbfd8cd67943a3d0e3192ce3f667c4",
+    "9da6f586603bcfb4c94c97a91cca5c938f2cb91f07c309a2084d2b901cd6da1f",
+    "016249be8218c6768267bb33aaeee5a8238a86900a60dc1167fd2ca34d6abb30",
+    "7dbaab0da5c34e95c789ebbfebec70418980807178557cb39386a3395651ddde",
+    "3a3b75fa929c3e4ac132f279be5f1cc808ad50d7d83e65aac1afd6bea2e6f2d3",
+    "62d39bc9ca5235eb56ec6396cc981b065594e227d6b6907a273bae74d1d5281d",
+    "6b9fe17a0130d810dbf5f8f93a9045ce76b1fc5d79766f60c0f223be35e82b75",
+    "100e3f9de31b9922653607b806607999765d68b9a264f04506cdf000199f88e1",
+    "7c390cd3eaf6159e089eda6269bc3bf985fdda1c3c7f263222f605bad2b17c7c"
+  ],
+  "memberMs": 4500000,
+  "wallMs": 86400000,
+  "normalizer": {
+    "id": "contractor-output@5",
+    "implementationSha256": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308"
+  },
+  "at": "2026-11-29T21:45:31.786307+00:00",
+  "expected": 40,
+  "eligible": 40,
+  "concurrency": 12,
+  "standAdmission": 12,
+  "availableSlots": 16,
+  "maximumAllocationDemand": 24,
+  "queuePolicy": "Existing native Scheduler queues excess allocation demand;no extra Runtime or stand",
+  "comparisonPinCoverage": {
+    "nativePairRecords": 20,
+    "nativeVerifiedPinPairs": 0,
+    "nativeExclusionCounts": {
+      "pins-unverified": 20
+    },
+    "nativeVerdictExpected": "inconclusive;external registration does not populate scorer pin",
+    "acceptedRecipeSourceTaskMappingEqualitySHA256": "sha256:c587a3299e13eb482fb0b5f1198bf439ca4b797b44c683f82ca741cf8cbc57fd",
+    "sharedRegisteredScorer": {
+      "evaluator": "planner-worker-domain@5",
+      "id": "artifact-quality",
+      "implementationSha256": "sha256:46befcda51ab429044955bdb2ff8ce99fd80aa7c3bf79e3cb047145149bd7adc",
+      "required": true
+    },
+    "producerSourceClosureVerified": true,
+    "nativeFlagsPreserved": true,
+    "owner": "evalservice external comparison pin collection",
+    "reopenBefore": "Native verdict or default-promotion gate;this study reports independent fixed-fixture paired analysis and exact native usage/cost"
+  },
+  "modelSelectionSHA256": "sha256:ac7d9759e2f44a6c1faae9bc349d40a29c32a818fbf33404c0fd45f1a28a146f",
+  "debugBindingSHA256": "sha256:c6fe4f8eb16626bf87e22cf25921ef6480b70635bf3082131597dc59a86e37d0",
+  "resources": [
+    {
+      "path": "/v1/configurations/agent-templates/planner-worker-eval-passthrough-compaction/versions/3",
+      "sha256": "sha256:7cfa6e90b3d4a65630cba6342330c8b8481750c84c02ec15ebcd6490f1310d57"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/planner-worker-eval-passthrough-compaction/versions/3/instructions",
+      "sha256": "sha256:119dced3b9e412304865dd6d60a6009c32b2326203758c7805aa1350fa19c4dd"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/planner-worker-eval-streamline-summary/versions/3",
+      "sha256": "sha256:88c34e89ae32f66260382aa897d5b0736e6db9c9e6a02291d4cf6060f7f56e9b"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/planner-worker-eval-streamline-summary/versions/3/instructions",
+      "sha256": "sha256:ce84da7253b3301781df5fdb87956a22a89d1889d8d7a6eb3157e5883bff81fe"
+    },
+    {
+      "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+      "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+    },
+    {
+      "path": "/v1/configurations/model-policies/compactor/versions/1",
+      "sha256": "sha256:5dfc5e7352f70db2ba47b36313021265db807678e3074c2532a492c8a8aa3174"
+    },
+    {
+      "path": "/v1/configurations/model-policies/planner-worker-eval-planner/versions/1",
+      "sha256": "sha256:60f57da49cca98751116c7a0b36358f3354fdf7f50bdfd634743096212ac6ef4"
+    },
+    {
+      "path": "/v1/configurations/model-policies/planner-worker-eval-worker/versions/2",
+      "sha256": "sha256:a1206a6cb4514b41932dd2b850233e82c7b7a7392659a961fcf99827afa877f6"
+    },
+    {
+      "path": "/v1/configurations/model-policies/summarizer/versions/1",
+      "sha256": "sha256:608e6ee3095503269fdbaed00a41ed311e49db3c70b88255d5f9f7dda8c8ae96"
+    },
+    {
+      "path": "/v1/workflows/planner-worker-eval-passthrough-compaction/versions/3",
+      "sha256": "sha256:985832c7461e698efe65b2589d5741cecc832f30a17a0d8562c57bfc207ee8d1"
+    },
+    {
+      "path": "/v1/workflows/planner-worker-eval-streamline-summary/versions/3",
+      "sha256": "sha256:e67ba551f47dfb8cfd186242a3cf9e620f86b4426fb372fbf54061c09c5ed613"
+    }
+  ],
+  "release": {
+    "source_commit": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "runtime_source_commit": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "cloud_runtime_revision": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "integrated_main_commit": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "server_binary_sha256": "sha256:0738b9fa0158d7e5eb20f480ffe44b0c0a540fd130b1729114aa9dbdc7ead828",
+    "schema_version": 5,
+    "ui_version": "0.11.54"
+  },
+  "runtimeClosureSHA256": "sha256:51521be9c0f6e15bafd829ee3142773357affc192b3571a1eb4202e1f3e815e6",
+  "runtimeLockSHA256": "sha256:a688be7b9bc178dd3603243050ba91260b64e8483a71d739cc25e4810b38c06f",
+  "runtimeADK": {
+    "cloudru1": {
+      "adk": "2.15.0",
+      "python": "3.13.16"
+    },
+    "cloudru2": {
+      "adk": "2.15.0",
+      "python": "3.13.16"
+    }
+  },
+  "runtimeInstances": [
+    {
+      "instanceId": "runtime-86ece583-c48f-4bd7-a1f9-7d43de248860",
+      "placementLabels": [
+        "cloud",
+        "cloud/cloudru2"
+      ],
+      "allocationSlots": 4
+    },
+    {
+      "instanceId": "runtime-a47704cd-e447-4475-91ed-4306ef32dbff",
+      "placementLabels": [
+        "cloud",
+        "cloud/cloudru1"
+      ],
+      "allocationSlots": 4
+    },
+    {
+      "instanceId": "runtime-ce7faa85-18c4-4ce7-bd46-e8ef41caa509",
+      "placementLabels": [
+        "local"
+      ],
+      "allocationSlots": 4
+    },
+    {
+      "instanceId": "runtime-e467570b-d603-4794-b49a-f1d8a67ca9e6",
+      "placementLabels": [
+        "local"
+      ],
+      "allocationSlots": 4
+    }
+  ],
+  "consumerCommit": "eb2a8efb8cedf2cbae642bd06dacb278e9695d77",
+  "privateTruthUploaded": false,
+  "submissions": 0,
+  "originPush": false
+}

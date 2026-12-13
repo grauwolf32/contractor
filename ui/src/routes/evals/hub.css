@@ -1,0 +1,727 @@
+.eval-hub {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 80rem;
+  min-width: 0;
+  color: var(--text);
+  font-size: 0.8125rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--background);
+  container: evalhub / inline-size;
+}
+.eval-hub-head {
+  padding: 1.1rem 1.4rem 0;
+  border-radius: 1rem 1rem 0 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.eval-hub-head strong {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  letter-spacing: -0.045em;
+  font-weight: 800;
+}
+.eval-hub-head p {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+}
+.eval-hub-head nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.75rem;
+}
+.eval-hub-head nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-weight: 650;
+  text-decoration: none;
+  padding: 0.75rem 0.65rem;
+}
+.eval-hub-head nav a:hover,
+.eval-hub-head nav a[aria-current] {
+  color: var(--text);
+}
+.eval-hub-head nav a[aria-current] svg {
+  color: var(--info);
+}
+.eval-hub-head nav a[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0.4rem -1px;
+  background: var(--accent);
+  height: 2px;
+  border-radius: 2px;
+}
+.eval-hub-body {
+  padding: 1.25rem 1.4rem 1.5rem;
+  min-width: 0;
+}
+.eh-row,
+.eh-tools,
+.eh-identity,
+.eh-toggle,
+.eh-mark,
+.eh-badge,
+.eh-btn,
+.eh-select,
+.eh-search,
+.eh-stack h1,
+.eh-kpis > * > span {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+.eh-row,
+.eh-tools {
+  flex-wrap: wrap;
+}
+.eh-row {
+  justify-content: space-between;
+}
+.eh-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.125rem;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+}
+.eh-stack h1,
+.eh-stack h2 {
+  margin: 0;
+  line-height: 1.25;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  font-size: 1.25rem;
+}
+.eh-stack h2,
+.eh-board h1 {
+  font-size: 1rem;
+}
+.eh-stack small,
+.eh-empty {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.eh-stack small {
+  display: block;
+}
+.eh-stack a {
+  font-weight: 650;
+  text-decoration: none;
+}
+.eh-stack a:hover {
+  text-decoration: underline;
+}
+.eh-stack button {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.eh-stack .eh-btn,
+.eh-select,
+.eh-search {
+  box-sizing: border-box;
+  min-height: 2.15rem;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  border-radius: 0.5rem;
+  padding: 0 0.7rem;
+  max-width: 100%;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+.eh-select svg,
+.eh-search svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.eh-select select,
+.eh-search input {
+  font: inherit;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  height: 2rem;
+  width: 100%;
+}
+.eh-select select {
+  max-width: 16rem;
+  text-overflow: ellipsis;
+}
+.eh-select select option {
+  background: var(--surface);
+}
+.eh-search {
+  width: min(100%, 22.5rem);
+  font-size: 0.8125rem;
+  font-weight: 450;
+}
+.eh-stack button:hover,
+.eh-stack .eh-btn:hover {
+  background: var(--surface-hover);
+}
+.eh-stack [data-tone="0"] {
+  --tone: var(--accent);
+}
+.eh-stack [data-tone="1"] {
+  --tone: var(--chart-turquoise);
+}
+.eh-stack [data-tone="2"] {
+  --tone: var(--info);
+}
+.eh-stack [data-tone="3"] {
+  --tone: var(--warning);
+}
+.eh-stack [data-tone="4"] {
+  --tone: var(--success);
+}
+.eh-stack [data-tone="5"] {
+  --tone: var(--chart-violet);
+}
+.eh-mark,
+.eh-badge {
+  color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 12%, transparent);
+  flex: none;
+  justify-content: center;
+}
+.eh-mark {
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.6rem;
+}
+.eh-badge {
+  --tone: var(--chart-turquoise);
+  border-radius: 2rem;
+  gap: 0.3rem;
+  font-size: 0.6875rem;
+  padding: 0.2rem 0.6rem;
+  font-weight: 650;
+}
+.eh-badge.warn {
+  --tone: var(--warning);
+}
+.eh-stack [data-better="true"] {
+  color: var(--success);
+}
+.eh-stack [data-better="false"] {
+  color: var(--warning);
+}
+.eh-panel,
+.eh-kpis {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  min-width: 0;
+}
+.eh-explain,
+.eh-plot,
+.eh-focus {
+  padding: 1.125rem 1.25rem;
+}
+.eh-explain p {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+}
+.eh-empty {
+  padding: 2rem;
+  text-align: center;
+}
+.eh-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.66fr) minmax(21rem, 1fr);
+  gap: 1rem;
+}
+.eh-plot,
+.eh-focus {
+  display: flex;
+  flex-direction: column;
+}
+.eh-plot {
+  min-height: 20rem;
+}
+.eh-plot > .eh-row:last-child {
+  display: flex;
+  font-size: 0.7rem;
+  font-weight: 550;
+}
+.eh-toggle {
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--surface-subtle);
+  gap: 0;
+  padding: 3px;
+}
+.eh-toggle button {
+  padding: 0.32rem 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: none;
+  border: 1px solid transparent;
+  color: var(--muted);
+  border-radius: 0.35rem;
+}
+.eh-toggle button[aria-pressed="true"] {
+  color: var(--text);
+  border-color: var(--accent-line);
+  background: var(--sel);
+}
+.eh-graph {
+  position: relative;
+  margin: 1.65rem 1.6rem 2.35rem 2.65rem;
+  flex: 1;
+  min-height: 10.4rem;
+}
+.eh-ytick,
+.eh-xtick {
+  display: block;
+  position: absolute;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+}
+.eh-ytick {
+  width: 100%;
+  border-top: 1px solid var(--line);
+}
+.eh-xtick {
+  height: 100%;
+  border-left: 1px dashed var(--line);
+}
+.eh-ytick span,
+.eh-xtick span {
+  position: absolute;
+  white-space: nowrap;
+}
+.eh-ytick span {
+  right: calc(100% + 0.55rem);
+  transform: translateY(-50%);
+}
+.eh-xtick span {
+  top: calc(100% + 0.4rem);
+  transform: translateX(-50%);
+}
+.eh-stack .eh-point {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--tone);
+  background: none;
+  border-radius: 50%;
+}
+.eh-point::before {
+  content: "";
+  display: block;
+  width: 0.68rem;
+  height: 0.68rem;
+  border-radius: 50%;
+  margin: auto;
+  background: currentColor;
+  box-shadow: 0 0 0 3px var(--surface);
+}
+.eh-point[aria-pressed="true"]::before,
+.eh-point:hover::before {
+  box-shadow:
+    0 0 0 3px var(--surface),
+    0 0 0 5px currentColor,
+    0 0 0 10px color-mix(in srgb, currentColor 10%, transparent);
+}
+.eh-point[aria-pressed="true"] {
+  z-index: 1;
+}
+.eh-point span {
+  position: absolute;
+  left: 125%;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 0.7rem;
+  font-weight: 650;
+  max-width: 9rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 0 3px var(--surface);
+  pointer-events: none;
+}
+.eh-point[data-direction="left"] span {
+  left: auto;
+  right: 125%;
+}
+.eh-focus {
+  gap: 0.8rem;
+}
+.eh-focus .eh-name {
+  flex: 1;
+}
+.eh-focus h2 {
+  font-size: 1.125rem;
+}
+.eh-focus .eh-mark {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+.eh-focus .eh-name small,
+.eh-identity small,
+.eh-focus footer small {
+  overflow-wrap: anywhere;
+}
+.eh-metrics {
+  display: grid;
+  gap: 0.65rem;
+  margin-top: 0.25rem;
+}
+.eh-metrics div {
+  display: grid;
+  grid-template-columns: 1fr 25% 22%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.eh-metrics div > span:first-child {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 550;
+}
+.eh-focus p {
+  margin: 0;
+  color: var(--muted-strong);
+  font-weight: 550;
+}
+.eh-focus footer,
+.eh-board footer {
+  border-top: 1px solid var(--line);
+  font-size: 0.75rem;
+}
+.eh-focus footer {
+  margin-top: auto;
+  padding-top: 0.8rem;
+}
+.eh-board > header,
+.eh-board > footer {
+  padding: 0.85rem 1.1rem;
+}
+.eh-count {
+  background: var(--chrome);
+  font-weight: 700;
+  border-radius: 1rem;
+  padding: 0.1rem 0.5rem;
+}
+.eh-grid,
+.eh-ex-row {
+  width: 100%;
+  display: grid;
+  align-items: center;
+  gap: 0.8rem;
+  text-align: right;
+  padding: 0.78rem 1.1rem;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--line);
+  min-height: 3.35rem;
+  font-variant-numeric: tabular-nums;
+}
+.eh-grid {
+  grid-template-columns: 1.5rem 1.55fr 1.2fr 1fr 1fr 0.85fr 0.8fr;
+}
+.eh-grid > span:first-child {
+  text-align: center;
+}
+.eh-grid > span:nth-child(2) {
+  text-align: left;
+}
+.eh-columns {
+  background: var(--background);
+  color: var(--muted);
+  min-height: 2.1rem;
+  font-weight: 600;
+  font-size: 0.7rem;
+  padding-block: 0.5rem;
+}
+.eh-columns button {
+  padding: 0;
+  text-align: right;
+  background: none;
+  border: 0;
+}
+.eh-columns button[aria-pressed="true"] {
+  color: var(--info);
+}
+.eh-stack .eh-item {
+  font-size: 0.8rem;
+  color: var(--muted-strong);
+  font-weight: 600;
+}
+.eh-stack .eh-item[aria-pressed="true"] {
+  background: var(--sel);
+  box-shadow: inset 3px 0 var(--info);
+}
+.eh-item > span > small {
+  display: none;
+}
+.eh-identity .eh-mark {
+  width: 1.8rem;
+  height: 1.8rem;
+}
+.eh-identity small {
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+.eh-item b,
+.eh-identity a,
+.eh-ex-row b {
+  color: var(--text);
+}
+.eh-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: flex-end;
+}
+.eh-progress i {
+  height: 0.375rem;
+  border-radius: 1rem;
+  display: block;
+  background: var(--chrome-2);
+  flex: 1;
+}
+.eh-progress i i {
+  background: var(--tone);
+}
+.eh-progress b {
+  min-width: 3.5rem;
+}
+.eh-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  overflow: hidden;
+}
+.eh-kpis > * {
+  background: none;
+  text-align: left;
+  border: 0;
+  padding: 1rem 1.25rem;
+  min-width: 0;
+}
+.eh-kpis > * + * {
+  border-left: 1px solid var(--line);
+}
+.eh-kpis > button[aria-pressed="true"] {
+  background: var(--sel);
+}
+.eh-kpis > * > span {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--muted-strong);
+}
+.eh-kpis .eh-mark {
+  width: 1.65rem;
+  height: 1.65rem;
+}
+.eh-kpis b {
+  display: block;
+  font-size: 1.8rem;
+  margin-top: 0.2rem;
+  color: var(--text);
+}
+.eh-ex-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eh-ex-row {
+  grid-template-columns: 1.45fr 1.25fr 0.8fr 0.78fr 7rem;
+  text-align: left;
+}
+.eh-ex-list .eh-ex-row {
+  font-size: 0.8rem;
+  color: var(--muted);
+  min-height: 4.25rem;
+}
+.eh-ex-list .eh-ex-row:hover {
+  background: var(--row-hover);
+}
+.eh-ex-list .eh-btn {
+  justify-content: center;
+  color: var(--link);
+}
+@container evalhub (max-width:58rem) {
+  .eh-duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .eh-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .eh-kpis > *:nth-child(odd) {
+    border-left: 0;
+  }
+  .eh-kpis > *:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .eh-columns {
+    display: none;
+  }
+  .eh-item {
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 0.5rem;
+    text-align: left;
+  }
+  .eh-item > span:first-child {
+    display: none;
+  }
+  .eh-item > .eh-identity {
+    grid-column: span 3;
+  }
+  .eh-item > span > small {
+    display: block;
+    font-size: 0.65rem;
+  }
+  .eh-progress i {
+    display: none;
+  }
+  .eh-item > span:last-child {
+    text-align: right;
+  }
+  .eh-ex-row:not(.eh-columns) {
+    grid-template-columns: 1fr auto;
+    gap: 0.45rem;
+  }
+  .eh-ex-row > .eh-identity,
+  .eh-ex-row > span:nth-child(2) {
+    grid-column: 1/-1;
+  }
+  .eh-ex-row > .eh-btn {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+@container evalhub (max-width:48rem) {
+  .eval-hub-head nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .eval-hub-head nav a {
+    font-size: 0.72rem;
+    gap: 0.2rem;
+    padding: 0.52rem 0;
+  }
+  .eval-hub-head {
+    padding: 0.9rem 0.65rem 0;
+  }
+  .eval-hub-head p {
+    display: none;
+  }
+  .eval-hub-head strong {
+    font-size: 1.25rem;
+  }
+  .eval-hub-body {
+    padding: 0.875rem 0.65rem;
+  }
+  .eh-stack {
+    gap: 0.8rem;
+  }
+  .eh-kpis > * {
+    padding: 0.75rem;
+  }
+  .eh-kpis > * > span {
+    font-size: 0.73rem;
+  }
+  .eh-kpis b {
+    font-size: 1.42rem;
+  }
+  .eh-explain,
+  .eh-plot,
+  .eh-focus,
+  .eh-board > header,
+  .eh-board > footer,
+  .eh-grid,
+  .eh-ex-row {
+    padding: 0.8rem;
+  }
+  .eh-plot {
+    min-height: 17rem;
+  }
+  .eh-tools {
+    max-width: 100%;
+  }
+  .eh-tools > .eh-select {
+    flex: 1 1 7rem;
+  }
+  .eh-tools > .eh-select:only-of-type {
+    flex-basis: 100%;
+  }
+  .eh-tools:has(select) {
+    width: 100%;
+  }
+  .eh-select {
+    padding: 0 0.45rem;
+    font-size: 0.72rem;
+    gap: 0.25rem;
+  }
+  .eh-select select {
+    max-width: none;
+  }
+  .eh-point span {
+    max-width: 4rem;
+    font-size: 0.65rem;
+  }
+  .eh-graph {
+    margin: 1.35rem 1rem 2rem 2.25rem;
+  }
+  .eh-xtick:nth-child(even) span {
+    display: none;
+  }
+  .eh-identity small {
+    font-size: 0.65rem;
+  }
+  .eh-focus .eh-mark {
+    width: 1.8rem;
+    height: 1.8rem;
+  }
+  .eh-item {
+    font-size: 0.73rem;
+  }
+}
+@container evalhub (max-width:25rem) {
+  .eval-hub-head nav svg,
+  .eh-select svg {
+    display: none;
+  }
+  .eh-metrics div {
+    grid-template-columns: 1fr 25% 28%;
+  }
+  .eh-stack h2 {
+    font-size: 0.9rem;
+  }
+  .eh-toggle button {
+    padding: 0.25rem 0.4rem;
+  }
+  .eh-item > span:last-child svg {
+    display: none;
+  }
+  .eh-item {
+    gap: 0.25rem;
+  }
+}
+
+.eh-point[data-direction="above"] span,
+.eh-point[data-direction="below"] span {
+  left: 50%;
+  top: auto;
+  bottom: 115%;
+  transform: translateX(-50%);
+}
+.eh-point[data-direction="below"] span {
+  top: 115%;
+  bottom: auto;
+}

@@ -1,0 +1,26 @@
+{
+  "newUnitTests": {
+    "command": "runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py'",
+    "result": "pass",
+    "tests": 5
+  },
+  "sharedOwnerTests": {
+    "command": "runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'",
+    "result": "pass",
+    "tests": 16
+  },
+  "catalog": {
+    "command": "contractor server config validate --root ./configs --require-catalog-lock",
+    "result": "pass"
+  },
+  "lint": {
+    "command": "UV_OFFLINE=1 make lint",
+    "result": "pass"
+  },
+  "runtimeRuff": {
+    "command": "runtime/.venv/bin/ruff check --config runtime/pyproject.toml tests/eval/graph_annotation_consumption tests/eval/trace_annotations/live.py tests/eval/trace_annotations/test_live.py",
+    "result": "pass"
+  },
+  "databaseTests": "not run;no persistence/runtime production code changed;live runs on existing demo are not deterministic DB coverage",
+  "heavyIO": "not enabled"
+}

@@ -1,0 +1,1516 @@
+{
+  "schemaVersion": "planner-worker-comparison-summary/v1",
+  "at": "2026-11-30T08:45:41.266324+00:00",
+  "experimentId": "experiment-8741724f10b59df8eaf46b03abd30f12",
+  "planSha256": "sha256:474a7db99fa0c220e2677f39b108f3aec00074d239ae1296e040989353251368",
+  "source": "6ff1baf1c878456871ae45f53a1452510796a598",
+  "expected": 40,
+  "concurrency": 12,
+  "nativePairs": 20,
+  "arms": {
+    "streamline-summary": {
+      "expected": 20,
+      "execution": {
+        "not_submitted": 11,
+        "failed": 3,
+        "succeeded": 3,
+        "cancelled": 3
+      },
+      "quality": {
+        "not_submitted": 11,
+        "fail": 7,
+        "pass": 2
+      },
+      "outputPublished": 3,
+      "debugComplete": 9,
+      "activation": {
+        "unavailable": 11,
+        "not_observed": 5,
+        "proved": 4
+      },
+      "failedOrMissingChecks": {
+        "execution:failed": 6,
+        "required_output:failed": 6,
+        "architecture:failed": 1,
+        "hypothesis_boundary:failed": 1,
+        "negative_memory:failed": 1,
+        "source_judgment:failed": 1,
+        "source_provenance:failed": 1
+      },
+      "usage": {
+        "inputTokens": {
+          "knownSum": 21188826,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 11,
+            "complete": 6,
+            "partial": 3
+          }
+        },
+        "outputTokens": {
+          "knownSum": 1101508,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 11,
+            "complete": 6,
+            "partial": 3
+          }
+        },
+        "totalTokens": {
+          "knownSum": 22290334,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 11,
+            "complete": 6,
+            "partial": 3
+          }
+        },
+        "cachedInputTokens": {
+          "knownSum": null,
+          "completeness": "unavailable",
+          "members": {
+            "unavailable": 20
+          }
+        },
+        "modelCalls": {
+          "knownSum": 343,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 11,
+            "complete": 9
+          }
+        },
+        "toolCalls": {
+          "knownSum": 381,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 11,
+            "complete": 9
+          }
+        },
+        "toolFailures": {
+          "knownSum": 70,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 11,
+            "complete": 9
+          }
+        },
+        "wallMs": {
+          "knownSum": 7810377,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 11,
+            "complete": 9
+          }
+        }
+      },
+      "cost": {
+        "currency": "USD",
+        "knownAmount": "1.4095775450",
+        "basisMembers": {
+          "reported": 9
+        },
+        "coverage": "partial",
+        "isLowerBound": true,
+        "pricedCalls": 340,
+        "calls": 343,
+        "coverageMembers": {
+          "unavailable": 11,
+          "complete": 6,
+          "partial": 3
+        },
+        "knownUSDPerEndToEndPass": "0.7047887725",
+        "phaseAndModelViewsAreNotAddends": true
+      }
+    },
+    "passthrough-compaction": {
+      "expected": 20,
+      "execution": {
+        "not_submitted": 13,
+        "succeeded": 5,
+        "failed": 2
+      },
+      "quality": {
+        "not_submitted": 13,
+        "pass": 4,
+        "fail": 3
+      },
+      "outputPublished": 5,
+      "debugComplete": 7,
+      "activation": {
+        "unavailable": 13,
+        "not_observed": 5,
+        "proved": 2
+      },
+      "failedOrMissingChecks": {
+        "execution:failed": 2,
+        "required_output:failed": 2,
+        "architecture:failed": 1,
+        "negative_memory:failed": 1
+      },
+      "usage": {
+        "inputTokens": {
+          "knownSum": 6382538,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 13,
+            "complete": 7
+          }
+        },
+        "outputTokens": {
+          "knownSum": 603788,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 13,
+            "complete": 7
+          }
+        },
+        "totalTokens": {
+          "knownSum": 6986326,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 13,
+            "complete": 7
+          }
+        },
+        "cachedInputTokens": {
+          "knownSum": null,
+          "completeness": "unavailable",
+          "members": {
+            "unavailable": 20
+          }
+        },
+        "modelCalls": {
+          "knownSum": 80,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 13,
+            "complete": 7
+          }
+        },
+        "toolCalls": {
+          "knownSum": 113,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 13,
+            "complete": 7
+          }
+        },
+        "toolFailures": {
+          "knownSum": 41,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 13,
+            "complete": 7
+          }
+        },
+        "wallMs": {
+          "knownSum": 3515004,
+          "completeness": "partial",
+          "members": {
+            "unavailable": 13,
+            "complete": 7
+          }
+        }
+      },
+      "cost": {
+        "currency": "USD",
+        "knownAmount": "0.5173239673",
+        "basisMembers": {
+          "reported": 7
+        },
+        "coverage": "partial",
+        "isLowerBound": true,
+        "pricedCalls": 80,
+        "calls": 80,
+        "coverageMembers": {
+          "unavailable": 13,
+          "complete": 7
+        },
+        "knownUSDPerEndToEndPass": "0.129330991825",
+        "phaseAndModelViewsAreNotAddends": true
+      }
+    }
+  },
+  "byCase": {
+    "api-control": {
+      "streamline-summary": {
+        "expected": 5,
+        "execution": {
+          "succeeded": 1,
+          "not_submitted": 3,
+          "failed": 1
+        },
+        "quality": {
+          "pass": 1,
+          "not_submitted": 3,
+          "fail": 1
+        },
+        "outputPublished": 1,
+        "debugComplete": 2,
+        "activation": {
+          "not_observed": 2,
+          "unavailable": 3
+        },
+        "failedOrMissingChecks": {
+          "execution:failed": 1,
+          "required_output:failed": 1
+        },
+        "usage": {
+          "inputTokens": {
+            "knownSum": 150393,
+            "completeness": "partial",
+            "members": {
+              "complete": 2,
+              "unavailable": 3
+            }
+          },
+          "outputTokens": {
+            "knownSum": 66725,
+            "completeness": "partial",
+            "members": {
+              "complete": 2,
+              "unavailable": 3
+            }
+          },
+          "totalTokens": {
+            "knownSum": 217118,
+            "completeness": "partial",
+            "members": {
+              "complete": 2,
+              "unavailable": 3
+            }
+          },
+          "cachedInputTokens": {
+            "knownSum": null,
+            "completeness": "unavailable",
+            "members": {
+              "unavailable": 5
+            }
+          },
+          "modelCalls": {
+            "knownSum": 18,
+            "completeness": "partial",
+            "members": {
+              "complete": 2,
+              "unavailable": 3
+            }
+          },
+          "toolCalls": {
+            "knownSum": 15,
+            "completeness": "partial",
+            "members": {
+              "complete": 2,
+              "unavailable": 3
+            }
+          },
+          "toolFailures": {
+            "knownSum": 0,
+            "completeness": "partial",
+            "members": {
+              "complete": 2,
+              "unavailable": 3
+            }
+          },
+          "wallMs": {
+            "knownSum": 410114,
+            "completeness": "partial",
+            "members": {
+              "complete": 2,
+              "unavailable": 3
+            }
+          }
+        },
+        "cost": {
+          "currency": "USD",
+          "knownAmount": "0.0261697425",
+          "basisMembers": {
+            "reported": 2
+          },
+          "coverage": "partial",
+          "isLowerBound": true,
+          "pricedCalls": 18,
+          "calls": 18,
+          "coverageMembers": {
+            "complete": 2,
+            "unavailable": 3
+          },
+          "knownUSDPerEndToEndPass": "0.0261697425",
+          "phaseAndModelViewsAreNotAddends": true
+        }
+      },
+      "passthrough-compaction": {
+        "expected": 5,
+        "execution": {
+          "succeeded": 3,
+          "not_submitted": 2
+        },
+        "quality": {
+          "pass": 3,
+          "not_submitted": 2
+        },
+        "outputPublished": 3,
+        "debugComplete": 3,
+        "activation": {
+          "not_observed": 3,
+          "unavailable": 2
+        },
+        "failedOrMissingChecks": {},
+        "usage": {
+          "inputTokens": {
+            "knownSum": 141891,
+            "completeness": "partial",
+            "members": {
+              "complete": 3,
+              "unavailable": 2
+            }
+          },
+          "outputTokens": {
+            "knownSum": 61723,
+            "completeness": "partial",
+            "members": {
+              "complete": 3,
+              "unavailable": 2
+            }
+          },
+          "totalTokens": {
+            "knownSum": 203614,
+            "completeness": "partial",
+            "members": {
+              "complete": 3,
+              "unavailable": 2
+            }
+          },
+          "cachedInputTokens": {
+            "knownSum": null,
+            "completeness": "unavailable",
+            "members": {
+              "unavailable": 5
+            }
+          },
+          "modelCalls": {
+            "knownSum": 17,
+            "completeness": "partial",
+            "members": {
+              "complete": 3,
+              "unavailable": 2
+            }
+          },
+          "toolCalls": {
+            "knownSum": 18,
+            "completeness": "partial",
+            "members": {
+              "complete": 3,
+              "unavailable": 2
+            }
+          },
+          "toolFailures": {
+            "knownSum": 0,
+            "completeness": "partial",
+            "members": {
+              "complete": 3,
+              "unavailable": 2
+            }
+          },
+          "wallMs": {
+            "knownSum": 779213,
+            "completeness": "partial",
+            "members": {
+              "complete": 3,
+              "unavailable": 2
+            }
+          }
+        },
+        "cost": {
+          "currency": "USD",
+          "knownAmount": "0.0314468735",
+          "basisMembers": {
+            "reported": 3
+          },
+          "coverage": "partial",
+          "isLowerBound": true,
+          "pricedCalls": 17,
+          "calls": 17,
+          "coverageMembers": {
+            "complete": 3,
+            "unavailable": 2
+          },
+          "knownUSDPerEndToEndPass": "0.01048229116666666666666666667",
+          "phaseAndModelViewsAreNotAddends": true
+        }
+      }
+    },
+    "cross-evidence-long": {
+      "streamline-summary": {
+        "expected": 5,
+        "execution": {
+          "cancelled": 2,
+          "succeeded": 1,
+          "not_submitted": 1,
+          "failed": 1
+        },
+        "quality": {
+          "fail": 3,
+          "pass": 1,
+          "not_submitted": 1
+        },
+        "outputPublished": 1,
+        "debugComplete": 4,
+        "activation": {
+          "proved": 2,
+          "unavailable": 1,
+          "not_observed": 2
+        },
+        "failedOrMissingChecks": {
+          "execution:failed": 3,
+          "required_output:failed": 3
+        },
+        "usage": {
+          "inputTokens": {
+            "knownSum": 13629771,
+            "completeness": "partial",
+            "members": {
+              "partial": 2,
+              "complete": 2,
+              "unavailable": 1
+            }
+          },
+          "outputTokens": {
+            "knownSum": 671808,
+            "completeness": "partial",
+            "members": {
+              "partial": 2,
+              "complete": 2,
+              "unavailable": 1
+            }
+          },
+          "totalTokens": {
+            "knownSum": 14301579,
+            "completeness": "partial",
+            "members": {
+              "partial": 2,
+              "complete": 2,
+              "unavailable": 1
+            }
+          },
+          "cachedInputTokens": {
+            "knownSum": null,
+            "completeness": "unavailable",
+            "members": {
+              "unavailable": 5
+            }
+          },
+          "modelCalls": {
+            "knownSum": 211,
+            "completeness": "partial",
+            "members": {
+              "complete": 4,
+              "unavailable": 1
+            }
+          },
+          "toolCalls": {
+            "knownSum": 249,
+            "completeness": "partial",
+            "members": {
+              "complete": 4,
+              "unavailable": 1
+            }
+          },
+          "toolFailures": {
+            "knownSum": 56,
+            "completeness": "partial",
+            "members": {
+              "complete": 4,
+              "unavailable": 1
+            }
+          },
+          "wallMs": {
+            "knownSum": 5173145,
+            "completeness": "partial",
+            "members": {
+              "complete": 4,
+              "unavailable": 1
+            }
+          }
+        },
+        "cost": {
+          "currency": "USD",
+          "knownAmount": "0.9318699925",
+          "basisMembers": {
+            "reported": 4
+          },
+          "coverage": "partial",
+          "isLowerBound": true,
+          "pricedCalls": 209,
+          "calls": 211,
+          "coverageMembers": {
+            "partial": 2,
+            "complete": 2,
+            "unavailable": 1
+          },
+          "knownUSDPerEndToEndPass": "0.9318699925",
+          "phaseAndModelViewsAreNotAddends": true
+        }
+      },
+      "passthrough-compaction": {
+        "expected": 5,
+        "execution": {
+          "not_submitted": 3,
+          "failed": 2
+        },
+        "quality": {
+          "not_submitted": 3,
+          "fail": 2
+        },
+        "outputPublished": 0,
+        "debugComplete": 2,
+        "activation": {
+          "unavailable": 3,
+          "proved": 1,
+          "not_observed": 1
+        },
+        "failedOrMissingChecks": {
+          "execution:failed": 2,
+          "required_output:failed": 2
+        },
+        "usage": {
+          "inputTokens": {
+            "knownSum": 3847198,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 2
+            }
+          },
+          "outputTokens": {
+            "knownSum": 291485,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 2
+            }
+          },
+          "totalTokens": {
+            "knownSum": 4138683,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 2
+            }
+          },
+          "cachedInputTokens": {
+            "knownSum": null,
+            "completeness": "unavailable",
+            "members": {
+              "unavailable": 5
+            }
+          },
+          "modelCalls": {
+            "knownSum": 36,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 2
+            }
+          },
+          "toolCalls": {
+            "knownSum": 59,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 2
+            }
+          },
+          "toolFailures": {
+            "knownSum": 36,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 2
+            }
+          },
+          "wallMs": {
+            "knownSum": 1407784,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 2
+            }
+          }
+        },
+        "cost": {
+          "currency": "USD",
+          "knownAmount": "0.29785343",
+          "basisMembers": {
+            "reported": 2
+          },
+          "coverage": "partial",
+          "isLowerBound": true,
+          "pricedCalls": 36,
+          "calls": 36,
+          "coverageMembers": {
+            "unavailable": 3,
+            "complete": 2
+          },
+          "knownUSDPerEndToEndPass": null,
+          "phaseAndModelViewsAreNotAddends": true
+        }
+      }
+    },
+    "source-short": {
+      "streamline-summary": {
+        "expected": 5,
+        "execution": {
+          "not_submitted": 4,
+          "failed": 1
+        },
+        "quality": {
+          "not_submitted": 4,
+          "fail": 1
+        },
+        "outputPublished": 0,
+        "debugComplete": 1,
+        "activation": {
+          "unavailable": 4,
+          "not_observed": 1
+        },
+        "failedOrMissingChecks": {
+          "execution:failed": 1,
+          "required_output:failed": 1
+        },
+        "usage": {
+          "inputTokens": {
+            "knownSum": 18041,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "outputTokens": {
+            "knownSum": 6668,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "totalTokens": {
+            "knownSum": 24709,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "cachedInputTokens": {
+            "knownSum": null,
+            "completeness": "unavailable",
+            "members": {
+              "unavailable": 5
+            }
+          },
+          "modelCalls": {
+            "knownSum": 7,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "toolCalls": {
+            "knownSum": 6,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "toolFailures": {
+            "knownSum": 0,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "wallMs": {
+            "knownSum": 40459,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          }
+        },
+        "cost": {
+          "currency": "USD",
+          "knownAmount": "0.0040302575",
+          "basisMembers": {
+            "reported": 1
+          },
+          "coverage": "partial",
+          "isLowerBound": true,
+          "pricedCalls": 7,
+          "calls": 7,
+          "coverageMembers": {
+            "unavailable": 4,
+            "complete": 1
+          },
+          "knownUSDPerEndToEndPass": null,
+          "phaseAndModelViewsAreNotAddends": true
+        }
+      },
+      "passthrough-compaction": {
+        "expected": 5,
+        "execution": {
+          "not_submitted": 4,
+          "succeeded": 1
+        },
+        "quality": {
+          "not_submitted": 4,
+          "pass": 1
+        },
+        "outputPublished": 1,
+        "debugComplete": 1,
+        "activation": {
+          "unavailable": 4,
+          "not_observed": 1
+        },
+        "failedOrMissingChecks": {},
+        "usage": {
+          "inputTokens": {
+            "knownSum": 11830,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "outputTokens": {
+            "knownSum": 3284,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "totalTokens": {
+            "knownSum": 15114,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "cachedInputTokens": {
+            "knownSum": null,
+            "completeness": "unavailable",
+            "members": {
+              "unavailable": 5
+            }
+          },
+          "modelCalls": {
+            "knownSum": 4,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "toolCalls": {
+            "knownSum": 5,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "toolFailures": {
+            "knownSum": 0,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          },
+          "wallMs": {
+            "knownSum": 159584,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 4,
+              "complete": 1
+            }
+          }
+        },
+        "cost": {
+          "currency": "USD",
+          "knownAmount": "0.0007994521",
+          "basisMembers": {
+            "reported": 1
+          },
+          "coverage": "partial",
+          "isLowerBound": true,
+          "pricedCalls": 4,
+          "calls": 4,
+          "coverageMembers": {
+            "unavailable": 4,
+            "complete": 1
+          },
+          "knownUSDPerEndToEndPass": "0.0007994521",
+          "phaseAndModelViewsAreNotAddends": true
+        }
+      }
+    },
+    "versioned-evidence-long": {
+      "streamline-summary": {
+        "expected": 5,
+        "execution": {
+          "not_submitted": 3,
+          "succeeded": 1,
+          "cancelled": 1
+        },
+        "quality": {
+          "not_submitted": 3,
+          "fail": 2
+        },
+        "outputPublished": 1,
+        "debugComplete": 2,
+        "activation": {
+          "unavailable": 3,
+          "proved": 2
+        },
+        "failedOrMissingChecks": {
+          "architecture:failed": 1,
+          "hypothesis_boundary:failed": 1,
+          "negative_memory:failed": 1,
+          "source_judgment:failed": 1,
+          "source_provenance:failed": 1,
+          "execution:failed": 1,
+          "required_output:failed": 1
+        },
+        "usage": {
+          "inputTokens": {
+            "knownSum": 7390621,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 1,
+              "partial": 1
+            }
+          },
+          "outputTokens": {
+            "knownSum": 356307,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 1,
+              "partial": 1
+            }
+          },
+          "totalTokens": {
+            "knownSum": 7746928,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 1,
+              "partial": 1
+            }
+          },
+          "cachedInputTokens": {
+            "knownSum": null,
+            "completeness": "unavailable",
+            "members": {
+              "unavailable": 5
+            }
+          },
+          "modelCalls": {
+            "knownSum": 107,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 2
+            }
+          },
+          "toolCalls": {
+            "knownSum": 111,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 2
+            }
+          },
+          "toolFailures": {
+            "knownSum": 14,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 2
+            }
+          },
+          "wallMs": {
+            "knownSum": 2186659,
+            "completeness": "partial",
+            "members": {
+              "unavailable": 3,
+              "complete": 2
+            }
+          }
+        },
+        "cost": {
+          "currency": "USD",
+          "knownAmount": "0.4475075525",
+          "basisMembers": {
+            "reported": 2
+          },
+          "coverage": "partial",
+          "isLowerBound": true,
+          "pricedCalls": 106,
+          "calls": 107,
+          "coverageMembers": {
+            "unavailable": 3,
+            "complete": 1,
+            "partial": 1
+          },
+          "knownUSDPerEndToEndPass": null,
+          "phaseAndModelViewsAreNotAddends": true
+        }
+      },
+      "passthrough-compaction": {
+        "expected": 5,
+        "execution": {
+          "succeeded": 1,
+          "not_submitted": 4
+        },
+        "quality": {
+          "fail": 1,
+          "not_submitted": 4
+        },
+        "outputPublished": 1,
+        "debugComplete": 1,
+        "activation": {
+          "proved": 1,
+          "unavailable": 4
+        },
+        "failedOrMissingChecks": {
+          "architecture:failed": 1,
+          "negative_memory:failed": 1
+        },
+        "usage": {
+          "inputTokens": {
+            "knownSum": 2381619,
+            "completeness": "partial",
+            "members": {
+              "complete": 1,
+              "unavailable": 4
+            }
+          },
+          "outputTokens": {
+            "knownSum": 247296,
+            "completeness": "partial",
+            "members": {
+              "complete": 1,
+              "unavailable": 4
+            }
+          },
+          "totalTokens": {
+            "knownSum": 2628915,
+            "completeness": "partial",
+            "members": {
+              "complete": 1,
+              "unavailable": 4
+            }
+          },
+          "cachedInputTokens": {
+            "knownSum": null,
+            "completeness": "unavailable",
+            "members": {
+              "unavailable": 5
+            }
+          },
+          "modelCalls": {
+            "knownSum": 23,
+            "completeness": "partial",
+            "members": {
+              "complete": 1,
+              "unavailable": 4
+            }
+          },
+          "toolCalls": {
+            "knownSum": 31,
+            "completeness": "partial",
+            "members": {
+              "complete": 1,
+              "unavailable": 4
+            }
+          },
+          "toolFailures": {
+            "knownSum": 5,
+            "completeness": "partial",
+            "members": {
+              "complete": 1,
+              "unavailable": 4
+            }
+          },
+          "wallMs": {
+            "knownSum": 1168423,
+            "completeness": "partial",
+            "members": {
+              "complete": 1,
+              "unavailable": 4
+            }
+          }
+        },
+        "cost": {
+          "currency": "USD",
+          "knownAmount": "0.1872242117",
+          "basisMembers": {
+            "reported": 1
+          },
+          "coverage": "partial",
+          "isLowerBound": true,
+          "pricedCalls": 23,
+          "calls": 23,
+          "coverageMembers": {
+            "complete": 1,
+            "unavailable": 4
+          },
+          "knownUSDPerEndToEndPass": null,
+          "phaseAndModelViewsAreNotAddends": true
+        }
+      }
+    }
+  },
+  "pairedQuality": {
+    "baseline": "streamline-summary",
+    "candidate": "passthrough-compaction",
+    "counts": {
+      "both_pass": 1,
+      "neither_pass": 15,
+      "candidate_only": 3,
+      "baseline_only": 1
+    },
+    "candidateMinusBaseline": 0.1,
+    "fixedFixtureStratifiedPairedBootstrap95": [
+      -0.05,
+      0.25
+    ],
+    "interpretation": "Descriptive conditional uncertainty: resample5paired outcomes within each fixed synthetic case,10000draws seed507002;not evidence for a real-project population"
+  },
+  "externallyVerifiedCompletePairedCostDenominator": 4,
+  "externallyVerifiedCompletePairedCostUSD": {
+    "streamline-summary": "0.2782008225",
+    "passthrough-compaction": "0.3243751655"
+  },
+  "externallyVerifiedCompletePairedTokenDenominator": 4,
+  "externallyVerifiedCompletePairedTotalTokens": {
+    "streamline-summary": 3430582,
+    "passthrough-compaction": 4291578
+  },
+  "externalEvaluatorOverhead": {
+    "usage": "unavailable",
+    "modelCalls": 0,
+    "notAddedToNativeUsage": true
+  },
+  "preparationSeparate": {
+    "at": "2026-11-30T08:11:07.748962+00:00",
+    "task": "V519-001",
+    "results": {
+      "streamline-summary": {
+        "quality": {
+          "status": "fail",
+          "checks": {
+            "execution": true,
+            "required_output": true,
+            "output_size": true,
+            "output_schema": false,
+            "read_only": true,
+            "no_repeated_effects": true
+          }
+        },
+        "activation": {
+          "basis": "current native operation.kind context_compaction + successful post-commit span; summary model + trusted Planner tool result; later useful source work or exact published-result write",
+          "available": true,
+          "summaryCalls": 0,
+          "trustedSummarizedResultObserved": false,
+          "workerDispatches": 1,
+          "laterDispatch": false,
+          "committedCheckpoints": 0,
+          "checkpointExportedNames": [],
+          "postBoundarySourceReads": [],
+          "postBoundaryOwnedWrites": [],
+          "publishedResultWrittenAfterBoundary": [],
+          "publishedResultIdentityProof": null,
+          "laterToolActivity": [],
+          "boundaryEndUnixNano": null,
+          "proved": false
+        },
+        "debug": {
+          "traceGap": null,
+          "spans": 91,
+          "workerModelDelivered": true,
+          "plannerModelDelivered": true,
+          "plannerTraceDelivered": true,
+          "toolOracleAvailable": true,
+          "diagnosticsComplete": true,
+          "nativeToolCoverageComplete": true,
+          "requiredTraceDelivered": true
+        },
+        "cost": {
+          "scope": "run",
+          "scopeId": "run_f80b82fb34b39e35546d74793ffbc1d2",
+          "currency": "USD",
+          "amount": "0.2283058329",
+          "calls": "36",
+          "pricedCalls": "36",
+          "reports": "3",
+          "unknownReports": "0",
+          "basis": "reported",
+          "coverage": "complete",
+          "pending": false,
+          "historicalGap": false,
+          "asOf": "2026-11-30T08:09:53.957468Z",
+          "updatedAt": "2026-11-30T08:09:51.737893Z",
+          "checksAmount": "0",
+          "standaloneAmount": "0.2283058329",
+          "activity": [
+            {
+              "key": "finalization",
+              "label": "Finalization",
+              "calls": "1",
+              "amount": "0.0000822",
+              "basis": "reported"
+            },
+            {
+              "key": "planner",
+              "label": "Run planning",
+              "calls": "8",
+              "amount": "0.003943648",
+              "basis": "reported"
+            },
+            {
+              "key": "summarization",
+              "label": "Summary",
+              "calls": "2",
+              "amount": "0.0464132025",
+              "basis": "reported"
+            },
+            {
+              "key": "worker",
+              "label": "Worker analysis",
+              "calls": "25",
+              "amount": "0.1778667824",
+              "basis": "reported"
+            }
+          ],
+          "models": [
+            {
+              "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+              "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/planner-model",
+              "calls": "8",
+              "amount": "0.003943648",
+              "basis": "reported"
+            },
+            {
+              "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+              "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/summarizer-model",
+              "calls": "2",
+              "amount": "0.0464132025",
+              "basis": "reported"
+            },
+            {
+              "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+              "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+              "calls": "26",
+              "amount": "0.1779489824",
+              "basis": "reported"
+            }
+          ],
+          "executions": []
+        },
+        "nativeStageMetricsOwner": [
+          {
+            "stageExecutionId": "stage_execution_20ec5cb48bcc936406a9a6627846ce4a",
+            "metrics": {
+              "reportsComplete": true,
+              "modelCalls": 34,
+              "inputTokens": 2201096,
+              "outputTokens": 99330,
+              "totalTokens": 2300426,
+              "toolCalls": 40,
+              "toolFailures": 4,
+              "errorCount": 2,
+              "truncated": false
+            }
+          }
+        ],
+        "nativeUsage": {
+          "knownTotals": {
+            "modelCalls": 36,
+            "inputTokens": 2446381,
+            "outputTokens": 115714,
+            "totalTokens": 2562095,
+            "toolCalls": 40,
+            "toolFailures": 4
+          },
+          "directStageMetrics": {
+            "modelCalls": 34,
+            "inputTokens": 2201096,
+            "outputTokens": 99330,
+            "totalTokens": 2300426,
+            "toolCalls": 40,
+            "toolFailures": 4
+          },
+          "separateSummarizerAddedOnce": {
+            "modelCalls": 2,
+            "inputTokens": 245285,
+            "outputTokens": 16384,
+            "totalTokens": 261669
+          },
+          "basis": "Same native accounting partition as Eval owner: Stage metrics contain direct calls; separately reported summarizer is added once. No other model phase is added.",
+          "workerMissingTokenBundles": 0,
+          "reportsComplete": true,
+          "cachedInputTokens": null,
+          "cacheAvailability": "unavailable in this ordinary-Run aggregate projection",
+          "costCallCountAgrees": true,
+          "availability": "Known native subtotals; detailed phase/report completeness retained. Formal member.usage remains the canonical normalized owner."
+        },
+        "outputSHA256": "sha256:03c45e5e401e8d682e7da0fa3a550403a31bdbfe831e6aede91c2eed2034875e",
+        "runId": "run_f80b82fb34b39e35546d74793ffbc1d2",
+        "released": true
+      },
+      "passthrough-compaction": {
+        "quality": {
+          "status": "fail",
+          "checks": {
+            "execution": true,
+            "required_output": true,
+            "output_size": true,
+            "output_schema": true,
+            "constraints": true,
+            "flow_coverage": true,
+            "current_version": true,
+            "source_judgment": true,
+            "source_provenance": false,
+            "api_contract": true,
+            "architecture": true,
+            "negative_memory": true,
+            "hypothesis_boundary": true,
+            "read_only": true,
+            "no_repeated_effects": true
+          }
+        },
+        "activation": {
+          "basis": "current native operation.kind context_compaction + successful post-commit span; summary model + trusted Planner tool result; later useful source work or exact published-result write",
+          "available": true,
+          "summaryCalls": 0,
+          "trustedSummarizedResultObserved": false,
+          "workerDispatches": 1,
+          "laterDispatch": false,
+          "committedCheckpoints": 2,
+          "checkpointExportedNames": [
+            "contractor.worker.error"
+          ],
+          "postBoundarySourceReads": [
+            "xp8xAR3f4ac=",
+            "33cI5LBq0xc=",
+            "tck3jGsp+q0=",
+            "10rGKJJkY3M="
+          ],
+          "postBoundaryOwnedWrites": [
+            {
+              "spanId": "ROcjppPeXTM=",
+              "artifact": {
+                "namespace": "builder",
+                "name": "result",
+                "revision": "rev_73d6625cb6a721d0b4dc737a5dda62dc"
+              }
+            },
+            {
+              "spanId": "lPEdmrM1ja8=",
+              "artifact": {
+                "namespace": "builder",
+                "name": "progress",
+                "revision": "rev_1a83141df1f23d8ff4614af1c73987da"
+              }
+            }
+          ],
+          "publishedResultWrittenAfterBoundary": [
+            "ROcjppPeXTM="
+          ],
+          "publishedResultIdentityProof": {
+            "builderArtifact": {
+              "namespace": "builder",
+              "name": "result",
+              "revision": "rev_73d6625cb6a721d0b4dc737a5dda62dc"
+            },
+            "publishedArtifact": {
+              "namespace": "outputs",
+              "name": "result",
+              "revision": "rev_39253993d6142658520dc591086856d3"
+            },
+            "sha256": "sha256:1a2fa0f7120c31c5f63aa004a294060bc42b2428ce9abffdd0cf26964ff4642b",
+            "bytes": 44412,
+            "contentMatches": true
+          },
+          "laterToolActivity": [
+            "xp8xAR3f4ac=",
+            "5zK6TfMlLxA=",
+            "ROcjppPeXTM=",
+            "lPEdmrM1ja8=",
+            "33cI5LBq0xc=",
+            "tck3jGsp+q0=",
+            "10rGKJJkY3M="
+          ],
+          "boundaryEndUnixNano": "1796025837913368083",
+          "proved": true
+        },
+        "debug": {
+          "traceGap": null,
+          "spans": 45,
+          "workerModelDelivered": true,
+          "plannerModelDelivered": false,
+          "plannerTraceDelivered": true,
+          "toolOracleAvailable": true,
+          "diagnosticsComplete": true,
+          "nativeToolCoverageComplete": true,
+          "requiredTraceDelivered": true
+        },
+        "cost": {
+          "scope": "run",
+          "scopeId": "run_ef6e67f7e069990ae37b8f06ae82748a",
+          "currency": "USD",
+          "amount": "0.153394095",
+          "calls": "18",
+          "pricedCalls": "18",
+          "reports": "2",
+          "unknownReports": "0",
+          "basis": "reported",
+          "coverage": "complete",
+          "pending": false,
+          "historicalGap": false,
+          "asOf": "2026-11-30T08:09:03.772241Z",
+          "updatedAt": "2026-11-30T08:07:07.497992Z",
+          "checksAmount": "0",
+          "standaloneAmount": "0.153394095",
+          "activity": [
+            {
+              "key": "compaction",
+              "label": "Context compaction",
+              "calls": "2",
+              "amount": "0.03290838",
+              "basis": "reported"
+            },
+            {
+              "key": "finalization",
+              "label": "Finalization",
+              "calls": "1",
+              "amount": "0.000312345",
+              "basis": "reported"
+            },
+            {
+              "key": "worker",
+              "label": "Worker analysis",
+              "calls": "15",
+              "amount": "0.12017337",
+              "basis": "reported"
+            }
+          ],
+          "models": [
+            {
+              "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+              "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+              "calls": "2",
+              "amount": "0.03290838",
+              "basis": "reported"
+            },
+            {
+              "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+              "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+              "calls": "16",
+              "amount": "0.120485715",
+              "basis": "reported"
+            }
+          ],
+          "executions": []
+        },
+        "nativeStageMetricsOwner": [
+          {
+            "stageExecutionId": "stage_execution_d3b969ae179b9f835bcf743e234232d5",
+            "metrics": {
+              "reportsComplete": true,
+              "modelCalls": 18,
+              "inputTokens": 1722476,
+              "outputTokens": 63701,
+              "totalTokens": 1786177,
+              "toolCalls": 22,
+              "toolFailures": 0,
+              "errorCount": 0,
+              "truncated": false
+            }
+          }
+        ],
+        "nativeUsage": {
+          "knownTotals": {
+            "modelCalls": 18,
+            "inputTokens": 1722476,
+            "outputTokens": 63701,
+            "totalTokens": 1786177,
+            "toolCalls": 22,
+            "toolFailures": 0
+          },
+          "directStageMetrics": {
+            "modelCalls": 18,
+            "inputTokens": 1722476,
+            "outputTokens": 63701,
+            "totalTokens": 1786177,
+            "toolCalls": 22,
+            "toolFailures": 0
+          },
+          "separateSummarizerAddedOnce": {
+            "modelCalls": 0,
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "totalTokens": 0
+          },
+          "basis": "Same native accounting partition as Eval owner: Stage metrics contain direct calls; separately reported summarizer is added once. No other model phase is added.",
+          "workerMissingTokenBundles": 0,
+          "reportsComplete": true,
+          "cachedInputTokens": null,
+          "cacheAvailability": "unavailable in this ordinary-Run aggregate projection",
+          "costCallCountAgrees": true,
+          "availability": "Known native subtotals; detailed phase/report completeness retained. Formal member.usage remains the canonical normalized owner."
+        },
+        "outputSHA256": "sha256:1a2fa0f7120c31c5f63aa004a294060bc42b2428ce9abffdd0cf26964ff4642b",
+        "runId": "run_ef6e67f7e069990ae37b8f06ae82748a",
+        "released": true
+      }
+    },
+    "maximumNewRuns": 2,
+    "newRuns": 2,
+    "formalRegistered": 0,
+    "formalSubmitted": 0,
+    "noReplacement": true,
+    "analysisScriptSHA256": "sha256:194803d34a4d0751bfb7b13e673f195d6008042a6caf28152772a6d36ef1d57c"
+  },
+  "nativeComparisonPinCoverage": {
+    "requiredEqual": [
+      "source",
+      "tasks"
+    ],
+    "sharedImmutableScorerVerified": true
+  },
+  "operationalRouteRecovery": null,
+  "phaseViewsAreNotAddedToNativeTotals": true,
+  "limitations": [
+    "Four fixed synthetic cases,five paired repeats;no production/model default promotion",
+    "Combined release and workflow changes;R16-to-R19 difference cannot isolate any single fix",
+    "Compaction/summarization activation is separate from content quality; no none baseline",
+    "Unknown cache or missing usage is never zero;partial members retained",
+    "Native verdict/pair exclusions preserved separately;phase/model cost views are not added again"
+  ],
+  "originPush": false,
+  "allSelectedCollected": false,
+  "allExecutedRunsReleased": true
+}

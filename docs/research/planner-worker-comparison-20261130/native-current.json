@@ -1,0 +1,167 @@
+{
+  "freshness": "current",
+  "experimentId": "experiment-c7ff054071fb5a88214b1c674202085d",
+  "portableExperimentId": "planner-worker-comparison-20261129-v5",
+  "projectId": "project_52bb31fc0d7a379cceecc43d23a6bd91",
+  "name": "Streamline summary versus Passthrough compaction",
+  "controlMode": "external",
+  "executionKind": "workflow",
+  "state": "finished",
+  "revision": 43,
+  "planSha256": "sha256:12a3dde23e51d618e8f80fb29f2c0038fd54b0f01bf3fa0778a336742985a310",
+  "viewSnapshot": "view-b8885676852dbd2e59a3bbb7c9e3af3e25ed2aa8eab05f51e957525d2257fd6f",
+  "summary": {
+    "counts": {
+      "passthrough-compaction": {
+        "expected": 20,
+        "eligible": 20,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 20,
+        "terminal": 20,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 15,
+        "scored": 20,
+        "qualityPassed": 13,
+        "executionSucceeded": 15,
+        "endToEndPassed": 13
+      },
+      "streamline-summary": {
+        "expected": 20,
+        "eligible": 20,
+        "unsupported": 0,
+        "blocked": 0,
+        "submitted": 20,
+        "terminal": 20,
+        "missing": 0,
+        "conflicting": 0,
+        "collectionComplete": 5,
+        "scored": 20,
+        "qualityPassed": 5,
+        "executionSucceeded": 5,
+        "endToEndPassed": 5
+      }
+    },
+    "quality": {
+      "passthrough-compaction": {
+        "executionSuccess": {
+          "numerator": 15,
+          "denominator": 20,
+          "value": 0.75
+        },
+        "endToEndPass": {
+          "numerator": 13,
+          "denominator": 20,
+          "value": 0.65
+        },
+        "conditionalQuality": {
+          "numerator": 13,
+          "denominator": 20,
+          "value": 0.65
+        }
+      },
+      "streamline-summary": {
+        "executionSuccess": {
+          "numerator": 5,
+          "denominator": 20,
+          "value": 0.25
+        },
+        "endToEndPass": {
+          "numerator": 5,
+          "denominator": 20,
+          "value": 0.25
+        },
+        "conditionalQuality": {
+          "numerator": 5,
+          "denominator": 20,
+          "value": 0.25
+        }
+      }
+    },
+    "terminalPairs": 20,
+    "completeQualityPairs": 4,
+    "completeTokenPairs": 0,
+    "conclusion": "inconclusive"
+  },
+  "updatedAt": "2026-11-29T22:16:59.733645Z",
+  "lastProducerActivityAt": "2026-11-29T22:16:59.73205Z",
+  "setup": {
+    "budgets": {
+      "maxMembers": 40,
+      "maxInFlight": 12,
+      "wallMs": 86400000,
+      "maxObservedTotalTokens": null
+    },
+    "checks": [
+      {
+        "id": "artifact-quality",
+        "evaluator": "planner-worker-domain@5",
+        "required": true,
+        "implementationSha256": "sha256:46befcda51ab429044955bdb2ff8ce99fd80aa7c3bf79e3cb047145149bd7adc"
+      }
+    ],
+    "comparison": {
+      "baseline": "streamline-summary",
+      "candidate": "passthrough-compaction",
+      "gates": {
+        "minCandidateEndToEndPass": 1,
+        "maxQualityDrop": 0,
+        "maxTotalTokensRatio": 1
+      },
+      "requiredEqual": [
+        "source",
+        "tasks",
+        "scorers"
+      ],
+      "allowedDifferences": [
+        "workflow",
+        "instructions",
+        "skill_refs"
+      ]
+    },
+    "source": {
+      "system": "security-playground",
+      "id": "planner-worker-comparison-20261129-v5",
+      "revision": "revision-43f0a8d7aac29dbb448b9ac526b94a33",
+      "sourceSha256": "sha256:37481ccb4ea6177f244200bcbd7d94fbe44cc8db1f4e01aa6a99ba4735928583"
+    },
+    "variants": [
+      {
+        "id": "streamline-summary",
+        "kind": "workflow",
+        "selector": "planner-worker-eval-streamline-summary@3",
+        "runtimeLabels": [
+          "planner-worker-stress-debug"
+        ],
+        "inputMapping": {
+          "source": "source"
+        },
+        "outputMapping": {
+          "report": "result"
+        }
+      },
+      {
+        "id": "passthrough-compaction",
+        "kind": "workflow",
+        "selector": "planner-worker-eval-passthrough-compaction@3",
+        "runtimeLabels": [
+          "planner-worker-stress-debug"
+        ],
+        "inputMapping": {
+          "source": "source"
+        },
+        "outputMapping": {
+          "report": "result"
+        }
+      }
+    ]
+  },
+  "expectedMembers": 40,
+  "allowedCommands": [],
+  "diagnostics": [],
+  "startedAt": "2026-11-29T21:47:12.014775Z",
+  "deadlineAt": "2026-11-30T21:47:12.014775Z",
+  "observedTokens": 32818284,
+  "deletionRequestedAt": null
+}

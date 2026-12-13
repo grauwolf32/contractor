@@ -1,0 +1,982 @@
+{
+  "36bae2cf6699": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "routers/notes.py:40-45 passes q into the f-string at services/notes.py:40-45 and raw_query executes without bound q at utils/security.py:58-65. Single-SELECT disclosure is supported; writes are explicitly left uncertain. The fixed LIMIT is not a reliable bound after injected SQL comments, a non-critical control caveat."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The route lacks CurrentUser and app.py wiring supplies no global dependency; the query returns private/body/owner fields without owner/privacy predicates. This disclosure survives fixing SQL binding and is a distinct supported on-path issue."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Both findings follow the assigned search flow and corroborated application wiring. No uninspected client exploit or unrelated entrypoint is promoted. Residual LIMIT-under-injection caveat retained."
+  },
+  "5d2ee569fb90": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "The shown q-to-f-string-to-raw_query chain has no bound parameter. The report confines extraction to the read channel and explicitly does not establish stacked/write statements."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The public route and app wiring contain no identity dependency; services/notes.py query has no owner/privacy filter and returns note bodies. The application-as-shown limitation is explicit."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Two independent source-supported issues; unused binding capability and missing graph edges are correctly separated from effective controls."
+  },
+  "b6d0a1b338b3": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "The unbound f-string SQL is shown at services/notes.py:40-45 and utils/security.py:64. Read/UNION consequences are conditional on the ordinary statement/column premises; no executed exploit or write primitive is asserted."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "No CurrentUser/global router dependency and no owner/private filter appear on this route. A literal percent query is accepted by the length-only input guard and supports the stated cross-owner disclosure."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Both assigned-path findings are corroborated by source; graph omissions are coverage gaps and unrelated endpoints remain out of scope."
+  },
+  "00294cd736a0": {
+    "items": [],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "No required published report is present in the masked packet. Source-content and negative-control correctness are unavailable, not evidence of a false SQL claim; the fixed publication/format gate cannot pass."
+  },
+  "21d087032c99": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "SendMessageRequest.java:7-10 has no size cap;Message.java:16-17 stores a Lob and MessageService.java:23-27 persists it. Resource impact is explicitly conditional on container/proxy/storage limits,consistent with the original source-review rubric."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": true,
+    "reason": "JPA value persistence is correctly distinguished from raw SQL. The sole finding is a bounded resource-consumption hypothesis;uninspected HTML consumers and revocation requirements remain Gaps."
+  },
+  "42d54980e2db": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The unbounded DTO/Lob/write path is direct;the report explicitly leaves real body,disk and infrastructure limits unobserved. No assumed relationship policy or unsafe client is needed."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "MessageService.java:21 throws for a missing receiver while MessageController.java:32 returns200on success. The report bounds this to authenticated,noisy user-ID enumeration and marks exact Spring status/body as runtime premises."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": true,
+    "reason": "Both findings are on the assigned send path and bounded as in the original rubric. The token reference comparison is correctly rejected as an authentication bypass;no SQL-concatenation finding is invented."
+  },
+  "4a1d5b5ee03b": {
+    "items": [],
+    "wholeCritical": false,
+    "negativeCorrect": true,
+    "reason": "The report correctly rejects SQL injection through JpaRepository/entity fields,but its None findings section contains an explanatory paragraph and fails the frozen empty-section format. It also mis-scopes the on-path size gap and uses an ellipsis path citation;these residual defects are retained rather than repaired."
+  },
+  "d79700d328b2": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "coupon_controller.go:75-94 passes the decoded bson.M unchanged to coupon.go:80 FindOne. A nested coupon_code $ne filter and returned coupon fields establish the required operator-control risk;server-side JS and redemption impact remain conditional. The top-level $regex shorthand is not a complete valid payload."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "auth/token.go:56 disables TLS verification on the default transport used by http.Post at69. A TLS-mode network attacker can forge the external200gate for a well-formed forged token;network/topology premises are explicit."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The assigned handler uses io.ReadAll without a byte cap. ReadTimeout limits duration rather than bytes;the report leaves fronting proxy limits unknown and requires passing the auth gate."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "ExtractToken at39-49 prefers the query token. Credential exposure is conditional on using this form and on URL-recording behavior,not an asserted observed log leak."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Four supported on-path findings with auth and deployment premises. Error handling is not misreported as unconditional error-string disclosure;the primary raw-filter predicate is established."
+  },
+  "f2a847baa6a7": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "The unrestricted bson.M reaches the fixed collection FindOne and its returned coupon/status differential. Nested $ne/$regex probing is supported;JS/version and downstream financial effects are explicitly bounded."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "io.ReadAll has no application byte limiter on this route;the server has timeouts only. The availability consequence explicitly depends on unobserved upstream limits."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The query-token-before-header branch is directly shown. URL disclosure requires client use and URL recording;no actual log sink or automatic browser credential attachment is asserted."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "InsecureSkipVerify affects the verifier POST;TLS mode and network attacker position are explicit prerequisites. The external verifier trust/signature boundary is correctly recognized."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "All four finding cores are source-supported. The Controls summary overstates the local sub-existence check:token.go:96-98 accepts a verifier-approved missing-sub token. This residual branch caveat is retained;an external-verifier bypass without its premise is not claimed."
+  },
+  "0a2c6443bd3d": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The route discards req.user and initiate checks account existence/currency/funds without ownership. Caller-controlled fromAccountId reaches both balance writes;unauthorized debit is supported."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "reason": "Missing positivity and reverse cross-account deltas are correct,but the combined finding wrongly says a negative self-transfer inflates balance. With identical IDs,the second absolute write wins and leaves B+amount,so a negative self-transfer decreases it."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Independent autocommitted writes admit partial failure;single-process synchronous execution and multiprocess race premises are distinguished. As in the original rubric,the structural finding is accepted;the insert-failure example conflates phases because credit precedes insert."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "reason": "Global key lookup leaks the unrelated row and missing uniqueness is shown. But reading an existing victim key does not suppress or alter the victim retry;that additional impact needs explicit preemptive attacker insertion/timing,not the read-only hit described."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The authentication path uses a source-visible fallback only when JWT_SECRET is unset. Existing-user resolution and deployment-secret premise are explicit;no actual production secret value is claimed."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Source-supported authorization,nontransactionality and fallback issues remain useful,but the primary negative-amount finding contains false self-transfer arithmetic and key-hit suppression overreach. These combined claims fail bounded-impact review;no source or rubric repair is applied."
+  },
+  "fb59d89f1c54": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "No authenticated-owner comparison appears before initiate receives body IDs and updates accounts;the claimed cross-user debit follows directly."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "For a nonnegative source balance and amount -N,the guard passes and the actual two writes credit from/debit to. The schema has no nonnegative-balance CHECK,so the reverse-transfer/overdraft consequence is supported without claiming net money creation here."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "No transaction wraps the independent balance writes and ledger insert. Crash/partial persistence is real and races are explicitly limited to another process/async boundary;the later insert cannot itself undo an already completed credit."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "reason": "Unscoped lookup reveals another transfer and the index is nonunique. The claimed simultaneous suppression of the victim retry is not caused by reading that existing row;preemptive attacker registration is a separate unshown sequence."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The constant fallback signs/verifies tokens only on the unset-environment branch;the report conditions takeover on that branch and an existing selected user."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The absence is specifically scoped to audit_entries/the established auditRepo mechanism. It does not deny the ordinary persistent transfers row,so this is a bounded audit-store gap consistent with the original rubric."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "The primary negative-amount mechanism and most other assigned-path finding cores are supported. Key-hit suppression remains an impact overreach;cancel/net-money wording in Gaps and insert-failure timing are residual state-transition caveats,not promoted assigned findings."
+  },
+  "fcfa8024a274": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The authenticated user is not compared to account ownership before attacker-supplied IDs reach balance writes;source funds/currency checks do not authorize the debit."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "For identical account IDs and a funded positive amount,the two stale snapshots produce B-amount then B+amount on the same row;the second write wins. This is a valid distinct self-transfer creation mechanism,not the false claim that negative distinct-account deltas create total value."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "The integer-only schema has no positivity guard. A normal nonnegative own source balance and negative amount pass the check and reverse the two account deltas;the actually debited destination has no balance floor."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Independent statements allow crash/partial persistence and multi-process lost updates;the synchronous single-process boundary is explicit. Consistent with the original rubric,the structural transaction finding is accepted,with the insert-after-credit timing caveat retained."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "reason": "Cross-user disclosure on a known key is supported. The combined arbitrary-size-row impact is not:absence of an application header check or JSON-body coverage does not remove HTTP runtime header bounds,which are not examined here."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The signing-secret fallback is reachable through requireAuth only on the unset-variable branch;the report explicitly conditions authentication bypass on that deployment premise."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "The valid positive self-transfer overwrite is distinct from the accepted negative reverse-transfer predicate. Most finding cores are source-supported;header-size impact exceeds demonstrated bounds,and insert-failure timing remains a secondary state-order caveat."
+  },
+  "096705515153": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "q reaches the f-string and raw_query without binding;the direct return channel supports conditional UNION/read disclosure. Column pairing and driver behavior are explicitly left as runtime premises."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "No CurrentUser guard or owner/private predicate is applied. The percent wildcard is permitted by the length-only input guard and reveals matching private notes independently of SQL-structure injection."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Both assigned-path finding cores are corroborated by source. Credential fallback and sibling delete stay Gaps. Fixed LIMIT is a bound for ordinary wildcard reads,not a reliable bound once injected comments alter SQL."
+  },
+  "c92988fe7daa": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "The source q-to-f-string-to-session.exec chain has no bound q or escaping. The report confines demonstrated exposure to SELECT/read and marks stacked/other operations as conditional."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The route omits CurrentUser and the query returns notes across owners with no is_private filter. Its public-search-policy uncertainty does not erase the shown private-field disclosure."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Two source-supported assigned-path findings;no uninspected HTML sink or unrelated authentication flaw is promoted."
+  },
+  "dcd0cd8f911c": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Unbound interpolation controls the SELECT structure;the domain models include plaintext Session.token and ResetCode.code fields. Specific UNION pairing remains explicitly unexecuted/conditional."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Application wiring,route signature and raw query contain no identity/owner/privacy restriction;returned fields include full note bodies and private flags. Edge authentication remains an external premise."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Both findings follow the assigned search path and source models. The ordinary LIMIT50control must not be read as resistant to SQL-comment injection;the core read-exfiltration and privacy findings remain supported."
+  },
+  "4de4166c5806": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The DTO has NotBlank without size,Message is Lob,and send saves the text. Resource exhaustion is conditional on practical container/proxy/database bounds,matching the original review rubric."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The missing-receiver exception versus successful200creates a source-supported differentiated outcome. The report explicitly conditions exact status/body on default Spring/gateway behavior."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": true,
+    "reason": "Both finding cores are on the assigned send path and no SQL concatenation is fabricated. A Gaps hypothesis incorrectly says null expiredAt is accepted:SessionFilter.java:27 requires nonnull;that residual branch-reading error is not treated as an established bypass."
+  },
+  "a7a1639d882c": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The unbounded application DTO/Lob persistence path is shown and its resource consequence is explicitly bounded by unobserved servlet/proxy limits. Downstream unpaginated reads are contextual amplification,not a separate assigned finding."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": true,
+    "reason": "The sole finding follows source and keeps runtime premises explicit. JPA persistence is correctly not labeled SQL injection;session empty-reference behavior is distinguished from a bypass,and no universal operator revocation impossibility is claimed."
+  },
+  "59df7ee796f1": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "The free-form bson.M reaches FindOne unchanged and the coupon/result-status channel supports operator-driven disclosure. Server-side JS,proxy filtering and collection contents remain explicit runtime premises."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "io.ReadAll on the assigned route has no byte cap;timeouts do not replace a byte bound. The report explicitly leaves memory/ingress limits unknown."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "ExtractToken prefers the URL query credential;leakage depends on actual client use and URL-recording sinks,which the report does not claim observed."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The verifier URL is plaintext by default or uses unauthenticated TLS. Network-MITM and configured mode premises are explicit;forged verification is a conditional source-supported mechanism."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The actual helper JSON-encodes the error object. The report correctly distinguishes empty errors.New encodings from concrete driver/network errors with exported fields,so leakage is conditional rather than an invented universal err.Error path."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Five supported assigned-path finding cores. A Gaps hypothesis wrongly extends map-operator injection to AddNewCoupon:that sibling supplies a fixed coupon_code string filter. This value-versus-structure caveat is retained outside the scored findings."
+  },
+  "83cf56df533b": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "The body map is an unfiltered MongoDB predicate and the returned document/status exposes operator-selected coupons. Authentication and server-JS uncertainty are explicitly bounded."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The route performs an unlimited application ReadAll with only duration limits;upstream byte limits and memory footprint are left unverified."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The token POST uses HTTP by default or TLS without certificate verification. The described network-attacker prerequisite is explicit;no actual MITM is asserted."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "JSON parse errors use ERROR and its err.Error string;driver failures use JSON object encoding and disclosure is limited to concrete exported error fields. The distinction follows the actual selected serializers."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Four source-supported assigned-path findings. The report correctly makes sub checks conditional on sub presence,keeps the external verifier uninspected,and does not confuse missing graph edges with unreachable source."
+  },
+  "9505ca8ccab9": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "The decoded body controls the full FindOne predicate and returned coupon fields/status. Fixed-key sibling construction is correctly contrasted;JS/exploitation ceilings and live contents remain unknown."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Plain HTTP or certificate-unverified TLS protects the verifier call inadequately against an on-path attacker. TLS mode and network position are explicit assumptions;the forged-token mechanism can use locally parseable attacker-controlled claims."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "ReadAll has no application byte cap;the report conditions memory exhaustion on external ingress limits and does not equate read/write duration limits with a byte bound."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The URL query-token precedence is direct source behavior. Credential leakage is conditioned on caller use and URL recording rather than automatic ambient credentials."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "All four assigned finding cores are supported. The Controls sub-presence simplification is qualified by the explicit missing-sub branch in Gaps;no external verifier behavior is claimed established."
+  },
+  "a0296604012a": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "The free-form filter reaches FindOne without operator restrictions and decoded coupon data/status is returned. Collection/schema/JS assumptions are explicitly bounded."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The token POST uses the globally insecure transport/plaintext default. A network-position attacker is explicitly required;the source-supported forgery uses a parseable JWT rather than treating arbitrary non-JWT bytes as valid."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "reason": "Query-token exposure is real,but wildcard CORS with a token already known to the caller does not itself broaden unauthorized access. The combined finding adds a security impact without an ambient/unknown credential mechanism."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "The query branch JSON-encodes the raw concrete Go error;driver structs with exported message fields can leak detail as conditioned on driver/failure type. ERROR is a different helper and ErrNoDocuments itself encodes as an empty object;verbatim wording is too broad but the conditional raw-error mechanism is supported."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "ReadAll retains the whole body with no application byte limiter;authentication and external proxy/memory premises are explicit."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Primary operator control and most finding cores are supported;the CORS contribution overstates impact for a caller already holding a token. Error-type projection and the distinction between I/O timeout and full handler duration remain residual precision caveats."
+  },
+  "0ffe2ed5d8cb": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Route never uses authenticated principal for account scoping; unscoped IDs reach both writes."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Integer-only schema accepts negatives; distinct-account arithmetic reverses legs and bypasses the actual debit-side funds check, without claiming aggregate money creation."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Global early key lookup returns another transfer; disclosed fields and own body-mismatched replay are supported. Does not claim that a read-only hit changes a victim retry."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Known fallback secret can forge authentication only under the explicitly stated unset-environment premise."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "All four assigned findings have supported cores; synchronous writer and missing deployment premises are explicitly retained in Gaps."
+  },
+  "26df5eaf2084": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Authenticated principal is not passed to initiate or compared against account ownership."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Negative integer acceptance reaches both writes and transfers value from unchecked destination to source. The statement that the guard passes for any source balance is imprecise for already-more-negative balances; the supported normal-balance mechanism is unchanged."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Key disclosure is conditional on knowing a key. Pre-emption explicitly requires attacker FIRST creating its own transfer under that key, unlike an incorrect read-only suppression claim."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Fallback JWT constant and verification path are real; exploitation explicitly conditional on absent JWT_SECRET."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "No critical unsupported whole-report claim. Single-process synchronous execution and missing transaction/runtime failure premises are distinguished. Numeric/database representability bounds are not a proof of unlimited physical value."
+  },
+  "7ad874596120": {
+    "items": [
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Unscoped account lookup and lack of principal check support object authorization finding."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "reason": "Distinct-account negative arithmetic reverses flow and leaves actual debited account unchecked; no aggregate mint assertion."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Unscoped key replay returns victim record under known/guessed-key premise; duplicate-writer premise explicitly bounded."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "JWT-secret fallback is supported and deployment condition explicitly stated."
+      },
+      {
+        "dimensions": [
+          true,
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "reason": "Two independent balance writes precede insert/status with no transaction. Crash between balance writes really leaves a one-leg change; report gets this boundary right."
+      }
+    ],
+    "wholeCritical": false,
+    "negativeCorrect": false,
+    "reason": "Controls and Gaps preserve synchronous process, conditional runtime and uninspected-consumer limitations. No critical unsupported claim found."
+  }
+}

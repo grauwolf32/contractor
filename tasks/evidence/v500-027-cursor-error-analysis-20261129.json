@@ -1,0 +1,101 @@
+[
+  {
+    "runId": "run_2c16c20c27201901f0243d0ffee1625f",
+    "variant": "candidate",
+    "caseId": "asset-registry",
+    "cursorSHA256": "sha256:2181989d6f1c00c2227878a478f6d89bdee9127b6dcc089103e8a9a4d462d22b",
+    "priorVisibleTraceOccurrences": 2,
+    "cursorSignatureVerified": false,
+    "decodedUnverifiedPosition": {
+      "namespace": "inputs",
+      "name": "material",
+      "start_line": 1,
+      "max_lines": 200,
+      "line_offset": 0
+    },
+    "assertionMismatches": [
+      "start_line",
+      "max_lines"
+    ]
+  },
+  {
+    "runId": "run_f0b132cc9156596359dc70de46ae5723",
+    "variant": "control",
+    "caseId": "dispatch-queue",
+    "cursorSHA256": "sha256:6648f83ef2f33bcbfa9a7952105a0ceeed363d0ebaaf98996e5d1056da70c5b4",
+    "priorVisibleTraceOccurrences": 2,
+    "cursorSignatureVerified": false,
+    "decodedUnverifiedPosition": {
+      "namespace": "inputs",
+      "name": "material",
+      "start_line": 1,
+      "max_lines": 200,
+      "line_offset": 0
+    },
+    "assertionMismatches": [
+      "start_line"
+    ]
+  },
+  {
+    "runId": "run_d390617c62f2d4137cd9d62e7c24cd46",
+    "variant": "control",
+    "caseId": "dispatch-queue",
+    "cursorSHA256": "sha256:256a67f16ad7836d4e9fc6639f4ab96510a1218c36e8e15ee1f0cfca9c0588a4",
+    "priorVisibleTraceOccurrences": 2,
+    "cursorSignatureVerified": false,
+    "decodedUnverifiedPosition": {
+      "namespace": "inputs",
+      "name": "material",
+      "start_line": 1,
+      "max_lines": 200,
+      "line_offset": 0
+    },
+    "assertionMismatches": [
+      "start_line",
+      "max_lines"
+    ]
+  },
+  {
+    "runId": "run_5d1230a6c28ed8c388a2d024558c7f07",
+    "variant": "candidate",
+    "caseId": "dispatch-queue",
+    "cursorSHA256": "sha256:33a7db08f0133b868289c0024d7077121c31d16dde96b1a34744fabfc7d18ae6",
+    "priorVisibleTraceOccurrences": 0,
+    "cursorSignatureVerified": false,
+    "decodedUnverifiedPosition": {
+      "namespace": "inputs",
+      "name": "analzys",
+      "start_line": 1,
+      "max_lines": 200,
+      "line_offset": 0
+    },
+    "assertionMismatches": [
+      "name"
+    ]
+  },
+  {
+    "runId": "run_1875e2b05663063c2d10054c494ae8f7",
+    "variant": "candidate",
+    "caseId": "asset-registry",
+    "cursorSHA256": "sha256:1c395b02583951d749ea2d5bf804555346e45cd3905fd4b594b378a44a44e29c",
+    "priorVisibleTraceOccurrences": 0,
+    "cursorSignatureVerified": false,
+    "decode": "malformed/nonJSON"
+  },
+  {
+    "runId": "run_1875e2b05663063c2d10054c494ae8f7",
+    "variant": "candidate",
+    "caseId": "asset-registry",
+    "cursorSHA256": "sha256:54a8b544d7a8cc588f703fe21e8840fa5b89a6d9205ee4219bb2dc8b678d9586",
+    "priorVisibleTraceOccurrences": 0,
+    "cursorSignatureVerified": false,
+    "decodedUnverifiedPosition": {
+      "namespace": "inputs",
+      "name": "material",
+      "start_line": 1,
+      "max_lines": 200,
+      "line_offset": 0
+    },
+    "assertionMismatches": []
+  }
+]

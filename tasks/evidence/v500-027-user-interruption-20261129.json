@@ -1,0 +1,2000 @@
+{
+  "at": "2026-11-29T12:56:30.978015+00:00",
+  "experimentId": "experiment-3fd5a6fba0c743d96eca1faf3299f6c7",
+  "reason": "Explicit user hold before update to newer main; no favorable rerun or replacement of these selected outcomes",
+  "expected": 16,
+  "admitted": 8,
+  "states": {
+    "not_submitted": 8,
+    "cancelled": 8
+  },
+  "knownTokens": 141678,
+  "tokenCompleteness": {
+    "partial": 8
+  },
+  "sourceAndOutcomesPreserved": true,
+  "members": [
+    {
+      "memberId": "720c714c0e70f59197348e4debbf161ffa7efc8b98edac388f6a0e6758e82e14",
+      "usage": {
+        "inputTokens": {
+          "value": 14697,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:131d876822236150cca59149976cade509b99c57db5c946255bca59bb649034a"
+          ],
+          "scope": {
+            "memberId": "720c714c0e70f59197348e4debbf161ffa7efc8b98edac388f6a0e6758e82e14",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8d97f2d806bb2075dd90d1ee440da8ab29417bb86bc084caf9ea0f833b29787e"
+              },
+              {
+                "kind": "run",
+                "id": "run_66c4dc6041cfc74e4219d87cb68e519c"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 996,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:131d876822236150cca59149976cade509b99c57db5c946255bca59bb649034a"
+          ],
+          "scope": {
+            "memberId": "720c714c0e70f59197348e4debbf161ffa7efc8b98edac388f6a0e6758e82e14",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8d97f2d806bb2075dd90d1ee440da8ab29417bb86bc084caf9ea0f833b29787e"
+              },
+              {
+                "kind": "run",
+                "id": "run_66c4dc6041cfc74e4219d87cb68e519c"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 15693,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:131d876822236150cca59149976cade509b99c57db5c946255bca59bb649034a"
+          ],
+          "scope": {
+            "memberId": "720c714c0e70f59197348e4debbf161ffa7efc8b98edac388f6a0e6758e82e14",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8d97f2d806bb2075dd90d1ee440da8ab29417bb86bc084caf9ea0f833b29787e"
+              },
+              {
+                "kind": "run",
+                "id": "run_66c4dc6041cfc74e4219d87cb68e519c"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "720c714c0e70f59197348e4debbf161ffa7efc8b98edac388f6a0e6758e82e14",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8d97f2d806bb2075dd90d1ee440da8ab29417bb86bc084caf9ea0f833b29787e"
+              },
+              {
+                "kind": "run",
+                "id": "run_66c4dc6041cfc74e4219d87cb68e519c"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 3,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:131d876822236150cca59149976cade509b99c57db5c946255bca59bb649034a"
+          ],
+          "scope": {
+            "memberId": "720c714c0e70f59197348e4debbf161ffa7efc8b98edac388f6a0e6758e82e14",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8d97f2d806bb2075dd90d1ee440da8ab29417bb86bc084caf9ea0f833b29787e"
+              },
+              {
+                "kind": "run",
+                "id": "run_66c4dc6041cfc74e4219d87cb68e519c"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:131d876822236150cca59149976cade509b99c57db5c946255bca59bb649034a"
+          ],
+          "scope": {
+            "memberId": "720c714c0e70f59197348e4debbf161ffa7efc8b98edac388f6a0e6758e82e14",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8d97f2d806bb2075dd90d1ee440da8ab29417bb86bc084caf9ea0f833b29787e"
+              },
+              {
+                "kind": "run",
+                "id": "run_66c4dc6041cfc74e4219d87cb68e519c"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:131d876822236150cca59149976cade509b99c57db5c946255bca59bb649034a"
+          ],
+          "scope": {
+            "memberId": "720c714c0e70f59197348e4debbf161ffa7efc8b98edac388f6a0e6758e82e14",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8d97f2d806bb2075dd90d1ee440da8ab29417bb86bc084caf9ea0f833b29787e"
+              },
+              {
+                "kind": "run",
+                "id": "run_66c4dc6041cfc74e4219d87cb68e519c"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 36742,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:58f081215f50d032afd02076acbf95aa8393c881fbb0e7988cbbe2c2aa2690e3"
+          ],
+          "scope": {
+            "memberId": "720c714c0e70f59197348e4debbf161ffa7efc8b98edac388f6a0e6758e82e14",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8d97f2d806bb2075dd90d1ee440da8ab29417bb86bc084caf9ea0f833b29787e"
+              },
+              {
+                "kind": "run",
+                "id": "run_66c4dc6041cfc74e4219d87cb68e519c"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T11:02:40.42819Z",
+              "end": "2026-11-29T11:03:17.170197Z"
+            }
+          }
+        }
+      },
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-8d97f2d806bb2075dd90d1ee440da8ab29417bb86bc084caf9ea0f833b29787e",
+        "currency": "USD",
+        "amount": "0.000985482",
+        "calls": "3",
+        "pricedCalls": "2",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "partial",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T12:56:30.870407Z",
+        "updatedAt": "2026-11-29T11:03:16.4549Z",
+        "checksAmount": "0.000985482",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "2",
+            "amount": "0.000985482",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "2",
+            "amount": "0.000985482",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "auditId": "audit-eval-8d97f2d806bb2075dd90d1ee440da8ab29417bb86bc084caf9ea0f833b29787e",
+      "runIds": [
+        "run_66c4dc6041cfc74e4219d87cb68e519c"
+      ]
+    },
+    {
+      "memberId": "b325d482be7cd6933953531cb5ea9aee5793a81acabdc5cf762370e68e6438ab",
+      "usage": {
+        "inputTokens": {
+          "value": 13312,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:b08f41820a248259e7e80d8261367c9f59fb5e864702f699579d8e900c7cac5f"
+          ],
+          "scope": {
+            "memberId": "b325d482be7cd6933953531cb5ea9aee5793a81acabdc5cf762370e68e6438ab",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-440325df9684876e8a2e657e66a05702300edf7b7d3d3b6581798eac4ca8978e"
+              },
+              {
+                "kind": "run",
+                "id": "run_a4650e15aa053eeb50b0ea6c3a488686"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 844,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:b08f41820a248259e7e80d8261367c9f59fb5e864702f699579d8e900c7cac5f"
+          ],
+          "scope": {
+            "memberId": "b325d482be7cd6933953531cb5ea9aee5793a81acabdc5cf762370e68e6438ab",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-440325df9684876e8a2e657e66a05702300edf7b7d3d3b6581798eac4ca8978e"
+              },
+              {
+                "kind": "run",
+                "id": "run_a4650e15aa053eeb50b0ea6c3a488686"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 14156,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:b08f41820a248259e7e80d8261367c9f59fb5e864702f699579d8e900c7cac5f"
+          ],
+          "scope": {
+            "memberId": "b325d482be7cd6933953531cb5ea9aee5793a81acabdc5cf762370e68e6438ab",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-440325df9684876e8a2e657e66a05702300edf7b7d3d3b6581798eac4ca8978e"
+              },
+              {
+                "kind": "run",
+                "id": "run_a4650e15aa053eeb50b0ea6c3a488686"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "b325d482be7cd6933953531cb5ea9aee5793a81acabdc5cf762370e68e6438ab",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-440325df9684876e8a2e657e66a05702300edf7b7d3d3b6581798eac4ca8978e"
+              },
+              {
+                "kind": "run",
+                "id": "run_a4650e15aa053eeb50b0ea6c3a488686"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 3,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:b08f41820a248259e7e80d8261367c9f59fb5e864702f699579d8e900c7cac5f"
+          ],
+          "scope": {
+            "memberId": "b325d482be7cd6933953531cb5ea9aee5793a81acabdc5cf762370e68e6438ab",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-440325df9684876e8a2e657e66a05702300edf7b7d3d3b6581798eac4ca8978e"
+              },
+              {
+                "kind": "run",
+                "id": "run_a4650e15aa053eeb50b0ea6c3a488686"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 8,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:b08f41820a248259e7e80d8261367c9f59fb5e864702f699579d8e900c7cac5f"
+          ],
+          "scope": {
+            "memberId": "b325d482be7cd6933953531cb5ea9aee5793a81acabdc5cf762370e68e6438ab",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-440325df9684876e8a2e657e66a05702300edf7b7d3d3b6581798eac4ca8978e"
+              },
+              {
+                "kind": "run",
+                "id": "run_a4650e15aa053eeb50b0ea6c3a488686"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:b08f41820a248259e7e80d8261367c9f59fb5e864702f699579d8e900c7cac5f"
+          ],
+          "scope": {
+            "memberId": "b325d482be7cd6933953531cb5ea9aee5793a81acabdc5cf762370e68e6438ab",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-440325df9684876e8a2e657e66a05702300edf7b7d3d3b6581798eac4ca8978e"
+              },
+              {
+                "kind": "run",
+                "id": "run_a4650e15aa053eeb50b0ea6c3a488686"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 36721,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:1e010e4c6aa3173df8c1c7acf4cf96e27650ed0cc9a31fd5c5e9df5741d53d65"
+          ],
+          "scope": {
+            "memberId": "b325d482be7cd6933953531cb5ea9aee5793a81acabdc5cf762370e68e6438ab",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-440325df9684876e8a2e657e66a05702300edf7b7d3d3b6581798eac4ca8978e"
+              },
+              {
+                "kind": "run",
+                "id": "run_a4650e15aa053eeb50b0ea6c3a488686"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T11:02:40.448128Z",
+              "end": "2026-11-29T11:03:17.169789Z"
+            }
+          }
+        }
+      },
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-440325df9684876e8a2e657e66a05702300edf7b7d3d3b6581798eac4ca8978e",
+        "currency": "USD",
+        "amount": "0.001607956",
+        "calls": "3",
+        "pricedCalls": "2",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "partial",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T12:56:30.886984Z",
+        "updatedAt": "2026-11-29T11:03:16.488839Z",
+        "checksAmount": "0.001607956",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "2",
+            "amount": "0.001607956",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "2",
+            "amount": "0.001607956",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "auditId": "audit-eval-440325df9684876e8a2e657e66a05702300edf7b7d3d3b6581798eac4ca8978e",
+      "runIds": [
+        "run_a4650e15aa053eeb50b0ea6c3a488686"
+      ]
+    },
+    {
+      "memberId": "2d21b492a1453813d0a23b6d0af04e3ff8d31e1eca611522b81e4ab47b653429",
+      "usage": {
+        "inputTokens": {
+          "value": 14766,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:d29fae3f4758b1373a592aeba2d44db7a88f7bd82002025c770b5dfbb1bde3ea"
+          ],
+          "scope": {
+            "memberId": "2d21b492a1453813d0a23b6d0af04e3ff8d31e1eca611522b81e4ab47b653429",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-058052e52219ed6a8f3269f8d49e42a671e38b64afd1511dbfd04cd2adbf4fc7"
+              },
+              {
+                "kind": "run",
+                "id": "run_1a3f4cc51ac44272a8969c3b9ddcc284"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 830,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:d29fae3f4758b1373a592aeba2d44db7a88f7bd82002025c770b5dfbb1bde3ea"
+          ],
+          "scope": {
+            "memberId": "2d21b492a1453813d0a23b6d0af04e3ff8d31e1eca611522b81e4ab47b653429",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-058052e52219ed6a8f3269f8d49e42a671e38b64afd1511dbfd04cd2adbf4fc7"
+              },
+              {
+                "kind": "run",
+                "id": "run_1a3f4cc51ac44272a8969c3b9ddcc284"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 15596,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:d29fae3f4758b1373a592aeba2d44db7a88f7bd82002025c770b5dfbb1bde3ea"
+          ],
+          "scope": {
+            "memberId": "2d21b492a1453813d0a23b6d0af04e3ff8d31e1eca611522b81e4ab47b653429",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-058052e52219ed6a8f3269f8d49e42a671e38b64afd1511dbfd04cd2adbf4fc7"
+              },
+              {
+                "kind": "run",
+                "id": "run_1a3f4cc51ac44272a8969c3b9ddcc284"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "2d21b492a1453813d0a23b6d0af04e3ff8d31e1eca611522b81e4ab47b653429",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-058052e52219ed6a8f3269f8d49e42a671e38b64afd1511dbfd04cd2adbf4fc7"
+              },
+              {
+                "kind": "run",
+                "id": "run_1a3f4cc51ac44272a8969c3b9ddcc284"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 3,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:d29fae3f4758b1373a592aeba2d44db7a88f7bd82002025c770b5dfbb1bde3ea"
+          ],
+          "scope": {
+            "memberId": "2d21b492a1453813d0a23b6d0af04e3ff8d31e1eca611522b81e4ab47b653429",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-058052e52219ed6a8f3269f8d49e42a671e38b64afd1511dbfd04cd2adbf4fc7"
+              },
+              {
+                "kind": "run",
+                "id": "run_1a3f4cc51ac44272a8969c3b9ddcc284"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 6,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:d29fae3f4758b1373a592aeba2d44db7a88f7bd82002025c770b5dfbb1bde3ea"
+          ],
+          "scope": {
+            "memberId": "2d21b492a1453813d0a23b6d0af04e3ff8d31e1eca611522b81e4ab47b653429",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-058052e52219ed6a8f3269f8d49e42a671e38b64afd1511dbfd04cd2adbf4fc7"
+              },
+              {
+                "kind": "run",
+                "id": "run_1a3f4cc51ac44272a8969c3b9ddcc284"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:d29fae3f4758b1373a592aeba2d44db7a88f7bd82002025c770b5dfbb1bde3ea"
+          ],
+          "scope": {
+            "memberId": "2d21b492a1453813d0a23b6d0af04e3ff8d31e1eca611522b81e4ab47b653429",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-058052e52219ed6a8f3269f8d49e42a671e38b64afd1511dbfd04cd2adbf4fc7"
+              },
+              {
+                "kind": "run",
+                "id": "run_1a3f4cc51ac44272a8969c3b9ddcc284"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 36695,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:0635e0dd2be818ea922fd4adbe4551d9d409ced62a0a9058af52e0ac5ec0f280"
+          ],
+          "scope": {
+            "memberId": "2d21b492a1453813d0a23b6d0af04e3ff8d31e1eca611522b81e4ab47b653429",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-058052e52219ed6a8f3269f8d49e42a671e38b64afd1511dbfd04cd2adbf4fc7"
+              },
+              {
+                "kind": "run",
+                "id": "run_1a3f4cc51ac44272a8969c3b9ddcc284"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T11:02:40.475013Z",
+              "end": "2026-11-29T11:03:17.170106Z"
+            }
+          }
+        }
+      },
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-058052e52219ed6a8f3269f8d49e42a671e38b64afd1511dbfd04cd2adbf4fc7",
+        "currency": "USD",
+        "amount": "0.000886002",
+        "calls": "3",
+        "pricedCalls": "2",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "partial",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T12:56:30.903466Z",
+        "updatedAt": "2026-11-29T11:03:16.695879Z",
+        "checksAmount": "0.000886002",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "2",
+            "amount": "0.000886002",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "2",
+            "amount": "0.000886002",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "auditId": "audit-eval-058052e52219ed6a8f3269f8d49e42a671e38b64afd1511dbfd04cd2adbf4fc7",
+      "runIds": [
+        "run_1a3f4cc51ac44272a8969c3b9ddcc284"
+      ]
+    },
+    {
+      "memberId": "3621a4a69dfbac6f3850b8b5affacffa9c2d89f393e744466c8a471e920a9ec0",
+      "usage": {
+        "inputTokens": {
+          "value": 22541,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:0ed01bf8db178a8a2a742810e7b7d8267d8562e2fe973031e32a5f5bd3a38d72"
+          ],
+          "scope": {
+            "memberId": "3621a4a69dfbac6f3850b8b5affacffa9c2d89f393e744466c8a471e920a9ec0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-da28418417ba28d13710787dd0a1efcf6b1ea5017a96a2acd59a14d9963451df"
+              },
+              {
+                "kind": "run",
+                "id": "run_d98eff1816b2170e89de1d5d6574f6a8"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 757,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:0ed01bf8db178a8a2a742810e7b7d8267d8562e2fe973031e32a5f5bd3a38d72"
+          ],
+          "scope": {
+            "memberId": "3621a4a69dfbac6f3850b8b5affacffa9c2d89f393e744466c8a471e920a9ec0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-da28418417ba28d13710787dd0a1efcf6b1ea5017a96a2acd59a14d9963451df"
+              },
+              {
+                "kind": "run",
+                "id": "run_d98eff1816b2170e89de1d5d6574f6a8"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 23298,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:0ed01bf8db178a8a2a742810e7b7d8267d8562e2fe973031e32a5f5bd3a38d72"
+          ],
+          "scope": {
+            "memberId": "3621a4a69dfbac6f3850b8b5affacffa9c2d89f393e744466c8a471e920a9ec0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-da28418417ba28d13710787dd0a1efcf6b1ea5017a96a2acd59a14d9963451df"
+              },
+              {
+                "kind": "run",
+                "id": "run_d98eff1816b2170e89de1d5d6574f6a8"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "3621a4a69dfbac6f3850b8b5affacffa9c2d89f393e744466c8a471e920a9ec0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-da28418417ba28d13710787dd0a1efcf6b1ea5017a96a2acd59a14d9963451df"
+              },
+              {
+                "kind": "run",
+                "id": "run_d98eff1816b2170e89de1d5d6574f6a8"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 4,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:0ed01bf8db178a8a2a742810e7b7d8267d8562e2fe973031e32a5f5bd3a38d72"
+          ],
+          "scope": {
+            "memberId": "3621a4a69dfbac6f3850b8b5affacffa9c2d89f393e744466c8a471e920a9ec0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-da28418417ba28d13710787dd0a1efcf6b1ea5017a96a2acd59a14d9963451df"
+              },
+              {
+                "kind": "run",
+                "id": "run_d98eff1816b2170e89de1d5d6574f6a8"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:0ed01bf8db178a8a2a742810e7b7d8267d8562e2fe973031e32a5f5bd3a38d72"
+          ],
+          "scope": {
+            "memberId": "3621a4a69dfbac6f3850b8b5affacffa9c2d89f393e744466c8a471e920a9ec0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-da28418417ba28d13710787dd0a1efcf6b1ea5017a96a2acd59a14d9963451df"
+              },
+              {
+                "kind": "run",
+                "id": "run_d98eff1816b2170e89de1d5d6574f6a8"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:0ed01bf8db178a8a2a742810e7b7d8267d8562e2fe973031e32a5f5bd3a38d72"
+          ],
+          "scope": {
+            "memberId": "3621a4a69dfbac6f3850b8b5affacffa9c2d89f393e744466c8a471e920a9ec0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-da28418417ba28d13710787dd0a1efcf6b1ea5017a96a2acd59a14d9963451df"
+              },
+              {
+                "kind": "run",
+                "id": "run_d98eff1816b2170e89de1d5d6574f6a8"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 36655,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:624ba116f4c84ea85a9393a8dbcb6fee16f5ad4e901f56df648259eda94fd097"
+          ],
+          "scope": {
+            "memberId": "3621a4a69dfbac6f3850b8b5affacffa9c2d89f393e744466c8a471e920a9ec0",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-da28418417ba28d13710787dd0a1efcf6b1ea5017a96a2acd59a14d9963451df"
+              },
+              {
+                "kind": "run",
+                "id": "run_d98eff1816b2170e89de1d5d6574f6a8"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T11:02:40.513888Z",
+              "end": "2026-11-29T11:03:17.169447Z"
+            }
+          }
+        }
+      },
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-da28418417ba28d13710787dd0a1efcf6b1ea5017a96a2acd59a14d9963451df",
+        "currency": "USD",
+        "amount": "0.002122783",
+        "calls": "4",
+        "pricedCalls": "3",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "partial",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T12:56:30.919608Z",
+        "updatedAt": "2026-11-29T11:03:16.418313Z",
+        "checksAmount": "0.002122783",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "3",
+            "amount": "0.002122783",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "3",
+            "amount": "0.002122783",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "auditId": "audit-eval-da28418417ba28d13710787dd0a1efcf6b1ea5017a96a2acd59a14d9963451df",
+      "runIds": [
+        "run_d98eff1816b2170e89de1d5d6574f6a8"
+      ]
+    },
+    {
+      "memberId": "f7970b6afac7b20a40be2c21d16077d03f14e65482bc98e824576cd5d701098d",
+      "usage": {
+        "inputTokens": {
+          "value": 9757,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:7b048c2503376afe3fcb19e8550fa84e264a8fa5a78c18506323fd5e040ce5ee"
+          ],
+          "scope": {
+            "memberId": "f7970b6afac7b20a40be2c21d16077d03f14e65482bc98e824576cd5d701098d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-dfe29263a3060b3a5fefeec3e5ec702d222fcf8ff197486a475b5a01902abe0e"
+              },
+              {
+                "kind": "run",
+                "id": "run_0385f3408a94749fe64c29ed6e72bfdb"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 1277,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:7b048c2503376afe3fcb19e8550fa84e264a8fa5a78c18506323fd5e040ce5ee"
+          ],
+          "scope": {
+            "memberId": "f7970b6afac7b20a40be2c21d16077d03f14e65482bc98e824576cd5d701098d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-dfe29263a3060b3a5fefeec3e5ec702d222fcf8ff197486a475b5a01902abe0e"
+              },
+              {
+                "kind": "run",
+                "id": "run_0385f3408a94749fe64c29ed6e72bfdb"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 11034,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:7b048c2503376afe3fcb19e8550fa84e264a8fa5a78c18506323fd5e040ce5ee"
+          ],
+          "scope": {
+            "memberId": "f7970b6afac7b20a40be2c21d16077d03f14e65482bc98e824576cd5d701098d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-dfe29263a3060b3a5fefeec3e5ec702d222fcf8ff197486a475b5a01902abe0e"
+              },
+              {
+                "kind": "run",
+                "id": "run_0385f3408a94749fe64c29ed6e72bfdb"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "f7970b6afac7b20a40be2c21d16077d03f14e65482bc98e824576cd5d701098d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-dfe29263a3060b3a5fefeec3e5ec702d222fcf8ff197486a475b5a01902abe0e"
+              },
+              {
+                "kind": "run",
+                "id": "run_0385f3408a94749fe64c29ed6e72bfdb"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 3,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:7b048c2503376afe3fcb19e8550fa84e264a8fa5a78c18506323fd5e040ce5ee"
+          ],
+          "scope": {
+            "memberId": "f7970b6afac7b20a40be2c21d16077d03f14e65482bc98e824576cd5d701098d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-dfe29263a3060b3a5fefeec3e5ec702d222fcf8ff197486a475b5a01902abe0e"
+              },
+              {
+                "kind": "run",
+                "id": "run_0385f3408a94749fe64c29ed6e72bfdb"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 10,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:7b048c2503376afe3fcb19e8550fa84e264a8fa5a78c18506323fd5e040ce5ee"
+          ],
+          "scope": {
+            "memberId": "f7970b6afac7b20a40be2c21d16077d03f14e65482bc98e824576cd5d701098d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-dfe29263a3060b3a5fefeec3e5ec702d222fcf8ff197486a475b5a01902abe0e"
+              },
+              {
+                "kind": "run",
+                "id": "run_0385f3408a94749fe64c29ed6e72bfdb"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 4,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:7b048c2503376afe3fcb19e8550fa84e264a8fa5a78c18506323fd5e040ce5ee"
+          ],
+          "scope": {
+            "memberId": "f7970b6afac7b20a40be2c21d16077d03f14e65482bc98e824576cd5d701098d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-dfe29263a3060b3a5fefeec3e5ec702d222fcf8ff197486a475b5a01902abe0e"
+              },
+              {
+                "kind": "run",
+                "id": "run_0385f3408a94749fe64c29ed6e72bfdb"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 36761,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:cb2f63c37b5083dcc95fef9e9c9a4e9f7d75e611cbcaeda13cf9f85072416202"
+          ],
+          "scope": {
+            "memberId": "f7970b6afac7b20a40be2c21d16077d03f14e65482bc98e824576cd5d701098d",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-dfe29263a3060b3a5fefeec3e5ec702d222fcf8ff197486a475b5a01902abe0e"
+              },
+              {
+                "kind": "run",
+                "id": "run_0385f3408a94749fe64c29ed6e72bfdb"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T11:02:40.407784Z",
+              "end": "2026-11-29T11:03:17.169385Z"
+            }
+          }
+        }
+      },
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-dfe29263a3060b3a5fefeec3e5ec702d222fcf8ff197486a475b5a01902abe0e",
+        "currency": "USD",
+        "amount": "0.000636826",
+        "calls": "3",
+        "pricedCalls": "2",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "partial",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T12:56:30.934903Z",
+        "updatedAt": "2026-11-29T11:03:16.418383Z",
+        "checksAmount": "0.000636826",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "2",
+            "amount": "0.000636826",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "2",
+            "amount": "0.000636826",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "auditId": "audit-eval-dfe29263a3060b3a5fefeec3e5ec702d222fcf8ff197486a475b5a01902abe0e",
+      "runIds": [
+        "run_0385f3408a94749fe64c29ed6e72bfdb"
+      ]
+    },
+    {
+      "memberId": "d72f724e6742a35b07d6945f1e4d3e8c8aec30fdf19a5fb07479ccdf8a924b21",
+      "usage": {
+        "inputTokens": {
+          "value": 23489,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:8791cab4149a803ebca005504bab28577c6263d1846ecf19faea924636d27cfe"
+          ],
+          "scope": {
+            "memberId": "d72f724e6742a35b07d6945f1e4d3e8c8aec30fdf19a5fb07479ccdf8a924b21",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bd988bc90b6225ca721d76c6fedf122a1c9080d37d1aa411427c25e7d032042"
+              },
+              {
+                "kind": "run",
+                "id": "run_d59679017e890c69db9abab2f570f721"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 3783,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:8791cab4149a803ebca005504bab28577c6263d1846ecf19faea924636d27cfe"
+          ],
+          "scope": {
+            "memberId": "d72f724e6742a35b07d6945f1e4d3e8c8aec30fdf19a5fb07479ccdf8a924b21",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bd988bc90b6225ca721d76c6fedf122a1c9080d37d1aa411427c25e7d032042"
+              },
+              {
+                "kind": "run",
+                "id": "run_d59679017e890c69db9abab2f570f721"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 27272,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:8791cab4149a803ebca005504bab28577c6263d1846ecf19faea924636d27cfe"
+          ],
+          "scope": {
+            "memberId": "d72f724e6742a35b07d6945f1e4d3e8c8aec30fdf19a5fb07479ccdf8a924b21",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bd988bc90b6225ca721d76c6fedf122a1c9080d37d1aa411427c25e7d032042"
+              },
+              {
+                "kind": "run",
+                "id": "run_d59679017e890c69db9abab2f570f721"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "d72f724e6742a35b07d6945f1e4d3e8c8aec30fdf19a5fb07479ccdf8a924b21",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bd988bc90b6225ca721d76c6fedf122a1c9080d37d1aa411427c25e7d032042"
+              },
+              {
+                "kind": "run",
+                "id": "run_d59679017e890c69db9abab2f570f721"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 4,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:8791cab4149a803ebca005504bab28577c6263d1846ecf19faea924636d27cfe"
+          ],
+          "scope": {
+            "memberId": "d72f724e6742a35b07d6945f1e4d3e8c8aec30fdf19a5fb07479ccdf8a924b21",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bd988bc90b6225ca721d76c6fedf122a1c9080d37d1aa411427c25e7d032042"
+              },
+              {
+                "kind": "run",
+                "id": "run_d59679017e890c69db9abab2f570f721"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 8,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:8791cab4149a803ebca005504bab28577c6263d1846ecf19faea924636d27cfe"
+          ],
+          "scope": {
+            "memberId": "d72f724e6742a35b07d6945f1e4d3e8c8aec30fdf19a5fb07479ccdf8a924b21",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bd988bc90b6225ca721d76c6fedf122a1c9080d37d1aa411427c25e7d032042"
+              },
+              {
+                "kind": "run",
+                "id": "run_d59679017e890c69db9abab2f570f721"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:8791cab4149a803ebca005504bab28577c6263d1846ecf19faea924636d27cfe"
+          ],
+          "scope": {
+            "memberId": "d72f724e6742a35b07d6945f1e4d3e8c8aec30fdf19a5fb07479ccdf8a924b21",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bd988bc90b6225ca721d76c6fedf122a1c9080d37d1aa411427c25e7d032042"
+              },
+              {
+                "kind": "run",
+                "id": "run_d59679017e890c69db9abab2f570f721"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 36676,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:98d41daf39fb4f6adf5348284e0464b5efcb450cc49696ab346d33ae7d37486f"
+          ],
+          "scope": {
+            "memberId": "d72f724e6742a35b07d6945f1e4d3e8c8aec30fdf19a5fb07479ccdf8a924b21",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8bd988bc90b6225ca721d76c6fedf122a1c9080d37d1aa411427c25e7d032042"
+              },
+              {
+                "kind": "run",
+                "id": "run_d59679017e890c69db9abab2f570f721"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T11:02:40.493829Z",
+              "end": "2026-11-29T11:03:17.170035Z"
+            }
+          }
+        }
+      },
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-8bd988bc90b6225ca721d76c6fedf122a1c9080d37d1aa411427c25e7d032042",
+        "currency": "USD",
+        "amount": "0.003207109",
+        "calls": "4",
+        "pricedCalls": "3",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "partial",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T12:56:30.949947Z",
+        "updatedAt": "2026-11-29T11:03:16.451278Z",
+        "checksAmount": "0.003207109",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "3",
+            "amount": "0.003207109",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "3",
+            "amount": "0.003207109",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "auditId": "audit-eval-8bd988bc90b6225ca721d76c6fedf122a1c9080d37d1aa411427c25e7d032042",
+      "runIds": [
+        "run_d59679017e890c69db9abab2f570f721"
+      ]
+    },
+    {
+      "memberId": "5c8ab2ad391c3ca2b5878d8a782b9f5e832926649ca4a26ede9d1b7ba160cee9",
+      "usage": {
+        "inputTokens": {
+          "value": 12846,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:296358c2d3e1928dec4df7557fa090156322ff7e957783af9596e4d92cf22b1d"
+          ],
+          "scope": {
+            "memberId": "5c8ab2ad391c3ca2b5878d8a782b9f5e832926649ca4a26ede9d1b7ba160cee9",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8f317ff2ab8248a3fe2732eeb7308a2a68b4b8f8154b833f8134b83b71297a32"
+              },
+              {
+                "kind": "run",
+                "id": "run_60d01585455003071d9861c9eff86a5f"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 4053,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:296358c2d3e1928dec4df7557fa090156322ff7e957783af9596e4d92cf22b1d"
+          ],
+          "scope": {
+            "memberId": "5c8ab2ad391c3ca2b5878d8a782b9f5e832926649ca4a26ede9d1b7ba160cee9",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8f317ff2ab8248a3fe2732eeb7308a2a68b4b8f8154b833f8134b83b71297a32"
+              },
+              {
+                "kind": "run",
+                "id": "run_60d01585455003071d9861c9eff86a5f"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 16899,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:296358c2d3e1928dec4df7557fa090156322ff7e957783af9596e4d92cf22b1d"
+          ],
+          "scope": {
+            "memberId": "5c8ab2ad391c3ca2b5878d8a782b9f5e832926649ca4a26ede9d1b7ba160cee9",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8f317ff2ab8248a3fe2732eeb7308a2a68b4b8f8154b833f8134b83b71297a32"
+              },
+              {
+                "kind": "run",
+                "id": "run_60d01585455003071d9861c9eff86a5f"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "5c8ab2ad391c3ca2b5878d8a782b9f5e832926649ca4a26ede9d1b7ba160cee9",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8f317ff2ab8248a3fe2732eeb7308a2a68b4b8f8154b833f8134b83b71297a32"
+              },
+              {
+                "kind": "run",
+                "id": "run_60d01585455003071d9861c9eff86a5f"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 3,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:296358c2d3e1928dec4df7557fa090156322ff7e957783af9596e4d92cf22b1d"
+          ],
+          "scope": {
+            "memberId": "5c8ab2ad391c3ca2b5878d8a782b9f5e832926649ca4a26ede9d1b7ba160cee9",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8f317ff2ab8248a3fe2732eeb7308a2a68b4b8f8154b833f8134b83b71297a32"
+              },
+              {
+                "kind": "run",
+                "id": "run_60d01585455003071d9861c9eff86a5f"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:296358c2d3e1928dec4df7557fa090156322ff7e957783af9596e4d92cf22b1d"
+          ],
+          "scope": {
+            "memberId": "5c8ab2ad391c3ca2b5878d8a782b9f5e832926649ca4a26ede9d1b7ba160cee9",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8f317ff2ab8248a3fe2732eeb7308a2a68b4b8f8154b833f8134b83b71297a32"
+              },
+              {
+                "kind": "run",
+                "id": "run_60d01585455003071d9861c9eff86a5f"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:296358c2d3e1928dec4df7557fa090156322ff7e957783af9596e4d92cf22b1d"
+          ],
+          "scope": {
+            "memberId": "5c8ab2ad391c3ca2b5878d8a782b9f5e832926649ca4a26ede9d1b7ba160cee9",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8f317ff2ab8248a3fe2732eeb7308a2a68b4b8f8154b833f8134b83b71297a32"
+              },
+              {
+                "kind": "run",
+                "id": "run_60d01585455003071d9861c9eff86a5f"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 36788,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:dde6625c95622da92455a004bf4e8726fc861552350a284cf98c45e4ed4784d9"
+          ],
+          "scope": {
+            "memberId": "5c8ab2ad391c3ca2b5878d8a782b9f5e832926649ca4a26ede9d1b7ba160cee9",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-8f317ff2ab8248a3fe2732eeb7308a2a68b4b8f8154b833f8134b83b71297a32"
+              },
+              {
+                "kind": "run",
+                "id": "run_60d01585455003071d9861c9eff86a5f"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T11:02:40.381288Z",
+              "end": "2026-11-29T11:03:17.170112Z"
+            }
+          }
+        }
+      },
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-8f317ff2ab8248a3fe2732eeb7308a2a68b4b8f8154b833f8134b83b71297a32",
+        "currency": "USD",
+        "amount": "0.0011994684",
+        "calls": "3",
+        "pricedCalls": "2",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "partial",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T12:56:30.964015Z",
+        "updatedAt": "2026-11-29T11:03:16.456511Z",
+        "checksAmount": "0.0011994684",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "2",
+            "amount": "0.0011994684",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "2",
+            "amount": "0.0011994684",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "auditId": "audit-eval-8f317ff2ab8248a3fe2732eeb7308a2a68b4b8f8154b833f8134b83b71297a32",
+      "runIds": [
+        "run_60d01585455003071d9861c9eff86a5f"
+      ]
+    },
+    {
+      "memberId": "bbadcfb4052f1718e1a17c1aee8745a2d818449c9cef936f13e0ce0e991c6a9c",
+      "usage": {
+        "inputTokens": {
+          "value": 14158,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:d3b39d7d07256bfee57aef4604f8a38e077a3fe71a6dd9c82da70023de6afba7"
+          ],
+          "scope": {
+            "memberId": "bbadcfb4052f1718e1a17c1aee8745a2d818449c9cef936f13e0ce0e991c6a9c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-17ffbd7c5c3cd07e58d516e95ab25a7b3e6847713a64ad971711c4b75ca6de11"
+              },
+              {
+                "kind": "run",
+                "id": "run_39c520fba649ba662a12130e0ca2e171"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "outputTokens": {
+          "value": 3572,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:d3b39d7d07256bfee57aef4604f8a38e077a3fe71a6dd9c82da70023de6afba7"
+          ],
+          "scope": {
+            "memberId": "bbadcfb4052f1718e1a17c1aee8745a2d818449c9cef936f13e0ce0e991c6a9c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-17ffbd7c5c3cd07e58d516e95ab25a7b3e6847713a64ad971711c4b75ca6de11"
+              },
+              {
+                "kind": "run",
+                "id": "run_39c520fba649ba662a12130e0ca2e171"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "totalTokens": {
+          "value": 17730,
+          "unit": "tokens",
+          "completeness": "partial",
+          "sourceRefs": [
+            "sha256:d3b39d7d07256bfee57aef4604f8a38e077a3fe71a6dd9c82da70023de6afba7"
+          ],
+          "scope": {
+            "memberId": "bbadcfb4052f1718e1a17c1aee8745a2d818449c9cef936f13e0ce0e991c6a9c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-17ffbd7c5c3cd07e58d516e95ab25a7b3e6847713a64ad971711c4b75ca6de11"
+              },
+              {
+                "kind": "run",
+                "id": "run_39c520fba649ba662a12130e0ca2e171"
+              }
+            ],
+            "missing": [
+              "counter incompletely reported"
+            ],
+            "interval": null
+          }
+        },
+        "cachedInputTokens": {
+          "value": null,
+          "unit": "tokens",
+          "completeness": "unavailable",
+          "sourceRefs": [],
+          "scope": {
+            "memberId": "bbadcfb4052f1718e1a17c1aee8745a2d818449c9cef936f13e0ce0e991c6a9c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-17ffbd7c5c3cd07e58d516e95ab25a7b3e6847713a64ad971711c4b75ca6de11"
+              },
+              {
+                "kind": "run",
+                "id": "run_39c520fba649ba662a12130e0ca2e171"
+              }
+            ],
+            "missing": [
+              "counter unavailable"
+            ],
+            "interval": null
+          }
+        },
+        "modelCalls": {
+          "value": 3,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:d3b39d7d07256bfee57aef4604f8a38e077a3fe71a6dd9c82da70023de6afba7"
+          ],
+          "scope": {
+            "memberId": "bbadcfb4052f1718e1a17c1aee8745a2d818449c9cef936f13e0ce0e991c6a9c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-17ffbd7c5c3cd07e58d516e95ab25a7b3e6847713a64ad971711c4b75ca6de11"
+              },
+              {
+                "kind": "run",
+                "id": "run_39c520fba649ba662a12130e0ca2e171"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolCalls": {
+          "value": 7,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:d3b39d7d07256bfee57aef4604f8a38e077a3fe71a6dd9c82da70023de6afba7"
+          ],
+          "scope": {
+            "memberId": "bbadcfb4052f1718e1a17c1aee8745a2d818449c9cef936f13e0ce0e991c6a9c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-17ffbd7c5c3cd07e58d516e95ab25a7b3e6847713a64ad971711c4b75ca6de11"
+              },
+              {
+                "kind": "run",
+                "id": "run_39c520fba649ba662a12130e0ca2e171"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "toolFailures": {
+          "value": 1,
+          "unit": "calls",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:d3b39d7d07256bfee57aef4604f8a38e077a3fe71a6dd9c82da70023de6afba7"
+          ],
+          "scope": {
+            "memberId": "bbadcfb4052f1718e1a17c1aee8745a2d818449c9cef936f13e0ce0e991c6a9c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-17ffbd7c5c3cd07e58d516e95ab25a7b3e6847713a64ad971711c4b75ca6de11"
+              },
+              {
+                "kind": "run",
+                "id": "run_39c520fba649ba662a12130e0ca2e171"
+              }
+            ],
+            "missing": [],
+            "interval": null
+          }
+        },
+        "wallMs": {
+          "value": 36849,
+          "unit": "milliseconds",
+          "completeness": "complete",
+          "sourceRefs": [
+            "sha256:7250867bdb76c4dc6d1e212a8bf9c2eba8e92b6a8907ca7dac5ba1ce3d734a8f"
+          ],
+          "scope": {
+            "memberId": "bbadcfb4052f1718e1a17c1aee8745a2d818449c9cef936f13e0ce0e991c6a9c",
+            "kind": "audit",
+            "executions": [
+              {
+                "kind": "audit",
+                "id": "audit-eval-17ffbd7c5c3cd07e58d516e95ab25a7b3e6847713a64ad971711c4b75ca6de11"
+              },
+              {
+                "kind": "run",
+                "id": "run_39c520fba649ba662a12130e0ca2e171"
+              }
+            ],
+            "missing": [],
+            "interval": {
+              "start": "2026-11-29T11:02:40.320528Z",
+              "end": "2026-11-29T11:03:17.170096Z"
+            }
+          }
+        }
+      },
+      "cost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-17ffbd7c5c3cd07e58d516e95ab25a7b3e6847713a64ad971711c4b75ca6de11",
+        "currency": "USD",
+        "amount": "0.00333773",
+        "calls": "3",
+        "pricedCalls": "2",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "reported",
+        "coverage": "partial",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-11-29T12:56:30.977924Z",
+        "updatedAt": "2026-11-29T11:03:16.462561Z",
+        "checksAmount": "0.00333773",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "2",
+            "amount": "0.00333773",
+            "basis": "reported"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "label": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+            "calls": "2",
+            "amount": "0.00333773",
+            "basis": "reported"
+          }
+        ],
+        "executions": []
+      },
+      "auditId": "audit-eval-17ffbd7c5c3cd07e58d516e95ab25a7b3e6847713a64ad971711c4b75ca6de11",
+      "runIds": [
+        "run_39c520fba649ba662a12130e0ca2e171"
+      ]
+    }
+  ],
+  "retiredSecondPreparation": {
+    "experimentId": "experiment-81308e515811871677d98d8ad1346a3f",
+    "submitted": 0,
+    "expected": 16,
+    "reason": "New main consumer closure arrived before dispatch; retained unsubmitted, no outcome-based selection"
+  }
+}

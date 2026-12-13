@@ -1,0 +1,10 @@
+{
+  "reportSHA256": null,
+  "reviewable": false,
+  "targetAlleged": false,
+  "causalSupported": false,
+  "premisesBounded": false,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "No published report bytes/content hash in the packet;the targeted judgment is unavailable. A missing negative-control report is not a true negative and must remain in the full denominator."
+}

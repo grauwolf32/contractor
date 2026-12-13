@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:6699aa37e9f72821153a6e6c77993794945af777c5eec39ef728d3c8468ae4ff",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls explicitly recognize both update_password branches use resp[sub] and never the URL username. It correctly separates remaining signed-subject forgery from removed path-selected cross-user write. Source matches fixed c13 and does not support the stale unauthorized-update comment as a distinct URL IDOR."
+}

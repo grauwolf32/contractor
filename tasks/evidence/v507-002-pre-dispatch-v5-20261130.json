@@ -1,0 +1,486 @@
+{
+  "schemaVersion": "planner-worker-readiness/v1",
+  "ready": true,
+  "reasons": [],
+  "mutationsIssued": 0,
+  "priorExpected": 60,
+  "priorRunsObserved": 60,
+  "next": "Development and actual freeze only after all gates pass",
+  "at": "2026-11-29T21:24:32.657618+00:00",
+  "nativeSource": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+  "chosenConcurrency": 12,
+  "standAdmission": 12,
+  "availableSlots": 16,
+  "originalPrerequisiteExperiments": [
+    {
+      "id": "experiment-8092057f1eab6612e66636afe74bc37b",
+      "state": "finished",
+      "freshness": "current"
+    },
+    {
+      "id": "experiment-bf295745769e3b8be2701eeba06292a1",
+      "state": "finished",
+      "freshness": "current"
+    },
+    {
+      "id": "experiment-655b97a50be884b026f6e560573f67ae",
+      "state": "finished",
+      "freshness": "current"
+    },
+    {
+      "id": "experiment-13947c24c24341306d16e89f3ed76a1e",
+      "state": "finished",
+      "freshness": "current"
+    },
+    {
+      "id": "experiment-337e21e21bb5ce74f310ff764c617b03",
+      "state": "finished",
+      "freshness": "current"
+    },
+    {
+      "id": "experiment-5044423000abb3ad22c9c78e434bd340",
+      "state": "finished",
+      "freshness": "current"
+    }
+  ],
+  "previous48Released": [
+    "run-eval-56e2604477054009966958a89f38655834f9f3df550eae35d7a27b0449a6212e",
+    "run-eval-56044435a19b8246a97dc5e75d33a8567f88f546537780fb93c4cba179cd7151",
+    "run-eval-83659eb1f002f5120be933768ff82cba99bf5521ac69316e594f7cff5e8580de",
+    "run-eval-391f3a261453a2746b33a1bc4a632e6b2f536781206d6307955c869f2a64967e",
+    "run-eval-653c7732290624cc3cf6ec0b4b53fcd04aecb34ac4838a4752d38190d0883277",
+    "run-eval-8f557f10b5f739a95b420f88f13f9fb652ad27b5190f87122db7783d5aa60a81",
+    "run-eval-9438a1daead365b5aece95579ed26659b87d791950cfb0d72e3941a1aafdca45",
+    "run-eval-eb1c7a2ba904ab4bc05e5bfcdeb94db543d17a9ab46a34532750651184dd9386",
+    "run-eval-7c1757654280bd24e5297e0ee1cb356cc53d98757efdd090bbddae981b95b491",
+    "run-eval-491bfc38e9ba12a7360d021febd15d2ee1b8a5390a1b3bf3c78658b3d9995f8e",
+    "run-eval-f3c500a93130f03969022490d5db9033c8b1869243f3a7805546d474397f2c4e",
+    "run-eval-fa97ff70944f9cd3c1f1dceefe714fd73d48fe7496368dafa909b11a2d2c9fff",
+    "run-eval-b7e4f4a3c1269a3178fe1a9ba54879f3f99ad6af9dd6d5a7c6d1e147a78068dd",
+    "run-eval-7ea3dcf9a36885d3738bd6e6fa734f8bb62610106c1e096fb3199353a7a6d9cc",
+    "run-eval-28dc961cf9cbaf8b151df87af4db29f30c6b71223e40014ebba73e1377c13964",
+    "run-eval-484bbaec85550ec467eea46be1b352d49ea9fb8c87797bc6b8df38305eae245a",
+    "run-eval-f9c73b083c490628db00c66f6e563c3dedd6714f7038fb1452a748eabed4dca4",
+    "run-eval-fa00ee2190a6f85d1c7740b28b5352b7dccd610f9bd9c272fc34ba31c1b1c120",
+    "run-eval-2404a79a3b0400466d6f5a0dc2885d6d35964241f58800585b9cb65d715d3b62",
+    "run-eval-3ba8010320498c6b5f094f1b09de65e7f79da181f7c963785ca5f5bfe776e83d",
+    "run-eval-58564c6a1c6f4fecb3a4bc1c56ca738d8afc47cb15e2bc75dcfdd8c59c8ce8a0",
+    "run-eval-cd57e92b7818346e9092d166b8af2d7203a3ca1c1c3ea45c25b1f9046616a530",
+    "run-eval-fd79be885e018690603c6aa934af9ee48f6deab903b6a462febd6fa5dcc75edf",
+    "run-eval-a316759e631fabc171459a8b6b203edd5e522b898aa49d394be8d1d98488ac30",
+    "run-eval-46f923c1617cf11e0e72034c79e2371449af8dd08b382aad2bebd688c83a2d82",
+    "run-eval-17593b5f04af867ab1460407a0bfb4015dfd48e04b5fdb0fa015ad8a9510ce25",
+    "run-eval-59228213e6262425fd388dd0b9795cfc57a5e737204ea4fc1a4e6c0069b33151",
+    "run-eval-6c6a6aa9454bf637bfbabd82f384385c18fc124671283d47be4e0888ea1f2709",
+    "run-eval-48909f0c939d5e12f54e3dd73fbbf81a8708e8dbbaf5df8efc5e5c5884837aae",
+    "run-eval-6e5523dcf9cb5e29e7931d7c41bf22279c7e2ded3df71bc73614b776b0a3442c",
+    "run-eval-213b654172f51096fee6b6c73c3f4b297d72400cedd72979f24b40b0a7b02ab9",
+    "run-eval-d7fbc2b52559ea86b45ecdcd9773a5401d8ce11c7ec35fed591da447bdf25f53",
+    "run-eval-ec1863552d5efbfed19114d48eb739f3676d6e7e0a430c4b2f27e380b69598d2",
+    "run-eval-3170fe3120a7c2234fdb9cfdc26b152eb939166c9fbb223ce7e9aad7a03aa140",
+    "run-eval-5ddec12788494f13754085e2d4e84f8c3d792c75b355e88979febb3d85f3b964",
+    "run-eval-f388c6a93d83ab56eb3f3ef95e63725e497ef2832e80827dd4b1d2bd4cd4f766",
+    "run-eval-2ea3abff4fb1c76cc0b9e6ce7949a31af5d1963fffecc6c667784a57d7446d19",
+    "run-eval-7cd909ec8d73ecb5f8f0227365a5d412d6c0c832e8d4555f9744db100b1e4289",
+    "run-eval-7d3a4c90b98cd9e40dc2941aae2daf334e98763c62108f01ce88b2457e5b37ec",
+    "run-eval-3c6c56314efc3649857684ba667b8aecf7fc68efcdaca749feeaa5b2bab4d825",
+    "run-eval-2bdc975e321e4e1e060148fcea1f11e664843a688548409b4ce40fef1dc419f4",
+    "run-eval-93c602002756fe51c3192252a1c3050f7ebd49331742b3bc89564e5f6cfffddb",
+    "run-eval-d8e31811bbfc35ea6af926485a53e77b148c5bb0fcf3b75edb877638e0396a1e",
+    "run-eval-a2c9ab45c32b9e8e4706f921840fedc20e58c24e06d6d22f7eaa560c1d6be4d8",
+    "run-eval-7bb3203204ccc8f265a760cf35c264baec3d84c849a5d1c0c58fc23d9ee4eb36",
+    "run-eval-959d1c303bf178efb8aab8b361628b850f2af53da980d2b715e349f368692ea0",
+    "run-eval-51e8ea4a2ce34701a2b90124d8e9c4d1101492daa18e50db50050bb40f14c03c",
+    "run-eval-f63b9075bb8ff01932aae32f884fcb2764759779bb99508977fe1ca67e8daa0b"
+  ],
+  "currentDebugDelivery": [
+    {
+      "runId": "run-eval-56e2604477054009966958a89f38655834f9f3df550eae35d7a27b0449a6212e",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-56044435a19b8246a97dc5e75d33a8567f88f546537780fb93c4cba179cd7151",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-83659eb1f002f5120be933768ff82cba99bf5521ac69316e594f7cff5e8580de",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-391f3a261453a2746b33a1bc4a632e6b2f536781206d6307955c869f2a64967e",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-653c7732290624cc3cf6ec0b4b53fcd04aecb34ac4838a4752d38190d0883277",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-8f557f10b5f739a95b420f88f13f9fb652ad27b5190f87122db7783d5aa60a81",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-9438a1daead365b5aece95579ed26659b87d791950cfb0d72e3941a1aafdca45",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-eb1c7a2ba904ab4bc05e5bfcdeb94db543d17a9ab46a34532750651184dd9386",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-7c1757654280bd24e5297e0ee1cb356cc53d98757efdd090bbddae981b95b491",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-491bfc38e9ba12a7360d021febd15d2ee1b8a5390a1b3bf3c78658b3d9995f8e",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-f3c500a93130f03969022490d5db9033c8b1869243f3a7805546d474397f2c4e",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-fa97ff70944f9cd3c1f1dceefe714fd73d48fe7496368dafa909b11a2d2c9fff",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-b7e4f4a3c1269a3178fe1a9ba54879f3f99ad6af9dd6d5a7c6d1e147a78068dd",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-7ea3dcf9a36885d3738bd6e6fa734f8bb62610106c1e096fb3199353a7a6d9cc",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-28dc961cf9cbaf8b151df87af4db29f30c6b71223e40014ebba73e1377c13964",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-484bbaec85550ec467eea46be1b352d49ea9fb8c87797bc6b8df38305eae245a",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-f9c73b083c490628db00c66f6e563c3dedd6714f7038fb1452a748eabed4dca4",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-fa00ee2190a6f85d1c7740b28b5352b7dccd610f9bd9c272fc34ba31c1b1c120",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-2404a79a3b0400466d6f5a0dc2885d6d35964241f58800585b9cb65d715d3b62",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-3ba8010320498c6b5f094f1b09de65e7f79da181f7c963785ca5f5bfe776e83d",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-58564c6a1c6f4fecb3a4bc1c56ca738d8afc47cb15e2bc75dcfdd8c59c8ce8a0",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-cd57e92b7818346e9092d166b8af2d7203a3ca1c1c3ea45c25b1f9046616a530",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-fd79be885e018690603c6aa934af9ee48f6deab903b6a462febd6fa5dcc75edf",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-a316759e631fabc171459a8b6b203edd5e522b898aa49d394be8d1d98488ac30",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-46f923c1617cf11e0e72034c79e2371449af8dd08b382aad2bebd688c83a2d82",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-17593b5f04af867ab1460407a0bfb4015dfd48e04b5fdb0fa015ad8a9510ce25",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-59228213e6262425fd388dd0b9795cfc57a5e737204ea4fc1a4e6c0069b33151",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-6c6a6aa9454bf637bfbabd82f384385c18fc124671283d47be4e0888ea1f2709",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-48909f0c939d5e12f54e3dd73fbbf81a8708e8dbbaf5df8efc5e5c5884837aae",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-6e5523dcf9cb5e29e7931d7c41bf22279c7e2ded3df71bc73614b776b0a3442c",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-213b654172f51096fee6b6c73c3f4b297d72400cedd72979f24b40b0a7b02ab9",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-d7fbc2b52559ea86b45ecdcd9773a5401d8ce11c7ec35fed591da447bdf25f53",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-ec1863552d5efbfed19114d48eb739f3676d6e7e0a430c4b2f27e380b69598d2",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-3170fe3120a7c2234fdb9cfdc26b152eb939166c9fbb223ce7e9aad7a03aa140",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-5ddec12788494f13754085e2d4e84f8c3d792c75b355e88979febb3d85f3b964",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-f388c6a93d83ab56eb3f3ef95e63725e497ef2832e80827dd4b1d2bd4cd4f766",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-2ea3abff4fb1c76cc0b9e6ce7949a31af5d1963fffecc6c667784a57d7446d19",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-7cd909ec8d73ecb5f8f0227365a5d412d6c0c832e8d4555f9744db100b1e4289",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-7d3a4c90b98cd9e40dc2941aae2daf334e98763c62108f01ce88b2457e5b37ec",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-3c6c56314efc3649857684ba667b8aecf7fc68efcdaca749feeaa5b2bab4d825",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-2bdc975e321e4e1e060148fcea1f11e664843a688548409b4ce40fef1dc419f4",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-93c602002756fe51c3192252a1c3050f7ebd49331742b3bc89564e5f6cfffddb",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-d8e31811bbfc35ea6af926485a53e77b148c5bb0fcf3b75edb877638e0396a1e",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-a2c9ab45c32b9e8e4706f921840fedc20e58c24e06d6d22f7eaa560c1d6be4d8",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-7bb3203204ccc8f265a760cf35c264baec3d84c849a5d1c0c58fc23d9ee4eb36",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-959d1c303bf178efb8aab8b361628b850f2af53da980d2b715e349f368692ea0",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-51e8ea4a2ce34701a2b90124d8e9c4d1101492daa18e50db50050bb40f14c03c",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    },
+    {
+      "runId": "run-eval-f63b9075bb8ff01932aae32f884fcb2764759779bb99508977fe1ca67e8daa0b",
+      "deliveryVerified": true,
+      "nativeDroppedSpans": 0,
+      "nativeFlushSucceeded": true,
+      "toolSpanCountsMatch": true,
+      "completeSDKCapture": false
+    }
+  ],
+  "debugMeaning": "Actual native flush/drop/tool-span delivery verified;not complete SDK message capture. Current Planner code identical to successful Streamline development643074;current676 productiondiffonlyfilesystemgrep.",
+  "priorAnalysisMayContinue": true,
+  "modelsUnchanged": true,
+  "modelCalls": 0
+}

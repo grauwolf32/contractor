@@ -1,0 +1,3725 @@
+{
+  "at": "2026-12-10T02:46:52.490261+00:00",
+  "scope": "Whole native Audit/Run costs counted exactly once; child costs excluded. Estimates, not actual billing. Mixed execution kinds are not an aggregate quality denominator.",
+  "final": {
+    "wholeExperimentMembers": 64,
+    "estimatedUSD": "1.937802799999999998"
+  },
+  "separateHistoryAndSmokes": {
+    "wholeExecutions": 27,
+    "estimatedUSD": "0.0963040"
+  },
+  "allNativeCostCoverage": {
+    "complete": 91
+  },
+  "groups": {
+    "R3-invalid-fixture-nuclei-methods": {
+      "wholeExecutions": 8,
+      "estimatedUSD": "0",
+      "coverage": {
+        "complete": 8
+      },
+      "pending": 0
+    },
+    "R3-invalid-fixture-nuclei-response": {
+      "wholeExecutions": 8,
+      "estimatedUSD": "0",
+      "coverage": {
+        "complete": 8
+      },
+      "pending": 0
+    },
+    "earlier-client-nuclei-response": {
+      "wholeExecutions": 2,
+      "estimatedUSD": "0",
+      "coverage": {
+        "complete": 2
+      },
+      "pending": 0
+    },
+    "earlier-client-source-scan-pilot": {
+      "wholeExecutions": 2,
+      "estimatedUSD": "0.0131990",
+      "coverage": {
+        "complete": 2
+      },
+      "pending": 0
+    },
+    "excluded-http-discovery-pilot": {
+      "wholeExecutions": 2,
+      "estimatedUSD": "0.0308214",
+      "coverage": {
+        "complete": 2
+      },
+      "pending": 0
+    },
+    "excluded-source-material-smoke": {
+      "wholeExecutions": 1,
+      "estimatedUSD": "0.0214991",
+      "coverage": {
+        "complete": 1
+      },
+      "pending": 0
+    },
+    "excluded-source-scan-pilot": {
+      "wholeExecutions": 2,
+      "estimatedUSD": "0.0158211",
+      "coverage": {
+        "complete": 2
+      },
+      "pending": 0
+    },
+    "excluded-source-scan-pilot-receiver": {
+      "wholeExecutions": 2,
+      "estimatedUSD": "0.0149634",
+      "coverage": {
+        "complete": 2
+      },
+      "pending": 0
+    },
+    "final-http-discovery": {
+      "wholeExecutions": 12,
+      "estimatedUSD": "0.1889138",
+      "coverage": {
+        "complete": 12
+      },
+      "pending": 0
+    },
+    "final-nuclei-methods": {
+      "wholeExecutions": 8,
+      "estimatedUSD": "0",
+      "coverage": {
+        "complete": 8
+      },
+      "pending": 0
+    },
+    "final-nuclei-response": {
+      "wholeExecutions": 8,
+      "estimatedUSD": "0",
+      "coverage": {
+        "complete": 8
+      },
+      "pending": 0
+    },
+    "final-source-graph": {
+      "wholeExecutions": 12,
+      "estimatedUSD": "0.891802799999999999",
+      "coverage": {
+        "complete": 12
+      },
+      "pending": 0
+    },
+    "final-source-method": {
+      "wholeExecutions": 12,
+      "estimatedUSD": "0.769360099999999999",
+      "coverage": {
+        "complete": 12
+      },
+      "pending": 0
+    },
+    "final-source-scan": {
+      "wholeExecutions": 12,
+      "estimatedUSD": "0.0877261",
+      "coverage": {
+        "complete": 12
+      },
+      "pending": 0
+    }
+  },
+  "records": [
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-13c81cb8efc27530762041e5e1bad02252219748fab8887f58a062ec747a775b"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-13c81cb8efc27530762041e5e1bad02252219748fab8887f58a062ec747a775b",
+        "currency": "USD",
+        "amount": "0.0638816",
+        "calls": "23",
+        "pricedCalls": "23",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:54.709936Z",
+        "updatedAt": "2026-12-10T00:37:16.377644Z",
+        "checksAmount": "0.0638816",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "23",
+            "amount": "0.0638816",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "23",
+            "amount": "0.0638816",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-32d5029e549cbcfc15be8ea2c42b2a4eda6c060f536c5e2e82411f7e9c1a6d2b"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-32d5029e549cbcfc15be8ea2c42b2a4eda6c060f536c5e2e82411f7e9c1a6d2b",
+        "currency": "USD",
+        "amount": "0.0666151",
+        "calls": "23",
+        "pricedCalls": "23",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:54.712444Z",
+        "updatedAt": "2026-12-10T00:37:34.54436Z",
+        "checksAmount": "0.0666151",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "23",
+            "amount": "0.0666151",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "23",
+            "amount": "0.0666151",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-d9572a8d9bf074b4eb830ad6a5862763dc1ae7e9dd4a18894e75ac8baeb00e1c"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-d9572a8d9bf074b4eb830ad6a5862763dc1ae7e9dd4a18894e75ac8baeb00e1c",
+        "currency": "USD",
+        "amount": "0.0643265",
+        "calls": "23",
+        "pricedCalls": "23",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:54.707678Z",
+        "updatedAt": "2026-12-10T00:37:10.46638Z",
+        "checksAmount": "0.0643265",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "23",
+            "amount": "0.0643265",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "23",
+            "amount": "0.0643265",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-82e7c7486a164a64dddb5b22d649dfaa426235ef6950f20811a0ab55718fd2aa"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-82e7c7486a164a64dddb5b22d649dfaa426235ef6950f20811a0ab55718fd2aa",
+        "currency": "USD",
+        "amount": "0.063479",
+        "calls": "22",
+        "pricedCalls": "22",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:54.711837Z",
+        "updatedAt": "2026-12-10T00:32:14.695938Z",
+        "checksAmount": "0.063479",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "22",
+            "amount": "0.063479",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "22",
+            "amount": "0.063479",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-a08eecdaf4c86dbcbff03d75fc75f354038a81013fd09299eece2bc976c5f757"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-a08eecdaf4c86dbcbff03d75fc75f354038a81013fd09299eece2bc976c5f757",
+        "currency": "USD",
+        "amount": "0.0622567",
+        "calls": "22",
+        "pricedCalls": "22",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:54.872645Z",
+        "updatedAt": "2026-12-10T00:37:42.484004Z",
+        "checksAmount": "0.0622567",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "22",
+            "amount": "0.0622567",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "22",
+            "amount": "0.0622567",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-fd833dc9b6e3a1d08aea5dddbd89e538b7868a9a051adefdb68df9de2c5f900d"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-fd833dc9b6e3a1d08aea5dddbd89e538b7868a9a051adefdb68df9de2c5f900d",
+        "currency": "USD",
+        "amount": "0.0759728",
+        "calls": "25",
+        "pricedCalls": "25",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:54.882637Z",
+        "updatedAt": "2026-12-10T00:43:12.645594Z",
+        "checksAmount": "0.0759728",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "25",
+            "amount": "0.0759728",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "25",
+            "amount": "0.0759728",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-275deef7a9d7a0a0809f0ec7348cbd17a386b5d38d851999ffcbe2462e147b4c"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-275deef7a9d7a0a0809f0ec7348cbd17a386b5d38d851999ffcbe2462e147b4c",
+        "currency": "USD",
+        "amount": "0.0583963",
+        "calls": "21",
+        "pricedCalls": "21",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:54.882546Z",
+        "updatedAt": "2026-12-10T00:43:04.860375Z",
+        "checksAmount": "0.0583963",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "21",
+            "amount": "0.0583963",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "21",
+            "amount": "0.0583963",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-6484067df2db03b029114bfb976962077d99fec189880cc42e78e37afbb36b73"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-6484067df2db03b029114bfb976962077d99fec189880cc42e78e37afbb36b73",
+        "currency": "USD",
+        "amount": "0.0621051",
+        "calls": "22",
+        "pricedCalls": "22",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:54.88687Z",
+        "updatedAt": "2026-12-10T00:46:56.191611Z",
+        "checksAmount": "0.0621051",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "22",
+            "amount": "0.0621051",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "22",
+            "amount": "0.0621051",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-2932c297fd78f71550b8a00951380e5081c8d6c941a366f9e665ae487e6bb1c8"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-2932c297fd78f71550b8a00951380e5081c8d6c941a366f9e665ae487e6bb1c8",
+        "currency": "USD",
+        "amount": "0.0670603",
+        "calls": "24",
+        "pricedCalls": "24",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:55.027218Z",
+        "updatedAt": "2026-12-10T00:48:26.492647Z",
+        "checksAmount": "0.0670603",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "24",
+            "amount": "0.0670603",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "24",
+            "amount": "0.0670603",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-a4c22adaa3bc49dc9e5b0e984a53e54b79ae6656f754cd5701bce46d21f2712c"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-a4c22adaa3bc49dc9e5b0e984a53e54b79ae6656f754cd5701bce46d21f2712c",
+        "currency": "USD",
+        "amount": "0.0630792",
+        "calls": "23",
+        "pricedCalls": "23",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:55.028177Z",
+        "updatedAt": "2026-12-10T00:48:38.476753Z",
+        "checksAmount": "0.0630792",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "23",
+            "amount": "0.0630792",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "23",
+            "amount": "0.0630792",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-88ff5214892f1b80222ab7a1c057271c52b4fcc50b7311d3a4e942d69b75bd12"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-88ff5214892f1b80222ab7a1c057271c52b4fcc50b7311d3a4e942d69b75bd12",
+        "currency": "USD",
+        "amount": "0.0618842",
+        "calls": "22",
+        "pricedCalls": "22",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:55.031355Z",
+        "updatedAt": "2026-12-10T00:51:30.667544Z",
+        "checksAmount": "0.0618842",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "22",
+            "amount": "0.0618842",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "22",
+            "amount": "0.0618842",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-method",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-a22b03836b904908d1c01f28c38ebb8f61612f895ac876e9a8f915ad77dcad6d"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-a22b03836b904908d1c01f28c38ebb8f61612f895ac876e9a8f915ad77dcad6d",
+        "currency": "USD",
+        "amount": "0.060303299999999999",
+        "calls": "22",
+        "pricedCalls": "22",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:57:55.048454Z",
+        "updatedAt": "2026-12-10T00:51:40.691133Z",
+        "checksAmount": "0.060303299999999999",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "22",
+            "amount": "0.060303299999999999",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "22",
+            "amount": "0.060303299999999999",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-a60cf8e48c6b19a73a0fe9980ededbfb939de238434ebc798cd13d48bd8942d9"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-a60cf8e48c6b19a73a0fe9980ededbfb939de238434ebc798cd13d48bd8942d9",
+        "currency": "USD",
+        "amount": "0.0735249",
+        "calls": "26",
+        "pricedCalls": "26",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.161767Z",
+        "updatedAt": "2026-12-10T01:08:23.562522Z",
+        "checksAmount": "0.0735249",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "26",
+            "amount": "0.0735249",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "26",
+            "amount": "0.0735249",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-c288dad9a9a3bb2ca8d3718ef61fe5209f15b0f20940a25f91add73a5accdf7b"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-c288dad9a9a3bb2ca8d3718ef61fe5209f15b0f20940a25f91add73a5accdf7b",
+        "currency": "USD",
+        "amount": "0.0787867",
+        "calls": "26",
+        "pricedCalls": "26",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.15932Z",
+        "updatedAt": "2026-12-10T01:02:33.601258Z",
+        "checksAmount": "0.0787867",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "26",
+            "amount": "0.0787867",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "26",
+            "amount": "0.0787867",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-4561cf4574ffb129c59c719503996f83c6afd80670688016d5b66280d270e29d"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-4561cf4574ffb129c59c719503996f83c6afd80670688016d5b66280d270e29d",
+        "currency": "USD",
+        "amount": "0.0748136",
+        "calls": "26",
+        "pricedCalls": "26",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.159176Z",
+        "updatedAt": "2026-12-10T01:02:43.54822Z",
+        "checksAmount": "0.0748136",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "26",
+            "amount": "0.0748136",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "26",
+            "amount": "0.0748136",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-bb7f7e499df910f445ccc4595ff489dd6584023a60f80b5d01ad9302a6e805da"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-bb7f7e499df910f445ccc4595ff489dd6584023a60f80b5d01ad9302a6e805da",
+        "currency": "USD",
+        "amount": "0.080022999999999999",
+        "calls": "26",
+        "pricedCalls": "26",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.159449Z",
+        "updatedAt": "2026-12-10T01:08:01.59643Z",
+        "checksAmount": "0.080022999999999999",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "26",
+            "amount": "0.080022999999999999",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "26",
+            "amount": "0.080022999999999999",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-a3992c33096ca07addd1bb8591b4e24f62fabcbac23d6580b41737b5a283c407"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-a3992c33096ca07addd1bb8591b4e24f62fabcbac23d6580b41737b5a283c407",
+        "currency": "USD",
+        "amount": "0.0625206",
+        "calls": "22",
+        "pricedCalls": "22",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.311745Z",
+        "updatedAt": "2026-12-10T01:08:29.485624Z",
+        "checksAmount": "0.0625206",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "22",
+            "amount": "0.0625206",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "22",
+            "amount": "0.0625206",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-36086d9defdea21ad3e111365de45e788dc81bc313d0b2e9573c15ff1930f222"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-36086d9defdea21ad3e111365de45e788dc81bc313d0b2e9573c15ff1930f222",
+        "currency": "USD",
+        "amount": "0.0737773",
+        "calls": "25",
+        "pricedCalls": "25",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.31242Z",
+        "updatedAt": "2026-12-10T01:13:06.083826Z",
+        "checksAmount": "0.0737773",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "25",
+            "amount": "0.0737773",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "25",
+            "amount": "0.0737773",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-72d9ba6477c58c6d73907cb5b480ba541ad2448ba9227a0504940e8933dfa2fd"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-72d9ba6477c58c6d73907cb5b480ba541ad2448ba9227a0504940e8933dfa2fd",
+        "currency": "USD",
+        "amount": "0.0778762",
+        "calls": "26",
+        "pricedCalls": "26",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.315455Z",
+        "updatedAt": "2026-12-10T01:14:38.307577Z",
+        "checksAmount": "0.0778762",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "26",
+            "amount": "0.0778762",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "26",
+            "amount": "0.0778762",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-3b19711801d13f8fa8a33d028faa8e7719019a358c0dadfb2cfc7bd601c23c70"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-3b19711801d13f8fa8a33d028faa8e7719019a358c0dadfb2cfc7bd601c23c70",
+        "currency": "USD",
+        "amount": "0.0802491",
+        "calls": "26",
+        "pricedCalls": "26",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.32185Z",
+        "updatedAt": "2026-12-10T01:18:05.303082Z",
+        "checksAmount": "0.0802491",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "26",
+            "amount": "0.0802491",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "26",
+            "amount": "0.0802491",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-71bcb497eec4fea5f1110bf4100e5f4d21b746d1efee8a2c66facf82f4b5387c"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-71bcb497eec4fea5f1110bf4100e5f4d21b746d1efee8a2c66facf82f4b5387c",
+        "currency": "USD",
+        "amount": "0.0690866",
+        "calls": "24",
+        "pricedCalls": "24",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.441996Z",
+        "updatedAt": "2026-12-10T01:18:29.57155Z",
+        "checksAmount": "0.0690866",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "24",
+            "amount": "0.0690866",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "24",
+            "amount": "0.0690866",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-3c3974826eb45a40457ab52c0d5dcc15c910bf40549e96f8d941aed55f1c7082"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-3c3974826eb45a40457ab52c0d5dcc15c910bf40549e96f8d941aed55f1c7082",
+        "currency": "USD",
+        "amount": "0.0781016",
+        "calls": "26",
+        "pricedCalls": "26",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.450769Z",
+        "updatedAt": "2026-12-10T01:21:29.820904Z",
+        "checksAmount": "0.0781016",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "26",
+            "amount": "0.0781016",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "26",
+            "amount": "0.0781016",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-d15f5e50055eb6db9db04310053d5e596a13fd2d36ff9ca0a709cb6504f7f850"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-d15f5e50055eb6db9db04310053d5e596a13fd2d36ff9ca0a709cb6504f7f850",
+        "currency": "USD",
+        "amount": "0.0653384",
+        "calls": "23",
+        "pricedCalls": "23",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.448158Z",
+        "updatedAt": "2026-12-10T01:21:17.576954Z",
+        "checksAmount": "0.0653384",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "23",
+            "amount": "0.0653384",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "23",
+            "amount": "0.0653384",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-graph",
+      "execution": {
+        "kind": "audit",
+        "id": "audit-eval-c55d537b2aa4f56c030cbb4d834f796f5c856973229d63606d6ad34f80e4afa9"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit-eval-c55d537b2aa4f56c030cbb4d834f796f5c856973229d63606d6ad34f80e4afa9",
+        "currency": "USD",
+        "amount": "0.0777048",
+        "calls": "26",
+        "pricedCalls": "26",
+        "reports": "6",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:22:54.450281Z",
+        "updatedAt": "2026-12-10T01:22:29.842882Z",
+        "checksAmount": "0.0777048",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "26",
+            "amount": "0.0777048",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "26",
+            "amount": "0.0777048",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_480021969923db8d855b97402fcf5f90"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_480021969923db8d855b97402fcf5f90",
+        "currency": "USD",
+        "amount": "0.0050035",
+        "calls": "6",
+        "pricedCalls": "6",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.693174Z",
+        "updatedAt": "2026-12-10T02:06:26.088942Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0050035",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0002391",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.0047644",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "6",
+            "amount": "0.0050035",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_7d4d6d1588a7fd0e16e0c89121ff88fc"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_7d4d6d1588a7fd0e16e0c89121ff88fc",
+        "currency": "USD",
+        "amount": "0.0090236",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.721192Z",
+        "updatedAt": "2026-12-10T02:09:47.913167Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0090236",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0003676",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.008656",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0090236",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_d32c983dafedf84b86ab4c8d5cf0341f"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_d32c983dafedf84b86ab4c8d5cf0341f",
+        "currency": "USD",
+        "amount": "0.0050147",
+        "calls": "6",
+        "pricedCalls": "6",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.745347Z",
+        "updatedAt": "2026-12-10T02:10:01.779298Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0050147",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0003485",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "5",
+            "amount": "0.0046662",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "6",
+            "amount": "0.0050147",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_11fae8de9410af0ea95563bfeba2e1ff"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_11fae8de9410af0ea95563bfeba2e1ff",
+        "currency": "USD",
+        "amount": "0.0075491",
+        "calls": "7",
+        "pricedCalls": "7",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.761176Z",
+        "updatedAt": "2026-12-10T02:13:20.200218Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0075491",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0001865",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.0073626",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "7",
+            "amount": "0.0075491",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_c1a543e5036c3ccb43d20d82420f93fa"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_c1a543e5036c3ccb43d20d82420f93fa",
+        "currency": "USD",
+        "amount": "0.0060682",
+        "calls": "7",
+        "pricedCalls": "7",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.777223Z",
+        "updatedAt": "2026-12-10T02:13:36.081388Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0060682",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0003371",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.0057311",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "7",
+            "amount": "0.0060682",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_ef98e6dd9a2446bde3bde80a1c0e61a2"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_ef98e6dd9a2446bde3bde80a1c0e61a2",
+        "currency": "USD",
+        "amount": "0.0077121",
+        "calls": "7",
+        "pricedCalls": "7",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.79567Z",
+        "updatedAt": "2026-12-10T02:17:25.403156Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0077121",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0003242",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.0073879",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "7",
+            "amount": "0.0077121",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_e742672c850e50f621a62685d1d0350a"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_e742672c850e50f621a62685d1d0350a",
+        "currency": "USD",
+        "amount": "0.0061148",
+        "calls": "7",
+        "pricedCalls": "7",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.814822Z",
+        "updatedAt": "2026-12-10T02:17:41.183865Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0061148",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000343",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.0057718",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "7",
+            "amount": "0.0061148",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_7862d5e0c6bd68800aa4b431abd3fe9c"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_7862d5e0c6bd68800aa4b431abd3fe9c",
+        "currency": "USD",
+        "amount": "0.008781",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.833368Z",
+        "updatedAt": "2026-12-10T02:21:13.03431Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.008781",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0003599",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.0084211",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.008781",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_7dbe830cf0471619fa92bf68df37d9a0"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_7dbe830cf0471619fa92bf68df37d9a0",
+        "currency": "USD",
+        "amount": "0.0071563",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.852853Z",
+        "updatedAt": "2026-12-10T02:21:28.948022Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0071563",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0002047",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.0069516",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0071563",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_3d93b622dc190a2526e68054e0b2fdd0"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_3d93b622dc190a2526e68054e0b2fdd0",
+        "currency": "USD",
+        "amount": "0.0090371",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.873509Z",
+        "updatedAt": "2026-12-10T02:24:50.379276Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0090371",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0003091",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.008728",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0090371",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_74bd183e76fcc5257b7fa61412232ee1"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_74bd183e76fcc5257b7fa61412232ee1",
+        "currency": "USD",
+        "amount": "0.006044",
+        "calls": "7",
+        "pricedCalls": "7",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.892397Z",
+        "updatedAt": "2026-12-10T02:25:04.210753Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.006044",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0002208",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.0058232",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "7",
+            "amount": "0.006044",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-source-scan",
+      "execution": {
+        "kind": "run",
+        "id": "run_51bd5e06eab5a7bfa5a6a7aaff5138a0"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_51bd5e06eab5a7bfa5a6a7aaff5138a0",
+        "currency": "USD",
+        "amount": "0.0102217",
+        "calls": "9",
+        "pricedCalls": "9",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:28:30.910712Z",
+        "updatedAt": "2026-12-10T02:28:23.797942Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0102217",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0001749",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0100468",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "9",
+            "amount": "0.0102217",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_5fb2a69d9fff918502631e8039e3511c"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_5fb2a69d9fff918502631e8039e3511c",
+        "currency": "USD",
+        "amount": "0.014941",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.433871Z",
+        "updatedAt": "2026-12-10T02:29:42.009283Z",
+        "checksAmount": "0.014941",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.014941",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.014941",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_81321b99bedf887b6665d8aab33ecd3c"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_81321b99bedf887b6665d8aab33ecd3c",
+        "currency": "USD",
+        "amount": "0.0185149",
+        "calls": "9",
+        "pricedCalls": "9",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.47291Z",
+        "updatedAt": "2026-12-10T02:30:10.145066Z",
+        "checksAmount": "0.0185149",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "9",
+            "amount": "0.0185149",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "9",
+            "amount": "0.0185149",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_a00ffd06c3549e515db520f6239695eb"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_a00ffd06c3549e515db520f6239695eb",
+        "currency": "USD",
+        "amount": "0.0145778",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.505631Z",
+        "updatedAt": "2026-12-10T02:30:31.741998Z",
+        "checksAmount": "0.0145778",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0145778",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0145778",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_8af04a7bc04a14f5d643028c6add8a4d"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_8af04a7bc04a14f5d643028c6add8a4d",
+        "currency": "USD",
+        "amount": "0.0154955",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.532398Z",
+        "updatedAt": "2026-12-10T02:30:58.137495Z",
+        "checksAmount": "0.0154955",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0154955",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0154955",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_b34ba73f904ffd23abe517f31b47d8ff"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_b34ba73f904ffd23abe517f31b47d8ff",
+        "currency": "USD",
+        "amount": "0.0147097",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.561957Z",
+        "updatedAt": "2026-12-10T02:31:21.308445Z",
+        "checksAmount": "0.0147097",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0147097",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0147097",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_e8337a6ae209bc6d037d0e59f787345c"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_e8337a6ae209bc6d037d0e59f787345c",
+        "currency": "USD",
+        "amount": "0.0188745",
+        "calls": "9",
+        "pricedCalls": "9",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.59024Z",
+        "updatedAt": "2026-12-10T02:31:49.301415Z",
+        "checksAmount": "0.0188745",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "9",
+            "amount": "0.0188745",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "9",
+            "amount": "0.0188745",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_72ef01715e287c10ec1aa9068a9bd032"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_72ef01715e287c10ec1aa9068a9bd032",
+        "currency": "USD",
+        "amount": "0.0144936",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.620744Z",
+        "updatedAt": "2026-12-10T02:32:12.957006Z",
+        "checksAmount": "0.0144936",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0144936",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0144936",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_508284d4815e0133d3809751159425a8"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_508284d4815e0133d3809751159425a8",
+        "currency": "USD",
+        "amount": "0.0158428",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.64507Z",
+        "updatedAt": "2026-12-10T02:32:39.333109Z",
+        "checksAmount": "0.0158428",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0158428",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0158428",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_18f0c9d5bccfa0e9ccda401d4d753f80"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_18f0c9d5bccfa0e9ccda401d4d753f80",
+        "currency": "USD",
+        "amount": "0.0141799",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.673731Z",
+        "updatedAt": "2026-12-10T02:33:00.518114Z",
+        "checksAmount": "0.0141799",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0141799",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0141799",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_f64855b80f763df0782c36d8d6d71c4f"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_f64855b80f763df0782c36d8d6d71c4f",
+        "currency": "USD",
+        "amount": "0.0159057",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.699162Z",
+        "updatedAt": "2026-12-10T02:33:27.44376Z",
+        "checksAmount": "0.0159057",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0159057",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0159057",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_58904d0f0dc072dae35c58059b3dd91e"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_58904d0f0dc072dae35c58059b3dd91e",
+        "currency": "USD",
+        "amount": "0.0148271",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.727959Z",
+        "updatedAt": "2026-12-10T02:33:51.18727Z",
+        "checksAmount": "0.0148271",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0148271",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0148271",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-http-discovery",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_47556d441985ec9becc9a7ce4ab0cc93"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_47556d441985ec9becc9a7ce4ab0cc93",
+        "currency": "USD",
+        "amount": "0.0165513",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:34:20.753931Z",
+        "updatedAt": "2026-12-10T02:34:19.516565Z",
+        "checksAmount": "0.0165513",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0165513",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0165513",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_487fda94db5e93e97ee3a7041112d62c"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_487fda94db5e93e97ee3a7041112d62c",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:17:57.51756Z",
+        "updatedAt": "2026-12-10T02:13:16.07385Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_07a3eb9cf07940eb0a080e14844575d9"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_07a3eb9cf07940eb0a080e14844575d9",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:17:57.548571Z",
+        "updatedAt": "2026-12-10T02:13:37.51453Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_0f9151b8152f1d8dd7463c288ec6d9f4"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_0f9151b8152f1d8dd7463c288ec6d9f4",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:17:57.573292Z",
+        "updatedAt": "2026-12-10T02:13:59.585879Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_6f495d8fceda2a8ecd464d986dc1c053"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_6f495d8fceda2a8ecd464d986dc1c053",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:17:57.598479Z",
+        "updatedAt": "2026-12-10T02:14:21.861766Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_9265533a699e694de1ae24f10ef9b8f7"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_9265533a699e694de1ae24f10ef9b8f7",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:17:57.622853Z",
+        "updatedAt": "2026-12-10T02:14:45.001783Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_afab32a9ae46d599296cb93dc7840221"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_afab32a9ae46d599296cb93dc7840221",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:17:57.646929Z",
+        "updatedAt": "2026-12-10T02:15:07.419266Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_e37e456652de7f442c88359a8876dfe4"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_e37e456652de7f442c88359a8876dfe4",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:17:57.67251Z",
+        "updatedAt": "2026-12-10T02:15:29.775983Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_f1fcd852618e1b312ec24a6797cf4a33"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_f1fcd852618e1b312ec24a6797cf4a33",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:17:57.69762Z",
+        "updatedAt": "2026-12-10T02:15:54.393462Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_344a325e99c1def44b49de326c7cc7e4"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_344a325e99c1def44b49de326c7cc7e4",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:20:05.832586Z",
+        "updatedAt": "2026-12-10T02:16:19.146858Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_20b60e0d8aa76d9cfa5bf369a8b36037"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_20b60e0d8aa76d9cfa5bf369a8b36037",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:20:05.849931Z",
+        "updatedAt": "2026-12-10T02:16:40.334847Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_ff5c34f5933e4174231f45a684fe3935"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_ff5c34f5933e4174231f45a684fe3935",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:20:05.864131Z",
+        "updatedAt": "2026-12-10T02:17:05.525201Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_8f90aa4d630e5bc9162065919295346c"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_8f90aa4d630e5bc9162065919295346c",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:20:05.879408Z",
+        "updatedAt": "2026-12-10T02:17:25.153382Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_63ec30ac55d765943cf81f4610d094f9"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_63ec30ac55d765943cf81f4610d094f9",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:20:05.893038Z",
+        "updatedAt": "2026-12-10T02:17:45.927979Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_7cdbafeb5ec17e8a3dde8f50b8425d7e"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_7cdbafeb5ec17e8a3dde8f50b8425d7e",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:20:05.906926Z",
+        "updatedAt": "2026-12-10T02:18:07.111178Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_12a4fe127f524825699b18c16c815517"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_12a4fe127f524825699b18c16c815517",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:20:05.920593Z",
+        "updatedAt": "2026-12-10T02:18:32.291597Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "final-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_7baa184bdc08bb09b19d4e4cdf9782ad"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_7baa184bdc08bb09b19d4e4cdf9782ad",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:20:05.934397Z",
+        "updatedAt": "2026-12-10T02:18:53.481434Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "earlier-client-source-scan-pilot",
+      "execution": {
+        "connection_id": "demo",
+        "id": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+        "kind": "run",
+        "provider": "contractor@1"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_1fc4c40fa44ed95b41c6fc813fe50c46",
+        "currency": "USD",
+        "amount": "0.0071295",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:47:07.820946Z",
+        "updatedAt": "2026-12-10T01:29:28.722976Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0071295",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.000192",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.0069375",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0071295",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "earlier-client-nuclei-response",
+      "execution": {
+        "connection_id": "demo",
+        "id": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+        "kind": "audit",
+        "provider": "contractor@1"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_a07f7c41cde3baa7b272f0e90a95e3be",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:47:07.821924Z",
+        "updatedAt": "2026-12-10T01:29:54.620733Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "earlier-client-source-scan-pilot",
+      "execution": {
+        "connection_id": "demo",
+        "id": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+        "kind": "run",
+        "provider": "contractor@1"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_f66aa690e0e0cb3fa06a21a4adccf004",
+        "currency": "USD",
+        "amount": "0.0060695",
+        "calls": "7",
+        "pricedCalls": "7",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:47:07.822567Z",
+        "updatedAt": "2026-12-10T01:42:02.970269Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0060695",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0003129",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.0057566",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "7",
+            "amount": "0.0060695",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "earlier-client-nuclei-response",
+      "execution": {
+        "connection_id": "demo",
+        "id": "audit_f1041d23b2792fcbed830a95958bb8e5",
+        "kind": "audit",
+        "provider": "contractor@1"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_f1041d23b2792fcbed830a95958bb8e5",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:47:07.823168Z",
+        "updatedAt": "2026-12-10T01:42:07.557578Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_82f5751a01a75960c43f953deda2c80f"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_82f5751a01a75960c43f953deda2c80f",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.529236Z",
+        "updatedAt": "2026-12-10T01:50:40.842119Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_43bc765d50c00ed2d4ea312dfb501824"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_43bc765d50c00ed2d4ea312dfb501824",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.570954Z",
+        "updatedAt": "2026-12-10T01:51:03.154856Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_5edba43f0c387ebc79243f8166316992"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_5edba43f0c387ebc79243f8166316992",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.598721Z",
+        "updatedAt": "2026-12-10T01:51:25.408645Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_048a13ad6f08b98fc6330defab5e97df"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_048a13ad6f08b98fc6330defab5e97df",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.622714Z",
+        "updatedAt": "2026-12-10T01:51:47.645751Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_a648a548dc9c8813512c0ae2e5e3f216"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_a648a548dc9c8813512c0ae2e5e3f216",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.646954Z",
+        "updatedAt": "2026-12-10T01:52:09.938368Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_1f9a731d28bff49c134fbf16506a7bc0"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_1f9a731d28bff49c134fbf16506a7bc0",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.67018Z",
+        "updatedAt": "2026-12-10T01:52:32.22115Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_1e794923eafa5108404ec1494aed65d6"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_1e794923eafa5108404ec1494aed65d6",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.693424Z",
+        "updatedAt": "2026-12-10T01:52:54.878838Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-response",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_67f38630910dc070983b12ad74c24ce7"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_67f38630910dc070983b12ad74c24ce7",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.717324Z",
+        "updatedAt": "2026-12-10T01:53:16.92833Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_509916b768dbbcfc041698794a9f2c4a"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_509916b768dbbcfc041698794a9f2c4a",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.840411Z",
+        "updatedAt": "2026-12-10T01:53:18.848908Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_2db4d8f9882a99a2676113f0fee67ac3"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_2db4d8f9882a99a2676113f0fee67ac3",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.856834Z",
+        "updatedAt": "2026-12-10T01:53:20.93798Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_c31bc84958717dff06eeeb4b8045b14a"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_c31bc84958717dff06eeeb4b8045b14a",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.869942Z",
+        "updatedAt": "2026-12-10T01:53:23.001123Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_972977eccd96eef61394a9d1fef83e98"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_972977eccd96eef61394a9d1fef83e98",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.88291Z",
+        "updatedAt": "2026-12-10T01:53:25.099372Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_abfa900018d027085072bc485f5018d5"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_abfa900018d027085072bc485f5018d5",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.895679Z",
+        "updatedAt": "2026-12-10T01:53:27.167802Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_b7900b112cdc6530019cdc0194abc2e2"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_b7900b112cdc6530019cdc0194abc2e2",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.908879Z",
+        "updatedAt": "2026-12-10T01:53:29.247031Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_ed5982464d2adc6de5eff6a0b73a6505"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_ed5982464d2adc6de5eff6a0b73a6505",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.921691Z",
+        "updatedAt": "2026-12-10T01:53:33.81294Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "R3-invalid-fixture-nuclei-methods",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_e7815a16062ad11741bceee71debf5ea"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_e7815a16062ad11741bceee71debf5ea",
+        "currency": "USD",
+        "amount": "0",
+        "calls": "0",
+        "pricedCalls": "0",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "none",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:59:43.934523Z",
+        "updatedAt": "2026-12-10T01:53:35.42125Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0",
+        "activity": [],
+        "models": [],
+        "executions": []
+      }
+    },
+    {
+      "group": "excluded-source-material-smoke",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_0541834a56fdd357b9ae690fd94de82a"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_0541834a56fdd357b9ae690fd94de82a",
+        "currency": "USD",
+        "amount": "0.0214991",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T00:24:34.275233Z",
+        "updatedAt": "2026-12-10T00:22:03.056178Z",
+        "checksAmount": "0.0214991",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0214991",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/audit-completion-model",
+            "calls": "8",
+            "amount": "0.0214991",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "excluded-source-scan-pilot",
+      "execution": {
+        "kind": "run",
+        "id": "run_d2bd151f46d655281e422e26bc368ace"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_d2bd151f46d655281e422e26bc368ace",
+        "currency": "USD",
+        "amount": "0.0070718",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:54:44.26198Z",
+        "updatedAt": "2026-12-10T01:50:36.478349Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0070718",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0001998",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.006872",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0070718",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "excluded-source-scan-pilot",
+      "execution": {
+        "kind": "run",
+        "id": "run_cc07ac71e0f482388b51fc6bcd1f2a04"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_cc07ac71e0f482388b51fc6bcd1f2a04",
+        "currency": "USD",
+        "amount": "0.0087493",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T01:54:44.289449Z",
+        "updatedAt": "2026-12-10T01:54:18.6138Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0087493",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0001764",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.0085729",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0087493",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "excluded-source-scan-pilot-receiver",
+      "execution": {
+        "kind": "run",
+        "id": "run_59e0ba1929c798f51f901995e77f0fcd"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_59e0ba1929c798f51f901995e77f0fcd",
+        "currency": "USD",
+        "amount": "0.0060776",
+        "calls": "7",
+        "pricedCalls": "7",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:05:56.169117Z",
+        "updatedAt": "2026-12-10T02:00:23.782291Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0060776",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0003406",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "6",
+            "amount": "0.005737",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "7",
+            "amount": "0.0060776",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "excluded-source-scan-pilot-receiver",
+      "execution": {
+        "kind": "run",
+        "id": "run_1020f449ccf3ceee1df22b14b0cee354"
+      },
+      "nativeCost": {
+        "scope": "run",
+        "scopeId": "run_1020f449ccf3ceee1df22b14b0cee354",
+        "currency": "USD",
+        "amount": "0.0088858",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:05:56.188824Z",
+        "updatedAt": "2026-12-10T02:03:41.297275Z",
+        "checksAmount": "0",
+        "standaloneAmount": "0.0088858",
+        "activity": [
+          {
+            "key": "finalization",
+            "label": "Finalization",
+            "calls": "1",
+            "amount": "0.0002252",
+            "basis": "estimated"
+          },
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "7",
+            "amount": "0.0086606",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0088858",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "excluded-http-discovery-pilot",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_90e84919092a2bc51011fcc96b2fa8f5"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_90e84919092a2bc51011fcc96b2fa8f5",
+        "currency": "USD",
+        "amount": "0.0145459",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "2",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:29:18.744952Z",
+        "updatedAt": "2026-12-10T02:28:53.472939Z",
+        "checksAmount": "0.0145459",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0145459",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0145459",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    },
+    {
+      "group": "excluded-http-discovery-pilot",
+      "execution": {
+        "kind": "audit",
+        "id": "audit_da031388f43d178b742315a56ceef072"
+      },
+      "nativeCost": {
+        "scope": "audit",
+        "scopeId": "audit_da031388f43d178b742315a56ceef072",
+        "currency": "USD",
+        "amount": "0.0162755",
+        "calls": "8",
+        "pricedCalls": "8",
+        "reports": "4",
+        "unknownReports": "0",
+        "basis": "estimated",
+        "coverage": "complete",
+        "pending": false,
+        "historicalGap": false,
+        "asOf": "2026-12-10T02:29:18.776859Z",
+        "updatedAt": "2026-12-10T02:29:18.051476Z",
+        "checksAmount": "0.0162755",
+        "standaloneAmount": "0",
+        "activity": [
+          {
+            "key": "worker",
+            "label": "Worker analysis",
+            "calls": "8",
+            "amount": "0.0162755",
+            "basis": "estimated"
+          }
+        ],
+        "models": [
+          {
+            "key": "model:lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "label": "lm_studio/qwen4-35b-a3b-abliterated@5b575331d2f5ddf4/worker-model",
+            "calls": "8",
+            "amount": "0.0162755",
+            "basis": "estimated"
+          }
+        ],
+        "executions": []
+      }
+    }
+  ]
+}

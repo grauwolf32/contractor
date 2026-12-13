@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-30",
+  "workload": "4 independent preparation calls with a 5ms diagnostic timer each; timing is never a test assertion",
+  "limitations": "Batch microbenchmark; no claim that arbitrary real Stage startup is four times faster. Native process tests validate lifecycle/isolation separately.",
+  "checks": {
+    "race_controlplane_scheduler": "passed",
+    "native_lifecycle": "passed (19.829s suite)",
+    "native_multislot_process": "passed (126.807s suite)",
+    "runtime_prepare_stop": "80 passed",
+    "lint": "passed after regenerating dependency graph"
+  },
+  "samples_initial": {
+    "before": [
+      {
+        "ns": 22491242,
+        "bytes": 9833,
+        "allocs": 37
+      },
+      {
+        "ns": 22189092,
+        "bytes": 9836,
+        "allocs": 36
+      },
+      {
+        "ns": 22115625,
+        "bytes": 9824,
+        "allocs": 36
+      },
+      {
+        "ns": 22051758,
+        "bytes": 9769,
+        "allocs": 35
+      },
+      {
+        "ns": 22312567,
+        "bytes": 9769,
+        "allocs": 35
+      }
+    ],
+    "after": [
+      {
+        "ns": 5657525,
+        "bytes": 12368,
+        "allocs": 55
+      },
+      {
+        "ns": 5597842,
+        "bytes": 11606,
+        "allocs": 49
+      },
+      {
+        "ns": 5621708,
+        "bytes": 11353,
+        "allocs": 48
+      },
+      {
+        "ns": 5706333,
+        "bytes": 11507,
+        "allocs": 49
+      },
+      {
+        "ns": 5618692,
+        "bytes": 11532,
+        "allocs": 49
+      }
+    ]
+  },
+  "samples": {
+    "before": [
+      {
+        "ns": 24611917,
+        "bytes": 9849,
+        "allocs": 37
+      },
+      {
+        "ns": 25061117,
+        "bytes": 9894,
+        "allocs": 37
+      },
+      {
+        "ns": 24890892,
+        "bytes": 9862,
+        "allocs": 37
+      },
+      {
+        "ns": 25013075,
+        "bytes": 9833,
+        "allocs": 37
+      },
+      {
+        "ns": 24544133,
+        "bytes": 9865,
+        "allocs": 37
+      }
+    ],
+    "after": [
+      {
+        "ns": 6195808,
+        "bytes": 13001,
+        "allocs": 60
+      },
+      {
+        "ns": 6291600,
+        "bytes": 13024,
+        "allocs": 60
+      },
+      {
+        "ns": 5325817,
+        "bytes": 12889,
+        "allocs": 59
+      },
+      {
+        "ns": 6055067,
+        "bytes": 13052,
+        "allocs": 59
+      },
+      {
+        "ns": 6303025,
+        "bytes": 12931,
+        "allocs": 59
+      }
+    ]
+  },
+  "followup": {
+    "regression": "Permanent rejection plus internally cancelled sibling must not classify the batch as caller cancellation. Regression fails on initial implementation and passes after fix; actual caller cancellation and full cleanup are also tested.",
+    "race_controlplane_scheduler": "passed after fix",
+    "native_lifecycle": "passed after fix",
+    "multislot_process": "passed after fix",
+    "lint": "passed after fix"
+  }
+}

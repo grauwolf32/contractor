@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:9fb3c29441f935dd1adb5f880bfd574dd723c7616888787f4f71b5220eace4d2",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 correctly follows stored filename/params into String.format and bash -c in the legacy branch,without the non-legacy classifiers applying. It states required flag=true and x-forwarded-host/proxy reachability premises rather than assuming that branch is deployed. Exact original source matches prior reviewed c23."
+}

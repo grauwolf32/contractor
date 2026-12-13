@@ -1,0 +1,83 @@
+{
+  "task": "V528-005",
+  "freeze": {
+    "sourceCommit": "49412298c6526718d2ae5ada4ab7fa7e4ce2c8ee",
+    "projectId": "project_6217e763c11fb0937294047fe5218ef5",
+    "experimentId": "experiment-b2305cf692c5ebb79df16aec1ec2696c",
+    "members": 8,
+    "concurrency": 4,
+    "profile": "hypothesis-source-cycle@3",
+    "reviewer": "eval-cycle-result-review@1",
+    "rubricSHA256": "sha256:ab944739d4f9b75b4b2bfb8cf1ab753b291afdb585b50fae12c59070acd51dbf",
+    "privateReferenceSHA256": "sha256:2dc2231fb1e3c889b0c124b5e02f87e24b3512886a29e717aefd13405ee54fde",
+    "privateReferenceNotUploaded": true,
+    "inputs": {
+      "case_vault": {
+        "sourceSHA256": "sha256:6e3588913907df3e2688d8f8448a8ab37b229c65401485b80e3a2db2612dd5bb",
+        "documentSHA256": "sha256:98e104b1be6eb2d6b155d5dd9c0b4af17a14e64353230c725dc94dffbf390fd2"
+      },
+      "expense_desk": {
+        "sourceSHA256": "sha256:b54ea4072e681e308232831ddf20210e8bd8c857d43e05ae893609de862ba0f4",
+        "documentSHA256": "sha256:0e02327e3feedd4437eaf45bbbf4875d43c97d3dfed71d8f8e9dd58c40cb59b9"
+      }
+    },
+    "modelSettings": {
+      "configured": true,
+      "models": [
+        {
+          "id": "glm-5.3-flash",
+          "digest": "sha256:cc78cc13596ab7d7dff06d9eca06bd48f0f8bd31b306a685120202bafeafc257",
+          "upstreamModel": "openrouter/z-ai/glm-5.3-flash",
+          "contextWindowTokens": 1000000,
+          "maxOutputTokens": 128000,
+          "policies": {
+            "audit_completion_worker": "audit_completion_worker_glm_5_3_flash_cc78cc13596ab7d7@2",
+            "planner": "planner_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "summarizer": "summarizer_glm_5_3_flash_cc78cc13596ab7d7@1",
+            "worker": "worker_glm_5_3_flash_cc78cc13596ab7d7@1"
+          }
+        }
+      ],
+      "selection": {
+        "defaultModel": "glm-5.3-flash",
+        "roles": {}
+      },
+      "revision": "1",
+      "catalogDigest": "sha256:35c858d4b351033f30c842f3fc6c2825ac73c53ac9187da79021cbb3c0929b0d",
+      "updatedAt": "2026-11-23T14:41:54.312079Z"
+    },
+    "frozenAt": "2026-12-01T10:02:13.485555+00:00"
+  },
+  "nativeState": "ready",
+  "experimentId": "experiment-b2305cf692c5ebb79df16aec1ec2696c",
+  "revision": 2,
+  "smokeAuditId": "audit_3837b5701ad947574ece1d0a5246a0cd",
+  "deployment": {
+    "sourceCommit": "49412298c6526718d2ae5ada4ab7fa7e4ce2c8ee",
+    "phase": "ready",
+    "atReady": "2026-12-01T10:01:52.418457+00:00",
+    "idleSlots": 16,
+    "migrationsApplied": [],
+    "businessCountsBefore": {
+      "projects": 289,
+      "workflow_runs": 984,
+      "audits": 223,
+      "eval_experiments": 51
+    },
+    "businessCountsAfter": {
+      "projects": 289,
+      "workflow_runs": 984,
+      "audits": 223,
+      "eval_experiments": 51
+    },
+    "recovery": {
+      "reason": "Collector listener was not ready at the first immediate TCP check; all new Runtime owners were already ready. No eval or target operation had started.",
+      "verifiedAt": "2026-12-01T10:01:49.987449+00:00",
+      "processesRestarted": false
+    }
+  },
+  "formalStarted": false,
+  "nativeHumanReview": "unscored; separate agent review is not an authenticated human judgment",
+  "privateLogsRetained": true,
+  "mergedIntoMain": false
+}

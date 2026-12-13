@@ -1,0 +1,102 @@
+{
+  "task": "V542-004",
+  "featureHead": "34be6225120330913c24e4dbb1abc223d35abff3",
+  "previousMain": "ee62e126855c592804ba6dc64f57fd184fab69ee",
+  "mergeStrategy": "no-ff, two parents; isolated integration checkout advances clean main with ff-only after verification",
+  "taskIdentityReconciliation": {
+    "V537-001": "V542-001",
+    "V537-002": "V542-002",
+    "V537-003": "V542-003",
+    "V537-004": "V542-004"
+  },
+  "historicalEvidenceBytesChanged": false,
+  "originalEvidenceNamesRetained": true,
+  "identityCounts": {
+    "main": 285,
+    "feature": 292,
+    "merged": 302,
+    "allOriginalDigestsPreserved": true
+  },
+  "mapMerge": "Retains concurrent graph preflight and source-checklist nodes, native conclusions, costs and history. Generated outputs rebuilt by owners.",
+  "checks": [
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-count=1",
+        "./tests/eval/audit_programs",
+        "./tests/eval/source_checklist_documents"
+      ],
+      "exitCode": 0,
+      "seconds": 2.13,
+      "testPass": 16,
+      "testSkip": [],
+      "logSHA256": "sha256:adcffc2f8b9ce883010239d0194d77026c0fd6016694251d0862e7a75c0f93f5"
+    },
+    {
+      "command": [
+        "go",
+        "test",
+        "-json",
+        "-tags=e2e",
+        "-count=1",
+        "-timeout=20m",
+        "./tests/e2e",
+        "-run",
+        "^TestWorkflowMaterialSetsAcrossProductionProcesses$"
+      ],
+      "exitCode": 0,
+      "seconds": 239.08,
+      "testPass": 18,
+      "testSkip": [],
+      "logSHA256": "sha256:8decd2ca3b323aa1c251c79d0d41b8b8e62140b62f714e7fedc5fefb3cf1554b"
+    },
+    {
+      "command": [
+        "make",
+        "test-config"
+      ],
+      "exitCode": 0,
+      "seconds": 10.32,
+      "logSHA256": "sha256:cd4855c1690b3d2a70774a7c171dba5e69183ec186e1506a2f7f04096e92cca5"
+    },
+    {
+      "command": [
+        "make",
+        "lint"
+      ],
+      "exitCode": 0,
+      "seconds": 273.42,
+      "logSHA256": "sha256:de10155810510ebc7f1b031678eee039b4e112ac8fb235b10d2564a4928758c6"
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "docs/research/evals-map/browser.test.cjs"
+      ],
+      "exitCode": 0,
+      "seconds": 3.58,
+      "logSHA256": "sha256:25a3b5fd3a073b0952b0d12427ce3ba64ba1e8b1df30eb072f2c3d9d2fde2aa2"
+    },
+    {
+      "command": [
+        "make",
+        "docs-dependencies"
+      ],
+      "exitCode": 0,
+      "seconds": 2.37,
+      "logSHA256": "sha256:670dd8b14dc01cb6326d29b4c7f7be9954f9f59a047c73d1f4b9707f990f8169"
+    }
+  ],
+  "database": {
+    "name": "contractor_v537_integration_test",
+    "created": true,
+    "dropped": true,
+    "remaining": 0
+  },
+  "push": false,
+  "demoDeployment": false,
+  "primaryCheckoutModifiedByThisTask": false
+}

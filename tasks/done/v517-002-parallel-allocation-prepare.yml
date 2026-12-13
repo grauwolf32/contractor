@@ -1,0 +1,156 @@
+schema_version: "1.0"
+id: V517-002
+title: Prepare reserved Stage allocations with bounded concurrency
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: chore
+priority: P2
+status: completed
+depends_on: []
+languages: [go, python]
+goal: >-
+  Reduce Stage startup waiting by preparing independent reserved allocations
+  concurrently, while retaining all-or-nothing Planner admission and safe cleanup.
+demonstration: >-
+  Through the real Server and multi-slot Runtime, prepare several Workers and a
+  Planner allocation. A controlled preparation barrier proves overlap and prevents
+  Planner start before all are ready. Fail one preparation while another finishes
+  late and verify fenced, joined cleanup and eventual slot reuse (A1-A3).
+context:
+  renumbering: >-
+    Integration on 2026-11-30 preserves main's independently completed
+    V514-001 through V514-003 (grep/sitemap). This task is the review task
+    originally assigned in this chat as V514-002; it is now V517-002.
+    Historical implementation commit messages retain their original IDs.
+  authority: >-
+    User on 2026-11-30 requested tasks for review points 2-6, including point 3,
+    parallel allocation preparation. User subsequently assigned implementation of V517-001 through V517-005 in order on 2026-11-30.
+    Concurrency sizing and the algorithm below are agent proposals.
+  review: Server/Runtime review in this chat, 2026-11-30, point 3; baseline fad9fab98.
+  specification:
+    - docs/spec/execution/control-plane.md#CTL-R142
+    - docs/spec/execution/control-plane.md#CTL-R143
+    - docs/spec/execution/runtime-agent.md#RTA-R32
+    - docs/spec/execution/scheduler.md
+    - docs/spec/platform/persistence.md
+    - docs/spec/platform/failure-model.md
+    - docs/spec/platform/limits.md
+  finding: >-
+    internal/controlplane/runtime_batch.go:112 invokes Prepare sequentially under
+    one deadline. runtime/src/contractor_runtime/allocation/service.py:1099 reserves
+    under the process lock and awaits owner.prepare outside it, so independent
+    allocations can overlap. Termination already has a joined fan-out helper.
+    No end-to-end speedup has been measured; resource contention can limit it.
+  provenance: >-
+    git blame for the sequential loop stops at shallow release baseline 14dddad61.
+    Its original introducing task was not verified, so no introduced_by is guessed.
+    V487-004 owns current multi-slot support; V14-001 owns prior fence-first cleanup.
+  related_work: >-
+    V425-034 is in_progress and owns Runtime rollback-call consolidation. This
+    task changes Server dispatch and tests the existing Runtime lifecycle; it
+    neither takes over that task nor requires its unrelated acceptance cleanup.
+    If safe concurrency exposes a new Runtime prerequisite, record it separately.
+  boundary: >-
+    Registry keeps atomic whole-batch reservation, grants and slot accounting;
+    RuntimeBatchController owns dispatch, the readiness barrier and failure cleanup;
+    each Runtime allocation owns its resources and joins preparation/termination.
+  design: >-
+    Prefer a bounded queue over an already reserved batch, with a proposed maximum
+    of four in-flight Prepare calls per batch, further constrained by existing
+    transport admission and Runtime capacity. Reuse existing lifecycle helpers
+    where their cancellation semantics fit. Simpler alternative is sequential
+    preparation; retain it only if real-process measurements show contention
+    removes the benefit, recording that decision before closing the task.
+scope:
+  in:
+    - Validate settings before dispatch, refresh leases at admission, prepare with bounded concurrency and join results.
+    - Ordinary, modeled-Planner and partially failed Stage batches; same-process and separate-process allocations.
+    - Deterministic interleaving, race, cross-language lifecycle and real-process startup measurements.
+  out:
+    - Placement redesign, partial Stage admission, new allocation states, durable queues or new leases/receipts.
+    - Changes to Runtime rollback ownership, capacity configuration, configured models or demo deployment.
+requirements:
+  - id: R1
+    text: >-
+      Reserve the complete assignment before any Prepare and start the Planner
+      only after every required handle is accepted. Queuing, lease refresh and
+      calls consume one original prepare deadline; cleanup has its existing
+      independent deadline. Do not create a goroutine per unbounded batch item.
+  - id: R2
+    text: >-
+      On the first failure stop admitting new preparations and prevent later
+      success from promoting a draining/fenced allocation. Cancel/join started
+      calls and reconcile all reservations, including queued and ambiguous ones,
+      through existing fence/cleanup/two-phase release. Never free an unconfirmed slot.
+  - id: R3
+    text: >-
+      Keep deterministic error aggregation and request/grant identity; no automatic
+      retry under a new key. Shared Runtime process-fatal cleanup still fences
+      sibling allocations as specified. Preserve control/progress admission reserves.
+failure_outcomes:
+  - operation: Prepare one reserved batch
+    success: Return the complete handle set only after the readiness barrier.
+    permanent: Invalid settings fail before dispatch; classified preparation rejection triggers whole-batch cleanup.
+    retryable: Preserve the original preparation error and Scheduler retry policy; no new local retry loop.
+    ambiguous: A lost Prepare reply may own resources; use the same reservation in existing fenced cleanup/reconciliation.
+    cancelled: Stop queued work, cancel and join started calls, then finish existing bounded cleanup before release.
+    timeout: Expired prepare budget never becomes extra time per sibling; unconfirmed cleanup retains its fence.
+cardinality:
+  - collection: One reserved Stage batch and all concurrent Stage batches
+    expected: 2-8 allocations per Stage, including a separately accounted modeled Planner
+    maximum: Existing validated binding set; Runtime capacity remains 1-4 and process RPC admission remains LIM-CTL-23
+    bound: >-
+      Proposed four Prepare workers per batch; queued work remains within the
+      existing Stage snapshot and one prepare deadline. Account for simultaneous
+      Scheduler lanes; use current process admission, not an independent global pool.
+lifecycle:
+  - entity: Existing preparing/active/draining/fenced allocation
+    delete: Existing confirmed cleanup and two-phase release only.
+    cascade: A process-fatal Runtime fence retains its current effect on every allocation in that process.
+    retention: Temporary queue/results end with PrepareAll; no task outlives release or the batch owner.
+acceptance_criteria:
+  - id: A1
+    given: More reserved allocations than the proposed concurrency bound, with controlled preparation barriers
+    when: PrepareAll runs and the barriers are released
+    then: Preparations overlap within the bound, queued calls obey the deadline, and Planner admission waits for all handles.
+  - id: A2
+    given: Settings failure, lease loss, permanent/transient errors, lost replies and one late successful sibling
+    when: Failure races with preparation and cancellation
+    then: No late active promotion or unconfirmed slot reuse occurs; all owned work is joined and existing classified outcomes remain.
+  - id: A3
+    given: Real Server/PostgreSQL and one capacity-four Runtime plus distinct-process placements
+    when: Successful and failed batches execute through native gRPC and normal release
+    then: Isolation, grant accounting, restart/fencing and slot reuse hold on the production path without sleep-based ordering assertions.
+  - id: A4
+    given: The same scripted preparation workload and resource limits before and after
+    when: Record repeated Stage startup duration, peak in-flight calls and resource use
+    then: Report measured overlap/benefit and contention; retain the simpler path if bounded concurrency cannot justify its complexity.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/controlplane/... ./internal/scheduler/...
+    covers: [A1, A2, A3]
+    prerequisites: Reachable disposable CONTRACTOR_TEST_DATABASE_URL; skipped persistence tests are not acceptance.
+  - command: make test-control-integration
+    covers: [A2, A3]
+  - command: go test -tags=e2e -count=1 -timeout=15m ./tests/e2e -run '^TestRuntimeAllocationSlotsAcrossProductionProcesses$'
+    covers: [A1, A2, A3, A4]
+    note: Extend this existing real-process fixture with controlled preparation overlap/failure and recorded measurements; zero matching tests fails.
+  - command: cd runtime && uv run --locked pytest -W error tests/test_allocation.py tests/test_allocation_stop.py
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
+
+implementation_commit: 0c1b3da290ee223149e039cf947482602ccdcba7
+verification:
+  date: '2026-11-30'
+  evidence: tasks/evidence/v517-002-measurements.json
+  result: >-
+    Complete controlplane/scheduler integration-tagged race suites, native
+    cross-language lifecycle, real multi-slot Server/Runtime process test,
+    80 Runtime preparation/stop cases and make lint pass. Channel tests prove
+    four-call admission, all-ready barrier, late-success joining, preservation
+    of permanent failures across internal sibling cancellation and actual caller
+    cancellation. The classification regression fails on the initial patch and
+    passes after context-cause propagation; the successful-batch benchmark was
+    repeated in five alternating baseline/final series after this correction.
+    Exact samples and medians are in the evidence. Timing uses four independent
+    5-ms diagnostic preparations and is not a production Stage latency claim.

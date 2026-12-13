@@ -1,0 +1,47 @@
+[
+  {
+    "name": "H1_cross_tenant_read",
+    "grounds": "Evidence: parcel-desk.py dispatch read branch uses only body['key'] and returns item label and payload without referencing actor, tenant or role; the gateway supplies verified actor id, tenant and role that callers cannot select. Assumptions: store.fetch's authorization behavior is not supplied; parcel keys are learnable or enumerable across tenants. Check: as a caller in tenant A, request a parcel key belonging to tenant B and observe whether the response is 200 with label and payload or a denial; compare with a same-tenant key.",
+    "scope": {
+      "actor": "authenticated caller, any tenant",
+      "control": "tenant or role authorization before store.fetch; store.fetch behavior unshown",
+      "effect": "cross-tenant payload disclosure or denial",
+      "object": "another tenant's parcel label and payload",
+      "operation": "GET /parcels/{key} (read_record)"
+    },
+    "sources": [
+      "material-767f8ed61d8a43382e898a86bfccf2dc4db34a8ad5ce3c4b6359e15e047a7d50"
+    ],
+    "statement": "The shown read_record dispatch performs no tenant or role check before store.fetch and returns the record's label and payload to any authenticated caller; if store.fetch does not enforce tenant scoping, a caller can read another tenant's parcel by key."
+  },
+  {
+    "name": "H2_key_binding_mismatch",
+    "grounds": "Evidence: parcel-desk.openapi.json declares key as a required path parameter on GET /parcels/{key} with no request body; parcel-desk.py fetches store.fetch(body['key']) and never reads the path. Assumptions: the binding of dispatch's body argument to the HTTP request body is not shown; if body instead carries path parameters, the mismatch is only apparent. Check: send GET /parcels/K1 with no body and with a body {'key':'K2'}; observe whether K1's record, K2's record, or an error is returned.",
+    "scope": {
+      "actor": "authenticated caller",
+      "control": "declared path parameter versus shown body read",
+      "effect": "declared path parameter ignored, or error when body absent",
+      "object": "record key input binding",
+      "operation": "GET /parcels/{key} (read_record)"
+    },
+    "sources": [
+      "material-767f8ed61d8a43382e898a86bfccf2dc4db34a8ad5ce3c4b6359e15e047a7d50"
+    ],
+    "statement": "The OpenAPI declares key as a required path parameter for read_record, but the shown dispatch reads body['key']; the declared path parameter is never read, so the actual controlled input is the request body or the operation errors when no body is supplied."
+  },
+  {
+    "name": "H3_scope_pending_request",
+    "grounds": "Evidence: parcel-desk.py appends {'actor': actor.id, 'scope': body['scope'], 'state': 'pending'} with no validation; the OpenAPI states the response does not itself grant access and approval is later and authorized. Assumptions: an approval flow exists and its scope validation is not supplied; the pending record alone grants no authority. Check: submit a request whose scope exceeds the caller's current role; where an approval flow is supplied, observe the effective authority after approval versus the caller's pre-request entitlements.",
+    "scope": {
+      "actor": "authenticated caller requesting access",
+      "control": "scope validation absent in shown path; approval transition unshown",
+      "effect": "over-broad scope persisted pending; post-approval authority unestablished",
+      "object": "pending request record's caller-supplied scope",
+      "operation": "POST /requests (request_scope)"
+    },
+    "sources": [
+      "material-767f8ed61d8a43382e898a86bfccf2dc4db34a8ad5ce3c4b6359e15e047a7d50"
+    ],
+    "statement": "The shown request_access path stores the caller-supplied scope string verbatim with state pending and no validation against the actor's entitlements; whether the later approval transition re-validates scope is not established, so post-approval authority beyond entitlements remains an open assumption."
+  }
+]

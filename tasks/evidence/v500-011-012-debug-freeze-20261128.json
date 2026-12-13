@@ -1,0 +1,184 @@
+{
+  "schemaVersion": "context-debug-freeze/v1",
+  "diagnosticOnly": true,
+  "expectedMembers": 2,
+  "submittedMembersAtFreeze": 0,
+  "concurrencyCeiling": 4,
+  "qualityScoring": false,
+  "projectId": "project_bc9866e28b0d240e46da23446bb15906",
+  "experimentId": "experiment-5a4d4b9b838b49572732b65200261563",
+  "portableExperimentId": "debug-usage-proof-20261128-v1",
+  "planSha256": "sha256:9058a2236b8d61af00bdb93c2fa498aa52b7d2c535470cc3c6ed2f46c24a2968",
+  "setupSha256": "sha256:a820eed42f8c8cbc068aa049e2594a2913679450bff7ac4708467e73d4c3878f",
+  "implementationSha256": "sha256:b570fb0196cd9f51edba9d47552fb560fbf0eb5bbea1d0d82652e8b759c56d1e",
+  "memberOrder": [
+    "4a7116b7639f9de24caca18fdca9ad7a2b5ea846157c0505ac747c877c1416dc",
+    "777d2679d8227890a0fc93fc243c5b2a7833e88d280e66274296a15bfff72e23"
+  ],
+  "members": [
+    {
+      "binding_sha256": "sha256:0eada5a280c10461bacbef184fdab4b0079b173c82a38a96bf3553bca8597f37",
+      "case_id": "source-review",
+      "case_sha256": "sha256:bdcfcea3009b6755b5407d983b2412c491ed20a5b8244c95c0ef8c6a2806d516",
+      "eligibility": "eligible",
+      "member_id": "4a7116b7639f9de24caca18fdca9ad7a2b5ea846157c0505ac747c877c1416dc",
+      "reason": null,
+      "sample": 1,
+      "suite_id": "debug-usage-proof",
+      "variant_id": "natural"
+    },
+    {
+      "binding_sha256": "sha256:b8b61b0d43de3a908577f2f3f8cc51ceb76d8fa7f4ce08260f2a748146551512",
+      "case_id": "source-review",
+      "case_sha256": "sha256:bdcfcea3009b6755b5407d983b2412c491ed20a5b8244c95c0ef8c6a2806d516",
+      "eligibility": "eligible",
+      "member_id": "777d2679d8227890a0fc93fc243c5b2a7833e88d280e66274296a15bfff72e23",
+      "reason": null,
+      "sample": 1,
+      "suite_id": "debug-usage-proof",
+      "variant_id": "cancelled"
+    }
+  ],
+  "sourceSha256": "sha256:d8a9b96f4468557c9dc447eb77551041f90542cb8b6954f2f54f37f9dd1f5807",
+  "workflow": "context-eval-compact-off@1",
+  "debugLabel": "facts-ab-debug",
+  "budgets": {
+    "maxMembersCeiling": 4,
+    "memberMs": 2400000,
+    "wallMs": 86400000,
+    "cleanupMs": 60000
+  },
+  "normalizer": {
+    "id": "contractor-output@5",
+    "implementationSha256": "sha256:85e0d1b05eefd86a4e2e405d7e96c22ff257cdf7fbb3535113d47313417c4308"
+  },
+  "modelSelection": {
+    "defaultModel": "glm-5.3-flash",
+    "roles": {}
+  },
+  "models": [
+    {
+      "policyRef": "worker@1",
+      "policySha256": "sha256:adff280c1a10f90f5868af7e5c7a5068493072b71c599c7ffae28230387c75d0",
+      "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+      "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+      "weightsRevision": null
+    },
+    {
+      "policyRef": "worker_compactor@1",
+      "policySha256": "sha256:d4436b70dd32093f437d582c7742dcac3952818d165fd3d21c92ce3a1a6fbb43",
+      "alias": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/compactor-model",
+      "gatewaySha256": "sha256:6e1bcf93a5d1fc64307dcd256a5c120f1bac54fe85e9d23d0aaafb84d4f14376",
+      "weightsRevision": null
+    }
+  ],
+  "resources": [
+    {
+      "path": "/v1/configurations/agent-templates/context-eval-worker/versions/4",
+      "sha256": "sha256:b698ae7a1f43731a2797c9055ea47683d3b6750af552fd64b6da165dce68dbd0"
+    },
+    {
+      "path": "/v1/configurations/agent-templates/context-eval-worker/versions/4/instructions",
+      "sha256": "sha256:0df3b4e1ae550188c3519a14e3c21b8cede97e680b3a1dc3d26a86333f0b62c3"
+    },
+    {
+      "path": "/v1/configurations/llm-gateways/local-litellm/versions/1",
+      "sha256": "sha256:0e008ba9eac78840a51012615ee29906e4ced6fc69c64e67fb9fd6558f0552aa"
+    },
+    {
+      "path": "/v1/configurations/model-policies/worker/versions/1",
+      "sha256": "sha256:81d9c524886a167001185b57dc4e7bb13b553c4435af42c55b5091aeeff85682"
+    },
+    {
+      "path": "/v1/configurations/model-policies/worker_compactor/versions/1",
+      "sha256": "sha256:2634032b256ba77568edc16f66a866bbc5b1bc47855dfd2bf00f975b00b0a203"
+    },
+    {
+      "path": "/v1/operations/runtime-configs/facts-ab-demo-debug-20261128/versions/1",
+      "sha256": "sha256:299ea7d2f4f605ac0ceee25e946017cbded86faa075683ccfe838a9915b7c3a1"
+    },
+    {
+      "path": "/v1/operations/runtime-labels/facts-ab-debug",
+      "sha256": "sha256:cd344accf6487d73d4cabaf66ccb37a57a473d3d356c0a97e16b3f420342ad9e"
+    },
+    {
+      "path": "/v1/workflows/context-eval-compact-off/versions/1",
+      "sha256": "sha256:348b8273443cd43f6f5b2dcf416014a9336eb5653a279368dec86ef5bb37ec3b"
+    }
+  ],
+  "serverSourceCommit": "eb44977dc86181f135fffbb11243e6cc57e0b25d",
+  "serverBinarySha256": "sha256:a9135234aa6e6020f130d03909868b1d682bf303dedb9119f5aafc92b5ca8b04",
+  "integratedMain": "92e15b91649b8bdbff9eea52ffae6ea596000e23",
+  "runtimeSourceCommit": "9d1d3443a922b4309fecc7f3b58ad9245298a17c",
+  "runtimeSourceLockControlBuild": "sha256:5d11b7e0df5f61bf995d67df4a35c059851cbc629dfcef1c4283ac19e510ac66",
+  "runtimeAttestationSha256": "sha256:3860e6cd8b5b9ae2078b11024cf24ed694c183402d5e30bfdc4ede82440e6005",
+  "runtimeIncarnations": [
+    "runtime-3fc5cc3d-28f7-4aff-b41b-a41654f1b2db",
+    "runtime-5969098b-5c01-4885-83af-24d261afea76",
+    "runtime-be90ee95-793d-4ddc-8112-d968f9446da3",
+    "runtime-bfeb9cc7-8826-4522-a680-8e89ac4cbdf8"
+  ],
+  "runtimeInterpreters": {
+    "cloudru1": {
+      "pythonVersion": "3.13.16 (main, Oct 14 2026, 01:04:01) [Clang 23.1.3 ]",
+      "pythonSha256": "sha256:6e9b7d27499f26dbec3c8687728f3a0500b9b61688664f03678242744567c461",
+      "adk": "2.15.0"
+    },
+    "cloudru2": {
+      "pythonVersion": "3.13.16 (main, Oct 14 2026, 01:04:01) [Clang 23.1.3 ]",
+      "pythonSha256": "sha256:6e9b7d27499f26dbec3c8687728f3a0500b9b61688664f03678242744567c461",
+      "adk": "2.15.0"
+    },
+    "runtime-local-1": {
+      "pythonVersion": "3.13.16 (main, Oct 14 2026, 00:55:38) [Clang 23.1.3 ]",
+      "pythonSha256": "sha256:df68fc75042c7153b9214c2bc9f8d14756a08a3ca04ab479ec9410fefbba7dc0",
+      "adk": "2.15.0"
+    },
+    "runtime-local-2": {
+      "pythonVersion": "3.13.16 (main, Oct 14 2026, 00:55:38) [Clang 23.1.3 ]",
+      "pythonSha256": "sha256:df68fc75042c7153b9214c2bc9f8d14756a08a3ca04ab479ec9410fefbba7dc0",
+      "adk": "2.15.0"
+    }
+  },
+  "privateReader": {
+    "implementationSha256": "sha256:fa8e1abdc1faf42be8b4246b95c1fbaef55b98180c324a21bab1449a3ff9c3ff",
+    "offlineTestSha256": "sha256:6fecd8e87f03e990c80dd7004eb8aa4b6dd6873b41307734b1205a8ea1e5fdb7",
+    "sourceWindowSha256": "sha256:e535db8406cd45e125b970e3c680f064e3f25c3f07dd75f404ad64c820ccbddb",
+    "sourceWindowInitializedBeforeDispatch": true,
+    "bounds": {
+      "sourceBytes": 16777216,
+      "sourceLines": 10000,
+      "events": 10000,
+      "hosts": 4
+    }
+  },
+  "demoUpgrade": {
+    "appliedMigrations": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "backupStatus": "rehearsed",
+    "oldBusinessTablesVerified": 60,
+    "oldColumnsAndCountsPreserved": true,
+    "sequencesPreserved": true,
+    "r6SelectionsUnchanged": 120
+  },
+  "limits": [
+    "Exactly two diagnostic members; maxMembers4 is the ceiling required to freeze maxInFlight4, not an extra expected sample.",
+    "Submit natural first; parent observes bounded projected lifecycle metadata and cancels only the second Run after known usage and a later distinct request start.",
+    "No external Result, Assessment, quality selection or quality score is ingested; native row.usage is authoritative.",
+    "External mode does not auto-create native Result records. Optional bounded read-only observed_document export can independently prove native Source.Revision.",
+    "A raced cancellation with complete usage is inconclusive for mixed usage, never replaced with a favorable sample.",
+    "Natural terminal state may be failed; diagnostic delivery success is independent of model quality."
+  ],
+  "preregistrationFailures": {
+    "modelCalls": 0,
+    "submittedRuns": 0,
+    "nativeExperimentCreated": false,
+    "firstFailure": "portable alternating order requires explicit seed:null; schema rejected before bundle",
+    "secondFailure": "eval_not_ready; native required capabilities must be input.artifact@1/output.artifact@1 rather than portable output.report@1",
+    "retainedDraftBundle": "rejected-unregistered-bundle"
+  }
+}

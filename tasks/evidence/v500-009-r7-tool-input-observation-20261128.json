@@ -1,0 +1,722 @@
+{
+  "bounds": {
+    "attributesPerSpan": 64,
+    "capturedContentBytesPerAttribute": 262144,
+    "historicalToolResponseReferences": 20000,
+    "messagesPerModelAttribute": 2048,
+    "metadataBytesPerFile": 2097152,
+    "metadataEventsPerFile": 2048,
+    "partsPerMessage": 1024,
+    "projectionBytes": 2097152,
+    "projectionRecords": 1024,
+    "sourceCodeBytesPerFile": 1048576,
+    "spans": 4096,
+    "traceBytesTotal": 33554432,
+    "traceFiles": 32,
+    "uniqueToolCallIds": 1024
+  },
+  "cleanupAfterDeadline": {
+    "fenceOrExitEventObservedInTerminalWindow": false,
+    "flushSettledAndSucceededObserved": true,
+    "interpretation": "Cost observation and probe-release joins settled, Worker stop and adapter cleanup succeeded, trace flush reported settled/succeeded, and release cleanup completed. This Run shows bounded deadline cancellation with normal cleanup, not evidence identifying the earlierR6 blocked owner.",
+    "safePhases": [
+      {
+        "durationMs": 1799998,
+        "exceptionType": "CancelledError",
+        "outcome": "cancelled",
+        "phase": "invocation",
+        "timestamp": "2026-11-28T20:49:33.156413+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "started",
+        "phase": "allocation_stop",
+        "remainingMs": 9994,
+        "timestamp": "2026-11-28T20:49:33.172664+00:00"
+      },
+      {
+        "errorCode": "worker_deadline_exceeded",
+        "outcome": "cancelled",
+        "phase": "allocation_stop",
+        "timestamp": "2026-11-28T20:49:33.172694+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "started",
+        "phase": "worker_stop",
+        "remainingMs": 4997,
+        "timestamp": "2026-11-28T20:49:33.172736+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "started",
+        "phase": "worker_stop",
+        "remainingMs": 4997,
+        "timestamp": "2026-11-28T20:49:33.172797+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "started",
+        "phase": "runner_close",
+        "remainingMs": 4997,
+        "timestamp": "2026-11-28T20:49:33.172827+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "succeeded",
+        "phase": "runner_close",
+        "remainingMs": 4997,
+        "timestamp": "2026-11-28T20:49:33.172881+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "started",
+        "phase": "session_close",
+        "remainingMs": 4997,
+        "timestamp": "2026-11-28T20:49:33.172909+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "succeeded",
+        "phase": "session_close",
+        "remainingMs": 4997,
+        "timestamp": "2026-11-28T20:49:33.172933+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "succeeded",
+        "phase": "worker_stop",
+        "remainingMs": 4996,
+        "timestamp": "2026-11-28T20:49:33.173156+00:00"
+      },
+      {
+        "durationMs": 1,
+        "outcome": "succeeded",
+        "phase": "worker_stop",
+        "remainingMs": 4996,
+        "timestamp": "2026-11-28T20:49:33.173762+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "started",
+        "phase": "tool_cleanup",
+        "remainingMs": 4996,
+        "timestamp": "2026-11-28T20:49:33.173807+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "succeeded",
+        "phase": "tool_cleanup",
+        "remainingMs": 4996,
+        "timestamp": "2026-11-28T20:49:33.173895+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "started",
+        "phase": "adapter_cleanup",
+        "remainingMs": 9993,
+        "timestamp": "2026-11-28T20:49:33.173934+00:00"
+      },
+      {
+        "flushSettled": true,
+        "flushSucceeded": true,
+        "outcome": "settled",
+        "phase": "trace_flush",
+        "timestamp": "2026-11-28T20:49:35.001430+00:00"
+      },
+      {
+        "durationMs": 1827,
+        "outcome": "succeeded",
+        "phase": "adapter_cleanup",
+        "remainingMs": 8166,
+        "timestamp": "2026-11-28T20:49:35.001522+00:00"
+      },
+      {
+        "durationMs": 1828,
+        "outcome": "succeeded",
+        "phase": "allocation_stop",
+        "remainingMs": 8166,
+        "timestamp": "2026-11-28T20:49:35.001560+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "started",
+        "phase": "allocation_stop",
+        "remainingMs": 9576,
+        "timestamp": "2026-11-28T20:49:35.003247+00:00"
+      },
+      {
+        "errorCode": "control_plane_reconciliation",
+        "outcome": "cancelled",
+        "phase": "allocation_stop",
+        "timestamp": "2026-11-28T20:49:35.003297+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "started",
+        "phase": "tool_cleanup",
+        "remainingMs": 9576,
+        "timestamp": "2026-11-28T20:49:35.003351+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "succeeded",
+        "phase": "tool_cleanup",
+        "remainingMs": 9575,
+        "timestamp": "2026-11-28T20:49:35.004023+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "started",
+        "phase": "adapter_cleanup",
+        "remainingMs": 9575,
+        "timestamp": "2026-11-28T20:49:35.004104+00:00"
+      },
+      {
+        "flushSettled": true,
+        "flushSucceeded": true,
+        "outcome": "settled",
+        "phase": "trace_flush",
+        "timestamp": "2026-11-28T20:49:35.004169+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "succeeded",
+        "phase": "adapter_cleanup",
+        "remainingMs": 9575,
+        "timestamp": "2026-11-28T20:49:35.004203+00:00"
+      },
+      {
+        "durationMs": 1,
+        "outcome": "succeeded",
+        "phase": "allocation_stop",
+        "remainingMs": 9575,
+        "timestamp": "2026-11-28T20:49:35.004235+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "started",
+        "phase": "release_cleanup",
+        "remainingMs": 899999,
+        "timestamp": "2026-11-28T20:49:35.027578+00:00"
+      },
+      {
+        "durationMs": 0,
+        "outcome": "succeeded",
+        "phase": "release_cleanup",
+        "remainingMs": 899999,
+        "timestamp": "2026-11-28T20:49:35.028320+00:00"
+      }
+    ]
+  },
+  "lastWaitingOwner": {
+    "bodyDecodedObservationEventsForCall": 0,
+    "cancelledAt": "2026-11-28T20:49:33.142146+00:00",
+    "configuredRequestTimeoutMs": 900000,
+    "headerObservedEventsForCall": 0,
+    "interpretation": "Request assembly and recovery acquire finished; the request was waiting for response headers when the absolute30minute invocation deadline cancelled it. There is no observed header/body response ID for that last call. This does not establish whether Gateway/upstream completed inference.",
+    "logicalCallIdSHA256": "sha256:b956578d155e23d792db03e521aa93d59d0fe9c8446ee86d178585c6372a5858",
+    "phase": "transport_headers",
+    "remainingInvocationMsAtSend": 7755,
+    "safePhases": [
+      {
+        "durationMs": 0,
+        "invocationRemainingMs": 7760,
+        "outcome": "started",
+        "phase": "request_cycle",
+        "remainingMs": 7760,
+        "requestTimeoutMs": 900000,
+        "timestamp": "2026-11-28T20:49:25.377969+00:00"
+      },
+      {
+        "durationMs": 0,
+        "invocationRemainingMs": 7760,
+        "outcome": "started",
+        "phase": "request_assembly",
+        "remainingMs": 7760,
+        "timestamp": "2026-11-28T20:49:25.378020+00:00"
+      },
+      {
+        "durationMs": 0,
+        "invocationRemainingMs": 7759,
+        "outcome": "succeeded",
+        "phase": "request_assembly",
+        "remainingMs": 7759,
+        "timestamp": "2026-11-28T20:49:25.378969+00:00"
+      },
+      {
+        "durationMs": 0,
+        "invocationRemainingMs": 7757,
+        "outcome": "started",
+        "phase": "recovery_acquire",
+        "recoveryPoll": 1,
+        "remainingMs": 7757,
+        "timestamp": "2026-11-28T20:49:25.381228+00:00"
+      },
+      {
+        "durationMs": 1,
+        "invocationRemainingMs": 7756,
+        "outcome": "succeeded",
+        "phase": "recovery_acquire",
+        "recoveryPoll": 1,
+        "remainingMs": 7756,
+        "timestamp": "2026-11-28T20:49:25.382596+00:00"
+      },
+      {
+        "durationMs": 0,
+        "invocationRemainingMs": 7756,
+        "outcome": "started",
+        "phase": "transport_attempt",
+        "recoveryPoll": 1,
+        "remainingMs": 7756,
+        "requestTimeoutMs": 900000,
+        "timestamp": "2026-11-28T20:49:25.382641+00:00"
+      },
+      {
+        "attempt": 1,
+        "durationMs": 0,
+        "invocationRemainingMs": 7755,
+        "outcome": "started",
+        "phase": "transport_headers",
+        "remainingMs": 7755,
+        "requestTimeoutMs": 900000,
+        "timestamp": "2026-11-28T20:49:25.383203+00:00"
+      },
+      {
+        "attempt": 1,
+        "durationMs": 7758,
+        "exceptionType": "CancelledError",
+        "invocationRemainingMs": 0,
+        "outcome": "cancelled",
+        "phase": "transport_headers",
+        "remainingMs": 0,
+        "requestTimeoutMs": 900000,
+        "timestamp": "2026-11-28T20:49:33.142146+00:00"
+      },
+      {
+        "durationMs": 0,
+        "invocationRemainingMs": 0,
+        "outcome": "started",
+        "phase": "cost_observation",
+        "remainingMs": 0,
+        "timestamp": "2026-11-28T20:49:33.142533+00:00"
+      },
+      {
+        "durationMs": 0,
+        "invocationRemainingMs": 0,
+        "outcome": "started",
+        "ownerPhase": "cost_observation",
+        "phase": "owned_task_join",
+        "remainingMs": 0,
+        "timestamp": "2026-11-28T20:49:33.142775+00:00"
+      },
+      {
+        "durationMs": 1,
+        "invocationRemainingMs": 0,
+        "outcome": "succeeded",
+        "ownerPhase": "cost_observation",
+        "phase": "owned_task_join",
+        "remainingMs": 0,
+        "timestamp": "2026-11-28T20:49:33.143781+00:00"
+      },
+      {
+        "durationMs": 1,
+        "invocationRemainingMs": 0,
+        "outcome": "succeeded",
+        "phase": "cost_observation",
+        "remainingMs": 0,
+        "timestamp": "2026-11-28T20:49:33.143873+00:00"
+      },
+      {
+        "durationMs": 7761,
+        "exceptionType": "CancelledError",
+        "invocationRemainingMs": 0,
+        "outcome": "cancelled",
+        "phase": "transport_attempt",
+        "recoveryPoll": 1,
+        "remainingMs": 0,
+        "requestTimeoutMs": 900000,
+        "timestamp": "2026-11-28T20:49:33.143963+00:00"
+      },
+      {
+        "durationMs": 0,
+        "invocationRemainingMs": 0,
+        "outcome": "started",
+        "phase": "probe_release_join",
+        "recoveryPoll": 1,
+        "remainingMs": 0,
+        "timestamp": "2026-11-28T20:49:33.144079+00:00"
+      },
+      {
+        "durationMs": 0,
+        "invocationRemainingMs": 0,
+        "outcome": "started",
+        "ownerPhase": "probe_release_join",
+        "phase": "owned_task_join",
+        "remainingMs": 0,
+        "timestamp": "2026-11-28T20:49:33.144168+00:00"
+      },
+      {
+        "durationMs": 0,
+        "invocationRemainingMs": 0,
+        "outcome": "started",
+        "phase": "recovery_release",
+        "remainingMs": 0,
+        "timestamp": "2026-11-28T20:49:33.144362+00:00"
+      },
+      {
+        "durationMs": 3,
+        "invocationRemainingMs": 0,
+        "outcome": "succeeded",
+        "phase": "recovery_release",
+        "remainingMs": 0,
+        "timestamp": "2026-11-28T20:49:33.148147+00:00"
+      },
+      {
+        "durationMs": 4,
+        "invocationRemainingMs": 0,
+        "outcome": "succeeded",
+        "ownerPhase": "probe_release_join",
+        "phase": "owned_task_join",
+        "remainingMs": 0,
+        "timestamp": "2026-11-28T20:49:33.148265+00:00"
+      },
+      {
+        "durationMs": 4,
+        "invocationRemainingMs": 0,
+        "outcome": "succeeded",
+        "phase": "probe_release_join",
+        "recoveryPoll": 1,
+        "remainingMs": 0,
+        "timestamp": "2026-11-28T20:49:33.148329+00:00"
+      },
+      {
+        "durationMs": 7770,
+        "exceptionType": "CancelledError",
+        "invocationRemainingMs": 0,
+        "outcome": "cancelled",
+        "phase": "request_cycle",
+        "remainingMs": 0,
+        "requestTimeoutMs": 900000,
+        "timestamp": "2026-11-28T20:49:33.148407+00:00"
+      }
+    ],
+    "startedAt": "2026-11-28T20:49:25.383203+00:00",
+    "waitDurationMs": 7758
+  },
+  "limitations": [
+    "This is one fixed R7 member; no score/outcome/default was recomputed or changed.",
+    "Original retained OTLP preserves145tool spans/103failed input observations; native Stage aggregate reports147/105known counters. The2/2 scope gap remains unattributed.",
+    "Machine error codes are taken from earliest structured Runtime tool responses, because retained tool spans expose error.type but not error.code.",
+    "Historical masking rewrites later response representations; repetitions are deduplicated by logical function-call ID, never counted as new errors.",
+    "Terminal metadata is a bounded time window, not the full30minute journal. The earlier pending capture has source truncation and is not a complete failure inventory.",
+    "Exact header/provider IDs are absent for the final pending request; earlier successful responses cannot prove that it completed upstream.",
+    "SDK projection hashes certify post-callback SDK assembly metadata, not exact provider HTTP request bytes.",
+    "No raw arguments, payloads, responses, reasoning, question text, truth/answer values, cursor tokens or exception messages are emitted in this observation."
+  ],
+  "memberId": "782a3045a7930407c60d2ea8697ea9fbabdce89a75045f1a7bb5fb21c209f796",
+  "metadataWindowCoverage": {
+    "pending": {
+      "events": 982,
+      "from": "2026-11-28T20:27:30.720199+00:00",
+      "sourceTruncated": true,
+      "to": "2026-11-28T20:35:07.271981+00:00"
+    },
+    "terminal": {
+      "events": 894,
+      "from": "2026-11-28T20:43:09.189077+00:00",
+      "readerWindowComplete": true,
+      "sourceTruncated": false,
+      "to": "2026-11-28T20:49:35.028320+00:00"
+    },
+    "wholeRunJournalCertified": false
+  },
+  "nativeReported": {
+    "llmCost": {
+      "amount": "0.15804799",
+      "calls": "72",
+      "coverage": "partial",
+      "currency": "USD",
+      "historicalGap": false,
+      "pending": false,
+      "pricedCalls": "71"
+    },
+    "mainWorkerPhase": {
+      "durationMs": 1799356,
+      "inputTokens": 1904599,
+      "modelCalls": 72,
+      "outputTokens": 210146,
+      "tokenUsageUnavailable": 1,
+      "totalTokens": 2114745
+    },
+    "runState": "failed",
+    "scope": "exported Stage aggregate, not a raw per-participant report",
+    "stageMetrics": {
+      "errorCount": 101,
+      "inputTokens": 1904599,
+      "modelCalls": 72,
+      "outputTokens": 210146,
+      "reportsComplete": true,
+      "toolCalls": 147,
+      "toolFailures": 105,
+      "totalTokens": 2114745,
+      "truncated": true
+    },
+    "termination": {
+      "code": "worker_deadline_exceeded",
+      "occurredAt": "2026-11-28T23:49:33.167633+03:00",
+      "outcome": "interrupted",
+      "phase": "running",
+      "retryable": true
+    },
+    "usage": {
+      "cachedInputTokens": {
+        "completeness": "unavailable",
+        "unit": "tokens",
+        "value": null
+      },
+      "inputTokens": {
+        "completeness": "partial",
+        "unit": "tokens",
+        "value": 1904599
+      },
+      "modelCalls": {
+        "completeness": "partial",
+        "unit": "calls",
+        "value": 72
+      },
+      "outputTokens": {
+        "completeness": "partial",
+        "unit": "tokens",
+        "value": 210146
+      },
+      "toolCalls": {
+        "completeness": "partial",
+        "unit": "calls",
+        "value": 147
+      },
+      "toolFailures": {
+        "completeness": "partial",
+        "unit": "calls",
+        "value": 105
+      },
+      "totalTokens": {
+        "completeness": "partial",
+        "unit": "tokens",
+        "value": 2114745
+      },
+      "wallMs": {
+        "completeness": "complete",
+        "unit": "milliseconds",
+        "value": 1801921
+      }
+    }
+  },
+  "nativeVersusSpanDiscrepancy": {
+    "attribution": "unresolved; no raw per-participant report or further collection was invented; the extra2/2 are not attributed to Worker, Planner, telemetry loss or double counting",
+    "differenceCalls": 2,
+    "differenceFailures": 2,
+    "nativeKnownToolCalls": 147,
+    "nativeKnownToolFailures": 105,
+    "retainedFailedToolSpans": 103,
+    "retainedToolSpans": 145
+  },
+  "privateProjectionMetadata": {
+    "caseKnownRecords": 71,
+    "firstAt": "2026-11-28T20:19:33.146309+00:00",
+    "lastAt": "2026-11-28T20:49:25.376301+00:00",
+    "lastSDKRequestSHA256": "sha256:1370e131b99b0c02b36e8867674af6ec5a90906618d810787d96b5186ba974ea",
+    "lateQuestionActivatedRecords": 70,
+    "lateQuestionDigestsMatchFrozenQuestion": true,
+    "maxMaskedResponses": 37,
+    "modes": {
+      "masking": 72
+    },
+    "nativeGenerations": {
+      "0": 72
+    },
+    "records": 72,
+    "sdkProjectionIsProviderTransportBytes": false
+  },
+  "recordedAt": "2026-11-28T21:01:21.567592+00:00",
+  "retainedOTLP": {
+    "failedToolErrorTypes": {
+      "ToolInputError": 103
+    },
+    "failedToolSpans": 103,
+    "files": 1,
+    "lastModel": {
+      "finishedAt": "2026-11-28T20:49:33.148825+00:00",
+      "inputUsageAttributePresent": false,
+      "outcome": "cancelled",
+      "outputUsageAttributePresent": false,
+      "startedAt": "2026-11-28T20:49:25.366301+00:00"
+    },
+    "modelOutcomes": {
+      "cancelled": 1,
+      "succeeded": 71
+    },
+    "spanNames": {
+      "contractor.worker.a2a_task": 1,
+      "contractor.worker.model": 72,
+      "contractor.worker.tool": 145
+    },
+    "spans": 218,
+    "toolCallSpans": 145,
+    "toolErrorCodeAttributePresent": 0,
+    "toolNameOutcomes": [
+      {
+        "count": 103,
+        "outcome": "failed",
+        "tool": "read_artifact"
+      },
+      {
+        "count": 37,
+        "outcome": "succeeded",
+        "tool": "read_artifact"
+      },
+      {
+        "count": 5,
+        "outcome": "succeeded",
+        "tool": "write_text_artifact"
+      }
+    ],
+    "uniqueSpanIds": 218
+  },
+  "runId": "run-eval-349b8fec3635efcf09b5a1883c0f5334c43d7a38d94dada87a6140e1a9ebca80",
+  "schemaVersion": 1,
+  "scope": {
+    "caseId": "negative-memory",
+    "existingSourcesOnly": true,
+    "modelApiGitOrServiceActions": false,
+    "outcomesAndScoresModified": false,
+    "readOnly": true,
+    "sample": 2,
+    "variantId": "masking"
+  },
+  "sourceHashes": [
+    {
+      "bytes": 60328,
+      "sha256": "sha256:f361161790cf91a651a49fcb967ea26d98a58c849175f94343eb9e98ac5b9645",
+      "source": "context-evidence/782a3045a7930407c60d2ea8697ea9fbabdce89a75045f1a7bb5fb21c209f796.json"
+    },
+    {
+      "bytes": 267778,
+      "sha256": "sha256:53dfeaf5bae1edd752bbf40d3cb90dac81906ebec87be47e65e26efacb22d25f",
+      "source": "safe-results-r7.json pin-context snapshot"
+    },
+    {
+      "bytes": 651898,
+      "sha256": "sha256:73921550f20d3c1ff158cdd12f7bec3cdf11a70e3b07de0075bb48ddb8110ed2",
+      "source": "r7-last-terminal.metadata.json"
+    },
+    {
+      "bytes": 720887,
+      "sha256": "sha256:96928261cbbc2a6dc443eda72625c32558e71cebe07db78632a7173de294bdcd",
+      "source": "r7-last-pending.metadata.json"
+    },
+    {
+      "bytes": 1112,
+      "sha256": "sha256:35218ff3baf9c37bfe7c23288af0a868f2af163bb89a5e901833841b82a29467",
+      "source": "r7-last-terminal.metadata.receipt.json"
+    },
+    {
+      "bytes": 7829698,
+      "sha256": "sha256:65c89c754a0e602947d342acfbc8701571782ef6315e43fcbc1b4d91e6038da1",
+      "source": "retained-original-otlp/run-eval-349b8fec3635efcf09b5a1883c0f5334c43d7a38d94dada87a6140e1a9ebca80/65c89c754a0e602947d342acfbc8701571782ef6315e43fcbc1b4d91e6038da1.json"
+    },
+    {
+      "bytes": 26805,
+      "sha256": "sha256:d45e243e1c073ee76f3fa519763b3102b689956d428132a8f918dd24caa22735",
+      "source": "Runtime@9d1d3443a922b4309fecc7f3b58ad9245298a17c/toolsets/run_artifacts/tools.py"
+    },
+    {
+      "bytes": 1623,
+      "sha256": "sha256:0aabed8f9a0de0ee4311c5bd58244f0f20222e51cc842f1bd3019453b49152e1",
+      "source": "Runtime@9d1d3443a922b4309fecc7f3b58ad9245298a17c/toolsets/common/artifact_cursors.py"
+    },
+    {
+      "bytes": 642,
+      "sha256": "sha256:c32a55fc45f736d2de3ac6b01ffed0e755363b39f730b9f9171cb7437d4ba1ea",
+      "source": "Runtime@9d1d3443a922b4309fecc7f3b58ad9245298a17c/core/input_errors.py"
+    },
+    {
+      "bytes": 6938,
+      "sha256": "sha256:6ad4742c68684f4864d60ccafa433ef983e426b7b4d2f0091d94507f2779ca8f",
+      "source": "Runtime@9d1d3443a922b4309fecc7f3b58ad9245298a17c/worker/function_tools.py"
+    },
+    {
+      "bytes": 32167,
+      "sha256": "sha256:8d67d0a7616c3e0f0f3d66a6d680778b62176ec0a42392b5ff075e20ccb8386a",
+      "source": "private-sdk-projection/run-eval-349b8fec3635efcf09b5a1883c0f5334c43d7a38d94dada87a6140e1a9ebca80.jsonl"
+    },
+    {
+      "bytes": 1053,
+      "sha256": "sha256:0b89214ca1e343391a88e487fe609a3fc566d892da38bc5d7de5dbe61d3f64f5",
+      "source": "questions.json content not projected"
+    }
+  ],
+  "sourcePins": {
+    "controlSourceCommit": "e1e42d9cce7c769e48c01ad6f21c7073c579742a",
+    "integratedMain": "92e15b91649b8bdbff9eea52ffae6ea596000e23",
+    "runtimeSourceCommit": "9d1d3443a922b4309fecc7f3b58ad9245298a17c",
+    "serverSourceCommit": "eb44977dc86181f135fffbb11243e6cc57e0b25d"
+  },
+  "toolResponseObservations": {
+    "changedLaterRepresentations": 2010,
+    "closedInputFailureCategories": {
+      "bound": 0,
+      "missing_required": 1,
+      "range": 0,
+      "ref": 102,
+      "type": 0,
+      "unknown_parameter": 0
+    },
+    "failedResponseToolCounts": {
+      "read_artifact": 103
+    },
+    "historicalCallableArgumentChanges": 0,
+    "historicalResponseReferences": 4792,
+    "machineErrorCodes": {
+      "tool_input_invalid": 103
+    },
+    "method": "earliest structured tool response per opaque function-call ID in chronological model-input snapshots; do not count repeated or masked context representations",
+    "observedArtifactTransportOrStoreFailureCodes": 0,
+    "observedCASConflictCodes": 0,
+    "ownerBranches": [
+      {
+        "category": "ref",
+        "count": 69,
+        "line": 264,
+        "source": "toolsets/run_artifacts/tools.py",
+        "subtype": "cursor_mode_combination"
+      },
+      {
+        "category": "ref",
+        "count": 33,
+        "line": 50,
+        "source": "toolsets/common/artifact_cursors.py",
+        "subtype": "cursor_invalid_or_expired"
+      },
+      {
+        "category": "missing_required",
+        "count": 1,
+        "line": 344,
+        "source": "toolsets/run_artifacts/tools.py",
+        "subtype": "required_selector_absent"
+      }
+    ],
+    "rejectedBeforeArtifactRetrieval": 103,
+    "retrievalCaveat": "These counts classify the observed read_artifact input failures. Invalid-or-expired folds cursor authentication, expiry/foreign identity and ref-shape rejection; the exact cause within that branch is not observable after allocation release.",
+    "retryable": {
+      "false": 103
+    },
+    "sourceValidatedSubcategories": {
+      "cursor_invalid_or_expired": 33,
+      "cursor_mode_combination": 69,
+      "required_selector_absent": 1
+    },
+    "uniqueFailedResponses": 103,
+    "uniqueToolResponses": 145
+  }
+}

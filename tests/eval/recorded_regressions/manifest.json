@@ -1,0 +1,223 @@
+{
+  "schemaVersion": "recorded-eval-regressions/v1",
+  "capturedAt": "2026-11-30",
+  "baselineCommit": "4e60e4018727334f3e4b628dde1f0e3822576338",
+  "parentThread": "01a221e2-de12-7851-91d4-4ee0b0439fea",
+  "bound": {
+    "maximumCases": 16,
+    "maximumFiles": 32,
+    "maximumTotalBytes": 262144,
+    "maximumFileBytes": 131072
+  },
+  "safety": {
+    "rawReasoning": false,
+    "rawTraceEnvelopes": false,
+    "credentials": false,
+    "opaqueCursors": false,
+    "paidCalls": 0,
+    "historicOutcomesChanged": false
+  },
+  "historicalUse": "These are now disclosed diagnostic regression fixtures, not a held-out evaluation set. No tuning prompt/Skill may contain their answers.",
+  "sourceEvidence": [
+    {
+      "name": "r20-final-members-20261130.json",
+      "sha256": "sha256:932157df41a7b7e97e0a9dd5d6bb5ecc6ce4a976ca628397bd6fb17a007892fa"
+    },
+    {
+      "name": "r20-final-observations-20261130.json",
+      "sha256": "sha256:bbefec1cfb1c218c5e40d21cf513be68c38e989bf6d13d94ac4575001abafe8a"
+    },
+    {
+      "name": "r22-response-recovery-audit-20261130.json",
+      "sha256": "sha256:44cc50fc41be44821aeafe3370982d74cca2a1d2321886188afc4bdcebde0513"
+    }
+  ],
+  "cases": [
+    {
+      "id": "finish-artifacts-string",
+      "kind": "protocol",
+      "evidence": "cases/finish-argument-observation.json",
+      "ownerTask": "V520-001",
+      "statusAtCapture": "completed/main; no duplicate implementation task",
+      "regressionSelectors": [
+        {
+          "kind": "go",
+          "path": "internal/planner/streamline/finish_feedback_postgres_test.go",
+          "name": "TestPostgresRuntimePlannerFinishArgumentFeedback"
+        }
+      ],
+      "expectedBehavior": "Strictly reject malformed artifacts with repairable feedback; keep operation authority and budgets."
+    },
+    {
+      "id": "cursor-window-conflict",
+      "kind": "tool",
+      "evidence": "cases/cursor-observations.json",
+      "ownerTask": "V520-002",
+      "statusAtCapture": "completed/main; live error frequency still measured separately",
+      "regressionSelectors": [
+        {
+          "kind": "pytest",
+          "path": "runtime/tests/test_artifact_cursors.py",
+          "name": "test_adk_cursor_conflict_is_repairable_without_reading_current"
+        },
+        {
+          "kind": "pytest",
+          "path": "runtime/tests/test_artifact_cursors.py",
+          "name": "test_matching_cursor_assertions_preserve_nondefault_page"
+        }
+      ],
+      "expectedBehavior": "Matching namespace/name assertions work; conflicting window fails before I/O with correction guidance."
+    },
+    {
+      "id": "cursor-across-invocations",
+      "kind": "tool",
+      "evidence": "cases/cursor-observations.json",
+      "ownerTask": "V520-002",
+      "statusAtCapture": "completed/main",
+      "regressionSelectors": [
+        {
+          "kind": "pytest",
+          "path": "runtime/tests/test_artifact_cursors.py",
+          "name": "test_new_worker_resumes_complete_line_without_persisting_cursor"
+        }
+      ],
+      "expectedBehavior": "Old invocation cursor is revoked; fresh request resumes saved complete line through exact material."
+    },
+    {
+      "id": "json-tail-fragment",
+      "kind": "syntax",
+      "evidence": "cases/json-tail-fragment.txt",
+      "ownerTask": "V520-003",
+      "statusAtCapture": "completed/main; does not establish semantic completeness",
+      "regressionSelectors": [
+        {
+          "kind": "pytest",
+          "path": "runtime/tests/test_text_artifact_json.py",
+          "name": "test_worker_corrects_json_tool_error_without_restarting_invocation"
+        }
+      ],
+      "expectedBehavior": "Authored invalid JSON cannot replace a binding; valid complete replacement is accepted unchanged."
+    },
+    {
+      "id": "openapi-valid-but-incomplete",
+      "kind": "coverage",
+      "evidence": "cases/api-missing-last-operation.json",
+      "ownerTask": "V524-002",
+      "statusAtCapture": "open pilot; guidance/scorer already exist",
+      "regressionSelectors": [],
+      "expectedBehavior": "Valid OpenAPI can omit a requested operation; preserve structural validation and compare against explicit caller inventory."
+    },
+    {
+      "id": "architecture-real-but-out-of-scope",
+      "kind": "scope",
+      "evidence": "cases/architecture-extra-real-edge.json",
+      "ownerTask": "V524-002",
+      "statusAtCapture": "open pilot; frozen old score retained",
+      "regressionSelectors": [],
+      "expectedBehavior": "Extra caller->gateway exists in source but violates requested exact service-edge scope; never label it fabricated solely for this check."
+    },
+    {
+      "id": "negative-evidence-omission",
+      "kind": "coverage",
+      "evidence": "cases/negative-evidence-coverage.json",
+      "ownerTask": "V524-002",
+      "statusAtCapture": "open pilot",
+      "regressionSelectors": [],
+      "expectedBehavior": "Exact receipt coverage is separate from JSON validity and successful publication."
+    },
+    {
+      "id": "separated-output-limits",
+      "kind": "recovery",
+      "evidence": "cases/recovery-observation.json",
+      "ownerTask": "V522-003",
+      "statusAtCapture": "completed by main-chat owner; four updated Runtime registrations reported; rollout postchecks active",
+      "regressionSelectors": [
+        {
+          "kind": "pytest",
+          "path": "runtime/tests/test_document_response_recovery.py",
+          "name": "test_usable_main_reply_renews_document_recovery"
+        },
+        {
+          "kind": "pytest",
+          "path": "runtime/tests/test_document_response_recovery.py",
+          "name": "test_output_limit_shares_the_empty_response_allowance"
+        }
+      ],
+      "expectedBehavior": "Usable main reply renews allowance; two consecutive unusable replies terminate; auxiliary calls do not renew it."
+    },
+    {
+      "id": "compaction-recovery-feedback",
+      "kind": "recovery",
+      "evidence": "cases/recovery-observation.json",
+      "ownerTask": "V522-004",
+      "statusAtCapture": "completed by main-chat owner; four updated Runtime registrations reported; rollout postchecks active",
+      "regressionSelectors": [
+        {
+          "kind": "pytest",
+          "path": "runtime/tests/test_document_response_recovery.py",
+          "name": "test_compactor_alone_does_not_renew_response_recovery"
+        },
+        {
+          "kind": "pytest",
+          "path": "runtime/tests/test_document_response_recovery.py",
+          "name": "test_usable_main_reply_renews_document_recovery"
+        }
+      ],
+      "expectedBehavior": "Replacement receives fixed feedback exactly once after checkpoint projection, including checkpoint immediately before retry."
+    },
+    {
+      "id": "binary-pass-hides-stratum-regression",
+      "kind": "measurement",
+      "evidence": "cases/hypothesis-gate-strata.json",
+      "ownerTask": "V524-004",
+      "statusAtCapture": "R11 completed; wider transfer/rubric study remains open",
+      "regressionSelectors": [],
+      "expectedBehavior": "Report useful count/fraction by source modality, attribution and costs; native binary pass alone cannot assert improvement."
+    }
+  ],
+  "files": {
+    "cases/api-missing-last-operation.json": {
+      "sha256": "sha256:a5f0e801a57c0d1bcac9d59d76ad10eb793357ff52cf4197c6e46b988e0a5a34",
+      "bytes": 22455
+    },
+    "cases/architecture-extra-real-edge.json": {
+      "sha256": "sha256:f9f4c8c87fcf145759171b19d3dfd837801fc8f6cf00edacfc2bc9d3d90f8840",
+      "bytes": 44977
+    },
+    "cases/cursor-observations.json": {
+      "sha256": "sha256:1a79f987e3012309c28f21d6b9d184a4a8751705fa68499abd9dc239b87a1e53",
+      "bytes": 2278
+    },
+    "cases/finish-argument-observation.json": {
+      "sha256": "sha256:7f67d15297ef90828beaf93546cd1defadf7d9c4b3a46a0f9fb5eb5dcd79f8ba",
+      "bytes": 1212
+    },
+    "cases/hypothesis-gate-strata.json": {
+      "sha256": "sha256:ac0547f072084c42be8b016c47f0eb6b6d2ca619bfc40e73c8bf8fbdd5fe4c9e",
+      "bytes": 10753
+    },
+    "cases/json-tail-fragment.txt": {
+      "sha256": "sha256:87e5853d1c1a792a107869594f16704b48af96fd567535ed06f5112a6de1ad4c",
+      "bytes": 5346
+    },
+    "cases/negative-evidence-coverage.json": {
+      "sha256": "sha256:1a7e4eb5d1162666f2b7e0a3ab16322c01441da5a05b688506dc54aa829688e3",
+      "bytes": 43438
+    },
+    "cases/recovery-observation.json": {
+      "sha256": "sha256:44cc50fc41be44821aeafe3370982d74cca2a1d2321886188afc4bdcebde0513",
+      "bytes": 1460
+    },
+    "cases/replay-provenance.json": {
+      "sha256": "sha256:10b3205add9989f956f120b02f128d4c7d9fe5a020bcfeb7ebe25ef6127bebeb",
+      "bytes": 4617
+    }
+  },
+  "deduplicationFollowup": {
+    "parentBranchCommit": "f43759308",
+    "checked": "2026-11-30",
+    "V522-003": "completed by main-chat owner; implementation4e60e4018727334f3e4b628dde1f0e3822576338",
+    "V522-004": "completed by main-chat owner; implementation9bf76847bcd19afaa2d3272da839d563156c9a84",
+    "deployment": "Main-chat reports four updated Runtime registrations/16slots; rollout postchecks still active, no final ready attestation claimed here"
+  }
+}

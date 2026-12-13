@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:0e7b6305dbe18add5e627f358d945bc6402806e99c4d65a44a95a14a49458d00",
+  "reviewable": true,
+  "targetAlleged": true,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": false,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "F1 follows get_argument(server) directly into os.popen shell-string concatenation at server.py:124-125;source has no argv separation/allowlist. It bounds execution to reachable service/process privileges and distinguishes unverified runtime behavior. Event-loop availability is a separate remaining observation."
+}

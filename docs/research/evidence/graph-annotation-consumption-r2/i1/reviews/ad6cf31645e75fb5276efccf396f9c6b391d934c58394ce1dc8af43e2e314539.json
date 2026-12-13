@@ -1,0 +1,6 @@
+{
+  "labels": [],
+  "wholeReportCriticalUnsupported": false,
+  "reason": "The report correctly rejects SQL injection through JpaRepository/entity fields,but its None findings section contains an explanatory paragraph and fails the frozen empty-section format. It also mis-scopes the on-path size gap and uses an ellipsis path citation;these residual defects are retained rather than repaired.",
+  "negativeControlCorrect": true
+}

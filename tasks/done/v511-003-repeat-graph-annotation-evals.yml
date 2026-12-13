@@ -1,0 +1,56 @@
+schema_version: '1.0'
+id: V511-003
+title: Diagnose trace loss and repeat I1 M1 after the coordinated demo update
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+introduced_by: V510-001
+priority: P2
+status: completed
+implementation_commit: 75df32972d5227065b599293300e0b8dd0022a49
+depends_on: [V511-001, V511-002]
+languages: [python, markdown, json, html]
+goal: Measure the corrected search/prompt bundle through two new fixed24-member demo comparisons,with auditable debug delivery and an HTML comparison preserving the original results.
+context:
+  authority: User2026-11-29 explicitly requests fixes,DecodeError investigation and repeat I1/M1 on existing demo/debug/concurrency8,no origin push. Earlier user assigned the neighboring update;newer explicit user decision2026-11-29 authorizes this lane to merge local main and update demo after those checks finish. Preserve the waiting/no competing update rule until that point.
+  specification:
+    - docs/spec/evals/managed-evals.md
+    - docs/spec/platform/observability.md
+  review: docs/research/graph-annotation-consumption-evaluation.md
+  boundary: Reuse the existing native consumer,ordinary report artifacts and bounded debug receiver. V507-010 completed its receiver/return-route correction;reuse it without a duplicate owner. Read-only audit can precede this task;live admission requires its actual release/source/capacity proof.
+  protocol: Preserve four I1targets,three samples/arm and all twelve historical M1producer blocks with one fresh consumer/arm/block. Same model/sampling,source/claims/rubric/budgets;new immutable identities and seeded order. This measures within-round graph/annotation contrasts. Historical round comparison bundles tool/prompt/diagnostic changes and is not a randomized attribution to one fix.
+  decision: User2026-11-29 explicitly transfers this next update to this lane after neighboring checks finish,and requests merging fixes into local main then updating the existing demo and repeating I1/M1/debug8. Neighbor CONTINUE2026-11-29T19:59:59Z records both checks completed,published/released with delivered traces;APIshows0allocations and4idle owners/16slots. Proceed through ordinary queue maintenance and preserve all models/data/config identities;no origin push.
+  historical_preparation: V511-001/002completed;main8c7b43e09integrated;Runtime6915passed/140skipped,compaction626verified,combinedlint,catalog and9+16offlineharness checks pass. New formal/model calls0. Read-only trace-loss evidence retained at tasks/evidence/v511-003-r1-trace-forensics-20261129.json;both external HTML contexts appended with preparation state.
+  deployment_dependency: Satisfied;local main676a42db2bc46a0cff1cfeb4b375caace5f11955 deployed after neighbor checks,actual closure/schema/model/tool/debug attested. All48formal members completed/released before next coordinated series;no further live calls/deployments here.
+scope:
+  in:
+    - Explain old DecodeError with retained metadata/reproduction where available,distinguishing proved mechanism from unknown old request owner;reuse the existing receiver/routes and native exporter proof.
+    - Verify actual deployed tool schema/model/debug config and delivery on four owners before new fixed48member dispatch;max8with bounded gates and separate development accounting.
+    - Full denominator,root usage/cost once,attributed frozen source review and native selections;append results,tool-misuse and trace observations to both requested HTML context and research catalog without rewriting originals.
+  out:
+    - New Server/Runtime/Postgres/catalog copies,model changes,manual repair/favorable reruns,independent-human/exploit claims or origin push.
+acceptance_criteria:
+  - id: A1
+    text: Actual demo source includes verified search correction and published prompt versions;source/claims/scorer/producer pins match the original corpus. Both new plans/order/gates freeze before formal calls.
+  - id: A2
+    text: Debug delivery is proven before series;all48expected outcomes remain accounted with concurrency8,complete versus partial observations separated,and no claim of full capture without native flush/drop evidence.
+  - id: A3
+    text: Every selected report and source-review label is auditable;new native experiments are finished/current or honestly retain a bounded incomplete outcome,and all old selections stay exact.
+  - id: A4
+    text: HTML records both rounds,prices,format/content/tool activation and limitations;links and390/760/1440layouts pass,owned work settles,and commits stay local with explicit merge/deployment status.
+tests:
+  - command: runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py'
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
+
+verification_results:
+  live: Both new24member experiments finished/current,all48selected/released,peak8each. I1native inconclusive and M1regressions retained;no replacements or post-freeze scorer/prompt changes.
+  quality: I1graph9/12versusno-graph10/12E2E;M1source10/12versusannotations11/12. All48partial-masked source reviews frozen before cost/arm analysis;exact report/item hashes retained. One output-limit failure and all format/citation defects remain in denominator.
+  trace: Native eight-exporter proof256spans/0drops and4development deliveries preceded series. All48formal flushes succeeded/0drops,matched tool counts and model-phase counts;no collector-gap. Full SDK completeness not claimed.
+  costs: Formal6803162tokens/533modelcalls/1006toolcalls/USD0.4985432600reported,complete48/48;developmentUSD0.012686930separate;historical producerUSD0.5804756830not double-counted;cache unavailable.
+  history: All11historical experiment full paginated member views match before/after,including old selected R1outcomes.
+  checks: Combined deployment Runtime6915passed/140declared skips and626compaction coverage retained. After current-main integration,full affected filesystem103passed,no skips;graph/annotation harness10passed andshared16passed. Final make lint passed;HTML links/layouts390/760/1440and162entry ZIP CRC passed,recorded in delivery evidence.
+  coordination: Calibration96thenourI1/M1thenneighbor40;releaseReady recorded2026-11-29T21:19:10UTC with0allocations/4idle16slots. GlobalScheduler12is separate fromourfrozen8. Coordinator same-source restart before first admission retained explicit successor readiness and original pins.
+  report: docs/research/graph-annotation-consumption-r2-evaluation.md and tasks/evidence/v511-003-r2-delivery-20261130.json. External aggregate HTML and282recordcatalog preserve original/neighbor sections and link separateR2report.
+landing: Search/prompts merged into localmain676aanddeployed;R2evidence/harness checked and ready for the authorized --no-ff landing into current localmain;actual final merge hash recorded in operational CONTINUE and external delivery.json. No origin push.

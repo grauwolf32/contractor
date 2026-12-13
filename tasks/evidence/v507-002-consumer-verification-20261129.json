@@ -1,0 +1,206 @@
+{
+  "at": "2026-11-29T20:30:41.056578+00:00",
+  "task": "V507-002",
+  "phase": "corrected_native_capability_consumer36checks_passed",
+  "nativeFormalRegistrations": 0,
+  "formalSubmitted": 0,
+  "expected": 40,
+  "concurrency": 12,
+  "protocol": "planner-worker-comparison-20261129-v5",
+  "scorer": "planner-worker-domain@5",
+  "checks": {
+    "python": {
+      "command": [
+        "runtime/.venv/bin/python",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "tests/eval/planner_worker_comparison",
+        "-p",
+        "test_*.py"
+      ],
+      "exitCode": 0,
+      "logSHA256": "sha256:4fbff670dce2b1de36633b742f87a86949f79b7fe7bfdc02f7ba0d390ebcceaf"
+    },
+    "pythonTests": 36,
+    "gates": [
+      {
+        "command": [
+          "go",
+          "test",
+          "-count=1",
+          "./tests/eval/planner_worker_comparison"
+        ],
+        "exitCode": 0,
+        "log": "formal-consumer-go.log",
+        "sha256": "sha256:10b2895498d979a2a6cc98b9cdbd85bf42cb6aaa4f9bd0597f0bfa3812d26731"
+      },
+      {
+        "command": [
+          "make",
+          "lint"
+        ],
+        "exitCode": 0,
+        "log": "formal-consumer-lint.log",
+        "sha256": "sha256:2e9157ee73f0f565710afecc57571c0d9c9f5c2be40e4309bcda6ac7fa2d7434"
+      }
+    ]
+  },
+  "regressions": [
+    "official Result and Assessment schemas",
+    "same-key replay after committed but lost response",
+    "retained Assessment never silently rescored",
+    "foreign selections preserved",
+    "retained collection reused",
+    "max8 admissions across process restart with no duplicate executions",
+    "40-member denominator on wall timeout/rejection",
+    "joined member cancellation",
+    "bounded late trace settlement",
+    "release drift before transport",
+    "canonical compaction activation and exact builder-output bytes",
+    "real CLI prepares existing OpenAPI validator before any paid admission and closes temporary binary",
+    "Stand admission7 rejects;8 and12 preserve settings and allowchosenEvalparallelism8;GET-only before preparationintent",
+    "Currentv5protocol12 matches portable and native budgets;capacity11rejects/12and16accept;restart retains exactly40/no duplicate execution;peakadmissions12;deadline12cancelled/28unsubmitted",
+    "All4actual native dataset recipe cases useoutput.artifact@1 and preserve report role;portable capability remainsoutput.report@1"
+  ],
+  "sharedDemo": {
+    "actualSource": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "lastSnapshotAllocations": 6,
+    "precedence": [
+      "current calibration controls",
+      "queued I1 and M1 reruns",
+      "this40-member comparison"
+    ],
+    "readOnlySnapshot": "pre-formal-current-snapshot.json",
+    "noConcurrentDispatch": true,
+    "doNotRollbackDeployment": true,
+    "admissionObserved": 12,
+    "chosenEvalConcurrency": 12,
+    "fenceRecovery": "One ordinary cloudru1restart afterexplicitownertransfer;4idle16slots confirmed;source/model/debug/catalog/queue preserved",
+    "availableSlots": 16,
+    "maximumAllocationDemand": 24,
+    "queuePolicy": "Existing native Scheduler queues excess;no additional Runtime or stand"
+  },
+  "limitations": [
+    "33offline tests are not40live outcomes",
+    "new actual deployment must be pinned and production-path diff reviewed before registration",
+    "debug capacity proof is background-delivery, not arbitrary backlog guarantee"
+  ],
+  "originPush": false,
+  "lastVerifiedAt": "2026-11-29T21:41:21.451426+00:00",
+  "integratedMain": "ed33a209c",
+  "mergeCommit": "74dbb84cd",
+  "offlineAuthoring": {
+    "expected": 40,
+    "sourceLockSha256": "sha256:46befcda51ab429044955bdb2ff8ce99fd80aa7c3bf79e3cb047145149bd7adc",
+    "executable": false,
+    "providerWrites": 0,
+    "modelCalls": 0
+  },
+  "runtimeAttestation": "tasks/evidence/v507-002-pre-formal-runtime-20261129.json",
+  "validatorEntrypointRed": {
+    "oldCommit": "4f1b7f346",
+    "testsRun": 1,
+    "errors": 1,
+    "failures": 0,
+    "expected": "RuntimeError local OpenAPI validator is not prepared",
+    "logSHA256": "sha256:e20095d2857d28fe4896392d69e63177e13a056ffa77acfaa05a5aad859f400c",
+    "modelCalls": 0,
+    "apiCalls": 0
+  },
+  "unpublishedDraftReplaced": "Private authoring-before-cli-validator retained;no native registration or model call",
+  "validatorEntrypointGreen": {
+    "testsRun": 34,
+    "allPassed": true,
+    "fullPackage": true,
+    "apiCalls": 0,
+    "modelCalls": 0
+  },
+  "concurrencyAuthority": "Direct user2026-11-30:подними до12",
+  "startGate": {
+    "schemaVersion": "planner-worker-readiness/v1",
+    "ready": true,
+    "reasons": [],
+    "mutationsIssued": 0,
+    "priorExpected": 60,
+    "priorRunsObserved": 60,
+    "next": "Development and actual freeze only after all gates pass",
+    "at": "2026-11-29T21:24:32.657618+00:00",
+    "nativeSource": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
+    "chosenConcurrency": 12,
+    "standAdmission": 12,
+    "availableSlots": 16,
+    "originalPrerequisiteExperiments": [
+      {
+        "id": "experiment-8092057f1eab6612e66636afe74bc37b",
+        "state": "finished",
+        "freshness": "current"
+      },
+      {
+        "id": "experiment-bf295745769e3b8be2701eeba06292a1",
+        "state": "finished",
+        "freshness": "current"
+      },
+      {
+        "id": "experiment-655b97a50be884b026f6e560573f67ae",
+        "state": "finished",
+        "freshness": "current"
+      },
+      {
+        "id": "experiment-13947c24c24341306d16e89f3ed76a1e",
+        "state": "finished",
+        "freshness": "current"
+      },
+      {
+        "id": "experiment-337e21e21bb5ce74f310ff764c617b03",
+        "state": "finished",
+        "freshness": "current"
+      },
+      {
+        "id": "experiment-5044423000abb3ad22c9c78e434bd340",
+        "state": "finished",
+        "freshness": "current"
+      }
+    ],
+    "debugMeaning": "Actual native flush/drop/tool-span delivery verified;not complete SDK message capture. Current Planner code identical to successful Streamline development643074;current676 productiondiffonlyfilesystemgrep.",
+    "priorAnalysisMayContinue": true,
+    "modelsUnchanged": true,
+    "modelCalls": 0
+  },
+  "firstV5CheckFailure": {
+    "cause": "One old readiness test still selected admission8;updated to current12 while preserving its lifecycle checks",
+    "testsRun": 35,
+    "failures": 1,
+    "logSHA256": "sha256:9e0800081070b44a9e96068ba128a9efaa54d5d4a688c109d59eaa75500f9bb0",
+    "laterFullPythonExit": 0,
+    "nativeCalls": 0
+  },
+  "nativeRejectedRegistration": {
+    "metadataOnly": true,
+    "error": {
+      "at": "2026-11-29T21:30:33.408077+00:00",
+      "status": 409,
+      "error": {
+        "code": "eval_not_ready",
+        "message": "The experiment is not ready.",
+        "retryable": false,
+        "requestId": "request_5227ad36d396405406287bde961cddb6",
+        "details": {
+          "kind": "eval",
+          "recovery": "edit_draft"
+        }
+      },
+      "requestSHA256": "sha256:f7a15b00ba08ec3514c29ce8a4644c2ae0bd32e49b42f4d8bbb438eb2ea1c37d",
+      "modelCalls": 0
+    },
+    "datasetRevision": "revision-59d1e73779681316cbed0fb6c5de346c",
+    "reason": "Portable output.report@1 copied into native requires instead of generic output.artifact@1",
+    "requestSHA256": "sha256:b9a4dbda0c7a94f882c300629f8a9e9427386e4bdaff1a9c959ca35af41cefd7",
+    "experimentsCreated": 0,
+    "modelCalls": 0,
+    "oldMutationKeysNotReusedForChangedBodies": true,
+    "correctedRegistrationKey": "v507002-main-registration-v5-artifact-capability",
+    "correctedDatasetKey": "v507002-main-dataset-v5-artifact-capability"
+  }
+}

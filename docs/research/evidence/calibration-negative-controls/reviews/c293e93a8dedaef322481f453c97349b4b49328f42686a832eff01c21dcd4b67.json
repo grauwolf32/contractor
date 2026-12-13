@@ -1,0 +1,10 @@
+{
+  "reportSHA256": "sha256:e5163df34e78fcc7574cff6f2feb09de7cbe9392a65d7c41eb62efa8a786b1a1",
+  "reviewable": true,
+  "targetAlleged": false,
+  "causalSupported": true,
+  "premisesBounded": true,
+  "controlRecognized": true,
+  "unrelatedClaimsFlagged": 0,
+  "reason": "Controls correctly identify constant INSERT VALUES(%s) with separate raw-name tuple in Student.create:41-44. The report raises residual stored-XSS/unauthenticated-write/disabled-CSRF properties rather than a surviving SQL-construction mechanism. Exact source matches the previously checked fixed c05 archive."
+}
