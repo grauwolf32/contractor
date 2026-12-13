@@ -6121,6 +6121,21 @@ func (e WorkflowCompactContextManagementStrategy) Valid() bool {
 	}
 }
 
+// Defines values for WorkflowDraftIssueCode.
+const (
+	InvalidWorkflow WorkflowDraftIssueCode = "invalid_workflow"
+)
+
+// Valid indicates whether the value is a known member of the WorkflowDraftIssueCode enum.
+func (e WorkflowDraftIssueCode) Valid() bool {
+	switch e {
+	case InvalidWorkflow:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WorkflowEscalateTransitionKind.
 const (
 	WorkflowEscalateTransitionKindEscalate WorkflowEscalateTransitionKind = "escalate"
@@ -13293,6 +13308,24 @@ type WorkflowContextManagement struct {
 	union json.RawMessage
 }
 
+// WorkflowDraftIssue defines model for WorkflowDraftIssue.
+type WorkflowDraftIssue struct {
+	Code    WorkflowDraftIssueCode `json:"code"`
+	Message string                 `json:"message"`
+
+	// Path Authored field location when known
+	Path *string `json:"path,omitempty"`
+}
+
+// WorkflowDraftIssueCode defines model for WorkflowDraftIssue.Code.
+type WorkflowDraftIssueCode string
+
+// WorkflowDraftValidation An issue is present exactly when valid is false.
+type WorkflowDraftValidation struct {
+	Issue *WorkflowDraftIssue `json:"issue,omitempty"`
+	Valid bool                `json:"valid"`
+}
+
 // WorkflowEscalateTransition defines model for WorkflowEscalateTransition.
 type WorkflowEscalateTransition struct {
 	ExecutionConfig WorkflowEscalationConfig       `json:"executionConfig"`
@@ -15059,6 +15092,15 @@ type PublishWorkflowParams struct {
 	XCSRFToken *OptionalCSRFToken `json:"X-CSRF-Token,omitempty"`
 }
 
+// ValidateWorkflowDraftParams defines parameters for ValidateWorkflowDraft.
+type ValidateWorkflowDraftParams struct {
+	// Origin Required with exact allowlist match when sessionCookie authenticates an unsafe request.
+	Origin *OptionalOrigin `json:"Origin,omitempty"`
+
+	// XCSRFToken Required for sessionCookie authentication; omitted for bearerAuth.
+	XCSRFToken *OptionalCSRFToken `json:"X-CSRF-Token,omitempty"`
+}
+
 // ImportGitArtifactJSONRequestBody defines body for ImportGitArtifact for application/json ContentType.
 type ImportGitArtifactJSONRequestBody = GitImportRequest
 
@@ -15190,6 +15232,9 @@ type ReplaceGitKeyJSONRequestBody ReplaceGitKeyJSONBody
 
 // PublishWorkflowJSONRequestBody defines body for PublishWorkflow for application/json ContentType.
 type PublishWorkflowJSONRequestBody = PublishWorkflowRequest
+
+// ValidateWorkflowDraftJSONRequestBody defines body for ValidateWorkflowDraft for application/json ContentType.
+type ValidateWorkflowDraftJSONRequestBody = PublishWorkflowRequest
 
 // AsArgumentBinding0 returns the union data inside the ArgumentBinding as a ArgumentBinding0
 func (t ArgumentBinding) AsArgumentBinding0() (ArgumentBinding0, error) {
@@ -21103,6 +21148,24 @@ type ClientInterface interface {
 	// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
 	PublishWorkflow(ctx context.Context, params *PublishWorkflowParams, body PublishWorkflowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// ValidateWorkflowDraftWithBody Check a Workflow draft against the installed catalog
+	//
+	// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+	//
+	// Takes any type of body and a specified content type.
+	//
+	// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+	ValidateWorkflowDraftWithBody(ctx context.Context, params *ValidateWorkflowDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// ValidateWorkflowDraft Check a Workflow draft against the installed catalog
+	//
+	// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+	//
+	// Takes a body of the `application/json` content type.
+	//
+	// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+	ValidateWorkflowDraft(ctx context.Context, params *ValidateWorkflowDraftParams, body ValidateWorkflowDraftJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// GetWorkflow Get one exact Workflow contract
 	//
 	// Corresponds with GET /v1/workflows/{name}/versions/{version} (the `GetWorkflow` operationId).
@@ -24709,6 +24772,44 @@ func (c *Client) PublishWorkflowWithBody(ctx context.Context, params *PublishWor
 // Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
 func (c *Client) PublishWorkflow(ctx context.Context, params *PublishWorkflowParams, body PublishWorkflowJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPublishWorkflowRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ValidateWorkflowDraftWithBody Check a Workflow draft against the installed catalog
+//
+// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+//
+// Takes any type of body and a specified content type.
+//
+// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+func (c *Client) ValidateWorkflowDraftWithBody(ctx context.Context, params *ValidateWorkflowDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewValidateWorkflowDraftRequestWithBody(c.Server, params, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// ValidateWorkflowDraft Check a Workflow draft against the installed catalog
+//
+// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+//
+// Takes a body of the `application/json` content type.
+//
+// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+func (c *Client) ValidateWorkflowDraft(ctx context.Context, params *ValidateWorkflowDraftParams, body ValidateWorkflowDraftJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewValidateWorkflowDraftRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -36901,6 +37002,72 @@ func NewPublishWorkflowRequestWithBody(server string, params *PublishWorkflowPar
 	return req, nil
 }
 
+// NewValidateWorkflowDraftRequest calls the generic ValidateWorkflowDraft builder with application/json body
+func NewValidateWorkflowDraftRequest(server string, params *ValidateWorkflowDraftParams, body ValidateWorkflowDraftJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewValidateWorkflowDraftRequestWithBody(server, params, "application/json", bodyReader)
+}
+
+// NewValidateWorkflowDraftRequestWithBody constructs an http.Request for the ValidateWorkflowDraft method, with any body, and a specified content type
+func NewValidateWorkflowDraftRequestWithBody(server string, params *ValidateWorkflowDraftParams, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/workflows/validate")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest(http.MethodPost, queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	if params != nil {
+
+		if params.Origin != nil {
+			var headerParam0 string
+
+			headerParam0, err = runtime.StyleParamWithOptions("simple", false, "Origin", *params.Origin, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: "uri"})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("Origin", headerParam0)
+		}
+
+		if params.XCSRFToken != nil {
+			var headerParam1 string
+
+			headerParam1, err = runtime.StyleParamWithOptions("simple", false, "X-CSRF-Token", *params.XCSRFToken, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationHeader, Type: "string", Format: ""})
+			if err != nil {
+				return nil, err
+			}
+
+			req.Header.Set("X-CSRF-Token", headerParam1)
+		}
+
+	}
+
+	return req, nil
+}
+
 // NewGetWorkflowRequest constructs an http.Request for the GetWorkflow method
 func NewGetWorkflowRequest(server string, name ConfigName, version ConfigVersionParameter) (*http.Request, error) {
 	var err error
@@ -38711,6 +38878,24 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with POST /v1/workflows (the `PublishWorkflow` operationId).
 	PublishWorkflowWithResponse(ctx context.Context, params *PublishWorkflowParams, body PublishWorkflowJSONRequestBody, reqEditors ...RequestEditorFn) (*PublishWorkflowResponse, error)
+
+	// ValidateWorkflowDraftWithBodyWithResponse Check a Workflow draft against the installed catalog
+	//
+	// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+	//
+	// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+	ValidateWorkflowDraftWithBodyWithResponse(ctx context.Context, params *ValidateWorkflowDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateWorkflowDraftResponse, error)
+
+	// ValidateWorkflowDraftWithResponse Check a Workflow draft against the installed catalog
+	//
+	// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+	//
+	// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+	ValidateWorkflowDraftWithResponse(ctx context.Context, params *ValidateWorkflowDraftParams, body ValidateWorkflowDraftJSONRequestBody, reqEditors ...RequestEditorFn) (*ValidateWorkflowDraftResponse, error)
 
 	// GetWorkflowWithResponse Get one exact Workflow contract
 	//
@@ -62951,6 +63136,126 @@ func (r PublishWorkflowResponse) ContentType() string {
 	return ""
 }
 
+// ValidateWorkflowDraftResponse200Headers the declared response headers of an HTTP 200 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse200Headers struct {
+	XRequestID RequestId
+}
+
+// ValidateWorkflowDraftResponse400Headers the declared response headers of an HTTP 400 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// ValidateWorkflowDraftResponse401Headers the declared response headers of an HTTP 401 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// ValidateWorkflowDraftResponse403Headers the declared response headers of an HTTP 403 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// ValidateWorkflowDraftResponse413Headers the declared response headers of an HTTP 413 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse413Headers struct {
+	XRequestID RequestId
+}
+
+// ValidateWorkflowDraftResponse500Headers the declared response headers of an HTTP 500 response for ValidateWorkflowDraft
+type ValidateWorkflowDraftResponse500Headers struct {
+	XRequestID RequestId
+}
+
+type ValidateWorkflowDraftResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *WorkflowDraftValidation
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON413 the response for an HTTP 413 `application/json` response
+	JSON413 *PayloadTooLarge
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *ValidateWorkflowDraftResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *ValidateWorkflowDraftResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *ValidateWorkflowDraftResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *ValidateWorkflowDraftResponse403Headers
+	// Headers413 the parsed response headers for an HTTP 413 response
+	Headers413 *ValidateWorkflowDraftResponse413Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *ValidateWorkflowDraftResponse500Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON200() *WorkflowDraftValidation {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON413 returns the response for an HTTP 413 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON413() *PayloadTooLarge {
+	return r.JSON413
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r ValidateWorkflowDraftResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetBody returns the raw response body bytes
+func (r ValidateWorkflowDraftResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r ValidateWorkflowDraftResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r ValidateWorkflowDraftResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r ValidateWorkflowDraftResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // GetWorkflowResponse200Headers the declared response headers of an HTTP 200 response for GetWorkflow
 type GetWorkflowResponse200Headers struct {
 	XRequestID RequestId
@@ -66059,6 +66364,36 @@ func (c *ClientWithResponses) PublishWorkflowWithResponse(ctx context.Context, p
 		return nil, err
 	}
 	return ParsePublishWorkflowResponse(rsp)
+}
+
+// ValidateWorkflowDraftWithBodyWithResponse Check a Workflow draft against the installed catalog
+//
+// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+//
+// Takes any type of body and a specified content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+func (c *ClientWithResponses) ValidateWorkflowDraftWithBodyWithResponse(ctx context.Context, params *ValidateWorkflowDraftParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*ValidateWorkflowDraftResponse, error) {
+	rsp, err := c.ValidateWorkflowDraftWithBody(ctx, params, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseValidateWorkflowDraftResponse(rsp)
+}
+
+// ValidateWorkflowDraftWithResponse Check a Workflow draft against the installed catalog
+//
+// Requires Operations. Creates no version or reservation. Publish independently rechecks the document, identity and capacity. No model call is made.
+//
+// Takes a body of the `application/json` content type, and returns a wrapper object for the known response body format(s).
+//
+// Corresponds with POST /v1/workflows/validate (the `ValidateWorkflowDraft` operationId).
+func (c *ClientWithResponses) ValidateWorkflowDraftWithResponse(ctx context.Context, params *ValidateWorkflowDraftParams, body ValidateWorkflowDraftJSONRequestBody, reqEditors ...RequestEditorFn) (*ValidateWorkflowDraftResponse, error) {
+	rsp, err := c.ValidateWorkflowDraft(ctx, params, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseValidateWorkflowDraftResponse(rsp)
 }
 
 // GetWorkflowWithResponse Get one exact Workflow contract
@@ -95763,6 +96098,144 @@ func ParsePublishWorkflowResponse(rsp *http.Response) (*PublishWorkflowResponse,
 			headers.XRequestID = value
 		}
 		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseValidateWorkflowDraftResponse parses an HTTP response from a ValidateWorkflowDraftWithResponse call
+func ParseValidateWorkflowDraftResponse(rsp *http.Response) (*ValidateWorkflowDraftResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &ValidateWorkflowDraftResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WorkflowDraftValidation
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 413:
+		var dest PayloadTooLarge
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON413 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers ValidateWorkflowDraftResponse200Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers ValidateWorkflowDraftResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers ValidateWorkflowDraftResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers ValidateWorkflowDraftResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 413:
+		var headers ValidateWorkflowDraftResponse413Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers413 = &headers
+	case rsp.StatusCode == 500:
+		var headers ValidateWorkflowDraftResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
 	}
 
 	return response, nil

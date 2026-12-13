@@ -31,6 +31,7 @@ func (c contextHandlers) routes() []route {
 		{"PUT", "/v1/settings/git-key", "replaceGitKey", serve(c.gitKeys.replaceGitKey)},
 		{"DELETE", "/v1/settings/git-key", "deleteGitKey", serve(c.gitKeys.deleteGitKey)},
 
+		{"POST", "/v1/workflows/validate", "validateWorkflowDraft", withOperationsCapability(serve(c.catalog.validateWorkflowDraft)).ServeHTTP},
 		{"POST", "/v1/workflows", "publishWorkflow", withOperationsCapability(serve(c.catalog.publishWorkflow)).ServeHTTP},
 		{"GET", "/v1/workflows", "listWorkflows", serve(c.catalog.listWorkflows)},
 		{"GET", "/v1/workflows/{name}/versions/{version}", "getWorkflow", serve(c.catalog.getWorkflow)},

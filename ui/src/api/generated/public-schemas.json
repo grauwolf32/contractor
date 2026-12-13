@@ -12572,6 +12572,33 @@
         }
       }
     },
+    "WorkflowDraftValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "x-max-document-bytes": 4096,
+      "required": ["valid"],
+      "properties": {
+        "valid": { "type": "boolean" },
+        "issue": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/WorkflowDraftIssue"
+        }
+      }
+    },
+    "WorkflowDraftIssue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message"],
+      "properties": {
+        "code": { "type": "string", "enum": ["invalid_workflow"] },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "x-max-utf8-bytes": 512
+        },
+        "path": { "type": "string", "minLength": 1 }
+      }
+    },
     "PublishWorkflowRequest": {
       "type": "object",
       "additionalProperties": false,

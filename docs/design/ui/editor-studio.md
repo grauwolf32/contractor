@@ -59,8 +59,10 @@ matrix and flow views), the node studio was chosen on 2026-10-04.
   Reads of a known later artifact are warnings: runtime/project namespaces can
   supply files that are absent from authored stage declarations. They cannot
   truthfully be treated as definite read-before-write errors without that context.
-  Installed selectors, instruction files and runtime compatibility still require
-  `contractor server config validate --root <bundle>`; the UI says so explicitly.
+- For Operations users, **Validate** checks one applied Workflow against the
+  installed catalog. A failed check links to the field when the resolver can
+  locate it. Editing clears the result immediately. Use the CLI to check a
+  complete bundle offline or to resolve other document kinds.
 - Undo/redo is bounded in memory. Navigation, replacement and removal use the
   shared Dialog; reload warns about unsaved work. Drafts and imported YAML never
   go into localStorage or sessionStorage. Export can retain structurally incomplete
@@ -101,8 +103,9 @@ core while retaining Audit's check, evidence and review semantics.
 ## Scope decisions
 
 - **Draft locally, export YAML.** The editor shows a graph and keeps a local
-  draft in the browser; the user exports YAML. Operations users may also publish a Workflow referencing installed dependencies
-  through POST /v1/workflows; publication performs definitive Server validation.
+  draft in the browser. Operations users can check it through
+  `POST /v1/workflows/validate` before publishing. `POST /v1/workflows`
+  always performs its own definitive validation.
 - **Audits: definition and live state.** Audits show both the AuditProfile
   definition and a live overlay of a running Audit.
 - **Authored YAML is the source.** The public `WorkflowResource` is a lossy

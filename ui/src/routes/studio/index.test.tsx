@@ -118,3 +118,101 @@ it("a late publication reply does not mark newer Studio edits as saved", async (
   expect(screen.getByLabelText("Objective")).toHaveValue("Newer draft");
   expect(screen.getByText(/Local YAML draft · Unsaved changes/)).toBeVisible();
 });
+
+describe("explicit Workflow draft checks", () => {
+  const button = () => screen.getByRole("button", { name: "Validate" });
+  it("checks only applied YAML once, clears on typing and publishes an unchecked revision", async () => {
+    const calls: string[] = [];
+    const { user } = mount({
+      session: testSession(["operations"]),
+      server: fakeServer({
+        "POST /v1/workflows/validate": async ({ request }) => {
+          expect(request.headers.has("idempotency-key")).toBe(false);
+          calls.push((await request.json()).manifestYaml);
+          return json({ valid: true });
+        },
+        "POST /v1/workflows": () => json(workflowResource("checked"), 201),
+      }),
+    });
+    const edit = async (value: string) => {
+      await user.click(screen.getByRole("button", { name: "YAML" }));
+      fireEvent.change(screen.getByLabelText("Authored YAML"), {
+        target: { value },
+      });
+    };
+    await user.click(screen.getByRole("button", { name: "YAML" }));
+    const source =
+      (screen.getByLabelText("Authored YAML") as HTMLTextAreaElement).value +
+      "\n# one\n";
+    await edit(source);
+    await user.click(button());
+    expect(
+      screen.getByText(/Apply or revert edits before a Server check/),
+    ).toBeVisible();
+    expect(calls).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "Apply YAML" }));
+    await user.click(button());
+    await screen.findByText(/Server check passed/);
+    await edit(source + "# two\n");
+    expect(screen.queryByText(/Server check passed/)).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Apply YAML" }));
+    await user.click(screen.getByRole("button", { name: "Publish" }));
+    await screen.findByRole("link", { name: "Open published version" });
+    expect(calls).toEqual([source]);
+  });
+  it("discards a late reply even when undo restores the same YAML", async () => {
+    let finish!: (response: Response) => void;
+    const { user, unmount } = mount({
+      session: testSession(["operations"]),
+      server: fakeServer({
+        "POST /v1/workflows/validate": () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      }),
+    });
+    await user.click(button());
+    await user.click(screen.getByRole("button", { name: "+ Stage" }));
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    finish(json({ valid: true }));
+    await user.click(button());
+    expect(screen.queryByText(/Server check passed/)).toBeNull();
+    unmount();
+    finish(json({ valid: true }));
+  });
+  it("leaves a failed request unconfirmed and lets the user retry explicitly", async () => {
+    let attempts = 0;
+    const { user } = mount({
+      session: testSession(["operations"]),
+      server: fakeServer({
+        "POST /v1/workflows/validate": () => {
+          if (++attempts === 1) throw new TypeError("disconnected");
+          return json({
+            valid: false,
+            issue: {
+              code: "invalid_workflow",
+              message: "Choose an installed template.",
+              path: "spec.stages.start.agents.builder.template",
+            },
+          });
+        },
+      }),
+    });
+    await user.click(button());
+    await screen.findByText(/Server check unconfirmed/);
+    expect(attempts).toBe(1);
+    await user.click(button());
+    await screen.findByText(/Server check failed.*agents.builder.template/);
+    expect(attempts).toBe(2);
+  });
+  it("validates locally without Operations", async () => {
+    const check = vi.fn(() => json({ valid: true }));
+    const { user } = mount({
+      server: fakeServer({ "POST /v1/workflows/validate": check }),
+    });
+    await user.click(button());
+    expect(screen.getByText(/warnings in local checks/)).toBeVisible();
+    expect(check).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Publish" })).toBeNull();
+  });
+});
