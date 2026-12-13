@@ -13,6 +13,8 @@ const CLIENT_ROUTES = new Set([
   "/projects",
   "/evals",
   "/evals/new",
+  "/evals/leaderboard",
+  "/evals/efficiency",
   "/evals/datasets",
   "/evals/findings",
   "/evals/projects",
