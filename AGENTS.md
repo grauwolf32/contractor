@@ -148,6 +148,14 @@ These are settled decisions. Do not reopen them without the user.
   been provisioned and verified. Before dispatch, provision the selected
   machine's origins, CIDRs and aliases in the sealed operator VPN config; the
   placement label does not grant network authority.
+- **Use the `$contractor-evals` Codex skill for every Contractor Eval.**
+  User decision 2026-12-13. Read and follow
+  `.agents/skills/contractor-evals/SKILL.md` before setting up, running,
+  resuming or repeating an Eval. Look for an existing series before creating
+  resources. For iterations of the same Workflow or AuditProfile on the same
+  projects, reuse the workspace, dataset revision and comparison settings.
+  Check Leaderboard compatibility before launch and verify the results there
+  after completion.
 - **Live evals and research use the demo stand.** User decision 2026-11-28:
   run them on the existing demo deployment; do not start separate Server,
   Runtime, PostgreSQL or catalog copies for an eval/research campaign. Create

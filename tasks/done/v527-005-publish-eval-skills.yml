@@ -1,0 +1,44 @@
+schema_version: "1.0"
+id: V527-005
+title: Share the Contractor Eval and research cycle skills in the repository
+milestone: eval-maintenance-2026-10
+epic: evals
+kind: chore
+priority: P3
+status: completed
+implementation_commit: 91cb5b2e477af58d6e014f0078f3a3f167067068
+depends_on: []
+languages: [markdown, yaml, python]
+goal: Keep iterations on the same projects comparable and make both Codex skills available from a checkout.
+context:
+  authority: >-
+    User decision 2026-12-13 to require contractor-evals for Contractor Evals.
+    On 2026-12-14 the user requested merging both skills and the rule into
+    local main only, without pushing to origin.
+  verification: >-
+    Use focused offline checks per the 2026-12-13 verification decision.
+    Set archive to the retained continuation-l07-l16 directory outside Git.
+  boundary: Codex instructions and the existing read-only ledger helper belong to the checkout. Managed Eval and Runtime behavior stay unchanged.
+scope:
+  in:
+    - Require the repository skill in AGENTS.md and package both skills with their local references and UI metadata.
+    - Verify the existing research-cycles comparison helper offline without shipping the local research archive.
+  out:
+    - Live calls, research data, Runtime catalog changes and changes to the Leaderboard.
+acceptance_criteria:
+  - id: A1
+    text: Both skill entry points validate and the mandatory Eval rule resolves inside the checkout.
+  - id: A2
+    text: The packaged helper can read a retained L-series panel and compare two arms offline with the recorded digest.
+tests:
+  - command: 'for skill in contractor-evals research-cycles; do python3 ~/.codex/skills/.system/skill-creator/scripts/quick_validate.py ".agents/skills/$skill" || exit 1; done'
+    covers: [A1]
+  - command: 'test -r .agents/skills/contractor-evals/SKILL.md && grep -Fq .agents/skills/contractor-evals/SKILL.md AGENTS.md'
+    covers: [A1]
+  - command: 'python3 -B .agents/skills/research-cycles/scripts/compare.py "$archive/main/ledger.json" --baseline raw --candidate expand'
+    covers: [A2]
+verification: >-
+  Both skills passed quick_validate and local link and interface checks.
+  The offline helper verified all three retained digests and denominators
+  (main 128, blind 128, code prefix four 64). Main reproduced 104 and 112
+  correct assignments. No live Eval or model call was made.
