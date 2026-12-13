@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-98 open tasks: 16 in progress, 62 pending, 2 partial, 18 deferred. 2112 finished: 2088 completed, 24 archived.
+101 open tasks: 19 in progress, 62 pending, 2 partial, 18 deferred. 2112 finished: 2088 completed, 24 archived.
 
 ## In progress
 
@@ -27,6 +27,9 @@ the epics are in [epics.yml](epics.yml).
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
+| [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
+| [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
+| [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 
 ## Pending
 
@@ -210,9 +213,9 @@ tasks in `introduced_by`.
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |
-| Podman sandbox (`sandbox`) | 4 | 16 | 2 | 5 | 7 |
-| Web UI (`ui`) | 2 | 72 | 97 | 50 | 101 |
-| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 47 |
+| Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
+| Web UI (`ui`) | 3 | 72 | 97 | 51 | 101 |
+| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 48 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
-| Quality, CI and process (`quality`) | 12 | 2 | 40 | 169 | 34 |
+| Quality, CI and process (`quality`) | 13 | 2 | 40 | 170 | 34 |
