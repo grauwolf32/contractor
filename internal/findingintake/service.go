@@ -87,6 +87,9 @@ func (s *Service) submit(ctx context.Context, execution intakeExecution, input S
 		return Receipt{}, false, err
 	}
 	if execution.Worker == nil {
+		if len(input.OperationRefs) != 0 {
+			return Receipt{}, false, ErrInvalid
+		}
 		canonical.digest = execution.RequestDigest
 	}
 	// Retain the slot while both the candidate blob and receipt are published.
@@ -355,6 +358,11 @@ SELECT count(*) FROM finding_proposal_receipts WHERE run_id = $1`, execution.Run
 				return retainErr
 			}
 			projectEvidence = append(projectEvidence, retained)
+		}
+		if len(canonical.request.OperationRefs) != 0 {
+			if err := retainOperationHistory(ctx, artifactService, runArtifacts, *execution.Worker, *projectID, receiptID, canonical.request); err != nil {
+				return err
+			}
 		}
 		if err := insertReceipt(
 			ctx, tx, receiptID, proposalID, canonical, fingerprintJSON, proposal, evidence,

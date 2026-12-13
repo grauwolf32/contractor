@@ -1,0 +1,66 @@
+schema_version: "1.0"
+id: V566-011
+title: Keep an immutable record of selected Worker observations
+milestone: model-tool-interfaces-2026-11
+epic: planner-worker
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V478-002, V481-002]
+languages: [go, python, typescript, markdown, json]
+goal: >-
+  Recover the call behind a cited observation after the private Worker cache
+  disappears, including which version produced the result and when.
+demonstration: >-
+  In a real ADK invocation read a neutral document, cite it from two claims
+  and read the single frozen operation revision. A second uncited read produces
+  no stored record. An observation without an original artifact can supply
+  a bounded result snapshot through the same mechanism.
+context:
+  authority: >-
+    User 2026-12-13 requested a universal operation artifact for selected
+    evidence, fact and finding calls. The user asked whether grouping needs
+    to change and leans towards treating a call as the origin. Agent recommendation is to distinguish individual calls while
+    comparing observations independently of their execution timestamps.
+  specification: [docs/spec/tools/toolsets.md#TLS-R43, docs/spec/tools/toolsets.md#TLS-R44, docs/spec/execution/worker.md#WRK-R204, docs/spec/artifacts/artifact-store.md#ART-R5, docs/spec/findings/findings.md#FND-R236, docs/spec/audits/worker-completion.md#AWC-R133]
+  boundary: >-
+    Extend the selector already merged into main. Do not reopen V566-010
+    or waive its baseline verification. Producer owns safe argument and
+    result projection. Worker instrumentation owns timing, numbering and
+    cache admission. Existing Artifact APIs own bytes and revisions.
+    A transcript copied by default could expose private inputs, cursors,
+    unrelated lines or binary data. Preserve approved output only.
+    Use separate exact operationRefs in Worker finding intake, forked as
+    ordinary receipt history in the same transaction. Counting operations as
+    primary evidence would consume the four-source allowance and fragment
+    fact correlation. Revisit only if calls themselves should define identity.
+    Check evidence can retain both through its existing source array.
+scope:
+  in: [Worker ADK, bounded observation cache, selected source preparation, ordinary artifact retention, tests and contracts]
+  out: [Changing the meaning of check interpretation, merging publication tools, replaying tools, archiving every call]
+requirements:
+  - {id: R1, text: "Freeze bounded producer-approved data and trusted invocation identity outside the plugin accounting lock. Never retain credentials, private cursors or raw opaque payloads."}
+  - {id: R2, text: "Only a selected eligible observation creates a record. Reuse an exact revision across selectors, claims and parallel calls. No writes on failed source preflight."}
+  - {id: R3, text: "Preserve exact original materials and receipt ownership, including changed-file checks and informational grouping."}
+failure_outcomes:
+  - operation: Create selected Run record
+    permanent: Reject invalid or unavailable observations before owner submission
+    retryable: Bounded exact-byte Artifact CAS replay
+    ambiguous: Reconcile against current media type and identical bytes
+    cancelled: Join owned work before invocation cleanup
+    timeout: Existing invocation and allocation Artifact deadlines
+cardinality:
+  - {collection: Private invocation cache, expected: Tens, maximum: "4096 observations and 4 MiB encoded data", bound: "Bound each projection and evict by completion order. Select at most 256 operations per call subject to owner quotas."}
+lifecycle:
+  - {entity: Selected call, delete: Existing Artifact scope owner, cascade: Ordinary Artifact deletion, retention: Drop unselected projections on eviction or invocation exit}
+acceptance_criteria:
+  - {id: A1, given: A selected and an unselected call, when: ADK publishes multiple claims, then: Only one exact selected record and no raw private values}
+  - {id: A2, given: Concurrent reuse or ambiguous completion, when: The operation is selected again, then: Identical immutable revision or bounded failure}
+  - {id: A3, given: Invalid or evicted observations and original materials, when: A claim is submitted, then: No unauthorized selection or loss of source accuracy}
+tests:
+  - {command: "cd runtime && uv run --locked pytest -W error tests/test_operation_sources.py tests/test_instrumentation.py", covers: [A1, A2, A3]}
+  - {command: make test-runtime, covers: [A1, A2, A3]}
+  - {command: make test-wire-cross-language, covers: [A1, A3]}
+  - {command: "go test -tags=integration -count=1 -timeout 35m ./internal/findingintake ./internal/httpapi/privateartifacts", covers: [A1, A2, A3]}
+  - {command: make ui-verify, covers: [A1]}
+  - {command: make lint, covers: [A1, A2, A3]}

@@ -2121,6 +2121,9 @@ absent; immutable exact record bodies remain cached. Closing
 an evidence disclosure or navigating away aborts its dependent reads, without
 cancelling backend work. Technical references stay under Technical details.
 The verification panel links to the selected Finding’s History in Issues and Inbox.
+For an operations record under FND-R241, the selected receipt history links to
+each exact retained Project call on demand. Invalid references show an unavailable
+record and never resolve to the latest revision.
 The shared Artifact preview renders schema-valid common result items, their
 method, rationale, conditions, limitations and evidence references. Source
 analysis identifies its exact archive revision. A standalone result is labelled

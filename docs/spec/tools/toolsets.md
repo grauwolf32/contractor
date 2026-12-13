@@ -502,7 +502,7 @@ optional `workspace` (false by default). Objects are closed and strict: nested
 revisions, scope IDs, unknown keys and coercion of scalar elements are rejected.
 Each selection is bounded to 256 selectors and the common container limits;
 consumer quotas may be tighter. Before any prepared artifact is published,
-HTTP envelopes and code proofs share an aggregate 8 MiB preparation allowance
+HTTP envelopes, observation snapshots and code proofs share an aggregate 8 MiB preparation allowance
 (LIM-TLS-9). Referenced artifact payloads keep their owning consumer quotas.
 Unavailable HTTP selectors are safe source-argument errors, distinct from an
 adapter/schema failure. Code ranges contain 1–400 lines. The code adapter
@@ -530,7 +530,7 @@ grants no access and implies neither success nor persistence.
 
 A source such as `{"operationId":7}` selects a completed observation from a
 previous model response in the same logical invocation. Only the producer can
-attach a private descriptor to its successful output. Keys in the public
+attach a private descriptor and approved projection to its successful output. Keys in the public
 payload cannot create a descriptor. These selections are supported.
 
 - `read_file` selects the complete lines on a nonempty page. A page beginning
@@ -543,16 +543,48 @@ payload cannot create a descriptor. These selections are supported.
   Citation never grants a write base or rolls one back.
 - `http_request` selects its original retained exchange, subject to capture
   ownership and availability. Selection never sends another request.
+- `ls`, `glob` and `list_artifacts` select the returned page as an observation.
+  The page grants no read authority or write base for any listed entry.
 
 The object is closed. Only `read_file` accepts `lines`. Unknown, expired,
 ineligible, changed and sibling selections fail as tool input errors. Runtime
 checks duplicates across both syntaxes after resolution and applies TLS-R43
-before publication. Only resolved sources reach the claim owner. Each owner
+before publication. Claim owners receive exact materials and the selected records under TLS-R48. Each owner
 retains its own attribution, quota, receipt and durability rules.
 
-The private lookup holds only source descriptors (LIM-TLS-10), survives
-compaction and SDK continuation, and clears at invocation exit. Numbers are
-never reused within an allocation, even with shared conversation history.
-An explicit Run artifact carries material to another Worker. The cache
-has no cross-Worker ownership or recovery role. Reconsider broader retention
-only if a consumer requires a cross-Worker observation absent from Run artifacts.
+The private lookup holds bounded descriptions and frozen projections
+(LIM-TLS-10), survives compaction and SDK continuation, and clears at invocation
+exit. Numbers are never reused within an allocation. An explicit Run artifact
+carries material to another Worker. The cache has no cross-Worker recovery role.
+
+**TLS-R48.** A selectable result includes a producer-approved projection of
+the effective arguments and result. The Worker freezes it outside the
+accounting lock as RFC 8785 JSON. The `contractor.operation.v1` record contains
+`tool`, versioned `toolset`, `arguments`, `result`, the logical `invocationId`,
+`allocationId`, `operationId`, UTC `startedAt` and monotonic `durationUs`.
+Record construction excludes opaque cursors, hidden model state, binary
+attachments, credentials and free-form call transcripts. An unsupported,
+oversized or private projection is ineligible. Only a successful producer
+can opt in. Claim receipts cannot themselves become observations.
+
+Exact reads retain original materials under TLS-R43. Their call projections
+describe the selected revision and returned window, workspace digest and
+coordinates or original capture number and response metadata. They do not
+copy unselected lines, credentials, request addresses, headers or message
+bodies. Listings without primary materials use a stable
+`contractor.observation.v1` snapshot containing the tool, version, effective
+arguments and returned page, with continuation represented by presence.
+The snapshot excludes timing and execution identities so equal observations
+can share an informational key under FND-R236.
+
+Only explicit operation selections publish a record under the Worker namespace.
+The name is `operation-` plus lowercase SHA-256 hex of the allocation ID,
+logical invocation ID and `sha256:` content digest separated by NUL bytes.
+The media type is `application/vnd.contractor.operation+json`. A create-only
+write and exact-byte reconciliation share one immutable revision across
+concurrent claims. On ambiguous completion replay identical bytes once and
+read bounded current bytes if still unresolved. Different bytes or media
+cannot substitute for the original. Cancellation joins outstanding work.
+A later rejected claim can leave a prepared Run artifact. Only owner acceptance
+establishes retention beyond that Run (AWC-R133, FND-R241). Explicit typed
+selectors carry no implicit call provenance.

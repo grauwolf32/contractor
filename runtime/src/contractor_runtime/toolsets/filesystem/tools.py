@@ -259,6 +259,19 @@ class _FilesystemSession:
             WorkspaceWindow(
                 file=normalized, digest=digest, start=start_line, end=rows[-1]["number"]
             ),
+            toolset=FilesystemToolsetFactory.ref,
+            arguments={
+                "path": normalized,
+                "startLine": start_line,
+                "maxLines": max_lines,
+                "withLineNumbers": with_line_numbers,
+            },
+            output={
+                "fileDigest": digest,
+                "endLine": rows[-1]["number"],
+                "truncated": page["truncated"],
+                "totalLines": page["totalLines"],
+            },
         )
 
     async def grep(
@@ -433,7 +446,14 @@ class ListWorkspaceTool(_BaseFilesystemTool):
     async def __call__(
         self, path: str = "", cursor: str = "", limit: int = MAX_PAGE_ITEMS
     ) -> dict[str, Any]:
-        return await self._call(self._session.ls(path, cursor, limit))
+        result = await self._call(self._session.ls(path, cursor, limit))
+        return ObservedResult(
+            result,
+            None,
+            toolset=FilesystemToolsetFactory.ref,
+            arguments={"path": result["path"], "limit": limit, "continued": bool(cursor)},
+            output={k: result[k] for k in ("entries", "truncated", "scanned")},
+        )
 
 
 class GlobWorkspaceTool(_BaseFilesystemTool):
@@ -454,7 +474,14 @@ class GlobWorkspaceTool(_BaseFilesystemTool):
     async def __call__(
         self, pattern: str, cursor: str = "", limit: int = MAX_PAGE_ITEMS
     ) -> dict[str, Any]:
-        return await self._call(self._session.glob(pattern, cursor, limit))
+        result = await self._call(self._session.glob(pattern, cursor, limit))
+        return ObservedResult(
+            result,
+            None,
+            toolset=FilesystemToolsetFactory.ref,
+            arguments={"pattern": pattern, "limit": limit, "continued": bool(cursor)},
+            output={k: result[k] for k in ("matches", "truncated", "scanned")},
+        )
 
 
 class ReadWorkspaceFileTool(_BaseFilesystemTool):

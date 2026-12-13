@@ -69,6 +69,7 @@ type Submission struct {
 	InvocationID   string                      `json:"invocationId"`
 	SubmissionID   string                      `json:"submissionId"`
 	Proposal       auditdomain.FindingProposal `json:"proposal"`
+	OperationRefs  []contracts.ArtifactRef     `json:"operationRefs,omitempty"`
 	EvidenceRefs   []contracts.ArtifactRef     `json:"evidenceRefs"`
 	HTTPEvidence   []SelectedHTTPExchange      `json:"httpEvidence,omitempty"`
 }
@@ -81,9 +82,10 @@ func (input *Submission) UnmarshalJSON(data []byte) error {
 	// A missing selection is omitted, never an explicitly unknown capture.
 	// Decode only its raw token; all fields were strictly checked above.
 	var fields struct {
-		HTTPEvidence json.RawMessage `json:"httpEvidence"`
-		ItemKey      json.RawMessage `json:"itemKey"`
-		Incidental   json.RawMessage `json:"incidental"`
+		OperationRefs json.RawMessage `json:"operationRefs"`
+		HTTPEvidence  json.RawMessage `json:"httpEvidence"`
+		ItemKey       json.RawMessage `json:"itemKey"`
+		Incidental    json.RawMessage `json:"incidental"`
 	}
 	if err := json.Unmarshal(data, &fields); err != nil {
 		return err
@@ -91,7 +93,7 @@ func (input *Submission) UnmarshalJSON(data []byte) error {
 	if string(fields.Incidental) == "null" || string(fields.HTTPEvidence) == "null" || string(fields.ItemKey) == "null" {
 		return ErrInvalid
 	}
-	if len(fields.HTTPEvidence) != 0 && len(input.HTTPEvidence) == 0 {
+	if (len(fields.HTTPEvidence) != 0 && len(input.HTTPEvidence) == 0) || (len(fields.OperationRefs) != 0 && len(input.OperationRefs) == 0) {
 		return ErrInvalid
 	}
 	return nil
@@ -258,6 +260,12 @@ func canonicalize(input Submission) (canonicalSubmission, error) {
 	if err != nil {
 		return canonicalSubmission{}, fmt.Errorf("%w: proposal report projection", ErrInvalid)
 	}
+	if err := ValidateOperationRefs(input.OperationRefs); err != nil {
+		return canonicalSubmission{}, err
+	}
+	if len(input.OperationRefs) > len(input.EvidenceRefs)+len(input.HTTPEvidence) {
+		return canonicalSubmission{}, ErrInvalid
+	}
 	refs := append([]contracts.ArtifactRef(nil), input.EvidenceRefs...)
 	for _, ref := range refs {
 		if err := ref.ValidateExact(); err != nil ||
@@ -328,9 +336,10 @@ func canonicalize(input Submission) (canonicalSubmission, error) {
 		Incidental     bool                    `json:"incidental,omitempty"`
 		DerivedAnchors json.RawMessage         `json:"derived_anchors,omitempty"`
 		Proposal       json.RawMessage         `json:"proposal"`
+		OperationRefs  []contracts.ArtifactRef `json:"operationRefs,omitempty"`
 		EvidenceRefs   []contracts.ArtifactRef `json:"evidenceRefs"`
 		HTTPEvidence   []SelectedHTTPExchange  `json:"httpEvidence,omitempty"`
-	}{ItemKey: input.ItemKey, Incidental: input.Incidental, DerivedAnchors: input.DerivedAnchors, Proposal: proposalBytes, EvidenceRefs: refs, HTTPEvidence: input.HTTPEvidence}
+	}{ItemKey: input.ItemKey, Incidental: input.Incidental, DerivedAnchors: input.DerivedAnchors, Proposal: proposalBytes, OperationRefs: input.OperationRefs, EvidenceRefs: refs, HTTPEvidence: input.HTTPEvidence}
 	encoded, err := json.Marshal(digestValue)
 	if err != nil {
 		return canonicalSubmission{}, fmt.Errorf("canonicalize finding submission: %w", err)

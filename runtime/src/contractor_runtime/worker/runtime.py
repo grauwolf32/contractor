@@ -87,6 +87,7 @@ from contractor_runtime.projectfs import (
     WorkspaceAutoExporter,
     WorkspaceExportError,
 )
+from contractor_runtime.redaction import runtime_setting_values
 from contractor_runtime.worker.adk_features import require_supported_adk_features
 from contractor_runtime.worker.adk_turn import AdkTurnRunner
 from contractor_runtime.worker.budget import WorkerBudgetExceeded, _InvocationBudget
@@ -258,6 +259,11 @@ class AdkWorkerRuntime:
             model_alias=policy.model,
             observe_artifacts=lambda tool, cursor: self._pipeline.observe_artifacts(tool, cursor),
             operation_sources=self._resources.operation_sources,
+            allocation_id=context.allocation_id,
+            observation_private=(
+                *runtime_setting_values(context.runtime_settings),
+                *_summarizer_secrets(context),
+            ),
             workspace_observation_source=context.project_workspace,
             summarizer_enabled=context.summarizer is not None,
             allowed_tool_names=allowed_tool_names,

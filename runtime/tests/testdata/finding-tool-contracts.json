@@ -121,7 +121,7 @@
         },
         "OperationSelection": {
           "additionalProperties": false,
-          "description": "Cite a prior successful read_file, read_artifact or http_request in this invocation.\n\nCopy operationId from its result. Only read_file allows optional inclusive lines\n[start, end] within its complete returned lines. Omit lines for the whole window.\nAn artifact selects its exact revision. An HTTP selection never repeats the request.",
+          "description": "Cite a prior successful read_file, read_artifact, http_request, ls, glob or list_artifacts.\n\nCopy operationId from its result. Only read_file allows optional inclusive lines\n[start, end] within its complete returned lines. Omit lines for the whole window.\nAn artifact selects its exact revision. An HTTP selection never repeats the request.",
           "properties": {
             "operationId": {
               "exclusiveMinimum": 0,
@@ -495,7 +495,7 @@
         },
         "OperationSelection": {
           "additionalProperties": false,
-          "description": "Cite a prior successful read_file, read_artifact or http_request in this invocation.\n\nCopy operationId from its result. Only read_file allows optional inclusive lines\n[start, end] within its complete returned lines. Omit lines for the whole window.\nAn artifact selects its exact revision. An HTTP selection never repeats the request.",
+          "description": "Cite a prior successful read_file, read_artifact, http_request, ls, glob or list_artifacts.\n\nCopy operationId from its result. Only read_file allows optional inclusive lines\n[start, end] within its complete returned lines. Omit lines for the whole window.\nAn artifact selects its exact revision. An HTTP selection never repeats the request.",
           "properties": {
             "operationId": {
               "exclusiveMinimum": 0,
@@ -732,7 +732,7 @@
         },
         "OperationSelection": {
           "additionalProperties": false,
-          "description": "Cite a prior successful read_file, read_artifact or http_request in this invocation.\n\nCopy operationId from its result. Only read_file allows optional inclusive lines\n[start, end] within its complete returned lines. Omit lines for the whole window.\nAn artifact selects its exact revision. An HTTP selection never repeats the request.",
+          "description": "Cite a prior successful read_file, read_artifact, http_request, ls, glob or list_artifacts.\n\nCopy operationId from its result. Only read_file allows optional inclusive lines\n[start, end] within its complete returned lines. Omit lines for the whole window.\nAn artifact selects its exact revision. An HTTP selection never repeats the request.",
           "properties": {
             "operationId": {
               "exclusiveMinimum": 0,
@@ -1069,7 +1069,7 @@
         },
         "OperationSelection": {
           "additionalProperties": false,
-          "description": "Cite a prior successful read_file, read_artifact or http_request in this invocation.\n\nCopy operationId from its result. Only read_file allows optional inclusive lines\n[start, end] within its complete returned lines. Omit lines for the whole window.\nAn artifact selects its exact revision. An HTTP selection never repeats the request.",
+          "description": "Cite a prior successful read_file, read_artifact, http_request, ls, glob or list_artifacts.\n\nCopy operationId from its result. Only read_file allows optional inclusive lines\n[start, end] within its complete returned lines. Omit lines for the whole window.\nAn artifact selects its exact revision. An HTTP selection never repeats the request.",
           "properties": {
             "operationId": {
               "exclusiveMinimum": 0,

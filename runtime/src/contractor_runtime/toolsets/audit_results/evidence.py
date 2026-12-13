@@ -8,6 +8,7 @@ from contractor_runtime.contracts.base import is_blank
 from contractor_runtime.toolsets.audit_results.arguments import array_argument
 from contractor_runtime.toolsets.common.argument_diagnostics import NormalizationNotices
 from contractor_runtime.toolsets.common.call_identity import call_client_key
+from contractor_runtime.toolsets.common.operations import OPERATION_MEDIA_TYPE
 from contractor_runtime.toolsets.common.sources import (
     SourceArgumentError,
     SourcePreparer,
@@ -26,6 +27,9 @@ class EvidenceTool(ArtifactTool):
     kind=http and this invocation's integer request_id; no target request is replayed.
     Code uses kind=code, file, start_line and end_line from the opened pinned archive;
     workspace=true captures current workspace coordinates and verifies their source mapping.
+    Cite a prior read or listing by operationId to retain its call record.
+    Reuse that operationId to preserve the same provenance in a Project claim.
+    The returned sourceSelectors describe only the primary materials.
     Explain what the sources establish, conditions and uncertainty. Reading a source
     alone does not record check evidence. Reuse exact sources for a different claim
     with an independent interpretation; repeated bytes are not corroboration.
@@ -128,7 +132,13 @@ class EvidenceTool(ArtifactTool):
             )
             if receipt["material"]["scope_id"] != collector.scope_id:
                 raise RuntimeError("Evidence receipt belongs to another Audit")
-            for selected in receipt["selectedSources"]:
+            # Reusing the aliases must not add timestamps to a fact's material identity.
+            primary = [
+                selected
+                for selected in receipt["selectedSources"]
+                if selected["media_type"] != OPERATION_MEDIA_TYPE
+            ]
+            for selected in primary:
                 self.resources.selected_versions.observe(
                     ArtifactRef.model_validate(selected["ref"])
                 )
@@ -139,7 +149,7 @@ class EvidenceTool(ArtifactTool):
                         "namespace": selected["ref"]["namespace"],
                         "name": selected["ref"]["name"],
                     }
-                    for selected in receipt["selectedSources"]
+                    for selected in primary
                 ],
                 "status": "recorded",
                 "persistence": "accepted",

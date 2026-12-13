@@ -63,6 +63,7 @@ def prepare_finding_submission(value: Mapping, maximum: int, proposal_limit: int
         "incidental",
         "itemKey",
         "evidenceRefs",
+        "operationRefs",
     }
     if set(value) - allowed - fields.keys() or "proposal" not in value:
         raise ValueError("invalid finding submission")
