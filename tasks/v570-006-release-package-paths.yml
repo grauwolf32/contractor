@@ -1,0 +1,53 @@
+schema_version: "1.0"
+id: V570-006
+title: Keep build paths out of the shipped Runtime and local release outputs out of Git
+milestone: hub-audit-defects-2026-10
+epic: operations
+kind: defect
+introduced_by: V486-002
+priority: P1
+status: in_progress
+depends_on: []
+languages: [shell, python]
+goal: Build a portable Runtime without recording the builder's temporary wheel location.
+context:
+  authority: >-
+    User 2026-12-13 requested continued cleanup after merging the baseline,
+    and repository ignore rules for direct_url.json and .tgz archives at any depth.
+  severity: medium
+  finding: >-
+    scripts/release/build.sh:40 in 0f2e9b1e4dc838cdaa9d8e1120c2fe07984b78fa
+    installs the Runtime via a direct local wheel reference. The shipped
+    contractor_runtime distribution records the build directory in direct_url.json.
+    The existing dist/ ignore does not cover archives copied elsewhere.
+  siblings: >-
+    Branch and tag builds share the same installer and smoke test. Locked dependencies
+    are installed by requirement with hashes. Upstream Python and third-party package
+    metadata have independent origins. Git ignores cannot change tar contents.
+  decision: >-
+    Resolve the Runtime by name against just the newly built wheel, without an
+    index or dependency resolution. Keep installed metadata and RECORD consistent
+    instead of removing an installed provenance file. Check the packed Runtime
+    before extraction. No change to lock pins, upstream attribution or publication.
+scope:
+  in:
+    - Project-wide Git ignore rules and checks of existing tracked files.
+    - The shared Linux archive builder and real archive smoke gate.
+  out:
+    - Modifying upstream wheels or interpreter, rewriting Git history, publishing and deploying.
+acceptance_criteria:
+  - id: A1
+    text: Root and nested direct_url.json and .tgz outputs are ignored. Neither is tracked.
+  - id: A2
+    text: The old archive fails the Runtime metadata check. Both branch and tag builds ship one Runtime with no direct URL record.
+  - id: A3
+    text: Both builds pass installer, registration, shutdown and restart checks on Linux amd64. Lint passes.
+tests:
+  - command: git check-ignore --no-index direct_url.json nested/pkg.dist-info/direct_url.json output.tgz nested/output.tgz
+    covers: [A1]
+  - command: bash scripts/release/build.sh
+    covers: [A2]
+  - command: python3 scripts/release/smoke.py
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A3]

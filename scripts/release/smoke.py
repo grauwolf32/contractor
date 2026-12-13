@@ -7,6 +7,7 @@ import secrets
 import select
 import signal
 import subprocess
+import tarfile
 import tempfile
 import time
 from http.client import HTTPConnection, HTTPException
@@ -114,7 +115,25 @@ cp "$TEST_ARCHIVE" "$output"
     return installer
 
 
+def check_runtime_metadata(archive):
+    # Limit the check to our wheel. Bundled Python has its own pip provenance.
+    prefix = "contractor/python/lib/python3.13/site-packages/contractor_runtime-"
+    metadata = 0
+    with tarfile.open(archive, "r|gz") as package:
+        for member in package:
+            if not member.name.startswith(prefix):
+                continue
+            if member.name.endswith(".dist-info/direct_url.json"):
+                raise RuntimeError("Runtime records a direct wheel URL in the archive")
+            if member.isfile() and member.name.endswith(".dist-info/METADATA"):
+                metadata += 1
+    if metadata != 1:
+        raise RuntimeError("expected exactly one Runtime distribution in the archive")
+
+
 dist = Path("dist").resolve()
+archive = dist / "contractor-linux-amd64.tgz"
+check_runtime_metadata(archive)
 with tempfile.TemporaryDirectory() as work:
     os.chdir(work)
     installer = ["bash", str(dist / "install.sh")]
@@ -122,9 +141,7 @@ with tempfile.TemporaryDirectory() as work:
     reject([*installer, "bad.tgz"], b"FAILED")
     if Path("contractor").exists():
         raise RuntimeError("corrupt archive installed")
-    run_stack(
-        install_command(installer, dist / "contractor-linux-amd64.tgz"), first=True
-    )
+    run_stack(install_command(installer, archive), first=True)
     state = Path("contractor/.local")
     saved = [
         state / name
