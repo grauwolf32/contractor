@@ -5,7 +5,8 @@ milestone: architecture-simplification-2026-12
 epic: ui
 kind: chore
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 6367bb9998d7c3eb3f3dff655934191282abcbc2
 depends_on: []
 languages: [typescript]
 goal: Reach the requested catalog entry through the real picker on any supported page before checking its form.
@@ -39,3 +40,5 @@ tests:
     covers: [A1]
   - command: make lint
     covers: [A1, A2]
+verification_notes: >-
+  The requested entry was 66 of 66 before catalog retirement and 25 of 25 afterwards. The same browser test passed against both real catalogs with the original field timeout. All 340 and 234 cases passed respectively with no skips or flaky results. UI verification and lint passed.
