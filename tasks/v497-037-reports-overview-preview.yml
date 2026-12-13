@@ -1,0 +1,51 @@
+schema_version: "1.0"
+id: V497-037
+title: Preview a cross-project report summary and executive brief in Open Design
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V497-036]
+languages: [typescript]
+goal: Let a lead see ready reports, open work and coverage limits and share a scoped brief.
+demonstration: Compare today's Reports with a design study, select a project, open a source report and copy its summary.
+context:
+  authority: User requested a Reports design study and preview in Open Design on 2026-12-13.
+scope:
+  in: [Synthetic preview, original Reports route, summary, drill-down, brief, Open Design export]
+  out: [Production changes, demo deployment, real reports, historical comparisons]
+requirements:
+  - id: R1
+    text: Keep decisions, pending review and coverage distinct and the visible scope explicit.
+  - id: R2
+    text: Reuse the same sample reports for the original and new screen.
+failure_outcomes:
+  - operation: View a summary
+    permanent: Preserve unknown counts.
+    retryable: The state picker restores the complete fixture.
+    ambiguous: Preview writes no business data.
+    cancelled: No live API traffic.
+    timeout: Support offline reading of the standalone design.
+cardinality:
+  - collection: Example report scope
+    expected: Several projects on one page
+    maximum: 20 reports
+    bound: Fixture data only.
+lifecycle:
+  - entity: Selection
+    delete: Close or reload the preview.
+    cascade: No production effects.
+    retention: Keep the design source and local standalone copy.
+acceptance_criteria:
+  - id: A1
+    given: Matching sample data
+    when: A leader filters the overview and opens a report
+    then: Counts and brief respect the selection and links return to the correct report.
+  - id: A2
+    given: Small screen, incomplete data or no reports
+    when: The reviewer changes the preview settings
+    then: Data availability stays explicit and actions remain reachable.
+tests:
+  - command: cd ui && node design-previews/reports/check.mjs
+    covers: [A1, A2]
