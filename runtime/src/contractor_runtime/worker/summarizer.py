@@ -36,6 +36,7 @@ from contractor_runtime.contracts import (
 from contractor_runtime.llm.context_capacity import (
     admit_auxiliary_request,
     encoded_content_size,
+    record_rejection,
 )
 from contractor_runtime.llm.image_parts import image_response_metadata
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
@@ -299,7 +300,11 @@ class TerminalSummarizer:
                     ),
                 )
             capacity = await admit_auxiliary_request(
-                self._model.model, llm_request, self._policy, fill=fill
+                self._model.model,
+                llm_request,
+                self._policy,
+                phase="worker_summary_admission",
+                fill=fill,
             )
             if capacity is None:
                 raise SummarizerFailure("input_capacity", retryable=False)
@@ -438,7 +443,15 @@ def build_summarizer_prompt(
             "workspace": None,
             "truncated": True,
         }
-    if _document_size(payload) > MAX_SUMMARIZER_INPUT_BYTES:
+    mandatory = _document_size(payload)
+    if mandatory > MAX_SUMMARIZER_INPUT_BYTES:
+        record_rejection(
+            "worker_summary_admission",
+            "document",
+            "mandatory",
+            document=mandatory,
+            excess=mandatory - MAX_SUMMARIZER_INPUT_BYTES,
+        )
         raise SummarizerFailure("input_too_large")
 
     base = _compact_json(payload)
@@ -447,6 +460,13 @@ def build_summarizer_prompt(
     )
     wire_left = encoded_bytes - encoded_content_size(base) if encoded_bytes is not None else None
     if wire_left is not None and wire_left < 0:
+        record_rejection(
+            "worker_summary_admission",
+            "context",
+            "mandatory",
+            document=mandatory,
+            excess=-wire_left,
+        )
         raise SummarizerFailure("input_capacity", retryable=False)
 
     # Count each group once per pass. JSON commas cost one byte in both
@@ -499,7 +519,15 @@ def build_summarizer_prompt(
     payload["transcript"] = selected
     payload["transcriptTruncated"] = omitted
     document = _DOCUMENT_PREAMBLE + _compact_json(payload)
-    if len(document.encode("utf-8")) > MAX_SUMMARIZER_INPUT_BYTES:
+    size = len(document.encode("utf-8"))
+    if size > MAX_SUMMARIZER_INPUT_BYTES:
+        record_rejection(
+            "worker_summary_admission",
+            "document",
+            "document",
+            document=size,
+            excess=size - MAX_SUMMARIZER_INPUT_BYTES,
+        )
         raise SummarizerFailure("input_too_large")
     return document
 

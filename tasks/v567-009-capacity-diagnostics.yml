@@ -5,7 +5,7 @@ milestone: architecture-simplification-2026-12
 epic: planner-worker
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V567-008]
 languages: [python, markdown]
 goal: >-
@@ -17,8 +17,12 @@ demonstration: >-
   (A1 and A2).
 context:
   authority: >-
-    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
-    is an agent proposal for planning only. Existing delivery priorities remain in force.
+    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
+    with periodic integration from local main. Preserve the existing task boundaries.
+  dependency_exception: >-
+    On 2026-12-13 the user authorized dependent implementation after focused
+    checks pass while unrelated aggregate failures remain. Preserve depends_on
+    and all acceptance checks. Leave affected tasks open.
   review: >-
     See B3 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
     Recheck the named production paths before implementation.
@@ -115,3 +119,12 @@ tests:
     covers: [A1, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification_notes: >-
+  The three scripted Model callbacks and the real compact JSON formatter
+  were exercised with no exporter. On top of d79cf80ab the capacity,
+  summary, compaction, Planner loop and diagnostic suites passed 179 tests,
+  zero skips. Eight and nine messages cover the framing step, exact fit
+  and one-byte deficits under both ceilings. The early builder case checks
+  thread correlation, a private sentinel and failed journal output.
+  A provider context error still dispatches once. check_spec.py and Ruff
+  passed. The full Runtime and E2E gates remain required.

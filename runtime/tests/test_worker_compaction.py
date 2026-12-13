@@ -1908,7 +1908,9 @@ def test_reused_isolated_worker_starts_fresh_call_windows(tmp_path):
     asyncio.run(scenario())
 
 
-def test_compactor_rejects_complete_request_before_admission_or_provider() -> None:
+def test_compactor_rejects_complete_request_before_admission_or_provider(caplog) -> None:
+    from fakes.admission import assert_local_rejection
+
     async def scenario() -> None:
         model = scripted_model([summary("unused")], model=COMPACTOR_MODEL)
 
@@ -1932,6 +1934,7 @@ def test_compactor_rejects_complete_request_before_admission_or_provider() -> No
                 observer=Observer(),
             )
         assert caught.value.cause == "input_capacity"
+        assert_local_rejection(caplog, "worker_checkpoint_admission")
         assert not caught.value.retryable
         assert model.requests == []
 

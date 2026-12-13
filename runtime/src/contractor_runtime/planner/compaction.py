@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict
 
 from contractor_runtime.adapters.content import bounded_content, model_request_content
 from contractor_runtime.contracts.planner import PlannerCompaction
-from contractor_runtime.llm.context_capacity import admit_auxiliary_request
+from contractor_runtime.llm.context_capacity import admit_auxiliary_request, record_rejection
 from contractor_runtime.llm.cost import model_cost_phase
 from contractor_runtime.llm.errors import GatewayModelError
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
@@ -172,9 +172,20 @@ class Conversation:
         end = len(self.groups) - self.config.keep_recent_groups
         if end <= self.covered:
             raise failed("scope")
-        if sum(size for _, _, size in self.groups[end:]) > TAIL_BYTES:
+        tail = sum(size for _, _, size in self.groups[end:])
+        if tail > TAIL_BYTES:
+            record_rejection(
+                "planner_checkpoint_admission", "tail", "mandatory", excess=tail - TAIL_BYTES
+            )
             raise failed("tail", limit=True)
-        if self.retained + host_bytes > RETAINED_BYTES:
+        retained = self.retained + host_bytes
+        if retained > RETAINED_BYTES:
+            record_rejection(
+                "planner_checkpoint_admission",
+                "retained",
+                "mandatory",
+                excess=retained - RETAINED_BYTES,
+            )
             raise failed("retained", limit=True)
         history = [
             content.model_dump(mode="json", exclude_none=True)
@@ -192,7 +203,16 @@ class Conversation:
         source_bytes = len(self.summary.encode()) + sum(
             size for _, _, size in self.groups[self.covered : end]
         )
-        if self.retained + host_bytes + 2 * len(document.encode()) > PEAK_BYTES:
+        size = len(document.encode())
+        peak = retained + 2 * size
+        if peak > PEAK_BYTES:
+            record_rejection(
+                "planner_checkpoint_admission",
+                "peak",
+                "document",
+                document=size,
+                excess=peak - PEAK_BYTES,
+            )
             raise failed("peak", limit=True)
         return end, source_bytes, document
 
@@ -212,12 +232,25 @@ class Conversation:
         async def before_model(callback_context, llm_request):
             nonlocal capture
             capacity = await admit_auxiliary_request(
-                model.model, llm_request, config.policy, request_limit=4 * 1024 * 1024
+                model.model,
+                llm_request,
+                config.policy,
+                phase="planner_checkpoint_admission",
+                request_limit=4 * 1024 * 1024,
             )
             if capacity is None:
                 raise failed("input_capacity")
             size, messages = capacity.input_bytes, capacity.messages
-            if self.retained + context["retainedBytes"] + 2 * size > PEAK_BYTES:
+            peak = self.retained + context["retainedBytes"] + 2 * size
+            if peak > PEAK_BYTES:
+                record_rejection(
+                    "planner_checkpoint_admission",
+                    "peak",
+                    "request",
+                    inputBytes=size,
+                    messageCount=messages,
+                    excess=peak - PEAK_BYTES,
+                )
                 raise failed("peak", limit=True)
             reply = await operation(
                 "before_compactor",

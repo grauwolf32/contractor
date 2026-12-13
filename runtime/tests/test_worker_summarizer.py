@@ -262,9 +262,10 @@ def test_summary_uses_literal_configured_instructions() -> None:
 
 
 @pytest.mark.parametrize("fits", [False, True])
-def test_summary_admits_complete_request_against_selected_context(fits: bool) -> None:
+def test_summary_admits_complete_request_against_selected_context(fits: bool, caplog) -> None:
     import asyncio
 
+    from fakes.admission import assert_local_rejection, rejections
     from fakes.model import json_result, scripted_model
     from fakes.spec import summarizer_config
 
@@ -290,8 +291,10 @@ def test_summary_admits_complete_request_against_selected_context(fits: bool) ->
             assert not caught.value.retryable
             assert model.requests == []
             assert summarizer.usage.model_calls == 0
+            assert_local_rejection(caplog, "worker_summary_admission")
             return
         await summarizer.run(prompt=prompt, invocation_id="large-summary")
+        assert rejections(caplog) == []
         assert len(model.requests) == 1
         assert model.requests[0]["contentText"] == prompt
 
@@ -722,3 +725,88 @@ def test_dropped_pairs_mark_reasoning_unavailable_and_complete_pairs_count_exact
             assert rec._groups_bytes == _evidence_size(groups[0])
         else:
             assert not groups
+
+
+def test_summary_builder_rejection_is_correlated_and_content_free(caplog, monkeypatch):
+    import asyncio
+
+    from fakes.admission import rejections
+    from fakes.model import scripted_model
+    from fakes.spec import summarizer_config
+
+    from contractor_runtime.core import diagnostics
+    from contractor_runtime.worker.summarizer import SummarizerFailure, TerminalSummarizer
+
+    request = _request(objective=SECRET)
+    model = scripted_model([])
+    summary = TerminalSummarizer(
+        model=model, policy=summarizer_config().model_policy, include_reasoning=False
+    )
+
+    def build(available):
+        return build_summarizer_prompt(
+            request,
+            _observations(),
+            (),
+            encoded_bytes=available,
+            transcript_truncated=False,
+            include_reasoning=False,
+        )
+
+    def reject(code):
+        with (
+            diagnostics.bind_correlation(runId="test-run", invocationId="test-invocation"),
+            pytest.raises(SummarizerFailure) as failure,
+        ):
+            asyncio.run(summary.run(prompt=build, invocation_id="test-invocation"))
+        assert failure.value.code == code
+        assert model.requests == []
+        assert summary.usage.model_calls == 0
+
+    monkeypatch.setattr(summarizer_module, "MAX_SUMMARIZER_INPUT_BYTES", 1)
+    reject("input_too_large")
+    [row] = rejections(caplog)
+    assert row["measurementScope"] == "mandatory"
+    assert row["capacityRule"] == "document"
+    assert row["documentBytes"] == row["excessBytes"] + 1
+    assert row["dispatchCount"] == 0
+    assert row["runId"] == "test-run" and row["invocationId"] == "test-invocation"
+    assert {"inputBytes", "messageCount", "framingTokens"}.isdisjoint(row)
+    assert SECRET not in json.dumps(row)
+
+    def unavailable(*args, **kwargs):
+        raise OSError("journal unavailable")
+
+    monkeypatch.setattr(diagnostics.logger, "log", unavailable)
+    reject("input_too_large")
+    assert len(rejections(caplog)) == 1
+
+
+def test_gateway_context_error_does_not_report_local_rejection(caplog, monkeypatch):
+    import asyncio
+
+    from fakes.admission import rejections
+    from fakes.model import scripted_model
+    from fakes.spec import summarizer_config
+
+    from contractor_runtime.llm.errors import GatewayModelError
+    from contractor_runtime.worker.summarizer import SummarizerFailure, TerminalSummarizer
+
+    model = scripted_model([])
+    calls = []
+
+    async def gateway(self, llm_request, stream=False):
+        calls.append(1)
+        raise GatewayModelError("context_length_exceeded", retryable=False)
+        yield
+
+    monkeypatch.setattr(type(model), "generate_content_async", gateway)
+    summary = TerminalSummarizer(
+        model=model, policy=summarizer_config().model_policy, include_reasoning=False
+    )
+    with pytest.raises(SummarizerFailure) as failure:
+        asyncio.run(summary.run(prompt=SECRET, invocation_id="provider-context"))
+    assert failure.value.code == "gateway_unavailable"
+    assert not failure.value.retryable
+    assert calls == [1]
+    assert rejections(caplog) == []

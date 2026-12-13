@@ -193,7 +193,10 @@ def test_planner_compacts_with_local_host_and_injected_models_without_server(
     rejected_after_checkpoint,
     protected_bytes,
     rejected_at_admission,
+    caplog,
 ):
+    from fakes.admission import assert_local_rejection
+
     async def scenario():
         calls = []
 
@@ -247,6 +250,7 @@ def test_planner_compacts_with_local_host_and_injected_models_without_server(
             assert not error.value.retryable
             assert not compactor.requests
             assert "before_compactor" not in calls
+            assert_local_rejection(caplog, "planner_checkpoint_admission")
             assert "checkpoint" not in calls
             assert "finish" not in calls
             return
