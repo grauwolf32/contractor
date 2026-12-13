@@ -62,7 +62,7 @@ class GeneralFindingTool(_FindingFacade):
         description: Observation, impact, prerequisites and reproduction details.
         locations: Optional explicit source or web locations.
         cwe: Optional CWE-NNN weakness identifier from the pinned catalog.
-        sources: Selected code, HTTP or artifact objects, native array or serialized once.
+        sources: Select operationId, code, HTTP or artifact objects, native or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
             the selected revision. Code selects file/start_line/end_line in the opened
             pinned archive; workspace=true verifies current workspace coordinates.
@@ -132,7 +132,7 @@ class FactTool(_FindingFacade):
     Args:
         title: Short non-empty observation title.
         description: Observation, source quality, conditions and limitations.
-        sources: Required when memory_name is omitted. Selected code, HTTP or artifact
+        sources: Required without memory_name. Select operationId, code, HTTP or artifact
             objects, native array or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
             the selected revision. Code selects file/start_line/end_line in the opened
@@ -189,7 +189,7 @@ class CodeFindingTool(_FindingFacade):
         line: Optional one-based line number.
         range: Optional inclusive start_line/end_line object.
         cwe: Optional CWE-NNN weakness identifier from the pinned catalog.
-        sources: Selected code, HTTP or artifact objects, native array or serialized once.
+        sources: Select operationId, code, HTTP or artifact objects, native or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
             the selected revision. Code selects file/start_line/end_line in the opened
             pinned archive; workspace=true verifies current workspace coordinates.
@@ -262,7 +262,7 @@ class HTTPFindingTool(_FindingFacade):
         url: Absolute HTTP/HTTPS URL of the affected endpoint.
         method: Explicit HTTP method; no default method is inferred.
         cwe: Optional CWE-NNN weakness identifier from the pinned catalog.
-        sources: Selected code, HTTP or artifact objects, native array or serialized once.
+        sources: Select operationId, code, HTTP or artifact objects, native or serialized once.
             Artifact selectors use kind=artifact and namespace/name; Runtime supplies
             the selected revision. Code selects file/start_line/end_line in the opened
             pinned archive; workspace=true verifies current workspace coordinates.

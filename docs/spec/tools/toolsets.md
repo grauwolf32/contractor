@@ -494,7 +494,8 @@ by their existing components; this is not mutation idempotency or result replay.
 
 
 **TLS-R43.** The claim-owning `evidence`, `finding` and `fact` tools accept the
-same explicit `sources` array, native or serialized once under TLS-R41:
+same explicit `sources` array, native or serialized once under TLS-R41. Each
+element is an operation selection (TLS-R44) or a typed selection using
 `kind=artifact` with `namespace` and `name`; `kind=http` with an integer local
 `request_id`; or `kind=code` with `file`, inclusive `start_line`/`end_line` and
 optional `workspace` (false by default). Objects are closed and strict: nested
@@ -507,7 +508,7 @@ Unavailable HTTP selectors are safe source-argument errors, distinct from an
 adapter/schema failure. Code ranges contain 1–400 lines. The code adapter
 captures an exact pinned archive region, or verifies an available workspace
 mapping and retains its proof and original source. HTTP adapters select actual
-captures without target replay. Artifact selectors resolve only through the
+captures without target replay. Named artifact selectors resolve only through the
 existing private selected-version owner, including its visibility, scope and
 ambiguity rules; listings grant no content selection. Preparation may create
 ordinary Run artifacts before a later owner rejection; only the owning Server
@@ -518,3 +519,40 @@ Workspace code selection proofs use `contractor.code-source-evidence.v1` and
 `selectionDigest`; the trace Finding call receipt uses
 `contractor.trace-finding-evidence.v1` and `requestDigest`. These identities
 represent source selection and call reconciliation respectively.
+
+**TLS-R44.** The Worker ADK instrumentation plugin assigns a positive integer
+`operationId` to each admitted tool call in admission order, starting at one
+per allocation. Provider call IDs, argument values, metrics and completion
+order cannot choose or change it. The model and interrupted history receive
+the same number on the returned object, including a returned error. A non-object
+value goes under `result`. An unadmitted call has no number. A number alone
+grants no access and implies neither success nor persistence.
+
+A source such as `{"operationId":7}` selects a completed observation from a
+previous model response in the same logical invocation. Only the producer can
+attach a private descriptor to its successful output. Keys in the public
+payload cannot create a descriptor. These selections are supported.
+
+- `read_file` selects the complete lines on a nonempty page. A page beginning
+  or ending inside a line is ineligible. Optional `"lines":[2,4]` narrows the
+  range using inclusive absolute file coordinates. Runtime verifies the
+  workspace source mapping and whole-file digest against the read before
+  preparing its ordinary code proof.
+- `read_artifact` selects the exact revision actually read, even after another
+  read of the same name. A metadata-only response cannot be selected.
+  Citation never grants a write base or rolls one back.
+- `http_request` selects its original retained exchange, subject to capture
+  ownership and availability. Selection never sends another request.
+
+The object is closed. Only `read_file` accepts `lines`. Unknown, expired,
+ineligible, changed and sibling selections fail as tool input errors. Runtime
+checks duplicates across both syntaxes after resolution and applies TLS-R43
+before publication. Only resolved sources reach the claim owner. Each owner
+retains its own attribution, quota, receipt and durability rules.
+
+The private lookup holds only source descriptors (LIM-TLS-10), survives
+compaction and SDK continuation, and clears at invocation exit. Numbers are
+never reused within an allocation, even with shared conversation history.
+An explicit Run artifact carries material to another Worker. The cache
+has no cross-Worker ownership or recovery role. Reconsider broader retention
+only if a consumer requires a cross-Worker observation absent from Run artifacts.

@@ -321,6 +321,7 @@ def test_unexpected_parser_path_failure_is_a_tool_error_not_parse_error_coverage
         # The existing Worker tool-error boundary bounds the defect: a stable
         # non-retryable code and the exception class, never its message.
         assert responses[0] == {
+            "operationId": 1,
             "ok": False,
             "error": {
                 "code": "tool_call_failed",

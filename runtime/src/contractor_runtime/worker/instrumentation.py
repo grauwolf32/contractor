@@ -40,6 +40,7 @@ from contractor_runtime.telemetry.metrics import (
     safe_error_code,
 )
 from contractor_runtime.toolsets.common.execution import WorkerExecutionState
+from contractor_runtime.toolsets.common.operations import ObservedResult, OperationSources
 from contractor_runtime.worker.observations import (
     WorkspaceObservationReducer,
     WorkspaceObservationSource,
@@ -113,6 +114,7 @@ class _PendingTool:
     span: RuntimeSpan | None
     owner: Any
     ordinal: int
+    operation_id: int
     observation_cursor: int | None
     metric_token: Any
     known: bool
@@ -141,6 +143,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         allowed_tool_names: frozenset[str],
         check_admission: Callable[[], None] | None = None,
         history: ToolHistory | None = None,
+        operation_sources: OperationSources | None = None,
         workspace_observation_source: WorkspaceObservationSource | None = None,
         summarizer_enabled: bool = False,
         response_recovery: bool = False,
@@ -165,6 +168,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self.correction_tool_ids: frozenset[int] | None = None
         self._check_admission = check_admission
         self._history = history
+        self._operations = operation_sources or OperationSources()
         self._workspace_observation_source = workspace_observation_source
         self._summarizer_enabled = summarizer_enabled
         self._response_recovery = response_recovery
@@ -332,6 +336,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
             if budget is not None:
                 budget.before_model_call()
             reducer = self._require_reducer()
+            self._operations.begin_response()
             self._metrics.record_model_call()
             reducer.record_model_call()
             self._pending_models.append(
@@ -681,6 +686,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 ),
                 owner=owner,
                 ordinal=ordinal,
+                operation_id=self._operations.admit(),
                 observation_cursor=cursor if type(cursor) is int and cursor >= 0 else None,
                 metric_token=metric_token,
                 known=known,
@@ -724,7 +730,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
         tool_args: dict[str, Any],
         tool_context: Any,
         result: Any,
-    ) -> None:
+    ) -> dict[str, Any] | None:
         del tool
         async with self._lock:
             self._require_sdk_context(tool_context)
@@ -733,10 +739,13 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 return
             self._settling_tools.add(id(tool_context))
         try:
+            # Feed the exact same public response to ADK and interrupted history.
+            response = dict(result) if isinstance(result, dict) else {"result": result}
+            response["operationId"] = pending.operation_id
             # Large result copies belong to the history owner. Its asynchronous
             # serialization must never hold the plugin's accounting lock.
             if self._history is not None:
-                await self._history.completed(tool_context, result)
+                await self._history.completed(tool_context, response)
         finally:
             async with self._lock:
                 self._settling_tools.discard(id(tool_context))
@@ -762,6 +771,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                     tool_args=tool_args,
                     result=result,
                 )
+        return response
 
     async def on_tool_error_callback(
         self,
@@ -801,6 +811,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 return _safe_tool_response(name, safe_error)
             pending.error = safe_error
             response = _safe_tool_response(pending.name, safe_error)
+            response["operationId"] = pending.operation_id
             self._settling_tools.add(id(tool_context))
         try:
             if self._history is not None:
@@ -985,6 +996,8 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._require_reducer().record_tool_call(pending.name, failed=failed)
         if self._tool_settled is not None and callback_context is not None:
             self._tool_settled(callback_context, failed)
+        if not failed and pending.known and isinstance(result, ObservedResult):
+            self._operations.remember(pending.operation_id, result.source)
         if not failed and pending.observation_cursor is not None:
             try:
                 self._observe_artifacts(pending.owner, pending.observation_cursor)

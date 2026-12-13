@@ -231,7 +231,7 @@ def test_worker_returns_repairable_error_and_executes_only_corrected_call(tmp_pa
                     if part.function_response is not None
                 ]
                 assert responses[0]["error"]["code"] == "tool_input_invalid"
-                assert responses[1] == {"status": 200}
+                assert responses[1] == {"operationId": 2, "status": 200}
             finally:
                 await runtime.finalize(datetime.now(UTC) + timedelta(seconds=2))
 

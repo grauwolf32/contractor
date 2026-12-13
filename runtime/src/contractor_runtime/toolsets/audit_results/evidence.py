@@ -38,7 +38,7 @@ class EvidenceTool(ArtifactTool):
 
     Args:
         item_key: Key of the assigned check, including in a singleton.
-        sources: Selected code, http or artifact objects; native array or serialized once.
+        sources: Select operationId, code, HTTP or artifact objects, native or serialized once.
         interpretation: What this selection establishes for the assigned check.
         tested_conditions: Actual conditions examined, native or serialized array.
         limitations: Remaining uncertainty, native or serialized array.
