@@ -69,6 +69,7 @@ from contractor_runtime.toolsets.common.artifacts import (
     _unconfigured_client,
 )
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
+from contractor_runtime.toolsets.common.operations import ObservedResult
 from contractor_runtime.toolsets.common.repeats import RepeatRule
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.tool_base import ArtifactTool
@@ -442,7 +443,7 @@ class ReadArtifactTool(ArtifactTool):
                     )
                     self._client.versions.observe(value.artifact)
                     reservation.commit()
-                    return result
+                    return ObservedResult(result, value.artifact)
             except ArtifactAPIError as error:
                 if error.code != "artifact_not_found":
                     raise
@@ -517,7 +518,7 @@ class ReadArtifactTool(ArtifactTool):
                 }
             )
             self._client.versions.observe(value.artifact)
-            return result
+            return ObservedResult(result, value.artifact)
 
 
 def _refuse_binary_media_type(media_type: str) -> None:

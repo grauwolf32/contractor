@@ -606,6 +606,7 @@ def test_unexpected_send_exception_reaches_tool_error_callback_unclassified(
             response, raised = await callbacks.call(request, url="https://target.example/bug")
             assert type(raised) is TypeError
             assert response == {
+                "operationId": 1,
                 "ok": False,
                 "error": {
                     "code": "tool_call_failed",
@@ -621,6 +622,7 @@ def test_unexpected_send_exception_reaches_tool_error_callback_unclassified(
             response, raised = await callbacks.call(request, url="https://target.example/connect")
             assert isinstance(raised, HTTPToolError)
             assert response == {
+                "operationId": 2,
                 "ok": False,
                 "error": {
                     "code": "http_request_failed",
@@ -933,6 +935,7 @@ def test_tls_record_failure_from_a_target_is_a_classified_transport_failure(
             )
             assert isinstance(raised, HTTPToolError)
             assert response == {
+                "operationId": 1,
                 "ok": False,
                 "error": {
                     "code": "http_request_failed",

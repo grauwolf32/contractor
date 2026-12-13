@@ -1094,6 +1094,7 @@ def test_unexpected_caido_failure_reaches_tool_error_callback_unclassified(
         response, raised = await callbacks.call(tool, **arguments)
         assert type(raised) is TypeError
         assert response == {
+            "operationId": 1,
             "ok": False,
             "error": {
                 "code": "tool_call_failed",
@@ -1106,6 +1107,7 @@ def test_unexpected_caido_failure_reaches_tool_error_callback_unclassified(
         # A read stays retryable; a mutation keeps its unknown outcome and is
         # never retried, by the tool or by the model's retry signal.
         assert response == {
+            "operationId": 2,
             "ok": False,
             "error": {
                 "code": "caido_request_failed",

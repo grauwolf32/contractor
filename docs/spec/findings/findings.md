@@ -2272,7 +2272,9 @@ invocation exit clears them. No new retention or access grant is created.
 
 
 **FND-R241.** `finding` and `fact` use common typed sources (TLS-R43) with their
-existing independent Project intake, receipts and retention. The former
+existing independent Project intake, receipts and retention. Runtime resolves
+local operation selections (TLS-R44) before this intake. The same read can
+support an Audit interpretation and a Project claim under separate receipts. The former
 model-facing `evidence_refs` and top-level `request_id` arguments are removed;
 internal normalized exact refs and HTTP/Caido intake envelopes remain exact.
 Multiple local HTTP exchanges may be selected per Finding/fact. Runtime resolves all
@@ -2293,7 +2295,7 @@ statement. Its exact underlying sources can be selected for another claim with
 an explicit interpretation and preserved observation context. A summary or note
 is evidence that its author recorded a claim; it is not automatically primary
 observation of the asserted system property. No recursive source crawler or
-universal observation registry is introduced.
+durable observation registry is introduced.
 
 ### Facts collected during investigation
 

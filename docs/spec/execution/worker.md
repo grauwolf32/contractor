@@ -2230,6 +2230,8 @@ invocation entry/exit and freezes them before each main-model request. Sibling
 model tool calls share that starting view. A committed checkpoint preserves
 selected versions independently of its model-authored summary and the reset
 repeat series. Artifact-owned write semantics and bounds are ART-R147.
+The instrumentation plugin assigns operation numbers at tool admission and
+exposes eligible earlier observations to the next model response under TLS-R44.
 
 **WRK-R205.** Runtime renders an exact start readCursor beside each named input
 ref in the task prompt. The cursor owner shares the logical invocation lifetime

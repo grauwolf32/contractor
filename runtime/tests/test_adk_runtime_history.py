@@ -168,6 +168,7 @@ def test_parallel_interruption_keeps_real_completed_sibling_and_no_repeated_effe
             assert_balanced_tool_calls(payload)
             result_by_id = responses(payload)
             assert result_by_id["completed-sibling"] == {
+                "operationId": 1,
                 "ok": True,
                 "effect": "completed",
                 "ordinal": 1,
@@ -506,7 +507,10 @@ def test_child_tool_cancellation_cannot_become_missing_result(tmp_path, mode, pa
         if mode == WorkerSessionMode.SHARED:
             assert returned["self-cancelled"]["error"]["code"] == "tool_call_cancelled"
             if parallel:
-                assert returned["known-sibling"] == {"known": "exact sibling value"}
+                assert returned["known-sibling"] == {
+                    "operationId": 1,
+                    "known": "exact sibling value",
+                }
         else:
             assert returned == {}
         assert len(model.requests) == 3
