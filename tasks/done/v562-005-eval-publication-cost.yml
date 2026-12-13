@@ -6,7 +6,7 @@ epic: evals
 kind: chore
 introduced_by: V38-006
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -45,3 +45,12 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 70c854598010ff820a11dabd4d6dc8288a1674c3
+verification:
+  decision: Defer reading the plan until the queue lock and indexed pending check allow publication. A batch-length
+    check alone could defer the last full batch. Keep the final document and member checks. Revisit if publication
+    runs outside the current transaction.
+  regression: At 1000 members after the first 100, nine publication calls returned 1000 member rows and read one
+    full plan instead of 9000 rows and nine plans. Five extra clean calls read zero plans or member documents.
+    Earlier generations and projection retries remain covered by the PostgreSQL suites.
+  checks: The listed Go packages ran with a disposable PostgreSQL 17 database. make lint passed.
