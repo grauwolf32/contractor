@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 72d147f17b3efd21d2e96ced3ac076fb98b65d30
 depends_on: [V497-042]
 languages: [go, typescript]
 goal: Attribute known spend to finished Runs and show where costs changed.
@@ -55,3 +56,17 @@ tests:
     covers: [A1, A2]
   - command: make ui-verify
     covers: [A2]
+verification:
+  result: >-
+    make lint and make verify-public-api passed. The full public HTTP, client,
+    runstore, persistence and architecture package tests passed. A disposable
+    PostgreSQL run covered 1,000 terminal Runs, 18-place decimal amounts,
+    multiple owners, price sources, mixed models, filters and keyset paging.
+    All 30 Runs navigation and responsive layout browser tests passed.
+    A production build rendered the study and demo data across three themes
+    and eleven widths from 320 to 1440 px. The last make ui-verify passed
+    generation, lint and type checking. Vitest recorded 2,762 passes, one
+    expected failure and nine five-second timeouts outside Runs. All affected
+    files plus Spend and navigation tests passed on retry with a command-only
+    30-second timeout (141 tests). All 17 UI server tests and the production
+    build passed separately.
