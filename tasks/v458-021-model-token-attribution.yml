@@ -123,3 +123,28 @@ tests:
     covers: [A1, A3, A4]
   - command: make lint
     covers: [A1, A2, A3, A4]
+verification:
+  date: '2026-12-13'
+  implementation: ae2c4dde9cc1453f7ea8e80e1c3207257aa5299f
+  result: >-
+    On an isolated PostgreSQL instance a priced Planner contributed 1000 tokens
+    and USD 0.20. An unpriced Worker contributed 120 tokens. Spend retained
+    both rows after replay and diagnostic expiry. The model drill included
+    only the matching usage and charges. The Server and Python Runtime
+    process test separately retained 20000 primary and 18 summarizer tokens.
+  checks: >-
+    The Go packages, make test-postgres, make verify-public-api, make lint,
+    make test-wire-cross-language and make ui-verify passed during development.
+    After the Planner integration the Go suites, PostgreSQL, public API,
+    460 focused Python tests and TestWorkerSummarizerProductionBoundaries
+    passed. The wire gate verified 462 fixtures with one optional disk-heavy
+    test skipped. UI verified 2776 passes, one expected failure, 17 server
+    tests and 10 Chromium cases including the 390 px model view. Client
+    generation, type checks and browser cases passed again after syncing
+    generated schemas. Later backlog regeneration left the feature patch
+    unchanged.
+  remaining: >-
+    Leave in_progress until make test-runtime succeeds. Two full runs on
+    macOS each reported 17 failures confined to tests/test_ffuf_engagement.py
+    outside this change. The second run had 7543 passes and 161 skips.
+    No test exclusions, scanner changes or timeout increases were applied.
