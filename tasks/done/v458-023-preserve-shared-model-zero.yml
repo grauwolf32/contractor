@@ -6,7 +6,8 @@ epic: operations
 kind: defect
 introduced_by: V458-021
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 7abb67e1018a00ae76b094de2b7851f8c9c32895
 depends_on: []
 languages: [go]
 goal: "Retain explicit zero for partial direct phases of one model in both Run and model Spend rows."
@@ -31,3 +32,9 @@ acceptance_criteria:
 tests:
   - command: "go test -count=1 -tags integration -v ./internal/contracts/reporting ./internal/runstore ./internal/telemetry -run '^Test(SharedModelToken|ModelToken|PostgresRunSpend|PostgresCost|MetricsPolicyClonesCost)'"
     covers: [A1, A2, A3]
+verification:
+  date: '2026-12-13'
+  result: >-
+    The new PostgreSQL regression failed for both Spend groupings before the fix. All 11 selected
+    Go tests passed. Replaying the original one-phase and two-phase Runtime reports through
+    the Run ledger and PostgreSQL preserved outputTokens zero and partial coverage in both groupings.
