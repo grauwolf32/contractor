@@ -1,7 +1,7 @@
 # The release gate runs in stages, cheapest first, so a lint, unit or UI
 # failure surfaces within minutes instead of after the long suites. CI runs
 # selected stages for PRs and every stage for release tags or manual dispatch.
-# make release-verify runs them in this order; add -k to see every failure.
+# Local release runs overlap only the final process shards. Use -k to see every failure.
 # Family targets keep their focused Go suites when invoked directly. Inside a
 # stage RELEASE_CONSOLIDATED replaces them with the unions below, with each
 # selected test run once.
@@ -17,7 +17,7 @@ RELEASE_STAGES := release-verify-lint release-verify-unit release-verify-ui \
 	test-release-ui-stack-a test-release-ui-stack-b
 
 release-verify $(RELEASE_STAGES): RELEASE_CONSOLIDATED := 1
-release-verify: $(RELEASE_STAGES)
+include make/release-local.mk
 
 # The first three stages are exactly make verify.
 release-verify-lint: lint build test-config
