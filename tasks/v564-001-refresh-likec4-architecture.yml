@@ -1,0 +1,47 @@
+schema_version: "1.0"
+id: V564-001
+title: Reconcile the LikeC4 architecture views with the running components
+milestone: architecture-layers-2026-10
+epic: quality
+kind: chore
+priority: P3
+status: in_progress
+depends_on: []
+languages: [likec4, markdown]
+goal: >-
+  Let readers trace a Stage, a Project artifact and an Audit result to the
+  components that own them in the current Server and Runtime.
+context:
+  authority: User request 2026-12-13 to refresh the LikeC4 diagrams in docs against current code.
+  finding: >-
+    The model combines a September overview with later partial updates. At
+    docs/spec/artitecture.likec4:986 and :2595 a single slot remains, and
+    :4601 groups delivered features with draft designs. The drift spans
+    multiple changes since the release baseline.
+  sources:
+    - internal/app/composition_execution.go
+    - internal/app/composition_http.go
+    - api/v1alpha1/runtime.proto
+    - runtime/src/contractor_runtime
+    - internal/persistence/table_ownership.txt
+scope:
+  in:
+    - Reconcile the component model, focused views, navigation and linked overview text.
+    - Check current production wiring and distinguish optional integrations from unimplemented proposals.
+  out:
+    - Product behavior, catalog data, generated clients, standalone illustrations and live deployments.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The diagrams distinguish Server operations, Planner and Worker allocations,
+      private RPCs, placement and configuration, and the owners of durable results.
+      Public and private edges match production callers.
+  - id: A2
+    text: >-
+      LikeC4 validates and renders the views. Overview links, counts and navigation
+      match, with no draft-only components presented as active.
+tests:
+  - command: make verify-architecture
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A2]
