@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 9b4e81f80bb2f522f00e3da389459a37e22d7309
 depends_on: []
 languages: [go, typescript, sql]
 goal: Let an owner understand failure frequency, affected projects and model spend over a selected period.
@@ -54,3 +55,17 @@ tests:
     covers: [A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  result: >-
+    make lint and make verify-public-api passed. go test passed for
+    ./internal/httpapi/public, ./internal/runstore and ./internal/publicclient/...
+    and TestPostgresRunFailures passed with a disposable PostgreSQL cluster,
+    including the 1,000-Run case. After updating the navigation expectation
+    and a timeout in an unrelated test, make ui-verify passed with
+    VITEST_MAX_WORKERS=4, 2,767 tests passing, one expected failure,
+    17 static server tests and a production build. The browser gate passed
+    all 27 tests from runs-navigation and responsive-layout. The demo API
+    and UI 1.4.0 were updated from the implementation commit. Project and
+    Eval reads reconciled across pages for 7 and 30 days. The deployed UI
+    rendered the recorded response at six widths from 320 to 1440 px in
+    light, dark and black. No database or Runtime change was needed.
