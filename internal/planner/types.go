@@ -44,14 +44,12 @@ func InvocationInstrumentation(invocation Invocation) telemetry.PlannerInstrumen
 	return invocation.Instrumentation
 }
 
-// ModelAccess uses the immutable Run selection. The host checks availability
-// at invocation and includes the resolved value in telemetry redaction. Only
-// the prepared Runtime executor makes model calls. Never persist the token.
+// ModelAccess carries the non-secret selection verified against the Planner
+// allocation. Only the prepared Runtime executor receives the inference token.
 type ModelAccess struct {
 	ModelPolicy contracts.ResolvedModelPolicy
 	LLMGateway  llmgateway.ResolvedLLMGatewayConfig
 	Credential  *llmgateway.LLMCredentialRef
-	Token       contracts.SecretString
 }
 
 type ArtifactMetadata struct {

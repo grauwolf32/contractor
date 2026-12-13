@@ -13,13 +13,11 @@ import (
 )
 
 func (s *Scheduler) invokeStagePlanner(ctx context.Context, run runstore.WorkflowRun, workflow executableWorkflow, execution runstore.StageExecution, stageDeadline time.Time, prepared *preparedStageWorkers) error {
-	reservations := prepared.reservations
-	modelAccess, err := s.plannerModelAccess(ctx, workflow.stage)
-	if err != nil {
-		return s.beginAbort(ctx, run, workflow, execution, reservations, s.credentialFailure(
-			run, execution, "planner_execution_config_unavailable", "Planner execution configuration is unavailable", err,
-		))
+	if cause := context.Cause(ctx); cause != nil {
+		return cause
 	}
+	reservations := prepared.reservations
+	modelAccess := prepared.modelAccess
 	plannerRef := workflow.stage.Planner.Selector()
 	plannerTelemetry := s.newPlannerTelemetry(
 		ctx, run, execution, reservations, plannerRef, modelAccess,
@@ -45,6 +43,10 @@ func (s *Scheduler) invokeStagePlanner(ctx context.Context, run runstore.Workflo
 	claimID, err := claimIDForRun(ctx, run.RunID)
 	if err != nil {
 		return err
+	}
+	// Resolving optional telemetry headers can outlive the execution context.
+	if cause := context.Cause(ctx); cause != nil {
+		return cause
 	}
 	invocation.SchedulerClaimID = claimID
 	invocationSpan := instrumentation.StartSpan(

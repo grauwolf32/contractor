@@ -16,19 +16,27 @@ import (
 	"github.com/grauwolf32/contractor/internal/runtimeconfig"
 )
 
+// Keep the verified executor with its batch so preparation never searches
+// by synthetic name or rebuilds the Stage bindings.
+type reservedStage struct {
+	reservations []controlplane.Reservation
+	fresh        bool
+	executor     *controlplane.Reservation
+}
+
 func (s *Scheduler) liveOrNewReservations(
 	ctx context.Context,
 	run runstore.WorkflowRun,
 	workflow executableWorkflow,
 	execution runstore.StageExecution,
-) ([]controlplane.Reservation, bool, error) {
+) (reservedStage, error) {
 	requirements, err := auditBindingRequirements(run, workflow, execution.StageContext)
 	if err != nil {
-		return nil, false, err
+		return reservedStage{}, err
 	}
 	recorded, err := s.store.ListStageAllocations(ctx, execution.StageExecutionID)
 	if err != nil {
-		return nil, false, err
+		return reservedStage{}, err
 	}
 	// A discard may remove the live batch before its SQL COMMIT rolls back
 	// or loses its response. No prepare can have run before admission: finish
@@ -41,20 +49,20 @@ func (s *Scheduler) liveOrNewReservations(
 				continue
 			}
 			if err != nil {
-				return nil, false, err
+				return reservedStage{}, err
 			}
 			allGone = false
 			break
 		}
 		if allGone {
 			if err := s.discardUnadmittedPlacement(ctx, run.RunID, execution.StageExecutionID); err != nil {
-				return nil, false, err
+				return reservedStage{}, err
 			}
 			recorded = nil
 		}
 	}
 	if execution.State == runstore.StageRunning && len(recorded) == 0 {
-		return nil, false, errControlPlaneStateLost
+		return reservedStage{}, errControlPlaneStateLost
 	}
 	if len(recorded) > 0 {
 		lost := false
@@ -62,7 +70,7 @@ func (s *Scheduler) liveOrNewReservations(
 		for _, allocation := range recorded {
 			grant, grantErr := s.allocator.GetGrant(allocation.AllocationID)
 			if grantErr != nil || grant.StageExecutionID != execution.StageExecutionID {
-				return nil, false, errControlPlaneStateLost
+				return reservedStage{}, errControlPlaneStateLost
 			}
 			if grant.Lost {
 				lost = true
@@ -76,16 +84,16 @@ func (s *Scheduler) liveOrNewReservations(
 				ctx, stagePlacementRequest(run, workflow, execution, requirements),
 			)
 			if reserveErr != nil {
-				return nil, false, &allocationLostError{reason: lossReason}
+				return reservedStage{}, &allocationLostError{reason: lossReason}
 			}
-			return reservations, false, &allocationLostError{reason: lossReason}
+			return reservedStage{reservations: reservations}, &allocationLostError{reason: lossReason}
 		}
 	}
 	if len(recorded) == 0 && execution.AdmittedAt == nil && run.State == runstore.RunPending {
 		// AdmitStage rechecks the pause atomically, but only after placement
 		// is durable. Probe first so a paused owner pins no Runtime slot.
 		if err := s.requireOwnerQueueRunning(ctx, run.OwnerID); err != nil {
-			return nil, false, err
+			return reservedStage{}, err
 		}
 	}
 	request := stagePlacementRequest(run, workflow, execution, requirements)
@@ -100,17 +108,22 @@ func (s *Scheduler) liveOrNewReservations(
 	}
 	reservations, err := s.reserveStage(ctx, request)
 	if err != nil {
-		return nil, false, err
+		return reservedStage{}, err
 	}
 	if err := verifyReservations(run, workflow, execution, requirements, recorded, reservations); err != nil {
-		return nil, false, err
+		return reservedStage{}, err
 	}
-	for _, reservation := range reservations {
-		if reservation.Grant.Lost {
-			return reservations, false, &allocationLostError{reason: reservation.Grant.LossReason}
+	placed := reservedStage{reservations: reservations, fresh: len(recorded) == 0}
+	for i := range reservations {
+		r := &reservations[i]
+		if r.Grant.Lost {
+			return reservedStage{reservations: reservations}, &allocationLostError{reason: r.Grant.LossReason}
+		}
+		if r.AgentTemplate.Runtime.IsPlanner() {
+			placed.executor = r
 		}
 	}
-	return reservations, len(recorded) == 0, nil
+	return placed, nil
 }
 
 // stagePlacementRequest is the placement request of execution. Every request

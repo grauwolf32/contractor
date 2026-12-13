@@ -7,24 +7,32 @@ kind: chore
 introduced_by: V488-002
 priority: P2
 status: completed
-implementation_commit: e0fc3c4d9958986e6f6f4a27fbec177bd2db9b05
+implementation_commit: 69bd9f2cf5385b5e2d9b005ec11f1fb0f4d6dfc2
 depends_on: [V567-004]
 languages: [go]
 goal: >-
-  Keep model material in the existing preparation and redaction owners and remove the extra secret-bearing
-  Planner field when its separate check is redundant.
+  Resolve Planner inference material once per executor preparation. Give the
+  Server Planner the verified non-secret selection and use the exact prepared
+  values for telemetry redaction.
 context:
   authority: >-
-    On 2026-12-13 the user requested implementation of passes 1–4 (001–012 and 019)
-    with periodic integration from local main. Preserve the existing task boundaries.
-  dependency_exception: >-
-    On 2026-12-13 the user authorized dependent implementation after focused
-    checks passed while aggregate failures remained. Tasks stayed open until
-    the subsequent closure decision recorded below.
+    On 2026-12-13 the user approved changing the Planner credential contract
+    in V567-003. The preparation lookup is authoritative for the prepared
+    executor. There is no separate store check at Planner construction.
+  previous_review: >-
+    The original review closed under the old A3 on 2026-12-13 in e6b453c61.
+    Implementation e0fc3c4d9958986e6f6f4a27fbec177bd2db9b05 retained both
+    reads and required all prepared masking values for telemetry. The
+    original process suite had catalog mismatches and timeouts. The later
+    user decision reopens only V567-003 for the revised admission guarantee.
   review: >-
-    See A3 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
-    Recheck the named production paths before implementation.
+    See A3 in docs/plans/2026-12-13-architecture-simplification.md. Implementation
+    baseline 452479214, integrated with local main at fa2fc5b96.
   specification:
+    - docs/spec/configuration/runtime-config.md#RCF-R46
+    - docs/spec/execution/scheduler.md#SCH-R184
+    - docs/spec/platform/errors.md
+    - docs/spec/platform/failure-model.md
     - docs/spec/execution/planners.md#PLN-R88
     - docs/spec/execution/planners.md#PLN-R135
     - docs/spec/execution/scheduler.md#SCH-R178
@@ -32,21 +40,23 @@ context:
     - docs/spec/platform/security.md#SEC-R88
     - docs/spec/platform/observability.md
   finding: >-
-    internal/scheduler/execution_preparation.go:161 materializes the allocation credential and :371 obtains
-    it again for plannerModelAccess. internal/planner/types.go:47 describes a former Go model client.
-    The current consumers include host validation and planner_telemetry.go:109.
+    The Server used to look up the same Planner credential again after
+    PrepareAll. That read could fail independently even though the Runtime
+    already held the value and the Server Planner never made model calls.
   boundary: >-
-    First establish whether the second read enforces revocation or a distinct failure classification.
-    The simpler safe alternative is a non-secret host selection with a separate required check retained
-    at its existing boundary.
+    Validate the Planner policy, Gateway and optional credential reference
+    against its own reservation. Only preparation materializes the inference
+    value for execution. Check cancellation separately at handoff.
   verification: >-
     Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
     Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
     process tests.
-  decision_needed: >-
-    If a fresh read is contractually required for revocation, preserve it and route the choice back to
-    the user. Reusing the prepared material reduces lookups but cannot replace a required later authorization
-    check. No change to revocation behavior is authorized.
+  decision: >-
+    A newly unavailable credential store after preparation does not prevent
+    invocation. RCF-R34/35 and RCF-R48 constrain replacement and deletion.
+    Gateway rejection remains authoritative under PLN-R90. Revisit if the
+    system allows in-place key rotation or requires revocation of a prepared
+    allocation before its next request.
 scope:
   in:
     - >-
@@ -74,9 +84,11 @@ acceptance_criteria:
       permits raw capture.
   - id: A3
     text: >-
-      Retain the existing stop/retry outcomes for revoked, empty, missing and transiently unavailable
-      material. If one read cannot meet those outcomes, report the required guarantee and leave the removal
-      pending.
+      At preparation reject missing, invalid, unreadable and empty material
+      permanently. Retain retryability for transient storage and lookup
+      cancellation. Reject an executor selection mismatch without a fallback.
+      After successful preparation, do no inference lookup at invocation.
+      Propagate execution cancellation to its owner before creating the Planner.
 tests:
   - command: go test -race -tags=integration -count=1 ./internal/scheduler ./internal/controlplane/...
       ./internal/runstore
@@ -90,26 +102,41 @@ tests:
     covers: [A1, A2, A3]
 verification_notes:
   - >-
-    Removal withheld under A3. RCF-R34/35 and RCF-R48 prohibit replacement
-    of a pinned token and fence deletion. RCF-R46 separately calls for
-    just-in-time resolution at preparation and Planner construction. SCH-R184
-    distinguishes the two failures. TestPlannerAvailabilityAfterPreparation
-    observes one read per boundary for the same selected Planner ID, zero
-    for an uncredentialed Planner and one independent Worker read. A missing,
-    empty, unreadable or invalid result at the second boundary stops execution.
-    Storage loss and cancellation there remain retryable. Reusing the first
-    value would launch a Planner in all six rejection cases.
+    On 452479214, the new counting test failed for a provider lost after
+    preparation. All five cancellation handoff cases also failed. The updated
+    implementation passed 57 focused tests and subtests with no skips.
+    The six failures now stop preparation with the original retryability.
+    A substituted ID prevents lookup and releases both reservations.
+    Cancellation during telemetry header lookup prevents Planner creation.
+    Delayed OTLP export retained both redactions and the public credential
+    ID after cache cleanup. Eviction or replacement before setup prevented
+    capture.
   - >-
-    Keep the read and ModelAccess.Token pending a reviewed contract decision.
-    The host validates the material, while Runtime owns model calls. The
-    telemetry adapter now requires all prepared redaction inputs before it
-    can capture content, including after replacement or eviction. Its header
-    resolver and report recovery remain separate. The focused count, missing
-    input, OTLP, restart, cache and redaction run passed 24 cases without skips.
+    On fa2fc5b96 with this change, the combined race and integration run on
+    disposable PostgreSQL passed 2,067 tests and subtests across Scheduler,
+    Control Plane, RunStore, Planner, credentials and telemetry. Two optional
+    external tests skipped. TestPinnedLiteLLMContract needs its configured
+    LiteLLM service and TestPlannerOTLPCollectorProjection needs an OTLP
+    endpoint. The in-process HTTP collector test ran.
+  - >-
+    TestRoutingAndEscalationProductionBoundaries passed eight cases in
+    isolation with its original timeout. The earlier concurrent run on
+    452479214 reached the final idle check at the 300-second context limit.
+    TestRunMetadataLabelsAcrossProcesses passed one case. Both process
+    selections use scripted responses and had zero skips. The full make
+    test-e2e gate was not run for this follow-up.
+  - >-
+    make lint passed on the fa2fc5b96 base. Fast-forwarding the branch to
+    091fe5bf0 left the implementation, tests and specification patch
+    byte-identical. Regenerated the dependency graph and backlog against
+    the updated main.
+    On 091fe5bf0 the three changed packages passed all 834 race and
+    integration tests and subtests without skips. The package vet,
+    specification and dependency graph checks passed.
 closure_decision: >-
-  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
-  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
-  did not pass. Catalog mismatches and timeouts affected the run. Disposition under A3: keep
-  both credential reads. A1 single-read optimization was not delivered. RCF-R46 and SCH-R184
-  require a second availability decision. Reconsider removal only if a reviewed guarantee
-  preserves revocation, retry and masking behavior.
+  On 2026-12-13 the user accepted the revised admission contract and
+  requested closure on the focused verification results recorded above.
+  The executor preparation lookup now supplies the only inference material
+  for execution. The user accepted the two external service skips and the
+  focused process checks in place of the full make test-e2e gate for this
+  task alone.

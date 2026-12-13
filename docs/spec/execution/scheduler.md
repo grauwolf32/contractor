@@ -598,13 +598,16 @@ recorded nothing rebuilds nothing.
 **SCH-R178.** Report persistence removes from a live allocation's report the
 secret values of the RuntimeSettings that allocation was prepared with
 ([OBS-R30](../platform/observability.md)). The Scheduler keeps the values it
-materialized for a Stage's Worker preparation in process memory, only as
+materialized for the Stage's Workers and Planner executor in process memory, only as
 self-redacting values ([SEC-R88](../platform/security.md)), and the Stage's
 report persistence in the same process redacts with exactly those values
-instead of resolving and decrypting the pinned credentials again. The values
-are kept from that materialization, including when the preparation then fails,
-until the Stage's terminal release begins or terminal release recovery selects
-the Stage (LIFE-SCH-6), for at most LIM-SCH-19 Stages; beyond that the least
+instead of resolving and decrypting the pinned credentials again. Planner
+telemetry takes its masking values from the same source before capture.
+A missing entry for any current allocation disables that exporter. Delayed
+export uses the values selected at creation even after release. The Scheduler
+keeps the values from materialization, even if preparation then fails, until
+terminal release begins or recovery selects the Stage for terminal release
+(LIFE-SCH-6). The cache holds at most LIM-SCH-19 Stages. Beyond that the least
 recently stored Stage is evicted. A Stage without kept values, after a Server
 restart, an eviction or a recovery directly into `finalizing` or `aborting`,
 resolves its pinned credentials again; when that resolution fails, the report
@@ -1052,12 +1055,13 @@ StageTermination with one of these codes:
 
 - `stage_deadline_exceeded` — the admitted Stage deadline passed before the
   Planner or Server operation completed; retryable;
-- `planner_execution_config_unavailable`,
-  `worker_execution_config_unavailable` — the model execution configuration
-  of the Planner or of the Workers, including a pinned credential, could not be
-  resolved; retryable only for a transient cause (an ended context or an
-  unavailable database), non-retryable for a missing, invalid or unreadable
-  credential or another unavailable configuration;
+- `planner_execution_config_unavailable` — the Planner model selection is
+  incomplete or differs from the executor allocation at preparation. This is
+  permanent and prevents credential materialization for the batch.
+- `worker_execution_config_unavailable` — execution settings for a Worker or
+  the Planner executor could not be materialized before Runtime preparation.
+  Only a transient cause (an ended lookup context or an unavailable database)
+  permits retry. A missing, invalid, empty or unreadable credential is permanent.
 - `allocation_preparation_failed` — a required allocation failed preparation;
   a missing, invalid or unreadable pinned credential is non-retryable, including
   an engagement credential deleted before manual continuation. Private
@@ -1075,8 +1079,11 @@ StageTermination with one of these codes:
 - `allocation_fence_failed` — the Stage's allocations could not be
   write-fenced before finalization; retryable.
 
-A Planner the Scheduler cannot create ends with `planner_initialization_failed`
-(PLN-R121).
+After preparation the Scheduler checks execution cancellation before Planner
+telemetry setup and again before Planner creation. A cancelled handoff returns
+the original cause to the execution supervisor without starting a Planner or
+recording a credential failure. A Planner the Scheduler cannot create ends
+with `planner_initialization_failed` (PLN-R121).
 
 ### Recovery
 

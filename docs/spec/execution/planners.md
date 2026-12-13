@@ -754,10 +754,12 @@ TPL-R92).
 The Gateway URL and protocol and the non-secret credential reference come from
 the Planner's independently resolved LLMGatewayConfig selection.
 
-**PLN-R88.** A Planner resolves its pinned credential through the Server
-secret boundary ([SEC-R28](../platform/security.md)) and never inherits a
-Worker's token, Gateway or policy merely because both participate in the same
-Stage.
+**PLN-R88.** The Server verifies that the Planner executor's ModelPolicy
+reference, Gateway reference and optional credential ID match the pinned Stage
+selection before resolving its credential for allocation preparation
+([SEC-R28](../platform/security.md), [RCF-R46](../configuration/runtime-config.md)).
+The Server Planner receives the policy, Gateway and optional credential
+reference only. It never inherits a Worker's token, Gateway or policy.
 
 **PLN-R89.** A modeled Runtime Planner retries a transient
 Gateway failure inside its invocation, under model-availability recovery
