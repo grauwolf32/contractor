@@ -156,7 +156,7 @@ The baseline deployment may use this layout (SYS-R14):
 one VM
   Contractor Server process
   PostgreSQL
-  Runtime Agent process 1 (1..4 slots, Workers execute in-process)
+  Runtime Agent process 1 (1..4 slots for Workers and model-backed Planners)
   Runtime Agent process 2 (optional additional capacity)
 ```
 
@@ -270,8 +270,10 @@ Remote Runtime processes preserve the same single-active-Server authority.
 **SYS-R11.** Each Runtime Agent has 1..4 allocation slots
 ([LIM-CTL-4](platform/limits.md), [CTL-R112](execution/control-plane.md)).
 
-**SYS-R12.** A Runtime Agent and its Worker runtime are one process: the Worker
-runtime executes in-process (LIM-SYS-5).
+**SYS-R12.** Each Runtime Agent executes its Worker runtimes in-process
+(LIM-SYS-5). Streamline and Router also run their model loops in-process
+in separate `planner@1` allocations ([CTL-R174](execution/control-plane.md)).
+The Server owns the plan, dispatch and result acceptance.
 
 **SYS-R13.** Tool execution may still use a separate sandbox where a tool
 requires it.
@@ -342,7 +344,7 @@ Registry entries owned by this document:
   single-VM baseline, with additional processes when needed (SYS-R10,
   SYS-R14).
 - [LIM-SYS-5](platform/limits.md): one process for a Runtime Agent and its
-  Worker runtime (SYS-R12).
+  in-process Worker and Planner executors (SYS-R12).
 - [FAIL-SYS-1](platform/failure-model.md): the Worker drain of a Stage whose
   cancellation or interruption wins before `finalizing` (SYS-R22); see also
   FAIL-SCH-6, FAIL-SCH-7.

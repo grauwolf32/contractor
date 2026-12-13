@@ -22,7 +22,7 @@ terminal summarizer owned by Runtime Agent.
 
 It leaves to other documents:
 
-- the Runtime Agent process and its one exclusive slot, the Worker runtime's
+- the Runtime Agent process and its allocation slots, the Worker runtime's
   deployment dependencies and credential boundary, A2A transport, allocation
   and lease checks, the Agent Card, A2A Task handling and the gRPC handler
   beside the allocation lifecycle routes: [Runtime Agent](runtime-agent.md);
@@ -1880,8 +1880,8 @@ Limits ([registry](../platform/limits.md)):
 - LIM-WRK-18: `files_read` 25 paths (WRK-R102).
 - LIM-WRK-19: one active Worker invocation per allocation
   (WRK-R124).
-- LIM-WRK-20: summarizer event projection 512 KiB
-  (WRK-R147).
+- LIM-WRK-20: summarizer document 512 KiB, also subject to encoded request
+  capacity (WRK-R147 and WRK-R148).
 - LIM-WRK-21: one logical summarizer call per invocation
   (WRK-R151).
 - LIM-WRK-22: 10,000 observed tool-call identities cumulatively per logical

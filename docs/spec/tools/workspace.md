@@ -1095,9 +1095,9 @@ directory or memory namespace, then makes the one Runtime slot idle
 **WSP-R164.** Abort or lease loss blocks new workspace operations, cancels
 work, performs no export and deletes the session (LIFE-WSP-1).
 
-**WSP-R165.** A cleanup failure fences/drains that Runtime process
-and is reported safely; it must not block Scheduler progress for other Runtime
-Agents (FAIL-WSP-7).
+**WSP-R165.** A release cleanup failure keeps the affected slot fenced and
+is reported safely. Other eligible slots can still accept work (FAIL-WSP-7).
+Unconfirmed abort or lease-loss teardown follows WSP-R172.
 
 **WSP-R166.** Startup deletes only stale directories bearing a
 valid Contractor ownership marker immediately below the exact configured

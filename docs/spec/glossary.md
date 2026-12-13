@@ -36,7 +36,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **All workflows** — The Project view that always permits an explicit Run of a Workflow, including one suppressed from the Recommended group. Owner: [Projects](artifacts/projects.md).
 
-**Allocation** — The assignment of one resolved Stage Agent binding to one Runtime Agent slot, identified by a globally unique, never reused allocation_id. Owner: [Control Plane](execution/control-plane.md).
+**Allocation** — A distinct Runtime slot assigned to a resolved Worker binding or the built-in Planner executor, identified by a globally unique, never reused `allocation_id`. Owner: [Control Plane](execution/control-plane.md).
 
 **Allocation directory** — The fresh directory named `allocation-<32 hex>` that `local-workdir@1` creates below the work root for one allocation. Owner: [Runtime Agent](execution/runtime-agent.md).
 
@@ -46,13 +46,13 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Allocation resource summary** — The optional runtime.resources block of a RuntimeReport describing Runtime process consumption during one allocation. Owner: [Operations](operations/operations.md).
 
-**Allocation-scoped A2A endpoint** — The Runtime Agent's one stable authenticated A2A address, configured from the active AgentTemplate while the slot is allocated. Owner: [Runtime Agent](execution/runtime-agent.md).
+**Allocation-scoped A2A endpoint** — The authenticated process address with the allocation ID as its required A2A tenant, routing requests to one prepared executor. Owner: [Runtime Agent](execution/runtime-agent.md).
 
 **AllocationAdapterHost** — The allocation-owned holder of the RuntimeAdapters present in the resolved settings, constructed before the sandbox, any Toolset or the Worker. Owner: [Runtime Agent](execution/runtime-agent.md).
 
 **AllocationFinalReport** — The report that finalization or abort of an allocation produces, carrying the allocation's Worker execution report and Runtime report; the Runtime caches it with the allocation until release. Owner: [Observability](platform/observability.md).
 
-**AllocationSpec** — The complete, Server-generated construction input for one allocation, including the resolved template, ModelPolicy, RuntimeSettings, lease and deadline. Owner: [Control Plane](execution/control-plane.md).
+**AllocationSpec** — The Server-generated construction input for one allocation, including its resolved template, RuntimeSettings, lease, deadline and applicable model policies. Owner: [Control Plane](execution/control-plane.md).
 
 **Allowed target network** — An operator-configured strict CIDR network, set at Runtime Agent startup, that unlocks loopback and link-local destinations but never an always-denied one. Owner: [Security](platform/security.md).
 
@@ -154,7 +154,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Caido Toolset (`caido@1`)** — The Toolset whose model-visible tools call the trusted Caido control GraphQL API through static operations. Owner: [HTTP and Caido tools](tools/http-caido.md).
 
-**Candidate** — (1) The StageResult a Planner returns before the Scheduler validates, normalizes and stores it. Owner: [Scheduler](execution/scheduler.md). (2) One possible (Worker, input) pairing in a scan plan, with its selection decision. Owner: [Scanners](tools/scanners.md).
+**Candidate** — (1) The StageResult returned by a Planner or Server operation for Scheduler validation, normalization and storage. Owner: [Scheduler](execution/scheduler.md). (2) One possible (Worker, input) pairing in a scan plan, with its selection decision. Owner: [Scanners](tools/scanners.md).
 
 **Candidate batch** — The ordered set of compatible ready items that selection forms before the submission builder applies the item-task-set byte envelope. Owner: [Audit execution](audits/execution.md).
 
@@ -212,7 +212,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Comparison** — The report of expected denominators, pairing, completeness, quality and cost of the arms of an experiment (`playground.comparison/v1`). Owner: [Portable evaluation format](evals/format.md).
 
-**Complete injective matching** — An assignment of every logical binding of a Stage to a distinct eligible Runtime Agent, found before anything is reserved. Owner: [Control Plane](execution/control-plane.md).
+**Complete injective matching** — An assignment of all required Workers and any Runtime Planner executor to distinct eligible slots before reservation. Multiple slots can belong to one process. Owner: [Control Plane](execution/control-plane.md).
 
 **Completion boundary** — The one Runtime-owned point, before WorkerCompletion is published, at which a Worker invocation resolves to continue, complete or fail. Owner: [Worker](execution/worker.md).
 
@@ -316,7 +316,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Draft** — (1) A clone of a published configuration whose typed fields are edited in the Operations authoring flow; it is not executable configuration. Owner: [Configuration catalog](configuration/catalog.md). (2) The mutable native setup of name, exact dataset and case selection, A/B bindings, input and parameter mapping, evaluation policy, repetitions, order and budgets. Owner: [Managed Evals](evals/managed-evals.md).
 
-**`draining`** — The slot state in which the Runtime rejects new A2A work while its Worker stops and after it has exited; the allocation remains reserved until the private release after its terminal StageExecution, or local lease loss, moves the slot to fenced. Owner: [Runtime Agent](execution/runtime-agent.md).
+**`draining`** — An allocation that rejects new A2A work while its executor stops and retains its slot until private release or watchdog cleanup moves it to `fenced`. Owner: [Runtime Agent](execution/runtime-agent.md).
 
 **Duplicate link** — An acyclic, human-decided link inside one Audit from a finding to its canonical target. Owner: [Review and reports](audits/review-and-reports.md).
 
@@ -392,11 +392,11 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Failure signature** — An exact provider-response match that an LLM Gateway declares in `failureSignatures`, either a `modelUnavailable` entry or a `permanentCodes` code; a Gateway's failure signatures are the optional provider-specific part of model recovery classification. Owner: [Failure model](platform/failure-model.md).
 
-**`fenced`** — The slot state in which the Runtime rejects all work and keeps the old allocation identity until release is authoritatively acknowledged. Owner: [Runtime Agent](execution/runtime-agent.md).
+**`fenced`** — An allocation that cannot accept work and retains its identity until release is acknowledged. A process fence, such as on lease loss, blocks all slots. Owner: [Runtime Agent](execution/runtime-agent.md).
 
 **Final allocation report** — see **AllocationFinalReport**.
 
-**Finalization** — The bounded finalizing path, identified by finalization_id, that drains Workers and collects reports after a durable candidate. Owner: [Scheduler](execution/scheduler.md).
+**Finalization** — The bounded path identified by `finalization_id` that settles a durable candidate, draining participants and collecting their reports when present. Owner: [Scheduler](execution/scheduler.md).
 
 **Finding collection** — A frozen selection of existing proposal receipts and available review observations, published as one immutable application/vnd.contractor.findings-collection+zip package and consumed as an ordinary input artifact. Owner: [Findings](findings/findings.md).
 
@@ -500,7 +500,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **`lean@1`** — The fixed, Runtime-authored compact observation projection carried in WorkerResult.observations. Owner: [Worker](execution/worker.md).
 
-**Lane class** — The Scheduler lane pool, `model` or `tool`, that progresses a Run's next StageExecution; `tool` when the Stage's Planner is model-free and every Worker it binds runs on `tool@1`. Owner: [Scheduler](execution/scheduler.md).
+**Lane class** — The Scheduler pool for a StageExecution. Server operations and model-free Planners with only `tool@1` Workers use `tool`. All other Stages use `model`. Owner: [Scheduler](execution/scheduler.md).
 
 **Lease handover** — The wait of a Server that acquired the advisory lease, before its startup reads durable state, until every lease-fenced write of an earlier holder has committed or rolled back. Owner: [Persistence](platform/persistence.md).
 
@@ -632,7 +632,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **ObservationExtractor** — A narrow per-tool converter that turns one completed tool call into a typed, bounded, content-free observation fact. Owner: [Worker](execution/worker.md).
 
-**Observed state** — What a Runtime Agent reports about its slot (idle, allocated, draining or fenced), as distinct from the Control Plane's authoritative allocation record. Owner: [Control Plane](execution/control-plane.md).
+**Observed state** — The process state and per-allocation observations a Runtime reports, reconciled against authoritative Control Plane records by allocation ID. Owner: [Control Plane](execution/control-plane.md).
 
 **Offline cleanup command** — The operator-only command, dry-run by default, that removes physical orphans and abandoned staging files while every writer using the registry and blob root is stopped. Owner: [Artifact blob storage](artifacts/blob-storage.md).
 
@@ -658,7 +658,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Ordinal** — The wrapper-assigned, monotonically increasing creation order of a note within its Memory Namespace, starting at 0. Owner: [Memory](tools/memory.md).
 
-**Outcome** — The `on` key a Stage attempt selects: `succeeded` or `failed` from a StageResult, `interrupted` from a StageTermination. Owner: [Workflows](configuration/workflows.md).
+**Outcome** — The transition key selected from a StageResult (`succeeded`, `failed` or the declared `summarized` branch) or from an interrupted StageTermination. Owner: [Workflows](configuration/workflows.md).
 
 **Outcome class** — The kind of result a failed external call or mutation produced: transient, permanent, ambiguous, timeout or cancelled. Owner: [Failure model](platform/failure-model.md).
 
@@ -702,13 +702,13 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Pin** — The recorded exact identity of one dimension that affects an execution or its scoring, with its availability and evidence origin. Owner: [Portable evaluation format](evals/format.md).
 
-**Placement requirement** — The exact runtime, sandbox, tools, adapters and workspace constraints of one resolved Stage Agent binding. Owner: [Control Plane](execution/control-plane.md).
+**Placement requirement** — The runtime, sandbox, tools, adapters, workspace and placement labels required for a Worker or Planner allocation. Owner: [Control Plane](execution/control-plane.md).
 
 **Plan** — The frozen, expanded experiment with its pins and expected member set (`playground.plan/v1`), whose exact JSON bytes are frozen before the first submit. Owner: [Portable evaluation format](evals/format.md).
 
 **Plan revision** — The unsigned counter that every committed visible plan change increments. Owner: [Planners](execution/planners.md).
 
-**Planner** — The Server component constructed for one prepared Stage that runs one invocation over the fixed prepared Worker set and returns a candidate StageResult. Owner: [Planners](execution/planners.md).
+**Planner** — A Stage strategy that coordinates a fixed set of prepared Workers and returns a candidate StageResult. Deterministic strategies run on Server. Streamline and Router use a Server adapter and a separate Runtime allocation for the model loop. Owner: [Planners](execution/planners.md).
 
 **Planner mirroring** — The Server-side derivation of a model-backed Planner's MemoryTools interface from the operations its prepared logical Workers select. Owner: [Memory](tools/memory.md).
 
@@ -908,13 +908,13 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Runs surface** — The single Runs destination of the Web UI, with its Queue and Completed views. Owner: [Web UI](ui/ui.md).
 
-**RunScope** — The scope of one WorkflowRun's artifacts, shared by its Planner and every Worker across all Stages. Owner: [Artifact store](artifacts/artifact-store.md).
+**RunScope** — The scope of one WorkflowRun's artifacts, shared across its Stages by Server operations, Planners and Workers under their respective access rules. Owner: [Artifact store](artifacts/artifact-store.md).
 
 **Runtime adapter** — Versioned Runtime-owned code that consumes one typed settings block, for example otlp-http@1, http-proxy@1 or caido-graphql@1. Owner: [Runtime configuration, labels, credentials and Gateways](configuration/runtime-config.md).
 
 **Runtime adapter metrics** — Per-adapter counters in a Runtime report, keyed by the exact RuntimeAdapter ref selected by trusted Server provenance. Owner: [Observability](platform/observability.md).
 
-**Runtime Agent** — One long-running process with 1..4 allocation slots whose code implements both the Runtime Agent and the in-process Worker behaviour. Owner: [Runtime Agent](execution/runtime-agent.md).
+**Runtime Agent** — A long-running process with 1..4 slots for allocation-scoped Workers or Planner executors under one confirmed control lease. Owner: [Runtime Agent](execution/runtime-agent.md).
 
 **Runtime Agent principal** — The stable runtime_agent_id, lowercase hex SHA-256 of the authenticated leaf certificate's DER SubjectPublicKeyInfo, together with its durable Agent labels. Owner: [Control Plane](execution/control-plane.md).
 
@@ -981,9 +981,11 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Server generation** — The identity of one Server boot in performance history; counters from different generations are never subtracted. Owner: [Operations](operations/operations.md).
 
+**Server operation** — A registered deterministic Stage executor invoked directly by Scheduler under the Run claim and Stage deadline, without Planner, Runtime allocation or model call. Owner: [Server operations](execution/server-operations.md).
+
 **Session cookie** — The `__Host-contractor_session` cookie that carries the unpadded base64url form of a browser session's random 32-byte value. Owner: [Public API](api/public-api.md).
 
-**Session mode** — The Stage's immutable `isolated` or `shared` Worker session policy, shared by all of its Agent bindings, which decides whether sequential invocations of one allocation get fresh or shared ADK conversations. Owner: [Worker](execution/worker.md).
+**Session mode** — The immutable `isolated` or `shared` policy for sequential Worker invocations in each allocation of a Planner Stage. A Server operation carries the `isolated` marker without creating a session. Owner: [Worker](execution/worker.md).
 
 **Session policy** — see **Session mode**.
 
@@ -1013,19 +1015,19 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Stable service owner** — The stable, unique local Runtime service identity that owns Podman containers, held under an exclusive local ownership lock. Owner: [Code execution](tools/code-execution.md).
 
-**Stage** — A named node of the Workflow graph with one objective, one Planner, Worker bindings, context, result contract and transitions. Owner: [Workflows](configuration/workflows.md).
+**Stage** — A named Workflow node selecting one Planner with Worker bindings or one registered Server operation. Both use the common context, result and transition contracts. Owner: [Workflows](configuration/workflows.md).
 
-**Stage Agent binding** — The object a logical Agent name maps to: an exact AgentTemplate selector and an optional Namespace that defaults to the name. Owner: [Workflows](configuration/workflows.md).
+**Stage Agent binding** — A logical Worker name mapped to an exact AgentTemplate selector, an optional Namespace defaulting to the name and optional Worker context management. Owner: [Workflows](configuration/workflows.md).
 
 **Stage Agent Namespace** — The Namespace that Scheduler resolves for a Stage Agent from its binding before allocation and fixes when Worker tools are constructed. Owner: [Artifact store](artifacts/artifact-store.md).
 
-**StageContext** — The immutable snapshot of exact artifact versions that a StageExecution pins before requesting any allocation. Owner: [Scheduler](execution/scheduler.md).
+**StageContext** — The immutable parameters, exact artifact revisions, explicit absences of optional artifacts and any summary continuation pinned for one StageExecution. Owner: [Scheduler](execution/scheduler.md).
 
 **StageExecution** — One attempt to execute one Stage in one WorkflowRun; there is no separate StageAttempt entity. Owner: [Scheduler](execution/scheduler.md).
 
 **StageOutcome** — The outcome of a StageResult: succeeded or failed. Owner: [Scheduler](execution/scheduler.md).
 
-**StageResult** — The normalized semantic result of one Planner invocation, with StageOutcome succeeded or failed. Owner: [Scheduler](execution/scheduler.md).
+**StageResult** — The normalized semantic result of a Planner or Server operation with StageOutcome `succeeded` or `failed`. Owner: [Scheduler](execution/scheduler.md).
 
 **StageTermination** — The durable Scheduler decision that an execution ends without an accepted semantic result, producing cancelled or interrupted. Owner: [Scheduler](execution/scheduler.md).
 
@@ -1119,7 +1121,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Trusted sink** — A configured telemetry backend receiving bounded model and tool content after exact known credential replacement. Owner: [Observability](platform/observability.md).
 
-**Two-phase release** — Release in which the Runtime first confirms cleanup while staying fenced and a later heartbeat release action lets it become idle. Owner: [Control Plane](execution/control-plane.md).
+**Two-phase release** — Private cleanup frees Control Plane authority while Runtime retains the fenced ID. A heartbeat action clears that ID. Slot reuse requires its absence and an echo of the release acknowledgement or a later issued acknowledgement. Owner: [Control Plane](execution/control-plane.md).
 
 **Typed location** — A closed Source (`file` with optional `line` or `range`) or Web (`url` with optional `method`) object recording where the producer claims a finding is. Owner: [Findings](findings/findings.md).
 
@@ -1167,7 +1169,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **WorkerFailure** — A Runtime-authored technical Worker failure with a stable code, a sanitized message and a retryable flag. Owner: [Worker](execution/worker.md).
 
-**WorkerHandle** — The immutable value that lets the Workflow Scheduler and Planner address one prepared Worker. Owner: [Control Plane](execution/control-plane.md).
+**WorkerHandle** — The immutable handle for a prepared allocation, including its Agent Card and the lease expiry echoed at preparation. Owner: [Control Plane](execution/control-plane.md).
 
 **WorkerInstrumentationPlugin** — The one ADK plugin of a Worker that observes run, model and tool callbacks and feeds independent typed metrics and observation reducers. Owner: [Worker](execution/worker.md).
 

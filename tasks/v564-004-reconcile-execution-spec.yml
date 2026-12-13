@@ -1,0 +1,50 @@
+schema_version: "1.0"
+id: V564-004
+title: Reconcile the execution and product specifications with the current architecture
+milestone: architecture-layers-2026-10
+epic: quality
+kind: chore
+introduced_by: V487-004
+priority: P2
+status: in_progress
+depends_on: []
+languages: [markdown]
+goal: Let readers trace a Stage and its public projections without inconsistent requirements across domains.
+context:
+  authority: User 2026-12-13 requested a comparison of docs/spec against the current implementation and correction of drift.
+  finding: >-
+    docs/spec/execution/runtime-agent.md:7 and :445 still describe one
+    exclusive slot after V487-004. docs/spec/configuration/workflows.md:339
+    and docs/spec/execution/scheduler.md:1303 still assume a Planner for
+    every Stage although Server operations predate the v2.1 baseline.
+    The glossary and cross-domain references repeat these assumptions.
+  sources:
+    - api/v1alpha1/runtime.proto
+    - api/openapi/contractor-public-v1.yaml
+    - internal/config/resolved
+    - internal/scheduler
+    - runtime/src/contractor_runtime/state.py
+    - runtime/src/contractor_runtime/a2a_server.py
+    - ui/src
+scope:
+  in:
+    - Verify execution paths, allocation ownership, lifecycle, user-visible projections and linked registries against their production owners.
+    - Amend current normative text and its examples and refresh affected generated documentation from source.
+  out:
+    - Product behavior, new API or configuration contracts, changes to pinned identities and live deployments.
+acceptance_criteria:
+  - id: A1
+    text: Stage definitions, scheduling and results distinguish Server operations, deterministic Planners and Runtime model loops.
+  - id: A2
+    text: Allocation and A2A descriptions separate process admission and capacity from per-allocation work and cleanup.
+  - id: A3
+    text: Projections, glossary and registry references agree with verified code paths. Requirement IDs remain stable and generated diagrams check cleanly.
+tests:
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2, A3]
+  - command: make verify-architecture
+    covers: [A1, A2, A3]
+  - command: make docs-dependencies-check
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]

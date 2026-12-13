@@ -132,14 +132,10 @@ flowchart LR
 
 ### Snapshot entries
 
-The Operations snapshot describes Runtime Agent process entries and current
-allocations. Each allocation keeps its authoritative state (owned by the
-Control Plane) and the Runtime's observation side by side: for example an
-authoritative `reserved` allocation can carry an idle observation, and an
-allocation whose Runtime is observed `allocated` reports `observedPhase`
-`prepared`. Slot states are `idle`, `reserved`, `busy`, `draining` and
-`fenced`, using the reconciliation vocabulary of
-[Control plane](../execution/control-plane.md).
+The Operations snapshot lists Runtime processes and individual allocations.
+A process can be `busy` and still have available slots. Use the capacity
+counters for placement headroom and the allocation IDs to compare Control
+Plane ownership with Runtime observations ([CTL-R173](../execution/control-plane.md)).
 
 ### Scheduler settings
 
@@ -345,15 +341,16 @@ hot reload.
 **OPS-R21.** For the live deployment, Operations shows at least:
 
 - Runtime Agent instance ID, software version, observed state, last accepted
-  heartbeat, confirmed lease horizon and current allocation ID;
+  heartbeat, confirmed lease horizon, observed allocations, authoritative
+  allocation IDs and allocation IDs pending release acknowledgement;
 - the Runtime Agent's frozen positive capability snapshot: exact runtime and
   SandboxProfile refs, each exact Toolset ref and its available tool names, and
   exact RuntimeAdapter refs;
 - the certificate-derived Runtime Agent principal and its authoritative durable
   label set;
-- `idle`, `reserved`, `busy`, `draining` and `fenced` slot state, using the
-  authoritative and observed reconciliation vocabulary of
-  [Control plane](../execution/control-plane.md);
+- aggregate process `state` and the partition of `allocationSlots` into
+  `availableSlots`, `reservedSlots`, `busySlots`, `drainingSlots` and
+  `fencedSlots` ([CTL-R173](../execution/control-plane.md));
 - allocation ID, WorkflowRun, StageExecution, logical Worker binding,
   AgentTemplate, effective ModelPolicy and LLMGatewayConfig refs;
 - allocation prepare, finalize, abort and release state and a bounded failure
@@ -425,11 +422,19 @@ stream's content, cursor, retention and resynchronisation rules are defined in
 corresponding first accepted or confirmed heartbeat; the snapshot does not
 manufacture either timestamp from registration time.
 
-**OPS-R29.** Observed and authoritative fields remain
-separate. A reserved allocation with an idle observation is `reserved`.
+**OPS-R29.** Observed and authoritative fields remain separate. For
+example, after reservation on a healthy process and before the Runtime
+reports that ID, the allocation has `authoritativePhase: preparing` and
+`observedPhase: absent`. The slot counts as reserved.
+
+The aggregate `state` gives precedence to a process fence, then to `busy`
+for an owned allocation observed as `allocated`, then to `draining` for
+pending release, reconciliation or an observed draining process. Otherwise
+it is `reserved` while the process has owned allocations and `idle` when
+it has none.
 
 **OPS-R30.** An observed `allocated` entry proves that its
-Worker role was prepared but does not prove that an A2A call is currently
+executor was prepared but does not prove that an A2A call is currently
 executing, so allocation `observedPhase` reports `prepared`, not a guessed
 `busy`. The derived slot may still be `busy`, because the allocation
 exclusively owns that allocation slot within the Runtime.
@@ -1664,7 +1669,7 @@ go tool pprof 'http://127.0.0.1:6060/debug/pprof/profile?seconds=30'
   commands and audit contracts.
 - Manual force-release, force-run or force-cancel Operations actions. The other
   concurrency non-goals (quotas, queue positions, automatic scaling,
-  concurrent StageExecutions within one Run, multi-slot Runtime Agents) are
+  concurrent StageExecutions within one Run) are
   listed in [Scheduler](../execution/scheduler.md).
 - A current-utilization gauge derived from allocation count or from the number
   of durable `running` records, because neither equals active Scheduler
