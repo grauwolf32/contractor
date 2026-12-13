@@ -4,9 +4,11 @@ import asyncio
 import socket
 import time
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
 
+from contractor_runtime.sandbox.contracts import ExecutionRequest, SandboxContractError
 from contractor_runtime.sandbox.podman.lifecycle_backend import Entry, LifecycleBackend
 from contractor_runtime.sandbox.podman.owner import send_rpc, serve_owner
 from contractor_runtime.sandbox.podman.settings import PodmanSettings
@@ -124,3 +126,21 @@ def test_backend_close_joins_other_removals_after_failure(cancel):
             await backend.close(deadline=time.monotonic() + 10)
 
     asyncio.run(scenario())
+
+
+def test_interactive_input_requires_current_session_and_live_allocation(tmp_path):
+    backend = LifecycleBackend(PodmanSettings(), engine=Engine())
+    command = Mock()
+    session_id = "1" * 32
+    request = ExecutionRequest(action="write", session_id=session_id, stdin="x")
+    backend.entries["a"] = Entry("a", tmp_path, prepared=True, session=(session_id, command))
+    assert backend.interact("a", request) is None  # expired lease
+    backend.pulse(time.monotonic() + 10)
+    assert backend.interact("other", request) is None
+    with pytest.raises(SandboxContractError, match="sandbox_invalid_command"):
+        backend.interact("a", ExecutionRequest(action="write", session_id="2" * 32, stdin="x"))
+    command.interact.assert_not_called()
+    assert backend.interact("a", request) is command.interact.return_value
+    backend.reject("a")
+    assert backend.interact("a", request) is None
+    command.interact.assert_called_once_with(request)
