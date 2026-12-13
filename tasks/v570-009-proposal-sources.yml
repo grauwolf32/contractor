@@ -1,0 +1,38 @@
+schema_version: "1.0"
+id: V570-009
+title: Share the identical proposal files with the existing catalog
+milestone: project-review-v60
+epic: quality
+kind: chore
+introduced_by: V543-001
+priority: P2
+status: in_progress
+depends_on: []
+languages: [markdown]
+goal: Keep one copy of each identical document and preserve the original proposal attribution.
+context:
+  authority: User 2026-12-13 approved comparing and consolidating seven duplicates in proposal 0063. Verification is focused on file integrity.
+  finding: >-
+    The draft was committed in 9c6fafc74. The catalog added by V543-001
+    contains seven identical documents. Only assets/provenance.md differs.
+    Preserve both provenance records and the existing historical digest.
+  decision: >-
+    Use relative document links. Keep the historical provenance in the proposal
+    directory. The seven unchanged catalog blobs with this one file must recover
+    the exact original eight-file Git tree, including file names and modes.
+scope:
+  in:
+    - Proposal 0063 links and duplicate resources only.
+  out:
+    - The published catalog, lock, attribution texts, historical results and Runtime.
+acceptance_criteria:
+  - id: A1
+    text: Every replacement link resolves and the combined source set has the same tree ID as the draft at 013716d05.
+  - id: A2
+    text: The historical digest stays exact. All published resources and the catalog lock remain unchanged.
+tests:
+  - command: git diff --exit-code 013716d05 -- configs/skills/vulnerability-chaining configs/catalog.lock.json
+    covers: [A1, A2]
+  - command: runtime/.venv/bin/python scripts/check_tasks.py
+    covers: [A1, A2]
+original_tree: 14af798b2ef3ad85e284d3d2231c0ed1f5adb9f2
