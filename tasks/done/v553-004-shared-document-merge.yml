@@ -5,7 +5,7 @@ milestone: audit-workflow-composition
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V553-001]
 languages: [go, python, yaml, typescript, markdown]
 goal: Combine independent Run contributions without silently overwriting a concurrent Project edit.
@@ -89,3 +89,21 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 57413a2bd63d91a7a57b4cc7829b64b30d242d51
+verification:
+  result: >-
+    The shipped Workflow ran on a disposable PostgreSQL instance and a real
+    Server without a Runtime. Two Project Runs selected one base. A stale
+    adoption returned HTTP 409. Reconciliation preserved both contributions
+    and produced the patch relative to the current head. Repeating an
+    accepted change produced an empty patch. An incompatible edit stopped
+    before review and left the Project document unchanged.
+  checks: >-
+    Listed checks passed, including 29 Studio operation cases and the release
+    process selection guard. Race tests passed for artifactops and transform.
+    Catalog lock and architecture validation passed.
+  additional_checks: >-
+    The broader UI suite encountered timeouts and an evidence panel assertion
+    outside Studio. That single failing case passed in isolation. The full
+    cross-language run hit the evalstore test fixture's statement timeout
+    seeding 5,000 executions. No changes were made to those subsystems.
