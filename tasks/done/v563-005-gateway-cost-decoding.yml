@@ -6,7 +6,7 @@ epic: operations
 kind: defect
 introduced_by: V458-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -54,3 +54,17 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: d8177dbe67d7f26538b057ed3cbc9761ca35b694
+verification:
+  decision: Share one strict successful response decode with pricing. Preserve exact provider decimal text and
+    SDK numeric types. The cost observer cannot start inference retries. Price errors retain the attempt as unpriced.
+  regression: An observed 524401-byte successful OpenRouter body uses one JSON decode, previously two. A 503 with
+    an unrepresentable price followed by success records two attempts and one priced call. Equal binary floats
+    with distinct decimal costs retain exact prices.
+  checks: All listed commands passed, including make lint. Database checks used disposable PostgreSQL 17. The
+    wire gate verified 456 fixtures with one optional heavy I/O test skipped. One Python case and eight database
+    cases failed on intermediate reruns and passed individually. The final gate used four concurrent Go packages.
+    The full Runtime gate with the V550-002 isolated toolchain passed with 7384 tests and 193 skips. Both report
+    verifiers passed. On the host, 904 focused tests passed. The full host run had 7405 passes, 155 skips and
+    the 17 previously documented failures in the unchanged test_ffuf_engagement.py. Skipped external integrations
+    are unverified.
