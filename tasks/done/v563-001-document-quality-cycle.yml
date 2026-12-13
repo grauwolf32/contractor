@@ -5,7 +5,7 @@ milestone: project-workflows-quality
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [python, go, yaml, markdown]
 goal: Produce useful OpenAPI and LikeC4 documents from a supplied project with one clear generation path per format and prevent a clean syntax check from hiding unfinished work.
@@ -68,3 +68,13 @@ tests:
     covers: [A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: a5a5803eb648a99756473e9e9f0a97ef7c096084
+verification:
+  local: >-
+    The full locked Runtime pytest suite finished with 7409 passed and 151 skipped out of 7560. Skips are excluded from coverage. Go config packages, project_workflows, server config validate and make lint passed after regenerating the dependency graph.
+  replay: >-
+    Checked all 16 historical Widget artifacts. The new rules flagged both OpenAPI files with missing required fields, both singleton detail views and all four known repeated reply directions.
+  demonstration: >-
+    On demo both new source-only Widget Runs published the document and report. Debug traces arrived for 3/3 model stages in each Run. The blinded ownCloud archive and matching Go AST reference cover 1177 Go files and 131 direct method/path registrations. The separate ownCloud Eval measures actual generation outcomes.
+  limits: >-
+    The reference checks supported declarations only. Relative mounts require evidence and the full deployment prefix is unknown. A bounded repair cycle can still exhaust its budget. Reply labels are a heuristic. Retry and publication use existing Stage and artifact mechanisms.
