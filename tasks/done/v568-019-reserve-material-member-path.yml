@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V568-016
 priority: P3
-status: in_progress
+status: completed
+implementation_commit: 227856ed1259f06bc62b0097a314b5c4665e73e3
 depends_on: []
 languages: [go, python, typescript]
 goal: "Reject set directories at declaration time when they cannot accommodate the generated member name."
@@ -39,3 +40,11 @@ tests:
     covers: [A1, A2, A3]
   - command: "cd runtime && uv run --locked python ../scripts/check_spec.py"
     covers: [A1, A2, A3]
+verification:
+  date: '2026-12-13'
+  result: >-
+    Workflow, allocation, Python and Studio all accepted invalid directories before the fix.
+    Afterward 11 selected Go tests, 47 Python tests, 53 Vitest cases, Ruff, ESLint, Prettier,
+    TypeScript and the specification check passed. The focused workspace-materials E2E scenario
+    also passed with real Server and Runtime processes and disposable PostgreSQL.
+    Additional check: go test -tags=e2e -count=1 -v -timeout 8m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/^workspace-materials$'
