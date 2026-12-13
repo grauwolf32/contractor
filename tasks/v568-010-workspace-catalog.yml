@@ -30,7 +30,7 @@ requirements:
     text: Declare overlay sources for all former archive callers. No model is instructed or permitted to open an archive.
 failure_outcomes:
   - operation: Resolve workspace declarations
-    permanent: Missing or overlapping sources reject configuration.
+    permanent: Undeclared or overlapping sources reject configuration. Preserve optional inputs under V568-011.
     retryable: No retry for invalid configuration.
     ambiguous: No new external mutation.
     cancelled: Existing allocation rollback.

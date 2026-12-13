@@ -32,7 +32,7 @@ context:
 scope:
   in:
     - Remove archive opening from the tool surface, factory, descriptors, tests and guidance.
-    - Reject missing or incompatible workspaces before execution. Preserve bounded pagination and evidence.
+    - Reject undeclared or incompatible workspaces. Explicit optional absence yields an empty read-only view. Preserve bounded pagination and evidence.
   out:
     - External services, deployment and unrelated non-model ZIP consumers.
 acceptance_criteria:

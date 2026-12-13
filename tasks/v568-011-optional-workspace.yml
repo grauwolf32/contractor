@@ -1,0 +1,62 @@
+schema_version: "1.0"
+id: V568-011
+title: Preserve optional source input when projecting a read-only workspace
+milestone: run-workspaces-hardening
+epic: workspaces
+kind: feature
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go, markdown]
+goal: A Workflow with optional source continues to run when the caller provides no archive.
+demonstration: Project the same single-source overlay declaration with and without a pinned artifact.
+context:
+  authority: >-
+    The user requested allocation-time extraction on 2026-12-13. Three old workflows
+    declare optional source. Preserve declared absence under StageContextSnapshot.
+    Agent proposal to restrict optional hydration to one overlay source with no
+    state, export, required workspace consumer or workspace-dependent sandbox.
+  specification: docs/spec/tools/workspace.md#WSP-R12
+  decision: >-
+    Do not invent an empty ZIP or change the wire format. Omit the allocation
+    workspace for explicit optional absence only. Land together with the reader
+    and catalog change because this is the only caller.
+scope:
+  in:
+    - Context validation and projection of the exact source pin or explicit absence.
+  out:
+    - Changes to existing required workspace consumers, wire contracts or persisted data.
+requirements:
+  - id: R1
+    text: Missing pins and required inputs remain invalid. An optional source never supplies a partial tree.
+failure_outcomes:
+  - operation: Project a context pin
+    permanent: Reject an unknown alias, missing snapshot entry or invalid reference.
+    retryable: No retry.
+    ambiguous: Pure projection.
+    cancelled: No asynchronous work.
+    timeout: Bounded by stage context size.
+cardinality:
+  - collection: Optional sources
+    expected: One
+    maximum: 1
+    bound: Single lookup in the existing snapshot.
+lifecycle:
+  - entity: Conditional allocation workspace
+    delete: Allocation owner
+    cascade: Existing cleanup
+    retention: Allocation lifetime
+acceptance_criteria:
+  - id: A1
+    given: A single optional source in a read-only overlay
+    when: An exact pin is present or explicitly absent
+    then: Project that pin or omit the workspace respectively.
+  - id: A2
+    given: A required source, missing snapshot entry or incompatible consumer
+    when: Configuration or projection is checked
+    then: Reject the invalid combination.
+tests:
+  - command: go test ./internal/config/... ./internal/scheduler
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

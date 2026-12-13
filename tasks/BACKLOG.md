@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-110 open tasks: 26 in progress, 65 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
+111 open tasks: 27 in progress, 65 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
 
 ## In progress
 
@@ -37,6 +37,7 @@ the epics are in [epics.yml](epics.yml).
 | [V568-008](v568-008-document-names.yml) | workflows | defect | P2 | Give portable binding guidance for document tools |
 | [V568-009](v568-009-history.yml) | planner-worker | defect | P3 | Explain an empty Worker context archive |
 | [V568-010](v568-010-workspace-catalog.yml) | workflows | feature | P1 | Declare pinned project workspaces for existing source readers |
+| [V568-011](v568-011-optional-workspace.yml) | workspaces | feature | P1 | Preserve optional source input when projecting a read-only workspace |
 
 ## Pending
 
@@ -213,7 +214,7 @@ tasks in `introduced_by`.
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
-| Run workspaces and project filesystem (`workspaces`) | 4 | 16 | 32 | 8 | 33 |
+| Run workspaces and project filesystem (`workspaces`) | 5 | 17 | 32 | 8 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 19 | 2 | 24 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
