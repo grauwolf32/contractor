@@ -80,7 +80,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **ArtifactRegistry** — The PostgreSQL component of ArtifactStore that holds scopes, immutable versions, logical bindings, CAS, grants and lineage. Owner: [Artifact store](artifacts/artifact-store.md).
 
-**ArtifactStore** — The single physical artifact store of Contractor; UserScope, ProjectScope and RunScope are scoped views of it. Owner: [Artifact store](artifacts/artifact-store.md).
+**ArtifactStore** — The single physical store serving UserScope, ProjectScope, AuditScope and RunScope. Owner: [Artifact store](artifacts/artifact-store.md).
 
 **Assessment** — Versioned scorer judgments over one exact result (`playground.assessment/v1`). Owner: [Portable evaluation format](evals/format.md).
 
@@ -113,6 +113,8 @@ Terms used across the specification. Each entry names the document that owns the
 **AuditItem** — The logical unit of a check, attempt, result, evidence, proposal attribution, coverage and settlement, even when several items share one AuditExecution and WorkflowRun. Owner: [Audits](audits/audits.md).
 
 **AuditProfile** — The versioned, operator-authored configuration document with identity (name, version) that selects an Audit's mode, standards, inputs, inventory, Workflow roles, execution limits and interaction policy. Owner: [Audits](audits/audits.md).
+
+**AuditScope** — The ArtifactStore scope of one Audit, keyed by Audit ID. It holds frozen materials under the owning Audit's authority. A child Run receives selected input forks. Owner: [Artifact store](artifacts/artifact-store.md).
 
 **Authority revision** — The experiment revision and ETag that advance only on authority mutations and guard lifecycle and selection CAS. Owner: [Managed Evals](evals/managed-evals.md).
 
@@ -780,7 +782,7 @@ Terms used across the specification. Each entry names the document that owns the
 
 **Public API** — The versioned, authenticated /v1 Server API described by the committed OpenAPI 3.1 contract and used by browser and non-UI clients. Owner: [Public API](api/public-api.md).
 
-**Publication** — A controlled fork of an exact Run output version into UserScope (explicit and revision-checked) or ProjectScope (create-only, on Project Run success). Owner: [Artifact store](artifacts/artifact-store.md).
+**Publication** — A controlled fork of an exact artifact version into UserScope or ProjectScope. Automatic Project publication is create-only. Explicit document adoption checks the target revision. Owner: [Artifact store](artifacts/artifact-store.md).
 
 **Publication projection** — The explicit, allowlisted safe projection of a private record that is written to a Project, carrying its own digest and a `source_record_sha256`. Owner: [Portable evaluation format](evals/format.md).
 

@@ -1,0 +1,57 @@
+schema_version: "1.0"
+id: V564-008
+title: Trace document review and current execution boundaries in LikeC4 and the specification
+milestone: architecture-layers-2026-10
+epic: quality
+kind: chore
+priority: P3
+status: in_progress
+depends_on: [V564-005, V553-005]
+languages: [likec4, markdown, png]
+goal: >-
+  Help readers follow a contribution from a Project Run through review and
+  conditional adoption and locate the owners of related execution paths.
+context:
+  authority: >-
+    User 2026-12-13 requested alignment with local main, an explicit check
+    of Planner execution in Runtime and refreshed Planner and overview images.
+  review: Compare the architecture revision 7d225e01c with main through 52ecdc4bb and its production callers.
+  finding: >-
+    The Server operations view groups transformations into one edge. It does
+    not distinguish conditional Project replacement from Run output binding.
+    Runtime preparation, retained observations and browser queries also
+    changed across several independent merges after the previous diagram update.
+  sources:
+    - internal/operations/transform
+    - internal/scheduler/stage_termination.go
+    - internal/contracts/server_operation.go
+    - runtime/src/contractor_runtime
+    - ui/src/routes
+    - api/openapi/contractor-public-v1.yaml
+scope:
+  in:
+    - Update model relationships, focused views, navigation and matching normative contracts where the code establishes a different boundary.
+    - Refresh the two linked PNGs and compare dispatch and ownership with all four composed Planner factories.
+    - Align the dependency viewer architecture data and descriptions with the same allocation model and regenerate the HTML.
+    - Cross-check related Runtime, product, Audit and reporting changes against current wiring.
+  out:
+    - Changes to executable behavior, shipped identities, generated API clients, research, proposed architectures and deployment.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      The model and owning contracts distinguish exact Project inputs,
+      Run-local reports, conflict routing, successful publication and replay.
+      Diagrams reflect production owners and keep separate paths identifiable.
+  - id: A2
+    text: >-
+      Existing view IDs survive. Linked views render, remain reachable from
+      System Context and match the overview. Source, spec and task checks pass.
+tests:
+  - command: make verify-architecture
+    covers: [A1, A2]
+  - command: python3 scripts/check_spec.py
+    covers: [A1, A2]
+  - command: make docs-dependencies-check
+    covers: [A2]
+  - command: make lint
+    covers: [A2]

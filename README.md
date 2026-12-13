@@ -38,13 +38,14 @@ Agents, and an optional independently built React UI served by Node. Model
 calls go through an external OpenAI-compatible Gateway. Artifact payloads use
 PostgreSQL by default or a configured filesystem backend.
 
-[![Contractor architecture: control plane, Runtime Agents, allocations, and infrastructure adapters](docs/assets/architecture-overview.png)](docs/assets/architecture-overview.png)
+[![Contractor architecture with a Go Server, Python Runtime Agents, separate Planner and Worker slots, and a shared inference Gateway](docs/assets/architecture-overview.png)](docs/assets/architecture-overview.png)
 
 Open the [LikeC4 model](docs/spec/artitecture.likec4) with
 `likec4 start docs/spec`. Start at **System Context** or use the
 [guide to the nine sections](docs/spec/overview.md#architecture-views)
 to find a specific view. `make verify-architecture` validates the model.
-The illustration above is maintained separately.
+For the division of work between the Server and the Runtime, see the
+[Planner strategies and dispatch sequence](docs/spec/execution/planners.md#strategies).
 
 ## Get started
 

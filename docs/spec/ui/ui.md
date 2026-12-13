@@ -63,13 +63,11 @@ Each term is defined once in the [glossary](../glossary.md).
   token, idempotency and precondition headers and error mapping.
 - **Navigation rail** — the top-level navigation, in three groups: main,
   secondary and bottom.
-- **Inbox** — the destination at `/` that lists decisions first, then blocked
-  work, finished results and running checks.
+- **Inbox** — the destination at `/` that opens Today with a scoped review queue for decisions, blocked work, finished results and running checks.
 - **Library** — the user-facing name of the Catalog, which groups reusable
   execution definitions.
 - **Check type** — the user-facing name of an AuditProfile.
-- **Runs surface** — the single **Runs** destination with its Queue and
-  Completed views.
+- **Runs surface** — the single **Runs** destination for Queue, Completed, Failures, Spend and Performance.
 - **Run draft** — the in-memory, unsubmitted Run request for one exact Workflow
   version and scope, with its slot confirmations.
 - **Format-only suggestion** — an automatically prepopulated Artifact candidate
@@ -102,13 +100,13 @@ The navigation rail has three groups: main (Inbox to Reports), secondary (Runs,
 Library, Evals) and bottom (Operations and the Account menu).
 
 ```text
-Inbox (/)             decisions, blocked work, finished results, running checks
+Inbox (/)             Today and the review queue
 Projects (/projects)
 Checks (/checks)      Audits across Projects
 Issues (/issues)      findings across Projects
-Reports (/reports)    Audit reports across Projects
+Reports (/reports)    Report overview and selected Audit report
 
-Runs (/runs)          Queue (default), Completed, Failures, Run details
+Runs (/runs)          Queue (default), Completed, Failures, Spend, Performance, Run details
 Library (/catalog)    Check types, Workflows, Agents, Skills, Files (/artifacts)
 Evals (/evals)
 
@@ -124,6 +122,8 @@ Runs
   Queue       default; initializing | pending | running | waiting | cancelling
   Completed   succeeded | failed | cancelled
   Failures    recurring causes and known LLM cost of failed Runs
+  Spend       known LLM costs, price coverage and changes over time
+  Performance elapsed time, P90 and changes by Workflow
 ```
 
 ### Run input review
@@ -1375,10 +1375,9 @@ that exact RuntimeConfig preselected. Existing bindings are indicated on the
 version row.
 
 Open question: the navigation location and route of the configuration
-workspace are not decided. The Runs surface has Queue, Completed, Failures and Spend
-views (UI-R102), and the navigation lists LLM configurations and Credentials
-under Operations ([Navigation](#navigation)); the client route table gains the
-workspace's route once its location is decided.
+workspace are not decided. [Navigation](#navigation) lists LLM configurations and
+Credentials under Operations. The client route table gains the workspace's
+route once its location is decided.
 
 **UI-R159.** Publishing a version and binding it remain separate actions.
 

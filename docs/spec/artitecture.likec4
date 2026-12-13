@@ -39,6 +39,9 @@ global {
     style element.tag = #contractor {
       color primary
     }
+    style runtimeAgent, runtimeAgent.** {
+      color green
+    }
     style element.tag = #adk {
       color green
     }
@@ -108,6 +111,14 @@ model {
       #contractor
     }
 
+    inbox = component 'Inbox — Today and the scoped review queue' {
+      #contractor
+    }
+
+    reports = component 'Reports — availability, selected check report and executive brief' {
+      #contractor
+    }
+
     projects = component 'Projects — activity, review queue and portfolio spend' {
       #contractor
     }
@@ -120,7 +131,15 @@ model {
       #contractor
     }
 
-    queries = component 'TanStack Query — shared owner lists, Project index and cost queries' {
+    runs = component 'Runs — Queue, Completed, Failures, Spend and Performance' {
+      #contractor
+    }
+
+    evals = component 'Evals — experiment review and paired efficiency' {
+      #contractor
+    }
+
+    queries = component 'TanStack Query — owner lists, selected details and scoped analytics' {
       #contractor
     }
 
@@ -128,6 +147,14 @@ model {
       #contractor
     }
 
+    router -> inbox 'Open Today and the review queue'
+    router -> reports 'Open report overview or selected check'
+    router -> runs 'Open Queue or a selected Run view'
+    router -> evals 'Open experiment review'
+    inbox -> queries 'Load ordinary findings, checks, report status and Runs'
+    reports -> queries 'Load bounded availability before the selected complete report'
+    runs -> queries 'Fetch Queue and Completed pages or request owner-scoped aggregates'
+    evals -> queries 'Select an experiment snapshot and efficiency comparison'
     router -> projects 'Open portfolio or Project'
     router -> checks 'Open checks or one Audit'
     router -> issues 'Open issues or one finding'
@@ -427,6 +454,10 @@ model {
         #contractor
       }
 
+      documentReview = component 'Document review — bounded three-way line merge and conflict report' {
+        #contractor
+      }
+
       openapiWork = component 'OpenAPI work preparation — deterministic selection and exact materials' {
         #contractor
       }
@@ -443,7 +474,11 @@ model {
         #contractor
       }
 
-      stagePlanner = component 'Server Planner — Stage authority, ordered Runtime callbacks and Worker dispatch' {
+      passthrough = component 'Passthrough — one prepared Worker and one deterministic dispatch' {
+        #contractor
+      }
+
+      stagePlanner = component 'Streamline and Router host — canonical plan, budgets, dispatch and finish' {
         #contractor
       }
 
@@ -499,7 +534,15 @@ model {
         #contractor
       }
 
+      continuationStrategy = component 'Continuation selection — eligible new work first, then bounded history' {
+        #contractor
+      }
+
       resultImporter = component 'Audit importer — terminal Run outputs, retained materials and collection receipts' {
+        #contractor
+      }
+
+      observationRetention = component 'Observation retention — resolve aliases and fork exact original revisions' {
         #contractor
       }
 
@@ -543,11 +586,11 @@ model {
     artifactPlane = component 'Artifact storage' {
       #contractor
 
-      artifactService = component 'ArtifactStore Service — UserScope / ProjectScope / RunScope (RunArtifactSpace)' {
+      artifactService = component 'ArtifactStore Service — UserScope, ProjectScope, AuditScope and RunScope' {
         #contractor
       }
 
-      artifactPurger = component 'Controlled Scope Purger — released RunScope / drained ProjectScope only' {
+      artifactPurger = component 'Controlled purger — released Runs, drained Audits and Projects' {
         #contractor
       }
 
@@ -705,7 +748,7 @@ model {
     productSurface.auditApi -> auditCoordination.auditStore 'Read revisioned Tasks, hypotheses, findings and reports through Audit service queries'
     productSurface.auditApi -> auditCoordination.reviewService 'Authorize exact finding revisions and owner decisions'
     productSurface.publicApi -> workspaceLifecycle.projectStore 'Create / query / update Projects; begin deletion with If-Match'
-    productSurface.publicApi -> workspaceLifecycle.runStore 'Query/filter Runs'
+    productSurface.publicApi -> workspaceLifecycle.runStore 'Page Runs and aggregate Failures, Spend and Performance over scoped finish windows'
     productSurface.publicApi -> workspaceLifecycle.runDeletion 'Report deletability and delete released terminal Runs'
     productSurface.publicApi -> workspaceLifecycle.ownerQueueGate 'Read or CAS-update the owner pause state'
     productSurface.publicApi -> identityConfiguration.runtimeConfigService 'Pin default + explicit Run-selected Runtime labels'
@@ -734,12 +777,10 @@ model {
     orchestration.runService -> artifactPlane.artifactService 'Fork exact inputs, manifests and Skills into ordinary RunScope'
     orchestration.runService -> auditCoordination.auditStore 'Commit trusted submission identity and Run association in the same transaction'
 
-    orchestration.workflowScheduler -> orchestration.workflowCatalog 'Resolve Workflow and select ready StageSpec'
+    orchestration.runService -> orchestration.workflowCatalog 'Resolve the Workflow and its exact bindings before committing the Run'
     orchestration.workflowCatalog -> identityConfiguration.executionConfigService 'Resolve inline escalation selections against exact ModelPolicy/Gateway refs'
-    orchestration.workflowScheduler -> orchestration.agentTemplateCatalog 'Resolve and pin exact Stage AgentTemplates'
-    orchestration.workflowScheduler -> orchestration.skillCatalog 'Resolve owner refs once; validate and fork exact packages into RunScope'
-    orchestration.workflowScheduler -> identityConfiguration.executionConfigService 'Resolve immutable per-Run executionConfig'
-    orchestration.workflowScheduler -> workspaceLifecycle.projectStore 'Resolve optional Project snapshot and respect the deleting fence'
+    orchestration.workflowCatalog -> orchestration.agentTemplateCatalog 'Resolve exact AgentTemplates in the Workflow snapshot'
+    orchestration.workflowScheduler -> orchestration.skillCatalog 'Initialize the Skill packages already selected for the Run'
     orchestration.workflowScheduler -> workspaceLifecycle.ownerQueueGate 'Serialize every normal Stage admission against durable pause'
     orchestration.workflowScheduler -> workspaceLifecycle.runStore 'CAS Run lifecycle; project live model waits; persist attempts, candidates and terminal outcomes'
     orchestration.workflowScheduler -> runtimeOperations.controlPlane 'Prepare, finalize, abort and release allocations for Planner Stages'
@@ -753,16 +794,28 @@ model {
     orchestration.serverOperations -> orchestration.openapiWork 'Bind openapi-prepare-work inputs and arguments'
     orchestration.serverOperations -> orchestration.memoryService 'memory-snapshot — read selected logical notes into an ordinary output'
     orchestration.serverOperations -> auditCoordination.findingIntake 'publish-findings — submit normalized candidates and exact evidence'
-    orchestration.artifactOperations -> artifactPlane.artifactService 'Fork an exact revision or publish declared transformation outputs'
-    orchestration.artifactOperations -> workspaceLifecycle.runStore 'Recheck Run, Stage and claim before publication'
+    orchestration.artifactOperations -> artifactPlane.artifactService 'Read exact revisions, publish Run outputs and conditionally adopt reviewed Project documents'
+    orchestration.artifactOperations -> workspaceLifecycle.runStore 'Check source Run ownership, persisted Stage bindings and live claim'
     orchestration.openapiWork -> orchestration.scanRequestPreparation 'Reuse the domain parser and operation selection'
     orchestration.openapiWork -> artifactPlane.artifactService 'Publish work and referenced materials in the current Run'
     productSurface.sitemapApi -> orchestration.projectSitemap 'Apply authorized owner mutations with revision checks'
     orchestration.projectSitemap -> artifactDatabase.mutationReceipts 'Reconcile keyed mutations through the shared persistence owner'
+    orchestration.plannerFactories -> orchestration.passthrough 'Build passthrough@1 for its sole Worker'
+    orchestration.passthrough -> orchestration.a2aInvoker 'Send one task on the prepared Worker handle'
+    orchestration.passthrough -> orchestration.plannerSessionService 'Record request and completion'
+    orchestration.passthrough -> orchestration.plannerArtifactInspector 'Verify exact Worker references'
+    runtimeOperations.allocationRpc -> orchestration.stagePlanner 'Check allocation grant and route the operation to the live Stage host through the Planner registry'
+    orchestration.artifactOperations -> orchestration.documentReview 'Compare base, left and right for document-merge or document-rebase'
+    orchestration.artifactOperations -> workspaceLifecycle.projectStore 'Require an active owning Project before locking the Stage'
+    auditCoordination.auditService -> auditCoordination.continuationStrategy 'Select a bounded continuation from eligible results under the pinned policy after drain'
+    auditCoordination.auditStore -> artifactPlane.artifactPurger 'Purge AuditScope before the protected Project namespace after releasing holds'
+    auditCoordination.auditService -> auditCoordination.observationRetention 'Retain admitted evidence in the owning scope'
+    auditCoordination.findingIntake -> auditCoordination.observationRetention 'Retain exact Project materials for facts and Findings'
+    auditCoordination.observationRetention -> artifactPlane.artifactService 'Fork immutable versions under separate owner bindings and verify original lineage on replay'
     orchestration.workflowScheduler -> orchestration.plannerFactories 'Select the declared factory for a Planner Stage'
     orchestration.workflowScheduler -> artifactPlane.artifactService 'Fork exact inputs; freeze Run outputs; publish ordinary Project outputs; audit-managed skips outputs/<slot>'
     orchestration.workflowScheduler -> runtimeOperations.telemetry 'Assemble bounded StageMetrics while finalizing or aborting'
-    orchestration.plannerFactories -> orchestration.stagePlanner 'Passthrough locally or a Server host for Streamline and Router'
+    orchestration.plannerFactories -> orchestration.stagePlanner 'Create the shared Streamline or Router host for this Stage'
     orchestration.stagePlanner -> orchestration.a2aInvoker 'Invoke the prepared Planner for a model loop or dispatch the current Worker subtask'
     orchestration.stagePlanner -> orchestration.plannerStateTools 'Query only explicit projections for the newest correlated Worker completion'
     orchestration.plannerStateTools -> runtimeOperations.controlPlane 'Read bounded live Worker State through logical prepared handles'
@@ -792,7 +845,7 @@ model {
     auditCoordination.auditService -> identityConfiguration.runtimeConfigService 'Pin one Run RuntimeConfig snapshot; Agent labels remain allocation-time'
     auditCoordination.auditService -> orchestration.skillCatalog 'Pin and retain exact child Workflow Skill revisions/digests at start'
     auditCoordination.auditService -> identityConfiguration.executionConfigService 'Acquire future-dispatch credential holds distinct from evidence retention'
-    auditCoordination.auditService -> artifactPlane.artifactService 'Pin exact Project baseline and source Skill packages; no AuditScope'
+    auditCoordination.auditService -> artifactPlane.artifactService 'Pin selected Project inputs, retain Audit materials and reference source Skill packages'
     auditCoordination.auditService -> auditCoordination.auditStore 'Commit baseline, Tasks, hypotheses, holds and revision together'
     auditCoordination.auditController -> auditCoordination.auditStore 'Periodic epoch-fenced reconciliation; reserve stable submission intents and cumulative maxSubmittedRuns budget'
     auditCoordination.auditController -> runtimeOperations.schedulerSettingsService 'Bound outstanding intents and children separately by model and tool role limits'
@@ -804,7 +857,7 @@ model {
     auditCoordination.auditController -> orchestration.workflowScheduler 'Request ordinary child cancellation; wait for terminal release while paused or deleting'
     auditCoordination.auditController -> identityConfiguration.executionConfigService 'Release dispatch holds only after dispatch closes and submission intents resolve'
     auditCoordination.resultImporter -> auditCoordination.auditContract 'Normalize declared outputs and check task membership and trusted origin'
-    auditCoordination.resultImporter -> artifactPlane.artifactService 'Retain exact accepted outputs/proposals in protected create-only Audit-managed ProjectScope bindings'
+    auditCoordination.resultImporter -> artifactPlane.artifactService 'Keep accepted ordinary outputs in AuditScope and purpose-specific publications under their own bindings'
     auditCoordination.resultImporter -> auditCoordination.auditStore 'Commit per-execution receipt, Task outcomes and evidence links separately from Run status'
     auditCoordination.findingIntake -> runtimeOperations.controlPlane 'Derive allocation/Run provenance, selected Toolset and invocation; never trust audit.* labels'
     auditCoordination.findingIntake -> artifactPlane.artifactService 'Under durable grant/write fence: atomic proposal artifact, exact Run evidence pins and receipt'
@@ -837,7 +890,7 @@ model {
     runtimeOperations.costReports -> auditCoordination.auditStore 'Update associated Audit execution through its store hook'
     productSurface.costApi -> runtimeOperations.costReports 'Read scoped Run, Project and Audit aggregates with coverage'
     runtimeOperations.controlPlane -> runtimeOperations.runtimeRegistry 'Track live instances, reconcile occupied slots and release reservations'
-    runtimeOperations.controlPlane -> identityConfiguration.executionConfigService 'Materialize pinned model credentials for Planner and Worker settings'
+    orchestration.workflowScheduler -> identityConfiguration.executionConfigService 'After placement verify the Planner route, then materialize selected credentials once for allocation preparation'
     runtimeOperations.controlPlane -> identityConfiguration.runtimeConfigService 'Combine pinned Run config with Agent label bindings for the selected allocation'
     runtimeOperations.controlPlane -> runtimeOperations.telemetry 'Bind allocation final reports and Run metadata labels to trusted execution identity'
 
@@ -905,7 +958,7 @@ model {
     workerExecution = component 'Planner and Worker execution' {
       #contractor
 
-      plannerLoop = component 'planner@1 — Streamline or Router model loop and optional compaction' {
+      plannerLoop = component 'planner@1 — Python ADK loop, live conversation and optional compaction' {
         #contractor
       }
 
@@ -997,12 +1050,20 @@ model {
         #contractor #optional
       }
 
-      codeExecutionTools = component 'Selected code-execution@1.exec_command — narrow sandbox handle, one bounded command, no uncertain replay' {
+      codeExecutionTools = component 'Selected code-execution@1.exec_command — one-shot or interactive foreground process in the allocation container' {
         #contractor #optional
       }
 
       filesystemTools = component 'Selected filesystem@1 / edit-files@1 / workspace-changes@1 tools' {
         #contractor #optional
+      }
+
+      sourceTools = component 'Source reader — list, search and read hydrated files' {
+        #contractor
+      }
+
+      documentTools = component 'OpenAPI and LikeC4 tools — serialized per-document sessions' {
+        #contractor
       }
 
       codeAnalysisTools = component 'Selected code-analysis@1 — shallow Tree-sitter / local graph facade' {
@@ -1039,6 +1100,10 @@ model {
 
       httpCaidoTools = component 'HTTP tools and optional Caido integration' {
         #contractor #optional
+      }
+
+      operationSources = component 'Invocation source lookup — eligible observations and approved call projections' {
+        #contractor
       }
 
       securityFindingsTools = component 'Finding tools — selected publication interfaces and Project reads' {
@@ -1120,10 +1185,20 @@ model {
     agentControl.capabilityProbe -> agentControl.registryClient 'Advertise usable capabilities, placement labels and slot count for this instance'
     agentControl.slotManager -> allocationCapabilities.adapterHost 'Construct / flush / destroy typed allocation-scoped adapters'
     agentControl.slotManager -> workerExecution.workerRuntime 'Create and destroy the Worker for an ADK allocation'
+    agentControl.slotManager -> allocationCapabilities.documentTools 'Construct selected sessions and prepare the projected OpenAPI document before readiness'
+    workerExecution.workerRuntime -> allocationCapabilities.documentTools 'Edit or validate the selected document in the Worker namespace'
+    workerExecution.workerRuntime -> allocationCapabilities.sourceTools 'Read the projected workspace without choosing another archive'
+    allocationCapabilities.sourceTools -> allocationCapabilities.workspaceProvider 'Bound source reads to the prepared project tree'
+    allocationCapabilities.documentTools -> allocationCapabilities.workspaceProvider 'Resolve OpenAPI provenance against the effective workspace'
+    allocationCapabilities.documentTools -> allocationCapabilities.artifactClient 'Read exact seed, resume a binding or conditionally save edits'
+    workerExecution.workerInstrumentation -> allocationCapabilities.operationSources 'Assign operationId on admission and register selectable results after completion'
+    allocationCapabilities.auditResultCollector -> allocationCapabilities.operationSources 'Resolve prior eligible observations from this invocation'
+    allocationCapabilities.securityFindingsTools -> allocationCapabilities.operationSources 'Resolve explicit operationId selectors to exact materials and call records'
+    allocationCapabilities.operationSources -> allocationCapabilities.artifactClient 'Prepare exact selected materials and create-only operation records in the Run'
     agentControl.slotManager -> workerExecution.plannerLoop 'Own separate accounted planner@1 allocation'
     workerExecution.a2aServer -> workerExecution.plannerLoop 'Deliver one bounded Planner invocation'
-    workerExecution.plannerLoop -> workerExecution.plannerHost 'PlannerHost operations; core accepts a local injected host'
-    workerExecution.plannerLoop -> allocationCapabilities.modelClient 'Pinned main/compactor model calls and Gateway recovery'
+    workerExecution.plannerLoop -> workerExecution.plannerHost 'Send ordered model, tool and checkpoint operations through the injected host'
+    workerExecution.plannerLoop -> allocationCapabilities.modelClient 'Pinned main model with Gateway recovery and optional one-shot compactor without recovery'
     agentControl.slotManager -> workerExecution.a2aServer 'Activate and retire the allocation endpoint identity'
     agentControl.slotManager -> workerExecution.workerSessionLifecycle 'Own allocation-local SessionService and carried eligible State'
     agentControl.slotManager -> workerExecution.workerState 'Create / destroy canonical Contractor State'
@@ -1142,7 +1217,7 @@ model {
     allocationCapabilities.podmanLifecycle -> podmanGuardian 'Private control/liveness renewal bounded by confirmed lease; no workload access'
     allocationCapabilities.podmanClient -> podmanPolicy 'Validated immutable startup image/owner/limits; separate from Runtime labels and host subprocess adapters'
     allocationCapabilities.podmanClient -> localPodmanEngine 'Local structured argv only; bounded owned operations, no remote engine or global prune'
-    allocationCapabilities.codeExecutionTools -> allocationCapabilities.podmanClient 'Private execution handle; fixed container shell argv, bounded output/deadline; no host execution'
+    allocationCapabilities.codeExecutionTools -> allocationCapabilities.podmanClient 'Bounded run or same-allocation session with separate pipes and a fixed deadline'
     allocationCapabilities.codeExecutionTools -> allocationCapabilities.workspaceProvider 'Hold shared workspace ownership until guardian confirms no remaining writers; reacquire current disk afterward'
     allocationCapabilities.codeExecutionTools -> podmanGuardian 'Confirm complete descendant cleanup; timeout/output/cancellation/uncertainty stops whole container'
 
@@ -1197,6 +1272,7 @@ model {
   browser -> server.productSurface.costApi 'Read LLM cost totals and missing coverage'
   apiClient -> server.productSurface.sitemapApi 'Submit keyed Project map mutations'
   apiClient -> server.productSurface.findingApi 'Read Project findings and request Audit exports'
+  server.orchestration.artifactOperations -> artifactDatabase.mutationReceipts 'Reconcile document-apply by Stage identity and exact intent in the same transaction'
   runtimeAgent.workerExecution.plannerHost -> server.runtimeOperations.allocationRpc 'PlannerOperation on the current allocation'
   runtimeAgent.allocationCapabilities.artifactClient -> server.runtimeOperations.allocationRpc 'List, check access, validate results and read metadata'
   runtimeAgent.allocationCapabilities.artifactClient -> server.runtimeOperations.artifactRpc 'Read, ReadPrefixBatch and Write payload streams'
@@ -1207,7 +1283,8 @@ model {
   runtimeAgent.allocationCapabilities.sitemapCollector -> server.orchestration.projectSitemap 'Allocation.CollectSitemap — bound observation batches'
   runtimeAgent.allocationCapabilities.sitemapTools -> server.orchestration.projectSitemap 'Allocation.MutateSitemap and SnapshotSitemap'
   browser -> browserApp.router 'Navigate the React application'
-  browserApp.transport -> server.productSurface.publicApi 'List Projects'
+  browserApp.transport -> server.productSurface.publicApi 'Read Project index, Run pages, queue and owner analytics'
+  browserApp.transport -> server.productSurface.evalApi 'Read experiment efficiency under the selected snapshot'
   browserApp.transport -> server.productSurface.auditApi 'List owner Audits and load check details'
   browserApp.transport -> server.productSurface.findingApi 'List canonical owner findings'
   browserApp.transport -> server.productSurface.costApi 'Read Project spend and coverage'
@@ -1277,7 +1354,6 @@ model {
   runtimeAgent.allocationCapabilities.adapterHost -> workerHttpProxy 'Selected Worker LLM/tool HTTP only; private Contractor traffic bypasses'
 
 
-  runtimeAgent.workerExecution.plannerHost -> server.orchestration.stagePlanner 'Allocation.PlannerOperation — validate order, update the plan or request Worker dispatch'
   runtimeAgent.allocationCapabilities.modelClient -> llmGateway 'Worker/finalizer/summarizer and Planner/compactor calls with pinned URL/token'
   server.identityConfiguration.executionConfigService -> llmGateway 'Create/delete LiteLLM virtual keys; Gateway enforces submitted key policy'
   llmGateway -> llmProvider 'Provider requests'
@@ -1352,7 +1428,7 @@ model {
   server.productSurface.evalApi -> server.identityConfiguration.authService 'Authenticate session; owner-scoped Project and experiment authority'
   server.productSurface.evalApi -> server.managedEvals.evalStore 'Datasets, revisions, drafts, frozen plans and command receipts under CAS'
   server.productSurface.evalApi -> server.managedEvals.evalSubmissionService 'Member submissions, external results and assessments bound to planSha256'
-  server.productSurface.evalApi -> server.managedEvals.evalReadModel 'Members, pairs, charts, experiment cost and safe reports from selected snapshots'
+  server.productSurface.evalApi -> server.managedEvals.evalReadModel 'Members, pairs, efficiency, charts, experiment cost and safe reports from selected snapshots'
   server.managedEvals.evalCoordinator -> server.managedEvals.evalStore 'Durable claims: prepare / start / pause / resume / cancel / finalize'
   server.managedEvals.evalCoordinator -> server.orchestration.runService 'Submit frozen members through the Eval driver and ordinary Run admission'
   server.managedEvals.evalCoordinator -> server.auditCoordination.auditService 'Submit Audit members through the Eval driver and track their own outcome'
@@ -1469,7 +1545,7 @@ views '01 Overview' {
 
   view platformOverview {
     title 'Platform responsibilities'
-    description 'Public APIs enter the Server. The Scheduler can call a local operation or use Runtime allocations. Follow each domain to its detailed views.'
+    description 'The Go Server owns Stage transitions and dispatch. Python Runtime Agents run Streamline, Router and Worker model calls. Direct Server operations need no allocation.'
 
     include server with {
       title 'Contractor Server'
@@ -1567,8 +1643,8 @@ views '01 Overview' {
     include server.identityConfiguration -> server.performanceMonitoring with {
       title 'Startup collection switch'
     }
-    include runtimeAgent -> server.orchestration with {
-      title 'Planner callbacks'
+    include runtimeAgent -> server.runtimeOperations with {
+      title 'Allocation RPCs'
     }
     global predicate withoutContextOnly
 
@@ -1577,7 +1653,7 @@ views '01 Overview' {
 
   view serverOverview {
     title 'Server subsystems'
-    description 'Internal responsibilities. Storage and Runtime protocols are shown in focused views.'
+    description 'The Scheduler runs deterministic operations and coordinates prepared allocations. Streamline and Router call back from Runtime for plan changes, Worker dispatch and finish.'
 
     include server.productSurface with {
       title 'Product APIs'
@@ -1694,7 +1770,7 @@ views '01 Overview' {
 
   view runtimeOverview {
     title 'Runtime Agent subsystems'
-    description 'Each Python process has 1..4 slots. A slot owns one Planner or Worker allocation. Shared services supply private handles for each allocation.'
+    description 'Each process has 1..4 slots. Streamline and Router use a planner@1 slot for the ADK loop and live conversation. Each Worker has a separate slot, possibly on another process.'
 
     include server with {
       title 'Contractor Server'
@@ -1722,7 +1798,7 @@ views '01 Overview' {
       title 'Register and heartbeat'
     }
     include server -> runtimeAgent.workerExecution with {
-      title 'A2A dispatch'
+      title 'Planner and Worker tasks'
     }
     include runtimeAgent.agentControl -> runtimeAgent.workerExecution with {
       title 'Own Planner and Worker slots'
@@ -1737,7 +1813,7 @@ views '01 Overview' {
       title 'Artifacts and domain RPCs'
     }
     include runtimeAgent.workerExecution -> server with {
-      title 'Planner callbacks'
+      title 'PlannerOperation callbacks'
     }
     global predicate withoutContextOnly
 
@@ -1870,6 +1946,7 @@ views '02 Product and API' {
     }
     include server.productSurface.publicApi with {
       title 'Projects / Runs / Queue API'
+      navigateTo runAnalytics
     }
     include server.productSurface.catalogApi with {
       title 'Catalog / Exact Agent Prompts'
@@ -1992,7 +2069,7 @@ views '02 Product and API' {
 
   view browserOverviews {
     title 'Projects, Checks and Issues'
-    description 'React renders the three overviews from bounded pages in one shared query cache. Partial counts describe the loaded records. Portfolio spend expands in batches of eight Projects. Browser requests go directly to the public Go API.'
+    description 'Projects, Checks and Issues share a query cache. Partial counts describe loaded records. Portfolio spend expands in batches of eight Projects. Follow React Router for Inbox and Reports or the API client for Run analytics.'
 
     include browser with {
       title 'User browser'
@@ -2003,6 +2080,7 @@ views '02 Product and API' {
     }
     include browserApp.router with {
       title 'React Router'
+      navigateTo browserReview
     }
     include browserApp.projects with {
       title 'Projects'
@@ -2018,6 +2096,7 @@ views '02 Product and API' {
     }
     include browserApp.transport with {
       title 'Public API client'
+      navigateTo runAnalytics
     }
     include server.productSurface.publicApi with {
       title 'Projects API'
@@ -2076,6 +2155,150 @@ views '02 Product and API' {
     include browserApp.transport -> server.productSurface.costApi with {
       title 'Cost and coverage'
     }
+
+    autoLayout TopBottom 100 70
+  }
+
+  view browserReview {
+    title 'Inbox and report review'
+    description 'Today scopes the loaded review queue by section, Project and age. Inbox and Reports share status reads. Selecting a report fetches its full content. Ordinary discovery keeps evaluation activity separate.'
+
+    include browserApp.router with {
+      title 'React Router'
+      navigateTo browserOverviews
+    }
+    include browserApp.inbox with {
+      title 'Inbox / Today'
+    }
+    include browserApp.reports with {
+      title 'Reports'
+    }
+    include browserApp.queries with {
+      title 'Shared query cache'
+      navigateTo browserOverviews
+    }
+    include browserApp.transport with {
+      title 'Public API client'
+      navigateTo productSurface
+    }
+    include server.productSurface.auditApi with {
+      title 'Check and report API'
+      navigateTo auditReviewAndPrograms
+    }
+    include server.productSurface.findingApi with {
+      title 'Findings API'
+      navigateTo projectFindings
+    }
+    include server.productSurface.publicApi with {
+      title 'Run and queue API'
+      navigateTo runAnalytics
+    }
+
+    exclude * -> *
+    include browserApp.router -> browserApp.inbox with {
+      title 'Review queue'
+    }
+    include browserApp.router -> browserApp.reports with {
+      title 'Report overview'
+    }
+    include browserApp.inbox -> browserApp.queries with {
+      title 'Load sections'
+    }
+    include browserApp.reports -> browserApp.queries with {
+      title 'Status before detail'
+    }
+    include browserApp.queries -> browserApp.transport with {
+      title 'Fetch scoped pages'
+    }
+    include browserApp.transport -> server.productSurface.auditApi with {
+      title 'Checks and availability'
+    }
+    include browserApp.transport -> server.productSurface.findingApi with {
+      title 'Ordinary findings'
+    }
+    include browserApp.transport -> server.productSurface.publicApi with {
+      title 'Runs and queue status'
+    }
+    global predicate withoutContextOnly
+
+    autoLayout TopBottom 100 70
+  }
+
+  view runAnalytics {
+    title 'Run analytics and Eval efficiency'
+    description 'Completed summarizes a loaded page. Failures, Spend and Performance use Server queries over retained Runs by UTC finish time. Eval efficiency uses the selected experiment snapshot. Unpriced work remains visible.'
+
+    include browserApp.router with {
+      title 'React Router'
+      navigateTo browserReview
+    }
+    include browserApp.runs with {
+      title 'Runs'
+      navigateTo workspaceLifecycle
+    }
+    include browserApp.evals with {
+      title 'Experiment review'
+      navigateTo managedEvals
+    }
+    include browserApp.queries with {
+      title 'Query cache'
+      navigateTo browserOverviews
+    }
+    include browserApp.transport with {
+      title 'Public API client'
+      navigateTo productSurface
+    }
+    include server.productSurface.publicApi with {
+      title 'Runs API'
+    }
+    include server.workspaceLifecycle.runStore with {
+      title 'Run queries'
+      navigateTo reportedCosts
+    }
+    include server.productSurface.evalApi with {
+      title 'Evals API'
+    }
+    include server.managedEvals.evalReadModel with {
+      title 'Efficiency and coverage'
+      navigateTo managedEvals
+    }
+    include server.managedEvals.evalStore with {
+      title 'Eval store'
+      navigateTo reportedCosts
+    }
+
+    exclude * -> *
+    include browserApp.router -> browserApp.runs with {
+      title 'Run views'
+    }
+    include browserApp.router -> browserApp.evals with {
+      title 'Efficiency'
+    }
+    include browserApp.runs -> browserApp.queries with {
+      title 'Scope, filters and window'
+    }
+    include browserApp.evals -> browserApp.queries with {
+      title 'Experiment and view'
+    }
+    include browserApp.queries -> browserApp.transport with {
+      title 'Fetch pages'
+    }
+    include browserApp.transport -> server.productSurface.publicApi with {
+      title 'List or aggregate'
+    }
+    include browserApp.transport -> server.productSurface.evalApi with {
+      title 'Compare paired cases'
+    }
+    include server.productSurface.publicApi -> server.workspaceLifecycle.runStore with {
+      title 'Finish windows and groups'
+    }
+    include server.productSurface.evalApi -> server.managedEvals.evalReadModel with {
+      title 'Selected snapshot'
+    }
+    include server.managedEvals.evalReadModel -> server.managedEvals.evalStore with {
+      title 'Pairs and parent costs'
+    }
+    global predicate withoutContextOnly
 
     autoLayout TopBottom 100 70
   }
@@ -2174,7 +2397,15 @@ views '02 Product and API' {
     }
 
     // Show only the relationships relevant to this view.
+    include server.orchestration.runService with {
+      title 'Run creation'
+      navigateTo stageExecution
+    }
+
     exclude * -> *
+    include server.productSurface.publicApi -> server.orchestration.runService with {
+      title 'Create Run'
+    }
     include server.productSurface.publicApi -> server.workspaceLifecycle.projectStore with {
       title 'Create / query / deletion fence'
     }
@@ -2187,7 +2418,7 @@ views '02 Product and API' {
     include server.productSurface.publicApi -> server.workspaceLifecycle.ownerQueueGate with {
       title 'Read / CAS pause'
     }
-    include server.orchestration.workflowScheduler -> server.workspaceLifecycle.projectStore with {
+    include server.orchestration.runService -> server.workspaceLifecycle.projectStore with {
       title 'Snapshot / deleting fence'
     }
     include server.orchestration.workflowScheduler -> server.workspaceLifecycle.ownerQueueGate with {
@@ -2292,103 +2523,100 @@ views '03 Stage execution' {
 
   view stageExecution {
     title 'Stage preparation'
-    description 'Run creation pins exact inputs. The Scheduler admits a Stage under a Run claim, then selects one of two paths. Both return a candidate result for Scheduler acceptance.'
+    description 'The Scheduler reads the pinned Workflow. Direct operations need no slots. A Planner Stage reserves a slot for each Worker and another for Streamline or Router. The Scheduler checks the Planner route before preparing credentials.'
 
     include server.productSurface.publicApi with {
-      title 'Projects / Runs / Queue API'
+      title 'Runs API'
       navigateTo productSurface
     }
-    include server.orchestration.workflowScheduler with {
-      title 'Workflow Scheduler'
-      navigateTo schedulerConcurrency
-    }
     include server.orchestration.runService with {
-      title 'Trusted Run Service'
+      title 'Run creation'
       navigateTo runtimeConfiguration
     }
     include server.orchestration.workflowCatalog with {
-      title 'Workflow Catalog'
+      title 'Workflow catalog'
       navigateTo catalog
     }
-    include server.orchestration.agentTemplateCatalog with {
-      title 'AgentTemplate Catalog'
-    }
-    include server.orchestration.skillCatalog with {
-      title 'Skill Catalog'
-    }
-    include server.identityConfiguration.executionConfigService with {
-      title 'Execution Configs & Credentials'
-    }
-    include server.workspaceLifecycle.projectStore with {
-      title 'Project Store'
-    }
-    include server.workspaceLifecycle.ownerQueueGate with {
-      title 'Owner Queue Gate'
+    include server.orchestration.workflowScheduler with {
+      title 'Scheduler'
+      navigateTo schedulerConcurrency
     }
     include server.workspaceLifecycle.runStore with {
-      title 'Run / Stage Store'
+      title 'Run and Stage store'
+      navigateTo workspaceLifecycle
+    }
+    include server.orchestration.serverOperations with {
+      title 'Server operations'
+      navigateTo serverOperations
+    }
+    include server.orchestration.plannerFactories with {
+      title 'Planner factories'
+      navigateTo plannerAndA2A
     }
     include server.runtimeOperations.controlPlane with {
       title 'Control Plane'
       navigateTo controlPlane
     }
-    include server.orchestration.plannerFactories with {
-      title 'Planner Factories'
+    include runtimeAgent.agentControl.controlEndpoint with {
+      title 'RuntimeLifecycle'
+      navigateTo bootstrapSecrets
+    }
+    include runtimeAgent.agentControl.slotManager with {
+      title 'Allocation slots'
+      navigateTo runtimeLifecycle
+    }
+    include runtimeAgent.workerExecution.plannerLoop with {
+      title 'Runtime Planner loop'
+      navigateTo runtimePlanner
+    }
+    include runtimeAgent.workerExecution.workerRuntime with {
+      title 'ADK Worker'
+      navigateTo workerSessions
+    }
+    include runtimeAgent.workerExecution.toolRuntime with {
+      title 'Tool Worker'
       navigateTo scanPlanning
     }
-    include server.orchestration.stagePlanner with {
-      title 'Server Planner'
-      navigateTo plannerAndA2A
-    }
 
-    include server.orchestration.serverOperations with {
-      title 'Direct Server operations'
-      navigateTo serverOperations
-    }
-
-    // Show only the relationships relevant to this view.
     exclude * -> *
-    include server.productSurface.publicApi -> server.orchestration.workflowScheduler with {
-      title 'Cancel / wake'
-    }
     include server.productSurface.publicApi -> server.orchestration.runService with {
-      title 'Create ordinary Run'
+      title 'Create Run'
+    }
+    include server.orchestration.runService -> server.orchestration.workflowCatalog with {
+      title 'Resolve exact selection'
+    }
+    include server.orchestration.runService -> server.workspaceLifecycle.runStore with {
+      title 'Store snapshot'
     }
     include server.orchestration.runService -> server.orchestration.workflowScheduler with {
-      title 'Commit creation / wake'
-    }
-    include server.orchestration.workflowScheduler -> server.orchestration.workflowCatalog with {
-      title 'Select ready StageSpec'
-    }
-    include server.orchestration.workflowScheduler -> server.orchestration.agentTemplateCatalog with {
-      title 'Pin AgentTemplates'
-    }
-    include server.orchestration.workflowScheduler -> server.orchestration.skillCatalog with {
-      title 'Pin exact Skill packages'
-    }
-    include server.orchestration.workflowScheduler -> server.identityConfiguration.executionConfigService with {
-      title 'Pin executionConfig'
-    }
-    include server.orchestration.workflowScheduler -> server.workspaceLifecycle.projectStore with {
-      title 'Project snapshot / fence'
-    }
-    include server.orchestration.workflowScheduler -> server.workspaceLifecycle.ownerQueueGate with {
-      title 'Serialize admission'
+      title 'Wake runnable work'
     }
     include server.orchestration.workflowScheduler -> server.workspaceLifecycle.runStore with {
-      title 'Persist attempts / lifecycle'
-    }
-    include server.orchestration.workflowScheduler -> server.runtimeOperations.controlPlane with {
-      title 'Manage prepared allocations'
-    }
-    include server.orchestration.workflowScheduler -> server.orchestration.plannerFactories with {
-      title 'Planner Stage'
-    }
-    include server.orchestration.plannerFactories -> server.orchestration.stagePlanner with {
-      title 'Create Server Planner'
+      title 'Read pins and persist attempts'
     }
     include server.orchestration.workflowScheduler -> server.orchestration.serverOperations with {
-      title 'Operation Stage in tool lane'
+      title 'Operation Stage'
+    }
+    include server.orchestration.workflowScheduler -> server.runtimeOperations.controlPlane with {
+      title 'Planner Stage roles'
+    }
+    include server.orchestration.workflowScheduler -> server.orchestration.plannerFactories with {
+      title 'Create after Prepare'
+    }
+    include server.runtimeOperations.controlPlane -> runtimeAgent.agentControl.controlEndpoint with {
+      title 'Prepare'
+    }
+    include runtimeAgent.agentControl.controlEndpoint -> runtimeAgent.agentControl.slotManager with {
+      title 'Assign role'
+    }
+    include runtimeAgent.agentControl.slotManager -> runtimeAgent.workerExecution.plannerLoop with {
+      title 'Streamline or Router'
+    }
+    include runtimeAgent.agentControl.slotManager -> runtimeAgent.workerExecution.workerRuntime with {
+      title 'adk@1'
+    }
+    include runtimeAgent.agentControl.slotManager -> runtimeAgent.workerExecution.toolRuntime with {
+      title 'tool@1'
     }
     global predicate withoutContextOnly
 
@@ -2397,7 +2625,7 @@ views '03 Stage execution' {
 
   view serverOperations {
     title 'Direct Server operations'
-    description 'The Scheduler calls one registered operation under the Stage deadline in a tool lane. Domain modules check ownership and publish declared outputs. This path uses no Planner session, Runtime slot or model.'
+    description 'The Scheduler invokes a registered operation in a tool lane. The domain owns selection, side effects and replay. A document conflict can leave a Run-local report without a candidate. No Planner, Runtime slot or model participates.'
 
     include server.orchestration.workflowScheduler with {
       title 'Scheduler'
@@ -2408,6 +2636,7 @@ views '03 Stage execution' {
     }
     include server.orchestration.artifactOperations with {
       title 'Copy and transform'
+      navigateTo sharedDocuments
     }
     include server.orchestration.sitemapOperations with {
       title 'OpenAPI join or apply'
@@ -2418,6 +2647,7 @@ views '03 Stage execution' {
     }
     include server.orchestration.openapiWork with {
       title 'Prepare OpenAPI work'
+      navigateTo runtimeDocuments
     }
     include server.orchestration.memoryService with {
       title 'Memory snapshot'
@@ -2440,7 +2670,7 @@ views '03 Stage execution' {
       title 'Exact inputs and bindings'
     }
     include server.orchestration.serverOperations -> server.orchestration.artifactOperations with {
-      title 'Copy, diff, merge or compose'
+      title 'Copy, compare, rebase or apply'
     }
     include server.orchestration.serverOperations -> server.orchestration.sitemapOperations with {
       title 'Join or apply'
@@ -2458,7 +2688,7 @@ views '03 Stage execution' {
       title 'Publish candidates'
     }
     include server.orchestration.artifactOperations -> server.artifactPlane.artifactService with {
-      title 'Declared outputs'
+      title 'Exact reads and writes'
     }
     include server.orchestration.artifactOperations -> server.workspaceLifecycle.runStore with {
       title 'Verify claim'
@@ -2479,22 +2709,26 @@ views '03 Stage execution' {
 
   view plannerAndA2A {
     title 'Planner and Worker dispatch'
-    description 'Passthrough invokes a Worker directly. Streamline and Router use a separate Planner allocation. Its ordered callbacks return to the Server, which owns the plan and dispatches Worker subtasks.'
+    description 'Passthrough and scan-plan run on Server. Streamline and Router start a planner@1 task in Runtime. The Server dispatches every Worker task through a prepared handle, including subtasks requested by the Runtime loop.'
 
     include server.orchestration.plannerFactories with {
       title 'Planner factories'
       navigateTo stageExecution
     }
-    include server.orchestration.stagePlanner with {
-      title 'Server Planner'
+    include server.orchestration.passthrough with {
+      title 'Passthrough'
       navigateTo plannerArtifacts
     }
-    include server.orchestration.plannerSessionService with {
-      title 'Planner sessions'
-      navigateTo durableState
+    include server.orchestration.scanPlanner with {
+      title 'Scan plan'
+      navigateTo scanPlanning
+    }
+    include server.orchestration.stagePlanner with {
+      title 'Streamline / Router host'
+      navigateTo plannerArtifacts
     }
     include server.orchestration.a2aInvoker with {
-      title 'Go A2A invoker'
+      title 'Server A2A invoker'
       navigateTo privateTransport
     }
     include runtimeAgent.workerExecution.a2aServer with {
@@ -2502,11 +2736,8 @@ views '03 Stage execution' {
       navigateTo runtimeLifecycle
     }
     include runtimeAgent.workerExecution.plannerLoop with {
-      title 'Streamline / Router'
-      navigateTo modelRecovery
-    }
-    include runtimeAgent.workerExecution.plannerHost with {
-      title 'ServerPlannerHost'
+      title 'Runtime ADK loop'
+      navigateTo runtimePlanner
     }
     include runtimeAgent.workerExecution.workerRuntime with {
       title 'ADK Worker'
@@ -2516,50 +2747,37 @@ views '03 Stage execution' {
       title 'Tool Worker'
       navigateTo scanPlanning
     }
-    include runtimeAgent.allocationCapabilities.modelClient with {
-      title 'Runtime model client'
-    }
-    include llmGateway with {
-      title 'LLM Gateway'
-      navigateTo modelRecovery
-    }
 
     exclude * -> *
-    include server.orchestration.plannerFactories -> server.orchestration.stagePlanner with {
-      title 'Select implementation'
+    include server.orchestration.plannerFactories -> server.orchestration.passthrough with {
+      title 'passthrough@1'
     }
-    include server.orchestration.stagePlanner -> server.orchestration.plannerSessionService with {
-      title 'Plan and checkpoints'
+    include server.orchestration.plannerFactories -> server.orchestration.scanPlanner with {
+      title 'scan-plan@1'
+    }
+    include server.orchestration.plannerFactories -> server.orchestration.stagePlanner with {
+      title 'streamline@1 / router@1'
+    }
+    include server.orchestration.passthrough -> server.orchestration.a2aInvoker with {
+      title 'One Worker task'
+    }
+    include server.orchestration.scanPlanner -> server.orchestration.a2aInvoker with {
+      title 'Planned jobs'
     }
     include server.orchestration.stagePlanner -> server.orchestration.a2aInvoker with {
       title 'Planner task or Worker subtask'
     }
     include server.orchestration.a2aInvoker -> runtimeAgent.workerExecution.a2aServer with {
-      title 'mTLS gRPC'
+      title 'A2A over mTLS gRPC'
     }
     include runtimeAgent.workerExecution.a2aServer -> runtimeAgent.workerExecution.plannerLoop with {
       title 'planner@1'
-    }
-    include runtimeAgent.workerExecution.plannerLoop -> runtimeAgent.workerExecution.plannerHost with {
-      title 'Request plan operations'
-    }
-    include runtimeAgent.workerExecution.plannerHost -> server.orchestration.stagePlanner with {
-      title 'Allocation.PlannerOperation'
     }
     include runtimeAgent.workerExecution.a2aServer -> runtimeAgent.workerExecution.workerRuntime with {
       title 'adk@1'
     }
     include runtimeAgent.workerExecution.a2aServer -> runtimeAgent.workerExecution.toolRuntime with {
       title 'tool@1'
-    }
-    include runtimeAgent.workerExecution.plannerLoop -> runtimeAgent.allocationCapabilities.modelClient with {
-      title 'Plan and compact'
-    }
-    include runtimeAgent.workerExecution.workerRuntime -> runtimeAgent.allocationCapabilities.modelClient with {
-      title 'Worker turns'
-    }
-    include runtimeAgent.allocationCapabilities.modelClient -> llmGateway with {
-      title 'Pinned inference route'
     }
     global predicate withoutContextOnly
 
@@ -2578,8 +2796,8 @@ views '03 Stage execution' {
       navigateTo artifacts
     }
     include server.orchestration.stagePlanner with {
-      title 'Server Planner'
-      navigateTo plannerAndA2A
+      title 'Planner host'
+      navigateTo runtimePlanner
     }
     include server.orchestration.plannerArtifactInspector with {
       title 'Artifact Inspector'
@@ -2611,7 +2829,18 @@ views '03 Stage execution' {
     }
 
     // Show only the relationships relevant to this view.
+    include server.orchestration.passthrough with {
+      title 'Passthrough'
+      navigateTo plannerAndA2A
+    }
+
     exclude * -> *
+    include server.orchestration.passthrough -> server.orchestration.plannerSessionService with {
+      title 'Request and completion'
+    }
+    include server.orchestration.passthrough -> server.orchestration.plannerArtifactInspector with {
+      title 'Verify result references'
+    }
     include server.orchestration.workflowScheduler -> server.artifactPlane.artifactService with {
       title 'Fork inputs / bind outputs / publish'
     }
@@ -2828,7 +3057,7 @@ views '03 Stage execution' {
     }
     include runtimeAgent.workerExecution.plannerLoop with {
       title 'Planner'
-      navigateTo plannerAndA2A
+      navigateTo runtimePlanner
     }
     include runtimeAgent.workerExecution.workerRuntime with {
       title 'Worker'
@@ -2900,10 +3129,11 @@ views '04 Runtime' {
     }
     include runtimeAgent.allocationCapabilities.sandboxManager with {
       title 'Sandbox Lifecycle'
+      navigateTo podmanSandbox
     }
     include runtimeAgent.allocationCapabilities.workspaceProvider with {
       title 'Workspace Provider (optional)'
-      navigateTo runtimeFilesystems
+      navigateTo runtimeDocuments
     }
     include runtimeAgent.allocationCapabilities.adapterHost with {
       title 'Allocation Adapter Host'
@@ -2912,10 +3142,11 @@ views '04 Runtime' {
 
     include runtimeAgent.agentControl.sharedServices with {
       title 'Process services'
+      navigateTo runtimeFilesystems
     }
     include runtimeAgent.workerExecution.plannerLoop with {
       title 'Planner allocation'
-      navigateTo plannerAndA2A
+      navigateTo runtimePlanner
     }
     include runtimeAgent.workerExecution.toolRuntime with {
       title 'Tool Worker'
@@ -2962,6 +3193,84 @@ views '04 Runtime' {
     }
     include runtimeAgent.agentControl.sharedServices -> runtimeAgent.allocationCapabilities.workspaceProvider with {
       title 'Immutable archive cache'
+    }
+    global predicate withoutContextOnly
+
+    autoLayout TopBottom 100 70
+  }
+
+  view runtimePlanner {
+    title 'Streamline and Router in Runtime'
+    description 'A separate Planner allocation owns the live ADK conversation. The Server admits each turn, updates the canonical plan and checks finish. Repeating the last identical callback replays its reply. A completed session can return its stored result.'
+
+    include runtimeAgent.agentControl.slotManager with {
+      title 'Allocation slots'
+      navigateTo runtimeLifecycle
+    }
+    include runtimeAgent.workerExecution.a2aServer with {
+      title 'Planner task'
+      navigateTo plannerAndA2A
+    }
+    include runtimeAgent.workerExecution.plannerLoop with {
+      title 'Python ADK loop'
+      navigateTo workerContext
+    }
+    include runtimeAgent.allocationCapabilities.modelClient with {
+      title 'Runtime model client'
+      navigateTo bootstrapSecrets
+    }
+    include llmGateway with {
+      title 'LLM Gateway'
+      navigateTo index
+    }
+    include runtimeAgent.workerExecution.plannerHost with {
+      title 'ServerPlannerHost client'
+      navigateTo privateTransport
+    }
+    include server.runtimeOperations.allocationRpc with {
+      title 'Allocation RPC'
+      navigateTo privateTransport
+    }
+    include server.orchestration.stagePlanner with {
+      title 'Plan and finish authority'
+      navigateTo plannerArtifacts
+    }
+    include server.orchestration.plannerSessionService with {
+      title 'Durable session'
+      navigateTo durableState
+    }
+    include server.orchestration.a2aInvoker with {
+      title 'Worker dispatch'
+      navigateTo plannerAndA2A
+    }
+
+    exclude * -> *
+    include runtimeAgent.agentControl.slotManager -> runtimeAgent.workerExecution.plannerLoop with {
+      title 'Separate planner@1 slot'
+    }
+    include runtimeAgent.workerExecution.a2aServer -> runtimeAgent.workerExecution.plannerLoop with {
+      title 'One invocation'
+    }
+    include runtimeAgent.workerExecution.plannerLoop -> runtimeAgent.allocationCapabilities.modelClient with {
+      title 'Model and compactor'
+    }
+    include runtimeAgent.allocationCapabilities.modelClient -> llmGateway with {
+      title 'Pinned route'
+    }
+    include runtimeAgent.workerExecution.plannerLoop -> runtimeAgent.workerExecution.plannerHost with {
+      title 'Ordered callbacks'
+    }
+    include runtimeAgent.workerExecution.plannerHost -> server.runtimeOperations.allocationRpc with {
+      title 'PlannerOperation'
+    }
+    include server.runtimeOperations.allocationRpc -> server.orchestration.stagePlanner with {
+      title 'Check grant and route'
+    }
+    include server.orchestration.stagePlanner -> server.orchestration.plannerSessionService with {
+      title 'Plan, markers and result'
+    }
+    include server.orchestration.stagePlanner -> server.orchestration.a2aInvoker with {
+      title 'Prepared Worker only'
     }
     global predicate withoutContextOnly
 
@@ -3084,7 +3393,7 @@ views '04 Runtime' {
     }
     include runtimeAgent.workerExecution.plannerLoop with {
       title 'Planner compaction'
-      navigateTo plannerAndA2A
+      navigateTo runtimePlanner
     }
     include runtimeAgent.allocationCapabilities.auxiliaryCapacity with {
       title 'Local capacity check'
@@ -3240,12 +3549,14 @@ views '04 Runtime' {
     }
     include runtimeAgent.allocationCapabilities.sandboxManager with {
       title 'Sandbox Lifecycle'
+      navigateTo runtimeLifecycle
     }
     include runtimeAgent.allocationCapabilities.workspaceProvider with {
       title 'Workspace Provider (optional)'
     }
     include runtimeAgent.workerExecution.workerRuntime with {
       title 'ADK Worker Runtime'
+      navigateTo runtimeDocuments
     }
     include runtimeAgent.allocationCapabilities.filesystemTools with {
       title 'Filesystem & Edit Tools (optional)'
@@ -3303,12 +3614,100 @@ views '04 Runtime' {
     autoLayout LeftRight 100 70
   }
 
+  view runtimeDocuments {
+    title 'Workspace and document preparation'
+    description 'The Scheduler pins sources and optional seed. Prepare hydrates the private tree. Eligible OpenAPI authors resume an existing document, copy the exact seed or initialize an absent document before the first turn. LikeC4 has its own editing session.'
+
+    include server.orchestration.workflowScheduler with {
+      title 'Scheduler'
+      navigateTo stageExecution
+    }
+    include server.runtimeOperations.controlPlane with {
+      title 'Control Plane'
+      navigateTo controlPlane
+    }
+    include runtimeAgent.agentControl.controlEndpoint with {
+      title 'RuntimeLifecycle'
+      navigateTo privateTransport
+    }
+    include runtimeAgent.agentControl.slotManager with {
+      title 'Allocation preparation'
+      navigateTo runtimeLifecycle
+    }
+    include runtimeAgent.workerExecution.workerRuntime with {
+      title 'ADK Worker'
+      navigateTo workerSessions
+    }
+    include runtimeAgent.allocationCapabilities.sourceTools with {
+      title 'Source reader'
+      navigateTo runtimeCodeAnalysis
+    }
+    include runtimeAgent.allocationCapabilities.documentTools with {
+      title 'OpenAPI / LikeC4 sessions'
+      navigateTo serverOperations
+    }
+    include runtimeAgent.allocationCapabilities.workspaceProvider with {
+      title 'Private workspace'
+      navigateTo runtimeFilesystems
+    }
+    include runtimeAgent.allocationCapabilities.artifactClient with {
+      title 'Run artifact client'
+      navigateTo workerArtifacts
+    }
+    include server.artifactPlane.artifactService with {
+      title 'ArtifactStore'
+      navigateTo artifacts
+    }
+
+    exclude * -> *
+    include server.orchestration.workflowScheduler -> server.runtimeOperations.controlPlane with {
+      title 'Pin workspace and seed'
+    }
+    include server.runtimeOperations.controlPlane -> runtimeAgent.agentControl.controlEndpoint with {
+      title 'Prepare'
+    }
+    include runtimeAgent.agentControl.controlEndpoint -> runtimeAgent.agentControl.slotManager with {
+      title 'Build the allocation'
+    }
+    include runtimeAgent.agentControl.slotManager -> runtimeAgent.allocationCapabilities.workspaceProvider with {
+      title 'Hydrate sources'
+    }
+    include runtimeAgent.agentControl.slotManager -> runtimeAgent.allocationCapabilities.documentTools with {
+      title 'Prepare OpenAPI if selected'
+    }
+    include runtimeAgent.workerExecution.workerRuntime -> runtimeAgent.allocationCapabilities.sourceTools with {
+      title 'List, search and read'
+    }
+    include runtimeAgent.workerExecution.workerRuntime -> runtimeAgent.allocationCapabilities.documentTools with {
+      title 'Edit and validate'
+    }
+    include runtimeAgent.allocationCapabilities.sourceTools -> runtimeAgent.allocationCapabilities.workspaceProvider with {
+      title 'Selected tree'
+    }
+    include runtimeAgent.allocationCapabilities.documentTools -> runtimeAgent.allocationCapabilities.workspaceProvider with {
+      title 'OpenAPI provenance'
+    }
+    include runtimeAgent.allocationCapabilities.workspaceProvider -> runtimeAgent.allocationCapabilities.artifactClient with {
+      title 'Exact ZIP and state'
+    }
+    include runtimeAgent.allocationCapabilities.documentTools -> runtimeAgent.allocationCapabilities.artifactClient with {
+      title 'Load and save revisions'
+    }
+    include runtimeAgent.allocationCapabilities.artifactClient -> server.artifactPlane.artifactService with {
+      title 'Allocation-bound RPCs'
+    }
+    global predicate withoutContextOnly
+
+    autoLayout TopBottom 100 70
+  }
+
   view runtimeCodeAnalysis {
     title 'Code analysis and annotations'
     description 'Code analysis is read-only. Taint tools perform structured atomic mutations. Trailmark runs as a bounded, killable local child.'
 
     include runtimeAgent.agentControl.capabilityProbe with {
       title 'Startup Capability Probes'
+      navigateTo runtimeLifecycle
     }
     include runtimeAgent.allocationCapabilities.codeAnalysisTools with {
       title 'Code Analysis (optional)'
@@ -3358,10 +3757,11 @@ views '04 Runtime' {
 
   view podmanSandbox {
     title 'Podman ownership and execution'
-    description 'Opt-in sandbox profiles use a private allocation container and a local direct workspace. podman@1 is offline. podman-network@1 has a separate network policy. ADK and A2A remain in the Runtime.'
+    description 'A slot owns a private container and local workspace. Optional quotas bound disk per slot. exec_command can wait for completion or keep a foreground session across calls. podman@1 is offline. podman-network@1 selects a separate policy.'
 
     include runtimeAgent.agentControl.slotManager with {
       title 'Allocation Service (1..4 slots)'
+      navigateTo runtimeLifecycle
     }
     include runtimeAgent.agentControl.capabilityProbe with {
       title 'Startup Capability Probes'
@@ -3370,7 +3770,7 @@ views '04 Runtime' {
       title 'Allocation Lifecycle'
     }
     include runtimeAgent.allocationCapabilities.codeExecutionTools with {
-      title 'Selected exec_command'
+      title 'exec_command'
     }
     include runtimeAgent.allocationCapabilities.workspaceProvider with {
       title 'Local Direct Disk + Shared Ownership'
@@ -3380,7 +3780,7 @@ views '04 Runtime' {
       title 'Private Bounded Podman Client'
     }
     include podmanPolicy with {
-      title 'Immutable Owner / Image / Limits'
+      title 'Image and slot limits'
     }
     include localPodmanEngine with {
       title 'Local Rootless Podman'
@@ -3424,7 +3824,7 @@ views '04 Runtime' {
       title 'Private lease-bounded liveness renewal'
     }
     include runtimeAgent.allocationCapabilities.codeExecutionTools -> runtimeAgent.allocationCapabilities.podmanClient with {
-      title 'One bounded command / private sandbox handle'
+      title 'Run or interactive session'
     }
     include runtimeAgent.allocationCapabilities.codeExecutionTools -> runtimeAgent.allocationCapabilities.workspaceProvider with {
       title 'Hold ownership until no writers remain'
@@ -3463,7 +3863,7 @@ views '05 Artifacts' {
 
   view artifacts {
     title 'Scopes and durable storage'
-    description 'PostgreSQL owns metadata and the backend pin. Allocation metadata uses unary RPCs and payloads use streams. Server admission and domain limits still bound complete payloads.'
+    description 'One store serves User, Project, Audit and Run scopes. A Worker has only its Run grants. Trusted Server code forks exact revisions between scopes. Payloads use the selected backend.'
 
     include server.productSurface.userArtifactApi with {
       title 'Owner Artifact API'
@@ -3483,7 +3883,7 @@ views '05 Artifacts' {
     }
     include server.artifactPlane.artifactRegistry with {
       title 'Artifact Registry'
-      navigateTo durableState
+      navigateTo sharedDocuments
     }
     include server.artifactPlane.blobStore with {
       title 'Selected Blob Backend'
@@ -3491,6 +3891,7 @@ views '05 Artifacts' {
     }
     include artifactDatabase with {
       title 'PostgreSQL'
+      navigateTo durableState
     }
     include blobBackend with {
       title 'Filesystem Blobs (optional)'
@@ -3527,6 +3928,78 @@ views '05 Artifacts' {
     autoLayout LeftRight 100 70
   }
 
+  view sharedDocuments {
+    title 'Shared document review and adoption'
+    description 'Merge v2 and rebase return a document and report on success, or just a conflict report. A separate apply Run selects a frozen output from the same Project. Only the reviewed revision can be replaced. Automatic publication stays create-only.'
+
+    include server.orchestration.workflowScheduler with {
+      title 'Scheduler'
+      navigateTo stageExecution
+    }
+    include server.orchestration.serverOperations with {
+      title 'Operation registry'
+      navigateTo serverOperations
+    }
+    include server.orchestration.artifactOperations with {
+      title 'Document operations'
+    }
+    include server.orchestration.documentReview with {
+      title 'Three-way text merge'
+    }
+    include server.workspaceLifecycle.projectStore with {
+      title 'Project lifecycle'
+      navigateTo workspaceLifecycle
+    }
+    include server.workspaceLifecycle.runStore with {
+      title 'Runs and Stage claims'
+      navigateTo schedulerConcurrency
+    }
+    include server.artifactPlane.artifactService with {
+      title 'ArtifactStore'
+      navigateTo artifacts
+    }
+    include server.artifactPlane.artifactRegistry with {
+      title 'Bindings and lineage'
+      navigateTo artifactBackends
+    }
+    include artifactDatabase.mutationReceipts with {
+      title 'Project receipts'
+      navigateTo durableState
+    }
+
+    exclude * -> *
+    include server.orchestration.workflowScheduler -> server.orchestration.serverOperations with {
+      title 'Exact Stage context'
+    }
+    include server.orchestration.serverOperations -> server.orchestration.artifactOperations with {
+      title 'Merge, rebase or apply'
+    }
+    include server.orchestration.workflowScheduler -> server.workspaceLifecycle.runStore with {
+      title 'Persist then route conflicts'
+    }
+    include server.orchestration.artifactOperations -> server.orchestration.documentReview with {
+      title 'Base and two edits'
+    }
+    include server.orchestration.artifactOperations -> server.workspaceLifecycle.projectStore with {
+      title 'Lock active Project'
+    }
+    include server.orchestration.artifactOperations -> server.workspaceLifecycle.runStore with {
+      title 'Check source Run and claim'
+    }
+    include server.orchestration.artifactOperations -> server.artifactPlane.artifactService with {
+      title 'Run results or conditional fork'
+    }
+    include server.orchestration.artifactOperations -> artifactDatabase.mutationReceipts with {
+      title 'Replay apply by Stage'
+    }
+    include server.artifactPlane.artifactService -> server.artifactPlane.artifactRegistry with {
+      title 'Check head and retain lineage'
+    }
+    global predicate withoutContextOnly
+
+    autoLayout TopBottom 100 70
+  }
+
   view workerArtifacts {
     title 'Worker artifact tools'
     description 'Tool selection narrows operations; allocation grants remain authoritative. Memory tools hide refs and revisions.'
@@ -3546,6 +4019,7 @@ views '05 Artifacts' {
     }
     include runtimeAgent.allocationCapabilities.artifactClient with {
       title 'Private Artifact Client'
+      navigateTo observationRetention
     }
     include server.artifactPlane.artifactService with {
       title 'ArtifactStore'
@@ -3615,18 +4089,33 @@ views '05 Artifacts' {
     }
 
     // Show only the relationships relevant to this view.
+    include server.orchestration.runService with {
+      title 'Run creation'
+      navigateTo stageExecution
+    }
+    include server.orchestration.workflowCatalog with {
+      title 'Workflow catalog'
+      navigateTo catalog
+    }
+
     exclude * -> *
+    include server.orchestration.runService -> server.orchestration.workflowCatalog with {
+      title 'Resolve Workflow'
+    }
+    include server.orchestration.runService -> server.orchestration.skillCatalog with {
+      title 'Select exact packages'
+    }
     include server.orchestration.skillCatalog -> configFilesystem with {
       title 'Validate / package before readiness'
     }
     include server.productSurface.userArtifactApi -> server.artifactPlane.artifactService with {
       title 'Owner Skill updates'
     }
-    include server.orchestration.workflowScheduler -> server.orchestration.agentTemplateCatalog with {
+    include server.orchestration.workflowCatalog -> server.orchestration.agentTemplateCatalog with {
       title 'Pin selected behavior'
     }
     include server.orchestration.workflowScheduler -> server.orchestration.skillCatalog with {
-      title 'Resolve once / fork exact packages'
+      title 'Initialize pinned packages'
     }
     include server.orchestration.skillCatalog -> server.artifactPlane.artifactService with {
       title 'Owner skills/* / exact Run copies'
@@ -3826,7 +4315,15 @@ views '05 Artifacts' {
     }
 
     // Show only the relationships relevant to this view.
+    include server.auditCoordination.auditStore with {
+      title 'Audit purge'
+      navigateTo auditCollection
+    }
+
     exclude * -> *
+    include server.auditCoordination.auditStore -> server.artifactPlane.artifactPurger with {
+      title 'Audit scope then Project namespace'
+    }
     include server.workspaceLifecycle.projectDeletionController -> server.workspaceLifecycle.runDeletion with {
       title 'Delete released Project Runs'
     }
@@ -4202,6 +4699,7 @@ views '06 Audits and findings' {
     }
     include runtimeAgent.allocationCapabilities.auditResultCollector with {
       title 'Accepted judgments'
+      navigateTo observationRetention
     }
     include runtimeAgent.allocationCapabilities.auditResultPublisher with {
       title 'Canonical JSON publisher'
@@ -4272,7 +4770,7 @@ views '06 Audits and findings' {
 
   view auditCollection {
     title 'Results, retention and deletion'
-    description 'The importer settles terminal executions under a controller claim. It retains exact outputs, reconciles the natural receipt and submits declared work or proposals for separate admission.'
+    description 'The importer settles terminal executions. Accepted ordinary outputs have frozen Audit bindings. At the drained barrier the Audit service can admit a bounded continuation. Only accepted work advances the selection boundary.'
 
     include server.auditCoordination.auditController with {
       title 'Audit Controller'
@@ -4290,8 +4788,8 @@ views '06 Audits and findings' {
       title 'Task attempts and receipts'
     }
     include server.artifactPlane.artifactService with {
-      title 'UserScope / ProjectScope / RunScope'
-      navigateTo artifacts
+      title 'ArtifactStore'
+      navigateTo observationRetention
     }
     include server.workspaceLifecycle.runDeletion with {
       title 'Run Deletion Gate'
@@ -4309,7 +4807,15 @@ views '06 Audits and findings' {
       title 'Credential Holds'
     }
 
+    include server.auditCoordination.continuationStrategy with {
+      title 'Continuation selection'
+      navigateTo auditTasks
+    }
+
     exclude * -> *
+    include server.auditCoordination.auditService -> server.auditCoordination.continuationStrategy with {
+      title 'New work before history'
+    }
     include server.auditCoordination.auditController -> server.auditCoordination.auditContract with {
       title 'Compatible Task batch'
     }
@@ -4320,7 +4826,7 @@ views '06 Audits and findings' {
       title 'Membership and provenance'
     }
     include server.auditCoordination.resultImporter -> server.artifactPlane.artifactService with {
-      title 'Protected create-only Project evidence'
+      title 'Frozen Audit outputs'
     }
     include server.auditCoordination.resultImporter -> server.auditCoordination.auditStore with {
       title 'Receipt / retry-or-settle / truthful gaps'
@@ -4423,6 +4929,89 @@ views '06 Audits and findings' {
     autoLayout TopBottom 100 70
   }
 
+  view observationRetention {
+    title 'From tool call to retained evidence'
+    description 'An operationId identifies a call within an allocation. Only eligible earlier results in the same invocation can be cited. An accepted claim retains exact materials under its own authority. Audit and Project bindings can share the immutable version.'
+
+    include runtimeAgent.workerExecution.workerInstrumentation with {
+      title 'ADK tool callbacks'
+      navigateTo workerTelemetry
+    }
+    include runtimeAgent.allocationCapabilities.auditResultCollector with {
+      title 'Check evidence'
+      navigateTo auditWorkerCompletion
+    }
+    include runtimeAgent.allocationCapabilities.securityFindingsTools with {
+      title 'Facts and Findings'
+      navigateTo projectFindings
+    }
+    include runtimeAgent.allocationCapabilities.operationSources with {
+      title 'Invocation lookup'
+      navigateTo workerSessions
+    }
+    include runtimeAgent.allocationCapabilities.artifactClient with {
+      title 'Run artifact client'
+      navigateTo workerArtifacts
+    }
+    include server.auditCoordination.auditService with {
+      title 'Evidence admission'
+      navigateTo auditCollection
+    }
+    include server.auditCoordination.findingIntake with {
+      title 'Project admission'
+      navigateTo projectFindings
+    }
+    include server.auditCoordination.observationRetention with {
+      title 'Resolve original revision'
+    }
+    include server.artifactPlane.artifactService with {
+      title 'ArtifactStore'
+      navigateTo artifacts
+    }
+    include server.artifactPlane.artifactRegistry with {
+      title 'Frozen owner bindings'
+      navigateTo durableState
+    }
+
+    exclude * -> *
+    include runtimeAgent.workerExecution.workerInstrumentation -> runtimeAgent.allocationCapabilities.operationSources with {
+      title 'Register eligible results'
+    }
+    include runtimeAgent.allocationCapabilities.auditResultCollector -> runtimeAgent.allocationCapabilities.operationSources with {
+      title 'Select prior call'
+    }
+    include runtimeAgent.allocationCapabilities.securityFindingsTools -> runtimeAgent.allocationCapabilities.operationSources with {
+      title 'Select prior call'
+    }
+    include runtimeAgent.allocationCapabilities.operationSources -> runtimeAgent.allocationCapabilities.artifactClient with {
+      title 'Exact material and record'
+    }
+    include runtimeAgent.allocationCapabilities.artifactClient -> server.artifactPlane.artifactService with {
+      title 'Prepare in Run'
+    }
+    include runtimeAgent.allocationCapabilities.auditResultCollector -> server.auditCoordination.auditService with {
+      title 'Submit evidence'
+    }
+    include runtimeAgent.allocationCapabilities.securityFindingsTools -> server.auditCoordination.findingIntake with {
+      title 'Submit claim'
+    }
+    include server.auditCoordination.auditService -> server.auditCoordination.observationRetention with {
+      title 'Check material'
+    }
+    include server.auditCoordination.findingIntake -> server.auditCoordination.observationRetention with {
+      title 'Project material'
+    }
+    include server.auditCoordination.observationRetention -> server.artifactPlane.artifactService with {
+      title 'Fork by original identity'
+    }
+    include server.artifactPlane.artifactService -> server.artifactPlane.artifactRegistry with {
+      title 'Verify lineage'
+    }
+    global predicate withoutContextOnly
+
+    autoLayout TopBottom 100 70
+  }
+
   view projectFindings {
     title 'Project findings and SARIF'
     description 'Project Findings retain their sources and Audit memberships. A SARIF export freezes selected Audit revisions, diagnostics and a replay receipt. A finding collection is a separate reusable artifact.'
@@ -4448,6 +5037,7 @@ views '06 Audits and findings' {
     }
     include server.auditCoordination.findingIntake with {
       title 'Finding intake'
+      navigateTo observationRetention
     }
     include artifactDatabase.findingReceipts with {
       title 'Receipts and holds'
@@ -4588,6 +5178,7 @@ views '07 Evaluations' {
 
     include browser with {
       title 'Evals UI'
+      navigateTo runAnalytics
     }
     include apiClient with {
       title 'External producer / API client'
@@ -4864,7 +5455,8 @@ views '08 Fleet and configuration' {
       title 'A2AService'
     }
     include runtimeAgent.workerExecution.plannerHost with {
-      title 'ServerPlannerHost'
+      title 'Planner RPC client'
+      navigateTo runtimePlanner
     }
     include runtimeAgent.allocationCapabilities.modelClient with {
       title 'Model client'
@@ -4939,15 +5531,17 @@ views '08 Fleet and configuration' {
     include server.productSurface.publicApi with {
       title 'Projects / Runs / Queue API'
     }
-    include server.orchestration.workflowScheduler with {
-      title 'Workflow Scheduler'
+    include server.orchestration.runService with {
+      title 'Run creation'
+      navigateTo stageExecution
     }
     include server.runtimeOperations.controlPlane with {
       title 'Control Plane'
       navigateTo controlPlane
     }
     include server.orchestration.stagePlanner with {
-      title 'Server Planner'
+      title 'Planner host'
+      navigateTo runtimePlanner
     }
     include artifactDatabase.runtimeConfiguration with {
       title 'Runtime Configs & Bindings'
@@ -4977,7 +5571,7 @@ views '08 Fleet and configuration' {
     include server.productSurface.publicApi -> server.identityConfiguration.runtimeConfigService with {
       title 'Pin default / selected Run labels'
     }
-    include server.orchestration.workflowScheduler -> server.identityConfiguration.executionConfigService with {
+    include server.orchestration.runService -> server.identityConfiguration.executionConfigService with {
       title 'Pin executionConfig'
     }
     include server.runtimeOperations.controlPlane -> server.identityConfiguration.runtimeConfigService with {
@@ -5124,7 +5718,7 @@ views '08 Fleet and configuration' {
 
   view bootstrapSecrets {
     title 'Credentials and bootstrap'
-    description 'Host bootstrap files remain outside product APIs. Managed credentials are encrypted and resolved only within trusted configuration boundaries.'
+    description 'The Scheduler verifies the reserved Planner route before resolving credentials for the batch. Runtime receives the selected inference token at Prepare. The Go Planner host receives references only. Adapter credentials have their own selection.'
 
     include server.identityConfiguration.authService with {
       title 'Session & Principal Boundary'
@@ -5157,7 +5751,22 @@ views '08 Fleet and configuration' {
     }
 
     // Show only the relationships relevant to this view.
+    include server.orchestration.workflowScheduler with {
+      title 'Scheduler'
+      navigateTo stageExecution
+    }
+    include runtimeAgent.agentControl.controlEndpoint with {
+      title 'RuntimeLifecycle'
+      navigateTo runtimeLifecycle
+    }
+
     exclude * -> *
+    include server.orchestration.workflowScheduler -> server.runtimeOperations.controlPlane with {
+      title 'Reserve and prepare slots'
+    }
+    include server.runtimeOperations.controlPlane -> runtimeAgent.agentControl.controlEndpoint with {
+      title 'Allocation settings at Prepare'
+    }
     include server.identityConfiguration.authService -> localAuthBootstrap with {
       title 'Read user / Argon2id hash at startup'
     }
@@ -5179,8 +5788,8 @@ views '08 Fleet and configuration' {
     include server.identityConfiguration.runtimeConfigService -> artifactDatabase.credentials with {
       title 'Encrypted adapter credentials'
     }
-    include server.runtimeOperations.controlPlane -> server.identityConfiguration.executionConfigService with {
-      title 'Planner and Worker credentials'
+    include server.orchestration.workflowScheduler -> server.identityConfiguration.executionConfigService with {
+      title 'Resolve after placement'
     }
     global predicate withoutContextOnly
 
@@ -5196,6 +5805,7 @@ views '08 Fleet and configuration' {
     }
     include apiClient with {
       title 'Authenticated API Client'
+      navigateTo index
     }
     include server.productSurface.gitKeyApi with {
       title 'GET / PUT / DELETE Git-key Settings'
@@ -5258,7 +5868,7 @@ views '09 Operations' {
       title 'Execution Reports'
     }
     include server.orchestration.stagePlanner with {
-      title 'Server Planner'
+      title 'Planner host'
     }
     include server.orchestration.workflowScheduler with {
       title 'Workflow Scheduler'
@@ -5338,6 +5948,7 @@ views '09 Operations' {
     }
     include telemetryBackend with {
       title 'Optional OTLP Backend'
+      navigateTo index
     }
     include runtimeAgent.workerExecution.executionCollector with {
       title 'Independent ExecutionReport'
@@ -5374,6 +5985,7 @@ views '09 Operations' {
 
     include browser with {
       title 'Web UI'
+      navigateTo runAnalytics
     }
     include server.productSurface.costApi with {
       title 'Scoped cost API'
@@ -5453,6 +6065,7 @@ views '09 Operations' {
 
     include browser with {
       title 'Operations Performance UI'
+      navigateTo index
     }
     include server.performanceMonitoring.performanceApi with {
       title 'Current / History Read API'

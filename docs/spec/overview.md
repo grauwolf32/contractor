@@ -130,23 +130,31 @@ responsibilities, or open a section directly from the view list.
 | Section | Start with | What to trace |
 | --- | --- | --- |
 | 01 Overview | Platform responsibilities | Which process owns a component and where durable state lives |
-| 02 Product and API | Browser and API | How Projects, Checks and Issues share data and refresh it |
+| 02 Product and API | Browser and API | How review queues, report readers and Run analytics share data |
 | 03 Stage execution | Stage preparation | How the Scheduler chooses a Server operation or a Planner |
-| 04 Runtime | Allocation lifecycle | How slots, sessions, tools and context limits affect a Worker |
-| 05 Artifacts | Scopes and durable storage | How Project inputs become Run artifacts and when storage is released |
+| 04 Runtime | Allocation lifecycle | How Planner and Worker slots, document sessions and context limits interact |
+| 05 Artifacts | Scopes and durable storage | How scopes, revision checks and retention govern shared documents |
 | 06 Audits and findings | Coordination and ordinary Runs | How Tasks, hypotheses, review decisions and exports relate |
 | 07 Evaluations | Managed Evals | How the Server tracks experiments and how portable evaluations run |
 | 08 Fleet and configuration | Runtime fleet | How Agents register and how placement differs from configuration |
 | 09 Operations | Execution reports and telemetry | Who reports usage, cost and performance, and who sets deadlines |
 
-To investigate a Worker context limit, open **Sessions and result paths**,
-then **Context checkpoint** or **Terminal summary**. Both lead to
-**Context selection and admission**, which shows where the Runtime
-measures the encoded request before a model call.
+For a specific question, follow these paths in the viewer.
 
-The separate illustration below gives a high-level view of one allocation.
+| Question | View path |
+| --- | --- |
+| Who chooses and invokes the Worker? | Stage preparation → Planner and Worker dispatch → Streamline and Router in Runtime |
+| What happens when two Runs edit one document? | Direct Server operations → Shared document review and adoption |
+| When can a Worker edit an OpenAPI document? | Allocation lifecycle → Workspace and document preparation |
+| How does the Runtime measure a request before a model call? | Sessions and result paths → Context selection and admission |
+| Which tool result became evidence? | Trusted Worker completion → From tool call to retained evidence |
+| Which totals cover only a loaded page? | Inbox and report review → Run analytics and Eval efficiency |
 
-[![Contractor architecture: control plane, Runtime Agents, allocations, and infrastructure adapters](../assets/architecture-overview.png)](../assets/architecture-overview.png)
+The illustration shows the two roles a Runtime slot can serve. A Stage with
+a model-backed Planner needs a separate slot for each Worker and one more
+for the Planner. These slots can belong to different processes.
+
+[![Contractor architecture with a Go Server, Python Runtime Agents, separate Planner and Worker slots, and a shared inference Gateway](../assets/architecture-overview.png)](../assets/architecture-overview.png)
 
 ### Single-VM baseline
 
@@ -171,37 +179,45 @@ sequenceDiagram
     participant S as Scheduler
     participant O as Server operation
     participant C as Control Plane
-    participant P as Server Planner
-    participant L as Runtime Planner
-    participant W as Runtime Worker
-    participant A as ArtifactStore
+    participant P as Planner adapter (Server)
+    participant L as Planner slot (Runtime)
+    participant W as Worker slot (Runtime)
     alt Operation Stage
-        S->>O: Invoke registered operation with pinned inputs
-        O->>A: Resolve exact inputs and publish declared outputs
-        O-->>S: Candidate Stage result
+        S->>O: Invoke under the current claim and Stage deadline
+        O-->>S: Candidate from the domain operation
     else Planner Stage
-        S->>C: Match placement and prepare required allocations
-        S->>P: Start selected Planner
-        opt Streamline or Router
-            P->>L: A2A task on a separate Planner allocation
-            L->>P: Ordered PlannerOperation callbacks
+        S->>C: Reserve slots for the fixed set of roles
+        S->>S: Verify Planner route and resolve selected allocation credentials
+        S->>C: Prepare reserved allocations
+        S->>P: Run the selected strategy
+        alt Streamline or Router
+            P->>L: A2A Planner invocation
+            loop For each dispatched subtask
+                L->>P: Request dispatch by PlannerOperation
+                P->>W: A2A task on a prepared handle
+                W-->>P: Completion
+                P-->>L: Bounded tool reply
+            end
+            L->>P: Request finish
+            P-->>L: Accepted, stop the loop
+            L-->>P: A2A completion
+        else Passthrough or scan-plan
+            P->>W: Dispatch one task or planned jobs
+            W-->>P: Worker completion per task
         end
-        P->>W: A2A task on a prepared Worker allocation
-        W->>A: Read and publish within Run grants
-        W-->>P: Validated completion and observations
-        P-->>S: Candidate Stage result
+        P-->>S: Candidate from the completed Planner session
     end
-    Note over S: Persist finalizing, drain any allocations and collect reports
+    Note over S: Validate candidate, persist finalizing and drain allocations
     Note over S: Accept result, bind outputs and release allocations
 ```
 
-[Server operations](execution/server-operations.md) run in the tool lane
-without a Runtime allocation. On the [Planner path](execution/planners.md),
-Passthrough and scan-plan coordinate Workers directly. For Streamline and
-Router, the Runtime drives the model loop and the Server validates callbacks,
-maintains the plan and dispatches Worker tasks. Subtasks can repeat within
-the Stage budget. An explicit successful Workflow transition freezes required
-outputs and commits Run success.
+This sequence shows the successful paths. [Server operations](execution/server-operations.md)
+run in the tool lane without a Runtime allocation. On the [Planner path](execution/planners.md#strategies),
+Passthrough and scan-plan coordinate Workers directly. Streamline and Router
+run the model loop in Runtime. The [callback sequence](execution/planners.md#model-backed-dispatch)
+shows who admits a turn and what happens when the Server rejects a tool call.
+An explicit successful Workflow transition freezes required outputs and
+commits Run success.
 
 ### Stage completion
 
@@ -216,7 +232,15 @@ flowchart TD
     F --> T["accept terminal result, bind outputs, release allocations"]
     E -->|"Scheduler-owned cancellation or interruption wins before finalizing"| AB["aborting: store StageTermination, fence writes, bounded best-effort drain"]
     AB --> R["cancelled or interrupted, without waiting for terminal A2A Task state"]
+    R -->|"interrupted while Run is running"| H["Select the declared interruption action"]
+    H -->|"permanent document conflict with handler"| C["on.conflict"]
+    H -->|"otherwise"| I["on.interrupted"]
 ```
+
+A document conflict remains an interruption. Only the operations listed in
+[WFL-R100](configuration/workflows.md) can select a conflict handler.
+[Project document review](artifacts/projects.md#reviewing-a-shared-document)
+shows which revisions can change.
 
 ## Requirements
 
@@ -237,6 +261,9 @@ Audit as part of a broader assessment.
 Stage lifecycle.
 
 **SYS-R5.** For a Planner Stage, the Planner owns decisions within that Stage.
+The Server runs Passthrough and scan-plan. Streamline and Router split the
+decision loop from plan storage and dispatch under [PLN-R135](execution/planners.md).
+Only the Scheduler accepts a Stage result and advances the Workflow.
 
 **SYS-R6.** Worker runtimes and their heavy dependencies must remain outside
 the Server, Scheduler and Planner packages.

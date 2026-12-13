@@ -140,7 +140,7 @@ Workflow artifact contracts have three distinct levels:
   the reusable Workflow;
 - `stage.result.artifacts` declares the Stage-local artifact names that may
   appear as keys in its `StageResult.artifacts` and the versionless RunScope
-  binding from which Runtime may obtain each Worker-produced exact ref;
+  binding used to resolve each Worker or Server operation output;
 - `stage.workflowOutputs` explicitly maps Workflow output slots to those
   Stage-local result names.
 
@@ -150,6 +150,8 @@ flowchart LR
     IS --> CA["context.artifacts: Stage-local name to namespace/name"]
     CA --> AG["Logical Agents write in their Stage Agent Namespaces"]
     AG --> RA["result.artifacts: name with versionless from namespace/name"]
+    CA --> OP["Server operation with declared bindings"]
+    OP -->|"successful output"| RA
     RA --> SR["StageResult.artifacts: exact versioned ArtifactRef"]
     SR -->|"workflowOutputs, accepted success, Run running"| OS["RunScope outputs/output-slot"]
 ```
@@ -552,7 +554,7 @@ otherwise `failed`; summary retention is independent of that selection
 - `succeeded` allows `next`, `succeed` or `fail` (WFL-R97);
 - `failed` allows `next`, `retry`, `escalate` or `fail`;
 - `interrupted` allows `next`, `retry`, `escalate` or `fail`;
-- `summarized` allows only the strategy escalation of WFL-R86.
+- `summarized` allows only the strategy escalation of WFL-R86;
 - `conflict` allows only `next` or `fail`.
 
 **WFL-R100.** Only `document-merge@2`, `document-rebase@1` and
@@ -560,8 +562,9 @@ otherwise `failed`; summary retention is independent of that selection
 permanent `conflict` interruption. Without it, `on.interrupted` applies.
 The branch participates in target, cycle, reachability and required-output
 checks exactly as an interruption. Only successful results map Workflow
-outputs. A handling Stage can select the Run-local conflict report of
-[SOP-R24](../execution/server-operations.md) as ordinary context. The same
+outputs. After a merge or rebase a handling Stage can select the Run-local conflict
+report of [SOP-R24](../execution/server-operations.md) as ordinary context.
+A stale apply produces no edit report. The same
 pinned edits cannot resolve the conflict by retry or escalation.
 
 **WFL-R41.** `next` names another Stage, and every `next` target must
@@ -912,11 +915,11 @@ Stage fields:
 | `context.workspace` | Workspace hydration | [Workspace](../tools/workspace.md) |
 | `result.artifacts` | Stage-local result name to slot contract plus `from` (omitted only by a workspace export slot) | WFL-R61 to WFL-R65 |
 | `workflowOutputs` | Workflow output slot to result name | WFL-R70 to WFL-R76, WFL-R85 |
-| `on` | Required `succeeded`, `failed`, `interrupted`; optional `summarized` | WFL-R36 to WFL-R51, WFL-R81, WFL-R82, WFL-R86 |
+| `on` | Required `succeeded`, `failed`, `interrupted`; optional `summarized` and `conflict` | WFL-R36 to WFL-R51, WFL-R81, WFL-R82, WFL-R86, WFL-R100 |
 
 The strict WorkflowCatalog loader is the one validator of the authored `on`
 actions and the escalation `executionConfig` union (WFL-R36, WFL-R40, WFL-R45,
-WFL-R46, WFL-R50, WFL-R81). No JSON Schema describes the authored block: the
+WFL-R46, WFL-R50, WFL-R81, WFL-R100). No JSON Schema describes the authored block: the
 private schemas under `api/v1alpha1` cover only messages between the Server and
 the Runtime, and the read model below carries the resolved transitions.
 
