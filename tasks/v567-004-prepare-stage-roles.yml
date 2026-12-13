@@ -1,0 +1,80 @@
+schema_version: '1.0'
+id: V567-004
+title: Build the Stage allocation requirements once and preserve each role through preparation
+milestone: architecture-simplification-2026-12
+epic: execution-core
+kind: chore
+introduced_by: V488-002
+priority: P2
+status: pending
+depends_on: []
+languages: [go]
+goal: >-
+  Prepare each Stage attempt with one validated set of roles and pass separate Planner and Worker handles
+  into invocation.
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
+    is an agent proposal for planning only. Existing delivery priorities remain in force.
+  review: >-
+    See A4 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R19
+    - docs/spec/execution/scheduler.md#SCH-R185
+    - docs/spec/execution/scheduler.md#SCH-R187
+    - docs/spec/execution/control-plane.md#CTL-R176
+    - docs/spec/execution/planners.md#PLN-R135
+    - docs/spec/configuration/workflows.md#WFL-R89
+  finding: >-
+    internal/scheduler/workflow.go:185 and execution_preparation.go:30 each call executionStage. runtime_planner.go:14
+    synthesizes the same binding and clones both maps. planner_invocation.go:16 clones handles and removes
+    the executor again.
+  boundary: >-
+    The pinned Workflow continues to describe authored Workers. Expand the allocation view at binding
+    construction. Reuse verified reservations within this attempt, rebuilding from pins when recovering
+    independently.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Carry the validated role in the existing binding/preparation path. Derive Worker settings from
+      verified templates and RuntimeConfig. Separate the executor once when collecting prepared handles.
+    - >-
+      Preserve collision-free logical names and namespaces, isolated Planner session, empty workspace,
+      compactor policy ownership, shared placement batch, lease checks and distinct timeouts.
+  out:
+    - >-
+      New persisted role fields, a second reservation pass, a slot reduction, changes to public snapshots
+      or private contracts.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Use instrumented preparation for Server operation, passthrough, model-free tool Worker, Streamline,
+      multi-Worker Router and summary continuation. Zero synthetic executors for deterministic paths
+      and exactly one for modeled paths. One expansion per fresh placement attempt.
+  - id: A2
+    text: >-
+      Conflicting planner_executor names, stale or duplicate grants, missing handles and insufficient
+      capacity cannot leak partial reservations. Replaying a preparing Stage compares persisted provenance
+      and leaves the original snapshot byte-identical.
+  - id: A3
+    text: >-
+      Run real Server and Runtime with a scripted Gateway. Verify Planner absence from the Worker roster,
+      correct allocation counts, cancellation during PrepareAll and cleanup after partial failure. Exercise
+      lease recovery and replacement with the current V565-001 registration rules.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/scheduler ./internal/controlplane/...
+      ./internal/runstore
+    covers: [A1, A2, A3]
+  - command: make test-scheduler-concurrency-process
+    covers: [A2, A3]
+  - command: make test-e2e
+    covers: [A1, A3]
+  - command: make test-wire-cross-language
+    covers: [A1, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

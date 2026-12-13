@@ -51,6 +51,7 @@ from contractor_runtime.toolsets.common.cursors import (
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.filesystem_errors import FilesystemToolError
 from contractor_runtime.toolsets.common.line_window import MAX_READ_BYTES, MAX_READ_LINES
+from contractor_runtime.toolsets.common.operations import ObservedResult, WorkspaceWindow
 from contractor_runtime.toolsets.common.resources import ToolResources
 from contractor_runtime.toolsets.common.search_excerpt import literal_span, search_excerpt
 from contractor_runtime.workspace import AllocationWorkspace
@@ -248,7 +249,17 @@ class _FilesystemSession:
             if page["truncated"]
             else None
         )
-        return page
+        rows = page["lines"]
+        # A page may start or end inside a single UTF-8 line. Never cite
+        # the unseen prefix or suffix as part of this observation.
+        if not rows or offset or (position is not None and position.offset):
+            return page
+        return ObservedResult(
+            page,
+            WorkspaceWindow(
+                file=normalized, digest=digest, start=start_line, end=rows[-1]["number"]
+            ),
+        )
 
     async def grep(
         self,

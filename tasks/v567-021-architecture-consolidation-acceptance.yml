@@ -1,0 +1,134 @@
+schema_version: '1.0'
+id: V567-021
+title: Verify the consolidated execution paths and document remaining product decisions
+milestone: architecture-simplification-2026-12
+epic: quality
+kind: chore
+priority: P2
+status: pending
+depends_on:
+  - V567-001
+  - V567-002
+  - V567-003
+  - V567-004
+  - V567-005
+  - V567-006
+  - V567-007
+  - V567-008
+  - V567-009
+  - V567-010
+  - V567-011
+  - V567-012
+  - V567-013
+  - V567-014
+languages: [go, python, markdown, likec4]
+goal: >-
+  Demonstrate that the core simplifications reduce repeated work and preserve observable execution, recovery
+  and pinned configuration across real components.
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail.
+    On 2026-12-13 the user selected explicit draft validation for C3 and immediate local syntax,
+    field and graph checks for C4. On 2026-12-13 the user retained both model-only escalation actions
+    in C5 and the current shared escalation path for on.summarized.escalate in C6.
+    Core acceptance dependencies and delivery priorities are unchanged.
+  review: >-
+    See step D in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation.
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R185
+    - docs/spec/execution/planners.md#PLN-R118
+    - docs/spec/execution/planners.md#PLN-R135
+    - docs/spec/execution/planners.md#PLN-R137
+    - docs/spec/execution/worker.md#WRK-R37
+    - docs/spec/execution/runtime-agent.md
+    - docs/spec/execution/control-plane.md
+    - docs/spec/configuration/workflows.md
+    - docs/spec/configuration/catalog.md
+    - docs/spec/platform/persistence.md
+    - docs/spec/platform/failure-model.md
+    - docs/spec/platform/limits.md
+    - docs/spec/platform/lifecycle.md
+    - docs/spec/platform/observability.md
+  finding: >-
+    The 2026-12-13 review found repeated allocation projection, two result rule implementations and overlapping
+    model admission and cleanup logic. The catalog scan measures authoring patterns only. No latency
+    or production savings have been established.
+  boundary: >-
+    Exit covers A1–A6, B1–B6 and C1–C2. C3 and C4 have agreed directions and separate acceptance.
+    The C5 removal and C6 extraction proposals were archived without implementation. The checkpoint
+    study and Eval cleanup are independent. Record all six statuses separately and count only
+    demonstrated outcomes.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests. Capture pre-change counters in each implementing task before editing, or reproduce
+    its base revision in an isolated test checkout. Match the same scripted requests and versions in
+    the final run.
+scope:
+  in:
+    - >-
+      Keep a table of exact before/after revisions, reproducible fixtures, required versus optional work,
+      deleted production paths, SQL statement counts, operation counts, allocations, usage, output revisions
+      and known coverage gaps. Reuse existing deterministic process fixtures and test reports.
+    - >-
+      Exercise Server operation, passthrough with a model-free Worker, Streamline, Router with multiple
+      Workers, Worker summary continuation, both compactors, Audit child and ordinary Finding completion.
+      Include lost replies, terminal races, expired leases, pause, recovery and parent cleanup.
+    - >-
+      Check the owning requirements and update affected LikeC4 views and relationships for actual accepted
+      boundaries. Verify the complete shipped catalog, shared fixtures, release graph and generated task
+      backlog.
+  out:
+    - >-
+      No automatic deployment, external messages, model selection changes, full-scale live research,
+      forced heavy-I/O flags or activation of conditional work.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      For the same scripted inputs, compare slot rosters, exact artifacts, public states, retry classes,
+      recorded cost and successful and rejected attempts. Explain any expected difference from approved
+      diagnostics. No duplicate provider calls, dispatches or acceptance.
+  - id: A2
+    text: >-
+      Count one allocation projection per fresh placement attempt, one source of admission routes, one
+      common slot-rule owner and bounded metadata batches. Report credential reads, RPCs and both retained
+      trust checks. Record cleanup and cancellation results from PostgreSQL and process suites.
+  - id: A3
+    text: >-
+      Restart the Server or Runtime only in disposable fixtures. Show preserved pins and no replayed
+      acknowledged effect. Report test commands, counts, skips and missing evidence explicitly. Zero
+      matching tests and skipped required database cases fail acceptance.
+  - id: A4
+    text: >-
+      The final report maps every criterion to evidence and every remaining choice to an owner. Check
+      architecture validation, links and spec registries. A pending dependency blocks exit. Report separately
+      the status of C3–C6, V567-019 and V567-020.
+tests:
+  - command: make verify
+    covers: [A1, A2, A3, A4]
+  - command: make test-postgres
+    covers: [A2, A3]
+  - command: make test-e2e
+    covers: [A1, A2, A3]
+  - command: make test-wire-cross-language
+    covers: [A1, A2]
+  - command: make verify-public-api
+    covers: [A1, A4]
+  - command: make verify-public-api-postgres
+    covers: [A1, A3]
+  - command: make test-config
+    covers: [A3]
+  - command: make verify-architecture
+    covers: [A4]
+  - command: python3 scripts/check_spec.py
+    covers: [A4]
+  - command: cd runtime && uv run python ../scripts/check_tasks.py
+    covers: [A4]
+  - command: make lint
+    covers: [A1, A2, A3, A4]
+manual_checks:
+  - >-
+    Reconcile the baseline and final measurement tables, including all denominators, against the saved
+    gate artifacts. Inspect affected architecture views at overview and execution level and confirm that
+    links resolve.

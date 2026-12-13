@@ -257,6 +257,7 @@ class AdkWorkerRuntime:
             instrumentation=self._instrumentation,
             model_alias=policy.model,
             observe_artifacts=lambda tool, cursor: self._pipeline.observe_artifacts(tool, cursor),
+            operation_sources=self._resources.operation_sources,
             workspace_observation_source=context.project_workspace,
             summarizer_enabled=context.summarizer is not None,
             allowed_tool_names=allowed_tool_names,
@@ -551,6 +552,7 @@ class AdkWorkerRuntime:
             self._guidance = None
             self._resources.invocation_artifacts = MappingProxyType({})
             self._resources.selected_versions.clear()
+            self._resources.operation_sources.clear()
             self._resources.artifact_cursors.reset()
             try:
                 if self._completion is not None and invocation_phase != "succeeded":

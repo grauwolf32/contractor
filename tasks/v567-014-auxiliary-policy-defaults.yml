@@ -1,0 +1,77 @@
+schema_version: '1.0'
+id: V567-014
+title: Teach Workflow authors when canonical auxiliary policy overrides can be omitted
+milestone: architecture-simplification-2026-12
+epic: workflows
+kind: chore
+priority: P3
+status: pending
+depends_on: [V567-013]
+languages: [go, yaml, markdown]
+goal: >-
+  Let authors express inherited summarizer and compactor choices concisely while keeping custom selections
+  and earlier snapshots exact.
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
+    is an agent proposal for planning only. Existing delivery priorities remain in force.
+  review: >-
+    See C2 in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation. V540-001 introduced inheritance and canonical
+    omissions in 509d51dfe. The existing resolver behavior is intentional.
+  specification:
+    - docs/spec/configuration/agent-templates.md#TPL-R117
+    - docs/spec/configuration/agent-templates.md#TPL-R121
+    - docs/spec/configuration/workflows.md#WFL-R92
+    - docs/spec/configuration/catalog.md#CAT-R74
+    - docs/spec/configuration/catalog.md#CAT-R83
+  finding: >-
+    Of 114 per-Agent execution selections in the reviewed catalog, 112 set only summarizerModelPolicy
+    to summarizer@1. internal/config/execution_config.go:53 already fills canonical auxiliary policies
+    for enabled behaviors. Explicit and default origins may differ.
+  boundary: >-
+    Use the V540-001 resolver and examples for future authoring. Compare inference behavior and provenance
+    separately. Equal routes do not establish equal canonical YAML, origins or digests.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Add paired testdata fixtures and concise author guidance for omission, explicit role policy, custom
+      auxiliary policy, tool-only Worker, mixed Stages and Planner continuation. Exercise startup, managed
+      publication and deployment model selection.
+    - >-
+      Show when omitting an entire empty agents or stages mapping is valid. Verify an intentionally absent
+      canonical policy still fails where required. Preserve explicit non-default pins.
+  out:
+    - >-
+      No mass catalog rewrite, lock update, new fallback, altered model, automatic migration or unconditional
+      removal of Stage overrides.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Paired fixtures demonstrate identical effective routes, output limits, total budgets and compaction
+      strategy where omission is supported. Record origin and identity differences explicitly.
+  - id: A2
+    text: >-
+      With an explicit custom model, model-free template, missing policy and mixed consumers, the existing
+      eligibility and error outcomes are unchanged. Re-reading pinned Run, Audit and Eval fixtures never
+      picks up later defaults.
+  - id: A3
+    text: >-
+      The authoring example round-trips through the production resolver using testdata. Existing shipped
+      versions and catalog.lock.json remain byte-identical.
+tests:
+  - command: go test -count=1 ./internal/config/... ./internal/contracts/...
+    covers: [A1, A2, A3]
+  - command: go test -race -tags=integration -count=1 ./internal/config/... ./internal/httpapi/public/...
+      ./internal/app
+    covers: [A1, A2]
+  - command: make test-config
+    covers: [A3]
+  - command: python3 scripts/check_spec.py
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
