@@ -1,0 +1,76 @@
+schema_version: "1.0"
+id: V568-015
+title: Mount pinned files and isolate the prepared OpenAPI document in a Workflow
+milestone: project-workflows-mvp
+epic: workflows
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V568-013]
+languages: [go, python, yaml, markdown, protobuf, typescript]
+goal: A builder opens reference text and images by path and edits a prepared OpenAPI document using only scoped operations.
+demonstration: Run a Workflow with ZIP source, Markdown, an optional image and an exact OpenAPI seed. Read the report and update the output without exposing raw YAML.
+context:
+  authority: >-
+    User decision 2026-12-13 to implement proposal 0066 for OpenAPI, including
+    Markdown and images as individual workspace files. Sync from local main first.
+  proposal: docs/proposals/0066-workflow-artifact-mounts.md
+  specification: docs/spec/tools/workspace.md#WSP-R1
+  decision: >-
+    An explicit files or documents declaration selects a closed Stage profile.
+    Server resolves exact pins. Runtime provides an allocation-private filesystem
+    projection only to read tools. Keep material bytes out of the source tree,
+    evidence and overlay. Reject incompatible raw artifact tools and mutable
+    sandboxes at configuration and allocation validation rather than relying
+    on instructions or filtering individual generic calls. Revisit when a
+    concrete consumer needs additional operations. Keep published identities.
+scope:
+  in:
+    - Stage authoring in YAML and the existing Studio workspace form, validation, exact allocation projection, private wire, filesystem and image access, new catalog identities.
+    - OpenAPI builder session, closed tool selection, output CAS, read-only materials, local and memory storage.
+  out:
+    - LikeC4 sessions, writable material mounts, bulk sets, live deployment and model changes.
+requirements:
+  - id: R1
+    text: Validate bounded aliases, paths, exact refs and allowed tools at both boundaries. Reject collisions and conflicting roles.
+  - id: R2
+    text: Prepare files before the Worker, reuse native image admission, preserve durable edits and exclude materials from code and exports.
+failure_outcomes:
+  - operation: Prepare an allocation from ArtifactStore inputs
+    permanent: Reject invalid combinations at publication or preparation. A failed exact read never substitutes current bytes.
+    retryable: Preserve the existing Artifact and workspace preparation retry classification.
+    ambiguous: Use ordinary document CAS and reconciliation. No new mutation mechanism.
+    cancelled: Join file and image work and close the private session before release.
+    timeout: Use the existing allocation and hydration deadlines.
+cardinality:
+  - collection: Individual files per workspace
+    expected: One report and one diagram
+    maximum: 32 files and one prepared OpenAPI per builder
+    bound: Existing combined workspace entries and byte limits, image and document limits. No Run listing.
+lifecycle:
+  - entity: Private reference files
+    delete: Allocation teardown or failed prepare
+    cascade: Clear memory with the workspace
+    retention: Only ordinary input and result Artifacts persist
+acceptance_criteria:
+  - id: A1
+    given: A new OpenAPI Workflow with pinned files and document
+    when: The builder starts
+    then: Files open by path, the seed has a separate working copy and no raw document channel is selected.
+  - id: A2
+    given: An absent optional file, path collision, invalid document role or unsupported image route
+    when: The allocation is prepared or a file is opened
+    then: Skip only explicit absence, reject invalid inputs and report image unavailability without sending bytes.
+tests:
+  - command: go test ./internal/planner ./internal/config/... ./internal/contracts/... ./internal/scheduler ./internal/controlplane ./internal/runtimewire
+    covers: [A1, A2]
+  - command: make test-runtime
+    covers: [A1, A2]
+  - command: make test-config test-wire-cross-language
+    covers: [A1, A2]
+  - command: go test -tags=e2e -count=1 -v -timeout 8m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/^workspace-materials$'
+    covers: [A1, A2]
+  - command: make ui-verify
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]

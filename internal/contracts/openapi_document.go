@@ -32,7 +32,30 @@ func (t ResolvedAgentTemplate) AuthorsOpenAPI() bool {
 	return false
 }
 
-func (d *OpenAPIDocument) Validate(template ResolvedAgentTemplate, workspace *AllocationWorkspaceSpec) error {
+func (d *OpenAPIDocument) Validate(template ResolvedAgentTemplate, workspace *AllocationWorkspaceSpec, namespace string) error {
+	if workspace != nil && workspace.Files != nil {
+		if err := template.ValidateMaterialTools(d != nil); err != nil {
+			return err
+		}
+		var refs []ArtifactRef
+		for _, source := range workspace.Sources {
+			refs = append(refs, source.Artifact)
+		}
+		for _, file := range *workspace.Files {
+			if file.Artifact != nil {
+				refs = append(refs, *file.Artifact)
+			}
+		}
+		if workspace.State != nil {
+			refs = append(refs, workspace.State.Artifact)
+		}
+		if d != nil && d.Seed != nil {
+			refs = append(refs, *d.Seed)
+		}
+		if err := ValidateMaterialBindings(namespace, d != nil, refs); err != nil {
+			return err
+		}
+	}
 	if d == nil {
 		return nil
 	}

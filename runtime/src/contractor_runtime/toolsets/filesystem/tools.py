@@ -12,6 +12,7 @@ from types import MappingProxyType
 from typing import Any
 
 import regex as bounded_regex
+from google.genai import types
 
 from contractor_runtime.adapters import AdapterHandles
 from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
@@ -24,6 +25,7 @@ from contractor_runtime.core.tool_metrics import (
     instrumented_call,
 )
 from contractor_runtime.digests import jcs_digest, sha256_digest
+from contractor_runtime.llm.image_parts import ARTIFACT_IMAGE_PART
 from contractor_runtime.observations import (
     WorkspaceToolObservation,
     filesystem_tool_observation,
@@ -35,12 +37,15 @@ from contractor_runtime.projectfs.paths import (
     normalize_project_path,
 )
 from contractor_runtime.projectfs.storage import (
+    MaterialReader,
+    WorkspaceImage,
     WorkspaceReader,
     WorkspaceSnapshot,
     WorkspaceStorageError,
     WorkspaceTextFile,
 )
 from contractor_runtime.threads import consume_task_exception, to_thread_until_done
+from contractor_runtime.toolsets.common.artifact_images import ImageInputBudget
 from contractor_runtime.toolsets.common.artifact_read_cache import LineIndex
 from contractor_runtime.toolsets.common.cursors import (
     decode_cursor,
@@ -69,10 +74,10 @@ REGEX_LINE_TIMEOUT_SECONDS = 0.01
 
 class FilesystemToolsetFactory:
     ref = "filesystem@1"
-    exported_tools = frozenset({"ls", "glob", "read_file", "grep"})
+    exported_tools = frozenset({"ls", "glob", "read_file", "grep", "view_image"})
     # Tools whose successful calls record a workspace observation (their
     # contractor_observation); the Server reads the same set (TLS-R38).
-    workspace_observation_tools = exported_tools
+    workspace_observation_tools = exported_tools - {"view_image"}
     infrastructure_channels = MappingProxyType({})
     requires_workspace = True
     workspace_access = "read"
@@ -101,6 +106,7 @@ class FilesystemToolsetFactory:
         session = _FilesystemSession(project_workspace)
         builders: dict[str, Callable[[], Any]] = {
             "ls": lambda: ListWorkspaceTool(session, metrics),
+            "view_image": lambda: ViewImageTool(session, metrics, resources.image_input),
             "glob": lambda: GlobWorkspaceTool(session, metrics),
             "read_file": lambda: ReadWorkspaceFileTool(session, metrics),
             "grep": lambda: GrepWorkspaceTool(session, metrics),
@@ -252,6 +258,12 @@ class _FilesystemSession:
         rows = page["lines"]
         # A page may start or end inside a single UTF-8 line. Never cite
         # the unseen prefix or suffix as part of this observation.
+        # References are never code evidence, even when opened with read_file.
+        if (
+            isinstance(self._reader, MaterialReader)
+            and self._reader.material(normalized) is not None
+        ):
+            return page
         if not rows or offset or (position is not None and position.offset):
             return page
         return ObservedResult(
@@ -354,6 +366,32 @@ class _FilesystemSession:
             "scannedBytes": min(scan.scanned_bytes, MAX_GREP_BYTES),
         }
 
+    def source_observation(
+        self, observation: WorkspaceToolObservation | None
+    ) -> WorkspaceToolObservation | None:
+        reader = self._reader
+        if observation is None or not isinstance(reader, MaterialReader):
+            return observation
+
+        def sources(paths: tuple[str, ...]) -> tuple[str, ...]:
+            return tuple(path for path in paths if reader.material(path) is None)
+
+        return WorkspaceToolObservation(
+            discovered=sources(observation.discovered),
+            read=sources(observation.read),
+            matched=sources(observation.matched),
+        )
+
+    def image(self, path: str) -> WorkspaceImage:
+        if self._closed or not isinstance(self._reader, MaterialReader):
+            raise FilesystemToolError("workspace_not_found")
+        value = self._reader.material(path)
+        if value is None:
+            raise FilesystemToolError("workspace_not_found")
+        if not isinstance(value, WorkspaceImage):
+            raise FilesystemToolError("binary_file_unsupported")
+        return value
+
     async def _read_text(self, path: str) -> str:
         if self._closed:
             raise FilesystemToolError("workspace_not_found")
@@ -421,12 +459,69 @@ class _BaseFilesystemTool:
         tool_args: Mapping[str, Any],
         result: Any,
     ) -> WorkspaceToolObservation | None:
-        return filesystem_tool_observation(self.name, tool_args, result)
+        return self._session.source_observation(
+            filesystem_tool_observation(self.name, tool_args, result)
+        )
 
     async def _call(self, operation: Awaitable[dict[str, Any]]) -> dict[str, Any]:
         return await instrumented_call(
             RecordedToolCall(self._metrics, self.name, {}), operation, _listing_metric
         )
+
+
+class ViewImageTool:
+    name = "view_image"
+    description = """View one PNG or JPEG reference attached to this workspace.
+
+    Args:
+        path: Relative path of the mounted image. Use read_file for text.
+
+    Returns:
+        Image metadata and a native picture if this model accepts images.
+        Open the same path again after context compaction to see it again.
+    """
+
+    def __init__(
+        self, session: _FilesystemSession, metrics: ToolMetrics, images: ImageInputBudget
+    ) -> None:
+        self._session = session
+        self._metrics = metrics
+        self._images = images
+        self.__name__ = self.name
+        self.__doc__ = self.description
+
+    async def close(self) -> None:
+        await self._session.close()
+
+    async def __call__(self, path: str) -> dict[str, Any]:
+        with RecordedToolCall(self._metrics, self.name, {}) as call:
+            normalized = _path(path, allow_root=False)
+            image = self._session.image(normalized)
+            result = {
+                "path": normalized,
+                "mediaType": image.media_type,
+                "width": image.width,
+                "height": image.height,
+                "size": len(image.data),
+            }
+            if self._images.supports_images is not True:
+                result["imageDelivery"] = "unavailable"
+                result["reason"] = (
+                    "text_only_route"
+                    if self._images.supports_images is False
+                    else "image_support_unconfirmed"
+                )
+                call.succeed(result)
+                return result
+            reservation = self._images.reserve(len(image.data))
+            try:
+                result["imageDelivery"] = "inline"
+                part = types.Part.from_bytes(data=image.data, mime_type=image.media_type)
+                call.succeed(result)
+                reservation.commit()
+                return {**result, ARTIFACT_IMAGE_PART: part}
+            finally:
+                reservation.release()
 
 
 class ListWorkspaceTool(_BaseFilesystemTool):

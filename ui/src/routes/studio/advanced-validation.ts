@@ -174,6 +174,12 @@ export function validateAdvanced(draft: Draft): Problem[] {
           error(path, "Provide inline planner and/or agents selections.");
         if (inline) stageSelections(config, path, record(stage.agents), true);
       }
+      const hasDocument = Object.hasOwn(context, "documents");
+      if (hasDocument && !Object.hasOwn(context, "workspace"))
+        error(
+          [...p, "context", "documents"],
+          "A prepared document requires a workspace.",
+        );
       if (
         !Object.hasOwn(context, "workspace") ||
         !map(workspace, [...p, "context", "workspace"])
@@ -228,6 +234,94 @@ export function validateAdvanced(draft: Draft): Problem[] {
             targets.push(target);
           }
         });
+      if (hasDocument || Object.hasOwn(w, "files")) {
+        if (
+          stage.planner !== "passthrough@1" ||
+          Object.keys(record(stage.agents)).length !== 1
+        )
+          error(
+            path,
+            "Use passthrough@1 and one agent for reference files and prepared documents.",
+          );
+        const bindings = new Set<string>();
+        const checkInput = (alias: unknown, where: Path) => {
+          if (typeof alias !== "string" || !Object.hasOwn(inputs, alias)) {
+            error(where, "Choose a declared stage input alias.");
+            return;
+          }
+          const input = record(inputs[alias]);
+          const key = JSON.stringify([input.namespace, input.name]);
+          if (bindings.has(key))
+            error(
+              where,
+              "Use a different input for each source, state, file and document.",
+            );
+          bindings.add(key);
+        };
+        if (Array.isArray(w.sources))
+          w.sources
+            .slice(0, 32)
+            .forEach((source, i) =>
+              checkInput(record(source).artifact, [
+                ...path,
+                "sources",
+                i,
+                "artifact",
+              ]),
+            );
+        if (w.state !== undefined)
+          checkInput(record(w.state).artifact, [...path, "state", "artifact"]);
+        if (Object.hasOwn(w, "files")) {
+          const files = w.files;
+          if (!Array.isArray(files) || !files.length || files.length > 32)
+            error(
+              [...path, "files"],
+              "Provide between 1 and 32 reference files.",
+            );
+          else {
+            const paths: string[] = [];
+            files.forEach((value, i) => {
+              const file = record(value),
+                fp = [...path, "files", i],
+                target = file.target;
+              checkInput(file.artifact, [...fp, "artifact"]);
+              if (
+                typeof target !== "string" ||
+                !target ||
+                !isWorkspaceTarget(target)
+              )
+                error([...fp, "target"], "Use a nonempty relative file path.");
+              else {
+                if (
+                  paths.some(
+                    (other) =>
+                      other === target ||
+                      other.startsWith(target + "/") ||
+                      target.startsWith(other + "/"),
+                  )
+                )
+                  error(
+                    [...fp, "target"],
+                    "Reference file paths must be unique and non-overlapping.",
+                  );
+                paths.push(target);
+              }
+            });
+          }
+        }
+        if (hasDocument) {
+          const docs = context.documents,
+            dp = [...p, "context", "documents"];
+          if (!Array.isArray(docs) || docs.length !== 1)
+            error(dp, "Prepare exactly one OpenAPI document.");
+          else {
+            const doc = record(docs[0]);
+            checkInput(doc.artifact, [...dp, 0, "artifact"]);
+            if (doc.toolset !== "openapi@1" || doc.target !== "openapi")
+              error(dp, "Use openapi@1 with the openapi output.");
+          }
+        }
+      }
       if (Object.hasOwn(w, "state") && map(w.state, [...path, "state"])) {
         const alias = record(w.state).artifact;
         if (typeof alias !== "string" || !Object.hasOwn(inputs, alias))

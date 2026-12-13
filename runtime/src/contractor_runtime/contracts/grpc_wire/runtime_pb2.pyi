@@ -625,16 +625,32 @@ class WorkerHandle(_message.Message):
     def __init__(self, allocation_id: _Optional[str] = ..., agent_template_ref: _Optional[_Union[AgentTemplateRef, _Mapping]] = ..., worker_runtime_ref: _Optional[_Union[WorkerRuntimeRef, _Mapping]] = ..., agent_card: _Optional[_Union[AgentCardDocument, _Mapping]] = ..., lease_expires_at: _Optional[str] = ...) -> None: ...
 
 class AllocationWorkspace(_message.Message):
-    __slots__ = ("mode", "sources", "state", "export")
+    __slots__ = ("mode", "sources", "state", "export", "files")
     MODE_FIELD_NUMBER: _ClassVar[int]
     SOURCES_FIELD_NUMBER: _ClassVar[int]
     STATE_FIELD_NUMBER: _ClassVar[int]
     EXPORT_FIELD_NUMBER: _ClassVar[int]
+    FILES_FIELD_NUMBER: _ClassVar[int]
     mode: str
     sources: ListOfWorkspaceSource
     state: NullableWorkspaceState
     export: NullableWorkspaceExport
-    def __init__(self, mode: _Optional[str] = ..., sources: _Optional[_Union[ListOfWorkspaceSource, _Mapping]] = ..., state: _Optional[_Union[NullableWorkspaceState, _Mapping]] = ..., export: _Optional[_Union[NullableWorkspaceExport, _Mapping]] = ...) -> None: ...
+    files: ListOfWorkspaceFile
+    def __init__(self, mode: _Optional[str] = ..., sources: _Optional[_Union[ListOfWorkspaceSource, _Mapping]] = ..., state: _Optional[_Union[NullableWorkspaceState, _Mapping]] = ..., export: _Optional[_Union[NullableWorkspaceExport, _Mapping]] = ..., files: _Optional[_Union[ListOfWorkspaceFile, _Mapping]] = ...) -> None: ...
+
+class ListOfWorkspaceFile(_message.Message):
+    __slots__ = ("values",)
+    VALUES_FIELD_NUMBER: _ClassVar[int]
+    values: _containers.RepeatedCompositeFieldContainer[WorkspaceFile]
+    def __init__(self, values: _Optional[_Iterable[_Union[WorkspaceFile, _Mapping]]] = ...) -> None: ...
+
+class WorkspaceFile(_message.Message):
+    __slots__ = ("artifact", "target")
+    ARTIFACT_FIELD_NUMBER: _ClassVar[int]
+    TARGET_FIELD_NUMBER: _ClassVar[int]
+    artifact: ArtifactRef
+    target: str
+    def __init__(self, artifact: _Optional[_Union[ArtifactRef, _Mapping]] = ..., target: _Optional[str] = ...) -> None: ...
 
 class WorkspaceSource(_message.Message):
     __slots__ = ("artifact", "target")

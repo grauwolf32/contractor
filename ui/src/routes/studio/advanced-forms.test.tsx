@@ -76,6 +76,60 @@ function change(label: string, value: string) {
 }
 
 describe("Advanced Studio forms", () => {
+  it("keeps reference paths and the OpenAPI session separate in YAML", async () => {
+    const user = userEvent.setup();
+    const context = workspacePath.slice(0, -1);
+    let initial = patchDraft(
+      workflow(),
+      [...context.slice(0, -1), "planner"],
+      "passthrough@1",
+    );
+    initial = patchDraft(initial, [...context, "artifacts", "notes"], {
+      namespace: "inputs",
+      name: "notes",
+      required: false,
+    });
+    const current = mount(initial, "stage");
+    const click = async (name: string) =>
+      user.click(screen.getByRole("button", { name }));
+    await click("Configure workspace");
+    await click("Add reference file");
+    await user.selectOptions(
+      screen.getByLabelText("Reference file 1"),
+      "notes",
+    );
+    change("File 1 path", ".materials/notes.md");
+    await click("Prepare OpenAPI document");
+    await user.selectOptions(screen.getByLabelText("OpenAPI input"), "source");
+    expect(
+      validateDraft(current()).some((p) =>
+        p.message.includes("different input"),
+      ),
+    ).toBe(true);
+    await user.selectOptions(screen.getByLabelText("OpenAPI input"), "state");
+    expect(at(current().value, [...workspacePath, "files"])).toEqual([
+      { artifact: "notes", target: ".materials/notes.md" },
+    ]);
+    expect(at(current().value, [...context, "documents"])).toEqual([
+      { artifact: "state", toolset: "openapi@1", target: "openapi" },
+    ]);
+    expect(
+      validateDraft(current()).filter(
+        (p) => p.path.includes("documents") || p.path.includes("files"),
+      ),
+    ).toEqual([]);
+    change("File 1 path", "../notes.md");
+    expect(
+      validateDraft(current()).some((p) =>
+        p.message.includes("nonempty relative file path"),
+      ),
+    ).toBe(true);
+    await click("Remove file 1");
+    await click("Remove OpenAPI document");
+    expect(at(current().value, [...workspacePath, "files"])).toBeUndefined();
+    expect(at(current().value, [...context, "documents"])).toBeUndefined();
+    expect(current().source).toContain("# Preserve bundle note");
+  });
   it("creates overlay exports atomically, preserves input fields and restores an optional state alias", async () => {
     const user = userEvent.setup(),
       initial = workflow(),

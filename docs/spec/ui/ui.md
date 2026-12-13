@@ -2183,6 +2183,13 @@ conclusions independently and reuses code/HTTP Artifact previews. Original sourc
 discovery comparison displays the retained claim/evidence separately from the
 new accepted conclusion; it does not invent a baseline verdict or aggregate badge.
 
+**UI-R257.** The Stage workspace form in Node Studio edits individual
+read-only file aliases and paths and the separate OpenAPI input of
+[WFL-R101](../configuration/workflows.md). Removing the last entry omits
+the corresponding optional list. Local checks cover list bounds, relative
+file paths, duplicate input bindings and the fixed document role. The
+Server resolves templates and enforces the effective tool selection.
+
 **UI-R252.** Node Studio offers Publish for an applied Workflow draft to a
 principal with Operations capability, through CAT-R83. Server is the definitive
 validator; local checks and YAML import/export retain their documented scope.

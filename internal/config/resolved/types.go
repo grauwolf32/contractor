@@ -72,7 +72,14 @@ type ContextArtifact struct {
 	Required  bool   `json:"required"`
 }
 
+type WorkspaceDocument struct {
+	Artifact string `json:"artifact" yaml:"artifact"`
+	Toolset  string `json:"toolset" yaml:"toolset"`
+	Target   string `json:"target" yaml:"target"`
+}
+
 type StageContext struct {
+	Documents []WorkspaceDocument        `json:"documents,omitempty"`
 	Artifacts map[string]ContextArtifact `json:"artifacts"`
 	Workspace *WorkspaceContext          `json:"workspace,omitempty"`
 }
@@ -92,6 +99,7 @@ type WorkspaceExport struct {
 }
 
 type WorkspaceContext struct {
+	Files   []WorkspaceSource       `json:"files,omitempty"`
 	Mode    contracts.WorkspaceMode `json:"mode"`
 	Sources []WorkspaceSource       `json:"sources"`
 	State   *WorkspaceStateInput    `json:"state,omitempty"`

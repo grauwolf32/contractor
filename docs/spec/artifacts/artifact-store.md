@@ -976,6 +976,8 @@ StageContext. Snapshot and retry semantics are owned by
 **ART-R83.** `context.artifacts` is data dependency and
 provenance, not an authorization allowlist: Worker access remains governed by
 the allocation-bound RunScope tools and grants of this document.
+[WFL-R101](../configuration/workflows.md) restricts those tools at
+construction. Generic Artifact access remains unchanged in other Stages.
 
 ### Stage results and the write fence
 
@@ -1122,12 +1124,14 @@ are never sent through A2A; A2A normally carries refs.
 carries exact refs and digests, and Runtime reads the bytes through the private
 Artifact API ([Skills](../tools/skills.md)).
 
-**ART-R113.** Workspace source and state bytes follow ART-R100: their exact
+**ART-R113.** Workspace source, file and state bytes follow ART-R100: their exact
 refs are private construction data, while ordinary Stage task content remains
 A2A ([Workspace](../tools/workspace.md)).
 
 **ART-R101.** Private A2A task input carries exact input refs plus
-Server-declared versionless result bindings. A private A2A input may still
+Server-declared versionless result bindings. Under [WSP-R181](../tools/workspace.md)
+only the result bindings cross A2A and the input-ref map is empty.
+A private A2A input may still
 carry a versionless ArtifactRef when it deliberately means "read current"; this
 is unrelated to the catalog instruction-resource refs used by Workflow and
 AgentTemplate configuration.

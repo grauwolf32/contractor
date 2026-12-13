@@ -185,7 +185,8 @@
         "glob",
         "grep",
         "ls",
-        "read_file"
+        "read_file",
+        "view_image"
       ],
       "infrastructureChannels": {},
       "requiresWorkspace": true,

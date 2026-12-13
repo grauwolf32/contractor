@@ -2,6 +2,17 @@
   "valid": [
     {
       "type": "AllocationSpec",
+      "value": {"workspace": {"files": []}, "openapiDocument": {}}
+    },
+    {
+      "type": "AllocationSpec",
+      "value": {"workspace": {"files": [
+        {"artifact": {"namespace": "inputs", "name": "notes", "revision": "rev_notes"}, "target": ".materials/notes.md"},
+        {"target": ".materials/optional.png"}
+      ]}}
+    },
+    {
+      "type": "AllocationSpec",
       "value": {"openapiDocument": {}}
     },
     {

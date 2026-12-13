@@ -87,6 +87,20 @@ class AllocationWorkspaceSource(WireModel):
         return self
 
 
+class AllocationWorkspaceFile(WireModel):
+    artifact: ArtifactRef | None = Field(default=None, exclude_if=lambda value: value is None)
+    target: str
+
+    @model_validator(mode="after")
+    def validate_file(self) -> Self:
+        if self.artifact is not None:
+            self.artifact.require_exact()
+        if not self.target:
+            raise ValueError("workspace file target cannot be the root")
+        _require_workspace_target(self.target)
+        return self
+
+
 class AllocationWorkspaceState(WireModel):
     artifact: ArtifactRef
 
@@ -122,12 +136,21 @@ class AllocationWorkspaceSpec(WireModel):
     nullable_fields = frozenset({"state", "export"})
 
     mode: WorkspaceMode
+    files: list[AllocationWorkspaceFile] | None = Field(
+        default=None, max_length=32, exclude_if=lambda value: value is None
+    )
     sources: list[AllocationWorkspaceSource] = Field(min_length=1, max_length=32)
     state: AllocationWorkspaceState | None = None
     export: AllocationWorkspaceExport | None = None
 
     @model_validator(mode="after")
     def validate_workspace(self) -> Self:
+        paths = [file.target for file in self.files or ()]
+        for i, path in enumerate(paths):
+            if any(
+                path == p or path.startswith(p + "/") or p.startswith(path + "/") for p in paths[:i]
+            ):
+                raise ValueError("workspace file targets must be unique and non-overlapping")
         targets = [source.target for source in self.sources]
         for index, target in enumerate(targets):
             for other_index, other in enumerate(targets):

@@ -328,7 +328,9 @@ artifacts committed, by the previous attempt.
 
 `context.artifacts` is data dependency and provenance, not an authorization
 allowlist: Worker access remains governed by its allocation-bound RunScope
-tools and grants ([ART-R83](../artifacts/artifact-store.md)).
+tools and grants ([ART-R83](../artifacts/artifact-store.md)). For
+[WSP-R181](../tools/workspace.md) the allocation projects only the selected
+materials and requires the restricted tool selection.
 
 ### Preparation and capacity
 

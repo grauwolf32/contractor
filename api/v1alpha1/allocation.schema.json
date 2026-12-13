@@ -867,6 +867,20 @@
       "title": "AllocationWorkspaceSource",
       "type": "object"
     },
+    "AllocationWorkspaceFile": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "$ref": "common.schema.json#/$defs/exactArtifactRef"
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": ["target"],
+      "type": "object"
+    },
     "AllocationWorkspaceSpec": {
       "additionalProperties": false,
       "properties": {
@@ -877,6 +891,13 @@
           ],
           "title": "Mode",
           "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "maxItems": 32,
+          "items": {
+            "$ref": "#/$defs/AllocationWorkspaceFile"
+          }
         },
         "sources": {
           "items": {

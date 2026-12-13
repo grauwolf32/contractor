@@ -1303,3 +1303,51 @@ def test_shared_compactor_call_policy():
             else:
                 with pytest.raises(ValueError):
                     validate()
+
+
+def test_shared_material_wire_rejects_conflicting_roles_and_invalid_targets():
+    def fixture():
+        return json.loads((FIXTURES / "valid" / "allocation-spec-openapi.json").read_text())
+
+    AllocationSpec.model_validate_json(json.dumps(fixture()))
+    for target in (
+        "",
+        "../escape",
+        ".materials/report.md",
+        ".materials",
+        ".materials/report.md/child",
+    ):
+        data = fixture()
+        data["workspace"]["files"][1]["target"] = target
+        with pytest.raises(ValueError, match=r"target|path"):
+            AllocationSpec.model_validate_json(json.dumps(data))
+    for namespace, name in [
+        ("inputs", "existing_openapi"),
+        ("builder", "openapi"),
+        ("skills", "secret"),
+    ]:
+        data = fixture()
+        data["workspace"]["files"][0]["artifact"].update(namespace=namespace, name=name)
+        with pytest.raises(ValueError, match="distinct permitted bindings"):
+            AllocationSpec.model_validate_json(json.dumps(data))
+    data = fixture()
+    del data["workspace"]["files"][0]["artifact"]["revision"]
+    with pytest.raises(ValueError, match="revision is required"):
+        AllocationSpec.model_validate_json(json.dumps(data))
+    data = fixture()
+    data["workspace"]["files"] = [{"target": str(i)} for i in range(33)]
+    with pytest.raises(ValueError, match="at most 32"):
+        AllocationSpec.model_validate_json(json.dumps(data))
+    for toolset, tool in [
+        ("openapi", "read_openapi_document"),
+        ("run-artifacts", "read_artifact"),
+        ("edit-files", "write_file"),
+    ]:
+        data = fixture()
+        selections = data["agentTemplate"]["toolsets"]
+        if toolset == "openapi":
+            selections[0]["tools"].append(tool)
+        else:
+            selections.append({"ref": {"toolsetId": toolset, "version": "1"}, "tools": [tool]})
+        with pytest.raises(ValueError, match="incompatible material tool selection"):
+            AllocationSpec.model_validate_json(json.dumps(data))
