@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 introduced_by: V528-005
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages: [json, yaml]
 goal: Account for the 30 unreferenced evidence files and preserve each distinct record.
@@ -88,3 +88,9 @@ tests:
     covers: [A1, A2]
   - command: runtime/.venv/bin/python scripts/check_tasks.py
     covers: [A1, A2]
+implementation_commit: c515187de05052e1bb62aa74707ef48e70d71132
+verification: >-
+  Compared the 30 unreferenced records against parsed JSON objects and checked links and
+  digests before removal. Both retired files are recoverable as equal objects from the
+  recorded JSON pointers. The remaining 28 files have distinct content and are unchanged.
+  Tracker checks passed.
