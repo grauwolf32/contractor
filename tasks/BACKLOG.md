@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-97 open tasks: 28 in progress, 49 pending, 2 partial, 18 deferred. 2114 finished: 2090 completed, 24 archived.
+98 open tasks: 29 in progress, 49 pending, 2 partial, 18 deferred. 2114 finished: 2090 completed, 24 archived.
 
 ## In progress
 
@@ -39,6 +39,7 @@ the epics are in [epics.yml](epics.yml).
 | [V567-011](v567-011-scheduler-terminal-recovery.yml) | execution-core | chore | P2 | Share terminal Stage recovery mechanics and retain outcome-specific commits |
 | [V567-012](v567-012-worker-completion-authority.yml) | execution-core | chore | P2 | Share completion authority checks for Audit Runs and ordinary Finding checks |
 | [V567-019](v567-019-checkpoint-rpc-evidence.yml) | planner-worker | chore | P3 | Measure the checkpoint confirmation boundary before proposing an RPC change |
+| [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
 
 ## Pending
 
@@ -205,7 +206,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 9 | 51 | 36 | 25 | 55 |
+| Workflow catalog and document workflows (`workflows`) | 10 | 51 | 36 | 26 | 56 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |
