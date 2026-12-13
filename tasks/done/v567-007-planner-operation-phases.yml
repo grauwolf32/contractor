@@ -6,7 +6,8 @@ epic: planner-worker
 kind: chore
 introduced_by: V488-002
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: c421b923367fd364cd3884ed8e60e3b17a477314
 depends_on: []
 languages: [go]
 goal: >-
@@ -93,3 +94,8 @@ verification_notes:
     drives both spans through successful and failed reply replay, changed
     payloads, host removal and the sequence limit. Existing production-host
     PostgreSQL tests retain dispatch, charges, marker failure and cancellation.
+closure_decision: >-
+  On 2026-12-13 the user requested closure after reviewing the focused results and aggregate
+  failures for passes 1–4. This decision applies to this task only. The full make test-e2e run
+  did not pass. Catalog mismatches and timeouts affected the run. The operation matrix and
+  ordered replay checks passed. The cross-language gate passed on the tree merged in dd8e1f75f.
