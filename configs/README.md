@@ -34,13 +34,23 @@ The current user-facing Workflow set is:
   retains the scanner report as coverage material, without a vulnerability verdict.
 - `audit-web-nuclei-scan@1` for the `web-scan@1` AuditProfile: one explicit
   target with installed or exact custom rules; see [scanner setup](../runtime/README.md#cli-scanners);
-- `openapi-from-workspace@5` and `likec4-from-workspace@5` are the single
-  checked build path per document format for source-based modeling. Start from
-  a source ZIP and optionally a seed. Use the same path for a partial draft.
-  Both preserve the analysis manifest, reports and document comparisons.
-  The builder addresses remaining work in batches and verifies the exact
-  revision before finishing. Earlier workspace, Streamline and analysis-only
-  variants retain exact identities for pinned callers and comparisons.
+- Use the checked workspace family for documentation from a source ZIP.
+  Both formats support a seed, batched corrections and a check on the exact
+  revision before completion. Choose according to the required outputs.
+  - `openapi-from-workspace@6` and `likec4-from-workspace@6` start with the
+    document. Discovery reports are optional inputs. The isolated builder
+    compacts history at half the context window and continues for at most
+    eight checkpoints within the same token budget and deadline. Outputs
+    include a validation report, a manifest of the source, document and
+    report, and the comparison with the optional seed.
+  - `openapi-from-workspace@5` and `likec4-from-workspace@5` also produce
+    project and dependency reports and their analysis manifest. These stages
+    must finish before the builder can start. Select them only when those
+    reports are needed.
+  Earlier workspace, Streamline and analysis-only variants retain exact
+  identities for pinned callers and comparisons. A successful coverage
+  check covers only supported declarations. Inspect the validation report
+  for unresolved mounts, unsupported constructs and uncertain semantics.
 - `security-analysis@2` and `taint-trace-from-workspace@2` for their explicit
   focused analysis contracts, and `taint-trace-from-workspace-compact@2`, the
   same trace with opt-in Worker context compaction;
