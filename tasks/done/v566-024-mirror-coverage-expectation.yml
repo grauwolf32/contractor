@@ -6,7 +6,7 @@ epic: code-analysis
 kind: chore
 introduced_by: V566-002
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V566-002]
 languages: [python]
 goal: Keep the full Runtime gate consistent with the accepted oversized file contract.
@@ -14,6 +14,8 @@ context:
   authority: >-
     Agent follow-up to integrated verification. On 2026-12-13 the user
     requested a check of the contract itself and revision where warranted.
+    On 2026-12-13 the user chose targeted verification only. This replaces
+    the proposed full-suite acceptance for this follow-up.
   decision: >-
     Preserve both observed causes. Removing the file-count limit alone
     would still leave the oversized file out. Keep the existing byte reason
@@ -30,8 +32,19 @@ scope:
   out: [Production code, admission limits, changes to other gates]
 acceptance_criteria:
   - {id: A1, text: The child fixture requires both sorted reasons and all previous counters.}
-  - {id: A2, text: The complete Runtime gate passes without excluding any mandatory test.}
+  - {id: A2, text: The shallow and graph suites agree with the documented reasons and the specification check passes.}
 tests:
-  - {command: "cd runtime && uv run --locked pytest -W error tests/test_trailmark_child.py tests/test_code_analysis_graph.py tests/test_code_analysis_shallow.py", covers: [A1]}
-  - {command: make test-runtime, covers: [A1, A2]}
-  - {command: make lint, covers: [A1, A2]}
+  - {command: "cd runtime && uv run --locked pytest -W error tests/test_trailmark_child.py tests/test_code_analysis_graph.py tests/test_code_analysis_shallow.py", covers: [A1, A2]}
+  - {command: python3 scripts/check_spec.py, covers: [A2]}
+implementation_commit: c7a2aebcf186186a574244eda59d225abd47a9ef
+verification:
+  focused: >-
+    The three listed modules passed with 146 passes and one platform skip.
+    The specification check passed. The same modules plus the two suites
+    affected by intermittent failures passed together with 203 passes
+    and one platform skip after synchronization.
+  limits: >-
+    No full-suite pass claimed on the integrated revision. Two attempts
+    each failed in a different module, test_code_analysis_faults and
+    test_adapter_host. Both passed on focused replay. No production
+    behavior or suite exclusions changed.
