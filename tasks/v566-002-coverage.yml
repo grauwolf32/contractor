@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V566-002
+title: Mark skipped oversized sources as incomplete
+milestone: workspace-code-analysis-mvp
+epic: code-analysis
+kind: defect
+introduced_by: V15-002
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Report byte_limit whenever the per-file byte limit omits eligible source, retaining exact analyzed and oversized counts.
+context:
+  authority: User requested all six reviewed Runtime tool corrections together on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/code-analysis.md#CAN-R37
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/code_analysis/tools.py:926 counts oversized files but omits their byte limit from coverage reasons. A lookup can appear complete with zero analyzed files.
+  siblings: >-
+    Apply the existing reason to shallow lookup and graph coverage. Unrelated or filtered files remain outside coverage.
+scope:
+  in:
+    - Mark skipped oversized sources as incomplete and update the owning contract and regression coverage.
+  out:
+    - Live execution, deployment, external services and changes to published configurations.
+acceptance_criteria:
+  - id: A1
+    text: Report byte_limit whenever the per-file byte limit omits eligible source, retaining exact analyzed and oversized counts.
+  - id: A2
+    text: Verify both shallow tools and graph admission with a skipped file alone and with supported files or other reasons.
+  - id: A3
+    text: Reproduce the reported failure before implementation and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_code_analysis_shallow.py tests/test_code_analysis_traversal.py tests/test_code_analysis_graph.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

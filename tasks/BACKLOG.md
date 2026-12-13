@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-78 open tasks: 13 in progress, 46 pending, 1 partial, 18 deferred. 2070 finished: 2048 completed, 22 archived.
+84 open tasks: 19 in progress, 46 pending, 1 partial, 18 deferred. 2070 finished: 2048 completed, 22 archived.
 
 ## In progress
 
@@ -24,6 +24,12 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
+| [V566-001](v566-001-bindings.yml) | code-analysis | defect | P1 | Return each declared name in structural symbol lookup |
+| [V566-002](v566-002-coverage.yml) | code-analysis | defect | P1 | Mark skipped oversized sources as incomplete |
+| [V566-003](v566-003-definition-counts.yml) | code-analysis | defect | P2 | Count a declaration once across parser wrappers |
+| [V566-004](v566-004-memory-guidance.yml) | memory | defect | P2 | Explain Memory tag limits and invalid arguments to the Worker |
+| [V566-005](v566-005-artifact-inputs.yml) | projects-artifacts | defect | P2 | Explain invalid artifact names and media types before writes |
+| [V566-006](v566-006-skill-resources.yml) | agent-skills | defect | P2 | Keep missing Skill resources local to their lookup |
 
 ## Pending
 
@@ -179,15 +185,15 @@ tasks in `introduced_by`.
 | Run execution core (`execution-core`) | 3 | 55 | 92 | 58 | 129 |
 | Planners and the Worker model boundary (`planner-worker`) | 7 | 58 | 79 | 59 | 124 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
-| Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
-| Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
+| Shared Memory tools (`memory`) | 1 | 8 | 10 | 3 | 16 |
+| Agent Skills (`agent-skills`) | 1 | 23 | 7 | 2 | 7 |
 | Run workspaces and project filesystem (`workspaces`) | 1 | 16 | 29 | 8 | 29 |
-| Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
+| Code analysis and taint annotations (`code-analysis`) | 4 | 14 | 19 | 2 | 24 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 46 |
-| Workflow catalog and document workflows (`workflows`) | 7 | 43 | 28 | 22 | 45 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 50 | 27 | 92 |
+| Workflow catalog and document workflows (`workflows`) | 7 | 43 | 28 | 22 | 46 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 11 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 71 | 88 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |

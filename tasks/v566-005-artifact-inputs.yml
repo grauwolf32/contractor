@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V566-005
+title: Explain invalid artifact names and media types before writes
+milestone: model-tool-interfaces-2026-11
+epic: projects-artifacts
+kind: defect
+introduced_by: V2-001
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Reject malformed names and media with explicit safe correction guidance before file reads, reservations and publication.
+context:
+  authority: User requested all six reviewed Runtime tool corrections together on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/toolsets.md#TLS-R31
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/text_artifacts/tools.py:160 and toolsets/run_artifacts/tools.py:575 defer model input errors to lower layers. A path or MIME parameters yield generic exceptions.
+  siblings: >-
+    Use existing validation for both write_artifact and write_text_artifact. Preserve visibility, concurrency and transport failures. write_report retains its fixed target.
+scope:
+  in:
+    - Explain invalid artifact names and media types before writes and update the owning contract and regression coverage.
+  out:
+    - Live execution, deployment, external services and changes to published configurations.
+acceptance_criteria:
+  - id: A1
+    text: Reject malformed names and media with explicit safe correction guidance before file reads, reservations and publication.
+  - id: A2
+    text: Drive both callables with the real client and verify the next Worker request, zero failed-input I/O and successful correction.
+  - id: A3
+    text: Reproduce the reported failure before implementation and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_run_artifacts_toolset.py tests/test_text_artifacts_toolset.py tests/test_text_artifact_json.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

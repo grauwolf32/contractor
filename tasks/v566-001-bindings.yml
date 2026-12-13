@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V566-001
+title: Return each declared name in structural symbol lookup
+milestone: code-analysis-symbol-names-2026-10
+epic: code-analysis
+kind: defect
+introduced_by: V15-002
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Expose actual local bindings for object and array destructuring, multi-name Go and C-family declarations and Kotlin properties. Cover named JS generators and Go aliases from the review.
+context:
+  authority: User requested all six reviewed Runtime tool corrections together on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/code-analysis.md#CAN-R50
+  severity: high
+  finding: >-
+    Under runtime/src/contractor_runtime, toolsets/common/source_names.py:38 takes only the first matching field. At line 214 it treats a JS binding pattern as one name. Kotlin properties are missed at line 119.
+  siblings: >-
+    Use the same bounded traversal for search_def and list_symbols, including JS, TS, TSX, Go, C, C++ and Kotlin. Keep unrelated annotation and graph consumers unchanged.
+scope:
+  in:
+    - Return each declared name in structural symbol lookup and update the owning contract and regression coverage.
+  out:
+    - Live execution, deployment, external services and changes to published configurations.
+acceptance_criteria:
+  - id: A1
+    text: Expose actual local bindings for object and array destructuring, multi-name Go and C-family declarations and Kotlin properties. Cover named JS generators and Go aliases from the review.
+  - id: A2
+    text: Test nested patterns, renaming, initializers, functions, search before and after listing, paging and symbol bounds on real parsers.
+  - id: A3
+    text: Reproduce the reported failure before implementation and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_code_analysis_shallow.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V566-006
+title: Keep missing Skill resources local to their lookup
+milestone: agent-skills-port-and-hardening
+epic: agent-skills
+kind: defect
+introduced_by: V10-005
+priority: P2
+status: in_progress
+depends_on: []
+languages: [python, markdown]
+goal: Return a bounded missing-resource error without task termination advice. Valid resources must remain available.
+context:
+  authority: User requested all six reviewed Runtime tool corrections together on 2026-12-13. Implementation choices are agent proposals.
+  specification: docs/spec/tools/skills.md#SKL-R111
+  severity: medium
+  finding: >-
+    Under runtime/src/contractor_runtime, agent_skills/runtime.py:356 forwards a native stop instruction on the second missing resource even though another selected resource remains available.
+  siblings: >-
+    Normalize both native missing outcomes at the Skill adapter. Preserve unrelated native errors, disclosure charges and failure metrics.
+scope:
+  in:
+    - Keep missing Skill resources local to their lookup and update the owning contract and regression coverage.
+  out:
+    - Live execution, deployment, external services and changes to published configurations.
+acceptance_criteria:
+  - id: A1
+    text: Return a bounded missing-resource error without task termination advice. Valid resources must remain available.
+  - id: A2
+    text: Use a test-only package and real ADK Worker to verify two misses followed by a valid read in one invocation.
+  - id: A3
+    text: Reproduce the reported failure before implementation and verify the corrected tool result.
+tests:
+  - command: cd runtime && uv run --locked pytest -W error -rs tests/test_agent_skill_toolset.py tests/test_agent_skill_package.py tests/test_agent_skill_lifecycle.py
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
