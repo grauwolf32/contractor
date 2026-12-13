@@ -1,0 +1,37 @@
+schema_version: '1.0'
+id: V565-005
+title: Separate evidence retention from reasoning eviction
+milestone: terminal-summarizer-reasoning-2026-10
+epic: planner-worker
+kind: defect
+introduced_by: V417-001
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- python
+goal: Separate evidence retention from reasoning eviction.
+context:
+  authority: User request 2026-12-13 to fix both Server and Runtime reviews together.
+  review: Server and Runtime review 4.4, 4.7
+  finding: runtime/src/contractor_runtime/worker/summarizer.py:166,194,247 charges empty groups to evidence, loses
+    omission flags and rescans the retained prefix.
+  siblings: Use exact incremental evidence sizes and an ordered index of retained reasoning for paired and standalone
+    events.
+scope:
+  in:
+  - Use exact incremental evidence sizes and an ordered index of retained reasoning for paired and standalone
+    events.
+  - Exercise the production path with deterministic regression coverage.
+  out:
+  - Deployment and live model traffic.
+acceptance_criteria:
+- id: A1
+  text: Reasoning never evicts evidence and dropped or unfinished groups signal omission without false positives.
+- id: A2
+  text: Complete pairs are sized once per event and eviction stays linear through 1000 pairs.
+tests:
+- command: cd runtime && uv run pytest -W error tests/test_worker_summarizer.py tests/test_adk_runtime.py
+  covers:
+  - A1
+  - A2

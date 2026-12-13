@@ -7,7 +7,7 @@ import contextlib
 import json
 import math
 import re
-from collections import Counter, deque
+from collections import Counter, OrderedDict, deque
 from collections.abc import AsyncGenerator, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -117,7 +117,7 @@ class _OneShotModel(OneShotModel):
             raise
 
 
-@dataclass(slots=True)
+@dataclass(slots=True, eq=False)
 class _RetainedGroup:
     events: list[dict[str, Any]]
     # Bytes of the group without reasoning parts: only these count against the
@@ -137,10 +137,14 @@ class TranscriptRecorder:
     def __init__(self, *, include_reasoning: bool, secrets: Sequence[str] = ()) -> None:
         self._secrets = tuple(secret for secret in secrets if secret)
         self._include_reasoning = include_reasoning
-        self._groups: deque[_RetainedGroup] = deque()
+        # Identity keys allow a reasoning-only group to disappear from the
+        # middle without scanning or leaving an empty retained event.
+        self._groups: OrderedDict[_RetainedGroup, None] = OrderedDict()
+        self._reasoning_groups: deque[_RetainedGroup] = deque()
         self._groups_bytes = 0
         self._reasoning = ReasoningBudget()
         self._pending: list[dict[str, Any]] = []
+        self._pending_evidence_bytes = 0
         self._pending_reasoning_bytes = 0
         self._pending_responses: Counter[str] = Counter()
         self._truncated = False
@@ -164,104 +168,86 @@ class TranscriptRecorder:
             return
         calls, responses = projected.calls, projected.responses
         projected_bytes = _evidence_size([projected.event])
-        if projected_bytes > MAX_SUMMARIZER_INPUT_BYTES:
-            self._discard_pending()
-            self._truncated = True
+        if projected_bytes > MAX_SUMMARIZER_INPUT_BYTES or (calls and responses):
+            self._discard_pending(projected.reasoning_bytes)
             return
-        if calls and responses:
-            self._discard_pending()
-            self._truncated = True
-            return
-        if calls:
-            if self._pending:
-                self._discard_pending()
-                self._truncated = True
-            self._pending = [projected.event]
-            self._pending_reasoning_bytes = projected.reasoning_bytes
-            self._pending_responses = Counter(calls)
-            return
-        if responses and self._pending:
+        if responses:
             observed = Counter(responses)
             if any(observed[key] > self._pending_responses[key] for key in observed):
-                self._discard_pending()
-                self._truncated = True
+                self._discard_pending(projected.reasoning_bytes)
+                return
+            # Call and response events always include evidence. Joining two
+            # nonempty JSON arrays replaces the adjacent brackets with a comma.
+            self._pending_evidence_bytes += projected_bytes - 1
+            if self._pending_evidence_bytes > MAX_SUMMARIZER_INPUT_BYTES:
+                self._discard_pending(projected.reasoning_bytes)
                 return
             self._pending.append(projected.event)
             self._pending_reasoning_bytes += projected.reasoning_bytes
-            self._pending_responses.subtract(observed)
-            self._pending_responses += Counter()
+            self._pending_responses -= observed
             if not self._pending_responses:
-                if _evidence_size(self._pending) <= MAX_SUMMARIZER_INPUT_BYTES:
-                    self._append_group(self._pending, self._pending_reasoning_bytes)
-                else:
-                    self._truncated = True
-                self._discard_pending()
-            return
-        if responses:
-            # A tool response without its selecting model event is not a
-            # complete model-visible group and cannot enter the summary.
-            self._truncated = True
+                self._append_group(
+                    self._pending, self._pending_evidence_bytes, self._pending_reasoning_bytes
+                )
+                self._clear_pending()
             return
         if self._pending:
-            # A new unrelated complete event means the preceding call/response
-            # group cannot be proven complete and is excluded closed.
             self._discard_pending()
-            self._truncated = True
-        self._append_group([projected.event], projected.reasoning_bytes)
+        if calls:
+            self._pending = [projected.event]
+            self._pending_evidence_bytes = projected_bytes
+            self._pending_reasoning_bytes = projected.reasoning_bytes
+            self._pending_responses = Counter(calls)
+            return
+        self._append_group([projected.event], projected_bytes, projected.reasoning_bytes)
 
     def finish(self) -> tuple[tuple[dict[str, Any], ...], ...]:
         """Retained groups in order; reasoning parts are tagged ``reasoning``."""
 
         if self._pending:
             self._discard_pending()
-            self._truncated = True
         return tuple(tuple(group.events) for group in self._groups)
 
-    def _append_group(self, group: list[dict[str, Any]], reasoning_bytes: int) -> None:
-        stored = list(group)
-        evidence_bytes = _evidence_size(stored)
-        if evidence_bytes > MAX_SUMMARIZER_INPUT_BYTES:
-            self._truncated = True
-            return
+    def _append_group(
+        self, events: list[dict[str, Any]], evidence_bytes: int, reasoning_bytes: int
+    ) -> None:
         if reasoning_bytes > MAX_REASONING_TOTAL_BYTES:
-            # One model event is bounded to LIM-WRK-29 when it is projected,
-            # so this is unreachable; drop the reasoning closed if it is not.
-            stored = _without_reasoning(stored)
-            reasoning_bytes = 0
             self._reasoning_truncated = True
-            if not stored:
+            events = _without_reasoning(events)
+            reasoning_bytes = 0
+            if not events:
                 return
-        while reasoning_bytes and not self._reasoning.fits(reasoning_bytes):
-            self._drop_oldest_reasoning()
+        while not self._reasoning.fits(reasoning_bytes):
+            oldest = self._reasoning_groups.popleft()
+            self._reasoning.release(oldest.reasoning_bytes)
+            oldest.reasoning_bytes = 0
+            if oldest.evidence_bytes:
+                oldest.events = _without_reasoning(oldest.events)
+            else:
+                del self._groups[oldest]
+        group = _RetainedGroup(events, evidence_bytes, reasoning_bytes)
         if reasoning_bytes:
             self._reasoning.admit(reasoning_bytes)
-        self._groups.append(_RetainedGroup(stored, evidence_bytes, reasoning_bytes))
+            self._reasoning_groups.append(group)
+        self._groups[group] = None
         self._groups_bytes += evidence_bytes
-        while self._groups_bytes > MAX_SUMMARIZER_INPUT_BYTES and self._groups:
-            removed = self._groups.popleft()
+        while self._groups_bytes > MAX_SUMMARIZER_INPUT_BYTES:
+            removed, _ = self._groups.popitem(last=False)
             self._groups_bytes -= removed.evidence_bytes
             if removed.reasoning_bytes:
+                self._reasoning_groups.popleft()
                 self._reasoning.release(removed.reasoning_bytes)
             self._truncated = True
 
-    def _drop_oldest_reasoning(self) -> None:
-        # Groups are bounded by the Worker's model-call limit (LIM-TPL-3), so
-        # this scan stays small; it runs only while reasoning exceeds its bound.
-        for index, group in enumerate(self._groups):
-            if not group.reasoning_bytes:
-                continue
-            self._reasoning.release(group.reasoning_bytes)
-            group.reasoning_bytes = 0
-            group.events = _without_reasoning(group.events)
-            if not group.events:
-                # A reasoning-only group has no evidence left to retain.
-                self._groups_bytes -= group.evidence_bytes
-                del self._groups[index]
-            return
-        raise RuntimeError("retained reasoning has no group to release")
+    def _discard_pending(self, omitted_reasoning: int = 0) -> None:
+        self._truncated = True
+        if self._pending_reasoning_bytes or omitted_reasoning:
+            self._reasoning_truncated = True
+        self._clear_pending()
 
-    def _discard_pending(self) -> None:
-        self._pending.clear()
+    def _clear_pending(self) -> None:
+        self._pending = []
+        self._pending_evidence_bytes = 0
         self._pending_reasoning_bytes = 0
         self._pending_responses.clear()
 
@@ -513,7 +499,12 @@ def _project_event(
         return _ProjectedEvent()
     source_parts = event.content.parts or []
     if len(source_parts) > _MAX_PROJECTED_ITEMS:
-        return _ProjectedEvent(truncated=True)
+        return _ProjectedEvent(
+            truncated=True,
+            reasoning_truncated=include_reasoning
+            and role == "model"
+            and any(part.thought and part.text and part.text.strip() for part in source_parts),
+        )
     parts: list[dict[str, Any]] = []
     calls: list[str] = []
     responses: list[str] = []
@@ -595,7 +586,8 @@ def _reasoning_size(group: Sequence[Mapping[str, Any]]) -> int:
 
 
 def _evidence_size(group: Sequence[Mapping[str, Any]]) -> int:
-    return _json_size(_without_reasoning(group))
+    evidence = _without_reasoning(group)
+    return _json_size(evidence) if evidence else 0
 
 
 def _tool_pair_key(identifier: Any, name: Any) -> str:
