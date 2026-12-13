@@ -6,7 +6,7 @@ epic: planner-worker
 kind: defect
 introduced_by: V417-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -35,3 +35,13 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 01ccd03005337a0e8b9fb23dd890888c9559f721
+verification:
+  decision: >-
+    Retain evidence in insertion order, with a second queue only for groups that still have reasoning.
+    Account for each serialized event once.
+  regression: >-
+    The exact 524288-byte case retained the same useful marker with reasoning enabled or disabled. At
+    1000 pairs the probe counted 2000 size serializations and zero eviction prefix visits. All 210
+    summarizer and ADK tests passed.
+  checks: All listed commands passed on this branch.
