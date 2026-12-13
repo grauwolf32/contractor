@@ -52,7 +52,6 @@ def test_real_sized_http_selections_share_one_prepublication_byte_budget():
             await selected.prepare(
                 [{"kind": "http", "request_id": request_id} for request_id in (1, 2)],
                 "invocation-1",
-                "call-1",
             )
         assert not writes
 
@@ -81,7 +80,7 @@ def test_code_proofs_share_the_http_preparation_allowance():
             ),
         ]
         with pytest.raises(SourceArgumentError, match="budget"):
-            await selected.prepare(sources, "invocation-1", "call-1")
+            await selected.prepare(sources, "invocation-1")
         assert len(captures) == 3
         assert not writes
 
@@ -99,7 +98,7 @@ def test_unavailable_http_capture_is_a_safe_source_argument_error(kind):
         if kind == "evicted":
             resources.http_captures.clear("http")
         with pytest.raises(SourceArgumentError) as failure:
-            await selected.prepare([{"kind": "http", "request_id": 1}], "invocation-1", "call-1")
+            await selected.prepare([{"kind": "http", "request_id": 1}], "invocation-1")
         assert failure.value.model_details["field"] == "sources[0].request_id"
         assert "private-owner-canary" not in str(failure.value)
         assert not writes
@@ -119,7 +118,7 @@ def test_adapter_schema_failures_remain_python_failures():
 
         selected.http.captures = BrokenCapture()
         with pytest.raises(ValidationError):
-            await selected.prepare([{"kind": "http", "request_id": 1}], "invocation-1", "call-1")
+            await selected.prepare([{"kind": "http", "request_id": 1}], "invocation-1")
         assert not writes
 
     asyncio.run(scenario())
@@ -139,8 +138,6 @@ def test_workspace_code_proof_has_a_distinct_schema_from_trace_call_receipt():
         selected.workspace.capture_source_file.return_value = capture("x=1\n", "x=1\n")
         proof = await selected._prepare_code(
             CodeSource(kind="code", file="app.py", start_line=1, end_line=1, workspace=True),
-            "invocation-1",
-            "call-1",
             0,
         )
         value = json.loads(proof.data)

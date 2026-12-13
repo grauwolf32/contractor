@@ -11,6 +11,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 	"github.com/grauwolf32/contractor/internal/controlplane"
 	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
+	"github.com/grauwolf32/contractor/internal/observations"
 	postgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/runstore"
 	"github.com/jackc/pgx/v5"
@@ -206,7 +207,7 @@ func normalizeJudgments(ctx context.Context, o *resultOwner, updates []auditcont
 			return auditcontract.ResultDocument{}, ErrInvalid
 		}
 		// RecordEvidence publishes this exact Run revision under its existing natural key.
-		currentSourceName = evidenceSourceName(o.run.RunID, current.Ref)
+		currentSourceName = observations.Name(o.run.RunID, current.Ref)
 	}
 	wanted := map[string]bool{}
 	for _, update := range updates {

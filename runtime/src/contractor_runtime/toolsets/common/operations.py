@@ -109,14 +109,16 @@ def _reject(error):
     return definite_write_rejection(error) and error.code != "artifact_conflict"
 
 
-async def publish_bytes(client, namespace, name, data, media_type) -> ArtifactRef:
+async def publish_bytes(
+    client, namespace, name, data, media_type, *, max_bytes=MAX_OPERATION_BYTES
+) -> ArtifactRef:
     written = await write_artifact_exact(
         client,
         ArtifactRef(namespace=namespace, name=name),
         data=data,
         media_type=media_type,
         expected_revision=None,
-        max_bytes=MAX_OPERATION_BYTES,
+        max_bytes=max_bytes,
         reject_first=_reject,
         reject_replay=_reject,
     )

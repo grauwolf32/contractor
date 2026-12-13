@@ -310,7 +310,7 @@ def test_shared_source_check_capture_matches_preview_proof(tmp_path: Path) -> No
         try:
             prepared = SourcePreparer(client, state.resources, "source-check", "finding-check", 5)
             selected = CodeSource(kind="code", file="app.py", start_line=4, end_line=6)
-            captured = await prepared._prepare_code(selected, "invocation", "call", 0)
+            captured = await prepared._prepare_code(selected, 0)
             assert json.loads(captured.data) == proof
             assert captured.source_ref == ref
             assert client.read_calls == 1

@@ -540,7 +540,12 @@ receipt establishes a durable claim association. Shared bytes do not establish
 independent corroboration, semantic verification or authority for another scope.
 
 Workspace code selection proofs use `contractor.code-source-evidence.v1` and
-`selectionDigest`; the trace Finding call receipt uses
+`selectionDigest`. For any selected code range the Worker verifies the source
+again and names the proof `source-proof-` plus lowercase SHA-256 hex of its
+complete canonical bytes. This binds the original exact revision, coordinates
+and mapping independently of the publishing call or array position. A
+create-only write can reuse an existing revision only on an exact match of
+bytes and media type, with a 1 MiB proof limit. The trace Finding call receipt uses
 `contractor.trace-finding-evidence.v1` and `requestDigest`. These identities
 represent source selection and call reconciliation respectively.
 

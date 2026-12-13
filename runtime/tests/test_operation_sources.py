@@ -147,12 +147,12 @@ def test_workspace_selects_only_complete_lines_and_detects_change_before_publica
             ),
         )
         with pytest.raises(SourceArgumentError, match="operationId"):
-            await selected.prepare([{"operationId": number}], "a", "b")
+            await selected.prepare([{"operationId": number}], "a")
         cache.begin_response()
         selected.workspace = AsyncMock()
         selected.workspace.capture_source_file.return_value = capture(text, text)
         with pytest.raises(SourceArgumentError, match="lines"):
-            await selected.prepare([{"operationId": number, "lines": [1, 2]}], "a", "b")
+            await selected.prepare([{"operationId": number, "lines": [1, 2]}], "a")
         calls = [{"operationId": number, "lines": [2, 2]}]
 
         async def store(target, **kwargs):
@@ -160,7 +160,7 @@ def test_workspace_selects_only_complete_lines_and_detects_change_before_publica
             return SimpleNamespace(artifact=target.model_copy(update={"revision": "proof-1"}))
 
         selected.client.write_artifact = store
-        refs = await selected.prepare(calls, "a", "b")
+        refs = await selected.prepare(calls, "a")
         assert len(refs) == 3
         assert writes[1]["tool"] == "read_file"
         assert "lines" not in writes[1]["result"]
@@ -170,12 +170,12 @@ def test_workspace_selects_only_complete_lines_and_detects_change_before_publica
             "a=4\nb=2\nc=3\n", "a=4\nb=2\nc=3\n"
         )
         with pytest.raises(SourceArgumentError, match="changed"):
-            await selected.prepare_for_finding(calls, "a", "c")
+            await selected.prepare_for_finding(calls, "a")
         selected.workspace.capture_source_file.side_effect = WorkspaceStorageError(
             "workspace_source_unavailable"
         )
         with pytest.raises(SourceArgumentError, match="mapping"):
-            await selected.prepare(calls, "a", "d")
+            await selected.prepare(calls, "a")
         assert len(writes) == 2
         reader.read_text.return_value = "x" * (256 * 1024)
         partial = await read("src/app.py")
@@ -261,15 +261,15 @@ def test_exact_read_never_rewinds_write_bases_or_grants_new_ones():
         )
         cache.begin_response()
         resources.selected_versions.observe(later)
-        assert (await selected.prepare([{"operationId": number}], "a", "b"))[0] == ref
+        assert (await selected.prepare([{"operationId": number}], "a"))[0] == ref
         assert resources.selected_versions.current("reports", "data") == later
         with pytest.raises(SourceArgumentError, match="lines"):
-            await selected.prepare([{"operationId": number, "lines": [1, 1]}], "a", "b")
+            await selected.prepare([{"operationId": number, "lines": [1, 1]}], "a")
         cache.clear()
         cache.begin_response()
         assert cache.admit() > number
         with pytest.raises(SourceArgumentError, match="operationId"):
-            await selected.prepare([{"operationId": number}], "a", "b")
+            await selected.prepare([{"operationId": number}], "a")
 
     asyncio.run(scenario())
 
@@ -321,7 +321,7 @@ def test_adk_file_selection_reused_by_check_and_project(tmp_path):
 
         class ProjectTransport(FakeFindingClient):
             async def request(self, method, path, **kwargs):
-                if method == "PUT":
+                if method == "PUT" or (method == "GET" and "/source-proof-" in path):
                     return await audit.request(method, path, **kwargs)
                 return await super().request(method, path, **kwargs)
 
@@ -394,9 +394,22 @@ def test_adk_file_selection_reused_by_check_and_project(tmp_path):
             record = project.requests[0]["operationRefs"][0]
             assert sum(k.endswith("/" + record["name"]) for k in audit.values) == 1
             assert any(row["ref"]["name"] == record["name"] for row in results[1]["sources"])
-            proofs = [json.loads(v) for k, v in audit.values.items() if "source-proof-" in k]
-            assert len(proofs) == 2 and proofs[0] == proofs[1]
-            assert proofs[0]["source"]["startLine"] == proofs[0]["source"]["endLine"] == 2
+            [(path, raw)] = [(k, v) for k, v in audit.values.items() if "/source-proof-" in k]
+            proof = json.loads(raw)
+            assert proof["source"]["startLine"] == proof["source"]["endLine"] == 2
+            [project_ref] = [
+                ref
+                for ref in project.requests[0]["evidenceRefs"]
+                if ref["name"].startswith("source-proof-")
+            ]
+            assert path.endswith("/" + project_ref["name"])
+            [check_ref] = [
+                row["ref"]
+                for row in results[1]["sources"]
+                if row["ref"]["name"].startswith("source-proof-")
+            ]
+            assert check_ref["name"] == project_ref["name"]
+            assert check_ref["revision"] == project_ref["revision"]
         finally:
             await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
 
@@ -474,7 +487,7 @@ def test_snapshot_listing_has_stable_material_and_distinct_call_identity():
         cache.remember(cache.admit(), first)
         cache.begin_response()
         with pytest.raises(SourceArgumentError, match="limit"):
-            await prepared.prepare([{"operationId": 1}], "call", "claim", max_sources=1)
+            await prepared.prepare([{"operationId": 1}], "call", max_sources=1)
         assert not writes
 
         async def write(target, **kwargs):
@@ -482,7 +495,7 @@ def test_snapshot_listing_has_stable_material_and_distinct_call_identity():
             return SimpleNamespace(artifact=target.model_copy(update={"revision": "exact"}))
 
         prepared.client.write_artifact = write
-        refs = await prepared.prepare([{"operationId": 1}], "call", "claim")
+        refs = await prepared.prepare([{"operationId": 1}], "call")
         assert len(refs) == 2 and writes == [first.source.data, first.record]
         assert json.loads(writes[0])["result"]["artifacts"][0]["name"] == "document"
         assert resources.selected_versions.current("inputs", "document") is None
@@ -519,5 +532,45 @@ def test_parallel_operation_publication_reconciles_lost_reply_and_rejects_mismat
         with pytest.raises(ArtifactReconciliationFailed):
             await other.publication.publish(client, "worker", other)
         assert other.publication.ref is None
+
+    asyncio.run(scenario())
+
+
+def test_proof_reuse_uses_exact_bytes_across_positions_and_checks_conflicts():
+    from contractor_runtime.toolsets.common.artifact_write import ArtifactReconciliationFailed
+
+    async def scenario():
+        selected, resources, _ = preparer()
+        store = EvidenceTransport(lose_reply=True)
+        selected.client = ArtifactClient("allocation-1", store)
+        revision = "r1"
+
+        async def source(file, start, end):
+            return {
+                "source": {
+                    "artifact": {"namespace": "inputs", "name": "document", "revision": revision},
+                    "file": file,
+                    "startLine": start,
+                    "endLine": end,
+                },
+                "text": "a" * (MAX_OPERATION_BYTES + 1),
+            }
+
+        resources.source_evidence = source
+        first = {"kind": "code", "file": "document.txt", "start_line": 1, "end_line": 1}
+        second = {**first, "start_line": 2, "end_line": 2}
+        _, one, two = await selected.prepare([first, second], "invocation")
+        assert one.name != two.name
+        refs, _, _ = await selected.prepare_for_finding([second, first], "invocation")
+        assert refs[1:] == [two, one]
+        assert len(store.values) == 2
+
+        revision = "r2"
+        _, changed = await selected.prepare([first], "invocation")
+        assert changed.name != one.name and len(store.values) == 3
+        path = next(p for p in store.values if p.endswith("/" + changed.name))
+        store.values[path] = b"unrelated content"
+        with pytest.raises(ArtifactReconciliationFailed):
+            await selected.prepare([first], "invocation")
 
     asyncio.run(scenario())

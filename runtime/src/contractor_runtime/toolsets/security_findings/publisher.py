@@ -91,7 +91,6 @@ class FindingPublisher:
             refs, request_ids, operations = await self.source_preparer.prepare_for_finding(
                 selected,
                 context.invocation_id,
-                call_client_key(context),
                 max_sources=4 if kwargs.get("_tool_name") == "fact" else 256,
                 additional_sources=int(kwargs.get("memory_name") is not None),
                 notices=notices,

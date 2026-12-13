@@ -350,14 +350,9 @@ SELECT count(*) FROM finding_proposal_receipts WHERE run_id = $1`, execution.Run
 			origin.Audit.HypothesisSnapshot = &ExactArtifact{Ref: written.Ref, Digest: contentdigest.Bytes(data), MediaType: written.MediaType, SizeBytes: written.Size}
 		}
 
-		projectEvidence := make([]ExactArtifact, 0, len(evidence))
-		for index, source := range evidence {
-			retained, retainErr := retainFindingArtifact(ctx, artifactService, execution.RunID, *projectID,
-				artifactpolicy.FindingMaterialsNamespace, deterministicID("evidence", receiptID, fmt.Sprint(index)), source)
-			if retainErr != nil {
-				return retainErr
-			}
-			projectEvidence = append(projectEvidence, retained)
+		projectEvidence, err := retainProjectObservations(ctx, artifactService, execution.RunID, *projectID, evidence)
+		if err != nil {
+			return err
 		}
 		if len(canonical.request.OperationRefs) != 0 {
 			if err := retainOperationHistory(ctx, artifactService, runArtifacts, *execution.Worker, *projectID, receiptID, canonical.request); err != nil {

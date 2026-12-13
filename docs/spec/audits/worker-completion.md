@@ -1075,6 +1075,16 @@ Audit links, byte accounting and the receipt commit in one owner transaction,
 using existing Artifact bindings/lineage and Audit links. No evidence table,
 new journal, durable handle registry or target replay is added.
 
+A frozen selection alias is an `input_fork` directly from the selected
+original revision in the same Run. Its name still derives from the exact
+submitted ref. Re-selecting an alias takes one lineage hop to the original,
+even after multiple selections. Resolve only exact matching frozen targets with
+same-Run creation lineage. A name match, a different revision or an
+external Workflow input does not establish that relationship. Read lineage
+for selected names in batches of at most 32 (LIM-ART-8), with no payload or
+history scan. Keep the owner material under the common identity in FND-R241.
+Reusing a material preserves the per-occurrence admission charge below.
+
 The natural receipt identity includes allocation, invocation and tool call.
 Identical retries replay before source reads, including under an authenticated
 read grant after write fencing. A changed request under that identity rejects

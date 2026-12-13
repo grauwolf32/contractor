@@ -27,6 +27,9 @@ func TestDescribeForkRevisionsValidatesBeforeStorage(t *testing.T) {
 		"too many":   {tooMany, blob.ErrTooLarge},
 	} {
 		t.Run(name, func(t *testing.T) {
+			if result, err := run.LocalInputForks(t.Context(), test.names); result != nil || !errors.Is(err, test.want) {
+				t.Fatalf("local input selection=%v result=%v err=%v, want %v", test.names, result, err, test.want)
+			}
 			if result, err := run.DescribeForkRevisions(context.Background(), "selected", test.names, LineageContextProjection); result != nil || !errors.Is(err, test.want) {
 				t.Fatalf("selection=%v result=%v err=%v, want %v", test.names, result, err, test.want)
 			}
