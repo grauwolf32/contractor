@@ -7,7 +7,7 @@ import re
 from collections.abc import Mapping, Sequence
 from contextvars import ContextVar, Token
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Literal
 from urllib.parse import urlsplit
 
 from contractor_runtime.contracts import (
@@ -505,8 +505,8 @@ class MetricsState:
         self.final_outcome = normalized
         self._increment(f"outcomes.{normalized}")
 
-    def fail_recorded_success(self) -> None:
-        """Reclassify the one successful turn whose session could not be released."""
+    def correct_recorded_success(self, outcome: Literal["cancelled", "failed"]) -> None:
+        """Reclassify the matching turn once while its owner still holds the invocation lock."""
         key = "outcomes.succeeded"
         count = self.counters.get(key, 0)
         if not count:
@@ -515,7 +515,7 @@ class MetricsState:
             del self.counters[key]
         else:
             self.counters[key] = count - 1
-        self.record_outcome("failed")
+        self.record_outcome(outcome)
 
     def record_tool_report_failure(self) -> None:
         # Publishing is a Worker operation, separate from the scanner's outcome.

@@ -34,15 +34,9 @@ ORDER BY lineage.created_at DESC, lineage.target_revision DESC,
          lineage.source_revision DESC, lineage.lineage_kind DESC
 LIMIT $11`
 
-// metadataSQL returns the metadata of one revision of binding $3/$4 in scope
-// ($1, $2): the binding's current revision when $5 is NULL, revision $5
-// otherwise. A row holds the revision, its media type, size, digest and private
-// immutable version identity,
-// whether it is the current revision, the binding's frozen flag, the
-// revision's creation time and the version's Git source; no row means the
-// binding or revision does not exist. Used by Repository.Metadata.
-var metadataSQL = `
-SELECT revision.revision, version.media_type, blob.size_bytes,
+// fullMetadataSQL shares the complete version, binding and provenance projection
+// between single and batched reads. Both use the same metadata scan destinations.
+const fullMetadataSQL = `revision.revision, version.media_type, blob.size_bytes,
        'sha256:' || encode(blob.sha256, 'hex'), version.version_id,
        revision.revision = binding.current_revision, binding.frozen, binding.created_at, revision.created_at, scope.created_at, blob.created_at, version.created_at, binding.updated_at, ` + gitSourceProjection + `
 FROM artifact_bindings AS binding
@@ -54,10 +48,30 @@ JOIN artifact_binding_revisions AS revision
  AND revision.name = binding.name
 JOIN artifact_versions AS version ON version.version_id = revision.version_id
 JOIN artifact_blobs AS blob ON blob.sha256 = version.blob_sha256
+`
+
+// metadataSQL returns the metadata of one revision of binding $3/$4 in scope
+// ($1, $2): the binding's current revision when $5 is NULL, revision $5
+// otherwise. A row holds the revision, its media type, size, digest and private
+// immutable version identity,
+// whether it is the current revision, the binding's frozen flag, the
+// revision's creation time and the version's Git source; no row means the
+// binding or revision does not exist. Used by Repository.Metadata.
+const metadataSQL = `SELECT ` + fullMetadataSQL + `
 WHERE binding.scope_kind = $1 AND binding.scope_id = $2
   AND binding.namespace = $3 AND binding.name = $4
   AND (($5::text IS NULL AND revision.revision = binding.current_revision)
        OR ($5::text IS NOT NULL AND revision.revision = $5))`
+
+// exactMetadataSQL returns only existing exact revisions. Ordinality preserves
+// duplicate inputs and identifies absent positions within a bounded scope.
+const exactMetadataSQL = `SELECT input.ordinality, ` + fullMetadataSQL + `
+JOIN unnest($3::text[], $4::text[], $5::text[])
+    WITH ORDINALITY AS input(namespace, name, revision, ordinality)
+  ON binding.namespace = input.namespace AND binding.name = input.name
+ AND revision.revision = input.revision
+WHERE binding.scope_kind = $1 AND binding.scope_id = $2
+ORDER BY input.ordinality`
 
 // metadataPageColumnsSQL is the common scanMetadata projection after the
 // binding identity. Only the current-revision flag differs for history pages.

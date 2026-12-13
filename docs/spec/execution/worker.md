@@ -1146,6 +1146,11 @@ sections. On every success, failure or cancellation it is atomically closed and
 becomes `last_completed_invocation`. Beginning the next invocation does not
 mutate the previous completed snapshot; completing it replaces that one-slot
 history. Allocation-wide metrics continue across sequential invocations.
+The live session receives its terminal snapshot before release. If cancellation
+or a session error interrupts completion after that success, the invocation
+owner corrects the matching canonical revision and its one outcome count before
+unlocking. An earlier failure keeps precedence. Repeated cancellation joins
+an in-flight correction, including when the session has already been removed.
 
 **WRK-R107.** State schema version 2 includes bounded invocation metrics
 and a required closed summarizer section. Prompt-token trigger tracking remains owned by the invocation budget; only the
@@ -1166,11 +1171,13 @@ summary prompt or result.
 
 **WRK-R109.** Every committed mutation increments `state_revision`.
 
-**WRK-R160.** Snapshot reads take an immutable deep copy under the same
-lock as State mutations. The copy traverses JSON containers and shares only
-immutable scalar values; it does not invoke arbitrary object copy protocols.
-JSON encoding happens after the lock is released, so
-a large read cannot block tool callbacks.
+**WRK-R160.** Snapshot reads pin a read-only revision under the same lock as
+State mutations. Replacing a revision leaves pinned trees immutable. Outside
+the lock and off the event loop, the reader encodes that revision directly or
+makes an independent deep copy for a mutable consumer. The copy traverses
+JSON containers, shares only immutable scalar values and never invokes arbitrary
+object copy protocols. Admission prepares any requested ADK copy in the same
+background job. A callback without a session needs no detached tree.
 
 **WRK-R169.** A State revision does not serialize retained metric detail
 again. The allocation metrics reducer serializes each tool-call record and

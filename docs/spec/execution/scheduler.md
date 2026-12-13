@@ -1200,6 +1200,10 @@ exact Stage and enters waiting only for a running Stage, or records the admissio
 reason of a pending Run. It coalesces wait notifications and retries failed or
 ambiguous writes from the latest memory snapshot on scheduler.pollInterval.
 Only currently blocked routes with waiting participants contribute a reason.
+Each binding tracks the current attempt ID with its wait. Retrying transfers
+the wait even before a probe is granted. Terminal updates clear only their own
+wait, independently of probe ownership. A duplicate failure never registers
+a wait again, including during another outage.
 A shared route's recovery wakes the waiting Runs so each can project any
 remaining blocked route or leave waiting.
 Model outcome delivery never waits for that transaction and never resends a

@@ -63,19 +63,18 @@ func (s *Service) CollectView(ctx context.Context, e evalstore.Experiment, claim
 	}
 	return pg.InTxWithRetry(ctx, s.pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
 		st := evalstore.NewTxStore(tx, s.storage)
-		plan, err := st.FrozenPlan(ctx, e.OwnerID, e.ID)
-		if err != nil {
-			return err
-		}
-		var setup preparedSetup
-		if err = decodePreparedSetup(plan.Setup, &setup); err != nil {
-			return err
-		}
-		verified, err := verifiedComparisonPins(ctx, st, e, plan, setup.Comparison)
-		if err != nil {
-			return err
-		}
-		_, err = st.PublishView(ctx, scope(e), e.ID, claim, setup.Comparison, verified)
+		err := st.PublishView(ctx, scope(e), e.ID, claim, func() (evaldomain.Comparison, bool, error) {
+			plan, err := st.FrozenPlan(ctx, e.OwnerID, e.ID)
+			if err != nil {
+				return evaldomain.Comparison{}, false, err
+			}
+			var setup preparedSetup
+			if err = decodePreparedSetup(plan.Setup, &setup); err != nil {
+				return evaldomain.Comparison{}, false, err
+			}
+			verified, err := verifiedComparisonPins(ctx, st, e, plan, setup.Comparison)
+			return setup.Comparison, verified, err
+		})
 		var domainError *evaldomain.Error
 		if errors.As(err, &domainError) && domainError.Code == "eval_not_ready" {
 			return nil

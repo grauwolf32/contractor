@@ -432,9 +432,12 @@ class AdkWorkerRuntime:
                 {},
             )
         completion: WorkerCompletion | None = None
+        invocation_id = correlation_fields().get("invocationId") or f"worker-{uuid.uuid4().hex}"
         try:
-            async with self._invocation.own() as (session_id, budget):
-                completion, attributes = await self._execute_invocation(request, session_id, budget)
+            async with self._invocation.own(invocation_id) as (session_id, budget):
+                completion, attributes = await self._execute_invocation(
+                    request, invocation_id, session_id, budget
+                )
             return completion, attributes
         except WorkerSessionLifecycleError as error:
             self._accepting = False
@@ -443,10 +446,7 @@ class AdkWorkerRuntime:
                 return await self._untracked_failure_completion(failure), {}
             if completion.failure is not None:
                 return completion, attributes
-            snapshot = await self._worker_state.fail_completed_invocation(completion.invocation_id)
-            if self._completion is not None:
-                await self._completion.record_phase("failed", failure.code)
-                snapshot = await self._worker_state.snapshot()
+            snapshot = await self._worker_state.snapshot()
             return (
                 completion.model_copy(
                     update={
@@ -459,10 +459,13 @@ class AdkWorkerRuntime:
             )
 
     async def _execute_invocation(
-        self, request: StageContentRequest, session_id: str, budget: _InvocationBudget
+        self,
+        request: StageContentRequest,
+        invocation_id: str,
+        session_id: str,
+        budget: _InvocationBudget,
     ) -> tuple[WorkerCompletion, dict[str, int]]:
         model_errors_before = self._metrics.counters.get("llm_errors", 0)
-        invocation_id = correlation_fields().get("invocationId") or f"worker-{uuid.uuid4().hex}"
         invocation_phase: InvocationPhase = "failed"
         outcome: WorkerResult | WorkerFailure
         state_snapshot: dict[str, Any] | None = None
@@ -562,8 +565,8 @@ class AdkWorkerRuntime:
                 self._accepting = False
                 if invocation_phase == "succeeded":
                     outcome = _session_failure(error)
-                    state_snapshot = await self._worker_state.fail_completed_invocation(
-                        invocation_id
+                    state_snapshot = await self._invocation.correct_success(
+                        invocation_id, "failed", outcome.code
                     )
                 elif invocation_phase == "failed":
                     state_snapshot = await self._worker_state.snapshot()

@@ -496,7 +496,10 @@ are not replayed (FAIL-RUN-3). The recovery gate itself is specified in
 
 **RUN-R32.** Public `RunStatus.recovery` contains a safe cause and
 timing and whether a manual retry is required. It is a live process snapshot for
-the exact active Stage, and is reset on Server restart (SCH-R169).
+the exact active Stage, and is reset on Server restart (SCH-R169). Pending
+admission considers all required routes. Once the invocation is active, status
+and manual retry consider only its blocked routes with current waits. Among
+these, an expired automatic window takes priority over an automatic retry.
 
 **RUN-R33.** `POST /v1/runs/{runId}/retry-gateway` is
 owner-scoped and preserves the current invocation. Local recovery settings are

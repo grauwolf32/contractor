@@ -87,14 +87,14 @@ def test_session_failure_only_corrects_the_matching_success_once() -> None:
             invocation_id="current", phase="succeeded", metrics=metrics
         )
         with pytest.raises(WorkerStateError, match="Stale"):
-            await state.fail_completed_invocation("previous")
+            await state.correct_completed_success("previous", "failed")
         assert await state.snapshot() == original
         assert state.metrics.final_outcome == "succeeded"
-        corrected = await state.fail_completed_invocation("current")
+        corrected = await state.correct_completed_success("current", "failed")
         assert original["lastCompletedInvocation"]["phase"] == "succeeded"
         assert corrected["lastCompletedInvocation"]["phase"] == "failed"
         with pytest.raises(WorkerStateError, match="Stale"):
-            await state.fail_completed_invocation("current")
+            await state.correct_completed_success("current", "failed")
         assert await state.snapshot() == corrected
         assert state.metrics.counters["outcomes.failed"] == 1
 
@@ -420,6 +420,45 @@ def count_record_serializations(monkeypatch: pytest.MonkeyPatch) -> Counter[str]
 
         monkeypatch.setattr(model, "model_dump", counted)
     return counts
+
+
+def test_full_metric_history_is_detached_only_for_consumers_off_loop(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        state = WorkerStateStore()
+        for index in range(MAX_METRIC_TOOL_CALLS):
+            state.metrics.record_tool_call("read_file", arguments={}, error=None, duration_ms=index)
+        metrics = empty_invocation_metrics()
+        await state.begin_invocation(invocation_id="sample", subtask_id="0", metrics=metrics)
+        loop_thread = threading.get_ident()
+        copied = Counter()
+        original = state_module._copy_state
+
+        def count(value):
+            if isinstance(value, dict) and "callId" in value:
+                copied["loop" if threading.get_ident() == loop_thread else "thread"] += 1
+            return original(value)
+
+        monkeypatch.setattr(state_module, "_copy_state", count)
+        snapshot = await state.publish_invocation_metrics(invocation_id="sample", metrics=metrics)
+        assert copied == {"thread": MAX_METRIC_TOOL_CALLS}
+        assert snapshot is not None
+        copied.clear()
+        assert (
+            await state.publish_invocation_metrics(
+                invocation_id="sample", metrics=metrics, return_snapshot=False
+            )
+            is None
+        )
+        assert not copied
+        await state.agent_state_snapshot()
+        assert not copied
+        current = await state.snapshot()
+        assert current["stateRevision"] == snapshot["stateRevision"] + 1
+        assert copied == {"thread": MAX_METRIC_TOOL_CALLS}
+
+    asyncio.run(scenario())
 
 
 def test_state_publication_serializes_each_retained_record_once(

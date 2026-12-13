@@ -6,7 +6,7 @@ import asyncio
 import json
 import re
 from collections.abc import Callable, Mapping
-from typing import Any, Literal
+from typing import Any, Literal, overload
 
 from contractor_runtime.contracts import (
     API_VERSION,
@@ -263,7 +263,8 @@ class WorkerStateStore:
         metrics: Mapping[str, Any],
         workspace: Mapping[str, Any] | _Unset | None = _UNSET,
         compaction_prompt: tuple[int, int | None] | None = None,
-    ) -> dict[str, Any]:
+        return_snapshot: bool = True,
+    ) -> dict[str, Any] | None:
         invocation_metrics = _invocation_metrics_copy(metrics)
         invocation_workspace = (
             _UNSET if workspace is _UNSET else _workspace_observation_copy(workspace)
@@ -283,7 +284,7 @@ class WorkerStateStore:
             if invocation_workspace is not _UNSET:
                 current["workspace"] = invocation_workspace
 
-        return await self._mutate(mutate)
+        return await self._mutate(mutate, return_snapshot=return_snapshot)
 
     async def complete_invocation(
         self,
@@ -334,27 +335,30 @@ class WorkerStateStore:
             self.metrics.record_summarizer_attempt(**_UNSTARTED_SUMMARY)
         return snapshot
 
-    async def fail_completed_invocation(self, invocation_id: str) -> dict[str, Any]:
+    def completed_successfully(self, invocation_id: str) -> bool:
+        last = self._state["lastCompletedInvocation"]
+        return (
+            self._state["currentInvocation"] is None
+            and last is not None
+            and last["invocationId"] == invocation_id
+            and last["phase"] == "succeeded"
+        )
+
+    async def correct_completed_success(
+        self, invocation_id: str, phase: Literal["failed", "cancelled"]
+    ) -> dict[str, Any]:
         """Correct the terminal revision already mirrored to ADK before session cleanup."""
 
-        def completed(state: dict[str, Any]) -> dict[str, Any]:
-            last = state["lastCompletedInvocation"]
-            if (
-                state["currentInvocation"] is not None
-                or last is None
-                or last["invocationId"] != invocation_id
-                or last["phase"] != "succeeded"
-            ):
-                raise WorkerStateError("Stale Worker session failure")
-            return last
-
         def mutate(state: dict[str, Any]) -> None:
-            completed(state)["phase"] = "failed"
+            if not self.completed_successfully(invocation_id):
+                raise WorkerStateError("Stale Worker outcome correction")
+            state["lastCompletedInvocation"]["phase"] = phase
 
-        # The Worker is fenced. Adjust allocation counters once outside the
-        # optimistic State transform, which can run more than once.
-        completed(self._state)
-        self.metrics.fail_recorded_success()
+        # The invocation owner joins this entire operation before admitting another
+        # turn. Adjust counters once, outside the retryable revision transform.
+        if not self.completed_successfully(invocation_id):
+            raise WorkerStateError("Stale Worker outcome correction")
+        self.metrics.correct_recorded_success(phase)
         return await self._mutate(mutate)
 
     async def sync_metrics(self) -> dict[str, Any]:
@@ -372,20 +376,25 @@ class WorkerStateStore:
         progress = invocation.get("compaction") if invocation is not None else None
         return WorkerCompactionProgress.model_validate(progress) if progress is not None else None
 
-    async def snapshot(self) -> dict[str, Any]:
-        """Return an independent deep snapshot without encoding under the lock."""
-
+    async def _revision(self) -> dict[str, Any]:
+        # Committed trees are replaced wholesale. Only internal readers may pin one.
         async with self._lock:
-            return _copy_state(self._state)
+            return self._state
+
+    async def snapshot(self) -> dict[str, Any]:
+        """Detach a pinned revision without holding the commit lock."""
+        return await to_thread_until_done(
+            _copy_state, await self._revision(), name="worker-state-copy"
+        )
 
     async def encoded_snapshot_size(self) -> int:
-        snapshot = await self.snapshot()
+        snapshot = await self._revision()
         return await to_thread_until_done(_envelope_size, snapshot, name="worker-state-size")
 
     async def agent_state_snapshot(self) -> AgentStateSnapshot:
         """Validate an immutable snapshot through the exact JSON wire boundary."""
 
-        snapshot = await self.snapshot()
+        snapshot = await self._revision()
         result = await to_thread_until_done(
             _agent_state_snapshot, snapshot, name="worker-state-snapshot"
         )
@@ -400,7 +409,17 @@ class WorkerStateStore:
         async with self._lock:
             return self._validated_revision
 
-    async def _mutate(self, transform: Callable[[dict[str, Any]], None]) -> dict[str, Any]:
+    @overload
+    async def _mutate(self, transform: Callable[[dict[str, Any]], None]) -> dict[str, Any]: ...
+
+    @overload
+    async def _mutate(
+        self, transform: Callable[[dict[str, Any]], None], *, return_snapshot: bool
+    ) -> dict[str, Any] | None: ...
+
+    async def _mutate(
+        self, transform: Callable[[dict[str, Any]], None], *, return_snapshot: bool = True
+    ) -> dict[str, Any] | None:
         while True:
             metrics_snapshot, sizes = self.metrics.state_snapshot()
             async with self._lock:
@@ -419,8 +438,10 @@ class WorkerStateStore:
             if progress is not None:
                 WorkerCompactionProgress.model_validate(progress)
             candidate["stateRevision"] = base_revision + 1
-            candidate = await to_thread_until_done(
-                _fit_snapshot, candidate, sizes, name="worker-state-admission"
+            # Prepare the independent ADK copy in the existing admission job.
+            # Cancellation before commit discards both trees together.
+            candidate, snapshot = await to_thread_until_done(
+                _prepare_revision, candidate, sizes, return_snapshot, name="worker-state-admission"
             )
 
             async with self._lock:
@@ -428,7 +449,7 @@ class WorkerStateStore:
                     continue
                 self._state = candidate
                 self._validated_revision = None
-                return _copy_state(candidate)
+                return snapshot
 
     def __repr__(self) -> str:
         state = self._state
@@ -582,6 +603,13 @@ def _workspace_observation_copy(value: Mapping[str, Any] | None) -> dict[str, An
         return validate_workspace_observation(value)
     except (TypeError, ValueError) as error:
         raise WorkerStateError("Worker workspace observation is invalid") from error
+
+
+def _prepare_revision(
+    candidate: dict[str, Any], sizes: MetricDetailSizes, return_snapshot: bool
+) -> tuple[dict[str, Any], dict[str, Any] | None]:
+    fitted = _fit_snapshot(candidate, sizes)
+    return fitted, _copy_state(fitted) if return_snapshot else None
 
 
 def _fit_snapshot(candidate: dict[str, Any], sizes: MetricDetailSizes) -> dict[str, Any]:

@@ -1,0 +1,56 @@
+schema_version: '1.0'
+id: V562-005
+title: Skip premature Eval report reads
+milestone: eval-idle-view-generations-2026-10
+epic: evals
+kind: chore
+introduced_by: V38-006
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: Delay full reads until the current projection can be published.
+context:
+  authority: User decision 2026-12-13 to address the second Server and Runtime review in one pass.
+  review: Server and Runtime review of b20690145, findings 8
+  finding: internal/evalservice/collection.go:66 and internal/evalstore/projections.go:199 reload a frozen plan
+    and 1000 rows for each partial batch.
+  siblings: Keep claim and revision checks, failure retention, comparison pins and publication after the last full
+    batch.
+scope:
+  in:
+  - Delay full reads until the current projection can be published.
+  - On real PostgreSQL after the first 100 of 1000 members, read one plan and 1000 projection rows before publication,
+    and none on clean calls.
+  out:
+  - Public wire changes, live dispatch, deployment and unrelated review findings.
+acceptance_criteria:
+- id: A1
+  text: On real PostgreSQL after the first 100 of 1000 members, read one plan and 1000 projection rows before publication,
+    and none on clean calls.
+- id: A2
+  text: Keep claim and revision checks, failure retention, comparison pins and publication after the last full batch.
+- id: A3
+  text: Exercise the original failing or excessive work path on the production implementation and rerun after the
+    change.
+tests:
+- command: go test -count=1 ./internal/evalservice ./internal/evalstore ./internal/evalcoordinator
+  covers:
+  - A1
+  - A2
+  - A3
+- command: make lint
+  covers:
+  - A1
+  - A2
+  - A3
+implementation_commit: 70c854598010ff820a11dabd4d6dc8288a1674c3
+verification:
+  decision: Defer reading the plan until the queue lock and indexed pending check allow publication. A batch-length
+    check alone could defer the last full batch. Keep the final document and member checks. Revisit if publication
+    runs outside the current transaction.
+  regression: At 1000 members after the first 100, nine publication calls returned 1000 member rows and read one
+    full plan instead of 9000 rows and nine plans. Five extra clean calls read zero plans or member documents.
+    Earlier generations and projection retries remain covered by the PostgreSQL suites.
+  checks: The listed Go packages ran with a disposable PostgreSQL 17 database. make lint passed.

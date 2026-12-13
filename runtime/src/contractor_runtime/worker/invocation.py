@@ -6,7 +6,7 @@ import asyncio
 import contextlib
 from collections.abc import AsyncGenerator, Callable
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal
 
 from contractor_runtime.contracts import (
     ResolvedModelPolicy,
@@ -15,6 +15,7 @@ from contractor_runtime.contracts import (
 from contractor_runtime.core.async_tasks import join_owned_task
 from contractor_runtime.core.worker_completion import PreparedWorkerCompletion
 from contractor_runtime.worker.budget import _InvocationBudget
+from contractor_runtime.worker.failures import _session_failure
 from contractor_runtime.worker.prompts import _summary_prompt_boundary
 from contractor_runtime.worker.sessions import (
     WorkerSessionLifecycle,
@@ -76,6 +77,7 @@ class InvocationLifecycle:
     @contextlib.asynccontextmanager
     async def own(
         self,
+        invocation_id: str,
     ) -> AsyncGenerator[tuple[str, _InvocationBudget]]:
         """Own the lock, task, session and budget across every acquisition/exit."""
 
@@ -86,7 +88,9 @@ class InvocationLifecycle:
         previous_diagnostics = completion.diagnostics if completion is not None else None
 
         async def record_completion_cancellation():
-            if completion is not None and completion.diagnostics is not previous_diagnostics:
+            if session_acquired and self._worker_state.completed_successfully(invocation_id):
+                await self.correct_success(invocation_id, "cancelled", "worker_cancelled")
+            elif completion is not None and completion.diagnostics is not previous_diagnostics:
                 await completion.record_phase("failed", "worker_cancelled")
 
         try:
@@ -134,14 +138,39 @@ class InvocationLifecycle:
                     except asyncio.CancelledError:
                         await record_completion_cancellation()
                         raise
-                    except Exception:
+                    except Exception as error:
                         self._stop_accepting()
                         if not invocation_failed:
+                            if isinstance(
+                                error, WorkerSessionLifecycleError
+                            ) and self._worker_state.completed_successfully(invocation_id):
+                                await self.correct_success(
+                                    invocation_id, "failed", _session_failure(error).code
+                                )
                             raise
             finally:
                 self.budget = None
                 self.task = None
                 self.lock.release()
+
+    async def correct_success(
+        self, invocation_id: str, phase: Literal["failed", "cancelled"], code: str
+    ) -> dict[str, Any]:
+        """Keep the one terminal correction under the invocation lock through cancellation."""
+
+        async def settle() -> dict[str, Any]:
+            snapshot = await self._worker_state.correct_completed_success(invocation_id, phase)
+            if self._completion is not None:
+                await self._completion.record_phase("failed", code)
+                snapshot = await self._worker_state.snapshot()
+            return snapshot
+
+        task = asyncio.create_task(settle(), name="worker-invocation-correction")
+        interrupted = await join_owned_task(task)
+        result = task.result()
+        if interrupted:
+            raise asyncio.CancelledError
+        return result
 
     async def release_session(self) -> None:
         async def release() -> None:
