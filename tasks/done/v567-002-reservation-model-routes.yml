@@ -6,7 +6,8 @@ epic: execution-core
 kind: chore
 introduced_by: V488-002
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 2316a2ddef45248f03b28d4a2da95820bec45b48
 depends_on: []
 languages: [go]
 goal: >-
@@ -93,3 +94,7 @@ verification_notes:
     Scheduler binding and Gateway Recovery. One shared key admits one probe.
     After the 12 second Planner lease expires, the Worker acquires a 4 second
     lease. A stale Planner success cannot reopen it or shorten its duration.
+  - >-
+    All listed commands passed on this branch. Scheduler, Control Plane and RunStore ran 1148
+    race tests and subtests with PostgreSQL, Gateway Recovery and RuntimeConfig ran 193,
+    neither suite skipped a test. The Scheduler process gate passed, as did make lint.
