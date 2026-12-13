@@ -25,7 +25,7 @@ class EvidenceTool(ArtifactTool):
     artifact uses kind=artifact and namespace/name of a trusted input or prior
     successful content selection; Runtime supplies its exact revision. HTTP uses
     kind=http and this invocation's integer request_id; no target request is replayed.
-    Code uses kind=code, file, start_line and end_line from the opened pinned archive;
+    Code uses kind=code, file, start_line and end_line from the prepared original source tree;
     workspace=true captures current workspace coordinates and verifies their source mapping.
     Cite a prior read or listing by operationId to retain its call record.
     Reuse that operationId to preserve the same provenance in a Project claim.
