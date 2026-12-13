@@ -302,6 +302,9 @@ VALUES('restore-stage','restore-run','build',1,'v1','{}','v1','{}','succeeded','
  'restore-invocation',clock_timestamp(),'v1','{"apiVersion":"contractor/v1alpha1","outcome":"succeeded","summary":"Built","artifacts":{}}',
  'v1','{"apiVersion":"contractor/v1alpha1","outcome":"succeeded","summary":"Built","artifacts":{}}',
  'restore-finalization',clock_timestamp(),clock_timestamp())`,
+	`INSERT INTO stage_metrics(stage_execution_id,metrics_schema_version,metrics,summary)
+VALUES('restore-stage','v1','{"planner":{"metrics":{"summarizer":{"totalTokens":7}}},
+ "workers":{"worker":{"metrics":{"summarizer":{"totalTokens":13}}}}}','{"totalTokens":120}')`,
 	`INSERT INTO planner_sessions(session_id,stage_execution_id,invocation_id,state_schema_version,state)
 VALUES('restore-session','restore-stage','restore-invocation','v1','{"scan":{"state":{"jobs":[]}}}')`,
 	`INSERT INTO stage_allocations(allocation_id,stage_execution_id,logical_agent_name,namespace,agent_template_ref,

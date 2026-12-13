@@ -1,0 +1,36 @@
+schema_version: "1.0"
+id: V570-004
+title: Exercise generated Stage token counts during database recovery
+milestone: hub-audit-defects-2026-10
+epic: persistence
+kind: chore
+introduced_by: V565-007
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go]
+goal: Prove that pg_restore recomputes known Stage tokens with its empty search path.
+context:
+  authority: Release review on 2026-12-13 uncovered this prerequisite for the backup gate.
+  specification: docs/spec/platform/persistence.md#PER-R46
+  finding: >-
+    tests/integration/restore/restore_test.go:85 rejects an empty stage_metrics
+    for both PostgreSQL and filesystem storage after df3f63703 added its stored
+    expression. An empty table never exercises that function during COPY.
+scope:
+  in:
+    - The shared restoration fixture for both payload backends and its existing generated-column digest.
+  out:
+    - Production SQL, Runtime accounting, backup formats or exclusions from the table coverage check.
+acceptance_criteria:
+  - id: A1
+    text: Restore a Stage with direct and summarizer usage on both backends and compare all stored values including generated tokens.
+  - id: A2
+    text: The complete restore package and release backup check pass without weakening the coverage guard.
+tests:
+  - command: go test -tags=integration -count=1 ./tests/integration/restore
+    covers: [A1, A2]
+  - command: make test-backup-restore
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A2]
