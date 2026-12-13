@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-008
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 0e5c7c3bedfabd9408d3808eaac9e4121872045c
 depends_on: []
 languages: [python, markdown]
 goal: Explain workspace copy and move destinations.

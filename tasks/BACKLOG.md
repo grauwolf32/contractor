@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-110 open tasks: 28 in progress, 62 pending, 2 partial, 18 deferred. 2098 finished: 2074 completed, 24 archived.
+98 open tasks: 16 in progress, 62 pending, 2 partial, 18 deferred. 2110 finished: 2086 completed, 24 archived.
 
 ## In progress
 
@@ -27,18 +27,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
-| [V568-001](v568-001-evidence.yml) | workflows | defect | P1 | Keep source evidence across incremental OpenAPI edits |
-| [V568-002](v568-002-initialize.yml) | workflows | defect | P1 | Prevent accidental reinitialization of OpenAPI documents |
-| [V568-003](v568-003-patterns.yml) | workspaces | defect | P1 | Support extension alternatives and literal route folders in model globs |
-| [V568-004](v568-004-metadata.yml) | workflows | defect | P2 | Validate OpenAPI info text before publication |
-| [V568-005](v568-005-archive.yml) | workflows | defect | P2 | Prepare pinned source trees at allocation time |
-| [V568-006](v568-006-pagination.yml) | workspaces | defect | P2 | Avoid empty trailing pages in workspace listings |
-| [V568-007](v568-007-destinations.yml) | workspaces | defect | P2 | Explain workspace copy and move destinations |
-| [V568-008](v568-008-document-names.yml) | workflows | defect | P2 | Give portable binding guidance for document tools |
-| [V568-009](v568-009-history.yml) | planner-worker | defect | P3 | Explain an empty Worker context archive |
-| [V568-010](v568-010-workspace-catalog.yml) | workflows | feature | P1 | Declare pinned project workspaces for existing source readers |
-| [V568-011](v568-011-optional-workspace.yml) | workspaces | feature | P1 | Preserve optional source input when projecting a read-only workspace |
-| [V568-012](v568-012-catalog-removal-fixture.yml) | workflows | defect | P2 | Keep staged catalog removal consistent with all standard consumers |
 
 ## Pending
 
@@ -209,16 +197,16 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 9 | 55 | 93 | 64 | 134 |
-| Planners and the Worker model boundary (`planner-worker`) | 18 | 60 | 82 | 65 | 135 |
+| Planners and the Worker model boundary (`planner-worker`) | 17 | 60 | 82 | 65 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
-| Run workspaces and project filesystem (`workspaces`) | 5 | 17 | 32 | 8 | 33 |
+| Run workspaces and project filesystem (`workspaces`) | 1 | 17 | 32 | 8 | 33 |
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 19 | 3 | 25 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 16 | 51 | 36 | 25 | 54 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 51 | 36 | 25 | 54 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |

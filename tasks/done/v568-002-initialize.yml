@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V2-003
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: d031a98ef7394a1572e68d8f115173c5fec9e03d
 depends_on: []
 languages: [python, markdown]
 goal: Prevent accidental reinitialization of OpenAPI documents.

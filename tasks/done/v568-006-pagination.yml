@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-007
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: a4967ee45f5be89069e23a82eb6060d9360798b1
 depends_on: []
 languages: [python, markdown]
 goal: Avoid empty trailing pages in workspace listings.

@@ -6,7 +6,8 @@ epic: workspaces
 kind: defect
 introduced_by: V11-007
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 3529978790fa8e8ed5336e10c4635a9997dd3398
 depends_on: []
 languages: [python, markdown]
 goal: Support extension alternatives and literal route folders in model globs.

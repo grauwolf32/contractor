@@ -5,7 +5,8 @@ milestone: run-workspaces-hardening
 epic: workspaces
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 703a8c1cfc2d57c35bba006c11f4e154587e940f
 depends_on: []
 languages: [go, markdown]
 goal: A Workflow with optional source continues to run when the caller provides no archive.

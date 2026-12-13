@@ -6,7 +6,8 @@ epic: planner-worker
 kind: defect
 introduced_by: V417-003
 priority: P3
-status: in_progress
+status: completed
+implementation_commit: 870876a67d60f32d116b7027b3a34342fea1e8f3
 depends_on: []
 languages: [python, markdown]
 goal: Explain an empty Worker context archive.

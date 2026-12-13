@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V2-003
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: a0c772d85d85f91e92f837b39eca7923ecb7c5c3
 depends_on: []
 languages: [python, markdown]
 goal: Validate OpenAPI info text before publication.

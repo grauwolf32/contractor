@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V2-002
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: d95e9f8b9cdbfbf20f46b817163bc600c477a088
 depends_on: []
 languages: [go, python, markdown]
 goal: Prepare all declared sources in the project workspace before creating the Worker.
