@@ -1,0 +1,37 @@
+schema_version: "1.0"
+id: V568-017
+title: Prevent sibling saves from replacing a newly published material
+milestone: project-workflows-mvp
+epic: workflows
+kind: defect
+introduced_by: V568-016
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python]
+goal: "Reject a later sibling save to the same file with document_changed before I/O, preserving visible and stored text."
+context:
+  authority: User requested the three pre-release review fixes on 2026-12-13 with focused verification.
+  severity: high
+  finding: "runtime/src/contractor_runtime/toolsets/filesystem/tools.py:591 selects a live revision after a previous save in the same model response. Both writes commit."
+  siblings: "ART-R147, WRK-R204 and WSP-R186 apply to fresh and resumed editable files. Document sessions and report writers already use the frozen response base. Keep the allocation's confirmed output for a resumed first save."
+scope:
+  in:
+    - "Prevent sibling saves from replacing a newly published material"
+    - Regression coverage for the reported production path and neighboring cases.
+  out:
+    - Changes to public contracts, stored schemas, model selection or deployment.
+acceptance_criteria:
+  - id: A1
+    text: "Reject a later sibling save to the same file with document_changed before I/O, preserving visible and stored text."
+  - id: A2
+    text: "Allow a subsequent response and a resumed allocation to save against their confirmed revision. Preserve stale external write conflicts."
+  - id: A3
+    text: "Reproduce the original overwrite with the hydrated workspace and verify normal publication through Server and Runtime."
+tests:
+  - command: "cd runtime && uv run --locked python -m pytest -p no:cacheprovider tests/test_workspace_materials.py tests/test_tool_versions.py tests/test_filesystem_toolset.py tests/test_report_authoring.py tests/test_likec4_toolset.py tests/test_openapi_toolset.py"
+    covers: [A1, A2, A3]
+  - command: "go test -tags=e2e -count=1 -v -timeout 8m ./tests/e2e -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/^workspace-materials$'"
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run --locked ruff check src/contractor_runtime/toolsets/filesystem/tools.py tests/test_workspace_materials.py && uv run --locked ruff format --check src/contractor_runtime/toolsets/filesystem/tools.py tests/test_workspace_materials.py"
+    covers: [A1, A2, A3]
