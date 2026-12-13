@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V487-004
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -38,3 +38,13 @@ tests:
   covers:
   - A1
   - A2
+implementation_commit: 1ffdce2c1553acfed70045c6995c7dcafa7aed0a
+verification:
+  decision: >-
+    The Server requests a new registration only when the fenced process and Registry agree no work or
+    release is pending. Outstanding allocations remain barriers across replacements.
+  regression: >-
+    Five simulated reconnections with the real Runtime state machine and Go Registry recovered one
+    usable slot. The third incarnation waited for the first owner. The deterministic mutex test
+    verifies the placement clock sample. The Go race detector passed.
+  checks: All listed commands passed on this branch.

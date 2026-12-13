@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 13 in progress, 43 pending, 1 partial, 18 deferred. 2060 finished: 2038 completed, 22 archived.
+82 open tasks: 20 in progress, 43 pending, 1 partial, 18 deferred. 2061 finished: 2039 completed, 22 archived.
 
 ## In progress
 
@@ -24,6 +24,13 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
+| [V565-002](v565-002-registry-projection.yml) | execution-core | defect | P2 | Project the current confirmed Runtime and bound matching work |
+| [V565-003](v565-003-rpc-retirement.yml) | execution-core | defect | P2 | Isolate RPC retirement and prefer reusable channels |
+| [V565-004](v565-004-sample-coverage.yml) | operations | defect | P2 | Preserve scheduled coverage and minute boundary observations |
+| [V565-005](v565-005-transcript-budget.yml) | planner-worker | defect | P2 | Separate evidence retention from reasoning eviction |
+| [V565-006](v565-006-summary-cost.yml) | operations | defect | P2 | Include terminal model work in cost coverage |
+| [V565-007](v565-007-eval-accounting.yml) | evals | defect | P2 | Validate complete Stage records and track expected Planner usage |
+| [V565-008](v565-008-run-projection.yml) | execution-core | chore | P3 | Retain only validated attempt projections in Run detail |
 
 ## Pending
 
@@ -173,8 +180,8 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 89 | 57 | 126 |
-| Planners and the Worker model boundary (`planner-worker`) | 7 | 58 | 78 | 59 | 123 |
+| Run execution core (`execution-core`) | 6 | 55 | 92 | 58 | 129 |
+| Planners and the Worker model boundary (`planner-worker`) | 8 | 58 | 79 | 59 | 124 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
@@ -184,12 +191,12 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 46 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 42 | 28 | 22 | 45 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 50 | 27 | 91 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 50 | 27 | 92 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |
-| Evaluations (`evals`) | 11 | 29 | 71 | 71 | 87 |
+| Evaluations (`evals`) | 12 | 29 | 72 | 71 | 88 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 66 | 97 | 49 | 101 |
-| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 67 | 18 | 45 |
+| Operations, authentication, CLI and deployment (`operations`) | 4 | 23 | 69 | 18 | 47 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
 | Quality, CI and process (`quality`) | 11 | 2 | 40 | 166 | 34 |
