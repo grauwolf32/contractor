@@ -6,7 +6,7 @@ epic: operations
 kind: chore
 introduced_by: V486-002
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [shell, python, markdown]
 goal: Ship the selected catalog and lock without process-only test data.
@@ -41,3 +41,10 @@ tests:
     covers: [A1, A2]
   - command: runtime/.venv/bin/python scripts/check_tasks.py
     covers: [A1, A2]
+implementation_commit: 0dd600e824ee1281d5d83328741eca025e1a6038
+verification: >-
+  Both offline builds, branch and simulated tag, contained exactly the 689 expected files with
+  matching SHA-256 values including the unchanged lock. All 68 excluded fixtures remain
+  tracked. The previous all-configs input failed the new check. Both Linux amd64 smoke tests
+  passed integrity, registration, shutdown, restart and reinstall refusal. Bash syntax, Ruff
+  check and formatting, and tracker checks passed. No tag or publication.
