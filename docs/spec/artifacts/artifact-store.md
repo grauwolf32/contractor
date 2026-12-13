@@ -1767,6 +1767,10 @@ Successful results retain the actual revision. Raw removed arguments are
 rejected by the model-tool boundary, including null values. Server/private API
 preconditions remain explicit and strict (ART-R58).
 
+OpenAPI and LikeC4 loads and writes validate source and target bindings
+against the same portable name grammar as generic writes before selection
+or I/O. Invalid model input identifies the field without echoing its value.
+
 Repeated OpenAPI initialization must preserve the selected document and its
 revision unless the caller explicitly requests discard with
 `replace_existing=true`. Discard requires the same selected base and CAS as any

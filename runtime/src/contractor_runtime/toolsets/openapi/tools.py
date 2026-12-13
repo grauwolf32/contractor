@@ -36,6 +36,7 @@ from contractor_runtime.strict_json import (
     unique_json_object,
 )
 from contractor_runtime.threads import to_thread_until_done
+from contractor_runtime.toolsets.common.artifact_write import BINDING_FORMAT, validate_model_binding
 from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
     _unconfigured_client,
@@ -43,7 +44,6 @@ from contractor_runtime.toolsets.common.artifacts import (
 from contractor_runtime.toolsets.common.document_page import DocumentPage
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
-    validate_target_name,
 )
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.resources import ToolResources
@@ -240,7 +240,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     ) -> dict[str, Any]:
         _require_nonempty("title", title)
         _require_nonempty("version", version)
-        validate_target_name(target_name)
+        validate_model_binding(self._namespace, target_name, name_field="target_name")
         if type(replace_existing) is not bool:
             raise ToolInputError("replace_existing must be a boolean")
         expected_revision = self._client.versions.base(self._namespace, target_name)
@@ -648,7 +648,7 @@ def _artifact_metric(result: Mapping[str, Any]) -> Mapping[str, Any]:
 
 class LoadOpenAPITool(_BaseOpenAPITool):
     name = "load_openapi"
-    description = """Load an OpenAPI YAML or JSON artifact into the current document session.
+    description = f"""Load an OpenAPI YAML or JSON artifact into the current document session.
 
     Copies the source into the Worker's namespace or resumes the same binding.
     Call this or initialize_openapi before other OpenAPI operations.
@@ -657,6 +657,7 @@ class LoadOpenAPITool(_BaseOpenAPITool):
         namespace: Source artifact namespace.
         name: Source artifact binding name.
         target_name: Destination binding in the Worker's namespace; defaults to "openapi".
+            {BINDING_FORMAT}
 
     Returns:
         Exact current artifact reference, mediaType, targetName and changed/copied flags.
@@ -686,7 +687,7 @@ class LoadOpenAPITool(_BaseOpenAPITool):
 
 class InitializeOpenAPITool(_BaseOpenAPITool):
     name = "initialize_openapi"
-    description = """Create a minimal OpenAPI 3.0.3 YAML document in the Worker's namespace.
+    description = f"""Create a minimal OpenAPI 3.0.3 YAML document in the Worker's namespace.
 
     Creates a new document. Use load_openapi to resume or set_openapi_info to update metadata.
 
@@ -695,6 +696,7 @@ class InitializeOpenAPITool(_BaseOpenAPITool):
         version: Non-empty API version; defaults to "1.0.0".
         description: API description; defaults to an empty string.
         target_name: Destination artifact binding; defaults to "openapi".
+            {BINDING_FORMAT}
         replace_existing: Set true only to discard all contents of a selected document.
 
     Returns:

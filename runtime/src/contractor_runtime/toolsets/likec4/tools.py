@@ -23,6 +23,7 @@ from contractor_runtime.probe import executable_responds
 from contractor_runtime.redaction import runtime_secrets
 from contractor_runtime.strict_json import strict_json_loads
 from contractor_runtime.threads import to_thread_until_done
+from contractor_runtime.toolsets.common.artifact_write import BINDING_FORMAT, validate_model_binding
 from contractor_runtime.toolsets.common.artifacts import (
     ArtifactClientFactory,
     _unconfigured_client,
@@ -30,7 +31,6 @@ from contractor_runtime.toolsets.common.artifacts import (
 from contractor_runtime.toolsets.common.document_page import DocumentPage
 from contractor_runtime.toolsets.common.document_session import (
     DocumentSession,
-    validate_target_name,
 )
 from contractor_runtime.toolsets.common.factory import require_metrics, require_selected_tools
 from contractor_runtime.toolsets.common.line_window import bounded_line_window
@@ -155,8 +155,8 @@ class _LikeC4Session(DocumentSession[str]):
         content: str,
         target_name: str,
     ) -> dict[str, Any]:
+        validate_model_binding(self._namespace, target_name, name_field="target_name")
         expected_revision = self._client.versions.base(self._namespace, target_name)
-        validate_target_name(target_name)
         async with self._lock:
             data = await self._prepare(_validate_document, content)
             written = await self._write(
@@ -275,7 +275,7 @@ def _artifact_metric(result: Mapping[str, Any]) -> Mapping[str, Any]:
 
 class LoadLikeC4Tool(_BaseLikeC4Tool):
     name = "load_likec4"
-    description = """Load a LikeC4 artifact into the Worker's current document session.
+    description = f"""Load a LikeC4 artifact into the Worker's current document session.
 
     Copies the source into the Worker's namespace or resumes the same binding.
     Call this or write_likec4 before reading, editing or validating the document.
@@ -284,6 +284,7 @@ class LoadLikeC4Tool(_BaseLikeC4Tool):
         namespace: Source artifact namespace.
         name: Source artifact binding name.
         target_name: Destination binding in the Worker's namespace; default "architecture".
+            {BINDING_FORMAT}
 
     Returns:
         Exact current artifact reference, document size and changed/copied flags.
@@ -313,7 +314,7 @@ class LoadLikeC4Tool(_BaseLikeC4Tool):
 
 class WriteLikeC4Tool(_BaseLikeC4Tool):
     name = "write_likec4"
-    description = """Create or replace the current UTF-8 LikeC4 document.
+    description = f"""Create or replace the current UTF-8 LikeC4 document.
 
     Writes in the Worker's namespace with revision checks. Use validate_likec4
     after editing to check the document syntax.
@@ -321,6 +322,7 @@ class WriteLikeC4Tool(_BaseLikeC4Tool):
     Args:
         content: Complete LikeC4 source text.
         target_name: Destination binding; defaults to "architecture".
+            {BINDING_FORMAT}
 
     Returns:
         Exact saved artifact reference, document size and changed/copied flags.

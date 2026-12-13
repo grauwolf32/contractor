@@ -2871,3 +2871,61 @@ def test_initialize_openapi_preserves_work_without_explicit_replacement(tmp_path
         await initialize.close()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("kind", ["openapi", "likec4"])
+def test_worker_repairs_document_binding_names_before_io(tmp_path: Path, kind: str) -> None:
+    from test_likec4_toolset import BASE_DOCUMENT as architecture
+    from test_likec4_toolset import make_tools as likec4_tools
+
+    async def scenario() -> None:
+        state = WorkerState()
+        client = MemoryArtifactClient()
+        factory = make_tools if kind == "openapi" else likec4_tools
+        tools = await factory(tmp_path, client, state, namespace="docs")
+        create, args = (
+            ("initialize_openapi", {"title": "Books"})
+            if kind == "openapi"
+            else ("write_likec4", {"content": architecture})
+        )
+        load = "load_" + kind
+        for field_name in ("namespace", "name", "target_name"):
+            with pytest.raises(ToolInputError, match=f"Invalid {field_name}"):
+                await tools[load](
+                    **{
+                        "namespace": "inputs",
+                        "name": "seed",
+                        "target_name": "books",
+                        field_name: "private/path",
+                    }
+                )
+        assert (client.read_count, client.write_count) == (0, 0)
+        model = FeedbackModel(
+            model="worker-model",
+            responses=[
+                tool_call(
+                    create, {**args, "target_name": "private/path"}, call_id="invalid-create"
+                ),
+                tool_call(
+                    load,
+                    {"namespace": "inputs", "name": "seed", "target_name": "private/path"},
+                    call_id="invalid-load",
+                ),
+                tool_call(create, {**args, "target_name": "books"}, call_id="ok"),
+                text_result("Done"),
+            ],
+        )
+        runtime = await create_runtime(tmp_path, state, tools, model)
+        try:
+            assert (await runtime.invoke(stage_request())).result is not None
+            for index in (1, 2):
+                error = model.tool_responses[index][-1]["error"]
+                assert error["code"] == "tool_input_invalid"
+                assert "target_name" in error["message"] and "Paths are invalid" in error["message"]
+                assert "private/path" not in repr(error)
+            assert (client.read_count, client.write_count) == (0, 1)
+            assert ("docs", "books") in client.bindings
+        finally:
+            await runtime.finalize(datetime.now(UTC) + timedelta(seconds=5))
+
+    asyncio.run(scenario())
