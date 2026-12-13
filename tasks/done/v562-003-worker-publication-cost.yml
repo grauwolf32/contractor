@@ -6,7 +6,7 @@ epic: planner-worker
 kind: chore
 introduced_by: V517-003
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -42,3 +42,15 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 9d5a57894a5dee87459ba48ad42819effa7c0f01
+verification:
+  decision: WRK-R160/R169. Pin immutable committed revisions. Mutable session consumers get an independent tree
+    in the existing admission job. Callbacks without a session omit this copy. Revisit if the store begins mutating
+    committed projections in place.
+  regression: The original full-history publication copied 1000 retained records on the loop. The original 1000-call
+    probe now counts zero retained tool records copied under the event-loop lock, down from 1000000. Consumers
+    still receive detached records off loop.
+  checks: make lint passed. The full make test-runtime with the isolated V550-002 toolchain passed with 7367 tests,
+    193 skips and both report verifiers green. The first run had two timing failures in the closed Gateway client
+    and the second process work root test. The complete retry used unchanged code, test selection and deadlines.
+    Skipped external tools are not covered. The separate host run of the six affected modules passed all 290 tests.
