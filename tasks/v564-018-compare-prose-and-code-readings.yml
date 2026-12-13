@@ -1,0 +1,46 @@
+schema_version: "1.0"
+id: V564-018
+title: "Measure whether Qwen4 fragment gains transfer from tables to prose and code"
+milestone: research-context-2026-12
+epic: evals
+kind: chore
+priority: P2
+status: in_progress
+depends_on: [V564-016]
+languages: [python]
+goal: >-
+  Measure when a deterministic extract beats two originals or a paid model
+  note at the same series budget. Report quality separately on prose and code.
+context:
+  authority: >-
+    User 2026-12-13 requested new documents and Qwen4 at the previous budget.
+    Use the external local simulator with the existing LiteLLM gateway and
+    serial requests. Keep the demo, model and product unchanged.
+  review: docs/research/research-cycle-fragments-20261213.md
+  finding: >-
+    L04 on tables used a row key, an explicit schema and an always available
+    original. It does not show whether paragraph selection or selecting a
+    function preserves enough context for correct answers.
+scope:
+  in:
+    - "Freeze previously unused narrative passages and neutral Python excerpts, hidden references, eight questions per series and identical prompts for the three paths apart from the first source."
+    - "Include charged setup, per-call failures, total limits, actual responses, source-specific losses and coverage of attempted questions. Keep raw records in the local archive."
+    - "Update the research map and compact evidence. Check each observation against a source coordinate or a direct computation."
+  out:
+    - "Production retrieval, changes to prompts or deployments in Contractor, executing arbitrary supplied code, live native Evals and retries after a measured failure."
+acceptance_criteria:
+  - id: A1
+    text: "Freeze the comparison before inference. Verify Qwen4 receipts and every logical cost including misses under 16,384 tokens per path. Exclude overlapping L01–L04 inputs."
+  - id: A2
+    text: "Evaluate recall >80% and precision >93% on each medium and all prefixes. Separate effectiveness on common attempts from gains due to more requests. Document any missing evidence, failures and limits."
+  - id: A3
+    text: "Record the results and their relationship to L04. Validate the map, links, generated files and tracker."
+tests:
+  - command: "python3 docs/research/evals-map/build.py --check"
+    covers: [A1, A2, A3]
+  - command: "node --test docs/research/evals-map/browser.test.cjs"
+    covers: [A3]
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A3]
+  - command: make lint
+    covers: [A3]
