@@ -5,13 +5,15 @@ import (
 	"testing"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgxpool"
+
 	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
 )
 
-func TestPostgresRunFailures(t *testing.T) {
+func seedRunAnalytics(t *testing.T, pool *pgxpool.Pool) (*PostgresStore, time.Time, []byte) {
+	t.Helper()
 	ctx := t.Context()
-	pool := isolatedRunStorePool(t, ctx)
 	snapshot, err := json.Marshal(runtimeconfigtest.BuiltInRunSnapshot())
 	if err != nil {
 		t.Fatal(err)
@@ -45,7 +47,12 @@ func TestPostgresRunFailures(t *testing.T) {
  CASE WHEN i=11 THEN '{"purpose":"eval"}'::jsonb ELSE '{}'::jsonb END,
  CASE WHEN i=5 THEN 'v1' END,CASE WHEN i=5 THEN '{"code":"user_cancelled","requestedAt":"2026-12-13T10:00:00Z"}'::jsonb END
  FROM generate_series(1,11)i`, snapshot, at, total("provider", "0.1", 1), total("gateway", "0.200000000000000001", 2))
-	store := NewPostgresStore(pool, nil)
+	return NewPostgresStore(pool, nil), at, snapshot
+}
+func TestPostgresRunFailures(t *testing.T) {
+	ctx := t.Context()
+	pool := isolatedRunStorePool(t, ctx)
+	store, at, snapshot := seedRunAnalytics(t, pool)
 	q := FailureQuery{OwnerID: "owner", AsOf: at, Days: 7, Limit: 2}
 	read := func() FailureOverview {
 		v, e := store.RunFailures(ctx, q)
@@ -91,14 +98,7 @@ func TestPostgresRunFailures(t *testing.T) {
 		t.Fatalf("month: %+v", month)
 	}
 
-	// Ten equally frequent causes force a deterministic tail group. A run
-	// with no scheduled work and an empty ledger is a known zero.
-	loadWithoutLifecycleEvents(t, ctx, pool, "workflow_runs", "workflow_runs_capture_lifecycle_event", `
- INSERT INTO workflow_runs(run_id,owner_id,workflow_name,workflow_version,workflow_schema_version,workflow_snapshot,runtime_labels,runtime_config_snapshot,state,state_reason_code,scheduler_lane_class,created_at,finished_at,llm_cost)
- SELECT 'many-'||i,'many','example','1','contractor/v1alpha1','{}','{}',$1::jsonb,
- 'failed','reason_'||(i%10),'model',$2::timestamptz-interval '1 minute',$2,
- CASE WHEN i=10 THEN '{}'::jsonb END
- FROM generate_series(1,1000)i`, snapshot, at)
+	seedManyTerminalRuns(t, pool, snapshot, at)
 	q.OwnerID = "many"
 	q.Cause = "~other"
 	v = read()
@@ -107,4 +107,17 @@ func TestPostgresRunFailures(t *testing.T) {
 		len(v.Items) != 2 || v.Items[0].Code != "reason_9" {
 		t.Fatalf("grouped failures: %+v", v)
 	}
+}
+
+func seedManyTerminalRuns(t *testing.T, pool *pgxpool.Pool, snapshot []byte, at time.Time) {
+	t.Helper()
+	ctx := t.Context()
+	// Ten equally frequent causes force a deterministic tail group. A run
+	// with no scheduled work and an empty ledger is a known zero.
+	loadWithoutLifecycleEvents(t, ctx, pool, "workflow_runs", "workflow_runs_capture_lifecycle_event", `
+ INSERT INTO workflow_runs(run_id,owner_id,workflow_name,workflow_version,workflow_schema_version,workflow_snapshot,runtime_labels,runtime_config_snapshot,state,state_reason_code,scheduler_lane_class,created_at,finished_at,llm_cost)
+ SELECT 'many-'||i,'many','example','1','contractor/v1alpha1','{}','{}',$1::jsonb,
+ 'failed','reason_'||(i%10),'model',$2::timestamptz-interval '1 minute',$2,
+ CASE WHEN i=10 THEN '{}'::jsonb END
+ FROM generate_series(1,1000)i`, snapshot, at)
 }

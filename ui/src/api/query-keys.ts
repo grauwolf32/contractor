@@ -1,3 +1,4 @@
+import type { SpendFilters } from "./run-spend";
 import type { FailureFilters } from "./run-failures";
 import type { ArtifactArchiveScope } from "./artifact-archive";
 import type { CostScope } from "./llm-cost";
@@ -279,6 +280,15 @@ export const queryKeys = {
     toolCallSelection: (runId: string, stageExecutionId: string) =>
       ["attempt-tool-call-selection", runId, stageExecutionId] as const,
     all: ["runs"] as const,
+    spend: (query: SpendFilters) =>
+      [
+        "runs",
+        "spend",
+        query.scope,
+        query.days,
+        query.projectId ?? "",
+        query,
+      ] as const,
     failures: ({
       scope,
       days,

@@ -895,7 +895,7 @@ Runtime Agent configuration are owned by
 ### Runs surface
 
 **UI-R102.** The navigation rail has one **Runs** destination, in its secondary
-group. Its views are Queue (default), Completed and Failures.
+group. Its views are Queue (default), Completed, Failures and Spend.
 
 **UI-R103.** Queue renders the owner-scoped `/v1/queue` read projection of
 [Projects](../artifacts/projects.md) (PRJ-R89 to PRJ-R94), including its
@@ -921,6 +921,13 @@ scopes. Selecting a cause filters the list while preserving the overview.
 The cost tile, cause rows and individual Runs expose known LLM spend in USD
 and distinguish partial or unavailable prices. A Run opens with its source
 page, including filters, and a return link.
+
+Spend at `/runs?view=spend` compares known LLM costs of retained finished
+Runs over 7 or 30 full UTC days, excluding today. It separates reported and
+estimated charges, shows pricing coverage and suppresses monetary changes for a total or group
+with incomplete pricing in either period. Selecting a day, state, coverage,
+source or group opens matching Runs without changing the overview. The same
+filtered page and return link accompany a Run opened from Spend.
 
 **UI-R106.** The Queue and Completed views need not use the same endpoint.
 
@@ -1353,7 +1360,7 @@ that exact RuntimeConfig preselected. Existing bindings are indicated on the
 version row.
 
 Open question: the navigation location and route of the configuration
-workspace are not decided. The Runs surface has Queue, Completed and Failures
+workspace are not decided. The Runs surface has Queue, Completed, Failures and Spend
 views (UI-R102), and the navigation lists LLM configurations and Credentials
 under Operations ([Navigation](#navigation)); the client route table gains the
 workspace's route once its location is decided.
@@ -1457,6 +1464,7 @@ public API conventions are in [Public API](../api/public-api.md).
 | `/runtime-config.json` (Node) | UI version, supported API versions, one absolute `apiBaseUrl` | UI-R8, UI-R9, UI-R10 |
 | `/v1/queue` | Queue view | UI-R103 |
 | `/v1/run-failures` | Failures view | UI-R102 |
+| `/v1/run-spend` | Spend view | UI-R102 |
 | `/v1/runs` with `lifecycle=terminal` | Completed view | UI-R104, UI-R105 |
 | `GET /v1/audits/{auditId}/workspace` | Audit workspace snapshot | UI-R143, UI-R144 |
 | `POST /v1/runs/{runId}/resume` | Continue from failed stage | [Runs](../execution/runs.md) RUN-R55 to RUN-R57 |

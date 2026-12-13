@@ -610,3 +610,172 @@ test("Completed keeps a usable page with unavailable project names and missing t
   await expect(summary).toContainText("48s");
   expect(projectReads).toBe(1);
 });
+
+test("Spend reconciles the chart and follows model charges into the original Run list", async ({
+  page,
+}) => {
+  const reads: URL[] = [];
+  await mockAPI(page, async (route, _request, url) => {
+    if (url.pathname === "/v1/queue/control")
+      return fulfillJSON(route, { paused: false, revision: "0" }, 200, {
+        etag: '"0"',
+      });
+    if (url.pathname === "/v1/runs/run-priced")
+      return fulfillJSON(
+        route,
+        runStatus("run-priced", {
+          workflow: "browser-workflow@1",
+          state: "succeeded",
+          finishedAt: "2026-12-12T10:00:00Z",
+        }),
+      );
+    if (url.pathname === "/v1/workflows/browser-workflow/versions/1")
+      return fulfillJSON(route, workflowResource("browser-workflow", "1"));
+    if (url.pathname !== "/v1/run-spend")
+      return fulfillEmptyPageOrNotFound(route);
+    reads.push(url);
+    const q = url.searchParams;
+    const days = Number(q.get("days"));
+    const empty = q.get("scope") === "eval";
+    const partial = q.has("projectId");
+    const zero = {
+      amount: "0",
+      count: 0,
+      pricedCalls: "0",
+      completeAmount: "0",
+      partial: 0,
+      unavailable: 0,
+    };
+    const previous = {
+      ...zero,
+      count: 1,
+      amount: "2",
+      completeAmount: "2",
+      pricedCalls: "1",
+    };
+    const current = empty
+      ? zero
+      : {
+          ...zero,
+          count: 1,
+          amount: "3.000000000000000001",
+          pricedCalls: "1",
+          partial: partial ? 1 : 0,
+          completeAmount: partial ? "0" : "3.000000000000000001",
+        };
+    const driver = {
+      key: "browser-workflow",
+      name: "browser-workflow",
+      current,
+      previous,
+    };
+    const group = q.get("group");
+    const row =
+      group === "run"
+        ? {
+            key: "run-priced",
+            name: driver.name,
+            current,
+            previous: zero,
+            run: {
+              workflow: "browser-workflow@1",
+              projectName: "Checkout",
+              state: "succeeded",
+              model: "model-a",
+              basis: "reported",
+              finishedAt: "2026-12-12T10:00:00Z",
+              inputTokens: "321",
+              outputTokens: "123",
+            },
+          }
+        : group === "model"
+          ? { ...driver, key: "model:model-a", name: "model-a" }
+          : group === "workflow"
+            ? driver
+            : { ...driver, key: "project-a", name: "Checkout" };
+    return fulfillJSON(route, {
+      current,
+      previous,
+      selection: current,
+      failed: zero,
+      reported: empty ? null : current.amount,
+      estimated: null,
+      ...(empty ? {} : { driver }),
+      daily: Array.from({ length: days }, (_, i) => ({
+        day: new Date(Date.UTC(2026, 11, 13 - days + i))
+          .toISOString()
+          .slice(0, 10),
+        count: i === days - 1 ? current.count : 0,
+        amount: i === days - 1 ? current.amount : "0",
+        previous: i === days - 1 ? "2" : "0",
+        succeeded: i === days - 1 ? current.amount : "0",
+        failed: "0",
+        cancelled: "0",
+      })),
+      projects: empty ? [] : [{ projectId: "project-a", name: "Checkout" }],
+      moreProjects: false,
+      items: empty ? [] : [row],
+      page: { hasMore: false },
+    });
+  });
+  await page.goto("/runs");
+  await page
+    .getByRole("navigation", { name: "Run views" })
+    .getByRole("link", { name: "Spend" })
+    .click();
+  const panel = page.getByRole("region", { name: "Spend analytics" });
+  await expect(
+    panel.getByRole("button", { name: /Total spend/ }),
+  ).toContainText("$3.00");
+  await expect(
+    panel.getByText("Largest increase", { exact: true }).first(),
+  ).toBeVisible();
+  await panel.getByRole("button", { name: "Previous 7 days" }).click();
+  await expect(
+    panel.getByRole("button", { name: "Previous 7 days" }),
+  ).toHaveAttribute("aria-pressed", "false");
+  await panel.getByRole("combobox", { name: "Period" }).selectOption("30");
+  await panel.getByRole("button", { name: /12 Dec ·/ }).click();
+  await expect(
+    panel.getByRole("button", { name: /Clear 12 Dec/ }),
+  ).toBeVisible();
+  expect(reads.at(-1)?.searchParams.get("value")).toBe("2026-12-12");
+  await panel.getByRole("button", { name: "Models", exact: true }).click();
+  await panel.getByRole("button", { name: /model-a/ }).click();
+  await expect(
+    panel.getByRole("button", { name: /Clear model-a/ }),
+  ).toBeVisible();
+  expect(reads.at(-1)?.searchParams.get("value")).toBe("model:model-a");
+  await panel.getByRole("button", { name: /browser-workflow@1/ }).click();
+  await expect(panel.getByText("3.000000000000000001 USD")).toBeVisible();
+  const source = page.url();
+  await panel.getByRole("link", { name: /run-priced/ }).click();
+  const pane = page.getByRole("region", { name: "Source Runs", exact: true });
+  await expect(pane.getByRole("link", { name: /run-priced/ })).toHaveAttribute(
+    "aria-current",
+    "true",
+  );
+  await pane.getByRole("link", { name: "Back to Spend" }).click();
+  await expect(page).toHaveURL(source);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await panel
+    .getByRole("combobox", { name: "Project", exact: true })
+    .selectOption("project-a");
+  await expect(
+    panel.getByText("Known spend", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    panel.getByRole("button", { name: /Previous 30 days/ }),
+  ).toHaveCount(0);
+  await expect(panel.getByText("No fully priced runs")).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
+  await panel
+    .getByRole("combobox", { name: "Scope", exact: true })
+    .selectOption("eval");
+  await expect(
+    panel.getByText("No finished runs", { exact: true }),
+  ).toBeVisible();
+  expect(reads.at(-1)?.searchParams.has("projectId")).toBe(false);
+});

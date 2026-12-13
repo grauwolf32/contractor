@@ -1,0 +1,72 @@
+schema_version: "1.0"
+id: V497-043
+title: Explain spend changes across finished Runs
+milestone: ui-journey-usability
+epic: ui
+kind: feature
+priority: P1
+status: completed
+implementation_commit: 72d147f17b3efd21d2e96ced3ac076fb98b65d30
+depends_on: [V497-042]
+languages: [go, typescript]
+goal: Attribute known spend to finished Runs and show where costs changed.
+demonstration: Compare the last seven full days, open a workflow and check its matching Runs.
+context:
+  authority: User request on 2026-12-13 to implement the approved Runs Spend preview, merge and deploy.
+  specification: docs/spec/ui/ui.md#UI-R102
+  decision: Aggregate existing Run costs. Attribute priced calls to models and keep retained token counts at Run level.
+scope:
+  in: [Owner-scoped summary, comparisons, Projects and Evals, model and Run details, demo]
+  out: [New storage, changes to billing or pricing, background jobs]
+requirements:
+  - id: R1
+    text: Keep known amounts exact and preserve incomplete coverage. Use complete UTC days.
+  - id: R2
+    text: Open a scoped group or Run from the dashboard without losing the comparison.
+failure_outcomes:
+  - operation: Read Spend
+    permanent: Reject invalid pages and filters with 400.
+    retryable: Report transaction conflicts with 503. Offer an explicit retry.
+    ambiguous: Read only.
+    cancelled: Propagate the request context.
+    timeout: Limit the database query to ten seconds.
+cardinality:
+  - collection: Retained terminal Runs for one owner
+    expected: Hundreds
+    maximum: Two windows of thirty days
+    bound: One statement, bounded project choices, one signed page, stage metrics only for visible Runs.
+lifecycle:
+  - entity: Spend
+    delete: Retained Runs disappear from the view upon deletion.
+    cascade: No new materialized state.
+    retention: Existing Run retention.
+acceptance_criteria:
+  - id: A1
+    given: Multiple owners, models, states and incomplete prices
+    when: Filtering and paging
+    then: Spend, counts and daily amounts reconcile across scopes without double counting.
+  - id: A2
+    given: Desktop and narrow layouts
+    when: Following a workflow, date or model into Runs
+    then: Navigation and coverage stay understandable and the design follows the study.
+tests:
+  - command: make verify-public-api
+    covers: [A1]
+  - command: make lint
+    covers: [A1, A2]
+  - command: make ui-verify
+    covers: [A2]
+verification:
+  result: >-
+    make lint and make verify-public-api passed. The full public HTTP, client,
+    runstore, persistence and architecture package tests passed. A disposable
+    PostgreSQL run covered 1,000 terminal Runs, 18-place decimal amounts,
+    multiple owners, price sources, mixed models, filters and keyset paging.
+    All 30 Runs navigation and responsive layout browser tests passed.
+    A production build rendered the study and demo data across three themes
+    and eleven widths from 320 to 1440 px. The last make ui-verify passed
+    generation, lint and type checking. Vitest recorded 2,762 passes, one
+    expected failure and nine five-second timeouts outside Runs. All affected
+    files plus Spend and navigation tests passed on retry with a command-only
+    30-second timeout (141 tests). All 17 UI server tests and the production
+    build passed separately.

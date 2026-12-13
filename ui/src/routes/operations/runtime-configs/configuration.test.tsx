@@ -785,7 +785,7 @@ describe("Runtime configuration hub navigation", () => {
       within(tabs)
         .getAllByRole("link")
         .map((link) => link.textContent?.trim()),
-    ).toEqual(["Queue", "Completed", "Failures"]);
+    ).toEqual(["Queue", "Completed", "Failures", "Spend"]);
   });
 
   it.each(["/operations/configuration", "/operations/configuration/debug/1"])(
