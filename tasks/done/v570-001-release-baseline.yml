@@ -5,7 +5,7 @@ milestone: hub-audit-defects-2026-10
 epic: persistence
 kind: chore
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go, sql, markdown, yaml]
 goal: Install the release schema in one migration and document upgrade constraints and release readiness.
@@ -60,3 +60,12 @@ tests:
     covers: [A2]
   - command: make lint
     covers: [A2, A3]
+implementation_commit: d4b1cc80afa43c3aba0b3cd9f965cc3af4e518a9
+verification: >-
+  On PostgreSQL 17.11, compared installs and restored populated copies from versions 5 and 10.
+  Normalized schemas, business rows, generated totals and sequence positions matched. The new
+  migrator applied 1 then 0, and rejected both retired ledgers. Rebuilt ERD and dependencies.
+  The integration run with persistence, scheduler and public HTTP passed 2266 tests with no
+  skips. Backup and restore, lint, test-config and test-release-config-fixtures passed. The
+  separate release review records seven pre-existing Eval failures. Full release verification is
+  outstanding.
