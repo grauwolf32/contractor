@@ -6,7 +6,7 @@ epic: ui
 kind: chore
 introduced_by: V64-009
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages: [markdown, javascript, typescript, css]
 goal: Keep the design references used by the UI and move completed standalone reviews into recoverable storage.
@@ -43,3 +43,18 @@ tests:
     covers: [A1, A2]
   - command: runtime/.venv/bin/python scripts/check_tasks.py
     covers: [A1, A2]
+implementation_commit: a6260d9b7d200324fc6f641dbb61bb5a13696907
+archive:
+  root: contractor-ui-experiments-2026-11-06/iterations
+  reviews: 2026-12-14-remaining-ui-reviews/experiments.zip
+  reviews_sha256: c4a3ac0e381495107705a6e4172062fa33f2951e13b26150425dbd3c52039289
+  pages: 2026-12-14-v3b-pages/v3b.zip
+  pages_sha256: 3e60e328fc3b62e1c8b67ccc94d4212467c7ec4190933cceebcbaee2bee2ed7b
+verification: >-
+  Restored 125 files (7347603 bytes) and verified every Git blob against
+  both source tips. The three November archive revisions matched their manifests.
+  All 7883 checked relative Markdown file references and five historical blobs
+  resolved. UI requirement IDs and order are unchanged. Only comments changed in
+  17 UI sources. Prettier passed on all 20 changed UI files. All 48 tests in
+  seven selected files passed using the local Node 24.20 toolchain. Specification,
+  task metadata and staged whitespace checks passed.
