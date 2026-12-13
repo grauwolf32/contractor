@@ -1,0 +1,38 @@
+schema_version: "1.0"
+id: V564-003
+title: Restore one clipped qualification inside a selected Workflow overview
+milestone: research-context-2026-12
+epic: workflows
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-002]
+languages: [python, go, yaml]
+goal: Let the Worker see a missing qualification when it fits without requesting another model pass.
+demonstration: In a closed document Workflow, the ordinary view omits the two total rows caveat. The opt-in view restores it from the same decoded result. Compare both using V564-002.
+context:
+  specification: [docs/spec/audits/hypotheses.md#HG-R17, docs/spec/configuration/workflows.md#WFL-R37, docs/spec/configuration/workflows.md#WFL-R82]
+  proposal: docs/proposals/0064-narrow-audit-cycle-pilot.md
+  authority: User 2026-12-13 requested Strategy inside Audit with existing mechanisms and simple schemas for noisy model input. The local presentation rule is an agent proposal.
+  decision_needed: Use V564-002 to compare the ordinary excerpt and exact cursor read. Recommend an opt-in version only for demonstrated recoverable loss. Otherwise keep the ordinary read and return the evidence for review.
+scope:
+  in: [One opt-in Workflow binding and its Runtime overview, owning limits and specs, paired fixture]
+  out: [Scheduler predicates, extra Stages or authority, changes to existing pins or profiles, model or concurrency changes]
+requirements:
+  - {id: R1, text: "In frozen order try only the first clipped limitations or tested_conditions field, limitations first within a row. Capture one bounded candidate during verified decoding. Never cache whole results. Never use free text as control."}
+  - {id: R2, text: "Keep every observation, exact cursor, gap and other marker. Clear only a fully restored marker. Use measured clipping and size even when model text claims completeness. No extra reads, model calls or new budget claims."}
+  - {id: R3, text: "Pin the same Strategy selection and exact sources for both views. Rendering cannot trigger continuation, advance the cursor or create work. Specify the opt-in exception to LIM-ACT-9, share an escaped-JSON fixture and compare quality and overhead at equal limits."}
+failure_outcomes:
+  - {operation: Selected overview, permanent: Invalid exact results fail per HG-R17, retryable: No added retry, ambiguous: Read only, cancelled: Join invocation work, timeout: Existing tool deadline}
+cardinality:
+  - {collection: One overview, expected: 0 or 1 expansion, maximum: 32 rows and one candidate, bound: "At most 512 additional serialized bytes within 64 KiB total. Stop at first overflow. Keep LIM-ACT-9 read bounds."}
+lifecycle:
+  - {entity: Expanded excerpt, delete: Invocation owner, cascade: Discard with overview, retention: Existing exact artifact and Workflow pin rules}
+acceptance_criteria:
+  - {id: A1, given: One clipped qualification that fits despite a model claim of completeness, when: Both Workflow selections run, then: "Only the opt-in view restores it. Same selected IDs, revisions, cursor and read and call counts. No extra Task or repeated entry."}
+  - {id: A2, given: "Many clips, escaped text, exact byte limits or one byte over", when: Selecting once, then: "At most one expansion, no dropped rows, overflows retain the original view and cursor"}
+  - {id: A3, given: Complete or invalid results and frozen pins, when: Replaying and scoring, then: "Unchanged complete view or explicit error, unchanged pins and paired report including unknown usage"}
+tests:
+  - {command: make test-runtime, covers: [A1, A2, A3]}
+  - {command: make test-audit-iterative-e2e, covers: [A1, A2, A3]}
+  - {command: make lint, covers: [A1, A2, A3]}

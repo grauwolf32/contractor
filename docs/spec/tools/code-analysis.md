@@ -763,7 +763,7 @@ rather than a Toolset error.
 allocation-wide bounded cleanup task of [Workspace](workspace.md).
 
 **CAN-R88.** Failure to confirm child termination or mirror cleanup
-leaves the Runtime fenced; it cannot return an apparently clean slot
+keeps the affected slot fenced
 (FAIL-CAN-3). Release cannot make a slot reusable while an analysis
 child, mirror or source-bearing cache remains live.
 

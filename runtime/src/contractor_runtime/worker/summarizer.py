@@ -7,7 +7,7 @@ import contextlib
 import json
 import math
 import re
-from collections import Counter, deque
+from collections import Counter, OrderedDict, deque
 from collections.abc import AsyncGenerator, Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -19,6 +19,7 @@ from google.adk.models.llm_request import LlmRequest
 from google.adk.models.llm_response import LlmResponse
 from pydantic import PrivateAttr
 
+from contractor_runtime import threads
 from contractor_runtime.adapters.content import capture_span_content, model_request_content
 from contractor_runtime.adapters.genai import usage_attributes
 from contractor_runtime.adapters.instrumentation import (
@@ -32,7 +33,11 @@ from contractor_runtime.contracts import (
     WorkerModelResult,
     WorkerObservations,
 )
-from contractor_runtime.llm.context_capacity import measure_auxiliary_request
+from contractor_runtime.llm.context_capacity import (
+    encoded_content_size,
+    fill_auxiliary_prompt,
+    measure_auxiliary_request,
+)
 from contractor_runtime.llm.image_parts import image_response_metadata
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
 from contractor_runtime.llm.usage import project_token_usage
@@ -117,7 +122,7 @@ class _OneShotModel(OneShotModel):
             raise
 
 
-@dataclass(slots=True)
+@dataclass(slots=True, eq=False)
 class _RetainedGroup:
     events: list[dict[str, Any]]
     # Bytes of the group without reasoning parts: only these count against the
@@ -137,10 +142,14 @@ class TranscriptRecorder:
     def __init__(self, *, include_reasoning: bool, secrets: Sequence[str] = ()) -> None:
         self._secrets = tuple(secret for secret in secrets if secret)
         self._include_reasoning = include_reasoning
-        self._groups: deque[_RetainedGroup] = deque()
+        # Identity keys allow a reasoning-only group to disappear from the
+        # middle without scanning or leaving an empty retained event.
+        self._groups: OrderedDict[_RetainedGroup, None] = OrderedDict()
+        self._reasoning_groups: deque[_RetainedGroup] = deque()
         self._groups_bytes = 0
         self._reasoning = ReasoningBudget()
         self._pending: list[dict[str, Any]] = []
+        self._pending_evidence_bytes = 0
         self._pending_reasoning_bytes = 0
         self._pending_responses: Counter[str] = Counter()
         self._truncated = False
@@ -164,104 +173,86 @@ class TranscriptRecorder:
             return
         calls, responses = projected.calls, projected.responses
         projected_bytes = _evidence_size([projected.event])
-        if projected_bytes > MAX_SUMMARIZER_INPUT_BYTES:
-            self._discard_pending()
-            self._truncated = True
+        if projected_bytes > MAX_SUMMARIZER_INPUT_BYTES or (calls and responses):
+            self._discard_pending(projected.reasoning_bytes)
             return
-        if calls and responses:
-            self._discard_pending()
-            self._truncated = True
-            return
-        if calls:
-            if self._pending:
-                self._discard_pending()
-                self._truncated = True
-            self._pending = [projected.event]
-            self._pending_reasoning_bytes = projected.reasoning_bytes
-            self._pending_responses = Counter(calls)
-            return
-        if responses and self._pending:
+        if responses:
             observed = Counter(responses)
             if any(observed[key] > self._pending_responses[key] for key in observed):
-                self._discard_pending()
-                self._truncated = True
+                self._discard_pending(projected.reasoning_bytes)
+                return
+            # Call and response events always include evidence. Joining two
+            # nonempty JSON arrays replaces the adjacent brackets with a comma.
+            self._pending_evidence_bytes += projected_bytes - 1
+            if self._pending_evidence_bytes > MAX_SUMMARIZER_INPUT_BYTES:
+                self._discard_pending(projected.reasoning_bytes)
                 return
             self._pending.append(projected.event)
             self._pending_reasoning_bytes += projected.reasoning_bytes
-            self._pending_responses.subtract(observed)
-            self._pending_responses += Counter()
+            self._pending_responses -= observed
             if not self._pending_responses:
-                if _evidence_size(self._pending) <= MAX_SUMMARIZER_INPUT_BYTES:
-                    self._append_group(self._pending, self._pending_reasoning_bytes)
-                else:
-                    self._truncated = True
-                self._discard_pending()
-            return
-        if responses:
-            # A tool response without its selecting model event is not a
-            # complete model-visible group and cannot enter the summary.
-            self._truncated = True
+                self._append_group(
+                    self._pending, self._pending_evidence_bytes, self._pending_reasoning_bytes
+                )
+                self._clear_pending()
             return
         if self._pending:
-            # A new unrelated complete event means the preceding call/response
-            # group cannot be proven complete and is excluded closed.
             self._discard_pending()
-            self._truncated = True
-        self._append_group([projected.event], projected.reasoning_bytes)
+        if calls:
+            self._pending = [projected.event]
+            self._pending_evidence_bytes = projected_bytes
+            self._pending_reasoning_bytes = projected.reasoning_bytes
+            self._pending_responses = Counter(calls)
+            return
+        self._append_group([projected.event], projected_bytes, projected.reasoning_bytes)
 
     def finish(self) -> tuple[tuple[dict[str, Any], ...], ...]:
         """Retained groups in order; reasoning parts are tagged ``reasoning``."""
 
         if self._pending:
             self._discard_pending()
-            self._truncated = True
         return tuple(tuple(group.events) for group in self._groups)
 
-    def _append_group(self, group: list[dict[str, Any]], reasoning_bytes: int) -> None:
-        stored = list(group)
-        evidence_bytes = _evidence_size(stored)
-        if evidence_bytes > MAX_SUMMARIZER_INPUT_BYTES:
-            self._truncated = True
-            return
+    def _append_group(
+        self, events: list[dict[str, Any]], evidence_bytes: int, reasoning_bytes: int
+    ) -> None:
         if reasoning_bytes > MAX_REASONING_TOTAL_BYTES:
-            # One model event is bounded to LIM-WRK-29 when it is projected,
-            # so this is unreachable; drop the reasoning closed if it is not.
-            stored = _without_reasoning(stored)
-            reasoning_bytes = 0
             self._reasoning_truncated = True
-            if not stored:
+            events = _without_reasoning(events)
+            reasoning_bytes = 0
+            if not events:
                 return
-        while reasoning_bytes and not self._reasoning.fits(reasoning_bytes):
-            self._drop_oldest_reasoning()
+        while not self._reasoning.fits(reasoning_bytes):
+            oldest = self._reasoning_groups.popleft()
+            self._reasoning.release(oldest.reasoning_bytes)
+            oldest.reasoning_bytes = 0
+            if oldest.evidence_bytes:
+                oldest.events = _without_reasoning(oldest.events)
+            else:
+                del self._groups[oldest]
+        group = _RetainedGroup(events, evidence_bytes, reasoning_bytes)
         if reasoning_bytes:
             self._reasoning.admit(reasoning_bytes)
-        self._groups.append(_RetainedGroup(stored, evidence_bytes, reasoning_bytes))
+            self._reasoning_groups.append(group)
+        self._groups[group] = None
         self._groups_bytes += evidence_bytes
-        while self._groups_bytes > MAX_SUMMARIZER_INPUT_BYTES and self._groups:
-            removed = self._groups.popleft()
+        while self._groups_bytes > MAX_SUMMARIZER_INPUT_BYTES:
+            removed, _ = self._groups.popitem(last=False)
             self._groups_bytes -= removed.evidence_bytes
             if removed.reasoning_bytes:
+                self._reasoning_groups.popleft()
                 self._reasoning.release(removed.reasoning_bytes)
             self._truncated = True
 
-    def _drop_oldest_reasoning(self) -> None:
-        # Groups are bounded by the Worker's model-call limit (LIM-TPL-3), so
-        # this scan stays small; it runs only while reasoning exceeds its bound.
-        for index, group in enumerate(self._groups):
-            if not group.reasoning_bytes:
-                continue
-            self._reasoning.release(group.reasoning_bytes)
-            group.reasoning_bytes = 0
-            group.events = _without_reasoning(group.events)
-            if not group.events:
-                # A reasoning-only group has no evidence left to retain.
-                self._groups_bytes -= group.evidence_bytes
-                del self._groups[index]
-            return
-        raise RuntimeError("retained reasoning has no group to release")
+    def _discard_pending(self, omitted_reasoning: int = 0) -> None:
+        self._truncated = True
+        if self._pending_reasoning_bytes or omitted_reasoning:
+            self._reasoning_truncated = True
+        self._clear_pending()
 
-    def _discard_pending(self) -> None:
-        self._pending.clear()
+    def _clear_pending(self) -> None:
+        self._pending = []
+        self._pending_evidence_bytes = 0
         self._pending_reasoning_bytes = 0
         self._pending_responses.clear()
 
@@ -293,13 +284,23 @@ class TerminalSummarizer:
     def usage(self) -> SummarizerUsage:
         return self._model.usage
 
-    async def run(self, *, prompt: str, invocation_id: str) -> str | None:
+    async def run(self, *, prompt: str | Callable[[int], str], invocation_id: str) -> str | None:
         span = None
 
         async def before_model(callback_context: Any, llm_request: LlmRequest) -> None:
             nonlocal span
             if self._check_admission is not None:
                 self._check_admission()
+            if callable(prompt):
+                await fill_auxiliary_prompt(
+                    self._model.model,
+                    llm_request,
+                    self._policy,
+                    _DOCUMENT_PREAMBLE,
+                    lambda available: threads.to_thread_until_done(
+                        prompt, available, name="terminal-summary-projection"
+                    ),
+                )
             capacity = await measure_auxiliary_request(self._model.model, llm_request)
             if not capacity.fits(self._policy):
                 raise SummarizerFailure("input_capacity", retryable=False)
@@ -339,7 +340,8 @@ class TerminalSummarizer:
             try:
                 try:
                     candidate = await session.run(
-                        prompt=prompt, invocation_id=f"{invocation_id}-summary"
+                        prompt=_DOCUMENT_PREAMBLE if callable(prompt) else prompt,
+                        invocation_id=f"{invocation_id}-summary",
                     )
                 except asyncio.CancelledError:
                     raise
@@ -377,6 +379,7 @@ def build_summarizer_prompt(
     request: StageContentRequest,
     observations: WorkerObservations,
     groups: Sequence[Sequence[Mapping[str, Any]]],
+    encoded_bytes: int | None = None,
     *,
     transcript_truncated: bool,
     include_reasoning: bool,
@@ -385,8 +388,10 @@ def build_summarizer_prompt(
 ) -> str:
     """Build a deterministic UTF-8 document no larger than 512 KiB.
 
-    Task data, observations and the newest complete groups are selected
-    first. Only then, with ``include_reasoning``, is tagged reasoning added to
+    encoded_bytes bounds the JSON body inside the Gateway message, after
+    reserving the preamble and actual ADK envelope. Task data, observations
+    and the newest complete groups are selected first.
+    Only then, with ``include_reasoning``, is tagged reasoning added to
     selected groups, newest first, within LIM-WRK-29 and the space left, so it
     never displaces task or tool evidence (WRK-R182).
     """
@@ -437,22 +442,42 @@ def build_summarizer_prompt(
     if _document_size(payload) > MAX_SUMMARIZER_INPUT_BYTES:
         raise SummarizerFailure("input_too_large")
 
-    base_size = _document_size(payload)
+    base = _compact_json(payload)
+    document_left = (
+        MAX_SUMMARIZER_INPUT_BYTES - len(_DOCUMENT_PREAMBLE.encode()) - len(base.encode())
+    )
+    wire_left = encoded_bytes - encoded_content_size(base) if encoded_bytes is not None else None
+    if wire_left is not None and wire_left < 0:
+        raise SummarizerFailure("input_capacity", retryable=False)
+
+    # Count each group once per pass. JSON commas cost one byte in both
+    # representations. Replacing evidence with its full group pays only the delta.
     evidence = [_without_reasoning(group) for group in groups]
-    evidence_sizes = [_json_size(group) if group else 0 for group in evidence]
-    # Index -> the form of that group entering the transcript.
     chosen: dict[int, Sequence[Mapping[str, Any]]] = {}
-    selected_size = 0
+    sizes: dict[int, tuple[int, int]] = {}
+
+    def select(index: int, group: Sequence[Mapping[str, Any]]) -> bool:
+        nonlocal document_left, wire_left
+        text = _compact_json(group)
+        raw, encoded = len(text.encode()), encoded_content_size(text)
+        comma = int(bool(chosen) and index not in chosen)
+        previous_raw, previous_encoded = sizes.get(index, (0, 0))
+        extra_raw = raw - previous_raw + comma
+        extra_encoded = encoded - previous_encoded + comma
+        if extra_raw > document_left or (wire_left is not None and extra_encoded > wire_left):
+            return False
+        document_left -= extra_raw
+        if wire_left is not None:
+            wire_left -= extra_encoded
+        chosen[index] = group
+        sizes[index] = (raw, encoded)
+        return True
+
     omitted = bool(transcript_truncated)
     for index in reversed(range(len(groups))):
         if not evidence[index]:
             continue  # reasoning only; considered with the other reasoning below
-        separator_size = 1 if chosen else 0
-        group_size = evidence_sizes[index]
-        if base_size + selected_size + separator_size + group_size <= MAX_SUMMARIZER_INPUT_BYTES:
-            chosen[index] = evidence[index]
-            selected_size += separator_size + group_size
-        else:
+        if not select(index, evidence[index]):
             omitted = True
     reasoning_omitted = bool(reasoning_truncated)
     if include_reasoning:
@@ -464,30 +489,17 @@ def build_summarizer_prompt(
             if evidence[index] and index not in chosen:
                 reasoning_omitted = True  # its evidence did not fit
                 continue
-            full_size = _json_size(groups[index])
-            if index in chosen:
-                added = full_size - evidence_sizes[index]
-            else:
-                added = full_size + (1 if chosen else 0)
-            if base_size + selected_size + added <= MAX_SUMMARIZER_INPUT_BYTES and budget.admit(
-                cost
-            ):
-                chosen[index] = groups[index]
-                selected_size += added
-            else:
+            if not budget.admit(cost):
+                reasoning_omitted = True
+            elif not select(index, groups[index]):
+                budget.release(cost)
                 reasoning_omitted = True
         reasoning_omitted = reasoning_omitted or budget.omitted
         payload[REASONING_TRUNCATED_MEMBER] = reasoning_omitted
     selected = [chosen[index] for index in sorted(chosen)]
     payload["transcript"] = selected
     payload["transcriptTruncated"] = omitted
-    document = _DOCUMENT_PREAMBLE + json.dumps(
-        payload,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-        allow_nan=False,
-    )
+    document = _DOCUMENT_PREAMBLE + _compact_json(payload)
     if len(document.encode("utf-8")) > MAX_SUMMARIZER_INPUT_BYTES:
         raise SummarizerFailure("input_too_large")
     return document
@@ -513,7 +525,12 @@ def _project_event(
         return _ProjectedEvent()
     source_parts = event.content.parts or []
     if len(source_parts) > _MAX_PROJECTED_ITEMS:
-        return _ProjectedEvent(truncated=True)
+        return _ProjectedEvent(
+            truncated=True,
+            reasoning_truncated=include_reasoning
+            and role == "model"
+            and any(part.thought and part.text and part.text.strip() for part in source_parts),
+        )
     parts: list[dict[str, Any]] = []
     calls: list[str] = []
     responses: list[str] = []
@@ -595,7 +612,8 @@ def _reasoning_size(group: Sequence[Mapping[str, Any]]) -> int:
 
 
 def _evidence_size(group: Sequence[Mapping[str, Any]]) -> int:
-    return _json_size(_without_reasoning(group))
+    evidence = _without_reasoning(group)
+    return _json_size(evidence) if evidence else 0
 
 
 def _tool_pair_key(identifier: Any, name: Any) -> str:
@@ -692,15 +710,13 @@ def _document_size(payload: Mapping[str, Any]) -> int:
 
 
 def _json_size(value: Any) -> int:
+    return len(_compact_json(value).encode())
+
+
+def _compact_json(value: Any) -> str:
     # Deliberately strict, unlike the telemetry measure: a value the summary
     # document cannot encode (NaN, an unsupported type, mixed key types or a
     # lone surrogate) raises instead of being counted.
-    return len(
-        json.dumps(
-            value,
-            ensure_ascii=False,
-            sort_keys=True,
-            separators=(",", ":"),
-            allow_nan=False,
-        ).encode("utf-8")
+    return json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False
     )

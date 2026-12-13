@@ -91,6 +91,7 @@ from contractor_runtime.worker.adk_features import require_supported_adk_feature
 from contractor_runtime.worker.adk_turn import AdkTurnRunner
 from contractor_runtime.worker.budget import WorkerBudgetExceeded, _InvocationBudget
 from contractor_runtime.worker.compaction import (
+    CheckpointPlan,
     CompactionCoordinator,
     WorkerCompactionError,
     append_marker,
@@ -1069,7 +1070,6 @@ class AdkWorkerRuntime:
                     else None
                 ),
             )
-            plan = await compaction.plan()
             self._admit_semantic_work()
             compactor_context = replace(
                 self._context,
@@ -1086,13 +1086,21 @@ class AdkWorkerRuntime:
             model = self._model_factory(compactor_context)
             if model is self._model:
                 raise WorkerCompactionError.failed("model_not_isolated")
-            await self._worker_state.start_compaction(
-                invocation_id=invocation_id,
-                input_bytes=len(plan.document.encode("utf-8")),
-                reasoning_available=plan.reasoning_available,
-                reasoning_included=plan.reasoning_included,
-                reasoning_truncated=plan.reasoning_truncated,
-            )
+
+            plan: CheckpointPlan | None = None
+
+            async def prepare_document(available: int) -> str:
+                nonlocal plan
+                plan = await compaction.plan(encoded_bytes=available)
+                await self._worker_state.start_compaction(
+                    invocation_id=invocation_id,
+                    input_bytes=len(plan.document.encode("utf-8")),
+                    reasoning_available=plan.reasoning_available,
+                    reasoning_included=plan.reasoning_included,
+                    reasoning_truncated=plan.reasoning_truncated,
+                )
+                return plan.document
+
             try:
                 spent_tokens = 0
                 call_limit = policy.max_model_calls
@@ -1111,11 +1119,13 @@ class AdkWorkerRuntime:
                             model=model,
                             config=compaction.config,
                             policy=remaining_policy,
-                            document=plan.document,
+                            document=prepare_document if plan is None else plan.document,
                             invocation_id=invocation_id,
                             observer=self._plugin,
                             repair=call_index > 0,
                         )
+                    if plan is None:
+                        raise RuntimeError("Compactor returned without selecting a checkpoint")
                     spent_tokens += reply.total_tokens or 0
                     try:
                         summary = compaction.validate_summary(

@@ -29,7 +29,7 @@ const validMetricSnapshot = `{"planner":{"complete":true,"truncated":false,"metr
 // counter outside 0..2^53-1 and any other metric rule (EVM-R81, OBS-R110,
 // OBS-R111).
 func TestEvalAttemptMetricsRejectStoredMetricsThatBreakTheirContract(t *testing.T) {
-	if _, err := attemptMetrics("run", "stage", []byte(validMetricSnapshot), 1); err != nil {
+	if _, err := attemptMetrics("run", "stage", []byte(validMetricSnapshot), 1, false); err != nil {
 		t.Fatalf("valid projection: %v", err)
 	}
 	replace := func(old, new string) string {
@@ -80,7 +80,7 @@ func TestEvalAttemptMetricsRejectStoredMetricsThatBreakTheirContract(t *testing.
 		{"trailing data", validMetricSnapshot + `{}`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			observed, err := attemptMetrics("run", "stage", []byte(tc.document), 1)
+			observed, err := attemptMetrics("run", "stage", []byte(tc.document), 1, false)
 			if !errors.Is(err, errStoredMetrics) {
 				t.Fatalf("attemptMetrics(%s) = (%+v, %v), want an integrity error", tc.document, observed, err)
 			}
@@ -137,7 +137,7 @@ func TestEvalAttemptMetricsReadCountersAsReported(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			observed, err := attemptMetrics("run", "stage", raw, 1)
+			observed, err := attemptMetrics("run", "stage", raw, 1, false)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -188,7 +188,7 @@ func TestEvalAttemptMetricsOverflowIsOrderIndependent(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		observed, err := attemptMetrics("run", "stage", raw, workers)
+		observed, err := attemptMetrics("run", "stage", raw, workers, false)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -232,7 +232,7 @@ func TestEvalAttemptMetricsDirectPhaseCoverageRetainsKnownSums(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				observed, err := attemptMetrics("run", "stage", raw, 1)
+				observed, err := attemptMetrics("run", "stage", raw, 1, false)
 				if err != nil {
 					t.Fatal(err)
 				}

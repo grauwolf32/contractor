@@ -284,6 +284,21 @@ type StageMetrics struct {
 	Runtime map[string]RuntimeReport   `json:"runtime"`
 }
 
+// DecodeStoredStageMetrics decodes a stored StageMetrics document as strictly
+// as its reports were decoded when received and applies the rules
+// RebuildStageMetrics checked before storing it, except the byte bounds
+// (OBS-R110).
+func DecodeStoredStageMetrics(data []byte) (StageMetrics, error) {
+	var metrics StageMetrics
+	if err := strictjson.DecodeNonNull(data, &metrics); err != nil {
+		return StageMetrics{}, err
+	}
+	if err := metrics.Validate(); err != nil {
+		return StageMetrics{}, err
+	}
+	return metrics, nil
+}
+
 type AllocationFinalReport struct {
 	ReportID     string          `json:"reportId" strictjson:"required"`
 	AllocationID string          `json:"allocationId" strictjson:"required"`
@@ -415,11 +430,6 @@ func (m ExecutionMetrics) Validate() error {
 			return err
 		}
 	}
-	if m.LLMCost != nil {
-		if err := m.LLMCost.validateCoverage(m.ModelCalls); err != nil {
-			return err
-		}
-	}
 	if m.Tools == nil {
 		return contracts.Invalidf("execution metrics tools must not be null")
 	}
@@ -502,7 +512,24 @@ func (m ExecutionMetrics) Validate() error {
 			return contracts.Invalidf("worker summarizer failure metrics are inconsistent")
 		}
 	}
+	if m.LLMCost != nil {
+		return m.LLMCost.validateCoverage(m.LogicalModelCalls())
+	}
 	return nil
+}
+
+// LogicalModelCalls combines validated independent counters for the cost floor.
+// Direct phases are already included in ModelCalls. Neither retries nor a
+// summarizer attempt without a model call add another logical call.
+func (m ExecutionMetrics) LogicalModelCalls() int64 {
+	var calls int64
+	if m.ModelCalls != nil {
+		calls = *m.ModelCalls
+	}
+	if m.Summarizer != nil {
+		calls += int64(m.Summarizer.ModelCalls)
+	}
+	return min(calls, contracts.MaxExactInteger)
 }
 
 func (e ExecutionError) Validate() error {

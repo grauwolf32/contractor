@@ -55,6 +55,10 @@
     {"name":"duplicate body keys are not accounting evidence", "model":"openrouter/test", "headers":{}, "body":"{\"usage\":{\"cost\":0.1,\"cost\":0.2}}", "source":null, "amount":null}
   ],
   "reports": [
+    {"name":"summary not observed","withSummarizer":true,"modelCalls":1,"cost":{"currency":"USD","calls":1,"groups":[]},"valid":false,"schemaValid":true},
+    {"name":"summary with absent direct calls","withSummarizer":true,"omitDirect":true,"cost":{"currency":"USD","calls":0,"groups":[]},"valid":false,"schemaValid":true},
+    {"name":"summary and physical retries","withSummarizer":true,"modelCalls":1,"cost":{"currency":"USD","calls":3,"groups":[]},"valid":true},
+    {"name":"summary saturated floor","withSummarizer":true,"modelCalls":9007199254740991,"cost":{"currency":"USD","calls":9007199254740991,"groups":[]},"valid":true},
     {"name":"normalized Gateway estimates","cost":{"currency":"USD","calls":7,"groups":[{"model":"worker-model","phase":"main","source":"gateway","calls":5,"amount":"0.0009861"},{"model":"worker-model","phase":"compaction","source":"gateway","calls":1,"amount":"0.0001978"},{"model":"worker-model","phase":"finalization","source":"gateway","calls":1,"amount":"0.0000592"}]},"valid":true},
     {"name":"Gateway report does not accept a serialization tail","cost":{"currency":"USD","calls":1,"groups":[{"model":"worker-model","phase":"compaction","source":"gateway","calls":1,"amount":"0.00019779999999999998"}]},"valid":false},
     {"name":"zero attempts for seven calls","modelCalls":7,"cost":{"currency":"USD","calls":0,"groups":[]},"valid":false,"schemaValid":true},

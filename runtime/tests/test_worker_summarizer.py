@@ -432,7 +432,18 @@ def test_oversized_multibyte_reasoning_is_cut_and_marked() -> None:
     assert SECRET not in json.dumps(groups)
 
 
-def test_retained_reasoning_is_bounded_newest_first_and_never_evicts_evidence() -> None:
+def test_retained_reasoning_is_bounded_newest_first_and_never_evicts_evidence(monkeypatch) -> None:
+    import contractor_runtime.worker.summarizer as module
+
+    measurements = 0
+    size = module._evidence_size
+
+    def measure(events):
+        nonlocal measurements
+        measurements += 1
+        return size(events)
+
+    monkeypatch.setattr(module, "_evidence_size", measure)
     # A realistic ceiling: one group per normal model call (LIM-TPL-3).
     calls = 1000
     with_reasoning = TranscriptRecorder(include_reasoning=True)
@@ -443,6 +454,7 @@ def test_retained_reasoning_is_bounded_newest_first_and_never_evicts_evidence() 
         for recorder in (with_reasoning, without_reasoning):
             recorder.record(event)
             recorder.record(_tool_response_event(call_id))
+    assert measurements == 4 * calls
     enabled = with_reasoning.finish()
     disabled = without_reasoning.finish()
 
@@ -565,6 +577,32 @@ def test_reasoning_never_displaces_evidence_at_the_document_bound(spare: int) ->
     assert payload[REASONING_TRUNCATED_MEMBER] is True
 
 
+def test_summary_wire_budget_preserves_evidence_before_reasoning_at_equality() -> None:
+    evidence = {"text": 'Юникод "quoted" and a newline\n'}
+    reasoning = {REASONING_TAG: "optional " * 400}
+
+    def project(parts: list[dict[str, str]], limit: int | None = None) -> str:
+        return build_summarizer_prompt(
+            _request(),
+            _observations(),
+            (({"role": "model", "parts": parts},),),
+            encoded_bytes=limit,
+            transcript_truncated=False,
+            include_reasoning=True,
+        )
+
+    body = project([evidence]).split("\n", 1)[1]
+    limit = len(json.dumps(body, ensure_ascii=False).encode()) - 2
+    exact = _payload(project([reasoning, evidence], limit))
+    assert exact["transcript"] == [[{"role": "model", "parts": [evidence]}]]
+    assert exact["transcriptTruncated"] is False
+    assert exact[REASONING_TRUNCATED_MEMBER] is True
+    short = _payload(project([reasoning, evidence], limit - 1))
+    assert short["transcript"] == []
+    assert short["transcriptTruncated"] is True
+    assert short[REASONING_TRUNCATED_MEMBER] is True
+
+
 def test_summary_document_charges_reasoning_against_its_total_bound() -> None:
     groups = tuple(
         (
@@ -634,3 +672,53 @@ def test_summarizer_usage_retains_partial_provider_vector(missing) -> None:
     assert usage.input_tokens == (0 if missing == "prompt_token_count" else 8)
     assert usage.output_tokens == (0 if missing == "candidates_token_count" else 5)
     assert usage.total_tokens == (0 if missing == "total_token_count" else 13)
+
+
+def test_reasoning_only_event_preserves_full_evidence_budget() -> None:
+    recorder = TranscriptRecorder(include_reasoning=True)
+    early = _model_event(types.Part(text="KEEP-ME"))
+
+    def large(n):
+        return _model_event(
+            *[types.Part(text="x" * 65536) for _ in range(7)], types.Part(text="z" * n)
+        )
+
+    sample = TranscriptRecorder(include_reasoning=False)
+    sample.record(early)
+    sample.record(large(1))
+    recorder.record(early)
+    recorder.record(large(MAX_SUMMARIZER_INPUT_BYTES - sample._groups_bytes + 1))
+    assert recorder._groups_bytes == MAX_SUMMARIZER_INPUT_BYTES
+    recorder.record(_model_event(types.Part(text="thought", thought=True)))
+    assert recorder._groups_bytes == MAX_SUMMARIZER_INPUT_BYTES
+    prompt = build_summarizer_prompt(
+        _request(),
+        _observations(),
+        recorder.finish(),
+        transcript_truncated=recorder.truncated,
+        include_reasoning=True,
+        reasoning_truncated=recorder.reasoning_truncated,
+    )
+    assert "KEEP-ME" in prompt
+    assert not recorder.truncated
+
+
+def test_dropped_pairs_mark_reasoning_unavailable_and_complete_pairs_count_exact_bytes() -> None:
+    for mode in ("orphan", "oversize", "complete"):
+        rec = TranscriptRecorder(include_reasoning=True)
+        rec.record(_reasoning_call_event("turn", "thought", text='a"☃'))
+        if mode != "orphan":
+            response = _tool_response_event("turn")
+            if mode == "oversize":
+                response.content.parts[0].function_response.response = {
+                    "items": ["x" * 60000 for _ in range(9)]
+                }
+            rec.record(response)
+        groups = rec.finish()
+        assert rec.reasoning_truncated == rec.truncated == (mode != "complete")
+        if mode == "complete":
+            from contractor_runtime.worker.summarizer import _evidence_size
+
+            assert rec._groups_bytes == _evidence_size(groups[0])
+        else:
+            assert not groups

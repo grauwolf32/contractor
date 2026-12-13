@@ -595,7 +595,11 @@ as unassociated history, are specified in [Managed Evals](../evals/managed-evals
 
 ### US-11 — Monitor and configure execution
 
-**UIJ-R104.** The Operations overview explains state and availability.
+**UIJ-R104.** The Operations overview sums declared capacity and slot
+counts across Runtime processes. It shows available slots as idle, even on
+processes that also have busy slots. Pending releases, a reconciliation
+reason or a mismatch between authoritative and observed allocation IDs
+flag the affected process ([OPS-R29](../operations/operations.md)).
 
 **UIJ-R105.** Configuration forms open through Create and Edit actions.
 

@@ -1,0 +1,50 @@
+schema_version: '1.0'
+id: V565-001
+title: Restore empty fenced runtimes and preserve predecessor barriers
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: defect
+introduced_by: V487-004
+priority: P1
+status: completed
+depends_on: []
+languages:
+- go
+goal: Restore empty fenced runtimes and preserve predecessor barriers.
+context:
+  authority: User request 2026-12-13 to fix both Server and Runtime reviews together.
+  review: Server and Runtime review 5.1–4
+  finding: internal/controlplane/registry_registration.go:192 keeps an empty fenced process renewing forever after
+    local expiry or Registry restart. A second replacement loses its predecessor at line 96. registry_reservations.go:153
+    samples time before waiting.
+  siblings: Request an empty registration only after all ownership and release barriers clear. Recheck predecessor
+    ownership across successive restarts and sample placement time under the lock.
+scope:
+  in:
+  - Request an empty registration only after all ownership and release barriers clear. Recheck predecessor ownership
+    across successive restarts and sample placement time under the lock.
+  - Exercise the production path with deterministic regression coverage.
+  out:
+  - Deployment and live model traffic.
+acceptance_criteria:
+- id: A1
+  text: After expiry with and without a lost Registry, the process recovers through fresh registration. An outstanding
+    allocation or release cannot be skipped.
+- id: A2
+  text: A third incarnation waits for the first owner. Placement never selects an expired slot using time sampled
+    before the lock.
+tests:
+- command: go test -count=1 ./internal/controlplane
+  covers:
+  - A1
+  - A2
+implementation_commit: 1ffdce2c1553acfed70045c6995c7dcafa7aed0a
+verification:
+  decision: >-
+    The Server requests a new registration only when the fenced process and Registry agree no work or
+    release is pending. Outstanding allocations remain barriers across replacements.
+  regression: >-
+    Five simulated reconnections with the real Runtime state machine and Go Registry recovered one
+    usable slot. The third incarnation waited for the first owner. The deterministic mutex test
+    verifies the placement clock sample. The Go race detector passed.
+  checks: All listed commands passed on this branch.

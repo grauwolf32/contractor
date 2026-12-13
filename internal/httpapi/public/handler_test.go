@@ -759,7 +759,7 @@ func newHandlerFixtureWithAuth(
 	runs := newFakeRunStore()
 	unit := &fakeUnitOfWork{runs: runs, artifacts: service}
 	notifier := &recordingRunNotifier{}
-	metrics := &fakeMetricsReader{records: map[string]telemetry.StageMetricsRecord{}}
+	metrics := &fakeMetricsReader{records: map[string]telemetry.AttemptMetrics{}}
 	plans := &fakePlannerPlanReader{plans: map[string]planner.PlannerPlanProjection{}}
 	allocationResources := &fakeAllocationResourceReader{byStage: map[string][]telemetry.AllocationResourceSummary{}}
 	managedCredentials := newFakeManagedCredentials()
@@ -1839,14 +1839,13 @@ func TestRunStatusExposesSafeMetricsAndAttemptDiagnostics(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	fixture.metrics.records["stage-metrics"] = telemetry.StageMetricsRecord{
-		StageExecutionID: "stage-metrics",
-		Metrics: reporting.StageMetrics{
+	fixture.metrics.records["stage-metrics"] = telemetry.AttemptMetrics{
+		Diagnostics: telemetry.ProjectAttemptDiagnostics(reporting.StageMetrics{
 			Workers: map[string]reporting.ExecutionReport{
 				"builder": normalizedWorker,
 			},
 			Runtime: map[string]reporting.RuntimeReport{"builder": {Complete: true}},
-		},
+		}),
 		Summary: telemetry.Summary{
 			ReportsComplete: true, ModelCalls: 2, ToolCalls: 1, ErrorCount: 2,
 		},
@@ -2095,17 +2094,17 @@ func assertErrorCode(t *testing.T, response *httptest.ResponseRecorder, expected
 }
 
 type fakeMetricsReader struct {
-	records map[string]telemetry.StageMetricsRecord
+	records map[string]telemetry.AttemptMetrics
 	err     error
 }
 
 func (f *fakeMetricsReader) GetStageMetricsBatch(
 	_ context.Context, stageExecutionIDs []string,
-) (map[string]telemetry.StageMetricsRecord, error) {
+) (map[string]telemetry.AttemptMetrics, error) {
 	if f.err != nil {
 		return nil, f.err
 	}
-	records := make(map[string]telemetry.StageMetricsRecord)
+	records := make(map[string]telemetry.AttemptMetrics)
 	for _, id := range stageExecutionIDs {
 		if record, ok := f.records[id]; ok {
 			records[id] = record
