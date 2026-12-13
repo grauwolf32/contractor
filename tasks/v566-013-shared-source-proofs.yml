@@ -1,0 +1,54 @@
+schema_version: "1.0"
+id: V566-013
+title: Reuse an identical file selection proof across Worker claims
+milestone: model-tool-interfaces-2026-11
+epic: planner-worker
+kind: feature
+priority: P1
+status: in_progress
+depends_on: [V481-002]
+languages: [python, markdown]
+goal: >-
+  When a Worker cites a read twice, keep one exact proof of the selected lines.
+  A separate publication or a new position in the selection must not duplicate it.
+demonstration: >-
+  A scripted ADK Worker reads a three-line document and cites line two in
+  evidence and a fact. Both claims select the same proof revision and the same
+  read record. A different line or different source revision has a distinct proof.
+context:
+  authority: >-
+    User 2026-12-13 requested shared storage of observations. While implementing
+    Project retention the agent found that the Worker gave identical code proofs
+    separate names based on publication call ID and selection position.
+  specification: [docs/spec/tools/toolsets.md#TLS-R43, docs/spec/tools/toolsets.md#TLS-R44, docs/spec/tools/toolsets.md#TLS-R48, docs/spec/artifacts/artifact-store.md#ART-R147]
+  boundary: >-
+    Agent design. Runtime already verifies the selected lines and encodes a
+    canonical proof including original source identity. Use the complete
+    canonical proof digest as its Run-local name. Leave model selection,
+    the independent claim call identity and existing Artifact CAS unchanged.
+    This applies with or without a tool record and is independent of Server
+    retention. A range-only identity could substitute a different original.
+    Reopen if proofs acquire publication-specific content.
+scope:
+  in: [Worker source preparation, private callers and fixtures, claim selection tests]
+  out: [Changing claim receipts, merging separate read operation records, new stores, live rollout]
+requirements:
+  - {id: R1, text: "Use one revision for identical proof bytes including original source and selected coordinates, regardless of claim and index."}
+  - {id: R2, text: "Recheck the source before every selection. Preserve exact-byte conflict checks, changed-source refusal and preparation limits."}
+failure_outcomes:
+  - operation: Create proof
+    permanent: Reject invalid input and a conflicting binding with different bytes or media type
+    retryable: Existing bounded exact-byte create protocol
+    ambiguous: Resolve against one bounded read after identical replay
+    cancelled: Propagate cancellation and join encoding
+    timeout: Existing Artifact and invocation deadlines
+cardinality:
+  - {collection: Source proofs, expected: One, maximum: "256 sources, 1 MiB per proof, 8 MiB prepared bytes with tighter claim limits", bound: "One digest per bounded proof without history scans"}
+lifecycle:
+  - {entity: File proof, delete: Existing scope purge, cascade: Ordinary Artifact revisions, retention: Run until purge and independent accepted owner holds}
+acceptance_criteria:
+  - {id: A1, given: One exact file selection, when: Published from two claims, then: One exact proof ref and independent accepted claims}
+  - {id: A2, given: A changed source or range, when: Prepared again, then: Distinct proof or bounded refusal with no substitution}
+tests:
+  - {command: "cd runtime && uv run --locked pytest -W error tests/test_operation_sources.py tests/test_source_preparation_admission.py tests/test_source_analysis_toolset.py tests/test_browser_tools.py tests/test_memory_fact_sources.py tests/test_audit_evidence.py tests/test_http_selected_evidence.py tests/test_finding_tool_contracts.py tests/test_trace_findings.py", covers: [A1, A2]}
+  - {command: make lint, covers: [A1, A2]}

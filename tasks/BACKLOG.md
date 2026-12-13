@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-100 open tasks: 18 in progress, 62 pending, 2 partial, 18 deferred. 2113 finished: 2089 completed, 24 archived.
+101 open tasks: 19 in progress, 62 pending, 2 partial, 18 deferred. 2113 finished: 2089 completed, 24 archived.
 
 ## In progress
 
@@ -29,6 +29,7 @@ the epics are in [epics.yml](epics.yml).
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V566-012](v566-012-shared-observations.yml) | findings | feature | P1 | Reuse the same selected observation in facts and check evidence |
+| [V566-013](v566-013-shared-source-proofs.yml) | planner-worker | feature | P1 | Reuse an identical file selection proof across Worker claims |
 
 ## Pending
 
@@ -199,7 +200,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 9 | 55 | 93 | 64 | 134 |
-| Planners and the Worker model boundary (`planner-worker`) | 18 | 61 | 82 | 65 | 135 |
+| Planners and the Worker model boundary (`planner-worker`) | 19 | 62 | 82 | 65 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |

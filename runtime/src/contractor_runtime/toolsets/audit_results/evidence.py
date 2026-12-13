@@ -101,7 +101,6 @@ class EvidenceTool(ArtifactTool):
                 refs = await self.sources.prepare(
                     sources,
                     tool_context.invocation_id,
-                    call_client_key(tool_context),
                     notices=notices,
                 )
                 for ref in refs:

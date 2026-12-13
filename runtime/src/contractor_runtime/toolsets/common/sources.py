@@ -23,10 +23,6 @@ from contractor_runtime.toolsets.common.arguments import (
     container_argument,
 )
 from contractor_runtime.toolsets.common.artifact_visibility import require_model_visible_binding
-from contractor_runtime.toolsets.common.artifact_write import (
-    definite_write_rejection,
-    write_artifact_exact,
-)
 from contractor_runtime.toolsets.common.http_publication import (
     HTTPExchangePublisher,
     HTTPSelectionLimitError,
@@ -42,6 +38,7 @@ from contractor_runtime.toolsets.common.trace_source import trace_source
 from contractor_runtime.toolsets.common.versions import MaterialSelector
 
 MAX_PREPARED_SOURCE_BYTES = 8 * 1024 * 1024
+MAX_CODE_PROOF_BYTES = 1024 * 1024
 
 
 class ArtifactSource(MaterialSelector):
@@ -166,7 +163,7 @@ class _PreparedHTTPSource:
 @dataclass(frozen=True, slots=True)
 class _PreparedCodeSource:
     source_ref: ArtifactRef
-    target_ref: ArtifactRef
+    name: str
     data: bytes
 
 
@@ -249,7 +246,6 @@ class SourcePreparer:
         self,
         selected,
         invocation_id,
-        call_id,
         *,
         max_sources=256,
         additional_sources=0,
@@ -263,15 +259,15 @@ class SourcePreparer:
         remaining = max_sources - additional_sources - len(http)
         if remaining < 0:
             raise SourceArgumentError("sources", "Selected sources exceed the claim source limit.")
-        refs = await self._prepare(other, invocation_id, call_id, remaining)
+        refs = await self._prepare(other, invocation_id, remaining)
         return refs, http, operations
 
-    async def prepare(self, selected, invocation_id, call_id, *, max_sources=256, notices=None):
+    async def prepare(self, selected, invocation_id, *, max_sources=256, notices=None):
         sources, operations = self._resolve(selected, notices)
-        refs = await self._prepare(sources, invocation_id, call_id, max_sources - len(operations))
+        refs = await self._prepare(sources, invocation_id, max_sources - len(operations))
         return [*refs, *await self.publish_operations(operations)]
 
-    async def _prepare(self, sources, invocation_id, call_id, max_sources):
+    async def _prepare(self, sources, invocation_id, max_sources):
         refs = []
         observed = []
         # Resolve all selectors before publishing any prepared bytes.
@@ -294,7 +290,7 @@ class SourcePreparer:
                 prepared_bytes += len(capture.data)
                 prepared.append(capture)
             else:
-                proof = await self._prepare_code(source, invocation_id, call_id, index, digest)
+                proof = await self._prepare_code(source, index, digest)
                 prepared_bytes += len(proof.data)
                 if prepared_bytes > MAX_PREPARED_SOURCE_BYTES:
                     raise SourceArgumentError(
@@ -324,21 +320,14 @@ class SourcePreparer:
                 )
                 published = ArtifactRef.model_validate(material["ref"])
             else:
-                saved = await write_artifact_exact(
+                published = await publish_bytes(
                     self.client,
-                    source.target_ref,
-                    data=source.data,
-                    media_type="application/json",
-                    expected_revision=None,
-                    max_bytes=1024 * 1024,
-                    reject_first=lambda error: (
-                        definite_write_rejection(error) and error.code != "artifact_conflict"
-                    ),
-                    reject_replay=lambda error: (
-                        definite_write_rejection(error) and error.code != "artifact_conflict"
-                    ),
+                    self.namespace,
+                    source.name,
+                    source.data,
+                    "application/json",
+                    max_bytes=MAX_CODE_PROOF_BYTES,
                 )
-                published = saved.artifact
             refs.append(published)
             observed.append(published)
         unique = {ref.model_dump_json(): ref for ref in refs}
@@ -362,12 +351,7 @@ class SourcePreparer:
             ) from None
         return _PreparedHTTPSource(source.request_id, pending[0][1])
 
-    async def _prepare_code(self, source, invocation_id, call_id, index, expected_digest=None):
-        target = ArtifactRef(
-            namespace=self.namespace,
-            name="source-proof-"
-            + hashlib.sha256(f"{invocation_id}:{call_id}:{index}".encode()).hexdigest(),
-        )
+    async def _prepare_code(self, source, index, expected_digest=None):
         if source.workspace:
             if self.workspace is None:
                 raise ToolInputError("sources: workspace source capture is unavailable")
@@ -399,11 +383,19 @@ class SourcePreparer:
                 )
             proof["schema"] = "contractor.code-source-evidence.v1"
         proof["selectionDigest"] = sha256_digest(jcs.canonicalize(source.model_dump()))
-        raw = await threads.to_thread_until_done(
-            jcs.canonicalize, proof, name="selected-code-encode"
+        return await threads.to_thread_until_done(
+            _encode_code_proof, proof, name="selected-code-encode"
         )
-        if len(raw) > 1024 * 1024:
-            raise ToolInputError("sources: code proof exceeds its byte bound")
-        return _PreparedCodeSource(
-            ArtifactRef.model_validate(proof["source"]["artifact"]), target, raw
-        )
+
+
+def _encode_code_proof(proof) -> _PreparedCodeSource:
+    # The canonical proof binds the original revision, range and source mapping.
+    # A claim's call ID and array position only belong to its own receipt.
+    raw = jcs.canonicalize(proof)
+    if len(raw) > MAX_CODE_PROOF_BYTES:
+        raise ToolInputError("sources: code proof exceeds its byte bound")
+    return _PreparedCodeSource(
+        ArtifactRef.model_validate(proof["source"]["artifact"]),
+        "source-proof-" + hashlib.sha256(raw).hexdigest(),
+        raw,
+    )

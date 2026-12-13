@@ -130,7 +130,6 @@ def test_real_chromium_route_map_screenshot_denials_and_cleanup():
                     ).prepare(
                         [{"kind": "artifact", "namespace": "frontend", "name": "orders.png"}],
                         "browser-test",
-                        "finding-call",
                     )
                     assert selected == [ArtifactRef.model_validate(image_ref)]
                     browser = session._browser
