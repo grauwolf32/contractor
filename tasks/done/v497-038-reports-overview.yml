@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 66e06e06c6d629e15f06c904df42c4332cc476ad
 depends_on: [V497-037]
 languages: [typescript]
 goal: Show ready reports, outstanding review, analyst ratings and coverage limits at a glance.
@@ -62,3 +63,15 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  result: >-
+    Repository lint and UI gates passed. The first UI run hit test timeouts.
+    The full make ui-verify rerun with VITEST_MAX_WORKERS=4 passed 2,765
+    tests with one expected failure, all 17 static server tests and the build.
+    The targeted Reports and cross-project suite passed all 54 tests.
+    The repository browser harness ran the two specified Playwright suites
+    on a temporary production build with 19 passing Chromium tests.
+    Preview typechecking and comparison passed. The working route was also
+    checked with isolated sample data in light, dark and black at 320, 390,
+    821, 1024 and 1440 pixels, including clipboard fallback and partial data.
+    No live demo or server deployment was part of this change.
