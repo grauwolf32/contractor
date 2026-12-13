@@ -6,7 +6,8 @@ epic: workflows
 kind: defect
 introduced_by: V568-005
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 603dde34fb4fd4ac38051b12d71540402197d31d
 depends_on: [V568-005]
 languages: [go]
 goal: Exercise both document workflows through real processes without dropping a report read or losing the seed step.

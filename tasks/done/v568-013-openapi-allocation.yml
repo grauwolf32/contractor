@@ -5,7 +5,8 @@ milestone: project-workflows-mvp
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 603dde34fb4fd4ac38051b12d71540402197d31d
 depends_on: [V568-002, V568-010]
 languages: [go, python, yaml, markdown]
 goal: An OpenAPI builder can inspect and edit its document from the first model response without choosing a seed or creating a binding.
