@@ -6,7 +6,8 @@ epic: planner-worker
 kind: chore
 introduced_by: V542-003
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 3f8f46557f9d517cf6a40c8ea815bbd82507999d
 depends_on: []
 languages: [go]
 goal: Keep the mandatory V567 Worker summary gate runnable against the current catalog.
@@ -42,3 +43,7 @@ verification_notes:
     Reopened after syncing 00684fc5e. Six new Workflow definitions add
     six continuation paths. The old exact-count assertion correctly failed
     at 32 direct and 86 continuations. Recheck all paths including these six.
+  - >-
+    The refreshed catalog gate passed all 13 top-level cases with zero skips and make lint
+    passed after the merge. The aggregate gate now verifies 32 direct and 86 continuation paths
+    individually.
