@@ -140,8 +140,9 @@ CONTRACTOR_WORKFLOWS_LIVE_MODEL='worker-model' \
 ```
 
 Allow up to 30 minutes for each four-Stage workflow, plus setup and cleanup.
-The harness still selects `openapi-from-workspace@1` and
-`likec4-from-workspace@1`. They currently resolve `worker@1`; inspect the exact
+The harness stages the [historical catalog fixtures](../../tests/internal/catalogtest/)
+for `openapi-from-workspace@1` and `likec4-from-workspace@1`. These versions
+are absent from the default catalog. Both resolve `worker@1`. Inspect the exact
 [policy source](../../configs/model-policies/worker.yaml) for its limits.
 Actual model/tool/token counters are reported by Stage in the Run status.
 On failure, the harness writes bounded generated documents, analysis reports, predicate

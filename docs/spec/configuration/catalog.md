@@ -557,6 +557,11 @@ different content. Validation failures leave the previous file untouched;
 a failed filesystem flush may be retried after inspecting the file. The
 command makes no network calls and leaves no background work.
 
+A retained digest reserves an identity without publishing it. Removing a
+shipped manifest leaves separately published copies untouched. If an exact
+Workflow is absent from the effective catalog, Repeat reports
+`workflow_unavailable`. Test fixtures never participate in default discovery.
+
 Run snapshots retain complete resolved Workflows and digest-bearing refs.
 Started Audits retain their pinned closures, and managed Eval rejects changed
 selection digests with `eval_pin_mismatch`. Locking does not change existing

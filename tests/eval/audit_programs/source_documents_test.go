@@ -13,10 +13,11 @@ import (
 	"github.com/grauwolf32/contractor/internal/config/auditprofile"
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func TestSourceStandardDocumentsKeepExactContracts(t *testing.T) {
-	catalog, _, err := configload.LoadUnionReadOnly(configRoot(), filepath.Join(t.TempDir(), "managed"))
+	catalog, _, err := configload.LoadUnionReadOnly(catalogtest.WithHistory(t, configRoot()), filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -121,10 +121,10 @@ func managedEvalGatewayMessage(request map[string]any) (map[string]any, string, 
 	return map[string]any{"role": "assistant", "content": managedEvalWorkerSummary}, "stop", model, nil
 }
 
-func stageManagedEvalConfiguration(t *testing.T, root, target string) {
+func stageManagedEvalConfiguration(t *testing.T, target string) {
 	t.Helper()
 	copyVariant := func(source, directory, oldName, newName string) {
-		raw, err := os.ReadFile(filepath.Join(root, source))
+		raw, err := os.ReadFile(filepath.Join(target, source))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -149,10 +149,10 @@ func stageManagedEvalConfiguration(t *testing.T, root, target string) {
 		}
 	}
 	for _, arm := range []string{"a", "b"} {
-		copyVariant("configs/e2e/workflows/artifact_report.yaml", "workflows", "artifact-report-fixture", "eval-copy-"+arm)
-		// Keep the current Program's two-assertion batch, including both exact
+		copyVariant("e2e/workflows/artifact_report.yaml", "workflows", "artifact-report-fixture", "eval-copy-"+arm)
+		// Keep the fixture Program's two-assertion batch, including both exact
 		// item results in the ordinary Audit-owned child Run.
-		copyVariant("configs/audit-profiles/source_checklist.yaml", "audit-profiles", "source-checklist", "eval-audit-"+arm)
+		copyVariant("audit-profiles/source_checklist.yaml", "audit-profiles", "source-checklist", "eval-audit-"+arm)
 	}
 	// The fixture uses no Skills uploaded by the Operations browser journey.
 	path := filepath.Join(target, "agent-templates", "audit_source_checker.yaml")
@@ -217,7 +217,7 @@ func TestUIStackConfigurationClosure(t *testing.T) {
 			target := stageUIStackConfiguration(t, root, filepath.Join(t.TempDir(), "configs"),
 				"http://127.0.0.1:9999/v1", "http://127.0.0.1:9998")
 			if managedEvals {
-				stageManagedEvalConfiguration(t, root, target)
+				stageManagedEvalConfiguration(t, target)
 			}
 			snapshot, _, err := configload.LoadUnionReadOnly(target, filepath.Join(t.TempDir(), "managed"))
 			if err != nil {

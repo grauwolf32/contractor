@@ -15,6 +15,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/configload"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func configRoot(t *testing.T) string {
@@ -97,7 +98,7 @@ func compareWorkflow(t *testing.T, before, after resolved.ResolvedWorkflow, pair
 }
 
 func TestAllSuccessorsPreserveNativeContracts(t *testing.T) {
-	catalog, _, err := configload.LoadUnionReadOnly(configRoot(t), filepath.Join(t.TempDir(), "managed"))
+	catalog, _, err := configload.LoadUnionReadOnly(catalogtest.WithHistory(t, configRoot(t)), filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}

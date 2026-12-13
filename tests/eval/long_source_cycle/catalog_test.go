@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/configload"
+	"github.com/grauwolf32/contractor/tests/internal/catalogtest"
 )
 
 func TestLongStudyPreservesMethodsAndUsesCommonCompaction(t *testing.T) {
@@ -22,6 +23,7 @@ func TestLongStudyPreservesMethodsAndUsesCommonCompaction(t *testing.T) {
 	if err := os.CopyFS(root, os.DirFS(filepath.Join(repo, "configs/evals/long-source-cycle"))); err != nil {
 		t.Fatal(err)
 	}
+	catalogtest.AddHistory(t, root)
 	if _, err := configload.UpdateCatalogLock(root, managed); err != nil {
 		t.Fatal(err)
 	}
