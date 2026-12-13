@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-98 open tasks: 29 in progress, 49 pending, 2 partial, 18 deferred. 2151 finished: 2127 completed, 24 archived.
+97 open tasks: 28 in progress, 49 pending, 2 partial, 18 deferred. 2152 finished: 2128 completed, 24 archived.
 
 ## In progress
 
@@ -36,7 +36,6 @@ the epics are in [epics.yml](epics.yml).
 | [V567-024](v567-024-stack-preview-locators.yml) | ui | chore | P2 | Scope browser checks to the saved result and retained capture |
 | [V567-025](v567-025-stack-catalog-pagination.yml) | ui | chore | P2 | Follow the check type catalog in the browser stack test |
 | [V567-026](v567-026-stack-binding-label.yml) | ui | chore | P2 | Verify the exact binding label in the browser stack |
-| [V568-016](v568-016-workspace-materials.yml) | workflows | feature | P1 | Prepare LikeC4 and publish workspace files with optional archives and material sets |
 | [V569-001](v569-001-owner-lock-umask-fixture.yml) | sandbox | chore | P3 | Make the unsafe owner-lock fixture independent of process umask |
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
@@ -206,7 +205,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 56 | 37 | 27 | 57 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 56 | 37 | 27 | 57 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 11 | 88 | 115 | 49 | 200 |
 | Evaluations (`evals`) | 15 | 34 | 72 | 72 | 90 |

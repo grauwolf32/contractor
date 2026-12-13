@@ -5,7 +5,8 @@ milestone: project-workflows-mvp
 epic: workflows
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 613338c95e65a3f44df370fadfcdf10300208c7a
 depends_on: [V568-015]
 languages: [go, python, typescript, yaml, markdown, protobuf]
 goal: Build LikeC4 from individual documents and a folder of selected materials without a ZIP, and save revised text as a Run output.
@@ -70,3 +71,25 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  date: '2026-12-13'
+  result: >-
+    The Server and Runtime produced architecture and revised from draft alone
+    and with an existing LikeC4 model and an authorized material set. Both
+    outputs were downloaded and checked byte for byte. The original OpenAPI
+    process scenario also passed. The Gateway was scripted. No live model or
+    deployment was used.
+  checks: >-
+    Core implementation 091fd81501fcbfa32af0381361c80286533c7514, integrated
+    with Studio validation at 613338c95e65a3f44df370fadfcdf10300208c7a.
+    On the integrated branch make test-runtime passed with 7632 passed and
+    157 skipped. make ui-verify passed with 2762 Vitest passes, one expected
+    failure and 17 server tests. All 13 Playwright Studio cases passed
+    across 320, 390 and 1440 px and the light, dark and black themes.
+    After merging the folded database baseline b47855999 at 51d399a0f,
+    with no changes to the Runtime or UI application, reran the listed Go
+    packages and process scenario against a fresh PostgreSQL database,
+    make test-config test-release-config-fixtures, make test-wire-cross-language
+    (464 fixtures, 531 Go and 342 Python shared tests), make lint and the
+    Runtime report checks. One optional disk-heavy test was skipped.
+    Skipped tests do not count as passing coverage.
