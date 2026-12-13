@@ -182,17 +182,27 @@ func verifyReservations(
 	}
 	recordedByName := make(map[string]runstore.StageAllocation, len(recorded))
 	for _, allocation := range recorded {
+		if _, duplicate := recordedByName[allocation.LogicalAgentName]; duplicate {
+			return fmt.Errorf("duplicate durable allocation binding")
+		}
 		recordedByName[allocation.LogicalAgentName] = allocation
 	}
-	seen := make(map[string]struct{}, len(reservations))
+
+	allocationIDs := make(map[string]struct{}, len(reservations))
 	for _, reservation := range reservations {
 		grant := reservation.Grant
+		if _, duplicate := allocationIDs[grant.AllocationID]; duplicate || grant.AllocationID == "" {
+			return fmt.Errorf("invalid or duplicate allocation ID")
+		}
+		allocationIDs[grant.AllocationID] = struct{}{}
 		binding, ok := expectedByName[grant.LogicalAgentName]
 		if !ok || grant.RunID != run.RunID || grant.StageExecutionID != execution.StageExecutionID ||
 			grant.Namespace != binding.Namespace || reservation.AgentTemplate.Ref != binding.AgentTemplate.Ref ||
 			reservation.WorkerSessionMode != binding.WorkerSessionMode ||
 			!reflect.DeepEqual(reservation.ContextManagement, binding.ContextManagement) ||
 			reservation.AgentTemplate.Runtime != binding.AgentTemplate.Runtime || reservation.LeaseExpiresAt.IsZero() ||
+			reservation.AgentTemplate.IsToolWorker() != binding.AgentTemplate.IsToolWorker() ||
+			agentUsesHTTPRequest(reservation.AgentTemplate) != agentUsesHTTPRequest(binding.AgentTemplate) ||
 			!reflect.DeepEqual(reservation.Workspace, binding.Workspace) ||
 			!equalRunMetadataLabels(reservation.RunMetadataLabels, run.MetadataLabels) ||
 			!reflect.DeepEqual(reservation.CompletionContract, binding.CompletionContract) {
@@ -213,25 +223,24 @@ func verifyReservations(
 			}) {
 			return fmt.Errorf("Control Plane returned invalid candidate Runtime provenance")
 		}
-		if _, duplicate := seen[grant.LogicalAgentName]; duplicate {
-			return fmt.Errorf("Control Plane returned duplicate logical Agent allocations")
-		}
-		seen[grant.LogicalAgentName] = struct{}{}
-		if persisted, exists := recordedByName[grant.LogicalAgentName]; exists &&
-			(!reflect.DeepEqual(persisted.CompletionContract, reservation.CompletionContract) || persisted.AllocationID != grant.AllocationID ||
-				persisted.RuntimeAgentInstanceID != grant.RuntimeInstanceID ||
-				persisted.Namespace != grant.Namespace || persisted.AgentTemplateRef != binding.AgentTemplate.Ref ||
-				persisted.WorkerRuntimeRef != binding.AgentTemplate.Runtime ||
-				persisted.RuntimeAgentID != grant.RuntimeAgentID ||
-				persisted.RuntimeAgentLabelRevision != reservation.RuntimeAgentLabelRevision ||
-				!slices.Equal(persisted.RuntimePlacementLabels, reservation.PlacementLabels) ||
-				persisted.PerformanceCollectionPolicy != reservation.PerformanceCollectionPolicy ||
-				persisted.RuntimeConfigurationSchemaVersion != runstore.AllocationRuntimeConfigurationSchemaVersion ||
-				!samePersistedRuntimeConfiguration(persisted.RuntimeConfiguration, reservation.ResolvedRuntimeConfig)) {
+		// Consuming the expected name rejects a duplicate even with a new grant.
+		delete(expectedByName, grant.LogicalAgentName)
+		persisted, exists := recordedByName[grant.LogicalAgentName]
+		if len(recorded) > 0 && (!exists ||
+			!reflect.DeepEqual(persisted.CompletionContract, reservation.CompletionContract) || persisted.AllocationID != grant.AllocationID ||
+			persisted.RuntimeAgentInstanceID != grant.RuntimeInstanceID ||
+			persisted.Namespace != grant.Namespace || persisted.AgentTemplateRef != binding.AgentTemplate.Ref ||
+			persisted.WorkerRuntimeRef != binding.AgentTemplate.Runtime ||
+			persisted.RuntimeAgentID != grant.RuntimeAgentID ||
+			persisted.RuntimeAgentLabelRevision != reservation.RuntimeAgentLabelRevision ||
+			!slices.Equal(persisted.RuntimePlacementLabels, reservation.PlacementLabels) ||
+			persisted.PerformanceCollectionPolicy != reservation.PerformanceCollectionPolicy ||
+			persisted.RuntimeConfigurationSchemaVersion != runstore.AllocationRuntimeConfigurationSchemaVersion ||
+			!samePersistedRuntimeConfiguration(persisted.RuntimeConfiguration, reservation.ResolvedRuntimeConfig)) {
 			return fmt.Errorf("live Control Plane allocation differs from durable provenance")
 		}
 	}
-	if len(recorded) > 0 && len(recordedByName) != len(seen) {
+	if len(recorded) > 0 && len(recordedByName) != len(reservations) {
 		return fmt.Errorf("durable allocation set is incomplete")
 	}
 	return nil

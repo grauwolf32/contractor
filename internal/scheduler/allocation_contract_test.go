@@ -88,7 +88,18 @@ func TestWorkerSettingsRequireCompleteReservationSet(t *testing.T) {
 			}
 			return rs
 		}},
-		{"duplicate Worker", func(rs []controlplane.Reservation) []controlplane.Reservation { rs[1] = rs[0]; return rs }},
+		{"duplicate Worker", func(rs []controlplane.Reservation) []controlplane.Reservation {
+			rs[1].Grant.LogicalAgentName = rs[0].Grant.LogicalAgentName
+			return rs
+		}},
+		{"duplicate grant", func(rs []controlplane.Reservation) []controlplane.Reservation {
+			rs[1].Grant.AllocationID = rs[0].Grant.AllocationID
+			return rs
+		}},
+		{"stale grant", func(rs []controlplane.Reservation) []controlplane.Reservation {
+			rs[0].Grant.StageExecutionID = "stale"
+			return rs
+		}},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			h := newSchedulerHarness(t)
@@ -100,12 +111,36 @@ func TestWorkerSettingsRequireCompleteReservationSet(t *testing.T) {
 				credentialCalls++
 				return contracts.SecretString{}, errors.New("unexpected credential access")
 			})
-			settings, err := h.scheduler.workerExecutionSettingsForRun(t.Context(), h.store.run, stage, test.mutate(schedulerTestReservations(t, stage)))
-			if err == nil || settings != nil || credentialCalls != 0 {
-				t.Fatalf("incomplete reservations reached materialization: settings=%v err=%v credential calls=%d", settings, err, credentialCalls)
+			// Intercept the allocator before the verified batch can reach a consumer.
+			workflow := executableWorkflow{stage: stage, stageName: h.workflow.EntryStage, workflow: h.workflow}
+			execution := h.persistedExecution(t, runstore.StagePreparing)
+			h.store.stages = []runstore.StageExecution{execution}
+			h.scheduler.allocator = alteredReservations{h.allocator, test.mutate}
+			err := h.scheduler.prepareAndPlan(memoryFixtureClaim(t.Context(), h), h.store.run, workflow, execution)
+			if err == nil || h.workers.prepareCalls != 0 || credentialCalls != 0 || h.planners.createCalls != 0 {
+				t.Fatalf("incomplete reservations reached materialization: err=%v credential calls=%d", err, credentialCalls)
 			}
 		})
 	}
+}
+
+type alteredReservations struct {
+	*memoryAllocator
+	mutate func([]controlplane.Reservation) []controlplane.Reservation
+}
+
+func (a alteredReservations) ReserveAllContext(ctx context.Context, req controlplane.ReservationRequest) ([]controlplane.Reservation, error) {
+	var rs []controlplane.Reservation
+	for _, binding := range req.Bindings {
+		single := req
+		single.Bindings = []controlplane.BindingRequirement{binding}
+		r, err := a.reservationForRequest(single)
+		if err != nil {
+			return nil, err
+		}
+		rs = append(rs, r)
+	}
+	return a.mutate(rs), nil
 }
 
 type observingContextAllocator struct {
