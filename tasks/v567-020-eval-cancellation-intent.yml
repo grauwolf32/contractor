@@ -1,0 +1,76 @@
+schema_version: '1.0'
+id: V567-020
+title: Share cancellation intent bookkeeping between native Eval execution adapters
+milestone: architecture-simplification-2026-12
+epic: evals
+kind: chore
+introduced_by: V38-004
+priority: P3
+status: pending
+depends_on: []
+languages: [go]
+goal: >-
+  Keep one durable cancellation intent per submitted native member while preserving Run and Audit cancellation
+  semantics.
+context:
+  authority: >-
+    User request on 2026-12-13 to document Architecture Simplification & Consolidation in detail. This
+    is an agent proposal for planning only. Existing delivery priorities remain in force.
+  review: >-
+    See Eval in docs/plans/2026-12-13-architecture-simplification.md. Reviewed source revision c5533e123.
+    Recheck the named production paths before implementation. V38-004 owns managed cancellation. Git
+    blame for both shared prefixes stops at the 14dddad61 baseline.
+  specification:
+    - docs/spec/evals/managed-evals.md#EVM-R33
+    - docs/spec/evals/managed-evals.md#EVM-R115
+    - docs/spec/evals/managed-evals.md#EVM-R127
+    - docs/spec/evals/managed-evals.md#EVM-R141
+    - docs/spec/platform/persistence.md#PER-R24
+    - docs/spec/platform/lifecycle.md
+  finding: >-
+    internal/evalservice/workflow_adapter.go:104 and audit_adapter.go:196 repeat the missing execution
+    ID guard, prepareOperation for cancel, succeeded replay shortcut and resolveOperation. The domain
+    calls intentionally differ.
+  boundary: >-
+    Use existing executionOperations for the common intent envelope. Run owns its persisted requested-at
+    and notifier. Audit owns current revision, terminal checks and revision-scoped key. Keep the external
+    producer path and draft cancellation independent.
+  verification: >-
+    Run database and process checks with CONTRACTOR_TEST_DATABASE_URL pointing to disposable PostgreSQL.
+    Count required cases, record skips and fail empty selections. Use scripted model responses for deterministic
+    process tests.
+scope:
+  in:
+    - >-
+      Factor preparation and successful resolution without introducing another adapter abstraction. Preserve
+      the exact submission ID, experiment ownership, claim, saved timestamp and receipt body over retries.
+    - >-
+      Exercise a Run and Audit in separate native fixtures with a shared failure matrix. Compare receipt
+      rows, notification effects, cancellation results and denominator before and after.
+  out:
+    - >-
+      No merging controllers, redesigning Managed Evals, retiring external submissions, changing scores
+      or introducing a new effect journal.
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Both adapters reject a missing execution ID. An already succeeded intent makes no further domain
+      mutation. Creation of an intent and its successful resolution have one implementation.
+  - id: A2
+    text: >-
+      PostgreSQL tests lose the response after a Run cancellation and after an Audit CAS. Recover with
+      the original request time, stable outer identity and appropriate revision key. A replaced claim
+      cannot resolve the operation.
+  - id: A3
+    text: >-
+      Verify already terminal, deleting or cancelling Audit, Run already stopping, external members,
+      draft cancellation, timeouts and restart. Preserve denominators, explicit failure codes, retry
+      ownership and notifier behavior.
+tests:
+  - command: go test -race -tags=integration -count=1 ./internal/evalservice/... ./internal/evalstore/...
+      ./internal/evalcoordinator ./internal/runstore ./internal/auditservice
+    covers: [A1, A2, A3]
+  - command: make test-evals
+    covers: [A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]
