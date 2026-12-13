@@ -758,7 +758,11 @@ managed eval membership are specified in
 **RUN-R76.** The UI's label key/value editor and exact filters never
 share controls with RuntimeConfig selection. Conventional `eval.*` shortcuts
 are presentation over the generic label query and do not create an eval-only
-Server execution path.
+Server execution path. On the owner Run inventory, omitting `scope` preserves
+all Runs. Explicit `scope=eval` selects Runs with the exact `purpose=eval`
+label, Runs in evaluation workspaces and Runs in registered execution
+Projects. Explicit `scope=project` selects the remaining Runs. Scope applies
+before pagination and binds the cursor. Queue and admission are unchanged.
 
 **RUN-R77.** Planner and Worker traces may carry metadata labels
 as bounded attributes. The UI therefore treats label values as

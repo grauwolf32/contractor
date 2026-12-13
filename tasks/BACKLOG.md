@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 13 in progress, 43 pending, 1 partial, 18 deferred. 2059 finished: 2037 completed, 22 archived.
+75 open tasks: 13 in progress, 43 pending, 1 partial, 18 deferred. 2060 finished: 2038 completed, 22 archived.
 
 ## In progress
 
@@ -182,7 +182,7 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 1 | 14 | 16 | 2 | 21 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
-| Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
+| Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 46 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 42 | 28 | 22 | 45 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 50 | 27 | 91 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |

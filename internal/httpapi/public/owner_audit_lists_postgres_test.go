@@ -31,27 +31,31 @@ func TestPublicOwnerAuditLists(t *testing.T) {
 	defer cancel()
 	pool := isolatedPublicPool(t, ctx)
 	const owner = "user-1"
-	seed := func(projectID, auditID, ownerID string) {
+	seed := func(t *testing.T, projectID, auditID, ownerID string, metadata ...map[string]string) {
+		labels := map[string]string{}
+		if len(metadata) > 0 {
+			labels = metadata[0]
+		}
 		t.Helper()
 		_, _, err := projectstore.NewPostgresStore(pool).Create(ctx, projectstore.CreateParams{ProjectID: projectID, OwnerID: ownerID, Kind: projectstore.KindProject, Name: projectID, IdempotencyKey: projectID, RequestDigest: auditHandlerDigest(projectID)})
 		if err != nil {
 			t.Fatal(err)
 		}
 		revision := "r1"
-		selection, _ := json.Marshal(auditservice.DraftSelection{Labels: map[string]string{}, RequiredPlacementLabels: []string{}, Schema: auditservice.DraftSelectionSchema, Inputs: map[string]auditstore.ExactArtifact{"source": {Ref: contracts.ArtifactRef{Namespace: "source", Name: "input", Revision: &revision}, Digest: auditHandlerDigest("input"), MediaType: "text/plain", SizeBytes: 1}}, RuntimeLabels: []string{}})
+		selection, _ := json.Marshal(auditservice.DraftSelection{Labels: labels, RequiredPlacementLabels: []string{}, Schema: auditservice.DraftSelectionSchema, Inputs: map[string]auditstore.ExactArtifact{"source": {Ref: contracts.ArtifactRef{Namespace: "source", Name: "input", Revision: &revision}, Digest: auditHandlerDigest("input"), MediaType: "text/plain", SizeBytes: 1}}, RuntimeLabels: []string{}})
 		_, _, err = auditstoretest.NewStore(pool, artifactpgtest.NewStorage()).CreateDraft(ctx, auditstore.CreateDraftParams{AuditID: auditID, OwnerID: ownerID, ProjectID: projectID, Profile: auditstore.ProfileIdentity{Name: "page-profile", Version: "1", Digest: auditHandlerDigest("profile")}, ProfileSnapshot: json.RawMessage(`{"interaction":{}}`), InputSelection: selection, Limits: auditstore.Limits{MaxRounds: 1, BatchSize: 1, MaxItemsPerRound: 100, MaxItemsTotal: 100, MaxSubmittedRuns: 100, MaxItemRunAttempts: 1, MaxEvidenceBytes: 1 << 20}, IdempotencyKey: auditID, RequestDigest: auditHandlerDigest(auditID)})
 		if err != nil {
 			t.Fatal(err)
 		}
 	}
 	for i := range 51 {
-		seed(fmt.Sprintf("project-owner-%02d", i), fmt.Sprintf("audit-owner-%02d", i), owner)
+		seed(t, fmt.Sprintf("project-owner-%02d", i), fmt.Sprintf("audit-owner-%02d", i), owner)
 	}
 	for i := range 150 {
-		seed("project-owner-00", fmt.Sprintf("audit-extra-%03d", i), owner)
+		seed(t, "project-owner-00", fmt.Sprintf("audit-extra-%03d", i), owner)
 	}
-	seed("project-foreign", "audit-foreign", "user-foreign")
-	seed("project-deleting", "audit-deleting", owner)
+	seed(t, "project-foreign", "audit-foreign", "user-foreign")
+	seed(t, "project-deleting", "audit-deleting", owner)
 	var err error
 	var service *auditservice.Service
 	fixture := newHandlerFixtureWithAuth(t, "../../config/testdata/valid",
@@ -68,6 +72,7 @@ func TestPublicOwnerAuditLists(t *testing.T) {
 				t.Fatal(err)
 			}
 			dependencies.Audits = service
+			dependencies.Projects = projectstore.NewPostgresStore(pool)
 		},
 	)
 
@@ -205,4 +210,125 @@ func TestPublicOwnerAuditLists(t *testing.T) {
 	if _, err := h.decodePageCursor(cursor, "owner-audits:user-foreign::", 2); !errors.Is(err, errInvalidRequest) {
 		t.Fatalf("owner-bound cursor=%v", err)
 	}
+
+	t.Run("evaluation discovery", func(t *testing.T) {
+		runtime, err := json.Marshal(runtimeconfigtest.BuiltInRunSnapshot())
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, sample := range []string{"1", "2", "foreign", "3"} {
+			who := owner
+			if sample == "foreign" {
+				who = "user-foreign"
+			}
+			project, audit, suffix := "project-eval-"+sample, "audit-eval-"+sample, "eval-"+sample
+			labels := map[string]string{"purpose": "eval", "eval.id": "experiment", "eval.leg": "A", "eval.case": "case", "eval.sample": sample}
+			if sample == "3" {
+				labels["eval.id"] = "newer-experiment"
+			}
+			if sample == "2" {
+				seed(t, project, "audit-ordinary", who)
+			}
+			seed(t, project, audit, who, labels)
+			raw, _ := json.Marshal(labels)
+			_, err = pool.Exec(ctx, `INSERT INTO workflow_runs(run_id, owner_id, project_id, workflow_name, workflow_version,
+ workflow_schema_version, workflow_snapshot, runtime_labels, runtime_config_snapshot,
+ scheduler_lane_class, state, state_reason_code, started_at, finished_at,metadata_labels)
+VALUES ($1,$2,$3,'fixture','1','v1','{}','{}',$4::jsonb,
+ 'model','succeeded','done',now(),now(),$5::jsonb)`, "deleted-run-"+suffix, who, project, runtime, raw)
+			if err != nil {
+				t.Fatal(err)
+			}
+			seedPublicFindingSeverity(t, ctx, pool, who, project, audit, suffix, "high", publicCorrelationFingerprint())
+		}
+
+		for _, eval := range []bool{false, true} {
+			projects, err := projectstore.NewPostgresStore(pool).List(ctx, projectstore.ListParams{OwnerID: owner, EvalOnly: eval, Limit: 100})
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := map[string]bool{}
+			for _, p := range projects {
+				got[p.ProjectID] = true
+			}
+			if got["project-eval-1"] != eval || !got["project-eval-2"] || got["project-eval-foreign"] || got["project-owner-00"] == eval {
+				t.Fatalf("evaluation=%t projects=%v", eval, got)
+			}
+		}
+		type page struct {
+			Items []struct {
+				ProjectID  string
+				AuditID    string
+				Evaluation *auditstore.FindingEvaluation
+			}
+			Page pageInfoResponse
+		}
+		get := func(path string) page {
+			t.Helper()
+			response := serveAndValidatePublicContract(t, router, fixture.handler, newPublicContractRequest(http.MethodGet, path, nil), true)
+			var result page
+			if response.Code != 200 || json.Unmarshal(response.Body.Bytes(), &result) != nil {
+				t.Fatalf("%s: %d %.500s", path, response.Code, response.Body.String())
+			}
+			return result
+		}
+		for _, path := range []string{"/v1/findings", "/v1/audits"} {
+			for _, item := range get(path + "?limit=8").Items {
+				if item.ProjectID == "project-eval-1" || item.ProjectID == "project-eval-3" || item.Evaluation != nil || item.ProjectID == "project-eval-2" && item.AuditID != "audit-ordinary" {
+					t.Fatalf("leaked evaluation into %s: %+v", path, item)
+				}
+			}
+			if got := get(path + "?scope=eval"); len(got.Items) != 3 {
+				t.Fatalf("%s: expected three owned observations: %+v", path, got)
+			}
+		}
+		const filters = "/v1/findings?scope=eval&evalId=experiment&variant=A&caseId=case"
+		first := get(filters + "&limit=1")
+		if len(first.Items) != 1 || first.Items[0].Evaluation == nil || first.Items[0].Evaluation.Sample != "2" || first.Page.NextCursor == nil {
+			t.Fatalf("first: %+v", first)
+		}
+		cursor := url.QueryEscape(*first.Page.NextCursor)
+		second := get(filters + "&cursor=" + cursor)
+		if len(second.Items) != 1 || second.Items[0].Evaluation.Sample != "1" || second.Page.HasMore {
+			t.Fatalf("second: %+v", second)
+		}
+		if got := get(filters + "&sample=1&limit=1"); len(got.Items) != 0 || !got.Page.HasMore {
+			t.Fatalf("sparse page %+v", got)
+		}
+		if got := get(filters + "&managedOnly=true"); len(got.Items) != 0 {
+			t.Fatal("self-reported label became managed membership")
+		}
+		if got := get("/v1/projects/project-eval-1/findings"); len(got.Items) != 1 {
+			t.Fatal("explicit Project lost its finding")
+		}
+		for _, path := range []string{"/v1/findings?scope=project&cursor=" + cursor, filters + "&sample=2&cursor=" + cursor, filters + "&caseId=x", filters + "&sample=", filters + "&managedOnly=1", "/v1/findings?evalId=experiment", "/v1/findings?scope=all", "/v1/findings?scope=eval&scope=eval", "/v1/projects/project-eval-1/audits?scope=project"} {
+			res := httptest.NewRecorder()
+			fixture.handler.ServeHTTP(res, newPublicContractRequest(http.MethodGet, path, nil))
+			if res.Code != 400 {
+				t.Fatalf("accepted %s: %d", path, res.Code)
+			}
+		}
+		if got := get("/v1/projects?scope=eval&kind=project"); len(got.Items) != 3 {
+			t.Fatalf("expected three eval projects: %+v", got)
+		}
+		if got := get("/v1/projects/project-eval-1/audits"); len(got.Items) != 1 {
+			t.Fatal("missing explicit check")
+		}
+		id := seedPublicFindingSeverity(t, ctx, pool, owner, "project-eval-2", "audit-ordinary", "ordinary", "high", publicCorrelationFingerprint())
+		if id != "finding-eval-2" {
+			t.Fatalf("different canonical record %q", id)
+		}
+		for _, path := range []string{"/v1/findings?limit=8", filters} {
+			count := 0
+			for _, item := range get(path).Items {
+				if item.ProjectID == "project-eval-2" {
+					count++
+				}
+			}
+			if count != 1 {
+				t.Fatalf("expected mixed finding once in %s, got %d", path, count)
+			}
+		}
+
+	})
 }

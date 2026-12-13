@@ -128,6 +128,10 @@ describe("Experiments list", () => {
     const first = await screen.findByRole("link", {
       name: "Trace instructions",
     });
+    expect(screen.getByRole("link", { name: "Findings" })).toHaveAttribute(
+      "href",
+      "/evals/findings",
+    );
     expect(first.closest("[aria-keyshortcuts]")).toHaveAttribute(
       "aria-keyshortcuts",
       "J K ArrowDown ArrowUp Enter",
@@ -144,6 +148,11 @@ describe("Experiments list", () => {
       expect(router.state.location.pathname).toBe(
         "/evals/experiments/experiment-1/overview",
       ),
+    );
+    await screen.findByRole("link", { name: "Manage workspace" });
+    expect(screen.getByRole("link", { name: "Findings" })).toHaveAttribute(
+      "href",
+      "/evals/findings?evalId=experiment-1&managedOnly=true",
     );
   });
 

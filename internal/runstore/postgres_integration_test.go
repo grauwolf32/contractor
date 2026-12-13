@@ -662,6 +662,17 @@ func TestPostgresWorkflowRunMetadataLabelFilteringIsConjunctiveOwnedAndStable(t 
 		t.Fatal(err)
 	}
 
+	for evaluation, want := range map[bool][]string{false: {"run-filter-unrelated"}, true: {newer.RunID, old.RunID}} {
+		rows, err := store.ListRuns(ctx, ListRunsParams{OwnerID: "user-1", Limit: 10, EvalScope: &evaluation})
+		if err != nil || len(rows) != len(want) {
+			t.Fatalf("evaluation=%t: got %d rows, %v", evaluation, len(rows), err)
+		}
+		for i, id := range want {
+			if rows[i].RunID != id {
+				t.Fatalf("evaluation=%t: got %q want %q", evaluation, rows[i].RunID, id)
+			}
+		}
+	}
 	selectors := []RunMetadataLabelSelector{
 		{Key: "purpose", Value: "eval"}, {Key: "eval.id", Value: "eval_filter"},
 	}

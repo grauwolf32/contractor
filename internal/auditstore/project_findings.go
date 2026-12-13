@@ -47,21 +47,34 @@ type ProjectFindingEdit struct {
 // ProjectFindingSummary is a compact canonical-state page row. Full claims,
 // rationale and independent source histories have separate detail reads.
 type ProjectFindingSummary struct {
-	FindingID          string           `json:"findingId" strictjson:"required"`
-	ProjectID          string           `json:"projectId" strictjson:"required"`
-	Title              string           `json:"title" strictjson:"required"`
-	TitleTruncated     bool             `json:"titleTruncated" strictjson:"required"`
-	SubjectKind        string           `json:"subjectKind" strictjson:"required"`
-	SubjectKey         string           `json:"subjectKey" strictjson:"required"`
-	SubjectTruncated   bool             `json:"subjectTruncated" strictjson:"required"`
-	SeveritySuggestion string           `json:"severitySuggestion" strictjson:"required"`
-	State              *FindingState    `json:"state" strictjson:"required,nullable"`
-	AnalystVerdict     *AnalystVerdict  `json:"analystVerdict" strictjson:"required,nullable"`
-	AnalystSeverity    *FindingSeverity `json:"analystSeverity" strictjson:"required,nullable"`
-	DuplicateTargetID  *string          `json:"duplicateTargetId" strictjson:"required,nullable"`
-	Revision           uint64           `json:"revision" strictjson:"required"`
-	CreatedAt          time.Time        `json:"createdAt" strictjson:"required"`
-	UpdatedAt          time.Time        `json:"updatedAt" strictjson:"required"`
+	Evaluation         *FindingEvaluation `json:"evaluation,omitempty"`
+	FindingID          string             `json:"findingId" strictjson:"required"`
+	ProjectID          string             `json:"projectId" strictjson:"required"`
+	Title              string             `json:"title" strictjson:"required"`
+	TitleTruncated     bool               `json:"titleTruncated" strictjson:"required"`
+	SubjectKind        string             `json:"subjectKind" strictjson:"required"`
+	SubjectKey         string             `json:"subjectKey" strictjson:"required"`
+	SubjectTruncated   bool               `json:"subjectTruncated" strictjson:"required"`
+	SeveritySuggestion string             `json:"severitySuggestion" strictjson:"required"`
+	State              *FindingState      `json:"state" strictjson:"required,nullable"`
+	AnalystVerdict     *AnalystVerdict    `json:"analystVerdict" strictjson:"required,nullable"`
+	AnalystSeverity    *FindingSeverity   `json:"analystSeverity" strictjson:"required,nullable"`
+	DuplicateTargetID  *string            `json:"duplicateTargetId" strictjson:"required,nullable"`
+	Revision           uint64             `json:"revision" strictjson:"required"`
+	CreatedAt          time.Time          `json:"createdAt" strictjson:"required"`
+	UpdatedAt          time.Time          `json:"updatedAt" strictjson:"required"`
+}
+
+// FindingEvaluation identifies one retained source of a canonical Finding.
+// Portable labels are discovery hints, never managed experiment membership.
+type FindingEvaluation struct {
+	ReceiptID  string    `json:"receiptId"`
+	ObservedAt time.Time `json:"observedAt"`
+	Managed    bool      `json:"managed" strictjson:"required"`
+	EvalID     string    `json:"evalId" strictjson:"required"`
+	Variant    string    `json:"variant" strictjson:"required"`
+	CaseID     string    `json:"caseId" strictjson:"required"`
+	Sample     string    `json:"sample" strictjson:"required"`
 }
 
 // FindingPageBasis fences a page without rescanning its whole collection.

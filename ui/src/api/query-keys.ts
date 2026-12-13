@@ -437,6 +437,8 @@ export const queryKeys = {
   },
   evals: {
     all: ["evals"] as const,
+    activity: (section: string, query: string) =>
+      ["evals", "activity", section, query] as const,
     projects: ["evals", "projects"] as const,
     capabilities: ["evals", "capabilities"] as const,
     datasets: (projectId: string) => ["evals", "datasets", projectId] as const,

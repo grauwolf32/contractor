@@ -2,30 +2,15 @@ package projectstore
 
 // SQL statements for store.go.
 
-// listedProjectSQL is the condition that the Project row aliased project is
-// listed to its owner: it is not the execution workspace of one of the
-// owner's eval submissions. It is the one definition of that rule for the
-// Project list and, through OwnerListedProjectSQL, the owner-wide lists.
-func listedProjectSQL(project string) string {
-	return `NOT EXISTS (
-      SELECT 1 FROM eval_submissions AS submission
-      JOIN eval_experiments AS experiment USING (experiment_id)
-      WHERE experiment.owner_id = ` + project + `.owner_id
-        AND submission.execution_project_id = ` + project + `.project_id)`
-}
-
-// OwnerListedProjectSQL is the condition that the row whose Project and owner
-// are the columns projectID and ownerID belongs to a Project listed to its
-// owner that is a regular Project (not an evaluation Project), not deleting
-// and not an eval submission's execution workspace. The owner-wide Audit,
-// finding and review lists show only such rows.
-func OwnerListedProjectSQL(projectID, ownerID string) string {
-	return `EXISTS (
-      SELECT 1 FROM projects AS listed_project
-       WHERE listed_project.project_id = ` + projectID + `
-         AND listed_project.owner_id = ` + ownerID + `
-         AND listed_project.kind = 'project' AND listed_project.lifecycle_state = 'active'
-         AND ` + listedProjectSQL("listed_project") + `)`
+// Project membership uses indexed existence probes, including observations
+// retained after Run deletion. A new empty Project stays in everyday work.
+func projectActivitySQL(eval string) string {
+	return `(EXISTS (SELECT 1 FROM workflow_runs r WHERE r.project_id=projects.project_id
+          AND contractor_eval_labels(r.metadata_labels)=` + eval + `)
+       OR EXISTS (SELECT 1 FROM audits a WHERE a.project_id=projects.project_id
+          AND contractor_eval_labels(coalesce(a.baseline_snapshot->'labels',a.input_selection->'labels'))=` + eval + `)
+       OR EXISTS (SELECT 1 FROM project_finding_sources s WHERE s.project_id=projects.project_id
+          AND (s.eval_context IS NOT NULL)=` + eval + `))`
 }
 
 // Each kind has its own created order in projects_owner_kind_created_idx.
@@ -51,7 +36,12 @@ SELECT project_id, owner_id, kind, name, description,
 FROM projects
 WHERE owner_id = $1
   AND kind = '` + string(kind) + `' AND ($2::text IS NULL OR $2 = '` + string(kind) + `')
-  AND ` + listedProjectSQL("projects") + `
+  AND CASE
+        WHEN kind='evaluation' THEN NOT $6::boolean
+        WHEN contractor_managed_eval_project(owner_id,project_id) THEN $6
+        WHEN $6 THEN ` + projectActivitySQL("true") + `
+        ELSE ` + projectActivitySQL("false") + ` OR NOT ` + projectActivitySQL("true") + `
+      END
   AND (created_at, project_id) < (COALESCE($3::timestamptz, 'infinity'), $4)
 ORDER BY created_at DESC, project_id DESC
 LIMIT $5`

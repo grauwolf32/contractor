@@ -118,7 +118,10 @@ interface ProjectAuditPageRequest extends PageRequest {
 
 export async function listOwnerAudits(
   api: PublicAPI,
-  request: PageRequest & { state?: string } = {},
+  request: PageRequest & {
+    state?: string;
+    scope?: components["parameters"]["DiscoveryScope"];
+  } = {},
   signal?: AbortSignal,
 ): Promise<AuditPage> {
   const result = await api.request((client) =>
@@ -136,7 +139,12 @@ export async function listOwnerAudits(
 export async function listOwnerFindings(
   api: PublicAPI,
   request: Omit<FindingPageRequest, "auditRevision"> & {
-    auditState?: string;
+    scope?: components["parameters"]["DiscoveryScope"];
+    evalId?: string;
+    variant?: string;
+    caseId?: string;
+    sample?: string;
+    managedOnly?: boolean;
   } = {},
   signal?: AbortSignal,
 ): Promise<OwnerFindingPage> {

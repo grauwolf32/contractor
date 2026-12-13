@@ -29,6 +29,7 @@ const mockedSpecs = [
   "e2e/dialogs.spec.ts",
   "e2e/evals-comparison.spec.ts",
   "e2e/evals-design.spec.ts",
+  "e2e/eval-findings.spec.ts",
   "e2e/evals-setup.spec.ts",
   "e2e/evals-skills.spec.ts",
   "e2e/project-finding-sources.spec.ts",

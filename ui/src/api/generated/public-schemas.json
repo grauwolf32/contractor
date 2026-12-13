@@ -14146,6 +14146,49 @@
         }
       }
     },
+    "EvaluationDimension": {
+      "type": "string",
+      "maxLength": 256,
+      "x-max-utf8-bytes": 256
+    },
+    "EvaluationFilter": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "x-max-utf8-bytes": 256
+    },
+    "FindingEvaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receiptId",
+        "observedAt",
+        "managed",
+        "evalId",
+        "variant",
+        "caseId",
+        "sample"
+      ],
+      "properties": {
+        "receiptId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
+        },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "managed": { "type": "boolean" },
+        "evalId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvaluationDimension"
+        },
+        "variant": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvaluationDimension"
+        },
+        "caseId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvaluationDimension"
+        },
+        "sample": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/EvaluationDimension"
+        }
+      }
+    },
     "ProjectFindingSummary": {
       "type": "object",
       "additionalProperties": false,
@@ -14167,6 +14210,9 @@
         "updatedAt"
       ],
       "properties": {
+        "evaluation": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/FindingEvaluation"
+        },
         "findingId": {
           "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
         },

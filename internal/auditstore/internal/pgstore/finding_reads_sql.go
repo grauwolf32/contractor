@@ -1,7 +1,5 @@
 package pgstore
 
-import "github.com/grauwolf32/contractor/internal/projectstore"
-
 const projectFindingSummaryColumns = `finding.finding_id,finding.project_id,left(finding.title,256),length(finding.title)>256,
 finding.subject_kind,finding.subject_key,finding.subject_truncated,finding.severity_suggestion,
 finding.state,finding.analyst_verdict,finding.analyst_severity,finding.duplicate_target_id,
@@ -28,7 +26,11 @@ const findingPageBasisSQL = `SELECT audit.revision,fence.revision,statement_time
 // owner_id is an immutable index scope derived from the Project at creation.
 // First bound candidates within this owner; then check Project visibility.
 // Deleting/evaluation Projects cannot force a full owner-history scan.
-var listOwnerFindingsSQL = `SELECT ` + projectFindingSummaryColumns + `, project.owner_id=$1 AND ` + projectstore.OwnerListedProjectSQL("project.project_id", "project.owner_id") + ` AS visible
+var listOwnerFindingsSQL = `SELECT ` + projectFindingSummaryColumns + `, project.owner_id=$1
+ AND project.kind='project' AND project.lifecycle_state='active'
+ AND NOT contractor_managed_eval_project(project.owner_id,project.project_id)
+ AND EXISTS (SELECT 1 FROM project_finding_sources s
+   WHERE s.project_id=finding.project_id AND s.finding_id=finding.finding_id AND s.eval_context IS NULL) AS visible
  FROM (
    SELECT * FROM project_findings WHERE owner_id=$1
    AND (created_at,finding_id COLLATE "C")<(coalesce($2::timestamptz,'infinity'),$3::text COLLATE "C")
@@ -36,6 +38,29 @@ var listOwnerFindingsSQL = `SELECT ` + projectFindingSummaryColumns + `, project
  ) AS finding
  CROSS JOIN LATERAL (SELECT * FROM projects WHERE project_id=finding.project_id OFFSET 0) AS project
  ORDER BY finding.created_at DESC,finding.finding_id COLLATE "C" DESC`
+
+// An experiment compares observations. Page exact sources in owner order
+// before applying filters, including when many belong to the same Finding.
+// A selected experiment gets a separate index seek even under a generic plan.
+// Newer experiments must not consume any rows in the selected window.
+var listEvalFindingsSQL = evalFindingWindowSQL("")
+var listExperimentFindingsSQL = evalFindingWindowSQL(" AND (eval_context->>'evalId')=($5::jsonb->>'evalId')")
+
+func evalFindingWindowSQL(experiment string) string {
+	return `SELECT ` + projectFindingSummaryColumns + `,
+ project.owner_id=$1 AND project.kind='project' AND project.lifecycle_state='active'
+ AND source.eval_context @> $5::jsonb AS visible,
+ source.receipt_id,source.created_at,source.eval_context
+ FROM (
+   SELECT * FROM project_finding_sources WHERE eval_owner_id=$1` + experiment + `
+   AND (created_at,receipt_id COLLATE "C")<(coalesce($2::timestamptz,'infinity'),$3::text COLLATE "C")
+   ORDER BY created_at DESC,receipt_id COLLATE "C" DESC LIMIT $4
+ ) AS source
+ CROSS JOIN LATERAL (SELECT * FROM project_findings AS current
+   WHERE current.project_id=source.project_id AND current.finding_id=source.finding_id AND current.owner_id=$1 OFFSET 0) AS finding
+ CROSS JOIN LATERAL (SELECT * FROM projects WHERE project_id=finding.project_id OFFSET 0) AS project
+ ORDER BY source.created_at DESC,source.receipt_id COLLATE "C" DESC`
+}
 
 var listProjectFindingsSQL = `SELECT ` + projectFindingSummaryColumns + `,true
  FROM project_findings AS finding JOIN projects AS project USING(project_id)

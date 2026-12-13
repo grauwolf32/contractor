@@ -1262,7 +1262,11 @@ from a request body.
 
 **AUD-R202.** Nested route IDs must belong to the same Audit.
 
-**AUD-R203.** Filters apply before keyset pagination.
+**AUD-R203.** Filters apply before keyset pagination. Owner discovery across
+active regular Projects excludes checks in registered Eval execution Projects
+and checks labelled `purpose=eval` by default. The `eval` scope returns these
+checks, using the frozen baseline or the draft selection before freeze.
+Project-specific lists keep every check in that Project.
 
 **AUD-R204.** Safe errors and events contain no credential, raw provider
 response, package content or model transcript.

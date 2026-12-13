@@ -1,9 +1,5 @@
 package pgstore
 
-import (
-	"github.com/grauwolf32/contractor/internal/projectstore"
-)
-
 // SQL statements for store.go.
 
 // heldAuditIDsByCredentialSQL lists, oldest first, at most $2 held Audits
@@ -82,6 +78,11 @@ SELECT ` + prefixedAuditColumns("audits") + `
    AND ($3::text[] IS NULL OR state = ANY($3))
    AND ($4::text IS NULL OR (profile_name = $4 AND profile_version = $5))
    AND ($6::timestamptz IS NULL OR (created_at, audit_id) < ($6, $7))
-   AND (NOT $9::boolean OR ` + projectstore.OwnerListedProjectSQL("audits.project_id", "audits.owner_id") + `)
+   AND (NOT $9::boolean OR EXISTS (
+       SELECT 1 FROM projects p WHERE p.project_id=audits.project_id AND p.owner_id=$1
+        AND p.kind='project' AND p.lifecycle_state='active'
+        AND (contractor_managed_eval_project(p.owner_id,p.project_id)
+          OR contractor_eval_labels(coalesce(audits.baseline_snapshot->'labels',audits.input_selection->'labels')))=$10::boolean
+   ))
  ORDER BY created_at DESC, audit_id DESC
  LIMIT $8`

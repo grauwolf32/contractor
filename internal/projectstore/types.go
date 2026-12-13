@@ -92,6 +92,7 @@ type BeginDeletionParams struct {
 }
 
 type ListParams struct {
+	EvalOnly        bool
 	OwnerID         string
 	Kind            *Kind
 	BeforeCreatedAt *time.Time

@@ -19,8 +19,7 @@ Other documents own the adjacent concepts:
 - Generic WorkflowRun metadata labels and their validation, and the WorkflowRun
   resource: [Runs](../execution/runs.md).
 - The Project resource, the `evaluation` Project kind and the public Project
-  collection, including how Managed Eval Audit execution Projects are excluded
-  from it: [Projects](../artifacts/projects.md).
+  collection, including the scope for Managed Eval Audit execution Projects: [Projects](../artifacts/projects.md).
 - Project deletion, including its fence over eval operations: [Retention and
   deletion](../artifacts/retention-and-deletion.md).
 - Audits and their input, inventory, standards, worklist, importer and trusted
@@ -255,6 +254,12 @@ and Scheduler behaviour do not add eval-specific branches.
 | `eval.fixture` | Stable fixture identity |
 | `eval.case` | Stable case identity within the fixture |
 | `eval.sample` | One-based decimal sample number within pass@N |
+
+Only the exact `purpose=eval` pair classifies a portable execution for
+discovery. The four dimensions are `eval.id`, `eval.leg`, `eval.case` and
+`eval.sample`. Missing values remain empty. Registered execution Projects
+take precedence and supply the actual experiment, variant, case and sample.
+Labels never confer managed membership or access.
 
 **EVM-R16.** One eval sample is one fresh WorkflowRun and therefore receives
 natural Run artifact, memory, workspace and Worker-session isolation.
@@ -1051,7 +1056,7 @@ cannot fill missing observations from private expectations.
 **EVM-R151.** An Audit binding creates one isolated execution Project of kind
 `project` per member (LIM-EVM-8) and pins its visible inputs, so findings and
 published outputs from another case or arm cannot become implicit inputs. How
-these Projects are excluded from the public Project collection while staying
+these Projects appear in the evaluation scope while staying
 reachable by ID is specified by [PRJ-R9 and PRJ-R10](../artifacts/projects.md).
 
 **EVM-R152.** Native validators run in explicitly allowed bounded paths over
@@ -1686,8 +1691,8 @@ The security-relevant requirements are:
 - secrets: EVM-R41, EVM-R221 and EVM-R228;
 - attribution: EVM-R155, EVM-R157 and EVM-R163.
 
-Managed Eval Audit execution Projects are excluded from the public Project
-collection by their registered association
+Managed Eval Audit execution Projects are excluded from ordinary Project
+discovery by their registered association
 ([PRJ-R9](../artifacts/projects.md)). The shared model is in
 [security](../platform/security.md).
 

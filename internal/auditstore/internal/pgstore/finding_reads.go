@@ -9,7 +9,9 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/auditstore"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/runlabels"
 	"github.com/grauwolf32/contractor/internal/helpers/pagelimit"
+	"github.com/grauwolf32/contractor/internal/helpers/strictjson"
 	"github.com/jackc/pgx/v5"
 )
 
@@ -26,7 +28,7 @@ func (s *QueryStore) ListFindings(ctx context.Context, params auditstore.Finding
 	if err != nil {
 		return nil, nil, fmt.Errorf("list Audit findings: %w", err)
 	}
-	return readFindingWindow(rows, params.Limit, params.State, params.Verdict, params.NeedsReview, params.Severity)
+	return readFindingWindow(rows, params.Limit, params.State, params.Verdict, params.NeedsReview, params.Severity, false)
 }
 
 // ListOwnerFindings examines one bounded window of canonical Findings in the
@@ -45,7 +47,33 @@ func (s *QueryStore) ListOwnerFindings(
 	}
 	var rows pgx.Rows
 	var err error
-	if params.ProjectID != "" {
+	if params.EvalOnly {
+		if params.ProjectID != "" {
+			return auditstore.FindingWindow{}, auditstore.ErrInvalid
+		}
+		filter := map[string]any{}
+		for key, value := range params.EvalFilter {
+			switch key {
+			case "evalId", "variant", "caseId", "sample":
+			default:
+				return auditstore.FindingWindow{}, auditstore.ErrInvalid
+			}
+			if value == "" || len(value) > runlabels.MaxRunMetadataLabelValue {
+				return auditstore.FindingWindow{}, auditstore.ErrInvalid
+			}
+			filter[key] = value
+		}
+		if params.ManagedOnly {
+			filter["managed"] = true
+		}
+		query := listEvalFindingsSQL
+		if _, selected := filter["evalId"]; selected {
+			query = listExperimentFindingsSQL
+		}
+		rows, err = s.db.Query(ctx, query, params.OwnerID, params.BeforeCreatedAt, params.BeforeFindingID, params.Limit, filter)
+	} else if len(params.EvalFilter) > 0 || params.ManagedOnly {
+		return auditstore.FindingWindow{}, auditstore.ErrInvalid
+	} else if params.ProjectID != "" {
 		if !contracts.ValidResourceID(params.ProjectID) {
 			return auditstore.FindingWindow{}, auditstore.ErrInvalid
 		}
@@ -57,19 +85,19 @@ func (s *QueryStore) ListOwnerFindings(
 		return auditstore.FindingWindow{}, fmt.Errorf("list owner findings: %w", err)
 	}
 	var window auditstore.FindingWindow
-	window.Items, window.ContinueBefore, err = readFindingWindow(rows, params.Limit, params.State, params.Verdict, params.NeedsReview, params.Severity)
+	window.Items, window.ContinueBefore, err = readFindingWindow(rows, params.Limit, params.State, params.Verdict, params.NeedsReview, params.Severity, params.EvalOnly)
 	return window, err
 }
 
 // All lists advance past the last examined candidate even when no matches
 // are visible. The final lookahead row belongs to the next window.
-func readFindingWindow(rows pgx.Rows, limit int, state *auditstore.FindingState, verdict *auditstore.AnalystVerdict, review bool, severity *auditstore.FindingSeverity) ([]auditstore.ProjectFindingSummary, *auditstore.ProjectFindingSummary, error) {
+func readFindingWindow(rows pgx.Rows, limit int, state *auditstore.FindingState, verdict *auditstore.AnalystVerdict, review bool, severity *auditstore.FindingSeverity, evaluation bool) ([]auditstore.ProjectFindingSummary, *auditstore.ProjectFindingSummary, error) {
 	defer rows.Close()
 	items := make([]auditstore.ProjectFindingSummary, 0, limit-1)
 	var previous auditstore.ProjectFindingSummary
 	for examined := 1; rows.Next(); examined++ {
 		var visible bool
-		row, err := scanProjectFindingSummary(rows, &visible)
+		row, err := scanProjectFindingSummary(rows, &visible, evaluation)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -130,12 +158,33 @@ func validateOwnerPage(ownerID string, limit int, before *time.Time, id string, 
 	return nil
 }
 
-func scanProjectFindingSummary(row pgx.Row, visible *bool) (auditstore.ProjectFindingSummary, error) {
+func scanProjectFindingSummary(row pgx.Row, visible *bool, evaluation bool) (auditstore.ProjectFindingSummary, error) {
 	var value auditstore.ProjectFindingSummary
-	if err := row.Scan(&value.FindingID, &value.ProjectID, &value.Title, &value.TitleTruncated,
+	dest := []any{&value.FindingID, &value.ProjectID, &value.Title, &value.TitleTruncated,
 		&value.SubjectKind, &value.SubjectKey, &value.SubjectTruncated, &value.SeveritySuggestion,
-		&value.State, &value.AnalystVerdict, &value.AnalystSeverity, &value.DuplicateTargetID, &value.Revision, &value.CreatedAt, &value.UpdatedAt, visible); err != nil {
+		&value.State, &value.AnalystVerdict, &value.AnalystSeverity, &value.DuplicateTargetID, &value.Revision, &value.CreatedAt, &value.UpdatedAt, visible}
+	var raw []byte
+	var source auditstore.FindingEvaluation
+	if evaluation {
+		dest = append(dest, &source.ReceiptID, &source.ObservedAt, &raw)
+	}
+	if err := row.Scan(dest...); err != nil {
 		return value, err
+	}
+	if evaluation {
+		var attribution struct {
+			Managed bool   `json:"managed" strictjson:"required"`
+			EvalID  string `json:"evalId" strictjson:"required"`
+			Variant string `json:"variant" strictjson:"required"`
+			CaseID  string `json:"caseId" strictjson:"required"`
+			Sample  string `json:"sample" strictjson:"required"`
+		}
+		if strictjson.DecodeNonNull(raw, &attribution) != nil || !contracts.ValidResourceID(source.ReceiptID) || source.ObservedAt.IsZero() ||
+			max(len(attribution.EvalID), len(attribution.Variant), len(attribution.CaseID), len(attribution.Sample)) > runlabels.MaxRunMetadataLabelValue {
+			return value, errors.New("invalid stored Finding evaluation")
+		}
+		source.Managed, source.EvalID, source.Variant, source.CaseID, source.Sample = attribution.Managed, attribution.EvalID, attribution.Variant, attribution.CaseID, attribution.Sample
+		value.Evaluation = &source
 	}
 	if !contracts.ValidResourceID(value.FindingID) || !contracts.ValidResourceID(value.ProjectID) || value.Revision < 1 || value.Revision > contracts.MaxExactInteger ||
 		!utf8.ValidString(value.SubjectKind) || len(value.SubjectKind) > 256 || utf8.RuneCountInString(value.SubjectKind) > 64 ||

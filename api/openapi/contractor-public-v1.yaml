@@ -3531,10 +3531,13 @@ paths:
       tags: [Projects]
       summary: List Projects owned by the authenticated principal
       description: >-
-        Excludes managed Eval Audit execution Projects by their registered
-        experiment/member association before pagination. These Projects remain
-        accessible by ID for experiment evidence navigation.
+        Ordinary lists keep empty and mixed Projects and exclude managed execution
+        Projects and Projects with exclusively evaluation activity. Evaluation
+        workspaces remain discoverable by kind. The eval scope returns only
+        regular Projects with managed or labelled evaluation activity, including
+        mixed Projects. Combining that scope with kind=evaluation is invalid.
       parameters:
+        - $ref: '#/components/parameters/DiscoveryScope'
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
         - name: kind
@@ -4167,11 +4170,11 @@ paths:
       tags: [Audits]
       summary: List checks across the owner’s active Projects
       description: >-
-        Live newest-first keyset pagination by creation time and identity. Only
-        the authenticated owner's active regular Projects are included; evaluation
-        workspaces are excluded. Cursors bind the owner, endpoint and filters.
-        These are live lists, not a revision-pinned cross-project snapshot.
+        Live newest-first pages across the owner's active regular Projects.
+        Managed execution Projects and checks labelled purpose=eval appear
+        only in the eval scope. Cursors bind the owner, endpoint and filters.
       parameters:
+        - $ref: '#/components/parameters/DiscoveryScope'
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
         - {name: state, in: query, schema: {type: string}, description: 'Comma-separated Audit states; omitted means every state.'}
@@ -4192,13 +4195,20 @@ paths:
       tags: [Audits]
       summary: List findings across the owner’s active Projects
       description: >-
-        Live newest-first keyset pagination by creation time and identity. Only
-        the authenticated owner's active regular Projects are included; evaluation
-        workspaces are excluded. Cursors bind the owner, endpoint and filters.
-        These are live lists, not a revision-pinned cross-project snapshot.
-        A bounded candidate window may return fewer than limit matching items, including
-        no items, with hasMore=true. Always follow nextCursor until hasMore=false.
+        Live newest-first pages across the owner's active regular Projects.
+        The default returns each finding with ordinary sources once. The eval
+        scope returns one row per retained evaluation source ordered by observation
+        time and receipt ID. A mixed finding appears in both lists. Exact nonempty
+        evaluation filters (up to 256 UTF-8 bytes) and managedOnly require scope=eval.
+        Cursors bind the owner, endpoint and filters. A bounded candidate window
+        may return no matches with hasMore=true. Follow nextCursor until hasMore=false.
       parameters:
+        - $ref: '#/components/parameters/DiscoveryScope'
+        - {name: evalId, in: query, schema: {$ref: '#/components/schemas/EvaluationFilter'}}
+        - {name: variant, in: query, schema: {$ref: '#/components/schemas/EvaluationFilter'}}
+        - {name: caseId, in: query, schema: {$ref: '#/components/schemas/EvaluationFilter'}}
+        - {name: sample, in: query, schema: {$ref: '#/components/schemas/EvaluationFilter'}}
+        - {name: managedOnly, in: query, schema: {type: boolean}, description: Require registered evaluation membership.}
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
         - {name: state, in: query, schema: {$ref: '#/components/schemas/FindingState'}}
@@ -5278,7 +5288,12 @@ paths:
       operationId: listRuns
       tags: [Runs]
       summary: List Runs owned by the authenticated principal
+      description: >-
+        Omitting scope keeps the complete inventory, including evaluations.
+        The project scope excludes evaluation workspace Runs, managed execution
+        Projects and Runs labelled purpose=eval. The eval scope selects those Runs.
       parameters:
+        - $ref: '#/components/parameters/DiscoveryScope'
         - $ref: '#/components/parameters/Limit'
         - $ref: '#/components/parameters/Cursor'
         - name: state
@@ -7494,6 +7509,11 @@ components:
       description: Secure HttpOnly browser session. Loopback development uses a separately named cookie.
 
   parameters:
+    DiscoveryScope:
+      name: scope
+      in: query
+      description: Owner-wide discovery scope. Project-specific lists retain all activity.
+      schema: {type: string, enum: [project, eval]}
     RunId:
       name: runId
       in: path
@@ -19260,6 +19280,28 @@ components:
           maxItems: 256
           items:
             $ref: '#/components/schemas/FindingHTTPExchange'
+    EvaluationDimension:
+      type: string
+      maxLength: 256
+      x-max-utf8-bytes: 256
+    EvaluationFilter:
+      type: string
+      minLength: 1
+      maxLength: 256
+      x-max-utf8-bytes: 256
+    FindingEvaluation:
+      type: object
+      additionalProperties: false
+      description: Retained evaluation observation. Empty dimensions mean the producer supplied no value.
+      required: [receiptId, observedAt, managed, evalId, variant, caseId, sample]
+      properties:
+        receiptId: {$ref: '#/components/schemas/ResourceId'}
+        observedAt: {type: string, format: date-time}
+        managed: {type: boolean}
+        evalId: {$ref: '#/components/schemas/EvaluationDimension'}
+        variant: {$ref: '#/components/schemas/EvaluationDimension'}
+        caseId: {$ref: '#/components/schemas/EvaluationDimension'}
+        sample: {$ref: '#/components/schemas/EvaluationDimension'}
     ProjectFindingSummary:
       type: object
       additionalProperties: false
@@ -19280,6 +19322,7 @@ components:
       - createdAt
       - updatedAt
       properties:
+        evaluation: {$ref: '#/components/schemas/FindingEvaluation'}
         findingId:
           $ref: '#/components/schemas/ResourceId'
         projectId:
