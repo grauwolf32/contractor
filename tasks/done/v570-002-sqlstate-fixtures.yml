@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 introduced_by: V567-003
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: Restore the SQLSTATE literal gate without extending its exceptions or changing the scenarios.
@@ -37,3 +37,8 @@ tests:
     covers: [A2]
   - command: make lint
     covers: [A1, A2]
+implementation_commit: 26eae882d91a1a338b31519e466b7d7d9966ffe7
+verification: >-
+  The unchanged literal check passed with the full persistence and scheduler suites on
+  PostgreSQL 17.11. The ordinary e2e package passed 140 tests and the tagged Worker selection
+  passed 7 with no skips. Lint passed.
