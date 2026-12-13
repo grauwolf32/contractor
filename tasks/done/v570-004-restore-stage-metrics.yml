@@ -6,7 +6,7 @@ epic: persistence
 kind: chore
 introduced_by: V565-007
 priority: P1
-status: in_progress
+status: completed
 depends_on: []
 languages: [go]
 goal: Prove that pg_restore recomputes known Stage tokens with its empty search path.
@@ -34,3 +34,8 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A2]
+implementation_commit: 2d9efa39692627cbadd069c8e1c5c85c192ab483
+verification: >-
+  The full restore package and make test-backup-restore passed on PostgreSQL 17.11 with inline
+  and filesystem payloads, the generated-column comparison and all table coverage checks
+  enabled. Lint passed.
