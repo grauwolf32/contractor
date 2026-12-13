@@ -2734,3 +2734,50 @@ def test_schema_checks_distinguish_example_data_from_definition_sites(tmp_path: 
         assert example["component"]["value"] == payload
 
     asyncio.run(scenario())
+
+
+def test_incremental_openapi_evidence_survives_reload_and_is_bounded(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        files = [f"file{i}.py" for i in range(101)]
+        client = MemoryArtifactClient()
+        tools = await make_tools(
+            tmp_path,
+            client,
+            WorkerState(),
+            namespace="api",
+            project_workspace=StaticWorkspaceReader(dict.fromkeys(files, "pass")),
+        )
+        await tools["initialize_openapi"]("Books")
+        path = tools["upsert_openapi_path"]
+        component = tools["upsert_openapi_component"]
+        operation = {"responses": {"200": {"description": "OK"}}}
+        await path("/books", {"get": operation}, files[:1])
+        await path("/books", {"post": operation}, files[1:2])
+        await component("schemas", "Book", {"type": "object"}, files[:1])
+        await component("schemas", "Book", {"description": "Book"}, [files[1], files[0]])
+        await tools["load_openapi"]("api", "openapi")
+        item = (await tools["get_openapi_path"]("/books"))["pathItem"]
+        schema = (await tools["get_openapi_component"]("schemas", "Book"))["component"]
+        assert item["x-path-files"] == schema["x-component-files"] == files[:2]
+        assert "get" in item and "post" in item
+        assert schema["type"] == "object" and schema["description"] == "Book"
+        await path("/books", {}, files[:100])
+        unchanged = await path("/books", {}, files[99:100])
+        assert not unchanged["changed"]
+        writes = client.write_count
+        with pytest.raises(ToolInputError, match="100"):
+            await path("/books", {}, files[100:])
+        with pytest.raises(ToolInputError, match="replace_evidence"):
+            await path("/books", {}, files[:1], replace_evidence="false")
+        assert client.write_count == writes
+        assert (await tools["get_openapi_path"]("/books"))["pathItem"]["x-path-files"] == files[
+            :100
+        ]
+        await path("/books", {}, files[100:], replace_evidence=True)
+        await component("schemas", "Book", {}, files[100:], replace_evidence=True)
+        saved = yaml.safe_load(client.bindings[("api", "openapi")].data)
+        assert saved["paths"]["/books"]["x-path-files"] == files[100:]
+        assert saved["components"]["schemas"]["Book"]["x-component-files"] == files[100:]
+        await path.close()
+
+    asyncio.run(scenario())

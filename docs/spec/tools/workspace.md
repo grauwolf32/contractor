@@ -750,6 +750,13 @@ validated against one `WorkspaceReader.file_paths` projection, the same logical 
 through `filesystem@1`, and `openapi@1` must not inspect `AllocationWorkspace`
 scratch.
 
+A partial OpenAPI path or component update preserves prior source paths in
+order and appends distinct new paths. Validate both sets against that single
+projection. The combined list must fit 100 paths before publication. An explicit
+`replace_evidence=true` supplies the full replacement set, allowing correction
+of stale evidence. Replacing a reference replaces the object as a whole.
+A pure OpenAPI 3.0 reference remains free of sibling fields.
+
 **WSP-R130.** Selecting `openapi@1` without a project workspace is rejected
 by Server configuration validation and Runtime allocation preparation. OpenAPI
 provenance never reads allocation-private scratch or a separately opened archive.

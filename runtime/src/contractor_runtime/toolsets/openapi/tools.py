@@ -73,6 +73,7 @@ DOCUMENT_DEPTH_MESSAGE = "OpenAPI document exceeds the maximum nesting depth"
 DOCUMENT_NODES_MESSAGE = "OpenAPI document exceeds the node limit"
 MAX_TARGETED_RESULT_BYTES = 256 * 1024
 MAX_LIST_ITEMS = 500
+MAX_EVIDENCE_FILES = 100
 MAX_VACUUM_OUTPUT_BYTES = 1024 * 1024
 MAX_VALIDATION_ISSUES = 100
 VACUUM_TIMEOUT_SECONDS = 30
@@ -348,19 +349,23 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             )
 
     async def upsert_path(
-        self, path: str, path_item: dict[str, Any], evidence_files: list[str]
+        self,
+        path: str,
+        path_item: dict[str, Any],
+        evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         normalized = _validate_api_path(path)
         if not isinstance(path_item, dict):
             raise ToolInputError("path_item must be an object")
-        evidence = await self._validate_patch(path_item, evidence_files)
+        evidence = await self._validate_patch(path_item, evidence_files, replace_evidence)
 
         def modify(document: dict[str, Any]) -> None:
             # The supplied object is a merge patch, not a standalone Path
             # Item. The merged candidate is validated with the whole document.
             current = document["paths"].get(normalized, {})
             document["paths"][normalized] = _deep_merge(
-                current, {**path_item, "x-path-files": evidence}
+                current, {**path_item, "x-path-files": evidence(current, "x-path-files")}
             )
 
         result = await self._mutate(modify, operation="upsert_path")
@@ -424,22 +429,23 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
         name: str,
         component: dict[str, Any],
         evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         normalized = _validate_component_section(section)
         _validate_component_name(name)
         if not isinstance(component, dict):
             raise ToolInputError("component must be an object")
-        evidence = await self._validate_patch(component, evidence_files)
+        evidence = await self._validate_patch(component, evidence_files, replace_evidence)
 
         def modify(document: dict[str, Any]) -> None:
+            values = document.setdefault("components", {}).setdefault(normalized, {})
+            current = values.get(name, {})
             update = dict(component)
             # A 3.0 Reference Object cannot carry extension siblings. The
             # evidence is checked above, but the alias must stay a pure $ref.
             if not _reference_only_component(update, document["openapi"]):
-                update["x-component-files"] = evidence
-            # The merged candidate is validated with the whole document.
-            values = document.setdefault("components", {}).setdefault(normalized, {})
-            values[name] = _deep_merge(values.get(name, {}), update)
+                update["x-component-files"] = evidence(current, "x-component-files")
+            values[name] = _deep_merge(current, update)
 
         result = await self._mutate(modify, operation="upsert_component")
         result.update({"section": normalized, "name": name})
@@ -536,16 +542,37 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
             "operation": operation
         }
 
-    async def _validate_patch(self, patch: dict[str, Any], evidence_files: list[str]) -> list[str]:
-        """Check a merge patch, then its source evidence; return the evidence paths."""
+    async def _validate_patch(
+        self, patch: dict[str, Any], evidence_files: list[str], replace_evidence: bool
+    ) -> Callable[[dict[str, Any], str], list[str]]:
+        """Validate once against the workspace, then merge against the locked document."""
+        if type(replace_evidence) is not bool:
+            raise ToolInputError("replace_evidence must be a boolean")
 
         async with self._lock:
             await self._prepare(_validate_json_tree, patch)
         project_evidence_paths = await self._project_evidence_paths()
         async with self._lock:
-            return await self._prepare(
+            supplied = await self._prepare(
                 self._validate_evidence_from_paths, evidence_files, project_evidence_paths
             )
+
+        def merge(current: dict[str, Any], key: str) -> list[str]:
+            # _deep_merge replaces a reference in its entirety.
+            if replace_evidence or key not in current or "$ref" in current or "$ref" in patch:
+                return supplied
+            try:
+                previous = self._validate_evidence_from_paths(current[key], project_evidence_paths)
+            except ToolInputError:
+                raise ToolInputError(
+                    "Prior evidence is invalid. Supply all source files with replace_evidence=true."
+                ) from None
+            combined = list(dict.fromkeys([*previous, *supplied]))
+            if len(combined) > MAX_EVIDENCE_FILES:
+                raise ToolInputError("Combined source evidence exceeds the 100-file limit")
+            return combined
+
+        return merge
 
     async def _project_evidence_paths(self) -> frozenset[str]:
         try:
@@ -560,7 +587,7 @@ class _OpenAPISession(DocumentSession[dict[str, Any]]):
     ) -> list[str]:
         if not isinstance(evidence_files, list) or not evidence_files:
             raise ToolInputError("evidence_files must be a JSON array of at least one source path")
-        if len(evidence_files) > 100:
+        if len(evidence_files) > MAX_EVIDENCE_FILES:
             raise ToolInputError("source evidence exceeds the 100-file limit")
         result: list[str] = []
         seen: set[str] = set()
@@ -887,18 +914,24 @@ class UpsertOpenAPIPathTool(_BaseOpenAPITool):
             not a JSON string.
         evidence_files: Non-empty list of existing relative implementation source paths
             in the project workspace. Files ending in
-            .json, .yaml, .yml, .md or .c4 are rejected.
+            .json, .yaml, .yml, .md or .c4 are rejected. Merges retain existing sources
+            and add distinct paths, up to 100 files in total.
+        replace_evidence: Set true only when supplying the complete corrected file list.
 
     Returns:
         Exact saved artifact metadata, path, operation and changed flag.
     """
 
     async def __call__(
-        self, path: str, path_item: dict[str, Any], evidence_files: list[str]
+        self,
+        path: str,
+        path_item: dict[str, Any],
+        evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         return await self._call(
             {"path": path, "content": path_item, "evidence_files": evidence_files},
-            self._session.upsert_path(path, path_item, evidence_files),
+            self._session.upsert_path(path, path_item, evidence_files, replace_evidence),
             _artifact_metric,
         )
 
@@ -994,7 +1027,9 @@ class UpsertOpenAPIComponentTool(_BaseOpenAPITool):
         component: Structured component object; pass an object, not a JSON string.
         evidence_files: Non-empty list of existing relative implementation source paths
             in the project workspace. Files ending in
-            .json, .yaml, .yml, .md or .c4 are rejected.
+            .json, .yaml, .yml, .md or .c4 are rejected. Merges retain existing sources
+            and add distinct paths, up to 100 files in total.
+        replace_evidence: Set true only when supplying the complete corrected file list.
 
     Returns:
         Exact saved artifact metadata, section, name, operation and changed flag.
@@ -1006,6 +1041,7 @@ class UpsertOpenAPIComponentTool(_BaseOpenAPITool):
         name: str,
         component: dict[str, Any],
         evidence_files: list[str],
+        replace_evidence: bool = False,
     ) -> dict[str, Any]:
         return await self._call(
             {
@@ -1014,7 +1050,9 @@ class UpsertOpenAPIComponentTool(_BaseOpenAPITool):
                 "content": component,
                 "evidence_files": evidence_files,
             },
-            self._session.upsert_component(section, name, component, evidence_files),
+            self._session.upsert_component(
+                section, name, component, evidence_files, replace_evidence
+            ),
             _artifact_metric,
         )
 
