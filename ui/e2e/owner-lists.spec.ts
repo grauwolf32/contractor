@@ -190,6 +190,8 @@ for (const width of [1440, 390]) {
       { session: authSession("owner", ["user"]) },
     );
     await page.goto(`/reports?project=${owner.projectId}`);
+    if (width <= 820)
+      await page.getByRole("button", { name: "Report list" }).click();
     const list = page.getByRole("region", { name: "Reports", exact: true });
     await expect(
       list.getByText("20 ready in this page of checks.", { exact: true }),
@@ -355,6 +357,8 @@ for (const width of [1440, 390]) {
       return fulfillEmptyPageOrNotFound(route);
     });
     await page.goto("/reports?project=project_invoice");
+    if (width <= 820)
+      await page.getByRole("button", { name: "Report list" }).click();
     const list = page.getByRole("region", { name: "Reports", exact: true });
     await expect(
       list.getByRole("link", { name: "Review invoice authorization" }),

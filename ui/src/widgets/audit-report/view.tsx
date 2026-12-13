@@ -124,10 +124,12 @@ function StatusNotice({
 }
 
 /** JSON and Markdown files built in the browser from the report response. */
-function ReportDownloads({
+export function ReportDownloads({
+  compact,
   auditId,
   report,
 }: {
+  compact?: boolean;
   auditId: string;
   report: AuditReport;
 }) {
@@ -137,6 +139,8 @@ function ReportDownloads({
     <div className="ui-toolbar">
       {machine === undefined ? null : (
         <Button
+          aria-label="Download JSON"
+          title="Download JSON"
           size="sm"
           icon={<Icon name="download" size={15} strokeWidth={2} />}
           onClick={() =>
@@ -147,18 +151,20 @@ function ReportDownloads({
             )
           }
         >
-          Download JSON
+          {compact ? "JSON" : "Download JSON"}
         </Button>
       )}
       {summary === undefined ? null : (
         <Button
+          aria-label="Download summary"
+          title="Download summary"
           size="sm"
           icon={<Icon name="download" size={15} strokeWidth={2} />}
           onClick={() =>
             downloadReportFile(`${auditId}-report.md`, "text/markdown", summary)
           }
         >
-          Download summary
+          {compact ? null : "Download summary"}
         </Button>
       )}
     </div>
@@ -249,6 +255,8 @@ interface ReportLinks {
 }
 
 interface ReportContentProps {
+  /** The Reports reader owns its downloads and supplies the current review. */
+  review?: ReactNode;
   links: ReportLinks;
   audit: Audit;
   /** The report read (useAuditReport). */
@@ -262,7 +270,12 @@ interface ReportContentProps {
  * A check's report: status messages, the summary as Markdown, downloads,
  * the certification notice and the exact files.
  */
-export function ReportContent({ audit, query, links }: ReportContentProps) {
+export function ReportContent({
+  audit,
+  query,
+  links,
+  review,
+}: ReportContentProps) {
   return (
     <div className="reports-body">
       <QueryView
@@ -276,7 +289,12 @@ export function ReportContent({ audit, query, links }: ReportContentProps) {
         errorHint={loadErrorHint}
       >
         {(report) => (
-          <LoadedReportContent audit={audit} report={report} links={links} />
+          <LoadedReportContent
+            review={review}
+            audit={audit}
+            report={report}
+            links={links}
+          />
         )}
       </QueryView>
     </div>
@@ -284,6 +302,7 @@ export function ReportContent({ audit, query, links }: ReportContentProps) {
 }
 
 function LoadedReportContent({
+  review,
   audit,
   report,
   links,
@@ -291,44 +310,68 @@ function LoadedReportContent({
   audit: Audit;
   report: AuditReport;
   links: ReportLinks;
+  review: ReactNode;
 }) {
   const summaryId = useId();
   const readable = report.status === "ready";
+  // Show short summaries first. Keep current decisions above long documents.
+  const longReport = (report.summary?.length ?? 0) > 800;
+  const title = audit.scope.objective?.trim();
+  const heading =
+    review && title ? report.summary?.match(/^# ([^\r\n]+)\r?\n/) : null;
+  const summary =
+    heading && heading[1]?.trim() === title
+      ? report.summary?.slice(heading[0].length)
+      : report.summary;
   return (
     <>
       <StatusNotice status={report.status} audit={audit} />
-      <p className="reports-intro">
-        {readable ? (
-          <span>
-            Read the conclusion and its limitations. Full coverage and confirmed
-            issues are separate from the technical outcome of the check.
-          </span>
-        ) : null}
-        {report.status === "unavailable" ? (
-          <Link to={links.taskResults}>View task results →</Link>
-        ) : (
-          <Link to={links.coverageGaps}>Review coverage gaps →</Link>
-        )}
-      </p>
+      {!review && (
+        <p className="reports-intro">
+          {readable ? (
+            <span>
+              Read the conclusion and its limitations. Full coverage and
+              confirmed issues are separate from the technical outcome of the
+              check.
+            </span>
+          ) : null}
+          {report.status === "unavailable" ? (
+            <Link to={links.taskResults}>View task results →</Link>
+          ) : (
+            <Link to={links.coverageGaps}>Review coverage gaps →</Link>
+          )}
+        </p>
+      )}
+      {longReport && review}
       {readable ? (
         <section className="ui-stack" aria-labelledby={summaryId}>
-          <div className="reports-summary-head">
+          <div
+            className={review ? "ui-visually-hidden" : "reports-summary-head"}
+          >
             <h3 id={summaryId} className="reports-heading">
               Summary
             </h3>
-            <ReportDownloads auditId={audit.auditId} report={report} />
+            {!review && (
+              <ReportDownloads auditId={audit.auditId} report={report} />
+            )}
           </div>
-          {report.summary === undefined ? null : (
+          {!summary?.trim() ? null : (
             <div className="reports-document">
               <Suspense
                 fallback={<p className="ui-caption">Loading the summary…</p>}
               >
-                <ReportMarkdown source={report.summary} />
+                <ReportMarkdown source={summary} />
               </Suspense>
             </div>
           )}
         </section>
       ) : null}
+      {!longReport && review}
+      {review && (
+        <Link className="reports-gaps-link" to={links.coverageGaps}>
+          Review coverage gaps →
+        </Link>
+      )}
       {/* The Server's summaries end with this notice; say it only once. */}
       {readable && !summaryDisclaimsCertification(report.summary) ? (
         <p className="reports-disclaimer">
