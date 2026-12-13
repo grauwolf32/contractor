@@ -5,7 +5,7 @@ milestone: finding-correlation-2026-10
 epic: findings
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V541-005]
 languages: [go, typescript]
 goal: >-
@@ -100,3 +100,24 @@ tests:
     covers: [A2]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 4b92069c5e931cafc0b97a6e8bc291dbaf024581
+verification_results:
+  go: >-
+    Disposable PostgreSQL 17. The main package selection reported 2313 passing
+    tests and four disabled heavy-I/O fixtures. The separate evalstore run
+    reported 189 passing tests. A concurrent run had hit the statement timeout
+    in the existing inventory scale fixture. The separate retry passed without
+    changing the timeout. The 10000 Finding and 50000 source integration
+    scenario passed.
+  api: Both public API gates passed, including the PostgreSQL gate.
+  ui: >-
+    After integrating the Projects portfolio, ui-verify passed with 2756
+    passing tests, one expected failure and 17 passing server tests. The
+    browser gate passed all 23 evaluation activity, owner lists and portfolio
+    scenarios, including 390 and 1440 px in light, dark and black.
+  lint: >-
+    make lint passed, including a fresh run on the portfolio base. The
+    initial process-group cleanup error in the report capture fixture did
+    not recur. Four Python script suite skips.
+  cleanup: Dropped the isolated database, stopped its server and removed its temporary data.
+  delivery: Local branch codex/eval-findings-20261213. No demo migration or deployment.
