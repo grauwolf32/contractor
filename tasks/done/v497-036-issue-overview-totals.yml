@@ -6,7 +6,8 @@ epic: ui
 kind: defect
 introduced_by: V497-035
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 2a42a493a85ac757e950417fe4a2a5d10884b9fe
 depends_on: [V497-035]
 languages: [typescript]
 goal: Let users reconcile and open every group represented in All issues.
@@ -38,3 +39,12 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  result: >-
+    The paginated 208-record regression failed before the change and passed
+    after it. Read-only demo counts matched the 180 + 0 + 2 + 26 example.
+    The targeted 56 tests passed. UI verification passed with 2758 Vitest
+    passes, one expected failure and 17 static server tests. Repository
+    lint passed. 28 Chromium tests with mocked APIs passed, including
+    four queue overview layouts. Two additional local browser checks
+    reproduced the screenshot totals and verified filter reload and brief.
