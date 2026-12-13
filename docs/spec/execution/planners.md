@@ -82,67 +82,78 @@ following ones.
 
 ### Strategies
 
-[![Planner overview: Passthrough, Streamline, Router, the Scheduler–Planner lifecycle, and component responsibilities](../../assets/contractor-planner.png)](../../assets/contractor-planner.png)
+[![Planner execution across four strategies. Streamline and Router run their model loop in Runtime and request Worker dispatch through the Server](../../assets/contractor-planner.png)](../../assets/contractor-planner.png)
 
 A Planner is constructed through the `PlannerFactory` for one prepared Stage
 and works over the fixed prepared Worker set. `streamline@1` and `router@1`
-share the bounded subtask plan and `finish`; their
-Worker-selection contract is deliberately different.
+share the bounded subtask plan and `finish`. Router also chooses a logical
+Worker. The [Control Plane](control-plane.md) assigns physical slots before
+dispatch. Only the two model-backed strategies require a `planner@1` slot
+in addition to their Workers ([CTL-R143](control-plane.md)).
 
 | Strategy | Implementation | Logical Workers | Worker dispatch | Model-facing Planner tools |
 | --- | --- | --- | --- | --- |
 | `passthrough@1` | Deterministic Go code, no model client | Exactly one | One deterministic Worker-task request | None |
+| [`scan-plan@1`](../tools/scanners.md) | Deterministic plan on Server | Fixed `tool@1` Workers | Bounded jobs from the selected input (SCN-R170–173) | None |
 | `streamline@1` | One Google ADK Python `LlmAgent` in a separate Runtime allocation | Exactly one | `execute_current_subtask(subtask_id)` | `add_subtask`, `list_subtasks`, `finish`; when selected, mirrored MemoryTools with the sole Worker's signatures; projection tools without `worker_name` |
 | `router@1` | One Google ADK Python `LlmAgent` in a separate Runtime allocation | Fixed non-empty mapping | `execute_current_subtask(subtask_id, worker_name)` | `add_subtask`, `list_subtasks`, `finish`; when selected, mirrored MemoryTools; projection tools; each memory and projection tool with a constrained `worker_name` |
 
 ### Passthrough path
 
-The Passthrough path from Stage input to candidate:
-
-```text
-StageSpec + StageContext + WorkerHandle
-  -> A2A SendMessage
-  -> Runtime renders semantic task for Worker model
-  -> main tool-using model returns bounded terminal semantic text
-  -> tool-free result finalizer serializes exact text + subtask_id
-  -> WorkerModelResult(subtask_id, result)
-  -> Runtime WorkerResult + deterministic observations + exact artifact refs
-  -> StageResult
-```
-
-The steps between `A2A SendMessage` and the Runtime `WorkerResult` are owned
-by [Worker](worker.md).
+Passthrough sends a single task to its prepared Worker. An `adk@1` Worker
+runs the model and produces a Runtime-owned completion. A `tool@1` Worker
+executes its registered callable with no model. Both return through the
+[Worker boundary](worker.md). The Server maps the completion to a Stage
+candidate. Passthrough uses no Planner model or subtask plan.
 
 ### Model-backed dispatch
 
-A model-backed Planner plans and dispatches through the Server-side adapter;
-the model never addresses a Worker directly.
+The Server invokes the Runtime Planner over A2A. During this invocation the Runtime
+calls `Allocation.PlannerOperation` on the Server. The diagram shows one
+subtask, omitting repeated model turns and optional compaction.
 
 ```mermaid
 sequenceDiagram
-    participant S as Workflow Scheduler
-    participant M as Planner model (Streamline / Router Runtime)
-    participant A as Planner adapter (Server)
-    participant W as Worker (Runtime Agent)
-    S->>M: Planner.Run(ctx)
-    M->>A: add_subtask(objective, instructions)
-    A-->>M: Server-assigned subtask ID, plan revision incremented
-    M->>A: execute_current_subtask(subtask_id[, worker_name])
-    alt unknown or stale subtask ID, unknown worker_name, parallel or unknown tool call
-        A-->>M: rejected before any A2A side effect
-    else valid
-        A->>W: stored subtask + immutable StageContext over A2A
-        W-->>A: WorkerResult or WorkerFailure
-        A-->>M: bounded model-facing WorkerResult or closed tool error
+    participant S as Scheduler
+    participant H as Planner host (Server)
+    participant R as planner@1 (Runtime)
+    participant G as LLM Gateway
+    participant W as Worker (Runtime)
+    S->>H: Planner.Run with prepared handles
+    H->>R: A2A task with input and declared tools
+    R->>H: before_model
+    H-->>R: Admit turn and project plan
+    R->>G: Invoke the pinned model
+    G-->>R: Tool selection and usage
+    R->>H: after_model
+    H-->>R: Charge usage and validate selection
+    R->>H: add_subtask
+    H-->>R: Server-assigned subtask ID
+    R->>H: execute_current_subtask with ID and logical Worker name for Router
+    alt Invalid dispatch
+        H-->>R: Reject before contacting a Worker
+    else Valid dispatch
+        H->>W: A2A task on the selected prepared handle
+        W-->>H: Worker completion
+        H-->>R: Bounded result or tool error
     end
-    M->>A: finish(StageResult)
-    alt invalid completion
-        A-->>M: bounded tool error
-    else valid
-        A-->>S: Planner.Run returns the candidate StageResult
-        S->>S: repeat candidate validation, durable transition
+    R->>H: finish
+    alt Invalid candidate
+        H-->>R: Bounded feedback
+    else Valid candidate
+        H-->>R: Accept finish and stop the ADK loop
+        R-->>H: A2A completion
+        H->>H: Complete the durable session
+        H-->>S: Return the candidate
+        S->>S: Validate and commit the Stage transition
     end
 ```
+
+The successful A2A completion acknowledges Planner execution. The Server derives the
+candidate from the accepted `finish` and completes the session under PLN-R106.
+A late transport error alone cannot undo a confirmed terminal result.
+See **Planner and Worker dispatch** and **Streamline and Router in Runtime**
+in the [LikeC4 view guide](../overview.md#architecture-views).
 
 ### Subtask plan
 
@@ -178,7 +189,8 @@ replaceable Contractor abstraction is the Go `PlannerFactory`; the Workflow
 Scheduler sees only the framework-neutral
 `Planner.Run(context.Context) (StageContentResult, error)` boundary.
 
-**PLN-R2.** `passthrough@1` is deterministic Go code. `streamline@1` and
+**PLN-R2.** `passthrough@1` and [`scan-plan@1`](../tools/scanners.md) run
+deterministic Go code on Server. `streamline@1` and
 `router@1` execute the same Google ADK Python loop in Runtime through PLN-R135.
 Server owns subtask plan, budgets and `finish`; it has no model SDK or Gateway
 model adapter. Runtime dependencies are pinned in `uv.lock`. Native SDK
@@ -758,7 +770,7 @@ the Planner's independently resolved LLMGatewayConfig selection.
 reference, Gateway reference and optional credential ID match the pinned Stage
 selection before resolving its credential for allocation preparation
 ([SEC-R28](../platform/security.md), [RCF-R46](../configuration/runtime-config.md)).
-The Server Planner receives the policy, Gateway and optional credential
+The Go Planner host receives the policy, Gateway and optional credential
 reference only. It never inherits a Worker's token, Gateway or policy.
 
 **PLN-R89.** A modeled Runtime Planner retries a transient
@@ -1162,7 +1174,8 @@ than Planner-session inheritance.
 **PLN-R135.** Streamline and Router execute their model loops in one separately accounted
 `planner@1` allocation, alongside their fixed Workers. Server keeps the framework-neutral
 Planner boundary, canonical plan, budgets, exact-result acceptance, Memory and
-State operations. Their shared Runtime factory cannot construct a Go model client.
+State operations. The Server adapter prepares the invocation and serves callbacks. Only
+Runtime constructs the model clients.
 The main model uses the exact Planner execution selection. The compactor uses
 its independently pinned policy with that same Gateway and credential and no
 Gateway recovery. `none`, `compact@1`, document recovery, Memory and State retain
@@ -1170,8 +1183,9 @@ their existing semantics; deterministic Planners execute on Server.
 
 **PLN-R136.** The Runtime Planner core takes an injected model and `PlannerHost`
 operation interface. It imports neither Server transport, A2A, allocation bootstrap
-nor registration. The Server adapter alone binds operations to the allocation's
-ordinary mTLS private transport. This permits another host implementation without
+nor registration. In Runtime, `ServerPlannerHost` sends ordered operations over the
+allocation's private mTLS gRPC connection. The Server checks the allocation
+grant and routes each call to the current Stage host. This permits another host implementation without
 changing the model loop; no local persistence backend, offline execution or resume
 is implied. The wire shapes and bounds are in `planner-execution.schema.json`
 and LIM-PLN-23/24. Initial prompt and envelope rejection closes any opened
@@ -1183,9 +1197,11 @@ names already prove a parallel selection. The host charges known usage/cost befo
 rejecting any multiple selection; the 64-declaration ceiling is not a cap on
 received model calls. The 4 MiB operation/reply ceiling accommodates the 2 MiB
 canonical session state plus the Stage objective and operation envelope.
-`before_model` admits a model call; `after_model` charges its
-usage and admits at most one known tool. Tool operations use existing Server
-owners. Compactor admission, reply acceptance and checkpoint publication retain
+`before_model` admits a model call. `after_model` charges its usage and
+admits at most one known tool. Only the selected tool may run in that turn.
+The host accepts `model_content` at most once during a main or compactor call.
+A successful `after_compactor` requires `checkpoint` before another model call.
+Tool operations use existing Server owners. Compactor admission, reply acceptance and checkpoint publication retain
 PLN-R127–130, with Runtime holding the raw ledger and summary and Server holding
 the exact-result history index. Their combined retained accounting obeys the
 existing compaction bounds. Only a confirmed marker permits the next projection.
@@ -1200,8 +1216,8 @@ changed payload, skipped sequence or unadmitted operation is permanently invalid
 The sequence is a delivery position within this host, not an ownership or fencing
 token. Plan authority remains with the existing Scheduler claim and session owner;
 allocation and process fencing apply before admission. No new durable receipt,
-lease or queue is added. A disconnected HTTP request does
-not revoke an admitted operation: Stage cancellation owns it, and Planner.Run
+lease or queue is added. A disconnected gRPC call does
+not revoke an admitted operation. Stage cancellation owns it, and `Planner.Run`
 joins it before removing the host and allowing allocation release. Process loss
 uses ordinary interruption/fresh-attempt recovery; it never adopts a former host.
 

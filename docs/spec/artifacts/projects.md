@@ -131,16 +131,45 @@ flowchart LR
     IN --> RUN["Project Run executes like a standalone Run"]
     RUN -->|"succeeded"| OUT["RunScope(run_id): outputs/#lt;slot#gt;@#lt;exact revision#gt;"]
     OUT -->|"create-only fork, unless publication_mode=audit-managed"| PO["ProjectScope(project_id): outputs/#lt;slot#gt;"]
-    RUN -->|"cancelled or failed"| NP["no publication"]
+    RUN -->|"cancelled or failed"| NP["no automatic output publication"]
 ```
 
-Publication results:
+Automatic publication results:
 
 | Result | Meaning |
 | --- | --- |
 | `published` | The Project output binding was created; the result records the exact source revision and the target revision. |
 | `already_present` | The destination binding already existed. |
 | `failed` | Publication was definitely rejected, for example because the exact source is unavailable or the Project is unavailable or deleting, or transient database failures exhausted its replays (`publication_attempts_exhausted`); the bounded error is recorded once. A transient database failure below that bound records no result (PRJ-R58). |
+
+### Reviewing a shared document
+
+Two Runs can start from the same exact Project revision. Each keeps its
+own output even if automatic publication reports `already_present`.
+A separate Project Run can adopt a reviewed output through
+[SOP-R26–R28](../execution/server-operations.md). The target is the
+original binding of the `current` Project input. The source is a frozen
+output from a successful ordinary Run in that Project.
+
+```mermaid
+flowchart TD
+    B["Shared revision 1"] --> A["Run A output"]
+    B --> C["Run B output"]
+    A -->|"review and apply against 1"| H["Shared revision 2"]
+    C --> R["Rebase B with 1 as the common ancestor"]
+    H -->|"select current revision 2"| R
+    R -->|"overlap"| F["Run-local conflict report only"]
+    R -->|"independent edits"| D["Review rebased output and patch"]
+    D -->|"select the exact rebase output"| P["Apply against revision 2"]
+    P -->|"head still 2"| N["New shared revision"]
+    P -->|"head moved"| S["Conflict, preserve the newer revision"]
+```
+
+Revision numbers here stand for opaque revision IDs. A direct apply of B
+after A would fail its revision check. The conditional write, Run-local
+apply report and receipt commit together. A later Stage failure can suppress
+automatic output publication without reverting that write. See the
+[example requests](../../guides/project-workflows.md#review-and-apply-run-outputs).
 
 ### Queue membership
 

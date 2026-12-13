@@ -17,8 +17,10 @@ workspace and shared Worker sessions are rejected.
 **SOP-R2.** Stage context resolution pins exact current-Run artifacts before
 execution through existing Artifact mechanisms. Scheduler binds arguments from
 the immutable Run parameters and configuration. An operation receives only its
-Run/Stage identity, current Scheduler claim, declared exact inputs and output
-bindings. Configuration cannot select a foreign owner or arbitrary artifact scope.
+Run/Stage identity, current Scheduler claim, resolved arguments, declared
+exact inputs and output bindings. For rebase and apply the operation resolves
+the source Run output under SOP-R26. Configuration cannot select a foreign
+owner or arbitrary artifact scope.
 
 **SOP-R3.** Scheduler admits and starts an operation through the existing Stage
 state machine and Run claim. It allocates no Runtime, creates no Planner session,
@@ -165,7 +167,7 @@ through ordinary Stage bindings.
 
 ## Document and artifact transformations
 
-**SOP-R14.** The operations below take an empty arguments map and ordinary
+**SOP-R14.** The operations in this table take an empty arguments map and ordinary
 visible exact Stage inputs. Results are required, use the media types below and
 have distinct explicit bindings. The Server verifies input selection, result
 bindings, operation and claim against the persisted Stage. It calculates results
@@ -259,11 +261,13 @@ Preserve unchanged bytes, take independent edits and include identical edits
 once. An insertion at a replacement boundary is independent. Incompatible
 overlapping edits, distinct insertions at one boundary, ambiguous forward
 and reverse merge results or concatenating an unterminated line with another
-line end the Stage with permanent `conflict`. Report a base location when
-known, never input text. Emit no partial document or conflict markers.
+line end the Stage with permanent `conflict`. The error message gives the base
+location when known and omits input text. Only the separate review report
+under SOP-R25 may include excerpts. Emit no partial document or conflict
+markers.
 Malformed inputs and budget exhaustion fail with `invalid_request`.
 
-**SOP-R23.** The shipped Workflow compares `left` with the merged document using
+**SOP-R23.** The shipped `document-merge@1` Workflow compares `left` with the merged document using
 `artifact-text-diff@1`. Its outputs are `merged_document` and `merge_patch`.
 A clean textual merge gives no schema or domain-validity guarantee. For
 Project Runs the caller selects exact revisions under [PRJ-R23](../artifacts/projects.md).
@@ -272,6 +276,17 @@ Adopting the result over a shared version requires a separate conditional
 write against the reviewed revision. A stale write requires a fresh decision.
 
 ### Review, rebase and adoption
+
+| Operation | Exact selection | Successful operation result | Permanent conflict |
+| --- | --- | --- | --- |
+| `document-merge@2` | `base`, `left` and `right` in this Run | `document` and `report` | Run-local edit report |
+| `document-rebase@1` | `current` plus the source output and its original Project input | `document` and `report` | Run-local edit report |
+| `document-apply@1` | `current` plus the reviewed output based on that revision | `report` and a new Project revision | No replacement or report |
+
+The shipped merge and rebase Workflows compute the patch in a subsequent
+`artifact-text-diff@1` Stage. A content conflict bypasses that Stage.
+The [Project example](../artifacts/projects.md#reviewing-a-shared-document)
+shows why apply is a separate decision.
 
 **SOP-R24.** `document-merge@2` uses the line and type rules of SOP-R21–R22.
 It adds a required JSON `report`. On success the shipped Workflow returns

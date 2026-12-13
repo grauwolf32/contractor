@@ -161,7 +161,7 @@ sequenceDiagram
   participant M as In-memory configuration set
   C->>S: publish manifest (Idempotency-Key)
   S->>S: acquire the single configuration-publication lock
-  S->>S: normalize; validate the union of operator, managed and candidate manifests
+  S->>S: normalize and validate the union of operator, managed and candidate manifests
   S->>F: write canonical YAML to a same-directory temporary file, flush
   S->>F: hard-link the stable name (never replaces an entry), remove the temporary name, flush the parent directory
   S->>M: atomically swap the configuration snapshot
