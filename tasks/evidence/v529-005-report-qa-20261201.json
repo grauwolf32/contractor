@@ -1,8 +1,8 @@
 {
   "at": "2026-12-01T07:48:27.860758+00:00",
-  "shortHTML": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-short-studies-2026-12-01/index.html",
+  "shortHTML": "${REPORTS_ROOT}/AppSec/reports/contractor-short-studies-2026-12-01/index.html",
   "shortHTMLSHA256": "sha256:964e0a2b5cad19b62747e9517de1b83f1ebd610b74a134876ad331d925ac16d7",
-  "oldHTML": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "oldHTML": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
   "oldHTMLSHA256": "sha256:9daa204b3eb463291870fc2af7e108c5a2960208fe3035ac8652499ac237b8d5",
   "historicalContentByteExactAfterRemovingOwnAppendix": true,
   "nativeHistoricalSelectionsChanged": false,

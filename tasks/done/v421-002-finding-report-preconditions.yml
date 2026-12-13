@@ -175,10 +175,10 @@ verification:
     - Clean-source make test-audit-completion-e2e passed 257 Go cases and 497 Runtime cases on the final generated-document commit, with no selected skips.
     - Focused strict-codec, near-document-limit, 11 migration-scenario and real intake/confirmation/source-deletion/report regressions passed.
   evidence:
-    - /private/tmp/v421-002-verification.json
-    - /private/tmp/v421-002-final-completion.log
-    - /private/tmp/v421-002-final-findings.log
-    - /private/tmp/v421-002-focused-migration.log
+    - ${TMPDIR}/v421-002-verification.json
+    - ${TMPDIR}/v421-002-final-completion.log
+    - ${TMPDIR}/v421-002-final-findings.log
+    - ${TMPDIR}/v421-002-focused-migration.log
   notes: >-
     Preconditions preserve the first receipt's exact strings and order across all five
     report sections. Valid near-8-MiB projections do not guarantee report capacity:

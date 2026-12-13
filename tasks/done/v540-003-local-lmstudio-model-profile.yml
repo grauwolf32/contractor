@@ -61,7 +61,7 @@ results:
   - 'make model-config-check passed; contractor-server config validate --root ./configs --require-catalog-lock passed, with 16 policies and unchanged previous identities.'
   - 'make lint passed after regenerating the configuration dependency graph.'
   - 'Demo selected qwen4-orcarouter at revision 2; exact worker alias returned OK through local and cloud LiteLLM. Loaded context 262144. Existing cloud Runtime agents remained fenced; their execution is not claimed.'
-  - 'Operator evidence: /Users/ruslan/src/contractor/.local/lmstudio-qwen/workflow/OPERATIONS.txt and selection.json. Both credential label bindings preserve previous model access; no schema migration or old Run/Eval pin change.'
+  - 'Operator evidence: ./.local/lmstudio-qwen/workflow/OPERATIONS.txt and selection.json. Both credential label bindings preserve previous model access; no schema migration or old Run/Eval pin change.'
   - 'Corrected existing CAT-R81/LIM-CAT-8 drift to the compiler existing five-role, 167-output bound; runtime selection still has four roles until V540-001.'
   - 'Qwen emitted a valid tool_call in Runtime AUTO mode; forced named tool_choice returned HTTP 400 and is not used by current Worker/Planner production callers.'
 implementation_commit: 04dbb902f8d222a896dbf36b1c6948095bd948b6

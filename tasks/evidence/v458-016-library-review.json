@@ -2,7 +2,7 @@
   "date": "2026-11-16",
   "reviewedMain": "e90f987d28f788892ad539f76ab446aad1e4b4b8",
   "demoUI": "0.11.35",
-  "archive": "/Users/ruslan/Documents/ChatGPT/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-16-library",
+  "archive": "${REPORTS_ROOT}/AppSec/archives/contractor-ui-experiments-2026-11-06/iterations/2026-11-16-library",
   "preview": "http://127.0.0.1:17567/?version=new&theme=dark&width=1440",
   "native": {
     "date": "2026-11-16",
@@ -163,8 +163,8 @@
         }
       ],
       "originalArchiveSha256": "194aa56c01511cb53b93b4d181951579a0975e1bd553ccf98e7d21d4149d94e2",
-      "preBackup": "/Users/ruslan/src/third-party/open-design-backups/20261116T215056Z-library",
-      "postBackup": "/Users/ruslan/src/third-party/open-design-backups/20261116T220238Z-library-post"
+      "preBackup": "${SOURCES_ROOT}/third-party/open-design-backups/20261116T215056Z-library",
+      "postBackup": "${SOURCES_ROOT}/third-party/open-design-backups/20261116T220238Z-library-post"
     }
   },
   "manifestSha256": "615a41278fb1da65920abb1b9ae8593a63676150326bbed414d698c1ddf4e92c"

@@ -41,7 +41,7 @@ scope:
   in:
     - "Finite TLC baselines, invariant-specific negative controls, reachable race/recovery/lost-reply witnesses."
     - "PostgreSQL publication/cancel/delete commit and rollback races, exact test mapping and pinned evidence."
-    - "Artifacts under /Users/ruslan/src/contractor/.lean/audit-finalization; tracked task and evidence."
+    - "Artifacts under ./.lean/audit-finalization; tracked task and evidence."
   out:
     - "Liveness, unbounded proof, automatic CI adoption, live deployments and human approval."
 acceptance_criteria:
@@ -52,21 +52,21 @@ acceptance_criteria:
   - id: A3
     text: "Full touched packages and lint pass; source/model/log hashes, honest skips and owned database cleanup are recorded."
 tests:
-  - command: "python3 /Users/ruslan/src/contractor/.lean/audit-finalization/run.py"
+  - command: "python3 ./.lean/audit-finalization/run.py"
     covers: [A1]
   - command: "go test -json -race -tags=integration -count=1 -timeout 30m ./internal/auditstore/... ./internal/auditcontroller ./internal/auditservice"
     covers: [A2, A3]
-  - command: "python3 /Users/ruslan/src/contractor/.lean/audit-finalization/verify_postgres.py"
+  - command: "python3 ./.lean/audit-finalization/verify_postgres.py"
     covers: [A2, A3]
   - command: make lint
     covers: [A3]
-  - command: python3 /Users/ruslan/src/contractor/.lean/audit-finalization/check_reader_mutation.py
+  - command: python3 ./.lean/audit-finalization/check_reader_mutation.py
     covers: [A2]
   - command: env GOFLAGS=-p=2 make test-wire-cross-language
     covers: [A3]
 verification:
   evidence: tasks/evidence/v498-010-audit-finalization.json
-  local_artifacts: /Users/ruslan/src/contractor/.lean/audit-finalization
+  local_artifacts: ./.lean/audit-finalization
   result: >-
     All 42 TLC cases pass their expected outcomes: six exhausted safety graphs,
     12 assigned-invariant negative controls and 24 reachable scenario traces.

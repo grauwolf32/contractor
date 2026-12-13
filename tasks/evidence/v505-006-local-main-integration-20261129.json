@@ -261,7 +261,7 @@
       "start": "2026-11-29T10:52:12.386024+00:00",
       "finish": "2026-11-29T11:08:14.501680+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/runtime.log",
+      "log": "./.local/eval-trace-main-integration-20261129/runtime.log",
       "sourceRevision": "e0b565235a4ca53873c00704963ef1ebf45244c6",
       "logSHA256": "sha256:98f92997db363e3eaafab6a66a54a1f76014522a44abf36fb312b30655fb4e6d"
     },
@@ -276,7 +276,7 @@
       "start": "2026-11-29T11:01:16.735641+00:00",
       "finish": "2026-11-29T11:01:26.937941+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/go.log",
+      "log": "./.local/eval-trace-main-integration-20261129/final/go.log",
       "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
       "logSHA256": "sha256:3d1b4f36a0f919d99d70caf32073a867b7b205aeafad48ebb22f7f4fa9cf6f88"
     },
@@ -289,7 +289,7 @@
       "start": "2026-11-29T11:01:26.938225+00:00",
       "finish": "2026-11-29T11:01:35.114354+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/api.log",
+      "log": "./.local/eval-trace-main-integration-20261129/final/api.log",
       "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
       "logSHA256": "sha256:6bd416d18b54a5fabef9eaf9e8c29a8d6155cf89eef3b357511bf30cd3c66e18"
     },
@@ -308,7 +308,7 @@
       "start": "2026-11-29T11:01:35.114657+00:00",
       "finish": "2026-11-29T11:01:37.413049+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/config.log",
+      "log": "./.local/eval-trace-main-integration-20261129/final/config.log",
       "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
       "logSHA256": "sha256:495734f6e76defefa2eb1df538751484d01a3791d26a68318ee8c5b1b098ae69"
     },
@@ -327,7 +327,7 @@
       "start": "2026-11-29T11:01:16.735580+00:00",
       "finish": "2026-11-29T11:01:22.580272+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/trace-offline.log",
+      "log": "./.local/eval-trace-main-integration-20261129/final/trace-offline.log",
       "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
       "logSHA256": "sha256:8165b0d3d37c6a3e82a71b7c90652fc8c9a7f5da334589ba6860fd104c96c33b"
     },
@@ -346,7 +346,7 @@
       "start": "2026-11-29T11:01:22.580605+00:00",
       "finish": "2026-11-29T11:01:37.527990+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/context-offline.log",
+      "log": "./.local/eval-trace-main-integration-20261129/final/context-offline.log",
       "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
       "logSHA256": "sha256:cabcd2a7f20c639d42bcf52c8eca664cf0d1c32da09ec152e7e9ed10bd1161b7"
     },
@@ -373,7 +373,7 @@
       "start": "2026-11-29T11:01:28.306557+00:00",
       "finish": "2026-11-29T11:01:35.653578+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/artifact-runtime.log",
+      "log": "./.local/eval-trace-main-integration-20261129/final/artifact-runtime.log",
       "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
       "logSHA256": "sha256:4a8735f86cba3d8ba2ce0e8b696ad09e6746b27912ed233a30d631306fd19182"
     },
@@ -386,7 +386,7 @@
       "start": "2026-11-29T11:01:35.654145+00:00",
       "finish": "2026-11-29T11:01:48.257483+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/ui-typecheck.log",
+      "log": "./.local/eval-trace-main-integration-20261129/final/ui-typecheck.log",
       "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
       "logSHA256": "sha256:bee3d5d3ee3ca2442429e9a14bda5ed4269f95645574eee4ae31cb46b77f7dce"
     },
@@ -400,7 +400,7 @@
       "start": "2026-11-29T12:38:25.131498+00:00",
       "finish": "2026-11-29T12:38:26.398714+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/postgres-helper.log",
+      "log": "./.local/eval-trace-main-integration-20261129/final/postgres-helper.log",
       "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
       "logSHA256": "sha256:3dd4245638a74b09b48b1350a74c0d46a736fe5a7a0ddcbd811a4c20ef19bb41"
     },
@@ -413,7 +413,7 @@
       "start": "2026-11-29T11:02:10.447526+00:00",
       "finish": "2026-11-29T12:20:22.616374+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/process.log",
+      "log": "./.local/eval-trace-main-integration-20261129/final/process.log",
       "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
       "logSHA256": "sha256:a5a7f90ab148a32e082cef2a3a5af29b96132cdd5b4b84656692c18552d4dff1"
     },
@@ -426,7 +426,7 @@
       "start": "2026-11-29T12:20:22.616806+00:00",
       "finish": "2026-11-29T12:34:35.295533+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/wire.log",
+      "log": "./.local/eval-trace-main-integration-20261129/final/wire.log",
       "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
       "logSHA256": "sha256:05a8d4d27f543f2bdd94186bc72204b52f7f481e30626039379165fec8c98946"
     },
@@ -439,7 +439,7 @@
       "start": "2026-11-29T12:37:52.223508+00:00",
       "finish": "2026-11-29T12:41:58.778921+00:00",
       "exitCode": 0,
-      "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/lint.log",
+      "log": "./.local/eval-trace-main-integration-20261129/final/lint.log",
       "sourceRevision": "20f9f5ef19967dbf764575ab525c7fe0cfafaa44",
       "logSHA256": "sha256:779fdb0cd0e633c16e32dd37c543a43066e2dc3d15165c757f49a47a0219a47f",
       "environmentAdjustment": "UV_OFFLINE=1 uses the existing cached Ansible tools;no production code change"
@@ -494,7 +494,7 @@
         "start": "2026-11-29T11:01:16.735655+00:00",
         "finish": "2026-11-29T12:31:51.781291+00:00",
         "exitCode": 2,
-        "log": "/Users/ruslan/src/contractor/.local/eval-trace-main-integration-20261129/final/lint.log"
+        "log": "./.local/eval-trace-main-integration-20261129/final/lint.log"
       },
       "disposition": "Full make lint passed with UV_OFFLINE=1 using cached tools;no code change"
     }

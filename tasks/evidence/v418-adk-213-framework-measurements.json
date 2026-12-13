@@ -6,7 +6,7 @@
         "command": [
           "git",
           "fetch",
-          "/tmp/v418-candidate-a308/source.bundle",
+          "${TMPDIR}/v418-candidate-a308/source.bundle",
           "HEAD"
         ],
         "exit_code": 0,
@@ -37,13 +37,13 @@
       {
         "command": [
           "python3",
-          "/tmp/v418006-measurements/measure_adk_runtime.py",
+          "${TMPDIR}/v418006-measurements/measure_adk_runtime.py",
           "--repository",
           "/release-v418",
           "--fixture",
-          "/tmp/v418006-measurements/fixture/adk_scale.py",
+          "${TMPDIR}/v418006-measurements/fixture/adk_scale.py",
           "--workloads",
-          "/tmp/v418006-measurements/fixture/workloads.json",
+          "${TMPDIR}/v418006-measurements/fixture/workloads.json",
           "--turns",
           "50",
           "--mode",
@@ -51,7 +51,7 @@
           "--samples",
           "3",
           "--output",
-          "/tmp/v418006-measurements/current-shared-50-3.json"
+          "${TMPDIR}/v418006-measurements/current-shared-50-3.json"
         ],
         "exit_code": 0,
         "label": "measure-shared-50",
@@ -60,13 +60,13 @@
       {
         "command": [
           "python3",
-          "/tmp/v418006-measurements/measure_adk_runtime.py",
+          "${TMPDIR}/v418006-measurements/measure_adk_runtime.py",
           "--repository",
           "/release-v418",
           "--fixture",
-          "/tmp/v418006-measurements/fixture/adk_scale.py",
+          "${TMPDIR}/v418006-measurements/fixture/adk_scale.py",
           "--workloads",
-          "/tmp/v418006-measurements/fixture/workloads.json",
+          "${TMPDIR}/v418006-measurements/fixture/workloads.json",
           "--turns",
           "50",
           "--mode",
@@ -74,7 +74,7 @@
           "--samples",
           "3",
           "--output",
-          "/tmp/v418006-measurements/current-isolated-50-3.json"
+          "${TMPDIR}/v418006-measurements/current-isolated-50-3.json"
         ],
         "exit_code": 0,
         "label": "measure-isolated-50",
@@ -83,13 +83,13 @@
       {
         "command": [
           "python3",
-          "/tmp/v418006-measurements/measure_adk_runtime.py",
+          "${TMPDIR}/v418006-measurements/measure_adk_runtime.py",
           "--repository",
           "/release-v418",
           "--fixture",
-          "/tmp/v418006-measurements/fixture/adk_scale.py",
+          "${TMPDIR}/v418006-measurements/fixture/adk_scale.py",
           "--workloads",
-          "/tmp/v418006-measurements/fixture/workloads.json",
+          "${TMPDIR}/v418006-measurements/fixture/workloads.json",
           "--turns",
           "150",
           "--mode",
@@ -97,7 +97,7 @@
           "--samples",
           "3",
           "--output",
-          "/tmp/v418006-measurements/current-shared-150-3.json"
+          "${TMPDIR}/v418006-measurements/current-shared-150-3.json"
         ],
         "exit_code": 0,
         "label": "measure-shared-150",
@@ -106,13 +106,13 @@
       {
         "command": [
           "python3",
-          "/tmp/v418006-measurements/measure_adk_runtime.py",
+          "${TMPDIR}/v418006-measurements/measure_adk_runtime.py",
           "--repository",
           "/release-v418",
           "--fixture",
-          "/tmp/v418006-measurements/fixture/adk_scale.py",
+          "${TMPDIR}/v418006-measurements/fixture/adk_scale.py",
           "--workloads",
-          "/tmp/v418006-measurements/fixture/workloads.json",
+          "${TMPDIR}/v418006-measurements/fixture/workloads.json",
           "--turns",
           "150",
           "--mode",
@@ -120,7 +120,7 @@
           "--samples",
           "3",
           "--output",
-          "/tmp/v418006-measurements/current-isolated-150-3.json"
+          "${TMPDIR}/v418006-measurements/current-isolated-150-3.json"
         ],
         "exit_code": 0,
         "label": "measure-isolated-150",

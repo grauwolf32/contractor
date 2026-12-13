@@ -106,6 +106,6 @@ verification:
   evidence: tasks/evidence/v513-003-publication-release-20261130.json
   delivery: >-
     All changes are committed on codex/workflow-publication in the isolated
-    /Users/ruslan/src/contractor-v513 worktree. This branch is not merged into
+    ${SOURCES_ROOT}/contractor-v513 worktree. This branch is not merged into
     main and was not deployed. User-owned work in the primary checkout is preserved.
 implementation_commit: ef882b3655e0cbdbd9c88f5407ba4cbfdf5b5ef4

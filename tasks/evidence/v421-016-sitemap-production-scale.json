@@ -45,7 +45,7 @@
     },
     "source_test_blob_identical": "982b2597fbd68fb78b2b1a53aecacb53c11091a5",
     "full_gate_executed": false,
-    "private_stage": "/tmp/v421-release-3b041263a9a647dcafaa608b4af07737",
+    "private_stage": "${TMPDIR}/v421-release-3b041263a9a647dcafaa608b4af07737",
     "finished_at_utc": "2026-10-27T20:03:27.963403+00:00",
     "wrapper_sha256": "7df9945ea79efee2c79d5a9091da8b8549f809a1902c9fddf07ffa9706fde867"
   },
@@ -56,7 +56,7 @@
       "mode": "normal",
       "exit_code": 0,
       "elapsed_seconds": 261.895,
-      "log": "/private/tmp/v421-016-normal.log",
+      "log": "${TMPDIR}/v421-016-normal.log",
       "log_sha256": "39ff3427f94e81fd05da4e7269ea2aaf954ff75a8cb53c30d48e01fe2d953dab",
       "root_counts": {
         "PASS": 27,
@@ -71,7 +71,7 @@
       "mode": "race",
       "exit_code": 0,
       "elapsed_seconds": 9.687,
-      "log": "/private/tmp/v421-016-race.log",
+      "log": "${TMPDIR}/v421-016-race.log",
       "log_sha256": "78c83f17edea3ce1e500b0033b2c91d29585d7f5014eb3ed0048aef75e46a487",
       "root_counts": {
         "PASS": 26,
@@ -89,7 +89,7 @@
       "mode": "graph",
       "exit_code": 0,
       "elapsed_seconds": 133.395,
-      "log": "/private/tmp/v421-016-graph.log",
+      "log": "${TMPDIR}/v421-016-graph.log",
       "log_sha256": "e217482734e137c1d5dbc7dac19ff6a95919ebbd9f82a46028126fcc8b6de025"
     },
     {
@@ -97,7 +97,7 @@
       "mode": "lint",
       "exit_code": 0,
       "elapsed_seconds": 186.435,
-      "log": "/private/tmp/v421-016-lint.log",
+      "log": "${TMPDIR}/v421-016-lint.log",
       "log_sha256": "b5252edd807a3f9fcb98062c74b503192782139c701629214ccb6026abcc1635"
     }
   ],
@@ -241,8 +241,8 @@
         "bytes": 60
       }
     },
-    "capture": "/private/tmp/v421-016-capture-b9f73661-q1/capture.json",
-    "baseline_comparison": "/private/tmp/v421-sitemap-race-baseline-compare-s1/result.json",
+    "capture": "${TMPDIR}/v421-016-capture-b9f73661-q1/capture.json",
+    "baseline_comparison": "${TMPDIR}/v421-sitemap-race-baseline-compare-s1/result.json",
     "created_at_utc": "2026-10-27T20:17:16.323725+00:00"
   },
   "linux_acceptance_sha256": "c0e5353b742c69a9d9556a483d0db0517f06a95ad5496e28c7d3506c5a51a7a2",

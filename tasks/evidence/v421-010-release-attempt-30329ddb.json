@@ -53,7 +53,7 @@
       "resolved_prefix": "/work/v421-integrated-final-30329ddb-c1/runtime/.venv",
       "contractor_runtime_file": "/work/v421-integrated-final-30329ddb-c1/runtime/src/contractor_runtime/__init__.py"
     },
-    "all_tracked_bytes_and_modes_capture_manifest": "/private/tmp/v421-final-capture-30329ddb-c1/source-manifest.json"
+    "all_tracked_bytes_and_modes_capture_manifest": "${TMPDIR}/v421-final-capture-30329ddb-c1/source-manifest.json"
   },
   "stages": [
     {
@@ -141,7 +141,7 @@
     "reason": "whole release did not pass"
   },
   "joined_owned_attempt_process_count": 0,
-  "failure_baseline_comparison": "/private/tmp/v421-sitemap-race-baseline-compare-s1/result.json",
+  "failure_baseline_comparison": "${TMPDIR}/v421-sitemap-race-baseline-compare-s1/result.json",
   "evidence_files": {
     "gate.log": {
       "sha256": "caeabcd6b81491b9a2d961a9d5e0f201a2b6efa00882399971a70f1e4a3e6019",
@@ -223,7 +223,7 @@
     }
   },
   "independent_counts": {
-    "path": "/private/tmp/v421-c1-failed-counts.json",
+    "path": "${TMPDIR}/v421-c1-failed-counts.json",
     "sha256": "6f102e117d3595f785f0df2646cf99c1acf92005440ca634a56e73c8eda49f86",
     "complete_go_unit": {
       "passed": 9806,

@@ -311,10 +311,10 @@ verification_notes: >-
   selected-material quota, failed/cancelled attempt reads and exact retention.
   Actual processes cover a committed withheld acknowledgement, Runtime death,
   Server restart and producer Run purge without additional target/model calls.
-  Logs: /tmp/v478-004-runtime-final.log, /tmp/v478-004-go-final3.log,
-  /tmp/v478-004-basic-final2.log, /tmp/v478-004-completion-final3.log,
-  /tmp/v478-004-wire-final3.log, /tmp/v478-004-api-final.log,
-  /tmp/v478-004-lint-final2.log, /tmp/v478-019-findings-final.log.
+  Logs: ${TMPDIR}/v478-004-runtime-final.log, ${TMPDIR}/v478-004-go-final3.log,
+  ${TMPDIR}/v478-004-basic-final2.log, ${TMPDIR}/v478-004-completion-final3.log,
+  ${TMPDIR}/v478-004-wire-final3.log, ${TMPDIR}/v478-004-api-final.log,
+  ${TMPDIR}/v478-004-lint-final2.log, ${TMPDIR}/v478-019-findings-final.log.
   Earlier overloaded PostgreSQL/shared-lock and stale-source report failures
   are superseded by the listed stable successful reruns. Owned test resources
   remain in this continuous implementation lane until V478-005 finishes.

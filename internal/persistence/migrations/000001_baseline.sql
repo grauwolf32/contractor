@@ -1,5 +1,5 @@
--- Contractor schema baseline, folded on 2026-11-23.
--- Replaces the previous baseline and migrations 000002-000010.
+-- Contractor schema baseline, folded on 2026-12-13.
+-- Final objects and bootstrap rows from migrations 000001-000010.
 -- Retired ledgers fail the unchanged strict drift check.
 -- Objects follow PostgreSQL dependency order.
 SET LOCAL check_function_bodies = false;
@@ -420,28 +420,6 @@ BEGIN
 END;
 $$;
 
--- Function: contractor_eval_collection_changed()
-
-CREATE FUNCTION contractor_eval_collection_changed() RETURNS trigger
-    LANGUAGE plpgsql
-    AS $$
-DECLARE leaving boolean := TG_OP = 'DELETE';
-BEGIN
-    IF TG_OP = 'UPDATE' THEN
-        leaving := ROW(OLD.owner_id, OLD.project_id) IS DISTINCT FROM ROW(NEW.owner_id, NEW.project_id);
-    END IF;
-    -- Deleted and moved rows leave their old collections; moves also enter new ones.
-    IF leaving THEN
-        INSERT INTO eval_collections(owner_id, project_id) VALUES (OLD.owner_id, ''), (OLD.owner_id, OLD.project_id)
-        ON CONFLICT (owner_id, project_id) DO UPDATE SET revision = eval_collections.revision + 1;
-    END IF;
-    IF TG_OP <> 'DELETE' THEN
-        INSERT INTO eval_collections(owner_id, project_id) VALUES (NEW.owner_id, ''), (NEW.owner_id, NEW.project_id)
-        ON CONFLICT (owner_id, project_id) DO UPDATE SET revision = eval_collections.revision + 1;
-    END IF;
-    RETURN NULL;
-END; $$;
-
 -- Function: contractor_eval_collections_changed()
 
 CREATE FUNCTION contractor_eval_collections_changed() RETURNS trigger
@@ -604,6 +582,12 @@ BEGIN
     IF TG_OP = 'DELETE' AND current_setting('contractor.eval_purge', true) = 'on' THEN RETURN OLD; END IF;
     RAISE EXCEPTION 'Evaluation record is immutable' USING ERRCODE = '23514';
 END; $$;
+
+-- Function: contractor_eval_labels(jsonb)
+
+CREATE FUNCTION contractor_eval_labels(labels jsonb) RETURNS boolean
+    LANGUAGE sql IMMUTABLE PARALLEL SAFE
+    RETURN COALESCE(((labels ->> 'purpose'::text) = 'eval'::text), false);
 
 -- Function: contractor_eval_member_bound()
 
@@ -887,6 +871,31 @@ BEGIN
  ));
  RETURN NULL;
 END;
+$$;
+
+-- Function: contractor_finding_eval_context(text, text, text, text)
+
+CREATE FUNCTION contractor_finding_eval_context(p_owner text, p_project text, p_run text, p_audit text) RETURNS jsonb
+    LANGUAGE sql STABLE
+    AS $$
+    SELECT coalesce(
+        (SELECT jsonb_build_object('managed',true,'evalId',s.experiment_id,
+            'variant',m.variant_id,'caseId',m.case_id,'sample',m.sample::text)
+         FROM eval_submissions s JOIN eval_experiments e USING(experiment_id)
+         JOIN eval_members m USING(experiment_id,member_id)
+         WHERE s.execution_project_id=p_project AND e.owner_id=p_owner),
+        (SELECT jsonb_build_object('managed',false,'evalId',coalesce(labels->>'eval.id',''),
+            'variant',coalesce(labels->>'eval.leg',''),'caseId',coalesce(labels->>'eval.case',''),
+            'sample',coalesce(labels->>'eval.sample',''))
+         FROM (
+             SELECT coalesce(
+                 (SELECT metadata_labels FROM workflow_runs
+                  WHERE run_id=p_run AND project_id=p_project AND owner_id=p_owner),
+                 (SELECT coalesce(baseline_snapshot->'labels',input_selection->'labels') FROM audits
+                  WHERE audit_id=p_audit AND project_id=p_project AND owner_id=p_owner)
+             ) AS labels
+         ) AS origin WHERE contractor_eval_labels(labels))
+    )
 $$;
 
 -- Function: contractor_finding_group_key(text, text, text)
@@ -1362,6 +1371,18 @@ BEGIN
   RAISE EXCEPTION 'Project % has no finding correlation fence', selected_project USING ERRCODE='P0004';
  END IF;
 END;
+$$;
+
+-- Function: contractor_managed_eval_project(text, text)
+
+CREATE FUNCTION contractor_managed_eval_project(p_owner text, p_project text) RETURNS boolean
+    LANGUAGE sql STABLE
+    AS $$
+    SELECT EXISTS (
+        SELECT 1 FROM eval_submissions s
+        JOIN eval_experiments e USING (experiment_id)
+        WHERE s.execution_project_id = p_project AND e.owner_id = p_owner
+    )
 $$;
 
 -- Function: contractor_mark_allocation_report_received()
@@ -2463,6 +2484,20 @@ FROM jsonb_array_elements(refs) AS ref
 WHERE run_id IS NOT NULL
 $$;
 
+-- Function: contractor_set_finding_eval_context()
+
+CREATE FUNCTION contractor_set_finding_eval_context() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+BEGIN
+    SELECT r.owner_id, contractor_finding_eval_context(r.owner_id,r.project_id,r.run_id,r.audit_id)
+    INTO STRICT NEW.eval_owner_id, NEW.eval_context FROM finding_proposal_receipts r
+    WHERE r.receipt_id=NEW.receipt_id AND r.project_id=NEW.project_id;
+    IF NEW.eval_context IS NULL THEN NEW.eval_owner_id := NULL; END IF;
+    RETURN NEW;
+END
+$$;
+
 -- Function: contractor_skill_source_artifact_holds(text, jsonb)
 
 CREATE FUNCTION contractor_skill_source_artifact_holds(owner_id text, skills jsonb) RETURNS jsonb
@@ -2496,6 +2531,23 @@ SELECT contractor_artifact_key_set(ARRAY(
          contractor_jsonb_values(result.value -> 'artifacts') AS slot
 ))
 $$;
+
+-- Function: contractor_stage_known_tokens(jsonb, jsonb)
+
+CREATE FUNCTION contractor_stage_known_tokens(jsonb, jsonb) RETURNS bigint
+LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+BEGIN ATOMIC
+    SELECT LEAST(
+        COALESCE(($1 ->> 'totalTokens')::numeric, 0)
+        + COALESCE(($2 #>> '{planner,metrics,summarizer,totalTokens}')::numeric, 0)
+        + COALESCE((
+            SELECT sum((worker.value #>> '{metrics,summarizer,totalTokens}')::numeric)
+            FROM jsonb_each(CASE WHEN jsonb_typeof($2 -> 'workers') = 'object'
+                THEN $2 -> 'workers' END) worker
+        ), 0),
+        9223372036854775807
+    )::bigint;
+END;
 
 -- Function: contractor_valid_allocation_runtime_configuration(jsonb)
 
@@ -2754,10 +2806,8 @@ BEGIN
 END;
 $$;
 
-
-SET default_tablespace = '';
-
-SET default_table_access_method = heap;
+SET LOCAL default_tablespace = '';
+SET LOCAL default_table_access_method = heap;
 
 -- Table: allocation_execution_reports
 
@@ -2941,7 +2991,7 @@ CREATE TABLE audit_controller_claims (
     holder_id text,
     claimed_at timestamp with time zone,
     expires_at timestamp with time zone,
-    CONSTRAINT audit_controller_claim_shape CHECK ((((holder_id IS NULL) AND (claimed_at IS NULL) AND (expires_at IS NULL)) OR ((holder_id IS NOT NULL) AND (claimed_at IS NOT NULL) AND (expires_at > claimed_at)))),
+    CONSTRAINT audit_controller_claim_shape CHECK ((((holder_id IS NULL) AND (claimed_at IS NULL) AND (expires_at IS NULL)) OR ((holder_id IS NOT NULL) AND (claimed_at IS NOT NULL) AND (expires_at IS NOT NULL) AND (expires_at > claimed_at)))),
     CONSTRAINT audit_controller_claims_epoch_check CHECK ((epoch >= 0)),
     CONSTRAINT audit_controller_claims_holder_id_check CHECK (((holder_id IS NULL) OR ((btrim(holder_id) <> ''::text) AND (octet_length(holder_id) <= 256))))
 );
@@ -3173,6 +3223,7 @@ CREATE TABLE audits (
     hypothesis_revision_count integer DEFAULT 0 NOT NULL,
     hypothesis_bytes bigint DEFAULT 0 NOT NULL,
     llm_cost jsonb DEFAULT '{}'::jsonb,
+    report_progress jsonb,
     CONSTRAINT audits_audit_id_check CHECK ((audit_id ~ '^[A-Za-z0-9][A-Za-z0-9_.:-]{0,255}$'::text)),
     CONSTRAINT audits_baseline_shape CHECK (((state = ANY (ARRAY['draft'::text, 'deleting'::text])) OR (baseline_snapshot IS NOT NULL))),
     CONSTRAINT audits_baseline_snapshot_check CHECK (((baseline_snapshot IS NULL) OR ((jsonb_typeof(baseline_snapshot) = 'object'::text) AND (octet_length((baseline_snapshot)::text) <= 16777216)))),
@@ -3205,6 +3256,7 @@ CREATE TABLE audits (
     CONSTRAINT audits_profile_name_check CHECK (((btrim(profile_name) <> ''::text) AND (octet_length(profile_name) <= 128))),
     CONSTRAINT audits_profile_snapshot_check CHECK (((jsonb_typeof(profile_snapshot) = 'object'::text) AND (octet_length((profile_snapshot)::text) <= 8388608))),
     CONSTRAINT audits_profile_version_check CHECK (((btrim(profile_version) <> ''::text) AND (octet_length(profile_version) <= 128))),
+    CONSTRAINT audits_report_progress_check CHECK (((report_progress IS NULL) OR ((state = 'finalizing'::text) AND (jsonb_typeof(report_progress) = 'object'::text) AND (octet_length((report_progress)::text) <= 4096)))),
     CONSTRAINT audits_reserved_run_count_check CHECK ((reserved_run_count >= 0)),
     CONSTRAINT audits_retained_evidence_bytes_check CHECK ((retained_evidence_bytes >= 0)),
     CONSTRAINT audits_revision_check CHECK ((revision > 0)),
@@ -3270,7 +3322,7 @@ CREATE TABLE eval_controller_claims (
     holder_id text,
     expires_at timestamp with time zone,
     claimed_at timestamp with time zone,
-    CONSTRAINT eval_controller_claim_shape CHECK ((((holder_id IS NULL) AND (claimed_at IS NULL) AND (expires_at IS NULL)) OR ((holder_id IS NOT NULL) AND (claimed_at IS NOT NULL) AND (expires_at > claimed_at)))),
+    CONSTRAINT eval_controller_claim_shape CHECK ((((holder_id IS NULL) AND (claimed_at IS NULL) AND (expires_at IS NULL)) OR ((holder_id IS NOT NULL) AND (claimed_at IS NOT NULL) AND (expires_at IS NOT NULL) AND (expires_at > claimed_at)))),
     CONSTRAINT eval_controller_claims_epoch_check CHECK ((epoch >= 0)),
     CONSTRAINT eval_controller_claims_holder_id_check CHECK (((holder_id IS NULL) OR ((btrim(holder_id) <> ''::text) AND (octet_length(holder_id) <= 256))))
 );
@@ -3766,6 +3818,7 @@ CASE key_scope[1]
     WHEN 'eval'::text THEN ((owner_id IS NOT NULL) AND (project_id IS NOT NULL) AND (audit_id IS NULL) AND (key_scope = ARRAY['eval'::text, owner_id, project_id, resource_id, operation]))
     WHEN 'runtime-management'::text THEN ((owner_id IS NULL) AND (project_id IS NULL) AND (audit_id IS NULL) AND (key_scope = ARRAY['runtime-management'::text]) AND (idempotency_key ~ '^sha256:[0-9a-f]{64}$'::text))
     WHEN 'project'::text THEN ((owner_id IS NOT NULL) AND (project_id IS NOT NULL) AND (audit_id IS NULL) AND (key_scope = ARRAY['project'::text, owner_id, project_id, resource_id, operation]) AND (idempotency_key ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'::text))
+    WHEN 'configuration'::text THEN ((owner_id IS NULL) AND (project_id IS NULL) AND (audit_id IS NULL) AND (key_scope = ARRAY['configuration'::text]) AND (operation = 'configuration.publish'::text) AND (resource_id = 'managed-catalog'::text) AND (response = convert_to('{}'::text, 'UTF8'::name)) AND (idempotency_key ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'::text))
     ELSE false
 END),
     CONSTRAINT mutation_receipts_idempotency_key_check CHECK (((octet_length(idempotency_key) >= 1) AND (octet_length(idempotency_key) <= 128))),
@@ -3860,7 +3913,10 @@ CREATE TABLE project_finding_sources (
     receipt_id text NOT NULL,
     project_id text NOT NULL,
     finding_id text NOT NULL,
-    created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL
+    created_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
+    eval_context jsonb,
+    eval_owner_id text,
+    CONSTRAINT project_finding_source_eval_shape CHECK (((eval_context IS NULL) = (eval_owner_id IS NULL)))
 );
 
 -- Table: project_findings
@@ -3941,8 +3997,9 @@ CREATE TABLE projects (
     active_checks text DEFAULT 'automatic'::text NOT NULL,
     llm_cost jsonb DEFAULT '{}'::jsonb,
     CONSTRAINT projects_active_checks_policy CHECK ((active_checks = ANY (ARRAY['automatic'::text, 'prohibited'::text]))),
+    CONSTRAINT projects_deletion_claim_shape CHECK ((((deletion_claim_id IS NULL) AND (deletion_claimed_at IS NULL) AND (deletion_claim_expires_at IS NULL)) OR ((deletion_claim_id IS NOT NULL) AND (deletion_claimed_at IS NOT NULL) AND (deletion_claim_expires_at IS NOT NULL) AND (deletion_claim_expires_at > deletion_claimed_at)))),
     CONSTRAINT projects_deletion_phase_check CHECK ((deletion_phase = ANY (ARRAY['cancelling'::text, 'draining'::text, 'purging_runs'::text, 'purging_artifacts'::text]))),
-    CONSTRAINT projects_deletion_shape CHECK ((((lifecycle_state = 'active'::text) AND (deletion_phase IS NULL) AND (deletion_requested_at IS NULL) AND (deletion_claim_id IS NULL) AND (deletion_claimed_at IS NULL) AND (deletion_claim_expires_at IS NULL)) OR ((lifecycle_state = 'deleting'::text) AND (deletion_phase IS NOT NULL) AND (deletion_requested_at IS NOT NULL) AND (((deletion_claim_id IS NULL) AND (deletion_claimed_at IS NULL) AND (deletion_claim_expires_at IS NULL)) OR ((deletion_claim_id IS NOT NULL) AND (deletion_claimed_at IS NOT NULL) AND (deletion_claim_expires_at > deletion_claimed_at)))))),
+    CONSTRAINT projects_deletion_shape CHECK ((((lifecycle_state = 'active'::text) AND (deletion_phase IS NULL) AND (deletion_requested_at IS NULL) AND (deletion_claim_id IS NULL)) OR ((lifecycle_state = 'deleting'::text) AND (deletion_phase IS NOT NULL) AND (deletion_requested_at IS NOT NULL)))),
     CONSTRAINT projects_description_check CHECK ((octet_length(description) <= 4096)),
     CONSTRAINT projects_http_target_shape CHECK ((((http_target_url IS NULL) AND (http_target_credential_id IS NULL) AND (http_target_credential_kind IS NULL)) OR ((http_target_url IS NOT NULL) AND (btrim(http_target_url) = http_target_url) AND ((octet_length(http_target_url) >= 1) AND (octet_length(http_target_url) <= 2048)) AND (((http_target_credential_id IS NULL) AND (http_target_credential_kind IS NULL)) OR ((http_target_credential_id IS NOT NULL) AND (http_target_credential_kind = ANY (ARRAY['http-origin-basic@1'::text, 'http-origin-bearer@1'::text]))))))),
     CONSTRAINT projects_kind_check CHECK ((kind = ANY (ARRAY['project'::text, 'evaluation'::text]))),
@@ -4174,6 +4231,7 @@ CREATE TABLE stage_metrics (
     summary jsonb NOT NULL,
     updated_at timestamp with time zone DEFAULT clock_timestamp() NOT NULL,
     expires_at timestamp with time zone DEFAULT (clock_timestamp() + '30 days'::interval) NOT NULL,
+    known_tokens bigint GENERATED ALWAYS AS (contractor_stage_known_tokens(summary, metrics)) STORED NOT NULL,
     CONSTRAINT stage_metrics_metrics_check CHECK (((jsonb_typeof(metrics) = 'object'::text) AND (jsonb_typeof((metrics -> 'workers'::text)) = 'object'::text) AND (jsonb_typeof((metrics -> 'runtime'::text)) = 'object'::text))),
     CONSTRAINT stage_metrics_metrics_schema_version_check CHECK ((btrim(metrics_schema_version) <> ''::text)),
     CONSTRAINT stage_metrics_summary_check CHECK ((jsonb_typeof(summary) = 'object'::text))
@@ -4273,12 +4331,12 @@ END) STORED,
     engagement_credential_ids text[] DEFAULT '{}'::text[] NOT NULL,
     llm_cost jsonb DEFAULT '{}'::jsonb,
     CONSTRAINT workflow_run_cancellation_shape CHECK ((((state = ANY (ARRAY['cancelling'::text, 'cancelled'::text])) = ((cancellation_schema_version IS NOT NULL) AND (btrim(cancellation_schema_version) <> ''::text) AND (run_cancellation IS NOT NULL) AND contractor_valid_run_cancellation(run_cancellation))) AND ((state = ANY (ARRAY['cancelling'::text, 'cancelled'::text])) OR ((cancellation_schema_version IS NULL) AND (run_cancellation IS NULL))))),
-    CONSTRAINT workflow_run_claim_shape CHECK ((((scheduler_claim_id IS NULL) AND (scheduler_claimed_at IS NULL) AND (scheduler_claim_expires_at IS NULL)) OR ((scheduler_claim_id IS NOT NULL) AND (btrim(scheduler_claim_id) <> ''::text) AND (scheduler_claimed_at IS NOT NULL) AND (scheduler_claim_expires_at > scheduler_claimed_at)))),
+    CONSTRAINT workflow_run_claim_shape CHECK ((((scheduler_claim_id IS NULL) AND (scheduler_claimed_at IS NULL) AND (scheduler_claim_expires_at IS NULL)) OR ((scheduler_claim_id IS NOT NULL) AND (btrim(scheduler_claim_id) <> ''::text) AND (scheduler_claimed_at IS NOT NULL) AND (scheduler_claim_expires_at IS NOT NULL) AND (scheduler_claim_expires_at > scheduler_claimed_at)))),
     CONSTRAINT workflow_run_terminal_shape CHECK (((state = ANY (ARRAY['succeeded'::text, 'failed'::text, 'cancelled'::text])) = (finished_at IS NOT NULL))),
     CONSTRAINT workflow_run_terminal_unclaimed CHECK (((state <> ALL (ARRAY['succeeded'::text, 'failed'::text, 'cancelled'::text])) OR (scheduler_claim_id IS NULL))),
     CONSTRAINT workflow_runs_audit_authority_shape CHECK ((((publication_mode = 'ordinary'::text) AND (audit_execution_id IS NULL) AND (audit_submission_key IS NULL)) OR ((publication_mode = 'audit-managed'::text) AND (project_id IS NOT NULL) AND (audit_execution_id IS NOT NULL) AND (audit_submission_key IS NOT NULL)))),
     CONSTRAINT workflow_runs_audit_input_materialization_check CHECK (((audit_input_materialization IS NULL) OR ((publication_mode = 'audit-managed'::text) AND contractor_valid_audit_input_materialization(audit_input_materialization)))),
-    CONSTRAINT workflow_runs_check CHECK (((audit_completion IS NULL) OR ((publication_mode = 'audit-managed'::text) AND (jsonb_typeof(audit_completion) = 'object'::text) AND ((audit_completion #>> '{contract,kind}'::text[]) = 'audit-check-results@1'::text)))),
+    CONSTRAINT workflow_runs_check CHECK (((audit_completion IS NULL) OR ((jsonb_typeof(audit_completion) = 'object'::text) AND ((audit_completion #>> '{contract,kind}'::text[]) = 'audit-check-results@1'::text) AND (((publication_mode = 'audit-managed'::text) AND (NOT (audit_completion ? 'finding'::text))) OR ((publication_mode = 'ordinary'::text) AND (project_id IS NOT NULL) AND (jsonb_typeof((audit_completion -> 'finding'::text)) = 'object'::text)))))),
     CONSTRAINT workflow_runs_engagement_credentials_valid CHECK (contractor_valid_engagement_credential_ids(engagement_credential_ids)),
     CONSTRAINT workflow_runs_llm_cost_check CHECK (((llm_cost IS NULL) OR (jsonb_typeof(llm_cost) = 'object'::text))),
     CONSTRAINT workflow_runs_metadata_labels_check CHECK (contractor_valid_run_metadata_labels(metadata_labels)),
@@ -4289,6 +4347,7 @@ END) STORED,
     CONSTRAINT workflow_runs_project_http_target_shape CHECK (((project_http_target_snapshot IS NULL) OR ((project_id IS NOT NULL) AND (jsonb_typeof(project_http_target_snapshot) = 'object'::text) AND (jsonb_typeof((project_http_target_snapshot -> 'url'::text)) = 'string'::text) AND (btrim((project_http_target_snapshot ->> 'url'::text)) = (project_http_target_snapshot ->> 'url'::text)) AND ((octet_length((project_http_target_snapshot ->> 'url'::text)) >= 1) AND (octet_length((project_http_target_snapshot ->> 'url'::text)) <= 2048)) AND ((NOT (project_http_target_snapshot ? 'credential'::text)) OR ((jsonb_typeof((project_http_target_snapshot -> 'credential'::text)) = 'object'::text) AND (jsonb_typeof((project_http_target_snapshot #> '{credential,credentialId}'::text[])) = 'string'::text) AND ((project_http_target_snapshot #>> '{credential,kind}'::text[]) = ANY (ARRAY['http-origin-basic@1'::text, 'http-origin-bearer@1'::text]))))))),
     CONSTRAINT workflow_runs_publication_mode_check CHECK ((publication_mode = ANY (ARRAY['ordinary'::text, 'audit-managed'::text]))),
     CONSTRAINT workflow_runs_request_idempotency_shape CHECK ((((request_idempotency_key IS NULL) AND (request_digest IS NULL)) OR ((request_idempotency_key ~ '^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$'::text) AND (request_digest ~ '^sha256:[0-9a-f]{64}$'::text)))),
+    CONSTRAINT workflow_runs_request_pair CHECK (((request_idempotency_key IS NULL) = (request_digest IS NULL))),
     CONSTRAINT workflow_runs_run_event_generation_check CHECK ((btrim(run_event_generation) <> ''::text)),
     CONSTRAINT workflow_runs_run_id_check CHECK ((btrim(run_id) <> ''::text)),
     CONSTRAINT workflow_runs_runtime_config_snapshot_shape CHECK (contractor_valid_run_runtime_snapshot(runtime_config_snapshot, runtime_labels)),
@@ -4303,367 +4362,13 @@ END) STORED,
     CONSTRAINT workflow_runs_workflow_version_check CHECK ((btrim(workflow_version) <> ''::text))
 );
 
-
---
--- Data for Name: allocation_execution_reports; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: artifact_binding_revisions; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: artifact_bindings; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: artifact_blobs; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: artifact_lineage; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: artifact_scopes; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: artifact_versions; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: audit_artifact_links; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: audit_controller_claims; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: audit_events; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: audit_execution_items; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: audit_executions; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: audit_hypotheses; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: audit_hypothesis_revisions; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: audit_tasks; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: audits; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: credential_operations; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_collections; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_commands; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_controller_claims; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_dataset_revisions; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_evidence_refs; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_execution_tombstones; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_experiments; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_member_projections; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_members; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_plan_resources; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_progress_observations; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_projection_queue; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_records; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_submissions; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_suboperations; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_view_charts; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: eval_view_pairs; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: finding_correlation_fences; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: finding_proposal_audit_holds; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: finding_proposal_receipts; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: git_ssh_keys; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: llm_credentials; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: model_selection_settings; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: mutation_receipts; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: owner_queue_controls; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: performance_minutes; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: planner_execution_reports; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: planner_sessions; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: project_finding_audits; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: project_finding_sources; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: project_findings; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: projects; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: runtime_agent_principals; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: runtime_config_versions; Type: TABLE DATA; Schema: public; Owner: -
---
+-- Install the empty Runtime configuration and default scheduler limits.
 
 INSERT INTO runtime_config_versions VALUES ('contractor-empty', '1', 'sha256:80a1754c01f8443c29fdc8f650a2254b2461694819918b204a55a7ad3425dc5f', '{"apiVersion":"contractor/v1alpha1","kind":"RuntimeConfig","metadata":{"name":"contractor-empty","version":"1"},"spec":{}}', true, 'contractor-bootstrap', '1970-01-01 03:00:00+03', NULL, NULL);
 
-
---
--- Data for Name: runtime_credentials; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: runtime_label_bindings; Type: TABLE DATA; Schema: public; Owner: -
---
-
 INSERT INTO runtime_label_bindings VALUES ('default', 'contractor-empty', '1', 'sha256:80a1754c01f8443c29fdc8f650a2254b2461694819918b204a55a7ad3425dc5f', 1, 'contractor-bootstrap', '1970-01-01 03:00:00+03', 'contractor-bootstrap', '1970-01-01 03:00:00+03');
 
-
---
--- Data for Name: scheduler_settings; Type: TABLE DATA; Schema: public; Owner: -
---
-
 INSERT INTO scheduler_settings (singleton, max_concurrent_runs, revision, max_concurrent_tool_runs) VALUES (true, 1, 1, 2);
-
-
---
--- Data for Name: stage_allocations; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: stage_executions; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: stage_metrics; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: workflow_run_events; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: workflow_run_output_publications; Type: TABLE DATA; Schema: public; Owner: -
---
-
-
-
---
--- Data for Name: workflow_runs; Type: TABLE DATA; Schema: public; Owner: -
---
 
 -- Sequence Set: audit_artifact_links_material_ordinal_seq
 
@@ -5358,6 +5063,10 @@ CREATE INDEX audit_tasks_state_idx ON audit_tasks USING btree (audit_id, state, 
 
 CREATE INDEX audit_tasks_workflow_external_ordinal ON audit_tasks USING btree (audit_id, workflow_alias, ordinal) WHERE ((state = 'settled'::text) AND ((source ->> 'kind'::text) <> 'continuation'::text));
 
+-- Index: audits_activity_idx
+
+CREATE INDEX audits_activity_idx ON audits USING btree (project_id, contractor_eval_labels(COALESCE((baseline_snapshot -> 'labels'::text), (input_selection -> 'labels'::text))));
+
 -- Index: audits_held_llm_credentials_idx
 
 CREATE INDEX audits_held_llm_credentials_idx ON audits USING gin (((baseline_snapshot -> 'llmCredentialIds'::text))) WHERE (hold_state = 'held'::text);
@@ -5574,6 +5283,18 @@ CREATE INDEX project_finding_audits_page_idx ON project_finding_audits USING btr
 
 CREATE INDEX project_finding_audits_unqualified_idx ON project_finding_audits USING btree (audit_id, finding_id COLLATE "C") WHERE (correlation_group_key = ''::text);
 
+-- Index: project_finding_sources_activity_idx
+
+CREATE INDEX project_finding_sources_activity_idx ON project_finding_sources USING btree (project_id, ((eval_context IS NOT NULL)), finding_id);
+
+-- Index: project_finding_sources_eval_page_idx
+
+CREATE INDEX project_finding_sources_eval_page_idx ON project_finding_sources USING btree (eval_owner_id, created_at DESC, receipt_id COLLATE "C" DESC) WHERE (eval_owner_id IS NOT NULL);
+
+-- Index: project_finding_sources_experiment_page_idx
+
+CREATE INDEX project_finding_sources_experiment_page_idx ON project_finding_sources USING btree (eval_owner_id, ((eval_context ->> 'evalId'::text)), created_at DESC, receipt_id COLLATE "C" DESC) WHERE (eval_owner_id IS NOT NULL);
+
 -- Index: project_finding_sources_owner_idx
 
 CREATE INDEX project_finding_sources_owner_idx ON project_finding_sources USING btree (project_id, finding_id);
@@ -5694,9 +5415,13 @@ CREATE INDEX stage_executions_terminal_history_idx ON stage_executions USING btr
 
 CREATE INDEX stage_metrics_expiry_idx ON stage_metrics USING btree (expires_at, stage_execution_id);
 
--- Index: workflow_run_output_publications_project_idx
+-- Index: workflow_run_output_publications_target_revision_idx
 
-CREATE INDEX workflow_run_output_publications_project_idx ON workflow_run_output_publications USING btree (project_id, created_at DESC, run_id, output_name);
+CREATE INDEX workflow_run_output_publications_target_revision_idx ON workflow_run_output_publications USING btree (project_id, target_namespace, target_name, target_revision, target_scope_kind) WHERE (target_revision IS NOT NULL);
+
+-- Index: workflow_runs_activity_idx
+
+CREATE INDEX workflow_runs_activity_idx ON workflow_runs USING btree (project_id, contractor_eval_labels(metadata_labels));
 
 -- Index: workflow_runs_claim_idx
 
@@ -5940,7 +5665,11 @@ CREATE TRIGGER eval_audits_projection AFTER DELETE OR UPDATE OF state, finished_
 
 -- Trigger: eval_dataset_revisions eval_datasets_collection
 
-CREATE TRIGGER eval_datasets_collection AFTER INSERT OR DELETE ON eval_dataset_revisions FOR EACH ROW EXECUTE FUNCTION contractor_eval_collection_changed();
+CREATE TRIGGER eval_datasets_collection AFTER DELETE ON eval_dataset_revisions REFERENCING OLD TABLE AS changed_experiments FOR EACH STATEMENT EXECUTE FUNCTION contractor_eval_collections_changed();
+
+-- Trigger: eval_dataset_revisions eval_datasets_collection_insert
+
+CREATE TRIGGER eval_datasets_collection_insert AFTER INSERT ON eval_dataset_revisions REFERENCING NEW TABLE AS changed_experiments FOR EACH STATEMENT EXECUTE FUNCTION contractor_eval_collections_changed();
 
 -- Trigger: eval_dataset_revisions eval_datasets_immutable
 
@@ -6121,6 +5850,10 @@ CREATE TRIGGER planner_sessions_hold_artifacts AFTER INSERT ON planner_sessions 
 -- Trigger: planner_sessions planner_sessions_hold_artifacts_on_update
 
 CREATE TRIGGER planner_sessions_hold_artifacts_on_update AFTER UPDATE OF state ON planner_sessions FOR EACH ROW WHEN ((old.artifact_refs IS DISTINCT FROM new.artifact_refs)) EXECUTE FUNCTION contractor_hold_planner_session_artifacts();
+
+-- Trigger: project_finding_sources project_finding_sources_eval
+
+CREATE TRIGGER project_finding_sources_eval BEFORE INSERT ON project_finding_sources FOR EACH ROW EXECUTE FUNCTION contractor_set_finding_eval_context();
 
 -- Trigger: project_finding_sources project_finding_sources_immutable
 

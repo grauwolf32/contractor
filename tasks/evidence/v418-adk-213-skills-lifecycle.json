@@ -22,12 +22,12 @@
     "platform": "Darwin arm64",
     "google-adk": "2.13.0",
     "method": "Committed coordinator .venv reused read-only; PYTHONPATH explicitly selects this worktree runtime/src and runtime/tests. No dependency or production-source changes. Fresh locked Linux/full Runtime acceptance is a separate coordinator gate.",
-    "source_workspace": "/Users/ruslan/.codex/worktrees/adk-pid-fixture-fix/contractor",
-    "interpreter": "/Users/ruslan/.codex/worktrees/adk-runtime-upgrade/contractor/runtime/.venv/bin/python"
+    "source_workspace": "${WORKTREES_ROOT}/adk-pid-fixture-fix/contractor",
+    "interpreter": "${WORKTREES_ROOT}/adk-runtime-upgrade/contractor/runtime/.venv/bin/python"
   },
   "checks": [
     {
-      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/Users/ruslan/.codex/worktrees/adk-pid-fixture-fix/contractor/runtime/src:/Users/ruslan/.codex/worktrees/adk-pid-fixture-fix/contractor/runtime/tests /Users/ruslan/.codex/worktrees/adk-runtime-upgrade/contractor/runtime/.venv/bin/python -m pytest --tb=short -p no:cacheprovider -W error runtime/tests/test_allocation.py runtime/tests/test_worker_state.py runtime/tests/test_abort.py runtime/tests/test_lease_watchdog.py runtime/tests/test_agent_skill_package.py runtime/tests/test_agent_skill_toolset.py runtime/tests/test_agent_skill_lifecycle.py runtime/tests/test_run_artifacts_toolset.py runtime/tests/test_adk_features.py",
+      "command": "PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=${WORKTREES_ROOT}/adk-pid-fixture-fix/contractor/runtime/src:${WORKTREES_ROOT}/adk-pid-fixture-fix/contractor/runtime/tests ${WORKTREES_ROOT}/adk-runtime-upgrade/contractor/runtime/.venv/bin/python -m pytest --tb=short -p no:cacheprovider -W error runtime/tests/test_allocation.py runtime/tests/test_worker_state.py runtime/tests/test_abort.py runtime/tests/test_lease_watchdog.py runtime/tests/test_agent_skill_package.py runtime/tests/test_agent_skill_toolset.py runtime/tests/test_agent_skill_lifecycle.py runtime/tests/test_run_artifacts_toolset.py runtime/tests/test_adk_features.py",
       "passed": 161,
       "failed": 0,
       "skipped": 0,
@@ -35,7 +35,7 @@
       "scope": "All eight task-listed Runtime modules plus unchanged feature guard module."
     },
     {
-      "command": "UV_PROJECT_ENVIRONMENT=/Users/ruslan/.codex/worktrees/adk-runtime-upgrade/contractor/runtime/.venv UV_NO_SYNC=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=/Users/ruslan/.codex/worktrees/adk-pid-fixture-fix/contractor/runtime/src:/Users/ruslan/.codex/worktrees/adk-pid-fixture-fix/contractor/runtime/tests make test-agent-skills-runtime-hardening",
+      "command": "UV_PROJECT_ENVIRONMENT=${WORKTREES_ROOT}/adk-runtime-upgrade/contractor/runtime/.venv UV_NO_SYNC=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=${WORKTREES_ROOT}/adk-pid-fixture-fix/contractor/runtime/src:${WORKTREES_ROOT}/adk-pid-fixture-fix/contractor/runtime/tests make test-agent-skills-runtime-hardening",
       "passed": 76,
       "failed": 0,
       "skipped": 0,

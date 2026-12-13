@@ -3,7 +3,7 @@
   "status": "verified",
   "version": "0.6.0",
   "codeRevision": "a597ca1cd04ec2064a09c95cba8877e85c08c604",
-  "release": "/home/ruslan/src/contractor/.local/demo/releases/ui-review-0.6.0-a597ca1c-20260922T001409Z",
+  "release": "./.local/demo/releases/ui-review-0.6.0-a597ca1c-20260922T001409Z",
   "findings": 10,
   "taskImplementationCommits": {
     "V66-001": "670763bd065e772b2517f29618168052fca23b4e",
@@ -251,7 +251,7 @@
   "deployment": {
     "stand": "demo (systemd --user units)",
     "deployedAt": "2026-09-22T00:16:48+00:00",
-    "databaseBackup": "/home/ruslan/src/contractor/.local/demo/releases/ui-review-0.6.0-a597ca1c-20260922T001409Z/backups/database.dump",
+    "databaseBackup": "./.local/demo/releases/ui-review-0.6.0-a597ca1c-20260922T001409Z/backups/database.dump",
     "migrationsApplied": 0,
     "services": "server, ui, runtime-a, runtime-b, lan-proxy active; 2 runtime agents idle",
     "healthz": {

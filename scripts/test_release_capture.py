@@ -1,6 +1,7 @@
 """Exercise capture deadlines with real inherited pipes and an injected clock."""
 
 import contextlib
+import errno
 import io
 import os
 import signal
@@ -9,6 +10,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import release_test_reports as reports
 
@@ -48,6 +50,66 @@ def capture_until_deadline(case, root, command):
 
 
 class CaptureDeadlineTest(unittest.TestCase):
+    def test_denied_signal_to_exiting_leader_preserves_report_limit(self):
+        killpg = os.killpg
+        denied = []
+
+        def exiting(pid, signum):
+            if signum == signal.SIGTERM:
+                denied.append(pid)
+                raise PermissionError(errno.EPERM, "exiting")
+            return killpg(pid, signum)
+
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            mock.patch.object(reports, "sys", platform="darwin"),
+            mock.patch.object(os, "killpg", side_effect=exiting),
+            self.assertRaisesRegex(ValueError, "test command output line exceeds its bound"),
+        ):
+            reports.capture(Path(directory) / "report", [sys.executable, "-c", "print('x' * 65537)"])
+        self.assertEqual(len(denied), 1)
+        with self.assertRaises(ProcessLookupError):
+            killpg(denied[0], 0)
+
+    def test_denied_final_signal_does_not_restart_the_grace_period(self):
+        leader = mock.Mock(pid=123)
+        leader.wait.side_effect = [subprocess.TimeoutExpired("leader", 0), 0, 0]
+        signals = [None, None, PermissionError(errno.EPERM, "exiting"), ProcessLookupError()]
+        with (
+            mock.patch.object(reports, "sys", platform="darwin"),
+            mock.patch.object(reports, "time") as clock,
+            mock.patch.object(os, "killpg", side_effect=signals) as send,
+        ):
+            clock.monotonic.side_effect = [0, reports.CLEANUP_GRACE_SECONDS, reports.CLEANUP_GRACE_SECONDS]
+            reports._cleanup_group(leader)
+        self.assertIn(mock.call(leader.pid, signal.SIGKILL), send.call_args_list)
+        self.assertIn(mock.call(timeout=0), leader.wait.call_args_list)
+        self.assertEqual(send.call_args, mock.call(leader.pid, 0))
+
+    def test_denied_cleanup_requires_a_reaped_leader_and_absent_group(self):
+        for case in ("live", "remaining", "unknown", "other_errno", "other_platform"):
+            with self.subTest(case=case):
+                leader = mock.Mock(pid=123)
+                code = errno.EACCES if case == "other_errno" else errno.EPERM
+                denied = PermissionError(code, "denied")
+                platform = "linux" if case == "other_platform" else "darwin"
+                if case == "live":
+                    leader.wait.side_effect = subprocess.TimeoutExpired("leader", 0)
+                probe = PermissionError(errno.EPERM, "unknown") if case == "unknown" else None
+                with (
+                    mock.patch.object(reports, "sys", platform=platform),
+                    mock.patch.object(os, "killpg", side_effect=[denied, probe]) as send,
+                    self.assertRaises(PermissionError),
+                ):
+                    reports._cleanup_group(leader)
+                if case in ("other_errno", "other_platform"):
+                    leader.wait.assert_not_called()
+                else:
+                    leader.wait.assert_called_once()
+                    self.assertLessEqual(leader.wait.call_args.kwargs["timeout"], reports.CLEANUP_GRACE_SECONDS)
+                if case in ("remaining", "unknown"):
+                    self.assertEqual(send.call_args, mock.call(leader.pid, 0))
+
     def test_deadline_closes_retained_pipes_without_waiting_for_detached_child(self):
         for partial in (False, True):
             with self.subTest(partial=partial), tempfile.TemporaryDirectory() as directory:

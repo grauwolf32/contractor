@@ -22,6 +22,6 @@
   "liveTask": "V507-002 pending V507-003",
   "noAcceptanceOrPromotionClaim": true,
   "finalHealth": "4idle,16slots,0allocations; same cloudru2 unit restored after confirmed exit70",
-  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "report": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
   "verification": "11offline regressions, full Go catalog package and make lint passed; task check and HTML1440/760/390 QA passed; environment failures retained separately"
 }

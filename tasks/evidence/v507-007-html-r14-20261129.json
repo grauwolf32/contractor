@@ -1,6 +1,6 @@
 {
   "at": "2026-11-29T19:21:57.570070+00:00",
-  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "report": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
   "section": "R14",
   "htmlSHA256": "sha256:a7f21bfa9da9f336c2cf4d13cff1b616226cfc4d9a862f551195e47dd70414f1",
   "sourceIndexSHA256": "sha256:a233f87294abbb1ef54d579059ff9dc3a5e883033181fee11d08529355d4fa29",

@@ -17,7 +17,7 @@ goal: >-
 
 context:
   source_reference: >-
-    Review /home/ruslan/src/contractor-old/contractor/tools/code/annotations.py
+    Review ${SOURCES_ROOT}/contractor-old/contractor/tools/code/annotations.py
     and its unit tests for intended comment forms only. Do not port raw fsspec,
     first-match selection, generic exception text, decorator splitting or the
     one-trace-per-function bug.

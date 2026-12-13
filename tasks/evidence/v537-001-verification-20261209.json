@@ -191,7 +191,7 @@
     "reason": "At original GLM/4096 budget accepted answers fell36/36 to6/36; implementation and comparison criteria completed, quality improvement not established."
   },
   "demoManifestUpdate": {
-    "path": "/Users/ruslan/src/contractor/.local/demo/releases/main-qwen4-a1e6359ca9db/manifest.json",
+    "path": "./.local/demo/releases/main-qwen4-a1e6359ca9db/manifest.json",
     "ownedSection": "source_checklist_documents",
     "otherSectionsPreserved": true,
     "beforeSHA256": "sha256:e94ddb48a683fe71c39fa7acdab6744e6398093406b53e94bdf4e81df03a0cad",

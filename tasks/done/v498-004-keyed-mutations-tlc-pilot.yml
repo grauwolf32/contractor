@@ -16,7 +16,7 @@ goal: >-
 context:
   authority:
     - "User request 2026-11-28: run the KeyedMutation TLA+/TLC pilot, create a task, check idempotency and lost responses, and bind results to PostgreSQL tests."
-    - "User request 2026-11-28: keep artifacts in /Users/ruslan/src/contractor/.lean/keyed-mutations."
+    - "User request 2026-11-28: keep artifacts in ./.lean/keyed-mutations."
   specification:
     - docs/spec/platform/persistence.md#PER-R24
     - docs/spec/platform/persistence.md#PER-R13
@@ -66,17 +66,17 @@ acceptance_criteria:
   - id: A5
     text: "Complete touched packages, exact test validation and lint pass; artifacts remain under the primary .lean path and owned database resources are removed."
 tests:
-  - command: "python3 /Users/ruslan/src/contractor/.lean/keyed-mutations/run.py"
+  - command: "python3 ./.lean/keyed-mutations/run.py"
     covers: [A1, A2]
   - command: "go test -json -race -tags=integration -count=1 -timeout 20m ./internal/persistence/postgres ./internal/runtimeconfig"
     covers: [A3, A4, A5]
-  - command: "python3 /Users/ruslan/src/contractor/.lean/keyed-mutations/verify_postgres.py"
+  - command: "python3 ./.lean/keyed-mutations/verify_postgres.py"
     covers: [A3, A4, A5]
   - command: make lint
     covers: [A5]
 verification:
   evidence: tasks/evidence/v498-004-keyed-mutations.json
-  local_report: /Users/ruslan/src/contractor/.lean/keyed-mutations/README.md
+  local_report: ./.lean/keyed-mutations/README.md
   result: >-
     Six finite baseline graphs exhaust without violations: 169, 5408, 2872,
     4688, 3004 and 3364 distinct states across RC/RR, same/different requests,

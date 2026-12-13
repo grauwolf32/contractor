@@ -32,7 +32,7 @@
       "skipped": 0
     },
     {
-      "command": "make test-pentest-fixtures PENTEST_PLAYGROUND_ROOT=/Users/ruslan/src/security-playground",
+      "command": "make test-pentest-fixtures PENTEST_PLAYGROUND_ROOT=${PLAYGROUND_ROOT}",
       "standalone_passed": 14,
       "mandatory_checks": [
         "paired-identity-matrix",
@@ -60,7 +60,7 @@
       "status": "passed"
     },
     {
-      "command": "TMPDIR=/private/tmp CONTRACTOR_TEST_DATABASE_URL=<owned disposable database> go test -json -count=1 ./internal/httpapi/public",
+      "command": "TMPDIR=${TMPDIR} CONTRACTOR_TEST_DATABASE_URL=<owned disposable database> go test -json -count=1 ./internal/httpapi/public",
       "passed_test_nodes": 1053,
       "skipped": 0,
       "status": "passed"

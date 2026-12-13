@@ -72,9 +72,9 @@ verification_notes: >-
   and 577 required compaction cases. make lint passed; final Python fixture changes
   pass Ruff and formatting. Temporary scanner binaries, test databases and the
   isolated PostgreSQL cluster were removed. Evidence:
-  /tmp/contractor-fixes-persistence.log, /tmp/contractor-fixes-disconnect.log,
-  /tmp/contractor-fixes-ownership-final.log, /tmp/contractor-fixes-runtime-final.log
-  and /tmp/contractor-fixes-lint-final.log. Acceptance preceded integration into main; no deployment was performed.
+  ${TMPDIR}/contractor-fixes-persistence.log, ${TMPDIR}/contractor-fixes-disconnect.log,
+  ${TMPDIR}/contractor-fixes-ownership-final.log, ${TMPDIR}/contractor-fixes-runtime-final.log
+  and ${TMPDIR}/contractor-fixes-lint-final.log. Acceptance preceded integration into main; no deployment was performed.
 
 integration_notes: >-
   User request 2026-11-23: merge codex/v478-reviewed-recovery into local main

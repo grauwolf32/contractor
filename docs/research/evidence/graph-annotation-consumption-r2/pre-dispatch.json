@@ -14,8 +14,8 @@
       "qualitySHA256": "sha256:a9197c9dd5e719f10fad8fad8a2732af0db47ba4dd986a26468d12e0b6fda21e",
       "truthSHA256": "sha256:f49367535cc328ae50a26835e8ed339865fb2fdab4e016e44b1d448f3891c364",
       "producerLibrarySHA256": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
-      "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4",
-      "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4/runtime",
+      "serverRelease": "./.local/demo/releases/i1-m1-r2-676a42db2bc4",
+      "runtimeRelease": "./.local/demo/releases/i1-m1-r2-676a42db2bc4/runtime",
       "runtimeIds": [
         "runtime-5d66fded-597d-4573-87c9-31949fa62311",
         "runtime-86ece583-c48f-4bd7-a1f9-7d43de248860",
@@ -36,8 +36,8 @@
       "qualitySHA256": "sha256:a9197c9dd5e719f10fad8fad8a2732af0db47ba4dd986a26468d12e0b6fda21e",
       "truthSHA256": "sha256:6377fa33083b820f597fd360f6b6c336498788002ea3121149e35f47a76aa87a",
       "producerLibrarySHA256": "sha256:e61be697418ee57fea2e687e23c75b5020ac4d0572f4f6b54b0ce0d98c98d8eb",
-      "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4",
-      "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4/runtime",
+      "serverRelease": "./.local/demo/releases/i1-m1-r2-676a42db2bc4",
+      "runtimeRelease": "./.local/demo/releases/i1-m1-r2-676a42db2bc4/runtime",
       "runtimeIds": [
         "runtime-86ece583-c48f-4bd7-a1f9-7d43de248860",
         "runtime-a47704cd-e447-4475-91ed-4306ef32dbff",

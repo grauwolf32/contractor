@@ -47,7 +47,7 @@
     "scope": "No production exporter, matcher, template, model, API, workspace protocol or retention behavior changes."
   },
   "remaining_work": "V465-002 intentionally removed checkpoint Workflow outputs while preserving internal Stage exports. A separate fixture migration must read the exact Stage checkpoint rather than restore the retired output. Broader V417-003 Runtime and Audit-trace failures remain outside these changes.",
-  "logs": "/private/tmp/contractor-v417-merge-tucvsa8c",
+  "logs": "${TMPDIR}/contractor-v417-merge-tucvsa8c",
   "cleanup": {
     "owned_database_dropped": true,
     "owned_database": "contractor_test_v417_compaction_20261110_01",

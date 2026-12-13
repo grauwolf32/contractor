@@ -140,7 +140,7 @@
       "updatedAt": "2026-11-28T18:42:44.264825+03:00"
     },
     "receiverSHA256": "sha256:d6ef4622b020b0ea9f544b44c2bb9637d35d57d3f1c85ca1e495b6f6d0cd1aac",
-    "receiverRoot": "/Users/ruslan/src/contractor/.local/eval-six-20261201/trace-evidence-v1",
+    "receiverRoot": "./.local/eval-six-20261201/trace-evidence-v1",
     "models": {
       "configured": true,
       "models": [

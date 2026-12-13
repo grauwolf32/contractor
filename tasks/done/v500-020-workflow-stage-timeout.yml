@@ -93,7 +93,7 @@ tests:
     covers: [A1]
   - command: make lint
     covers: [A1, A2]
-  - command: /Users/ruslan/src/contractor/.local/demo/runtime-current/.venv/bin/python /Users/ruslan/src/contractor/.local/eval-context-demo-r7-20261128/workflow_timeout_smoke.py
+  - command: ./.local/demo/runtime-current/.venv/bin/python ./.local/eval-context-demo-r7-20261128/workflow_timeout_smoke.py
     covers: [A3]
 
 progress:

@@ -3,9 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from pathlib import Path
-
-PLAY = Path("/Users/ruslan/src/security-playground/projects")
 
 
 @dataclass(frozen=True)

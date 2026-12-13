@@ -6,9 +6,11 @@
 
 Наиболее убедительные первые кандидаты: повторная семантическая проверка собственного SARIF, полная локальная валидация конфигураций в Studio, две реализации sweep и многократно повторённый rollback подготовки Allocation. Более крупное направление — убрать внутренние Audit ZIP-пакеты и сократить протокол передачи материалов между раундами и Runs. Managed Evals заслуживают отдельного решения о составе продукта: сейчас это большая самостоятельная подсистема.
 
+Ссылки на сохранившиеся файлы ведут в текущее дерево. Для удалённых файлов указаны путь и строка в историческом срезе.
+
 ## Статус на 31 октября 2026
 
-Пользователь 2026-10-31 разрешил пересматривать избыточные требования. Шаг 1 оформлен как [V425-034](/Users/ruslan/src/contractor/tasks/v425-034-allocation-prepare-rollback.yml) — in_progress в текущем трекере и [V425-031](/Users/ruslan/src/contractor/tasks/done/v425-031-planner-local-tool-adapters.yml) — completed. Шаг 2 про полные выходные проверки SARIF — [V425-032](/Users/ruslan/src/contractor/tasks/done/v425-032-sarif-output-checks-in-tests.yml) — completed. Следующее решение пользователя: самостоятельного Sweep не должно быть; target сканируется в Audit через конкретный Workflow. Прежнее предложение объединить sweep-пути отменено. Новый дизайн — [0049](/Users/ruslan/src/contractor/docs/proposals/0049-audit-owned-target-scanning.md), реализация — [V425-033](/Users/ruslan/src/contractor/tasks/done/v425-033-remove-sweeps-use-audit-scans.yml) — completed. Последующие шаги остаются предложениями.
+Пользователь 2026-10-31 разрешил пересматривать избыточные требования. Шаг 1 оформлен как [V425-034](../../tasks/v425-034-allocation-prepare-rollback.yml) — in_progress в текущем трекере и [V425-031](../../tasks/done/v425-031-planner-local-tool-adapters.yml) — completed. Шаг 2 про полные выходные проверки SARIF — [V425-032](../../tasks/done/v425-032-sarif-output-checks-in-tests.yml) — completed. Следующее решение пользователя: самостоятельного Sweep не должно быть; target сканируется в Audit через конкретный Workflow. Прежнее предложение объединить sweep-пути отменено. Новый дизайн — [0049](../../docs/proposals/0049-audit-owned-target-scanning.md), реализация — [V425-033](../../tasks/done/v425-033-remove-sweeps-use-audit-scans.yml) — completed. Последующие шаги остаются предложениями.
 
 Во время исследования в рабочем checkout началась независимая работа V425-030 с pgx collectors. Её изменения не редактировались. Числа общего размера ниже пересчитаны по Git HEAD, чтобы они не зависели от этих незакоммиченных изменений. Основные функции из списка кандидатов относятся к базовой ревизии.
 
@@ -43,9 +45,9 @@
 
 Это области влияния, а не обещание удалить столько строк. Например, 39 тысяч строк Audit включают нужные findings, review и coverage.
 
-В [реестре отношений](/Users/ruslan/src/contractor/internal/persistence/table_ownership.txt:22) 76 таблиц и представлений, включая migration ledger. Из них 19 принадлежат Evals, 17 — auditstore, ещё 2 — findingintake. Их большая доля сама по себе не доказывает лишность; она показывает, где сосредоточена стоимость изменения модели.
+В [реестре отношений](../../internal/persistence/table_ownership.txt) 76 таблиц и представлений, включая migration ledger. Из них 19 принадлежат Evals, 17 — auditstore, ещё 2 — findingintake. Их большая доля сама по себе не доказывает лишность; она показывает, где сосредоточена стоимость изменения модели.
 
-Особенно показательно сопоставление поддерживаемого масштаба с поставляемыми сценариями. Во всех 14 файлах configs/audit-profiles задан maxRounds: 1; самый большой maxItemsPerRound и maxItemsTotal — 256. Например, [OpenAPI observe](/Users/ruslan/src/contractor/configs/audit-profiles/openapi_operation_observe.yaml:36). Между тем общий контракт допускает до 10 000 items в раунде и 100 000 в Audit: [реестр лимитов](/Users/ruslan/src/contractor/docs/spec/platform/limits.md:269). В доменных документах есть собственные ограничения формата, в частности 4096 items: [limits.go](/Users/ruslan/src/contractor/internal/auditdomain/limits.go:18).
+Особенно показательно сопоставление поддерживаемого масштаба с поставляемыми сценариями. Во всех 14 файлах configs/audit-profiles задан maxRounds: 1; самый большой maxItemsPerRound и maxItemsTotal — 256. Например, [OpenAPI observe](../../tests/internal/catalogtest/testdata/audit-profiles/openapi_operation_observe.yaml). Между тем общий контракт допускает до 10 000 items в раунде и 100 000 в Audit: [реестр лимитов](../../docs/spec/platform/limits.md). В доменных документах есть собственные ограничения формата, в частности 4096 items: [limits.go](../../internal/auditdomain/limits.go).
 
 Это не доказывает отсутствия пользовательских многораундовых Audit. Они поддерживаются кодом и тестами. Но готовые профили не демонстрируют необходимость всей многораундовой инфраструктуры и максимального масштаба.
 
@@ -53,7 +55,7 @@
 
 Увеличивается число представлений одного результата. Для одного логического задания могут потребоваться исходный inventory, canonical inventory, task document, task package, worklist, execution manifest, SQL item, execution membership, descriptor retained dependencies, результат Worker, импортированный результат, снимок раунда и материализованный вход следующего Run. Часть из них содержит разные необходимые сведения. Каждое дополнительное представление всё равно требует кода согласования, лимитов, проверки, восстановления и удаления.
 
-Характерный пример — [finishInventory](/Users/ruslan/src/contractor/internal/auditdomain/inventory.go:28). Она строит task document и ZIP-пакет, worklist, execution manifest и coverage, а затем проверяет их согласованность через ValidateInventory. [BuildPackage](/Users/ruslan/src/contractor/internal/auditdomain/package.go:21) сама возвращает результат после ValidatePackage. Далее [ValidateInventory](/Users/ruslan/src/contractor/internal/auditdomain/inventory.go:161) снова открывает сгенерированные пакеты, декодирует task и сравнивает кодировки.
+Характерный пример — [finishInventory](../../internal/auditdomain/inventory.go). Она строит task document и ZIP-пакет, worklist, execution manifest и coverage, а затем проверяет их согласованность через ValidateInventory. [BuildPackage](../../internal/auditdomain/package.go) сама возвращает результат после ValidatePackage. Далее [ValidateInventory](../../internal/auditdomain/inventory.go) снова открывает сгенерированные пакеты, декодирует task и сравнивает кодировки.
 
 Система защищается в том числе от расхождения собственных только что построенных представлений. При сохранении всех этих контрактов проверки имеют смысл. Удаление ненужных представлений позволяет убрать и целый класс таких проверок.
 
@@ -65,24 +67,24 @@
 
 | Приоритет | Функция | Строк тела | Ветвлений | Что пересмотреть |
 | --- | --- | ---: | ---: | --- |
-| Первый | [validateDraft](/Users/ruslan/src/contractor/ui/src/routes/studio/validation.ts:149) | 671 | 93 | Вторую ручную реализацию правил конфигурации |
-| Первый | [validateAdvanced](/Users/ruslan/src/contractor/ui/src/routes/studio/advanced-validation.ts:43) | 387 | 62 | Локальное моделирование inheritance, escalation, workspace и связанных ограничений |
-| Первый | [validateSemantics](/Users/ruslan/src/contractor/internal/findingexport/sarif/semantics.go:30) | 216 | 55 | Производственную перепроверку результата собственного renderer |
-| Первый | [captureScanSweep](/Users/ruslan/src/contractor/internal/cli/scan_sweep_commands.go:245) | 211 | 49 | Второй механизм планирования и фиксации запуска рядом с Server sweep |
-| Первый | [AllocationService.prepare](/Users/ruslan/src/contractor/runtime/src/contractor_runtime/allocation/service.py:228) | 355 | 29 | Семь почти одинаковых веток rollback |
-| Архитектурный | [buildAcceptedDependenciesWithReader](/Users/ruslan/src/contractor/internal/auditservice/retained_dependencies.go:53) | 282 | 69 | Audit как отдельный resolver и менеджер переноса артефактов |
-| Архитектурный | [PrepareBatch](/Users/ruslan/src/contractor/internal/auditcontroller/builder.go:346) | 223 | 38 | Сборку очередной упаковки задач перед обычным Run |
-| Архитектурный | [PrepareNextRound](/Users/ruslan/src/contractor/internal/auditservice/next_round.go:26) | 212 | 36 | Полноту отдельного протокола допуска следующего раунда |
-| Архитектурный | [materializeRoundResultsSlice](/Users/ruslan/src/contractor/internal/auditservice/round_results_materialize.go:60) | 185 | 41 | Поштучное переназначение refs и checkpoint передачи уже сохранённых результатов |
-| Архитектурный | [_build_result_package](/Users/ruslan/src/contractor/runtime/src/contractor_runtime/toolsets/audit_results/packages.py:232) | 112 | 10 | Собственный внутренний архивный контейнер поверх ArtifactStore |
+| Первый | [validateDraft](../../ui/src/routes/studio/validation.ts) | 671 | 93 | Вторую ручную реализацию правил конфигурации |
+| Первый | [validateAdvanced](../../ui/src/routes/studio/advanced-validation.ts) | 387 | 62 | Локальное моделирование inheritance, escalation, workspace и связанных ограничений |
+| Первый | validateSemantics (`internal/findingexport/sarif/semantics.go:30`) | 216 | 55 | Производственную перепроверку результата собственного renderer |
+| Первый | captureScanSweep (`internal/cli/scan_sweep_commands.go:245`) | 211 | 49 | Второй механизм планирования и фиксации запуска рядом с Server sweep |
+| Первый | [AllocationService.prepare](../../runtime/src/contractor_runtime/allocation/service.py) | 355 | 29 | Семь почти одинаковых веток rollback |
+| Архитектурный | buildAcceptedDependenciesWithReader (`internal/auditservice/retained_dependencies.go:53`) | 282 | 69 | Audit как отдельный resolver и менеджер переноса артефактов |
+| Архитектурный | PrepareBatch (`internal/auditcontroller/builder.go:346`) | 223 | 38 | Сборку очередной упаковки задач перед обычным Run |
+| Архитектурный | PrepareNextRound (`internal/auditservice/next_round.go:26`) | 212 | 36 | Полноту отдельного протокола допуска следующего раунда |
+| Архитектурный | materializeRoundResultsSlice (`internal/auditservice/round_results_materialize.go:60`) | 185 | 41 | Поштучное переназначение refs и checkpoint передачи уже сохранённых результатов |
+| Архитектурный | _build_result_package (`runtime/src/contractor_runtime/toolsets/audit_results/packages.py:232`) | 112 | 10 | Собственный внутренний архивный контейнер поверх ArtifactStore |
 
 Слово «сомнительный» здесь относится к необходимости механизма. Это production-код с вызывающими путями. Функции не объявляются мёртвыми или ошибочными.
 
 ### Две большие функции в Studio
 
-validateDraft и validateAdvanced вместе содержат 1058 строк тел. Они знают о Workflow, AgentTemplate, AuditProfile, Planner, execution overrides, compact strategy, слотах, графе, workspace и escalation. Значительная часть тех же решений принадлежит Server: [workflow validation](/Users/ruslan/src/contractor/internal/config/workflow.go:15), [execution overrides](/Users/ruslan/src/contractor/internal/config/execution_config.go:100), [resolved validation](/Users/ruslan/src/contractor/internal/config/resolved/validation.go:1).
+validateDraft и validateAdvanced вместе содержат 1058 строк тел. Они знают о Workflow, AgentTemplate, AuditProfile, Planner, execution overrides, compact strategy, слотах, графе, workspace и escalation. Значительная часть тех же решений принадлежит Server: [workflow validation](../../internal/config/workflow.go), [execution overrides](../../internal/config/execution_config.go), [resolved validation](../../internal/config/resolved/validation.go).
 
-При этом [кнопка Validate](/Users/ruslan/src/contractor/ui/src/routes/studio/index.tsx:240) сообщает только о local checks и прямо требует CLI для bundle references. [Export](/Users/ruslan/src/contractor/ui/src/routes/studio/index.tsx:164) тоже требует полной проверки bundle перед использованием. Тысяча строк не даёт полной гарантии валидности.
+При этом [кнопка Validate](../../ui/src/routes/studio/index.tsx) сообщает только о local checks и прямо требует CLI для bundle references. [Export](../../ui/src/routes/studio/index.tsx) тоже требует полной проверки bundle перед использованием. Тысяча строк не даёт полной гарантии валидности.
 
 Рекомендация: оставить в браузере разбор YAML, базовые ограничения редактируемых контролов и отображение ошибок. Правила исполнения и связывания конфигураций убрать из ручной TS-реализации. Самый простой вариант продолжает пользоваться существующей полной проверкой через CLI. Если необходима полноценная проверка без CLI, потребуется узкая операция Server для проверки черновика; сейчас нельзя считать, что такая операция уже есть и остаётся только подключить UI.
 
@@ -94,11 +96,11 @@ validateDraft и validateAdvanced вместе содержат 1058 строк 
 
 ### Повторный renderer внутри SARIF validator
 
-[Render](/Users/ruslan/src/contractor/internal/findingexport/sarif/render.go:25) валидирует входной snapshot, строит document, сериализует его, проверяет выходную схему и затем вызывает validateSemantics. Последняя заново выводит ожидаемые источники, файлы, индексы, severity, native properties, HTTP и flows из snapshot и сопоставляет с тем, что renderer только что построил.
+[Render](../../internal/findingexport/sarif/render.go) валидирует входной snapshot, строит document, сериализует его, проверяет выходную схему и затем вызывает validateSemantics. Последняя заново выводит ожидаемые источники, файлы, индексы, severity, native properties, HTTP и flows из snapshot и сопоставляет с тем, что renderer только что построил.
 
-Все вспомогательные проверки собраны в [semantics.go](/Users/ruslan/src/contractor/internal/findingexport/sarif/semantics.go:1), 494 строки. Например, rating определяется как в renderer, так и в expectedRating. validLocation и validFlows восстанавливают существенную часть логики проекции. Такой validator может находить ошибки renderer, но сам требует синхронного изменения с ним.
+Все вспомогательные проверки собраны в semantics.go (`internal/findingexport/sarif/semantics.go:1`), 494 строки. Например, rating определяется как в renderer, так и в expectedRating. validLocation и validFlows восстанавливают существенную часть логики проекции. Такой validator может находить ошибки renderer, но сам требует синхронного изменения с ним.
 
-Уточнённая рекомендация 2026-10-31: перенести в тесты полные схемную и семантическую проверки собственного вывода. Уже есть [mutation tests](/Users/ruslan/src/contractor/internal/findingexport/sarif/projection_test.go:340), вызывающие validateSemantics, и проверка реального результата через pinned official schema в тестовом helper rendered. Компиляция и загрузка этой схемы также становятся тестовыми. Сохранить в production авторизацию, проверку недоверенного snapshot и evidence, доменные проверки при построении, лимиты diagnostics и выходных байтов. Внешний SARIF, если когда-либо появится его ingestion, требует отдельного рассмотрения; этот путь экспортирует собственный результат.
+Уточнённая рекомендация 2026-10-31: перенести в тесты полные схемную и семантическую проверки собственного вывода. Уже есть [mutation tests](../../internal/findingexport/sarif/projection_test.go), вызывающие validateSemantics, и проверка реального результата через pinned official schema в тестовом helper rendered. Компиляция и загрузка этой схемы также становятся тестовыми. Сохранить в production авторизацию, проверку недоверенного snapshot и evidence, доменные проверки при построении, лимиты diagnostics и выходных байтов. Внешний SARIF, если когда-либо появится его ingestion, требует отдельного рассмотрения; этот путь экспортирует собственный результат.
 
 Цена: ошибки renderer, обнаруживаемые только полными выходными проверками, перестанут обнаруживаться каждым production-вызовом и должны ловиться тестами. Это изменение защитной гарантии, а не механический перенос без последствий. Pinned schema, независимые goldens, проверка семантики реального вывода и mutation tests сохраняются в тестах. FND-R202 должен измениться вместе с реализацией.
 
@@ -108,21 +110,21 @@ validateDraft и validateAdvanced вместе содержат 1058 строк 
 
 Уточнение по решению пользователя 2026-10-31: скан конкретного target принадлежит Audit и выбранному Workflow. Прежняя рекомендация оставить Server sweep и свести CLI к нему отменена. Удаляются оба пути, без нового batch-ресурса.
 
-[runScanSweep](/Users/ruslan/src/contractor/internal/cli/scan_sweep_commands.go:57) ведёт локальный manifest с create, resume, status. [scanservice](/Users/ruslan/src/contractor/internal/scanservice/service.go:115) и [scancontroller](/Users/ruslan/src/contractor/internal/scancontroller/controller.go:105) отдельно ведут долговечный sweep в PostgreSQL. У этой подсистемы шесть API-операций, две таблицы, собственные admission, cancel, purge и retention.
+runScanSweep (`internal/cli/scan_sweep_commands.go:57`) ведёт локальный manifest с create, resume, status. scanservice (`internal/scanservice/service.go:115`) и scancontroller (`internal/scancontroller/controller.go:105`) отдельно ведут долговечный sweep в PostgreSQL. У этой подсистемы шесть API-операций, две таблицы, собственные admission, cancel, purge и retention.
 
-Причина сохранения двух моделей установлена по задачам: V406-004 ввела отдельный Server batch, а [V406-018](/Users/ruslan/src/contractor/tasks/done/v406-018-project-scan-audits.yml) уже перенесла Web scan и custom rules в Audit, явно исключив удаление прежних API/CLI. Пользовательское направление теперь отменяет это исключение.
+Причина сохранения двух моделей установлена по задачам: V406-004 ввела отдельный Server batch, а [V406-018](../../tasks/done/v406-018-project-scan-audits.yml) уже перенесла Web scan и custom rules в Audit, явно исключив удаление прежних API/CLI. Пользовательское направление теперь отменяет это исключение.
 
-Нужный путь уже существует: [web-scan@1](/Users/ruslan/src/contractor/configs/audit-profiles/web_scan.yaml:1) выбирает [audit-web-nuclei-scan@1](/Users/ruslan/src/contractor/configs/workflows/audit_web_nuclei_scan.yaml:1). Один target и точные settings/rules входят в baseline; Audit управляет проверкой, обычные Run и Allocation исполняют Workflow, результаты поступают в обычную Audit collection. Installed/custom rules — варианты одного check.
+Нужный путь уже существует: [web-scan@1](../../configs/audit-profiles/web_scan.yaml) выбирает [audit-web-nuclei-scan@1](../../configs/workflows/audit_web_nuclei_scan.yaml). Один target и точные settings/rules входят в baseline; Audit управляет проверкой, обычные Run и Allocation исполняют Workflow, результаты поступают в обычную Audit collection. Installed/custom rules — варианты одного check.
 
 Удаление охватывает API/OpenAPI и generated clients, local/remote CLI и locks, scanservice/scanstore/scancontroller, startup/retention, sweep-only Artifact/receipt helpers и поля Run creation. PinnedWorkflow сохраняется: им также пользуется Eval. Старые дочерние Runs и их материалы сохраняют обычную историю; искусственные Audit для них не создаются.
 
-Результат исполнения 2026-10-31: удаление дало −2 622 строки прикладных исходников с учётом новой миграции и около −8 400 строк суммарно с тестами и generated clients. Реальная проверка Audit выявила две несостыковки: лишний выход `template_manifest`, оставшийся от standalone Workflow, и отказ общего Artifact adapter читать даже маленький custom rulepack с разрешённым бюджетом 16 MiB из-за потолка 4 MiB. Первый удалён с launcher; второй исправлен отдельно в [V425-035](/Users/ruslan/src/contractor/tasks/done/v425-035-audit-rulepack-artifact-read-bound.yml). Сквозной тест installed/custom Audit, миграция, Go/PostgreSQL/API/UI/lint и полный Runtime на Linux прошли.
+Результат исполнения 2026-10-31: удаление дало −2 622 строки прикладных исходников с учётом новой миграции и около −8 400 строк суммарно с тестами и generated clients. Реальная проверка Audit выявила две несостыковки: лишний выход `template_manifest`, оставшийся от standalone Workflow, и отказ общего Artifact adapter читать даже маленький custom rulepack с разрешённым бюджетом 16 MiB из-за потолка 4 MiB. Первый удалён с launcher; второй исправлен отдельно в [V425-035](../../tasks/done/v425-035-audit-rulepack-artifact-read-bound.yml). Сквозной тест installed/custom Audit, миграция, Go/PostgreSQL/API/UI/lint и полный Runtime на Linux прошли.
 
-Цена решения — прекращение независимого cross-Project массового запуска. Новый массовый запуск взамен не проектируется. Подробный разбор границ, миграции, основного каталога и проверок записан в [дизайне 0049](/Users/ruslan/src/contractor/docs/proposals/0049-audit-owned-target-scanning.md) и [V425-033](/Users/ruslan/src/contractor/tasks/done/v425-033-remove-sweeps-use-audit-scans.yml).
+Цена решения — прекращение независимого cross-Project массового запуска. Новый массовый запуск взамен не проектируется. Подробный разбор границ, миграции, основного каталога и проверок записан в [дизайне 0049](../../docs/proposals/0049-audit-owned-target-scanning.md) и [V425-033](../../tasks/done/v425-033-remove-sweeps-use-audit-scans.yml).
 
 ### Семь одинаковых rollback в Allocation prepare
 
-В [prepare](/Users/ruslan/src/contractor/runtime/src/contractor_runtime/allocation/service.py:228) семь веток except вызывают один и тот же _rollback_prepare с большим списком аргументов, после чего классифицируют ошибку. Повторение находится внутри одной функции; межфайловый поиск клонов его не показывает.
+В [prepare](../../runtime/src/contractor_runtime/allocation/service.py) семь веток except вызывают один и тот же _rollback_prepare с большим списком аргументов, после чего классифицируют ошибку. Повторение находится внутри одной функции; межфайловый поиск клонов его не показывает.
 
 Рекомендация: один общий путь rollback, отдельная классификация ошибок. Использовать существующий _rollback_prepare; общий framework ресурсов для этого не нужен. Семантику cancellation, cleanup_confirmed, fence и force exit сохранить явно. AsyncExitStack имеет смысл только если действительно уменьшит и подготовку, и владение ресурсами; автоматически заменять им установленный cleanup protocol не требуется.
 
@@ -134,7 +136,7 @@ validateDraft и validateAdvanced вместе содержат 1058 строк 
 
 ### Убрать Audit ZIP из внутреннего обмена
 
-[Task construction](/Users/ruslan/src/contractor/internal/auditdomain/inventory.go:61) упаковывает task.json в package с manifest. Runtime [строит result package](/Users/ruslan/src/contractor/runtime/src/contractor_runtime/toolsets/audit_results/packages.py:232) из check-results.json, evidence.json и evidence members. Server затем [разбирает и проверяет result package](/Users/ruslan/src/contractor/internal/auditdomain/result_package.go:21).
+[Task construction](../../internal/auditdomain/inventory.go) упаковывает task.json в package с manifest. Runtime строит result package (`runtime/src/contractor_runtime/toolsets/audit_results/packages.py:232`) из check-results.json, evidence.json и evidence members. Server затем разбирает и проверяет result package (`internal/auditdomain/result_package.go:21`).
 
 При этом ArtifactStore уже хранит payload, media type, exact revision и digest. Package повторно вводит идентичности members, их paths, sizes и digests, правила детерминированного ZIP и ограничения архива.
 
@@ -148,7 +150,7 @@ validateDraft и validateAdvanced вместе содержат 1058 строк 
 
 ### Пересмотреть точное прогнозирование всех производных лимитов
 
-[FindingRoundBudget](/Users/ruslan/src/contractor/internal/auditdomain/finding_round_budget.go:54) измеряет одновременно proposal inventory, canonical inventory, coverage, worklist, execution manifest и task packages. [jsonExtentOf](/Users/ruslan/src/contractor/internal/auditdomain/finding_round_budget.go:349) самостоятельно считает JSON nodes и depth. [measuredPackageOverhead](/Users/ruslan/src/contractor/internal/auditdomain/finding_round_budget.go:405) строит пробные task и round ZIP из пустого JSON, чтобы оценить размер контейнера. Для восстановления есть отдельный [budget checkpoint](/Users/ruslan/src/contractor/internal/auditdomain/finding_round_checkpoint.go:1).
+FindingRoundBudget (`internal/auditdomain/finding_round_budget.go:54`) измеряет одновременно proposal inventory, canonical inventory, coverage, worklist, execution manifest и task packages. jsonExtentOf (`internal/auditdomain/finding_round_budget.go:349`) самостоятельно считает JSON nodes и depth. measuredPackageOverhead (`internal/auditdomain/finding_round_budget.go:405`) строит пробные task и round ZIP из пустого JSON, чтобы оценить размер контейнера. Для восстановления есть отдельный budget checkpoint (`internal/auditdomain/finding_round_checkpoint.go:1`).
 
 Два файла бюджета и checkpoint занимают 630 строк. Это яркий пример кода, который нужен прежде всего из-за множества производных форматов. Построение пробных пакетов выполняется через sync.OnceValues, поэтому это не утверждение о постоянной повторной ZIP-работе на каждом item.
 
@@ -160,9 +162,9 @@ validateDraft и validateAdvanced вместе содержат 1058 строк 
 
 ### Сократить Audit как вторую систему исполнения
 
-Audit имеет собственные Round, Item, Execution, ExecutionItem, admission checkpoints, publication и staging seals, collection dispositions и при этом запускает обычные Runs. См. [состояния и типы](/Users/ruslan/src/contractor/internal/auditstore/types.go:38), [Execution](/Users/ruslan/src/contractor/internal/auditstore/types.go:574), [подготовленный раунд](/Users/ruslan/src/contractor/internal/auditdomain/prepared_round.go:22), [admission step](/Users/ruslan/src/contractor/internal/auditstore/internal/pgstore/admission.go:86).
+Audit имеет собственные Round, Item, Execution, ExecutionItem, admission checkpoints, publication и staging seals, collection dispositions и при этом запускает обычные Runs. См. [состояния и типы](../../internal/auditstore/types.go), [Execution](../../internal/auditstore/types.go), подготовленный раунд (`internal/auditdomain/prepared_round.go:22`), admission step (`internal/auditstore/internal/pgstore/admission.go:86`).
 
-Главный кандидат для пересмотра — не сами findings и review, а автономный протокол подготовки большого следующего раунда: чтение candidate sources по cutoff, budget checkpoint, публикация pages, staging SQL membership, seal, выборка части manifest и дальнейшая материализация closure в child Run. [prepareTypedNextRound](/Users/ruslan/src/contractor/internal/auditservice/typed_next_round.go:16) показывает цепочку явно.
+Главный кандидат для пересмотра — не сами findings и review, а автономный протокол подготовки большого следующего раунда: чтение candidate sources по cutoff, budget checkpoint, публикация pages, staging SQL membership, seal, выборка части manifest и дальнейшая материализация closure в child Run. prepareTypedNextRound (`internal/auditservice/typed_next_round.go:16`) показывает цепочку явно.
 
 Рекомендуемая простая модель для основного пути: immutable task Artifact, небольшой индекс задания со ссылкой на child Run и отдельная доменная приёмка результата. Техническое состояние child execution читается из Run. Review хранит решение и версию принимаемого результата. Раунд — граница состава и итогового обзора, а не отдельный универсальный механизм исполнения.
 
@@ -174,9 +176,9 @@ Audit имеет собственные Round, Item, Execution, ExecutionItem, a
 
 ### Передавать артефакты через общий механизм
 
-[buildAcceptedDependenciesWithReader](/Users/ruslan/src/contractor/internal/auditservice/retained_dependencies.go:53) расширяет граф preparation mappings, различает baseline, preparation output, accepted result и finding receipt, проверяет источники, удерживает artifacts, составляет новый manifest и считает бюджеты.
+buildAcceptedDependenciesWithReader (`internal/auditservice/retained_dependencies.go:53`) расширяет граф preparation mappings, различает baseline, preparation output, accepted result и finding receipt, проверяет источники, удерживает artifacts, составляет новый manifest и считает бюджеты.
 
-[materializeRoundResultsSlice](/Users/ruslan/src/contractor/internal/auditservice/round_results_materialize.go:60) затем читает accepted root, восстанавливает checkpoint, обходит pages, проверяет зависимости, создаёт bindings в RunScope и переписывает source/consumer mappings. [Run initialization](/Users/ruslan/src/contractor/internal/runservice/audit_input_initialization.go:50) отдельно удерживает незавершённый input materialization.
+materializeRoundResultsSlice (`internal/auditservice/round_results_materialize.go:60`) затем читает accepted root, восстанавливает checkpoint, обходит pages, проверяет зависимости, создаёт bindings в RunScope и переписывает source/consumer mappings. Run initialization (`internal/runservice/audit_input_initialization.go:50`) отдельно удерживает незавершённый input materialization.
 
 Здесь смешаны два вопроса: домен решает, какие материалы допустимы; ArtifactStore и Run должны предоставлять доступ к выбранным immutable материалам и сохранять их время жизни.
 
@@ -188,7 +190,7 @@ Audit имеет собственные Round, Item, Execution, ExecutionItem, a
 
 ### Пересмотреть Managed Evals как состав продукта
 
-Evals сейчас включают dataset revisions, frozen plans, members, submissions, suboperations, tombstones, external registration, native checks, private truth, selected records, live projections, comparison generations, pair pages и chart aggregates. [memberReconciler.Reconcile](/Users/ruslan/src/contractor/internal/evalservice/driver.go:76) восстанавливает не только Run, но и создание Audit, старт Audit, отмену и удалённые execution. [CollectView](/Users/ruslan/src/contractor/internal/evalservice/collection.go:42) ведёт отдельный цикл материализации представлений. [projectComparison](/Users/ruslan/src/contractor/internal/evalstore/comparison_projection.go:40) сохраняет пары и агрегаты.
+Evals сейчас включают dataset revisions, frozen plans, members, submissions, suboperations, tombstones, external registration, native checks, private truth, selected records, live projections, comparison generations, pair pages и chart aggregates. [memberReconciler.Reconcile](../../internal/evalservice/driver.go) восстанавливает не только Run, но и создание Audit, старт Audit, отмену и удалённые execution. [CollectView](../../internal/evalservice/collection.go) ведёт отдельный цикл материализации представлений. [projectComparison](../../internal/evalstore/comparison_projection.go) сохраняет пары и агрегаты.
 
 Для исследовательского A/B сравнения минимальная полезная версия может состоять из experiment manifest Artifact, списка обычных запусков с явными связями, результатов и отдельного scorer/report. Тогда нет необходимости переносить весь исследовательский lifecycle в основной Server.
 
@@ -202,7 +204,7 @@ Evals сейчас включают dataset revisions, frozen plans, members, su
 
 ### Сократить язык настройки исполнения
 
-[applyExecutionConfigPatch](/Users/ruslan/src/contractor/internal/config/execution_config.go:100) — сравнительно небольшие 77 строк тела, но она обслуживает многоуровневую модель: defaults Planner/Workers, stage overrides, logical agent overrides, отдельные model/summarizer/compactor policies, credentials, origin и escalation variants. У неё есть зеркальные правила в wire, Runtime и Studio.
+[applyExecutionConfigPatch](../../internal/config/execution_config.go) — сравнительно небольшие 77 строк тела, но она обслуживает многоуровневую модель: defaults Planner/Workers, stage overrides, logical agent overrides, отдельные model/summarizer/compactor policies, credentials, origin и escalation variants. У неё есть зеркальные правила в wire, Runtime и Studio.
 
 Рекомендация: определить один resolved execution snapshot на Run и сократить authoring до Workflow, deployment settings и одного явного override на нужном уровне. Стоит отдельно проверить необходимость независимо публикуемого ExecutionConfig и каскада override на всех уровнях. Различие поведения Workflow и окружения RuntimeConfig полезно; объединять секреты и поведенческие настройки в один документ не требуется.
 
@@ -214,43 +216,43 @@ Evals сейчас включают dataset revisions, frozen plans, members, su
 
 ### Два ADK tool adapters в Streamline
 
-[plannerMemoryTool.ProcessRequest](/Users/ruslan/src/contractor/internal/planner/streamline/memory_tools.go:78) и [plannerStateTool.ProcessRequest](/Users/ruslan/src/contractor/internal/planner/streamline/state_tools.go:86) делают одинаковую упаковку declaration в request.Tools и GenerateContentConfig. Похожи также builders и выбор worker binding.
+[plannerMemoryTool.ProcessRequest](../../internal/planner/streamline/memory_tools.go) и [plannerStateTool.ProcessRequest](../../internal/planner/streamline/state_tools.go) делают одинаковую упаковку declaration в request.Tools и GenerateContentConfig. Похожи также builders и выбор worker binding.
 
 Здесь подходит небольшой общий adapter внутри streamline. Различия Run, validation и закрытых error vocabularies оставить владельцам инструментов. Комментарий к Memory объясняет, почему прямое использование стандартного ADK functiontool.New меняет ошибки; подмена на него не является заведомо эквивалентной.
 
 ### Два пути frozen Audit write
 
-[ProjectArtifactAccess.PutImmutableProject](/Users/ruslan/src/contractor/internal/auditcontroller/artifacts.go:80) и [ServiceArtifactAccess.PutImmutableProject](/Users/ruslan/src/contractor/internal/auditimport/artifacts.go:238) повторяют ProjectScope, claim-bound artifact write, CreateFrozen и ExactContent.
+ProjectArtifactAccess.PutImmutableProject (`internal/auditcontroller/artifacts.go:80`) и [ServiceArtifactAccess.PutImmutableProject](../../internal/auditimport/artifacts.go) повторяют ProjectScope, claim-bound artifact write, CreateFrozen и ExactContent.
 
 Подходит общая операция в существующем владельце claimed artifact writes. Controller дополнительно переводит collision в ErrInvalidSubmission; это различие должно остаться явным. Не нужно ради двух небольших методов создавать новый repository layer.
 
 ### Повторное создание окружения toolset
 
-Около двадцати фабрик имеют одинаковую широкую create_selected сигнатуру, require_selected_tools, извлечение metrics, ArtifactClient, secrets и сборку выбранных builders. Примеры: [RunArtifacts](/Users/ruslan/src/contractor/runtime/src/contractor_runtime/toolsets/run_artifacts/tools.py:63), [TextArtifacts](/Users/ruslan/src/contractor/runtime/src/contractor_runtime/toolsets/text_artifacts/tools.py:60), [Memory](/Users/ruslan/src/contractor/runtime/src/contractor_runtime/toolsets/memory/tools.py:93).
+Около двадцати фабрик имеют одинаковую широкую create_selected сигнатуру, require_selected_tools, извлечение metrics, ArtifactClient, secrets и сборку выбранных builders. Примеры: [RunArtifacts](../../runtime/src/contractor_runtime/toolsets/run_artifacts/tools.py), [TextArtifacts](../../runtime/src/contractor_runtime/toolsets/text_artifacts/tools.py), [Memory](../../runtime/src/contractor_runtime/toolsets/memory/tools.py).
 
-Проверки уже частично общие: [factory.py](/Users/ruslan/src/contractor/runtime/src/contractor_runtime/toolsets/common/factory.py:1). Подходит небольшой context object и локальная функция сборки только для действительно одинаковых artifact-backed factories. HTTP, sandbox, workspace и внешние adapters имеют самостоятельные lifecycles; их не следует насильно загонять в декларативный универсальный конструктор.
+Проверки уже частично общие: [factory.py](../../runtime/src/contractor_runtime/toolsets/common/factory.py). Подходит небольшой context object и локальная функция сборки только для действительно одинаковых artifact-backed factories. HTTP, sandbox, workspace и внешние adapters имеют самостоятельные lifecycles; их не следует насильно загонять в декларативный универсальный конструктор.
 
 ### Gateway URL
 
-[parseConfiguredGatewayURL](/Users/ruslan/src/contractor/internal/config/llm_gateway.go:146) и [parseGatewayURL](/Users/ruslan/src/contractor/internal/contracts/llmgateway/llm_gateway.go:257) повторяют структурные требования к HTTP URL. Общая грамматика уместна в нижнем владельце llmgateway.
+[parseConfiguredGatewayURL](../../internal/config/llm_gateway.go) и [parseGatewayURL](../../internal/contracts/llmgateway/llm_gateway.go) повторяют структурные требования к HTTP URL. Общая грамматика уместна в нижнем владельце llmgateway.
 
 Нормализация authored management origin и строгая проверка уже канонического wire origin различаются: у первой может быть корневой slash, у второй требуется canonical path. Объединить общий разбор, не стирать различие write normalization и read validation.
 
 ### Каталог конфигураций
 
-В [loader.go](/Users/ruslan/src/contractor/internal/config/loader.go:334) и [loadExecutionConfigs](/Users/ruslan/src/contractor/internal/config/execution_config_profile.go:58) повторяются discover, decode, envelope, duplicate identity, resolve, insert и source attribution.
+В [loader.go](../../internal/config/loader.go) и loadExecutionConfigs (`internal/config/execution_config_profile.go:58`) повторяются discover, decode, envelope, duplicate identity, resolve, insert и source attribution.
 
 Небольшой typed helper может уменьшить обвязку. Предложение низкого приоритета: filesystem discovery и decodeOne уже общие, а resolve действительно различается. Новый plugin framework с callbacks на каждую строку может оказаться сложнее нынешнего кода.
 
 ### Архивные primitives
 
-[readBoundedMember](/Users/ruslan/src/contractor/internal/agentskills/validate.go:121) и [readPackageMember](/Users/ruslan/src/contractor/internal/auditdomain/package.go:322) повторяют bounded stream read, проверку лимита и дочитывание до EOF. Это кандидат на один низкоуровневый helper, если Audit archives сохраняются.
+[readBoundedMember](../../internal/agentskills/validate.go) и [readPackageMember](../../internal/auditdomain/package.go) повторяют bounded stream read, проверку лимита и дочитывание до EOF. Это кандидат на один низкоуровневый helper, если Audit archives сохраняются.
 
 Package rules при этом различаются: допустимые paths, directories, manifest и формат. Общий архивный механизм не должен скрывать эти доменные различия. При принятии отказа от внутреннего Audit ZIP сначала удалить ненужный consumer, затем решать, осталось ли достаточно причин для abstraction.
 
 ## Что не стоит упрощать по одному лишь размеру
 
-[CreatePublic](/Users/ruslan/src/contractor/internal/runservice/public.go:42), 208 строк тела и 43 ветвления, и [findingintake.Submit](/Users/ruslan/src/contractor/internal/findingintake/service.go:73), 200 и 39, велики, но находятся на границах авторизации и атомарной записи. Их размер не доказывает бессмысленность. То же относится к [validate_spec](/Users/ruslan/src/contractor/runtime/src/contractor_runtime/allocation/validation.py:33): Runtime должен проверять локальную доступность capabilities, lease, sandbox и authority, даже когда Server уже выбрал конфигурацию.
+[CreatePublic](../../internal/runservice/public.go), 208 строк тела и 43 ветвления, и [findingintake.Submit](../../internal/findingintake/service.go), 200 и 39, велики, но находятся на границах авторизации и атомарной записи. Их размер не доказывает бессмысленность. То же относится к [validate_spec](../../runtime/src/contractor_runtime/allocation/validation.py): Runtime должен проверять локальную доступность capabilities, lease, sandbox и authority, даже когда Server уже выбрал конфигурацию.
 
 Самые длинные JSX-компоненты тоже не обязательно алгоритмически сложны: Inspector — 643 строки тела, StudioRoute — 642, EvalSetupForm — 568. В основном это формы и разметка. Разбиение на десять компонентов уменьшит файл, но само по себе не уменьшит поддерживаемую функциональность или объём кода.
 

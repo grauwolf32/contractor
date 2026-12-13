@@ -133,7 +133,7 @@ sibling_dispositions:
 verification_progress:
   regression_before:
     command: >-
-      go test -overlay=/private/tmp/contractor-v414-032-red-source/overlay.json
+      go test -overlay=${TMPDIR}/contractor-v414-032-red-source/overlay.json
       -tags=integration -count=1 ./internal/httpapi/public
       -run '^(TestPostgresJSONNULFailureIsPermanent|TestPostgresPublicJSONNULEscapesBeforeSideEffects|TestPostgresFindingImportRejectsNULEscapeBeforeSideEffects)$'
     outcome: >-

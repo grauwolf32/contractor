@@ -66,7 +66,7 @@ verification: >-
   The V64-014 evidence retains the original failure record under historical
   failures and records this new standard-gate result. Other task statuses
   remain unchanged except the two explicitly deferred OS concerns.
-  Full log: /tmp/runtime-v433-007-full.log.
+  Full log: ${TMPDIR}/runtime-v433-007-full.log.
   After integrating main 9b4ba9c8b1901c5c7eeb301015ad7e61cd94066d,
   the seven Runtime modules covering these filesystem fixtures, contracts,
   Run artifacts, security findings, shared Memory reservations and Memory

@@ -15,25 +15,25 @@
       "ActiveState": "active",
       "MainPID": "1178384",
       "NRestarts": "0",
-      "WorkingDirectory": "/home/ruslan/src/contractor/.local/demo/releases/main-1d661196-20260920T123837Z/source"
+      "WorkingDirectory": "./.local/demo/releases/main-1d661196-20260920T123837Z/source"
     },
     "ui": {
       "ActiveState": "active",
       "MainPID": "1178872",
       "NRestarts": "0",
-      "WorkingDirectory": "/home/ruslan/src/contractor/.local/demo/releases/main-1d661196-20260920T123837Z/source/ui"
+      "WorkingDirectory": "./.local/demo/releases/main-1d661196-20260920T123837Z/source/ui"
     },
     "runtime-a": {
       "ActiveState": "active",
       "MainPID": "1178419",
       "NRestarts": "0",
-      "WorkingDirectory": "/home/ruslan/src/contractor/.local/demo/releases/main-1d661196-20260920T123837Z/source/runtime"
+      "WorkingDirectory": "./.local/demo/releases/main-1d661196-20260920T123837Z/source/runtime"
     },
     "runtime-b": {
       "ActiveState": "active",
       "MainPID": "1178420",
       "NRestarts": "0",
-      "WorkingDirectory": "/home/ruslan/src/contractor/.local/demo/releases/main-1d661196-20260920T123837Z/source/runtime"
+      "WorkingDirectory": "./.local/demo/releases/main-1d661196-20260920T123837Z/source/runtime"
     }
   },
   "scannerVersions": {

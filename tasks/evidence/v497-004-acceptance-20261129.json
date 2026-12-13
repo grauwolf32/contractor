@@ -816,7 +816,7 @@
     "acceptance_branch_status_at_report_creation": "verified; final main integration follows evidence/task closure",
     "post_verification_changes_allowed": "Evidence, task and proposal metadata only; compare final integrated code to aggregate.revision before landing."
   },
-  "artifact_root": "/private/tmp/contractor-v497-acceptance-iwfrkf3x",
+  "artifact_root": "${TMPDIR}/contractor-v497-acceptance-iwfrkf3x",
   "artifacts": [
     {
       "file": "focused-runtime.xml",

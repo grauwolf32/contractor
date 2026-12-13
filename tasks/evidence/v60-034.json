@@ -35,7 +35,7 @@
         "config",
         "validate",
         "--root",
-        "/home/ruslan/src/contractor/.local/worktrees/v60-deep-review/.local/v60-review/v60-034-bn3b09cq/configs"
+        "./.local/worktrees/v60-deep-review/.local/v60-review/v60-034-bn3b09cq/configs"
       ],
       "exit_code": 0,
       "seconds": 1.039,
@@ -51,7 +51,7 @@
         "config",
         "validate",
         "--root",
-        "/home/ruslan/src/contractor/.local/worktrees/v60-deep-review/.local/v60-review/v60-034-bn3b09cq/configs"
+        "./.local/worktrees/v60-deep-review/.local/v60-review/v60-034-bn3b09cq/configs"
       ],
       "exit_code": 1,
       "seconds": 0.196,
@@ -83,7 +83,7 @@
         "config",
         "validate",
         "--root",
-        "/home/ruslan/src/contractor/.local/worktrees/v60-deep-review/.local/v60-review/v60-034-bn3b09cq/configs"
+        "./.local/worktrees/v60-deep-review/.local/v60-review/v60-034-bn3b09cq/configs"
       ],
       "exit_code": 0,
       "seconds": 0.253,
@@ -117,7 +117,7 @@
         "go",
         "test",
         "-overlay",
-        "/home/ruslan/src/contractor/.local/worktrees/v60-deep-review/.local/v60-review/v60-034-followup-before-overlay.json",
+        "./.local/worktrees/v60-deep-review/.local/v60-review/v60-034-followup-before-overlay.json",
         "-tags=e2e",
         "-count=1",
         "./tests/e2e",
@@ -140,7 +140,7 @@
         "go",
         "test",
         "-overlay",
-        "/home/ruslan/src/contractor/.local/worktrees/v60-deep-review/.local/v60-review/v60-034-followup-after-overlay.json",
+        "./.local/worktrees/v60-deep-review/.local/v60-review/v60-034-followup-after-overlay.json",
         "-tags=e2e",
         "-count=1",
         "./tests/e2e",

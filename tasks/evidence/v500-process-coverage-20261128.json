@@ -219,7 +219,7 @@
   "ownedInterruptedTempDirCleanup": {
     "owner": "summarizer-e2e-user-65d7731ed071fddf",
     "matches": [
-      "/private/tmp/TestWorkerSummarizerProductionBoundaries3883639787"
+      "${TMPDIR}/TestWorkerSummarizerProductionBoundaries3883639787"
     ],
     "cleanup": {
       "removed": true,

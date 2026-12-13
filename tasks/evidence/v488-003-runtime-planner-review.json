@@ -40,7 +40,7 @@
   },
   "go": {
     "command": "go test -race -count=1 -json ./internal/planner/... ./internal/httpapi/privateartifacts",
-    "log": "/private/tmp/v488-review-go.jsonl",
+    "log": "${TMPDIR}/v488-review-go.jsonl",
     "sha256": "a779249283e1993eb2c56baef84855091ae5cc4b7ce29f166e9822ef9d8dfa48",
     "passed_test_records": 1051,
     "packages": 8,
@@ -53,7 +53,7 @@
     "same_as_full_test_e2e": true,
     "shards": [
       {
-        "log": "/Users/ruslan/src/contractor-worktrees/runtime-planner-p1/reports/go-process-a.jsonl",
+        "log": "${SOURCES_ROOT}/contractor-worktrees/runtime-planner-p1/reports/go-process-a.jsonl",
         "sha256": "e7e72b2f2acfd972b447d493371998bb05f9e3449d913eb8519ece647f1166f9",
         "roots": [
           "TestArtifactHistoryAcrossProductionProcesses",
@@ -88,7 +88,7 @@
         "skipped": []
       },
       {
-        "log": "/Users/ruslan/src/contractor-worktrees/runtime-planner-p1/reports/go-process-b.jsonl",
+        "log": "${SOURCES_ROOT}/contractor-worktrees/runtime-planner-p1/reports/go-process-b.jsonl",
         "sha256": "2ef5f14bc5b2d4e672202e7c3e153b71706a12d1c7da0d26a940ea756a6d2abe",
         "roots": [
           "TestAuditProgramCatalogReplacementRestartsServer",
@@ -113,7 +113,7 @@
         "skipped": []
       },
       {
-        "log": "/Users/ruslan/src/contractor-worktrees/runtime-planner-p1/reports/go-process-c.jsonl",
+        "log": "${SOURCES_ROOT}/contractor-worktrees/runtime-planner-p1/reports/go-process-c.jsonl",
         "sha256": "515781d071bc3bd2cb63e193a7cfeb153b43c47c0c736c14b2b8f7d988f48922",
         "roots": [
           "TestAgentSkillsMVPProcesses",
@@ -152,7 +152,7 @@
       }
     ],
     "focused": {
-      "log": "/private/tmp/v488-review-routing.jsonl",
+      "log": "${TMPDIR}/v488-review-routing.jsonl",
       "sha256": "74a4ca8e6c0f3e38116fc8f1bd604fcfd61abf23ae5f374e174ebc89906951b7",
       "roots": [
         "TestRoutingAndEscalationProductionBoundaries"
@@ -165,7 +165,7 @@
     "assertions": "Real Server/PostgreSQL/Runtime confirms retryable invalid-response termination, exactly one model call, zero tool effects/Worker dispatches, zero untrusted usage or exactly 18 trusted tokens, and allocation cleanup."
   },
   "negative_control": {
-    "command": "PYTHONPATH=/private/tmp/v488-review-original runtime/.venv/bin/python -m pytest -q runtime/tests/test_planner_gateway.py runtime/tests/test_planner_loop.py",
+    "command": "PYTHONPATH=${TMPDIR}/v488-review-original runtime/.venv/bin/python -m pytest -q runtime/tests/test_planner_gateway.py runtime/tests/test_planner_loop.py",
     "source": "Separate temporary source copy with the five changed production modules restored from the reviewed revision; repository source untouched.",
     "exit_code": 1,
     "failed_cases": [
@@ -197,19 +197,19 @@
   },
   "logs": [
     {
-      "path": "/private/tmp/v488-review-runtime-final.log",
+      "path": "${TMPDIR}/v488-review-runtime-final.log",
       "sha256": "064c17196a2380284ec6f78de80fc85d1515316555ef4ae3926fbe935eba3ef8"
     },
     {
-      "path": "/private/tmp/v488-review-lint-wire-final2.log",
+      "path": "${TMPDIR}/v488-review-lint-wire-final2.log",
       "sha256": "6c4376eb12196f16849311e9891326b4bc6b9d0b42bbb7485df58547be6774cd"
     },
     {
-      "path": "/private/tmp/v488-review-process-shards.log",
+      "path": "${TMPDIR}/v488-review-process-shards.log",
       "sha256": "6fe4bdf17bee1375afd8427527e53f1b980403f602d8351f4d6fdaa151e2fc64"
     },
     {
-      "path": "/private/tmp/v488-review-focused4.log",
+      "path": "${TMPDIR}/v488-review-focused4.log",
       "sha256": "457eab217183b11d58af123f2c744d92857c5ed075c893800113f52f81d036bd"
     }
   ],
@@ -228,7 +228,7 @@
   ],
   "cleanup": {
     "negative_control_source_copy_removed": true,
-    "cluster_identity": "/private/tmp/v488-review-pg|55491",
+    "cluster_identity": "${TMPDIR}/v488-review-pg|55491",
     "client_connections_before_cleanup": 0,
     "dropped_databases": [
       "contractor_review_v488"

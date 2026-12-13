@@ -136,7 +136,7 @@ tests:
   covers: [A5]
 - command: cd runtime && uv run ruff format --check ../scripts/experiments/mitmproxy_production_memory.py
   covers: [A5]
-- command: cd runtime && uv run python ../scripts/experiments/mitmproxy_production_memory.py --output /tmp/v410-030-native-memory.json
+- command: cd runtime && uv run python ../scripts/experiments/mitmproxy_production_memory.py --output ${TMPDIR}/v410-030-native-memory.json
   covers: [A3, A4, A5]
 - command: python3 scripts/check_spec.py
   covers: [A5]

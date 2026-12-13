@@ -111,7 +111,7 @@ verification:
   - >-
     Expanded Python gate passed with warnings treated as errors: 407 tests covering
     scanners, request parsing/validation/lifecycle, real sqlmap transport, tool Worker,
-    contracts, Allocation, A2A and ADK. Log: /tmp/v55-004-runtime-gate.log.
+    contracts, Allocation, A2A and ADK. Log: ${TMPDIR}/v55-004-runtime-gate.log.
   - >-
     Live transport tests passed with upstream sqlmap 1.10.9.18#dev, commit
     0c491b755187bc580fe2dee18105a4b8f74ea2ba, downloaded to /tmp and exposed on PATH.

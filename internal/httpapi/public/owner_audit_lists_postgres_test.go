@@ -21,6 +21,7 @@ import (
 	"github.com/grauwolf32/contractor/internal/config"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 	"github.com/grauwolf32/contractor/internal/projectstore"
 	"github.com/grauwolf32/contractor/internal/runtimeconfig/runtimeconfigtest"
 	"github.com/jackc/pgx/v5"
@@ -322,6 +323,17 @@ VALUES ($1,$2,$3,'fixture','1','v1','{}','{}',$4::jsonb,
 			if got := get(path + "?scope=eval"); len(got.Items) != 3 {
 				t.Fatalf("%s: expected three owned observations: %+v", path, got)
 			}
+		}
+		// A source retains the Run's immutable evaluation attribution after
+		// deletion. The following filtered pages must still include sample 1.
+		tag, err := pool.Exec(ctx, `DELETE FROM workflow_runs WHERE run_id='deleted-run-eval-1'`)
+		if err != nil || tag.RowsAffected() != 1 {
+			t.Fatalf("delete evaluation Run: %s, %v", tag, err)
+		}
+		_, err = pool.Exec(ctx, `UPDATE project_finding_sources SET eval_context=NULL, eval_owner_id=NULL
+ WHERE receipt_id='receipt-eval-1'`)
+		if persistencepostgres.SQLState(err) != persistencepostgres.SQLStateCheckViolation {
+			t.Fatalf("expected immutable evaluation attribution, got %v", err)
 		}
 		const filters = "/v1/findings?scope=eval&evalId=experiment&variant=A&caseId=case"
 		first := get(filters + "&limit=1")

@@ -106,7 +106,7 @@
       "failed": 0,
       "skipped": 0,
       "reportSha256": "54d8ad114166d701bf78d71dda965b1f08b84922c71b0917dcd2828f870942e8",
-      "reportPath": "/private/tmp/contractor-v476-process-final.jsonl"
+      "reportPath": "${TMPDIR}/contractor-v476-process-final.jsonl"
     }
   ],
   "diagnosticRuns": [

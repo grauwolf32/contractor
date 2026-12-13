@@ -284,24 +284,24 @@ verification:
     pentest adapter changes do not change ordinary HTTP/Caido source; those tests also ran in the
     final full Runtime gate. No live-model quality or optional external-engine execution is claimed.
   reports:
-    source_manifest: /private/tmp/v411005-evidence/source-manifest.json
-    required_go: /private/tmp/v411005-required-go.log
-    broad_go_diagnostic: /private/tmp/v411005-go-full.log
-    final_contracts_race: /private/tmp/v411005-contracts-race-final.log
-    wire: /private/tmp/v411005-wire-final.log
-    focused: /private/tmp/v411005-evidence/focused-7a62/result.json
-    reviewed_identity_roots: /private/tmp/v411005-identity-proof-review.jsonl
-    unit_configuration: /private/tmp/v411005-e2e-unit-config.log
-    process_union: /private/tmp/v411005-evidence/canonical-union.json
-    process_validators: /private/tmp/v411005-evidence/validators.log
-    process_a: /private/tmp/v411005-evidence/shard-a-7a62/go-process-a.jsonl
-    process_b: /private/tmp/v411005-evidence/shard-b-53a/go-process-b.jsonl
-    process_c: /private/tmp/v411005-evidence/shard-c-7a62/go-process-c.jsonl
-    runtime: /private/tmp/v411005-evidence/runtime-final/evidence-summary.json
-    runtime_log: /private/tmp/v411005-evidence/runtime-final/make-test-runtime.log
-    runtime_junit: /private/tmp/v411005-evidence/runtime-final/runtime.xml
-    runtime_shared: /private/tmp/v411005-evidence/runtime-final/shared-fixture-reads.log
-    http_and_runtime_diagnostic: /private/tmp/v411005-runtime-validation-7a62bc93.txt
+    source_manifest: ${TMPDIR}/v411005-evidence/source-manifest.json
+    required_go: ${TMPDIR}/v411005-required-go.log
+    broad_go_diagnostic: ${TMPDIR}/v411005-go-full.log
+    final_contracts_race: ${TMPDIR}/v411005-contracts-race-final.log
+    wire: ${TMPDIR}/v411005-wire-final.log
+    focused: ${TMPDIR}/v411005-evidence/focused-7a62/result.json
+    reviewed_identity_roots: ${TMPDIR}/v411005-identity-proof-review.jsonl
+    unit_configuration: ${TMPDIR}/v411005-e2e-unit-config.log
+    process_union: ${TMPDIR}/v411005-evidence/canonical-union.json
+    process_validators: ${TMPDIR}/v411005-evidence/validators.log
+    process_a: ${TMPDIR}/v411005-evidence/shard-a-7a62/go-process-a.jsonl
+    process_b: ${TMPDIR}/v411005-evidence/shard-b-53a/go-process-b.jsonl
+    process_c: ${TMPDIR}/v411005-evidence/shard-c-7a62/go-process-c.jsonl
+    runtime: ${TMPDIR}/v411005-evidence/runtime-final/evidence-summary.json
+    runtime_log: ${TMPDIR}/v411005-evidence/runtime-final/make-test-runtime.log
+    runtime_junit: ${TMPDIR}/v411005-evidence/runtime-final/runtime.xml
+    runtime_shared: ${TMPDIR}/v411005-evidence/runtime-final/shared-fixture-reads.log
+    http_and_runtime_diagnostic: ${TMPDIR}/v411005-runtime-validation-7a62bc93.txt
 
 landing_integration:
   concurrent_main: 71e39f365a12d002415dbafdc02b75fb58b4ea17
@@ -332,9 +332,9 @@ landing_integration:
     could not fetch its pinned staticcheck module. Those attempts failed and are not gate evidence;
     the same commands passed with the required execution permissions, without changing code or tests.
   reports:
-    lint: /private/tmp/v411005-integrated-lint.log
-    wire_public: /private/tmp/v411005-integrated-wire-public-authorized.log
-    postgres: /private/tmp/v411005-integrated-go-authorized.log
-    runtime: /private/tmp/v411005-evidence/integrated-runtime/evidence-summary.json
-    process: /private/tmp/v411005-evidence/integrated-process/result.json
-    closure_lint: /private/tmp/v411005-closure-lint.log
+    lint: ${TMPDIR}/v411005-integrated-lint.log
+    wire_public: ${TMPDIR}/v411005-integrated-wire-public-authorized.log
+    postgres: ${TMPDIR}/v411005-integrated-go-authorized.log
+    runtime: ${TMPDIR}/v411005-evidence/integrated-runtime/evidence-summary.json
+    process: ${TMPDIR}/v411005-evidence/integrated-process/result.json
+    closure_lint: ${TMPDIR}/v411005-closure-lint.log

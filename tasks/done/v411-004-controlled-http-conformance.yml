@@ -270,14 +270,14 @@ verification:
     final_tree_comparison: All production code, tests, contracts and gate scripts match this source.
       Later commits only record task completion, generated backlog and the proposal task link.
   reports:
-    process_union: /private/tmp/v411004-evidence/integrated-process-summary.json
-    process_a: /private/tmp/v411004-evidence/integrated-process-a.jsonl
-    process_b: /private/tmp/v411004-evidence/integrated-process-b.jsonl
-    process_c: /private/tmp/v411004-evidence/integrated-process-c.jsonl
-    runtime_wire_http: /private/tmp/v411004-evidence/integrated-runtime.log
-    runtime_reports: /private/tmp/v411004-evidence/integrated-runtime-reports
-    go_public_api: /private/tmp/v411004-evidence/integrated-host-status.json
-    focused_repairs: /private/tmp/v411004-evidence/integrated-focused-repairs.log
-    negative_cooldown: /private/tmp/v411004-evidence/negative-cooldown.log
-    negative_stop_proof: /private/tmp/v411004-evidence/negative-stop-proof.log
-    lint: /private/tmp/v411004-evidence/integrated-lint.log
+    process_union: ${TMPDIR}/v411004-evidence/integrated-process-summary.json
+    process_a: ${TMPDIR}/v411004-evidence/integrated-process-a.jsonl
+    process_b: ${TMPDIR}/v411004-evidence/integrated-process-b.jsonl
+    process_c: ${TMPDIR}/v411004-evidence/integrated-process-c.jsonl
+    runtime_wire_http: ${TMPDIR}/v411004-evidence/integrated-runtime.log
+    runtime_reports: ${TMPDIR}/v411004-evidence/integrated-runtime-reports
+    go_public_api: ${TMPDIR}/v411004-evidence/integrated-host-status.json
+    focused_repairs: ${TMPDIR}/v411004-evidence/integrated-focused-repairs.log
+    negative_cooldown: ${TMPDIR}/v411004-evidence/negative-cooldown.log
+    negative_stop_proof: ${TMPDIR}/v411004-evidence/negative-stop-proof.log
+    lint: ${TMPDIR}/v411004-evidence/integrated-lint.log

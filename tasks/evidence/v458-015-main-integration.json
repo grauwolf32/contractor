@@ -33,7 +33,7 @@
     }
   ],
   "staged_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  "checkout": "/Users/ruslan/src/contractor",
+  "checkout": ".",
   "merge_commit": "a0ccfee0a5ff1fd5b35bebc5e07fd01edcf038cb",
   "verified_integration_head": "19b556982db31db61f331b8d45663b8e27d3ec60",
   "verified_at": "2026-11-10T00:39:07.274898+03:00",

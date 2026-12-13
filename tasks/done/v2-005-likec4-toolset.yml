@@ -16,8 +16,8 @@ goal: >-
 
 context:
   legacy_source:
-    - /home/ruslan/src/contractor-old/contractor/tools/likec4.py
-    - /home/ruslan/src/contractor-old/contractor/agents/likec4_builder_agent
+    - ${SOURCES_ROOT}/contractor-old/contractor/tools/likec4.py
+    - ${SOURCES_ROOT}/contractor-old/contractor/agents/likec4_builder_agent
   storage: >-
     likec4@1 copies an optional exact seed to namespace/target_name and uses CAS
     for every whole-write, append, or exact replacement. The allocation

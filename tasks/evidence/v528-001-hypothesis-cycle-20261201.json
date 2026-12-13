@@ -50,7 +50,7 @@
       "contractor.worker.error": 1,
       "contractor.worker.a2a_task": 1
     },
-    "source": "/Users/ruslan/src/contractor/.local/eval-planner-worker-rerun-20261130/trace-evidence-v6",
+    "source": "./.local/eval-planner-worker-rerun-20261130/trace-evidence-v6",
     "sourceFiles": {
       "c45f8b94f31ce82910b9c9ddadda216d213971e3d5d715d0ce78c2a4a4f2c328.json": "sha256:c45f8b94f31ce82910b9c9ddadda216d213971e3d5d715d0ce78c2a4a4f2c328",
       "8f299f196f257d55f98b6d69bd6588e419aa6304a83089012cfc932ac54fd550.json": "sha256:8f299f196f257d55f98b6d69bd6588e419aa6304a83089012cfc932ac54fd550"

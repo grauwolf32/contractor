@@ -16,7 +16,7 @@
       "command": "make test-pentest-browser-adapter-e2e",
       "status": "passed",
       "cases": 8,
-      "evidence": "/tmp/contractor-browser-final-e2e.log"
+      "evidence": "${TMPDIR}/contractor-browser-final-e2e.log"
     },
     {
       "command": "pytest tests/test_tool_version_surfaces.py tests/test_capabilities.py",
@@ -46,12 +46,12 @@
     {
       "command": "make lint",
       "status": "passed",
-      "evidence": "/tmp/contractor-browser-make-lint.log"
+      "evidence": "${TMPDIR}/contractor-browser-make-lint.log"
     },
     {
       "command": "make test-runtime",
       "status": "passed",
-      "evidence": "/tmp/contractor-browser-runtime-final.log",
+      "evidence": "${TMPDIR}/contractor-browser-runtime-final.log",
       "passed": 6779,
       "skipped": 139,
       "note": "The full suite and mandatory report checks passed, including all 611 selected compaction cases. The final screenshot-admission change was subsequently covered by the complete focused browser suite (9 passing cases)."
@@ -59,12 +59,12 @@
     {
       "command": "make test-wire-cross-language",
       "status": "passed",
-      "evidence": "/tmp/contractor-browser-wire.log",
+      "evidence": "${TMPDIR}/contractor-browser-wire.log",
       "note": "Standalone Go/Python contracts and the executed shared-reader gate passed. One declared optional disk-heavy test is skipped and is not passing coverage.",
       "previous_attempt": {
         "status": "failed",
         "note": "After the Desktop update, this attempt began before the owned PostgreSQL recovered. Go PostgreSQL fixture tests failed. Standalone Go contracts passed; 451 Python contracts and 1642 selected Python shared tests passed. The overall gate is not passing coverage.",
-        "evidence": "/tmp/contractor-browser-wire-before-ready.log"
+        "evidence": "${TMPDIR}/contractor-browser-wire-before-ready.log"
       },
       "fixtures": 442,
       "go_shared_tests": 475,
@@ -74,7 +74,7 @@
       "command": "cd runtime && uv run pytest -W error tests/test_browser_tools.py",
       "status": "passed",
       "cases": 9,
-      "evidence": "/tmp/contractor-browser-final-concurrency.log",
+      "evidence": "${TMPDIR}/contractor-browser-final-concurrency.log",
       "note": "Latest browser code, including concurrent screenshot admission, actual Chromium and scripted ADK calls."
     }
   ],

@@ -4,7 +4,7 @@
   "status": "verified",
   "base_revision": "36858d09bbb83a9584ae078f1be623b6055b32cc",
   "production_changed": false,
-  "artifacts": "/Users/ruslan/src/contractor/.lean/audit-result-collection",
+  "artifacts": "./.lean/audit-result-collection",
   "artifact_policy": "Ignored local model/configurations/logs; tracked task, real PostgreSQL tests and evidence. No TLC CI gate.",
   "source_sha256": {
     "docs/spec/artifacts/retention-and-deletion.md": "1affb350353dd1fbb1c064b1a66f3330f2d36adb77d3882d79750d1b3821b68d",

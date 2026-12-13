@@ -16,5 +16,5 @@
   "newFormalRuns": 0,
   "slots": 16,
   "collectorGap": false,
-  "previousSnapshotRetained": "/Users/ruslan/src/contractor/.local/eval-i1-m1-r2-demo-20261129/i1/manifest.json"
+  "previousSnapshotRetained": "./.local/eval-i1-m1-r2-demo-20261129/i1/manifest.json"
 }

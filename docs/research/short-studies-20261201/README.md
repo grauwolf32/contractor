@@ -79,5 +79,5 @@ Offline verification: 135 latest tests across all affected eval/helper/observer 
 - Final canonical delivery/graph observations, posthoc validation/citation checks, accounting and offline receipts: `tasks/evidence/v527-001-campaign-final-20261201.json`.
 - Safe failure metadata, visible terminal/finalizer parts and unpublished draft: `docs/research/short-studies-20261201/diagnostics/`.
 - Exact outputs: `docs/research/short-studies-20261201/outputs/`.
-- Full browsable report: `/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-short-studies-2026-12-01/index.html`; linked update appended to the existing 29 November HTML report, preserving historical sections.
+- Full browsable report: `${REPORTS_ROOT}/AppSec/reports/contractor-short-studies-2026-12-01/index.html`; linked update appended to the existing 29 November HTML report, preserving historical sections.
 - Operational continuation: `.local/eval-six-20261201/CONTINUE.json` records final commits, local merge and no-push status.

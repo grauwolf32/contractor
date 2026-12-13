@@ -104,7 +104,7 @@
       }
     }
   },
-  "privateEvidence": "/Users/ruslan/src/contractor/.local/hypothesis-cycle-compact-20261202",
+  "privateEvidence": "./.local/hypothesis-cycle-compact-20261202",
   "receipts": {
     "followup-runtime-preparation.json": "sha256:f1012bb0db6af0bebb00c40cde2e9efb3592c3b547f5942a4983044c52c8b566",
     "followup-server-preparation.json": "sha256:5ea1f89d80f9896ddca47004b93b8e06168548a8a3881b6fc17b91fd29112967",

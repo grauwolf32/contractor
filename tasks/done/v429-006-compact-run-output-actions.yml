@@ -43,7 +43,7 @@ tests:
     covers: [A1, A2, A3]
   - command: make ui-gates
     covers: [A1, A2, A3]
-  - command: node /tmp/contractor-run-output-browser.mjs
+  - command: node ${TMPDIR}/contractor-run-output-browser.mjs
     covers: [A1, A2, A3]
   - command: python3 scripts/check_tasks.py
     covers: [A1, A2, A3]

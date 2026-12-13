@@ -184,11 +184,11 @@ verification:
       reports:
         go.jsonl: sha256:d7e24b4eafff73019d5a5c28b177895cdb93c59a14a53e6ea078a8beec78d3da
         runtime.xml: sha256:1d37f525ce0b2bde4a4455b044869326bed2397bd35d507245184290b4bbb020
-    go_owners: /private/tmp/v62-020-go-owners.log
-    controller: /private/tmp/v62-020-controller-reads.log
-    wire: /private/tmp/v62-020-wire.log
-    regressions: /private/tmp/v62-020-regressions.log
-    lint: /private/tmp/v62-020-lint.log
+    go_owners: ${TMPDIR}/v62-020-go-owners.log
+    controller: ${TMPDIR}/v62-020-controller-reads.log
+    wire: ${TMPDIR}/v62-020-wire.log
+    regressions: ${TMPDIR}/v62-020-regressions.log
+    lint: ${TMPDIR}/v62-020-lint.log
   history:
   - Initial process launch failed before test scenarios because sandbox denied the loopback listener.
     The diagnostic identified bind operation not permitted; the full gate passed after using the required

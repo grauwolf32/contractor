@@ -27,8 +27,8 @@ context:
     public CodeGraph data, then add entrypoint detection/query indexes inside a
     version-specific adapter. Never call or expose a private _store._graph.
   references:
-    - /home/ruslan/src/contractor-old/contractor/tools/code/graph.py
-    - /home/ruslan/src/contractor-old/scripts/measure_trailmark.py
+    - ${SOURCES_ROOT}/contractor-old/contractor/tools/code/graph.py
+    - ${SOURCES_ROOT}/contractor-old/scripts/measure_trailmark.py
     - runtime/src/contractor_runtime/workspace.py
     - runtime/src/contractor_runtime/projectfs/storage.py
 

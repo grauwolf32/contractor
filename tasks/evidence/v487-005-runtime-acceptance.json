@@ -81,7 +81,7 @@
       "failed": 0,
       "seconds": 658.8,
       "report_verifiers": "verify-runtime passed; verify-compaction-runtime passed with 587 selected cases",
-      "local_log": "/tmp/contractor-v487-linux-runtime-accepted.log",
+      "local_log": "${TMPDIR}/contractor-v487-linux-runtime-accepted.log",
       "log_sha256": "79fd8a0c2718f802cd7932c9d306a60dca867ca04e2b08075de37bd6399f29fc",
       "xml_sha256": "2b9af03a670eea9a72543c6788c43d716d9613180082fb1b1c1b6fdeb97e2e90",
       "skip_reasons": {
@@ -103,7 +103,7 @@
       "result": "stopped after 16 ffuf capability rejections",
       "cause": "go build of the v2.3.0 module retains the upstream 2.1.0-dev default unless release VERSION and VERSION_APPENDIX linker flags are supplied. Production strict validation correctly rejected it.",
       "resolution": "Rebuild the same module with the host release flags, verify ffuf -V equals 2.3.0, then run full real-scanner preflight before the final whole Runtime target. No project source changed.",
-      "local_log": "/tmp/contractor-v487-linux-runtime-scanners.log",
+      "local_log": "${TMPDIR}/contractor-v487-linux-runtime-scanners.log",
       "log_sha256": "214940f3b7427508a7eea4efc0d33498c157fa81c7a8c80dc18bb2f2d6b344aa"
     },
     "scanner_preflight": {
@@ -116,7 +116,7 @@
         "nuclei": "f27098e0be0cc370af52274611608ad61896d7f0a024e35b136327d39e725477",
         "ffuf": "eed48419d944530f3913d8871910cc361aa652d6576482bcdfc8a6f40761a890"
       },
-      "local_log": "/tmp/contractor-v487-linux-scanner-preflight.log"
+      "local_log": "${TMPDIR}/contractor-v487-linux-scanner-preflight.log"
     }
   },
   "additional_cases": {
@@ -130,15 +130,15 @@
     "release-verify-lint": {
       "command": "make release-verify-lint",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-release-lint-clean.log",
+      "local_log": "${TMPDIR}/contractor-v487-release-lint-clean.log",
       "log_sha256": "fd7075159c33df2fe3b0309ab1ac87f63f756d8b28881006560a0310135255d7"
     },
     "release-verify-unit": {
       "command": "make release-verify-unit",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-release-unit-final.log",
+      "local_log": "${TMPDIR}/contractor-v487-release-unit-final.log",
       "log_sha256": "dc70a5cd5b61e7c007040df7a2bfae9503c94273f209bd684990027ea3e1403d",
-      "report": "/tmp/contractor-v487-final-unit-reports/go-unit.jsonl",
+      "report": "${TMPDIR}/contractor-v487-final-unit-reports/go-unit.jsonl",
       "report_sha256": "44f04860c8324bd36ac49c8c2b646962c47d57e53795bbf49acf7ee2d4b00efa",
       "counts": {
         "package_skip": 29,
@@ -152,7 +152,7 @@
     "release-verify-ui": {
       "command": "make release-verify-ui",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-release-verify.log",
+      "local_log": "${TMPDIR}/contractor-v487-release-verify.log",
       "log_sha256": "5382749c2f918b16092052187d906ab4989b1676c27b3835658e966fac332914",
       "provenance": "This stage passed inside the original top-level log; failures of other stages are retained and were repaired/rerun separately.",
       "counts": {
@@ -163,14 +163,14 @@
     "release-verify-families": {
       "command": "make release-verify-families",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-release-verify.log",
+      "local_log": "${TMPDIR}/contractor-v487-release-verify.log",
       "log_sha256": "5382749c2f918b16092052187d906ab4989b1676c27b3835658e966fac332914",
       "provenance": "This stage passed inside the original top-level log; failures of other stages are retained and were repaired/rerun separately."
     },
     "release-verify-browser-a": {
       "command": "make release-verify-browser-a",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-browser-a-accepted.log",
+      "local_log": "${TMPDIR}/contractor-v487-browser-a-accepted.log",
       "log_sha256": "8a4aaf10af941ac6754ff80d1c5a4aaf73937e6134c08ea827dc63315c43c40f",
       "counts": {
         "mocked_browser_cases": 259,
@@ -183,7 +183,7 @@
     "release-verify-browser-b": {
       "command": "make release-verify-browser-b",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-browser-stack-final.log",
+      "local_log": "${TMPDIR}/contractor-v487-browser-stack-final.log",
       "log_sha256": "95f3c36ed825f4df4ecbabef97e32b01ae1ce7d4b0e6cf72fb4b4f72a9026c79",
       "provenance": "The B target completed its native external Eval case and package successfully. The log also retains an earlier A-target fixture failure; final A is accepted from its separate complete retry.",
       "counts": {
@@ -193,14 +193,14 @@
     "release-verify-race": {
       "command": "make release-verify-race",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-release-verify.log",
+      "local_log": "${TMPDIR}/contractor-v487-release-verify.log",
       "log_sha256": "5382749c2f918b16092052187d906ab4989b1676c27b3835658e966fac332914",
       "provenance": "This stage passed inside the original top-level log; failures of other stages are retained and were repaired/rerun separately."
     },
     "release-verify-race-discovered": {
       "command": "make release-verify-race-discovered",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-release-verify.log",
+      "local_log": "${TMPDIR}/contractor-v487-release-verify.log",
       "log_sha256": "5382749c2f918b16092052187d906ab4989b1676c27b3835658e966fac332914",
       "provenance": "This stage passed inside the original top-level log; failures of other stages are retained and were repaired/rerun separately.",
       "exit_proof": {
@@ -213,9 +213,9 @@
     "release-verify-integration": {
       "command": "make release-verify-integration",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-integration-accepted.log",
+      "local_log": "${TMPDIR}/contractor-v487-integration-accepted.log",
       "log_sha256": "e0d59ad48d4e03640b9cf382da3dd93e3f5a8bd288d68daea1677d235536f906",
-      "report": "/tmp/contractor-v487-stage-integration-accepted/go-integration.jsonl",
+      "report": "${TMPDIR}/contractor-v487-stage-integration-accepted/go-integration.jsonl",
       "report_sha256": "a7aa170d577f3d9e4d98b924bd448a1603904ae9d504bc3187f6a108861e4c70",
       "counts": {
         "test_skip": 4,
@@ -229,9 +229,9 @@
     "release-verify-process-a": {
       "command": "make release-verify-process-a",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-process-a-accepted.log",
+      "local_log": "${TMPDIR}/contractor-v487-process-a-accepted.log",
       "log_sha256": "8f78b94494cbd4f79316a7a6ffac0859c58281ee77bb27ef070662b39a94048d",
-      "report": "/tmp/contractor-v487-stage-process-a-accepted/go-process-a.jsonl",
+      "report": "${TMPDIR}/contractor-v487-stage-process-a-accepted/go-process-a.jsonl",
       "report_sha256": "c4203b19812f2ca8149b4216704415872598063aebfaec614ba0404e3d9c309a",
       "counts": {
         "test_pass": 43,
@@ -242,9 +242,9 @@
     "release-verify-process-b": {
       "command": "make release-verify-process-b",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-process-b-accepted.log",
+      "local_log": "${TMPDIR}/contractor-v487-process-b-accepted.log",
       "log_sha256": "45b3e2a1d35be92fe76e1732eb18aa0dd6ed89abdac4fae9dbab68084be62d34",
-      "report": "/tmp/contractor-v487-stage-process-b-accepted/go-process-b.jsonl",
+      "report": "${TMPDIR}/contractor-v487-stage-process-b-accepted/go-process-b.jsonl",
       "report_sha256": "1eecb2172db3af1e084a90971bd19cb6fe23fd803bc6f783ac07c41d60e57c8d",
       "counts": {
         "test_pass": 66,
@@ -255,9 +255,9 @@
     "release-verify-process-c": {
       "command": "make release-verify-process-c",
       "result": "passed",
-      "local_log": "/tmp/contractor-v487-process-c.log",
+      "local_log": "${TMPDIR}/contractor-v487-process-c.log",
       "log_sha256": "13691966efab58931b1cd8dc62d65129c155ed509fe414ab1d32e5665c819e18",
-      "report": "/tmp/contractor-v487-stage-process-c/go-process-c.jsonl",
+      "report": "${TMPDIR}/contractor-v487-stage-process-c/go-process-c.jsonl",
       "report_sha256": "ae177cbdb1c7d9b5ff2a356997849dc13ac85bd8856d7c38ca612b533535f9ca",
       "counts": {
         "test_pass": 76,
@@ -299,7 +299,7 @@
       "remaining_default_network": "removed with dedicated user storage",
       "owned_user": "contractor-v487 UID 1000 removed together with home, user manager, processes, subordinate ID entries and core setup directory",
       "temporary_rootful_tag": "explicit image-ID/tag untag removed localhost/contractor-v487-base:export; shared image content remains",
-      "local_log": "/tmp/contractor-v487-linux-cleanup.log"
+      "local_log": "${TMPDIR}/contractor-v487-linux-cleanup.log"
     },
     "shared_rootful_engine": {
       "container_count_before": 13,

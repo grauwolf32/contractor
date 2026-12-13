@@ -3,8 +3,8 @@
   "at": "2026-11-29T20:06:08.307717+00:00",
   "sourceCommit": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
   "integratedMainCommit": "676a42db2bc46a0cff1cfeb4b375caace5f11955",
-  "oldRelease": "/Users/ruslan/src/contractor/.local/demo/releases/feedback-stress-643074ef267f",
-  "newRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4",
+  "oldRelease": "./.local/demo/releases/feedback-stress-643074ef267f",
+  "newRelease": "./.local/demo/releases/i1-m1-r2-676a42db2bc4",
   "modelsBefore": {
     "configured": true,
     "models": [

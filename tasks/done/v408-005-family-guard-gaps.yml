@@ -80,4 +80,4 @@ verification:
   - "Compiled coverage guard passed: 99 race packages, 25 process tests, seven configuration fixtures, 49 tagged e2e tests (eight opt-in), 159 integration-selection names and both blob backend modes. Consolidated families execute no Go/pytest/test-script drivers; direct family suites remain available."
   - "Existing sweep-page fixture repair arrived from main as V405-006. Two test-only blockers were repaired and verified separately as V408-008 and V408-009; no production validation was loosened."
   - "Broader unrelated namespace-literal and SQL-ownership guards still fail on unchanged base paths, reconfirmed separately. This closure does not claim a green complete release-verify or a CI run; Runtime acceptance and all commands listed above passed."
-  - "User explicitly requested closure and merge after the implementation report. Raw verification logs remain outside git under /private/tmp/v408-close-*.log."
+  - "User explicitly requested closure and merge after the implementation report. Raw verification logs remain outside git under ${TMPDIR}/v408-close-*.log."
