@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: e7ff528c8751c187250a5e263652b3d643e53f18
 depends_on: [V497-039]
 languages: [typescript]
 goal: Let reviewers choose the next item by project, suggested severity or time waiting and share a scoped brief.
@@ -68,3 +69,11 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  result: >-
+    make lint and make ui-verify passed. The UI suite had 2767 passes and
+    one expected failure. All 17 static server tests and 51 Chromium tests
+    in screenshot-polish, decision-focus, owner-lists and responsive-layout
+    passed. The comparison covered the study and working route at 320, 390,
+    760, 820, 821, 1024 and 1440 px in dark, light and black, scoped decisions,
+    filters, navigation, brief, empty and partial data on synthetic fixtures.
