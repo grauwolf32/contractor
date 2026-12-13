@@ -98,6 +98,46 @@ for (const [width, theme] of [
         const issues = section === "Issues";
         const path = issues ? "/issues" : "/checks";
         await page.goto(path);
+        const views = page.getByRole("navigation", {
+          name: section + " views",
+        });
+        const analytics = issues ? "Review analytics" : "Efficiency";
+        await expect(views.getByRole("link")).toHaveText([
+          "Overview",
+          analytics,
+        ]);
+        const header = page
+          .locator(".ui-list-pane-header")
+          .filter({ has: views });
+        const action = header.getByRole("link", { name: "Start a check" });
+        if (!issues) await expect(action).toBeVisible();
+        const layout = await header.evaluate((el) => {
+          const title = el.querySelector("h1")!.getBoundingClientRect();
+          const cta = el
+            .querySelector(".ui-list-pane-actions")
+            ?.getBoundingClientRect();
+          const [overview, analytics] = Array.from(
+            el.querySelectorAll("nav a"),
+            (a) => a.getBoundingClientRect(),
+          );
+          return {
+            sameRow:
+              overview!.top === analytics!.top &&
+              overview!.right < analytics!.left,
+            below: overview!.top >= Math.max(title.bottom, cta?.bottom ?? 0),
+            aligned: !cta || (cta.top < title.bottom && cta.left > title.right),
+            fits: el.scrollWidth <= el.clientWidth + 1,
+          };
+        });
+        expect(layout).toEqual({
+          sameRow: true,
+          below: true,
+          aligned: true,
+          fits: true,
+        });
+        await header.screenshot({
+          path: info.outputPath(section + "-header.png"),
+        });
         if (width <= 820)
           await page
             .getByRole("link", { name: "Overview", exact: true })
@@ -202,6 +242,18 @@ for (const [width, theme] of [
             ),
           );
         }
+        await expect(
+          views.getByRole("link", { name: analytics }),
+        ).toHaveAttribute(
+          "href",
+          path +
+            "?view=" +
+            (issues ? "review" : "efficiency") +
+            "&projectId=project_a",
+        );
+        await expect(
+          views.getByRole("link", { name: "Overview" }),
+        ).toHaveAttribute("href", /project=project_a.*summary=1/);
       }
     },
   );

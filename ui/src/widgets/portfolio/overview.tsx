@@ -3,41 +3,41 @@ import { Link, type To } from "react-router";
 import { Icon, type IconName } from "../../app/icon";
 import { RecordedTime } from "../../app/recorded-time";
 import type { VocabularyLabel } from "../../app/vocabulary";
-import { Button, ButtonLink, StatusChip } from "../../ui";
+import { Button, StatusChip } from "../../ui";
 import { Metric, PortfolioHeader } from "./header";
 import { loadedCount, type Segment } from "./series";
 import "./overview.css";
 
-export function OverviewLink({
+export function QueueViews({
   listUrl,
   selected,
-  analytics,
+  section,
+  projectId,
 }: {
   listUrl: string;
-  analytics: "review" | "efficiency";
+  section: "Issues" | "Checks";
   selected: boolean;
+  projectId: string | undefined;
 }) {
+  const review = section === "Issues";
+  const params = new URLSearchParams({
+    view: review ? "review" : "efficiency",
+  });
+  if (projectId) params.set("projectId", projectId);
   return (
-    <>
-      <ButtonLink
-        size="sm"
-        to={
-          analytics === "review"
-            ? "/issues?view=review"
-            : "/checks?view=efficiency"
-        }
+    <nav className="pf-views" aria-label={section + " views"}>
+      <Link
+        className={selected ? undefined : "pf-present"}
+        to={listUrl + (listUrl.includes("?") ? "&" : "?") + "summary=1"}
       >
-        {analytics === "review" ? "Review analytics" : "Efficiency"}
-      </ButtonLink>
-      <span className={selected ? undefined : "pf-present"}>
-        <ButtonLink
-          size="sm"
-          to={listUrl + (listUrl.includes("?") ? "&" : "?") + "summary=1"}
-        >
-          Overview
-        </ButtonLink>
-      </span>
-    </>
+        <Icon name="catalog" size={15} />
+        Overview
+      </Link>
+      <Link to={(review ? "/issues?" : "/checks?") + params.toString()}>
+        <Icon name="bars" size={16} />
+        {review ? "Review analytics" : "Efficiency"}
+      </Link>
+    </nav>
   );
 }
 
