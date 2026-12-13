@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-014]
 languages: [python]
 goal: >-
@@ -38,3 +38,23 @@ tests:
     covers: [A2]
   - command: "cd runtime && uv run python ../scripts/check_tasks.py"
     covers: [A1, A2]
+implementation_commit: 808f11984530e83977918665e20a0fa3dcfac05c
+verification:
+  report: docs/research/research-cycle-fragments-20261213.md
+  measurements: docs/research/evals-map/evidence/research-cycles-l04.json
+  results: >-
+    On 12 source pairs from 7 held-out reports at two lengths, deterministic
+    fragments first met the targets at lower spend than originals on step 1.
+    They passed the matched comparison through step 5. Original reads then
+    lost coverage. After 8 questions fragments solved 171 of 192, originals
+    135 and notes 118. Notes missed the joint targets at every pooled prefix.
+  gates: >-
+    All 433 physical calls, 72 Strategy decisions, 192 source coordinates
+    and 72 prefix summaries were checked offline. Strategy Go tests, eight
+    Python adapter tests, the external smoke checks, the task validator, map
+    build check, 21 browser tests, L04 links and external report at three
+    widths passed. No shipped behavior changed.
+  limits: >-
+    Repeated measures and one trajectory per condition on structured reports.
+    At step 8 the numbers of attempted questions differ. The common-prefix
+    comparison is diagnostic and retains truncations.
