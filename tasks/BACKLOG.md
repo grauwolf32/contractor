@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-100 open tasks: 21 in progress, 60 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
+100 open tasks: 22 in progress, 59 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
 
 ## In progress
 
@@ -30,6 +30,7 @@ the epics are in [epics.yml](epics.yml).
 | [V567-002](v567-002-reservation-model-routes.yml) | execution-core | chore | P2 | Derive Planner recovery admission and binding from the same reservation |
 | [V567-004](v567-004-prepare-stage-roles.yml) | execution-core | chore | P2 | Build the Stage allocation requirements once and preserve each role through preparation |
 | [V567-005](v567-005-stage-result-rules.yml) | planner-worker | chore | P2 | Share Stage candidate rules while preserving independent acceptance checks |
+| [V567-007](v567-007-planner-operation-phases.yml) | planner-worker | chore | P2 | Make the legal Planner host transitions explicit |
 | [V567-008](v567-008-auxiliary-inference.yml) | planner-worker | chore | P2 | Share final request admission and one-shot response handling across auxiliary calls |
 | [V567-010](v567-010-allocation-cleanup-steps.yml) | execution-core | chore | P2 | Consolidate repeated cleanup mechanics within one Runtime allocation |
 
@@ -55,7 +56,6 @@ the epics are in [epics.yml](epics.yml).
 | [V529-004](v529-004-bounded-review-response-recovery.yml) | feature | P2 | — | Select existing bounded response recovery for compatible review callers |
 | [V567-001](v567-001-planner-tool-dispatch.yml) | chore | P3 | — | Remove obsolete Go adapters from Planner Memory and State dispatch |
 | [V567-006](v567-006-batch-planner-artifact-reads.yml) | chore | P2 | V567-005 | Batch exact result metadata reads for Planner candidates |
-| [V567-007](v567-007-planner-operation-phases.yml) | chore | P2 | — | Make the legal Planner host transitions explicit |
 | [V567-009](v567-009-capacity-diagnostics.yml) | feature | P2 | V567-008 | Explain auxiliary input-capacity rejections using measured numeric facts |
 | [V567-019](v567-019-checkpoint-rpc-evidence.yml) | chore | P3 | V567-007 | Measure the checkpoint confirmation boundary before proposing an RPC change |
 
