@@ -1,0 +1,88 @@
+schema_version: '1.0'
+id: V573-001
+title: Recover unusable main replies for every LLM Worker without replaying tools
+milestone: model-response-recovery-2026-11
+epic: planner-worker
+kind: feature
+priority: P1
+status: in_progress
+depends_on: []
+languages: [python, go]
+goal: >-
+  Every ordinary LLM Worker receives the existing single opportunity to repair
+  an empty or truncated reply, including Workers with Skills or a workspace.
+  Prior actions stay settled and a repeated action cannot run twice on recovery.
+demonstration: >-
+  A real ADK Runner performs an append, receives a thought-only STOP or a
+  truncated call, then requests the same append under a fresh id. Observe one
+  append and the rejected retry in the existing invocation, with usage charged.
+context:
+  authority: >-
+    User 2026-12-14 requested default recovery for all LLM Workers, removal of
+    document@1 and verification that recovery cannot duplicate side effects.
+    Retain the single shared consecutive allowance of V522-003. The agent
+    proposes exact call matching inside the existing tool admission path and
+    keeping Planner recovery restricted to document work.
+  specification:
+    - docs/spec/execution/worker.md#WRK-R198
+    - docs/spec/configuration/agent-templates.md#TPL-R119
+    - docs/spec/execution/planners.md#PLN-R132
+    - docs/spec/platform/limits.md#LIM-WRK-38
+    - docs/spec/configuration/catalog.md#CAT-R74
+scope:
+  in:
+    - Main Worker admission, feedback, tool repeat protection, cost and deadlines.
+    - Remove the mode from templates, digests, config, wire and public API. Update generated clients, fixtures, and immutable selections.
+    - Keep the existing separate terminal Planner recovery restricted to completed document plans.
+  out:
+    - Transport retries, changing the model or limits, auxiliary calls, deployment, historical records and live runs.
+requirements:
+  - id: R1
+    text: One extra main turn per unusable sequence. Usable replies renew it. Refusals, malformed responses, cancellation and hard limits do not.
+  - id: R2
+    text: Preserve accepted results, discard truncated tool calls and guard against re-dispatch on the corrective turn, including parallel calls and changed call IDs.
+  - id: R3
+    text: Remove the obsolete field strictly. Reserve retired identities and verify the current catalog and clients.
+failure_outcomes:
+  - operation: Recover an unusable reply
+    permanent: Second consecutive empty or limited reply returns the existing owning failure.
+    retryable: One corrective main turn in the same logical invocation under existing budgets.
+    ambiguous: Never replay a prior tool operation automatically. Use existing tool history and domain receipts.
+    cancelled: Join the running turn before cleanup. No new call on cancellation.
+    timeout: Invocation and Stage deadlines bound recovery.
+cardinality:
+  - collection: Invocation tool calls
+    expected: A few calls per Worker.
+    maximum: 10000
+    bound: Existing tool history admission limit. Retain only fixed-size fingerprints for duplicate detection.
+lifecycle:
+  - entity: Recovery state
+    delete: Clear at logical invocation end.
+    cascade: No state shared across Worker invocations.
+    retention: Keep through continuation and compaction.
+acceptance_criteria:
+  - id: A1
+    given: An ordinary LLM Worker with no response mode
+    when: An empty or length-limited reply follows a successful tool action
+    then: One same-session repair, no partial action or repeated effect, and a fresh allowance after progress.
+  - id: A2
+    given: Full budgets, consecutive bad replies or cancellation
+    when: Recovery is considered
+    then: Existing failure precedence, usage accounting and lifecycle hold.
+  - id: A3
+    given: Authored and resolved templates
+    when: Loaded by Go and Python and projected to clients
+    then: The removed option is rejected. Current catalog, Planner constraints and generated contracts agree.
+tests:
+  - command: cd runtime && uv run pytest -q tests/test_document_response_recovery.py tests/test_fact_response_recovery.py tests/test_adk_runtime.py
+    covers: [A1, A2]
+  - command: go test ./internal/config ./internal/contracts ./internal/planner/streamline
+    covers: [A2, A3]
+  - command: make verify-public-api
+    covers: [A3]
+  - command: make test-wire-cross-language
+    covers: [A3]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A3]
+  - command: make lint
+    covers: [A1, A2, A3]
