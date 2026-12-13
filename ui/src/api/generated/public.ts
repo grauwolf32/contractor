@@ -1593,7 +1593,7 @@ export interface paths {
         };
         /**
          * Compare latest Issue decisions, open backlog and severity changes
-         * @description Active owner Projects only, excluding evaluations. The window ends at midnight UTC today. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
+         * @description Active owner Projects only, excluding evaluations. Count 7 or 30 UTC calendar days including today through asOf. The prior period ends at the same UTC time 7 or 30 days earlier. The cohort group follows the completed days in Check efficiency. Signed continuations pin the time and filters. Supply a UTC date for day, project ID for project, age bucket for age or suggested:analyst for cell.
          */
         get: operations["getReviewAnalytics"];
         put?: never;

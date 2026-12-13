@@ -1,16 +1,12 @@
 import { Fragment, useState, type CSSProperties } from "react";
 import type { Review, ReviewQuery } from "../../api/review-analytics";
 import { Icon } from "../../app/icon";
+import { DASHBOARD_REFRESH_MS } from "../../app/dashboard-polling";
 import { formatNumber as nf } from "../../app/format";
 import { ComparisonLine } from "../../ui/comparison-line";
 import { Coverage, Metric } from "../../ui/analytics";
 import { Ring, Delta, Tabs } from "../../widgets/analytics/dashboard";
-import {
-  dateLabel,
-  elapsed,
-  percent,
-  period,
-} from "../../widgets/analytics/filters";
+import { dateLabel, elapsed, percent } from "../../widgets/analytics/filters";
 
 type Props = {
   data: Review;
@@ -19,12 +15,29 @@ type Props = {
 const closed = (a: Review["current"]) => a.confirmed + a.rejected + a.duplicate;
 const binary = (a: Review["current"]) => a.confirmed + a.rejected;
 
-export function ReviewSummary({ data: d, drill }: Props) {
+export function ReviewSummary({
+  data: d,
+  drill,
+  pinned,
+  failed,
+}: Props & { pinned: boolean; failed: boolean }) {
   const a = d.current,
     b = d.previous,
     n = binary(a),
     prev = binary(b),
     days = d.daily.length;
+  // Use the returned buckets, even during a rolling UI/Server upgrade.
+  const first = d.daily[0]!.date,
+    last = d.daily[days - 1]!.date;
+  const dateRange = (offset: number) =>
+    dateLabel(first, offset) + " – " + dateLabel(last, offset);
+  const updated = new Date(d.asOf).toISOString();
+  const throughToday = last === updated.slice(0, 10);
+  const status = failed
+    ? "Refresh failed"
+    : pinned
+      ? "Auto-refresh paused"
+      : "Auto-refresh " + DASHBOARD_REFRESH_MS / 1000 + "s";
   const change =
     a.medianSeconds !== undefined && b.medianSeconds !== undefined
       ? a.medianSeconds - b.medianSeconds
@@ -86,10 +99,8 @@ export function ReviewSummary({ data: d, drill }: Props) {
       </div>
       <Coverage
         warn={a.timed < closed(a)}
-        title={
-          period(d.asOf, days) + " · Duplicates excluded from confirmation rate"
-        }
-        extra={"Backlog as of " + dateLabel(d.asOf)}
+        title={dateRange(0) + " UTC" + (throughToday ? " · Today so far" : "")}
+        extra={status + " · As of " + updated.slice(11, 19) + " UTC"}
       >
         <b>How to read these numbers</b>
         <p>
@@ -103,11 +114,9 @@ export function ReviewSummary({ data: d, drill }: Props) {
           Incoming counts issues created during the period. Backlog includes all
           ages. Both exclude unreviewed informational items. All combines
           incoming, decisions and open issues once. The previous period was{" "}
-          {period(
-            new Date(Date.parse(d.asOf) - days * 86400000).toISOString(),
-            days,
-          )}
-          .
+          {dateRange(-days)} UTC
+          {throughToday && ", ending at the same time of day"}. Only confirmed
+          issues with both ratings appear in the severity matrix.
         </p>
       </Coverage>
     </>
@@ -230,8 +239,10 @@ function Matrix({ data: d, drill }: Props) {
               <b>{Math.round((100 * matches) / total)}%</b> match · {matches} of{" "}
               {total} confirmed
             </>
-          ) : (
+          ) : d.current.confirmed ? (
             "No comparable ratings"
+          ) : (
+            "No confirmed issues in this period"
           )}
           {d.current.confirmed > total &&
             " · " +
