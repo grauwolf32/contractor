@@ -5455,6 +5455,7 @@ const (
 	ServerOperationConfigRefArtifactTextDiff1        ServerOperationConfigRef = "artifact-text-diff@1"
 	ServerOperationConfigRefAuditReportDiff1         ServerOperationConfigRef = "audit-report-diff@1"
 	ServerOperationConfigRefDocumentCompose1         ServerOperationConfigRef = "document-compose@1"
+	ServerOperationConfigRefDocumentMerge1           ServerOperationConfigRef = "document-merge@1"
 	ServerOperationConfigRefMaterialSetMerge1        ServerOperationConfigRef = "material-set-merge@1"
 	ServerOperationConfigRefMemorySnapshot1          ServerOperationConfigRef = "memory-snapshot@1"
 	ServerOperationConfigRefOpenapiDiff1             ServerOperationConfigRef = "openapi-diff@1"
@@ -5482,6 +5483,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefAuditReportDiff1:
 		return true
 	case ServerOperationConfigRefDocumentCompose1:
+		return true
+	case ServerOperationConfigRefDocumentMerge1:
 		return true
 	case ServerOperationConfigRefMaterialSetMerge1:
 		return true

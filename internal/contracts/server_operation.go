@@ -15,6 +15,7 @@ const (
 	ArtifactManifest             = "artifact-manifest@1"
 	ArtifactTextDiff             = "artifact-text-diff@1"
 	DocumentCompose              = "document-compose@1"
+	DocumentMerge                = "document-merge@1"
 	MaterialSetMerge             = "material-set-merge@1"
 	ArtifactArchive              = "artifact-archive@1"
 	WorkspaceOverlayMerge        = "workspace-overlay-merge@1"
@@ -23,11 +24,16 @@ const (
 
 const OverlayMediaType = "application/vnd.contractor.workspace-overlay+json"
 
+// DocumentMergeMediaTypes lists the types preserved by a three-way text merge.
+func DocumentMergeMediaTypes() []string {
+	return []string{"text/markdown", "text/plain", "text/vnd.likec4", "application/yaml", "application/json"}
+}
+
 // A nil Inputs map accepts named slots, at least one of which is required.
 // Otherwise each value marks a mandatory slot (false allows optional binding).
 type TransformShape struct {
 	Inputs  map[string]bool
-	Outputs map[string]string
+	Outputs map[string][]string
 }
 
 // ArtifactTransforms defines the argument-free operations. The result media
@@ -35,17 +41,21 @@ type TransformShape struct {
 func ArtifactTransforms() map[string]TransformShape {
 	pair := map[string]bool{"before": true, "after": true}
 	baseline := map[string]bool{"before": false, "after": true}
-	comparison := map[string]string{"diff": "application/json", "report": "text/markdown"}
+	comparison := map[string][]string{"diff": {"application/json"}, "report": {"text/markdown"}}
 	return map[string]TransformShape{
+		DocumentMerge: {
+			Inputs:  map[string]bool{"base": true, "left": true, "right": true},
+			Outputs: map[string][]string{"document": DocumentMergeMediaTypes()},
+		},
 		OpenAPIDiff:             {baseline, comparison},
-		SourceDiff:              {pair, map[string]string{"diff": "application/json", "patch": "text/x-diff"}},
+		SourceDiff:              {pair, map[string][]string{"diff": {"application/json"}, "patch": {"text/x-diff"}}},
 		AuditReportDiff:         {pair, comparison},
-		ArtifactManifest:        {nil, map[string]string{"manifest": "application/json"}},
-		ArtifactTextDiff:        {baseline, map[string]string{"patch": "text/x-diff"}},
-		DocumentCompose:         {nil, map[string]string{"document": "text/markdown"}},
-		MaterialSetMerge:        {map[string]bool{"left": true, "right": true}, map[string]string{"materials": "application/json"}},
-		ArtifactArchive:         {nil, map[string]string{"archive": "application/zip"}},
-		WorkspaceOverlayMerge:   {map[string]bool{"source": true, "left": true, "right": true}, map[string]string{"state": OverlayMediaType}},
-		AnalysisProvenanceCheck: {map[string]bool{"source": true, "dependency_report": true, "project_report": true, "manifest": false}, map[string]string{"provenance": "application/json"}},
+		ArtifactManifest:        {nil, map[string][]string{"manifest": {"application/json"}}},
+		ArtifactTextDiff:        {baseline, map[string][]string{"patch": {"text/x-diff"}}},
+		DocumentCompose:         {nil, map[string][]string{"document": {"text/markdown"}}},
+		MaterialSetMerge:        {map[string]bool{"left": true, "right": true}, map[string][]string{"materials": {"application/json"}}},
+		ArtifactArchive:         {nil, map[string][]string{"archive": {"application/zip"}}},
+		WorkspaceOverlayMerge:   {map[string]bool{"source": true, "left": true, "right": true}, map[string][]string{"state": {OverlayMediaType}}},
+		AnalysisProvenanceCheck: {map[string]bool{"source": true, "dependency_report": true, "project_report": true, "manifest": false}, map[string][]string{"provenance": {"application/json"}}},
 	}
 }

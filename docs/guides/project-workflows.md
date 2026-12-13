@@ -8,6 +8,7 @@ These examples use Workflow versions from the
 root; the HTTP examples also need `curl`, `jq` and Git.
 
 - [Reusable Project workspace](#project-workspace-walkthrough)
+- [Merge independent document edits](#merge-independent-document-edits)
 - [Engagement for an ordinary Run](#engagement-policy-for-an-ordinary-run)
 - [OpenAPI from source](#openapi-from-a-standalone-run-workspace)
 - [Runtime prerequisites](#runtime-workspace-requirements)
@@ -52,6 +53,51 @@ in PostgreSQL, and resolved into allocation-private settings only when the
 selected AgentTemplate actually exposes `http_request`. It is never a Project
 artifact and is not sent to Planner, unrelated Workers, model requests or UI
 query state.
+
+## Merge independent document edits
+
+Two Runs start from the same revision of `docs/shared`. The first changes
+the introduction. You accept it as the new revision. The second changes the
+conclusion. Use `document-merge@1` to keep both edits and review the change
+against the version you would replace. The two stages run entirely on Server.
+
+1. Keep the original revision available as `base`. Select the current revision
+   as `left`. Select the second Run's complete proposed document as `right`.
+   All three must be Project artifacts of the same type. If automatic output
+   publication reports `already_present`, fetch the exact result from the
+   producing Run and upload it under a distinct Project name using
+   `If-None-Match: *`. The existing Project output may belong to another Run.
+2. Send `POST /v1/projects/{projectId}/runs` with a fresh `Idempotency-Key`
+   and a body like this. Replace the three revision placeholders with actual
+   revisions. The Server trusts your choice of ancestor.
+
+   ```json
+   {
+     "workflow": "document-merge@1",
+     "parameters": {},
+     "artifacts": {
+       "base":  {"namespace": "docs", "name": "shared", "revision": "original-revision"},
+       "left":  {"namespace": "docs", "name": "shared", "revision": "current-revision"},
+       "right": {"namespace": "docs", "name": "proposal-b", "revision": "proposal-revision"}
+     }
+   }
+   ```
+
+3. After success, read `merge_patch` and `merged_document` with
+   `GET /v1/runs/{runId}/artifacts/outputs/{name}`. The patch compares
+   `left` to the result. An empty patch means the proposal adds no changes.
+   Review the result and validate structured documents before accepting them.
+4. To adopt, send the merged bytes to
+   `PUT /v1/projects/{projectId}/artifacts/docs/shared` with the original
+   `Content-Type` and `If-Match: "current-revision"` using the exact revision
+   selected as `left`. On HTTP 409, re-read the head and merge again before
+   accepting. Repeat with the same base for further proposals derived from it.
+
+The merge preserves line endings and handles Markdown, plain text, LikeC4,
+YAML and JSON as UTF-8 text. Distinct changes to one line or insertions at the
+same position can conflict. The failed Run reports `conflict` without writing
+a partial document. Resolve the conflicting edits before submitting a new
+proposal. See [document merge rules and limits](../spec/execution/server-operations.md#document-and-artifact-transformations).
 
 ## Engagement policy for an ordinary Run
 

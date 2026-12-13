@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -222,6 +223,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 		contracts.ArtifactManifest:        {"source": src},
 		contracts.ArtifactTextDiff:        {"before": md, "after": payload("text/plain", "replacement")},
 		contracts.DocumentCompose:         {"first": md, "second": md},
+		contracts.DocumentMerge:           {"base": md, "left": payload("text/markdown", "Header\nA document.\n"), "right": payload("text/markdown", "A document.\nEnd\n")},
 		contracts.ArtifactArchive:         {"source": src, "report": md},
 		contracts.MaterialSetMerge:        {},
 		contracts.WorkspaceOverlayMerge:   {"source": src, "left": payload(contracts.OverlayMediaType, fixture.Left), "right": payload(contracts.OverlayMediaType, fixture.Right)},
@@ -248,8 +250,11 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 					t.Fatal("replay changed result")
 				}
 				raw, err := store.Read(t.Context(), r)
-				if err != nil || raw.Payload.MediaType != mt || len(raw.Payload.Data) == 0 {
+				if err != nil || !slices.Contains(mt, raw.Payload.MediaType) || len(raw.Payload.Data) == 0 {
 					t.Fatalf("%s %v", slot, err)
+				}
+				if ref == contracts.DocumentMerge && (raw.Payload.MediaType != "text/markdown" || string(raw.Payload.Data) != "Header\nA document.\nEnd\n") {
+					t.Fatal("wrong merged document")
 				}
 				if ref == contracts.WorkspaceOverlayMerge && string(raw.Payload.Data) != fixture.Merged {
 					t.Fatal("incorrect merge")
@@ -291,6 +296,49 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 			}
 			if _, err := store.Metadata(t.Context(), c.Outputs["diff"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
 				t.Fatalf("partial output: %v", err)
+			}
+		})
+	}
+}
+
+func TestSharedPostgresDocumentMerge(t *testing.T) {
+	var definitions map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+		t.Fatal(err)
+	}
+	const ref = contracts.DocumentMerge
+	like := func(s string) artifacts.Payload { return payload("text/vnd.likec4", s) }
+	for _, tc := range []struct {
+		name  string
+		right artifacts.Payload
+		code  string
+	}{
+		{"preserve type", like("a\nb\nC\n"), ""},
+		{"conflict", like("sensitive-line\nb\nc\n"), "conflict"},
+		{"mismatched type", payload("text/plain", "a\nb\nC\n"), "invalid_request"},
+		{"binary", like("a\n\x00"), "invalid_request"},
+		{"oversize", like(strings.Repeat("x", artifactops.MaxDocumentBytes+1)), "invalid_request"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			inputs := map[string]artifacts.Payload{"base": like("a\nb\nc\n"), "left": like("A\nb\nc\n"), "right": tc.right}
+			registry, call, _, store := owned(t, ref, definitions[ref], inputs, true)
+			result, err := registry.Run(t.Context(), ref, call)
+			if tc.code == "" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				out, err := store.Read(t.Context(), result.Artifacts["document"])
+				if err != nil || out.Payload.MediaType != "text/vnd.likec4" || string(out.Payload.Data) != "A\nb\nC\n" {
+					t.Fatalf("incorrect typed merge: %v", err)
+				}
+				return
+			}
+			var failure *operations.Failure
+			if !errors.As(err, &failure) || failure.Code != tc.code || failure.Retryable || strings.Contains(failure.Message, "sensitive-line") {
+				t.Fatalf("expected permanent %s, got %v", tc.code, err)
+			}
+			if _, err := store.Metadata(t.Context(), call.Outputs["document"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				t.Fatalf("partial merge: %v", err)
 			}
 		})
 	}
