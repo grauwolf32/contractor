@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-113 open tasks: 25 in progress, 68 pending, 2 partial, 18 deferred. 2175 finished: 2151 completed, 24 archived.
+112 open tasks: 24 in progress, 68 pending, 2 partial, 18 deferred. 2176 finished: 2152 completed, 24 archived.
 
 ## In progress
 
@@ -15,7 +15,6 @@ the epics are in [epics.yml](epics.yml).
 | [V341-001](v341-001-investigate-ci-tolerance-bumps.yml) | quality | chore | P2 | Investigate tolerances raised to unblock CI |
 | [V401-007](v401-007-runtime-suite-on-macos.yml) | quality | chore | P3 | Make the Runtime suite pass on macOS: declare the Linux-only Podman tests, make the other tests portable and file the macOS defects |
 | [V407-039](v407-039-close-server-runtime-review.yml) | quality | chore | P3 | Close the validated Server and Runtime review with explicit dispositions and verification |
-| [V408-010](v408-010-parallel-local-release.yml) | quality | chore | P1 | Bound local release parallelism and queue overlapping invocations |
 | [V417-004](v417-004-shared-session-context-compaction.yml) | planner-worker | feature | P1 | Preserve compacted context across shared-session invocations |
 | [V420-006](v420-006-shipped-planner-compaction.yml) | planner-worker | feature | P1 | Accept shipped Planner compaction and native YAML reuse |
 | [V425-034](v425-034-allocation-prepare-rollback.yml) | execution-core | chore | P3 | Accept the implemented Allocation preparation rollback consolidation |
@@ -245,4 +244,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 23 | 52 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
-| Quality, CI and process (`quality`) | 15 | 2 | 41 | 179 | 34 |
+| Quality, CI and process (`quality`) | 14 | 2 | 41 | 179 | 34 |
