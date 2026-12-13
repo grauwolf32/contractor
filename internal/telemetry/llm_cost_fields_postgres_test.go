@@ -2,6 +2,7 @@ package telemetry_test
 
 import (
 	"errors"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -123,5 +124,80 @@ func TestPostgresCostFieldsKeepExactProjectSpendThroughReplayRetentionAndDeletio
 	}
 	if _, err := reports.GetLLMCost(ctx, "user", "project", project.ProjectID); !errors.Is(err, telemetry.ErrNotFound) {
 		t.Fatalf("deleted Project retained cost resource: %v", err)
+	}
+}
+
+func TestPostgresCostReceiptOrderMatchesDiagnostics(t *testing.T) {
+	for _, role := range []string{"worker", "planner"} {
+		t.Run(role, func(t *testing.T) {
+			ctx := t.Context()
+			pool := isolatedTelemetryPool(t, ctx)
+			store := runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
+			createTelemetryRun(t, ctx, store)
+			stage := createTelemetryStage(t, ctx, store, "stage-cost", "allocation-cost", "session-cost")
+			reports := runservice.NewCostReports(pool)
+			at := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+			put := func(id string, offset time.Duration, n int64, amount string, complete bool) {
+				t.Helper()
+				received := at.Add(offset)
+				edit := func(r *reporting.ExecutionReport) {
+					r.ReportID = role + "-" + id
+					r.Metrics.ModelCalls = &n
+					r.Metrics.LLMCost = &reporting.LLMCost{Currency: "USD", Calls: n, Groups: []reporting.LLMCostGroup{{Model: "model", Phase: "main", Source: "provider", Calls: n, Amount: amount}}}
+				}
+				if role == "planner" {
+					p := plannerEnvelope(stage, "session-cost", at)
+					p.ReceivedAt = received
+					p.Report.Complete = complete
+					edit(&p.Report)
+					if err := reports.RecordPlannerReport(ctx, p); err != nil {
+						t.Fatal(err)
+					}
+				} else {
+					e := allocationEnvelope(stage, "allocation-cost", at, complete)
+					e.ReceivedAt = received
+					e.Report.ReportID = "allocation-" + id
+					// A complete Worker section alone must not block a later report.
+					e.Report.Worker.Complete = true
+					edit(&e.Report.Worker)
+					if err := reports.RecordAllocationReport(ctx, e); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			check := func(calls int64, amount, unknown string) {
+				t.Helper()
+				v, err := reports.GetLLMCost(ctx, "user", "run", "run-telemetry")
+				if err != nil || v.Amount == nil || *v.Amount != amount || v.Calls != strconv.FormatInt(calls, 10) || v.UnknownReports != unknown || v.Reports != "1" {
+					t.Fatalf("cost %+v: %v", v, err)
+				}
+				metrics, err := reports.RebuildStageMetrics(ctx, stage, contracts.APIVersion)
+				if err != nil || metrics.Summary.ModelCalls != calls {
+					t.Fatalf("summary %+v: %v", metrics.Summary, err)
+				}
+			}
+			put("c", time.Second, 1, "0.01", false)
+			put("b", 2*time.Second+900*time.Nanosecond, 2, "0.02", false)
+			put("c", 3*time.Second, 1, "0.01", false)
+			check(2, "0.02", "1")
+			put("a", 2*time.Second, 3, "0.03", false)
+			check(3, "0.03", "1")
+			finishTelemetryStage(t, ctx, store, stage)
+			if _, err := reports.CleanupExpired(ctx, at.Add(60*24*time.Hour), 100); err != nil {
+				t.Fatal(err)
+			}
+			put("b", 61*24*time.Hour, 2, "0.02", false)
+			table := "allocation_execution_reports"
+			if role == "planner" {
+				table = "planner_execution_reports"
+			}
+			assertTelemetryCount(t, ctx, pool, table, stage, 0)
+			v, err := reports.GetLLMCost(ctx, "user", "run", "run-telemetry")
+			if err != nil || v.Amount == nil || *v.Amount != "0.03" {
+				t.Fatalf("expired replay %+v: %v", v, err)
+			}
+			put("final", 62*24*time.Hour, 4, "0.04", true)
+			check(4, "0.04", "0")
+		})
 	}
 }

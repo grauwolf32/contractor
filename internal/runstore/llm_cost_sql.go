@@ -3,7 +3,7 @@ package runstore
 // costRunContextSQL locks only the existing Run; all actor and parent updates
 // share the composition's transaction. Project and Audit links are immutable.
 const costRunContextSQL = `
-SELECT run.run_id,run.owner_id,run.project_id,run.audit_execution_id,run.llm_cost
+SELECT run.run_id,run.owner_id,run.project_id,run.audit_execution_id,run.llm_cost,stage.state
 FROM stage_executions stage JOIN workflow_runs run USING(run_id)
 WHERE stage.stage_execution_id=$1 FOR UPDATE OF run`
 

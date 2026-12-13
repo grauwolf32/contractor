@@ -461,6 +461,17 @@ participant replacement and all parent deltas commit in one existing transaction
 with each store writing only its owned records. Replay and an obsolete
 incomplete report cannot charge again.
 
+An allocation report is complete only when both sections are complete.
+A complete report takes precedence. Among incomplete reports the newest
+original receipt wins, with PostgreSQL microsecond precision and the lowest
+bytewise report ID breaking ties. Redelivery preserves the first receipt time.
+Only terminal Stages can lose diagnostics to expiry. Once terminal, a
+participant with a retained observation ignores a different incomplete report
+in both diagnostics and cost. Its delivery time cannot prove that it is newer
+than an expired receipt. An empty slot may still receive its first report
+and a late complete report may still supersede partial information. Revisit
+this rule if participants acquire an independent durable revision order.
+
 Before a Planner starts or a Worker allocation is admitted, its creation
 transaction registers an expected report slot in that participant's existing
 cost field and projects it into all owning parent totals. An unreceived slot

@@ -181,10 +181,15 @@ func CostContributionChanged(old *CostContribution, next CostContribution) (bool
 		}
 		return false, nil
 	}
-	if !next.Complete && !next.ReceivedAt.After(old.ReceivedAt) {
-		return false, nil
+	// Match the diagnostic queries: newest original receipt, then lowest
+	// bytewise report ID. Both times have PostgreSQL microsecond precision.
+	if next.Complete {
+		return true, nil
 	}
-	return true, nil
+	if next.ReceivedAt.Equal(old.ReceivedAt) {
+		return next.ReportID < old.ReportID, nil
+	}
+	return next.ReceivedAt.After(old.ReceivedAt), nil
 }
 
 func costGroupKey(g CostTotalGroup) string {
