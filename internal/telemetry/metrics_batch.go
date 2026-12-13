@@ -35,7 +35,7 @@ FROM stage_metrics WHERE stage_execution_id = ANY($1::text[])`, ids)
 			return nil, fmt.Errorf("scan StageMetrics: %w", err)
 		}
 		var metricsErr, summaryErr error
-		record.Metrics, metricsErr = decodeStoredStageMetrics(metrics)
+		record.Metrics, metricsErr = reporting.DecodeStoredStageMetrics(metrics)
 		record.Summary, summaryErr = decodeStoredSummary(summary)
 		if metricsErr != nil || summaryErr != nil {
 			continue
@@ -46,21 +46,6 @@ FROM stage_metrics WHERE stage_execution_id = ANY($1::text[])`, ids)
 		return nil, fmt.Errorf("iterate StageMetrics: %w", err)
 	}
 	return result, nil
-}
-
-// decodeStoredStageMetrics decodes a stored StageMetrics document as strictly
-// as its reports were decoded when received and applies the rules
-// RebuildStageMetrics checked before storing it, except the byte bounds
-// (OBS-R110).
-func decodeStoredStageMetrics(data []byte) (reporting.StageMetrics, error) {
-	var metrics reporting.StageMetrics
-	if err := strictjson.DecodeNonNull(data, &metrics); err != nil {
-		return reporting.StageMetrics{}, err
-	}
-	if err := metrics.Validate(); err != nil {
-		return reporting.StageMetrics{}, err
-	}
-	return metrics, nil
 }
 
 // decodeStoredSummary decodes a stored Stage summary strictly: every member

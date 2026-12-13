@@ -12,7 +12,7 @@ import (
 )
 
 func NormalizerSHA256() string {
-	return normalizerV5SHA256
+	return normalizerV6SHA256
 }
 
 type preparedSetup struct {

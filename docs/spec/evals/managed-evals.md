@@ -602,12 +602,13 @@ three token measures incomplete: numeric known subtotals remain partial, while
 unknown-only usage is unavailable. Phase counters are never added again. This
 includes in-flight calls and provider responses missing any canonical token
 component, independently of the last settled WorkerBudget snapshot. Separate
-summarizer coverage follows the same conservative token-bundle rule. This
-intentional collection change uses output normalizer version 5 with a new pinned
-implementation digest (EVF-R53, EVF-R58); version 4 added separate summarizer
-usage. Existing selected result history is retained under ordinary revision and
-selection rules (EVM-R82); recollection may create a new revision but never
-silently replaces a selection.
+summarizer coverage follows the same conservative token-bundle rule. Output
+normalizer version 6 validates complete stored reports and accounts for
+started Planners (EVM-R81) with a new pinned digest (EVF-R53, EVF-R58).
+Version 5 added direct partial coverage and version 4 added summarizer usage.
+Existing selected result history is retained under ordinary revision and
+selection rules (EVM-R82). Recollection may create a new revision without
+silently replacing a selection.
 
 **EVM-R76.** For an Audit, all owned child executions are resolved through
 authoritative common execution/Task associations, including supporting work
@@ -636,7 +637,11 @@ itself, and the Scheduler's incomplete placeholder for a model-free Planner
 that produced no report states them too
 ([OBS-R37](../platform/observability.md)). Collection reads every Planner and
 Worker counter as stored and never derives one from the Planner's identity, so
-a missing counter remains incomplete whatever the Planner. It decodes stored
+a missing counter remains incomplete whatever the Planner. A Stage with a
+recorded Planner start requires its report for complete coverage. If absent,
+known contributions remain partial. A Planner that never started creates no
+such requirement. Collection validates each original record before extracting
+only counters and completeness within the projection limits. It decodes stored
 StageMetrics as strictly as their reports were validated on write
 ([OBS-R110, OBS-R111](../platform/observability.md)): a document with a
 duplicate, unknown, missing or null member, or a counter outside 0..2^53-1, is
@@ -869,8 +874,9 @@ retries, Planners, Workers and finalizers when available, and expose missing
 scope.
 
 **EVM-R248.** The token threshold compares a known lower bound, not the usage
-read model. A member's bound sums the `totalTokens` of its owned Runs' Stage
-summaries ([OBS-R112](../platform/observability.md)), at most 10,000 Stage
+read model. A member's bound sums its owned Runs' stored Stage totals, each
+combining direct summary `totalTokens` ([OBS-R112](../platform/observability.md))
+with separate Planner and Worker summarizer tokens once, at most 10,000 Stage
 rows, and the experiment's `observedTokens` adds each member's increase over
 its retained high-water mark. Both sums saturate at the signed 64-bit maximum,
 9,223,372,036,854,775,807, instead of failing: a bound beyond that range is the

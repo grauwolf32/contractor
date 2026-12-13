@@ -745,8 +745,11 @@ omits a document that fails them ([RUN-R90](../execution/runs.md)), and Eval
 usage collection, which reads each report's completeness and metrics, fails
 as a data-integrity error ([EVM-R81](../evals/managed-evals.md)). Run detail
 and the rebuild decode a stored Stage summary the same way, with every member
-present and no counter negative (OBS-R112). The Eval token threshold reads
-only the summary's `totalTokens` inside one bounded SQL sum
+present and no counter negative (OBS-R112). The rebuild sets `reportsComplete`
+to false if a started Planner or an allocation has no report. The Eval token
+threshold reads the stored
+`known_tokens` computed from direct summary tokens plus independent
+summarizer tokens on write, inside one bounded SQL sum
 ([EVM-R248](../evals/managed-evals.md)) and relies on the rebuild being the
 summary's only writer: it derives the summary from validated reports and
 decodes the stored copy strictly. LIM-OBS-16 bounds the expansion: a kept

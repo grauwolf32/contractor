@@ -271,7 +271,7 @@ func finishRunsWithStageMetrics(t *testing.T, h *serviceHarness, stages map[stri
 func finishedStageWithMetrics(t *testing.T, pool *pgxpool.Pool, runs *runstore.PostgresStore, runID, stageID string) {
 	t.Helper()
 	finishedStageWithMetricsDocument(t, pool, runs, runID, stageID, "test",
-		`{"planner":{"complete":true,"truncated":false,"metrics":{"modelCalls":2,"inputTokens":30,"outputTokens":12,"totalTokens":42,"tools":{}}},"workers":{},"runtime":{}}`,
+		`{"planner":{"reportId":"planner","toolCalls":[],"errors":[],"complete":true,"truncated":false,"metrics":{"modelCalls":2,"inputTokens":30,"outputTokens":12,"totalTokens":42,"tools":{}}},"workers":{},"runtime":{}}`,
 		`{"totalTokens":42}`)
 }
 

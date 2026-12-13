@@ -323,7 +323,7 @@ func (r *Repository) RebuildStageMetrics(
 	); err != nil {
 		return StageMetricsRecord{}, fmt.Errorf("persist StageMetrics: %w", err)
 	}
-	if result.Metrics, err = decodeStoredStageMetrics(storedMetrics); err != nil {
+	if result.Metrics, err = reporting.DecodeStoredStageMetrics(storedMetrics); err != nil {
 		return StageMetricsRecord{}, fmt.Errorf("decode StageMetrics: %w", err)
 	}
 	if result.Summary, err = decodeStoredSummary(storedSummary); err != nil {

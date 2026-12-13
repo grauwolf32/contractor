@@ -1,0 +1,47 @@
+schema_version: '1.0'
+id: V565-007
+title: Validate complete Stage records and track expected Planner usage
+milestone: worker-context-compaction-quality-2026-10
+epic: evals
+kind: defect
+introduced_by: V466-013
+priority: P2
+status: in_progress
+depends_on: []
+languages:
+- go
+- sql
+goal: Validate complete Stage records and track expected Planner usage.
+context:
+  authority: User request 2026-12-13 to fix both Server and Runtime reviews together.
+  review: Server and Runtime review 4.1, 4.3, 4.8
+  finding: internal/evalstore/metric_snapshots_sql.go:17,39 projects before validation and omits the expected
+    Planner. observed_usage_sql.go:42 expands unrelated tool detail for every budget read.
+  siblings: Validate the stored record before projecting counters, distinguish absent participants from invalid
+    data and persist compact known token totals during rebuild.
+scope:
+  in:
+  - Validate the stored record before projecting counters, distinguish absent participants from invalid data and
+    persist compact known token totals during rebuild.
+  - Backfill a generated Stage token count on migration and update the database diagram and normalizer generators.
+  - Exercise the production path with deterministic regression coverage.
+  out:
+  - Deployment and live model traffic.
+acceptance_criteria:
+- id: A1
+  text: Missing started Planner reports keep known totals partial. Malformed stored metrics fail collection even
+    outside counter fields.
+- id: A2
+  text: PostgreSQL budget reads count independent summary work once with bounded arithmetic and no full diagnostic
+    traversal. Version changed normalizer behavior.
+tests:
+- command: go test -count=1 ./internal/evaldomain ./internal/evalstore ./internal/evalservice ./internal/telemetry
+  covers:
+  - A1
+  - A2
+- command: go test -count=1 ./internal/persistence/...
+  covers:
+  - A2
+- command: make docs-erd
+  covers:
+  - A2

@@ -284,6 +284,21 @@ type StageMetrics struct {
 	Runtime map[string]RuntimeReport   `json:"runtime"`
 }
 
+// DecodeStoredStageMetrics decodes a stored StageMetrics document as strictly
+// as its reports were decoded when received and applies the rules
+// RebuildStageMetrics checked before storing it, except the byte bounds
+// (OBS-R110).
+func DecodeStoredStageMetrics(data []byte) (StageMetrics, error) {
+	var metrics StageMetrics
+	if err := strictjson.DecodeNonNull(data, &metrics); err != nil {
+		return StageMetrics{}, err
+	}
+	if err := metrics.Validate(); err != nil {
+		return StageMetrics{}, err
+	}
+	return metrics, nil
+}
+
 type AllocationFinalReport struct {
 	ReportID     string          `json:"reportId" strictjson:"required"`
 	AllocationID string          `json:"allocationId" strictjson:"required"`
