@@ -640,13 +640,17 @@ or deleted. A later migration that redefines a function with `CREATE OR
 REPLACE` is a successive schema version, not a duplicate to remove: the
 installed schema holds one current definition.
 
-The user-authorized pre-production reset on 2026-11-23 replaces the baseline
-and versions 000002–000010 with their final installed schema and seed values.
-Fresh installations apply this one baseline. The demo is replaced with a fresh
-database after backup restoration is verified; Projects are recreated through
-the public API. Previous business history stays in the backup. The reset adds
-no runtime ledger repair or old-schema reader. Strict stale-ledger rejection
-remains; subsequent schema changes again use the next migration version.
+The pre-production fold of 2026-12-13 replaces the 2026-11-23 baseline
+and its migrations 000002–000010 with a single 000001 containing their
+final objects and initial rows. It is for fresh databases. The same version
+number with the previous checksum is drift, even on a database with just
+one ledger row. The next schema change starts at 000002.
+
+The fold grants no permission to reset data. An existing installation
+requires a verified offline transfer into a separate database after its
+source reaches the exact final schema of the retired chain. Preserve the
+original store and ledger. Refuse cutover on any schema or data mismatch.
+There is no automatic conversion, ledger repair or old-format reader.
 
 **PER-R31.** The migration budget is the operation budget (PER-R19) of the
 migrator's transaction. The operator chooses it for each run, with
@@ -769,19 +773,10 @@ the retired pre-production chain in PER-R30 are removed with that chain;
 current-schema and migrator protocol tests remain. Any later data-moving
 migration again requires its own upgrade test.
 
-The singular-to-plural Finding HTTP format transition normalizes existing
-proposal/report bytes and their exact digest/size references atomically, including
-source history, without publishing archival bindings or revisions. Finding,
-receipt, version and revision identities, analyst state and hold counts stay
-unchanged; replaced unreferenced blobs are removed and retained-byte counters are
-reconciled. Only the migration suspends immutable-row guards and restores their
-original modes in the same transaction. Its preflight bounds JSON inventory to
-10000 rows per column and 64 MiB, rewritten blobs to 512 and 32 MiB, and source
-history propagation to 16 passes. When normalization is needed, any external JSON
-or opaque Finding collection package makes reference inspection unsupported;
-pinned Eval references and values outside the affected closed canonical JSON
-grammar are also unsupported. These cases roll back rather than leave inconsistent
-identities. The ordinary readers remain strict and have no singular-format path.
+The one-time Finding HTTP format transition, report budget backfill,
+evaluation source attribution backfill and Stage token rebuild belong to
+the retired chain. Fresh installations admit current writes directly.
+The ordinary readers remain strict and have no singular-format path.
 
 Rationale: one transaction keeps every database at one complete schema
 version, so the ledger is the only record a run or the Server's startup check

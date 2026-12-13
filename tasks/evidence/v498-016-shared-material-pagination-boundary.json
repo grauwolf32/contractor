@@ -3,7 +3,7 @@
   "passed": true,
   "verification_date": "2026-11-29",
   "implementation_commit": "ed176cfffca0d2b6a9f3e62972d11a559aa90171",
-  "local_artifacts": "/Users/ruslan/src/contractor/.lean/eval-submission-recovery/merge",
+  "local_artifacts": "./.lean/eval-submission-recovery/merge",
   "checks": {
     "lint": {
       "command": [
@@ -35,8 +35,8 @@
     }
   },
   "failed_lint_attempts_retained": [
-    "/Users/ruslan/src/contractor/.lean/eval-submission-recovery/merge/results/attempt-1/lint.log",
-    "/Users/ruslan/src/contractor/.lean/eval-submission-recovery/merge/results/attempt-2/lint.log"
+    "./.lean/eval-submission-recovery/merge/results/attempt-1/lint.log",
+    "./.lean/eval-submission-recovery/merge/results/attempt-2/lint.log"
   ],
   "finding_feature_acceptance": "V497-005 remains in_progress; these narrow repairs do not accept that feature.",
   "ui_test_summary": [

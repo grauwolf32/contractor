@@ -44,8 +44,8 @@
     "at": "2026-12-01T00:16:33.645754+00:00",
     "htmlBeforeSHA256": "sha256:fe93277cec3f0e189525d270e3e3d832f5863a619edb613da6f37a3c152c6922",
     "htmlAfterSHA256": "sha256:cec6c46bb543623c1d3467055da9becf7da00c89149e8ce86ba789e6a69f8b45",
-    "existingHTML": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
-    "newHTML": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-short-studies-2026-12-01/index.html",
+    "existingHTML": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
+    "newHTML": "${REPORTS_ROOT}/AppSec/reports/contractor-short-studies-2026-12-01/index.html",
     "newHTMLSHA256": "sha256:c38f40716bb5166e20b6eb1680736bd9f5fe2d2a81342b11b090315bf8a0070f",
     "historicalSectionsPreserved": true,
     "sourceIndexSHA256": "sha256:c703b225f8cf7e200755234aa75a66578345118012fea708043bbc79854882ff"
@@ -94,7 +94,7 @@
     "allocationCount": 0
   },
   "finalHTML": {
-    "path": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-short-studies-2026-12-01/index.html",
+    "path": "${REPORTS_ROOT}/AppSec/reports/contractor-short-studies-2026-12-01/index.html",
     "sha256": "sha256:6bae4d4b818580d2a0d0f6b7c7b5c6fcac752c7ba6effa138a5078c73fc29b13",
     "resultsSHA256": "sha256:7edb98db9d677ecc28064e9a867ef20ec750942e03b248c62f620e02e2be981b",
     "sourceIndexSHA256": "sha256:f5214e9d9fee440632efb21a78774279cb70ef1f93f49f68d3828ac1918caaef"

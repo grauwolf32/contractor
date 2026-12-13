@@ -66,7 +66,7 @@
     },
     "preservation_guard": {
       "result": "passed",
-      "command": "python3 /private/tmp/contractor-v496-merge/install-main.py --verify-only"
+      "command": "python3 ${TMPDIR}/contractor-v496-merge/install-main.py --verify-only"
     }
   },
   "preservation": {

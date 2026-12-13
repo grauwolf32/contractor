@@ -1946,9 +1946,10 @@ Project authorization and lifecycle.
 On source admission the Server freezes registered membership or exact
 portable labels ([EVM-R15](../evals/managed-evals.md)) with the source.
 The authenticated Project owner bounds the observation index. Deleting a
-Run or Audit preserves attribution until source cleanup. Upgrade recovers
-membership from registered Projects and surviving Run or Audit metadata.
-An unregistered source without surviving evaluation metadata is ordinary.
+Run or Audit preserves attribution until source cleanup. An unregistered
+source without evaluation metadata at admission is ordinary. The one-time
+recovery from surviving metadata was retired with the pre-production
+migration chain ([PER-R30](../platform/persistence.md)).
 Neither observation visibility nor filtering changes canonical identity,
 revisions, assessment or cross-Project isolation.
 

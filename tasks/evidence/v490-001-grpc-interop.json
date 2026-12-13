@@ -71,7 +71,7 @@
     "UNAVAILABLE after handler acceptance does not replay mutation",
     "eight forwarding owners admitted; ninth refused; shutdown cancels and joins open connections"
   ],
-  "environment": "Use existing pinned ffuf 2.3.0 at /Users/ruslan/src/contractor/.local/v480/tools; the unsupported host ffuf caused an earlier interrupted run, then all 18 scanner engagement tests and the full suite passed.",
+  "environment": "Use existing pinned ffuf 2.3.0 at ./.local/v480/tools; the unsupported host ffuf caused an earlier interrupted run, then all 18 scanner engagement tests and the full suite passed.",
   "not_claimed": [
     "production admission before TLS handshake",
     "production connection lifetime/retirement",

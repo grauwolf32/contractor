@@ -283,7 +283,7 @@ The claim plan seq-scans `audit_controller_claims` and hashes it against the can
 - Placement `GetRun`: `controlplane/placement.go:480`.
 - Artifact-link logical keys, by source identity, as listed in Status C.
 
-**Commands** (`CONTRACTOR_TEST_DATABASE_URL=postgres://ruslan@localhost:5432/contractor_test_x1?sslmode=disable`):
+**Commands** (`CONTRACTOR_TEST_DATABASE_URL=postgres://localhost:5432/contractor_test_x1?sslmode=disable`):
 
 - The task's test command, `go test -tags=integration -count=1` over the 25 package trees listed in V409-013 (agentprincipal … telemetry), on the tree of `5be7e24c` (only documents and task files change after it): exit 0. 30 packages passed, and 11 have no test files. 3,899 tests passed, 0 failed and 2 skipped, neither of them a database test: `TestPinnedLiteLLMContract` (pinned LiteLLM contract environment not configured) and `TestPlannerOTLPCollectorProjection` (`CONTRACTOR_TEST_OTLP_ENDPOINT` unset). All 117 tests in the 50 integration-tagged files of these packages ran and passed. No `-run` filter was used, so no selection could match zero tests.
 - `make verify-public-api`: passed.

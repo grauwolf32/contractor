@@ -3,7 +3,7 @@
   "action": "demo deployment",
   "status": "verified",
   "codeRevision": "7763c0f1bb05f70477330b832d89b6c53c9f02ff",
-  "release": "/home/ruslan/src/contractor/.local/demo/releases/main-7763c0f1-20260920T101412Z",
+  "release": "./.local/demo/releases/main-7763c0f1-20260920T101412Z",
   "completedAt": "2026-09-20T10:29:09.957712+00:00",
   "uiVersion": "0.4.0",
   "migration": {
@@ -15,25 +15,25 @@
       "ActiveState": "active",
       "MainPID": "923653",
       "NRestarts": "0",
-      "WorkingDirectory": "/home/ruslan/src/contractor/.local/demo/releases/main-7763c0f1-20260920T101412Z/source/runtime"
+      "WorkingDirectory": "./.local/demo/releases/main-7763c0f1-20260920T101412Z/source/runtime"
     },
     "runtime-b": {
       "ActiveState": "active",
       "MainPID": "923654",
       "NRestarts": "0",
-      "WorkingDirectory": "/home/ruslan/src/contractor/.local/demo/releases/main-7763c0f1-20260920T101412Z/source/runtime"
+      "WorkingDirectory": "./.local/demo/releases/main-7763c0f1-20260920T101412Z/source/runtime"
     },
     "server": {
       "ActiveState": "active",
       "MainPID": "923568",
       "NRestarts": "0",
-      "WorkingDirectory": "/home/ruslan/src/contractor/.local/demo/releases/main-7763c0f1-20260920T101412Z/source"
+      "WorkingDirectory": "./.local/demo/releases/main-7763c0f1-20260920T101412Z/source"
     },
     "ui": {
       "ActiveState": "active",
       "MainPID": "924163",
       "NRestarts": "0",
-      "WorkingDirectory": "/home/ruslan/src/contractor/.local/demo/releases/main-7763c0f1-20260920T101412Z/source/ui"
+      "WorkingDirectory": "./.local/demo/releases/main-7763c0f1-20260920T101412Z/source/ui"
     }
   },
   "scannerVersions": {

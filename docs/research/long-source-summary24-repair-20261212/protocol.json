@@ -873,7 +873,7 @@
     "noAutomaticDefaultChange": true
   },
   "receiverReadiness": {
-    "traceEvidenceRoot": "/Users/ruslan/.codex/worktrees/audit-budget-repeat-20261211/contractor/.local/long-source-summary24-repair-20261212/trace-evidence",
+    "traceEvidenceRoot": "${WORKTREES_ROOT}/audit-budget-repeat-20261211/contractor/.local/long-source-summary24-repair-20261212/trace-evidence",
     "receiverHealthURL": "http://127.0.0.1:16006/healthz",
     "receiverInventoryId": "be15b1e1a58d7e85224e3b6c08324b9da381a5ef150d88f342618690c255a184",
     "receiverBudget": {

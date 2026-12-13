@@ -11,7 +11,7 @@
     "catalogBefore": 392,
     "catalogAfter": 395,
     "allPredecessorDigestsPreserved": true,
-    "mainCheckout": "/Users/ruslan/src/contractor-v514-main"
+    "mainCheckout": "${SOURCES_ROOT}/contractor-v514-main"
   },
   "playground": {
     "baseMain": "7f4ead9a2d60e5b6dc09ce19026b6f06ece4c5d5",
@@ -20,7 +20,7 @@
     "merge": "c70e0349c72d19a556786749f9e8ad5037b90931",
     "fixtureAndTestBytesEqualQualifiedSource": true,
     "scope": "Merge only this slice: six public/private synthetic review cases and their fixture tests. Three earlier commits on the source branch remain outside main.",
-    "mainCheckout": "/Users/ruslan/.codex/worktrees/http-boundary-main-integration/security-playground"
+    "mainCheckout": "${WORKTREES_ROOT}/http-boundary-main-integration/security-playground"
   },
   "checks": {
     "contractorLockedCatalog": "passed",

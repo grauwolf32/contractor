@@ -17,7 +17,7 @@ context:
     held-out dispatch and reported2026-11-29; do not weaken profile/input checks
     or add legacy format fallbacks to make the experiment eligible.
   finding: >-
-    External repository /Users/ruslan/src/security-playground,
+    External repository ${PLAYGROUND_ROOT},
     evals/src/playground_evals/adapters/contractor.py:148 requires removed
     serverCompatible=true, while the demo publishes ref/inputs/limits/policy/program.
     Its child instruction closure reads removed workflows.*.workflow instead of
@@ -46,9 +46,9 @@ acceptance_criteria:
   - id: A3
     text: Full touched external Python suites/lint pass, demo read/paired registration proves current path with zero held-out submissions, and both repository commit/push statuses are recorded.
 tests:
-  - command: cd /Users/ruslan/src/security-playground && uv run --project evals pytest evals/tests
+  - command: cd ${PLAYGROUND_ROOT} && uv run --project evals pytest evals/tests
     covers: [A1, A2]
-  - command: cd /Users/ruslan/src/security-playground && uv run --project evals ruff check evals/src evals/tests evals/scripts
+  - command: cd ${PLAYGROUND_ROOT} && uv run --project evals ruff check evals/src evals/tests evals/scripts
     covers: [A1, A2]
   - command: make lint
     covers: [A3]

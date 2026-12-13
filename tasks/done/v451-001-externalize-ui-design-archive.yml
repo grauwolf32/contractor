@@ -46,7 +46,7 @@ tests:
     covers: [A3]
 verification:
   archive:
-    directory: /Users/ruslan/Documents/ChatGPT/AppSec/archives/contractor-ui-experiments-2026-11-06
+    directory: ${REPORTS_ROOT}/AppSec/archives/contractor-ui-experiments-2026-11-06
     file_count: 509
     original_bytes: 42172935
     compressed_bytes: 37393723

@@ -95,20 +95,20 @@
     "baseline_sha256": "b8737f31e67eed658ae3b2e6bea135691b89c45751152c683de8ec3b803073ae",
     "strict_migrator_replay_applied": 0,
     "backup": {
-      "database": "/Users/ruslan/src/contractor/.local/demo/backups/before-v64-023-20261101T221559Z.dump",
+      "database": "./.local/demo/backups/before-v64-023-20261101T221559Z.dump",
       "database_sha256": "959011fc9f74ad2744a9b266fdd98f4f54b24e6b01e660e2f5ac9592033e21ec",
-      "files": "/Users/ruslan/src/contractor/.local/demo/backups/before-v64-023-20261101T221559Z.tar.gz",
+      "files": "./.local/demo/backups/before-v64-023-20261101T221559Z.tar.gz",
       "files_sha256": "3fc7534ce18b791ef052584650f9c0c9c7b53c0caa378ee0f5dd88afc8a9d47c",
-      "restore_log": "/Users/ruslan/src/contractor/.local/demo/backups/before-v64-023-20261101T221559Z.restore.log",
+      "restore_log": "./.local/demo/backups/before-v64-023-20261101T221559Z.restore.log",
       "verified_file_count": 366,
       "verified_table_count": 73
     },
     "folded_restore_verified_backup": {
-      "database": "/Users/ruslan/src/contractor/.local/demo/backups/after-v428002-20261101T223046Z.dump",
+      "database": "./.local/demo/backups/after-v428002-20261101T223046Z.dump",
       "database_sha256": "654af35a0427f0a3c97ffc20fbf47c09b9393a1b2b0deb803c5a3f9f2cb0f211",
       "restored_database": "contractor_v428002_restore_20261101t223046z",
       "verified_tables": 73,
-      "restore_log": "/Users/ruslan/src/contractor/.local/demo/backups/after-v428002-20261101T223046Z.restore.log"
+      "restore_log": "./.local/demo/backups/after-v428002-20261101T223046Z.restore.log"
     },
     "public_material_verification": {
       "models_unchanged": true,
@@ -125,7 +125,7 @@
     },
     "material_aliases": {
       "count": 139,
-      "mapping": "/Users/ruslan/src/contractor/.local/demo/run/v428002-historical-materials.json",
+      "mapping": "./.local/demo/run/v428002-historical-materials.json",
       "namespace": "historical-materials",
       "frozen": true,
       "operation": "Existing exact Project-to-Project Artifact fork with provenance; original bindings/bytes remain."
@@ -140,7 +140,7 @@
       "cloud_source_commit": "f69affeaec4796c7714aa13e5ca0205992e943ca"
     },
     "release_commit": "f69affeaec4796c7714aa13e5ca0205992e943ca",
-    "manifest": "/Users/ruslan/src/contractor/.local/demo/current/manifest.json"
+    "manifest": "./.local/demo/current/manifest.json"
   },
   "known_limitations": [
     {
@@ -149,10 +149,10 @@
     }
   ],
   "tests": {
-    "postgres_full_packages": "passed; /tmp/v428002-final-postgres.log",
+    "postgres_full_packages": "passed; ${TMPDIR}/v428002-final-postgres.log",
     "backup_restore": "passed; TestBackupRestorePreservesExactArtifactsAndCAS, 3.179s",
-    "matrix": "passed; /tmp/v428002-final-backup-matrix.log",
-    "shared_config_and_lint": "passed; /tmp/v428002-final-lint.log",
-    "current_schema_docs": "passed; /tmp/v428002-docs.log"
+    "matrix": "passed; ${TMPDIR}/v428002-final-backup-matrix.log",
+    "shared_config_and_lint": "passed; ${TMPDIR}/v428002-final-lint.log",
+    "current_schema_docs": "passed; ${TMPDIR}/v428002-docs.log"
   }
 }

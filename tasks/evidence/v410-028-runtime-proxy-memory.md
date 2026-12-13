@@ -19,7 +19,7 @@ allocation, ADK invocation, Caido и transparent Podman здесь не запу
 
 ```sh
 uv run --script scripts/experiments/runtime_proxy_memory.py \
-  --output /tmp/contractor-runtime-proxy-memory.json
+  --output ${TMPDIR}/contractor-runtime-proxy-memory.json
 ```
 
 [Сохранённый JSON](v410-028-runtime-proxy-memory.json) включает 30 последовательных

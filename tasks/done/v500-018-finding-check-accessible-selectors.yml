@@ -61,7 +61,7 @@ tests:
     covers: [A3]
 progress:
   focused_verification:
-    - Complete issues component group passed, five files and 39 tests; log /tmp/v500-018-issues-tests.log.
+    - Complete issues component group passed, five files and 39 tests; log ${TMPDIR}/v500-018-issues-tests.log.
     - Pinned Prettier 3.9.6 and ESLint passed on the changed test file using Node 24.20.0 and pnpm 11.24.0.
     - Task registry check passed with 1856 consistent records; generated backlog and git diff --check passed.
   remaining: None; parent full UI and lint gates passed.

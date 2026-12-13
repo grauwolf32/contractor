@@ -4,7 +4,7 @@
   "status": "verified",
   "base_revision": "cce7c0b9f4bee6d852fb4c57da948242c2fde0bd",
   "production_changed": false,
-  "artifacts": "/Users/ruslan/src/contractor/.lean/artifact-publication",
+  "artifacts": "./.lean/artifact-publication",
   "artifact_policy": "Local ignored TLA/tools/logs; tracked task, PostgreSQL regressions and compact evidence. No CI gate.",
   "source_sha256": {
     "internal/artifacts/postgres/publication_pilot_postgres_test.go": "0539357d32c95854d4e74896af6b466fd4048871920043e79438fa470b361a0d",

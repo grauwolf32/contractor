@@ -1,7 +1,7 @@
 {
   "task": "V505-001",
   "at": "2026-11-29T10:31:49.804214+00:00",
-  "report": "/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-evals-2026-11-29/index.html",
+  "report": "${REPORTS_ROOT}/AppSec/reports/contractor-evals-2026-11-29/index.html",
   "beforeSHA256": "sha256:f483f001cf8dc2d93a4c3994a24c7181c39719053b8916e07d20a6fa9f4222c9",
   "afterSHA256": "sha256:99b02ca7eddeec25f0c45a38bca9ed5e91debdd1482c7f360ca3a82afae1cb7f",
   "sourceIndexSHA256": "sha256:f4d8b5fbe29426c0ead2aa95481b1564dfc910a5b0b59d17a42056f7721f1c50",

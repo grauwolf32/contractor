@@ -16,7 +16,7 @@ goal: >-
 context:
   authority:
     - "User decision 2026-11-28: implement the recommended two-phase Allocation release and Runtime slot reuse pilot, following the completed StageExecution pilot."
-    - "User decision 2026-11-28: keep model, tools and full artifacts in /Users/ruslan/src/contractor/.lean."
+    - "User decision 2026-11-28: keep model, tools and full artifacts in ./.lean."
   specification:
     - docs/spec/execution/control-plane.md#CTL-R124
     - docs/spec/execution/control-plane.md#CTL-R125
@@ -71,19 +71,19 @@ acceptance_criteria:
   - id: A5
     text: "All declared checks pass with exact executed-test validation and honest skip reporting; artifacts stay in the primary .lean directory and owned database resources are removed."
 tests:
-  - command: "python3 /Users/ruslan/src/contractor/.lean/allocation-release/run.py"
+  - command: "python3 ./.lean/allocation-release/run.py"
     covers: [A1, A2]
   - command: "go test -json -race -tags=integration -count=1 -timeout 20m ./internal/controlplane ./internal/scheduler ./internal/runstore"
     covers: [A3, A4, A5]
-  - command: "cd runtime && uv run pytest tests/test_runtime_slots.py tests/test_allocation.py tests/test_allocation_stop.py tests/test_slot_manager.py tests/test_lease_watchdog.py tests/test_control_client.py --junitxml=/Users/ruslan/src/contractor/.lean/allocation-release/results/runtime.xml"
+  - command: "cd runtime && uv run pytest tests/test_runtime_slots.py tests/test_allocation.py tests/test_allocation_stop.py tests/test_slot_manager.py tests/test_lease_watchdog.py tests/test_control_client.py --junitxml=./.lean/allocation-release/results/runtime.xml"
     covers: [A3, A5]
-  - command: "python3 /Users/ruslan/src/contractor/.lean/allocation-release/verify_tests.py"
+  - command: "python3 ./.lean/allocation-release/verify_tests.py"
     covers: [A3, A4, A5]
   - command: make lint
     covers: [A5]
 verification:
   evidence: tasks/evidence/v498-003-allocation-release.json
-  local_report: /Users/ruslan/src/contractor/.lean/allocation-release/README.md
+  local_report: ./.lean/allocation-release/README.md
   result: >-
     Five finite baseline graphs exhaust without violations: 1781, 592321,
     11949, 170929 and 10748033 distinct states. The widest configuration

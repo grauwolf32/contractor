@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import codecs
+import errno
 import hashlib
 import io
 import json
@@ -226,11 +227,22 @@ def interrupt(_signum: int, _frame: object) -> None:
     raise KeyboardInterrupt
 
 
-def _signal_group(process: subprocess.Popen, signum: int) -> None:
+def _signal_group(process: subprocess.Popen, signum: int, deadline: float) -> None:
     try:
         os.killpg(process.pid, signum)
     except ProcessLookupError:
         pass
+    except PermissionError as denied:
+        # Darwin can return EPERM for a group whose last member is exiting.
+        # Reaping the leader is insufficient if any descendant remains.
+        if sys.platform != "darwin" or denied.errno != errno.EPERM:
+            raise
+        try:
+            process.wait(timeout=max(0.0, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            raise denied from None
+        if _group_alive(process):
+            raise
 
 
 def _group_alive(process: subprocess.Popen) -> bool:
@@ -243,16 +255,18 @@ def _group_alive(process: subprocess.Popen) -> bool:
 
 def _cleanup_group(process: subprocess.Popen) -> None:
     deadline = time.monotonic() + CLEANUP_GRACE_SECONDS
-    _signal_group(process, signal.SIGTERM)
+    _signal_group(process, signal.SIGTERM, deadline)
     try:
         process.wait(timeout=CLEANUP_GRACE_SECONDS)
     except subprocess.TimeoutExpired:
         pass
     # Give descendants time to join their own resources even if the command
     # leader exited immediately on SIGTERM.
-    while _group_alive(process) and time.monotonic() < deadline:
+    while _group_alive(process):
+        if time.monotonic() >= deadline:
+            _signal_group(process, signal.SIGKILL, deadline)
+            break
         time.sleep(0.01)
-    _signal_group(process, signal.SIGKILL)
     process.wait()
 
 

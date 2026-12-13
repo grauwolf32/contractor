@@ -42,7 +42,7 @@
     "report_precedence": "Full package run, then complete affected packages after dead Gateway/cost removal, then final reporting package after unused AddUSD removal. Latest complete report wins per package; removed test-only collector coverage is not counted.",
     "reports": [
       {
-        "path": "/private/tmp/v489-go-final.jsonl",
+        "path": "${TMPDIR}/v489-go-final.jsonl",
         "sha256": "353a58c940e68eb89360be5eb492bb1d581f0bdd9abfc53997b971241222459d",
         "packages": [
           "github.com/grauwolf32/contractor/internal/app",
@@ -82,7 +82,7 @@
         "root_passes": 1270
       },
       {
-        "path": "/private/tmp/v489-go-cleanup.jsonl",
+        "path": "${TMPDIR}/v489-go-cleanup.jsonl",
         "sha256": "4ddf495bf55c78254941850d3bc986869ed7b5195ca5b898e6bd20325c058705",
         "packages": [
           "github.com/grauwolf32/contractor/internal/contracts",
@@ -112,7 +112,7 @@
         "root_passes": 557
       },
       {
-        "path": "/private/tmp/v489-reporting-final.jsonl",
+        "path": "${TMPDIR}/v489-reporting-final.jsonl",
         "sha256": "540e5ee10f18168b7d206576b30656108f36dc9d5c14dc35b9f84157a728de70",
         "packages": [
           "github.com/grauwolf32/contractor/internal/contracts/reporting"
@@ -129,14 +129,14 @@
   },
   "processes": {
     "commands": [
-      "make -j2 RELEASE_REPORTS=/private/tmp/v489-process-ac-final test-release-process-e2e-a test-release-process-e2e-c",
-      "make RELEASE_REPORTS=/private/tmp/v489-process-final test-release-process-e2e-b"
+      "make -j2 RELEASE_REPORTS=${TMPDIR}/v489-process-ac-final test-release-process-e2e-a test-release-process-e2e-c",
+      "make RELEASE_REPORTS=${TMPDIR}/v489-process-final test-release-process-e2e-b"
     ],
     "distinct_roots": 71,
     "same_as_full_test_e2e": true,
     "shards": [
       {
-        "path": "/private/tmp/v489-process-ac-final/go-process-a.jsonl",
+        "path": "${TMPDIR}/v489-process-ac-final/go-process-a.jsonl",
         "sha256": "50bc99ff763f5cba60c916a5a3bb97e167628a5c9504f12a667a0ce885003579",
         "packages": [
           "github.com/grauwolf32/contractor/tests/e2e"
@@ -173,7 +173,7 @@
         "skips": []
       },
       {
-        "path": "/private/tmp/v489-process-final/go-process-b.jsonl",
+        "path": "${TMPDIR}/v489-process-final/go-process-b.jsonl",
         "sha256": "1f7a88e71a9b7d0a68d454476e8692614384ebdc8c7406f9e0d55fd38a4993be",
         "packages": [
           "github.com/grauwolf32/contractor/tests/e2e"
@@ -200,7 +200,7 @@
         "skips": []
       },
       {
-        "path": "/private/tmp/v489-process-ac-final/go-process-c.jsonl",
+        "path": "${TMPDIR}/v489-process-ac-final/go-process-c.jsonl",
         "sha256": "464068b2dc1df08f1c70533fdadba17669d86e9bd7a379b3124509cd244d6750",
         "packages": [
           "github.com/grauwolf32/contractor/tests/e2e"
@@ -416,7 +416,7 @@
   ],
   "cleanup": {
     "completed": true,
-    "exclusive_postgres_cluster": "/private/tmp/v489-pg",
+    "exclusive_postgres_cluster": "${TMPDIR}/v489-pg",
     "port": 55493,
     "client_connections_before_drop": 0,
     "databases_explicitly_dropped": 4,
@@ -424,7 +424,7 @@
     "initial_ascii_setup_removed": true,
     "process_gates_joined": true,
     "temporary_environment_link_removed": true,
-    "borrowed_owned_environment_restored": "/Users/ruslan/src/contractor-worktrees/runtime-planner-p1-main/runtime/.venv",
+    "borrowed_owned_environment_restored": "${SOURCES_ROOT}/contractor-worktrees/runtime-planner-p1-main/runtime/.venv",
     "negative_overlay_sources_removed": true,
     "primary_head": "b899210ff0a39ff8e8d5ff1a0308083eac323bb4",
     "primary_status": [

@@ -1,0 +1,74 @@
+schema_version: "1.0"
+id: V564-013
+title: "Test row and metric references before accepting a numerical claim"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-002]
+languages: [python]
+goal: >-
+  Detect when a correctly delivered table or compact note contains multiple measures and the published value came from a neighbouring column. Preserve valid independent facts when measuring a malformed comparison.
+demonstration: >-
+  Use a table in which overall precision and subgroup precision occupy adjacent columns. Supply a note retaining both values. Validate a reference to the requested row and column using the original fixture, then separately score the comparison.
+context:
+  specification:
+    - docs/spec/evals/format.md#EVF-R137
+    - docs/spec/evals/format.md#EVF-R177
+  proposal: docs/proposals/0061-research-context-quality.md
+  design: docs/research/research-cycle-reading-20261213.md
+  evidence: docs/research/evals-map/evidence/research-cycles-l02.json
+  authority: >-
+    User 2026-12-13 requested a Qwen4 comparison at a common limit of at least
+    16k tokens and tasks recording problems and proposed improvements.
+    This offline experiment is an agent proposal. No production change was selected.
+  observation: >-
+    L02 P12. The joint note preserved subgroup 83.88% and aggregate 92.62%, but the final answer used 92.62%. P23 sequential raw returned 17.29 instead of 34.97, and the note arm lost one correct field when higher was the string null. L01 Q10 also confused leader rate with recall.
+scope:
+  in:
+    - "Add a closed deterministic comparison to the existing research-context scorer. Validate material identity, table, row, header and unit. Report claim validity separately from strict object validity and end-to-end success."
+  out:
+    - "Relaxing the public JSON schema, accepting malformed responses in production, shipping a general table parser, model-authored artifact identities or an implicit retry."
+requirements:
+  - id: R1
+    text: "Compare document-only citation with a bounded cell coordinate on the same recorded inputs. Derive the number from source bytes using deterministic code. Keep the requested metric in the held-out scorer and keep labels out of the model menu."
+  - id: R2
+    text: "Represent repeated headers, missing qualifiers, unknown units, an out-of-range locator and an unavailable original explicitly. Abstain on ambiguous extraction. Never match by number alone."
+  - id: R3
+    text: "Keep strict whole-answer scoring as the control. A diagnostic field-level score may count an independently grounded claim, while the malformed comparison remains invalid. Report additional abstentions, false acceptances and cost."
+failure_outcomes:
+  - operation: Load and score a frozen local fixture
+    permanent: Reject invalid or oversized records with a case identifier and no invented observations.
+    retryable: No automatic retry of invalid or incomplete inputs.
+    ambiguous: Preserve the original record and require a distinct replay identity for corrected inputs.
+    cancelled: Stop work, discard partial aggregates and close any owned process before returning.
+    timeout: No network calls. Finish within the runner deadline or fail without a partial success claim.
+cardinality:
+  - collection: Offline study inputs
+    expected: One pair of readings per assigned case
+    maximum: "At most 64 cases with 2 claims each. At most 2 tables per case, each up to 32 data rows, 16 columns and 32 KiB. No unbounded scan or model call."
+    bound: Validate the declared size before processing each case and reject over-limit input.
+lifecycle:
+  - entity: Local comparison fixture
+    delete: The study owner removes disposable copies after verification.
+    cascade: No live entities, credentials or background jobs are created.
+    retention: Keep immutable synthetic fixtures and a compact report with the change.
+acceptance_criteria:
+  - id: A1
+    given: "a note with both the desired subgroup measure and the aggregate"
+    when: "the candidate cites the wrong column or unit"
+    then: "the diagnostic rejects the claim and distinguishes it from a missing source or lost note"
+  - id: A2
+    given: "duplicate labels, an unavailable source, or a cell outside the table"
+    when: "validation is attempted"
+    then: "the extraction abstains with a reason and credits no unverified number"
+  - id: A3
+    given: "a valid numerical field and a malformed comparison"
+    when: "both score views are computed"
+    then: "strict success stays false and only the diagnostic view credits the independently verified fact"
+tests:
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_research_context.py'"
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

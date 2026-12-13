@@ -7,40 +7,40 @@
       "outcome": "passed",
       "tests": 12,
       "skipped": 0,
-      "log": "/tmp/v512-controls-results-tests.log"
+      "log": "${TMPDIR}/v512-controls-results-tests.log"
     },
     {
       "command": "runtime/.venv/bin/python -m unittest discover -s tests/eval/graph_annotation_consumption -p 'test_*.py'",
       "outcome": "passed",
       "tests": 5,
       "skipped": 0,
-      "log": "/tmp/v512-study-results-tests.log"
+      "log": "${TMPDIR}/v512-study-results-tests.log"
     },
     {
       "command": "runtime/.venv/bin/python -m unittest discover -s tests/eval/trace_annotations -p 'test_*.py'",
       "outcome": "passed",
       "tests": 16,
       "skipped": 0,
-      "log": "/tmp/v512-trace-results-tests.log"
+      "log": "${TMPDIR}/v512-trace-results-tests.log"
     },
     {
       "command": "Ruff check + format --check --config runtime/pyproject.toml;calibration/shared study/renderer/SQLAlchemy probe",
       "outcome": "passed",
       "logs": [
-        "/tmp/v512-results-ruff.log",
-        "/tmp/v512-results-ruff-format.log"
+        "${TMPDIR}/v512-results-ruff.log",
+        "${TMPDIR}/v512-results-ruff-format.log"
       ]
     },
     {
       "command": "contractor server config validate --root ./configs --require-catalog-lock",
-      "binary": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4/bin/contractor",
+      "binary": "./.local/demo/releases/i1-m1-r2-676a42db2bc4/bin/contractor",
       "outcome": "passed",
-      "log": "/tmp/v512-results-catalog.log"
+      "log": "${TMPDIR}/v512-results-catalog.log"
     },
     {
       "command": "make lint",
       "outcome": "passed",
-      "log": "/tmp/v512-results-lint.log",
+      "log": "${TMPDIR}/v512-results-lint.log",
       "execution": "Go1.26.10/Node24.20.0 explicit PATH;UV_OFFLINE=1 uses already cached exact Ansible versions",
       "initialAttempts": "Missing Go on fresh tool PATH fixed by explicit cached toolchain;online Ansible resolution timed out,offline exact-cache retry passed",
       "scriptTests": 235,

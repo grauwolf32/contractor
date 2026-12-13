@@ -15,7 +15,7 @@ not override the existing collector-gap gate or establish full SDK capture.
 Two Go Runs have Planner-only observations. The exact marker,all raw OTLP
 packets,original archives,Artifact/Result/Assessment receipts,review packets and
 operational intents are retained privately in
-`/Users/ruslan/src/contractor/.local/eval-i1-m1-demo-20261129`.
+`./.local/eval-i1-m1-demo-20261129`.
 
 `analysis/`archives the aggregation,packetization and rendering scripts actually
 used. They are operational snapshots requiring that private directory and its
@@ -25,7 +25,7 @@ reuses`tests/eval/trace_annotations/live.py`. The formal implementation hash doe
 not change when post-review rendering/diagnostic scripts are archived here.
 
 All48 original Markdown reports are in the user's portable HTML package:
-`/Users/ruslan/Documents/ChatGPT/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1/reports`.
+`${REPORTS_ROOT}/AppSec/reports/contractor-research-hypotheses-2026-11-29/live-i1-m1/reports`.
 The report package includes exact same summary,observations and pre-dispatch
 pins. Labels were sealed before cost disclosure;review was the same agent with
 partial masking,not independent human review. No origin push was authorized.

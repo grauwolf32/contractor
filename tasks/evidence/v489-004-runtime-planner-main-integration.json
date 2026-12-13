@@ -15,7 +15,7 @@
   ],
   "verification_reuse": "All production/test/contract/build and normative specification content is byte-identical to accepted P3. Its Go/race/PostgreSQL, 6795 Runtime passes with 136 declared skips, all 71 process roots, wire and lint acceptance is reused; no new full run is claimed.",
   "primary_before": {
-    "primary": "/Users/ruslan/src/contractor",
+    "primary": ".",
     "main_before": "b899210ff0a39ff8e8d5ff1a0308083eac323bb4",
     "source_head": "d631e1caef3b67584ddf00e23b66a7770c038486",
     "protected": [
@@ -117,7 +117,7 @@
     "portable_ignored_untracked": true,
     "accepted_source_identity": true
   },
-  "preservation_snapshot": "/private/tmp/contractor-v489-main-merge-qkso3pbf",
+  "preservation_snapshot": "${TMPDIR}/contractor-v489-main-merge-qkso3pbf",
   "installer_sha256": "76993ff50ec09ec4d030f1e9b4c75cf0c75ebdf9381ecdba6217362061944272",
   "checks": [
     "make tasks-backlog",

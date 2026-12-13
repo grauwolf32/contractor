@@ -6,7 +6,7 @@
   "queuePaused": false,
   "runtimeAgents": 4,
   "availableSlots": 13,
-  "receiverRootPersistentOutsideWorktree": "/Users/ruslan/src/contractor/.local/quality-studies-20261210/workflow-improvements-traces",
+  "receiverRootPersistentOutsideWorktree": "./.local/quality-studies-20261210/workflow-improvements-traces",
   "receiverSourceAndEndpointsUnchanged": true,
   "receiverPID": 87688,
   "traceFilesMovedAndVerified": 87,

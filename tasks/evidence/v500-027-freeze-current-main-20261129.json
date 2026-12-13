@@ -125,8 +125,8 @@
     "runtimeSource": "f82dbdffc2a921690642a3e8c1b51c3084236a63",
     "integratedMain": "7d37d2f2bdb913b35df886cf5d2183ccbec2e6d2",
     "schemaVersion": 5,
-    "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/grounded-workflow-f82dbdffc2a9",
-    "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/grounded-workflow-f82dbdffc2a9/runtime",
+    "serverRelease": "./.local/demo/releases/grounded-workflow-f82dbdffc2a9",
+    "runtimeRelease": "./.local/demo/releases/grounded-workflow-f82dbdffc2a9/runtime",
     "runtimeClosureSHA256": "sha256:fe5195022e1fa328091df1253dcc66ba7997531e2a1822fb15a1e90e44a81308",
     "runtimeHosts": {
       "cloudru1": {

@@ -64,7 +64,7 @@
     },
     "recovery-eval-offline-final": {
       "command": [
-        "/Users/ruslan/src/contractor/.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
+        "./.local/worktrees/deadlock-eval-rerun-20261130/runtime/.venv/bin/python",
         "-m",
         "unittest",
         "discover",

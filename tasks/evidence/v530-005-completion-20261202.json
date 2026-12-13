@@ -1929,7 +1929,7 @@
     }
   },
   "cleanup": "tasks/evidence/v530-005-test-database-cleanup-20261202.json",
-  "privateEvidenceRoot": "/Users/ruslan/src/contractor/.local/hypothesis-cycle-compact-20261202/followup",
+  "privateEvidenceRoot": "./.local/hypothesis-cycle-compact-20261202/followup",
   "privateReceipts": {
     "flow-analysis.json": "sha256:c56b8cba0911637fa5ca001cc04559036324ba3b50678999d3c9ed4134567731",
     "trace-analysis.json": "sha256:a2dd68ad762551d17a784f24e70f927bc397209b244ef1d1eee56d1574106024",

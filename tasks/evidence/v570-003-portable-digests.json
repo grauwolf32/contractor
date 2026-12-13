@@ -1,0 +1,187 @@
+{
+  "sourceCommit": "587f6af73368dfe73c7839b3f10efa0b43d35920",
+  "scope": "Original hashes cited by historical attestations remain hashes of the bytes at the time of collection. Compare the portable repository copies using portableSHA256. Current file inventories were rebuilt separately.",
+  "files": {
+    "docs/research/hypothesis-materials-evaluation.md": {
+      "originalSHA256": "8285e2d22f313716cc2c2ccdc0830be8c067f29891c09cb45a943b9293003151",
+      "portableSHA256": "62c0c70fb4b31c43f07f14886bdabeb640b891b3eeb1e330014cec6f12af3a82",
+      "referencedBy": [
+        "tasks/evidence/v500-021-html-update-20261129.json"
+      ]
+    },
+    "docs/research/long-source-summary24-repair-20261212/protocol.json": {
+      "originalSHA256": "0a3449b5495746a28947cb57bec443aae738f3a680aa1b8f0d7e8ae4a2f6de3e",
+      "portableSHA256": "e435f840071c6233b76a0311ae984bfffc9fca07bd80f7bc9ef701e9110526ec",
+      "referencedBy": [
+        "docs/research/long-source-summary24-repair-20261212/continuation-repair.json",
+        "docs/research/long-source-summary24-repair-20261212/incident-interim.json"
+      ]
+    },
+    "docs/research/review-followups-20261201/real-transfer-results.json": {
+      "originalSHA256": "d52f485dae8b92a937025dd65d7e270af089d173ec77283b8c7e1ade8f660ad0",
+      "portableSHA256": "6738f85b845b290569d643a1ece15f11fc81eb6dc1e47abaa2b0ed8b1aa1af1e",
+      "referencedBy": [
+        "docs/research/evals-map/evidence/grounded-transfer-20261201.json",
+        "tasks/evidence/v529-005-results-20261201.json"
+      ]
+    },
+    "tasks/done/v498-013-finding-ui-requirement-identity.yml": {
+      "originalSHA256": "32f378c9caf159a8875947c8c06f1913d529d6b21cde3655217a9456beae61dd",
+      "portableSHA256": "002115952d8293d0d87b265cf8488487be4af12c57cceab77f9cdfc2fb36c56c",
+      "referencedBy": [
+        "tasks/evidence/v498-012-scheduler-admission.json"
+      ]
+    },
+    "tasks/evidence/v411-015-demo-20261107.json": {
+      "originalSHA256": "2c11d00c3cfb45dc66f2f1ac7fcc3ceef0547840644e0faabc213695729466ea",
+      "portableSHA256": "0bf80296494ec7376273be74f3689dabb49ece1d51bd0a9f2d1d32a403bbd3a8",
+      "referencedBy": [
+        "tasks/evidence/v458-015-main-integration.json",
+        "tasks/evidence/v458-019-library-main-integration.json",
+        "tasks/evidence/v465-004-main-integration.json",
+        "tasks/evidence/v466-016-main-integration-20261115.json",
+        "tasks/evidence/v466-022-main-integration-20261116.json",
+        "tasks/evidence/v466-023-main-integration-20261117.json",
+        "tasks/evidence/v467-004-main-integration.json",
+        "tasks/evidence/v474-tool-interfaces-20261122.json"
+      ]
+    },
+    "tasks/evidence/v418-adk-213-framework-measurements.json": {
+      "originalSHA256": "b1fe60e8b27d5ad0481accf6698806668c527f9c38180e9a8ac4e55dbc13a15e",
+      "portableSHA256": "31102ec18041e09706079b7f90308c018bf581d6ca70cdb92cb9e1938a992ad9",
+      "referencedBy": [
+        "tasks/evidence/v418-adk-213-scale-conformance.json"
+      ]
+    },
+    "tasks/evidence/v418-patched-dependency-acceptance.json": {
+      "originalSHA256": "1faae98f738f6938cee1b1d6769e815a0f877d80ee4ac5aa2ae9457047bfc199",
+      "portableSHA256": "86b859344552a1381539cc778bad167bb8faeecb2b0aa6e1db2c68cfce692584",
+      "referencedBy": [
+        "tasks/evidence/v419-go-adk-26-final-acceptance.json"
+      ]
+    },
+    "tasks/evidence/v419-go-adk-26-selected-processes.json": {
+      "originalSHA256": "d9caf4d149d0475926e651496941a528cc7947c46f2374ac87960fe77625ca49",
+      "portableSHA256": "de689d884cf3718a7958028e44ff06cfda608255949ebc07a6721211dd66b96f",
+      "referencedBy": [
+        "tasks/evidence/v419-go-adk-26-final-acceptance.json"
+      ]
+    },
+    "tasks/evidence/v421-010-release-attempt-30329ddb.json": {
+      "originalSHA256": "81838ff26841aa6dff732367cc54701f8f17f58b01ff91c11d3e182cb28ebdf6",
+      "portableSHA256": "370ff37980dffe0255451c83640d0df5f3dd6c7215e3e2fa81dbfdbff6030414",
+      "referencedBy": [
+        "tasks/evidence/v421-010-consumer-trace.json"
+      ]
+    },
+    "tasks/evidence/v421-010-release-attempt-895fe2eb.json": {
+      "originalSHA256": "0122120dd3309a237cb643ea805c8fa187e901ce10980ff35d4478bbce2f3fc1",
+      "portableSHA256": "3b894f64d9b1625692c8f632371d5d82fd56c232a2ef7512ffbf404e07520750",
+      "referencedBy": [
+        "tasks/evidence/v421-010-consumer-trace.json"
+      ]
+    },
+    "tasks/evidence/v421-010-release-manifest.json": {
+      "originalSHA256": "c468916a6a4f1d5c1a1f1e938f04c9936c5b03820a4279022fbe747976d99503",
+      "portableSHA256": "c6ec6fea71696313f2080b189583f9d20bb580da2ca2e6687cf84faa93edd19d",
+      "referencedBy": [
+        "tasks/evidence/v421-010-consumer-trace.json"
+      ]
+    },
+    "tasks/evidence/v421-010-release-verified.json": {
+      "originalSHA256": "d317cbbb8b201eb86ab412e94301821de859393c60b22fc4967e2ffaad7f63d1",
+      "portableSHA256": "e1af11447fe3b95fb601b2c36ecd8de909bd75a319ad650be94e02e7fb886907",
+      "referencedBy": [
+        "tasks/evidence/v421-010-consumer-trace.json",
+        "tasks/evidence/v421-010-release-manifest.json"
+      ]
+    },
+    "tasks/evidence/v498-009-audit-report-publication.json": {
+      "originalSHA256": "408acbcc311baf98601ed03304587b78cc3bb3a1a1157f321e61a753f3f44752",
+      "portableSHA256": "1e76274fb550b1d5dd0ba2b30236c3b22cc5849b1013c09c2397343ba68f9713",
+      "referencedBy": [
+        "tasks/evidence/v498-010-audit-finalization.json"
+      ]
+    },
+    "tasks/evidence/v500-021-results-demo-20261129.json": {
+      "originalSHA256": "7f4a88c5861d8a2ffe48eb2aeea566c9276dd1633ab82007df868a889d704454",
+      "portableSHA256": "aebf8cab5b780b63458f2062579d724e09aa1a5e45f31f516233e85040bbab6e",
+      "referencedBy": [
+        "tasks/evidence/v500-021-html-update-20261129.json"
+      ]
+    },
+    "tasks/evidence/v500-023-proposal-argument-feedback-20261129.json": {
+      "originalSHA256": "56c64f84e9ecb259a3ef5026b5faf5ea20acfeb0549042141736d4554b400c8c",
+      "portableSHA256": "5b69646df6e2520c87df373b4c4905d532768cfdc3adcfba9a8429b61e191590",
+      "referencedBy": [
+        "tasks/evidence/v500-024-html-update-20261129.json"
+      ]
+    },
+    "tasks/evidence/v500-024-freeze-demo-20261129.json": {
+      "originalSHA256": "30f50c1a001beddff5da0cbc524905c85b2a297d32bcc7bacec0f2445ab6712e",
+      "portableSHA256": "55c5fa8c4ce35d24356ba1898aa5d99e51648388df403ae620227c5fbd9082cc",
+      "referencedBy": [
+        "tasks/evidence/v500-024-html-update-20261129.json"
+      ]
+    },
+    "tasks/evidence/v500-024-results-demo-20261129.json": {
+      "originalSHA256": "13e645a449c2c567f36ea7d84a78fb66142f1e9da70e565968b4d404bece525b",
+      "portableSHA256": "61bee3417820044a5f4620610b22631573080b21db40831196612ebe4b5e3cc5",
+      "referencedBy": [
+        "tasks/evidence/v500-024-html-update-20261129.json",
+        "tasks/evidence/v505-001-history-preservation.json",
+        "tasks/evidence/v505-001-results-demo-20261129.json"
+      ]
+    },
+    "tasks/evidence/v500-027-freeze-current-main-20261129.json": {
+      "originalSHA256": "8b95b063f59ab0968ba1d616cbd97915f813641b68fdce8c1d05129e887fa308",
+      "portableSHA256": "81796b0c377fa20df2c387d8ff8876eea23a9ae8eaa35aef904561f7785d0e8c",
+      "referencedBy": [
+        "tasks/evidence/v500-027-html-report-20261129.json"
+      ]
+    },
+    "tasks/evidence/v500-028-current-main-delivery-20261129.json": {
+      "originalSHA256": "bcdcac861ca86e3380f79ff43d1605020626a895f80aba262a9b7dcafd369608",
+      "portableSHA256": "00e657c035b4a46d7f20e3bd2ed3479cfed883901cd44cb6d355e4a9b4f8ce9d",
+      "referencedBy": [
+        "tasks/evidence/v500-027-html-report-20261129.json",
+        "tasks/evidence/v500-028-results-demo-20261129.json"
+      ]
+    },
+    "tasks/evidence/v500-031-process-gates-20261129.json": {
+      "originalSHA256": "1e6911703bfc83d4ad0b55f3aef590d00a2d0dd7b6dd3ab7ce213297910578bc",
+      "portableSHA256": "284e620a5d652d89d08b53d379ba0c29140b6aef2cae2eaafb1a940456acc497",
+      "referencedBy": [
+        "tasks/evidence/v500-027-html-report-20261129.json"
+      ]
+    },
+    "tasks/evidence/v505-001-freeze-demo-20261129.json": {
+      "originalSHA256": "e0356f828a26a9ee969c52ead7eebcd1a1bcd818ed4273a0a094217761f5aced",
+      "portableSHA256": "117271ffefaef4669673b2020f4c8a7027e2fec6966a6d377ae76561b11ffcac",
+      "referencedBy": [
+        "tasks/evidence/v505-001-report-delivery.json"
+      ]
+    },
+    "tasks/evidence/v505-001-results-demo-20261129.json": {
+      "originalSHA256": "d2425985859b971da43d5140e3caadf4bbab0e1763ede3fb7b7087ce27b7f53d",
+      "portableSHA256": "c7ef5fe8daa2f692432114d92fbcdca1c52e670c232046e03def1aaae6e3e1f3",
+      "referencedBy": [
+        "tasks/evidence/v505-001-report-delivery.json"
+      ]
+    },
+    "tasks/evidence/v518-release-review-20261201.json": {
+      "originalSHA256": "2fa8bad8cfa205b81d1f9e2e056e2d4feb0b903254780aa9676f618d9ceb8dd0",
+      "portableSHA256": "2ac0554b720aa85035c7ed336d924f72233971f8f2270f5cff9ed1fb44b4cba7",
+      "referencedBy": [
+        "tasks/evidence/v526-001-release-cleanup-main-integration-20261201.json"
+      ]
+    },
+    "tasks/evidence/v519-001-demo-deployment-20261130.json": {
+      "originalSHA256": "9ccc8587e060dd18802eacdced193d3b3afe9b4de54c2aaf2118df4685f92ef4",
+      "portableSHA256": "30904e05c8f3ac203b6e61c36f7d6c8844b405355ba01ebccbef85b2b21f8490",
+      "referencedBy": [
+        "tasks/evidence/v519-001-started-report-20261130.json"
+      ]
+    }
+  }
+}

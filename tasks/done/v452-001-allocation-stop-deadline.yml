@@ -103,14 +103,14 @@ verification:
     the fix; release ownership regression fails before joining State reads.'
   environment: macOS arm64; uv sync --locked; Go 1.26.9 provided on PATH for real-mTLS CLI PKI generation. No live
     model, database or deployment.
-  negative_probe: /tmp/contractor-v452-001-before.log
+  negative_probe: ${TMPDIR}/contractor-v452-001-before.log
   landing: Implementation and verification finished on codex/runtime-stop-state; no deployment. Integration outcome
     is recorded in the merge commit.
   release_regressions: Real ADK/HTTP readers cover ordinary completion, cancellation, release deadline exhaustion,
     collection of WorkerStateStore and release queued ahead of final snapshot revalidation; one counter/event tracks
     construction and validation, and detached results drop their Worker reference before waiting for the final lifecycle
     check.
-  release_negative_probe: /tmp/contractor-v452-release-before.log
+  release_negative_probe: ${TMPDIR}/contractor-v452-release-before.log
   full_runtime_gate: 'make test-runtime passed: 5914 passed, 135 declared skips before final release-ownership hardening.
     Broad rerun after reader joining: 5891 passed, 135 skips, excluding the two previously-passing unaffected long
     ADK modules (27 tests). Final owner selection after the queued-release correction: 380 passed, 15 Linux/Podman

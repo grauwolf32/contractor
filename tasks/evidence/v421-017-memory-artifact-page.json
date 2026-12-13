@@ -7,12 +7,12 @@
     "source_revision": "895fe2eb79c594e8acc5c53f8d224012b617f9ce",
     "cause": "The copied public Artifact page/item DTO rejects the valid new storageTimestamps block.",
     "memory_mvp": {
-      "path": "/private/tmp/v421-final-release-895fe2eb-d1/memory-process-failure.txt",
+      "path": "${TMPDIR}/v421-final-release-895fe2eb-d1/memory-process-failure.txt",
       "sha256": "60d450d84a4ec06bee830e9b27b84ced287552288b7d63c8e46d174d882da92c",
       "elapsed_seconds": 32.3
     },
     "production_memory": {
-      "path": "/private/tmp/v421-final-release-895fe2eb-d1/production-memory-process-failure.txt",
+      "path": "${TMPDIR}/v421-final-release-895fe2eb-d1/production-memory-process-failure.txt",
       "sha256": "4284d9872822bc47347ff7f611ded18b24d9c8abe36065ac4a9190862193606f",
       "elapsed_seconds": 32.53
     },
@@ -25,7 +25,7 @@
     "production_behavior_changed": false,
     "full_release_executed": false,
     "focused": {
-      "attempt": "/private/tmp/v421-017-focused-b53ec214-r2",
+      "attempt": "${TMPDIR}/v421-017-focused-b53ec214-r2",
       "result_sha256": "a08367fd34aa8b924d25e82757e920417bb2498c41632ddc37fbca92c6d994fe",
       "setup": {
         "client_exit_code": 0,
@@ -81,7 +81,7 @@
       "wrapper_sha256": "bfb76602fe7f02b0ae037496ff2ceb62d86e273fee996b58b8530d60374ab9e5"
     },
     "lint": {
-      "attempt": "/private/tmp/v421-017-lint-b53ec214-r2",
+      "attempt": "${TMPDIR}/v421-017-lint-b53ec214-r2",
       "result_sha256": "693fb8f0143633551184472630642e812fa85a889dfebc1d14dc838ce2bce4cd",
       "command": [
         "make",
@@ -112,7 +112,7 @@
       "log_sha256": "6c71f2511fed43aef21cff66d812e9f56431140abe3bde3689eaa356375fb2de",
       "wrapper_sha256": "44b1c2afde4ae7f132ef804ab8756431cc4dc852cadbdcd20a7144d2faf6beb1",
       "focused_proof": {
-        "attempt": "/private/tmp/v421-017-focused-b53ec214-r2",
+        "attempt": "${TMPDIR}/v421-017-focused-b53ec214-r2",
         "result_sha256": "a08367fd34aa8b924d25e82757e920417bb2498c41632ddc37fbca92c6d994fe",
         "revision": "b53ec21440af5202b96aa5d8d13888648abd4ea9",
         "source_after": {
@@ -168,19 +168,19 @@
       "remaining_owned_processes": [],
       "count": 0
     },
-    "failed_a6_compile_attempt": "/private/tmp/v421-017-focused-a6ab8dad-r1/result.json",
-    "historical_failed_full_895": "/private/tmp/v421-final-release-895fe2eb-d1/failed-release-checkpoint.json",
+    "failed_a6_compile_attempt": "${TMPDIR}/v421-017-focused-a6ab8dad-r1/result.json",
+    "historical_failed_full_895": "${TMPDIR}/v421-final-release-895fe2eb-d1/failed-release-checkpoint.json",
     "created_at_utc": "2026-10-27T23:05:45.210729+00:00"
   },
   "linux_acceptance_original": {
-    "path": "/private/tmp/v421-017-lint-b53ec214-r2/acceptance-summary.json",
+    "path": "${TMPDIR}/v421-017-lint-b53ec214-r2/acceptance-summary.json",
     "sha256": "799857c4578a28b9f4eb454351acd4b8a15609f1b1c31dbf14855d529aab3f49"
   },
   "development_attempts": [
     {
       "source_revision": "a6ab8dadc9e7f8bbae726e60dad4a706dc13220a",
       "result": {
-        "path": "/private/tmp/v421-017-focused-a6ab8dad-r1/result.json",
+        "path": "${TMPDIR}/v421-017-focused-a6ab8dad-r1/result.json",
         "sha256": "2b18835081d58f28afb8e38f5ee99db0a029e08c02fdf3fa20685d404796182c"
       },
       "status": "compilation_failed_before_any_test",
@@ -189,11 +189,11 @@
     },
     {
       "result": {
-        "path": "/private/tmp/v421-017-lint-result.json",
+        "path": "${TMPDIR}/v421-017-lint-result.json",
         "sha256": "2cbf25b30e5c914a8ef6d2e531afd151f7fda7351edfd83af562b90f57ebbd42"
       },
       "log": {
-        "path": "/private/tmp/v421-017-lint.log",
+        "path": "${TMPDIR}/v421-017-lint.log",
         "sha256": "da385cfecd653a90615993545dfb9b745121feb67935e4146e50a13076c5e4d4"
       },
       "status": "host_environment_bootstrap_failed_before_checks",

@@ -2,8 +2,8 @@
   "expected": 96,
   "concurrency": 8,
   "implementationSHA256": "sha256:a2f7bd200874d165a416ecb89a9a2f019fbd79869812fec0be4fed787238f3d7",
-  "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4",
-  "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/i1-m1-r2-676a42db2bc4/runtime",
+  "serverRelease": "./.local/demo/releases/i1-m1-r2-676a42db2bc4",
+  "runtimeRelease": "./.local/demo/releases/i1-m1-r2-676a42db2bc4/runtime",
   "debugLabel": "planner-worker-stress-debug",
   "debugRef": {
     "name": "planner-worker-stress-debug-20261129",

@@ -47,7 +47,7 @@ tests:
   - A1
   - A2
 - name: server-build
-  command: go build -o /tmp/contractor-server-v45 ./cmd/contractor-server
+  command: go build -o ${TMPDIR}/contractor-server-v45 ./cmd/contractor-server
   covers:
   - A1
   - A2

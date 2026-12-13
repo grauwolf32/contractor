@@ -52,7 +52,7 @@ acceptance_criteria:
   text: New callers resolve exact immutable packages and ordinary tool authority; existing callers and
     historical Skill packages stay exact. No semantic quality claim comes from keyword tests.
 tests:
-- command: python /Users/ruslan/.codex/skills/.system/skill-creator/scripts/quick_validate.py configs/skills/source-review-evidence
+- command: python ${HOME}/.codex/skills/.system/skill-creator/scripts/quick_validate.py configs/skills/source-review-evidence
   covers:
   - A1
   - A2

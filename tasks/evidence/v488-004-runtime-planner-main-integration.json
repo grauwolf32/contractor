@@ -16,7 +16,7 @@
     "Commit the accepted updated proposal; keep its earlier working draft backed up."
   ],
   "primary_before": {
-    "primary": "/Users/ruslan/src/contractor",
+    "primary": ".",
     "main_before": "c0ec4fe976c7b0be452ce18ef87c158768cb10eb",
     "source_head": "fb66bee8ce5625572cfb09c4a1ccc25fb96578d0",
     "protected": [
@@ -125,7 +125,7 @@
     "main_head": "9d84161b076edd05d64a521c6be8187ba239ee22",
     "exact_files_preserved": 12,
     "proposal_committed_and_current": true,
-    "prior_proposal_backup": "/private/tmp/contractor-v488-main-merge-20261127-0_tfv9ee/backup/docs/proposals/0058-runtime-planner-and-recovery.md",
+    "prior_proposal_backup": "${TMPDIR}/contractor-v488-main-merge-20261127-0_tfv9ee/backup/docs/proposals/0058-runtime-planner-and-recovery.md",
     "backlog_generated_with_uncommitted_portable_task": true,
     "staged_delta_preserved": true,
     "portable_ignored_and_untracked": true,

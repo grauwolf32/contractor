@@ -51,6 +51,19 @@ For the division of work between the Server and the Runtime, see the
 
 ## Get started
 
+On Linux x86_64 (Ubuntu 24.04), run this in an empty directory as a regular
+user to start the latest [release](https://github.com/grauwolf32/contractor/releases)
+with a private PostgreSQL database, Server and one Runtime Agent.
+
+```bash
+curl -fsSLO https://github.com/grauwolf32/contractor/releases/latest/download/install.sh && bash install.sh
+```
+
+Set the local admin password when prompted. The API listens on
+`http://127.0.0.1:8080`. Stop with Ctrl-C and restart with `./contractor/start.sh`.
+See [local release installation](docs/deployment.md#local-linux-package) for
+offline use, credentials and prerequisites. The UI and model gateway are separate.
+
 Follow [deployment](docs/deployment.md) to install and run Contractor, or the
 [CLI guide](docs/guides/cli.md) to connect to an existing Server. To build from
 source, start with [development setup](docs/development.md).

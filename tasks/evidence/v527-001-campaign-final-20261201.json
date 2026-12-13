@@ -9260,7 +9260,7 @@
       {
         "receipt": "offline-calibration_controls.json",
         "command": [
-          "/Users/ruslan/src/contractor/.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
+          "./.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
           "-m",
           "unittest",
           "discover",
@@ -9276,7 +9276,7 @@
       {
         "receipt": "offline-context_compaction.json",
         "command": [
-          "/Users/ruslan/src/contractor/.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
+          "./.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
           "-m",
           "unittest",
           "discover",
@@ -9292,7 +9292,7 @@
       {
         "receipt": "offline-graph_annotation_consumption.json",
         "command": [
-          "/Users/ruslan/src/contractor/.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
+          "./.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
           "-m",
           "unittest",
           "discover",
@@ -9308,7 +9308,7 @@
       {
         "receipt": "offline-hypothesis_harness.json",
         "command": [
-          "/Users/ruslan/src/contractor/.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
+          "./.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
           "-m",
           "unittest",
           "discover",
@@ -9324,7 +9324,7 @@
       {
         "receipt": "offline-hypothesis_transfer.json",
         "command": [
-          "/Users/ruslan/src/contractor/.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
+          "./.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
           "-m",
           "unittest",
           "discover",
@@ -9340,7 +9340,7 @@
       {
         "receipt": "offline-hypothesis_workflow.json",
         "command": [
-          "/Users/ruslan/src/contractor/.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
+          "./.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
           "-m",
           "unittest",
           "discover",
@@ -9356,7 +9356,7 @@
       {
         "receipt": "offline-recorded_regressions.json",
         "command": [
-          "/Users/ruslan/src/contractor/.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
+          "./.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
           "-m",
           "unittest",
           "discover",
@@ -9372,7 +9372,7 @@
       {
         "receipt": "offline-short_studies.json",
         "command": [
-          "/Users/ruslan/src/contractor/.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
+          "./.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
           "-m",
           "unittest",
           "discover",
@@ -9388,7 +9388,7 @@
       {
         "receipt": "preformal-gap-tests.json",
         "command": [
-          "/Users/ruslan/src/contractor/.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
+          "./.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
           "-m",
           "unittest",
           "discover",
@@ -9404,7 +9404,7 @@
       {
         "receipt": "preformal-gap-ruff-configured.json",
         "command": [
-          "/Users/ruslan/src/contractor/.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/ruff",
+          "./.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/ruff",
           "check",
           "--config",
           "runtime/pyproject.toml",
@@ -9417,7 +9417,7 @@
       {
         "receipt": "graph-observation-tests.json",
         "command": [
-          "/Users/ruslan/src/contractor/.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
+          "./.local/worktrees/eval-six-studies-20261201/runtime/.venv/bin/python",
           "-m",
           "unittest",
           "discover",

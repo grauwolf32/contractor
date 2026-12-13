@@ -39,7 +39,7 @@ verification:
   date: '2026-11-29'
   result: >-
     A1-A2 pass: both HTTP/source matrix rows fail before repair after history reset+empty-page continuation, then the whole Finding component file passes all8cases. Full UI/mock and real stack pass with UI0.11.54. Exact-row disclosure survives reset and idempotent reopening, with existing bounded pagination/poll/query owners; lint passes.
-  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  logs_root: ${TMPDIR}/contractor-v497-acceptance-iwfrkf3x
   reports:
     - logs/ui-stack-r9.log
     - logs/disclosure-ui-final-r2.log

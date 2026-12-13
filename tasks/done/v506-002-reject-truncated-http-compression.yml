@@ -58,8 +58,8 @@ verification: 'Truncation regressions failed before the fix. Every prefix of gzi
   140 declared optional/platform skips; verify-runtime and verify-compaction-runtime passed (623 selected
   compaction cases). make lint passed. The first full Runtime run selected host ffuf 2.1.0-dev and had
   17 scanner conformance failures; all ffuf tests and the final full run passed with the already provisioned
-  ffuf 2.3.0 first on PATH. No scanner code or production setting changed. Logs: /tmp/v506-002-red.log,
-  /tmp/v506-runtime-final.log, /tmp/v506-lint-final.log. Skips are not passing coverage; release-verify
+  ffuf 2.3.0 first on PATH. No scanner code or production setting changed. Logs: ${TMPDIR}/v506-002-red.log,
+  ${TMPDIR}/v506-runtime-final.log, ${TMPDIR}/v506-lint-final.log. Skips are not passing coverage; release-verify
   was not run.'
 landing: Merged into local main with --no-ff on 2026-11-29 at b0dd6537c260c95a54942f4f3769961d4efc1a0f.
   Post-merge verification and owned PostgreSQL cleanup are recorded in V506-004. No demo deployment or

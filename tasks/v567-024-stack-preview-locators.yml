@@ -24,6 +24,10 @@ context:
     raw JSON in six cases. ui/e2e/support/finding-checks.ts:302 matches two
     Code evidence regions within the same exact history record.
   siblings: >-
+    On the merged tree the same history disclosure in ui/e2e/support/finding-checks.ts:156
+    counted four exchange previews when retained captures finished loading alongside
+    the two direct links. V497-003 and V497-005 introduced the assertion and file selector.
+    Scope both capture paths to the retained rows and keep the count of two.
     The standalone code preview test renders a single preview. The exact
     Audit fixture read and the exact history row lookup remain unchanged.
 scope:
@@ -36,13 +40,15 @@ acceptance_criteria:
     text: The six Audit cases show the exact saved observation under Result fields at both widths and all themes.
   - id: A2
     text: The real stack opens all three previews and verifies the visible code proof in the retained capture, independent of order.
+  - id: A3
+    text: The opened record has exactly two retained exchange cards. Verify both previews inside the disclosure.
 tests:
   - command: make test-ui-stack
-    covers: [A1, A2]
+    covers: [A1, A2, A3]
   - command: make ui-verify
-    covers: [A1, A2]
+    covers: [A1, A2, A3]
   - command: make lint
-    covers: [A1, A2]
+    covers: [A1, A2, A3]
 acceptance_progress: >-
   Both exact preview locators passed in the full 339-case operations run, including all six
   Audit variants. UI verification and lint also passed.

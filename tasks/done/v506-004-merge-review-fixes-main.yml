@@ -92,7 +92,7 @@ verification: 'Post-merge make test-runtime passed: 6896 passed, 140 declared op
   Ruff and all four Runtime import contracts. ffuf 2.3.0 was selected for the complete Runtime run. The
   owned contractor_test_v506_merge database was dropped, PostgreSQL stopped and its private cluster removed.
   No demo, model, schema migration, deployment or remote push occurred; release-verify was not run. Logs:
-  /tmp/v506-merge-go.jsonl, /tmp/v506-merge-runtime.log, /tmp/v506-merge-preparation-final.log, /tmp/v506-merge-lint.log.'
+  ${TMPDIR}/v506-merge-go.jsonl, ${TMPDIR}/v506-merge-runtime.log, ${TMPDIR}/v506-merge-preparation-final.log, ${TMPDIR}/v506-merge-lint.log.'
 landing: Local main contains the requested branch through --no-ff merge b0dd6537c260c95a54942f4f3769961d4efc1a0f,
   with parents 44b6b89972df37b06a113e25efc59c9ba5d01158 and b59741a1a4c46941a83478945256ac045eba8387.
   Post-merge acceptance changes tracking metadata only.

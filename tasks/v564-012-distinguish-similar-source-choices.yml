@@ -1,0 +1,75 @@
+schema_version: "1.0"
+id: V564-012
+title: "Measure confusion between similar table sources before spending a retry"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-002, V564-010]
+languages: [python]
+goal: >-
+  Identify when a short source description hides a distinction needed to select the right document. Measure whether adding a bounded excerpt of row labels helps at the same admission limit.
+demonstration: >-
+  Use a closed menu where two tables share a metric and the word availability. One indexes known availability by strategy and one indexes forecasts by count. Compare the current title and column headers with the same menu plus a bounded row-label preview.
+context:
+  specification:
+    - docs/spec/evals/format.md#EVF-R137
+    - docs/spec/evals/format.md#EVF-R177
+    - docs/spec/audits/hypotheses.md#HG-R19
+  proposal: docs/proposals/0061-research-context-quality.md
+  design: docs/research/research-cycle-reading-20261213.md
+  evidence: docs/research/evals-map/evidence/research-cycles-l02.json
+  authority: >-
+    User 2026-12-13 requested a Qwen4 comparison at a common limit of at least
+    16k tokens and tasks recording problems and proposed improvements.
+    This offline experiment is an agent proposal. No production change was selected.
+  observation: >-
+    L02 P06. Both routes chose D4 rather than D1 for A, so all four arms missed 96.64%. Wording also admits a nearby interpretation. Only two independently selected paths were observed. P23 shows a second near-neighbour under sequential choice. These cases motivate a diagnostic, not a production policy change.
+scope:
+  in:
+    - "Extend the existing closed research-context fixtures with ambiguous and clear questions, a counterbalanced menu and first-loss attribution before handoff. Preserve the controls, original label and rejected outputs."
+  out:
+    - "Changing the Audit selection algorithm, treating a source label as ground truth, an external corpus, or any automatic live dispatch."
+requirements:
+  - id: R1
+    text: "Freeze acceptable sources and units independently of model outputs. Mark ambiguous cases before scoring and keep a separate all-assigned score. Never derive menu text from a target row."
+  - id: R2
+    text: "Keep the same two-document allowance and compare title plus headers against title plus headers plus the first bounded distinct row labels. Count preview tokens and failed calls. Report how often the correct pair was present and chosen."
+  - id: R3
+    text: "Use unseen tables as the evaluation split. Swap menu order and include the case where the right source is absent. Separate wrong retrieval from incorrect reading of a delivered table."
+failure_outcomes:
+  - operation: Load and score a frozen local fixture
+    permanent: Reject invalid or oversized records with a case identifier and no invented observations.
+    retryable: No automatic retry of invalid or incomplete inputs.
+    ambiguous: Preserve the original record and require a distinct replay identity for corrected inputs.
+    cancelled: Stop work, discard partial aggregates and close any owned process before returning.
+    timeout: No network calls. Finish within the runner deadline or fail without a partial success claim.
+cardinality:
+  - collection: Offline study inputs
+    expected: One pair of readings per assigned case
+    maximum: "Up to 64 paired cases, at most 5 options per case and 2 selections. Bound each added preview to 4 distinct labels and 256 UTF-8 bytes."
+    bound: Validate the declared size before processing each case and reject over-limit input.
+lifecycle:
+  - entity: Local comparison fixture
+    delete: The study owner removes disposable copies after verification.
+    cascade: No live entities, credentials or background jobs are created.
+    retention: Keep immutable synthetic fixtures and a compact report with the change.
+acceptance_criteria:
+  - id: A1
+    given: "two near-identical tables and a pre-labelled ambiguous case"
+    when: "both views run under the same limit"
+    then: "the report shows both-source retrieval, wrong source, ambiguous assignments and paired gains and losses"
+  - id: A2
+    given: "the needed source is omitted or labels are clipped"
+    when: "the scorer receives a wrong answer or abstention"
+    then: "missing source is distinct from unselected, the goal stays assigned and neither earns a true positive"
+  - id: A3
+    given: "the longer menu has incomplete or higher usage"
+    when: "the report compares quality and price"
+    then: "cost coverage is explicit and incomplete usage cannot establish savings"
+tests:
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_research_context.py'"
+    covers: [A1, A2, A3]
+  - command: make lint
+    covers: [A1, A2, A3]

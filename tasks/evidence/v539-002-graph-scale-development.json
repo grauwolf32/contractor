@@ -3114,7 +3114,7 @@
   "softwareObservedAfterDevelopment": {
     "source_commit": "f4c387b740eff48647cfd6b524eb1de90a1ba0ad",
     "runtime_source_commit": "f4c387b740eff48647cfd6b524eb1de90a1ba0ad",
-    "runtime_release": "/Users/ruslan/src/contractor/.local/demo/runtime-releases/v530-f4c387b740ef/runtime",
+    "runtime_release": "./.local/demo/runtime-releases/v530-f4c387b740ef/runtime",
     "schema_version": 5
   },
   "softwareObservationLimit": "This after-series stand snapshot is not a per-allocation immutable software pin; formal admission must establish those pins separately.",

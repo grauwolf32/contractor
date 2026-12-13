@@ -6,13 +6,13 @@
     {
       "command": "go test -count=1 ./internal/findinganalysis ./internal/findingexport/...",
       "outcome": "passed",
-      "log": "/private/tmp/sarif-v397-008-unit.log"
+      "log": "${TMPDIR}/sarif-v397-008-unit.log"
     },
     {
       "command": "go test -tags=integration -p=2 -count=1 -timeout=20m ./internal/findingintake ./internal/auditservice ./internal/httpapi/public ./internal/publicclient/... ./internal/cli",
       "outcome": "passed",
       "postgres": "dedicated disposable Go database",
-      "log": "/private/tmp/sarif-v397-008-integration.log"
+      "log": "${TMPDIR}/sarif-v397-008-integration.log"
     },
     {
       "command": "make test-wire-cross-language verify-public-api",
@@ -20,12 +20,12 @@
       "sharedFixtures": 454,
       "goSharedTests": 364,
       "pythonSharedTests": 248,
-      "log": "/private/tmp/sarif-v397-008-contracts.log"
+      "log": "${TMPDIR}/sarif-v397-008-contracts.log"
     },
     {
       "command": "make lint",
       "outcome": "passed",
-      "log": "/private/tmp/sarif-v397-008-lint.log"
+      "log": "${TMPDIR}/sarif-v397-008-lint.log"
     }
   ],
   "regressions": [

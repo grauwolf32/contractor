@@ -99,10 +99,10 @@ verification_checkpoint:
   - 'The focused Go integration selection compiled all listed Artifact/Audit/Run/public/persistence/finding/architecture/client
     packages and passed the selected workspace, concurrent publication, bounded history, migration and
     public material tests. Packages outside that selection were compilation-only; this is not a full-suite
-    claim. Log: /private/tmp/v434-001-focused.log.'
+    claim. Log: ${TMPDIR}/v434-001-focused.log.'
   - 'python3 scripts/test-audit-composition-e2e.py --case-set workspace passed on clean integration commit
     91973183ba1d7e818e01c4d5ce0d8bd2957158d1: five real-PostgreSQL cases and five real-process cases,
-    zero skips. Evidence: /private/tmp/v434-001-workspace-evidence/gate-workspace.json.'
+    zero skips. Evidence: ${TMPDIR}/v434-001-workspace-evidence/gate-workspace.json.'
   - Public clients, database ERD (two migrations, 72 tables, 94 foreign keys), task backlog and dependency
     graph were regenerated; task and specification consistency checks passed.
   remaining: The complete task-listed Go suites, public/shared contract gates, ui-verify and lint were
@@ -119,21 +119,21 @@ verification:
       ./internal/persistence/... ./internal/findingintake/... ./internal/archtest ./internal/publicclient/...
     outcome: 'Passed the final complete integration-tagged package command after the registry prerequisite:
       ArtifactStore, importer, RunService, Audit service/store/controller, public API, persistence, finding
-      intake, architecture and generated public client packages. Log: /private/tmp/v434-001-final-go.log.'
+      intake, architecture and generated public client packages. Log: ${TMPDIR}/v434-001-final-go.log.'
   - command: python3 scripts/test-audit-composition-e2e.py --case-set workspace
     outcome: 'Passed on clean production-code revision 4692e30ae4f7deef749363966d32c68c13750d08: five
       PostgreSQL and five real Server/Scheduler/Runtime process cases, zero skips. Later source changes
-      were only the importer test registry and task metadata. Evidence: /private/tmp/v434-001-landing-evidence/gate-workspace.json.'
+      were only the importer test registry and task metadata. Evidence: ${TMPDIR}/v434-001-landing-evidence/gate-workspace.json.'
   - command: make verify-public-api verify-public-api-postgres test-wire-cross-language
     outcome: Passed public operation/schema/error coverage, PostgreSQL race checks and shared fixtures.
       Wire gate checked 373 fixtures, 394 Go and 288 Python shared test functions; the Python shared selection
       passed 1591 tests.
   - command: VITEST_MAX_WORKERS=2 make ui-verify
     outcome: 'Passed generation check, lint, typecheck, all 221 test files (2641 passed and one existing
-      expected failure), server tests and production build. Log: /private/tmp/v434-001-ui-bounded.log.'
+      expected failure), server tests and production build. Log: ${TMPDIR}/v434-001-ui-bounded.log.'
   - command: make lint
     outcome: 'Passed after the registry prerequisite, including generators, staticcheck, exports, release
-      graph, task/specification consistency, ERD, UI lint, Runtime Ruff and import layers. Log: /private/tmp/v434-002-lint.log.'
+      graph, task/specification consistency, ERD, UI lint, Runtime Ruff and import layers. Log: ${TMPDIR}/v434-002-lint.log.'
   observations:
   - The first concurrent verification hit UI timeouts; default-concurrency UI alone retained one timeout.
     The unchanged full UI suite passed with the supported two-worker resource bound. No tests or timeouts

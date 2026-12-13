@@ -385,13 +385,13 @@
       "unittestCases": 41,
       "recordedScoredSamples": 105,
       "goPackages": 2,
-      "log": "/private/tmp/contractor-v417-live-20261116-cwcwg5ku/fixtures-observer-repaired.log",
+      "log": "${TMPDIR}/contractor-v417-live-20261116-cwcwg5ku/fixtures-observer-repaired.log",
       "sha256": "sha256:3a2492abb7a531a8bcdfb93cc0cc1d1f0964522c0400f54410adc945935675ad"
     },
     {
       "command": "make lint",
       "exitCode": 0,
-      "log": "/private/tmp/contractor-v417-live-20261116-cwcwg5ku/lint-observer-repaired.log",
+      "log": "${TMPDIR}/contractor-v417-live-20261116-cwcwg5ku/lint-observer-repaired.log",
       "sha256": "sha256:cf34ce547d2c27913d3a7582f641246c1c3ae916760bb75c9b31af34c6faa41a"
     }
   ]

@@ -86,7 +86,7 @@ implementation_notes:
 verification: >-
   2026-11-01: all eleven listed complete owner/shared/capability/Allocation
   test files passed unchanged: 371 passed, zero skipped (JUnit report
-  /tmp/contractor-toolset-factories.xml). Complete make lint passed after
+  ${TMPDIR}/contractor-toolset-factories.xml). Complete make lint passed after
   correcting the standard-library import order reported by the first run;
   Ruff check, formatting of all 525 Runtime files and all four Runtime import
   contracts also passed directly. The AST comparison against main verified

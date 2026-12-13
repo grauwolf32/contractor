@@ -50,9 +50,9 @@ acceptance_criteria:
 - id: A4
   text: Real-path regressions fail before the fix; complete affected HTTP/scanner suites, mandatory Python conformance report, lint and task/spec checks pass, without claiming an unrun or failed broad gate passed.
 tests:
-- command: cd runtime && uv run pytest -W error tests/test_bridge_establishment.py tests/test_bridge_retirement.py tests/test_bridge_ingress.py tests/test_bridge_messages.py tests/test_bridge_framing.py tests/test_bridge_lifecycle.py tests/test_http_engine.py tests/test_http_proxy_bridge.py tests/test_engagement_socket_conformance.py tests/test_nuclei_engagement.py tests/test_engagement_target.py tests/test_engagement_identity.py tests/test_engagement_allocation.py tests/test_audit_http_credentials.py --junitxml=/tmp/v410-038-focused.xml
+- command: cd runtime && uv run pytest -W error tests/test_bridge_establishment.py tests/test_bridge_retirement.py tests/test_bridge_ingress.py tests/test_bridge_messages.py tests/test_bridge_framing.py tests/test_bridge_lifecycle.py tests/test_http_engine.py tests/test_http_proxy_bridge.py tests/test_engagement_socket_conformance.py tests/test_nuclei_engagement.py tests/test_engagement_target.py tests/test_engagement_identity.py tests/test_engagement_allocation.py tests/test_audit_http_credentials.py --junitxml=${TMPDIR}/v410-038-focused.xml
   covers: [A1, A2, A3, A4]
-- command: python3 scripts/test-engagement-http-process.py --verify-python-report /tmp/v410-038-focused.xml
+- command: python3 scripts/test-engagement-http-process.py --verify-python-report ${TMPDIR}/v410-038-focused.xml
   covers: [A4]
 - command: make lint
   covers: [A4]
@@ -64,7 +64,7 @@ verification:
   red: Eight real-socket TLS scenarios (HTTP/1.1 and HTTP/2, cancellation and an explicitly rescheduled real inner timeout, with single/repeated cancellation) failed before the fix; the TCP delay control cases already passed.
   regression: All fifteen new establishment/encoder/cleanup cases pass. The TLS gate wraps the existing TlsConfig.tls_start_server call in its actual worker thread; timeout is triggered only after entry, with allocation authority still valid. No POST is emitted, all callbacks/TCP work are terminal before return, and a fresh GET succeeds in the same allocation.
   failure_path: A forced connection-close refusal still joins the TLS thread before returning failure, retains ownership until allocation close retries, and erases private exchange state without an unobserved Future exception.
-  focused: Complete affected HTTP/bridge/scanner suites passed (242 tests, no skips); mandatory Python HTTP conformance accepted /tmp/v410-038-focused.xml and all six gate regression tests passed.
+  focused: Complete affected HTTP/bridge/scanner suites passed (242 tests, no skips); mandatory Python HTTP conformance accepted ${TMPDIR}/v410-038-focused.xml and all six gate regression tests passed.
   lint: make lint passed, including Runtime Ruff/import layers and release graph; check_spec.py and check_tasks.py also passed directly.
   broad_gate: make test-runtime was not rerun for this fix. Its previous Podman/validator failures are not reported as passes; no broad Runtime or release pass is claimed.
   delivery: Local branch codex/sitemap-source-comparison; not merged into main. The separate untracked V410-037 task is outside this change.

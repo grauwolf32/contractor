@@ -194,6 +194,37 @@ jobs:
       - name: Require every release stage
         run: test "${{ needs.stage.result }}" = success
 
+  release-package:
+    if: ${{ github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted }}
+    needs: release-verify
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-package.yml
+
+  publish-release:
+    needs: release-package
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: contractor-linux-amd64-${{ github.sha }}
+      - name: Publish the verified installer and package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum -c contractor-linux-amd64.tgz.sha256
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "Contractor $GITHUB_REF_NAME" \
+            --notes "Linux x86_64 · Server and Runtime
+
+          \`\`\`sh
+          curl -fsSLO https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/install.sh && bash install.sh
+          \`\`\`" \
+            install.sh contractor-linux-amd64.tgz contractor-linux-amd64.tgz.sha256
+
   # Live advisory scans query databases that change without a code change, so
   # they report here instead of failing the deterministic release-verify check.
   advisories:

@@ -194,12 +194,12 @@ verification:
       reports:
         go.jsonl: sha256:d0a885dd61b1064a3100e79dad28f0c873b95af71b5a652fecd403cdee92e543
         runtime.xml: sha256:390934151670313a8d45abe1c43d5cb9bcc3999951b060562729d741a0f8063a
-    domain_store: /private/tmp/v62-021-domain-store-owners.log
-    service_controller: /private/tmp/v62-021-service-controller.log
-    contracts: /private/tmp/v62-021-contracts.log
-    iterative: /private/tmp/v62-021-iterative.log
-    regressions: /private/tmp/v62-021-regressions.log
-    lint: /private/tmp/v62-021-lint.log
+    domain_store: ${TMPDIR}/v62-021-domain-store-owners.log
+    service_controller: ${TMPDIR}/v62-021-service-controller.log
+    contracts: ${TMPDIR}/v62-021-contracts.log
+    iterative: ${TMPDIR}/v62-021-iterative.log
+    regressions: ${TMPDIR}/v62-021-regressions.log
+    lint: ${TMPDIR}/v62-021-lint.log
   observed_baseline_failure:
     command: go test -tags=integration -count=1 ./internal/persistence/...
     result: 'The optional broader foundation package check failed TestSQLAccessFollowsTableOwnership on

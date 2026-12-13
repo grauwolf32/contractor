@@ -79,9 +79,9 @@ verification:
   - make lint passed. Existing scanner and production SQL remain unchanged; independent review confirmed
     the three direct reads are allowed by PER-R23 and implement SMT-R12/R13 within existing bounds.
   reports:
-    before: /private/tmp/sitemap-read-ownership-before.log
-    after: /private/tmp/sitemap-read-ownership-after.log
-    full: /private/tmp/sitemap-read-ownership-full.log
-    lint: /private/tmp/sitemap-read-ownership-lint.log
+    before: ${TMPDIR}/sitemap-read-ownership-before.log
+    after: ${TMPDIR}/sitemap-read-ownership-after.log
+    full: ${TMPDIR}/sitemap-read-ownership-full.log
+    lint: ${TMPDIR}/sitemap-read-ownership-lint.log
   delivery: Merged from codex/sitemap-table-read-ownership into local main with --no-ff on 2026-10-27,
     following explicit user authorization. Implementation and verification evidence are unchanged.

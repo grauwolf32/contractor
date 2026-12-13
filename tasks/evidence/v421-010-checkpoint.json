@@ -21,13 +21,13 @@
     {
       "command": "make verify-public-api verify-public-api-postgres",
       "exit_code": 0,
-      "log_path": "/private/tmp/v421-010-public-api.log",
+      "log_path": "${TMPDIR}/v421-010-public-api.log",
       "log_sha256": "6296d066d387ce0ca7a2a20e50848d038a206757e347f0c52c10dc73e6c4301f"
     },
     {
       "command": "make ui-verify ui-browser-mocked",
       "exit_code": 0,
-      "log_path": "/private/tmp/v421-010-ui.log",
+      "log_path": "${TMPDIR}/v421-010-ui.log",
       "log_sha256": "6962a3e14d71bbece3aead2c6834f492e114cdd3ba49b6419358afc79dbb7c90"
     }
   ],
@@ -47,8 +47,8 @@
     "source_clean": true,
     "source_revision_unchanged": true,
     "owned_processes_remaining": [],
-    "freeze_attempt": "/private/tmp/v421-final-capture-485d0e09-a1",
-    "release_attempt": "/private/tmp/v421-final-release-485d0e09-a1",
+    "freeze_attempt": "${TMPDIR}/v421-final-capture-485d0e09-a1",
+    "release_attempt": "${TMPDIR}/v421-final-release-485d0e09-a1",
     "frozen_checkout": "/work/v421-integrated-final-485d0e09-a1",
     "infrastructure_retained": true,
     "exit_commands_started": false,

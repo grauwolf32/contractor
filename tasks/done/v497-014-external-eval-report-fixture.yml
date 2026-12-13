@@ -38,7 +38,7 @@ verification:
   date: '2026-11-29'
   result: >-
     A1-A2 pass: full native/external Eval and browser stack pass, retaining22raw-evidence negative controls and forbidding unused aggregate-report reads. Full UI-stack13roots/34events and lint pass without selected skips.
-  logs_root: /private/tmp/contractor-v497-acceptance-iwfrkf3x
+  logs_root: ${TMPDIR}/contractor-v497-acceptance-iwfrkf3x
   reports:
     - logs/ui-stack-r9.log
     - logs/disclosure-ui-final-r2.log

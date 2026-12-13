@@ -67,8 +67,8 @@
     "runtimeSource": "98078addb085d992254aee0cffe722f79aa055fa",
     "integratedMain": "3fdc420dbf4f7fe40844db034710095f0d2f5765",
     "schemaVersion": 4,
-    "serverRelease": "/Users/ruslan/src/contractor/.local/demo/releases/workflow-stage-timeout-3ac45fb51455",
-    "runtimeRelease": "/Users/ruslan/src/contractor/.local/demo/releases/hypothesis-harness-98078addb085/runtime",
+    "serverRelease": "./.local/demo/releases/workflow-stage-timeout-3ac45fb51455",
+    "runtimeRelease": "./.local/demo/releases/hypothesis-harness-98078addb085/runtime",
     "runtimeClosureSHA256": "sha256:dad9b99eee6cb85b50653224490ce5b72f4f4ee1e9f5a1f5b34a91b93996be70",
     "runtimeHosts": {
       "cloudru1": {
@@ -373,5 +373,5 @@
     "External preparation/judging overhead unavailable; cumulative Audit usage/price owns accounting",
     "No production default promotion or finalizer bypass"
   ],
-  "privateRecords": "/Users/ruslan/src/contractor/.local/eval-hypothesis-harness-demo-20261129"
+  "privateRecords": "./.local/eval-hypothesis-harness-demo-20261129"
 }

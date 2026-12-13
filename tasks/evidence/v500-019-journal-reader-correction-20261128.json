@@ -51,7 +51,7 @@
       }
     ],
     "tests": {
-      "command": "runtime/.venv/bin/python -m unittest discover -s /Users/ruslan/src/contractor/.local/eval-context-demo-r7-20261128 -p test_journal_metadata_v2_private.py",
+      "command": "runtime/.venv/bin/python -m unittest discover -s ./.local/eval-context-demo-r7-20261128 -p test_journal_metadata_v2_private.py",
       "passed": 12,
       "networkDenied": true,
       "fixtureFilesOnly": true,

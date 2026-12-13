@@ -40,18 +40,18 @@
     "history_bindings": 459
   },
   "verified_backup": {
-    "database": "/Users/ruslan/src/contractor/.local/demo/backups/before-v64-023-20261101T221559Z.dump",
+    "database": "./.local/demo/backups/before-v64-023-20261101T221559Z.dump",
     "database_sha256": "959011fc9f74ad2744a9b266fdd98f4f54b24e6b01e660e2f5ac9592033e21ec",
-    "files": "/Users/ruslan/src/contractor/.local/demo/backups/before-v64-023-20261101T221559Z.tar.gz",
+    "files": "./.local/demo/backups/before-v64-023-20261101T221559Z.tar.gz",
     "files_sha256": "3fc7534ce18b791ef052584650f9c0c9c7b53c0caa378ee0f5dd88afc8a9d47c",
-    "restore_log": "/Users/ruslan/src/contractor/.local/demo/backups/before-v64-023-20261101T221559Z.restore.log",
+    "restore_log": "./.local/demo/backups/before-v64-023-20261101T221559Z.restore.log",
     "verified_file_count": 366,
     "verified_table_count": 73
   },
   "tests": {
-    "postgres_and_deletion_packages": "/tmp/v64023-24-tests.log",
-    "lint": "/tmp/v64023-24-lint.log",
-    "require_database": "/tmp/v64023-require-backlog.log",
+    "postgres_and_deletion_packages": "${TMPDIR}/v64023-24-tests.log",
+    "lint": "${TMPDIR}/v64023-24-lint.log",
+    "require_database": "${TMPDIR}/v64023-require-backlog.log",
     "result": "All listed gates passed with a configured disposable PostgreSQL database."
   },
   "migration_sha256": "5352e047824c027a4da93b7b6926462ddff6a232df8231dc47e810ac3bd0156e",
