@@ -244,7 +244,9 @@ removal; export source explicitly if another workflow needs it. `read_file`
 returns numbered lines: encode the underlying file content, not its display
 wrapper, when publishing an artifact.
 
-First-version limits: no memory/overlay execution, container networking or
+Use [interactive sessions](PODMAN.md#interactive-sessions) for repeated Python
+inputs or to read a running process. The default offline profile has no
+memory/overlay execution, container networking or
 package downloads, PTY, detached/background jobs, host engine socket, arbitrary
 mounts or skill-script mounts. Agent Skills remain script-free. The image root
 is read-only and `/tmp` is bounded tmpfs. The project bind has an optional

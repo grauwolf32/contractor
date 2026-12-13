@@ -11,7 +11,7 @@ From the repository root, with a dedicated test PostgreSQL database and an
 already installed approved image:
 
 ```sh
-CONTRACTOR_TEST_PODMAN_IMAGE='localhost/contractor-supervisor@sha256:<digest>' \
+CONTRACTOR_TEST_PODMAN_IMAGE='localhost/contractor-python@sha256:<digest>' \
 CONTRACTOR_TEST_DATABASE_URL='<test PostgreSQL DSN>' \
 make test-podman-release
 make verify
@@ -199,6 +199,40 @@ Missing packages fail through normal pip exit handling. The network profile
 keeps normal pip source selection under deployment network policy. Workloads
 can change pip options. Only the container network policy enforces isolation.
 No host pip configuration or credentials are passed through.
+
+## Interactive sessions
+
+The same `exec_command` tool can keep a single foreground process alive
+between calls. The default action `run` still waits for exit with stdin closed.
+For a Python session, use the following sequence and substitute the
+`sessionId` from the first running response for `ID`.
+
+```python
+exec_command(action="start", command="python3 -u -i", timeout_seconds=180)
+exec_command(action="write", session_id=ID, stdin="x = 21\n")
+exec_command(action="write", session_id=ID, stdin="print(x * 2)\n")
+exec_command(action="read", session_id=ID)
+exec_command(action="eof", session_id=ID)
+```
+
+Each response carries new stdout and stderr separately. A prompt may be
+on stderr. No PTY is allocated. Supply newlines explicitly. The total input
+budget is 64 KiB UTF-8 per process. Program output is untrusted. A running
+response can be empty, and a short command may already be complete on start.
+Use `read` while the status is `running`. The start deadline and combined
+output limit cover the entire session, even when nobody polls.
+
+The live process holds the workspace guard. Finish it before requesting
+filesystem tools or another command. EOF closes stdin. Normal completion
+allows further commands with a fresh process. To interrupt a stuck process,
+use `exec_command(action="stop", session_id=ID)`. A confirmed `stopped`
+retires the container for this allocation. Project files remain available
+until release. Never retry ambiguous input. Detached services remain forbidden.
+
+The original allocation lane owns the exec until the trusted completion
+check or confirmed stop. The owner accepts bounded pipe operations over the
+control channel only for that allocation and its matching live session.
+The independent lease and revocation path stays available throughout.
 
 ## Private execution boundary
 
@@ -400,8 +434,8 @@ Lifecycle/executor integration obligations remain explicit:
 - Serialize commands and filesystem operations under the common workspace guard.
   A `check` is valid only after all launch attempts have settled: an unrelated
   host actor starting a new exec after the frozen inventory invalidates that proof.
-- Run every workload with the nonzero keep-id UID/GID, no interactive stdin/PTY,
-  fixed environment and bounded concurrent output capture. Feed completion only
+- Run every workload with the nonzero keep-id UID/GID, no PTY and
+  a fixed environment with bounded concurrent output capture. Feed completion only
   trusted command status, never output text. Podman's ambiguous 125/126/127 exit
   classes must remain infrastructure uncertainty unless separately proven.
 - Convert confirmed lease deadlines once to monotonic time, renew more frequently

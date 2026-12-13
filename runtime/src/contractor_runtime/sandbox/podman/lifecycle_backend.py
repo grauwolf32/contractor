@@ -22,6 +22,7 @@ from contractor_runtime.sandbox.contracts import (
     SandboxContractError,
     SandboxErrorCode,
     SandboxIdentity,
+    valid_session_id,
 )
 from contractor_runtime.sandbox.podman.command import PodmanCommand
 from contractor_runtime.sandbox.podman.engine import PodmanEngine
@@ -43,6 +44,7 @@ class Entry:
     rejected: bool = False
     prepared: bool = False
     stopped: bool = False
+    session: tuple[str, PodmanCommand] | None = None
     # Set with ``rejected``; aborts an in-flight command without waiting for
     # its deadline (lease loss, reject or Runtime EOF).
     revoked: asyncio.Event = field(default_factory=asyncio.Event)
@@ -131,8 +133,11 @@ class LifecycleBackend:
         self.probe_test = None  # only a confirmed cleanup releases ownership
         return result
 
+    def _active(self, entry: Entry) -> bool:
+        return not self.lost and not entry.rejected and time.monotonic() < self.lease
+
     def _live(self, entry: Entry) -> None:
-        if self.lost or entry.rejected or time.monotonic() >= self.lease:
+        if not self._active(entry):
             raise SandboxContractError(SandboxErrorCode.UNAVAILABLE)
 
     async def prepare(
@@ -189,8 +194,25 @@ class LifecycleBackend:
             raise
         return fence, guardian
 
+    def interact(self, allocation_id: str, request: ExecutionRequest) -> ExecutionResult | None:
+        # The allocation lane still owns the launch. A control message may
+        # arrive before attach or while it is being revoked. In either case
+        # only that lane can report the terminal result.
+        entry = self.entries.get(allocation_id)
+        if entry is None or entry.session is None or not self._active(entry):
+            return None
+        session_id, command = entry.session
+        if session_id != request.session_id:
+            raise SandboxContractError(SandboxErrorCode.INVALID_COMMAND)
+        return command.interact(request)
+
     async def execute(
-        self, allocation_id: str, request: ExecutionRequest, *, deadline: float
+        self,
+        allocation_id: str,
+        request: ExecutionRequest,
+        *,
+        deadline: float,
+        session_id: str = "",
     ) -> ExecutionResult:
         entry = self.entries.get(allocation_id)
         if entry is None or entry.allocation_id != allocation_id or not entry.prepared:
@@ -211,6 +233,14 @@ class LifecycleBackend:
                 raise SandboxContractError(SandboxErrorCode.INVALID_CWD) from None
 
         await asyncio.to_thread(validate_cwd)
+        interactive = None
+        if entry.session is not None:
+            raise SandboxContractError(SandboxErrorCode.INVALID_COMMAND)
+        if request.action == "start" and valid_session_id(session_id):
+            interactive = PodmanCommand(self.settings, interactive=True)
+            entry.session = session_id, interactive
+        elif request.action != "run" or session_id:
+            raise SandboxContractError(SandboxErrorCode.INVALID_COMMAND)
         try:
             if not (entry.identity is not None and entry.guardian is not None):
                 raise RuntimeError(
@@ -227,7 +257,7 @@ class LifecycleBackend:
                 request,
                 deadline=deadline,
                 launch_deadline=deadline - reserve,
-                transport=self.commands,
+                transport=interactive or self.commands,
                 revoked=entry.revoked,
             )
             if capture.error is None:
@@ -249,10 +279,21 @@ class LifecycleBackend:
                 return result
             self.reject(allocation_id)
             await self.stop(allocation_id, deadline=deadline)
-            status = {
-                SandboxErrorCode.TIMEOUT: ExecutionStatus.TIMED_OUT,
-                SandboxErrorCode.OUTPUT_LIMIT: ExecutionStatus.OUTPUT_LIMIT_EXCEEDED,
-            }.get(capture.error, ExecutionStatus.FAILED)
+            error = capture.error
+            if (
+                interactive is not None
+                and interactive.stopping
+                and error == SandboxErrorCode.UNAVAILABLE
+            ):
+                # An explicit hard stop has no program exit status. Only the
+                # confirmed container stop above authorizes this observation.
+                status = ExecutionStatus.STOPPED
+                error = None
+            else:
+                status = {
+                    SandboxErrorCode.TIMEOUT: ExecutionStatus.TIMED_OUT,
+                    SandboxErrorCode.OUTPUT_LIMIT: ExecutionStatus.OUTPUT_LIMIT_EXCEEDED,
+                }.get(error, ExecutionStatus.FAILED)
             return ExecutionResult(
                 status,
                 None,
@@ -261,7 +302,7 @@ class LifecycleBackend:
                 capture.stdout_bytes > len(capture.stdout),
                 capture.stderr_bytes > len(capture.stderr),
                 max(0, int((time.monotonic() - started) * 1000)),
-                capture.error,
+                error,
                 capture.stdout_bytes,
                 capture.stderr_bytes,
             )
@@ -269,6 +310,8 @@ class LifecycleBackend:
             self.reject(allocation_id)
             await self.stop(allocation_id, deadline=deadline)
             raise
+        finally:
+            entry.session = None
 
     async def stop(self, allocation_id: str, *, deadline: float) -> None:
         self.reject(allocation_id)
