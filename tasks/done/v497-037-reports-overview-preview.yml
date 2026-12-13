@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: c0d098fb5a5d85e007469f70e62ca32ed80aa61f
 depends_on: [V497-036]
 languages: [typescript]
 goal: Let a lead see ready reports, open work and coverage limits and share a scoped brief.
@@ -49,3 +50,13 @@ acceptance_criteria:
 tests:
   - command: cd ui && node design-previews/reports/check.mjs
     covers: [A1, A2]
+verification:
+  result: >-
+    Both preview builds, the study TypeScript check, Prettier and make lint
+    passed. Chromium exercised the project and report views, scoped brief
+    and comparison at 320, 390, 821, 1024 and 1440 pixels. All three themes
+    passed. The incomplete sample showed lower bounds and the empty sample
+    retained its explanation. An additional desktop and mobile check found
+    ten source links and matching review totals in the downloaded brief.
+    Open Design revision 2 matched the standalone HTML byte for byte.
+    No production routes, demo data or services changed.
