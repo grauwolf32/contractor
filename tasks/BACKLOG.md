@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-97 open tasks: 24 in progress, 53 pending, 2 partial, 18 deferred. 2112 finished: 2088 completed, 24 archived.
+97 open tasks: 25 in progress, 52 pending, 2 partial, 18 deferred. 2112 finished: 2088 completed, 24 archived.
 
 ## In progress
 
@@ -35,6 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V567-007](v567-007-planner-operation-phases.yml) | planner-worker | chore | P2 | Make the legal Planner host transitions explicit |
 | [V567-008](v567-008-auxiliary-inference.yml) | planner-worker | chore | P2 | Share final request admission and one-shot response handling across auxiliary calls |
 | [V567-010](v567-010-allocation-cleanup-steps.yml) | execution-core | chore | P2 | Consolidate repeated cleanup mechanics within one Runtime allocation |
+| [V567-012](v567-012-worker-completion-authority.yml) | execution-core | chore | P2 | Share completion authority checks for Audit Runs and ordinary Finding checks |
 
 ## Pending
 
@@ -45,7 +46,6 @@ the epics are in [epics.yml](epics.yml).
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
 | [V567-011](v567-011-scheduler-terminal-recovery.yml) | chore | P2 | V567-004 | Share terminal Stage recovery mechanics and retain outcome-specific commits |
-| [V567-012](v567-012-worker-completion-authority.yml) | chore | P2 | V567-004 | Share completion authority checks for Audit Runs and ordinary Finding checks |
 
 ### Planners and the Worker model boundary (`planner-worker`)
 
