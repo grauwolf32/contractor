@@ -6,7 +6,8 @@ epic: code-analysis
 kind: defect
 introduced_by: V15-002
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 0e1a249cdd081e53038ce67fc8637c3da91753b9
 depends_on: []
 languages: [python, markdown]
 goal: Return one row per definition for search and ordinary listings, preserving distinct declarations and exact node_type filtering.
@@ -35,3 +36,13 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  regression: >-
+    An exported TypeScript declaration and a decorated Python function previously
+    occupied multiple rows. Tests page same-name definitions in distinct scopes and
+    select each wrapper explicitly without consuming extra symbol slots.
+  checks: >-
+    The listed suite and make lint passed on macOS. The wider Runtime run passed
+    1011 tests with one Linux-only filesystem skip. The full code-analysis suite
+    after the C++ reference check passed 180 tests with the same skip. The six
+    scripted Worker reproductions also passed after integrating main at 42ff664b0.

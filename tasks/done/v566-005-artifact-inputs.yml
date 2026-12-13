@@ -6,7 +6,8 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V2-001
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: eb1446b26bc714b6a68e8886afbba3f6a606e94d
 depends_on: []
 languages: [python, markdown]
 goal: Reject malformed names and media with explicit safe correction guidance before file reads, reservations and publication.
@@ -35,3 +36,13 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  regression: >-
+    Both writers previously lost name and media type validation details. A scripted
+    Worker using ArtifactClient and a test transport now gets the invalid field and
+    submits a corrected write. Only that write performs I/O.
+  checks: >-
+    The listed suite and make lint passed on macOS. The wider Runtime run passed
+    1011 tests with one Linux-only filesystem skip. The full code-analysis suite
+    after the C++ reference check passed 180 tests with the same skip. The six
+    scripted Worker reproductions also passed after integrating main at 42ff664b0.

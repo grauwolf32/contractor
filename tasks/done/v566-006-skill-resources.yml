@@ -6,7 +6,8 @@ epic: agent-skills
 kind: defect
 introduced_by: V10-005
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 0953c638df306e80b994d2d010134eab601b14ab
 depends_on: []
 languages: [python, markdown]
 goal: Return a bounded missing-resource error without task termination advice. Valid resources must remain available.
@@ -35,3 +36,13 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  regression: >-
+    After two missing files ADK previously returned a fatal code. The Worker now
+    receives two ordinary missing-resource errors and loads the third file with
+    charges and metrics intact.
+  checks: >-
+    The listed suite and make lint passed on macOS. The wider Runtime run passed
+    1011 tests with one Linux-only filesystem skip. The full code-analysis suite
+    after the C++ reference check passed 180 tests with the same skip. The six
+    scripted Worker reproductions also passed after integrating main at 42ff664b0.

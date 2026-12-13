@@ -6,7 +6,8 @@ epic: memory
 kind: defect
 introduced_by: V9-002
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: dcd26a83afc502e0b9c890f366c1bee9ce6a0b8e
 depends_on: []
 languages: [python, markdown]
 goal: Show the existing note and search rules in Worker declarations and return actionable, value-free Memory validation diagnostics.
@@ -35,3 +36,13 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  regression: >-
+    A Worker previously received a class name for a four-tag query. A scripted Worker
+    now receives tag limits and a corrected query returns the matching preview.
+    Invalid write, read and append arguments receive bounded static guidance.
+  checks: >-
+    The listed suite and make lint passed on macOS. The wider Runtime run passed
+    1011 tests with one Linux-only filesystem skip. The full code-analysis suite
+    after the C++ reference check passed 180 tests with the same skip. The six
+    scripted Worker reproductions also passed after integrating main at 42ff664b0.
