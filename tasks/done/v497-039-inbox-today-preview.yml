@@ -5,7 +5,8 @@ milestone: ui-journey-usability
 epic: ui
 kind: feature
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: 335ea2948dd39c078ee7d640fb40a1382796b700
 depends_on: [V497-038]
 languages: [typescript]
 goal: Help a reviewer choose where to start from the age of pending work, suggested severity, interruptions and available results.
@@ -58,3 +59,12 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+verification:
+  result: >-
+    The two design builds, preview type check, Prettier, Chromium comparison
+    and make lint passed. Tested 320, 390, 820, 821, 1024 and 1440 px in
+    light, dark and black. Checked each age bucket, project scope, sorting,
+    return links, an in-memory decision and the scoped brief. A missing
+    report produced a lower bound. Original, empty, reviews done and
+    standalone views opened without live API requests. Open Design revision
+    1 matched the standalone file byte for byte. The working UI is unchanged.
