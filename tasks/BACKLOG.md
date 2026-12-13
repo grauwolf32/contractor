@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-75 open tasks: 13 in progress, 43 pending, 1 partial, 18 deferred. 2051 finished: 2029 completed, 22 archived.
+82 open tasks: 20 in progress, 43 pending, 1 partial, 18 deferred. 2051 finished: 2029 completed, 22 archived.
 
 ## In progress
 
@@ -24,6 +24,13 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
+| [V563-001](v563-001-planner-token-total.yml) | planner-worker | defect | P1 | Preserve provider totals through Planner operations |
+| [V563-002](v563-002-worker-usage-projection.yml) | planner-worker | defect | P2 | Reject contradictory partial provider counters |
+| [V563-003](v563-003-report-replay-order.yml) | operations | defect | P2 | Order cost contributions by the original receipt |
+| [V563-004](v563-004-cost-call-floor.yml) | operations | defect | P2 | Enforce logical call coverage in cost reports |
+| [V563-005](v563-005-gateway-cost-decoding.yml) | operations | defect | P2 | Account for each attempt while decoding successful responses once |
+| [V563-006](v563-006-cache-removal-cancellation.yml) | projects-artifacts | defect | P2 | Settle archive file removal before propagating cancellation |
+| [V563-007](v563-007-cost-aggregate-validation.yml) | operations | chore | P3 | Avoid redundant cost validation under parent locks |
 
 ## Pending
 
@@ -174,7 +181,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 3 | 55 | 89 | 57 | 126 |
-| Planners and the Worker model boundary (`planner-worker`) | 7 | 58 | 76 | 59 | 121 |
+| Planners and the Worker model boundary (`planner-worker`) | 9 | 58 | 78 | 59 | 123 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 9 | 3 | 15 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 6 | 2 | 6 |
@@ -184,12 +191,12 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
 | Workflow catalog and document workflows (`workflows`) | 6 | 42 | 28 | 22 | 45 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 49 | 27 | 90 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 1 | 44 | 50 | 27 | 91 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 71 | 87 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 66 | 96 | 49 | 100 |
-| Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 64 | 17 | 41 |
+| Operations, authentication, CLI and deployment (`operations`) | 6 | 23 | 67 | 18 | 45 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
 | Quality, CI and process (`quality`) | 11 | 2 | 40 | 166 | 34 |
