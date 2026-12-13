@@ -43,3 +43,9 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2]
+acceptance_progress: >-
+  Both exact preview locators passed in the full 339-case operations run, including all six
+  Audit variants. UI verification and lint also passed.
+  The full make test-ui-stack gate remains open. In a separate widget test the requested
+  check type is listed after the first page. The test waited for a form field without
+  loading more check types. There is no waiver.
