@@ -88,3 +88,8 @@ verification_notes:
     and labels before resolution. Shared keys still bind each allocation with
     its own role. Tests cover a cancelled bind, identical replay, stale membership,
     different owners, credentials and proxy targets, and a model-free allocation.
+  - >-
+    TestSharedProbeKeepsAllocationTimeout uses a virtual clock with real
+    Scheduler binding and Gateway Recovery. One shared key admits one probe.
+    After the 12 second Planner lease expires, the Worker acquires a 4 second
+    lease. A stale Planner success cannot reopen it or shorten its duration.

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"testing"
+	"testing/synctest"
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/config/resolved"
@@ -116,4 +117,68 @@ func TestRouteProjectionSeparatesOwnerCredentialAndWorkerTransport(t *testing.T)
 	if len(reservationModelRoutes("owner", r)) != 0 {
 		t.Fatal("model-free allocation acquired a route")
 	}
+}
+
+// On one shared key, the lease follows the allocation that won the probe.
+// Exercise both roles through Scheduler admission and replayed binding.
+func TestSharedProbeKeepsAllocationTimeout(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		h := newSchedulerHarness(t)
+		run := h.store.run
+		configureSummaryWorkflow(t, &h.workflow)
+		stage := h.workflow.Stages[h.workflow.EntryStage]
+		stage.ExecutionConfig = stage.On.Summarized.Escalate.ExecutionConfig.Effective
+		stage.Planner = *stage.On.Summarized.Escalate.Planner
+		stage.On.Summarized = nil
+		rs := schedulerTestReservations(t, stage)
+		for i := range rs {
+			rs[i].Grant.StageExecutionID = "stage"
+			rs[i].Grant.AllocationID = "worker"
+			if rs[i].AgentTemplate.Runtime.IsPlanner() {
+				rs[i].Grant.AllocationID = "planner"
+			}
+			rs[i].ResolvedRuntimeConfig = rs[0].ResolvedRuntimeConfig
+		}
+		service, err := gatewayrecovery.New(gatewayrecovery.DefaultPolicy(), 3*time.Second, 11*time.Second)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer service.EndRun(run.RunID)
+		h.scheduler.options.GatewayRecovery = service
+		if ok, err := h.scheduler.admitModelRoutes(t.Context(), run, "stage", rs); err != nil || !ok {
+			t.Fatalf("admit=%v err=%v", ok, err)
+		}
+		for range 2 {
+			if err := h.scheduler.bindModelRoutes(t.Context(), run, rs); err != nil {
+				t.Fatal(err)
+			}
+		}
+		service.Activate(run.RunID, "stage")
+		update := func(id, request, action string) gatewayrecovery.Decision {
+			t.Helper()
+			decision, err := service.Update(t.Context(), id, gatewayrecovery.Request{
+				Model: rs[0].ResolvedRuntimeConfig.ModelPolicy.Model, RequestID: request, Action: action, Code: "model_unavailable",
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			return decision
+		}
+		update("worker", "outage", "failed")
+		time.Sleep(time.Second)
+		if !update("planner", "first", "acquire").Allowed {
+			t.Fatal("first probe denied")
+		}
+		if wait := update("worker", "other", "acquire"); wait.Allowed || wait.RetryAfterSeconds != 12 {
+			t.Fatalf("Planner lease: %+v", wait)
+		}
+		time.Sleep(12 * time.Second)
+		if !update("worker", "other", "acquire").Allowed {
+			t.Fatal("replacement probe denied")
+		}
+		update("planner", "first", "succeeded")
+		if wait := update("planner", "late", "acquire"); wait.Allowed || wait.RetryAfterSeconds != 4 {
+			t.Fatalf("stale response changed Worker lease: %+v", wait)
+		}
+	})
 }
