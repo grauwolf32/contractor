@@ -6,7 +6,7 @@ epic: workflows
 kind: defect
 introduced_by: V563-001
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V563-001, V563-003]
 languages: [python, markdown]
 goal: Keep a populated OpenAPI draft available during repairs and prevent lint guidance from contradicting verified declarations.
@@ -38,3 +38,9 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: 3213b5ca90f442d7b02b7208b18397604d1f2065
+verification:
+  regression: >-
+    The original real tool path did not reject reinitialization. The checked session now rejects it and copying another seed, preserves both operations and permits reload. Tests cover ambiguous operations from different files, wrong methods, unresolved paths and malformed diagnostics. A replay of the actual draft corroborated one registered slash pair and preserved the other 69 errors.
+  checks: >-
+    Full Runtime passed 7411 tests with 151 skipped. The first lint attempt observed the new V563-005 task before backlog regeneration. After regeneration, make lint and the full Runtime suite including the new severity policy passed. Warnings are now omitted as requested in V563-005.

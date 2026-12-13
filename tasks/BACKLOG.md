@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-79 open tasks: 17 in progress, 43 pending, 1 partial, 18 deferred. 2047 finished: 2025 completed, 22 archived.
+78 open tasks: 16 in progress, 43 pending, 1 partial, 18 deferred. 2048 finished: 2026 completed, 22 archived.
 
 ## In progress
 
@@ -25,7 +25,6 @@ the epics are in [epics.yml](epics.yml).
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
 | [V563-002](v563-002-direct-document-cycle.yml) | workflows | feature | P1 | Start the checked document cycle directly on source and retain progress across compactions |
-| [V563-004](v563-004-preserve-checked-drafts.yml) | workflows | defect | P1 | Preserve checked OpenAPI drafts and reconcile source spelling with lint |
 | [V563-005](v563-005-vacuum-errors-only.yml) | workflows | feature | P1 | Surface only Vacuum errors in OpenAPI tools and independent scoring |
 | [V563-006](v563-006-project-discovery-audit.yml) | workflows | feature | P1 | Make project discovery an independent supporting Audit with explicit report reuse |
 
@@ -187,7 +186,7 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 29 | 26 | 18 | 46 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 46 | 30 | 22 | 47 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 46 | 30 | 22 | 47 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 49 | 27 | 90 |
 | Audits (`audits`) | 10 | 85 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 11 | 29 | 71 | 70 | 86 |
