@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-111 open tasks: 24 in progress, 67 pending, 2 partial, 18 deferred. 2167 finished: 2143 completed, 24 archived.
+112 open tasks: 24 in progress, 68 pending, 2 partial, 18 deferred. 2169 finished: 2145 completed, 24 archived.
 
 ## In progress
 
@@ -133,6 +133,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-013](v564-013-bind-table-facts-to-metric.yml) | feature | P2 | — | Test row and metric references before accepting a numerical claim |
 | [V564-015](v564-015-compare-prompt-admission-bounds.yml) | feature | P2 | — | Measure how prompt reservation affects the last question in repeated document reading |
 | [V564-017](v564-017-test-recovery-after-note-cutoff.yml) | feature | P2 | — | Measure paid recovery after a failed model note on a repeated document series |
+| [V564-020](v564-020-test-paragraph-expansion.yml) | feature | P2 | — | Measure when a second paragraph preserves evidence at the same reading budget |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
 ### Podman sandbox (`sandbox`)
@@ -234,10 +235,10 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 8 | 56 | 38 | 27 | 58 |
+| Workflow catalog and document workflows (`workflows`) | 8 | 56 | 38 | 28 | 58 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
-| Audits (`audits`) | 14 | 90 | 116 | 50 | 202 |
-| Evaluations (`evals`) | 16 | 35 | 72 | 73 | 91 |
+| Audits (`audits`) | 14 | 90 | 116 | 50 | 203 |
+| Evaluations (`evals`) | 17 | 36 | 72 | 74 | 91 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 77 | 99 | 55 | 105 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 71 | 23 | 51 |

@@ -1,0 +1,77 @@
+schema_version: "1.0"
+id: V564-020
+title: "Measure when a second paragraph preserves evidence at the same reading budget"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-018]
+languages: [python]
+goal: >-
+  Determine whether a reader can detect a question that needs multiple
+  paragraphs before answering it. Quantify recovered context and the cost
+  in later questions under the same 16,384 token cap.
+demonstration: >-
+  On closed fixtures with one direct question and one comparison requiring
+  two passages, show the selected text and remaining budget with the L05
+  selector, conditional widening and the original. Replay a recorded answer
+  only where the actual request and output limit are identical.
+context:
+  specification:
+    - docs/spec/evals/format.md#EVF-R137
+    - docs/spec/evals/format.md#EVF-R177
+  design: docs/research/research-cycle-prose-code-20261213.md
+  evidence: docs/research/evals-map/evidence/research-cycles-l05.json
+  authority: >-
+    User 2026-12-13 requested tasks for problems and improvements from the
+    Qwen4 comparisons. The proposed offline experiment does not authorize
+    deployment or new live calls.
+  observation: >-
+    In L05 six selected passages omitted an evidence paragraph. Five questions
+    required several numbers. Three responses hit their generation limit and
+    three failed schema validation, losing all twelve facts including those
+    requested from the unchanged second source. Correlation is descriptive.
+scope:
+  in:
+    - "Use bounded neutral text fixtures. Compare retaining the top paragraphs, widening for multiple operands and reading the entire passage. Keep the second source fixed."
+  out:
+    - "Changing production retrieval or the budget guard, inferring answers from a reference, repeating model calls, retrying note creation or changing historical measurements."
+requirements:
+  - id: R1
+    text: "Freeze the decision rule on development examples. Use only the current question and available passage for selection. Hide labels, question types and future steps. Hold out entire documents in both roles."
+  - id: R2
+    text: "On a signal for more than one operand, retain the two best paragraphs or use the original if evidence remains ambiguous. Charge all admitted requests, including unchanged context and unsuccessful outputs. Keep the L05 reserve and stop rule."
+  - id: R3
+    text: "Report evidence presence separately from correct answers, attempted and blocked questions, per-source omissions, schema failures, token costs, recall and precision. Preserve missing outcomes and avoid a quality ranking with incomplete receipts."
+failure_outcomes:
+  - operation: Evaluate a recorded reading
+    permanent: Reject invalid inputs, oversized fixtures, identity drift and conflicting receipts.
+    retryable: No automatic retry.
+    ambiguous: Leave alternate answers and later dependent costs unknown when a matching receipt is missing.
+    cancelled: Close fixture handles and discard incomplete totals.
+    timeout: Fail within the test deadline without publishing a partial result.
+cardinality:
+  - collection: Offline text fixtures
+    expected: "Eight pairs with eight questions and three paths per pair"
+    maximum: "64 pairs, two documents of at most 32 KiB and 32 paragraphs each, eight questions and three paths per pair"
+    bound: "Validate before ranking. At most one expansion and one recorded reading per path and question."
+lifecycle:
+  - entity: Local comparison
+    delete: Study owner removes temporary outputs at the end of replay.
+    cascade: No external resources or stored product data.
+    retention: Keep small neutral test fixtures and a summary with coverage and limitations.
+acceptance_criteria:
+  - id: A1
+    given: "A direct question, a comparison spanning two paragraphs and an ambiguous question"
+    when: "The reader selects material before grading"
+    then: "Show unchanged, widened and whole-source choices. Swapping the labels or future questions does not change the selection. Report the evidence retained and any later request lost."
+  - id: A2
+    given: "An invalid response, a missing alternate receipt, a different cap and an exhausted allowance"
+    when: "The comparison accounts for the requests"
+    then: "Charge the invalid reply, keep unknown outcomes distinct from budget misses, reject mismatched reuse and retain all assigned facts in the complete paths."
+tests:
+  - command: "cd runtime && uv run python -m unittest discover -s ../scripts -p 'test_research_context.py'"
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2]
