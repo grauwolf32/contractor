@@ -3088,6 +3088,51 @@ func (e EvalVariantKind) Valid() bool {
 	}
 }
 
+// Defines values for FailedRunBasis.
+const (
+	FailedRunBasisEstimated FailedRunBasis = "estimated"
+	FailedRunBasisMixed     FailedRunBasis = "mixed"
+	FailedRunBasisNone      FailedRunBasis = "none"
+	FailedRunBasisReported  FailedRunBasis = "reported"
+)
+
+// Valid indicates whether the value is a known member of the FailedRunBasis enum.
+func (e FailedRunBasis) Valid() bool {
+	switch e {
+	case FailedRunBasisEstimated:
+		return true
+	case FailedRunBasisMixed:
+		return true
+	case FailedRunBasisNone:
+		return true
+	case FailedRunBasisReported:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FailedRunCoverage.
+const (
+	FailedRunCoverageComplete    FailedRunCoverage = "complete"
+	FailedRunCoveragePartial     FailedRunCoverage = "partial"
+	FailedRunCoverageUnavailable FailedRunCoverage = "unavailable"
+)
+
+// Valid indicates whether the value is a known member of the FailedRunCoverage enum.
+func (e FailedRunCoverage) Valid() bool {
+	switch e {
+	case FailedRunCoverageComplete:
+		return true
+	case FailedRunCoveragePartial:
+		return true
+	case FailedRunCoverageUnavailable:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FindingCandidateReasonKind.
 const (
 	PrimaryEquality          FindingCandidateReasonKind = "primary-equality"
@@ -4465,6 +4510,30 @@ const (
 func (e PublishFindingExportRequestProfile) Valid() bool {
 	switch e {
 	case Generic:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for RunFailureSpendBasis.
+const (
+	RunFailureSpendBasisEstimated RunFailureSpendBasis = "estimated"
+	RunFailureSpendBasisMixed     RunFailureSpendBasis = "mixed"
+	RunFailureSpendBasisNone      RunFailureSpendBasis = "none"
+	RunFailureSpendBasisReported  RunFailureSpendBasis = "reported"
+)
+
+// Valid indicates whether the value is a known member of the RunFailureSpendBasis enum.
+func (e RunFailureSpendBasis) Valid() bool {
+	switch e {
+	case RunFailureSpendBasisEstimated:
+		return true
+	case RunFailureSpendBasisMixed:
+		return true
+	case RunFailureSpendBasisNone:
+		return true
+	case RunFailureSpendBasisReported:
 		return true
 	default:
 		return false
@@ -6670,6 +6739,42 @@ const (
 func (e PublishAuditMaterialParamsIfNoneMatch) Valid() bool {
 	switch e {
 	case PublishAuditMaterialParamsIfNoneMatchAsterisk:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetRunFailuresParamsScope.
+const (
+	GetRunFailuresParamsScopeEval    GetRunFailuresParamsScope = "eval"
+	GetRunFailuresParamsScopeProject GetRunFailuresParamsScope = "project"
+)
+
+// Valid indicates whether the value is a known member of the GetRunFailuresParamsScope enum.
+func (e GetRunFailuresParamsScope) Valid() bool {
+	switch e {
+	case GetRunFailuresParamsScopeEval:
+		return true
+	case GetRunFailuresParamsScopeProject:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for GetRunFailuresParamsDays.
+const (
+	N30 GetRunFailuresParamsDays = 30
+	N7  GetRunFailuresParamsDays = 7
+)
+
+// Valid indicates whether the value is a known member of the GetRunFailuresParamsDays enum.
+func (e GetRunFailuresParamsDays) Valid() bool {
+	switch e {
+	case N30:
+		return true
+	case N7:
 		return true
 	default:
 		return false
@@ -9560,6 +9665,25 @@ type ExactArtifactRef struct {
 	Revision  Revision     `json:"revision"`
 }
 
+// FailedRun defines model for FailedRun.
+type FailedRun struct {
+	Amount      nullable.Nullable[NullableUSDAmount] `json:"amount"`
+	Basis       FailedRunBasis                       `json:"basis"`
+	Code        RunFailureKey                        `json:"code"`
+	Coverage    FailedRunCoverage                    `json:"coverage"`
+	FinishedAt  time.Time                            `json:"finishedAt"`
+	ProjectName string                               `json:"projectName"`
+	RunId       ResourceId                           `json:"runId"`
+	Stage       string                               `json:"stage"`
+	Workflow    Selector                             `json:"workflow"`
+}
+
+// FailedRunBasis defines model for FailedRun.Basis.
+type FailedRunBasis string
+
+// FailedRunCoverage defines model for FailedRun.Coverage.
+type FailedRunCoverage string
+
 // FindingActorIdentity Opaque authenticated actor identity, bounded in UTF-8 bytes.
 type FindingActorIdentity = string
 
@@ -11212,6 +11336,70 @@ type ResourceId = string
 
 // Revision defines model for Revision.
 type Revision = string
+
+// RunFailureCause defines model for RunFailureCause.
+type RunFailureCause struct {
+	Failed     int64           `json:"failed"`
+	Key        RunFailureKey   `json:"key"`
+	Spend      RunFailureSpend `json:"spend"`
+	TopProject *struct {
+		Failed int64  `json:"failed"`
+		Name   string `json:"name"`
+	} `json:"topProject,omitempty"`
+}
+
+// RunFailureCauses defines model for RunFailureCauses.
+type RunFailureCauses = []RunFailureCause
+
+// RunFailureDay defines model for RunFailureDay.
+type RunFailureDay struct {
+	Day    openapi_types.Date `json:"day"`
+	Failed int64              `json:"failed"`
+}
+
+// RunFailureDays defines model for RunFailureDays.
+type RunFailureDays = []RunFailureDay
+
+// RunFailureKey defines model for RunFailureKey.
+type RunFailureKey = string
+
+// RunFailureProject defines model for RunFailureProject.
+type RunFailureProject struct {
+	Name      string     `json:"name"`
+	ProjectId ResourceId `json:"projectId"`
+}
+
+// RunFailureProjects defines model for RunFailureProjects.
+type RunFailureProjects = []RunFailureProject
+
+// RunFailureSpend defines model for RunFailureSpend.
+type RunFailureSpend struct {
+	Amount      nullable.Nullable[NullableUSDAmount] `json:"amount"`
+	Basis       RunFailureSpendBasis                 `json:"basis"`
+	Partial     int64                                `json:"partial"`
+	Unavailable int64                                `json:"unavailable"`
+}
+
+// RunFailureSpendBasis defines model for RunFailureSpend.Basis.
+type RunFailureSpendBasis string
+
+// RunFailures defines model for RunFailures.
+type RunFailures struct {
+	AffectedProjects  int64              `json:"affectedProjects"`
+	Cancelled         int64              `json:"cancelled"`
+	Causes            RunFailureCauses   `json:"causes"`
+	Daily             RunFailureDays     `json:"daily"`
+	Failed            int64              `json:"failed"`
+	Items             []FailedRun        `json:"items"`
+	MoreProjects      bool               `json:"moreProjects"`
+	Page              PageInfo           `json:"page"`
+	PreviousFailed    int64              `json:"previousFailed"`
+	PreviousSucceeded int64              `json:"previousSucceeded"`
+	ProjectCount      int64              `json:"projectCount"`
+	Projects          RunFailureProjects `json:"projects"`
+	Spend             RunFailureSpend    `json:"spend"`
+	Succeeded         int64              `json:"succeeded"`
+}
 
 // RunMetadataLabelSelector Exact metadata-label key=value selector after query decoding. The first '=' separates the key from the value. Server validates the key with the RunMetadataLabels key grammar and byte bound (LIM-RUN-4) and the value with its byte bound (no U+0000, LIM-RUN-5). The combined byte bound is LIM-RUN-11; a shorter key does not increase the value allowance. Invalid parts return 400 invalid_request.
 type RunMetadataLabelSelector = string
@@ -13954,6 +14142,25 @@ type PutOwnerQueueControlParams struct {
 	// XCSRFToken Required for sessionCookie authentication; omitted for bearerAuth.
 	XCSRFToken *OptionalCSRFToken `json:"X-CSRF-Token,omitempty"`
 }
+
+// GetRunFailuresParams defines parameters for GetRunFailures.
+type GetRunFailuresParams struct {
+	// Scope Owner-wide discovery scope. Project-specific lists retain all activity.
+	Scope     *GetRunFailuresParamsScope `form:"scope,omitempty" json:"scope,omitempty"`
+	Limit     *Limit                     `form:"limit,omitempty" json:"limit,omitempty"`
+	Cursor    *Cursor                    `form:"cursor,omitempty" json:"cursor,omitempty"`
+	Days      *GetRunFailuresParamsDays  `form:"days,omitempty" json:"days,omitempty"`
+	ProjectId *ResourceId                `form:"projectId,omitempty" json:"projectId,omitempty"`
+
+	// Cause A cause key from the overview, including the tail group ~other.
+	Cause *RunFailureKey `form:"cause,omitempty" json:"cause,omitempty"`
+}
+
+// GetRunFailuresParamsScope defines parameters for GetRunFailures.
+type GetRunFailuresParamsScope string
+
+// GetRunFailuresParamsDays defines parameters for GetRunFailures.
+type GetRunFailuresParamsDays int
 
 // ListRunsParams defines parameters for ListRuns.
 type ListRunsParams struct {
@@ -19894,6 +20101,13 @@ type ClientInterface interface {
 	// Corresponds with PUT /v1/queue/control (the `PutOwnerQueueControl` operationId).
 	PutOwnerQueueControl(ctx context.Context, params *PutOwnerQueueControlParams, body PutOwnerQueueControlJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// GetRunFailures Read retained terminal Run counts and known failed Run LLM spend
+	//
+	// Owner-scoped UTC finish days including today and the preceding comparison period. Ordinary discovery excludes evaluation Runs. Project narrows the selected discovery scope. Cause and cursor affect only the failure page. One primary reason per failure. Amounts are exact known USD decimals. Missing amounts are not zero.
+	//
+	// Corresponds with GET /v1/run-failures (the `GetRunFailures` operationId).
+	GetRunFailures(ctx context.Context, params *GetRunFailuresParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// ListRuns List Runs owned by the authenticated principal
 	//
 	// Omitting scope keeps the complete inventory, including evaluations. The project scope excludes evaluation workspace Runs, managed execution Projects and Runs labelled purpose=eval. The eval scope selects those Runs.
@@ -23124,6 +23338,23 @@ func (c *Client) PutOwnerQueueControlWithBody(ctx context.Context, params *PutOw
 // Corresponds with PUT /v1/queue/control (the `PutOwnerQueueControl` operationId).
 func (c *Client) PutOwnerQueueControl(ctx context.Context, params *PutOwnerQueueControlParams, body PutOwnerQueueControlJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPutOwnerQueueControlRequest(c.Server, params, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+// GetRunFailures Read retained terminal Run counts and known failed Run LLM spend
+//
+// Owner-scoped UTC finish days including today and the preceding comparison period. Ordinary discovery excludes evaluation Runs. Project narrows the selected discovery scope. Cause and cursor affect only the failure page. One primary reason per failure. Amounts are exact known USD decimals. Missing amounts are not zero.
+//
+// Corresponds with GET /v1/run-failures (the `GetRunFailures` operationId).
+func (c *Client) GetRunFailures(ctx context.Context, params *GetRunFailuresParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGetRunFailuresRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -33562,6 +33793,120 @@ func NewPutOwnerQueueControlRequestWithBody(server string, params *PutOwnerQueue
 	return req, nil
 }
 
+// NewGetRunFailuresRequest constructs an http.Request for the GetRunFailures method
+func NewGetRunFailuresRequest(server string, params *GetRunFailuresParams) (*http.Request, error) {
+	var err error
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/v1/run-failures")
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		// queryValues collects non-styled parameters (passthrough, JSON)
+		// that are safe to round-trip through url.Values.Encode().
+		queryValues := queryURL.Query()
+		// rawQueryFragments collects pre-encoded query fragments from
+		// styled parameters, preserving literal commas as delimiters
+		// per the OpenAPI spec (e.g. "color=blue,black,brown").
+		var rawQueryFragments []string
+
+		if params.Scope != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "scope", *params.Scope, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "limit", *params.Limit, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cursor", *params.Cursor, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Days != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "days", *params.Days, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "integer", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.ProjectId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "projectId", *params.ProjectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Cause != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "cause", *params.Cause, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if encoded := queryValues.Encode(); encoded != "" {
+			rawQueryFragments = append(rawQueryFragments, encoded)
+		}
+		queryURL.RawQuery = strings.Join(rawQueryFragments, "&")
+	}
+
+	req, err := http.NewRequest(http.MethodGet, queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
 // NewListRunsRequest constructs an http.Request for the ListRuns method
 func NewListRunsRequest(server string, params *ListRunsParams) (*http.Request, error) {
 	var err error
@@ -36841,6 +37186,15 @@ type ClientWithResponsesInterface interface {
 	//
 	// Corresponds with PUT /v1/queue/control (the `PutOwnerQueueControl` operationId).
 	PutOwnerQueueControlWithResponse(ctx context.Context, params *PutOwnerQueueControlParams, body PutOwnerQueueControlJSONRequestBody, reqEditors ...RequestEditorFn) (*PutOwnerQueueControlResponse, error)
+
+	// GetRunFailuresWithResponse Read retained terminal Run counts and known failed Run LLM spend
+	//
+	// Owner-scoped UTC finish days including today and the preceding comparison period. Ordinary discovery excludes evaluation Runs. Project narrows the selected discovery scope. Cause and cursor affect only the failure page. One primary reason per failure. Amounts are exact known USD decimals. Missing amounts are not zero.
+	//
+	// Returns a wrapper object for the known response body format(s).
+	//
+	// Corresponds with GET /v1/run-failures (the `GetRunFailures` operationId).
+	GetRunFailuresWithResponse(ctx context.Context, params *GetRunFailuresParams, reqEditors ...RequestEditorFn) (*GetRunFailuresResponse, error)
 
 	// ListRunsWithResponse List Runs owned by the authenticated principal
 	//
@@ -57455,6 +57809,126 @@ func (r PutOwnerQueueControlResponse) ContentType() string {
 	return ""
 }
 
+// GetRunFailuresResponse200Headers the declared response headers of an HTTP 200 response for GetRunFailures
+type GetRunFailuresResponse200Headers struct {
+	XRequestID RequestId
+}
+
+// GetRunFailuresResponse400Headers the declared response headers of an HTTP 400 response for GetRunFailures
+type GetRunFailuresResponse400Headers struct {
+	XRequestID RequestId
+}
+
+// GetRunFailuresResponse401Headers the declared response headers of an HTTP 401 response for GetRunFailures
+type GetRunFailuresResponse401Headers struct {
+	WWWAuthenticate       *string
+	XContractorAPIVersion string
+	XRequestID            RequestId
+}
+
+// GetRunFailuresResponse403Headers the declared response headers of an HTTP 403 response for GetRunFailures
+type GetRunFailuresResponse403Headers struct {
+	XRequestID RequestId
+}
+
+// GetRunFailuresResponse500Headers the declared response headers of an HTTP 500 response for GetRunFailures
+type GetRunFailuresResponse500Headers struct {
+	XRequestID RequestId
+}
+
+// GetRunFailuresResponse503Headers the declared response headers of an HTTP 503 response for GetRunFailures
+type GetRunFailuresResponse503Headers struct {
+	XRequestID RequestId
+}
+
+type GetRunFailuresResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	// JSON200 the response for an HTTP 200 `application/json` response
+	JSON200 *RunFailures
+	// JSON400 the response for an HTTP 400 `application/json` response
+	JSON400 *BadRequest
+	// JSON401 the response for an HTTP 401 `application/json` response
+	JSON401 *Unauthorized
+	// JSON403 the response for an HTTP 403 `application/json` response
+	JSON403 *Forbidden
+	// JSON500 the response for an HTTP 500 `application/json` response
+	JSON500 *InternalError
+	// JSON503 the response for an HTTP 503 `application/json` response
+	JSON503 *StorageTransactionConflict
+	// Headers200 the parsed response headers for an HTTP 200 response
+	Headers200 *GetRunFailuresResponse200Headers
+	// Headers400 the parsed response headers for an HTTP 400 response
+	Headers400 *GetRunFailuresResponse400Headers
+	// Headers401 the parsed response headers for an HTTP 401 response
+	Headers401 *GetRunFailuresResponse401Headers
+	// Headers403 the parsed response headers for an HTTP 403 response
+	Headers403 *GetRunFailuresResponse403Headers
+	// Headers500 the parsed response headers for an HTTP 500 response
+	Headers500 *GetRunFailuresResponse500Headers
+	// Headers503 the parsed response headers for an HTTP 503 response
+	Headers503 *GetRunFailuresResponse503Headers
+}
+
+// GetJSON200 returns the response for an HTTP 200 `application/json` response
+func (r GetRunFailuresResponse) GetJSON200() *RunFailures {
+	return r.JSON200
+}
+
+// GetJSON400 returns the response for an HTTP 400 `application/json` response
+func (r GetRunFailuresResponse) GetJSON400() *BadRequest {
+	return r.JSON400
+}
+
+// GetJSON401 returns the response for an HTTP 401 `application/json` response
+func (r GetRunFailuresResponse) GetJSON401() *Unauthorized {
+	return r.JSON401
+}
+
+// GetJSON403 returns the response for an HTTP 403 `application/json` response
+func (r GetRunFailuresResponse) GetJSON403() *Forbidden {
+	return r.JSON403
+}
+
+// GetJSON500 returns the response for an HTTP 500 `application/json` response
+func (r GetRunFailuresResponse) GetJSON500() *InternalError {
+	return r.JSON500
+}
+
+// GetJSON503 returns the response for an HTTP 503 `application/json` response
+func (r GetRunFailuresResponse) GetJSON503() *StorageTransactionConflict {
+	return r.JSON503
+}
+
+// GetBody returns the raw response body bytes
+func (r GetRunFailuresResponse) GetBody() []byte {
+	return r.Body
+}
+
+// Status returns HTTPResponse.Status
+func (r GetRunFailuresResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r GetRunFailuresResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+// ContentType is a convenience method to retrieve the Content-Type value from the HTTP response headers
+func (r GetRunFailuresResponse) ContentType() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Header.Get("Content-Type")
+	}
+	return ""
+}
+
 // ListRunsResponse200Headers the declared response headers of an HTTP 200 response for ListRuns
 type ListRunsResponse200Headers struct {
 	XRequestID RequestId
@@ -63399,6 +63873,21 @@ func (c *ClientWithResponses) PutOwnerQueueControlWithResponse(ctx context.Conte
 		return nil, err
 	}
 	return ParsePutOwnerQueueControlResponse(rsp)
+}
+
+// GetRunFailuresWithResponse Read retained terminal Run counts and known failed Run LLM spend
+//
+// Owner-scoped UTC finish days including today and the preceding comparison period. Ordinary discovery excludes evaluation Runs. Project narrows the selected discovery scope. Cause and cursor affect only the failure page. One primary reason per failure. Amounts are exact known USD decimals. Missing amounts are not zero.
+//
+// Returns a wrapper object for the known response body format(s).
+//
+// Corresponds with GET /v1/run-failures (the `GetRunFailures` operationId).
+func (c *ClientWithResponses) GetRunFailuresWithResponse(ctx context.Context, params *GetRunFailuresParams, reqEditors ...RequestEditorFn) (*GetRunFailuresResponse, error) {
+	rsp, err := c.GetRunFailures(ctx, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseGetRunFailuresResponse(rsp)
 }
 
 // ListRunsWithResponse List Runs owned by the authenticated principal
@@ -88938,6 +89427,144 @@ func ParsePutOwnerQueueControlResponse(rsp *http.Response) (*PutOwnerQueueContro
 		response.Headers500 = &headers
 	case rsp.StatusCode == 503:
 		var headers PutOwnerQueueControlResponse503Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers503 = &headers
+	}
+
+	return response, nil
+}
+
+// ParseGetRunFailuresResponse parses an HTTP response from a GetRunFailuresWithResponse call
+func ParseGetRunFailuresResponse(rsp *http.Response) (*GetRunFailuresResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &GetRunFailuresResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest RunFailures
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest BadRequest
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest Unauthorized
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest Forbidden
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalError
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 503:
+		var dest StorageTransactionConflict
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON503 = &dest
+
+	}
+
+	switch {
+	case rsp.StatusCode == 200:
+		var headers GetRunFailuresResponse200Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers200 = &headers
+	case rsp.StatusCode == 400:
+		var headers GetRunFailuresResponse400Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers400 = &headers
+	case rsp.StatusCode == 401:
+		var headers GetRunFailuresResponse401Headers
+		if values := rsp.Header.Values("WWW-Authenticate"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "WWW-Authenticate", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: false, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.WWWAuthenticate = &value
+		}
+		if values := rsp.Header.Values("X-Contractor-API-Version"); len(values) > 0 {
+			var value string
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Contractor-API-Version", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XContractorAPIVersion = value
+		}
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers401 = &headers
+	case rsp.StatusCode == 403:
+		var headers GetRunFailuresResponse403Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers403 = &headers
+	case rsp.StatusCode == 500:
+		var headers GetRunFailuresResponse500Headers
+		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
+			var value RequestId
+			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {
+				return nil, err
+			}
+			headers.XRequestID = value
+		}
+		response.Headers500 = &headers
+	case rsp.StatusCode == 503:
+		var headers GetRunFailuresResponse503Headers
 		if values := rsp.Header.Values("X-Request-ID"); len(values) > 0 {
 			var value RequestId
 			if err := runtime.BindStyledParameterWithOptions("simple", "X-Request-ID", values[0], &value, runtime.BindStyledParameterOptions{ParamLocation: runtime.ParamLocationHeader, Explode: false, Required: true, Type: "string", Format: ""}); err != nil {

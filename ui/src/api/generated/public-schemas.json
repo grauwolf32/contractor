@@ -10990,6 +10990,195 @@
         }
       }
     },
+    "RunFailureKey": {
+      "type": "string",
+      "pattern": "^(~other|[a-z][a-z0-9_]{0,127})$",
+      "maxLength": 128
+    },
+    "RunFailureSpend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["amount", "basis", "partial", "unavailable"],
+      "properties": {
+        "amount": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NullableUSDAmount"
+        },
+        "basis": {
+          "type": "string",
+          "enum": ["reported", "estimated", "mixed", "none"]
+        },
+        "partial": { "type": "integer", "minimum": 0, "format": "int64" },
+        "unavailable": { "type": "integer", "minimum": 0, "format": "int64" }
+      }
+    },
+    "RunFailureDay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["day", "failed"],
+      "properties": {
+        "day": { "type": "string", "format": "date" },
+        "failed": { "type": "integer", "minimum": 0, "format": "int64" }
+      }
+    },
+    "RunFailureCause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "failed", "spend"],
+      "properties": {
+        "key": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureKey"
+        },
+        "topProject": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "failed"],
+          "properties": {
+            "name": { "type": "string", "maxLength": 160 },
+            "failed": { "type": "integer", "minimum": 1, "format": "int64" }
+          }
+        },
+        "failed": { "type": "integer", "minimum": 0, "format": "int64" },
+        "spend": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureSpend"
+        }
+      }
+    },
+    "RunFailureProject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["projectId", "name"],
+      "properties": {
+        "projectId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
+        },
+        "name": { "type": "string", "maxLength": 160 }
+      }
+    },
+    "FailedRun": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runId",
+        "workflow",
+        "projectName",
+        "finishedAt",
+        "code",
+        "stage",
+        "amount",
+        "basis",
+        "coverage"
+      ],
+      "properties": {
+        "runId": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
+        },
+        "workflow": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/Selector"
+        },
+        "projectName": { "type": "string", "maxLength": 160 },
+        "finishedAt": { "type": "string", "format": "date-time" },
+        "code": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureKey"
+        },
+        "stage": { "type": "string" },
+        "amount": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/NullableUSDAmount"
+        },
+        "basis": {
+          "type": "string",
+          "enum": ["reported", "estimated", "mixed", "none"]
+        },
+        "coverage": {
+          "type": "string",
+          "enum": ["complete", "partial", "unavailable"]
+        }
+      }
+    },
+    "RunFailureDays": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureDay"
+      }
+    },
+    "RunFailureCauses": {
+      "type": "array",
+      "maxItems": 7,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureCause"
+      }
+    },
+    "RunFailureProjects": {
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureProject"
+      }
+    },
+    "RunFailures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "succeeded",
+        "failed",
+        "cancelled",
+        "previousFailed",
+        "previousSucceeded",
+        "affectedProjects",
+        "projectCount",
+        "spend",
+        "daily",
+        "causes",
+        "projects",
+        "moreProjects",
+        "items",
+        "page"
+      ],
+      "properties": {
+        "succeeded": { "type": "integer", "minimum": 0, "format": "int64" },
+        "failed": { "type": "integer", "minimum": 0, "format": "int64" },
+        "cancelled": { "type": "integer", "minimum": 0, "format": "int64" },
+        "previousFailed": {
+          "type": "integer",
+          "minimum": 0,
+          "format": "int64"
+        },
+        "previousSucceeded": {
+          "type": "integer",
+          "minimum": 0,
+          "format": "int64"
+        },
+        "affectedProjects": {
+          "type": "integer",
+          "minimum": 0,
+          "format": "int64"
+        },
+        "projectCount": { "type": "integer", "minimum": 0, "format": "int64" },
+        "spend": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureSpend"
+        },
+        "daily": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureDays"
+        },
+        "causes": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureCauses"
+        },
+        "projects": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/RunFailureProjects"
+        },
+        "moreProjects": { "type": "boolean" },
+        "items": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/FailedRun"
+          }
+        },
+        "page": {
+          "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PageInfo"
+        }
+      }
+    },
     "RunSummary": {
       "type": "object",
       "additionalProperties": false,
