@@ -73,16 +73,18 @@ func (s *ClaimStore) prepareReportPage(ctx context.Context, audit auditstore.Aud
 		}
 		defer rows.Close()
 		for rows.Next() {
-			var projection json.RawMessage
-			finding, err := scanProjectFinding(rows, &projection)
+			var projection, retainedEvidence json.RawMessage
+			finding, err := scanProjectFinding(rows, &projection, &retainedEvidence)
 			if err != nil {
 				return err
 			}
 			finding.Claim = &auditdomain.FindingReportProjection{}
-			if len(projection) > auditdomain.MaximumDocumentBytes || strictjson.Decode(projection, finding.Claim) != nil {
+			evidence := []contracts.ExactArtifact{}
+			if len(projection) > auditdomain.MaximumDocumentBytes || strictjson.Decode(projection, finding.Claim) != nil ||
+				strictjson.Decode(retainedEvidence, &evidence) != nil || auditstore.ValidateReportFindingEvidence(evidence) != nil {
 				return errReportInvalid
 			}
-			raw, err := json.Marshal(finding)
+			raw, err := json.Marshal(auditstore.ReportFindingEntry{ProjectFinding: finding, Evidence: evidence})
 			if err != nil {
 				return err
 			}

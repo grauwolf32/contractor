@@ -22,7 +22,8 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 	for _, state := range auditstore.ReportSections() {
 		findings[state] = []json.RawMessage{}
 	}
-	used, gaps, attempts := 0, 0, 0
+	used := 0
+	analytics := reportAnalytics{States: map[string]int{}, AnalystSeverity: map[string]int{}, SuggestedSeverity: map[string]int{}}
 	for index := 0; index < p.Pages; index++ {
 		ref := contracts.ArtifactRef{Namespace: auditdomain.ArtifactNamespace(audit.AuditID), Name: reportName(p, fmt.Sprintf("page-%06d.json", index))}
 		metadata, err := project.Metadata(ctx, ref)
@@ -52,16 +53,19 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 					return errReportInvalid
 				}
 				if task.Gap != nil {
-					gaps++
+					analytics.Gaps++
 				}
-				attempts += task.Attempts
+				if task.Hypothesis != nil {
+					analytics.Hypotheses++
+				}
+				analytics.Attempts += task.Attempts
 			}
 			tasks = append(tasks, page.Entries...)
 		case "executions":
 			executions = append(executions, page.Entries...)
 		case "findings":
 			for _, entry := range page.Entries {
-				var finding auditstore.ProjectFinding
+				var finding auditstore.ReportFindingEntry
 				if strictjson.Decode(entry, &finding) != nil || finding.Validate() != nil || finding.Claim == nil {
 					return errReportInvalid
 				}
@@ -72,6 +76,13 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 				if _, ok := findings[state]; !ok {
 					return errReportInvalid
 				}
+				analytics.States[state]++
+				analystSeverity := ""
+				if finding.AnalystSeverity != nil {
+					analystSeverity = string(*finding.AnalystSeverity)
+				}
+				analytics.AnalystSeverity[analystSeverity]++
+				analytics.SuggestedSeverity[finding.Claim.SeveritySuggestion]++
 				findings[state] = append(findings[state], entry)
 			}
 		default:
@@ -88,18 +99,22 @@ func (s *ClaimStore) publishReport(ctx context.Context, claim auditstore.Control
 	if count != p.Findings {
 		return errReportInvalid
 	}
+	analytics.Tasks = len(tasks)
 	machine, err := json.Marshal(map[string]any{
 		"schema": auditstore.ReportSchema, "auditId": audit.AuditID, "projectId": audit.ProjectID,
 		"generatedFrom": map[string]any{"auditRevision": p.AuditRevision, "projectFindingRevision": p.ProjectRevision, "auditUpdatedAt": audit.UpdatedAt},
 		"baseline":      audit.BaselineSnapshot, "profile": audit.Profile, "limits": audit.Limits, "stopReason": audit.StopReason,
-		"progress": map[string]int{"tasks": len(tasks), "tasksWithTechnicalGap": gaps, "attempts": attempts, "findings": count},
+		"progress": map[string]int{"tasks": len(tasks), "tasksWithTechnicalGap": analytics.Gaps, "attempts": analytics.Attempts, "findings": count},
 		"tasks":    tasks, "executions": executions, "findings": findings,
 		"limitations": []string{"Technical completion is not a security verdict or a compliance claim.", "Task results retain their exact evidence and semantic limitations; unresolved evidence does not become a successful check.", "Findings are the captured Project assessment and first accepted proposal; later edits do not change this report."},
 	})
 	if err != nil {
 		return err
 	}
-	summary := []byte(fmt.Sprintf("# Audit report\n\nAudit `%s` in Project `%s`.\n\n## Work\n\n| Measure | Count |\n| --- | ---: |\n| Settled Tasks | %d |\n| Tasks with a technical gap | %d |\n| Attempts | %d |\n\n## Findings\n\n| Assessment | Count |\n| --- | ---: |\n| Unreviewed | %d |\n| Confirmed | %d |\n| Proposed | %d |\n| Rejected | %d |\n| Duplicate | %d |\n| Needs evidence | %d |\n\n## Limits and provenance\n\nThis report captures Audit revision %d and Project Finding revision %d. The JSON report contains the pinned baseline, limits, Task result references, attempt provenance and Finding projections. Technical completion is not a security verdict or a compliance claim. Unresolved evidence and later owner edits do not change these exact bytes.\n", audit.AuditID, audit.ProjectID, len(tasks), gaps, attempts, len(findings["unreviewed"]), len(findings["confirmed"]), len(findings["proposed"]), len(findings["rejected"]), len(findings["duplicate"]), len(findings["needs-evidence"]), p.AuditRevision, p.ProjectRevision))
+	summary, err := renderReportSummary(ctx, audit, p, tasks, findings, analytics, reportServiceReader{service: service, projectID: audit.ProjectID, auditID: audit.AuditID})
+	if err != nil {
+		return err
+	}
 	if len(machine) > reportMachineBytes || len(summary) > auditstore.MaxSummaryBytes {
 		return errReportInvalid
 	}
