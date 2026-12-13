@@ -89,6 +89,12 @@ type WorkspaceSource struct {
 	Target   string `json:"target"`
 }
 
+type WorkspaceFile struct {
+	Artifact string `json:"artifact" yaml:"artifact"`
+	Target   string `json:"target" yaml:"target"`
+	Output   string `json:"output,omitempty" yaml:"output,omitempty"`
+}
+
 type WorkspaceStateInput struct {
 	Artifact string `json:"artifact"`
 }
@@ -99,7 +105,8 @@ type WorkspaceExport struct {
 }
 
 type WorkspaceContext struct {
-	Files   []WorkspaceSource       `json:"files,omitempty"`
+	Sets    []WorkspaceSource       `json:"sets,omitempty"`
+	Files   []WorkspaceFile         `json:"files,omitempty"`
 	Mode    contracts.WorkspaceMode `json:"mode"`
 	Sources []WorkspaceSource       `json:"sources"`
 	State   *WorkspaceStateInput    `json:"state,omitempty"`

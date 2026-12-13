@@ -2,28 +2,52 @@ package resolved
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
 )
 
+func (f *WorkspaceFile) UnmarshalJSON(data []byte) error {
+	type plain WorkspaceFile
+	var value plain
+	fields, err := contracts.DecodeStrictObject(data, &value)
+	if err != nil {
+		return err
+	}
+	if fields["output"] != nil && value.Output == "" {
+		return fmt.Errorf("omit output for a read-only workspace file")
+	}
+	*f = WorkspaceFile(value)
+	return nil
+}
+
 // UsesMaterials selects explicit Stage access even for a document-only builder.
 func (c StageContext) UsesMaterials() bool {
-	return c.Documents != nil || c.Workspace != nil && c.Workspace.Files != nil
+	return c.Documents != nil || c.Workspace != nil && (c.Workspace.Files != nil || c.Workspace.Sets != nil)
 }
 
 func validateStageMaterials(stage ResolvedStage) error {
 	c := stage.Context
 	if !c.UsesMaterials() {
+		for _, a := range stage.Agents {
+			for _, sel := range a.Template.Toolsets {
+				if sel.Ref.ToolsetID == "filesystem" && slices.Contains(sel.Tools, "save_file") {
+					return fmt.Errorf("save_file requires a declared editable material")
+				}
+			}
+		}
 		return nil
 	}
 	w := c.Workspace
 	if w == nil || stage.Planner.Selector() != PassthroughPlanner || len(stage.Agents) != 1 || stage.Operation != nil {
 		return fmt.Errorf("workspace materials require a passthrough Worker with a workspace")
 	}
-	if len(w.Sources) == 0 || len(w.Sources) > 32 || w.Files != nil && len(w.Files) == 0 {
+	if len(w.Sources) == 0 && len(w.Files) == 0 && len(w.Sets) == 0 || len(w.Sources) > 32 ||
+		w.Files != nil && (len(w.Files) == 0 || len(w.Files) > contracts.MaxWorkspaceFiles) ||
+		w.Sets != nil && (len(w.Sets) == 0 || len(w.Sets) > contracts.MaxSelectedMaterials) {
 		return fmt.Errorf("invalid workspace material sources or files")
 	}
-	var aliases, paths []string
+	var aliases, paths, outputs []string
 	for _, s := range w.Sources {
 		if !c.Artifacts[s.Artifact].Required {
 			return fmt.Errorf("workspace materials require pinned sources")
@@ -33,18 +57,38 @@ func validateStageMaterials(stage ResolvedStage) error {
 	if w.State != nil {
 		aliases = append(aliases, w.State.Artifact)
 	}
+	for _, set := range w.Sets {
+		if c.Artifacts[set.Artifact].Namespace != "inputs" {
+			return fmt.Errorf("workspace set requires a Workflow materialSet input")
+		}
+		aliases = append(aliases, set.Artifact)
+		paths = append(paths, set.Target)
+	}
 	for _, f := range w.Files {
+		if f.Output != "" {
+			slot := stage.Result.Artifacts[f.Output]
+			if !c.Artifacts[f.Artifact].Required || slot.From == nil || slot.From.Name != f.Output {
+				return fmt.Errorf("editable files require a required input and a matching Stage result binding")
+			}
+			outputs = append(outputs, f.Output)
+		}
 		aliases = append(aliases, f.Artifact)
 		paths = append(paths, f.Target)
 	}
 	if err := contracts.ValidateWorkspaceFileTargets(paths); err != nil {
 		return err
 	}
+	var document *contracts.PreparedDocument
 	if c.Documents != nil {
-		if len(c.Documents) != 1 || c.Documents[0].Toolset != "openapi@1" || c.Documents[0].Target != "openapi" {
-			return fmt.Errorf("context.documents requires one openapi@1 document targeting openapi")
+		if len(c.Documents) != 1 {
+			return fmt.Errorf("context.documents requires one document")
 		}
-		aliases = append(aliases, c.Documents[0].Artifact)
+		d := c.Documents[0]
+		document = &contracts.PreparedDocument{Toolset: d.Toolset}
+		if document.Target() == "" || d.Target != document.Target() {
+			return fmt.Errorf("invalid prepared document role or target")
+		}
+		aliases = append(aliases, d.Artifact)
 	}
 	refs := make([]contracts.ArtifactRef, 0, len(aliases))
 	for _, alias := range aliases {
@@ -55,12 +99,12 @@ func validateStageMaterials(stage ResolvedStage) error {
 		refs = append(refs, contracts.ArtifactRef{Namespace: input.Namespace, Name: input.Name})
 	}
 	for _, agent := range stage.Agents {
-		if err := agent.Template.ValidateMaterialTools(c.Documents != nil); err != nil {
-			return err
+		for _, name := range outputs {
+			if stage.Result.Artifacts[name].From.Namespace != agent.Namespace {
+				return fmt.Errorf("editable output must belong to this Worker")
+			}
 		}
-		if err := contracts.ValidateMaterialBindings(agent.Namespace, c.Documents != nil, refs); err != nil {
-			return err
-		}
+		return agent.Template.ValidateMaterials(agent.Namespace, document, refs, outputs)
 	}
 	return nil
 }

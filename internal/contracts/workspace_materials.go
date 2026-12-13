@@ -1,6 +1,7 @@
 package contracts
 
 import (
+	"slices"
 	"strings"
 
 	artifactpolicy "github.com/grauwolf32/contractor/internal/artifacts/policy"
@@ -9,7 +10,7 @@ import (
 // A file may live below the source root. The actual archive and imported tree
 // are checked for collisions during preparation, before any tool is created.
 func ValidateWorkspaceFileTargets(paths []string) error {
-	if len(paths) > MaxWorkspaceFiles {
+	if len(paths) > MaxWorkspaceFiles+MaxSelectedMaterials {
 		return Invalidf("too many workspace files")
 	}
 	for i, path := range paths {
@@ -25,44 +26,57 @@ func ValidateWorkspaceFileTargets(paths []string) error {
 	return nil
 }
 
-// ValidateMaterialTools closes all model-visible artifact routes by construction.
-// Keep this small profile in sync with the private Runtime allocation validator.
-func (t ResolvedAgentTemplate) ValidateMaterialTools(document bool) error {
+// ValidateMaterials is shared by Workflow validation and private allocation
+// validation. Compare Run bindings regardless of alias or revision.
+func (t ResolvedAgentTemplate) ValidateMaterials(namespace string, document *PreparedDocument, refs []ArtifactRef, outputs []string) error {
 	if t.Runtime != (WorkerRuntimeRef{RuntimeID: "adk", Version: "1"}) ||
 		t.SandboxProfile != (SandboxProfileRef{SandboxProfileID: "local-workdir", Version: "1"}) {
 		return Invalidf("workspace materials require a local-workdir ADK Worker")
 	}
-	if document != t.AuthorsOpenAPI() {
-		return Invalidf("OpenAPI path author and document declaration must agree")
-	}
+	var saves, diagram, report bool
 	for _, selection := range t.Toolsets {
-		for _, tool := range selection.Tools {
-			switch selection.Ref.ToolsetID + "@" + selection.Ref.Version {
-			case "filesystem@1", "workspace-changes@1":
-				continue
-			case "openapi@1":
-				if document && tool != "read_openapi_document" {
-					continue
-				}
-			case "text-artifacts@1":
-				if tool == "write_report" {
-					continue
-				}
+		role := selection.Ref.ToolsetID + "@" + selection.Ref.Version
+		switch role {
+		case "filesystem@1":
+			saves = slices.Contains(selection.Tools, "save_file")
+		case "workspace-changes@1":
+		case "openapi@1":
+			if document == nil || document.Toolset != role || slices.Contains(selection.Tools, "read_openapi_document") {
+				return Invalidf("incompatible OpenAPI material tools")
 			}
-			return Invalidf("tool %s is incompatible with workspace materials", tool)
+		case "likec4@1":
+			if document == nil || document.Toolset != role || slices.Contains(selection.Tools, "write_likec4") {
+				return Invalidf("incompatible LikeC4 material tools")
+			}
+			diagram = slices.Contains(selection.Tools, "append_likec4") || slices.Contains(selection.Tools, "replace_likec4")
+		case "text-artifacts@1":
+			if !slices.Equal(selection.Tools, []string{"write_report"}) {
+				return Invalidf("only write_report is permitted")
+			}
+			report = true
+		default:
+			return Invalidf("toolset %s is incompatible with workspace materials", role)
 		}
 	}
-	return nil
-}
-
-// ValidateMaterialBindings compares Run bindings, independent of aliases or
-// revisions. A private target must never also be provided as readable input.
-func ValidateMaterialBindings(namespace string, document bool, refs []ArtifactRef) error {
-	seen := make(map[[2]string]bool, len(refs))
+	if t.AuthorsOpenAPI() != (document.Target() == "openapi") || diagram != (document.Target() == "architecture") || saves != (len(outputs) > 0) {
+		return Invalidf("material outputs and authoring tools must agree")
+	}
+	seen := map[[2]string]bool{}
+	if document != nil {
+		seen[[2]string{namespace, document.Target()}] = true
+	}
+	if report {
+		seen[[2]string{namespace, "report"}] = true
+	}
+	for _, name := range outputs {
+		if ValidateArtifactName(name) != nil {
+			return Invalidf("invalid material output")
+		}
+		refs = append(refs, ArtifactRef{Namespace: namespace, Name: name})
+	}
 	for _, ref := range refs {
 		key := [2]string{ref.Namespace, ref.Name}
-		if seen[key] || artifactpolicy.IsModelHiddenBinding(ref.Namespace, ref.Name) ||
-			(ref.Namespace == namespace && ((document && ref.Name == "openapi") || ref.Name == "report")) {
+		if seen[key] || artifactpolicy.IsModelHiddenBinding(ref.Namespace, ref.Name) {
 			return Invalidf("workspace materials require distinct permitted bindings")
 		}
 		seen[key] = true

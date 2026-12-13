@@ -1,13 +1,16 @@
 """Private material mounts through the real workspace, tool and image owners."""
 
 import asyncio
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
+from document_write_faults import FaultInjectingArtifactClient
 from fakes.worker_state import WorkerState
 from test_artifact_images import picture
 from test_filesystem_toolset import create_tools
+from test_openapi_toolset import MemoryArtifactClient
 from test_projectfs_zip import (
     NOW,
     REVISION,
@@ -24,6 +27,7 @@ from contractor_runtime.contracts import (
     ArtifactRef,
 )
 from contractor_runtime.contracts.workspace import AllocationWorkspaceFile, AllocationWorkspaceState
+from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.llm.image_parts import ARTIFACT_IMAGE_PART, image_result_metadata
 from contractor_runtime.projectfs import (
     LocalWorkspaceProvider,
@@ -53,7 +57,7 @@ class MaterialReader(FakeArtifactReader):
 
     async def read_artifact(self, ref, *, max_bytes=None):
         value = await super().read_artifact(ref)
-        if ref.name not in {"source", "state"}:
+        if ref.name not in {"source", "state", "selection", "selection2"}:
             assert max_bytes == max(len(value.data), 1)
         return value
 
@@ -301,5 +305,170 @@ def test_exact_material_failure_and_cancellation_release_allocation(storage, tmp
         assert await session.filesystem_view().read_text(REPORT) == "reference text"
         await session.close()
         await provider.cleanup(session.storage)
+
+    asyncio.run(scenario())
+
+
+def selected_inputs(count=1):
+    spec, reader = inputs()
+    entries = []
+    for i in range(count):
+        ref = ArtifactRef(namespace="material-inputs", name=f"material-{i:064x}", revision=REVISION)
+        data = f"selected member {i}".encode()
+        reader.values[(ref.namespace, ref.name, REVISION)] = ArtifactValue(
+            ref, "text/plain", data, NOW, NOW
+        )
+        entries.append(
+            dict(
+                scope_kind="run",
+                scope_id="run-1",
+                ref=ref.model_dump(),
+                digest="sha256:" + hashlib.sha256(data).hexdigest(),
+                media_type="text/plain",
+                size_bytes=len(data),
+            )
+        )
+    group = ArtifactRef(namespace="inputs", name="selection", revision=REVISION)
+    spec = spec.model_copy(
+        update={"sources": [], "sets": [AllocationWorkspaceFile(artifact=group, target="refs")]}
+    )
+
+    def store():
+        raw = json.dumps({"schema": "contractor.material-set.v1", "materials": entries}).encode()
+        reader.values[("inputs", "selection", REVISION)] = ArtifactValue(
+            group, "application/json", raw, NOW, NOW
+        )
+
+    store()
+    return spec, reader, entries, store
+
+
+@pytest.mark.parametrize(
+    "problem",
+    ["run", "scope", "name", "digest", "media", "size", "duplicate", "aggregate", "overlap"],
+)
+def test_bad_material_set_fails_whole_preparation(problem):
+    async def scenario():
+        spec, reader, items, store = selected_inputs(17 if problem == "aggregate" else 1)
+        if problem == "run":
+            items[0]["scope_id"] = "another"
+        elif problem == "scope":
+            items[0]["scope_kind"] = "project"
+        elif problem == "name":
+            items[0]["ref"]["name"] = "other"
+        elif problem == "digest":
+            items[0]["digest"] = "sha256:" + "0" * 64
+        elif problem == "media":
+            items[0]["media_type"] = "text/markdown"
+        elif problem == "size":
+            items[0]["size_bytes"] = 0
+        elif problem == "duplicate":
+            items.append(items[0])
+        elif problem == "aggregate":
+            spec.sets.append(spec.sets[0].model_copy(update={"target": "refs2"}))
+        elif problem == "overlap":
+            spec.files[0] = spec.files[0].model_copy(update={"target": "refs"})
+        store()
+        with pytest.raises(WorkspacePreparationError, match="workspace_source_invalid"):
+            await hydrate_workspace(
+                provider=MemoryWorkspaceProvider(settings("memory")),
+                spec=spec,
+                artifact_reader=reader,
+                run_id="run-1",
+                namespace="builder",
+                allocation_id="invalid",
+                timeout_seconds=5,
+            )
+
+    asyncio.run(scenario())
+
+
+def test_no_zip_save_and_resume_exact_material(tmp_path):
+    class Store(MemoryArtifactClient):
+        async def read_artifact_metadata(self, ref):
+            value = await self.read_artifact(ref)
+            return ArtifactMetadataResult(
+                apiVersion=API_VERSION,
+                artifact=value.artifact,
+                contentCacheKey="private",
+                mediaType=value.media_type,
+                size=len(value.data),
+            )
+
+    async def scenario():
+        spec, reader, _, _ = selected_inputs(32)
+        spec.files[0] = spec.files[0].model_copy(update={"output": "revised"})
+        client = FaultInjectingArtifactClient(Store())
+        original = reader.read_artifact_metadata
+
+        async def metadata(ref):
+            if ref.namespace == "builder":
+                return await client.read_artifact_metadata(ref)
+            return await original(ref)
+
+        reader.read_artifact_metadata = metadata
+        read = reader.read_artifact
+
+        async def artifact(ref, *, max_bytes):
+            if ref.namespace == "builder":
+                return await client.read_artifact(ref, max_bytes=max_bytes)
+            return await read(ref, max_bytes=max_bytes)
+
+        reader.read_artifact = artifact
+        provider = MemoryWorkspaceProvider(settings("memory"))
+        for attempt in range(2):
+            session = await hydrate_workspace(
+                provider=provider,
+                spec=spec,
+                artifact_reader=reader,
+                run_id="run-1",
+                namespace="builder",
+                allocation_id=f"materials-{attempt}",
+                timeout_seconds=5,
+            )
+            view = session.filesystem_view()
+            tools = await create_tools(
+                FilesystemToolsetFactory(lambda *_: client),
+                view,
+                WorkerState(),
+                tmp_path,
+                ["ls", "read_file", "save_file"],
+            )
+            entries = (await tools["ls"]("refs"))["entries"]
+            assert len(entries) == 32
+            assert await view.read_text(entries[0]["path"]) == "selected member 0"
+            assert not await session.reader_view().file_paths()
+            if attempt == 0:
+                assert await view.read_text(REPORT) == "reference text"
+                for path, text in [
+                    (entries[0]["path"], "replace"),
+                    ("other", "no"),
+                    (REPORT, "a\x00b"),
+                    (REPORT, "a" * (view.max_file_bytes + 1)),
+                ]:
+                    with pytest.raises(ToolInputError):
+                        await tools["save_file"](path, text)
+                assert not client.attempts
+                before = await view.snapshot()
+                client.failure = "lost_transport"
+                saved = await tools["save_file"](REPORT, "новое")
+                assert saved["size"] == len("новое".encode())
+                assert await view.read_text(REPORT) == "новое"
+                assert (await view.snapshot()).digest != before.digest
+                assert client.write_count == 1
+                await tools["save_file"](REPORT, "revision two")
+                assert client.attempts[-1][-1] == saved["artifact"]["revision"]
+                assert client.bindings[("builder", "revised")].media_type == "text/markdown"
+            else:
+                assert await view.read_text(REPORT) == "revision two"
+                client.failure = "conflict"
+                with pytest.raises(ToolInputError) as err:
+                    await tools["save_file"](REPORT, "stale")
+                assert err.value.code == "document_changed"
+                assert await view.read_text(REPORT) == "revision two"
+                assert client.bindings[("builder", "revised")].data == client.concurrent_data
+            await session.close()
+            await provider.cleanup(session.storage)
+            assert not view.outputs
 
     asyncio.run(scenario())

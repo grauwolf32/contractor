@@ -16,6 +16,7 @@ from contractor_runtime.adapters.host import EMPTY_ADAPTER_HANDLES
 from contractor_runtime.adapters.http_proxy import ProxySubprocessLauncher
 from contractor_runtime.artifacts import ArtifactClient
 from contractor_runtime.contracts import ArtifactRef, RuntimeSettings
+from contractor_runtime.contracts.allocation import PreparedDocument
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.core.lines import split_lines
 from contractor_runtime.core.process import ProcessOutputLimitError, run_tool_command
@@ -98,6 +99,7 @@ class LikeC4ToolsetFactory:
         resources: ToolResources,
         adapter_handles: AdapterHandles = EMPTY_ADAPTER_HANDLES,
         project_workspace: Any = None,
+        prepared_document: PreparedDocument | None = None,
     ) -> Mapping[str, Any]:
         del run_id
         require_selected_tools(selected, self.exported_tools)
@@ -109,6 +111,9 @@ class LikeC4ToolsetFactory:
         if launcher is not None and not isinstance(launcher, ProxySubprocessLauncher):
             raise TypeError("likec4@1 received an invalid subprocess handle")
         session = _LikeC4Session(client, namespace, workspace.path, launcher)
+        if prepared_document is not None:
+            await session.prepare(DEFAULT_TARGET_NAME, prepared_document.seed, lambda: ("", b""))
+            resources.prepared_document = session.prepared_ref
         secrets = runtime_secrets(runtime_settings)
         constructors = {
             "check_likec4_views": CheckLikeC4ViewsTool,
@@ -162,6 +167,8 @@ class _LikeC4Session(DocumentSession[str]):
         content: str,
         target_name: str,
     ) -> dict[str, Any]:
+        if self._prepared_target is not None:
+            raise ToolInputError("Use scoped edits on the prepared LikeC4 output")
         validate_model_binding(self._namespace, target_name, name_field="target_name")
         expected_revision = self._client.versions.base(self._namespace, target_name)
         async with self._lock:

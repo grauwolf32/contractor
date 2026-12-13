@@ -13,7 +13,8 @@ import (
 )
 
 func TestMaterialDeclarationsRejectNullAndUnknownFields(t *testing.T) {
-	for _, input := range []string{"documents: null", "workspace: {files: null}", "workspace: {files: [{unknown: true}]}", "documents: [{unknown: true}]"} {
+	for _, input := range []string{"documents: null", "workspace: {files: null}", "workspace: {sets: null}", "workspace: {sources: null}",
+		"workspace: {files: [{output: null}]}", "workspace: {files: [{output: ''}]}", "workspace: {sets: [{output: revised}]}", "workspace: {files: [{unknown: true}]}", "documents: [{unknown: true}]"} {
 		var context stageContextSource
 		if err := yaml.Load([]byte(input), &context); err == nil {
 			t.Fatalf("accepted %q", input)

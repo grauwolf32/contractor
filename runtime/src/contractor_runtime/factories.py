@@ -257,7 +257,7 @@ def built_in_factories(
     allocation_slots: int = MAX_ALLOCATION_SLOTS,
 ) -> FactoryRegistry:
     runtime = AdkWorkerRuntimeFactory(model_factory, artifact_client_factory)
-    filesystem_toolset = FilesystemToolsetFactory()
+    filesystem_toolset = FilesystemToolsetFactory(artifact_client_factory)
     http_toolset = HTTPToolsetFactory(
         target_policy=target_policy, artifact_client_factory=artifact_client_factory
     )

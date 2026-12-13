@@ -1072,3 +1072,47 @@ def test_checked_architecture_uses_export_and_invalidates_on_write(
         assert not check.document_ready()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("seeded", [False, True])
+def test_prepared_likec4_resumes_current_and_restricts_load(tmp_path, seeded):
+    from test_openapi_toolset import MemoryArtifactClient as ExactClient
+
+    from contractor_runtime.contracts.allocation import PreparedDocument
+
+    async def scenario():
+        client = ExactClient()
+        factory = LikeC4ToolsetFactory(lambda *_: client)
+        seed = client.seed("inputs", "diagram", "text/plain", BASE_DOCUMENT.encode())
+        client.seed("inputs", "diagram", "text/plain", b"later")
+        document = PreparedDocument(toolset="likec4@1", **({"seed": seed} if seeded else {}))
+
+        async def open_session():
+            state = WorkerState()
+            tools = await factory.create_selected(
+                selected=["load_likec4", "read_likec4", "append_likec4", "replace_likec4"],
+                allocation_id="allocation-1",
+                run_id="run-1",
+                namespace="builder",
+                runtime_settings=runtime_settings(),
+                workspace=AllocationWorkspace(root=tmp_path.parent, path=tmp_path),
+                resources=state.resources,
+                prepared_document=document,
+            )
+            assert state.resources.prepared_document().name == "architecture"
+            return tools
+
+        tools = await open_session()
+        assert (await tools["read_likec4"]())["text"] == (BASE_DOCUMENT if seeded else "")
+        with pytest.raises(ToolInputError, match="Only reload"):
+            await tools["load_likec4"]("inputs", "diagram")
+        with pytest.raises(ToolInputError, match="Only reload"):
+            await tools["load_likec4"]("builder", "architecture", "another")
+        await tools["append_likec4"]("// saved\n")
+        resumed = await open_session()
+        assert (await resumed["read_likec4"]())["text"].endswith("// saved\n")
+        assert client.write_count == 2
+        await resumed["load_likec4"]("builder", "architecture")
+        assert client.write_count == 2
+
+    asyncio.run(scenario())

@@ -32,7 +32,7 @@ type BindingRequirement struct {
 	AgentTemplate     contracts.ResolvedAgentTemplate
 	ResolvedSkills    []contracts.ResolvedSkill
 	ExecutionConfig   AllocationExecutionConfig
-	OpenAPIDocument   *contracts.OpenAPIDocument
+	PreparedDocument  *contracts.PreparedDocument
 	Workspace         *contracts.AllocationWorkspaceSpec
 	// RuntimeSelection is the immutable Workflow/Run/escalation selection.
 	// Candidate Agent labels are deliberately resolved later by placement.
@@ -148,7 +148,7 @@ type Reservation struct {
 	ContextManagement           contracts.WorkerContextManagement
 	ResolvedSkills              []contracts.ResolvedSkill
 	ExecutionConfig             AllocationExecutionConfig
-	OpenAPIDocument             *contracts.OpenAPIDocument
+	PreparedDocument            *contracts.PreparedDocument
 	Workspace                   *contracts.AllocationWorkspaceSpec
 	RunMetadataLabels           runlabels.RunMetadataLabels
 	ProjectID                   string

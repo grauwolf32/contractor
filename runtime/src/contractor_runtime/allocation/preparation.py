@@ -156,6 +156,8 @@ class AllocationPreparation:
                 podman=sandbox.ref in PODMAN_PROFILES,
                 spec=spec.workspace,
                 artifact_reader=artifact_reader,
+                run_id=spec.run_id,
+                namespace=spec.namespace,
                 allocation_id=spec.allocation_id,
                 timeout_seconds=remaining,
             )
@@ -356,8 +358,8 @@ class AllocationPreparation:
                     else {}
                 ),
                 **(
-                    {"openapi_document": spec.openapi_document}
-                    if ref == "openapi@1" and spec.openapi_document is not None
+                    {"prepared_document": spec.prepared_document}
+                    if spec.prepared_document is not None and ref == spec.prepared_document.toolset
                     else {}
                 ),
                 **(

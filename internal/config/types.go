@@ -226,12 +226,15 @@ type stageContextSource struct {
 }
 
 type workspaceContextSource struct {
-	Files   []workspaceSource    `yaml:"files,omitempty"`
-	Mode    string               `yaml:"mode"`
-	Sources []workspaceSource    `yaml:"sources"`
-	State   *workspaceStateInput `yaml:"state,omitempty"`
-	Export  *workspaceExport     `yaml:"export,omitempty"`
+	Sets    []workspaceSource     `yaml:"sets,omitempty"`
+	Files   []workspaceFileSource `yaml:"files,omitempty"`
+	Mode    string                `yaml:"mode"`
+	Sources []workspaceSource     `yaml:"sources"`
+	State   *workspaceStateInput  `yaml:"state,omitempty"`
+	Export  *workspaceExport      `yaml:"export,omitempty"`
 }
+
+type workspaceFileSource resolved.WorkspaceFile
 
 type workspaceSource struct {
 	Artifact string `yaml:"artifact"`

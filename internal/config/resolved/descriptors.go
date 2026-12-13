@@ -216,7 +216,7 @@ func builtInDescriptors() descriptorTable {
 			},
 			"filesystem@1": {
 				RequiresWorkspace:         true,
-				Tools:                     []string{"glob", "grep", "ls", "read_file", "view_image"},
+				Tools:                     []string{"glob", "grep", "ls", "read_file", "save_file", "view_image"},
 				WorkspaceObservationTools: []string{"glob", "grep", "ls", "read_file"},
 			},
 			"browser-tools@1": {

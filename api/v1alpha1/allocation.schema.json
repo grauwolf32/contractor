@@ -553,10 +553,12 @@
         "resolvedRuntimeConfigProvenance": {
           "$ref": "#/$defs/ResolvedRuntimeConfigProvenance"
         },
-        "openapiDocument": {
+        "preparedDocument": {
+          "required": ["toolset"],
           "type": "object",
           "additionalProperties": false,
           "properties": {
+            "toolset": { "enum": ["openapi@1", "likec4@1"] },
             "seed": { "$ref": "common.schema.json#/$defs/exactArtifactRef" }
           }
         },
@@ -877,6 +879,7 @@
     "AllocationWorkspaceFile": {
       "additionalProperties": false,
       "properties": {
+        "output": { "type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$" },
         "artifact": {
           "$ref": "common.schema.json#/$defs/exactArtifactRef"
         },
@@ -886,9 +889,16 @@
         }
       },
       "required": ["target"],
+      "dependentRequired": {"output": ["artifact"]},
       "type": "object"
     },
     "AllocationWorkspaceSpec": {
+      "dependentRequired": {"sets": ["files"]},
+      "anyOf": [
+        {"properties": {"sources": {"minItems": 1}}},
+        {"required": ["files"], "properties": {"files": {"minItems": 1}}},
+        {"required": ["sets"]}
+      ],
       "additionalProperties": false,
       "properties": {
         "mode": {
@@ -898,6 +908,10 @@
           ],
           "title": "Mode",
           "type": "string"
+        },
+        "sets": {
+          "type": "array", "minItems": 1, "maxItems": 32,
+          "items": { "$ref": "#/$defs/AllocationWorkspaceFile", "not": {"required": ["output"]} }
         },
         "files": {
           "type": "array",
@@ -911,7 +925,6 @@
             "$ref": "#/$defs/AllocationWorkspaceSource"
           },
           "maxItems": 32,
-          "minItems": 1,
           "title": "Sources",
           "type": "array"
         },
