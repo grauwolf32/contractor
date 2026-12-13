@@ -1,3 +1,4 @@
+import operationCase from "../../../../api/testdata/operation-history.json";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import type { CreateRunRequest } from "../../api/workflows";
@@ -730,3 +731,64 @@ it("explains missing current profiles without launching target work", async () =
   ).toHaveAttribute("href", "/projects/project_check/settings");
   expect(view.sent("POST", "/v1/projects/project_check/runs")).toHaveLength(0);
 });
+
+it.each(["valid", "incomplete"] as const)(
+  "opens %s tool call history from the exact project revision",
+  async (state) => {
+    const ref = {
+      namespace: "finding-history",
+      name: "operations",
+      revision: "history-r1",
+    };
+    const value = JSON.stringify({
+      ...operationCase.history,
+      receiptId: current.firstReceiptId,
+      operations:
+        state === "valid"
+          ? operationCase.history.operations
+          : [
+              {
+                ...operationCase.history.operations[0],
+                ref: {
+                  namespace: "finding-materials",
+                  name: "operation-example",
+                },
+              },
+            ],
+    });
+    const metadata = artifactMetadata(ref.namespace, ref.name, {
+      artifact: ref,
+      frozen: true,
+      mediaType: "application/json",
+      size: value.length,
+    });
+    const view = setup(
+      () => {
+        throw new Error("Unexpected write");
+      },
+      {
+        "GET /v1/projects/{projectId}/finding-sources/{receiptId}/history":
+          () => json({ ...page([metadata]), projectRevision: 1 }),
+        "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}/metadata":
+          () => json(metadata),
+        "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}": () =>
+          bytes(value, "application/json"),
+      },
+    );
+    await view.user.click(await screen.findByText(/Saved record/));
+    if (state === "valid") {
+      const link = await screen.findByRole("link", {
+        name: "Open saved call 1",
+      });
+      expect(link.getAttribute("href")).toContain("retained-r1");
+      expect(link.getAttribute("href")).toContain("operation-example");
+    } else {
+      expect(
+        await screen.findByText("The saved tool records are incomplete."),
+      ).toBeVisible();
+      expect(
+        screen.queryByRole("link", { name: "Open saved call 1" }),
+      ).toBeNull();
+    }
+  },
+);

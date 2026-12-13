@@ -907,6 +907,7 @@ func fakeLineageLess(left, right artifacts.LineageEdge) bool {
 }
 
 type fakeRunStore struct {
+	spendRead          func(runstore.SpendQuery) (runstore.SpendOverview, error)
 	failureRead        func(runstore.FailureQuery) (runstore.FailureOverview, error)
 	resumptions        map[string]runstore.ResumeRunResult
 	runs               map[string]runstore.WorkflowRun
@@ -1529,6 +1530,19 @@ func (f *fakeRunStore) RunFailures(_ context.Context, q runstore.FailureQuery) (
 	value := runstore.FailureOverview{Spend: runstore.FailureSpend{Amount: &zero, Basis: "none"}, Causes: []runstore.FailureCause{}, Items: []runstore.FailedRun{}, Projects: []runstore.FailureProject{}}
 	for i := 1 - q.Days; i <= 0; i++ {
 		value.Daily = append(value.Daily, runstore.FailureDay{Day: q.AsOf.AddDate(0, 0, i).Format(time.DateOnly)})
+	}
+	return value, nil
+}
+
+func (f *fakeRunStore) RunSpend(_ context.Context, q runstore.SpendQuery) (runstore.SpendOverview, error) {
+	if f.spendRead != nil {
+		return f.spendRead(q)
+	}
+	zero := "0"
+	empty := runstore.SpendTotals{Amount: &zero, CompleteAmount: "0", PricedCalls: "0"}
+	value := runstore.SpendOverview{Current: empty, Previous: empty, Failed: empty, Selection: empty, Projects: []runstore.FailureProject{}, Items: []runstore.SpendRow{}}
+	for i := -q.Days; i < 0; i++ {
+		value.Daily = append(value.Daily, runstore.SpendDay{Day: q.End.AddDate(0, 0, i).Format(time.DateOnly), Amount: &zero, Previous: &zero, Succeeded: &zero, Failed: &zero, Cancelled: &zero})
 	}
 	return value, nil
 }

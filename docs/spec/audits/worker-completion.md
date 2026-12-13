@@ -1053,7 +1053,10 @@ interpretation, tested_conditions=[], limitations=[])`. It records an explicit
 check-specific interpretation of selected actual sources during investigation,
 without settling the check or publishing a Finding. Runtime resolves local
 operation selections under TLS-R44 through the TLS-R43 source adapters before
-submission. The model selects only a real assigned item key. Server derives Audit,
+submission. Each distinct selected operation adds one exact TLS-R48 record after
+the primary materials under the same count, byte and atomic acceptance limits.
+Its presence adds provenance and supplies no independent corroboration. The model
+selects only a real assigned item key. Server derives Audit,
 Task, exact hypothesis, execution, Run, Stage, allocation and agent origin from
 the authenticated allocation and accepted execution membership. An annotation
 keeps interpretation, actual tested conditions and uncertainty separate from
@@ -1065,7 +1068,9 @@ normalized submission: invocationId, submissionId, itemKey, exact sources,
 interpretation, testedConditions and limitations. It returns an exact Audit
 annotation material, retained Audit sources, frozen ordinary Run input aliases
 (selectedSources), itemKey and replayed. Runtime returns ready sourceSelectors
-for reusing those immutable aliases in Finding/fact. Source forks, annotation,
+for reusing primary material aliases in Finding/fact. Call records stay in the
+receipt and are excluded from these suggested selectors. Reuse the same local
+operation selection to attach its provenance to another claim. Source forks, annotation,
 Audit links, byte accounting and the receipt commit in one owner transaction,
 using existing Artifact bindings/lineage and Audit links. No evidence table,
 new journal, durable handle registry or target replay is added.

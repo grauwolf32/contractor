@@ -23,6 +23,7 @@ type findingStreamHeader struct {
 	SubmissionID       string                  `json:"submissionId" strictjson:"required"`
 	Incidental         *bool                   `json:"incidental,omitempty"`
 	ItemKey            *string                 `json:"itemKey,omitempty"`
+	OperationRefs      []contracts.ArtifactRef `json:"operationRefs,omitempty"`
 	EvidenceRefs       []contracts.ArtifactRef `json:"evidenceRefs" strictjson:"required"`
 	ProposalSize       *uint64                 `json:"proposalSize" strictjson:"required"`
 	DerivedAnchorsSize *uint64                 `json:"derivedAnchorsSize,omitempty"`
@@ -30,7 +31,7 @@ type findingStreamHeader struct {
 }
 
 func (input findingStreamHeader) submission() (findingintake.Submission, uint64, error) {
-	result := findingintake.Submission{APIVersion: input.APIVersion, InvocationID: input.InvocationID, SubmissionID: input.SubmissionID, ItemKey: input.ItemKey, EvidenceRefs: input.EvidenceRefs}
+	result := findingintake.Submission{APIVersion: input.APIVersion, InvocationID: input.InvocationID, SubmissionID: input.SubmissionID, ItemKey: input.ItemKey, EvidenceRefs: input.EvidenceRefs, OperationRefs: input.OperationRefs}
 	if input.Incidental != nil {
 		result.Incidental = *input.Incidental
 	}
@@ -41,6 +42,12 @@ func (input findingStreamHeader) submission() (findingintake.Submission, uint64,
 		return result, 0, findingintake.ErrInvalid
 	}
 	projection := map[string]any{"apiVersion": input.APIVersion, "invocationId": input.InvocationID, "submissionId": input.SubmissionID, "evidenceRefs": input.EvidenceRefs}
+	if input.OperationRefs != nil {
+		if err := findingintake.ValidateOperationRefs(input.OperationRefs); err != nil {
+			return result, 0, err
+		}
+		projection["operationRefs"] = input.OperationRefs
+	}
 	if input.Incidental != nil {
 		projection["incidental"] = *input.Incidental
 	}

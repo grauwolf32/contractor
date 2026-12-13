@@ -178,7 +178,13 @@ class ListArtifactsTool(ArtifactTool):
                 "nextCursor": page.next_cursor,
             }
             call.succeed({"count": len(page.artifacts), "hasMore": page.next_cursor is not None})
-            return result
+            return ObservedResult(
+                result,
+                None,
+                toolset=RunArtifactsToolsetFactory.ref,
+                arguments={"namespace": namespace, "continued": cursor is not None},
+                output={"artifacts": result["artifacts"], "hasMore": page.next_cursor is not None},
+            )
 
 
 class _ImageUnavailable(Exception):
@@ -446,7 +452,16 @@ class ReadArtifactTool(ArtifactTool):
                     )
                     self._client.versions.observe(value.artifact)
                     reservation.commit()
-                    return ObservedResult(result, value.artifact)
+                    return ObservedResult(
+                        result,
+                        value.artifact,
+                        toolset=RunArtifactsToolsetFactory.ref,
+                        arguments={"namespace": namespace, "name": name},
+                        output={
+                            k: result[k]
+                            for k in ("artifact", "size", "mediaType", "width", "height")
+                        },
+                    )
             except ArtifactAPIError as error:
                 if error.code != "artifact_not_found":
                     raise
@@ -521,7 +536,30 @@ class ReadArtifactTool(ArtifactTool):
                 }
             )
             self._client.versions.observe(value.artifact)
-            return ObservedResult(result, value.artifact)
+            return ObservedResult(
+                result,
+                value.artifact,
+                toolset=RunArtifactsToolsetFactory.ref,
+                arguments={
+                    "namespace": namespace,
+                    "name": name,
+                    "startLine": start_line,
+                    "lineOffset": line_offset,
+                    "maxLines": max_lines,
+                },
+                output={
+                    k: result[k]
+                    for k in (
+                        "artifact",
+                        "size",
+                        "mediaType",
+                        "endLine",
+                        "totalLines",
+                        "truncated",
+                        "partialLine",
+                    )
+                },
+            )
 
 
 def _refuse_binary_media_type(media_type: str) -> None:

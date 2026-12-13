@@ -2273,7 +2273,23 @@ invocation exit clears them. No new retention or access grant is created.
 
 **FND-R241.** `finding` and `fact` use common typed sources (TLS-R43) with their
 existing independent Project intake, receipts and retention. Runtime resolves
-local operation selections (TLS-R44) before this intake. The same read can
+local operation selections (TLS-R44) before this intake. A selected call adds its exact Run record to the optional
+private submission header `operationRefs` under TLS-R48. This list, when present,
+is nonempty and contains unique exact record names in first selection order.
+It is bounded by the number of primary materials and LIM-TLS-10. It participates
+in request size and replay identity. The Server checks the allocating Worker
+namespace, exact metadata, size, media type and allocation/invocation-bound name.
+Server operations cannot submit Worker records. The Server forks each Run
+record once into frozen Project materials, reusing that exact version across
+receipts. One ordinary `contractor.finding.source-history.v1` record with kind
+`operations`, `receiptId`, `runId` and `operations` (exact Project materials)
+is retained atomically with the proposal. Invalid provenance aborts the write.
+The records describe the observation. They consume no primary evidence slots
+and do not alter FND-R236. Project ownership survives Run deletion and ends
+with Project purge. Reconsider grouping only if the product treats a repeated
+observation of identical content as a different fact.
+
+The same read can
 support an Audit interpretation and a Project claim under separate receipts. The former
 model-facing `evidence_refs` and top-level `request_id` arguments are removed;
 internal normalized exact refs and HTTP/Caido intake envelopes remain exact.

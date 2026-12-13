@@ -380,6 +380,7 @@
     "workflows/audit-wstg-active-http@2": "sha256:1e88fb7f945330fa75df66445d70f6abeebb39e2c17f682536fefbabb115df7f",
     "workflows/audit-wstg-active-http@3": "sha256:5002319732cc47a3adf2fe1526892591216dc7037a999f602418f24395277dc1",
     "workflows/document-compose@1": "sha256:4073bcaad4eeba5338aec112240939707274fcbaa37efe2587fdae8fe6df9859",
+    "workflows/document-merge@1": "sha256:76b32d616e0cb233ec184fd5f02f94de4014786ff6d42f3203ffc9a27dc1ca4d",
     "workflows/ffuf-wordlist@2": "sha256:89082668823842d4e57f6d7cfa78478a65c8020c7b40385b4090d1f4068c761c",
     "workflows/finding-http-retest@1": "sha256:45c931dbb8dae072453e6a9b73b7be2d4e3d6e1ecac16d69c76abca6f8bae666",
     "workflows/finding-http-validation@1": "sha256:4d3131798f144b1b73cd4976d626144f9680963860993e9bb3dc887126ce88fd",

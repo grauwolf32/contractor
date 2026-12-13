@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-100 open tasks: 18 in progress, 62 pending, 2 partial, 18 deferred. 2112 finished: 2088 completed, 24 archived.
+101 open tasks: 19 in progress, 62 pending, 2 partial, 18 deferred. 2114 finished: 2090 completed, 24 archived.
 
 ## In progress
 
@@ -27,6 +27,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
+| [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V568-013](v568-013-openapi-allocation.yml) | workflows | feature | P1 | Prepare the OpenAPI builder document during allocation |
 | [V568-014](v568-014-workspace-gateway.yml) | workflows | defect | P1 | Keep the first workspace gateway step after removal of model ZIP access |
 
@@ -199,7 +200,7 @@ tasks in `introduced_by`.
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Run execution core (`execution-core`) | 9 | 55 | 93 | 64 | 134 |
-| Planners and the Worker model boundary (`planner-worker`) | 17 | 60 | 82 | 65 | 135 |
+| Planners and the Worker model boundary (`planner-worker`) | 18 | 61 | 82 | 65 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 0 | 23 | 7 | 2 | 7 |
@@ -208,12 +209,12 @@ tasks in `introduced_by`.
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
 | Findings tools and collections (`findings`) | 0 | 30 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 11 | 52 | 37 | 25 | 55 |
+| Workflow catalog and document workflows (`workflows`) | 11 | 53 | 37 | 25 | 55 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 51 | 27 | 92 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
 | Evaluations (`evals`) | 12 | 30 | 72 | 72 | 89 |
 | Podman sandbox (`sandbox`) | 4 | 16 | 2 | 5 | 7 |
-| Web UI (`ui`) | 2 | 72 | 97 | 50 | 101 |
+| Web UI (`ui`) | 2 | 73 | 97 | 50 | 101 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 47 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |

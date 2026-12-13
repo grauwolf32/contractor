@@ -5232,6 +5232,54 @@ paths:
         '500': {$ref: '#/components/responses/InternalError'}
         '503': {$ref: '#/components/responses/StorageTransactionConflict'}
 
+  /v1/run-spend:
+    get:
+      operationId: getRunSpend
+      summary: Compare known LLM spend for retained finished Runs
+      description: >
+        Two adjacent windows of 7 or 30 full UTC days before today, by finish time.
+        Project and discovery scope apply to both. Group, ordering and optional Run
+        selection affect the breakdown only. Model and price-source selections
+        attribute only matching charges, even in a Run with several models.
+        Signed cursors bind the owner, windows, scope, grouping, filter and order.
+      parameters:
+        - $ref: '#/components/parameters/DiscoveryScope'
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - name: days
+          in: query
+          schema: {type: integer, enum: [7, 30], default: 7}
+        - name: projectId
+          in: query
+          schema: {$ref: '#/components/schemas/ResourceId'}
+        - name: group
+          in: query
+          schema: {type: string, enum: [project, workflow, model, run], default: project}
+        - name: order
+          in: query
+          description: Latest applies to Runs only. Change compares project or workflow totals.
+          schema: {type: string, enum: [spend, count, average, change, latest], default: spend}
+        - name: facet
+          in: query
+          description: Only for group run. Supply a matching value.
+          schema: {type: string, enum: [project, workflow, model, state, coverage, source, day]}
+        - name: value
+          in: query
+          description: Group key, terminal state, coverage, reported or estimated source, or UTC date.
+          schema: {type: string, minLength: 1, maxLength: 262}
+      responses:
+        '200':
+          description: Spend overview and selected breakdown page
+          headers:
+            X-Request-ID: {$ref: '#/components/headers/RequestId'}
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/RunSpend'}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '500': {$ref: '#/components/responses/InternalError'}
+        '503': {$ref: '#/components/responses/StorageTransactionConflict'}
   /v1/run-failures:
     get:
       operationId: getRunFailures
@@ -17588,6 +17636,77 @@ components:
           type: array
           maxItems: 256
           items: {$ref: '#/components/schemas/RunRepeatDraftNotice'}
+    RunSpendTotals:
+      type: object
+      additionalProperties: false
+      required: [count, amount, completeAmount, partial, unavailable, pricedCalls]
+      properties:
+        count: {type: integer, minimum: 0, format: int64}
+        amount: {$ref: '#/components/schemas/NullableUSDAmount'}
+        completeAmount: {$ref: '#/components/schemas/USDAmount'}
+        partial: {type: integer, minimum: 0, format: int64}
+        unavailable: {type: integer, minimum: 0, format: int64}
+        pricedCalls: {$ref: '#/components/schemas/CostCounter'}
+    RunSpendDays:
+      type: array
+      minItems: 7
+      maxItems: 30
+      items: {$ref: '#/components/schemas/RunSpendDay'}
+    RunSpendDay:
+      type: object
+      additionalProperties: false
+      required: [day, count, amount, previous, succeeded, failed, cancelled]
+      properties:
+        day: {type: string, format: date}
+        count: {type: integer, minimum: 0, format: int64}
+        amount: {$ref: '#/components/schemas/NullableUSDAmount'}
+        previous: {$ref: '#/components/schemas/NullableUSDAmount'}
+        succeeded: {$ref: '#/components/schemas/NullableUSDAmount'}
+        failed: {$ref: '#/components/schemas/NullableUSDAmount'}
+        cancelled: {$ref: '#/components/schemas/NullableUSDAmount'}
+    RunSpendDetail:
+      type: object
+      additionalProperties: false
+      required: [workflow, projectName, finishedAt, state, model, basis]
+      properties:
+        workflow: {$ref: '#/components/schemas/Selector'}
+        projectName: {type: string, maxLength: 160}
+        finishedAt: {type: string, format: date-time}
+        state: {type: string, enum: [succeeded, failed, cancelled]}
+        model: {type: string, minLength: 1, maxLength: 262}
+        basis: {type: string, enum: [reported, estimated, mixed, none]}
+        inputTokens: {$ref: '#/components/schemas/CostCounter'}
+        outputTokens: {$ref: '#/components/schemas/CostCounter'}
+    RunSpendRow:
+      type: object
+      additionalProperties: false
+      required: [key, name, current, previous]
+      properties:
+        key: {type: string, minLength: 1, maxLength: 262}
+        name: {type: string, minLength: 1, maxLength: 262}
+        current: {$ref: '#/components/schemas/RunSpendTotals'}
+        previous: {$ref: '#/components/schemas/RunSpendTotals'}
+        run: {$ref: '#/components/schemas/RunSpendDetail'}
+    RunSpend:
+      type: object
+      additionalProperties: false
+      required: [current, previous, failed, selection, reported, estimated, daily, projects, moreProjects, items, page]
+      properties:
+        current: {$ref: '#/components/schemas/RunSpendTotals'}
+        previous: {$ref: '#/components/schemas/RunSpendTotals'}
+        failed: {$ref: '#/components/schemas/RunSpendTotals'}
+        selection: {$ref: '#/components/schemas/RunSpendTotals'}
+        reported: {$ref: '#/components/schemas/NullableUSDAmount'}
+        estimated: {$ref: '#/components/schemas/NullableUSDAmount'}
+        daily: {$ref: '#/components/schemas/RunSpendDays'}
+        driver: {$ref: '#/components/schemas/RunSpendRow'}
+        projects: {$ref: '#/components/schemas/RunFailureProjects'}
+        moreProjects: {type: boolean}
+        items:
+          type: array
+          maxItems: 200
+          items: {$ref: '#/components/schemas/RunSpendRow'}
+        page: {$ref: '#/components/schemas/PageInfo'}
     RunFailureKey:
       type: string
       pattern: '^(~other|[a-z][a-z0-9_]{0,127})$'
@@ -18138,7 +18257,7 @@ components:
       additionalProperties: false
       required: [ref, arguments]
       properties:
-        ref: {type: string, enum: [artifact-copy@1, sitemap-openapi-join@1, sitemap-apply-openapi@1, openapi-prepare-work@1, publish-findings@1, memory-snapshot@1, openapi-diff@1, source-diff@1, audit-report-diff@1, artifact-manifest@1, artifact-text-diff@1, document-compose@1, material-set-merge@1, artifact-archive@1, workspace-overlay-merge@1, analysis-provenance-check@1]}
+        ref: {type: string, enum: [artifact-copy@1, sitemap-openapi-join@1, sitemap-apply-openapi@1, openapi-prepare-work@1, publish-findings@1, memory-snapshot@1, openapi-diff@1, source-diff@1, audit-report-diff@1, artifact-manifest@1, artifact-text-diff@1, document-compose@1, material-set-merge@1, artifact-archive@1, workspace-overlay-merge@1, analysis-provenance-check@1, document-merge@1]}
         arguments:
           type: object
           maxProperties: 32

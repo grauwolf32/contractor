@@ -1567,6 +1567,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/run-spend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Compare known LLM spend for retained finished Runs
+         * @description Two adjacent windows of 7 or 30 full UTC days before today, by finish time. Project and discovery scope apply to both. Group, ordering and optional Run selection affect the breakdown only. Model and price-source selections attribute only matching charges, even in a Run with several models. Signed cursors bind the owner, windows, scope, grouping, filter and order.
+         */
+        get: operations["getRunSpend"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/run-failures": {
         parameters: {
             query?: never;
@@ -6002,6 +6022,63 @@ export interface components {
             draft?: components["schemas"]["RunRepeatDraft"];
             notices: components["schemas"]["RunRepeatDraftNotice"][];
         };
+        RunSpendTotals: {
+            /** Format: int64 */
+            count: number;
+            amount: components["schemas"]["NullableUSDAmount"];
+            completeAmount: components["schemas"]["USDAmount"];
+            /** Format: int64 */
+            partial: number;
+            /** Format: int64 */
+            unavailable: number;
+            pricedCalls: components["schemas"]["CostCounter"];
+        };
+        RunSpendDays: components["schemas"]["RunSpendDay"][];
+        RunSpendDay: {
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            count: number;
+            amount: components["schemas"]["NullableUSDAmount"];
+            previous: components["schemas"]["NullableUSDAmount"];
+            succeeded: components["schemas"]["NullableUSDAmount"];
+            failed: components["schemas"]["NullableUSDAmount"];
+            cancelled: components["schemas"]["NullableUSDAmount"];
+        };
+        RunSpendDetail: {
+            workflow: components["schemas"]["Selector"];
+            projectName: string;
+            /** Format: date-time */
+            finishedAt: string;
+            /** @enum {string} */
+            state: "succeeded" | "failed" | "cancelled";
+            model: string;
+            /** @enum {string} */
+            basis: "reported" | "estimated" | "mixed" | "none";
+            inputTokens?: components["schemas"]["CostCounter"];
+            outputTokens?: components["schemas"]["CostCounter"];
+        };
+        RunSpendRow: {
+            key: string;
+            name: string;
+            current: components["schemas"]["RunSpendTotals"];
+            previous: components["schemas"]["RunSpendTotals"];
+            run?: components["schemas"]["RunSpendDetail"];
+        };
+        RunSpend: {
+            current: components["schemas"]["RunSpendTotals"];
+            previous: components["schemas"]["RunSpendTotals"];
+            failed: components["schemas"]["RunSpendTotals"];
+            selection: components["schemas"]["RunSpendTotals"];
+            reported: components["schemas"]["NullableUSDAmount"];
+            estimated: components["schemas"]["NullableUSDAmount"];
+            daily: components["schemas"]["RunSpendDays"];
+            driver?: components["schemas"]["RunSpendRow"];
+            projects: components["schemas"]["RunFailureProjects"];
+            moreProjects: boolean;
+            items: components["schemas"]["RunSpendRow"][];
+            page: components["schemas"]["PageInfo"];
+        };
         RunFailureKey: string;
         RunFailureSpend: {
             amount: components["schemas"]["NullableUSDAmount"];
@@ -6372,7 +6449,7 @@ export interface components {
         });
         ServerOperationConfig: {
             /** @enum {string} */
-            ref: "artifact-copy@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "memory-snapshot@1" | "openapi-diff@1" | "source-diff@1" | "audit-report-diff@1" | "artifact-manifest@1" | "artifact-text-diff@1" | "document-compose@1" | "material-set-merge@1" | "artifact-archive@1" | "workspace-overlay-merge@1" | "analysis-provenance-check@1";
+            ref: "artifact-copy@1" | "sitemap-openapi-join@1" | "sitemap-apply-openapi@1" | "openapi-prepare-work@1" | "publish-findings@1" | "memory-snapshot@1" | "openapi-diff@1" | "source-diff@1" | "audit-report-diff@1" | "artifact-manifest@1" | "artifact-text-diff@1" | "document-compose@1" | "material-set-merge@1" | "artifact-archive@1" | "workspace-overlay-merge@1" | "analysis-provenance-check@1" | "document-merge@1";
             arguments: {
                 [key: string]: components["schemas"]["ArgumentBinding"] & unknown;
             };
@@ -11914,6 +11991,46 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             412: components["responses"]["PreconditionFailed"];
             413: components["responses"]["PayloadTooLarge"];
+            500: components["responses"]["InternalError"];
+            503: components["responses"]["StorageTransactionConflict"];
+        };
+    };
+    getRunSpend: {
+        parameters: {
+            query?: {
+                /** @description Owner-wide discovery scope. Project-specific lists retain all activity. */
+                scope?: components["parameters"]["DiscoveryScope"];
+                limit?: components["parameters"]["Limit"];
+                cursor?: components["parameters"]["Cursor"];
+                days?: 7 | 30;
+                projectId?: components["schemas"]["ResourceId"];
+                group?: "project" | "workflow" | "model" | "run";
+                /** @description Latest applies to Runs only. Change compares project or workflow totals. */
+                order?: "spend" | "count" | "average" | "change" | "latest";
+                /** @description Only for group run. Supply a matching value. */
+                facet?: "project" | "workflow" | "model" | "state" | "coverage" | "source" | "day";
+                /** @description Group key, terminal state, coverage, reported or estimated source, or UTC date. */
+                value?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Spend overview and selected breakdown page */
+            200: {
+                headers: {
+                    "X-Request-ID": components["headers"]["RequestId"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunSpend"];
+                };
+            };
+            400: components["responses"]["BadRequest"];
+            401: components["responses"]["Unauthorized"];
+            403: components["responses"]["Forbidden"];
             500: components["responses"]["InternalError"];
             503: components["responses"]["StorageTransactionConflict"];
         };

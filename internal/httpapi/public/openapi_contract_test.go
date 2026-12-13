@@ -738,6 +738,7 @@ func TestImplementedPublicHandlersConformToOpenAPI(t *testing.T) {
 		"UserScope lineage":        "/v1/artifacts/projects/source/lineage",
 		"global Run Queue":         "/v1/queue",
 		"list Runs":                "/v1/runs",
+		"spend analytics":          "/v1/run-spend?days=7&scope=project",
 		"failure analytics":        "/v1/run-failures?days=7&scope=project",
 		"list RunScope Artifacts":  "/v1/runs/run_fixed/artifacts",
 		"download RunScope input":  "/v1/runs/run_fixed/artifacts/inputs/source",

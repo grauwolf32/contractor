@@ -8,10 +8,12 @@ import time
 import uuid
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from typing import Any, Protocol
 
 from google.adk.plugins import BasePlugin
 
+from contractor_runtime import threads
 from contractor_runtime.adapters import RuntimeInstrumentation, RuntimeSpan
 from contractor_runtime.adapters.content import capture_span_content
 from contractor_runtime.adapters.genai import usage_attributes
@@ -40,7 +42,12 @@ from contractor_runtime.telemetry.metrics import (
     safe_error_code,
 )
 from contractor_runtime.toolsets.common.execution import WorkerExecutionState
-from contractor_runtime.toolsets.common.operations import ObservedResult, OperationSources
+from contractor_runtime.toolsets.common.operations import (
+    Observation,
+    ObservedResult,
+    OperationSources,
+    freeze_observation,
+)
 from contractor_runtime.worker.observations import (
     WorkspaceObservationReducer,
     WorkspaceObservationSource,
@@ -115,6 +122,7 @@ class _PendingTool:
     owner: Any
     ordinal: int
     operation_id: int
+    started_at: str
     observation_cursor: int | None
     metric_token: Any
     known: bool
@@ -144,6 +152,8 @@ class WorkerInstrumentationPlugin(BasePlugin):
         check_admission: Callable[[], None] | None = None,
         history: ToolHistory | None = None,
         operation_sources: OperationSources | None = None,
+        allocation_id: str = "",
+        observation_private: tuple[str, ...] = (),
         workspace_observation_source: WorkspaceObservationSource | None = None,
         summarizer_enabled: bool = False,
         response_recovery: bool = False,
@@ -169,6 +179,8 @@ class WorkerInstrumentationPlugin(BasePlugin):
         self._check_admission = check_admission
         self._history = history
         self._operations = operation_sources or OperationSources()
+        self._allocation_id = allocation_id
+        self._observation_private = observation_private
         self._workspace_observation_source = workspace_observation_source
         self._summarizer_enabled = summarizer_enabled
         self._response_recovery = response_recovery
@@ -679,6 +691,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                 invocation_id=invocation_id,
                 name=name,
                 started_ns=time.perf_counter_ns(),
+                started_at=datetime.now(UTC).isoformat(),
                 span=start_isolated_span(
                     self._instrumentation,
                     "contractor.worker.tool",
@@ -738,7 +751,26 @@ class WorkerInstrumentationPlugin(BasePlugin):
             if pending is None:
                 return
             self._settling_tools.add(id(tool_context))
+        observation = None
         try:
+            if (
+                pending.known
+                and pending.error is None
+                and isinstance(result, ObservedResult)
+                and not _result_is_failure(result)
+            ):
+                observation = await threads.to_thread_until_done(
+                    freeze_observation,
+                    result,
+                    pending.name,
+                    pending.operation_id,
+                    pending.invocation_id,
+                    self._allocation_id,
+                    pending.started_at,
+                    (time.perf_counter_ns() - pending.started_ns) // 1000,
+                    self._observation_private,
+                    name="worker-freeze-observation",
+                )
             # Feed the exact same public response to ADK and interrupted history.
             response = dict(result) if isinstance(result, dict) else {"result": result}
             response["operationId"] = pending.operation_id
@@ -770,6 +802,7 @@ class WorkerInstrumentationPlugin(BasePlugin):
                     callback_context=tool_context,
                     tool_args=tool_args,
                     result=result,
+                    observation=observation,
                 )
         return response
 
@@ -990,14 +1023,15 @@ class WorkerInstrumentationPlugin(BasePlugin):
         callback_context: Any | None,
         tool_args: Mapping[str, Any] | None,
         result: Any,
+        observation: Observation | None = None,
         cancelled: bool = False,
     ) -> None:
         failed = self._record_tool_metric_locked(pending, failed=failed, error=error) or failed
         self._require_reducer().record_tool_call(pending.name, failed=failed)
         if self._tool_settled is not None and callback_context is not None:
             self._tool_settled(callback_context, failed)
-        if not failed and pending.known and isinstance(result, ObservedResult):
-            self._operations.remember(pending.operation_id, result.source)
+        if not failed and observation is not None:
+            self._operations.remember(pending.operation_id, observation)
         if not failed and pending.observation_cursor is not None:
             try:
                 self._observe_artifacts(pending.owner, pending.observation_cursor)
