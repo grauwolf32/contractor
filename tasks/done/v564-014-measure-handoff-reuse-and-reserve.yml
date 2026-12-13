@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-002, V564-010]
 languages: [python]
 goal: >-
@@ -76,3 +76,22 @@ tests:
     covers: [A1, A2, A3]
   - command: make lint
     covers: [A1, A2, A3]
+implementation_commit: a146666649b4647e22c4d128ba6aee04e714c08c
+verification:
+  report: docs/research/research-cycle-reuse-20261213.md
+  measurements: docs/research/evals-map/evidence/research-cycles-l03.json
+  results: >-
+    On 12 matched pairs with 8 assigned questions each and two lengths, the
+    first qualifying reading was 4 with text, 7 without and 5 pooled. One
+    raw request was withheld on step 8. Dropping that entire pair from both
+    lengths preserves the crossovers through 8. All 423 model receipts
+    (470,100 tokens) and 72 Strategy decisions were checked offline.
+    An independent decimal replay matched the 72 prefix summaries.
+  gates: >-
+    All 15 research-context tests, make lint, map generation and check, 21
+    browser tests and the L03 links passed. The local report was exercised
+    at 390, 760 and 1440 px. No new native Eval or demo writes.
+  limits: >-
+    New questions over previously used reports, one trajectory per condition.
+    All three restores succeeded. The reserve changed no admission or cap.
+    The price differences are specific to these documents and this caller.
