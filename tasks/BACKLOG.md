@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-101 open tasks: 17 in progress, 65 pending, 1 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
+101 open tasks: 16 in progress, 65 pending, 2 partial, 18 deferred. 2085 finished: 2061 completed, 24 archived.
 
 ## In progress
 
@@ -27,7 +27,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
-| [V566-024](v566-024-podman-workspace-volumes.yml) | sandbox | feature | P1 | Enforce opt-in limits on Python Podman workspace volumes |
 
 ## Pending
 
@@ -168,6 +167,7 @@ Accepted partial delivery; remaining gaps are recorded in each task.
 | Task | Epic | Kind | Priority | Title |
 | --- | --- | --- | --- | --- |
 | [V411-015](v411-015-http-pentest-workflow-presets.yml) | workflows | feature | P1 | Demonstrate an ordinary HTTP Workflow on the lean Audit path |
+| [V566-025](v566-025-podman-workspace-volumes.yml) | sandbox | feature | P1 | Enforce opt-in limits on Python Podman workspace volumes |
 
 ## Deferred
 

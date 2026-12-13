@@ -1,11 +1,11 @@
 schema_version: "1.0"
-id: V566-024
+id: V566-025
 title: Enforce opt-in limits on Python Podman workspace volumes
 milestone: podman-allocation-execution
 epic: sandbox
 kind: feature
 priority: P1
-status: in_progress
+status: partial
 depends_on: [V566-021]
 languages: [python]
 goal: >-
@@ -96,6 +96,10 @@ tests:
     covers: [A1, A2, A3]
 verification:
   date: '2026-12-13'
+  tracking: >-
+    Implementation 71348f67c5ececbd162147050febe843433d2996 used the branch-local
+    ID ending in 024. This task moved to 025 to avoid the independent coverage
+    correction already recorded in codex/v564-strategy.
   linux: >-
     Real rootless Podman on Linux arm64 with two private ext4 test mounts.
     The two real Podman gates and the volume fixture ran together. 383 cases
@@ -112,3 +116,26 @@ verification:
     The pinned Python 3.12 base pull timed out. Used the cached Python 3.13 Slim
     base with the same supervisor and image recipe for real container tests.
     No demo deployment, full PostgreSQL release gate or heavy disk fixtures.
+  macos: >-
+    make test-podman-unit and make test-podman-matrix passed. The Python
+    Podman and code execution selection passed 252 with 132 platform or
+    opt-in skips, including when repeated with uv run --locked. The earlier
+    targeted workspace, Podman and tool declaration run passed 425 with
+    133 skips. make lint passed.
+  runtime: >-
+    make test-runtime with the isolated toolchain reported 7462 passes,
+    196 skips and two failures. Both telemetry deadline variants passed in
+    the focused repeat. test_mirror_admission_is_lexicographic_bounded_and_reports_coverage
+    reproduced its stale file_limit expectation on both this branch and
+    main 67981736a. The corrected test from efbdc13b2 passed against this
+    branch in a separate temporary file. No change to other tests or gates.
+delivery:
+  accepted: >-
+    The optional workspace limit, Python checks, operator instructions and
+    isolated tests are implemented. The targeted checks for A1 to A3 pass.
+  remaining: >-
+    A clean full Runtime gate after the independent coverage correction
+    lands. No second general run or disk-heavy tests as part of this work.
+  decision: >-
+    Keep the sandbox work separate from the existing V566-024 correction
+    and record partial status until the full Runtime gate succeeds.
