@@ -6,7 +6,7 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V413-001
 priority: P2
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - python
@@ -46,3 +46,13 @@ tests:
   - A1
   - A2
   - A3
+implementation_commit: 9b557d03bfef37ff0eaf8eb235a1bc40ec5f1855
+verification:
+  decision: Join file removal and reservation settlement as one owned operation on eviction, expiry and failed
+    fills. Disable reuse and keep the charge only when local removal is uncertain.
+  regression: After cancellation during a successful eviction the next three reads use one transfer and two hits.
+    Repeated cancellation, expiry, failed fills and uncertain removal have separate coverage.
+  checks: All listed commands passed, including make lint. The full Runtime gate with the V550-002 isolated toolchain
+    passed with 7384 tests and 193 skips. Both report verifiers passed. On the host, 904 focused tests passed.
+    The full host run had 7405 passes, 155 skips and the 17 previously documented failures in the unchanged test_ffuf_engagement.py.
+    Skipped external integrations are unverified.
