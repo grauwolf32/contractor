@@ -90,6 +90,7 @@ describe("Experiments list", () => {
     ).toEqual([
       "/evals/experiments/experiment-1/overview",
       "/evals/experiments/experiment-1/comparison",
+      "/evals/experiments/experiment-1/efficiency",
       "/evals/experiments/experiment-1/attempts",
       "/evals/experiments/experiment-1/setup",
     ]);

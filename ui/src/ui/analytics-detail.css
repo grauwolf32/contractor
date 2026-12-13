@@ -416,7 +416,7 @@
       white-space: normal;
     }
     .paired-bar {
-      grid-template-columns: 1fr 51px;
+      grid-template-columns: 1fr 56px;
     }
     .suite-label {
       font-size: 12px;
@@ -532,7 +532,7 @@
       font-size: 11px;
     }
     .paired-bar {
-      grid-template-columns: 1fr 47px;
+      grid-template-columns: 1fr 56px;
     }
     .paired-bar .track {
       height: 6px;
