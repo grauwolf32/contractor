@@ -22,6 +22,7 @@ context:
     tests/e2e/fake_domain_gateway_test.go:670 still drops the first tool call after
     removing archive opening. OpenAPI validation reported 8/7 model/tool calls
     instead of 9/8. LikeC4 would also replace the seed step at the shifted index.
+  integration: Main now shares workspaceBuildStage for both builders. Retain its reader adaptation and the new OpenAPI metadata step.
   siblings: OpenAPI and LikeC4 workspace builder and validator scripts, including direct source-reader users.
 scope:
   in:

@@ -6,7 +6,7 @@ epic: workflows
 kind: feature
 priority: P1
 status: completed
-implementation_commit: 603dde34fb4fd4ac38051b12d71540402197d31d
+implementation_commit: e8b20977d0e056b343bdbe76c0c9245a2fd4d372
 depends_on: [V568-002, V568-010]
 languages: [go, python, yaml, markdown]
 goal: An OpenAPI builder can inspect and edit its document from the first model response without choosing a seed or creating a binding.
@@ -25,6 +25,8 @@ context:
     Only Runtime reads or creates the document. Invocation inputs arrive too late for
     preparation and may omit the seed. Revisit the projection if StageContext pins
     become generally available to preparation. Candidate validators keep explicit loads.
+    Integration with V567 preserves separate Planner reservations. Both Scheduler
+    reservation verification and Runtime replay reject a different projection.
 scope:
   in:
     - A proposal for Workflow-level artifact mounts and tool-only access.
