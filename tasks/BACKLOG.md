@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-77 open tasks: 14 in progress, 44 pending, 1 partial, 18 deferred. 2061 finished: 2039 completed, 22 archived.
+76 open tasks: 13 in progress, 44 pending, 1 partial, 18 deferred. 2062 finished: 2040 completed, 22 archived.
 
 ## In progress
 
@@ -24,7 +24,6 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
-| [V564-002](v564-002-research-context-accounting.yml) | evals | feature | P2 | Separate Audit selection loss from clipping and measure publication quality |
 
 ## Pending
 
@@ -66,7 +65,7 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
-| [V564-003](v564-003-workflow-result-routing.yml) | feature | P2 | V564-002 | Restore one clipped qualification inside a selected Workflow overview |
+| [V564-003](v564-003-workflow-result-routing.yml) | feature | P2 | — | Restore one clipped qualification inside a selected Workflow overview |
 
 ### Audits (`audits`)
 
@@ -188,7 +187,7 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 7 | 43 | 28 | 22 | 45 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 0 | 44 | 50 | 27 | 91 |
 | Audits (`audits`) | 10 | 86 | 115 | 49 | 199 |
-| Evaluations (`evals`) | 12 | 30 | 71 | 71 | 87 |
+| Evaluations (`evals`) | 11 | 30 | 71 | 71 | 87 |
 | Podman sandbox (`sandbox`) | 3 | 12 | 2 | 4 | 7 |
 | Web UI (`ui`) | 1 | 66 | 97 | 49 | 101 |
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 67 | 18 | 45 |
