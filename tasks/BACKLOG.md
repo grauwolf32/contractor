@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-84 open tasks: 19 in progress, 46 pending, 1 partial, 18 deferred. 2070 finished: 2048 completed, 22 archived.
+86 open tasks: 21 in progress, 46 pending, 1 partial, 18 deferred. 2072 finished: 2050 completed, 22 archived.
 
 ## In progress
 
@@ -24,6 +24,8 @@ the epics are in [epics.yml](epics.yml).
 | [V547-002](v547-002-compactor-capacity-repeat.yml) | evals | chore | P1 | Repeat the entire long-cycle comparison with adequate same-model compactor output capacity |
 | [V547-007](v547-007-summary-repair-long-cycle-repeat.yml) | evals | chore | P1 | Repeat both long-cycle profiles after bounded compaction summary repair |
 | [V549-004](v549-004-state-sizing.yml) | planner-worker | defect | P2 | Bound repeated Worker State JSON sizing |
+| [V564-006](v564-006-terminal-summary-capacity.yml) | planner-worker | defect | P1 | Fit terminal Worker history to the effective auxiliary request budget |
+| [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V566-001](v566-001-bindings.yml) | code-analysis | defect | P1 | Return each declared name in structural symbol lookup |
 | [V566-002](v566-002-coverage.yml) | code-analysis | defect | P1 | Mark skipped oversized sources as incomplete |
 | [V566-003](v566-003-definition-counts.yml) | code-analysis | defect | P2 | Count a declaration once across parser wrappers |
@@ -182,8 +184,8 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 3 | 55 | 92 | 58 | 129 |
-| Planners and the Worker model boundary (`planner-worker`) | 7 | 58 | 79 | 59 | 124 |
+| Run execution core (`execution-core`) | 3 | 55 | 92 | 58 | 130 |
+| Planners and the Worker model boundary (`planner-worker`) | 9 | 58 | 81 | 59 | 126 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 1 | 8 | 10 | 3 | 16 |
 | Agent Skills (`agent-skills`) | 1 | 23 | 7 | 2 | 7 |
@@ -201,4 +203,4 @@ tasks in `introduced_by`.
 | Operations, authentication, CLI and deployment (`operations`) | 2 | 23 | 69 | 18 | 47 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 55 | 24 |
-| Quality, CI and process (`quality`) | 11 | 2 | 40 | 166 | 34 |
+| Quality, CI and process (`quality`) | 11 | 2 | 40 | 168 | 34 |

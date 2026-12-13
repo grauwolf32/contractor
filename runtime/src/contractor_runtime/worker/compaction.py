@@ -14,7 +14,7 @@ import contextlib
 import json
 import math
 import uuid
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from typing import Any, Protocol
 
@@ -28,7 +28,11 @@ from pydantic import BaseModel, ConfigDict, PrivateAttr
 
 from contractor_runtime.contracts import CompactWorkerContextManagement, ResolvedModelPolicy
 from contractor_runtime.core.input_errors import ToolInputError
-from contractor_runtime.llm.context_capacity import measure_auxiliary_request
+from contractor_runtime.llm.context_capacity import (
+    encoded_content_size,
+    fill_auxiliary_prompt,
+    measure_auxiliary_request,
+)
 from contractor_runtime.llm.one_shot import OneShotModel, generation_config, one_shot_session
 from contractor_runtime.llm.usage import project_token_usage
 from contractor_runtime.reasoning import (
@@ -107,6 +111,9 @@ class _Group:
     # Bytes without reasoning parts: task and tool evidence, which takes
     # priority over reasoning in every bound it shares (WRK-R188).
     evidence_size: int = 0
+    # Costs after the Gateway encodes this JSON array inside a message string.
+    encoded_evidence: int = 0
+    encoded_reasoning: int = 0
     reasoning_bytes: int = 0
     reasoning_truncated: bool = False
     reasoning_available: bool = False
@@ -116,6 +123,8 @@ class _Group:
 class _GroupProjection:
     projection: str
     evidence_size: int
+    encoded_evidence: int
+    encoded_reasoning: int
     reasoning_bytes: int
     reasoning_truncated: bool
     reasoning_available: bool
@@ -155,9 +164,12 @@ def _project_group_events(
         projected.append(value.event)
     projection = _dump(projected)
     evidence = _dump(_without_reasoning(projected)) if reasoning_bytes else projection
+    encoded = encoded_content_size(evidence)
     return _GroupProjection(
         projection,
         len(evidence.encode("utf-8")),
+        encoded,
+        encoded_content_size(projection) - encoded if reasoning_bytes else 0,
         reasoning_bytes,
         reasoning_truncated,
         reasoning_available,
@@ -273,6 +285,8 @@ class ContextArchive:
                 projection=projected.projection,
                 size=size,
                 evidence_size=projected.evidence_size + _GROUP_OVERHEAD_BYTES,
+                encoded_evidence=projected.encoded_evidence,
+                encoded_reasoning=projected.encoded_reasoning,
                 reasoning_bytes=projected.reasoning_bytes,
                 reasoning_available=projected.reasoning_available,
                 reasoning_truncated=projected.reasoning_truncated,
@@ -384,7 +398,7 @@ class CompactionCoordinator:
         if latest_prompt_tokens >= self.boundary:
             raise WorkerCompactionError.failed("ineffective")
 
-    async def plan(self) -> CheckpointPlan:
+    async def plan(self, *, encoded_bytes: int | None = None) -> CheckpointPlan:
         archive = self._archive
         if archive is None or self._invocation_id is None:
             raise RuntimeError("Worker compaction has no active invocation")
@@ -419,23 +433,41 @@ class CompactionCoordinator:
             + _HEADER_RESERVE_BYTES
             + (MAX_REASONING_TOTAL_BYTES if include_reasoning else 0)
         )
+        if include_reasoning:
+            # The false marker is one byte longer than true.
+            header[REASONING_TRUNCATED_MEMBER] = False
+        remaining = encoded_bytes
+        if remaining is not None:
+            remaining -= encoded_content_size(_compactor_body(_dump(header), []))
         selected: list[_Group] = []
         for group in eligible:
             if used + group.evidence_size > MAX_COMPACTOR_INPUT_BYTES:
                 break
+            if remaining is not None:
+                wrapper = _history_item(group.ordinal, "")
+                cost = group.encoded_evidence + encoded_content_size(wrapper) + int(bool(selected))
+                if cost > remaining:
+                    if not selected:
+                        raise WorkerCompactionError.failed("input_capacity", retryable=False)
+                    break
+                remaining -= cost
             selected.append(group)
             used += group.evidence_size
         if not selected:
             raise WorkerCompactionError.limit("compactor_input")
-        admitted: frozenset[int] = frozenset()
+        admitted: set[int] = set()
         if include_reasoning:
-            # Newest reasoning first, within LIM-WRK-29 for this document.
+            # Spend only the space left by the complete prefix on reasoning.
             budget = ReasoningBudget()
-            admitted = frozenset(
-                group.ordinal
-                for group in reversed(selected)
-                if group.reasoning_bytes and budget.admit(group.reasoning_bytes)
-            )
+            for group in reversed(selected):
+                if not group.reasoning_bytes or not budget.admit(group.reasoning_bytes):
+                    continue
+                if remaining is not None:
+                    if group.encoded_reasoning > remaining:
+                        budget.release(group.reasoning_bytes)
+                        continue
+                    remaining -= group.encoded_reasoning
+                admitted.add(group.ordinal)
             header[REASONING_TRUNCATED_MEMBER] = budget.omitted or any(
                 group.reasoning_truncated for group in selected
             )
@@ -443,7 +475,7 @@ class CompactionCoordinator:
             _compactor_document,
             _dump(header),
             tuple(selected),
-            admitted,
+            frozenset(admitted),
             name="worker-compaction-input",
         )
         return CheckpointPlan(
@@ -588,6 +620,14 @@ class CompactionCoordinator:
         return archive.history_page(group, position, last=last)
 
 
+def _history_item(ordinal: int, events: str) -> str:
+    return f'{{"group":{ordinal},"events":{events}}}'
+
+
+def _compactor_body(head: str, history: list[str]) -> str:
+    return f'{{"checkpoint":{head},"history":[{",".join(history)}]}}'
+
+
 def _compactor_document(
     head: str, groups: tuple[_Group, ...], reasoning_groups: frozenset[int]
 ) -> tuple[str, tuple[_Group, ...]]:
@@ -600,10 +640,16 @@ def _compactor_document(
         if group.reasoning_bytes and group.ordinal not in reasoning_groups:
             events = _dump(_without_reasoning(json.loads(events)))
             changes.append(
-                replace(group, projection=events, size=group.evidence_size, reasoning_bytes=0)
+                replace(
+                    group,
+                    projection=events,
+                    size=group.evidence_size,
+                    reasoning_bytes=0,
+                    encoded_reasoning=0,
+                )
             )
-        history.append(f'{{"group":{group.ordinal},"events":{events}}}')
-    document = f'{_COMPACTOR_PREAMBLE}{{"checkpoint":{head},"history":[{",".join(history)}]}}'
+        history.append(_history_item(group.ordinal, events))
+    document = _COMPACTOR_PREAMBLE + _compactor_body(head, history)
     return document, tuple(changes)
 
 
@@ -772,7 +818,7 @@ async def run_compactor(
     model: BaseLlm,
     config: CompactWorkerContextManagement,
     policy: ResolvedModelPolicy,
-    document: str,
+    document: str | Callable[[int], Awaitable[str]],
     invocation_id: str,
     observer: CompactorObserver,
     repair: bool = False,
@@ -787,6 +833,10 @@ async def run_compactor(
         del callback_context
         if started:
             return
+        if callable(document):
+            await fill_auxiliary_prompt(
+                model.model, llm_request, policy, _COMPACTOR_PREAMBLE, document
+            )
         capacity = await measure_auxiliary_request(model.model, llm_request)
         if not capacity.fits(policy):
             raise WorkerCompactionError.failed("input_capacity", retryable=False)
@@ -825,7 +875,8 @@ async def run_compactor(
         try:
             try:
                 candidate = await session.run(
-                    prompt=document, invocation_id=f"{invocation_id}-compactor"
+                    prompt=_COMPACTOR_PREAMBLE if callable(document) else document,
+                    invocation_id=f"{invocation_id}-compactor",
                 )
             except BaseException as error:
                 if started:

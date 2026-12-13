@@ -704,14 +704,15 @@ resolved template.
 
 **TPL-R62.** The complete template is resolved before capacity preparation and
 passed in AllocationSpec rather than fetched by the Worker at task time.
-AllocationSpec carries the normalized template, the resolved instruction text
-and the separately selected effective main and, for terminal summarization,
-summary ModelPolicy bodies with exact refs. Different Workflows or bindings may
+AllocationSpec carries the normalized template and resolved instruction text.
+A model-backed Worker also receives the main ModelPolicy and any selected
+summarizer or compactor ModelPolicy with exact refs ([CTL-R154](../execution/control-plane.md)).
+A `tool@1` Worker receives no model policy. Different Workflows or bindings may
 reuse the same template with different compatible policies.
 
 **TPL-R63.** Before creating the Worker, Runtime Agent verifies the instruction
-digest and the enclosing AgentTemplate digest, plus the separately selected
-main and summary policy digests.
+digest and the enclosing AgentTemplate digest, plus the digest of each
+supplied model policy and any Worker compaction instructions (WFL-R94).
 A mismatch fails preparation with the non-retryable `template_digest_mismatch`
 (FAIL-TPL-2); Runtime Agent never silently recomputes a new identity or fetches
 replacement configuration content.

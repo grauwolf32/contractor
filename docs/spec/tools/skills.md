@@ -787,7 +787,7 @@ or persisted durably and is destroyed with the Worker (LIFE-SKL-3).
 **SKL-R103.** Release removes the extracted allocation directories,
 loaded Skill objects, SkillToolset activation State, the disclosure budget
 counter and model context with the Worker (LIFE-SKL-3). A cleanup failure
-keeps Runtime fenced under the existing release contract
+keeps the affected slot fenced under the existing release contract
 ([Runtime Agent](../execution/runtime-agent.md), FAIL-SKL-6). A bounded
 immutable package cache may remain (LIFE-SKL-4).
 

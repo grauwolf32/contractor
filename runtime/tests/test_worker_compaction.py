@@ -34,6 +34,7 @@ from contractor_runtime.contracts import (
 )
 from contractor_runtime.core.input_errors import ToolInputError
 from contractor_runtime.factories import WorkerBuildContext
+from contractor_runtime.llm.request import encode_request
 from contractor_runtime.reasoning import (
     MAX_REASONING_PART_BYTES,
     MAX_REASONING_TOTAL_BYTES,
@@ -264,6 +265,61 @@ def test_boundary_uses_ratio_and_output_reserve() -> None:
     )
     assert compaction_boundary(policy, 0.5) == 500
     assert compaction_boundary(policy, 0.95) == 900
+
+
+@pytest.mark.parametrize("total", [140_000, 80_000])
+def test_checkpoint_selects_only_the_prefix_that_fits_the_request(
+    tmp_path: Path, total: int
+) -> None:
+    async def run() -> None:
+        effects: list[str] = []
+        tags = ["first", "second", "recent"]
+        responses = []
+        for tag in tags:
+            response = step(tag, 500 if tag == "recent" else 100)
+            assert response.content is not None and response.content.parts is not None
+            if tag != "recent":
+                response.content.parts.insert(0, types.Part(text=tag + 'я"\\' * 9000))
+            responses.append(response)
+        model = CapturingScriptedLlm(
+            model="worker-model", responses=[*responses, usage(text_result("done"), 100)]
+        )
+        compactor = CapturingScriptedLlm(
+            model=COMPACTOR_MODEL, responses=[summary("First step complete")]
+        )
+        runtime = await compact_runtime(
+            tmp_path,
+            WorkerState(),
+            {"step": recording_step(effects)},
+            model,
+            compactor,
+            compactor_tokens=total,
+        )
+        try:
+            result = await runtime.invoke(stage_request())
+            assert effects == tags
+            if total == 80_000:
+                assert result.failure is not None and not result.failure.retryable
+                assert "input_capacity" in result.failure.message
+                assert not compactor.payloads
+                return
+            assert result.failure is None
+            (payload,) = compactor.payloads
+            assert len(encode_request(payload)) + 1024 + 2048 <= 131_072
+            document = json.loads(compactor.requests[0]["contentText"].split("\n", 1)[1])
+            (group,) = document["history"]
+            assert group["group"] == 1
+            assert len(group["events"]) == 2
+            assert "first" in group["events"][0]["parts"][0]["text"]
+            continuation = next(
+                item for item in model.payloads if "Context checkpoint 1" in json.dumps(item)
+            )
+            assert tool_ids(continuation) == ["call-second", "call-recent"]
+            assert_balanced_tool_calls(continuation)
+        finally:
+            await finish(runtime)
+
+    asyncio.run(run())
 
 
 @pytest.mark.parametrize("groups", [1, 2, 3, 4, 5, 6])
@@ -1384,6 +1440,39 @@ def reasoning_parts(document: str) -> list[str]:
         for part in event["parts"]
         if "reasoning" in part
     ]
+
+
+def test_checkpoint_wire_budget_keeps_evidence_and_advances_only_committed_groups() -> None:
+    async def scenario() -> None:
+        coordinator = new_coordinator(include_reasoning=True)
+        await add_thought_group(coordinator, 1, 'я"\\' * 400)
+        await add_group(coordinator, 2, {"text": 'ф"\\' * 50})
+        await add_group(coordinator, 3)
+        initial = await coordinator.plan()
+        body = initial.document.split("\n", 1)[1]
+        exact = len(json.dumps(body, ensure_ascii=False).encode()) - 2
+        assert (await coordinator.plan(encoded_bytes=exact)).document == initial.document
+        evidence = await coordinator.plan(encoded_bytes=exact - 1)
+        assert evidence.last_group == 2
+        assert reasoning_parts(evidence.document) == []
+        assert evidence.reasoning_truncated == 1
+        assert json.loads(evidence.document.split("\n", 1)[1])["checkpoint"]["reasoningTruncated"]
+        # The conservative false marker used during selection costs one more byte.
+        body = evidence.document.split("\n", 1)[1]
+        minimum = len(json.dumps(body, ensure_ascii=False).encode()) - 2 + 1
+        assert (await coordinator.plan(encoded_bytes=minimum)).last_group == 2
+        prefix = await coordinator.plan(encoded_bytes=minimum - 1)
+        assert prefix.last_group == 1
+        assert prefix.event_ids == {"call-1", "reply-1"}
+        marker = coordinator.marker(prefix, sdk_invocation_id="sdk-1")
+        coordinator.commit(prefix, "S1", marker)
+        second = await coordinator.plan()
+        assert (second.first_group, second.last_group) == (2, 2)
+        assert (
+            json.loads(second.document.split("\n", 1)[1])["checkpoint"]["previousSummary"] == "S1"
+        )
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("include_reasoning", [False, True])
