@@ -383,6 +383,36 @@ def test_bad_material_set_fails_whole_preparation(problem):
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("target", ["/".join(["x"] * 31), "я" * 472 + "a"])
+def test_material_set_member_fits_full_target(target):
+    async def scenario():
+        spec, reader, items, store = selected_inputs()
+        spec.sets[0] = AllocationWorkspaceFile(artifact=spec.sets[0].artifact, target=target)
+        name = items[0]["ref"]["name"]
+        items[0]["media_type"] = "application/json"
+        key = ("material-inputs", name, REVISION)
+        old = reader.values[key]
+        reader.values[key] = ArtifactValue(old.artifact, "application/json", old.data, NOW, NOW)
+        store()
+        provider = MemoryWorkspaceProvider(settings("memory"))
+        session = await hydrate_workspace(
+            provider=provider,
+            spec=spec,
+            artifact_reader=reader,
+            run_id="run-1",
+            allocation_id="full-target",
+            timeout_seconds=5,
+        )
+        try:
+            path = f"{target}/{name}.json"
+            assert await session.filesystem_view().read_text(path) == old.data.decode()
+        finally:
+            await session.close()
+            await provider.cleanup(session.storage)
+
+    asyncio.run(scenario())
+
+
 def test_no_zip_save_and_resume_exact_material(tmp_path):
     class Store(MemoryArtifactClient):
         async def read_artifact_metadata(self, ref):

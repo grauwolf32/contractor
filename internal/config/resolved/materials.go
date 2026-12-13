@@ -26,6 +26,29 @@ func (c StageContext) UsesMaterials() bool {
 	return c.Documents != nil || c.Workspace != nil && (c.Workspace.Files != nil || c.Workspace.Sets != nil)
 }
 
+// ValidateWorkspaceSetCounts checks the per-workspace path limit separately
+// from the Run-wide limit on distinct source materials.
+func (w *ResolvedWorkflow) ValidateWorkspaceSetCounts(counts map[string]int) error {
+	if len(counts) == 0 {
+		return nil
+	}
+	for _, stage := range w.Stages {
+		workspace := stage.Context.Workspace
+		if workspace == nil {
+			continue
+		}
+		mounted := 0
+		for _, set := range workspace.Sets {
+			slot := stage.Context.Artifacts[set.Artifact].Name
+			mounted += counts[slot]
+			if mounted > contracts.MaxSelectedMaterials {
+				return fmt.Errorf("workspace sets exceed %d mounted members", contracts.MaxSelectedMaterials)
+			}
+		}
+	}
+	return nil
+}
+
 func validateStageMaterials(stage ResolvedStage) error {
 	c := stage.Context
 	if !c.UsesMaterials() {
@@ -47,7 +70,7 @@ func validateStageMaterials(stage ResolvedStage) error {
 		w.Sets != nil && (len(w.Sets) == 0 || len(w.Sets) > contracts.MaxSelectedMaterials) {
 		return fmt.Errorf("invalid workspace material sources or files")
 	}
-	var aliases, paths, outputs []string
+	var aliases, files, sets, outputs []string
 	for _, s := range w.Sources {
 		if !c.Artifacts[s.Artifact].Required {
 			return fmt.Errorf("workspace materials require pinned sources")
@@ -62,7 +85,7 @@ func validateStageMaterials(stage ResolvedStage) error {
 			return fmt.Errorf("workspace set requires a Workflow materialSet input")
 		}
 		aliases = append(aliases, set.Artifact)
-		paths = append(paths, set.Target)
+		sets = append(sets, set.Target)
 	}
 	for _, f := range w.Files {
 		if f.Output != "" {
@@ -73,9 +96,9 @@ func validateStageMaterials(stage ResolvedStage) error {
 			outputs = append(outputs, f.Output)
 		}
 		aliases = append(aliases, f.Artifact)
-		paths = append(paths, f.Target)
+		files = append(files, f.Target)
 	}
-	if err := contracts.ValidateWorkspaceFileTargets(paths); err != nil {
+	if err := contracts.ValidateWorkspaceFileTargets(files, sets); err != nil {
 		return err
 	}
 	var document *contracts.PreparedDocument

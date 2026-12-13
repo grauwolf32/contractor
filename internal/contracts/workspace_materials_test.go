@@ -2,10 +2,36 @@ package contracts_test
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
+	"github.com/grauwolf32/contractor/internal/contracts"
 	"github.com/grauwolf32/contractor/internal/contracts/contractstest"
 )
+
+func TestSharedWorkspaceSetTargets(t *testing.T) {
+	var cases []struct {
+		Name, Unit, Suffix string
+		Count              int
+		Valid              bool
+	}
+	data := contractstest.ReadFile(t, "api", "testdata", "v1alpha1", "workspace-set-target-cases.json")
+	if err := json.Unmarshal(data, &cases); err != nil || len(cases) == 0 {
+		t.Fatal("invalid set target cases", err)
+	}
+	for _, tc := range cases {
+		target := strings.Repeat(tc.Unit, tc.Count) + tc.Suffix
+		w := contracts.AllocationWorkspaceSpec{Mode: contracts.WorkspaceModeDirect, Sources: []contracts.AllocationWorkspaceSource{},
+			Files: &[]contracts.AllocationWorkspaceFile{}, Sets: []contracts.AllocationWorkspaceFile{{Target: target}}}
+		if err := w.Validate(); (err == nil) != tc.Valid {
+			t.Errorf("%s: valid=%t, got %v", tc.Name, tc.Valid, err)
+		}
+		w.Files, w.Sets = &[]contracts.AllocationWorkspaceFile{{Target: target}}, nil
+		if err := w.Validate(); err != nil {
+			t.Errorf("%s: ordinary file rejected: %v", tc.Name, err)
+		}
+	}
+}
 
 func TestSharedLikeC4WorkspaceBindings(t *testing.T) {
 	raw := contractstest.ReadFixture(t, "valid", "allocation-spec-likec4.json")

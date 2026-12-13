@@ -1,4 +1,5 @@
 import workspacePathCases from "../../../../api/testdata/v1alpha1/workspace-path-cases.json";
+import setTargets from "../../../../api/testdata/v1alpha1/workspace-set-target-cases.json";
 import { describe, expect, it } from "vitest";
 
 import { patchDraft, starter, type Path } from "./document";
@@ -41,6 +42,29 @@ function targetErrors(value: string): string[] {
 }
 
 describe("Studio workspace targets", () => {
+  it.each(setTargets)("material set $name", (item) => {
+    const path = item.unit.repeat(item.count) + item.suffix;
+    for (const group of ["sets", "files"]) {
+      const draft = patchDraft(starter("Workflow"), [...stage, "context"], {
+        artifacts: {
+          refs: { namespace: "inputs", name: "refs", required: true },
+        },
+        workspace: {
+          mode: "direct",
+          sources: [],
+          [group]: [{ artifact: "refs", target: path }],
+        },
+      });
+      const field = [...stage, "context", "workspace", group, 0, "target"];
+      const invalid = validateDraft(draft).some(
+        (p) =>
+          p.severity === "error" &&
+          JSON.stringify(p.path) === JSON.stringify(field),
+      );
+      expect(invalid).toBe(group === "sets" && !item.valid);
+    }
+  });
+
   it("reads the shared cases", () => {
     expect(cases.length).toBeGreaterThan(0);
     expect(workspacePathCases.rules.workspaceTarget).toEqual({

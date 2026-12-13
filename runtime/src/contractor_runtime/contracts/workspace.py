@@ -22,6 +22,9 @@ from contractor_runtime.contracts.base import (
 )
 from contractor_runtime.shared_config import get_shared_config
 
+# WSP-R185 reserves a handle and the longest supported extension before hydration.
+_SET_MEMBER_SUFFIX = "/material-" + "0" * 64 + ".json"
+
 
 class WorkspaceObservationSummary(WireModel):
     # A WorkerCompletion member: its counts cross the A2A DataPart as doubles,
@@ -159,6 +162,7 @@ class AllocationWorkspaceSpec(WireModel):
         if not self.sources and not self.files and not self.sets:
             raise ValueError("workspace needs at least one source, file or set")
         for group in self.sets or ():
+            _require_workspace_target(group.target + _SET_MEMBER_SUFFIX)
             if group.output is not None or (
                 group.artifact is not None and group.artifact.namespace != "inputs"
             ):

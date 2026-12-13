@@ -35,6 +35,7 @@ from contractor_runtime.contracts.base import (
     is_blank,
     json_byte_size,
 )
+from contractor_runtime.contracts.workspace import AllocationWorkspaceSpec
 from contractor_runtime.observations import exact_observation_path
 from contractor_runtime.toolsets.audit_results import contracts as audit_contracts
 from contractor_runtime.toolsets.security_findings import submission as finding_submission
@@ -45,6 +46,20 @@ LINE_SEPARATOR = chr(0x2028)
 
 def _fixture(name: str) -> Any:
     return json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize(
+    "case", _fixture("workspace-set-target-cases.json"), ids=lambda c: c["name"]
+)
+def test_shared_workspace_set_targets(case: dict[str, Any]) -> None:
+    target = case["unit"] * case["count"] + case["suffix"]
+    spec = {"mode": "direct", "sources": [], "files": [], "sets": [{"target": target}]}
+    if case["valid"]:
+        AllocationWorkspaceSpec.model_validate(spec)
+    else:
+        with pytest.raises(ValidationError):
+            AllocationWorkspaceSpec.model_validate(spec)
+    AllocationWorkspaceSpec.model_validate({"mode": "direct", "sources": [], "files": spec["sets"]})
 
 
 def _workspace_path_cases() -> tuple[dict[str, Any], list[tuple[str, str, bool, bool]]]:
