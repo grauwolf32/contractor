@@ -73,6 +73,8 @@ imported external results with source digests.
 
 [G31 · Четыре цикла на исторических дефектах](glm-regression-cycles-20261214.md) · [Измерения](evals-map/evidence/glm-regression-cycles-20261214.json).
 
+[G32 · Проверка перевода гипотез на известных фактах](glm-translation-check-20261215.md) · [Измерения](evals-map/evidence/glm-translation-check-20261215.json).
+
 [Исследовательские циклы до v31, 13 декабря 2026](research-cycle-program.md) ·
 [Сводные данные серий](evals-map/evidence/research-cycles-20261213.json).
 Сравнение с простым циклом на синтетических задачах и отдельные проверки на демо.
