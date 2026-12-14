@@ -29,6 +29,12 @@ context:
     This is not universal. The second Adaptive editor trial used false
     correctly. Check the original input and compare presentations on the
     same states before changing the default.
+    The dispatch case in docs/research/worker-feedback-20261215/README.md
+    provides three more insufficient reviews. In both checked adaptive
+    trials and the second ordinary simple trial, the model input contained
+    q2=false and q1=true. The reviews cited only q1. The accompanying
+    evidence.json records the inputs, state revisions and paired outcomes.
+    These experiments changed delivery checks and did not vary the view.
   specification:
     - docs/spec/artifacts/artifact-store.md#ART-R152
     - docs/spec/artifacts/artifact-store.md#ART-R153
