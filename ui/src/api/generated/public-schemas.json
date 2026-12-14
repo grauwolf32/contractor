@@ -12842,6 +12842,7 @@
             "workspace-overlay-merge@1",
             "analysis-provenance-check@1",
             "research-select@1",
+            "research-observe@1",
             "document-merge@1",
             "document-merge@2",
             "document-rebase@1",

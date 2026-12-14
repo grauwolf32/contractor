@@ -128,8 +128,8 @@ spec:
         interrupted:
           fail: {}
     measure1:
-      objective: Run python3 -B driver/turn.py 1. Publish proposals.json and measurement.json
-        unchanged by path.
+      objective: Run python3 -B driver/measure.py. Publish measurement.json unchanged
+        by path.
       instructions:
         ref: instructions/research-fixture.md
       planner: passthrough@1
@@ -156,13 +156,6 @@ spec:
             target: handoff
       result:
         artifacts:
-          proposals:
-            required: true
-            mediaTypes:
-            - application/json
-            from:
-              namespace: measure1
-              name: proposals
           measurement:
             required: true
             mediaTypes:
@@ -171,11 +164,10 @@ spec:
               namespace: measure1
               name: measurement
       workflowOutputs:
-        proposals1: proposals
         measurement1: measurement
       'on':
         succeeded:
-          next: select2
+          next: update1
         failed:
           fail: {}
         interrupted:
@@ -190,7 +182,7 @@ spec:
       context:
         artifacts:
           proposals:
-            namespace: measure1
+            namespace: update1
             name: proposals
             required: true
       result:
@@ -218,7 +210,7 @@ spec:
       context:
         artifacts:
           proposals:
-            namespace: measure1
+            namespace: update1
             name: proposals
             required: true
           decision:
@@ -242,8 +234,8 @@ spec:
         interrupted:
           fail: {}
     measure2:
-      objective: Run python3 -B driver/turn.py 2. Publish proposals.json and measurement.json
-        unchanged by path.
+      objective: Run python3 -B driver/measure.py. Publish measurement.json unchanged
+        by path.
       instructions:
         ref: instructions/research-fixture.md
       planner: passthrough@1
@@ -270,13 +262,6 @@ spec:
             target: handoff
       result:
         artifacts:
-          proposals:
-            required: true
-            mediaTypes:
-            - application/json
-            from:
-              namespace: measure2
-              name: proposals
           measurement:
             required: true
             mediaTypes:
@@ -285,8 +270,79 @@ spec:
               namespace: measure2
               name: measurement
       workflowOutputs:
-        proposals2: proposals
         measurement2: measurement
+      'on':
+        succeeded:
+          next: update2
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
+    update1:
+      operation:
+        ref: research-observe@1
+        arguments: {}
+      context:
+        artifacts:
+          proposals:
+            namespace: producer
+            name: proposals
+            required: true
+          decision:
+            namespace: select1
+            name: decision
+            required: true
+          measurement:
+            namespace: measure1
+            name: measurement
+            required: true
+      result:
+        artifacts:
+          proposals:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: update1
+              name: proposals
+      workflowOutputs:
+        proposals1: proposals
+      'on':
+        succeeded:
+          next: select2
+        failed:
+          fail: {}
+        interrupted:
+          fail: {}
+    update2:
+      operation:
+        ref: research-observe@1
+        arguments: {}
+      context:
+        artifacts:
+          proposals:
+            namespace: update1
+            name: proposals
+            required: true
+          decision:
+            namespace: select2
+            name: decision
+            required: true
+          measurement:
+            namespace: measure2
+            name: measurement
+            required: true
+      result:
+        artifacts:
+          proposals:
+            required: true
+            mediaTypes:
+            - application/json
+            from:
+              namespace: update2
+              name: proposals
+      workflowOutputs:
+        proposals2: proposals
       'on':
         succeeded:
           succeed: {}

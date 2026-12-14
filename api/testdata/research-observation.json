@@ -1,0 +1,970 @@
+[
+  {
+    "name": "observation_0",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next",
+      "observed": 0
+    },
+    "expected": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        },
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ],
+          "observed": 0
+        }
+      ],
+      "checks": [
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "observation_1",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next",
+      "observed": 1
+    },
+    "expected": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        },
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "observation_1000000",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next",
+      "observed": 1000000
+    },
+    "expected": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        },
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ],
+          "observed": 1000000
+        }
+      ],
+      "checks": [
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "wrong_id",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "later",
+      "observed": 0
+    },
+    "expected": null
+  },
+  {
+    "name": "negative",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next",
+      "observed": -1
+    },
+    "expected": null
+  },
+  {
+    "name": "too_large",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next",
+      "observed": 1000001
+    },
+    "expected": null
+  },
+  {
+    "name": "boolean",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next",
+      "observed": true
+    },
+    "expected": null
+  },
+  {
+    "name": "float",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next",
+      "observed": 1.0
+    },
+    "expected": null
+  },
+  {
+    "name": "null",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next",
+      "observed": null
+    },
+    "expected": null
+  },
+  {
+    "name": "wrong_schema",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "unknown",
+      "id": "next",
+      "observed": 0
+    },
+    "expected": null
+  },
+  {
+    "name": "missing_value",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next"
+    },
+    "expected": null
+  },
+  {
+    "name": "extra_member",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next",
+      "observed": 0,
+      "extra": 0
+    },
+    "expected": null
+  },
+  {
+    "name": "stale_rank",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "next",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 1
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next",
+      "observed": 0
+    },
+    "expected": null
+  },
+  {
+    "name": "wrong_choice",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": [
+        {
+          "id": "next",
+          "predictions": [
+            0,
+            1
+          ]
+        },
+        {
+          "id": "later",
+          "predictions": [
+            2,
+            3
+          ]
+        }
+      ]
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "observe",
+      "choice": "later",
+      "reason": "challenge_leader",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "later",
+      "observed": 0
+    },
+    "expected": null
+  },
+  {
+    "name": "stop",
+    "proposals": {
+      "schema": "contractor.research.proposals.v1",
+      "hypotheses": [
+        "A",
+        "B"
+      ],
+      "observations": [
+        {
+          "id": "prior",
+          "predictions": [
+            1,
+            2
+          ],
+          "observed": 1
+        }
+      ],
+      "checks": []
+    },
+    "decision": {
+      "schema": "contractor.research.decision.v1",
+      "strategy": "adaptive",
+      "kind": "stop",
+      "reason": "exhausted",
+      "rank": [
+        {
+          "id": "A",
+          "disagreements": 0
+        },
+        {
+          "id": "B",
+          "disagreements": 1
+        }
+      ]
+    },
+    "measurement": {
+      "schema": "contractor.research.measurement.v1",
+      "id": "next",
+      "observed": 0
+    },
+    "expected": null
+  }
+]

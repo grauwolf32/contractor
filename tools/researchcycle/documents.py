@@ -5,11 +5,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from experiment import canonical, digest
+from experiment import canonical
 from policy import Fact, Question, State, decide
 
 MAX_BYTES = 32768
-STRATEGIES = {"adaptive", "explore_verify", "discrimination", "falsification"}
 
 
 def object_pairs(pairs):
@@ -83,29 +82,3 @@ def encoded_proposal(doc):
     raw = canonical(doc)
     proposal(raw)
     return raw
-
-
-def exact(raw, descriptor):
-    fields(descriptor, "ref mediaType sizeBytes digest")
-    fields(descriptor["ref"], "namespace name revision")
-    if any(type(v) is not str or not v for v in descriptor["ref"].values()):
-        raise ValueError("missing exact revision")
-    if (
-        descriptor["mediaType"] != "application/json"
-        or type(descriptor["sizeBytes"]) is not int
-        or descriptor["sizeBytes"] != len(raw)
-        or descriptor["digest"] != "sha256:" + digest(raw)
-    ):
-        raise ValueError("exact document mismatch")
-
-
-def store_once(path, raw):
-    """The owner invokes one synchronous writer. Conflicting replay never replaces it."""
-    path = Path(path)
-    if path.exists():
-        if bounded(path, 65536) != raw:
-            raise ValueError("changed publication")
-        return
-    temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_bytes(raw)
-    temp.replace(path)

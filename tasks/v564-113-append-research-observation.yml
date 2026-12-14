@@ -1,0 +1,100 @@
+schema_version: "1.0"
+id: V564-113
+title: "Append a validated research measurement on Server"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: in_progress
+depends_on: [V564-048]
+languages: [go, python]
+goal: >-
+  Let an ordinary Workflow carry a selected measurement into its next proposal
+  without asking the model to assemble evidence or interpreting F01 on Server.
+demonstration: >-
+  A Worker returns a measurement for the selected ID. A Server operation pins
+  proposal, decision and measurement, appends the original vector once and
+  publishes the proposal used by the next selection. A zero is retained.
+context:
+  specification: docs/spec/execution/server-operations.md#SOP-R30
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    User decision 2026-12-14: the universal cycle belongs to Workflow on Server;
+    Worker performs the domain check and returns ordinary artifacts. F01 remains
+    a test example; live runs and research remain separate. The minimal domain
+    transformation below is an implementation proposal for that concrete caller.
+  boundary: >-
+    internal/artifactops owns proposal/decision validation and next-state assembly;
+    internal/operations/transform adapts exact current-Run inputs and publication.
+    Runtime owns the domain measurement. Reuse common parsers, limits, Artifact
+    publication receipts and claim fencing. V564-101's unrolled example and
+    V564-112's repeat are callers; no separate store or cross-Run read.
+scope:
+  in:
+    - "A registered synchronous research-observe@1 operation over exact proposals, decision and measurement artifacts; one updated proposals output."
+    - "A strict small measurement envelope carrying the selected ID and integer value. Preserve all prior evidence and the original prediction vector."
+    - "Remove the F01-specific production turn driver; retain the editor and its mapping only as test data. Update native process fixtures and shared vectors."
+  out:
+    - "No hypothesis acceptance, provenance weighting, calibrated confidence, new research policy, source/provider parser on Server, live run or demo change."
+requirements:
+  - id: R1
+    text: "Validate the SOP-R29 proposal and decision, offered unobserved ID, matching rank and strict bounded measurement before building the output. Append exactly one observation, remove only that check and preserve earlier data."
+  - id: R2
+    text: "Use one common schema and limits with shared fixtures. Wrong ID, malformed value, exhausted observation capacity or overflow cannot publish. Zero is a valid observation."
+  - id: R3
+    text: "Keep output deterministic. Replayed exact inputs reconcile ordinary publication bytes; changed inputs or stale claims cannot overwrite a result. Domain-specific experiment execution stays in the Worker."
+failure_outcomes:
+  - operation: "Read three exact inputs and publish the next proposal"
+    permanent: "Malformed, missing, mismatched, unoffered or oversized input fails under the ordinary permanent operation outcome."
+    retryable: "Only existing classified storage failures retry within the Stage deadline."
+    ambiguous: "Use the existing Artifact output binding receipt and exact byte comparison."
+    cancelled: "Honor context cancellation and ordinary Stage claim fencing; no work outlives the operation."
+    timeout: "Use the existing admitted Stage deadline and bounded reads."
+cardinality:
+  - collection: "One observation update"
+    expected: "Three small JSON inputs and one updated proposal"
+    maximum: "32 KiB per input and output; existing 2–4 hypotheses, eight observations and sixteen checks under LIM-SOP-5."
+    bound: "Read each exact input once; one pass over bounded observations/checks. Reject overflow without truncation."
+lifecycle:
+  - entity: "Ordinary Stage result artifacts"
+    delete: "Use existing Run and Project retention/deletion."
+    cascade: "No new entity, table or journal."
+    retention: "Retain exact input/output revisions with the Run's native history."
+acceptance_criteria:
+  - id: A1
+    given: "A selected offered check, its original forecasts and a zero or nonzero measurement"
+    when: "Execute the real operation"
+    then: "Publish one deterministic next proposal with preserved prior evidence and the selected original vector; the next selector consumes that result."
+  - id: A2
+    given: "Wrong ID, stale/rank-mismatched decision, malformed measurement, maximum/oversized input, exhausted capacity and a stop"
+    when: "Attempt observation publication"
+    then: "Reject invalid work before publication; a stop produces no new observation. Verify shared schema vectors on Go and Python boundaries."
+  - id: A3
+    given: "Identical replay, conflicting output, cancellation and lost acknowledgement"
+    when: "Use the real PostgreSQL publication path"
+    then: "Reuse the ordinary receipt, append once and reject stale publication. Verify no new persistence mechanism or model call."
+tests:
+  - command: "go test -count=1 ./internal/artifactops ./internal/operations/transform ./internal/config/..."
+    covers: [A1, A2, A3]
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A2]
+  - command: "make test-research-turn-e2e"
+    covers: [A1, A3]
+  - command: "make verify-public-api"
+    covers: [A1, A2]
+  - command: "make ui-verify"
+    covers: [A1, A2]
+  - command: "make lint"
+    covers: [A1, A2, A3]
+progress:
+  implementation: >-
+    Added research-observe@1, strict shared measurement vectors, current-Run
+    metadata preflight and deterministic publication through the existing adapter.
+    Removed the F01 production turn driver. The test Worker now emits only a
+    measurement; the native Workflow uses Server for both observation updates.
+  verification: >-
+    Go artifactops/operations-transform/config suites: 1048 passed, no skips,
+    with disposable PostgreSQL enabled. Python: 43 passed. Native Linux Podman
+    Server/Runtime/PostgreSQL two-turn normal and changed-input controls passed.
+    Public API verification and UI verification passed (2784 tests passed,
+    one declared expected failure). Final common lint remains pending.

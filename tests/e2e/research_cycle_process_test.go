@@ -35,13 +35,15 @@ func installResearchFixture(t *testing.T, root string) {
 }
 
 func researchMeterStage(turn int) domainGatewayStage {
-	namespace := fmt.Sprint("measure", turn)
-	steps := []domainGatewayStep{toolGatewayStep("exec_command", fixedArguments(map[string]any{"command": fmt.Sprintf("python3 -B driver/turn.py %d", turn), "cwd": "", "timeout_seconds": 30}))}
-	for _, slot := range []string{"proposals", "measurement"} {
-		steps = append(steps, toolGatewayStep("write_artifact", fixedArguments(map[string]any{"namespace": namespace, "name": slot, "source_path": slot + ".json", "media_type": "application/json"})))
-	}
-	steps = append(steps, finalGatewayStep("Bounded measurement recorded", map[string]domainArtifactBinding{"proposals": {namespace: namespace, name: "proposals"}, "measurement": {namespace: namespace, name: "measurement"}}))
-	return domainGatewayStage{name: namespace, tools: []string{"exec_command", "write_artifact"}, steps: steps}
+	return researchMeterScript(fmt.Sprint("measure", turn))
+}
+
+func researchMeterScript(namespace string) domainGatewayStage {
+	return domainGatewayStage{name: namespace, tools: []string{"exec_command", "write_artifact"}, steps: []domainGatewayStep{
+		toolGatewayStep("exec_command", fixedArguments(map[string]any{"command": "python3 -B driver/measure.py", "cwd": "", "timeout_seconds": 30})),
+		toolGatewayStep("write_artifact", fixedArguments(map[string]any{"namespace": namespace, "name": "measurement", "source_path": "measurement.json", "media_type": "application/json"})),
+		finalGatewayStep("Bounded measurement recorded", map[string]domainArtifactBinding{"measurement": {namespace: namespace, name: "measurement"}}),
+	}}
 }
 
 func TestResearchTwoTurnAcrossProductionProcesses(t *testing.T) {
@@ -60,13 +62,18 @@ func TestResearchTwoTurnAcrossProductionProcesses(t *testing.T) {
 			}}
 			h := startConfiguredFindingsHarness(t, []domainGatewayStage{producer, researchMeterStage(1), researchMeterStage(2)}, func(root string) { installResearchFixture(t, root) })
 			files := map[string][]byte{}
-			for _, name := range []string{"documents.py", "turn.py", "field.py", "experiment.py", "policy.py", "strategies.py"} {
+			for _, name := range []string{"field.py", "experiment.py", "policy.py", "strategies.py"} {
 				raw, err := os.ReadFile(filepath.Join(repoRoot(t), "tools/researchcycle", name))
 				if err != nil {
 					t.Fatal(err)
 				}
 				files[name] = raw
 			}
+			adapter, err := os.ReadFile(filepath.Join(repoRoot(t), "tests/e2e/testdata/research-cycle/measure.py"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			files["measure.py"] = adapter
 			subject, err := os.ReadFile(filepath.Join(repoRoot(t), "tests/e2e/testdata/research-cycle/subject.py"))
 			if err != nil {
 				t.Fatal(err)
@@ -104,7 +111,7 @@ func TestResearchTwoTurnAcrossProductionProcesses(t *testing.T) {
 			}
 			var calls int64
 			for _, attempt := range status.Attempts {
-				if strings.HasPrefix(attempt.Stage, "select") || strings.HasPrefix(attempt.Stage, "archive") {
+				if strings.HasPrefix(attempt.Stage, "select") || strings.HasPrefix(attempt.Stage, "archive") || strings.HasPrefix(attempt.Stage, "update") {
 					if attempt.Metrics != nil {
 						t.Fatal("Server operation acquired model metrics")
 					}
@@ -114,7 +121,7 @@ func TestResearchTwoTurnAcrossProductionProcesses(t *testing.T) {
 					calls += attempt.Metrics.ModelCalls
 				}
 			}
-			if len(status.Attempts) != 7 || calls != int64(h.gateway.Calls()) || h.gateway.CompletedStages() != 3 || len(h.gateway.Failures()) != 0 {
+			if len(status.Attempts) != 9 || calls != int64(h.gateway.Calls()) || h.gateway.CompletedStages() != 3 || len(h.gateway.Failures()) != 0 {
 				t.Fatalf("incorrect execution/accounting: attempts %d calls %d/%d failures %v", len(status.Attempts), calls, h.gateway.Calls(), h.gateway.Failures())
 			}
 			pool, err := pgxpool.New(h.ctx, h.databaseURL)

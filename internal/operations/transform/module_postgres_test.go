@@ -264,7 +264,17 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "research-selection.json"), &proposals); err != nil || len(proposals) == 0 || proposals[0].Name != "glm_forecasts" || len(proposals[0].Expected) != 4 {
 		t.Fatalf("missing Worker proposal: %v", err)
 	}
+	decision, err := artifactops.SelectResearch(proposals[0].Input, "adaptive")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var selected struct{ Choice string }
+	if err = json.Unmarshal(decision, &selected); err != nil {
+		t.Fatal(err)
+	}
+	measurement := fmt.Sprintf(`{"schema":"contractor.research.measurement.v1","id":%q,"observed":0}`, selected.Choice)
 	cases := map[string]map[string]artifacts.Payload{
+		contracts.ResearchObserve:         {"proposals": jsonDoc(string(proposals[0].Input)), "decision": jsonDoc(string(decision)), "measurement": jsonDoc(measurement)},
 		contracts.ResearchSelect:          {"proposals": jsonDoc(string(proposals[0].Input))},
 		contracts.OpenAPIDiff:             {"before": jsonDoc(`{"openapi":"3.1.0","paths":{}}`), "after": jsonDoc(`{"openapi":"3.1.0","paths":{"/sample":{"get":{}}}}`)},
 		contracts.SourceDiff:              {"before": src, "after": zipSource(t, map[string]string{"readme": "two\n"})},
@@ -363,6 +373,51 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 			}
 			if _, err := store.Metadata(t.Context(), c.Outputs["decision"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
 				t.Fatalf("unexpected output: %v", err)
+			}
+		})
+	}
+	for _, reason := range []string{"media", "large", "malformed", "collision", "cancel", "claim", "foreign", "wrong-input"} {
+		t.Run("observe-"+reason, func(t *testing.T) {
+			ref := contracts.ResearchObserve
+			inputs := map[string]artifacts.Payload{}
+			for k, v := range cases[ref] {
+				inputs[k] = v
+			}
+			switch reason {
+			case "media":
+				inputs["measurement"] = payload("text/plain", measurement)
+			case "large":
+				inputs["measurement"] = jsonDoc(measurement + strings.Repeat(" ", artifactops.MaxResearchBytes))
+			case "malformed":
+				inputs["measurement"] = jsonDoc(`{"schema":"contractor.research.measurement.v1","id":"foreign","observed":0}`)
+			}
+			registry, c, runs, store := owned(t, ref, definitions[ref], inputs, true)
+			ctx := t.Context()
+			switch reason {
+			case "collision":
+				if _, err := store.Write(ctx, c.Outputs["proposals"], jsonDoc("{}"), nil); err != nil {
+					t.Fatal(err)
+				}
+			case "claim":
+				if err := runs.ReleaseRunClaim(ctx, c.RunID, c.ClaimID); err != nil {
+					t.Fatal(err)
+				}
+			case "foreign":
+				c.Outputs["proposals"] = contracts.ArtifactRef{Namespace: "other", Name: "target"}
+			case "wrong-input":
+				c.Inputs["decision"] = c.Inputs["proposals"]
+			case "cancel":
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithCancel(ctx)
+				cancel()
+			}
+			if _, err := registry.Run(ctx, ref, c); err == nil {
+				t.Fatal("accepted invalid observation")
+			}
+			if reason != "collision" {
+				if _, err := store.Metadata(t.Context(), c.Outputs["proposals"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+					t.Fatalf("unexpected output: %v", err)
+				}
 			}
 		})
 	}

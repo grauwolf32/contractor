@@ -196,7 +196,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			limit := int64(contracts.MaxArtifactPayloadBytes)
 			switch m.ref {
-			case contracts.ResearchSelect:
+			case contracts.ResearchSelect, contracts.ResearchObserve:
 				limit = artifactops.MaxResearchBytes
 				if item.MediaType != "application/json" {
 					return invalid()
@@ -243,6 +243,10 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		var decision []byte
 		decision, err = artifactops.SelectResearch(inputs["proposals"].Data, strategy)
 		outputs = map[string][]byte{"decision": decision}
+	} else if m.ref == contracts.ResearchObserve {
+		var next []byte
+		next, err = artifactops.ObserveResearch(inputs["proposals"].Data, inputs["decision"].Data, inputs["measurement"].Data)
+		outputs = map[string][]byte{"proposals": next}
 	} else if m.ref == contracts.DocumentMergeReview || m.ref == contracts.DocumentRebase {
 		source, _ := c.Arguments["source_run"].(string)
 		var data, report []byte

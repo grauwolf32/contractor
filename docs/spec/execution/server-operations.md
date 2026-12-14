@@ -188,6 +188,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
 | `research-select@1` | JSON `proposals` | JSON `decision` |
+| `research-observe@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
 | `document-merge@1` | `base`, `left`, `right` documents of one type | Merged `document` of that type |
 | `document-merge@2` | `base`, `left`, `right` as in v1 | `document` and JSON `report` on success, Run-local `report` only on conflict |
@@ -391,3 +392,31 @@ Only the proposal producer interprets its source. The selector has no answer
 table, execution authority or model. The downstream consumer must validate
 the ID against its own allowed experiments before making an observation.
 A new selection requires a new Stage with explicitly bound evidence.
+
+
+### Appending a selected observation
+
+**SOP-R30.** `research-observe@1` takes no arguments and three required exact
+`application/json` inputs: `proposals`, `decision` and `measurement`. Its single
+required JSON result is `proposals`. All four documents obey LIM-SOP-5, with
+metadata/type checks before payload reads and the ordinary publication/failure
+rules of SOP-R14.
+
+The measurement is a closed object with `schema` equal to
+`contractor.research.measurement.v1`, `id` equal to the selected offered check
+and integer `observed` from 0 to 1,000,000 inclusive. Zero is a value. No aliases,
+extra fields, nulls, floats, booleans or duplicate object members are accepted.
+The producer owns interpretation and execution of that check. Server does not
+parse provider output or know F01 input codes.
+
+Validate the proposal through SOP-R29 and recompute the declared selection
+strategy to verify the complete decision, including rank, reason and chosen ID.
+Only an `observe` decision with remaining observation capacity is admissible.
+A Workflow must handle `stop` before dispatching measurement; this operation
+rejects a stop and publishes no observation. Append the actual value with the
+original selected prediction vector, remove only that check and retain all
+previous rows and remaining checks. Validate the resulting proposal and its
+byte bound before publication. This transformation does not accept a hypothesis,
+calibrate confidence or infer independent evidence. Existing exact output
+receipts make replay byte-identical; changed inputs and stale claims cannot
+append another observation to an accepted output.
