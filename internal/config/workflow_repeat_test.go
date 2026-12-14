@@ -142,3 +142,33 @@ func TestSharedWorkflowRepeatMaximum(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestSharedWorkflowRepeatDoesNotRepairAuthoredNames(t *testing.T) {
+	var fixture struct{ Workflow string }
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "workflow-repeat.json"), &fixture); err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"-check", "_check", ".check"} {
+		t.Run(name, func(t *testing.T) {
+			var source map[string]any
+			if err := yaml.Unmarshal([]byte(fixture.Workflow), &source); err != nil {
+				t.Fatal(err)
+			}
+			spec := source["spec"].(map[string]any)
+			stages := spec["stages"].(map[string]any)
+			stages[name] = stages["check"]
+			delete(stages, "check")
+			spec["entryStage"] = name
+			spec["repeat"].(map[string]any)["stages"] = []string{name, "update"}
+			data, err := yaml.Marshal(source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			root := copyCoreFixture(t)
+			writeFile(t, filepath.Join(root, "workflows/repeat.yaml"), data)
+			if _, err = LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed")); err == nil {
+				t.Fatal("generated prefix repaired an invalid authored Stage name")
+			}
+		})
+	}
+}

@@ -151,8 +151,9 @@ func TestWorkflowRepeatAcrossProductionProcesses(t *testing.T) {
 				}
 				defer pool.Close()
 				for {
+					// Queue pause defers progression, while the validated candidate is durable.
 					var accepted bool
-					err = pool.QueryRow(h.ctx, `SELECT EXISTS (SELECT 1 FROM stage_executions WHERE run_id=$1 AND stage_name='r1_measure' AND state='succeeded')`, run).Scan(&accepted)
+					err = pool.QueryRow(h.ctx, `SELECT EXISTS (SELECT 1 FROM stage_executions WHERE run_id=$1 AND stage_name='r1_measure' AND state='finalizing' AND candidate_stage_result IS NOT NULL)`, run).Scan(&accepted)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -161,7 +162,7 @@ func TestWorkflowRepeatAcrossProductionProcesses(t *testing.T) {
 					}
 					select {
 					case <-h.ctx.Done():
-						t.Fatal("first measurement was not accepted")
+						t.Fatal("first measurement candidate was not persisted")
 					case <-time.After(100 * time.Millisecond):
 					}
 				}

@@ -119,6 +119,9 @@ progress:
     checks passed: 2786 UI tests plus one pre-existing expected failure. The
     145-Stage configuration bound, strict condition inputs and real PostgreSQL
     lost-commit/restart/cancel cases pass. Shipped catalog validation passes.
-    Native process, common process, cross-language and final lint gates remain
-    pending; early native failures were test harness queue-revision handling,
-    now using the Server-provided ETag including revision zero.
+    Final lint and cross-language gates passed: 468 shared fixtures, 536 Go and
+    343 Python roots; one optional disk-heavy case was not enabled or counted.
+    A final authored-name validation regression passed with all 987 config tests.
+    Native and common process gates remain pending. The native restart fixture
+    now uses the exact queue ETag and waits for the durable validated candidate
+    in finalizing: Queue Pause intentionally defers the progression commit.

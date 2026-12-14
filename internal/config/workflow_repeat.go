@@ -55,6 +55,11 @@ func expandWorkflowRepeat(spec *workflowSpecSource) error {
 		return err
 	}
 	original := *spec.Stages
+	for name := range original {
+		if err := resolved.ValidateWorkflowName("authored repeat Stage", name); err != nil {
+			return err
+		}
+	}
 	body := make(map[string]int, len(repeat.Stages))
 	owners := map[string]string{}
 	own := func(namespace, stage string) error {
