@@ -469,5 +469,138 @@
     },
     "emptyStop": false,
     "accepted": false
+  },
+  {
+    "name": "empty-arguments",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "tool_calls",
+          "message": {
+            "tool_calls": [
+              {
+                "id": "one",
+                "type": "function",
+                "function": {
+                  "name": "finish",
+                  "arguments": ""
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 7,
+        "completion_tokens": 3,
+        "total_tokens": 10
+      }
+    },
+    "emptyStop": false,
+    "accepted": false
+  },
+  {
+    "name": "null-arguments",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "tool_calls",
+          "message": {
+            "tool_calls": [
+              {
+                "id": "one",
+                "type": "function",
+                "function": {
+                  "name": "finish",
+                  "arguments": null
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 7,
+        "completion_tokens": 3,
+        "total_tokens": 10
+      }
+    },
+    "emptyStop": false,
+    "accepted": false
+  },
+  {
+    "name": "missing-arguments",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "tool_calls",
+          "message": {
+            "tool_calls": [
+              {
+                "id": "one",
+                "type": "function",
+                "function": {
+                  "name": "finish"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 7,
+        "completion_tokens": 3,
+        "total_tokens": 10
+      }
+    },
+    "emptyStop": false,
+    "accepted": false
+  },
+  {
+    "name": "invalid-part",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "message": {
+            "content": [
+              42
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 7,
+        "completion_tokens": 3,
+        "total_tokens": 10
+      }
+    },
+    "emptyStop": false,
+    "accepted": false
+  },
+  {
+    "name": "invalid-text-part",
+    "response": {
+      "choices": [
+        {
+          "finish_reason": "stop",
+          "message": {
+            "content": [
+              {
+                "type": "text",
+                "text": 42
+              }
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 7,
+        "completion_tokens": 3,
+        "total_tokens": 10
+      }
+    },
+    "emptyStop": false,
+    "accepted": false
   }
 ]

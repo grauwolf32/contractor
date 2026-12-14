@@ -774,3 +774,13 @@ def test_provider_usage_types_checked_before_sdk_conversion(counter) -> None:
     assert usage is not None
     assert usage.prompt_token_count is None and usage.cached_content_token_count is None
     assert usage.candidates_token_count == 3 and usage.total_token_count == 7200
+
+
+def test_text_parts_and_explicit_empty_arguments_are_usable() -> None:
+    message = {
+        "content": [{"type": "text", "text": value} for value in ("one", " two")],
+        "tool_calls": [{"function": {"name": "probe", "arguments": "{}"}}],
+    }
+    reply = _to_llm_response({"choices": [{"message": message, "finish_reason": "stop"}]})
+    assert reply.content.parts[0].text == "one two"
+    assert reply.content.parts[1].function_call.args == {}
