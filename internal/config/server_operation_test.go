@@ -139,3 +139,32 @@ func TestSharedDocumentTransitions(t *testing.T) {
 		})
 	}
 }
+
+func TestResearchSelectionBindsWorkerArtifact(t *testing.T) {
+	snapshot := mustLoad(t, copyCoreFixture(t, "research-selection"))
+	workflow, err := snapshot.ResolveRunWorkflow(t.Context(), "research-turn@1", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw, err := resolved.EncodeResolvedWorkflowSnapshot(workflow)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := resolved.DecodeResolvedWorkflowSnapshot(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	submit := decoded.Stages[decoded.EntryStage]
+	next := decoded.Stages["transform"]
+	if len(submit.Agents) != 1 || submit.On.Succeeded.NextStage != "transform" || next.Operation == nil || next.Operation.Ref != "research-select@1" || next.Operation.Arguments["strategy"].Value != "adaptive" {
+		t.Fatal("wrong selection or producer")
+	}
+	if resolved.StageLaneClass(next) != resolved.LaneClassTool || len(next.Agents) != 0 || next.ExecutionConfig.Planner != nil || len(next.ExecutionConfig.Agents) != 0 {
+		t.Fatal("selector inherited a model")
+	}
+	output := submit.Result.Artifacts["forecasts"].From
+	input := next.Context.Artifacts["proposals"]
+	if output == nil || input.Name != output.Name || input.Namespace != output.Namespace || !input.Required {
+		t.Fatal("proposal binding mismatch")
+	}
+}

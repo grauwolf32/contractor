@@ -2,9 +2,9 @@
 
 The simulator calls [simulate](experiment.py). The offline Python Worker calls
 [check.py](check.py) in its disposable workspace. Both call the same
-[decide](policy.py) with the same projection of visible data. Neither the
-server nor the Audit continuation contract changes. For the latter, see
-[StrategyReplay](../strategyreplay/README.md).
+[decide](policy.py) with the same projection of visible data. For a separate model-free Workflow Stage that compares Worker forecasts,
+see [the Server selector](field.md#server-selection). The Audit continuation
+contract is independent. See [StrategyReplay](../strategyreplay/README.md).
 
 The Worker designs a graph and edits a short text file. Only data crosses that
 boundary. The research driver chooses actions, issues observations from a
@@ -80,3 +80,6 @@ In the graph driver, `always` and `fit` keep the final source fixed, `proposed`
 and `random` fix expansion and vary the final question. `separate` and `never`
 are offline controls. This lab assumes a small closed family and treats
 weights as penalties. These weights are not calibrated probabilities.
+
+For a real text regression with model-designed probes and a private oracle, see the
+[historical field pilot](field.md).

@@ -1,0 +1,372 @@
+{
+  "lock": {
+    "after": "74e3cb7078076d5623b06752d3221b01f4195756",
+    "before": "4853b24878335addac07b2816d56f505c961919b",
+    "hidden": {
+      "affected": [
+        "ATL",
+        "ATR",
+        "ATW",
+        "ETL",
+        "ETR",
+        "ETW"
+      ],
+      "exact": false,
+      "fn": 6,
+      "fp": 0,
+      "tn": 69,
+      "tp": 0
+    },
+    "inputs": {
+      "case": "425ab3ad1652f588e5687ab857741e313c52f7c47083e519ea4de6a48581dc08",
+      "practice": "7bc11c62a314bbc3c6aac08ba62b18e9d60aaa7ea5b69d04441191247fed6e63"
+    },
+    "model": "openrouter/z-ai/glm-5.3-flash@cc78cc13596ab7d7/worker-model",
+    "plan": "63285db3d871320f11b6b5c92e0041a95096603222ac0e88bcb7dca93b4b9a9c",
+    "policies": {
+      "adaptive": "e1061d65dfc22a27647ad4a2aa872ba3e55f6a672ad0a0e144a9cccca7dadf1e",
+      "naive": "0e4d72d78a9d2e8aa415255dd8b1e616337e249a49f931e9937dc91930353500"
+    },
+    "project": "project_7a780d05b72c8be63787ef8cbc57bd2b",
+    "seed": "experiment-f31934b254906bb11dbe0c5149fe5275"
+  },
+  "observations": [
+    {
+      "cost": "0.00840258",
+      "count": 2,
+      "errors": [
+        "undelivered"
+      ],
+      "id": "run_7f255d2bf3cb08586a2abc033b6b3fa9",
+      "input": 6141,
+      "output": 32803,
+      "over": false,
+      "rejected": 0,
+      "status": "failed",
+      "tag": "practice-adaptive-0",
+      "tokens": 38944,
+      "valid": false,
+      "termination": "OutputTokenLimitExceeded before first measurement"
+    },
+    {
+      "cost": "0.016072878",
+      "count": 12,
+      "errors": [],
+      "id": "run_b089605519f9a3f7c0159ef174ba5d5d",
+      "input": 45592,
+      "output": 54113,
+      "over": false,
+      "rejected": 1,
+      "status": "succeeded",
+      "tag": "smoke-adaptive-1",
+      "tokens": 99705,
+      "valid": true
+    },
+    {
+      "affected": [],
+      "choices": [
+        {
+          "first": "ILN",
+          "hits": 0,
+          "n": 1,
+          "picked": false,
+          "reason": "worker"
+        },
+        {
+          "first": "ANT",
+          "hits": 0,
+          "n": 1,
+          "picked": false,
+          "reason": "worker"
+        },
+        {
+          "first": "ITN",
+          "hits": 0,
+          "n": 1,
+          "picked": false,
+          "reason": "worker"
+        },
+        {
+          "first": "ELN",
+          "hits": 0,
+          "n": 1,
+          "picked": false,
+          "reason": "worker"
+        }
+      ],
+      "cost": "0.022940696",
+      "count": 15,
+      "errors": [],
+      "full": [
+        0,
+        3,
+        6
+      ],
+      "id": "run_f75c0493c8d5a31f2cd54af22ef629fd",
+      "input": 109292,
+      "output": 77860,
+      "over": true,
+      "primary": [
+        0,
+        0,
+        6
+      ],
+      "probes": [
+        "ILN",
+        "ANT",
+        "ITN",
+        "ELN"
+      ],
+      "rankings": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "rejected": 1,
+      "rule": [
+        "missing",
+        "I",
+        "TLW",
+        "N"
+      ],
+      "status": "succeeded",
+      "tag": "case-naive-1",
+      "tokens": 187152,
+      "valid": true
+    },
+    {
+      "cost": "0.008726053",
+      "count": 2,
+      "errors": [
+        "undelivered"
+      ],
+      "full": [
+        0,
+        0,
+        6
+      ],
+      "id": "run_dba99dfc8eb055920f8db973d96bfbea",
+      "input": 9337,
+      "output": 32831,
+      "over": false,
+      "primary": [
+        0,
+        0,
+        6
+      ],
+      "rejected": 0,
+      "status": "failed",
+      "tag": "case-adaptive-1",
+      "tokens": 42168,
+      "valid": false,
+      "termination": "OutputTokenLimitExceeded before first measurement"
+    },
+    {
+      "cost": "0.008711978",
+      "count": 2,
+      "errors": [
+        "undelivered"
+      ],
+      "full": [
+        0,
+        0,
+        6
+      ],
+      "id": "run_c25061ba27539a304e7e4915a8a34b18",
+      "input": 9327,
+      "output": 32805,
+      "over": false,
+      "primary": [
+        0,
+        0,
+        6
+      ],
+      "rejected": 0,
+      "status": "failed",
+      "tag": "case-adaptive-2",
+      "tokens": 42132,
+      "valid": false,
+      "termination": "OutputTokenLimitExceeded before first measurement"
+    },
+    {
+      "affected": [
+        "ETL",
+        "ATL"
+      ],
+      "choices": [
+        {
+          "first": "ALT",
+          "hits": 0,
+          "n": 1,
+          "picked": false,
+          "reason": "worker"
+        },
+        {
+          "first": "ETL",
+          "hits": 1,
+          "n": 1,
+          "picked": true,
+          "reason": "worker"
+        },
+        {
+          "first": "ATL",
+          "hits": 1,
+          "n": 1,
+          "picked": true,
+          "reason": "worker"
+        },
+        {
+          "first": "AWL",
+          "hits": 0,
+          "n": 1,
+          "picked": false,
+          "reason": "worker"
+        }
+      ],
+      "cost": "0.009522991",
+      "count": 12,
+      "errors": [],
+      "full": [
+        6,
+        0,
+        0
+      ],
+      "id": "run_04491b9a89f35f4f2ac116abc174f657",
+      "input": 78932,
+      "output": 24196,
+      "over": false,
+      "primary": [
+        6,
+        0,
+        0
+      ],
+      "probes": [
+        "ALT",
+        "ETL",
+        "ATL",
+        "AWL"
+      ],
+      "rankings": [
+        [],
+        [],
+        [],
+        []
+      ],
+      "rejected": 1,
+      "rule": [
+        "extra",
+        "AE",
+        "T",
+        "LRW"
+      ],
+      "status": "succeeded",
+      "tag": "case-naive-2",
+      "tokens": 103128,
+      "valid": true
+    }
+  ],
+  "priceTotal": "0.074377176",
+  "summary": {
+    "adaptive": {
+      "controls": {
+        "changed": 0,
+        "expected": 0,
+        "first": 0,
+        "observed": 0,
+        "real": 0
+      },
+      "count": 4,
+      "full": {
+        "exact": 0,
+        "fn": 12,
+        "fp": 0,
+        "passed": false,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "input": 18664,
+      "output": 65636,
+      "over": 0,
+      "primary": {
+        "exact": 0,
+        "fn": 12,
+        "fp": 0,
+        "passed": false,
+        "precision": null,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "rejected": 0,
+      "tokens": 84300,
+      "usd": "0.017438031",
+      "valid": 0
+    },
+    "naive": {
+      "controls": {
+        "changed": 0,
+        "expected": 2.0,
+        "first": 2,
+        "observed": 8,
+        "real": 2
+      },
+      "count": 27,
+      "full": {
+        "exact": 1,
+        "fn": 6,
+        "fp": 3,
+        "passed": false,
+        "precision": 0.6666666666666666,
+        "recall": 0.5,
+        "tp": 6
+      },
+      "input": 188224,
+      "output": 102056,
+      "over": 1,
+      "primary": {
+        "exact": 1,
+        "fn": 6,
+        "fp": 0,
+        "passed": false,
+        "precision": 1.0,
+        "recall": 0.5,
+        "tp": 6
+      },
+      "rejected": 2,
+      "tokens": 290280,
+      "usd": "0.032463687",
+      "valid": 2
+    }
+  },
+  "tokensTotal": 513229,
+  "plan": "# F01 · Один реальный дефект\n\n2026-12-14. Одна задача, сравнение внутри одного Worker. Подготовка технической пробы на отдельной функции конкатенации. Обе стороны получают один архив из старой ревизии со встроенными текстовыми преобразованиями. Внутри нет старых тестов, эталона и истории. Для зачёта нужен отчёт из реального инструмента, четыре различных наблюдения, одно общее правило и объяснение. Смена данных после получения формальных ответов запрещена.\n\nДве пары обычных Workflow на демо, по одному запуску на сторону в паре. Очерёдность AB, BA. Локальная метка gw-home, GLM 5.3 Flash, прежние настройки и допуск стенда. У Managed Eval нет поля выбора gw-home для одного участника. Общую маршрутизацию стенда не меняем. Итоговый порог 131072 наблюдаемых токена на Run, включая контекст, повторы и выпуск. Отдельно измеряем выходы без отсечки. В случае ошибки публикации сохраняем попытку и пропуски. Не подменяем модели, не записываем догадки о цене при пропуске счётчиков.\n\nВ A модель последовательно выбирает четыре входа. В B модель называет три альтернативы и на каждом шаге предлагает 2–4 входа с прогнозами. Выбирает существующая функция adaptive для уже открытого пула. Без смены гипотез и памяти. Обе стороны интерпретируют результат и формулируют одно проверяемое правило. Каждый ход стоит один опыт. Факты дают наблюдаемые ответы на старом коде. Стратегия не видит исправление. Влияние явного представления и детерминированного выбора в этом пилоте совместное.\n\nПервичная метрика — точное предсказание расхождения с исправленной ревизией для 75 комбинаций с новыми строками. Одно наблюдение на настоящий дефект, повторения не независимы. Учитываем TP, FP и FN по операциям и двум условиям, 6 положительных и 69 контролей на назначение, неверный знак расходует FP и FN. На пропуске 6 FN. Строгие пороги recall >80% и precision >93%, затем точное решение, меньшее число ошибок и меньше токенов. Отдельно проверяем причинное объяснение и действие на двух путях. Для B сравнить каждую купленную проверку с равномерным выбором из того же предложенного набора на том же состоянии, не приписывать этому полную альтернативную траекторию. Ожидается, что разделение гипотез улучшит проверку второго пути. Если оба решают, нет основания добавлять выбор на сервер только ради точности. Пропущенный второй путь при одинаковой полноте правила укажет на различие доказательств, а не диагностики.\n\nЛимиты переноса — один функциональный дефект, конечный язык ввода и вывода, наблюдения детерминированы, прямое чтение исходника разрешено. Дальнейшие задачи оставлены вне пилота.\n",
+  "workflow": {
+    "project": "project_7a780d05b72c8be63787ef8cbc57bd2b",
+    "versions": [
+      "field-lines-f01@1",
+      "field-lines-f01@2"
+    ],
+    "type": "ordinary Run",
+    "assignmentOrder": [
+      "A",
+      "B",
+      "B",
+      "A"
+    ],
+    "delivery": "debug trace and published report replay",
+    "budget": 131072
+  },
+  "priorSelection": {
+    "expanded": 1,
+    "n": 32,
+    "choiceTokens": 482057,
+    "allTokens": 838057,
+    "source": "G08–G11, naive, repeated across eight tasks"
+  },
+  "controls": {
+    "deliveryOnly": "The practice task without supplied commands hit the output limit. The second smoke task published four steps but used its own proposals. Neither is included.",
+    "historicalTest": "Same test on both full source trees. All three storage profiles failed before, all passed after.",
+    "signalFree": "No scored adaptive decision was reached. First and random controls are unavailable for this arm."
+  }
+}

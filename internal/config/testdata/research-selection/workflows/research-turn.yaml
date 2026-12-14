@@ -1,0 +1,62 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata:
+  name: research-turn
+  version: '1'
+spec:
+  parameters: {}
+  inputs:
+    prepared:
+      required: true
+      mediaTypes: [application/json]
+  outputs:
+    decision:
+      required: true
+      mediaTypes: [application/json]
+      primary: true
+  executionConfig:
+    workers:
+      llmGateway: local-litellm@1
+      modelPolicy: worker@1
+  entryStage: submit
+  stages:
+    submit:
+      objective: Forward the prepared text experiment forecasts unchanged to builder/check_report
+      instructions: {ref: instructions/copy-planner.md}
+      planner: passthrough@1
+      agents:
+        builder: {template: artifact_builder@1}
+      context:
+        artifacts:
+          prepared: {namespace: inputs, name: prepared, required: true}
+      result:
+        artifacts:
+          forecasts:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: builder, name: check_report}
+      on:
+        succeeded: {next: transform}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    transform:
+      objective: Select a distinguishing observation from Worker forecasts
+      operation:
+        ref: research-select@1
+        arguments:
+          strategy: {source: literal, value: adaptive}
+      context:
+        artifacts:
+          proposals: {namespace: builder, name: check_report, required: true}
+      result:
+        artifacts:
+          decision:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: transform, name: decision}
+      workflowOutputs:
+        decision: decision
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

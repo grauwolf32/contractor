@@ -1,0 +1,80 @@
+schema_version: "1.0"
+id: V564-048
+title: Select a proposed observation in a deterministic Server Workflow Stage
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-045, V564-047]
+languages: [go, python]
+goal: >-
+  Use a pinned set of hypotheses, observations and forecasts from a Worker
+  to select one new experiment, with a reason and no additional model call.
+demonstration: >-
+  Feed the same proposal artifact to different policies. Replay a real
+  proposal and run the operation through a Workflow on disposable PostgreSQL.
+  Compare its stable decisions with the Python reference.
+context:
+  authority: >-
+    On 2026-12-14 the user selected a Server Workflow Stage for choosing
+    among predictions by a Worker. A bounded artifact transform is the agent
+    proposal. It uses no new RPC, persistence, agent or process. A change to
+    cross-Run continuation would require a separate decision.
+  boundary: >-
+    The alternative of selecting inside one sandbox works for the pilot but
+    cannot be used directly between existing stages. Keep the Worker responsible
+    for producing forecasts and a downstream stage responsible for the actual
+    observation. Treat the choice as data. It grants no permissions.
+  specification: docs/spec/execution/server-operations.md#SOP-R14
+scope:
+  in:
+    - "One versioned operation, strict artifact contract, selectable comparison policies, generated clients, examples, focused and real-store tests."
+    - "A separate engineering probe for Worker proposal delivery on the same text problem, outside F01 quality denominators."
+  out:
+    - "No service rollout, scheduler changes, new Audit policy, arbitrary code execution, second model decision or change to the shipped catalog."
+requirements:
+  - id: R1
+    text: "Compare supplied numeric predictions only. Never read a hidden outcome. Return one input ID or explicit abstention, deterministic reason and ranking."
+  - id: R2
+    text: "Expose a Workflow operation with pinned strategy independent of the model payload. Publish ordinary JSON under existing stage authority."
+failure_outcomes:
+  - operation: "Select one experiment from an exact artifact"
+    permanent: "Reject wrong media, schema, bounds, conflicting origins, unsupported strategies or output bindings without publication."
+    retryable: "Storage failure uses existing server operation classification and deadline."
+    ambiguous: "Existing exact artifact checks reconcile identical publication. Changed inputs or outputs conflict."
+    cancelled: "Synchronous pure computation bounded by the input grammar. Check context and revalidate the claim before publication."
+    timeout: "Use the existing Stage deadline."
+cardinality:
+  - collection: "One input and one decision"
+    expected: "Three hypotheses, two proposed probes and one prior observation"
+    maximum: "Four hypotheses, eight observations and sixteen probes. Up to 96 pair comparisons per sweep."
+    bound: "Require application/json, at most 32 KiB before the payload read, numeric predictions 0 through 1000000."
+lifecycle:
+  - entity: "Immutable decision artifact"
+    delete: "Run deletion and project retention."
+    cascade: "Existing artifact lifecycle. No separate cache or lease."
+    retention: "Ordinary stage outputs only."
+acceptance_criteria:
+  - id: A1
+    given: "Identical visible evidence for several policies"
+    when: "A new check can discriminate among current candidates"
+    then: "Compare with the shared Python oracle, including stable ties, copies, all-equal predictions, malformed and maximum inputs."
+  - id: A2
+    given: "An ordinary prepared Stage with pinned input"
+    when: "It executes, fails validation, or replays"
+    then: "Verify selection, no Worker, atomic publication, invalid input and exact replay through real PostgreSQL and config fixtures."
+tests:
+  - command: "go test -count=1 ./internal/artifactops ./internal/contracts ./internal/config/resolved ./internal/config ./internal/operations/transform"
+    covers: [A1, A2]
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1]
+  - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
+    covers: [A2]
+  - command: "make verify-public-api"
+    covers: [A2]
+  - command: "make lint"
+    covers: [A1, A2]
+implementation_commit: 8efd409df1f56695e35bf0bd503921d4f61379bf
+verification: >-
+  All listed checks passed with local disposable PostgreSQL and a canonical macOS temporary directory. Replayed all four policies on exact GLM output. Passed 23 research tests, 37 Studio tests, 21 map tests, targeted race tests, public API checks with and without PostgreSQL, make lint and make test-wire-cross-language. One disabled optional heavy disk test is excluded. No demo rollout.

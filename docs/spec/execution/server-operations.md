@@ -167,15 +167,15 @@ through ordinary Stage bindings.
 
 ## Document and artifact transformations
 
-**SOP-R14.** The operations in this table take an empty arguments map and ordinary
-visible exact Stage inputs. Results are required, use the media types below and
+**SOP-R14.** The operations in this table take ordinary visible exact Stage
+inputs. Arguments are empty except for the literal strategy in SOP-R29. Results are required, use the media types below and
 have distinct explicit bindings. The Server verifies input selection, result
 bindings, operation and claim against the persisted Stage. It calculates results
 outside write transactions. The operation publishes its complete output set in a
 single fenced transaction under SOP-R5–R9. An identical existing binding must
 verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
-input sets and work beyond [LIM-SOP-1 through LIM-SOP-3](../platform/limits.md)
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-5](../platform/limits.md)
 fail permanently. Outputs use ordinary Run
 retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
 Run-local diagnostic on an unsuccessful comparison.
@@ -187,6 +187,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `source-diff@1` | `before`, `after` source ZIPs | JSON `diff`, unified text `patch` |
 | `audit-report-diff@1` | `before`, `after` JSON report exports | JSON `diff`, Markdown `report` |
 | `artifact-manifest@1` | Named artifacts | JSON `manifest` |
+| `research-select@1` | JSON `proposals` | JSON `decision` |
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
 | `document-merge@1` | `base`, `left`, `right` documents of one type | Merged `document` of that type |
 | `document-merge@2` | `base`, `left`, `right` as in v1 | `document` and JSON `report` on success, Run-local `report` only on conflict |
@@ -345,3 +346,48 @@ The shipped Workflow returns `apply_report`. Stale application returns
 permanent `conflict` without changes or an edit report. A committed adoption
 survives later cancellation, failed Workflow progression and source deletion.
 Ordinary revision retention and Project receipt cleanup apply.
+
+## Choosing a proposed observation
+
+**SOP-R29.** `research-select@1` compares predictions for one fixed pool.
+The Workflow pins exactly one literal string `strategy` from the list below.
+The ordinary Stage consumes `proposals` and publishes `decision`, both
+`application/json`. Check type and [LIM-SOP-5](../platform/limits.md) before
+reading the payload. Apply SOP-R14 to failure, publication and replay.
+
+The input is one strict UTF-8 object with exactly these non-null members.
+
+- `schema` equals `contractor.research.proposals.v1`.
+- `hypotheses` is an ordered array of unique IDs. All IDs in this contract
+  match `[A-Za-z_][A-Za-z0-9_]{0,47}` in full.
+- `observations` is an array of objects with `id`, `predictions` and integer
+  `observed`. Predictions are an array of integers, one per hypothesis in order.
+  A repeated observation ID identifies the same underlying observation.
+  Count identical copies once and reject inconsistent copies.
+- `checks` is an ordered array of objects with only `id` and `predictions`
+  in the same format. Check IDs must be unique and unobserved.
+
+Output `schema` is `contractor.research.decision.v1`. Echo `strategy` and
+return `rank` as an array of `id` and `disagreements` objects sorted by
+ascending count of distinct contradicted observations, then ASCII ID.
+This order breaks ties for selecting a check only. It conveys no confidence
+or acceptance decision. Ignore checks predicting a single common outcome.
+With no checks return `kind` of `stop` and `reason` of `exhausted`. If all
+are ignored use `no_discriminator`. Omit `choice` for both stops.
+Otherwise return `kind` of `observe`, the selected ID as `choice` and the
+following `reason`. Prefer earlier submitted checks on equal scores.
+
+- `explore_verify` prefers separating the first two ranked hypotheses,
+  falling back to the first useful check. Reason `verify_top_two`.
+- `discrimination` maximizes separated pairs among hypotheses no worse than
+  second place, then across the full pool. Reason `separate_contenders`.
+- `falsification` maximizes the number of rivals agreeing on a single outcome
+  different from the first hypothesis, then all rivals differing from it.
+  Reason `challenge_leader`.
+- `adaptive` uses falsification with a unique leader and discrimination
+  otherwise. Use the corresponding reason.
+
+Only the proposal producer interprets its source. The selector has no answer
+table, execution authority or model. The downstream consumer must validate
+the ID against its own allowed experiments before making an observation.
+A new selection requires a new Stage with explicitly bound evidence.

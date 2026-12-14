@@ -1,0 +1,71 @@
+schema_version: "1.0"
+id: V564-047
+title: Pilot model-designed experiments against a historical text editing regression
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: completed
+depends_on: [V564-045]
+languages: [python]
+goal: >-
+  Measure whether executable observations change the diagnosis of a real
+  formatting regression under the same evidence and model budgets.
+demonstration: >-
+  Reproduce an old text formatting defect and check the fixed revision.
+  Compare a model choosing its own observations with the common selector
+  choosing from predictions supplied by a Worker. Replay and grade separately.
+context:
+  authority: >-
+    On 2026-12-14 the user accepted a one-case vertical pilot including
+    adapter changes and a comparison with an ordinary Worker. The historical
+    case, fixed limits and offline scoring below are research choices.
+  boundary: >-
+    The research module owns observations within one Worker. Server retains
+    cross-Run decisions. No production Runtime, demo routing or live catalog
+    defaults change. Revisit placement only for cross-Run experiments.
+scope:
+  in:
+    - "One immutable source slice, independently executed original regression test, two policies, a separate local grader and delivery evidence."
+    - "Reuse the shared selector. Record one pilot in the map if a native Eval runs."
+  out:
+    - "No synthesized fixes executed on the host. No product features or other research sessions changed."
+requirements:
+  - id: R1
+    text: "No fixed hypotheses or answers supplied. No repaired source, Git history, private checks or hidden labels in the input."
+  - id: R2
+    text: "Charge the same bounded actions to both arms. Reject invalid or repeated observations and reconcile exact retries."
+failure_outcomes:
+  - operation: "Read a proposal, apply a pure historical text operation and publish a report"
+    permanent: "Reject malformed or changed inputs. Retain invalid or missing submissions as failures."
+    retryable: "Permit a corrected proposal only before an observation is charged."
+    ambiguous: "Reconcile a repeated step by its recorded arguments and ordinal."
+    cancelled: "The Worker owns sandbox lifetime. Only local synchronous operations execute."
+    timeout: "Use the existing Workflow deadline and preserve actual usage."
+cardinality:
+  - collection: "Intervention trace"
+    expected: "One project with four probes per assignment"
+    maximum: "Four observations per assignment, four hypotheses and four proposed probes per step"
+    bound: "Read bounded text, compare at most six hypothesis pairs and retain only one trace per assignment."
+lifecycle:
+  - entity: "Historical pilot"
+    delete: "Standard research retention."
+    cascade: "Ephemeral Runner workspace released by the existing Runtime."
+    retention: "Keep raw traces and private rubric local, retain sanitized measurements."
+acceptance_criteria:
+  - id: A1
+    given: "The historical source and its parent"
+    when: "A private regression is run on each and predictions are replayed"
+    then: "Reproduce the behavioural difference and test both entry points and control inputs."
+  - id: A2
+    given: "Ordinary and adaptive experiments"
+    when: "A Worker submits a proposal"
+    then: "Use only model-supplied experiments and forecasts, check limits and retries and record evidence separately from interpretation."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
+    covers: [A1, A2]
+  - command: "make lint"
+    covers: [A1, A2]
+implementation_commit: 6d005a3c25ddd494e8fd719d3ecfa1ff167e91aa
+verification: >-
+  Passed 20 research tests, Ruff, make lint and 21 map tests. Reproduced three failures on the old implementation and three passes on the fix. All four assignments recorded, including two failures before the first adaptive observation.
