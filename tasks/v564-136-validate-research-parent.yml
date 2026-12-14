@@ -6,7 +6,7 @@ epic: execution-core
 kind: defect
 introduced_by: V564-135
 priority: P1
-status: pending
+status: in_progress
 depends_on: [V564-135]
 languages: [python, go]
 goal: >-
@@ -15,7 +15,10 @@ goal: >-
 context:
   authority: >-
     On 2026-12-14 the user requested a live GLM check of the general cycle
-    and recording problems as tasks. The targeted guard is a proposed remedy.
+    and recording problems as tasks. The user then requested V564-136 and
+    V564-137 and a demo repeat. Use a single opt-in program policy because
+    generic proposals also support independent roots. Enforce it in the
+    shared document codec and at intake. A prompt alone lost G30 press.
   review: docs/research/glm-general-cycle-20261214.md
   severity: high
   specification:
