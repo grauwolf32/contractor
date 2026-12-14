@@ -5,7 +5,7 @@ milestone: runtime-allocation-slots-2026-11
 epic: execution-core
 kind: feature
 priority: P1
-status: in_progress
+status: completed
 depends_on: [V487-017]
 languages: [go, python]
 goal: >-
@@ -74,3 +74,23 @@ tests:
     covers: [A2]
   - command: "cd runtime && uv run python ../scripts/check_tasks.py"
     covers: [A1, A2]
+implementation_commit: c02a8298bd6e5d7990deffd7150717d8fa6cd0e1
+verification:
+  outcomes: >-
+    The Server accepted eight slots from each demo gw-home agent. Two
+    simultaneous real Runtime Podman owners ran eight commands each with
+    separate workspaces, removing one allocation per owner, observing
+    successful completion of the other seven and starting a replacement.
+    The barrier used a disposable copy of the real integration test.
+    Deployment 864ef557473b38dc3403518b843beadc0e73d2c1 differs only in
+    test import order from the last code commit. No model was invoked.
+  checks: >-
+    Passed the listed gates, UI and Go generation checks, architecture,
+    Ruff and 62 selected Runtime tests. The shared gate skipped one opt-in
+    disk-heavy test. Fifteen opt-in Podman cases on the Mac were skipped.
+    Independent host qualification on Linux passed twice with the
+    synchronization barrier.
+  limits: >-
+    Concurrent short commands exercise isolation and capacity. The host
+    has eight CPUs and 31 GiB RAM. Sustained throughput under 16 heavy
+    allocations and 21 GLM requests still needs measurement.
