@@ -919,9 +919,11 @@
         "json576report",
         "json576data",
         "md576report",
-        "md576data"
+        "md576data",
+        "sop576report",
+        "sop576data"
       ],
-      "detail": "Facts терялись без точного source. R10 путал report binding; S3 потерял accepted result из-за изменения terminal text. Native pass R11 не заметил локальную регрессию. V544: ordinary Project resolves intake mode; staged source scan/review finds4/4 expected defects like control but publishes1 safe control as Finding. Evidence availability is not problem-publication calibration. Проверка operationId показала, что один материал можно использовать в трёх записях. У 23 успешных Run было 23 источника Audit и 46 отдельных ссылок Project. Квитанции сохраняют точные материалы. Для восстановления вызова инструмента использовалась трасса. Для JSON у всех 54 полученных документов проверили точную ревизию Run и воспроизвели результат из патча. Общие имена Project по-прежнему указывали на пилот. При сборке Markdown оба способа дали ожидаемые байты в 24/24 парах. Вариант с отбором по типу сохранил в документе прямые ссылки на исходные ревизии Project.",
+      "detail": "Facts терялись без точного source. R10 путал report binding; S3 потерял accepted result из-за изменения terminal text. Native pass R11 не заметил локальную регрессию. V544: ordinary Project resolves intake mode; staged source scan/review finds4/4 expected defects like control but publishes1 safe control as Finding. Evidence availability is not problem-publication calibration. Проверка operationId показала, что один материал можно использовать в трёх записях. У 23 успешных Run было 23 источника Audit и 46 отдельных ссылок Project. Квитанции сохраняют точные материалы. Для восстановления вызова инструмента использовалась трасса. Для JSON у всех 54 полученных документов проверили точную ревизию Run и воспроизвели результат из патча. Общие имена Project по-прежнему указывали на пилот. При сборке Markdown оба способа дали ожидаемые байты в 24/24 парах. Вариант с отбором по типу сохранил в документе прямые ссылки на исходные ревизии Project. В 20 новых сериях все 198 запусков прошли проверку типа. Содержимое и ревизии сверены отдельно. Для четырёх операций результат проверен только в обычном Project.",
       "limits": "Нужно отдельно видеть source attribution, publication, format, content и full-denominator E2E.",
       "native": "Синтез",
       "kind": "learning",
@@ -947,9 +949,11 @@
         "review553",
         "ocis563",
         "ocism563",
-        "ocisj563"
+        "ocisj563",
+        "sop576report",
+        "sop576data"
       ],
-      "detail": "Pilot: +35.9% tokens, ×2.40 cost; S5: ×3.61 cost без прироста inventory checks. R20: три schema-valid OpenAPI пропустили последнюю операцию. Срез2026-12-10: Bounded response preset добавил CSP-наблюдения:12 вместо9 informational signals на weak fixture; strict control0 в обеих руках. Это наблюдения, не число уязвимостей. На Widget Service манифесты и сравнения воспроизводимы. Нативные проверки прошли и при неполном required в OpenAPI, и при обратных стрелках ответов в LikeC4. На ownCloud общий обзор остановил четыре из восьми Run до сборки. Его вынесли в отдельный Audit с явной передачей отчёта. У прямой сборки LikeC4 готовы оба результата, а OpenAPI ограничен сжатием истории.",
+      "detail": "Pilot: +35.9% tokens, ×2.40 cost; S5: ×3.61 cost без прироста inventory checks. R20: три schema-valid OpenAPI пропустили последнюю операцию. Срез2026-12-10: Bounded response preset добавил CSP-наблюдения:12 вместо9 informational signals на weak fixture; strict control0 в обеих руках. Это наблюдения, не число уязвимостей. На Widget Service манифесты и сравнения воспроизводимы. Нативные проверки прошли и при неполном required в OpenAPI, и при обратных стрелках ответов в LikeC4. На ownCloud общий обзор остановил четыре из восьми Run до сборки. Его вынесли в отдельный Audit с явной передачей отчёта. У прямой сборки LikeC4 готовы оба результата, а OpenAPI ограничен сжатием истории. В тестовых контрактах на демо сверены добавление и удаление пути, а также расхождения с картой. Эти примеры не оценивают полноту сгенерированных API.",
       "limits": "Builder уже имеет validator. Repair не активировался в первом пилоте; extra Stage не доказала общий quality gain. На одном сервисе рост качества или экономия от смены Workflow не установлены. На ownCloud набор из 131 регистрации не охватывает все возможные пути и конфигурации.",
       "native": "Синтез",
       "kind": "learning",
@@ -6821,6 +6825,468 @@
       "aux": false,
       "status": "Завершено",
       "stats": []
+    },
+    {
+      "id": "retired576",
+      "topic": "causal",
+      "title": "Full Audit causal controls",
+      "metric": "0/12 запущено",
+      "summary": "План от 2 декабря отменён до запуска",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data"
+      ],
+      "detail": "При проверке обновления демо закреплённый AgentTemplate не прошёл проверку в обоих каталогах. С разрешения пользователя отменён только experiment-2ff4310772f1f46106e627591084e59a. План и данные сохранены.",
+      "limits": "Нет выполненных проверок и измерений стоимости. Не участвует в оценке операций.",
+      "native": "cancelled · inconclusive. У A и B запущено по 0/6. Завершённых пар нет.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Отменён",
+      "stats": []
+    },
+    {
+      "id": "sop576lines",
+      "topic": "publish",
+      "title": "Слияние строк",
+      "metric": "A/B · 6/6 у обеих сторон",
+      "summary": "document-merge@1, artifact-text-diff@1, document-merge@2",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Итоговые строки и патч от левой версии при одной и двух правках. В B проверены также clean и ноль конфликтов. document-merge@1 и document-merge@2. Медианы 82 и 75 мс. sop-lines · revision-982b73fcf4c64353b67ed64deeff03bd · experiment-0899098392140fc1c7e310ba8f3737a5.",
+      "limits": "Малая выборка. Преимущество версии не установлено. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576compare",
+      "topic": "publish",
+      "title": "Первый выбор",
+      "metric": "A/B · 3/3 у обеих сторон",
+      "summary": "research-compare@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Без наблюдений обе версии выбрали verify / boundary и указали верное дерево. research-compare@1 и research-compare@2. Медианы 35 и 37 мс. sop-compare · revision-619e0c26c671d91692bededeb4e7310a · experiment-c8f5e79600ea4adde9bdc27b58653db6.",
+      "limits": "Малая выборка. Преимущество версии не установлено. Три повтора. Модель не вызывалась, цена есть у 0/6 участников.",
+      "native": "finished · current · pass. A 3/3 и B 3/3. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576archive",
+      "topic": "publish",
+      "title": "Архив и проверка манифеста",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "artifact-manifest-check@1, artifact-archive@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Три пути в ZIP, исходные байты, Run и точные ревизии в манифесте. Этап проверки вернул matched. artifact-archive@3 и artifact-archive@3. Медианы 56 и 57 мс. sop-archive · revision-fa103753823ad99e6e5b5aa2a277063c · experiment-171358dc17d85d7044a68058cdf6e624.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576manifest",
+      "topic": "publish",
+      "title": "Состав манифеста",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "artifact-manifest@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Run, имена входов, ревизии и SHA-256 обеих пар материалов. artifact-manifest@1 и artifact-manifest@1. Медианы 42 и 41 мс. sop-manifest · revision-d7a195c3bdd8a9b9cbf0a27acb78ddcb · experiment-325265338c6aae3f9c45d6e64ebb2b3a.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576provenance",
+      "topic": "publish",
+      "title": "Происхождение материалов",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "analysis-provenance-check@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Статус matched, ссылка на переданный манифест и точные входы при двух порядках. analysis-provenance-check@1 и analysis-provenance-check@1. Медианы 47 и 37 мс. sop-provenance · revision-d6529489278a0fc2166e9ff052736511 · experiment-9017c3e5863eb2f1bd925f8236d93c94.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576sets",
+      "topic": "publish",
+      "title": "Объединение выборок",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "material-set-merge@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Ровно две или три исходные ревизии, без дублей и потери ссылок Project. material-set-merge@1 и material-set-merge@1. Медианы 40 и 44 мс. sop-sets · revision-03dbcc18e6477c0512aa31176f79f0d6 · experiment-9abe2ee99745b6cff461495280f86c8d.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576overlay",
+      "topic": "publish",
+      "title": "Слияние изменений файлов",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "workspace-overlay-merge@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Состояние совпало с эталоном при обоих порядках изменений. workspace-overlay-merge@1 и workspace-overlay-merge@1. Медианы 45 и 42 мс. sop-overlay · revision-326be6491fee5705f32c351270088b63 · experiment-80b28c4503c3195cca50eaeff9d064aa.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576source",
+      "topic": "publish",
+      "title": "Различия файлов",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "source-diff@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Изменение файла и замена одного другим. Неизменённый файл отсутствует в патче. source-diff@1 и source-diff@1. Медианы 41 и 42 мс. sop-source · revision-d66dd6af2bd8c51e7e2d99f75819e1b2 · experiment-b1b417a108554bba385bb0144f4506de.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576reports",
+      "topic": "publish",
+      "title": "Различия отчётов",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "audit-report-diff@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Изменение числа ограничений, общий базовый материал и подпись в тексте отчёта. audit-report-diff@1 и audit-report-diff@1. Медианы 37 и 38 мс. sop-reports · revision-4f29ef042c0c5f187b8bff32a9c8e38d · experiment-e103b42b776114981323a5f72a2d2ede.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576contract",
+      "topic": "api",
+      "title": "Различия OpenAPI",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "openapi-diff@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Добавление или удаление одного маршрута, счётчик неизменённых и текст отчёта. openapi-diff@1 и openapi-diff@1. Медианы 37 и 37 мс. sop-contract · revision-c208ed312ee76307deaf92f57d279a06 · experiment-9842478e58d901e3b211feb9ab0c3918.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576map",
+      "topic": "api",
+      "title": "Сопоставление с картой",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "sitemap-openapi-join@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Ревизии входов, расхождения по путям и три правила в результате. Запись карты проверена отдельно. eval-sop-map-reconcile@1 и eval-sop-map-reconcile@1. Медианы 44 и 41 мс. sop-map · revision-010b8c4560b4457eb1068095c690f1fc · experiment-6240932d05b82e1df8fc34da9a1037f0.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576input",
+      "topic": "publish",
+      "title": "Передача предложений",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "research-input@1, research-select@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Промежуточный JSON совпал с параметром побайтно. Выбор и объяснение совпали с эталоном. eval-sop-input@1 и eval-sop-input@1. Медианы 43 и 51 мс. sop-input · revision-63f2f32b5e3dab4ebd4772bd8043306c · experiment-147ae8683b6c91648220e529bfe5eea9.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576choose",
+      "topic": "publish",
+      "title": "Выбор по предложениям",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "research-select@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Для двух входов действие и объяснение совпали с ожидаемыми значениями. eval-sop-select@1 и eval-sop-select@1. Медианы 35 и 35 мс. sop-choose · revision-cbf559bdb7fc8fc35aab0d706559b228 · experiment-cbb72ddc44d00e07ce925e43427dead9.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576append",
+      "topic": "publish",
+      "title": "Добавление наблюдения",
+      "metric": "A/A · 6/6 у обеих сторон",
+      "summary": "research-observe@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Результирующие предложения совпали с двумя эталонами наблюдений. eval-sop-observe@1 и eval-sop-observe@1. Медианы 48 и 42 мс. sop-append · revision-90370212793b1d09bb20a757a699d8eb · experiment-cf7c6ed68be48e424182fc14885d9f00.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/12 участников.",
+      "native": "finished · current · pass. A 6/6 и B 6/6. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576forecast",
+      "topic": "publish",
+      "title": "Дерево прогнозов",
+      "metric": "A/A · 3/3 у обеих сторон",
+      "summary": "research-forecast@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Четыре узла, три гипотезы и три ожидаемых вектора прогнозов. eval-sop-forecast@1 и eval-sop-forecast@1. Медианы 45 и 48 мс. sop-forecast · revision-d97895afc7878f6d5cf23510722f104e · experiment-6b88c3fbb04bb2d65ed96ac07a476e30.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/6 участников.",
+      "native": "finished · current · pass. A 3/3 и B 3/3. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576predict",
+      "topic": "publish",
+      "title": "Таблица прогнозов",
+      "metric": "A/A · 3/3 у обеих сторон",
+      "summary": "research-predict@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Дайджесты входов, различие outside и unknown, родитель и номер четвёртой версии. eval-sop-predict@1 и eval-sop-predict@1. Медианы 53 и 43 мс. sop-predict · revision-26dbf4b11bb6179748c9d9b0d3760f95 · experiment-695ebefbe78d44d4ff45a572c811e232.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/6 участников.",
+      "native": "finished · current · pass. A 3/3 и B 3/3. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576facts",
+      "topic": "publish",
+      "title": "Подготовка без фактов",
+      "metric": "A/A · 3/3 у обеих сторон",
+      "summary": "research-prepare@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Обе таблицы пусты и ссылаются на нужное дерево. Заполненные таблицы в серии не проверялись. eval-sop-prepare@1 и eval-sop-prepare@1. Медианы 48 и 42 мс. sop-facts · revision-10e2a0359f9b1e80d9bb076900344432 · experiment-52c827b8116293b28db66fb8c4bd7d7f.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/6 участников.",
+      "native": "finished · current · pass. A 3/3 и B 3/3. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576frontier",
+      "topic": "publish",
+      "title": "Ранжирование гипотез",
+      "metric": "A/A · 3/3 у обеих сторон",
+      "summary": "research-frontier@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Дайджест дерева, активные и исключённые элементы, поддержка первого элемента. research-frontier@1 и research-frontier@1. Медианы 44 и 43 мс. sop-frontier · revision-1475463c59f7546481735bdc0c0c1657 · experiment-92b2ee42c5335bcfae1846f515909366.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/6 участников.",
+      "native": "finished · current · pass. A 3/3 и B 3/3. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576update",
+      "topic": "publish",
+      "title": "Исходное состояние",
+      "metric": "A/A · 3/3 у обеих сторон",
+      "summary": "research-compare@1, research-update@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Нулевой ход, привязки дерева и выбора, дайджесты источника и сравнения. Последующие ходы не проверялись. eval-sop-update@1 и eval-sop-update@1. Медианы 64 и 67 мс. sop-update · revision-b81d0d249f267d7787618ec5eb72ef3c · experiment-78fbfb478f219e876d30fbdf8982d0ee.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/6 участников.",
+      "native": "finished · current · pass. A 3/3 и B 3/3. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576next",
+      "topic": "publish",
+      "title": "Следующее действие",
+      "metric": "A/A · 3/3 у обеих сторон",
+      "summary": "research-next@1, artifact-copy@1",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check"
+      ],
+      "detail": "Выбрано второе действие для boundary@1. Четыре фактически пройденных этапа копирования сохранили байты решения. eval-sop-next@1 и eval-sop-next@1. Медианы 93 и 109 мс. sop-next · revision-3653242eca9bbe081202adcfe97edcad · experiment-6bc43c9c666a1212824466a5b1acf9d6.",
+      "limits": "Один Workflow на обеих сторонах. Проверена повторяемость. Три повтора. Модель не вызывалась, цена есть у 0/6 участников.",
+      "native": "finished · current · pass. A 3/3 и B 3/3. Нет выигрышей, регрессий, пропусков и неразрешённых пар. Тип проверен в Eval, содержимое отдельно.",
+      "kind": "eval",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
+    },
+    {
+      "id": "sop576",
+      "topic": "publish",
+      "title": "Покрытие серверных операций",
+      "metric": "28/35 в Eval · 32/35 на демо",
+      "summary": "Три версии проверены только на отказ",
+      "date": "2026-12-15",
+      "sources": [
+        "sop576report",
+        "sop576data",
+        "sop576files",
+        "sop576check",
+        "md576report",
+        "json576report"
+      ],
+      "detail": "В 20 новых сериях 24 версии дали проверенный результат. Ещё четыре подтверждены в сериях JSON и Markdown. Из 57 отдельных Run успешны 42. Перенос правок, принятие документа, запись карты и подготовка работ добавляют четыре версии. 13 ожидаемых отказов и две ошибки пилотов сохранены.",
+      "limits": "Только отказы на демо для memory-snapshot, research-registry и publish-findings. У всех 198 участников 0 токенов и нет цены. Время доступно для всех пар.",
+      "native": "20 экспериментов finished · pass. 99 общих успехов, нет выигрышей, регрессий и пропусков. Два сравнения версий и 18 проверок повторяемости. Итог по операциям рассчитан отдельно.",
+      "kind": "diagnostic",
+      "aux": false,
+      "status": "Завершено",
+      "stats": []
     }
   ],
   "edges": [
@@ -9616,6 +10082,209 @@
       "label": "происхождение разделов и публикация",
       "type": "supports",
       "basis": "synthesis"
+    },
+    {
+      "source": "meth",
+      "target": "retired576",
+      "label": "план причинных контролей без измерений",
+      "type": "follow",
+      "basis": "synthesis"
+    },
+    {
+      "source": "sop576lines",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576compare",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576archive",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576manifest",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576provenance",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576sets",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576overlay",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576source",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576reports",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576contract",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576map",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576input",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576choose",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576append",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576forecast",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576predict",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576facts",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576frontier",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576update",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576next",
+      "target": "sop576",
+      "label": "проверенные этапы и результаты",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "md576",
+      "target": "sop576",
+      "label": "сборка Markdown",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "json576",
+      "target": "sop576",
+      "label": "проверка и слияние JSON",
+      "type": "supports",
+      "basis": "documented"
+    },
+    {
+      "source": "sop576",
+      "target": "lp",
+      "label": "важен результат фактически пройденного этапа",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "ops553",
+      "target": "sop576contract",
+      "label": "сопоставление версий OpenAPI",
+      "type": "follow",
+      "basis": "synthesis"
+    },
+    {
+      "source": "sop576contract",
+      "target": "sop576map",
+      "label": "проверка путей в карте",
+      "type": "follow",
+      "basis": "synthesis"
+    },
+    {
+      "source": "sop576map",
+      "target": "la",
+      "label": "сверка состава маршрутов",
+      "type": "supports",
+      "basis": "synthesis"
+    },
+    {
+      "source": "json576",
+      "target": "sop576lines",
+      "label": "контроль слияния без конфликтов",
+      "type": "follow",
+      "basis": "synthesis"
+    },
+    {
+      "source": "md576",
+      "target": "sop576sets",
+      "label": "состав исходной выборки",
+      "type": "follow",
+      "basis": "synthesis"
     }
   ],
   "sources": {
@@ -10490,9 +11159,25 @@
     "md576data": {
       "title": "Входы, эталоны, точные ревизии и контрольные запуски",
       "href": "evidence/markdown-selection-20261215.json"
+    },
+    "sop576report": {
+      "title": "Покрытие 35 версий операций",
+      "href": "../server-operations-20261215/README.md"
+    },
+    "sop576data": {
+      "title": "Планы, результаты и попытки этапов",
+      "href": "../server-operations-20261215/evidence.json"
+    },
+    "sop576files": {
+      "title": "Материалы по SHA-256",
+      "href": "../server-operations-20261215/payloads.json"
+    },
+    "sop576check": {
+      "title": "Проверка содержимого",
+      "href": "../server-operations-20261215/verify.py"
     }
   },
-  "scope": "Сводка проведённых и прерванных серий 16 ноября — 14 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured. Formal long547 now running after committed protocol; same model and serial admission retained. Long547 original finished8/80,72success8fail,21.109Mtokscomplete;26tracegaps fromshared256-Runcollector preventpostCPconclusion. Userrequests fullrestart,sameQwen1,compactor32768. Fresh explicitcampaignreceiverready,qualificationgated. Полный длинный source-cycle повтор32768 после ремонта trace/credential запущен:8 позиций, same Qwen/concurrency1; результаты ещё не измерены. Update:long32k original8 cancelled by assistant observer resume error17:29UTC; completed1crAPI pair reported separately, partialVaultPay and5unsubmitted retained; continuation proposal unrun. User-selected six-position continuation started20:57MSK after committed protocol/observer repair; completed original pair retained. Live observer reconnect preserved ongoing native work. Snapshot20:59MSK. At21:37MSK continuation2/6settled,1running,3unsubmitted. Across retained crAPI and new VaultPay pairs narrow tokens/check remains lower, coverage direction reverses by fixture; all4cycles compaction-censored, no late>30 checks. User selected24KiB accepted Worker summary and one size repair. New implementation/tests are separate from unchanged live series; repeat after native release, same Qwen1. Final continuation is finished/current/released:96Runs fully reconciled, plus preserved41Run pair. Full8comparison40vs46checks remains compaction-censored; new24KiB/repair campaign is separately prepared. Dec12: prior long-cycle series completely collected; isolated24KiB/repair release deployed, fresh owned receiver, qualification criteria frozen before calls; same Qwen1, next formal128M/12h. New formal24KiB/repair repeat running since00:28MSKDec12 after14/14qualification; old results preserved, first2Run traces reconcile, same Qwen1 and128M/12h. Dec12 01:26MSK incident: current24KiB repeat1settled/1active/6unsubmitted; control prepared-work-invalid retained, candidate checker recovered with the same Run/Stage after upstream reachability returned. Same Qwen1; maintenance for separately tracked intake correction, no quality claim. Dec12 01:40MSK: UTC journals confirm suspend as upstream outage cause. Bounded native KDE power inhibition verified; Server-only intake patch deployed and same experiment continued on Qwen1. Both crAPI outcomes retained (control intake gap,candidate later generator output limit),VaultPay control active,5unsubmitted; no clean mid-series causal comparison. Dec12 final24KiB series:8finished/167released/106checks/52.413Mtokens;candidate64vs42 and8latechecks,all5CPfailuresineffective,no2callrepairseen. User favors morechecks while uniqueness/correctness remains ungraded. Separate short JSON correction qualification completed2/2newcases,4/4released succeededRuns and327121tokens complete; sameQwen1, nooldpositionsreplayed. FirstRun preparation366.785s fromactualAgentcredentialpermissions repairedbeforemodeldispatch; originalbindingrestored,167oldRunidentitiesunchanged. Boolean frontier-five completed:88 416synthetic trajectories and8/8released native Runs;formal308032tokenscomplete,61/64offline answers,revision13/16. Native pass is artifact presence only; tiny correlated pilot is not q calibration. 12 декабря документированы 203 Run и 130 оценок GLM по четырём профилям. Доступен автономный пересчёт. 13 декабря проверили десять серверных операций и провели четыре A/B генерации OpenAPI и LikeC4 на Widget Service. Прерванная серия и три отозванных плана учтены отдельно. Также 13 декабря на исходниках ownCloud без готовых схем сравнили два поколения Workflow по OpenAPI и LikeC4. Прямую сборку, проверку передачи обзора и раннее сжатие учитывали отдельно. 13 декабря проверено сохранение одного документа в evidence, fact и finding на 24 обычных Audit. Отдельный пилот исключён из сравнения. Исследовательские циклы до v31 включают две серии на демо и отдельные синтетические сравнения. Для них приведены сводные данные и контрольные суммы. S01 и L01–L16 проверяют выбор фрагментов таблиц, текста и кода, передачу материалов и цену повторных чтений в локальном симуляторе. Отдельно учтены вызовы модели через LiteLLM. В L07–L13 одна общая панель. В L14 только отбор. В L15 и L16 проверен перенос на код и отчёты. L17 проверяет отбор без модели. L18–L26 используют шесть нативных Eval на демо, по 16 Run в каждом. Наличие отчёта и правильность чисел оценены отдельно. M01 содержит пять нативных Eval с Qwen4, включая прерванный опыт. Опубликованные целые проверены независимо. M02, M02b, M02c, M02d, M02e, M02f, M02g и M03 добавляют 48 повторных и шесть новых Run Qwen4 в изолированном Python. M04 и M05 проверяют гипотезы на 12 Run с двумя действиями, отдельным журналом и внешней проверкой. G01–G03 на GLM проверили параллелизм, потерю до первого действия и исполнение правила на знакомых задачах. G04 разделяет потери до первого действия и ошибки заданного правила. G05 и G06 проверяют расширение и выбор входа на задачах о путях. G07 сопоставляет расширение до и после однобитного ответа на восьми проектах. G08–G11 сопоставляют интерактивный выбор GLM с четырьмя алгоритмами на общем наборе задач. Для G11 отдельно показан результат перед последним наблюдением. G12 проверяет самостоятельную генерацию правил по восьми синтетическим документам. G13 сравнивает два способа повторной генерации на 31 опубликованном ответе G12. Выборочный пересмотр рассчитан на сохранённых результатах. G14 пересчитывает G12 и G13 без новых вызовов модели и проверяет правила остановки в синтетических задачах. G15 сравнивает самостоятельную генерацию GLM и доступ к двум неподтверждённым формулам на демо. G16 сравнивает пять способов генерации с GLM и три доли ошибочных рекомендаций. G17 — отдельный пилот двух ветвей гипотез в обычном Audit. G18 сравнивает совместный и раздельный расчёт прогнозов в одном Eval и пересчёт отбора на тех же таблицах. G19 — обычные Audit и серверные операции на демо с пересчётом. G20 — отдельная симуляция. G21 — живые деревья GLM и парный пересчёт остановки. G22 — точная конечная задача и граница recall. G23 — точная модель раннего отсева и восстановления. G24 — пересчёт массы ветвей при известном происхождении. G25 — сравнение трёх способов генерации на 16 новых проектах GLM. G26 — проверка условного расширения на 16 новых булевых задачах с GLM и сжатием контекста. G27 — проверка окна завершения на двух группах из восьми задач. G28 — независимый поиск и уточнение на GLM и математическая проверка резерва. G29 — шесть раундов на 12 задачах в шести блоках с общей первой генерацией. F01 проверяет выбор измерений на исторической версии текстового редактора в обычных Workflow на GLM 5.3 Flash. Отдельно проверена доставка одного предложения GLM и локальный выбор четырьмя стратегиями. Отдельно пересчитан порядок вопросов на 32 сохранённых назначениях G12. Новых модельных вызовов нет. G30 проверяет общий цикл GLM на четырёх задачах с разными типами исходов. G30R повторяет четыре задачи и проверяет передачу смысла на шести новых наборах карточек. G31 сравнивает четыре цикла на четырёх исторических дефектах одной кодовой базы с отдельной проверкой лимита Worker. G32 сравнивает четыре политики перевода в четырёх циклах на шести библиотечных задачах при равных лимитах Worker. Слияние JSON сравнивает две серверные версии Workflow в 36 парах Managed Eval. Отдельно проверены 18 пар с обязательным отказом. Допуск по доказательствам. 54 верных из 128 без шума, 0 ошибок. Проверка пересмотра. 164 против 132 при одинаковой цене. Проверка происхождения. 19 верных и 9 ошибок против 15 и 5 при группировке. Что купить за два действия. 180 против 157. Сборка Markdown. 24 общих успеха из 24 пар, 8 привязок вместо 18 в отдельных обычных запусках с готовой выборкой.",
+  "scope": "Сводка проведённых и прерванных серий 16 ноября — 15 декабря 2026 по найденным отчётам, включая компактный цикл и source-checklist с документами и его завершённый повтор Qwen4/32768. Это карта исследовательских линий, а не перечень каждого Run или live-состояние демо. Development-проверки отделены от formal Evals. Крупный graph preflight: 1/8 публикаций, native producer package передан и прочитан consumer; consumer failed на compaction. Formal G/A ещё не допущены; семантическая польза остаётся открытой. Дополнительно: отдельная квалификация Skills 9 декабря, 18 native members и pilot; одинаковые arms, не A/B quality benchmark. Новая кампания 10 декабря: V544-009 final:6 comparisons/64 final members complete with execution kinds separate. Method/graph native inconclusive/human unscored;source recall4/4 each but1safe-control Finding in candidate;HTTP controls6/6 each with exact discovery reads6/6;response weak9→12info/strict0both;method denied0requests. Final native cost coverage complete,LLM spans scoped complete;direct ToolWorker individual spans unavailable. All initial/R2 interruptions,R3 fixture failures,unsubmitted members and excluded smokes retained separately. No default promotion. New11December: narrow545 complete with all8 released and32/33checks;5interrupted Runs and incomplete cost/token coverage prevent a whole-Audit ranking. Matched checker diagnostic+2.5%candidate;no promotion. Failed/restored smokes remain separate. Infrastructure follow-up11December:all5R1failures share cloudru2;isolated transport and trusted remaining budget qualified in separate4/4smoke,568494tokens,synthetic USD0.0606146complete. Historical network cause unproven;full R2 remains separate. R2budget546 starts11December on the same Qwen;all8 original positions retained. User sets model admission1 mid-series;do not treat this as a clean concurrency comparison or rerun a successful cohort solely at1. R2budget546 then completes all8 original members and85/85 child Runs with complete tokens/traces. Strict correctness20/25→24/26, useful property families18→24, known defects8/8 each, whole tokens6.909M→6.915M. No default promotion; human-review remains unscored and native conclusion inconclusive. Mixed admission12→1 is retained; no restart solely at1. After completed R2 the user adopts published profile5 for new passive source cycles; guide/agent selection is updated, no new model series or mutable default registry. Historical native verdicts stay unchanged. New long547 comparison: larger exact source snapshots, common real compaction and serial Qwen;8/8qualification Runs with5committed checkpoints. Formal8memberplan frozen before dispatch, outcomes unmeasured. Formal long547 now running after committed protocol; same model and serial admission retained. Long547 original finished8/80,72success8fail,21.109Mtokscomplete;26tracegaps fromshared256-Runcollector preventpostCPconclusion. Userrequests fullrestart,sameQwen1,compactor32768. Fresh explicitcampaignreceiverready,qualificationgated. Полный длинный source-cycle повтор32768 после ремонта trace/credential запущен:8 позиций, same Qwen/concurrency1; результаты ещё не измерены. Update:long32k original8 cancelled by assistant observer resume error17:29UTC; completed1crAPI pair reported separately, partialVaultPay and5unsubmitted retained; continuation proposal unrun. User-selected six-position continuation started20:57MSK after committed protocol/observer repair; completed original pair retained. Live observer reconnect preserved ongoing native work. Snapshot20:59MSK. At21:37MSK continuation2/6settled,1running,3unsubmitted. Across retained crAPI and new VaultPay pairs narrow tokens/check remains lower, coverage direction reverses by fixture; all4cycles compaction-censored, no late>30 checks. User selected24KiB accepted Worker summary and one size repair. New implementation/tests are separate from unchanged live series; repeat after native release, same Qwen1. Final continuation is finished/current/released:96Runs fully reconciled, plus preserved41Run pair. Full8comparison40vs46checks remains compaction-censored; new24KiB/repair campaign is separately prepared. Dec12: prior long-cycle series completely collected; isolated24KiB/repair release deployed, fresh owned receiver, qualification criteria frozen before calls; same Qwen1, next formal128M/12h. New formal24KiB/repair repeat running since00:28MSKDec12 after14/14qualification; old results preserved, first2Run traces reconcile, same Qwen1 and128M/12h. Dec12 01:26MSK incident: current24KiB repeat1settled/1active/6unsubmitted; control prepared-work-invalid retained, candidate checker recovered with the same Run/Stage after upstream reachability returned. Same Qwen1; maintenance for separately tracked intake correction, no quality claim. Dec12 01:40MSK: UTC journals confirm suspend as upstream outage cause. Bounded native KDE power inhibition verified; Server-only intake patch deployed and same experiment continued on Qwen1. Both crAPI outcomes retained (control intake gap,candidate later generator output limit),VaultPay control active,5unsubmitted; no clean mid-series causal comparison. Dec12 final24KiB series:8finished/167released/106checks/52.413Mtokens;candidate64vs42 and8latechecks,all5CPfailuresineffective,no2callrepairseen. User favors morechecks while uniqueness/correctness remains ungraded. Separate short JSON correction qualification completed2/2newcases,4/4released succeededRuns and327121tokens complete; sameQwen1, nooldpositionsreplayed. FirstRun preparation366.785s fromactualAgentcredentialpermissions repairedbeforemodeldispatch; originalbindingrestored,167oldRunidentitiesunchanged. Boolean frontier-five completed:88 416synthetic trajectories and8/8released native Runs;formal308032tokenscomplete,61/64offline answers,revision13/16. Native pass is artifact presence only; tiny correlated pilot is not q calibration. 12 декабря документированы 203 Run и 130 оценок GLM по четырём профилям. Доступен автономный пересчёт. 13 декабря проверили десять серверных операций и провели четыре A/B генерации OpenAPI и LikeC4 на Widget Service. Прерванная серия и три отозванных плана учтены отдельно. Также 13 декабря на исходниках ownCloud без готовых схем сравнили два поколения Workflow по OpenAPI и LikeC4. Прямую сборку, проверку передачи обзора и раннее сжатие учитывали отдельно. 13 декабря проверено сохранение одного документа в evidence, fact и finding на 24 обычных Audit. Отдельный пилот исключён из сравнения. Исследовательские циклы до v31 включают две серии на демо и отдельные синтетические сравнения. Для них приведены сводные данные и контрольные суммы. S01 и L01–L16 проверяют выбор фрагментов таблиц, текста и кода, передачу материалов и цену повторных чтений в локальном симуляторе. Отдельно учтены вызовы модели через LiteLLM. В L07–L13 одна общая панель. В L14 только отбор. В L15 и L16 проверен перенос на код и отчёты. L17 проверяет отбор без модели. L18–L26 используют шесть нативных Eval на демо, по 16 Run в каждом. Наличие отчёта и правильность чисел оценены отдельно. M01 содержит пять нативных Eval с Qwen4, включая прерванный опыт. Опубликованные целые проверены независимо. M02, M02b, M02c, M02d, M02e, M02f, M02g и M03 добавляют 48 повторных и шесть новых Run Qwen4 в изолированном Python. M04 и M05 проверяют гипотезы на 12 Run с двумя действиями, отдельным журналом и внешней проверкой. G01–G03 на GLM проверили параллелизм, потерю до первого действия и исполнение правила на знакомых задачах. G04 разделяет потери до первого действия и ошибки заданного правила. G05 и G06 проверяют расширение и выбор входа на задачах о путях. G07 сопоставляет расширение до и после однобитного ответа на восьми проектах. G08–G11 сопоставляют интерактивный выбор GLM с четырьмя алгоритмами на общем наборе задач. Для G11 отдельно показан результат перед последним наблюдением. G12 проверяет самостоятельную генерацию правил по восьми синтетическим документам. G13 сравнивает два способа повторной генерации на 31 опубликованном ответе G12. Выборочный пересмотр рассчитан на сохранённых результатах. G14 пересчитывает G12 и G13 без новых вызовов модели и проверяет правила остановки в синтетических задачах. G15 сравнивает самостоятельную генерацию GLM и доступ к двум неподтверждённым формулам на демо. G16 сравнивает пять способов генерации с GLM и три доли ошибочных рекомендаций. G17 — отдельный пилот двух ветвей гипотез в обычном Audit. G18 сравнивает совместный и раздельный расчёт прогнозов в одном Eval и пересчёт отбора на тех же таблицах. G19 — обычные Audit и серверные операции на демо с пересчётом. G20 — отдельная симуляция. G21 — живые деревья GLM и парный пересчёт остановки. G22 — точная конечная задача и граница recall. G23 — точная модель раннего отсева и восстановления. G24 — пересчёт массы ветвей при известном происхождении. G25 — сравнение трёх способов генерации на 16 новых проектах GLM. G26 — проверка условного расширения на 16 новых булевых задачах с GLM и сжатием контекста. G27 — проверка окна завершения на двух группах из восьми задач. G28 — независимый поиск и уточнение на GLM и математическая проверка резерва. G29 — шесть раундов на 12 задачах в шести блоках с общей первой генерацией. F01 проверяет выбор измерений на исторической версии текстового редактора в обычных Workflow на GLM 5.3 Flash. Отдельно проверена доставка одного предложения GLM и локальный выбор четырьмя стратегиями. Отдельно пересчитан порядок вопросов на 32 сохранённых назначениях G12. Новых модельных вызовов нет. G30 проверяет общий цикл GLM на четырёх задачах с разными типами исходов. G30R повторяет четыре задачи и проверяет передачу смысла на шести новых наборах карточек. G31 сравнивает четыре цикла на четырёх исторических дефектах одной кодовой базы с отдельной проверкой лимита Worker. G32 сравнивает четыре политики перевода в четырёх циклах на шести библиотечных задачах при равных лимитах Worker. Слияние JSON сравнивает две серверные версии Workflow в 36 парах Managed Eval. Отдельно проверены 18 пар с обязательным отказом. Допуск по доказательствам. 54 верных из 128 без шума, 0 ошибок. Проверка пересмотра. 164 против 132 при одинаковой цене. Проверка происхождения. 19 верных и 9 ошибок против 15 и 5 при группировке. Что купить за два действия. 180 против 157. Сборка Markdown. 24 общих успеха из 24 пар, 8 привязок вместо 18 в отдельных обычных запусках с готовой выборкой. Проверка 35 версий серверных операций. 20 новых серий, 99 пар и 57 отдельных Run. Отдельно учтён один план от 2 декабря, отменённый до запуска.",
   "overview": [
     {
       "topic": "hyp",
@@ -10720,7 +11405,8 @@
         "qualstop",
         "qualreopen",
         "qualorigin",
-        "qualfork"
+        "qualfork",
+        "retired576"
       ],
       "chain": "Калибровка · Skills · Циклы · Qwen4 · GLM"
     },
@@ -10738,7 +11424,26 @@
         "w544scan",
         "op566",
         "json576",
-        "md576"
+        "md576",
+        "sop576lines",
+        "sop576compare",
+        "sop576archive",
+        "sop576manifest",
+        "sop576provenance",
+        "sop576sets",
+        "sop576overlay",
+        "sop576source",
+        "sop576reports",
+        "sop576input",
+        "sop576choose",
+        "sop576append",
+        "sop576forecast",
+        "sop576predict",
+        "sop576facts",
+        "sop576frontier",
+        "sop576update",
+        "sop576next",
+        "sop576"
       ],
       "chain": "Источник → публикация → проверка"
     },
@@ -10760,7 +11465,9 @@
         "oclw563",
         "od563",
         "oe563",
-        "pd563"
+        "pd563",
+        "sop576contract",
+        "sop576map"
       ],
       "chain": "исходники → сборка → сверка покрытия и смысла"
     }
@@ -10981,7 +11688,8 @@
       "qualstop",
       "qualreopen",
       "qualorigin",
-      "qualfork"
+      "qualfork",
+      "retired576"
     ],
     "publish": [
       "f36",
@@ -10990,7 +11698,26 @@
       "w544scan",
       "op566",
       "json576",
-      "md576"
+      "md576",
+      "sop576lines",
+      "sop576compare",
+      "sop576archive",
+      "sop576manifest",
+      "sop576provenance",
+      "sop576sets",
+      "sop576overlay",
+      "sop576source",
+      "sop576reports",
+      "sop576input",
+      "sop576choose",
+      "sop576append",
+      "sop576forecast",
+      "sop576predict",
+      "sop576facts",
+      "sop576frontier",
+      "sop576update",
+      "sop576next",
+      "sop576"
     ],
     "api": [
       "o10",
@@ -11007,7 +11734,9 @@
       "oclw563",
       "od563",
       "oe563",
-      "pd563"
+      "pd563",
+      "sop576contract",
+      "sop576map"
     ]
   }
 }
