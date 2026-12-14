@@ -17,6 +17,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
+import seed_state
 from collect import assemble
 from documents import MAX_BYTES, bounded, decode, fields
 from experiment import canonical, digest
@@ -55,7 +56,7 @@ def validate(plan):
     )
     if (
         plan["schema"] != "research.assignment.v1"
-        or plan["purpose"] not in {"generation", "selection"}
+        or plan["purpose"] not in {"generation", "selection", "seed"}
         or plan["mode"] not in {"serial", "concurrent"}
     ):
         raise ValueError("assignment mode")
@@ -107,7 +108,19 @@ def validate(plan):
         raise ValueError("duplicated allowance or position")
     if type(plan["checks"]) is not list or type(plan["observations"]) is not list:
         raise ValueError("menu arrays")
-    if plan["purpose"] == "generation":
+    if plan["purpose"] == "seed":
+        if (
+            len(slots) != 2
+            or positions
+            or plan["reader"] is not None
+            or plan["selector"] is None
+            or plan["measurementReserve"]
+        ):
+            raise ValueError("two generation slots and a free selector required")
+        fields(plan["selector"], "workflow contractDigest output")
+        workflow_ref(plan["selector"])
+        seed_state.validate_menu(plan)
+    elif plan["purpose"] == "generation":
         if (
             positions
             or plan["checks"]
@@ -226,6 +239,8 @@ class Assignment:
             self.save()
 
     def save(self):
+        if self.plan["purpose"] == "seed":
+            self.log["usage"] = seed_state.account(self.log)
         raw = canonical(self.log)
         if len(raw) > LOG_BYTES:
             raise ValueError("assignment log limit")
@@ -321,6 +336,8 @@ class Assignment:
         )
         if digest(raw) != source["digest"]:
             raise ValueError("source digest mismatch")
+        if self.plan["purpose"] == "seed":
+            seed_state.verify_source(self.plan, raw)
         selections = [("producer", p) for p in self.plan["producers"]]
         selections.extend(
             (kind, self.plan[kind])
@@ -332,10 +349,12 @@ class Assignment:
             wf = self.json(
                 "GET", f"/v1/workflows/{segment(name)}/versions/{segment(version)}"
             )
-            if (
-                digest(canonical(wf)) != selection["contractDigest"]
-                or len(wf["stages"]) != 1
-            ):
+            if digest(canonical(wf)) != selection["contractDigest"]:
+                raise ValueError("changed or unsupported Workflow")
+            if kind == "selector" and self.plan["purpose"] == "seed":
+                seed_state.verify_consumer(wf)
+                continue
+            if len(wf["stages"]) != 1:
                 raise ValueError("changed or unsupported Workflow")
             stage = next(iter(wf["stages"].values()))
             if kind == "selector":
@@ -406,6 +425,8 @@ class Assignment:
                 "research-position": position,
             },
         }
+        if position == "selector" and self.plan["purpose"] == "seed":
+            request["artifacts"] = {"state": ref, "source": self.plan["source"]["ref"]}
         key = self.plan["id"] + "-" + position
         self.log.setdefault("pending", {})[position] = {"key": key, "request": request}
         self.save()
@@ -438,7 +459,10 @@ class Assignment:
             raise ValueError("Run ownership mismatch")
         if status.get("workflow") != record["request"]["workflow"]:
             raise ValueError("Run Workflow mismatch")
-        input_name = "collected" if position == "reader" else "source"
+        seeded = position == "selector" and self.plan["purpose"] == "seed"
+        input_name = (
+            "state" if seeded else "collected" if position == "reader" else "source"
+        )
         if (
             not closing
             and not record.get("sourceVerified")
@@ -456,9 +480,19 @@ class Assignment:
             )
             if digest(raw) != expected:
                 raise ValueError("Run snapshot mismatch")
+            if seeded:
+                original = self.read_artifact(
+                    "runs/" + segment(record["runId"]),
+                    status["inputs"]["source"],
+                    MAX_BYTES,
+                )
+                seed_state.verify_source(self.plan, original)
+                record["original"] = status["inputs"]["source"]
             record["sourceVerified"] = True
             record["input"] = status["inputs"][input_name]
-        if len(status["attempts"]) > 1:
+        if len(status["attempts"]) > (16 if seeded else 1) or (
+            seeded and any(a.get("attempt") != 1 for a in status["attempts"])
+        ):
             raise ValueError("unexpected Run retry")
         record.update(
             {
@@ -500,6 +534,8 @@ class Assignment:
                         "pending",
                     )
                 }
+                if seeded:
+                    record["balance"] = cost.get("tokenBudget")
             except (HTTPFailure, TimeoutError):
                 record["cost"] = {"coverage": "unavailable"}
         self.save()
@@ -623,15 +659,22 @@ class Assignment:
                 "digest": out["digest"],
                 "raw": out["text"].encode(),
             }
-        raw, lineage = assemble(self.plan, deliveries)
+        seeded = self.plan["purpose"] == "seed"
+        generation = dict(self.plan, purpose="generation") if seeded else self.plan
+        raw, lineage = assemble(generation, deliveries)
         self.log["lineage"] = lineage
+        empty = raw == b"[]"
+        if seeded:
+            raw, self.log["versions"] = seed_state.seed(self.plan, raw, lineage)
+            self.log["candidateState"] = "empty_pool" if empty else "available"
         if raw is None:
             self.log["collectionState"] = "insufficient_candidates"
         else:
             if "collected" not in self.log:
                 self.publish(raw)
-            # assemble always emits exactly [] for an empty generation pool.
-            self.log["collectionState"] = "empty_pool" if raw == b"[]" else "complete"
+            elif digest(raw) != self.log["collected"]["digest"]:
+                raise ValueError("changed collected input")
+            self.log["collectionState"] = "empty_pool" if empty else "complete"
         self.save()
 
     def run(self):
@@ -689,6 +732,10 @@ class Assignment:
                                 self.check_allowance(
                                     consumer, self.plan[consumer]["tokenAllowance"]
                                 )
+                            if self.plan["purpose"] == "seed":
+                                record = self.log["runs"][consumer]
+                                seed_state.verify_free_selection(record)
+                                record["verifiedTokens"] = 0
                             self.log["consumerState"] = "complete"
                             self.log["state"] = "complete"
                     self.save()

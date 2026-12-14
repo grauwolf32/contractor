@@ -1,0 +1,236 @@
+"""Turn two exact generation lists into the neutral order-rule input of SOP-R35."""
+
+from __future__ import annotations
+
+import re
+
+from documents import MAX_BYTES, decode, fields
+from experiment import canonical, digest
+
+MAX_STATE_BYTES = 2 * MAX_BYTES
+_ID = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,47}")
+
+
+def _identifier(value):
+    if type(value) is not str or not _ID.fullmatch(value):
+        raise ValueError("invalid local identifier")
+    return value
+
+
+def _text(value, limit, *, empty=False):
+    if (
+        type(value) is not str
+        or len(value.encode()) > limit
+        or (not empty and not value.strip())
+    ):
+        raise ValueError("invalid seed text")
+    return value
+
+
+def _binary(value):
+    if type(value) is not int or value not in (0, 1):
+        raise ValueError("expected binary value")
+    return value
+
+
+def validate_menu(plan):
+    checks, facts = plan["checks"], plan["observations"]
+    if not 1 <= len(checks) <= 24 or len(facts) > 8:
+        raise ValueError("seed menu bound")
+    keys = [_identifier(k) for k in checks]
+    for row in facts:
+        fields(row, "id observed")
+        _binary(row["observed"])
+        keys.append(_identifier(row["id"]))
+    if len(set(keys)) != len(keys):
+        raise ValueError("repeated question")
+    return keys
+
+
+def verify_source(plan, raw):
+    doc = decode(raw)
+    fields(doc, "threshold checks observations")
+    if (
+        digest(raw) != plan["source"]["digest"]
+        or type(doc["threshold"]) is not int
+        or not 1 <= doc["threshold"] <= 1000000
+        or canonical(doc["checks"]) != canonical(plan["checks"])
+        or canonical(doc["observations"]) != canonical(plan["observations"])
+    ):
+        raise ValueError("mismatched neutral source")
+
+
+def verify_consumer(wf):
+    """The measured action here is forwarding a frozen decision, with zero share."""
+    stages = wf["stages"]
+    if (
+        not 1 <= len(stages) <= 16
+        or set(wf["inputs"]) != {"state", "source"}
+        or wf["parameters"]
+        or wf["tokenBudget"]["maxTotalTokens"] != 0
+        or any(
+            x["required"] is not True or x["mediaTypes"] != ["application/json"]
+            for x in wf["inputs"].values()
+        )
+    ):
+        raise ValueError("seed consumer contract")
+    operations = [x.get("operation", {}).get("ref") for x in stages.values()]
+    if operations.count("research-next@1") != 1 or not set(operations) <= {
+        "research-next@1",
+        "artifact-copy@1",
+    }:
+        raise ValueError("seed consumer must select and copy only")
+    stage = next(
+        x for x in stages.values() if x["operation"]["ref"] == "research-next@1"
+    )
+    if stage["actionGate"]["choices"]["second"]["kind"] != "discriminate":
+        raise ValueError("missing discriminator")
+
+
+def _cell(value):
+    if type(value) is not dict:
+        raise ValueError("forecast object required")
+    if value.get("kind") == "value":
+        fields(value, "kind value")
+        _binary(value["value"])
+    else:
+        fields(value, "kind reason")
+        if value["kind"] not in ("unknown", "outside"):
+            raise ValueError("unknown forecast kind")
+        _text(value["reason"], 256)
+    return value
+
+
+def seed(plan, raw, origins):
+    """Input is the generation collector's validated, ordered handoff and lineage."""
+    rows = decode(raw, MAX_STATE_BYTES)
+    if type(rows) is not list or len(rows) > 64 or len(origins) != 2:
+        raise ValueError("seed collection bound")
+    versions, lineage = [], []
+    columns = {key: {} for key in validate_menu(plan)}
+    for slot, (p, origin) in enumerate(zip(plan["producers"], origins, strict=True), 1):
+        start, count = origin["start"], origin["count"]
+        if (
+            origin["position"] != p["position"]
+            or start != len(versions)
+            or not 0 <= count <= len(rows) - start
+        ):
+            raise ValueError("foreign producer position")
+        local = {}
+        for index, row in enumerate(rows[start : start + count], 1):
+            fields(row, "id parent snapshot rule assumptions scope predictions")
+            name = _identifier(row["id"])
+            parent = row["parent"]
+            if name in local or row["snapshot"] != plan["source"]["digest"]:
+                raise ValueError("repeated candidate or wrong source")
+            key = f"P{slot}_{index}@1"
+            item = {
+                "key": key,
+                "producer": p["position"],
+                "rule": _text(row["rule"], 1024),
+                "assumptions": _text(row["assumptions"], 512, empty=True),
+                "scope": _text(row["scope"], 256),
+                "reserve": False,
+            }
+            depth = 0
+            if parent != "":
+                if _identifier(parent) not in local:
+                    raise ValueError("missing local parent")
+                item["parent"], previous = local[parent]
+                depth = previous + 1
+                if depth > 6:
+                    raise ValueError("seed depth")
+            local[name] = (key, depth)
+            cells = row["predictions"]
+            if type(cells) is not dict or set(cells) != set(columns):
+                raise ValueError("incomplete seed forecasts")
+            for question, column in columns.items():
+                column[key] = _cell(cells[question])
+            versions.append(item)
+            lineage.append(
+                {"key": key, "localId": name, "position": p["position"], "index": index}
+            )
+    if len(versions) != len(rows):
+        raise ValueError("unassigned row")
+    state = {
+        "schema": "contractor.research.state.v1",
+        "turn": 0,
+        "goal": "Explain the order bonus",
+        "sourceDigest": "sha256:" + plan["source"]["digest"],
+        "history": [],
+        "candidates": versions,
+        "observations": [
+            {
+                "id": r["id"],
+                "revision": 1,
+                "fact": True,
+                "group": "orders",
+                "value": r["observed"],
+                "predictions": columns[r["id"]],
+            }
+            for r in plan["observations"]
+        ],
+        "menu": [
+            {"action": "second", "target": k + "@1", "predictions": columns[k]}
+            for k in plan["checks"]
+        ],
+    }
+    encoded = canonical(state)
+    if len(encoded) > MAX_STATE_BYTES:
+        raise ValueError("seed state byte limit")
+    return encoded, lineage
+
+
+def account(log):
+    """Retain known charges even if another output or its usage did not arrive."""
+    plan = log["plan"]
+    shares = {p["position"]: p["tokenAllowance"] for p in plan["producers"]}
+    shares["selector"] = 0
+    slots = {}
+    known = 0
+    for name, share in shares.items():
+        record = log["runs"].get(name)
+        if record is None:
+            pending = name in log.get("pending", {})
+            slots[name] = {
+                "share": share,
+                "state": "unresolved" if pending else "not_submitted",
+                "tokens": None if pending else 0,
+            }
+            continue
+        tokens = record.get("verifiedTokens")
+        if name != "selector" and record.get("attempts"):
+            metrics = record["attempts"][0].get("metrics") or {}
+            count = metrics.get("totalTokens")
+            if (
+                metrics.get("reportsComplete") is True
+                and type(count) is int
+                and count >= 0
+            ):
+                tokens = count
+        slots[name] = {"share": share, "state": record["state"], "tokens": tokens}
+        if tokens is not None:
+            known += tokens
+    return {
+        "knownTokens": known,
+        "slots": slots,
+        "complete": all(s["tokens"] is not None for s in slots.values()),
+    }
+
+
+def verify_free_selection(record):
+    # Currency coverage can be unavailable even for a completed zero-token Run.
+    cost = record["cost"]
+    balance = record.get("balance")
+    if (
+        cost.get("calls") != "0"
+        or cost.get("pending") is not False
+        or cost.get("unknownReports") != "0"
+        or not isinstance(balance, dict)
+        or balance.get("maxTotalTokens") != 0
+        or balance.get("spent") != "0"
+        or balance.get("held") != 0
+        or balance.get("uncertain") is not False
+        or balance.get("overrun") is not False
+    ):
+        raise ValueError("unverified free selector")

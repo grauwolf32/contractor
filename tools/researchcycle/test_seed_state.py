@@ -1,0 +1,255 @@
+"""Fixtures for deterministic generation handoff and consumer recovery."""
+
+import copy
+import tempfile
+import unittest
+from pathlib import Path
+
+from assignment import Assignment, validate
+from collect import assemble
+from documents import decode
+from experiment import canonical, digest
+from seed_state import seed, verify_free_selection, verify_source
+from test_assignment import Transport
+from test_collect import delivery, plan
+
+
+class SeedStateTest(unittest.TestCase):
+    def setUp(self):
+        self.raw = (
+            Path(__file__).resolve().parents[2]
+            / "tests/e2e/testdata/research-collection/seed.json"
+        ).read_bytes()
+        doc = decode(self.raw)
+        p = plan("generation")
+        p["source"]["digest"] = digest(self.raw)
+        p.update(
+            purpose="seed",
+            observations=doc["observations"],
+            checks=doc["checks"],
+            selector=dict(plan()["selector"], output="result"),
+        )
+        self.plan = validate(p)
+        verify_source(p, self.raw)
+        self.row = {
+            "id": "A",
+            "parent": "",
+            "rule": "At least 100",
+            "scope": "orders",
+            "assumptions": "net amount",
+            "snapshot": digest(self.raw),
+            "predictions": {
+                "amount_99": {"kind": "value", "value": 0},
+                "amount_100": {"kind": "value", "value": 1},
+                "amount_101": {"kind": "unknown", "reason": "missing rate"},
+                "amount_102": {"kind": "outside", "reason": "exempt order"},
+            },
+        }
+
+    def build(self, left, right):
+        outputs = {
+            "right": delivery(canonical(right), "right"),
+            "left": delivery(canonical(left), "left"),
+        }
+        raw, origins = assemble(dict(self.plan, purpose="generation"), outputs)
+        return seed(self.plan, raw, origins)
+
+    def test_scoped_parents_duplicate_forecasts_and_no_peer_import(self):
+        child = dict(self.row, id="B", parent="A")
+        order = [self.row, child]
+        raw, lineage = self.build(order, order)
+        self.assertEqual(self.build(order, order), (raw, lineage))
+        self.assertNotIn(b"run-left", raw)
+        s = decode(raw)
+        self.assertEqual(len(s["observations"]), 1)
+        self.assertEqual(s["candidates"][1]["parent"], "P1_1@1")
+        self.assertEqual(s["candidates"][3]["parent"], "P2_1@1")
+        self.assertEqual(s["menu"][1]["predictions"]["P2_1@1"]["kind"], "unknown")
+        self.assertEqual(len(lineage), 4)
+        self.assertEqual([x["localId"] for x in lineage], ["A", "B", "A", "B"])
+        with self.assertRaises(ValueError):
+            self.build(order, [child])
+        with self.assertRaises(ValueError):
+            self.build([self.row, self.row], [])
+        self.assertEqual(
+            decode(self.build([], [self.row])[0])["candidates"][0]["key"], "P2_1@1"
+        )
+        self.assertEqual(decode(self.build([], [])[0])["candidates"], [])
+
+    def test_missing_unknown_or_unbound(self):
+        for cell in (
+            None,
+            {},
+            {"kind": "unknown"},
+            {"kind": "outside", "value": 0},
+            {"kind": "value", "value": True},
+            {"kind": "value", "value": 2},
+        ):
+            candidate = copy.deepcopy(self.row)
+            if cell is None:
+                del candidate["predictions"]["amount_101"]
+            else:
+                candidate["predictions"]["amount_101"] = cell
+            with self.assertRaises(ValueError):
+                self.build([candidate], [self.row])
+        for bad in (dict(self.row, snapshot="a" * 64), dict(self.row, observed=1)):
+            with self.assertRaises(ValueError):
+                self.build([bad], [])
+        with self.assertRaises(ValueError):
+            verify_source(self.plan, self.raw + b" ")
+        with self.assertRaises(ValueError):
+            verify_source(dict(self.plan, checks=["another"]), self.raw)
+        with self.assertRaises(ValueError):
+            validate(dict(self.plan, tokenBudget=199))
+        with self.assertRaises(ValueError):
+            validate(dict(self.plan, checks=["q"] * 25))
+
+    def test_state_size_and_version_count(self):
+        rows = [dict(self.row, id=f"x{i}") for i in range(33)]
+        self.assertEqual(
+            len(decode(self.build(rows[:32], rows[:32])[0], 65536)["candidates"]), 64
+        )
+        with self.assertRaises(ValueError):
+            self.build(rows[:32], rows)
+        with self.assertRaises(ValueError):
+            self.build([dict(x, scope="*" * 256, rule="*" * 1024) for x in rows], [])
+
+    def job(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        api = Transport()
+        job = Assignment(
+            self.plan,
+            temp.name,
+            api,
+            now=lambda: api.clock,
+            sleep=lambda n: setattr(api, "clock", api.clock + n),
+        )
+        job.log["preflight"] = True
+        submit = job.submit
+
+        def submit_with_frozen_outputs(slot, selection, ref):
+            submit(slot, selection, ref)
+            record = job.log["runs"][slot]
+            record["sourceVerified"] = True
+            if slot != "selector":
+                api.outputs[record["runId"]] = canonical([self.row])
+
+        job.submit = submit_with_frozen_outputs
+        return job, api
+
+    def test_unpriced_is_not_missing_usage(self):
+        cost = {
+            "coverage": "unavailable",
+            "pending": False,
+            "calls": "0",
+            "unknownReports": "0",
+        }
+        balance = {
+            "maxTotalTokens": 0,
+            "held": 0,
+            "spent": "0",
+            "uncertain": False,
+            "overrun": False,
+        }
+        verify_free_selection({"cost": cost, "balance": balance})
+        for b in (
+            None,
+            {},
+            dict(balance, held=1),
+            dict(balance, spent="1"),
+            dict(balance, uncertain=True),
+        ):
+            with self.assertRaises(ValueError):
+                verify_free_selection({"cost": cost, "balance": b})
+
+    def test_consumer_reconciliation(self):
+        job, api = self.job()
+        submit = job.submit
+
+        def lost_reply(position, selection, ref):
+            if position == "selector" and position not in job.log["runs"]:
+                api.lost = True
+            submit(position, selection, ref)
+
+        job.submit = lost_reply
+        original = api.request
+
+        def answer(method, path, *args):
+            if path.endswith("run_selector/llm-cost"):
+                return canonical(
+                    {
+                        "calls": "0",
+                        "coverage": "unavailable",
+                        "tokenBudget": {
+                            "maxTotalTokens": 0,
+                            "held": 0,
+                            "spent": "0",
+                            "uncertain": False,
+                            "overrun": False,
+                        },
+                        "pending": False,
+                        "unknownReports": "0",
+                    }
+                ), {}
+            data, headers = original(method, path, *args)
+            if path == "/v1/runs/run_selector":
+                status = decode(data)
+                status["attempts"] = [
+                    {"attempt": 1, "state": "succeeded", "stageExecutionId": "selected"}
+                ]
+                data = canonical(status)
+            return data, headers
+
+        api.request = answer
+        result = job.run()
+        self.assertEqual(result["state"], "complete", result.get("failureDetail"))
+        self.assertEqual(api.posts.count("test-selector"), 2)
+        self.assertEqual(len(api.created), 3)
+        self.assertEqual(result["usage"]["knownTokens"], 40)
+        self.assertTrue(result["usage"]["complete"])
+        self.assertEqual(result["runs"]["selector"]["verifiedTokens"], 0)
+        self.assertEqual(
+            result["runs"]["selector"]["request"]["artifacts"],
+            {"source": self.plan["source"]["ref"], "state": result["collected"]["ref"]},
+        )
+        self.assertEqual(job.run()["state"], "complete")
+        self.assertEqual(len(api.posts), 4)
+
+    def test_empty_incomplete_and_unverified_deliveries(self):
+        for mode in ("empty", "incomplete", "unverified", "overspend"):
+            job, api = self.job()
+            submit = job.submit
+
+            def deliver(slot, selection, ref):
+                submit(slot, selection, ref)
+                if mode == "empty":
+                    api.outputs["run_" + slot] = b"[]"
+                elif slot == "right":
+                    if mode == "incomplete":
+                        api.outputs["run_right"] = canonical(
+                            [dict(self.row, predictions={})]
+                        )
+                    else:
+                        m = api.created["test-right"]["attempts"][0]["metrics"]
+                        if mode == "unverified":
+                            m["reportsComplete"] = False
+                        else:
+                            m["totalTokens"] = 101
+
+            job.submit = deliver
+            result = job.run()
+            self.assertEqual(
+                result["state"], "empty_pool" if mode == "empty" else "failed"
+            )
+            self.assertNotIn("selector", result["runs"])
+            self.assertEqual(
+                result["runs"]["left"]["attempts"][0]["metrics"]["totalTokens"], 20
+            )
+            self.assertEqual(len(api.created), 2)
+            if mode == "unverified":
+                self.assertEqual(result["usage"]["knownTokens"], 20)
+                self.assertFalse(result["usage"]["complete"])
+                self.assertIsNone(result["usage"]["slots"]["right"]["tokens"])
+            if mode == "overspend":
+                self.assertEqual(result["usage"]["knownTokens"], 121)

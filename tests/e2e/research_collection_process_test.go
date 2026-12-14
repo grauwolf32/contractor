@@ -75,6 +75,9 @@ func installResearchCollection(t *testing.T, root string) {
 }
 
 func researchProducerScript(role string, generation, single bool) domainGatewayStage {
+	return collectionScript(role, generation, single, false)
+}
+func collectionScript(role string, generation, single, seeded bool) domainGatewayStage {
 	return domainGatewayStage{name: role, tools: []string{"read_artifact", "write_text_artifact"}, steps: []domainGatewayStep{
 		toolGatewayStep("read_artifact", stageReadArguments("source", nil)),
 		toolGatewayStep("write_text_artifact", func(request map[string]any) (map[string]any, error) {
@@ -97,7 +100,23 @@ func researchProducerScript(role string, generation, single bool) domainGatewayS
 				return nil, fmt.Errorf("source pin or role mismatch")
 			}
 			var output any
-			if generation {
+			if seeded {
+				if bytes.Contains(raw, []byte("role_")) || bytes.Contains(raw, []byte("predictions")) || bytes.Contains(raw, []byte("truth")) {
+					return nil, fmt.Errorf("non-source material")
+				}
+				prediction, rule := 1, "at least 100"
+				if role == "role_right" {
+					prediction, rule = 0, "above 100"
+				}
+				makeRow := func(id, parent string) map[string]any {
+					forecasts := map[string]any{}
+					for key, v := range map[string]int{"amount_99": 0, "amount_100": prediction, "amount_101": 1, "amount_102": 1} {
+						forecasts[key] = map[string]any{"kind": "value", "value": v}
+					}
+					return map[string]any{"id": id, "parent": parent, "rule": rule, "scope": "all orders", "assumptions": role, "snapshot": params["snapshot"], "predictions": forecasts}
+				}
+				output = []any{makeRow("A", ""), makeRow("B", "A")}
+			} else if generation {
 				if role == "role_left" {
 					output = []any{map[string]any{"id": "H1", "rule": fmt.Sprintf("at least %d", source.Threshold)}, map[string]any{"id": "H2", "rule": "shared"}}
 				} else {
@@ -134,17 +153,30 @@ func researchProducerScript(role string, generation, single bool) domainGatewayS
 }
 
 func TestResearchCollectionAcrossProductionProcesses(t *testing.T) {
-	var selectionDigest string
-	for _, scenario := range []struct {
-		name, mode, first  string
-		slots              int
-		generation, single bool
-	}{
+	exerciseResearchCollection(t, false, []collectionScenario{
 		{"left-first", "concurrent", "role_left", 2, false, false}, {"right-first", "concurrent", "role_right", 2, false, false},
 		{"serial", "serial", "role_left", 1, false, false}, {"one-slot", "concurrent", "role_left", 1, false, false},
 		{"one-producer", "serial", "role_left", 1, false, true}, {"lists", "concurrent", "role_right", 2, true, false},
 		{"cancel", "concurrent", "role_left", 2, true, false},
-	} {
+	})
+}
+
+type collectionScenario struct {
+	name, mode, first  string
+	slots              int
+	generation, single bool
+}
+
+func TestCollectedResearchStateAcrossProductionProcesses(t *testing.T) {
+	exerciseResearchCollection(t, true, []collectionScenario{
+		{"seed-left", "concurrent", "role_left", 2, true, false},
+		{"seed-right", "concurrent", "role_right", 2, true, false},
+	})
+}
+
+func exerciseResearchCollection(t *testing.T, seeded bool, scenarios []collectionScenario) {
+	var selectionDigest string
+	for _, scenario := range scenarios {
 		t.Run(scenario.name, func(t *testing.T) {
 			roles := []string{"role_left", "role_right"}
 			if scenario.single {
@@ -157,20 +189,38 @@ func TestResearchCollectionAcrossProductionProcesses(t *testing.T) {
 			once := map[string]*sync.Once{}
 			finished := map[string]*sync.Once{}
 			for _, role := range roles {
-				gateways[role] = &domainGateway{token: llmGatewayToken, stages: []domainGatewayStage{researchProducerScript(role, scenario.generation, scenario.single)}}
+				gateways[role] = &domainGateway{token: llmGatewayToken, stages: []domainGatewayStage{collectionScript(role, scenario.generation, scenario.single, seeded)}}
 				entered[role] = make(chan struct{})
 				release[role] = make(chan struct{})
 				done[role] = make(chan struct{})
 				once[role] = &sync.Once{}
 				finished[role] = &sync.Once{}
 			}
-			h := startConfiguredFindingsHarness(t, nil, func(root string) { installResearchCollection(t, root) }, func(h *findingsHarness) {
+			h := startConfiguredFindingsHarness(t, nil, func(root string) {
+				installResearchCollection(t, root)
+				if seeded {
+					for _, name := range []string{"order-copy.yaml", "order-read.yaml", "research-next.yaml"} {
+						b, err := os.ReadFile(filepath.Join(repoRoot(t), "internal/config/testdata/workflow-call", name))
+						if err != nil {
+							t.Fatal(err)
+						}
+						b = bytes.Replace(b, []byte("kind: falsify"), []byte("kind: discriminate"), 1)
+						if err := os.WriteFile(filepath.Join(root, "workflows", name), b, 0600); err != nil {
+							t.Fatal(err)
+						}
+					}
+				}
+			}, func(h *findingsHarness) {
 				h.runtimeExtraArguments = []string{"--allocation-slots", fmt.Sprint(scenario.slots)}
 				h.gateway.server.Config.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 					raw, err := io.ReadAll(io.LimitReader(r.Body, 4<<20))
 					r.Body.Close()
 					if err != nil {
 						http.Error(w, "read", 500)
+						return
+					}
+					if seeded && bytes.Contains(raw, []byte("role_left")) && bytes.Contains(raw, []byte("role_right")) {
+						http.Error(w, "peer content", 400)
 						return
 					}
 					for _, role := range roles {
@@ -213,6 +263,12 @@ func TestResearchCollectionAcrossProductionProcesses(t *testing.T) {
 			response.Body.Close()
 			project := createProjectResource(t, h.client, h.baseURL)
 			source := []byte(`{"threshold":100}`)
+			if seeded {
+				source, err = os.ReadFile(filepath.Join(repoRoot(t), "tests/e2e/testdata/research-collection/seed.json"))
+				if err != nil {
+					t.Fatal(err)
+				}
+			}
 			ref := uploadProjectScopeArtifact(t, h.client, h.baseURL, project.ProjectID, "research", "source", "application/json", source)
 			workflow := func(name string) map[string]any {
 				var value map[string]any
@@ -246,6 +302,17 @@ func TestResearchCollectionAcrossProductionProcesses(t *testing.T) {
 				reserve = 0
 			}
 			plan := map[string]any{"schema": "research.assignment.v1", "id": "case_" + strings.ReplaceAll(scenario.name, "-", "_"), "projectId": project.ProjectID, "source": map[string]any{"ref": ref, "digest": researchHash(source)}, "purpose": purpose, "mode": scenario.mode, "deadline": time.Now().Add(180 * time.Second).Unix(), "pollLimit": 600, "requestAttempts": 3, "tokenBudget": 50000001, "measurementReserve": reserve, "producers": producers, "observations": []any{}, "checks": checks, "selector": selector, "reader": nil}
+			if seeded {
+				var material struct {
+					Checks       []string
+					Observations []map[string]any
+				}
+				if err := json.Unmarshal(source, &material); err != nil {
+					t.Fatal(err)
+				}
+				plan["purpose"], plan["checks"], plan["observations"] = "seed", material.Checks, material.Observations
+				plan["selector"] = map[string]any{"workflow": "research-next@1", "output": "result", "contractDigest": researchHash(researchCanonical(t, workflow("research-next")))}
+			}
 			work := t.TempDir()
 			planPath := filepath.Join(work, "plan.json")
 			encoded, err := json.Marshal(plan)
@@ -257,14 +324,14 @@ func TestResearchCollectionAcrossProductionProcesses(t *testing.T) {
 			}
 			driverURL := h.baseURL
 			var lost sync.Once
-			if scenario.name == "left-first" {
+			if scenario.name == "left-first" || seeded {
 				target, err := url.Parse(h.baseURL)
 				if err != nil {
 					t.Fatal(err)
 				}
 				proxy := httputil.NewSingleHostReverseProxy(target)
 				proxy.ModifyResponse = func(response *http.Response) error {
-					if response.Request.Method == http.MethodPost && strings.HasSuffix(response.Request.URL.Path, "/runs") && response.StatusCode == http.StatusAccepted {
+					if response.Request.Method == http.MethodPost && strings.HasSuffix(response.Request.URL.Path, "/runs") && response.StatusCode == http.StatusAccepted && (!seeded || strings.HasSuffix(response.Request.Header.Get("Idempotency-Key"), "-selector")) {
 						lost.Do(func() {
 							response.Body.Close()
 							response.StatusCode = http.StatusServiceUnavailable
@@ -404,7 +471,37 @@ func TestResearchCollectionAcrossProductionProcesses(t *testing.T) {
 			if err = json.Unmarshal(raw, &log); err != nil || log.State != "complete" {
 				t.Fatalf("log %s: %v", raw, err)
 			}
-			if scenario.generation {
+			if seeded {
+				actual, _ := download(t, h.client, h.baseURL+"/v1/projects/"+project.ProjectID+"/artifacts/research/"+log.Collected.Ref.Name+"?revision="+*log.Collected.Ref.Revision)
+				var state struct {
+					Candidates   []struct{ Key, Parent, Producer string }
+					Observations []json.RawMessage
+				}
+				if err := json.Unmarshal(actual, &state); err != nil || len(state.Candidates) != 4 || len(state.Observations) != 1 {
+					t.Fatal("bad seed", err)
+				}
+				if state.Candidates[1].Parent != "P1_1@1" || state.Candidates[3].Parent != "P2_1@1" || state.Candidates[0].Producer != "role_left" || state.Candidates[2].Producer != "role_right" {
+					t.Fatal("crossed parents", state.Candidates)
+				}
+				if selectionDigest != "" && selectionDigest != researchHash(actual) {
+					t.Fatal("completion order affected seed")
+				}
+				selectionDigest = researchHash(actual)
+				var d struct {
+					Target, Reason string
+					Predictions    map[string]struct{ Value int }
+				}
+				if err := json.Unmarshal([]byte(log.Runs["selector"].Output.Text), &d); err != nil || d.Reason != "split_classes" || d.Target != "amount_100@1" || len(d.Predictions) != 4 || d.Predictions["P1_1@1"].Value != 1 || d.Predictions["P2_1@1"].Value != 0 {
+					t.Fatal(d, err)
+				}
+				var journal struct {
+					Mutations map[string]struct{ Attempts int }
+					Versions  []struct{ LocalId string }
+				}
+				if err := json.Unmarshal(raw, &journal); err != nil || len(log.Runs) != 3 || len(journal.Versions) != 4 || journal.Versions[0].LocalId != "A" || journal.Versions[2].LocalId != "A" || journal.Mutations[plan["id"].(string)+"-selector"].Attempts != 2 {
+					t.Fatal("lost lineage or reconciliation", err)
+				}
+			} else if scenario.generation {
 				actual, _ := download(t, h.client, h.baseURL+"/v1/projects/"+project.ProjectID+"/artifacts/research/"+log.Collected.Ref.Name+"?revision="+*log.Collected.Ref.Revision)
 				var list []map[string]any
 				if err = json.Unmarshal(actual, &list); err != nil || len(list) != 4 || list[1]["id"] != "H2" || list[2]["id"] != "H2" || len(log.Runs) != 2 {
