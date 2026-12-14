@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-112 open tasks: 24 in progress, 68 pending, 2 partial, 18 deferred. 2189 finished: 2165 completed, 24 archived.
+113 open tasks: 24 in progress, 69 pending, 2 partial, 18 deferred. 2189 finished: 2165 completed, 24 archived.
 
 ## In progress
 
@@ -44,6 +44,7 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
+| [V487-019](v487-019-qualify-eight-live-worker-invocations.yml) | chore | P1 | — | Locate pre-model Worker invocation loss at eight live allocation slots |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with one global concurrency budget |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
@@ -225,7 +226,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 6 | 57 | 93 | 66 | 135 |
+| Run execution core (`execution-core`) | 7 | 57 | 93 | 67 | 135 |
 | Planners and the Worker model boundary (`planner-worker`) | 12 | 63 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 9 | 26 | 16 | 5 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |

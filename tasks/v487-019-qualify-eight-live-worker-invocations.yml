@@ -1,0 +1,48 @@
+schema_version: "1.0"
+id: V487-019
+title: Locate pre-model Worker invocation loss at eight live allocation slots
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: chore
+priority: P1
+status: pending
+depends_on: [V487-018]
+languages: [go, python]
+goal: >-
+  Establish whether eight independent allocations per home Runtime are
+  reliable through the complete Planner to Worker handoff, including a
+  concurrent start. Separate container capacity from live task delivery.
+context:
+  authority: >-
+    On 2026-12-14 the user requested eight independent slots on each home
+    Runtime and increased GLM concurrency. This qualification is proposed
+    after the first business-rule campaign. The affected component is
+    unknown. No causal attribution to V487-018 is established.
+  review: >-
+    G15 experiment-1d717a3aed35bcd15b3d6323ac68a806, deployed revision
+    864ef557473b38dc3403518b843beadc0e73d2c1. The native records and local
+    debug traces remain available. No replay of these scored assignments.
+  finding: >-
+    In internal/planner/a2a/client.go:164,249,509 multiple causes map to
+    worker_unavailable. Five gw-home attempts ended in 7-13 ms at the Planner
+    Worker span, before any recorded model calls. Cases seeded 3, 7 and 11,
+    free 12 and 15. Runtime recorded allocation_stop with this same code.
+    Earlier two-by-eight Podman qualification did not exercise this boundary.
+scope:
+  in:
+    - "Use existing paired timeline, revision, owner and diagnostics. Distinguish dispatch, acceptance, polling and release without exporting private payloads."
+    - "Exercise the same neutral tool Worker at 1, 4 and 8 concurrent allocations, holding model admission constant. Count every attempt, unique Worker receipt, completion, cancellation and drained slot."
+  out:
+    - "No added retry or repeat on ambiguous acceptance, model changes, live scored reruns, service changes or automatic capacity promotion."
+acceptance_criteria:
+  - id: A1
+    text: >-
+      Reconcile every failed G15 handoff against the surviving attempts and
+      identify the first demonstrated loss boundary. Preserve unknown causes.
+  - id: A2
+    text: >-
+      Document comparative delivery, overlap and cleanup. If a fix is
+      needed create a separate defect with focused regression coverage.
+tests:
+  - command: "cd runtime && uv run python ../scripts/check_tasks.py"
+    covers: [A1, A2]
