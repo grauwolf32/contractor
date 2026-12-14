@@ -6,7 +6,8 @@ epic: projects-artifacts
 kind: chore
 introduced_by: V574-002
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 52af342b8d7ce6dc79319dc3263611138923a6bc
 depends_on: [V574-002]
 languages: [go, markdown, html]
 goal: Keep the accepted Audit source check visible in the SQL ownership registry and generated database model.
