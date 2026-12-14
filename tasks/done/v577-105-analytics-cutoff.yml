@@ -6,7 +6,7 @@ epic: ui
 kind: defect
 introduced_by: V497-043
 priority: P3
-status: in_progress
+status: completed
 depends_on: []
 languages:
 - go
@@ -33,9 +33,15 @@ acceptance_criteria:
 - id: A3
   text: Reproduce the reviewed failure on the old path with the new regression.
 tests:
-- command: go test -tags=integration -count=1 -run 'Test(RunSpend|RunPerformance|PostgresRunSpend|PostgresRunPerformance)'
+- command: go test -tags=integration -count=1 -run 'Test(RunSpend|RunPerformance|PageCursorEncoding|PublicLLMCostContracts|PerformancePublicContracts|PostgresRunSpend|PostgresRunPerformance)'
     ./internal/{httpapi/public,runstore}
   covers:
   - A1
   - A2
   - A3
+implementation_commit: 9314b23a97eed306c2fdd099f527abcf9236c965
+verification:
+  date: '2026-12-14'
+  result: Both signed date-only continuations returned HTTP 200 before the fix. Now both fail with 400
+    invalid_request. Timestamp pagination, microseconds, filter binding and day selection remain valid.
+    Public cursor wire encoding did not change.
