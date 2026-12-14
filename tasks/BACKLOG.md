@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-150 open tasks: 28 in progress, 100 pending, 4 partial, 18 deferred. 2262 finished: 2237 completed, 25 archived.
+149 open tasks: 27 in progress, 100 pending, 4 partial, 18 deferred. 2263 finished: 2238 completed, 25 archived.
 
 ## In progress
 
@@ -35,7 +35,6 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
-| [V577-103](v577-103-discard-unadmitted-cost.yml) | operations | defect | P2 | Remove discarded Worker expectations from all cost totals |
 | [V577-104](v577-104-stage-token-owner.yml) | execution-core | chore | P2 | Keep Stage admission as the only token reservation path |
 | [V577-105](v577-105-analytics-cutoff.yml) | ui | defect | P3 | Require timestamp cutoffs on signed Run analytics cursors |
 | [V577-106](v577-106-share-workflow-call.yml) | workflows | chore | P3 | Share the workflow-call example between Studio and Server tests |
@@ -284,7 +283,7 @@ tasks in `introduced_by`.
 | Evaluations (`evals`) | 35 | 61 | 74 | 109 | 98 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 3 | 83 | 103 | 56 | 111 |
-| Operations, authentication, CLI and deployment (`operations`) | 8 | 25 | 73 | 24 | 54 |
+| Operations, authentication, CLI and deployment (`operations`) | 7 | 25 | 73 | 24 | 54 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |
 | Quality, CI and process (`quality`) | 15 | 2 | 41 | 184 | 35 |

@@ -1,0 +1,61 @@
+schema_version: '1.0'
+id: V577-103
+title: Remove discarded Worker expectations from all cost totals
+milestone: llm-cost-reporting-2026-11
+epic: operations
+kind: defect
+introduced_by: V458-007
+priority: P2
+status: completed
+depends_on: []
+languages:
+- go
+goal: Remove discarded Worker expectations from all cost totals.
+context:
+  authority: User decision 2026-12-14 to address the Server and Runtime review in one pass.
+  finding: internal/runstore/stage_admission_store.go:50 deletes never-admitted allocations but leaves
+    the cost deltas from internal/runcost/participants.go:49. A pause and resume leaves unknownReports=1
+    after a full report.
+  siblings: Keep expectation registration atomic with placement. Reverse only removed expectations in
+    the same discard transaction for Run, Project and Audit through their owners. Use the existing Stage
+    lock and replay identity per SCH-R152.
+  severity: medium
+  boundary: Scheduler keeps the Run and Stage locks. RunStore retracts exactly the slots returned by DELETE,
+    then runcost applies one delta per parent in Project-before-Audit order. Deferring registration until
+    admission would break placement atomicity. Revisit only if participant creation moves.
+scope:
+  in:
+  - Keep expectation registration atomic with placement. Reverse only removed expectations in the same
+    discard transaction for Run, Project and Audit through their owners. Use the existing Stage lock and
+    replay identity per SCH-R152.
+  out:
+  - Live model dispatch, deployment, schema changes and per-request token enforcement (V564-124).
+acceptance_criteria:
+- id: A1
+  text: Real PostgreSQL pause, resume and full report replay produce one priced call and complete coverage.
+    Preserve token holds, probes and attempt identity.
+- id: A2
+  text: Discard replay cannot double subtract. Parent failures roll back the mutation. Check Project and
+    Audit totals and keep other participants intact.
+- id: A3
+  text: Reproduce the reviewed failure on the old path with the new regression.
+tests:
+- command: go test -tags=integration -count=1 -run 'Test(SharedPostgres(DiscardUnadmittedCost|CostSurvivesAuditPurge|ExpectedCostSlots|ParticipantCostLocks|MissingCostReport|ContradictoryCost|SummarizerNeeds)|PostgresPlannerMemoryWriteLinearizes|LayerDependencies|ForbiddenImports|ComposedPlannerFactories|Postgres(UnadmittedWrites|QueuePause|GatewayDeferral|AdmitStageFailure|PausedAdmission|PauseDiscard|StageAdmission|RunTokenBudgetAdmission|Cost)|ExpectedCostReport|LLMCost|StoredCostUpdate|ModelToken)'
+    ./internal/{app,memory,scheduler,runstore,telemetry,contracts/reporting,runservice,auditstore/internal/pgstore,archtest}
+  covers: &id001
+  - A1
+  - A2
+  - A3
+- command: go test -tags=integration -count=1 -run 'Test(Postgres(DeferredRunning|PlannerMetadataInspection|PausedFinalizing|InvalidEscalation|TransientEscalation|Cancellation(Cleanup|Reads)|FailActiveRun|StageEndReport|EveryFailedOrCancelled|FailedOrCancelled|RunSpendModelTokens|RunSpendPartial|ReplacedClaim|LifecycleCommits|RepeatCondition|RunTokenBudgetAdmission)|Placement(RollsBackBeforeExposure|PostgresUsesCandidate)|MemoryAtomicPersistence|SQLPlacementKeeps|SharedModelTokenUsage|LocalsDoNotShadow)'
+    ./internal/{scheduler,contracts/reporting,controlplane,runstore,persistence,archtest}
+  covers: *id001
+- command: go test -race -count=1 -tags=integration -run 'Test(PostgresRunTokenBudget|PostgresPausedAdmission|PostgresPauseDiscard|SharedPostgresDiscardUnadmittedCost)'
+    ./internal/{scheduler,runstore,runservice}
+  covers: *id001
+implementation_commit: 0d4fbc2455c0c5f39157f3b6307c9054b71c234a
+verification:
+  date: '2026-12-14'
+  result: Before the fix a discarded placement left one unknown report in all three pause variants, including
+    after reconciliation. PostgreSQL now verifies a single priced call after replay, two removed expectations
+    with a retained release, unchanged parent charges and rollback on invalid Project totals. The race-enabled
+    selection passed.
