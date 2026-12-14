@@ -3,6 +3,8 @@ package settingsstore
 import (
 	"context"
 	"encoding/json"
+	"maps"
+	"math"
 	"strconv"
 	"strings"
 
@@ -40,4 +42,33 @@ func StageModelAllocation(plan *ModelAllocation) func(context.Context, pgx.Tx, s
 		_, err = tx.Exec(ctx, "SELECT set_config('contractor.model_allocation',$1,true)", string(data))
 		return err
 	}
+}
+
+// TransferModelAllocation runs inside the offline transaction. The cutover
+// from a scalar and the retry of an acknowledged or lost commit both arrive
+// with exactly the requested target at expected+1. Neither may write twice.
+func (s *PostgresTxStore) TransferModelAllocation(ctx context.Context, plan ModelAllocation, target ModelInventory) (SchedulerSettings, error) {
+	if err := plan.Validate(target); err != nil {
+		return SchedulerSettings{}, err
+	}
+	old, err := s.LockSchedulerSettings(ctx)
+	if err != nil {
+		return SchedulerSettings{}, err
+	}
+	expected, _ := strconv.ParseUint(plan.ExpectedRevision, 10, 64)
+	same := old.CatalogDigest == target.Digest && maps.Equal(old.ModelLimits, plan.ModelLimits)
+	if old.Revision != expected {
+		if expected < math.MaxUint64 && old.Revision == expected+1 && same {
+			return old, nil
+		}
+		return SchedulerSettings{}, ErrPrecondition
+	}
+	if same {
+		return old, nil
+	}
+	return scanSchedulerSettings(s.tx.QueryRow(ctx, `UPDATE scheduler_settings
+ SET model_limits=$1, catalog_digest=$2, catalog_bound=true, revision=revision+1,
+     updated_at=greatest(clock_timestamp(),updated_at+interval '1 microsecond')
+ WHERE singleton AND catalog_bound AND revision=$3::numeric
+ RETURNING model_limits,catalog_digest,max_concurrent_tool_runs,revision::text,updated_at`, plan.ModelLimits, target.Digest, plan.ExpectedRevision))
 }

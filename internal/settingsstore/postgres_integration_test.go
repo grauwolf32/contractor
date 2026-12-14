@@ -5,8 +5,10 @@ package settingsstore
 import (
 	"context"
 	"errors"
+	"maps"
 	"os"
 	"reflect"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -249,5 +251,70 @@ SELECT wait_event_type FROM pg_stat_activity WHERE pid = $1`, updaterPID).Scan(&
 		return err
 	}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestModelCapacityTransfer(t *testing.T) {
+	url := os.Getenv("CONTRACTOR_TEST_DATABASE_URL")
+	if url == "" {
+		t.Skip("CONTRACTOR_TEST_DATABASE_URL is not set")
+	}
+	ctx := t.Context()
+	pool, _ := isolatedSettingsPool(t, ctx, url)
+	store := NewPostgresStore(pool)
+	if err := store.BindSchedulerCatalog(ctx, CatalogFreeDigest, ModelLimits{"*": 1}); err != nil {
+		t.Fatal(err)
+	}
+	destination := ModelInventory{Digest: "sha256:" + strings.Repeat("a", 64), Defaults: ModelLimits{"a": 1, "b": 1}}
+	plan := ModelAllocation{"1", destination.Digest, ModelLimits{"a": 1, "b": 4}}
+	apply := func(ctx context.Context, abort bool) error {
+		return persistencepostgres.InTx(ctx, pool, pgx.TxOptions{}, func(tx pgx.Tx) error {
+			_, err := NewPostgresTxStore(tx).TransferModelAllocation(ctx, plan, destination)
+			if err == nil && abort {
+				return context.Canceled
+			}
+			return err
+		})
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if err := apply(cancelled, false); err == nil {
+		t.Fatal("cancelled")
+	}
+	if err := apply(ctx, true); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	if old, err := store.GetSchedulerSettings(ctx); err != nil || old.Revision != 1 {
+		t.Fatal(old, err)
+	}
+	for range 2 {
+		if err := apply(ctx, false); err != nil {
+			t.Fatal(err)
+		}
+	}
+	v, err := store.GetSchedulerSettings(ctx)
+	if err != nil || v.Revision != 2 || v.MaxConcurrentToolRuns != 2 || !maps.Equal(v.ModelLimits, plan.ModelLimits) {
+		t.Fatal(v, err)
+	}
+	plan.ModelLimits["a"] = 2
+	if err = apply(ctx, false); !errors.Is(err, ErrPrecondition) {
+		t.Fatal(err)
+	}
+	destination = ModelInventory{Digest: CatalogFreeDigest, Defaults: ModelLimits{"*": 1}}
+	plan = ModelAllocation{"2", CatalogFreeDigest, ModelLimits{"*": 1}}
+	if err = apply(ctx, false); err != nil {
+		t.Fatal(err)
+	}
+	if err = store.BindSchedulerCatalog(ctx, CatalogFreeDigest, destination.Defaults); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestModelCapacityInventory(t *testing.T) {
+	target := ModelInventory{Digest: "sha256:" + strings.Repeat("c", 64), Defaults: ModelLimits{"a": 1, "b": 1}}
+	for _, limits := range []ModelLimits{nil, {"a": 1}, {"a": 1, "c": 1}, {"a": 1, "b": 33}, {"a": 1, "b": 1, "c": 1}} {
+		if (ModelAllocation{"1", target.Digest, limits}).Validate(target) == nil {
+			t.Fatal(limits)
+		}
 	}
 }

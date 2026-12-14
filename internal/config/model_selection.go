@@ -471,13 +471,64 @@ func (*Snapshot) ModelInventory() settingsstore.ModelInventory {
 	return (*deploymentModelSelection)(nil).inventory()
 }
 
-// ReadModelInventory validates the target catalog for an offline migration.
-func ReadModelInventory(root string, snapshot *Snapshot) (settingsstore.ModelInventory, error) {
+// OfflineModels keeps an offline check tied to a single validated catalog.
+type OfflineModels struct {
+	Inventory settingsstore.ModelInventory
+	selection *deploymentModelSelection
+	snapshot  *Snapshot
+}
+
+func ReadOfflineModels(root string, snapshot *Snapshot) (OfflineModels, error) {
 	current, err := readModelChoiceCatalog(root, snapshot)
 	if err != nil {
-		return settingsstore.ModelInventory{}, err
+		return OfflineModels{}, err
 	}
-	return current.inventory(), nil
+	return OfflineModels{current.inventory(), current, snapshot}, nil
+}
+
+func (m OfflineModels) ValidateSelection(value settingsstore.ModelSelectionValue) error {
+	if m.selection == nil {
+		return settingsstore.ErrModelSelectionInvalid
+	}
+	return m.selection.validate(value)
+}
+
+// ValidateWorkflow checks immutable dependencies without resolving credentials
+// or applying new defaults. Include every possible escalation route.
+func (m OfflineModels) ValidateWorkflow(w resolved.ResolvedWorkflow) error {
+	if err := m.snapshot.validatePinnedWorkflow(w); err != nil {
+		return err
+	}
+	missing := false
+	check := func(alias, _ string) {
+		if m.Inventory.Profile(alias) == "" {
+			missing = true
+		}
+	}
+	for _, stage := range w.Stages {
+		stage.ExecutionConfig.VisitModelRoutes(check)
+		for _, transition := range stage.On.Actions() {
+			if esc := transition.Action.Escalate; esc != nil {
+				esc.ExecutionConfig.Effective.VisitModelRoutes(check)
+			}
+		}
+	}
+	if missing {
+		return fmt.Errorf("required inference route is unavailable")
+	}
+	return nil
+}
+
+func (m OfflineModels) ValidateAudit(ctx context.Context, profile auditprofile.PinnedProgram) error {
+	if _, err := m.snapshot.ResolvePinnedAuditProfile(ctx, profile); err != nil {
+		return err
+	}
+	for _, w := range profile.Workflows {
+		if err := m.ValidateWorkflow(w); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func (selection *deploymentModelSelection) inventory() settingsstore.ModelInventory {

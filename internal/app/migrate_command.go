@@ -37,7 +37,16 @@ func runMigrateCLI(
 		return fmt.Errorf("open migration database: %w", err)
 	}
 	defer pool.Close()
-	result, err := persistencepostgres.ApplyMigrations(ctx, pool, inputs.budgets, artifactpostgres.StageMigrationBlobs(inputs.blobPath), settingsstore.StageModelAllocation(plan))
+	var result persistencepostgres.MigrationResult
+	blobs := artifactpostgres.StageMigrationBlobs(inputs.blobPath)
+	if plan == nil {
+		result, err = persistencepostgres.ApplyMigrations(ctx, pool, inputs.budgets, blobs)
+	} else {
+		result, err = persistencepostgres.ApplyOfflineMigrations(ctx, pool, inputs.budgets, controlPlaneLeaseKey, plan.apply, blobs, settingsstore.StageModelAllocation(&plan.allocation))
+		if err == nil {
+			logger.Info("model allocation verified", "catalog_digest", plan.models.Inventory.Digest, "revision", plan.revision, "unavailable_project_defaults", plan.unavailable, "executable_pins", plan.checked)
+		}
+	}
 	if err != nil {
 		return fmt.Errorf("migrate database: %w", err)
 	}
@@ -116,7 +125,7 @@ func parseMigrationInputs(args []string, getenv func(string) string) (migrationI
 	return inputs, nil
 }
 
-func (inputs migrationInputs) readModelAllocation() (*settingsstore.ModelAllocation, error) {
+func (inputs migrationInputs) readModelAllocation() (*offlineAllocation, error) {
 	if inputs.allocationPath == "" {
 		return nil, nil
 	}
@@ -144,12 +153,12 @@ func (inputs migrationInputs) readModelAllocation() (*settingsstore.ModelAllocat
 	if err != nil {
 		return nil, err
 	}
-	inv, err := config.ReadModelInventory(inputs.operatorRoot, snapshot)
+	models, err := config.ReadOfflineModels(inputs.operatorRoot, snapshot)
 	if err != nil {
 		return nil, err
 	}
-	if err = plan.Validate(inv); err != nil {
+	if err = plan.Validate(models.Inventory); err != nil {
 		return nil, err
 	}
-	return &plan, nil
+	return &offlineAllocation{allocation: plan, models: models}, nil
 }
