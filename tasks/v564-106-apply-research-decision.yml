@@ -1,41 +1,44 @@
 schema_version: "1.0"
 id: V564-106
-title: "Expose the tested research decision in a bounded opt-in Workflow"
+title: "Qualify evidence acceptance in the assembled research Workflow"
 milestone: research-context-2026-12
 epic: evals
 kind: feature
 priority: P2
 status: pending
-depends_on: [V564-101, V564-102, V564-103, V564-104, V564-105, V564-114, V564-113]
-languages: [go, python]
+depends_on: [V564-101, V564-102, V564-103, V564-104, V564-105, V564-114, V564-113, V564-126]
+languages: [go, python, typescript]
 goal: >-
   Let a Workflow distinguish a request for further evidence, a justified conclusion and explicit abstention, with the supporting observations visible for review.
 demonstration: >-
   Run a bounded editor example with one insufficient unique leader and one adequately supported candidate. The former gets another permitted check or abstains. The latter produces a reproducible conclusion linked to its exact supporting observations.
 context:
-  updated_direction: >-
-    User decision 2026-12-14 assigns a universal bounded Server-owned Workflow cycle to
-    V564-114 now. This does not resolve evidence sufficiency, hypothesis recovery,
-    provenance weighting or action utility. Reuse the general Workflow repeat when
-    integrating researched policy; do not rebuild an F01-specific loop.
-  specification: docs/spec/execution/server-operations.md#SOP-R29
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R29
+    - docs/spec/execution/server-operations.md#SOP-R31
+    - docs/spec/configuration/workflows.md#WFL-R102
+    - docs/spec/configuration/workflows.md#WFL-R103
   proposal: docs/proposals/0067-research-cycle.md
   authority: >-
-    On 2026-12-14 the user requested a documented comparison and follow-up tasks.
-    The user chose a Server step for experiment selection. Later on 2026-12-14
-    the user explicitly assigned a universal repeat inside Workflow on Server:
-    Workflow declares steps, stopping conditions and budget; Server owns iteration
-    state, recovery and cancellation. This is implemented separately by V564-114
-    and V564-113. Evidence acceptance and broader research policy remain proposals
-    pending the comparisons; the user excluded live runs and research here.
-    The specific design, limits and prioritization below are proposals.
+    On 2026-12-14 the user selected Server-owned repeat and then asked for
+    workflow-call, interchangeable research-next strategies, research-update
+    and a common trajectory allowance. V564-122 through V564-126 own that
+    technical path. This task retains the earlier request to compare
+    evidence policies and integrate a tested acceptance rule separately.
+    No live comparison or automatic default change is authorized by this task.
   boundary: >-
-    Keep algorithms with their domain owner, data interpretation with the Worker, and scheduling and publication on the existing Stage path. Reuse artifacts and exact receipts. Document the smallest contract with a concrete consumer before changing public behavior.
+    Attach one independently pinned evidence gate to research-next and its
+    final assessment. All action policies share it. A ranking, a unique
+    survivor and research-select stop alone never justify acceptance.
+    Reuse the existing Scheduler, publication, recovery and budget owners.
   decision_needed: >-
-    After the comparison, decide whether the demonstrated gain justifies a new opt-in versioned operation or the existing selector plus explicit Workflow steps suffice. Recommend the latter unless a tested decision cannot be expressed. Leave this task pending until the choice is recorded.
+    After V564-102 through V564-105, record which evidence criterion and
+    calibration transfer well enough to enable acceptance. Recommend retaining
+    explicit abstention if none qualifies. The choice of whether to implement
+    interchangeable action selection has already been made.
 scope:
   in:
-    - "Integrate only policies retained by the comparisons, include a real Workflow caller, reasons, evidence references, charge accounting and a verified termination path."
+    - "Exercise research-next, workflow-call and research-update with shared accounting. Enable a tested acceptance gate on both the early stop and the exhausted exit after the final update. Include reasons, versioned evidence and actual costs."
     - "For any new wire-visible contract, update the owning spec, limits, failure model, OpenAPI and generated clients together with shared fixtures."
   out:
     - "No reinterpretation of research-select@1 stop as acceptance. No automatic release default, change to Audit behavior, arbitrary action execution or unbounded backward transition."
@@ -45,7 +48,9 @@ requirements:
   - id: R2
     text: "Validate the evidence projection and remaining budget before each action. Never recompute earlier predictions from a revealed answer. Preserve prior conclusions before revision."
   - id: R3
-    text: "No new state machine without a demonstrated caller. Existing retention, cancellation, ownership and replay guarantees apply."
+    text: "Bind one exact gate and its calibration to both exits. A positive decision identifies the hypothesis version and fresh supporting observations. Never assess the penultimate state on exhaustion or pay for a further action after stop."
+  - id: R4
+    text: "Run the same evidence gate under at least two action strategies. Verify unchanged verdict on identical final state. Do not silently relax the gate for a cheaper or more expensive policy."
 failure_outcomes:
   - operation: "Publish an opt-in research decision under the active Stage claim"
     permanent: "Reject invalid authority, unknown policies, forged observations and excess bounds before publication. Insufficient evidence is a domain outcome."
@@ -55,9 +60,9 @@ failure_outcomes:
     timeout: "The ordinary Stage deadline owns execution. Unspent credits do not extend it."
 cardinality:
   - collection: "One finite research Workflow"
-    expected: "One to two selection and measurement pairs"
-    maximum: "A declared Workflow repeat budget within WFL-R102 and the remaining SOP-R29 capacity: four candidates, eight observations and sixteen checks per selector invocation."
-    bound: "Preserve LIM-SOP-5 and the pinned total cost cap. Any larger bound requires a separate proposal."
+    expected: "A short stop and one complete trajectory with several measurements"
+    maximum: "Up to 16 iterations within WFL-R102 and WFL-R105. Apply the smaller SOP-R29 projection only when using that selector."
+    bound: "Keep LIM-SOP-5 and LIM-SOP-6 on their respective projections. Keep the new operation bounds and the same complete Run allowance on both paths."
 lifecycle:
   - entity: "Decision and explanation artifacts"
     delete: "Use normal Run and Project deletion."
@@ -67,7 +72,7 @@ acceptance_criteria:
   - id: A1
     given: "A reproducible example with adequate and insufficient evidence"
     when: "The entire Workflow runs through the real Scheduler, Runtime and PostgreSQL"
-    then: "Publication requires the chosen evidence test. The negative control can stop without a conclusion. No selector model call occurs."
+    then: "Require the same evidence test on both exits and across two strategies. The last affordable check can justify acceptance. A unique unsupported leader and an exhausted tie both abstain. No selector model call occurs."
   - id: A2
     given: "A lost reply, cancellation and replay after a claim change"
     when: "The controller reconciles exact artifacts"

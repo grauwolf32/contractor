@@ -1,0 +1,94 @@
+schema_version: "1.0"
+id: V564-124
+title: "Enforce the remaining cycle allowance before every paid model attempt"
+milestone: research-context-2026-12
+epic: planner-worker
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-122, V564-123]
+languages: [go, python, typescript]
+goal: >-
+  Make equal-budget trajectories enforceable on supported model routes. Never silently claim a physical cap when a route can only report completed usage.
+demonstration: >-
+  Call one neutral Workflow from another inside a bounded repeat. Drive the same token remainder through a full prompt, an oversized prompt, finalization, compaction and a retry using a recording fake gateway with real Server, Runtime and PostgreSQL. Count actual outbound requests and limits.
+context:
+  specification:
+    - "docs/spec/configuration/agent-templates.md#TPL-R29"
+    - "docs/spec/execution/worker.md#WRK-R23"
+    - "docs/spec/execution/planners.md#PLN-R86"
+    - "docs/spec/execution/server-operations.md#SOP-R5"
+    - "docs/spec/evals/managed-evals.md#EVM-R118"
+    - "docs/spec/evals/managed-evals.md#EVM-R119"
+  proposal: docs/proposals/0067-research-cycle.md
+  authority: >-
+    On 2026-12-14 the user requested planning for workflow-call, interchangeable research-next
+    strategies, research-update and a shared token budget for the complete cycle.
+    The user wants fair comparisons under one total allowance. Strict mode is proposed separately from accounting because post-response usage alone cannot cap a send.
+    The mechanisms, names, limits and tests below are proposals. No live dispatch or rollout is assigned.
+  boundary: >-
+    The Run owner admits sublimits. Planner and Runtime enforce their own remaining grant immediately before each request. Require a supported conservative route-specific bound and an enforceable provider output limit. Revisit support per route only with a reproducible bound and conformance fixtures.
+scope:
+  in:
+    - "Define and pin strict-mode support at Workflow validation, Run creation and Eval Prepare. Carry exact bounded grants through existing Go and Python wire contracts. Update public capability reporting, specs, generated clients and shared cross-language fixtures."
+    - "Cover Planner, Workers, compactor, summarizer, mandatory result finalizer, retries, queued requests and provider accounting. Maintain ordinary context, call-count, timeout and policy limits."
+  out:
+    - "No global model changes. No byte heuristic or optimistic token estimate labeled as a guaranteed upper bound. No counting unspent reservations as usage. No opaque provider retries beyond a reserved bound."
+requirements:
+  - id: "R1"
+    text: "At admission include a safe upper bound on the actual serialized input, including tools, attached modalities and all provider-added or hidden chargeable work. Clamp generation to the lesser of the route policy and the safe residual after required completion capacity. Reject unsupported modes before a paid send."
+  - id: "R2"
+    text: "Grant all simultaneously active participants disjoint shares. Track bounded local use until server settlement. Use a fresh grant for every new paid attempt, including a retry after compaction. No refresh on history truncation or reallocation."
+  - id: "R3"
+    text: "Unknown outcomes keep their grant blocked until reconciled. A route reporting more than its guarantee fails strict qualification, records the actual amount and blocks new paid work. A deterministic stop, evidence assessment and refusal are available without another model call."
+failure_outcomes:
+  - operation: "Validate strict route and request bounds"
+    permanent: "Unsupported route, missing grant, stale grant or incompatible configuration is rejected before use. An insufficient known remainder is an explicit budget outcome."
+    retryable: "Only the current bounded pre-send transient retry path may recheck an unconsumed grant."
+    ambiguous: "Reconcile an existing grant against its owner before any reissue."
+    cancelled: "Cancel before admission and stop every pending request."
+    timeout: "No extension of execution deadlines by a grant."
+  - operation: "Send a bounded request and settle known usage"
+    permanent: "Unprovable coverage or violated guarantee blocks strict execution and is recorded separately from a quality refusal."
+    retryable: "Retry only on an existing allowed classification with separate remaining capacity and deadline."
+    ambiguous: "No blind retry on uncertain delivery. Reconcile or retain the unresolved spend and close incomplete."
+    cancelled: "Join in-flight work before allocation release and retain provider usage."
+    timeout: "Request timeout retains the unresolved charge until reconciled."
+cardinality:
+  - collection: "Token grants"
+    expected: "One active primary call and protected completion capacity"
+    maximum: "At most the pinned action, Stage and Run limits for all concurrent consumers combined."
+    bound: "Bound grant fields by the wire integer contract and each request by the actual route and context cap. No unbounded queue or per-call history replay."
+lifecycle:
+  - entity: "Strict allowance and usage coverage"
+    delete: "Normal cancellation and Run deletion close admission."
+    cascade: "Grant identity stays under the existing reservation owner through release and purge."
+    retention: "Retain request counts, bounds, charges and failure class under ordinary metrics rules without prompt content."
+acceptance_criteria:
+  - id: "A1"
+    given: "A recorder with exact, one-token-short, unsupported and provider-overrun cases"
+    when: "Run through the pinned route with real processes"
+    then: "Unsupported and insufficient requests never leave the process. Allowed output is capped, actual debit is correct and a violated guarantee is visible."
+  - id: "A2"
+    given: "Concurrent Workers, model retry, compaction and finalization in a called Workflow"
+    when: "Inject lost acknowledgements, process restart and cancellation against PostgreSQL"
+    then: "No oversubscribed or duplicated grant. Unknown usage blocks further paid work. Measured totals reconcile without resetting at a branch boundary."
+  - id: "A3"
+    given: "Two Eval members under one experiment with identical limits"
+    when: "Exhaust one member and let the other continue"
+    then: "Balances remain separate. The outer threshold still applies and a zero-token terminal decision succeeds."
+tests:
+  - command: "go test -count=1 ./internal/planner/... ./internal/scheduler ./internal/runtimewire/..."
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run pytest tests/test_token_usage.py tests/test_worker_compaction.py tests/test_run_token_budget.py"
+    covers: [A1, A2]
+  - command: "make test-wire-cross-language"
+    covers: [A1, A2]
+  - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestRunTokenAdmissionAcrossProductionProcesses$'"
+    covers: [A1, A2, A3]
+  - command: "make test-evals"
+    covers: [A3]
+  - command: "make verify-public-api generate-public-client-check ui-generate-check"
+    covers: [A1, A2]
+  - command: "python3 scripts/check_spec.py"
+    covers: [A1, A2, A3]
