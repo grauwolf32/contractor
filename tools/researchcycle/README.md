@@ -1,5 +1,18 @@
 # Contractor research cycles
 
+## Checking translations against known facts (G32)
+
+[Study design and outcomes](../../docs/research/glm-translation-check-20261215.md).
+The offline replay checks the six library comparisons, shared questions,
+paired admission decisions, model usage and the post hoc direct rule coverage.
+Only the evaluator receives hidden labels. Replaying a different translation
+does not create new Server observations.
+
+```sh
+data=docs/research/evals-map/evidence/glm-translation-check-20261215.json
+python3 -B tools/researchcycle/field_preflight_replay.py "$data"
+```
+
 ## Historical regressions with GLM (G31)
 
 [Study design and outcomes](../../docs/research/glm-regression-cycles-20261214.md)

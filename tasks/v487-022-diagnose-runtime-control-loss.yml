@@ -1,0 +1,92 @@
+schema_version: "1.0"
+id: V487-022
+title: "Distinguish Runtime preparation loss from subsequent cleanup failures"
+milestone: runtime-allocation-slots-2026-11
+epic: execution-core
+kind: feature
+priority: P1
+status: pending
+depends_on: []
+languages: [go]
+goal: >-
+  Let operators identify the first failed control operation when a Runtime
+  still reports free slots. Distinguish lack of a reply from known rejection
+  and keep the first failure visible when cleanup also fails.
+demonstration: >-
+  With a Runtime still sending confirmed heartbeats, fail one Prepare on
+  the normal gRPC client path. Fail Release independently. Show both phases
+  for the same allocation in existing operator diagnostics and show that
+  no duplicate Prepare was issued. Repeat with a successful Prepare followed
+  by failed cleanup to distinguish the two cases.
+context:
+  authority: >-
+    On 2026-12-14 the user asked to investigate green slots and failed
+    allocations by reading the code while maintaining GLM concurrency.
+    Proposed follow-up only, no automatic change to scheduling.
+  specification:
+    - docs/spec/execution/control-plane.md#CTL-R73
+    - docs/spec/execution/control-plane.md#CTL-R164
+    - docs/spec/execution/control-plane.md#CTL-R172
+    - docs/spec/execution/scheduler.md#SCH-R82
+  review: docs/research/glm-translation-check-20261215.md
+  finding: >-
+    G32 had five pre-model interruptions on three incarnations of the first
+    gw-home Runtime and a sixth on the idle second Runtime. For example run_295a42b07c96ae1e76df6ed29748bbb2
+    terminated with allocation_preparation_failed. Logs establish Unavailable
+    at Release, but not the original Prepare failure. See internal/controlplane/runtime_grpc.go:53-88,
+    internal/controlplane/runtime_batch.go:139-166, internal/scheduler/stage_preparation.go:278
+    and internal/scheduler/run_execution.go:314-325. This occurs before A2A.
+  operational_followup: >-
+    After the study closed, demo Server and UI advanced to 0b1492d81.
+    Runtime software stayed at 0bb8bb1e0. On 2026-12-15 a new technical
+    Run with identical request body reached the second gw-home Runtime,
+    published and released on the first attempt. Run
+    run_a8eeda46db73aff5d35aa5b3843ddc5c used three traced GLM calls
+    and 11710 tokens. The process restart, different Runtime registration
+    and time confound attribution. The initial diagnostics are still needed.
+  decision: >-
+    Use existing correlated diagnostics first. Free capacity and successful
+    heartbeat acknowledgements cannot establish reverse RPC delivery.
+    Revisit placement only after observing failures by phase on independent
+    incarnations. A retry or quarantining all slots now risks duplicate work
+    or excluding healthy siblings.
+scope:
+  in:
+    - "Classify the initial failure and subsequent cleanup separately, including local validation and lease failure, channel acquisition, invocation, response decoding, finalize, abort and release."
+    - "Keep the existing public error, deadlines, redaction, cancellation, retry policy and ownership rules. Document the diagnostic fields in the owning spec."
+  out:
+    - "No synthetic probes in heartbeat, capacity reductions, service restarts, new API, storage, re-dispatch or changes to grant and receipt semantics."
+requirements:
+  - id: R1
+    text: "Use existing correlation IDs and bounded phase, RPC status and acceptance classifications. No raw errors, addresses, payloads, environment, keys or credentials. Unknown delivery must remain unknown."
+failure_outcomes:
+  - operation: "Existing control lifecycle call and its existing cleanup"
+    permanent: "Preserve the original rejection and no extra attempts."
+    retryable: "No new automatic retry. Keep existing attempt and recovery deadlines."
+    ambiguous: "Record unknown acceptance. Leave reconciliation to the existing lease and release logic."
+    cancelled: "Retain caller cancellation and join existing workers before cleanup."
+    timeout: "Distinguish a failed Prepare deadline from the independent cleanup deadline."
+cardinality:
+  - collection: "One lifecycle invocation"
+    expected: "Zero extra records on success"
+    maximum: "One bounded classification per failed invocation"
+    bound: "Fixed vocabulary and existing bounded identifiers, no new per-tick work or per-allocation map."
+lifecycle:
+  - entity: "Operator log record"
+    delete: "Existing log owner and rotation"
+    cascade: "No new persistent state or links"
+    retention: "Same as existing operational logs"
+acceptance_criteria:
+  - id: A1
+    given: "Live heartbeats with a failed or unanswered Prepare followed by failed Release"
+    when: "The real RuntimeControlClient calls a controlled gRPC peer"
+    then: "A focused regression recovers each phase separately, includes only safe classifications and does not infer a delivery decision from missing evidence."
+  - id: A2
+    given: "Cancellation, isolated failed cleanup or an expired lease with a sibling slot"
+    when: "Scheduler handles interruption and recovery"
+    then: "No extra Prepare or Planner call, identical terminal result and no early release, with targeted tests for the existing behavior."
+tests:
+  - command: "go test -count=1 -run '^Test(RuntimeLifecycleDiagnostics|RuntimeControlClientPrepareSendsExactResolvedAllocation|FailedPrepareAbortAndReleaseShareOneAbsoluteDeadline|FailedPrepareCleanupDoesNotHideHealthySibling)$' ./internal/controlplane"
+    covers: [A1, A2]
+  - command: "go test -count=1 -run '^Test(SchedulerPreparationFailureInterruptsWithoutPlanner|TerminalReleaseFailureDoesNotBlockClaimPath)$' ./internal/scheduler"
+    covers: [A2]
