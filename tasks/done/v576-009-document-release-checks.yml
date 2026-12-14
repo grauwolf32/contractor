@@ -6,7 +6,8 @@ epic: quality
 kind: defect
 introduced_by: V576-005
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 01f57f84fd48f81ce643de36a1ae21a992cbfd49
 depends_on: [V576-005, V576-008]
 languages: [go, typescript]
 goal: Preserve the exact material chooser check and run both checked document scenarios in the release graph.
@@ -42,3 +43,5 @@ tests:
     covers: [A2]
   - command: python3 scripts/check_release_verify_graph.py
     covers: [A2, A3]
+verification_results: >-
+  Reproduced the timeout on the default archive version and both missing release selections on 8e6cbe760. After the fix TestBrowserProjectMaterialIsolation passed alongside TestBrowserProjectModelSelection and TestBrowserModelSettings, all three with zero skips, retries or unexpected results. TestCheckedDocumentWorkflows and TestStructuredDocumentConsumer passed on PostgreSQL. The release graph covered 95 process tests without duplicate selections. UI typecheck and Prettier checks passed.
