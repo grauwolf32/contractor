@@ -200,25 +200,25 @@ func (s *Scheduler) validateCandidate(
 			}
 		}
 	}
-	if _, err := s.matchResultGate(ctx, runID, stage, result); err != nil {
+	if _, err := s.resultGateTarget(ctx, runID, stage, result); err != nil {
 		return err
 	}
 	return nil
 }
 
-func (s *Scheduler) matchResultGate(ctx context.Context, runID string, stage resolved.ResolvedStage, result stageresult.StageContentResult) (bool, error) {
+func (s *Scheduler) resultGateTarget(ctx context.Context, runID string, stage resolved.ResolvedStage, result stageresult.StageContentResult) (string, error) {
 	if stage.ResultGate == nil || result.Outcome != stageresult.StageSucceeded || result.Summarized {
-		return false, nil
+		return "", nil
 	}
 	ref, ok := result.Artifacts[stage.ResultGate.Artifact]
 	if !ok {
-		return false, fmt.Errorf("resultGate artifact is missing")
+		return "", fmt.Errorf("resultGate artifact is missing")
 	}
 	data, err := s.artifacts.ReadExactJSON(ctx, runID, ref, resolved.MaxResultGateBytes)
 	if err != nil {
-		return false, verificationFailure(err)
+		return "", verificationFailure(err)
 	}
-	return stage.ResultGate.Matches(data)
+	return stage.ResultGate.SelectNext(data, stage.On.Succeeded.NextStage)
 }
 
 func (s *Scheduler) resumeFinalizing(
@@ -261,7 +261,7 @@ func (s *Scheduler) resumeFinalizing(
 		escalationVariant = runstore.StageExecutionConfigSummaryEscalation
 	}
 	commitContext, cancelCommit := s.terminalOperationContext(ctx)
-	matched, gateErr := s.matchResultGate(commitContext, run.RunID, workflow.stage, *execution.CandidateResult)
+	gateTarget, gateErr := s.resultGateTarget(commitContext, run.RunID, workflow.stage, *execution.CandidateResult)
 	if gateErr != nil {
 		cancelCommit()
 		var unavailable *candidateVerificationError
@@ -275,8 +275,8 @@ func (s *Scheduler) resumeFinalizing(
 		}
 		return s.failInvalidRunState(ctx, run.RunID, gateErr)
 	}
-	if matched {
-		action = resolved.TransitionAction{Kind: resolved.TransitionNext, NextStage: workflow.stage.ResultGate.NextStage}
+	if gateTarget != "" {
+		action = resolved.TransitionAction{Kind: resolved.TransitionNext, NextStage: gateTarget}
 	}
 	progression, err := s.buildProgression(
 		commitContext, run, workflow, execution, action, retryable, reasonCode, escalationVariant,

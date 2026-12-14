@@ -48,19 +48,34 @@ func validateResultGate(stage ResolvedStage) error {
 	return nil
 }
 
-// Matches rejects ambiguous JSON, missing fields and non-string values. It
-// never interprets expressions, nested paths or a latest artifact binding.
-func (g ResultGate) Matches(data []byte) (bool, error) {
+// SelectNext resolves an exact successful result into the next pinned Stage.
+// Repeat has an explicit continuation for every non-matching string.
+func (g ResultGate) SelectNext(data []byte, continuation string) (string, error) {
+	return selectResultTarget(data, g.Field, map[string]string{g.Equals: g.NextStage}, continuation)
+}
+
+// A closed action table has no continuation: an unknown choice is an error.
+// The payload can supply a key, never a Stage name, reference or path.
+func selectResultTarget(data []byte, field string, targets map[string]string, continuation string) (string, error) {
 	if len(data) > MaxResultGateBytes || !utf8.Valid(data) {
-		return false, fmt.Errorf("resultGate JSON exceeds its byte or UTF-8 contract")
+		return "", fmt.Errorf("resultGate JSON exceeds its byte or UTF-8 contract")
 	}
 	var object map[string]json.RawMessage
 	if err := strictjson.DecodeNonNull(data, &object); err != nil {
-		return false, err
+		return "", err
 	}
 	var value string
-	if err := strictjson.DecodeNonNull(object[g.Field], &value); err != nil {
-		return false, fmt.Errorf("resultGate field must be a string: %w", err)
+	if err := strictjson.DecodeNonNull(object[field], &value); err != nil {
+		return "", fmt.Errorf("resultGate field must be a string: %w", err)
 	}
-	return value == g.Equals, nil
+	if next, found := targets[value]; found {
+		if value == "" || next == "" {
+			return "", fmt.Errorf("empty resultGate choice or target")
+		}
+		return next, nil
+	}
+	if continuation == "" {
+		return "", fmt.Errorf("resultGate choice is not declared")
+	}
+	return continuation, nil
 }
