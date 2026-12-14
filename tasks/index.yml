@@ -1282,10 +1282,11 @@ milestones:
   - id: toolset-runtime-configuration
     exit_task: V61-009
     outcome: >-
-      Users select reusable typed toolset settings through existing RuntimeConfig
-      labels at Run launch. Exact shared Run configuration reaches only selected
-      allocations; MCP Streamable HTTP tools have isolated sessions, strict
-      selection, bounded lifecycle and verified UI/process integration.
+      Users select one LiteLLM MCP Gateway connection through existing Run
+      runtimeLabels. Each consuming ADK Worker uses a standard allocation-owned
+      Streamable HTTP MCP client for its exact template selection. Local and
+      remote calls share Worker budgets, observations and cancellation. Verify
+      the Run, Gateway permissions, credential lifecycle and browser journey.
   - id: scan-tools-first-slice
     exit_task: V55-006
     outcome: >-

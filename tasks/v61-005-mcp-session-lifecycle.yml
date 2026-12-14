@@ -1,6 +1,6 @@
 schema_version: "1.0"
 id: V61-005
-title: Own Streamable HTTP MCP sessions through allocation preparation and cleanup
+title: Own a bounded standard MCP SDK session to LiteLLM for each consuming allocation
 milestone: toolset-runtime-configuration
 epic: runtime-config
 kind: feature
@@ -10,120 +10,136 @@ deferral:
   date: "2026-10-11"
   previous_status: pending
   reason: >-
-    Implemented and verified on 2026-09-20 on branch
-    feat/v61-toolset-runtime-configuration but never merged; main has since
-    moved about 1,700 commits (contract package split, credential table
-    folds, V3B UI, layer checks). V62 and V64 do not depend on it, so the
-    port is postponed instead of resolving 35 conflicts now.
+    The implementation verified on 2026-09-20 stayed on feat/v61-toolset-runtime-configuration. A
+    trial merge found 35 conflicts and a migration clash. The later Gateway decision supersedes its
+    direct connection design.
   reactivate_when: >-
-    Explicit user decision that external MCP tools are needed (for example
-    for autonomous pentest Audits, proposal 0033); then port the branch onto main
-    rather than reimplementing, renumber its migration and rerun the V61-009
-    release gate.
+    User explicitly resumes V61 for a named Workflow and external tools after review of the LiteLLM
+    MCP Gateway plan.
   branch_commit: "e073479a2b59b93bcb630e0e0936af307b15240a"
 implementation_commit: null
 depends_on: [V61-003, V14-003, V49-001]
 languages: [python, yaml, markdown]
 goal: >-
-  Provide a bounded allocation-owned MCP SDK session and routed HTTP transport
-  whose setup, calls, cancellation and cleanup retain explicit ownership.
+  A Worker can use its pinned Gateway connection without sharing state, duplicating an uncertain
+  call or leaving local work running after release.
+demonstration: >-
+  Prepare two allocations against the pinned proxy with different client state. Cancel one during a
+  call and prove that the other can finish without losing its transport.
 context:
   authority: >-
-    User chose Streamable HTTP only and shared Run configuration with isolated allocation sessions.
-    User request 2026-12-03: keep the MCP series deferred and lower its queue priority. Tracker
-    classification: P2 optional follow-up rather than first-slice hardening. Uncovered product paths
-    and scale/conformance work take precedence. Reactivation still requires an explicitly selected
-    external-MCP caller and review of the historical branch against current contracts; this queue
-    review does not resume or archive the series.
+    User decision 2026-12-15 updates V61 to use LiteLLM as MCP Gateway and a standard MCP client in
+    Runtime. The 2026-12-03 deferral at P2 stands. Use the official Python SDK with Streamable
+    HTTP. V61-001 qualifies versions and limits. Session isolation applies to the Runtime client,
+    with no promise of upstream state affinity.
   design: docs/plans/2026-09-19-toolset-runtime-configuration.md
   specification:
-    - docs/spec/execution/control-plane.md
-    - docs/spec/configuration/runtime-config.md
-  reuse: Existing AllocationService ownership, abort/release/lease fencing, absolute deadlines and ProxyHTTPClient route/host guards.
-  revalidated: >-
-    2026-10-24 on b523ae77: still deferred, not superseded; main has no MCP or generic
-    worker.toolsets code or specification. The work remains on the unmerged branch
-    origin/feat/v61-toolset-runtime-configuration (head f6dfd6ed16240574ed3565bc6460f737fd072b49,
-    merge base c41a5989, 18 commits). Main is now 2,850 commits past that merge base and git
-    merge-tree reports 75 conflicting paths (35 at deferral), including modify/delete conflicts on
-    files main removed: docs/spec/01-agent-template.md, 02-runtime-and-a2a.md,
-    06-server-ui-and-operations.md, 07-runtime-labels-and-infrastructure-config.md, 19-audits.md,
-    29-tool-workers.md and ui-user-stories.md (retired for the domain documents by af85cc54),
-    internal/config/descriptors.go (now internal/config/resolved/descriptors.go, c8cbf2e1),
-    internal/contracts/agent.go (now internal/contracts/control/agent.go, ToolsetCapability at line
-    26, 6d277c5c), internal/runtimeconfig/principal.go (Agent principal labels now in
-    internal/agentprincipal, 3ecd3f2f) and
-    api/descriptor-parity/toolset-infrastructure-channels.yaml (replaced by
-    api/testdata/toolset-descriptors.json under TLS-R38, 35f59294). The example in reactivate_when
-    no longer applies: proposal 0033 section 14 says V61 MCP configuration is not a prerequisite of
-    the V411 HTTP/API pentest delivery, its section 4.3 keeps MCP tools out of the controlled-proof
-    path without their own gate, and V411-001 explicitly excludes V61 reactivation, so reactivation
-    needs a user decision that names a concrete MCP consumer. Task-specific: runtime/pyproject.toml
-    and uv.lock conflict (the branch pins mcp==1.30.0; google-adk is 2.8.0 on both sides; recheck
-    both at port time). Toolsets share code only through toolsets.common, where the branch's
-    deadlines.py would go. adapters/host.py and adapters/http_proxy.py conflict, and main added
-    adapters/interactsh.py (V382-001) and the networked Podman profile (V381-001, 562d9de6).
-    Overlaps: V414-005 (off-loop source matching) and V414-013 (google-adk module-level caches must
-    release allocation tool instances), both pending, set the off-loop and release rules the MCP
-    session owner must follow.
+    - docs/spec/configuration/runtime-config.md#RCF-R106
+    - docs/spec/configuration/runtime-config.md#RCF-R161
+    - docs/spec/execution/runtime-agent.md#RTA-R16
+    - docs/spec/execution/control-plane.md#CTL-R59
+    - docs/spec/execution/scheduler.md#SCH-R69
+    - docs/spec/tools/toolsets.md#TLS-R9
+    - docs/spec/platform/security.md#SEC-R27
+  reuse: >-
+    Review archived session.py, transport.py and lifecycle fixtures. Integrate with current
+    runtime/src/contractor_runtime/allocation, adapters/http_proxy.py, toolsets.common and the
+    Runtime import layers.
 scope:
   in:
-    - Add and lock a compatible official MCP SDK dependency; declare any directly imported production schema-validation dependency explicitly.
-    - Implement one session owner per allocation/ref with Streamable HTTP initialization, paginated inventory, calls and idempotent close.
-    - Add optional bounded preparation after ToolInstance ownership, ensuring partial setup remains visible to rollback and termination.
-    - Enter and exit SDK task-group contexts in the same owning task and account for outstanding requests/background tasks through cleanup.
-    - Adapt dedicated MCP HTTP state to the existing tool-http proxy route without bypassing host guards, leaking headers or closing a borrowed shared client.
-    - Enforce CA/redirect policy, fixed message/discovery/schema bounds and the earlier applicable connect/RPC/preparation/cleanup deadline.
-    - Distinguish bounded setup retry and stream resumption from replay of an ambiguously completed tools/call; do not repeat that operation automatically.
-    - Implement safe transport/protocol/auth/timeout errors and session-ID/header redaction with a controlled local Streamable HTTP fixture.
+    - >-
+      Use the verified SDK pin, ClientSession and Streamable HTTP transport. Build a private client
+      through existing route policy with bounded reads, dedicated token injection and explicit
+      timeouts.
+    - >-
+      Integrate ownership before prepare, discovery, frozen declarations, cancellation, release,
+      lease loss and safe errors. Use the existing allocation lifecycle and targeted real proxy
+      fixture.
   out:
-    - Legacy SSE transport, stdio/subprocess servers, transport fallback, interactive OAuth, remote root access or a new resource supervisor.
-    - Advertise the production MCP toolset before V61-006 completes selected-tool and Worker behavior.
-deliverables:
-  - path: runtime/src/contractor_runtime/toolsets/mcp/session.py
-    description: New SDK-backed owner with bounded discovery/calls and provable shutdown.
-  - path: runtime/src/contractor_runtime/toolsets/mcp/errors.py
-    description: Stable content-free setup, call and cleanup failure categories.
-  - path: runtime/src/contractor_runtime/allocation
-    description: Preparation after ownership and cancellation-safe rollback integration.
-  - path: runtime/src/contractor_runtime/adapters/http_proxy.py
-    description: Narrow reusable transport integration retaining route, guards and client ownership.
-  - path: runtime/pyproject.toml
-    description: Explicit compatible production dependencies and regenerated uv.lock.
-  - path: runtime/tests/test_mcp_session.py
-    description: New local protocol/discovery/HTTP fixture and timeout/retry tests.
-  - path: runtime/tests/test_mcp_lifecycle.py
-    description: New setup/call/termination race tests with resource accounting and deadline assertions.
-  - path: runtime/tests/test_mcp_redaction.py
-    description: Extend private-settings checks to actual SDK transport/session failures and logs.
+    - >-
+      No ad hoc JSON-RPC client, LiteLLM Python SDK, REST, upstream fallback, legacy SSE transport,
+      subprocess launch, interactive OAuth or production advertisement before V61-006.
 requirements:
   - id: R1
-    text: Resource ownership exists before the first cancellable network await. No failed prepare, cancelled construction or repeated close loses the session owner.
+    text: >-
+      One owner per consuming allocation enters and exits SDK contexts in the same task. Never
+      close borrowed adapters. Separate cookies, headers and session IDs. Only the approved Gateway
+      endpoint receives x-litellm-api-key. Apply TLS, proxy and host rules on every request.
+      Disable redirects.
   - id: R2
-    text: Each allocation gets independent session/headers/cookies; tools in one allocation share one owner. Closing it preserves unrelated tool-http clients.
+    text: >-
+      Initialize and exhaust bounded tools/list before Worker creation. Accept JSON and
+      event-stream responses, with or without a session ID. Reject malformed, duplicate, missing,
+      oversized or incompatible selections. Limit decoded bytes before buffering, including
+      unterminated events.
   - id: R3
-    text: SDK cleanup errors and unfinished local tasks cannot become confirmed release; retries keep saved terminal deadlines and existing fencing semantics.
+    text: >-
+      Freeze selected names, descriptions and schemas. Never fetch remote references. A list change
+      or reconnect cannot expand tools or replace a declaration. Bound schema validation work off
+      the event loop. Disable sampling, prompts, resource fetching and local roots.
   - id: R4
-    text: Test both application/json and text/event-stream responses of Streamable HTTP; support normal stateful/stateless sessions and optional GET/DELETE behavior through the SDK without legacy fallback.
-  - id: R5
-    text: Setup/discovery and result limits apply before unbounded buffering; no blanket tools/call retry is introduced by wrappers, reconnect or HTTP transport.
+    text: >-
+      Keep one tools/call dispatch per admitted invocation. Distinguish business errors, invalid
+      output and unknown outcomes. Ensure client and proxy do not replay an accepted operation.
+      Redact exceptions, logs, metrics and session material.
+failure_outcomes:
+  - operation: Initialize and list tools
+    permanent: >-
+      Fail preparation on forbidden route, auth rejection, invalid protocol, bad schema or missing
+      tool. No model call.
+    retryable: Bound setup by one preparation attempt and the existing Scheduler retry classification.
+    ambiguous: Discard incomplete discovery. A new session revalidates the frozen view.
+    cancelled: Allocation owner joins setup and rolls back partial acquisition.
+    timeout: Clip connect and RPC budgets to the original preparation deadline.
+  - operation: Call and close
+    permanent: >-
+      Reject invalid local inputs before sending. Keep MCP isError distinct from transport errors.
+    retryable: No automatic tools/call retry. Cleanup retries retain their original release deadline.
+    ambiguous: Record an unknown outcome after possible dispatch. Check upstream counter stays one.
+    cancelled: >-
+      Stop admission, join pending calls, close owned resources once. No remote rollback guarantee.
+    timeout: Apply the earlier RPC, Runtime and invocation deadline. Fence unconfirmed release.
+cardinality:
+  - collection: One paged inventory per prepared client
+    expected: One page with two functions
+    maximum: V61-001 page, item, cursor, schema, wire and total byte bounds
+    bound: >-
+      Exercise each limit and limit plus one, including chunked responses. Reject repeated cursors.
+  - collection: Allocation clients in one process
+    expected: Two concurrent independent clients
+    maximum: One per consuming slot, up to 8 slots
+    bound: Bound queued calls by admitted Worker capacity and their original deadlines.
+lifecycle:
+  - entity: Allocation SDK session and HTTP state
+    delete: Allocation owner closes on failed preparation, cancellation, lease loss and release.
+    cascade: Join child work before disposing owned client state. Preserve shared adapters.
+    retention: >-
+      Erase private material on confirmed cleanup. Keep the existing fence until release is
+      confirmed.
 acceptance_criteria:
   - id: A1
-    text: Local fixtures initialize and enumerate bounded paginated tools using both response modes, rejecting auth/protocol errors and excessive inventory/messages deterministically.
+    given: The official client and the pinned Gateway plus protocol fixtures
+    when: preparation handles both response formats, pagination and changed declarations
+    then: only the frozen selection succeeds. Oversized or incomplete inputs fail within bounds.
   - id: A2
-    text: Cancellation during connect/initialize/list/call, failed prepare, concurrent close and lease loss leave no unowned task/socket/session; unconfirmed cleanup stays explicit.
+    given: Two allocations with independent state and a shared HTTP adapter
+    when: one encounters redirect, TLS, auth or proxy failure and cancellation
+    then: the other continues, routing is respected and no credential or session value escapes.
   - id: A3
-    text: Distinct configured timeouts reach actual consumers while shorter enclosing deadlines win and termination retries do not reset the saved deadline.
-  - id: A4
-    text: Proxy/TLS/host/redirect tests demonstrate actual route enforcement, independent MCP headers and preservation of borrowed client ownership on success and failure.
-  - id: A5
-    text: A fixture that accepts a call and drops its response observes exactly one operation; diagnostics contain no credential/session plaintext and cancellation promises no remote rollback.
+    given: A service that accepts a call and drops the reply
+    when: the client times out, loses its lease or closes concurrently
+    then: >-
+      one upstream execution is observed. No local work outlives confirmed release and incomplete
+      cleanup stays fenced.
 tests:
-  - command: cd runtime && uv run --frozen pytest -W error tests/test_mcp_session.py tests/test_mcp_lifecycle.py tests/test_mcp_redaction.py tests/test_http_proxy_adapter.py tests/test_adapter_host.py
-    covers: [A1, A2, A3, A4, A5]
-  - command: cd runtime && uv run --frozen pytest -W error tests/test_allocation.py tests/test_abort.py tests/test_lease_watchdog.py tests/test_workspace_timeouts.py tests/test_dependency_smoke.py
-    covers: [A2, A3, A4]
-  - command: cd runtime && uv run --frozen ruff check src/contractor_runtime/toolsets/mcp src/contractor_runtime/allocation src/contractor_runtime/adapters/http_proxy.py tests/test_mcp_session.py tests/test_mcp_lifecycle.py tests/test_mcp_redaction.py
-    covers: [A2, A5]
+  - command: "cd runtime && uv run --frozen pytest -W error tests/test_mcp_session.py tests/test_mcp_lifecycle.py tests/test_mcp_redaction.py tests/test_http_proxy_adapter.py tests/test_adapter_host.py"
+    covers: [A1, A2, A3]
+  - command: "cd runtime && uv run --frozen pytest -W error tests/test_allocation.py tests/test_abort.py tests/test_lease_watchdog.py"
+    covers: [A2, A3]
+  - command: "make test-litellm-mcp-contract"
+    covers: [A1, A2, A3]
 verification_requirements:
-  - Execute controlled local protocol fixtures without external MCP services and assert operation counts, task/socket ownership, actual proxy routing and logs rather than mocking only the final tool return.
+  - >-
+    Add the SDK session and lifecycle cases. Extend the pinned fixture to exercise the production
+    transport. Count actual service requests, tasks and client closes with deterministic
+    synchronization. Run focused Ruff and import-linter checks.
