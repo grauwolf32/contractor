@@ -16,7 +16,7 @@ resolved durations and the Audit claim batch; it excludes URLs, paths and secret
 | `plannerTimeout` | `30m` | Default Stage deadline from admission when Workflow stageTimeoutSeconds is omitted; also bounds each planner model request and sizes the planner's model recovery probe lease |
 | `llmRecovery.initialDelay` | `1s` | First delay between model recovery probes |
 | `llmRecovery.maxDelay` | `30s` | Largest delay between model recovery probes |
-| `llmRecovery.automaticWindow` | `5m` | Automatic probing before a Run requires manual retry |
+| `llmRecovery.automaticWindow` | `5m` | Initial backoff window before automatic checks continue once a minute while work is waiting |
 | `scheduler.pollInterval` | `1s` | Delay between Scheduler lane refills and terminal release recovery passes; retry delay after a failed claim renewal |
 | `scheduler.claimDuration` | `2m` | Run claim lease, renewed every third of it (LIM-SCH-15); at least 1us and at least twice `scheduler.operationTimeout` |
 | `scheduler.leaseScanInterval` | `1s` | Delay between scans for lost Runtime allocations |

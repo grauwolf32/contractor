@@ -726,7 +726,7 @@ model {
         #contractor
       }
 
-      gatewayRecovery = component 'Model Gateway Recovery — bounded process-memory route gates and participants; one leased probe; automatic window and manual retry reset on restart' {
+      gatewayRecovery = component 'Model Gateway Recovery — bounded process-memory route gates and participants; one leased probe; initial backoff and periodic checks reset on restart' {
         #contractor
       }
     }
@@ -1462,7 +1462,7 @@ model {
   // Model gateway recovery (Scheduler spec)
   server.orchestration.workflowScheduler -> server.runtimeOperations.gatewayRecovery 'Run waiting state; active invocations recover before queued work'
   runtimeAgent.allocationCapabilities.modelClient -> server.runtimeOperations.gatewayRecovery 'Allocation.GatewayRecovery — request admission, report outcomes and obtain probe leases'
-  server.productSurface.publicApi -> server.runtimeOperations.gatewayRecovery 'POST /v1/runs/{runId}/retry-gateway reopens the bounded window; RunStatus.recovery'
+  server.productSurface.publicApi -> server.runtimeOperations.gatewayRecovery 'POST /v1/runs/{runId}/retry-gateway accelerates automatic recovery, RunStatus.recovery'
 
   // Deployment-local PKI (internal/localpki)
   operator -> server.identityConfiguration.localPki 'Offline CLI: init-ca, issue-control-plane, issue-runtime'
@@ -3429,7 +3429,7 @@ views '03 Stage execution' {
 
     exclude * -> *
     include server.productSurface.publicApi -> server.runtimeOperations.gatewayRecovery with {
-      title 'Manual retry window'
+      title 'Optional earlier retry'
     }
     include server.orchestration.workflowScheduler -> server.runtimeOperations.gatewayRecovery with {
       title 'Admission and waiting'

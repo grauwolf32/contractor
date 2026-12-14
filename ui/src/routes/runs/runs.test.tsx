@@ -281,8 +281,7 @@ describe("Run routes", () => {
       recovery: {
         code: "model_unavailable",
         since: "2026-09-20T20:00:00Z",
-        automaticUntil: "2026-09-20T20:05:00Z",
-        requiresRetry: true,
+        phase: "periodic",
       },
     });
     const view = renderApplication("/runs/run-router", {
@@ -340,73 +339,73 @@ describe("Run routes", () => {
     );
   });
 
-  it("reads a waiting Run when automatic recovery is due and slows down once a manual retry is required", async () => {
-    // Fake timers that also follow real time: the jumps below replace the
-    // seconds the polling waits, so no assertion depends on the wall clock.
-    vi.useFakeTimers({ shouldAdvanceTime: true });
-    try {
-      const now = Date.now();
-      const automaticUntil = new Date(now + 3_300).toISOString();
-      const recovery: NonNullable<RunStatus["recovery"]> = {
-        code: "model_unavailable",
-        since: new Date(now).toISOString(),
-        nextRetryAt: new Date(now + 100).toISOString(),
-        automaticUntil,
-        requiresRetry: false,
-      };
-      // No event stream: only the polling rule reads the Run again.
-      const waiting = (value: RunStatus["recovery"]) =>
-        runFixture({
-          state: "waiting",
-          eventCursor: undefined,
-          recovery: value,
+  it.each(["pending", "waiting"] as const)(
+    "refreshes %s recovery without Run events and keeps retries automatic",
+    async (state) => {
+      vi.useFakeTimers({ shouldAdvanceTime: true });
+      try {
+        const now = Date.now();
+        const recovery: NonNullable<RunStatus["recovery"]> = {
+          code: "model_unavailable",
+          since: new Date(now).toISOString(),
+          nextRetryAt: new Date(now + 100).toISOString(),
+          phase: "backoff",
+        };
+        let current: RunStatus["recovery"] = recovery;
+        const view = renderApplication("/runs/run-router", {
+          server: runServer(() =>
+            runFixture({ state, eventCursor: undefined, recovery: current }),
+          ),
         });
-      let withoutRecovery = false;
-      const view = renderApplication("/runs/run-router", {
-        server: runServer(() =>
-          withoutRecovery
-            ? waiting(undefined)
-            : waiting({
-                ...recovery,
-                requiresRetry: Date.now() >= Date.parse(automaticUntil),
-              }),
-        ),
-      });
-      expect(
-        await screen.findByText(/Next recovery check:/),
-      ).toBeInTheDocument();
-      // The recovery check is due: the Run is read at least every 2 s.
-      await act(() => vi.advanceTimersByTimeAsync(2_000));
-      await waitFor(() => expect(runReads(view)).toBeGreaterThanOrEqual(2));
-      expect(
-        screen.queryByRole("button", { name: "Retry model connection" }),
-      ).not.toBeInTheDocument();
-      // Automatic recovery ends without a Run event; the next read shows it.
-      await act(() => vi.advanceTimersByTimeAsync(2_000));
-      expect(
-        await screen.findByRole("button", { name: "Retry model connection" }),
-      ).toBeInTheDocument();
-      expect(runReads(view)).toBeGreaterThanOrEqual(3);
-      // A manual retry is required: the 2 s reads stop (the next one is
-      // 20 s away).
-      const readsAtRetry = runReads(view);
-      await act(() => vi.advanceTimersByTimeAsync(10_000));
-      expect(runReads(view)).toBe(readsAtRetry);
-
-      withoutRecovery = true;
-      await view.user.click(screen.getByRole("button", { name: "Refresh" }));
-      await waitFor(() =>
+        expect(
+          await screen.findByText(/Next retry no earlier than/),
+        ).toBeInTheDocument();
+        current = {
+          code: recovery.code,
+          since: recovery.since,
+          phase: "checking",
+        };
+        await act(() => vi.advanceTimersByTimeAsync(2_000));
+        expect(
+          await screen.findByText("Checking the model connection."),
+        ).toBeInTheDocument();
+        expect(screen.queryByText(/Next retry no earlier than/)).toBeNull();
         expect(
           screen.queryByRole("button", { name: "Retry model connection" }),
-        ).not.toBeInTheDocument(),
-      );
-      const readsWithoutRecovery = runReads(view);
-      await act(() => vi.advanceTimersByTimeAsync(10_000));
-      expect(runReads(view)).toBe(readsWithoutRecovery);
-    } finally {
-      vi.useRealTimers();
-    }
-  });
+        ).toBeNull();
+        current = {
+          ...recovery,
+          phase: "periodic",
+          nextRetryAt: new Date(now + 62_000).toISOString(),
+        };
+        await act(() => vi.advanceTimersByTimeAsync(20_000));
+        expect(
+          await screen.findByText(/Automatic retries continue/),
+        ).toBeInTheDocument();
+        expect(
+          await screen.findByRole("button", { name: "Retry model connection" }),
+        ).toBeInTheDocument();
+        expect(runReads(view)).toBeGreaterThanOrEqual(3);
+        const reads = runReads(view);
+        await act(() => vi.advanceTimersByTimeAsync(10_000));
+        expect(runReads(view)).toBe(reads);
+        current = undefined;
+        await act(() => vi.advanceTimersByTimeAsync(10_000));
+        await waitFor(() =>
+          expect(
+            screen.queryByRole("button", { name: "Retry model connection" }),
+          ).toBeNull(),
+        );
+        const settled = runReads(view);
+        await act(() => vi.advanceTimersByTimeAsync(20_000));
+        expect(runReads(view)).toBe(
+          state === "pending" ? settled : settled + 1,
+        );
+      } finally {
+        vi.useRealTimers();
+      }
+    },
+  );
 
   it("keeps a loaded Run visible when a background refetch fails", async () => {
     let fail = false;
@@ -646,8 +645,7 @@ describe("Run routes", () => {
         recovery: {
           code,
           since: "2026-09-20T20:00:00Z",
-          automaticUntil: "2026-09-20T20:05:00Z",
-          requiresRetry: true,
+          phase: "periodic",
         },
       });
     let current = waitingFor("model_unavailable");
@@ -2143,15 +2141,14 @@ describe("Run routes", () => {
     it.each([
       ["running", runFixture({ eventCursor: undefined }), ["Cancel Run"]],
       [
-        "waiting for a manual model retry",
+        "waiting with periodic retries",
         runFixture({
           state: "waiting",
           eventCursor: undefined,
           recovery: {
             code: "gateway_timeout",
             since: "2026-09-20T20:00:00Z",
-            automaticUntil: "2026-09-20T20:05:00Z",
-            requiresRetry: true,
+            phase: "periodic",
           },
         }),
         ["Retry model connection", "Cancel Run"],

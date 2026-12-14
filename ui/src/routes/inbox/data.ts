@@ -313,7 +313,7 @@ export function useInboxData(): InboxData {
   );
 
   // Status of each listed Run: the cause of a failure, whether a waiting Run
-  // needs a model retry, and the outputs of a finished one.
+  // is retrying periodically, and the outputs of a finished one.
   const statusRuns = useMemo(
     () =>
       uniqueBy(

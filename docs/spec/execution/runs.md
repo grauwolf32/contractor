@@ -524,15 +524,20 @@ same serialized input; tools and findings already produced by the invocation
 are not replayed (FAIL-RUN-3). The recovery gate itself is specified in
 [Scheduler](scheduler.md).
 
-**RUN-R32.** Public `RunStatus.recovery` contains a safe cause and
-timing and whether a manual retry is required. It is a live process snapshot for
-the exact active Stage, and is reset on Server restart (SCH-R169). Pending
-admission considers all required routes. Once the invocation is active, status
-and manual retry consider only its blocked routes with current waits. Among
-these, an expired automatic window takes priority over an automatic retry.
+**RUN-R32.** Public `RunStatus.recovery` reports a safe cause, the outage
+start and a phase. The phase is `checking` during a live probe, `backoff`
+during initial automatic retries and `periodic` during continued automatic
+retries (SCH-R107). Only a future eligibility time without a reservation or live
+probe is reported as `nextRetryAt`. It never reports lease expiry as a retry.
+This live process snapshot is scoped to the exact Stage and resets on Server
+restart (SCH-R169). Pending admission considers all required routes. Once the
+invocation is active, status and manual retry consider only blocked routes with
+current waits. Status prefers a periodic route, then the latest scheduled
+eligibility time, breaking ties by route key.
 
 **RUN-R33.** `POST /v1/runs/{runId}/retry-gateway` is
-owner-scoped and preserves the current invocation. Local recovery settings are
+an optional owner-scoped request to accelerate recovery. It preserves the
+current invocation and any live probe. Local recovery settings are
 described in the
 [local stack guide](../../guides/local-stack.md#model-availability-and-queued-runs).
 

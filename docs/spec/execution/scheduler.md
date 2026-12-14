@@ -1192,9 +1192,20 @@ Run until its first request. A later admission of the same Run first
 relinquishes its earlier reservations, so its own reservation never refuses
 it and a route it no longer admits is freed.
 
-**SCH-R107.** The automatic recovery window is bounded; manual retry reopens
-it, while cancellation and the admitted Stage wall-clock limit remain
-effective. Terminated invocations relinquish their recovery waits and participant bindings
+**SCH-R107.** A blocked route retries automatically while there is demand.
+For `llmRecovery.automaticWindow` (default five minutes) failures schedule
+exponential backoff from `initialDelay` to `maxDelay` (defaults 1s to 30s).
+An already scheduled probe remains due at its original time. From the end of
+that window each retryable failure schedules the next opportunity one minute
+later (LIM-SCH-11). In either phase a longer provider retry hint can extend the
+delay up to the configured window. Duplicate reports do not postpone a probe.
+Only an invocation or a new admission can take the shared probe. No background
+model requests run on idle routes. A reservation or live probe keeps its lease
+across the phase change. Optional manual Retry makes the route eligible now
+and renews the initial window without revoking a lease. Cancellation and the
+admitted Stage wall-clock limit remain effective throughout recovery.
+
+Terminated invocations relinquish their recovery waits and participant bindings
 before finalization or abort. Scheduler unregisters their exact Stage, removing
 its failure receipts and membership and relinquishing its probe without reopening
 the shared route or resetting its retry window. Late non-terminal updates from
@@ -1266,7 +1277,9 @@ the updates `acquire`, `failed`, `succeeded`, `finished` and `released`, of
 which the last three are terminal; the codes a `failed` update may carry, which
 are exactly the retryable codes of the shared Gateway failure classification
 and the only values of the public `code` of a Run's `recovery`;
-the bounds of an update; the update that reports each attempt outcome, where
+the grant or wait decision and its participant polling delay, which can be
+shorter than the time until a model request is allowed (SCH-R107),
+the bounds of an update, the update that reports each attempt outcome, where
 only `failed` carries a code and retry hint and only `failed` resends the
 request; and the update re-delivered after cancellation (SCH-R108).
 
@@ -1281,8 +1294,8 @@ receipts are never evicted, and cleanup releases capacity. Admission and cleanup
 visit only the Stage's bounded routes and bindings; priority uses a route waiter
 count, and model updates use keyed lookups.
 
-Restart deliberately forgets outage history, backoff and exhausted automatic
-windows. Old participant updates cannot recreate registrations; new executions
+Restart deliberately forgets outage history, backoff and periodic schedules.
+Old participant updates cannot recreate registrations; new executions
 may try the Gateway again and share the first observed failure. This relies on
 the enforced single active Server (PER-R1) and interrupted old invocations
 (SCH-R100). Retaining one durable route table was considered and rejected because

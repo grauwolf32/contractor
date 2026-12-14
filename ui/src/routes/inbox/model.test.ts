@@ -225,7 +225,7 @@ describe("Inbox sections", () => {
       ).toBe(false);
   });
 
-  it("lists a waiting Run only once the Server says it needs a retry", () => {
+  it("offers an earlier retry for periodic recovery only", () => {
     // A waiting Run has not ended.
     const waiting = build.conforming("RunSummary", {
       runId: "run_wait",
@@ -236,15 +236,14 @@ describe("Inbox sections", () => {
       createdAt: ago(2),
       updatedAt: ago(1),
     });
-    const status = (requiresRetry: boolean) =>
+    const status = (periodic: boolean) =>
       runStatus("run_wait", {
         workflow: "review@1",
         state: "waiting",
         recovery: {
           code: "model_unavailable",
           since: ago(5),
-          automaticUntil: ago(1),
-          requiresRetry,
+          phase: periodic ? "periodic" : "backoff",
         },
       });
     const automatic = buildInbox(
@@ -254,13 +253,13 @@ describe("Inbox sections", () => {
       }),
     );
     expect(automatic.unblock).toHaveLength(0);
-    const manual = buildInbox(
+    const periodic = buildInbox(
       input({
         waitingRuns: [waiting],
         runStatuses: new Map([["run_wait", status(true)]]),
       }),
     );
-    expect(manual.unblock.map((row) => row.key)).toEqual(["run:run_wait"]);
+    expect(periodic.unblock.map((row) => row.key)).toEqual(["run:run_wait"]);
   });
 });
 

@@ -73,11 +73,20 @@ func (s *Service) Waiting(runID, stageID string) (string, <-chan struct{}) {
 }
 
 type Status struct {
-	Code           string     `json:"code"`
-	Since          time.Time  `json:"since"`
-	NextRetryAt    *time.Time `json:"nextRetryAt,omitempty"`
-	AutomaticUntil time.Time  `json:"automaticUntil"`
-	RequiresRetry  bool       `json:"requiresRetry"`
+	Code        string     `json:"code"`
+	Since       time.Time  `json:"since"`
+	Phase       string     `json:"phase"`
+	NextRetryAt *time.Time `json:"nextRetryAt,omitempty"`
+}
+
+func (r *routeState) phase(now time.Time) string {
+	if r.activeProbe(now) && r.probeID != "" {
+		return "checking"
+	}
+	if r.periodic(now) {
+		return "periodic"
+	}
+	return "backoff"
 }
 
 // Before activation every candidate route gates admission. After activation
@@ -113,25 +122,29 @@ func (s *Service) ReadStatus(ctx context.Context, runID, stageID string) (*Statu
 	now := s.now()
 	var chosen *routeState
 	var chosenKey string
+	var chosenPeriodic bool
 	for key := range run.recoveryRoutes {
 		state := s.routes[key]
 		if !state.blocked {
 			continue
 		}
-		if chosen == nil || state.automaticExpired(now) && !chosen.automaticExpired(now) ||
-			state.automaticExpired(now) == chosen.automaticExpired(now) && (state.next.After(chosen.next) || state.next.Equal(chosen.next) && key < chosenKey) {
-			chosen, chosenKey = state, key
+		// Prefer a route on which an operator can accelerate the next probe.
+		// Then show the latest eligibility time with a deterministic tie break.
+		periodic := state.phase(now) == "periodic"
+		if chosen == nil || periodic && !chosenPeriodic ||
+			periodic == chosenPeriodic &&
+				(state.next.After(chosen.next) || state.next.Equal(chosen.next) && key < chosenKey) {
+			chosen, chosenKey, chosenPeriodic = state, key, periodic
 		}
 	}
 	if chosen == nil {
 		return nil, nil
 	}
-	status := &Status{Code: chosen.code, Since: chosen.blockedAt, AutomaticUntil: chosen.automaticUntil, RequiresRetry: chosen.automaticExpired(now)}
-	if !status.RequiresRetry {
+	status := &Status{Code: chosen.code, Since: chosen.blockedAt, Phase: chosen.phase(now)}
+	// A lease protects a reservation or live request. Its expiry is never
+	// the scheduled start of another attempt.
+	if !chosen.activeProbe(now) && chosen.next.After(now) {
 		next := chosen.next
-		if chosen.probeUntil.After(next) {
-			next = chosen.probeUntil
-		}
 		status.NextRetryAt = &next
 	}
 	return status, nil
@@ -152,7 +165,7 @@ func (s *Service) Retry(ctx context.Context, ownerID, runID string) error {
 	for key := range run.recoveryRoutes {
 		state := s.routes[key]
 		if state.blocked {
-			state.automaticUntil, state.next = now.Add(s.policy.AutomaticWindow), now
+			state.fastUntil, state.next = now.Add(s.policy.AutomaticWindow), now
 			changed = true
 		}
 	}

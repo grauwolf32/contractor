@@ -131,7 +131,7 @@ export function rowStatus(row: InboxRow) {
     case "failed":
       return "Failed";
     case "model":
-      return "Model retry";
+      return "Retrying automatically";
     case "gaps":
       return gapsTitle(row.workspace?.gaps ?? 0);
     case "running":

@@ -73,18 +73,14 @@ class RecoveryUpdate(WireModel):
 class RecoveryDecision(WireModel):
     """The Server's gatewayrecovery.Decision, decoded strictly and completely.
 
-    ``code`` and ``requires_retry`` are status for the Run page; a Runtime Planner
-    or Worker acts only on ``allowed`` and the retry timing, and bounds each
-    model request by its own allocation timeout. They
-    stay declared because the strict wire model forbids unknown members and the
-    Server always sends ``requiresRetry``: dropping them would make every
-    decision undecodable and stop model recovery.
+    The Server owns both retry schedules. A Runtime Planner or Worker
+    acts on the grant and retry timing and bounds each model request by
+    its own allocation timeout.
     """
 
     allowed: bool = Field(strict=True)
     code: str | None = None
     retry_after_seconds: float = Field(ge=0, allow_inf_nan=False)
-    requires_retry: bool = Field(strict=True)
 
 
 class GatewayRecoveryClient:

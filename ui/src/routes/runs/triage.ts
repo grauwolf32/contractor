@@ -212,9 +212,10 @@ function guidance(
     return {
       kind: "recovery-wait",
       title: "Waiting for model recovery",
-      message: run.recovery?.requiresRetry
-        ? "Restore the model, then enable retry. The current invocation is retained."
-        : "Recovery is automatic. You can cancel the Run while it waits.",
+      message:
+        run.state === "pending"
+          ? "The Run will start when the model and execution capacity are available."
+          : "The Run will continue from the current step when the connection recovers.",
     };
   }
   if (run.state === "succeeded") {

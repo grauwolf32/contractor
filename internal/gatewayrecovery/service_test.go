@@ -152,12 +152,16 @@ func TestMemoryRecoveryReleaseLeaseAndManualRetry(t *testing.T) {
 	}
 	update(t, a, "again", "failed")
 	f.now = f.now.Add(6 * time.Minute)
-	before := state.automaticUntil
-	if err := f.s.Retry(t.Context(), "intruder", "a"); !IsUnavailable(err) || state.automaticUntil != before {
+	before := state.fastUntil
+	if err := f.s.Retry(t.Context(), "intruder", "a"); !IsUnavailable(err) || state.fastUntil != before {
 		t.Fatal("Retry owner check")
 	}
-	if !update(t, a, "expired", "acquire").RequiresRetry {
-		t.Fatal("window did not expire")
+	if !update(t, a, "periodic", "acquire").Allowed {
+		t.Fatal("periodic probe denied")
+	}
+	update(t, a, "periodic", "failed")
+	if update(t, a, "manual", "acquire").Allowed {
+		t.Fatal("periodic delay bypassed before manual retry")
 	}
 	if err := f.s.Retry(t.Context(), "owner", "a"); err != nil {
 		t.Fatal(err)
@@ -307,7 +311,7 @@ func TestMemoryRecoveryWaitNotificationsAndExactStatus(t *testing.T) {
 		t.Fatal(code)
 	}
 	status, err := f.s.ReadStatus(t.Context(), "run", "stage-run")
-	if err != nil || status == nil || status.RequiresRetry {
+	if err != nil || status == nil || status.Phase != "backoff" {
 		t.Fatalf("status %+v %v", status, err)
 	}
 	if wrong, err := f.s.ReadStatus(t.Context(), "run", "other-stage"); err != nil || wrong != nil {

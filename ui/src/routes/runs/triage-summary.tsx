@@ -78,7 +78,7 @@ function RecoveryStatus({ run }: { run: RunStatus }) {
   if (recovery === undefined) return null;
   return (
     <div className="runs-recovery" role="status">
-      <StatusGlyph tone={recovery.requiresRetry ? "blocked" : "progress"} />
+      <StatusGlyph tone="progress" />
       <div>
         <strong>{runRecoveryReason(recovery.code)}</strong>
         <p>{recoveryProgress(recovery)}</p>

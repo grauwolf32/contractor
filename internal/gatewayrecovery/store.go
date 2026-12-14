@@ -51,14 +51,14 @@ type runState struct {
 }
 
 type routeState struct {
-	members                         map[string]*runState
-	blocked                         bool
-	waiters                         int
-	code                            string
-	failures                        int64
-	blockedAt, next, automaticUntil time.Time
-	probeID, probeRunID             string
-	probeUntil                      time.Time
+	members                    map[string]*runState
+	blocked                    bool
+	waiters                    int
+	code                       string
+	failures                   int64
+	blockedAt, next, fastUntil time.Time
+	probeID, probeRunID        string
+	probeUntil                 time.Time
 }
 
 func New(policy Policy, workerRequestTimeout, plannerRequestTimeout time.Duration) (*Service, error) {
@@ -75,11 +75,11 @@ func New(policy Policy, workerRequestTimeout, plannerRequestTimeout time.Duratio
 	}, nil
 }
 
-func (r *runState) notify()                               { close(r.changed); r.changed = make(chan struct{}) }
-func (r *routeState) automaticExpired(now time.Time) bool { return !now.Before(r.automaticUntil) }
-func (r *routeState) activeProbe(now time.Time) bool      { return now.Before(r.probeUntil) }
-func (r *routeState) release()                            { r.probeID, r.probeRunID, r.probeUntil = "", "", time.Time{} }
-func IsUnavailable(err error) bool                        { return errors.Is(err, ErrUnavailable) }
+func (r *runState) notify()                          { close(r.changed); r.changed = make(chan struct{}) }
+func (r *routeState) periodic(now time.Time) bool    { return !now.Before(r.fastUntil) }
+func (r *routeState) activeProbe(now time.Time) bool { return now.Before(r.probeUntil) }
+func (r *routeState) release()                       { r.probeID, r.probeRunID, r.probeUntil = "", "", time.Time{} }
+func IsUnavailable(err error) bool                   { return errors.Is(err, ErrUnavailable) }
 
 // checkContext is called before a memory mutation. Once applied, an update is
 // acknowledged even if cancellation races it; repeating its ID is safe.
