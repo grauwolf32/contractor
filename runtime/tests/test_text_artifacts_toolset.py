@@ -988,7 +988,9 @@ def test_factory_rejects_unknown_tools_and_builtin_registry_matches(tmp_path: Pa
         "write_text_artifact",
         "write_report",
         "leave_open",
+        "read_research_context",
         "record_expectations",
+        "record_research_review",
         "record_rule",
         "next_hypothesis",
     }

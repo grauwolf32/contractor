@@ -1019,8 +1019,13 @@ IDs, action, target, result kind, reason, authoritative balance and optional
 reading revision and assessments. Trace and seed links are provenance only.
 They never authorize further reads. Reject excess versions, rows, menu
 pairs, turns or bytes without eviction. On stop preserve the exact decision.
-On exhaustion run SOP-R37 finish on the final updated state. Both paths
-abstain by default. SOP-R43 defines the optional exception.
+For a terminal Server decision, run SOP-R37 finish on the final updated
+state at exhaustion. Both Server paths abstain by default. SOP-R43
+defines the optional exception. A Workflow without SOP-R43 may instead
+bind the entering or last updated state under
+[WFL-R103](../configuration/workflows.md#WFL-R103) to a terminal model
+review on both exits. The separate [ART-R153](../artifacts/artifact-store.md#ART-R153)
+assessment consumes its own grant and leaves the selection unchanged.
 
 ### Scoped evidence decisions
 

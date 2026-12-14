@@ -1,0 +1,7 @@
+{
+  "material": "A desk lamp was on during a weekday morning and off on Sunday night. Does it follow daylight or working days?",
+  "checks": [
+    {"id":"morning","question":"On at nine on Monday?","group":"camera","outcomes":[true,false]},
+    {"id":"weekend","question":"On at noon on Saturday?","group":"meter","outcomes":[true,false]}
+  ]
+}

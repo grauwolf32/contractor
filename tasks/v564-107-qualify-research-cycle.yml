@@ -6,7 +6,7 @@ epic: evals
 kind: feature
 priority: P2
 status: pending
-depends_on: [V564-106]
+depends_on: [V564-106, V564-142, V564-124]
 languages: [python]
 goal: >-
   Determine whether the whole opt-in cycle improves recall while preserving precision at matched token cost across unfamiliar neutral project families.
@@ -21,6 +21,9 @@ context:
     - docs/spec/evals/managed-evals.md#EVM-R133
   proposal: docs/proposals/0067-research-cycle.md
   authority: >-
+    On 2026-12-15 the user selected Simple and Adaptive on shared components
+    and assigned general evidence sufficiency to the LLM.
+    Use the same Reviewer for the primary comparison. Keep Distributed separate.
     On 2026-12-14 the user requested a documented comparison and follow-up tasks.
     The user prioritizes recall above 80% and precision above 93%, then low overhead. This task proposes a later transfer comparison, not another G12 measurement.
     On 2026-12-14 the user also asked for interchangeable action policies
@@ -47,7 +50,7 @@ requirements:
   - id: R3
     text: "Measure generalization with project-level uncertainty and leave-one-project-out sensitivity. If targets or transfer fail, retain the simpler control and record why."
   - id: R4
-    text: "One native A/B per experiment. Compare fixed round-robin with first-disagreement checks against adaptive action choice using the same check selector and approval gate. Only the pinned selection policy and its declared parameters vary. Compare the compact loop separately against a repeated reference. Freeze a different comparison group when budget or comparison settings change."
+    text: "One native A/B per experiment. Start with research-simple@1 versus research-adaptive@1 for technical pilots. For long comparisons pin new identities with matching longer bounds, the same search, observation and terminal Reviewer. Compare explore-verify with cutoff 1 against adaptive. Keep round-robin as a separate optional control. Only the pinned selection policy and its declared parameters vary. Compare the compact loop separately against a repeated reference. Freeze a different comparison group when budget or comparison settings change."
   - id: R5
     text: "Use the same strict per-Run token cap and action ceilings, never a shared experiment threshold as the fairness mechanism. Keep the outer threshold and wall limit explicit. Score the last completed state within each token checkpoint and after 1, 2, 4, 8 and 16 turns where feasible. Show early exits, late delivery and overspend. Retain the assigned denominator for every prefix."
   - id: R6
@@ -67,6 +70,17 @@ requirements:
       answer matches by chance. Grade the exact rule, distinct predictions
       on new inputs and unsupported conclusions outside the tested scope
       separately. Never let a successful replay stand in for held-out truth.
+  - id: R9
+    text: >-
+      First compare the two next decisions on one frozen post-update state with
+      identical balance and menu. Then score independent full trajectories.
+      Separate the first lost candidate, a translation mismatch, the missed
+      question and the Reviewer judgement. Include reviewer spend. A dropped
+      review, insufficient evidence and an incorrect sufficient conclusion
+      are different outcomes. Check missing-truth pools and dependent sources.
+      On disjoint prefixes compare review with an ordered control and use
+      coverage only within its calibration domain. Never resample a missing
+      decision or count stored replays as independent projects.
 failure_outcomes:
   - operation: "Launch and reconcile one paired Eval series"
     permanent: "Preserve incompatible selections and validation failures. Do not silently substitute a dataset, Workflow or model."

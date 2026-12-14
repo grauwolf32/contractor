@@ -641,7 +641,7 @@ same line numbers as the decoded text. The selected reader accepts `start_line`
 `readCursor` and `nextCursor`. Continue with `nextCursor` (optionally repeating matching selectors); Runtime
 preserves the selected version and position. No encoded payload appears in its text response.
 `text-artifacts@1` exposes `write_text_artifact` and the fixed report operation
-in ART-R149 for text authoring. Its optional interpretation tools follow ART-R150 and ART-R151. Every text write replaces the whole artifact.
+in ART-R149 for text authoring. Its optional interpretation and research tools follow ART-R150 through ART-R153. Every text write replaces the whole artifact.
 Before publication, `write_text_artifact` parses `application/json` and `+json`
 media types using the existing strict JSON decoder (duplicate keys and
 nonstandard constants are rejected). Parsing is off the event loop, within the
@@ -1953,3 +1953,53 @@ The closed `rules` document has schema `contractor.research.expectations.v1`,
 `key`, `appliesIf`, `cases` and `reason`. Concrete rules have an empty reason.
 Open rules have both arrays empty and a nonblank reason of at most 160
 characters. [Shared example](../../../api/testdata/research-table/rules.json).
+
+**ART-R152.** The opt-in `text-artifacts@1` research tools use only exact,
+model-visible invocation bindings. Follow ART-R147 for review publication.
+[SOP-R37](../execution/server-operations.md#SOP-R37) and
+[SOP-R42](../execution/server-operations.md#SOP-R42) own validation of the
+cycle and its transitions. The tools project that state without acquiring
+measurements, authorizing reads from references or changing the registry.
+
+- `read_research_context()` takes no selectors. Require exactly one of the
+  following binding sets. All are JSON except the UTF-8 `text/plain` draft.
+  Limit state to 64 KiB, each other binding to 32 KiB and at most four reads
+  per invocation of the tool. Require exact descriptors and media, reject
+  malformed input, duplicate JSON keys and a mismatched decision turn or
+  state digest. Check source digest when supplied.
+- `state` alone yields goal, turn, candidates, checks and observations to
+  the Reviewer. Keep the 16 versions and 24 checks and observations bounds
+  of [LIM-SOP-10](../platform/limits.md). Omit the history, planner ranking
+  and unqueried materials.
+- `state`, `decision`, `source` supply the same view plus selected action,
+  target and supplied public material to the author. Adding `draft` passes
+  the proposed explanations to the interpreter. These roles have no
+  general artifact reader in the paired Workflows.
+- `state`, `decision`, `measurements` supply the observer only turn,
+  action, target, question, group, outcomes and the selected material.
+  Use an object keyed by at most 24 check IDs. Each available entry
+  gives `question`, `group` and `material`. A missing entry or mismatched
+  question or group yields null material. Never reveal forecasts or other
+  entries through this view. The input owner must keep answers out of
+  public material and other answers out of a selected entry.
+  [Shared inputs](../../../tools/researchcycle/testdata/research-pair/source.json) and
+  [measurements](../../../tools/researchcycle/testdata/research-pair/measurements.json)
+  illustrate this separation.
+
+**ART-R153.** `record_research_review(decision, candidate, observations,
+reason)` requires only the exact `state` input of ART-R152. The model
+judges sufficiency. Runtime validates references and assembles the JSON
+`review` in the assigned namespace with schema
+`contractor.research.review.v1`, `state` (exact `ref` and SHA-256 `digest`),
+`turn` and those four fields. Accept only a nonblank reason of at most
+1024 Unicode characters and up to 24 distinct observed check IDs.
+For `insufficient` require an empty candidate and allow zero citations.
+For `sufficient` require an existing versioned key outside the reserve
+without a superseding version, at least one cited match with a concrete
+prediction of the same scalar type and no conflicting applicable fact.
+Unknown and outside cells cannot support the choice. Soft conflicts stay
+visible to the model. An invalid argument yields a correctable tool error
+without a write. The ordinary exact write and retention rules apply.
+A model assessment is a Run artifact. It confers no authority to adopt
+a finding, admit new evidence, or alter the scoped SOP-R43 decision.
+A failed or missing review is an execution gap, never an abstention.

@@ -6,7 +6,7 @@ epic: execution-core
 kind: feature
 priority: P2
 status: pending
-depends_on: [V564-106, V564-114, V564-126]
+depends_on: [V564-106, V564-114, V564-126, V564-142]
 languages: [go, typescript]
 goal: >-
   Let a reviewer trace a conclusion or abstention to its exact materials,
@@ -19,6 +19,9 @@ demonstration: >-
   the linked history back to the original suggestions and frozen predictions.
 context:
   authority: >-
+    On 2026-12-15 the user selected Simple and Adaptive on shared components
+    and assigned general evidence sufficiency to the LLM.
+    Assembly indexes an existing judgement and never asks the model again.
     On 2026-12-14 the user requested aligning tasks with the supplied proposal.
     A single versioned result containing an index of existing revisions is
     proposed to preserve exact inputs and avoid retranscribing the history.
@@ -36,7 +39,11 @@ context:
     The existing terminal Stage on each exit assembles the same output
     contract from its visible inputs. Carry prior history links in the
     bounded state. References grant no read authority. Scheduler owns output
-    binding, the evidence gate owns the verdict and RunStore owns actual costs.
+    binding and RunStore owns actual costs. For the common pair the model owns
+    the evidence judgement. Retain SOP-R43 only for its calibrated control.
+    The review already occupies the terminal Stage. Use the existing exact
+    output and its linked state at the reader boundary. Do not chain an
+    extra Stage after a repeat exit or silently rerun the model.
 scope:
   in:
     - "Define the versioned result, deterministic order, exact references and validation in the owning specs. Ship a new pinned neutral Workflow and a concrete reader using the existing output path. Update shared fixtures and affected clients for any changed wire contract."
@@ -56,7 +63,11 @@ requirements:
   - id: R2
     text: >-
       Use the entering state plus the stop decision on early exit, and the
-      final updated state plus its finish assessment on exhaustion. Publish
+      final updated state plus its finish assessment on exhaustion for
+      Server controls. For model-reviewed paths bind the exact ART-R153
+      judgement to that exit's state ref and digest. Validate candidate,
+      observed IDs and scope against that same state. Keep model reasoning
+      distinct from the execution stop cause and external grading. Publish
       the exit trigger, scoped verdict, supporting and conflicting observation
       IDs, limitations and open questions. Record the accounting snapshot and
       coverage at that boundary. Leave later settlement to the Run ledger.
@@ -88,7 +99,7 @@ acceptance_criteria:
   - id: A1
     given: "An immediate refusal, a supported early stop and a last-turn update changing the leader"
     when: "Complete each Workflow with real Server, Runtime and PostgreSQL and read the declared output"
-    then: "One schema and one output per success. Resolve original versions, check order, contrary evidence and open questions. The last measurement survives. Assembly makes zero model calls."
+    then: "One schema and one output per success. Resolve original versions, check order, contrary evidence and open questions. The last measurement survives. Assembly makes zero model calls. The paired reader links the original paid judgement on either exit and rejects a substituted state."
   - id: A2
     given: "A maximum-length history, a lost commit reply, a stale claim, cancellation and an invalid or oversized binding"
     when: "Retry publication, resolve the exact output and exercise purge"

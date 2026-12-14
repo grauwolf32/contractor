@@ -493,7 +493,9 @@
       "tools": [
         "leave_open",
         "next_hypothesis",
+        "read_research_context",
         "record_expectations",
+        "record_research_review",
         "record_rule",
         "write_report",
         "write_text_artifact"

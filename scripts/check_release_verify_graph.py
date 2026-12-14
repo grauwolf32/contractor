@@ -28,6 +28,7 @@ EXPECTED_PROCESS_TESTS = {
     "TestResearchNextAcrossProductionProcesses",
     "TestResearchUpdateAcrossProductionProcesses",
     "TestResearchDecisionAcrossProductionProcesses",
+    "TestResearchPairAcrossProductionProcesses",
     "TestResearchReaderAcrossProductionProcesses",
     "TestResearchCollectionAcrossProductionProcesses",
     "TestCollectedResearchStateAcrossProductionProcesses",

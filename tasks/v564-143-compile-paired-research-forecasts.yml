@@ -1,0 +1,83 @@
+schema_version: "1.0"
+id: V564-143
+title: "Compile typed hypotheses for both research policies before measuring answers"
+milestone: research-context-2026-12
+epic: execution-core
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-134, V564-137, V564-142]
+languages: [go, python]
+goal: >-
+  Let an interpreter describe a checkable rule once and obtain the same
+  forecast table under Simple and Adaptive. Leave ambiguous versions open.
+demonstration: >-
+  Run two neutral subjects with distinct vocabularies and a shared selection
+  policy pair. Translate a statement, leave another ambiguous, then compare
+  the computed table and the selected readings to the original versions.
+context:
+  authority: >-
+    On 2026-12-15 the user requested Simple and Adaptive on shared components
+    and assigned evidence sufficiency to the LLM. The user had previously
+    selected Worker interpretation and deterministic prediction. A common
+    typed search callee is proposed as the next step after the direct
+    forecast control, subject to the existing vocabulary's expressiveness.
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R151
+    - docs/spec/artifacts/artifact-store.md#ART-R152
+    - docs/spec/execution/server-operations.md#SOP-R35
+    - docs/spec/execution/server-operations.md#SOP-R42
+    - docs/spec/configuration/workflows.md#WFL-R106
+  proposal: docs/proposals/0067-research-cycle.md
+  boundary: >-
+    Preserve the V564-142 controls and publish new identities. Use the existing
+    common interpreter and prediction engine. Bridge bounded proposal-local
+    keys to the update contract without issuing fabricated registry receipts.
+    The input producer owns vocabulary, public questions and origin metadata.
+    Revisit scope if an unrepresentable class would require a new language.
+scope:
+  in:
+    - Map a draft to typed clauses or explicit unknown through narrow model tools. Build outcomes in code on frozen questions.
+    - Check provenance, duplicate IDs, scope and pre-observation timing through a real search call and update.
+  out:
+    - No task-specific code, new durable store, automatic acceptance, live series or changes to scoped coverage.
+requirements:
+  - id: R1
+    text: Keep the same action menu, observer isolation, review and budget across the new pair. Document any cost difference from the direct forecast control.
+  - id: R2
+    text: Preserve candidate and parent revisions. A revision proposed after seeing an answer cannot claim that answer as independent support.
+  - id: R3
+    text: Reuse the compiled table and existing observation selection when starting from retained facts and evidence. Do not have a model transcribe check IDs or create trusted origin groups.
+failure_outcomes:
+  - operation: Compile and apply one search result
+    permanent: Reject invalid or mismatched bindings. Preserve a well-formed open interpretation without a concrete vote.
+    retryable: Use the existing Stage policies without introducing paid retries.
+    ambiguous: Recover by the existing publication receipt before repeating work.
+    cancelled: Fence publication under ordinary Run ownership.
+    timeout: Use the ordinary Stage deadline and classify missing delivery separately.
+cardinality:
+  - collection: One action in a bounded Run
+    expected: Two alternatives and two questions
+    maximum: 16 versions, 24 questions, 384 cells
+    bound: Apply LIM-SOP-9 and LIM-SOP-10 before expansion. Stay within WFL-R106 through WFL-R110.
+lifecycle:
+  - entity: Run-local typed artifacts
+    delete: Ordinary Run and Project authorization
+    cascade: Purge bindings with their Run
+    retention: Preserve exact input links and historic revisions under ordinary holds
+acceptance_criteria:
+  - id: A1
+    given: Two different subjects and the same recorded drafts for both strategies
+    when: Run the pinned workflows with scripted responses and a disposable database
+    then: The computed tables agree before any reading. Both strategies can select different targets. Reviewer sees the final updated state.
+  - id: A2
+    given: Ambiguous text, a changed question group, duplicate keys, a stale revision and an already observed input
+    when: Translate and apply the result
+    then: Reject mismatched bindings. Neither unknown cells nor answers fitted after disclosure create support. Retain the former leader until independently distinguished.
+tests:
+  - command: go test ./internal/artifactops -run '^TestResearchCompiledPair' -count=1
+    covers: [A1, A2]
+  - command: go test -tags=e2e ./tests/e2e -run '^TestCompiledResearchPairAcrossProductionProcesses$' -count=1
+    covers: [A1, A2]
+  - command: go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock
+    covers: [A1]
