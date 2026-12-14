@@ -115,6 +115,27 @@
     "conflict": "report"
   },
   {
+    "ref": "json-merge@1",
+    "group": "Documents",
+    "title": "Merge JSON by field",
+    "purpose": "Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.",
+    "inputs": [
+      [
+        { "name": "base", "required": true },
+        { "name": "left", "required": true },
+        { "name": "right", "required": true }
+      ]
+    ],
+    "binding": "string",
+    "arguments": [],
+    "outputs": [
+      { "name": "document", "required": true, "types": ["application/json"] }
+    ],
+    "project": false,
+    "write": "",
+    "conflict": ""
+  },
+  {
     "ref": "document-merge@1",
     "group": "Documents",
     "title": "Merge without review",

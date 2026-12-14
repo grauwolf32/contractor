@@ -58,6 +58,29 @@ describe("Server operation catalog", () => {
       );
     }
   });
+  it("round-trips the JSON field merge and flags a missing side or a non-JSON result", () => {
+    const shared = parse(transforms["json-merge@1"]);
+    const op = operationFor("json-merge@1")!;
+    const start = { ...shared, spec: { ...shared.spec, stages: {} } };
+    const { draft, path } = addOperation(readDraft(stringify(start)), op, 0);
+    const stage = record(at(readDraft(draft.source).value, path));
+    expect(stage.operation).toEqual(shared.spec.stages.merge.operation);
+    expect(stage.context).toEqual(shared.spec.stages.merge.context);
+    expect(operationIssues(stage)).toEqual([]);
+    const inputs = shared.spec.stages.merge.context.artifacts;
+    expect(
+      operationIssues({
+        ...stage,
+        context: { artifacts: { base: inputs.base, left: inputs.left } },
+      }),
+    ).not.toEqual([]);
+    const changed = patchDraft(
+      draft,
+      [...path, "result", "artifacts", "document", "mediaTypes"],
+      ["application/yaml"],
+    );
+    expect(operationIssues(record(at(changed.value, path)))).not.toEqual([]);
+  });
   it("authors the exact shared comparison accepted by the Server loader", () => {
     const expected = parse(transforms["artifact-text-diff@1"]);
     const start = structuredClone(expected);

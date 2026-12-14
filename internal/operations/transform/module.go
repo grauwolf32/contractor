@@ -231,7 +231,7 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 				if item.MediaType != "application/json" {
 					return invalid()
 				}
-			case contracts.DocumentMerge, contracts.DocumentMergeReview:
+			case contracts.DocumentMerge, contracts.DocumentMergeReview, contracts.JSONMerge:
 				limit = artifactops.MaxDocumentBytes
 				if item.MediaType != exact[0].MediaType || !slices.Contains(slots["document"].MediaTypes, item.MediaType) {
 					return invalid()
@@ -339,6 +339,9 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 		var conflict *artifactops.DocumentConflict
 		if errors.As(err, &conflict) {
 			return empty, &operations.Failure{Code: apierror.Conflict.Code(), Message: conflict.Error()}
+		}
+		if errors.Is(err, artifactops.ErrJSONMergeConflict) {
+			return empty, &operations.Failure{Code: apierror.Conflict.Code(), Message: artifactops.ErrJSONMergeConflict.Error()}
 		}
 		if errors.Is(err, artifactops.ErrOverlayConflict) {
 			return empty, &operations.Failure{Code: "invalid_request", Message: "Workspace overlays contain conflicting changes"}
@@ -487,6 +490,8 @@ func (m *module) compute(ctx context.Context, id string, in map[string]artifacto
 		out["manifest"], err = artifactops.Manifest(id, in)
 	case contracts.ArtifactTextDiff:
 		out["patch"], err = artifactops.TextDiff(in)
+	case contracts.JSONMerge:
+		out["document"], err = artifactops.MergeJSON(ctx, in["base"], in["left"], in["right"])
 	case contracts.DocumentMerge:
 		out["document"], err = artifactops.MergeDocument(ctx, in["base"], in["left"], in["right"])
 	case contracts.DocumentCompose:

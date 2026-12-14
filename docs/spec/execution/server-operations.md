@@ -186,7 +186,7 @@ outside write transactions. The operation publishes its complete output set in a
 single fenced transaction under SOP-R5–R9. An identical existing binding must
 verify against the exact stored bytes, media and size on replay. A different
 binding conflicts permanently. Invalid content, incompatible formats, incomplete
-input sets and work beyond [LIM-SOP-1 through LIM-SOP-11](../platform/limits.md)
+input sets and work beyond [LIM-SOP-1 through LIM-SOP-12](../platform/limits.md)
 fail permanently. Outputs use ordinary Run
 retention and publication. A reference inside a document conveys no authority. See SOP-R24 for the
 Run-local diagnostic on an unsuccessful comparison.
@@ -211,6 +211,7 @@ See [FAIL-SOP-1](../platform/failure-model.md) for recovery outcomes.
 | `research-frontier@1` | JSON `tree`, `facts`, `evidence` | JSON `frontier` |
 | `research-observe@1` | JSON `proposals`, `decision`, `measurement` | JSON `proposals` |
 | `artifact-text-diff@1` | `before` (optional), `after` UTF-8 documents | Unified text `patch` |
+| `json-merge@1` | `base`, `left`, `right` JSON objects | Merged JSON `document` |
 | `document-merge@1` | `base`, `left`, `right` documents of one type | Merged `document` of that type |
 | `document-merge@2` | `base`, `left`, `right` as in v1 | `document` and JSON `report` on success, Run-local `report` only on conflict |
 | `document-compose@1` | Named Markdown sections | Markdown `document` |
@@ -895,3 +896,40 @@ report or downstream release follows failure. Earlier Stage bindings retain
 ordinary Run ownership. Use the existing claim and exact publication checks
 on cancellation, timeout and replay. No new Project mutation or retention
 owner is introduced.
+
+## Merging JSON fields
+
+**SOP-R41.** For `json-merge@1` require three exact `application/json`
+objects. The caller selects the common ancestor `base`, current `left`
+and proposed `right`. Apply the JSON syntax of SOP-R40 to **all** inputs
+before comparing them, including unchanged versions. Use
+[LIM-SOP-12](../platform/limits.md). Apply the same limits to the result.
+
+Compare decoded keys and strings exactly. Object member order and whitespace
+do not affect equality. Compare numbers by their original tokens, so `1`
+and `1.0` differ and large integers retain their precision. Compare arrays
+as indivisible ordered values. A missing key differs from a key holding
+`null`. For each key present as an object in all three versions, recurse.
+For every other key, accept identical changes once. When only one side differs
+from the base, use that side, including deletion. Otherwise fail with permanent
+`conflict`. In particular, different additions to the same absent key,
+deletion against an edit, or incompatible edits to one array cannot be
+resolved by inferring another base or pairing array elements.
+
+Keep the exact bytes of `left` when the merged value equals it. Otherwise
+encode a compact UTF-8 object with keys sorted by UTF-8 bytes at each level,
+Go JSON string escaping, original number tokens and one final LF. Whitespace
+and key order may change in a modified document. No schema or external
+reference resolution takes place.
+
+Use SOP-R14 for ownership, publication and replay. Invalid media, malformed
+input and overflow fail with permanent `invalid_request`. Incompatible
+changes and destination collisions fail with permanent `conflict`. Return
+no partial document or excerpts. The operation has no conflict report or
+special transition. Use the ordinary failure path.
+
+The separate `document-merge-json@1` Workflow compares the result to the same
+`left` via `artifact-text-diff@1`. After a successful patch, `artifact-copy@1`
+releases that same binding as `merged_document`. The two declared materials
+are the document and `merge_patch`. No stage replaces the selected Project
+head. An explicit adoption uses SOP-R28 with `left` as its source input.

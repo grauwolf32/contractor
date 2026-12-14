@@ -409,6 +409,7 @@
     "workflows/document-apply@1": "sha256:53cf42d9f6e607211ce5f7041cb85fedb3e3a75be0026aeaad4fd1978c2ed2c9",
     "workflows/document-compose@1": "sha256:4073bcaad4eeba5338aec112240939707274fcbaa37efe2587fdae8fe6df9859",
     "workflows/document-compose@2": "sha256:031c95fae33072c1bfcb898a5772c31d21552cc516fb3c1f48b0549eb667a0d2",
+    "workflows/document-merge-json@1": "sha256:f7b64e09ba83afa02a4807a4d5d7425ad38bf60355b9a446d68390ec632cf73b",
     "workflows/document-merge@1": "sha256:76b32d616e0cb233ec184fd5f02f94de4014786ff6d42f3203ffc9a27dc1ca4d",
     "workflows/document-merge@2": "sha256:ce3001045e1c5a84afc2e2aebe5e403623c0febc0e5cd51520b74f608e4e9a75",
     "workflows/document-merge@3": "sha256:4ae57789786f402c4438fc0e585b6e541c8e709515445b1d4834f74c632e91bd",

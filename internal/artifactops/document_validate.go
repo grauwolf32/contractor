@@ -29,10 +29,8 @@ func ValidateStructuredDocument(ctx context.Context, in Input) ([]byte, error) {
 	if len(in.Data) <= MaxDocumentBytes && utf8.Valid(in.Data) {
 		switch in.Exact.MediaType {
 		case "application/json":
-			if strictjson.ValidUnicodeEscapes(in.Data) {
-				_, err := strictjson.DecodeBounded(in.Data, strictjson.Bounds{MaxDepth: maxSyntaxDepth, MaxNodes: maxSyntaxNodes, NamesAreNodes: true}, func(s string) (json.Number, bool) { return json.Number(s), true })
-				valid = err == nil
-			}
+			_, err := decodeStructuredJSON(in.Data)
+			valid = err == nil
 		case "application/yaml":
 			valid = validYAML(ctx, in.Data)
 		}
@@ -47,6 +45,15 @@ func ValidateStructuredDocument(ctx context.Context, in Input) ([]byte, error) {
 		Status   string                  `json:"status"`
 		Document contracts.ExactArtifact `json:"document"`
 	}{"valid", in.Exact})
+}
+
+// The syntax check and field merge share one bounded, lossless JSON reader.
+func decodeStructuredJSON(data []byte) (any, error) {
+	if !strictjson.ValidUnicodeEscapes(data) {
+		return nil, strictjson.ErrInvalid
+	}
+	bounds := strictjson.Bounds{MaxDepth: maxSyntaxDepth, MaxNodes: maxSyntaxNodes, NamesAreNodes: true}
+	return strictjson.DecodeBounded(data, bounds, func(s string) (json.Number, bool) { return json.Number(s), true })
 }
 
 func validYAML(ctx context.Context, data []byte) bool {

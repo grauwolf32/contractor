@@ -1,7 +1,7 @@
 # Contractor configuration
 
-The shipped catalog has 27 AuditProfiles and 118 Workflow versions across
-68 Workflow names. Select the exact published version. Removed identities stay
+The shipped catalog has 27 AuditProfiles and 119 Workflow versions across
+69 Workflow names. Select the exact published version. Removed identities stay
 reserved in `catalog.lock.json`. See [catalog selection](#catalog-selection)
 for the remaining alternatives and the impact on Repeat.
 
@@ -938,6 +938,7 @@ ordinary Run creation.
 | `audit-report-diff@2` | `audit-report-diff@1` | Two exported same-Project `report.json` documents as `before` and `after` | Technical progress comparison in JSON and Markdown |
 | `artifact-manifest@1` | `artifact-manifest@1` | `source`, optionally `dependency_report`, `project_report`, `document` | Run-local content manifest |
 | `artifact-text-diff@2` | `artifact-text-diff@1` | `before` and `after` text | Unified patch |
+| [`document-merge-json@1`](../docs/guides/project-workflows.md#merge-independent-document-edits) | `json-merge@1` → `artifact-text-diff@1` → `artifact-copy@1` | JSON objects `base`, `left`, `right` | Field merge and patch against `left`. Conflicts stop before release. |
 | `document-merge@4` | `document-merge@2` → `document-validate@1` → `artifact-text-diff@1` → `artifact-copy@1` | JSON or YAML base, left and right with matching types | Checked document, review patch and merge report |
 | `document-rebase@3` | `document-rebase@1` → `document-validate@1` → `artifact-text-diff@1` → `artifact-copy@1` | Current JSON or YAML and an exact contribution | Checked document, review patch and rebase report |
 | `artifact-archive@3` | `artifact-manifest-check@1` → `artifact-archive@1` | Required `source`, `document` and independent JSON `manifest` for exactly those slots | ZIP with both files and its own manifest |

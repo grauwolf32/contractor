@@ -80,6 +80,7 @@ func catalog() ([]operation, error) {
 	add(c.AuditReportDiff, compare, "Audit report", "Compare technical progress in two exported JSON reports from the same Project.")
 	op := add(c.DocumentMergeReview, docs, "Merge with review", "Merge edits to one document type. A conflict leaves only the Run report.")
 	op.Conflict = "report"
+	add(c.JSONMerge, docs, "Merge JSON by field", "Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.")
 	add(c.DocumentMerge, docs, "Merge without review", "Merge edits to one document type. Conflicting edits fail without a document or report.")
 	for _, ref := range []string{c.DocumentRebase, c.DocumentApply} {
 		if ref == c.DocumentRebase {
