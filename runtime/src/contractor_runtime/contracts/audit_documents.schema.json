@@ -299,7 +299,7 @@
         },
         "baseline": {
           "$ref": "#/$defs/ref",
-          "description": "Exact same-Project accepted judgment history acknowledgement selected for retest, or the selected supported source-discovery proposal when source is supplied. Omission selects validation."
+          "description": "Exact same-Project accepted judgment Artifact revision selected for retest, or the selected supported source-discovery proposal when source is supplied. Omission selects validation."
         },
         "findingId": {
           "$ref": "#/$defs/resource_id"

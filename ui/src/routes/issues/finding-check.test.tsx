@@ -282,11 +282,6 @@ it("explains an empty history once the last page has loaded", async () => {
 it.each(["valid", "invalid"] as const)(
   "reads a %s historical direct verification without changing the Finding",
   async (state) => {
-    const ref = {
-      namespace: "finding-history",
-      name: "direct",
-      revision: "ack-r1",
-    };
     const result = {
       ref: {
         namespace: "finding-materials",
@@ -303,23 +298,19 @@ it.each(["valid", "invalid"] as const)(
       mediaType:
         "application/vnd.contractor.audit.direct-verification-contract+json",
     };
-    const value = JSON.stringify({
-      schema: "contractor.finding.source-history.v1",
+    const metadata = {
       kind: "direct-verification",
+      id: "direct",
+      createdAt: current.createdAt,
       receiptId: current.firstReceiptId,
-      original: {
-        auditId: "audit-1",
+      auditId: "audit-1",
+      direct: {
         recordId: "verification-1",
         semanticAssessment: "inconclusive",
+        result,
+        contract: state === "valid" ? contract : result,
       },
-      materials: { result, contract: state === "valid" ? contract : {} },
-    });
-    const metadata = artifactMetadata(ref.namespace, ref.name, {
-      artifact: ref,
-      frozen: true,
-      mediaType: "application/json",
-      size: value.length,
-    });
+    };
     const view = setup(
       () => {
         throw new Error("Unexpected write");
@@ -327,10 +318,6 @@ it.each(["valid", "invalid"] as const)(
       {
         "GET /v1/projects/{projectId}/finding-sources/{receiptId}/history":
           () => json({ ...page([metadata]), projectRevision: 1 }),
-        "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}/metadata":
-          () => json(metadata),
-        "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}": () =>
-          bytes(value, "application/json"),
       },
     );
     await view.user.click(await screen.findByText(/Saved record/));
@@ -371,11 +358,6 @@ it.each(["http", "source"] as const)(
       namespace: "finding-materials",
       name: "baseline",
       revision: "result-r1",
-    };
-    const ackRef = {
-      namespace: "finding-history",
-      name: "baseline-ack",
-      revision: "ack-r1",
     };
     const result = {
       schema: "contractor.audit.result.v1",
@@ -425,33 +407,30 @@ it.each(["http", "source"] as const)(
         },
       ],
     };
-    const ack = {
-      schema: "contractor.finding.source-history.v1",
+    const record = {
       kind: "judgment",
       receiptId: current.firstReceiptId,
       runId: "run_baseline",
-      link: {
-        scope: "project",
-        artifact: {
-          ref: resultRef,
-          digest: DIGEST,
-          mediaType: "application/json",
-          sizeBytes: JSON.stringify(result).length,
-        },
+      id: "judgment",
+      createdAt: current.createdAt,
+      artifact: {
+        ref: resultRef,
+        digest: DIGEST,
+        mediaType: "application/json",
+        sizeBytes: JSON.stringify(result).length,
       },
     };
-    const documents = [
-      { ref: ackRef, value: ack },
-      { ref: resultRef, value: result },
-    ].map(({ ref, value }) => ({
-      text: JSON.stringify(value),
-      metadata: artifactMetadata(ref.namespace, ref.name, {
-        artifact: ref,
-        frozen: true,
-        mediaType: "application/json",
-        size: JSON.stringify(value).length,
+    const documents = [{ ref: resultRef, value: result }].map(
+      ({ ref, value }) => ({
+        text: JSON.stringify(value),
+        metadata: artifactMetadata(ref.namespace, ref.name, {
+          artifact: ref,
+          frozen: true,
+          mediaType: "application/json",
+          size: JSON.stringify(value).length,
+        }),
       }),
-    }));
+    );
     let selection: CreateRunRequest | undefined;
     const view = setup(
       async ({ request }) => {
@@ -465,7 +444,7 @@ it.each(["http", "source"] as const)(
         }) =>
           json({
             ...page(
-              url.searchParams.has("cursor") ? [documents[0]!.metadata] : [],
+              url.searchParams.has("cursor") ? [record] : [],
               url.searchParams.has("cursor") ? undefined : "next-history",
             ),
             projectRevision: 1,
@@ -565,7 +544,7 @@ it.each(["http", "source"] as const)(
     );
     await view.user.click(dialog.getByRole("button", { name: "Start retest" }));
     await waitFor(() =>
-      expect(selection?.findingCheck?.baseline).toEqual(ackRef),
+      expect(selection?.findingCheck?.baseline).toEqual(resultRef),
     );
     expect(selection?.workflow).toBe(`finding-${method}-retest@1`);
     expect(selection?.findingCheck?.source).toEqual(
@@ -735,13 +714,11 @@ it("explains missing current profiles without launching target work", async () =
 it.each(["valid", "incomplete"] as const)(
   "opens %s tool call history from the exact project revision",
   async (state) => {
-    const ref = {
-      namespace: "finding-history",
-      name: "operations",
-      revision: "history-r1",
-    };
-    const value = JSON.stringify({
-      ...operationCase.history,
+    const metadata = {
+      kind: "operations",
+      id: "operations",
+      createdAt: current.createdAt,
+      runId: "run_operations",
       receiptId: current.firstReceiptId,
       operations:
         state === "valid"
@@ -750,18 +727,13 @@ it.each(["valid", "incomplete"] as const)(
               {
                 ...operationCase.history.operations[0],
                 ref: {
-                  namespace: "finding-materials",
+                  namespace: "inputs",
                   name: "operation-example",
+                  revision: "wrong-project-material",
                 },
               },
             ],
-    });
-    const metadata = artifactMetadata(ref.namespace, ref.name, {
-      artifact: ref,
-      frozen: true,
-      mediaType: "application/json",
-      size: value.length,
-    });
+    };
     const view = setup(
       () => {
         throw new Error("Unexpected write");
@@ -769,10 +741,6 @@ it.each(["valid", "incomplete"] as const)(
       {
         "GET /v1/projects/{projectId}/finding-sources/{receiptId}/history":
           () => json({ ...page([metadata]), projectRevision: 1 }),
-        "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}/metadata":
-          () => json(metadata),
-        "GET /v1/projects/{projectId}/artifacts/{namespace}/{name}": () =>
-          bytes(value, "application/json"),
       },
     );
     await view.user.click(await screen.findByText(/Saved record/));

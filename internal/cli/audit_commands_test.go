@@ -23,7 +23,7 @@ func TestAuditCLITraversesResearchPagesAndExactResult(t *testing.T) {
 		{[]string{"hypotheses", "get", "a", "h", "--revision", "2"}, "/v1/audits/a/hypotheses/h", "revision=2", `{"document":{"id":"h","revision":2,"grounds":"Exact selected evidence","sources":[]}}`},
 		{[]string{"materials", "list", "a", "--cursor", "next"}, "/v1/audits/a/materials", "cursor=next&limit=50", `{"items":[],"page":{"hasMore":false},"auditRevision":4}`},
 		{[]string{"findings", "sources", "p", "--finding", "f", "--cursor", "next"}, "/v1/projects/p/finding-sources", "cursor=next&findingId=f&limit=50", `{"items":[],"page":{"hasMore":true,"nextCursor":"another"},"projectRevision":4}`},
-		{[]string{"findings", "history", "p", "receipt", "--cursor", "next"}, "/v1/projects/p/finding-sources/receipt/history", "cursor=next&limit=50", `{"items":[],"page":{"hasMore":false}}`},
+		{[]string{"findings", "history", "p", "receipt", "--cursor", "next"}, "/v1/projects/p/finding-sources/receipt/history", "cursor=next&limit=50", `{"items":[{"kind":"judgment","id":"accepted","receiptId":"receipt","runId":"run","createdAt":"2026-12-14T00:00:00Z","artifact":{"ref":{"namespace":"finding-materials","name":"conclusion","revision":"exact"},"mediaType":"application/json","digest":"sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sizeBytes":142}}],"projectRevision":4,"page":{"hasMore":false}}`},
 		{[]string{"tasks", "result", "a", "t", "--revision", "r2"}, "/v1/audits/a/artifacts", "key=task%2Ft%2Fresult&revision=r2", `{"assessment":"refuted","conditions":{"actor":"reader"}}`},
 	}
 	for _, tc := range cases {

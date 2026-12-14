@@ -16,6 +16,8 @@ func StageMigrationBlobs(path string) func(context.Context, pgx.Tx, string) erro
 	return func(ctx context.Context, tx pgx.Tx, name string) error {
 		var query string
 		switch {
+		case strings.HasSuffix(name, "_finding_history.sql"):
+			query = migrationFindingHistorySQL
 		case strings.HasSuffix(name, "_audit_report_pages.sql"):
 			query = migrationReportPagesSQL
 		default:

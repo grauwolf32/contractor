@@ -2919,7 +2919,7 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** Page ordinary immutable source history Artifact metadata */
+        /** Page immutable source facts and exact accepted results */
         get: operations["listProjectFindingSourceHistory"];
         put?: never;
         post?: never;
@@ -4497,7 +4497,7 @@ export interface components {
         };
         FindingCheck: {
             assertion: string;
-            /** @description Exact same-Project accepted judgment history acknowledgement selected for retest, or the selected supported source-discovery proposal when source is supplied. Omission selects validation. */
+            /** @description Exact same-Project accepted judgment Artifact revision selected for retest, or the selected supported source-discovery proposal when source is supplied. Omission selects validation. */
             baseline?: components["schemas"]["AuditCommonExactRef"];
             findingId: components["schemas"]["AuditCommonResourceId"];
             receiptId: components["schemas"]["AuditCommonResourceId"];
@@ -6637,7 +6637,7 @@ export interface components {
             cancellation?: components["schemas"]["Cancellation"];
         };
         CreateRunRequest: {
-            /** @description Project Run only. Select one existing Finding revision, retained source receipt and bounded assertion. Omit source for finding-http-validation@1 or supply an exact same-Project ZIP source for finding-source-validation@1. An exact baseline judgment acknowledgement selects the compatible HTTP/source retest profile; source retest may instead select the supported original source-discovery proposal with retained executor provenance. Server prepares exact finding, context, source and baseline inputs. HTTP alone pins the current Project target/credential; source analysis grants no live-target access and establishes no deployment identity. Parameters and artifacts must be empty. Missing/foreign material is 404 not_found; unsupported method/profile, changed assertion, wrong source media or exceeded input budget is 400 invalid_request; stale Finding or changed keyed payload is 409 conflict. Same-key replay returns the original Run before mutable selection is resolved. */
+            /** @description Project Run only. Select one existing Finding revision, retained source receipt and bounded assertion. Omit source for finding-http-validation@1 or supply an exact same-Project ZIP source for finding-source-validation@1. An exact baseline judgment Artifact revision selects the compatible HTTP/source retest profile; source retest may instead select the supported original source-discovery proposal with retained executor provenance. Server prepares exact finding, context, source and baseline inputs. HTTP alone pins the current Project target/credential; source analysis grants no live-target access and establishes no deployment identity. Parameters and artifacts must be empty. Missing/foreign material is 404 not_found; unsupported method/profile, changed assertion, wrong source media or exceeded input budget is 400 invalid_request; stale Finding or changed keyed payload is 409 conflict. Same-key replay returns the original Run before mutable selection is resolved. */
             findingCheck?: components["schemas"]["FindingCheck"];
             workflow: components["schemas"]["Selector"];
             /** @description Runtime labels in any order: at most 32 labels of the label grammar, unique, never the reserved default label (RCF-R117 to RCF-R120). The Server stores and answers them in lexical order. */
@@ -7897,9 +7897,51 @@ export interface components {
             page: components["schemas"]["PageInfo"];
         };
         ProjectFindingSourceHistoryPage: {
-            items: components["schemas"]["ArtifactMetadata"][];
+            items: components["schemas"]["ProjectFindingHistoryRecord"][];
             projectRevision: number;
             page: components["schemas"]["PageInfo"];
+        };
+        ProjectFindingHistoryMaterials: {
+            proposal: components["schemas"]["FindingExactArtifact"];
+            evidence: components["schemas"]["FindingExactArtifact"][];
+        };
+        ProjectFindingHistoryLaunch: {
+            workflow: string;
+            inputs: components["schemas"]["ProjectFindingHistoryMaterials"];
+            finding?: components["schemas"]["FindingCheck"];
+            target?: components["schemas"]["ProjectHTTPTarget"];
+            source?: components["schemas"]["FindingExactArtifact"];
+            baseline?: components["schemas"]["FindingExactArtifact"];
+        };
+        /** @description Immutable source fact. An accepted judgment's artifact.ref selects that exact result for a retest. The id identifies the history entry only. The Server keeps executable snapshots and submission metadata private. */
+        ProjectFindingHistoryRecord: {
+            id: string;
+            receiptId: components["schemas"]["ResourceId"];
+            /** @enum {string} */
+            kind: "validation" | "retest" | "source-discovery" | "execution" | "evidence" | "judgment" | "operations" | "audit-import" | "direct-verification" | "analyst-edit";
+            runId?: components["schemas"]["ResourceId"];
+            auditId?: components["schemas"]["ResourceId"];
+            /** Format: date-time */
+            createdAt: string;
+            launch?: components["schemas"]["ProjectFindingHistoryLaunch"];
+            artifact?: components["schemas"]["FindingExactArtifact"];
+            imported?: components["schemas"]["ProjectFindingHistoryMaterials"];
+            edit?: components["schemas"]["ProjectFinding"];
+            operations?: components["schemas"]["FindingExactArtifact"][];
+            direct?: {
+                recordId: components["schemas"]["ResourceId"];
+                /** @enum {string} */
+                semanticAssessment: "supported" | "refuted" | "inconclusive" | "blocked";
+                result: components["schemas"]["FindingExactArtifact"];
+                contract: components["schemas"]["FindingExactArtifact"];
+            };
+            execution?: {
+                finding: components["schemas"]["FindingCheck"];
+                state: components["schemas"]["WorkflowRunState"];
+                reasonCode: string;
+                /** Format: date-time */
+                finishedAt: string;
+            };
         };
     };
     responses: {
@@ -15276,7 +15318,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Page ordinary immutable source history Artifact metadata */
+            /** @description Page immutable source facts and exact accepted results */
             200: {
                 headers: {
                     "X-Request-ID": components["headers"]["RequestId"];

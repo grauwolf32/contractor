@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/findinghistory"
 	"github.com/grauwolf32/contractor/internal/findingintake"
 )
 
@@ -15,8 +15,8 @@ type projectSourcePageResponse struct {
 }
 
 type projectSourceHistoryPageResponse struct {
-	artifactPageResponse
-	ProjectRevision uint64 `json:"projectRevision"`
+	findingintake.ProjectSourceHistoryPage
+	Page pageInfoResponse `json:"page"`
 }
 
 func (h *findingHandlers) getProjectFindingSource(w http.ResponseWriter, r *http.Request) error {
@@ -107,16 +107,16 @@ func (h *findingHandlers) listProjectFindingSourceHistory(w http.ResponseWriter,
 	if err != nil {
 		return err
 	}
-	items, page, err := paginate(h.cursors, result.Items, limit, kind, func(last artifacts.Metadata) []string {
-		return []string{last.Ref.Name, strconv.FormatUint(result.ProjectRevision, 10)}
+	if result.ByteSentinel {
+		limit = len(result.Items) - 1
+	}
+	items, page, err := paginate(h.cursors, result.Items, limit, kind, func(last findinghistory.Record) []string {
+		return []string{last.ID, strconv.FormatUint(result.ProjectRevision, 10)}
 	})
 	if err != nil {
 		return err
 	}
-	// Protected history is read-only; upload availability needs no store lookup.
-	writeJSON(w, http.StatusOK, projectSourceHistoryPageResponse{
-		artifactPageResponse: artifactPageResponse{Items: ownerArtifactPage(artifacts.ScopedStore{}, items, false), Page: page},
-		ProjectRevision:      result.ProjectRevision,
-	})
+	result.Items = items
+	writeJSON(w, http.StatusOK, projectSourceHistoryPageResponse{ProjectSourceHistoryPage: result, Page: page})
 	return nil
 }

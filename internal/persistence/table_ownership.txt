@@ -75,6 +75,7 @@ project_finding_sources              internal/auditstore/internal/pgstore findin
 project_finding_audits               internal/auditstore/internal/pgstore findings
 finding_correlation_fences           internal/auditstore/internal/pgstore findings
 finding_proposal_audit_holds         internal/findingintake           findings
+finding_source_history               internal/findinghistory          findings
 finding_proposal_receipts            internal/findingintake           findings
 
 eval_collections                     internal/evalstore               evals

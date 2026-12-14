@@ -102,12 +102,18 @@ func materializeFindingCheck(ctx context.Context, writer PublicRunWriter, servic
 	evidence := make([]auditcontract.Material, 0, len(selected)-1)
 	for _, name := range names {
 		source := selected[name]
-		fork, err := service.Fork(ctx, artifacts.Fork{Source: project, SourceRef: source.Ref, Target: local, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: name}, Kind: artifacts.LineageInputFork, Frozen: true, Replay: true})
-		if err != nil {
-			return err
+		ref := source.Ref
+		// The launch is a bounded projection created in this Run, while
+		// evidence and accepted conclusions are exact Project revisions.
+		if name != "baseline-launch" {
+			fork, err := service.Fork(ctx, artifacts.Fork{Source: project, SourceRef: source.Ref, Target: local, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: name}, Kind: artifacts.LineageInputFork, Frozen: true, Replay: true})
+			if err != nil {
+				return err
+			}
+			ref = fork.TargetRef
 		}
 		if name != "finding" {
-			evidence = append(evidence, auditcontract.Material{ScopeKind: "run", ScopeID: run.RunID, Ref: fork.TargetRef, Digest: source.Digest, MediaType: source.MediaType, SizeBytes: source.SizeBytes})
+			evidence = append(evidence, auditcontract.Material{ScopeKind: "run", ScopeID: run.RunID, Ref: ref, Digest: source.Digest, MediaType: source.MediaType, SizeBytes: source.SizeBytes})
 		}
 	}
 
