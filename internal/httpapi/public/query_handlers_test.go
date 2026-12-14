@@ -2,6 +2,7 @@ package public
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -940,9 +941,40 @@ func TestRunPerformanceCutoff(t *testing.T) {
 	if response.Code != http.StatusOK || !page.AsOf.Equal(time.Date(2026, 8, 29, 12, 0, 0, 0, time.UTC)) || len(page.Daily) != 7 || page.Daily[0].Day != "2026-08-23" || page.Daily[6].Day != "2026-08-29" {
 		t.Fatalf("performance: %d %+v", response.Code, page)
 	}
-	// Date-only cursors used the following midnight as an exclusive bound.
-	legacy, err := parseRunAnalyticsCutoff("2026-08-29")
-	if err != nil || !legacy.Add(time.Microsecond).Equal(page.AsOf.Truncate(24*time.Hour)) {
-		t.Fatalf("legacy cutoff: %v %v", legacy, err)
+}
+
+func TestRunSpendAndPerformanceRequireTimestampCursors(t *testing.T) {
+	fixture := newHandlerFixture(t)
+	cursors := pageCursors{key: sha256.Sum256([]byte(testBearerToken))}
+	const cutoff = "2026-08-29T04:15:33.123456Z"
+	for _, tc := range []struct{ path, kind string }{
+		{"/v1/run-spend", `run-spend:"user-1":project:7:"":"project":"spend":"":""`},
+		{"/v1/run-performance", `run-performance:"user-1":project:7:"":"workflow":"elapsed":"":""`},
+	} {
+		t.Run(strings.TrimPrefix(tc.path, "/v1/"), func(t *testing.T) {
+			request := func(end string) *httptest.ResponseRecorder {
+				t.Helper()
+				cursor, err := cursors.encodePageCursor(tc.kind, end, "1", "tie")
+				if err != nil {
+					t.Fatal(err)
+				}
+				return serveQuery(t, fixture.handler, tc.path+"?cursor="+url.QueryEscape(cursor))
+			}
+			// A valid signed continuation proves the kind and key match this handler.
+			ok := request(cutoff)
+			var page struct {
+				AsOf string `json:"asOf"`
+			}
+			decodeQueryResponse(t, ok, &page)
+			if ok.Code != http.StatusOK || page.AsOf != cutoff {
+				t.Fatalf("timestamp continuation: %d %q", ok.Code, page.AsOf)
+			}
+			if got := request("2026-08-29"); got.Code != http.StatusBadRequest || !strings.Contains(got.Body.String(), "invalid_request") {
+				t.Fatalf("date-only cutoff: %d %s", got.Code, got.Body)
+			}
+		})
+	}
+	if got := serveQuery(t, fixture.handler, "/v1/run-spend?group=run&facet=day&value=2026-08-29"); got.Code != http.StatusOK {
+		t.Fatalf("day filter: %d", got.Code)
 	}
 }

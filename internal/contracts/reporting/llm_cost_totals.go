@@ -356,22 +356,25 @@ type LLMCostSnapshot struct{ encoded string }
 
 func (s LLMCostSnapshot) JSON() string { return s.encoded }
 
-// UpdateLLMCostTotals keeps the mutable value local. ReplaceCostContribution
-// validates both the stored and resulting totals, once at each boundary.
-func UpdateLLMCostTotals(raw []byte, old, next *CostContribution, role string, inCheck bool) (LLMCostSnapshot, error) {
-	return updateLLMCostTotals(raw, old, next, role, inCheck, false)
+// CostDelta replaces one participant or retracts a whole unadmitted batch.
+// A discard has no observations, so each scope needs just one counter update.
+type CostDelta struct {
+	Role           string
+	Previous, Next *CostContribution
+	Discarded      int64
 }
 
-// UpdateRunLLMCostTotals keeps token detail local to the Run. Parent
-// monetary aggregates continue to project only the existing USD counters.
-func UpdateRunLLMCostTotals(raw []byte, old, next *CostContribution, role string, inCheck bool) (LLMCostSnapshot, error) {
-	return updateLLMCostTotals(raw, old, next, role, inCheck, true)
+// UpdateLLMCostTotals applies a monetary delta to a parent aggregate.
+func UpdateLLMCostTotals(raw []byte, delta CostDelta, inCheck bool) (LLMCostSnapshot, error) {
+	return updateLLMCostTotals(raw, delta, inCheck, false)
 }
 
-func updateLLMCostTotals(raw []byte, old, next *CostContribution, role string, inCheck, run bool) (LLMCostSnapshot, error) {
-	if next == nil {
-		return LLMCostSnapshot{}, contracts.Invalidf("missing cost contribution")
-	}
+// UpdateRunLLMCostTotals keeps token detail local to the Run.
+func UpdateRunLLMCostTotals(raw []byte, delta CostDelta, inCheck bool) (LLMCostSnapshot, error) {
+	return updateLLMCostTotals(raw, delta, inCheck, true)
+}
+
+func updateLLMCostTotals(raw []byte, delta CostDelta, inCheck, run bool) (LLMCostSnapshot, error) {
 	total, err := parseCostTotals(raw)
 	if err != nil {
 		return LLMCostSnapshot{}, err
@@ -379,7 +382,15 @@ func updateLLMCostTotals(raw []byte, old, next *CostContribution, role string, i
 	if run && total.Usage == nil {
 		total.Usage = &ModelTokenTotals{Missing: total.Reports, Groups: make(map[string]TokenGroup)}
 	}
-	if err = total.ReplaceCostContribution(old, next, role, inCheck, next.ReceivedAt); err != nil {
+	switch {
+	case delta.Discarded > 0 && delta.Role == "worker" && delta.Previous == nil && delta.Next == nil:
+		err = total.discardExpectedWorkers(delta.Discarded)
+	case delta.Discarded == 0 && delta.Next != nil:
+		err = total.ReplaceCostContribution(delta.Previous, delta.Next, delta.Role, inCheck, delta.Next.ReceivedAt)
+	default:
+		return LLMCostSnapshot{}, contracts.Invalidf("invalid cost delta")
+	}
+	if err != nil {
 		return LLMCostSnapshot{}, err
 	}
 	encoded, err := json.Marshal(total)
@@ -387,6 +398,23 @@ func updateLLMCostTotals(raw []byte, old, next *CostContribution, role string, i
 		return LLMCostSnapshot{}, err
 	}
 	return LLMCostSnapshot{encoded: string(encoded)}, nil
+}
+
+// Only empty slots were removed. Preserve every charge and observation time.
+func (t *LLMCostTotals) discardExpectedWorkers(count int64) error {
+	if err := t.Validate(); err != nil {
+		return err
+	}
+	counters := []*string{&t.Reports, &t.UnknownReports}
+	if t.Usage != nil {
+		counters = append(counters, &t.Usage.Missing)
+	}
+	for _, counter := range counters {
+		if err := changeCostNumber(counter, big.NewInt(-count), false); err != nil {
+			return err
+		}
+	}
+	return t.Validate()
 }
 
 func (t LLMCostTotals) KnownAmount() *string {

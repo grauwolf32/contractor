@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
+	"github.com/grauwolf32/contractor/internal/runcost"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/artifacts/blob"
@@ -670,7 +671,7 @@ func transitionProductionMemoryStage(
 		return err
 	}
 	ctx = scheduler.WithRunClaim(ctx, runID, "memory-fixture")
-	store, err := scheduler.NewPostgresPersistence(pool, artifactpgtest.NewStorage())
+	store, err := scheduler.NewPostgresPersistence(pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 	if err != nil {
 		return err
 	}

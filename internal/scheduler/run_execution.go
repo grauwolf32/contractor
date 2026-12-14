@@ -124,7 +124,7 @@ func (s *Scheduler) executeRun(
 		return s.prepareAndPlan(ctx, run, workflow, execution)
 	case runstore.StageFinalizing:
 		s.endModelRoutes(run.RunID, execution.StageExecutionID)
-		return s.resumeFinalizing(ctx, run, workflow, execution, nil)
+		return s.resumeFinalizing(ctx, run, workflow, execution, nil, "")
 	case runstore.StageAborting:
 		s.endModelRoutes(run.RunID, execution.StageExecutionID)
 		return s.resumeAborting(ctx, run, workflow, execution, nil)
@@ -190,7 +190,7 @@ func (s *Scheduler) executeCancelling(ctx context.Context, run runstore.Workflow
 		return s.resumeAborting(ctx, run, workflow, execution, reservations)
 	case runstore.StageFinalizing:
 		s.endModelRoutes(run.RunID, execution.StageExecutionID)
-		return s.resumeFinalizing(ctx, run, workflow, execution, reservations)
+		return s.resumeFinalizing(ctx, run, workflow, execution, reservations, "")
 	default:
 		return fmt.Errorf("unhandled cancelling StageExecution state %q", execution.State)
 	}

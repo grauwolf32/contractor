@@ -386,6 +386,51 @@ def test_gateway_error_with_tool_call_stops_ordinary_worker_before_side_effects(
     asyncio.run(scenario())
 
 
+@pytest.mark.parametrize("recovering", [False, True])
+@pytest.mark.parametrize(
+    "message",
+    [
+        {"tool_calls": [{"function": {"name": "probe", **fields}}]}
+        for fields in ({"arguments": ""}, {"arguments": None}, {})
+    ]
+    + [
+        {"content": [42]},
+        {"content": [{"type": "text", "text": 42}]},
+        {"content": [{"type": "text", "text": "valid"}, {}]},
+    ],
+)
+def test_malformed_reply_never_invokes_or_recovers(tmp_path, recovering, message):
+    requests, effects = [], []
+
+    async def gateway(request):
+        requests.append(request)
+        reply = {"content": None} if recovering and len(requests) == 1 else message
+        return httpx.Response(200, json=chat(reply))
+
+    async def probe() -> dict:
+        """Count each invocation of the zero-argument tool."""
+        effects.append(True)
+        return {"ok": True}
+
+    async def scenario():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(gateway)) as http:
+            state = WorkerState()
+            runtime = await create_runtime(tmp_path, state, {"probe": probe}, gateway_model(http))
+            try:
+                outcome = await runtime.invoke(stage_request())
+                expected = 2 if recovering else 1
+                assert not effects
+                assert len(requests) == expected
+                assert outcome.failure.code == "worker_gateway_unavailable"
+                report = state.metrics.build_report(report_id="rejected", duration_ms=1)
+                assert report.metrics.total_tokens == 18 * expected
+                assert report.metrics.worker_budget.observed_tool_calls == 0
+            finally:
+                await runtime.finalize(datetime.now(UTC) + timedelta(seconds=10))
+
+    asyncio.run(scenario())
+
+
 @pytest.mark.parametrize("summary", [False, True], ids=["finalizer", "summarizer"])
 @pytest.mark.parametrize(("capture", "sensitive"), [(False, False), (True, False), (True, True)])
 def test_real_gateway_roles_preserve_schemas_reasoning_and_serialized_capture_policy(

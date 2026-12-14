@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
+	"github.com/grauwolf32/contractor/internal/runcost"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
@@ -232,7 +233,7 @@ func TestPostgresEveryFailedOrCancelledCommitFreezesOutputs(t *testing.T) {
 			default:
 				fixture.store = runstore.NewPostgresStore(pool, artifactpgtest.NewStorage())
 				fixture.artifacts = artifacts.NewService(artifactpgtest.NewStorage().Repository(pool))
-				fixture.persistence, _ = NewPostgresPersistence(pool, artifactpgtest.NewStorage())
+				fixture.persistence, _ = NewPostgresPersistence(pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 				createSchedulerRun(t, ctx, fixture.store, fixture.artifacts, loadSchedulerWorkflow(t))
 			}
 			runArtifacts, err := fixture.artifacts.Run("run-1")

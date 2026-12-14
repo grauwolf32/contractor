@@ -574,9 +574,10 @@ legacy Stage counters contribute partial unattributed direct usage only
 when durable usage is absent. Group the 64 highest-spend named models for
 the current scope, breaking ties by identifier, and put the rest in `other`.
 The separate `unattributed` key never identifies a model. A signed cursor
-binds the owner, exact UTC cutoff, filters and sort. A legacy date-only
-continuation ends one microsecond before the previously exclusive UTC midnight. The limit applies only to
-the breakdown, with at most 200 project choices returned independently.
+binds the owner, exact UTC cutoff, filters and sort. Both spend and performance
+continuations require an RFC 3339 timestamp. A date alone returns
+`400 invalid_request`. The limit applies only to the breakdown, with at
+most 200 project choices returned independently.
 
 `GET /v1/review-analytics` and `GET /v1/check-efficiency` cover 7 or 30
 UTC calendar days. Both use active owner Projects and omit evaluations.

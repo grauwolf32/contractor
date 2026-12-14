@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
+	"github.com/grauwolf32/contractor/internal/runcost"
 
 	"github.com/grauwolf32/contractor/internal/artifacts"
 	"github.com/grauwolf32/contractor/internal/config/resolved"
@@ -122,7 +123,7 @@ func createTerminalAttempts(
 	ended func(attempt int, id string, reservations []controlplane.Reservation),
 ) map[string]string {
 	t.Helper()
-	persistence, err := NewPostgresPersistence(h.pool, artifactpgtest.NewStorage())
+	persistence, err := NewPostgresPersistence(h.pool, artifactpgtest.NewStorage(), runcost.ProjectParents)
 	if err != nil {
 		t.Fatal(err)
 	}
