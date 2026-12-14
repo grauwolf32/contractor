@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-147 open tasks: 28 in progress, 97 pending, 4 partial, 18 deferred. 2239 finished: 2214 completed, 25 archived.
+147 open tasks: 29 in progress, 96 pending, 4 partial, 18 deferred. 2239 finished: 2214 completed, 25 archived.
 
 ## In progress
 
@@ -39,6 +39,7 @@ the epics are in [epics.yml](epics.yml).
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
 | [V574-001](v574-001-project-output-policy.yml) | projects-artifacts | feature | P1 | Publish only explicitly marked Workflow materials to a Project |
 | [V574-004](v574-004-report-page-storage.yml) | audits | feature | P1 | Store private report assembly pages with Audit progress in PostgreSQL |
+| [V574-006](v574-006-finding-history.yml) | findings | feature | P1 | Keep Finding history in PostgreSQL and use accepted results for replay |
 
 ## Pending
 
@@ -98,12 +99,6 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V55-009](v55-009-scan-candidate-ranking.yml) | feature | P2 | — | Optionally rank existing scan candidates with an LLM |
 | [V410-026](v410-026-sitemap-source-comparison.yml) | chore | P2 | — | Compare transport observations and scanner report projections for sitemap |
-
-### Findings tools and collections (`findings`)
-
-| Task | Kind | Priority | Waiting for | Title |
-| --- | --- | --- | --- | --- |
-| [V574-006](v574-006-finding-history.yml) | feature | P1 | — | Keep Finding history in PostgreSQL and use accepted results for replay |
 
 ### Workflow catalog and document workflows (`workflows`)
 

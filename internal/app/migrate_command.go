@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	artifactpostgres "github.com/grauwolf32/contractor/internal/artifacts/postgres"
 	persistencepostgres "github.com/grauwolf32/contractor/internal/persistence/postgres"
 )
 
@@ -27,7 +28,7 @@ func runMigrateCLI(
 		return fmt.Errorf("open migration database: %w", err)
 	}
 	defer pool.Close()
-	result, err := persistencepostgres.ApplyMigrations(ctx, pool, inputs.budgets)
+	result, err := persistencepostgres.ApplyMigrations(ctx, pool, inputs.budgets, artifactpostgres.StageMigrationBlobs(inputs.blobPath))
 	if err != nil {
 		return fmt.Errorf("migrate database: %w", err)
 	}
@@ -41,6 +42,7 @@ func runMigrateCLI(
 
 type migrationInputs struct {
 	databaseURL string
+	blobPath    string
 	budgets     persistencepostgres.MigrationBudgets
 }
 
@@ -54,6 +56,7 @@ func (migrationInputs) Format(state fmt.State, _ rune) {
 // budgets: schema changes may legitimately run longer than request work.
 func parseMigrationInputs(args []string, getenv func(string) string) (migrationInputs, error) {
 	inputs := migrationInputs{
+		blobPath:    getenv("CONTRACTOR_ARTIFACT_BLOB_PATH"),
 		databaseURL: getenv("CONTRACTOR_DATABASE_URL"),
 		budgets:     persistencepostgres.DefaultMigrationBudgets(),
 	}
@@ -74,6 +77,7 @@ func parseMigrationInputs(args []string, getenv func(string) string) (migrationI
 	}
 	flags := flag.NewFlagSet("contractor-server migrate", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
+	flags.StringVar(&inputs.blobPath, "artifact-blob-path", inputs.blobPath, "existing filesystem blob directory for offline migration")
 	flags.StringVar(&inputs.databaseURL, "database-url", inputs.databaseURL, "PostgreSQL connection URL")
 	flags.DurationVar(&inputs.budgets.StatementTimeout, "statement-timeout", inputs.budgets.StatementTimeout, "per-statement migration timeout")
 	flags.DurationVar(&inputs.budgets.LockTimeout, "lock-timeout", inputs.budgets.LockTimeout, "migration lock wait timeout")
