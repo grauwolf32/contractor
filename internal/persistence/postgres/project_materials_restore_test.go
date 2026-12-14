@@ -1,4 +1,4 @@
-//go:build integration && backuprestore
+//go:build backuprestore
 
 package postgres_test
 

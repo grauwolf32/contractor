@@ -1,0 +1,41 @@
+apiVersion: contractor/v1alpha1
+kind: AuditProfile
+metadata: {name: document-review, version: '1'}
+spec:
+  schema: contractor.audit.program.v1
+  inputs:
+    base: {required: true, media_types: [text/markdown]}
+    left: {required: true, media_types: [text/markdown]}
+    right: {required: true, media_types: [text/markdown]}
+  workflows:
+    review:
+      ref: document-merge@3
+      inputs:
+        base: {source: audit-input, name: base}
+        left: {source: audit-input, name: left}
+        right: {source: audit-input, name: right}
+      parameters: {}
+      outputs:
+        merged_document: merged_document
+        merge_patch: merge_patch
+        merge_report: merge_report
+      max_attempts: 1
+  hypotheses: {}
+  initial_work:
+    - key: document-review
+      workflow: review
+      objective: Review the document and exact changes.
+  limits:
+    max_tasks: 1
+    max_iterations: 1
+    max_tasks_per_iteration: 1
+    batch_size: 1
+    max_submitted_runs: 1
+    max_attempts: 1
+    deadline_seconds: 4500
+    max_evidence_bytes: 8388608
+    max_hypotheses: 1
+    max_hypothesis_revisions: 1
+    max_hypothesis_bytes: 32768
+  policy:
+    active_operations: prohibited

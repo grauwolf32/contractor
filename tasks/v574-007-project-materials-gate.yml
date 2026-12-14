@@ -6,7 +6,7 @@ epic: quality
 kind: chore
 priority: P1
 status: in_progress
-depends_on: [V574-001, V574-002, V574-003, V574-004, V574-005, V574-006, V574-008, V574-009]
+depends_on: [V574-001, V574-002, V574-003, V574-004, V574-005, V574-006, V574-008, V574-009, V574-010, V574-011, V574-012]
 languages: [go, typescript, markdown]
 goal: Prove that the Project contains useful materials only and that removing service files has not weakened replay, history, or recovery.
 context:
@@ -16,7 +16,12 @@ context:
     all guarantees survive. User 2026-12-14 rejected backward compatibility for
     prior automatic publications. Leave existing revisions and owner edits untouched.
     Apply opt-in on new writes. Add no legacy reader, inference or recovery ledger.
-    The agent proposes this deterministic release gate.
+    The agent proposes this deterministic release gate. Catalog changes in main
+    on 2026-12-14 required verification of the new inter-Run research materials.
+    The browser gate exposed viewport overflow in the expanded Run and Audit views.
+    Include both corrections before acceptance. On 2026-12-14 the user also
+    requested private research handoff after new seed support landed in main.
+    Verify all purposes without direct uploads before closing this gate.
   proposal: docs/proposals/0069-project-materials.md
   specification:
     - docs/spec/artifacts/projects.md#PRJ-R52
@@ -88,11 +93,19 @@ tests:
     covers: [A1, A2]
   - command: go test -count=1 -tags=integration -run '^Test(ProjectFindingEdit|SharedPostgresFindingCheck|SharedPostgresJudgment)' ./internal/auditservice
     covers: [A1, A2]
-  - command: go test -count=1 -tags=integration -run '^Test(PostgresReportPageMigration|PostgresAuditDocumentMigration|PostgresFindingHistoryMigration)' ./internal/persistence/postgres
+  - command: go test -count=1 -tags=integration -run '^Test(PostgresReportPageMigration|PostgresAuditDocumentMigration|PostgresFindingHistoryMigration|PostgresProjectMaterialsCutover)' ./internal/persistence/postgres
     covers: [A3, A4]
   - command: go test -tags=e2e -count=1 -timeout=18m -run '^Test(ProjectWorkspaceLifecycleAcrossProductionProcesses|AuditWorkspaceAcrossProductionProcesses|FindingSourceValidationAndRetestAcrossProcesses)$' ./tests/e2e
     covers: [A1, A2, A4]
   - command: go test -tags=e2e -count=1 -timeout=26m -run '^TestBrowserProjectMaterialIsolation$' ./tests/ui-stack
     covers: [A1, A2]
   - command: cd runtime && uv run python ../scripts/check_tasks.py
+    covers: [A4]
+  - command: GOFLAGS=-v make test-backup-restore
+    covers: [A3, A4]
+  - command: go test -tags=e2e -count=1 -timeout=18m -run '^TestWorkflowMaterialSetsAcrossProductionProcesses$/^workspace-documents$/^project-materials$' ./tests/e2e
+    covers: [A1, A2]
+  - command: go test -count=1 -tags=e2e -run '^Test(CatalogProjectMaterials|RetiredCatalogVersionsAreFixtureOnly)$' ./tests/e2e
+    covers: [A1, A4]
+  - command: python3 scripts/check_release_verify_graph.py
     covers: [A4]

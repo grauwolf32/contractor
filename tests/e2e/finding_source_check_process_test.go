@@ -228,13 +228,25 @@ func testFindingSourceChecks(t *testing.T, discovery bool) {
 			}
 		})
 	}
+	pool, err := pgxpool.New(h.ctx, h.databaseURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	var private, launches, judgments, evidence int
+	if err = pool.QueryRow(h.ctx, `
+SELECT (SELECT count(*) FROM artifact_binding_revisions WHERE scope_kind='project' AND scope_id=$1
+            AND (namespace='finding-history' OR namespace LIKE 'audit-%')),
+       count(*) FILTER(WHERE kind IN ('validation','retest')),
+       count(*) FILTER(WHERE kind='judgment'),count(*) FILTER(WHERE kind='evidence')
+FROM finding_source_history WHERE project_id=$1 AND receipt_id=$2`, project.ProjectID, receipt.ReceiptID).Scan(&private, &launches, &judgments, &evidence); err != nil {
+		t.Fatal(err)
+	}
+	if private != 0 || launches < 3 || judgments < 3 || evidence < 3 {
+		t.Fatalf("after producer deletion: private revisions=%d launches=%d judgments=%d evidence=%d", private, launches, judgments, evidence)
+	}
 	if discovery {
 		// Fault injection removes only the test-owned protected provenance binding.
-		pool, err := pgxpool.New(h.ctx, h.databaseURL)
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer pool.Close()
 		name := auditdomain.FindingSourceHistoryName(check.ReceiptID, "source-discovery", seedRun)
 		tx, err := pool.Begin(h.ctx)
 		if err != nil {
