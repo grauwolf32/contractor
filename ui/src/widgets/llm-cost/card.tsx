@@ -127,6 +127,21 @@ export function LLMCostCard({
             </div>
           </dl>
         ) : null}
+        {value.tokenBudget && (
+          <p className="llm-cost-coverage ui-caption">
+            Tokens · {count(value.tokenBudget.spent)} used of{" "}
+            {count(String(value.tokenBudget.maxTotalTokens))}
+            {" · "}
+            {count(String(value.tokenBudget.held))} held
+            {" · "}
+            {count(String(value.tokenBudget.available))} available
+            {" · "}
+            {count(String(value.tokenBudget.availableForGeneration))} for
+            generation
+            {value.tokenBudget.uncertain && " · awaiting usage"}
+            {value.tokenBudget.overrun && " · grant exceeded"}
+          </p>
+        )}
         <p className="llm-cost-coverage ui-caption">
           {value.amount === null
             ? value.historicalGap

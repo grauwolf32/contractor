@@ -17349,11 +17349,46 @@ components:
         basis: {type: string, enum: [none, reported, estimated, mixed]}
         coverage: {type: string, enum: [complete, partial, pending, unavailable]}
         pending: {type: boolean}
+    RunTokenCount:
+      type: integer
+      minimum: 0
+      maximum: 9007199254740991
+    WorkflowTokenBudget:
+      type: object
+      additionalProperties: false
+      required: [maxTotalTokens, verificationReserve]
+      properties:
+        maxTotalTokens: {$ref: '#/components/schemas/RunTokenCount'}
+        verificationReserve: {$ref: '#/components/schemas/RunTokenCount'}
+    WorkflowTokenGrant:
+      type: object
+      additionalProperties: false
+      required: [planner, agents, verification]
+      properties:
+        planner: {$ref: '#/components/schemas/RunTokenCount'}
+        agents: {type: object, additionalProperties: {$ref: '#/components/schemas/RunTokenCount'}}
+        verification: {type: boolean}
+    RunTokenBalance:
+      type: object
+      additionalProperties: false
+      description: Server accounting snapshot for one budgeted Run. A read grants no spending authority. Unknown or excessive usage blocks further paid admission.
+      required: [version, maxTotalTokens, verificationReserve, spent, held, available, availableForGeneration, uncertain, overrun]
+      properties:
+        version: {type: integer, const: 1}
+        maxTotalTokens: {$ref: '#/components/schemas/RunTokenCount'}
+        verificationReserve: {$ref: '#/components/schemas/RunTokenCount'}
+        spent: {type: string, pattern: '^(0|[1-9][0-9]{0,39})$'}
+        held: {$ref: '#/components/schemas/RunTokenCount'}
+        available: {$ref: '#/components/schemas/RunTokenCount'}
+        availableForGeneration: {$ref: '#/components/schemas/RunTokenCount'}
+        uncertain: {type: boolean}
+        overrun: {type: boolean}
     LLMCostSummary:
       type: object
       additionalProperties: false
       required: [scope, scopeId, currency, amount, calls, pricedCalls, reports, unknownReports, basis, coverage, pending, historicalGap, asOf, updatedAt, checksAmount, standaloneAmount, activity, models, executions]
       properties:
+        tokenBudget: {$ref: '#/components/schemas/RunTokenBalance'}
         scope: {type: string, enum: [run, audit, project]}
         scopeId: {$ref: '#/components/schemas/ResourceId'}
         currency: {type: string, const: USD}
@@ -19286,6 +19321,7 @@ components:
       additionalProperties: false
       required: [ref, entryStage, parameters, inputs, outputs]
       properties:
+        tokenBudget: {$ref: '#/components/schemas/WorkflowTokenBudget'}
         stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
         maxSubtasks: {$ref: '#/components/schemas/PlannerSubtaskLimit'}
         ref: {$ref: '#/components/schemas/WorkflowRef'}
@@ -19501,6 +19537,8 @@ components:
             agents: {maxProperties: 0}
             session: {type: string, const: isolated}
       properties:
+        tokenGrant: {$ref: '#/components/schemas/WorkflowTokenGrant'}
+        actionGate: {$ref: '#/components/schemas/WorkflowActionGate'}
         resultGate: {$ref: '#/components/schemas/WorkflowResultGate'}
         stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
         objective: {type: string, minLength: 1, maxLength: 65536}
@@ -19520,10 +19558,32 @@ components:
         resultArtifacts: {type: object, additionalProperties: {$ref: '#/components/schemas/StageResultArtifactSlot'}}
         workflowOutputs: {type: object, additionalProperties: {$ref: '#/components/schemas/ArtifactName'}}
         on: {$ref: '#/components/schemas/WorkflowTransitions'}
+    WorkflowActionGate:
+      type: object
+      additionalProperties: false
+      description: After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
+      required: [artifact, field, choices]
+      properties:
+        artifact: {$ref: '#/components/schemas/ArtifactName'}
+        field: {type: string, minLength: 1, maxLength: 64, pattern: '^[A-Za-z0-9][A-Za-z0-9._-]*$'}
+        choices:
+          type: object
+          minProperties: 1
+          maxProperties: 8
+          additionalProperties:
+            type: object
+            additionalProperties: false
+            required: [workflow, digest, nextStage]
+            properties:
+              workflow: {$ref: '#/components/schemas/Selector'}
+              kind: {type: string, enum: [explore, expand, refine, observe, discriminate, falsify, reread]}
+              tokens: {$ref: '#/components/schemas/RunTokenCount'}
+              digest: {$ref: '#/components/schemas/Digest'}
+              nextStage: {$ref: '#/components/schemas/ConfigId'}
     WorkflowResultGate:
       type: object
       additionalProperties: false
-      description: Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise on.succeeded applies.
+      description: Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise actionGate applies when present, then the ordinary on.succeeded path for a Stage without actionGate.
       required: [artifact, field, equals, nextStage]
       properties:
         artifact: {$ref: '#/components/schemas/ArtifactName'}
@@ -19535,7 +19595,7 @@ components:
       additionalProperties: false
       required: [ref, arguments]
       properties:
-        ref: {type: string, enum: [artifact-copy@1, sitemap-openapi-join@1, sitemap-apply-openapi@1, openapi-prepare-work@1, publish-findings@1, memory-snapshot@1, openapi-diff@1, source-diff@1, audit-report-diff@1, artifact-manifest@1, artifact-text-diff@1, document-compose@1, material-set-merge@1, artifact-archive@1, workspace-overlay-merge@1, analysis-provenance-check@1, research-select@1, research-observe@1, research-registry@1, research-forecast@1, research-predict@1, research-compare@1, research-prepare@1, research-frontier@1, document-merge@1, document-merge@2, document-rebase@1, document-apply@1]}
+        ref: {type: string, enum: [artifact-copy@1, sitemap-openapi-join@1, sitemap-apply-openapi@1, openapi-prepare-work@1, publish-findings@1, memory-snapshot@1, openapi-diff@1, source-diff@1, audit-report-diff@1, artifact-manifest@1, artifact-text-diff@1, document-compose@1, material-set-merge@1, artifact-archive@1, workspace-overlay-merge@1, analysis-provenance-check@1, research-select@1, research-next@1, research-observe@1, research-registry@1, research-forecast@1, research-predict@1, research-compare@1, research-prepare@1, research-frontier@1, document-merge@1, document-merge@2, document-rebase@1, document-apply@1]}
         arguments:
           type: object
           maxProperties: 32
@@ -19581,6 +19641,7 @@ components:
       additionalProperties: false
       required: [ref, entryStage, parameters, inputs, outputs, stages]
       properties:
+        tokenBudget: {$ref: '#/components/schemas/WorkflowTokenBudget'}
         stageTimeoutSeconds: {$ref: '#/components/schemas/WorkflowStageTimeoutSeconds'}
         maxSubtasks: {$ref: '#/components/schemas/PlannerSubtaskLimit'}
         ref: {$ref: '#/components/schemas/WorkflowRef'}

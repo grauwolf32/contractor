@@ -4900,6 +4900,21 @@ func (e RunTimingDetailState) Valid() bool {
 	}
 }
 
+// Defines values for RunTokenBalanceVersion.
+const (
+	RunTokenBalanceVersionN1 RunTokenBalanceVersion = 1
+)
+
+// Valid indicates whether the value is a known member of the RunTokenBalanceVersion enum.
+func (e RunTokenBalanceVersion) Valid() bool {
+	switch e {
+	case RunTokenBalanceVersionN1:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for RuntimeAdapterDiagnosticLastErrorCode.
 const (
 	CloseFailed    RuntimeAdapterDiagnosticLastErrorCode = "close_failed"
@@ -5629,6 +5644,7 @@ const (
 	ServerOperationConfigRefResearchCompare1         ServerOperationConfigRef = "research-compare@1"
 	ServerOperationConfigRefResearchForecast1        ServerOperationConfigRef = "research-forecast@1"
 	ServerOperationConfigRefResearchFrontier1        ServerOperationConfigRef = "research-frontier@1"
+	ServerOperationConfigRefResearchNext1            ServerOperationConfigRef = "research-next@1"
 	ServerOperationConfigRefResearchObserve1         ServerOperationConfigRef = "research-observe@1"
 	ServerOperationConfigRefResearchPredict1         ServerOperationConfigRef = "research-predict@1"
 	ServerOperationConfigRefResearchPrepare1         ServerOperationConfigRef = "research-prepare@1"
@@ -5680,6 +5696,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefResearchForecast1:
 		return true
 	case ServerOperationConfigRefResearchFrontier1:
+		return true
+	case ServerOperationConfigRefResearchNext1:
 		return true
 	case ServerOperationConfigRefResearchObserve1:
 		return true
@@ -6199,6 +6217,39 @@ func (e WorkerCompletionDiagnosticsPhase) Valid() bool {
 	case WorkerCompletionDiagnosticsPhasePublishing:
 		return true
 	case WorkerCompletionDiagnosticsPhaseSealed:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for WorkflowActionGateChoicesKind.
+const (
+	Discriminate WorkflowActionGateChoicesKind = "discriminate"
+	Expand       WorkflowActionGateChoicesKind = "expand"
+	Explore      WorkflowActionGateChoicesKind = "explore"
+	Falsify      WorkflowActionGateChoicesKind = "falsify"
+	Observe      WorkflowActionGateChoicesKind = "observe"
+	Refine       WorkflowActionGateChoicesKind = "refine"
+	Reread       WorkflowActionGateChoicesKind = "reread"
+)
+
+// Valid indicates whether the value is a known member of the WorkflowActionGateChoicesKind enum.
+func (e WorkflowActionGateChoicesKind) Valid() bool {
+	switch e {
+	case Discriminate:
+		return true
+	case Expand:
+		return true
+	case Explore:
+		return true
+	case Falsify:
+		return true
+	case Observe:
+		return true
+	case Refine:
+		return true
+	case Reread:
 		return true
 	default:
 		return false
@@ -11362,6 +11413,9 @@ type LLMCostSummary struct {
 	ScopeId          ResourceId                           `json:"scopeId"`
 	StandaloneAmount nullable.Nullable[NullableUSDAmount] `json:"standaloneAmount"`
 
+	// TokenBudget Server accounting snapshot for one budgeted Run. A read grants no spending authority. Unknown or excessive usage blocks further paid admission.
+	TokenBudget *RunTokenBalance `json:"tokenBudget,omitempty"`
+
 	// UnknownReports Participants with no report, an incomplete report, or no cost metadata. Retained after child deletion.
 	UnknownReports CostCounter                  `json:"unknownReports"`
 	UpdatedAt      nullable.Nullable[time.Time] `json:"updatedAt"`
@@ -12808,6 +12862,25 @@ type RunTimingTotals struct {
 	Timed     int64                      `json:"timed"`
 }
 
+// RunTokenBalance Server accounting snapshot for one budgeted Run. A read grants no spending authority. Unknown or excessive usage blocks further paid admission.
+type RunTokenBalance struct {
+	Available              RunTokenCount          `json:"available"`
+	AvailableForGeneration RunTokenCount          `json:"availableForGeneration"`
+	Held                   RunTokenCount          `json:"held"`
+	MaxTotalTokens         RunTokenCount          `json:"maxTotalTokens"`
+	Overrun                bool                   `json:"overrun"`
+	Spent                  string                 `json:"spent"`
+	Uncertain              bool                   `json:"uncertain"`
+	VerificationReserve    RunTokenCount          `json:"verificationReserve"`
+	Version                RunTokenBalanceVersion `json:"version"`
+}
+
+// RunTokenBalanceVersion defines model for RunTokenBalance.Version.
+type RunTokenBalanceVersion int
+
+// RunTokenCount defines model for RunTokenCount.
+type RunTokenCount = int
+
 // RuntimeAdapterDiagnostic defines model for RuntimeAdapterDiagnostic.
 type RuntimeAdapterDiagnostic struct {
 	DroppedSpans *DroppedSpanDiagnosticCounts `json:"droppedSpans,omitempty"`
@@ -13854,6 +13927,22 @@ type WorkerTelemetryRetryConfig struct {
 	MaxBackoffMilliseconds *int `json:"maxBackoffMilliseconds,omitempty"`
 }
 
+// WorkflowActionGate After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
+type WorkflowActionGate struct {
+	Artifact ArtifactName `json:"artifact"`
+	Choices  map[string]struct {
+		Digest    Digest                         `json:"digest"`
+		Kind      *WorkflowActionGateChoicesKind `json:"kind,omitempty"`
+		NextStage ConfigId                       `json:"nextStage"`
+		Tokens    *RunTokenCount                 `json:"tokens,omitempty"`
+		Workflow  Selector                       `json:"workflow"`
+	} `json:"choices"`
+	Field string `json:"field"`
+}
+
+// WorkflowActionGateChoicesKind defines model for WorkflowActionGate.Choices.Kind.
+type WorkflowActionGateChoicesKind string
+
 // WorkflowAgentBinding defines model for WorkflowAgentBinding.
 type WorkflowAgentBinding struct {
 	// ContextManagement The binding's explicit Worker context selection. template@1 keeps the AgentTemplate's terminal summarizer or hard budgets; compact@1 continues the same subtask after bounded context compaction and wholly replaces the template summarizer.
@@ -14007,9 +14096,10 @@ type WorkflowResource struct {
 	// StageTimeoutSeconds Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
 	StageTimeoutSeconds *WorkflowStageTimeoutSeconds     `json:"stageTimeoutSeconds,omitempty"`
 	Stages              map[string]WorkflowStageContract `json:"stages"`
+	TokenBudget         *WorkflowTokenBudget             `json:"tokenBudget,omitempty"`
 }
 
-// WorkflowResultGate Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise on.succeeded applies.
+// WorkflowResultGate Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise actionGate applies when present, then the ordinary on.succeeded path for a Stage without actionGate.
 type WorkflowResultGate struct {
 	Artifact  ArtifactName `json:"artifact"`
 	Equals    string       `json:"equals"`
@@ -14035,6 +14125,8 @@ type WorkflowRunState string
 
 // WorkflowStageContract defines model for WorkflowStageContract.
 type WorkflowStageContract struct {
+	// ActionGate After the optional repeat stop check, select one pinned branch from the same exact JSON result. An unknown alias fails before dispatch.
+	ActionGate       *WorkflowActionGate                `json:"actionGate,omitempty"`
 	Agents           map[string]WorkflowAgentBinding    `json:"agents"`
 	ContextArtifacts map[string]WorkflowContextArtifact `json:"contextArtifacts"`
 	ExecutionConfig  ResolvedStageExecutionConfig       `json:"executionConfig"`
@@ -14048,7 +14140,7 @@ type WorkflowStageContract struct {
 	PlannerContextManagement *PlannerContextManagement          `json:"plannerContextManagement,omitempty"`
 	ResultArtifacts          map[string]StageResultArtifactSlot `json:"resultArtifacts"`
 
-	// ResultGate Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise on.succeeded applies.
+	// ResultGate Server-compiled repeat branch evaluated against an exact successful Stage JSON result (at most 32768 bytes). A matching top-level string selects nextStage; otherwise actionGate applies when present, then the ordinary on.succeeded path for a Stage without actionGate.
 	ResultGate *WorkflowResultGate `json:"resultGate,omitempty"`
 
 	// Session Resolved Worker session mode. Always present; omission in source Workflow YAML resolves to isolated before publication.
@@ -14056,6 +14148,7 @@ type WorkflowStageContract struct {
 
 	// StageTimeoutSeconds Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
 	StageTimeoutSeconds *WorkflowStageTimeoutSeconds `json:"stageTimeoutSeconds,omitempty"`
+	TokenGrant          *WorkflowTokenGrant          `json:"tokenGrant,omitempty"`
 	WorkflowOutputs     map[string]ArtifactName      `json:"workflowOutputs"`
 	union               json.RawMessage
 }
@@ -14107,6 +14200,7 @@ type WorkflowSummary struct {
 
 	// StageTimeoutSeconds Optional per-Stage-attempt execution allowance in seconds from admission, excluding queue time. Omission uses the Server plannerTimeout default (30 minutes). Summary continuation additionally applies its declared deadlineSeconds; physical model request and cleanup limits remain independent.
 	StageTimeoutSeconds *WorkflowStageTimeoutSeconds `json:"stageTimeoutSeconds,omitempty"`
+	TokenBudget         *WorkflowTokenBudget         `json:"tokenBudget,omitempty"`
 }
 
 // WorkflowSummaryTransition defines model for WorkflowSummaryTransition.
@@ -14144,6 +14238,19 @@ type WorkflowTemplateContextManagement struct {
 
 // WorkflowTemplateContextManagementStrategy defines model for WorkflowTemplateContextManagement.Strategy.
 type WorkflowTemplateContextManagementStrategy string
+
+// WorkflowTokenBudget defines model for WorkflowTokenBudget.
+type WorkflowTokenBudget struct {
+	MaxTotalTokens      RunTokenCount `json:"maxTotalTokens"`
+	VerificationReserve RunTokenCount `json:"verificationReserve"`
+}
+
+// WorkflowTokenGrant defines model for WorkflowTokenGrant.
+type WorkflowTokenGrant struct {
+	Agents       map[string]RunTokenCount `json:"agents"`
+	Planner      RunTokenCount            `json:"planner"`
+	Verification bool                     `json:"verification"`
+}
 
 // WorkflowTransitions defines model for WorkflowTransitions.
 type WorkflowTransitions struct {
@@ -19906,6 +20013,13 @@ func (t WorkflowStageContract) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if t.ActionGate != nil {
+		object["actionGate"], err = json.Marshal(t.ActionGate)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'actionGate': %w", err)
+		}
+	}
+
 	if t.Agents != nil {
 		object["agents"], err = json.Marshal(t.Agents)
 		if err != nil {
@@ -19989,6 +20103,13 @@ func (t WorkflowStageContract) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if t.TokenGrant != nil {
+		object["tokenGrant"], err = json.Marshal(t.TokenGrant)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'tokenGrant': %w", err)
+		}
+	}
+
 	if t.WorkflowOutputs != nil {
 		object["workflowOutputs"], err = json.Marshal(t.WorkflowOutputs)
 		if err != nil {
@@ -20008,6 +20129,13 @@ func (t *WorkflowStageContract) UnmarshalJSON(b []byte) error {
 	err = json.Unmarshal(b, &object)
 	if err != nil {
 		return err
+	}
+
+	if raw, found := object["actionGate"]; found {
+		err = json.Unmarshal(raw, &t.ActionGate)
+		if err != nil {
+			return fmt.Errorf("error reading 'actionGate': %w", err)
+		}
 	}
 
 	if raw, found := object["agents"]; found {
@@ -20098,6 +20226,13 @@ func (t *WorkflowStageContract) UnmarshalJSON(b []byte) error {
 		err = json.Unmarshal(raw, &t.StageTimeoutSeconds)
 		if err != nil {
 			return fmt.Errorf("error reading 'stageTimeoutSeconds': %w", err)
+		}
+	}
+
+	if raw, found := object["tokenGrant"]; found {
+		err = json.Unmarshal(raw, &t.TokenGrant)
+		if err != nil {
+			return fmt.Errorf("error reading 'tokenGrant': %w", err)
 		}
 	}
 

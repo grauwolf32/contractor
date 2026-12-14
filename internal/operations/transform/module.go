@@ -66,6 +66,7 @@ type stageTx struct {
 	runs    *runstore.PostgresStore
 	owner   runstore.ProjectContext
 	slots   map[string]resolved.ArtifactSlot
+	spec    resolved.ResolvedStage
 }
 
 // Both reading and writing check the persisted Stage and exact intent. Locks
@@ -95,6 +96,12 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(stageTx)
 			actual, ok := c.Arguments[name].(string)
 			if !ok {
 				return invalid()
+			}
+			if m.ref == contracts.ResearchNext {
+				if binding.Source != "literal" || binding.Value != actual {
+					return invalid()
+				}
+				continue
 			}
 			if m.ref == contracts.ResearchSelect {
 				if binding.Source != "literal" || binding.Value != actual || !contracts.ValidResearchStrategy(actual) {
@@ -127,7 +134,10 @@ func (m *module) fenced(ctx context.Context, c operations.Call, fn func(stageTx)
 		if selected != len(c.Inputs) {
 			return invalid()
 		}
-		if err := fn(stageTx{tx, artifacts.NewService(m.storage.TxRepository(tx)), runs.PostgresStore, owner, spec.Result.Artifacts}); err != nil {
+		if m.ref == contracts.ResearchNext && (stage.StageContext.TokenBudget == nil || c.TokenBudget == nil || *stage.StageContext.TokenBudget != *c.TokenBudget) {
+			return invalid()
+		}
+		if err := fn(stageTx{tx, artifacts.NewService(m.storage.TxRepository(tx)), runs.PostgresStore, owner, spec.Result.Artifacts, spec}); err != nil {
 			return err
 		}
 		if err := ctx.Err(); err != nil {
@@ -167,9 +177,24 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	inputs := map[string]artifactops.Input{}
 	var members []contracts.MaterialDescriptor
 	var readings preparedReadings
+	var policy contracts.ResearchPolicy
+	var choices map[string]contracts.ResearchAction
 	var registry artifactops.ResearchRegistry
 	err = m.fenced(ctx, c, func(t stageTx) error {
 		service, runs, slots := t.service, t.runs, t.slots
+		if m.ref == contracts.ResearchNext {
+			var policyErr error
+			policy, policyErr = contracts.ParseResearchPolicy(t.spec.Operation.Arguments)
+			if policyErr != nil {
+				return invalid()
+			}
+			choices = map[string]contracts.ResearchAction{}
+			if g := t.spec.ActionGate; g != nil {
+				for alias, target := range g.Choices {
+					choices[alias] = contracts.ResearchAction{Kind: target.Kind, Tokens: target.Tokens, Workflow: target.Workflow, Digest: target.Digest}
+				}
+			}
+		}
 		if m.ref == contracts.DocumentRebase {
 			selected, err := t.selectDocument(ctx, c, false)
 			if err != nil {
@@ -198,8 +223,11 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 			}
 			limit := int64(contracts.MaxArtifactPayloadBytes)
 			switch m.ref {
-			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier, contracts.ResearchPrepare, contracts.ResearchRegistry, contracts.ResearchForecast, contracts.ResearchPredict, contracts.ResearchCompare:
+			case contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchFrontier, contracts.ResearchPrepare, contracts.ResearchRegistry, contracts.ResearchForecast, contracts.ResearchPredict, contracts.ResearchCompare, contracts.ResearchNext:
 				limit = artifactops.MaxResearchBytes
+				if m.ref == contracts.ResearchNext && names[i] == "state" {
+					limit = artifactops.MaxResearchStateBytes
+				}
 				if item.MediaType != "application/json" {
 					return invalid()
 				}
@@ -248,7 +276,11 @@ func (m *module) Run(ctx context.Context, c operations.Call) (stageresult.StageC
 	}
 	var outputs map[string][]byte
 	var conflict *artifactops.DocumentConflict
-	if m.ref == contracts.ResearchSelect {
+	if m.ref == contracts.ResearchNext {
+		var decision []byte
+		decision, err = artifactops.NextResearch(inputs["state"], inputs["source"], policy, choices, *c.TokenBudget)
+		outputs = map[string][]byte{"decision": decision}
+	} else if m.ref == contracts.ResearchSelect {
 		strategy, _ := c.Arguments["strategy"].(string)
 		var decision []byte
 		decision, err = artifactops.SelectResearch(inputs["proposals"].Data, strategy)

@@ -468,15 +468,18 @@ the Scheduler's allocation of limits and per-request provider enforcement
 are separate boundaries.
 
 **RUN-R117.** For such a Run, an expected Planner or allocation report
-reserves its token sublimit in the same Run-first transaction that registers
-the participant. Each existing participant identity owns at most one
+uses a participant sublimit reserved in the same Run-first transaction as
+Stage admission. A placement placeholder before admission holds no tokens.
+Registering the Planner after admission reuses the established hold.
+Each existing participant identity owns at most one
 reservation. The same amount and purpose replay without a new hold, while
 a different request conflicts. Only preparing Stages in pending or running
 Runs may open new reservations. Admission compares the request to the
 non-negative remainder of the limit after known total tokens and outstanding
 holds. Except for verification it also protects the configured reserve.
-A refusal changes neither the participant nor the Run. No parent Stage debit
-is added to the participant debits.
+A refusal adds no debit. The Scheduler records `run_token_limit` and
+aborts before preparing Workers. No parent Stage debit is added to the
+participant debits.
 
 **RUN-R118.** RunStore uses the same cumulative receipt replacement and
 bounded Run token totals as the cost projection. A full measurement replaces
@@ -488,7 +491,15 @@ and blocks new paid reservations even if the Run total is below the limit.
 Cancellation, timeout and a lost acknowledgement do not release funds.
 Reports for existing reservations can settle after cancellation. Store the
 balance on the Run and the sublimits on their Stage or allocation rows,
-under existing retention and purge ownership.
+under existing retention and purge ownership. The owner Run cost response
+includes one versioned `tokenBudget` snapshot from the same row as its costs.
+Report the known spend as an exact decimal string, the outstanding hold,
+the available remainder for verification and generation separately and the
+uncertainty and overrun flags. A budgeted Server operation captures this
+balance in its immutable Stage context under the Run lock. Recovery reads
+the original version and amounts. The balance is supplied separately from
+authored arguments. Only the admission transaction grants capacity and
+rechecks availability under lock. A model-free operation can run at zero.
 
 **RUN-R106.** RunStore alone changes the state of a Run or a
 StageExecution and takes their exclusive row locks

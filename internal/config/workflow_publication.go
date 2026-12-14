@@ -63,7 +63,7 @@ func (s *Snapshot) prepareWorkflowDocument(source string) (publicationCandidate,
 	if err != nil {
 		return publicationCandidate{}, workflowField(err, "", "Check apiVersion, kind and the Workflow name and version.")
 	}
-	resolver := &loader{instructions: s.instructions, policies: s.policies, gateways: s.gateways, templates: s.templates}
+	resolver := &loader{workflows: s.workflows, instructions: s.instructions, policies: s.policies, gateways: s.gateways, templates: s.templates}
 	workflow, err := resolver.resolveWorkflow(selector, document.Spec)
 	if err != nil {
 		return publicationCandidate{}, workflowField(err, "", "Check the Workflow definition and installed references.")

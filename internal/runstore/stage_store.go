@@ -50,6 +50,15 @@ func (s *PostgresStore) createStageExecution(ctx context.Context, params CreateS
 		return StageExecution{}, err
 	}
 	contextSnapshot := params.StageContext
+	// Creation is inside the Scheduler transaction under the Run lock.
+	// Recovery reuses this snapshot, even after a later report settles.
+	if params.PinOperationBalance {
+		var err error
+		contextSnapshot.TokenBudget, err = s.operationBalance(ctx, params.RunID)
+		if err != nil {
+			return StageExecution{}, err
+		}
+	}
 	if contextSnapshot.Parameters == nil {
 		contextSnapshot.Parameters = map[string]string{}
 	}

@@ -1,6 +1,7 @@
 package resolved
 
 import (
+	"maps"
 	"slices"
 
 	"github.com/grauwolf32/contractor/internal/contracts"
@@ -15,6 +16,10 @@ func (workflow ResolvedWorkflow) Clone() ResolvedWorkflow { return cloneWorkflow
 
 func cloneWorkflow(source ResolvedWorkflow) ResolvedWorkflow {
 	result := source
+	if source.TokenBudget != nil {
+		b := *source.TokenBudget
+		result.TokenBudget = &b
+	}
 	result.AuditTask = cloneAuditTask(source.AuditTask)
 	if source.Presentation != nil {
 		presentation := *source.Presentation
@@ -53,6 +58,11 @@ func CloneArtifactSlots(source map[string]ArtifactSlot) map[string]ArtifactSlot 
 
 func cloneStage(source ResolvedStage) ResolvedStage {
 	result := source
+	if source.TokenGrant != nil {
+		g := *source.TokenGrant
+		g.Agents = maps.Clone(g.Agents)
+		result.TokenGrant = &g
+	}
 	if source.Operation != nil {
 		value := *source.Operation
 		value.Arguments = make(map[string]contracts.ToolArgumentBinding, len(source.Operation.Arguments))
@@ -98,6 +108,11 @@ func cloneStage(source ResolvedStage) ResolvedStage {
 		result.Context.Workspace = &workspace
 	}
 	result.Result.Artifacts = CloneArtifactSlots(source.Result.Artifacts)
+	if source.ActionGate != nil {
+		gate := *source.ActionGate
+		gate.Choices = maps.Clone(gate.Choices)
+		result.ActionGate = &gate
+	}
 	if source.ResultGate != nil {
 		gate := *source.ResultGate
 		result.ResultGate = &gate

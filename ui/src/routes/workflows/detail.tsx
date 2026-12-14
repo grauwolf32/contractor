@@ -242,10 +242,26 @@ function StageContract({
                     },
                   ]
                 : []),
-              {
-                term: "succeeded",
-                value: <TerminalTransition transition={stage.on.succeeded} />,
-              },
+              ...(stage.actionGate
+                ? Object.entries(stage.actionGate.choices).map(
+                    ([choice, target]) => ({
+                      term: `${stage.actionGate?.artifact}.${stage.actionGate?.field} = ${choice}`,
+                      value: (
+                        <span>
+                          <code>{target.workflow}</code> →{" "}
+                          <code>{target.nextStage}</code>
+                        </span>
+                      ),
+                    }),
+                  )
+                : [
+                    {
+                      term: "succeeded",
+                      value: (
+                        <TerminalTransition transition={stage.on.succeeded} />
+                      ),
+                    },
+                  ]),
               {
                 term: "failed",
                 value: <FailureTransitionView transition={stage.on.failed} />,

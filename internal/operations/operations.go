@@ -9,6 +9,7 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/apierror"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/contracts/reporting"
 	"github.com/grauwolf32/contractor/internal/stageresult"
 )
 
@@ -16,6 +17,7 @@ import (
 // Project, artifact scope or implementation path. Domain arguments may include
 // an explicit target origin without authorizing target network calls.
 type Call struct {
+	TokenBudget      *reporting.RunTokenBalance
 	RunID            string
 	StageExecutionID string
 	ClaimID          string
@@ -61,6 +63,9 @@ func (r *Registry) Run(ctx context.Context, ref string, call Call) (stageresult.
 	}
 	if !contracts.ValidResourceID(call.RunID) || !contracts.ValidResourceID(call.StageExecutionID) || !contracts.ValidResourceID(call.ClaimID) {
 		return stageresult.StageContentResult{}, contracts.Invalidf("operation requires pinned Stage ownership")
+	}
+	if call.TokenBudget != nil && call.TokenBudget.Validate() != nil {
+		return stageresult.StageContentResult{}, contracts.Invalidf("invalid operation token balance")
 	}
 	for _, input := range call.Inputs {
 		if input.ValidateExact() != nil {

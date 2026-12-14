@@ -24,7 +24,8 @@ func TestResultGateExactJSON(t *testing.T) {
 		{"invalid-utf8", "{\"kind\":\"\xff\"}", false, false},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			next, err := gate.SelectNext([]byte(c.data), "continue")
+			stage := ResolvedStage{ResultGate: &gate, On: StageTransitions{Succeeded: TransitionAction{Kind: TransitionNext, NextStage: "continue"}}}
+			next, err := stage.SelectNext([]byte(c.data))
 			want := ""
 			if c.match {
 				want = "stopped"

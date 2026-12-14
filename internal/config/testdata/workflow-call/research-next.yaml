@@ -1,0 +1,107 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: research-next, version: "1"}
+spec:
+  tokenBudget: {maxTotalTokens: 0, verificationReserve: 0}
+  parameters: {}
+  inputs:
+    state: {required: true, mediaTypes: [application/json]}
+    source: {required: true, mediaTypes: [application/json]}
+  outputs:
+    result: {required: true, mediaTypes: [application/json]}
+  actions:
+    first: {workflow: order-read@1, kind: explore}
+    second: {workflow: order-copy@1, kind: falsify}
+  entryStage: check
+  repeat:
+    maxIterations: 1
+    stages: [check, execute, update]
+    state:
+      name: state
+      initial: {namespace: inputs, name: state}
+      next: {namespace: update, name: copied}
+    until: {artifact: decision, field: kind, equals: stop}
+    onStop: stopped
+    onExhausted: exhausted
+  stages:
+    check:
+      operation:
+        ref: research-next@1
+        arguments:
+          strategy: {source: literal, value: adaptive@1}
+      context:
+        artifacts:
+          state: {repeat: state, required: true}
+          source: {namespace: inputs, name: source, required: true}
+      result:
+        artifacts:
+          decision:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: check, name: decision}
+      on:
+        succeeded: {next: execute}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    execute:
+      call: {selector: {artifact: decision, field: action}}
+      context:
+        artifacts:
+          source: {namespace: check, name: decision, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: selected, name: copied}
+      on:
+        succeeded: {next: update}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    update:
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {namespace: selected, name: copied, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: update, name: copied}
+      on:
+        succeeded: {next: exhausted}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    stopped:
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {namespace: check, name: decision, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: stopped, name: copied}
+      workflowOutputs: {result: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+    exhausted:
+      operation: {ref: artifact-copy@1, arguments: {}}
+      context:
+        artifacts:
+          source: {repeat: state, required: true}
+      result:
+        artifacts:
+          copied:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: exhausted, name: copied}
+      workflowOutputs: {result: copied}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

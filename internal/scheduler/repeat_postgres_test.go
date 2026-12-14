@@ -27,21 +27,28 @@ import (
 
 func newRepeatHarness(t *testing.T, data string) *operationHarness {
 	t.Helper()
+	return newSelectionHarness(t, data, "bounded-repeat@1", []string{"workflow-repeat/workflow.yaml"})
+}
+
+func newSelectionHarness(t *testing.T, data, ref string, manifests []string) *operationHarness {
+	t.Helper()
 	ctx := t.Context()
 	pool := isolatedSchedulerPool(t, ctx)
 	root := configtest.CopyWithPolicies(t, "../../testdata/configs")
-	raw, err := os.ReadFile("../config/testdata/workflow-repeat/workflow.yaml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err = os.WriteFile(filepath.Join(root, "workflows/repeat.yaml"), raw, 0600); err != nil {
-		t.Fatal(err)
+	for _, manifest := range manifests {
+		raw, err := os.ReadFile(filepath.Join("../config/testdata", manifest))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err = os.WriteFile(filepath.Join(root, "workflows", filepath.Base(manifest)), raw, 0600); err != nil {
+			t.Fatal(err)
+		}
 	}
 	catalog, _, err := configload.LoadUnionReadOnly(root, filepath.Join(t.TempDir(), "managed"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	workflow, err := catalog.ResolveRunWorkflow(ctx, "bounded-repeat@1", nil)
+	workflow, err := catalog.ResolveRunWorkflow(ctx, ref, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,7 +63,13 @@ func newRepeatHarness(t *testing.T, data string) *operationHarness {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err = runstoretest.CreateRun(ctx, store, runstore.CreateRunParams{RunID: "operation-run", LaneClass: resolved.EntryLaneClass(workflow), OwnerID: "user-1", ProjectID: &projectID, WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: snapshot, Parameters: map[string]string{}, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()}); err != nil {
+	var limit *int64
+	var reserve int64
+	if b := workflow.TokenBudget; b != nil {
+		limit = &b.MaxTotalTokens
+		reserve = b.VerificationReserve
+	}
+	if _, err = runstoretest.CreateRun(ctx, store, runstore.CreateRunParams{RunID: "operation-run", MaxTotalTokens: limit, VerificationReserve: reserve, LaneClass: resolved.EntryLaneClass(workflow), OwnerID: "user-1", ProjectID: &projectID, WorkflowName: workflow.Ref.Name, WorkflowVersion: workflow.Ref.Version, WorkflowSchemaVersion: contracts.APIVersion, WorkflowSnapshot: snapshot, Parameters: map[string]string{}, RuntimeConfig: runtimeconfigtest.BuiltInRunSnapshot()}); err != nil {
 		t.Fatal(err)
 	}
 	project, _ := service.Project(projectID)

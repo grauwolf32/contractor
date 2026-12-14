@@ -30,6 +30,9 @@ func (p *PostgresPersistence) AdmitStage(ctx context.Context, runID, stageID str
 				return err
 			}
 		}
+		if err := store.ReserveStageTokens(ctx, runID, stageID); err != nil {
+			return err
+		}
 		stage, err = store.MarkStageAdmitted(ctx, stageID)
 		return err
 	})

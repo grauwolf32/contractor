@@ -63,7 +63,13 @@ func (s *Scheduler) executeServerOperation(ctx context.Context, run runstore.Wor
 		return err
 	}
 	execution = started
-	call := operations.Call{RunID: run.RunID, StageExecutionID: execution.StageExecutionID, ClaimID: claimID,
+	if budget := workflow.workflow.TokenBudget; budget != nil {
+		b := execution.StageContext.TokenBudget
+		if b == nil || b.MaxTotalTokens != budget.MaxTotalTokens || b.VerificationReserve != budget.VerificationReserve {
+			return fail("invalid_request", "The operation has no matching Run balance.", false)
+		}
+	}
+	call := operations.Call{TokenBudget: execution.StageContext.TokenBudget, RunID: run.RunID, StageExecutionID: execution.StageExecutionID, ClaimID: claimID,
 		Arguments: map[string]any{}, Inputs: map[string]contracts.ArtifactRef{}, Outputs: map[string]contracts.ArtifactRef{}}
 	for name, binding := range workflow.stage.Operation.Arguments {
 		switch binding.Source {

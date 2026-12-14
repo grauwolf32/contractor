@@ -109,6 +109,7 @@ func (h *catalogHandlers) getWorkflow(w http.ResponseWriter, r *http.Request) er
 
 func workflowSummaryReadModel(workflow resolved.ResolvedWorkflow) workflowSummaryResponse {
 	return workflowSummaryResponse{
+		TokenBudget:         workflow.TokenBudget,
 		StageTimeoutSeconds: workflow.StageTimeoutSeconds,
 		MaxSubtasks:         workflow.MaxSubtasks,
 		Ref:                 workflow.Ref, Presentation: workflow.Presentation, EntryStage: workflow.EntryStage,
@@ -139,6 +140,8 @@ func workflowResourceReadModel(workflow resolved.ResolvedWorkflow) workflowResou
 			}
 		}
 		result.Stages[name] = workflowStageResponse{
+			TokenGrant:          stage.TokenGrant,
+			ActionGate:          stage.ActionGate,
 			ResultGate:          stage.ResultGate,
 			StageTimeoutSeconds: stage.StageTimeoutSeconds,
 			Objective:           stage.Objective,
