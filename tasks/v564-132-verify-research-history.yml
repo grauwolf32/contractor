@@ -1,0 +1,102 @@
+schema_version: "1.0"
+id: V564-132
+title: "Independently verify retained research decisions and evidence history"
+milestone: research-context-2026-12
+epic: evals
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-131]
+languages: [python]
+goal: >-
+  Let a reviewer identify the first inconsistent or unverifiable transition
+  without buying another observation or relying on the result producer.
+demonstration: >-
+  Replay the retained early-stop and exhausted fixtures from V564-131.
+  Substitute a forecast after its answer and recompute the local digest.
+  Detect the substitution against the separately retained Stage record.
+  Show that a structurally valid but wrong rule still fails hidden grading.
+context:
+  authority: >-
+    On 2026-12-14 the user requested separate follow-ups to the staged
+    interpretation proposal. This offline verifier is a proposed research
+    tool. It changes no live publication or acceptance policy.
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R9
+    - docs/spec/artifacts/artifact-store.md#ART-R10
+    - docs/spec/configuration/workflows.md#WFL-R103
+    - docs/spec/execution/server-operations.md#SOP-R31
+    - docs/spec/execution/runs.md#RUN-R118
+  proposal: docs/proposals/0067-research-cycle.md
+  boundary: >-
+    Provide a read-only command under tools/researchcycle for a sanitized
+    retained trajectory. Check against independent accepted Run records
+    supplied by the research owner. State what is trusted. No self-contained
+    package proves that its claimed timestamps or origins are genuine.
+scope:
+  in:
+    - "Use the fixtures from real V564-131 process tests and a separate reference implementation of the pinned transition rules. Publish a reproducible invocation and a short machine-readable result per Run."
+    - "Cover the initial unmodified policy pair and both exits. Report unsupported policies, missing provenance, incomplete spend and malformed trajectories separately. Preserve the original outcome and denominator."
+  out:
+    - "No service, extra store, network access, model calls, fabricated timestamps, live Eval, re-publication, automatic default change or semantic certification."
+requirements:
+  - id: R1
+    text: >-
+      Validate exact schema versions, duplicate keys, declared materials,
+      membership, revisions, digests and continuity from the initial state.
+      Compare forecast and decision bindings to accepted execution order
+      before the measurement. Opaque revision values, timestamps and a
+      matching digest alone cannot establish that order. If independent
+      records are absent, report the affected claim as unverifiable.
+  - id: R2
+    text: >-
+      From the visible prefix alone reconstruct the permitted menu, ranking,
+      exclusions, tie rule, selected action and target under round-robin and
+      adaptive. Check all declared parameters and seeds. Verify the chosen
+      branch, forecast applicability, active and reserve sets, aliases,
+      revisions, replacements, source groups, zero-weight unknowns and
+      no-progress suppression. Never call the production selector or updater
+      as the expected answer.
+  - id: R3
+    text: >-
+      Check charged attempts and holds against the retained accounting
+      snapshots. Distinguish an unresolved hold from a second debit. Verify
+      that stop executes no action and exhaustion includes the last update.
+      Compare the scoped decision and unresolved questions to their recorded
+      inputs. Report integrity, coverage and first failing turn apart from
+      external grading. A failed Run with no terminal result remains failed.
+failure_outcomes:
+  - operation: "Read a bounded local history and emit the verification report"
+    permanent: "Reject malformed or inconsistent records with a nonzero result and concise location. Treat missing anchors or unsupported pins as incomplete verification. Neither passes."
+    retryable: "No automatic retry. A new read requires the exact same identified evidence or a separately labeled snapshot."
+    ambiguous: "Read-only replay has no external effects. Emit one complete report only after checking all selected records."
+    cancelled: "Stop local reads without a passing report or change to the source files."
+    timeout: "Bound work by explicit input limits and turns. An interrupted read cannot count as success."
+cardinality:
+  - collection: "One retained trajectory per invocation"
+    expected: "Two turns with one reread and one final decision"
+    maximum: "16 turns, 64 candidates, 24 questions and 64 action targets per turn. Proposed local fixture cap of 256 files and 8 MiB total, within individual producer bounds."
+    bound: "Read only named local records from the supplied fixture. Reject excess and cycles before traversal. No recursive discovery or truncation."
+lifecycle:
+  - entity: "Local verification report"
+    delete: "The research owner controls the sanitized inputs and report."
+    cascade: "No write to ArtifactStore or retention hold. Do not copy raw trace content into the report."
+    retention: "Keep deterministic fixtures, identity digests, checked coverage and reproduction instructions with the study."
+acceptance_criteria:
+  - id: A1
+    given: "Genuine retained trajectories for both policies and exits, a valid wrong answer and a valid refusal"
+    when: "Replay without hidden labels and then grade the rule separately"
+    then: "Account for each observed turn and final state. The wrong rule passes structure and fails content. Permuting held-out labels changes no integrity result."
+  - id: A2
+    given: "A relabeled forecast with a matching local hash, reordered turns, duplicate vote or charge, changed branch, omitted final update and an unauthorized reference"
+    when: "Check each isolated mutation against independent accepted records"
+    then: "Report the first faulty binding or turn. No mutation passes. A repeated receipt alone remains idempotent."
+  - id: A3
+    given: "Missing ordering evidence, unknown spend, an unsupported policy, interrupted delivery and boundary-size fixtures"
+    when: "Check evidence coverage and repeat with the same records"
+    then: "Separate incomplete checks from proven inconsistencies, reject overflow and produce stable results with no new observation or charge."
+tests:
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_verify_history.py'"
+    covers: [A1, A2, A3]
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_history_fixtures.py'"
+    covers: [A1, A2, A3]

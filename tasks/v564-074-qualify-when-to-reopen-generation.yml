@@ -15,6 +15,9 @@ context:
   authority: >-
     Follow-up proposed on 2026-12-14 after the user requested meaningful
     strategy studies and pointed out the need for longer and harder tasks.
+    On 2026-12-14 the user requested aligning pending tasks with the staged
+    interpretation proposal and keeping active or completed work separate.
+    The following refinements are proposed design choices.
   review: docs/research/glm-six-rounds-20261214.md
   finding: >-
     In G29 the strict independent path with all facts gave 10/12 correct
@@ -28,6 +31,14 @@ scope:
     - "Use independent neutral projects from several structures including novel exception and composition rules outside the short grammar in both panels. Calibrate on separate projects. Freeze the number of blocks using the paired effect worth detecting and expected disagreement frequency."
     - "Compare six generations, four then verify, and reopening after loss of all candidates. Separate the action policy from strict versus simpler surviving rule selection. Match intervention frequency on the same histories and include a control with no GLM on structured worlds."
     - "Separate the free evidence stream from paid question selection. Test whether a new legal input can distinguish the last pair without exposing hidden rows. Record the full cost of observing and generating, check remaining admission capacity before each call and state any physical overrun. Reconcile all failures and denominators."
+    - >-
+      At a frozen switch point, distinguish a live rival, an apparently empty
+      active set with a viable reserve, and no viable version in the full pool.
+      Compare returning a reserve candidate, buying a separating observation
+      and generating a new rule where each action is legal. Charge remaining
+      verification capacity equally. Use only visible signals to reopen.
+      Include ties, inconclusive readings, noisy contradictions and missing
+      required inputs as controls. Never use hidden truth in the trigger.
   out:
     - "No change to live defaults. No claiming a fixed number of rounds is optimal from replay alone."
 acceptance_criteria:
@@ -41,8 +52,16 @@ acceptance_criteria:
       Document recall, precision, premature false answers, cost, failures
       and whether results justify an architecture decision. Explicitly
       report a negative or inconclusive result if the effect is fragile.
+  - id: A3
+    text: >-
+      Before scaling up, show on separate controls that the policies actually
+      diverge. Log the state, forecast and reason before observing the answer.
+      On the held-out projects report switches, corrections, spoiled leaders,
+      new ties, reserve returns, genuinely new rules and technical losses
+      against unchanged assigned denominators. Separate fixed-history replay
+      from paid trajectories. A source failure cannot count as pool exhaustion.
 tests:
   - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_*.py'"
-    covers: [A1, A2]
+    covers: [A1, A2, A3]
   - command: "python3 docs/research/evals-map/build.py --check"
     covers: [A2]
