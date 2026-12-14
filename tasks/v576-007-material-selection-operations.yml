@@ -1,74 +1,78 @@
 schema_version: "1.0"
 id: V576-007
-title: Select and compare exact materials for a named downstream Workflow
+title: Assemble Markdown from a verified mixed selection in one Workflow
 milestone: server-operations-2026-12
 epic: projects-artifacts
 kind: feature
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V576-002]
 languages: [go, yaml, json, typescript, markdown]
-goal: Let a downstream Stage reuse only the exact materials it needs, with a reproducible explanation of changes between selections.
+goal: Assemble all and only text/markdown sections of an exact selection into a reviewable Markdown document.
 demonstration: >-
-  For a confirmed document assembly caller, compare two retained selections, filter eligible
-  members by declared metadata and consume the resulting revision through a supported reader.
-  Consider collection from prior Stages only if ordinary named inputs cannot describe that handoff.
+  Submit one mixed Project material set to document-compose-materials@1. Inspect the finished
+  document, ordered sections and exact citations. Compare against hand-picked document-compose
+  slots with the same sources and keep the path supported by the evidence.
 context:
   authority: >-
     User 2026-12-14 requested grouped tasks with minimal passes and planning only.
-    All three proposed operations are conditional on distinct production needs. The sample assembly
-    path has not been selected for delivery.
+    User 2026-12-15 selected type-based document filtering for a concrete assembly Workflow
+    and requested comparing alternatives through Eval. The agent proposes text/markdown for
+    the existing Markdown composer, with one required explicitly selected flat set.
+    No request for selection differences, an intermediate descriptor output or collection.
   review: docs/plans/2026-12-14-server-operations.md
   specification:
     - docs/spec/configuration/workflows.md#WFL-R96
     - docs/spec/configuration/workflows.md#WFL-R69
     - docs/spec/artifacts/artifact-store.md#ART-R143
     - docs/spec/execution/server-operations.md#SOP-R19
-  decision_needed: >-
-    Name the real producer, consumer, selection key and required result for each candidate.
-    First try explicit slots, existing material-set-merge, manifest and Stage bindings.
-    Recommend adding only transformations with an independently demonstrated gap. A materialSet
-    declaration is input-only. If consuming an intermediate selection needs broader materialization
-    authority, stop and scope that prerequisite separately. No supported reader means no new ref.
+  decision: >-
+    The real caller is the Run author assembling Markdown sections from a verified mixed set.
+    Compare named inputs against filtering during composition. Use the same typed references,
+    require complete and ordered content, source fidelity and no extra sections before comparing
+    the number of manual bindings, supported sizes and elapsed times. If selection wins, ship
+    one composition operation with its consumer. Preserve existing immutable named Workflows.
+    No broader materialization authority. Reopen separate filtering only for another reader.
   boundary: >-
     ArtifactStore owns member authority, metadata and lineage. Domain transformations operate on
     exact authorized selections. A JSON list cannot authorize reading its members. Retain the
     canonical descriptor identity instead of matching filenames or payload digests alone.
 scope:
   in:
-    - For material-set-filter@1 propose closed metadata predicates such as exact media type. Settle empty selection semantics for required and optional consumers.
-    - For material-set-diff@1 compare membership by canonical descriptors. Report additions and removals. Only call a pair changed if the caller supplies an unambiguous logical identity rule.
-    - For artifact-collect@1 combine explicitly bound upstream outputs only. Verify each member fits the downstream authority and lineage rules. Prefer ordinary named inputs where sufficient.
-    - Specify and ship selected refs with their caller, existing catalog projection, positive and negative api/testdata fixtures, generated clients, immutable configuration and updated limits in one pass.
+    - Filter by exact text/markdown only after the entire set and its original lineage validate.
+    - Deduplicate by full descriptor. Keep different revisions and same-byte sources. Sort by namespace, name and revision. Reject zero matches.
+    - Read only accepted, already-forked Run bindings. Render one bounded Markdown document through the existing composer.
+    - Cover loader, operation contracts, generated clients, immutable catalog, Studio, real store and Run consumption.
   out:
+    - No separate material-set-filter, material-set-diff or artifact-collect. No selection report or intermediate reader.
     - Recursive sets, unbounded namespace enumeration, arbitrary expressions, an independent set store, generic foreign Run access, private Project publication or automatic dispatch.
 requirements:
   - id: R1
-    text: Select only visible exact inputs. Preserve distinct source identities and revisions. Collapse exact duplicates deterministically and separate a valid empty difference from an unavailable selection.
+    text: Select only visible exact Markdown inputs. Preserve distinct source identities and revisions. Collapse exact duplicates deterministically. Require at least one match.
   - id: R2
     text: Require downstream validation using existing authority and holds. Keep descriptors private through aliases and copies. Document each unselected proposal and the existing path that covers it.
 failure_outcomes:
-  - operation: Read member descriptors and publish one derived selection or difference
-    permanent: Reject invalid predicates, ambiguous pairing, missing members, stale input, foreign authority and overflow before publication. Conflicting destinations remain permanent.
+  - operation: Read checked Markdown members and publish one assembled document
+    permanent: Reject no matching members, missing members, stale input, foreign authority and overflow before publication. Conflicting destinations remain permanent.
     retryable: Common classified storage retries only under the admitted Stage budget.
     ambiguous: Reconcile the original exact output binding and bytes. Never resolve a newer member or append a new result on replay.
     cancelled: Join work before release and enforce Project, Run, Stage and claim fences in the existing publication transaction.
     timeout: Ordinary Stage deadline including metadata preparation. No additional job.
 cardinality:
   - collection: All named sources and members in one Run selection
-    expected: Two small sets or a few explicit Stage outputs.
+    expected: One explicitly selected mixed set.
     maximum: LIM-ART-14 across sets and singleton inputs, at most 32 distinct descriptors and 1 MiB cumulative canonical descriptor bytes. Respect LIM-SOP-1 and stricter owner limits.
-    bound: Bound raw descriptors before deduplication, use batched exact metadata reads under LIM-ART-8 and bound output bytes. No file bodies for metadata-only operations.
+    bound: Bound raw descriptors before deduplication, use batched exact metadata reads under LIM-ART-8 and bound output bytes. No excluded file bodies.
 lifecycle:
-  - entity: Selection or difference in RunScope
+  - entity: Assembled document in RunScope
     delete: The Run owner purges the derived document with ordinary artifacts.
     cascade: A list alone cannot pin a producer. Consumer acceptance must hold or fork actual members under existing rules.
     retention: Preserve only ordinary binding and lineage retention. No new expiry policy.
 acceptance_criteria:
   - id: A1
-    given: Each approved operation with a named consumer, duplicates, reordered rows, two revisions and an empty difference
+    given: A named composition consumer, duplicates, reordered rows, two revisions and zero matching members
     when: Run the chosen path through the real loader, Server, PostgreSQL and downstream reader
-    then: Membership, pairing and ordering match the recorded rule. Verify a consumer actually uses the result. Unselected refs remain absent.
+    then: Membership, citations and ordering match the recorded rule. Verify a consumer actually uses the result. Unselected refs remain absent.
   - id: A2
     given: Exact count and byte limits, one member over, forged or private members and a deleted producer
     when: Validate, publish, cancel and retry a lost acknowledgement
@@ -82,7 +86,7 @@ tests:
     covers: [A1, A2]
   - command: go test -count=1 ./internal/config/resolved -run '^Test(TransformStageRejectsWrongBindings|SharedProjectMaterial)$'
     covers: [A2, A3]
-  - command: make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^TestPostgresMaterialSelectionOperations$'
+  - command: make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^TestSharedPostgresMaterialSelectionOperations$'
     covers: [A1, A2]
   - command: make require-database && go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestMaterialSelectionConsumer$'
     covers: [A1, A2, A3]

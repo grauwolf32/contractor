@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-146 open tasks: 24 in progress, 100 pending, 4 partial, 18 deferred. 2279 finished: 2254 completed, 25 archived.
+146 open tasks: 25 in progress, 99 pending, 4 partial, 18 deferred. 2280 finished: 2255 completed, 25 archived.
 
 ## In progress
 
@@ -35,6 +35,7 @@ the epics are in [epics.yml](epics.yml).
 | [V569-003](v569-003-evidence-fixture-setup.yml) | ui | chore | P2 | Bound queries in the maximum-evidence UI fixture |
 | [V569-004](v569-004-ansible-controller-python.yml) | quality | chore | P2 | Pin the Ansible test controller to the repository Python |
 | [V571-001](v571-001-readable-audit-report.yml) | audits | feature | P2 | Include findings and checked hypotheses in aggregate Audit reports |
+| [V576-007](v576-007-material-selection-operations.yml) | projects-artifacts | feature | P2 | Assemble Markdown from a verified mixed selection in one Workflow |
 
 ## Pending
 
@@ -116,7 +117,6 @@ the epics are in [epics.yml](epics.yml).
 | [V572-009](v572-009-transfer-byte-budget.yml) | feature | P1 | V572-007, V572-008 | Bound simultaneous Artifact transfers by bytes and operation count |
 | [V572-011](v572-011-object-storage.yml) | feature | P2 | V572-010 | Store and restore large Artifacts in an optional S3-compatible backend |
 | [V572-012](v572-012-direct-artifact-reads.yml) | feature | P2 | V572-011 | Fetch authorized workspace archives directly from object storage |
-| [V576-007](v576-007-material-selection-operations.yml) | feature | P2 | — | Select and compare exact materials for a named downstream Workflow |
 | [V577-004](v577-004-project-model-choice.yml) | feature | P1 | V577-002 | Choose one Project model and pin it consistently in new Runs and check drafts |
 | [V577-005](v577-005-checked-model-preview.yml) | feature | P1 | V577-004 | Preview effective Project models and reject stale Run and Audit submissions |
 
@@ -275,7 +275,7 @@ tasks in `introduced_by`.
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 37 |
 | Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
 | Workflow catalog and document workflows (`workflows`) | 9 | 61 | 43 | 33 | 63 |
-| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 8 | 54 | 51 | 28 | 92 |
+| Projects, artifacts and lifecycle controls (`projects-artifacts`) | 8 | 54 | 52 | 28 | 93 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 34 | 61 | 74 | 111 | 98 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |

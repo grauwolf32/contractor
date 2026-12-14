@@ -6,7 +6,8 @@ epic: projects-artifacts
 kind: defect
 introduced_by: V64-033
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 41be19ac1af80e6dfcaddfcd18ab807aa08e0ce0
 depends_on: []
 languages: [go]
 goal: Accept the JSON descriptor of a material set in Prepare and reject mismatched members permanently before Run dispatch.
