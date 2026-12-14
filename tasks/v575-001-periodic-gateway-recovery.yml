@@ -1,0 +1,86 @@
+schema_version: '1.0'
+id: V575-001
+title: Keep recovering model routes automatically during prolonged outages
+milestone: run-admission-gateway-recovery
+epic: execution-core
+kind: feature
+priority: P1
+status: in_progress
+depends_on: []
+languages: [go, python, typescript, markdown]
+goal: Runs survive a model outage longer than five minutes without requiring an operator to rearm the route.
+demonstration: >-
+  The existing process fixture serves a retryable failure past a short configured
+  window. Restore the fixture and observe the same Stage complete and two queued
+  Runs proceed without sending Retry.
+context:
+  authority: >-
+    User 2026-12-14 requested automatic checks after five minutes and corrections
+    to the recovery issues observed on the demo. Using the window as the interval
+    after a failed periodic attempt and keeping manual acceleration are proposals.
+  specification:
+    - docs/spec/execution/scheduler.md#SCH-R107
+    - docs/spec/execution/runs.md#RUN-R32
+    - docs/spec/platform/persistence.md#PER-R25
+  observations: >-
+    The original window prevented both active and later admissions. Status used the
+    lease expiry as the next attempt, while the Run page stopped polling queued
+    recovery. An in-flight probe may succeed after the initial window.
+  boundary: >-
+    The shared Server gate controls pacing. Retain one demand-driven probe and
+    existing timeouts, instead of an independent health loop that might repeat a
+    model request or require new privileges. Revisit only if idle route checks
+    are required. Runtime consumes the grant and wait instruction.
+scope:
+  in:
+    - Active, queued and shared recovery, status, Retry, Runtime wire and public API clients, Run page and Inbox.
+  out:
+    - Planner strategy, arbitrary rerouting, model changes, persistent outage history and new background health daemons.
+requirements:
+  - id: R1
+    text: Keep exponential backoff then allow paced retries until success, a terminal outcome, cancellation or the Stage deadline.
+  - id: R2
+    text: Distinguish an in-progress check from retry eligibility. Refresh pending and waiting recovery and offer optional acceleration.
+failure_outcomes:
+  - operation: Gateway request under the shared gate
+    permanent: Preserve non-retryable classification, end this call and clear confirmed probe ownership.
+    retryable: Honor bounded Retry-After, then use one automaticWindow delay after failures in periodic mode.
+    ambiguous: Preserve the failure receipt and terminal redelivery. Never replay a transmitted request abandoned on read timeout.
+    cancelled: Release ownership and let the existing invocation cleanup join participants.
+    timeout: Keep the participant request timeout, admission lease and Stage deadline independent.
+cardinality:
+  - collection: Process-local routes with active and pending members
+    expected: One blocked route with several waiting Runs
+    maximum: LIM-SCH-24 through LIM-SCH-27
+    bound: No idle probes or per-route timers. Reuse keyed updates and bounded Stage membership.
+lifecycle:
+  - entity: Existing recovery gate
+    delete: Remove idle healthy routes on Stage cleanup.
+    cascade: Clear only the ended participant and its receipts.
+    retention: A blocked idle route keeps its next eligible time until recovery or Server restart.
+acceptance_criteria:
+  - id: A1
+    given: Retryable outage past the configured window
+    when: A live invocation or a later queued Run requests the route
+    then: One due probe is granted, subsequent failures are paced and successful recovery needs no manual call.
+  - id: A2
+    given: Shared recovery and a long model request
+    when: A probe is reserved, succeeds late or is cancelled
+    then: No overlapping probe, stale success, false next-attempt time, or duplicate tool work is introduced.
+  - id: A3
+    given: A pending or waiting recovery
+    when: The initial window ends without a Run event
+    then: The Run page refreshes, the Inbox offers optional acceleration and both clients accept the current contract.
+tests:
+  - command: go test -race -count=1 ./internal/gatewayrecovery
+    covers: [A1, A2]
+  - command: make verify-public-api
+    covers: [A3]
+  - command: make ui-verify
+    covers: [A3]
+  - command: make test-wire-cross-language
+    covers: [A1, A3]
+  - command: go test -tags=e2e -count=1 -run '^TestGatewayRecovery' ./tests/e2e
+    covers: [A1, A2]
+  - command: make lint
+    covers: [A1, A2, A3]
