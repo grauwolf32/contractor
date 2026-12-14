@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: execution-core
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-134, V564-048, V564-120, V564-122, V564-123]
 languages: [go, typescript]
 goal: >-
@@ -114,7 +114,7 @@ acceptance_criteria:
     when: "Compare adaptive decisions with the fixed cutoff control before and after a relevant input changes"
     then: "Show reserve return, genuine reopening and suppression separately. Renaming cannot buy another attempt. The decision records the phase and its cause."
 tests:
-  - command: "make require-database && go test -count=1 -tags=integration -run '^Test(ResearchNext.*|TransformStageRejectsWrongBindings|SharedPostgresResearchNext|SharedPostgresArtifactTransforms|PostgresRunTokenBudgetAdmission|PostgresWorkflowCall.*)$' ./internal/artifactops ./internal/config ./internal/config/resolved ./internal/operations/transform ./internal/scheduler"
+  - command: "make require-database && go test -count=1 -tags=integration -run '^Test(ResearchNext.*|SharedResearchTable.*|SharedResearchNextUsesPublishedTable|TransformStageRejectsWrongBindings|SharedPostgresResearchNext|SharedPostgresArtifactTransforms|PostgresRunTokenBudgetAdmission|PostgresWorkflowCall.*)$' ./internal/artifactops ./internal/config ./internal/config/resolved ./internal/operations/transform ./internal/scheduler"
     covers: [A1, A2, A3, A4, A5]
   - command: "go test -count=1 -tags=e2e -timeout=5m ./tests/e2e -run '^TestResearchNextAcrossProductionProcesses$'"
     covers: [A1, A2, A3, A4, A5]
@@ -128,3 +128,9 @@ tests:
     covers: [A1, A2, A3, A4, A5]
   - command: "python3 scripts/check_spec.py"
     covers: [A1, A2, A3, A4, A5]
+implementation_commit: 9faeba2efb98693397d4985393ce0f40ebb78ffe
+verification:
+  result: >-
+    Five policies executed free pinned callees and stopped on an empty menu. A Server restart before admission retained the selected decision. Coverage includes an actual SOP-R35 output, typed scalar distinctions, SOP-R36 recomputation, unknown and outside cells, reserve recovery, failed alias replay, exact cost exclusion, lost claim, forged balance and 64 action pairs.
+  limits: >-
+    Focused testing per AGENTS.md section 5. Scripted free callees establish dispatch and abstention only. The state contains a normalized projection. Handling direct or retained measurements belongs to the update step.
