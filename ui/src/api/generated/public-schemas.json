@@ -13116,6 +13116,7 @@
         "openapi-diff@1",
         "audit-report-diff@1",
         "document-merge@2",
+        "json-merge@1",
         "document-merge@1",
         "document-rebase@1",
         "document-apply@1",
@@ -13148,7 +13149,7 @@
     "PerformanceOperationRows": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 32,
+      "maxItems": 33,
       "items": {
         "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/PerformanceOperationTotals"
       }

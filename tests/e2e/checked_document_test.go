@@ -16,15 +16,17 @@ import (
 
 	"github.com/grauwolf32/contractor/internal/artifactops"
 	"github.com/grauwolf32/contractor/internal/contracts"
+	publicapi "github.com/grauwolf32/contractor/internal/publicclient/generated"
 )
 
-func TestCheckedDocumentWorkflows(t *testing.T) {
+func checkedDocumentStack(t *testing.T, files ...string) (*placementProcessHarness, string) {
+	t.Helper()
 	if os.Getenv("CONTRACTOR_TEST_DATABASE_URL") == "" {
 		t.Fatal("checked workflow gate requires PostgreSQL")
 	}
 	root := repoRoot(t)
 	h := startPlacementStackWithConfiguration(t, func(target string) {
-		for _, name := range []string{"artifact_archive_v3.yaml", "document_merge_v4.yaml", "document_rebase_v3.yaml"} {
+		for _, name := range files {
 			data, err := os.ReadFile(filepath.Join(root, "configs", "workflows", name))
 			if err != nil {
 				t.Fatal(err)
@@ -36,9 +38,14 @@ func TestCheckedDocumentWorkflows(t *testing.T) {
 	})
 	var project projectResourceResponse
 	h.decode(t, h.operations.request(http.MethodPost, "/v1/projects", map[string]any{"kind": "project", "name": "Checked documents", "description": "Structured review"}, http.StatusCreated, map[string]string{"Idempotency-Key": "checked-project"}), &project)
+	return h, project.ProjectID
+}
+
+func TestCheckedDocumentWorkflows(t *testing.T) {
+	h, projectID := checkedDocumentStack(t, "artifact_archive_v3.yaml", "document_merge_v4.yaml", "document_rebase_v3.yaml")
 	upload := func(name, media, body string) artifactRef {
 		t.Helper()
-		return uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, project.ProjectID, "docs", name, media, []byte(body))
+		return uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, projectID, "docs", name, media, []byte(body))
 	}
 	submit := func(key, workflow string, params map[string]string, inputs map[string]artifactRef) string {
 		t.Helper()
@@ -46,7 +53,7 @@ func TestCheckedDocumentWorkflows(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return postProjectRun(t, h.operations.client, h.operations.baseURL, project.ProjectID, key, body, false)
+		return postProjectRun(t, h.operations.client, h.operations.baseURL, projectID, key, body, false)
 	}
 	read := func(id, path string, expected int) []byte {
 		t.Helper()
@@ -118,7 +125,7 @@ func TestCheckedDocumentWorkflows(t *testing.T) {
 	if string(read(rebased, "outputs/rebased_document", 200)) != want {
 		t.Fatal("purging producer affected exact copy")
 	}
-	assertProjectArtifactBytes(t, h.operations.client, h.operations.baseURL, project.ProjectID, base, []byte(original), js)
+	assertProjectArtifactBytes(t, h.operations.client, h.operations.baseURL, projectID, base, []byte(original), js)
 	const yml = "application/yaml"
 	yamlBase := upload("settings", yml, "a: 1\nb: 2\n")
 	yamlResult := "a: 1\nb: 4\n"
@@ -190,5 +197,86 @@ func TestCheckedDocumentWorkflows(t *testing.T) {
 		rejected := archive("reject-" + kind)
 		fail(rejected, "verify", "invalid_request", 1)
 		read(rejected, "outputs/archive", 404)
+	}
+}
+
+func TestStructuredDocumentConsumer(t *testing.T) {
+	h, projectID := checkedDocumentStack(t, "document_merge_json.yaml", "document_merge_v4.yaml", "document_apply.yaml")
+	var definition publicapi.WorkflowResource
+	h.decode(t, h.operations.request(http.MethodGet, "/v1/workflows/document-merge-json/versions/1", nil, http.StatusOK, nil), &definition)
+	stage := definition.Stages["merge"]
+	if stage.Operation == nil || !stage.Operation.Ref.Valid() || string(stage.Operation.Ref) != contracts.JSONMerge {
+		t.Fatal("missing public JSON merge selector")
+	}
+	upload := func(name, body string) artifactRef {
+		t.Helper()
+		return uploadProjectScopeArtifact(t, h.operations.client, h.operations.baseURL, projectID, "docs", name, "application/json", []byte(body))
+	}
+	submit := func(key, workflow string, arguments map[string]string, inputs map[string]artifactRef) string {
+		t.Helper()
+		raw, err := json.Marshal(map[string]any{"workflow": workflow, "parameters": arguments, "artifacts": inputs})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return postProjectRun(t, h.operations.client, h.operations.baseURL, projectID, key, raw, false)
+	}
+	failure := func(id, code string) {
+		t.Helper()
+		status := h.terminal(t, id, "failed")
+		stages, err := h.store.ListStageExecutions(h.ctx, id)
+		if err != nil || len(stages) != 1 || stages[0].Termination == nil || stages[0].Termination.Retryable || stages[0].Termination.Code != code || len(status.OutputPublications) != 0 || len(status.Outputs) != 0 {
+			t.Fatalf("expected permanent %s without outputs: %+v %v", code, status.Attempts, err)
+		}
+	}
+	const current = `{"name":"B","count":1}`
+	const want = `{"count":2,"name":"B"}` + "\n"
+	base := upload("base", `{"name":"A","count":1}`)
+	left := upload("shared", current)
+	right := upload("proposal", `{"name":"A","count":2}`)
+	merge := func(id, workflow string, proposal artifactRef) string {
+		t.Helper()
+		return submit(id, workflow, map[string]string{}, map[string]artifactRef{"base": base, "left": left, "right": proposal})
+	}
+	const workflow = "document-merge-json@1"
+	// The same exact inputs conflict as lines and merge as independent fields.
+	failure(merge("line", "document-merge@4", right), "conflict")
+	id := merge("fields", workflow, right)
+	result := h.terminal(t, id, "succeeded")
+	if len(result.Attempts) != 3 || result.Attempts[1].Stage != "review" || result.Attempts[2].Stage != "release" || len(result.Outputs) != 2 || len(result.OutputPublications) != 2 {
+		t.Fatalf("wrong result %+v", result.Attempts)
+	}
+	output := func(id, name string) string {
+		t.Helper()
+		return string(h.operations.request(http.MethodGet, "/v1/runs/"+id+"/artifacts/outputs/"+name, nil, http.StatusOK, nil))
+	}
+	patch := output(id, "merge_patch")
+	if output(id, "merged_document") != want || !strings.Contains(patch, "-"+current) || !strings.Contains(patch, "+"+want) {
+		t.Fatalf("invalid result or patch %q", patch)
+	}
+	bad := merge("field-conflict", workflow, upload("another-name", `{"name":"C","count":1}`))
+	failure(bad, "conflict")
+	h.operations.request(http.MethodGet, "/v1/runs/"+bad+"/artifacts/merge/document", nil, http.StatusNotFound, nil)
+	failure(merge("malformed", workflow, upload("bad", `{"count":2,"count":3}`)), "invalid_request")
+	shared := func() string {
+		return string(h.operations.request(http.MethodGet, "/v1/projects/"+projectID+"/artifacts/docs/shared", nil, http.StatusOK, nil))
+	}
+	if shared() != current {
+		t.Fatal("review changed the selected Project head")
+	}
+	revision := result.Outputs["merged_document"].Revision
+	if revision == nil {
+		t.Fatal("missing exact output revision")
+	}
+	apply := func(key string) string {
+		return submit(key, "document-apply@1", map[string]string{"source_run": id, "source_output": "merged_document", "source_revision": *revision, "base_input": "left"}, map[string]artifactRef{"current": left})
+	}
+	adopted := apply("explicit-adoption")
+	h.terminal(t, adopted, "succeeded")
+	if shared() != want {
+		t.Fatal("wrong accepted document")
+	}
+	failure(apply("stale-head"), "conflict")
+	if shared() != want {
+		t.Fatal("stale adoption replaced the accepted document")
 	}
 }

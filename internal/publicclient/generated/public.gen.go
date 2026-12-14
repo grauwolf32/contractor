@@ -5653,6 +5653,7 @@ const (
 	ServerOperationConfigRefDocumentMerge2           ServerOperationConfigRef = "document-merge@2"
 	ServerOperationConfigRefDocumentRebase1          ServerOperationConfigRef = "document-rebase@1"
 	ServerOperationConfigRefDocumentValidate1        ServerOperationConfigRef = "document-validate@1"
+	ServerOperationConfigRefJsonMerge1               ServerOperationConfigRef = "json-merge@1"
 	ServerOperationConfigRefMaterialSetMerge1        ServerOperationConfigRef = "material-set-merge@1"
 	ServerOperationConfigRefMemorySnapshot1          ServerOperationConfigRef = "memory-snapshot@1"
 	ServerOperationConfigRefOpenapiDiff1             ServerOperationConfigRef = "openapi-diff@1"
@@ -5702,6 +5703,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefDocumentRebase1:
 		return true
 	case ServerOperationConfigRefDocumentValidate1:
+		return true
+	case ServerOperationConfigRefJsonMerge1:
 		return true
 	case ServerOperationConfigRefMaterialSetMerge1:
 		return true
@@ -11948,6 +11951,7 @@ type PerformanceOperationTotals struct {
 	// - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
 	// - `audit-report-diff@1` Compare technical progress in two exported JSON reports from the same Project.
 	// - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
+	// - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
 	// - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
 	// - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 	// - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
@@ -13438,6 +13442,7 @@ type ServerOperationConfig struct {
 	// - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
 	// - `audit-report-diff@1` Compare technical progress in two exported JSON reports from the same Project.
 	// - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
+	// - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
 	// - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
 	// - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 	// - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.
@@ -13546,6 +13551,7 @@ type ServerOperationConfig_Arguments_AdditionalProperties struct {
 // - `openapi-diff@1` Compare YAML or JSON contracts by method and path. Without a baseline the change lists are empty.
 // - `audit-report-diff@1` Compare technical progress in two exported JSON reports from the same Project.
 // - `document-merge@2` Merge edits to one document type. A conflict leaves only the Run report.
+// - `json-merge@1` Merge independent edits to JSON objects against a common base. Arrays are indivisible. Conflicting edits produce no document.
 // - `document-merge@1` Merge edits to one document type. Conflicting edits fail without a document or report.
 // - `document-rebase@1` Rebase a Run output on the current Project document. A conflict leaves only the Run report. Requires a Project.
 // - `document-apply@1` Adopt the reviewed Run output only at the selected revision. A conflict leaves no report. Requires a Project. Replaces the current Project document with a new revision.

@@ -338,6 +338,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 		contracts.ArtifactManifest:        {"source": src},
 		contracts.ArtifactTextDiff:        {"before": md, "after": payload("text/plain", "replacement")},
 		contracts.DocumentCompose:         {"first": md, "second": md},
+		contracts.JSONMerge:               {"base": jsonDoc(`{"a":1,"b":2}`), "left": jsonDoc(`{"a":3,"b":2}`), "right": jsonDoc(`{"a":1,"b":4}`)},
 		contracts.DocumentMerge:           {"base": md, "left": payload("text/markdown", "Header\nA document.\n"), "right": payload("text/markdown", "A document.\nEnd\n")},
 		contracts.ArtifactArchive:         {"source": src, "report": md},
 		contracts.MaterialSetMerge:        {},
@@ -412,6 +413,9 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 				if err := json.Unmarshal(raw.Payload.Data, &decision); err != nil || decision.Strategy != strategy || decision.Kind+" "+decision.Choice != want[0] || decision.Reason != want[1] {
 					t.Fatalf("invalid decision: %s (%v)", raw.Payload.Data, err)
 				}
+			}
+			if ref == contracts.JSONMerge && string(raw.Payload.Data) != "{\"a\":3,\"b\":4}\n" {
+				t.Fatal("unexpected JSON merge bytes")
 			}
 			if ref == contracts.DocumentMerge && (raw.Payload.MediaType != "text/markdown" || string(raw.Payload.Data) != "Header\nA document.\nEnd\n") {
 				t.Fatal("wrong merged document")
@@ -1083,5 +1087,69 @@ func TestSharedPostgresCheckedDocumentOutputs(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestSharedPostgresStructuredDocumentEdits(t *testing.T) {
+	var docs map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &docs); err != nil {
+		t.Fatal(err)
+	}
+	const ref = contracts.JSONMerge
+	obj := func(s string) artifacts.Payload { return payload("application/json", s) }
+	for _, tc := range []struct {
+		name  string
+		right artifacts.Payload
+		code  string
+	}{
+		{"arrays", obj(`{"SECRET":[1,4]}`), "conflict"},
+		{"duplicate", obj(`{"SECRET":1,"SECRET":2}`), "invalid_request"},
+		{"wrong type", payload("text/plain", "{}"), "invalid_request"},
+		{"not object", obj("null"), "invalid_request"},
+		{"over budget", obj("{}" + strings.Repeat(" ", artifactops.MaxDocumentBytes)), "invalid_request"},
+		{"collision", obj(`{"SECRET":[1,2],"n":1}`), "conflict"},
+		{"cancel", obj(`{"SECRET":[1,2],"n":1}`), ""},
+		{"claim", obj(`{"SECRET":[1,2],"n":1}`), ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			inputs := map[string]artifacts.Payload{"base": obj(`{"SECRET":[1,2]}`), "left": obj(`{"SECRET":[3,2]}`), "right": tc.right}
+			registry, call, runs, store := owned(t, ref, docs[ref], inputs, true)
+			ctx := t.Context()
+			target := call.Outputs["document"]
+			switch tc.name {
+			case "collision":
+				if _, err := store.Write(ctx, target, obj("{}"), nil); err != nil {
+					t.Fatal(err)
+				}
+			case "claim":
+				if err := runs.ReleaseRunClaim(ctx, call.RunID, call.ClaimID); err != nil {
+					t.Fatal(err)
+				}
+			case "cancel":
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithCancel(ctx)
+				cancel()
+			}
+			got, err := registry.Run(ctx, ref, call)
+			if err == nil || len(got.Artifacts) != 0 || strings.Contains(err.Error(), "SECRET") {
+				t.Fatal("unexpected result", got, err)
+			}
+			if tc.code != "" {
+				var failure *operations.Failure
+				if !errors.As(err, &failure) || failure.Code != tc.code || failure.Retryable {
+					t.Fatalf("expected permanent %s, got %v", tc.code, err)
+				}
+			} else if tc.name == "cancel" && !errors.Is(err, context.Canceled) {
+				t.Fatal(err)
+			}
+			if tc.name == "collision" {
+				prev, err := store.Read(t.Context(), target)
+				if err != nil || string(prev.Payload.Data) != "{}" {
+					t.Fatal("overwritten destination", err)
+				}
+			} else if _, err := store.Metadata(t.Context(), target); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				t.Fatal("partial document", err)
+			}
+		})
 	}
 }

@@ -15,6 +15,7 @@ const (
 	ArtifactManifest             = "artifact-manifest@1"
 	ArtifactTextDiff             = "artifact-text-diff@1"
 	DocumentCompose              = "document-compose@1"
+	JSONMerge                    = "json-merge@1"
 	DocumentMerge                = "document-merge@1"
 	DocumentMergeReview          = "document-merge@2"
 	DocumentRebase               = "document-rebase@1"
@@ -67,14 +68,19 @@ type TransformShape struct {
 func ArtifactTransforms() map[string]TransformShape {
 	pair := map[string]bool{"before": true, "after": true}
 	baseline := map[string]bool{"before": false, "after": true}
+	merge := map[string]bool{"base": true, "left": true, "right": true}
 	comparison := map[string][]string{"diff": {"application/json"}, "report": {"text/markdown"}}
 	return map[string]TransformShape{
+		JSONMerge: {
+			Inputs:  merge,
+			Outputs: map[string][]string{"document": {"application/json"}},
+		},
 		DocumentMerge: {
-			Inputs:  map[string]bool{"base": true, "left": true, "right": true},
+			Inputs:  merge,
 			Outputs: map[string][]string{"document": DocumentMergeMediaTypes()},
 		},
 		DocumentMergeReview: {
-			Inputs:  map[string]bool{"base": true, "left": true, "right": true},
+			Inputs:  merge,
 			Outputs: map[string][]string{"document": DocumentMergeMediaTypes(), "report": {"application/json"}},
 		},
 		DocumentRebase: {
