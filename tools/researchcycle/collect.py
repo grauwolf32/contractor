@@ -19,6 +19,7 @@ def align(keys, left, right):
         or len(set(keys)) != len(keys)
     ):
         raise ValueError("expected keys")
+    expected = set(keys)
     columns = []
     for rows in (left, right):
         if type(rows) is not list or len(rows) != len(keys):
@@ -27,7 +28,7 @@ def align(keys, left, right):
         for row in rows:
             fields(row, "id value")
             key = row["id"]
-            if type(key) is not str or key not in keys or key in index:
+            if type(key) is not str or key not in expected or key in index:
                 raise ValueError("duplicate or foreign key")
             index[key] = row["value"]
         columns.append(index)

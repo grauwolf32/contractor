@@ -5,8 +5,8 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: pending
-depends_on: [V564-108]
+status: in_progress
+depends_on: [V564-048]
 languages: [python]
 goal: >-
   Give a Workflow author the smallest reusable way to align two complete
@@ -17,6 +17,13 @@ demonstration: >-
   the same join. Reuse its key alignment on two small measurement tables in
   a test. Show the actual document consumed by research-select@1.
 context:
+  reviewed_prerequisite: >-
+    V564-108 is implemented at 6920cbd8c9829bc5269e16cb2baee8bd01ff4ea8.
+    Review on 2026-12-14 verified the real producer/collector/selector cases,
+    lost-response recovery and cancellation on disposable PostgreSQL. Remove
+    its completion status as an ordering gate for this user-requested single
+    technical batch: its common process/lint gates still run and remain required
+    for delivery. This is a scheduling review, not a completion or gate waiver.
   specification: docs/spec/execution/server-operations.md#SOP-R14
   proposal: docs/proposals/0068-parallel-research-workers.md
   authority: >-
