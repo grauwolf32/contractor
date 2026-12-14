@@ -59,7 +59,7 @@
               }
             }
           },
-          "maxItems": 4
+          "maxItems": 8
         }
       },
       "allOf": [
@@ -97,54 +97,6 @@
               }
             }
           }
-        },
-        {
-          "if": {
-            "properties": {
-              "allocationSlots": {
-                "const": 1
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "allocations": {
-                "maxItems": 1
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "allocationSlots": {
-                "const": 2
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "allocations": {
-                "maxItems": 2
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "allocationSlots": {
-                "const": 3
-              }
-            }
-          },
-          "then": {
-            "properties": {
-              "allocations": {
-                "maxItems": 3
-              }
-            }
-          }
         }
       ]
     },
@@ -174,7 +126,7 @@
         },
         "allocationActions": {
           "type": "array",
-          "maxItems": 8,
+          "maxItems": 16,
           "items": {
             "type": "object",
             "additionalProperties": false,

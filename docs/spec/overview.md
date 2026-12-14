@@ -97,7 +97,7 @@ them:
 ### Deployables and topology
 
 A deployment consists of the Contractor Server with its Control Plane,
-PostgreSQL, one or more Runtime Agent processes with 1..4 slots each and the UI static
+PostgreSQL, one or more Runtime Agent processes with 1..8 slots each and the UI static
 service (SYS-R10 to SYS-R17). The diagram shows the single-host baseline and
 the transport rules between deployables (SYS-R15, SYS-R18, SYS-R19).
 
@@ -108,7 +108,7 @@ flowchart LR
     subgraph HOST["One VM or one physical host"]
         S["Contractor Server / Control Plane (one active)"]
         PG[("PostgreSQL: authority for execution and artifact metadata")]
-        RA1["Runtime Agent 1: 1..4 Planner or Worker slots"]
+        RA1["Runtime Agent 1: 1..8 Planner or Worker slots"]
         RA2["Runtime Agent 2: optional additional capacity"]
         SB["Separate tool sandbox, where a tool requires it"]
     end
@@ -178,7 +178,7 @@ The baseline deployment may use this layout (SYS-R14):
 one VM
   Contractor Server process
   PostgreSQL
-  Runtime Agent process 1 (1..4 slots for Workers and model-backed Planners)
+  Runtime Agent process 1 (1..8 slots for Workers and model-backed Planners)
   Runtime Agent process 2 (optional additional capacity)
 ```
 
@@ -363,7 +363,7 @@ PostgreSQL database is [LIM-PER-1](platform/limits.md),
 Runtime Agent processes (LIM-SYS-3) may all run on, and share, that host.
 Remote Runtime processes preserve the same single-active-Server authority.
 
-**SYS-R11.** Each Runtime Agent has 1..4 allocation slots
+**SYS-R11.** Each Runtime Agent has 1..8 allocation slots
 ([LIM-CTL-4](platform/limits.md), [CTL-R112](execution/control-plane.md)).
 
 **SYS-R12.** Each Runtime Agent executes its Worker runtimes in-process

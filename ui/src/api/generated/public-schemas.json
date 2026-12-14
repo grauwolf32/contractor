@@ -13825,15 +13825,15 @@
         },
         "lastAcceptedHeartbeat": { "type": "string", "format": "date-time" },
         "confirmedLeaseUntil": { "type": "string", "format": "date-time" },
-        "allocationSlots": { "type": "integer", "minimum": 1, "maximum": 4 },
-        "availableSlots": { "type": "integer", "minimum": 0, "maximum": 4 },
-        "busySlots": { "type": "integer", "minimum": 0, "maximum": 4 },
-        "reservedSlots": { "type": "integer", "minimum": 0, "maximum": 4 },
-        "drainingSlots": { "type": "integer", "minimum": 0, "maximum": 4 },
-        "fencedSlots": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "allocationSlots": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "availableSlots": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "busySlots": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "reservedSlots": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "drainingSlots": { "type": "integer", "minimum": 0, "maximum": 8 },
+        "fencedSlots": { "type": "integer", "minimum": 0, "maximum": 8 },
         "observedAllocations": {
           "type": "array",
-          "maxItems": 4,
+          "maxItems": 8,
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -13851,7 +13851,7 @@
         },
         "authoritativeAllocationIds": {
           "type": "array",
-          "maxItems": 4,
+          "maxItems": 8,
           "uniqueItems": true,
           "items": {
             "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"
@@ -13859,7 +13859,7 @@
         },
         "pendingReleaseAllocationIds": {
           "type": "array",
-          "maxItems": 4,
+          "maxItems": 8,
           "uniqueItems": true,
           "items": {
             "$ref": "https://contractor.local/schemas/contractor-public-v1.json#/$defs/ResourceId"

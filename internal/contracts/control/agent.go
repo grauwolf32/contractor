@@ -50,7 +50,7 @@ func (h AgentHeartbeat) Validate() error {
 	return validateObservedAllocations(h.ObservedState, h.Allocations, MaxAllocationSlots)
 }
 
-const MaxAllocationSlots = 4
+const MaxAllocationSlots = 8
 
 type ObservedAllocation struct {
 	AllocationID  string             `json:"allocationId" strictjson:"required"`

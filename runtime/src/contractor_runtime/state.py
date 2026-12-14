@@ -17,7 +17,11 @@ from contractor_runtime.contracts import (
     AgentRegistration,
     RuntimeCompletionCapabilities,
 )
-from contractor_runtime.contracts.registration import MAX_ALLOCATION_SLOTS, ObservedAllocation
+from contractor_runtime.contracts.registration import (
+    DEFAULT_ALLOCATION_SLOTS,
+    MAX_ALLOCATION_SLOTS,
+    ObservedAllocation,
+)
 from contractor_runtime.settings import Settings
 
 
@@ -49,7 +53,7 @@ class RuntimeState:
         now: datetime | None = None,
         instance_id: str | None = None,
         capabilities: CapabilitySnapshot | None = None,
-        allocation_slots: int = MAX_ALLOCATION_SLOTS,
+        allocation_slots: int = DEFAULT_ALLOCATION_SLOTS,
     ) -> None:
         if type(allocation_slots) is not int or not 1 <= allocation_slots <= MAX_ALLOCATION_SLOTS:
             raise ValueError("invalid allocation slot count")

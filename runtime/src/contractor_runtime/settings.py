@@ -13,7 +13,7 @@ from pathlib import Path
 from contractor_runtime.contracts import WorkspaceStorage
 from contractor_runtime.contracts.base import parse_private_rpc_origin
 from contractor_runtime.contracts.placement import validate_placement_labels
-from contractor_runtime.contracts.registration import MAX_ALLOCATION_SLOTS
+from contractor_runtime.contracts.registration import DEFAULT_ALLOCATION_SLOTS, MAX_ALLOCATION_SLOTS
 from contractor_runtime.core.target_policy import IPNetwork, parse_allowed_networks
 from contractor_runtime.projectfs.config import (
     DEFAULT_WORKSPACE_OPERATION_TIMEOUT_SECONDS,
@@ -41,7 +41,7 @@ class Settings:
     ca_file: Path
     certificate_file: Path
     private_key_file: Path = field(repr=False)
-    allocation_slots: int = MAX_ALLOCATION_SLOTS
+    allocation_slots: int = DEFAULT_ALLOCATION_SLOTS
     placement_labels: tuple[str, ...] = ()
     enabled_runtime_adapters: tuple[str, ...] | None = None
     workspace: WorkspaceSettings | None = None
@@ -90,7 +90,7 @@ def parse_settings(
         "--allocation-slots",
         type=int,
         choices=range(1, MAX_ALLOCATION_SLOTS + 1),
-        default=MAX_ALLOCATION_SLOTS,
+        default=DEFAULT_ALLOCATION_SLOTS,
     )
     parser.add_argument("--placement-label", action="append", default=None)
     parser.add_argument("--runtime-adapter", action="append", default=None)

@@ -271,7 +271,8 @@ def test_real_cancelled_command_stops_writers_in_both_profiles(tmp_path, sandbox
     asyncio.run(scenario())
 
 
-def test_real_four_allocations_share_one_owner_and_cleanup_preserves_neighbors(tmp_path):
+@pytest.mark.parametrize("slots", [4, 8])
+def test_real_allocations_share_one_owner_and_cleanup_preserves_neighbors(tmp_path, slots):
     from contextlib import AsyncExitStack
 
     from contractor_runtime.sandbox.contracts import SandboxContractError
@@ -289,7 +290,7 @@ def test_real_four_allocations_share_one_owner_and_cleanup_preserves_neighbors(t
                 process = lifecycle._client.process
                 handles = []
                 roots = []
-                for index in range(4):
+                for index in range(slots):
                     session, root = await stack.enter_async_context(
                         workspace(tmp_path / str(index))
                     )
@@ -314,18 +315,18 @@ def test_real_four_allocations_share_one_owner_and_cleanup_preserves_neighbors(t
                     while not all((root / "started").exists() for root in roots):
                         assert all(not job.done() for job in jobs)
                         await asyncio.sleep(0.02)
-                assert len(lifecycle._entries) == 4 and lifecycle._client.process is process
+                assert len(lifecycle._entries) == slots and lifecycle._client.process is process
                 await handles[0].remove(deadline=deadline())
                 result = await asyncio.gather(jobs[0], return_exceptions=True)
                 assert (
                     isinstance(result[0], SandboxContractError) or result[0].error_code is not None
                 )
-                assert len(lifecycle._entries) == 3 and process.poll() is None
+                assert len(lifecycle._entries) == slots - 1 and process.poll() is None
                 for root in roots[1:]:
                     (root / "release").touch()
                 results = await asyncio.gather(*jobs[1:])
                 assert [result.stdout for result in results] == [
-                    f"allocation-{i}" for i in range(1, 4)
+                    f"allocation-{i}" for i in range(1, slots)
                 ]
                 assert all(result.exit_code == 0 for result in results)
                 stale = await handles[0].executor.execute(
@@ -333,14 +334,14 @@ def test_real_four_allocations_share_one_owner_and_cleanup_preserves_neighbors(t
                 )
                 assert stale.error_code == SandboxErrorCode.UNAVAILABLE
                 assert not (roots[0] / "stale.txt").exists()
-                session, root = await stack.enter_async_context(workspace(tmp_path / "fifth"))
-                fifth = lifecycle.allocate("allocation-fifth", session)
-                await fifth.prepare(deadline=deadline())
-                result = await fifth.executor.execute(
-                    ExecutionRequest("printf fifth", ""), deadline=deadline()
+                session, root = await stack.enter_async_context(workspace(tmp_path / "replacement"))
+                replacement = lifecycle.allocate("allocation-replacement", session)
+                await replacement.prepare(deadline=deadline())
+                result = await replacement.executor.execute(
+                    ExecutionRequest("printf replacement", ""), deadline=deadline()
                 )
-                assert result.stdout == "fifth" and result.exit_code == 0
-                assert lifecycle._client.process is process and len(lifecycle._entries) == 4
+                assert result.stdout == "replacement" and result.exit_code == 0
+                assert lifecycle._client.process is process and len(lifecycle._entries) == slots
             finally:
                 for root in locals().get("roots", []):
                     (root / "release").touch()
