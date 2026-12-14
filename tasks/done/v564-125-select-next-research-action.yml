@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: execution-core
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-048, V564-120, V564-122, V564-123]
 languages: [go, typescript]
 goal: >-
@@ -109,17 +109,23 @@ acceptance_criteria:
     when: "Compare adaptive decisions with the fixed cutoff control before and after a relevant input changes"
     then: "Show reserve return, genuine reopening and suppression separately. Renaming cannot buy another attempt. The decision records the phase and its cause."
 tests:
-  - command: "go test -count=1 ./internal/artifactops ./internal/operations/transform ./internal/config/..."
+  - command: "make require-database && go test -count=1 -tags=integration -run '^Test(ResearchNext.*|TransformStageRejectsWrongBindings|SharedPostgresResearchNext|SharedPostgresArtifactTransforms|PostgresRunTokenBudgetAdmission|PostgresWorkflowCall.*)$' ./internal/artifactops ./internal/config ./internal/config/resolved ./internal/operations/transform ./internal/scheduler"
     covers: [A1, A2, A3, A4, A5]
-  - command: "make require-database && go test -count=1 -tags=integration ./internal/operations/transform -run '^TestSharedPostgresResearchNext$'"
-    covers: [A2, A3, A4, A5]
-  - command: "go test -count=1 -tags=e2e -timeout=20m ./tests/e2e -run '^TestResearchNextAcrossProductionProcesses$'"
+  - command: "go test -count=1 -tags=e2e -timeout=5m ./tests/e2e -run '^TestResearchNextAcrossProductionProcesses$'"
+    covers: [A1, A2, A3, A4, A5]
+  - command: "go test -count=1 -run '^Test(PublicOpenAPIContractIsValidAndPolicySafe|PublicServerOperation.*|WorkflowDetail.*|WorkflowQueries.*|PublicWorkflow.*|PublicLLMCostContracts|PublicEvalCostContract|SharedPublicWorkflowStageTimeoutContract|WorkflowListUsesBearerAndSupportsFlagsAfterCommand|WorkflowContextManagementProjectionIsReferenceOnly)$' ./internal/httpapi/public ./internal/cli"
     covers: [A1, A2, A3, A4, A5]
   - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
-    covers: [A1, A2]
-  - command: "make verify-public-api generate-public-client-check ui-generate-check"
-    covers: [A1, A2]
+    covers: [A1, A2, A3, A4, A5]
+  - command: "make generate-public-client-check ui-generate-check docs-dependencies-check"
+    covers: [A1, A2, A3, A4, A5]
   - command: "cd ui && corepack pnpm exec vitest run src/routes/studio/server-operation.test.ts"
-    covers: [A1, A2]
+    covers: [A1, A2, A3, A4, A5]
   - command: "python3 scripts/check_spec.py"
-    covers: [A1, A2, A3]
+    covers: [A1, A2, A3, A4, A5]
+implementation_commit: 2b1e5bf5bab592d27d442218ab919b4e37aea589
+verification:
+  result: >-
+    All five policies chose a pinned Workflow and stopped on an empty menu. The first call survived a real process restart before branch admission. Tests covered frozen zero, unknown and outside cells, ties, depleted pools, reserve return, failed alias replay, exact cost exclusion, lost claim, forged balance and 64 offered targets.
+  limits: >-
+    Focused testing per AGENTS.md section 5. Scripted free callees establish dispatch and abstention only. This does not qualify a live provider or measure policy quality.
