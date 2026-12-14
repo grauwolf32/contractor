@@ -38,6 +38,7 @@ def plan(purpose="selection", single=False):
             "digest": "b" * 64,
         },
         "purpose": purpose,
+        "reader": None,
         "mode": "concurrent",
         "deadline": 2000000000,
         "pollLimit": 20,

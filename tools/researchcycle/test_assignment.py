@@ -106,11 +106,12 @@ class Transport:
                 "name": base.removesuffix("/metadata").split("/")[-1],
                 "revision": "collected",
             }
+        media = "text/markdown" if "/runs/run_reader/" in path else "application/json"
         if "/metadata?" in path or path.endswith("/metadata"):
             return canonical(
-                {"artifact": ref, "mediaType": "application/json", "size": len(raw)}
+                {"artifact": ref, "mediaType": media, "size": len(raw)}
             ), {}
-        return raw, {"Content-Type": "application/json"}
+        return raw, {"Content-Type": media}
 
 
 class AssignmentTest(unittest.TestCase):
@@ -231,3 +232,116 @@ class AssignmentTest(unittest.TestCase):
         self.assertEqual(job.run()["state"], "failed")
         self.assertEqual(api.posts, [])
         self.assertEqual(job.log["pending"]["left"]["key"], "test-left")
+
+    def reader(self):
+        p = plan("generation")
+        p["reader"] = {
+            "workflow": "reader@1",
+            "contractDigest": "d" * 64,
+            "tokenAllowance": 100,
+            "output": "result",
+        }
+        return self.create(p)
+
+    def test_reader_reuses_collected_pin_and_has_separate_accounting(self):
+        job, api = self.reader()
+        original = api.request
+        lost = False
+
+        def request(method, path, body, headers, limit, timeout):
+            nonlocal lost
+            if (
+                method == "POST"
+                and headers.get("Idempotency-Key") == "test-reader"
+                and not lost
+            ):
+                api.lost = lost = True
+            return original(method, path, body, headers, limit, timeout)
+
+        api.request = request
+        result = job.run()
+        self.assertEqual(result["state"], "complete", result)
+        self.assertEqual(result["collectionState"], "complete")
+        self.assertEqual(result["consumerState"], "complete")
+        reader = result["runs"]["reader"]
+        self.assertEqual(
+            reader["request"]["artifacts"], {"collected": result["collected"]["ref"]}
+        )
+        self.assertEqual(reader["request"]["parameters"], {})
+        self.assertEqual(reader["attempts"][0]["metrics"]["totalTokens"], 20)
+        self.assertEqual(
+            api.posts, ["test-left", "test-right", "test-reader", "test-reader"]
+        )
+        self.assertEqual(len(api.created), 3)
+        job.run()
+        self.assertEqual(len(api.posts), 4)
+
+    def test_empty_pool_skips_reader_and_incomplete_never_hands_off(self):
+        job, api = self.reader()
+        original = job.submit
+
+        def submit(position, selection, ref):
+            original(position, selection, ref)
+            api.outputs["run_" + position] = b"[]"
+
+        job.submit = submit
+        result = job.run()
+        self.assertEqual(result["state"], "empty_pool", result)
+        self.assertNotIn("reader", result["runs"])
+        self.assertEqual(len(api.posts), 2)
+        job, api = self.reader()
+        api.stall = True
+        result = job.run()
+        self.assertEqual(result["state"], "failed")
+        self.assertNotIn("reader", result["runs"])
+
+    def test_consumer_cancel_preserves_complete_generation(self):
+        job, api = self.reader()
+        original = api.request
+        interrupted = False
+
+        def request(method, path, body, headers, limit, timeout):
+            nonlocal interrupted
+            if path == "/v1/runs/run_reader" and not interrupted:
+                interrupted = True
+                api.created["test-reader"]["state"] = "running"
+                job.log["runs"]["reader"]["state"] = "running"
+                raise KeyboardInterrupt()
+            return original(method, path, body, headers, limit, timeout)
+
+        api.request = request
+        result = job.run()
+        self.assertEqual(result["state"], "cancelled", result)
+        self.assertEqual(result["collectionState"], "complete")
+        self.assertEqual(result["consumerState"], "cancelled")
+        self.assertIn("collected", result)
+        self.assertEqual(api.cancelled, ["run_reader"])
+        self.assertEqual(result["unresolved"], [])
+
+    def test_reader_allowance_reserved_before_dispatch(self):
+        p = plan("generation")
+        p["reader"] = {
+            "workflow": "reader@1",
+            "contractDigest": "d" * 64,
+            "tokenAllowance": 101,
+            "output": "result",
+        }
+        with self.assertRaises(ValueError):
+            self.create(p)
+
+    def test_invalid_collected_media_blocks_consumer(self):
+        job, api = self.reader()
+        original = api.request
+
+        def request(method, path, body, headers, limit, timeout):
+            raw, head = original(method, path, body, headers, limit, timeout)
+            if method == "GET" and "/projects/" in path and "/metadata?" in path:
+                metadata = decode(raw)
+                metadata["mediaType"] = "text/plain"
+                return canonical(metadata), head
+            return raw, head
+
+        api.request = request
+        result = job.run()
+        self.assertEqual(result["state"], "failed")
+        self.assertNotIn("reader", result["runs"])

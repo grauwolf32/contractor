@@ -53,7 +53,8 @@
       "workflow": "select@1",
       "contractDigest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
       "output": "decision"
-    }
+    },
+    "reader": null
   },
   "outputs": {
     "left": {

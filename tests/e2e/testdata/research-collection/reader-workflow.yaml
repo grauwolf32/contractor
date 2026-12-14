@@ -1,0 +1,34 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+metadata: {name: research-collection-read, version: '1'}
+spec:
+  parameters: {}
+  inputs:
+    collected: {required: true, mediaTypes: [application/json]}
+  outputs:
+    report: {required: true, mediaTypes: [text/markdown]}
+  executionConfig:
+    workers: {llmGateway: local-litellm@1, credential: development-worker, modelPolicy: worker@1}
+  entryStage: interpret
+  stages:
+    interpret:
+      objective: Read materials/collected.json and explain which question distinguishes the contributions.
+      instructions: {ref: instructions/research-reader.md}
+      planner: passthrough@1
+      agents:
+        reader: {template: research_collection_reader@1}
+      context:
+        artifacts:
+          collected: {namespace: inputs, name: collected, required: true}
+        workspace:
+          mode: direct
+          files:
+            - {artifact: collected, target: materials/collected.json}
+      result:
+        artifacts:
+          report: {required: true, mediaTypes: [text/markdown], from: {namespace: reader, name: report}}
+      workflowOutputs: {report: report}
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

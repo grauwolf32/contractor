@@ -245,7 +245,7 @@ func TestResearchCollectionAcrossProductionProcesses(t *testing.T) {
 				selector = nil
 				reserve = 0
 			}
-			plan := map[string]any{"schema": "research.assignment.v1", "id": "case_" + strings.ReplaceAll(scenario.name, "-", "_"), "projectId": project.ProjectID, "source": map[string]any{"ref": ref, "digest": researchHash(source)}, "purpose": purpose, "mode": scenario.mode, "deadline": time.Now().Add(180 * time.Second).Unix(), "pollLimit": 600, "requestAttempts": 3, "tokenBudget": 50000001, "measurementReserve": reserve, "producers": producers, "observations": []any{}, "checks": checks, "selector": selector}
+			plan := map[string]any{"schema": "research.assignment.v1", "id": "case_" + strings.ReplaceAll(scenario.name, "-", "_"), "projectId": project.ProjectID, "source": map[string]any{"ref": ref, "digest": researchHash(source)}, "purpose": purpose, "mode": scenario.mode, "deadline": time.Now().Add(180 * time.Second).Unix(), "pollLimit": 600, "requestAttempts": 3, "tokenBudget": 50000001, "measurementReserve": reserve, "producers": producers, "observations": []any{}, "checks": checks, "selector": selector, "reader": nil}
 			work := t.TempDir()
 			planPath := filepath.Join(work, "plan.json")
 			encoded, err := json.Marshal(plan)

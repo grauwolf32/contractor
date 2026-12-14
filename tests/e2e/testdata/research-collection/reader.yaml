@@ -1,0 +1,13 @@
+apiVersion: contractor/v1alpha1
+kind: AgentTemplate
+metadata: {name: research_collection_reader, version: '1'}
+spec:
+  description: Reads one exact collected JSON file and publishes an interpretation
+  runtime: adk@1
+  instructions: {ref: instructions/research-reader.md}
+  toolsets:
+    - ref: filesystem@1
+      tools: [read_file]
+    - ref: text-artifacts@1
+      tools: [write_report]
+  sandboxProfile: local-workdir@1

@@ -21,6 +21,8 @@ from collect import assemble
 from documents import MAX_BYTES, bounded, decode, fields
 from experiment import canonical, digest
 
+LOG_BYTES = 1024 * 1024
+
 TERMINAL = {"succeeded", "failed", "cancelled"}
 ID = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,47}")
 
@@ -49,7 +51,7 @@ def workflow_ref(selection):
 def validate(plan):
     fields(
         plan,
-        "schema id projectId source purpose mode deadline pollLimit requestAttempts tokenBudget measurementReserve producers observations checks selector",
+        "schema id projectId source purpose mode deadline pollLimit requestAttempts tokenBudget measurementReserve producers observations checks selector reader",
     )
     if (
         plan["schema"] != "research.assignment.v1"
@@ -94,6 +96,13 @@ def validate(plan):
         budget += p["tokenAllowance"]
         if type(p["role"]) is not str or not 1 <= len(p["role"]) <= 512:
             raise ValueError("producer selection")
+    if plan["reader"] is not None:
+        fields(plan["reader"], "workflow contractDigest tokenAllowance output")
+        workflow_ref(plan["reader"])
+        integer(plan["reader"]["tokenAllowance"], 1, plan["tokenBudget"])
+        budget += plan["reader"]["tokenAllowance"]
+        if plan["selector"] is not None:
+            raise ValueError("choose the reader or direct selector")
     if budget > plan["tokenBudget"] or len(set(slots)) != len(slots):
         raise ValueError("duplicated allowance or position")
     if type(plan["checks"]) is not list or type(plan["observations"]) is not list:
@@ -126,8 +135,11 @@ def validate(plan):
             identifier(key)
         if len(keys) != len(set(keys)):
             raise ValueError("duplicate observation or check")
-        fields(plan["selector"], "workflow contractDigest output")
-        workflow_ref(plan["selector"])
+        if plan["selector"] is not None:
+            fields(plan["selector"], "workflow contractDigest output")
+            workflow_ref(plan["selector"])
+        elif plan["reader"] is None:
+            raise ValueError("selection needs a consumer")
         if plan["measurementReserve"] == 0:
             raise ValueError("missing measurement reserve")
     return plan
@@ -200,7 +212,7 @@ class Assignment:
         self.directory.mkdir(parents=True, exist_ok=True)
         self.path = self.directory / "assignment.json"
         if self.path.exists():
-            self.log = decode(bounded(self.path, 1024 * 1024), 1024 * 1024)
+            self.log = decode(bounded(self.path, LOG_BYTES), LOG_BYTES)
             if self.log["plan"] != plan:
                 raise ValueError("changed assignment on replay")
         else:
@@ -215,7 +227,7 @@ class Assignment:
 
     def save(self):
         raw = canonical(self.log)
-        if len(raw) > 1024 * 1024:
+        if len(raw) > LOG_BYTES:
             raise ValueError("assignment log limit")
         tmp = self.path.with_suffix(".tmp")
         tmp.write_bytes(raw)
@@ -278,7 +290,7 @@ class Assignment:
         )
         return decode(raw, 2 * 1024 * 1024)
 
-    def read_artifact(self, scope, ref, limit):
+    def read_artifact(self, scope, ref, limit, media="application/json"):
         fields(ref, "namespace name revision")
         if not ref["revision"]:
             raise ValueError("missing exact revision")
@@ -289,7 +301,7 @@ class Assignment:
         metadata = self.json("GET", base + "/metadata" + query)
         if (
             metadata["artifact"] != ref
-            or metadata["mediaType"] != "application/json"
+            or metadata["mediaType"] != media
             or type(metadata["size"]) is not int
             or not 0 <= metadata["size"] <= limit
         ):
@@ -297,7 +309,7 @@ class Assignment:
         raw, headers = self.call("GET", base + query, limit=limit)
         if (
             len(raw) != metadata["size"]
-            or headers.get("Content-Type", "").split(";")[0] != "application/json"
+            or headers.get("Content-Type", "").split(";")[0] != media
         ):
             raise ValueError("artifact byte mismatch")
         return raw
@@ -309,10 +321,13 @@ class Assignment:
         )
         if digest(raw) != source["digest"]:
             raise ValueError("source digest mismatch")
-        selections = self.plan["producers"] + (
-            [self.plan["selector"]] if self.plan["selector"] else []
+        selections = [("producer", p) for p in self.plan["producers"]]
+        selections.extend(
+            (kind, self.plan[kind])
+            for kind in ("selector", "reader")
+            if self.plan[kind]
         )
-        for selection in selections:
+        for kind, selection in selections:
             name, version = selection["workflow"].split("@")
             wf = self.json(
                 "GET", f"/v1/workflows/{segment(name)}/versions/{segment(version)}"
@@ -323,7 +338,7 @@ class Assignment:
             ):
                 raise ValueError("changed or unsupported Workflow")
             stage = next(iter(wf["stages"].values()))
-            if "position" not in selection:
+            if kind == "selector":
                 if stage.get("operation", {}).get("ref") != "research-select@1":
                     raise ValueError("selector must be model-free")
                 continue
@@ -341,6 +356,15 @@ class Assignment:
                 raise ValueError(
                     "producer retries must remain inside its frozen allowance"
                 )
+            if kind == "reader":
+                slot = wf["inputs"].get("collected", {})
+                if (
+                    set(wf["inputs"]) != {"collected"}
+                    or slot.get("required") is not True
+                    or slot.get("mediaTypes") != ["application/json"]
+                    or wf["parameters"]
+                ):
+                    raise ValueError("reader requires only the collected JSON input")
             policy = next(iter(stage["executionConfig"]["agents"].values()))[
                 "modelPolicy"
             ]
@@ -365,7 +389,7 @@ class Assignment:
             return
         params = (
             {}
-            if position == "selector"
+            if position in {"selector", "reader"}
             else {
                 "assignment": self.plan["id"],
                 "snapshot": self.plan["source"]["digest"],
@@ -376,7 +400,7 @@ class Assignment:
         request = {
             "workflow": selection["workflow"],
             "parameters": params,
-            "artifacts": {"source": ref},
+            "artifacts": {"collected" if position == "reader" else "source": ref},
             "labels": {
                 "research-assignment": self.plan["id"],
                 "research-position": position,
@@ -414,24 +438,26 @@ class Assignment:
             raise ValueError("Run ownership mismatch")
         if status.get("workflow") != record["request"]["workflow"]:
             raise ValueError("Run Workflow mismatch")
+        input_name = "collected" if position == "reader" else "source"
         if (
             not closing
             and not record.get("sourceVerified")
-            and status.get("inputs", {}).get("source")
+            and status.get("inputs", {}).get(input_name)
         ):
             raw = self.read_artifact(
                 "runs/" + segment(record["runId"]),
-                status["inputs"]["source"],
+                status["inputs"][input_name],
                 2 * MAX_BYTES,
             )
             expected = (
                 self.log["collected"]["digest"]
-                if position == "selector"
+                if position in {"selector", "reader"}
                 else self.plan["source"]["digest"]
             )
             if digest(raw) != expected:
                 raise ValueError("Run snapshot mismatch")
             record["sourceVerified"] = True
+            record["input"] = status["inputs"][input_name]
         if len(status["attempts"]) > 1:
             raise ValueError("unexpected Run retry")
         record.update(
@@ -485,11 +511,17 @@ class Assignment:
             ref = status["outputs"].get(record["outputSlot"])
             if ref is None:
                 raise ValueError("missing producer output")
-            raw = self.read_artifact("runs/" + segment(record["runId"]), ref, MAX_BYTES)
+            raw = self.read_artifact(
+                "runs/" + segment(record["runId"]),
+                ref,
+                1024 * 1024 if position == "reader" else MAX_BYTES,
+                "text/markdown" if position == "reader" else "application/json",
+            )
             record["output"] = {
                 "ref": ref,
                 "digest": digest(raw),
-                "text": raw.decode("utf-8"),
+                "size": len(raw),
+                **({} if position == "reader" else {"text": raw.decode("utf-8")}),
             }
             self.save()
         elif status["state"] in TERMINAL - {"succeeded"}:
@@ -523,6 +555,8 @@ class Assignment:
 
     def close(self, reason):
         self.log["state"] = reason
+        if self.log.get("consumerState") == "open":
+            self.log["consumerState"] = reason
         self.save()  # Closed assignments never accept late bytes.
         unresolved = []
         for position, record in self.log["runs"].items():
@@ -545,6 +579,41 @@ class Assignment:
                 if record["state"] not in TERMINAL:
                     unresolved.append(record["runId"])
         self.log["unresolved"] = unresolved
+        self.save()
+
+    def check_allowance(self, position, allowance):
+        record = self.log["runs"][position]
+        metrics = record["attempts"][0].get("metrics") if record["attempts"] else None
+        if (
+            metrics is None
+            or metrics["reportsComplete"] is not True
+            or type(metrics["totalTokens"]) is not int
+            or not 0 <= metrics["totalTokens"] <= allowance
+        ):
+            raise ValueError("unverified or exceeded branch token allowance")
+
+    def collect(self):
+        deliveries = {}
+        for p in self.plan["producers"]:
+            self.check_allowance(p["position"], p["tokenAllowance"])
+            record = self.log["runs"][p["position"]]
+            out = record["output"]
+            deliveries[p["position"]] = {
+                "runId": record["runId"],
+                "revision": out["ref"]["revision"],
+                "digest": out["digest"],
+                "raw": out["text"].encode(),
+            }
+        raw, lineage = assemble(self.plan, deliveries)
+        self.log["lineage"] = lineage
+        if raw is None:
+            self.log["collectionState"] = "insufficient_candidates"
+        else:
+            if "collected" not in self.log:
+                self.publish(raw)
+            self.log["collectionState"] = (
+                "empty_pool" if decode(raw, 2 * MAX_BYTES) == [] else "complete"
+            )
         self.save()
 
     def run(self):
@@ -572,50 +641,29 @@ class Assignment:
                     "output" in self.log["runs"].get(p["position"], {})
                     for p in self.plan["producers"]
                 ):
-                    deliveries = {}
-                    for p in self.plan["producers"]:
-                        record = self.log["runs"][p["position"]]
-                        metrics = (
-                            record["attempts"][0].get("metrics")
-                            if record["attempts"]
-                            else None
-                        )
-                        if (
-                            metrics is None
-                            or not metrics["reportsComplete"]
-                            or metrics["totalTokens"] > p["tokenAllowance"]
-                        ):
-                            raise ValueError(
-                                "unverified or exceeded branch token allowance"
-                            )
-                        out = record["output"]
-                        deliveries[p["position"]] = {
-                            "runId": record["runId"],
-                            "revision": out["ref"]["revision"],
-                            "digest": out["digest"],
-                            "raw": out["text"].encode(),
-                        }
-                    raw, lineage = assemble(self.plan, deliveries)
-                    self.log["lineage"] = lineage
-                    if raw is None:
-                        self.log["state"] = "insufficient_candidates"
-                    elif self.plan["purpose"] == "generation":
-                        if "collected" not in self.log:
-                            self.publish(raw)
-                        self.log["state"] = (
-                            "empty_pool"
-                            if decode(raw, 2 * MAX_BYTES) == []
-                            else "complete"
-                        )
+                    if "collectionState" not in self.log:
+                        self.collect()
+                    state = self.log["collectionState"]
+                    consumer = (
+                        "reader"
+                        if self.plan["reader"]
+                        else "selector"
+                        if self.plan["selector"]
+                        else None
+                    )
+                    if state != "complete" or consumer is None:
+                        self.log["state"] = state
                     else:
-                        if "collected" not in self.log:
-                            self.publish(raw)
+                        self.log["consumerState"] = "open"
                         self.submit(
-                            "selector",
-                            self.plan["selector"],
-                            self.log["collected"]["ref"],
+                            consumer, self.plan[consumer], self.log["collected"]["ref"]
                         )
-                        if "output" in self.log["runs"]["selector"]:
+                        if "output" in self.log["runs"][consumer]:
+                            if consumer == "reader":
+                                self.check_allowance(
+                                    consumer, self.plan[consumer]["tokenAllowance"]
+                                )
+                            self.log["consumerState"] = "complete"
                             self.log["state"] = "complete"
                     self.save()
                     if self.log["state"] != "open":

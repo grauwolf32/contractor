@@ -20,7 +20,7 @@ The caller freezes `research.assignment.v1` before dispatch. The strict plan
 contains `id`, `projectId`, `source` (`ref` with namespace/name/revision and
 SHA-256 `digest` without a prefix), `purpose`, `mode` (`serial` or `concurrent`),
 Unix `deadline`, `pollLimit` (1–3600), `requestAttempts` (1–3), `tokenBudget`,
-`measurementReserve`, ordered `producers`, `observations`, `checks`, and `selector`.
+`measurementReserve`, ordered `producers`, `observations`, `checks`, `selector` and `reader`.
 Each producer declares `position`, `workflow`, `contractDigest`, `role`,
 `tokenAllowance`, `output`, and ordered `candidates`. Generation uses empty
 candidate/menu/history arrays, zero measurement reserve and a null selector.
@@ -31,8 +31,8 @@ A Workflow contract digest is SHA-256 of `experiment.canonical()` applied to
 `GET /v1/workflows/{name}/versions/{version}`. Preflight requires one isolated
 passthrough producer Stage with one Worker and terminal failure transitions.
 It resolves the configured ModelPolicy and checks its pinned token cap against
-the branch allowance. Both branch allowances and the measurement reserve must
-fit the assignment cap. No budget or model overrides are sent in Run creation.
+the branch allowance. Both branch allowances, the optional reader allowance and the measurement
+reserve must fit the assignment cap. No budget or model overrides are sent in Run creation.
 Each producer receives the same `source` and only its own `assignment`,
 `snapshot`, `role` and `positions` string parameters. Serial mode never feeds
 the earlier result to the next producer.
@@ -114,3 +114,47 @@ make test-e2e
 Production model admission is unchanged. The two-slot test adjusts only its
 own disposable Server; local Qwen campaigns still use their configured serial
 admission. Concurrent submission alone does not establish overlapping work.
+
+
+## Optional interpretation by another Worker
+
+Set `reader` to `{workflow, contractDigest, tokenAllowance, output}` before
+starting the assignment, or set it to `null` for ordinary collection/direct
+selection. A reader and a selector are mutually exclusive. For a forecast
+assignment the reader consumes the same validated SOP-R29 document; it does
+not require a selector Run first. Independent lists retain all elements.
+An empty combined list is published as `[]`, recorded as `empty_pool`, and
+never dispatches the reader. A missing branch cannot be mistaken for empty.
+
+The reader Workflow takes only one required `application/json` input named
+`collected`, no string parameters, one isolated passthrough Worker and terminal
+failure transitions. Its allowance is checked against the pinned ModelPolicy
+along with the producers, before any Run is submitted. The
+[example Workflow](../../tests/e2e/testdata/research-collection/reader-workflow.yaml)
+uses the existing restricted files profile: one read-only file at
+`materials/collected.json`, `read_file`, and `write_report` to a separate
+`text/markdown` output. Instructions contain the purpose and path, without
+producer responses or a hidden answer. File contents reach the model only
+through actual `read_file` results. A reader must follow `nextCursor` when
+present. The list serialization keeps entries on separate lines.
+
+For an already available same-Run output, use its actual binding in
+`context.artifacts.collected` instead of `inputs/collected`; the same
+`workspace.files` declaration applies. This does not grant cross-Run access.
+
+The journal records `collectionState` separately from `consumerState`, exact
+consumer Run input, report binding/digest/size and its own native metrics and
+cost coverage. Reports stay in the ArtifactStore (up to the ordinary 1 MiB
+`write_report` bound); the local journal retains their descriptors, not another
+copy of their text. The common deadline includes reader queueing and execution.
+A lost reader submission acknowledgement retries its original key and input,
+without resubmitting producers. Definitive Run failure is not replaced with a
+new Run. Cancellation closes only outstanding owned work, preserves the complete
+collection and reconciles release. Reopening a closed journal does not dispatch.
+
+[The reader process cases](../../tests/e2e/research_reader_process_test.go)
+exercise both document shapes, four actual cursor pages, a changed threshold
+with unchanged instructions, a newer Project revision after Run creation,
+lost reader acknowledgement, replay and consumer cancellation. Together with
+the direct-selector cases they verify the two optional paths independently.
+They use scripted model replies and disposable PostgreSQL, not a live Eval.
