@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: execution-core
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-134]
 languages: [go]
 goal: >-
@@ -76,3 +76,23 @@ tests:
     covers: [A2]
   - command: "make docs-dependencies-check"
     covers: [A2]
+implementation_commit: 7d801069d1f14fe249af9306583c1cf992a99467
+verification:
+  outcome: >-
+    The two scripted authors proposed distinct families and reused local
+    names correctly. The interpreter left the root open and recorded six
+    consequences. Server grouped these into two behavioral classes and
+    selected the only discriminating input in the document-routing fixture.
+  checks: >-
+    All listed commands passed. The first scripted final step incorrectly
+    required a visible file binding. It now checks the terminal tool receipt
+    and verifies the actual downstream outputs. The targeted process test
+    passed with PostgreSQL, Server and Runtime. The locked catalog contains
+    80 Workflows and 26 profiles. All 490 previous digests remain reserved.
+    Checked the regenerated graph, specification, four Mermaid diagrams
+    and local documentation links.
+  limits: >-
+    The process test uses scripted model responses. No demo rollout, paid
+    calls or quality claims. The caller transfers exact Project artifacts
+    between Runs and collects new observations. Retired configurations
+    are unavailable to Repeat when absent from the operator catalog.
