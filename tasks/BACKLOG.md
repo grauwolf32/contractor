@@ -145,7 +145,7 @@ the epics are in [epics.yml](epics.yml).
 | [V564-104](v564-104-reconcile-observation-origins.yml) | feature | P2 | — | Reconcile rereads and common origins before updating research beliefs |
 | [V564-105](v564-105-compare-research-actions.yml) | feature | P2 | V564-102, V564-103, V564-104 | Compare the next measurement with a reread and a reserved pool expansion |
 | [V564-106](v564-106-apply-research-decision.yml) | feature | P2 | V564-102, V564-103, V564-104, V564-105, V564-126 | Qualify evidence acceptance in the assembled research Workflow |
-| [V564-107](v564-107-qualify-research-cycle.yml) | feature | P2 | V564-106 | Qualify the composed research Workflow against a compact loop on fresh projects |
+| [V564-107](v564-107-qualify-research-cycle.yml) | feature | P2 | V564-106 | Compare long research strategies and a compact loop under equal per-Run token caps |
 | [V564-109](v564-109-compare-parallel-proposals.yml) | chore | P2 | — | Measure the separate effects of splitting generation, changing roles and overlapping Workers |
 | [V564-127](v564-127-compare-calibrated-action-strategies.yml) | feature | P2 | V564-105, V564-126 | Qualify UCB and expected information per token as optional research-next strategies |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
