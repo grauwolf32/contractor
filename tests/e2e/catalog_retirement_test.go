@@ -2,6 +2,8 @@ package e2e
 
 import (
 	"path/filepath"
+	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/grauwolf32/contractor/internal/configload"
@@ -63,5 +65,88 @@ func TestRetiredCatalogVersionsAreFixtureOnly(t *testing.T) {
 	}
 	if _, err := current.AuditProfile("source-checklist@3"); err == nil {
 		t.Error("removed profile still selectable")
+	}
+}
+
+// Keep the reviewed release inventory in a test. The Server resolves only
+// the declarations in each exact Workflow, including managed Workflows.
+func TestCatalogProjectMaterials(t *testing.T) {
+	catalog, _, err := configload.LoadUnionReadOnly("../../configs", filepath.Join(t.TempDir(), "empty"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected := map[string]struct {
+		base      string
+		materials []string
+	}{
+		"artifact-archive@2":                   {"artifact-archive@1", []string{"archive"}},
+		"artifact-copy@2":                      {"artifact-copy@1", []string{"result"}},
+		"artifact-text-diff@2":                 {"artifact-text-diff@1", []string{"patch"}},
+		"audit-report-diff@2":                  {"audit-report-diff@1", []string{"diff", "report"}},
+		"document-compose@2":                   {"document-compose@1", []string{"document"}},
+		"document-merge@3":                     {"document-merge@2", []string{"merged_document", "merge_patch"}},
+		"document-rebase@2":                    {"document-rebase@1", []string{"rebased_document", "rebase_patch"}},
+		"findings-review@8":                    {"findings-review@7", []string{"report"}},
+		"frontend-route-map@2":                 {"frontend-route-map@1", []string{"route-map"}},
+		"likec4-from-analysis@4":               {"likec4-from-analysis@3", []string{"likec4", "likec4_change_patch", "likec4_validation_report"}},
+		"likec4-from-materials@2":              {"likec4-from-materials@1", []string{"architecture", "revised"}},
+		"likec4-from-workspace-streamline@5":   {"likec4-from-workspace-streamline@4", []string{"analysis_manifest", "dependency_report", "project_report", "likec4", "likec4_change_patch", "likec4_validation_report"}},
+		"likec4-from-workspace@7":              {"likec4-from-workspace@5", []string{"analysis_manifest", "dependency_report", "project_report", "likec4", "likec4_change_patch", "likec4_validation_report"}},
+		"likec4-from-workspace@8":              {"likec4-from-workspace@6", []string{"likec4", "likec4_change_patch", "likec4_validation_report"}},
+		"openapi-diff@2":                       {"openapi-diff@1", []string{"diff", "report"}},
+		"openapi-from-analysis@4":              {"openapi-from-analysis@3", []string{"openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
+		"openapi-from-materials@2":             {"openapi-from-materials@1", []string{"openapi"}},
+		"openapi-from-workspace-streamline@5":  {"openapi-from-workspace-streamline@4", []string{"analysis_manifest", "dependency_report", "project_report", "openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
+		"openapi-from-workspace@8":             {"openapi-from-workspace@5", []string{"analysis_manifest", "dependency_report", "project_report", "openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
+		"openapi-from-workspace@9":             {"openapi-from-workspace@7", []string{"openapi", "openapi_change_diff", "openapi_change_report", "openapi_validation_report"}},
+		"patch-diff-research@2":                {"patch-diff-research@1", []string{"report"}},
+		"project-discovery@2":                  {"project-discovery@1", []string{"project_report"}},
+		"project-facts-extract@6":              {"project-facts-extract@5", []string{"report"}},
+		"project-findings-review@6":            {"project-findings-review@5", []string{"report"}},
+		"security-analysis@7":                  {"security-analysis@6", []string{"security_report"}},
+		"semgrep-source-review@2":              {"semgrep-source-review@1", []string{"report"}},
+		"sitemap-openapi-reconcile@2":          {"sitemap-openapi-reconcile@1", []string{"sitemap_comparison", "sitemap"}},
+		"source-diff@2":                        {"source-diff@1", []string{"diff", "patch"}},
+		"source-findings-review@4":             {"source-findings-review@3", []string{"report"}},
+		"source-openapi-prepare-work@4":        {"source-openapi-prepare-work@3", []string{"openapi", "openapi_validation_report"}},
+		"taint-trace-from-workspace-compact@4": {"taint-trace-from-workspace-compact@3", []string{"taint_report"}},
+		"taint-trace-from-workspace@4":         {"taint-trace-from-workspace@3", []string{"taint_report"}},
+		"vulnerability-chain-proposals@2":      {"vulnerability-chain-proposals@1", []string{"report"}},
+	}
+	for _, workflow := range catalog.Workflows() {
+		ref := workflow.Ref.Name + "@" + workflow.Ref.Version
+		release, changed := expected[ref]
+		for name, slot := range workflow.Outputs {
+			if slot.IsProjectMaterial() != slices.Contains(release.materials, name) {
+				t.Errorf("%s output %s: unexpected projectMaterial declaration", ref, name)
+			}
+			slot.ProjectMaterial = nil
+			workflow.Outputs[name] = slot
+		}
+		if !changed {
+			continue
+		}
+		delete(expected, ref)
+		base, err := catalog.Workflow(release.base)
+		if err != nil {
+			t.Fatal(err)
+		}
+		workflow.Ref = base.Ref
+		if !reflect.DeepEqual(workflow, base) {
+			t.Errorf("%s changes more than publication eligibility relative to %s", ref, release.base)
+		}
+	}
+	for ref := range expected {
+		t.Errorf("missing required Workflow %s", ref)
+	}
+	for _, ref := range []string{"project-discovery@1", "project-discovery@2"} {
+		profile, err := catalog.AuditProfile(ref)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if profile.Program.Workflows["overview"].Ref != ref ||
+			profile.Workflows["overview"].Outputs["project_report"].IsProjectMaterial() != (ref == "project-discovery@2") {
+			t.Errorf("%s must pin its matching Workflow and material policy", ref)
+		}
 	}
 }

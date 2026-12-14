@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-143 open tasks: 27 in progress, 94 pending, 4 partial, 18 deferred. 2246 finished: 2221 completed, 25 archived.
+142 open tasks: 27 in progress, 93 pending, 4 partial, 18 deferred. 2248 finished: 2223 completed, 25 archived.
 
 ## In progress
 
@@ -106,7 +106,6 @@ the epics are in [epics.yml](epics.yml).
 | [V410-025](v410-025-sitemap-audit-composition.yml) | feature | P1 | V410-007 | Compose exact sitemap artifacts through ordinary Audit tasks |
 | [V411-014](v411-014-pentest-discovery-surface.yml) | feature | P1 | V410-025 | Discover URL-only targets using HTTP tools and the shared sitemap |
 | [V412-003](v412-003-browser-pentest-profiles-and-gate.yml) | feature | P2 | V410-009, V411-020 | Compose optional browser investigation with truthful availability and results |
-| [V574-003](v574-003-catalog-project-materials.yml) | feature | P1 | — | Select reusable documents and secondary results in versioned Workflows |
 
 ### Projects, artifacts and lifecycle controls (`projects-artifacts`)
 
@@ -218,7 +217,7 @@ the epics are in [epics.yml](epics.yml).
 | [V469-005](v469-005-opencode-audit-release.yml) | chore | P1 | V469-004 | Accept the minimal OpenCode Audit environment through real release gates |
 | [V567-021](v567-021-architecture-consolidation-acceptance.yml) | chore | P2 | — | Verify the consolidated execution paths and document remaining product decisions |
 | [V572-001](v572-001-capacity-harness.yml) | chore | P0 | — | Exercise queued Runs through real Scheduler and Runtime processes |
-| [V574-007](v574-007-project-materials-gate.yml) | chore | P1 | V574-003, V574-005 | Verify Project material isolation and exact recovery across owners |
+| [V574-007](v574-007-project-materials-gate.yml) | chore | P1 | V574-005 | Verify Project material isolation and exact recovery across owners |
 
 ## Partial (non-blocking)
 
@@ -270,8 +269,8 @@ tasks in `introduced_by`.
 | Code analysis and taint annotations (`code-analysis`) | 2 | 15 | 19 | 3 | 25 |
 | HTTP and Caido tools (`http-tools`) | 3 | 28 | 41 | 19 | 43 |
 | Scanner tool Workers and scan planning (`scan-tools`) | 2 | 22 | 16 | 13 | 35 |
-| Findings tools and collections (`findings`) | 0 | 32 | 26 | 18 | 47 |
-| Workflow catalog and document workflows (`workflows`) | 10 | 58 | 41 | 28 | 61 |
+| Findings tools and collections (`findings`) | 0 | 32 | 26 | 19 | 48 |
+| Workflow catalog and document workflows (`workflows`) | 9 | 58 | 41 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 50 | 51 | 28 | 92 |
 | Audits (`audits`) | 15 | 94 | 117 | 50 | 207 |
 | Evaluations (`evals`) | 35 | 61 | 74 | 108 | 96 |

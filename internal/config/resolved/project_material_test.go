@@ -53,6 +53,8 @@ func TestProjectMaterialSourceRoles(t *testing.T) {
 		{"document", contracts.DocumentMergeReview, ordinary, false},
 		{"receipt", contracts.DocumentApply, ordinary, true},
 		{"manifest", contracts.ArtifactManifest, ordinary, true},
+		{"registry", contracts.ResearchRegistry, ordinary, true},
+		{"forecast", contracts.ResearchForecast, ordinary, true},
 		{"state", contracts.WorkspaceOverlayMerge, ordinary, true},
 		{"state alias", "", ArtifactBinding{"agent", "renamed"}, true},
 		{"invocation", "", ArtifactBinding{"worker", "tool-invocation.abc"}, true},
@@ -84,6 +86,89 @@ func TestProjectMaterialSourceRoles(t *testing.T) {
 			}
 			if err := validateProjectMaterials(w); (err != nil) != tc.private {
 				t.Fatalf("private=%t: %v", tc.private, err)
+			}
+		})
+	}
+}
+
+func TestProjectMaterialPortableAnalysis(t *testing.T) {
+	// Deliberately use unrelated names for the Workflow slots and all bindings.
+	// Only the producer associations, manifest selection and opt-ins grant reuse.
+	for _, tc := range []struct {
+		name   string
+		mutate func(ResolvedWorkflow, map[string]ContextArtifact)
+	}{
+		{"portable inputs", nil},
+		{"unpublished report", func(w ResolvedWorkflow, _ map[string]ContextArtifact) {
+			w.Outputs["first"] = ArtifactSlot{Required: true}
+		}},
+		{"optional result", func(w ResolvedWorkflow, _ map[string]ContextArtifact) {
+			results := w.Stages["reports"].Result.Artifacts
+			slot := results["dependency_report"]
+			slot.Required = false
+			results["dependency_report"] = slot
+		}},
+		{"optional output", func(w ResolvedWorkflow, _ map[string]ContextArtifact) {
+			w.Outputs["second"] = ArtifactSlot{ProjectMaterial: new(true)}
+		}},
+		{"temporary source", func(_ ResolvedWorkflow, selection map[string]ContextArtifact) {
+			selection["source"] = ContextArtifact{Namespace: "work", Name: "archive", Required: true}
+		}},
+		{"material set", func(w ResolvedWorkflow, _ map[string]ContextArtifact) {
+			w.Inputs["archive"] = ArtifactSlot{MaterialSet: true, Required: true}
+		}},
+		{"missing input", func(_ ResolvedWorkflow, selection map[string]ContextArtifact) {
+			delete(selection, "project_report")
+		}},
+		{"extra input", func(_ ResolvedWorkflow, selection map[string]ContextArtifact) {
+			selection["trace"] = selection["source"]
+		}},
+		{"unrelated report", func(_ ResolvedWorkflow, selection map[string]ContextArtifact) {
+			selection["project_report"] = ContextArtifact{Namespace: "work", Name: "trace", Required: true}
+		}},
+		{"optional selection", func(_ ResolvedWorkflow, selection map[string]ContextArtifact) {
+			selection["dependency_report"] = ContextArtifact{Namespace: "work", Name: "a"}
+		}},
+		{"swapped roles", func(_ ResolvedWorkflow, selection map[string]ContextArtifact) {
+			selection["project_report"], selection["dependency_report"] = selection["dependency_report"], selection["project_report"]
+		}},
+		{"same report twice", func(w ResolvedWorkflow, selection map[string]ContextArtifact) {
+			results := w.Stages["reports"].Result.Artifacts
+			results["project_report"] = results["dependency_report"]
+			selection["project_report"] = selection["dependency_report"]
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			selected := ArtifactSlot{Required: true, ProjectMaterial: new(true)}
+			selection := map[string]ContextArtifact{
+				"source":            {Namespace: "inputs", Name: "archive", Required: true},
+				"dependency_report": {Namespace: "work", Name: "a", Required: true},
+				"project_report":    {Namespace: "work", Name: "b", Required: true},
+			}
+			w := ResolvedWorkflow{
+				Inputs:  map[string]ArtifactSlot{"archive": {Required: true}},
+				Outputs: map[string]ArtifactSlot{"first": selected, "second": selected, "third": selected},
+				Stages: map[string]ResolvedStage{
+					"reports": {
+						Result: StageResultContract{Artifacts: map[string]ArtifactSlot{
+							"dependency_report": {From: &ArtifactBinding{"work", "a"}, Required: true},
+							"project_report":    {From: &ArtifactBinding{"work", "b"}, Required: true},
+						}},
+						WorkflowOutputs: map[string]string{"first": "dependency_report", "second": "project_report"},
+					},
+					"record": {
+						Operation:       &ServerOperationConfig{Ref: contracts.ArtifactManifest},
+						Context:         StageContext{Artifacts: selection},
+						Result:          StageResultContract{Artifacts: map[string]ArtifactSlot{"manifest": {From: &ArtifactBinding{"work", "c"}, Required: true}}},
+						WorkflowOutputs: map[string]string{"third": "manifest"},
+					},
+				},
+			}
+			if tc.mutate != nil {
+				tc.mutate(w, selection)
+			}
+			if err := validateProjectMaterials(w); (err != nil) != (tc.mutate != nil) {
+				t.Fatalf("unexpected resolution: %v", err)
 			}
 		})
 	}

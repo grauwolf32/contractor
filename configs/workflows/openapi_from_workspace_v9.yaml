@@ -1,0 +1,205 @@
+apiVersion: contractor/v1alpha1
+kind: Workflow
+
+metadata:
+  name: openapi-from-workspace
+  version: '9'
+
+spec:
+  parameters:
+    objective:
+      required: false
+
+  inputs:
+    source:
+      required: true
+      mediaTypes: [application/zip]
+    existing_openapi:
+      required: false
+      mediaTypes: [application/yaml, application/json]
+
+    material:
+      required: false
+      mediaTypes: [text/plain, text/markdown, application/json, application/yaml, text/vnd.likec4]
+    materials:
+      required: false
+      materialSet: true
+      mediaTypes: ['*/*']
+
+    project_report:
+      required: false
+      mediaTypes: [text/markdown]
+    dependency_report:
+      required: false
+      mediaTypes: [text/markdown]
+
+  outputs:
+    openapi_change_diff:
+      projectMaterial: true
+      required: true
+      mediaTypes: [application/json]
+    openapi_change_report:
+      projectMaterial: true
+      required: true
+      mediaTypes: [text/markdown]
+    document_manifest:
+      required: true
+      mediaTypes: [application/json]
+    openapi:
+      projectMaterial: true
+      required: true
+      primary: true
+      mediaTypes: [application/yaml]
+    openapi_validation_report:
+      projectMaterial: true
+      required: true
+      mediaTypes: [text/markdown]
+
+  executionConfig:
+    workers:
+      modelPolicy: worker@1
+      llmGateway: local-litellm@1
+      credential: development-worker
+      compactorModelPolicy: compactor@1
+
+  entryStage: openapi_build
+  stages:
+    openapi_build:
+      objective: >-
+        Build and check the OpenAPI document directly from the supplied source.
+        Discovery reports are optional. Skip absent inputs and start the document immediately.
+        Keep reads small, save progress after each batch, and reuse the stored draft after a checkpoint.
+        Start with the exact missing method and path pairs returned by the coverage check.
+        Preserve case, parameters and final slashes. Never add duplicate normalized spellings.
+        For each operation include a unique operationId, required path parameters, concise
+        description, and evidence-backed response types and fields on the first write.
+        Group several paths per edit. Verify each batch before continuing.
+        Track completed groups and unresolved scope in document_progress. After compaction
+        resume the current document and review the next gaps before reading more code.
+      instructions:
+        ref: instructions/openapi-document-cycle.md
+      planner: passthrough@1
+      agents:
+        builder:
+          template: workspace_openapi_builder@2
+          namespace: openapi
+          contextManagement:
+            strategy: compact@1
+            instructions:
+              ref: instructions/worker-compaction.md
+            includeReasoning: false
+            contextWindowRatio: 0.125
+            keepRecentGroups: 2
+            maxCompactions: 16
+      context:
+        artifacts:
+          material:
+            namespace: inputs
+            name: material
+            required: false
+          materials:
+            namespace: inputs
+            name: materials
+            required: false
+          source:
+            namespace: inputs
+            name: source
+            required: true
+          dependency_report:
+            namespace: inputs
+            name: dependency_report
+            required: false
+          project_report:
+            namespace: inputs
+            name: project_report
+            required: false
+          existing_openapi:
+            namespace: inputs
+            name: existing_openapi
+            required: false
+        workspace:
+          mode: overlay
+          sources:
+            - artifact: source
+              target: ""
+          export:
+            state: workspace_state
+            diff: workspace_diff
+      result:
+        artifacts:
+          openapi:
+            required: true
+            mediaTypes: [application/yaml]
+            from: {namespace: openapi, name: openapi}
+          validation_report:
+            required: true
+            mediaTypes: [text/markdown]
+            from: {namespace: openapi, name: validation-report}
+          workspace_state:
+            required: true
+            mediaTypes: [application/vnd.contractor.workspace-overlay+json]
+          workspace_diff:
+            required: true
+            mediaTypes: [text/x-diff]
+      workflowOutputs:
+        openapi: openapi
+        openapi_validation_report: validation_report
+      on:
+        succeeded:
+          next: record_document
+        failed: &retry_policy
+          retry:
+            maxAttempts: 2
+            then:
+              fail: {}
+        interrupted: *retry_policy
+
+    record_document:
+      objective: Record exact selected artifact identities and content digests
+      operation:
+        ref: artifact-manifest@1
+        arguments: {}
+      context:
+        artifacts:
+          source: {namespace: inputs, name: source, required: true}
+          document: {namespace: openapi, name: openapi, required: true}
+          validation_report: {namespace: openapi, name: validation-report, required: true}
+      result:
+        artifacts:
+          manifest:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: record_document, name: manifest}
+      workflowOutputs:
+        document_manifest: manifest
+      on:
+        succeeded: {next: compare_document}
+        failed: {fail: {}}
+        interrupted: {fail: {}}
+
+    compare_document:
+      objective: Compare resolved operations in two OpenAPI documents
+      operation:
+        ref: openapi-diff@1
+        arguments: {}
+      context:
+        artifacts:
+          before: {namespace: inputs, name: existing_openapi, required: false}
+          after: {namespace: openapi, name: openapi, required: true}
+      result:
+        artifacts:
+          diff:
+            required: true
+            mediaTypes: [application/json]
+            from: {namespace: compare_document, name: diff}
+          report:
+            required: true
+            mediaTypes: [text/markdown]
+            from: {namespace: compare_document, name: report}
+      workflowOutputs:
+        openapi_change_diff: diff
+        openapi_change_report: report
+      on:
+        succeeded: {succeed: {}}
+        failed: {fail: {}}
+        interrupted: {fail: {}}

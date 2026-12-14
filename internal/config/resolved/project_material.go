@@ -50,6 +50,14 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 			}
 		}
 	}
+	// Check manifest consumers once all producers are known. A report role
+	// must always identify the same required, independently selected result.
+	reports := map[string]ArtifactBinding{}
+	type manifestSource struct {
+		binding ArtifactBinding
+		inputs  map[string]ContextArtifact
+	}
+	var manifests []manifestSource
 	for _, stage := range w.Stages {
 		if ws := stage.Context.Workspace; ws != nil {
 			if ws.Export != nil {
@@ -72,10 +80,13 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 				case contracts.ArtifactCopyOperation:
 					source := stage.Context.Artifacts["source"]
 					link(ArtifactBinding{source.Namespace, source.Name}, *result.From)
+				case contracts.ArtifactManifest:
+					manifests = append(manifests, manifestSource{*result.From, stage.Context.Artifacts})
 				case contracts.MemorySnapshotOperation, contracts.SitemapApplyOpenAPIOperation,
 					contracts.OpenAPIPrepareWorkOperation, contracts.DocumentApply, contracts.WorkspaceOverlayMerge,
-					contracts.ArtifactManifest, contracts.MaterialSetMerge, contracts.AnalysisProvenanceCheck,
-					contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchPrepare, contracts.ResearchFrontier:
+					contracts.MaterialSetMerge, contracts.AnalysisProvenanceCheck,
+					contracts.ResearchSelect, contracts.ResearchObserve, contracts.ResearchPrepare, contracts.ResearchFrontier,
+					contracts.ResearchRegistry, contracts.ResearchForecast:
 					restrict(*result.From)
 				}
 			}
@@ -92,6 +103,19 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 				continue
 			}
 			link(*result.From, dst)
+			if name == "dependency_report" || name == "project_report" {
+				binding := *result.From
+				if previous, ok := reports[name]; ok && previous != binding ||
+					!result.Required || !w.Outputs[output].Required || !w.Outputs[output].IsProjectMaterial() {
+					binding = ArtifactBinding{}
+				}
+				reports[name] = binding
+			}
+		}
+	}
+	for _, manifest := range manifests {
+		if !portableAnalysisInputs(w.Inputs, manifest.inputs, reports) {
+			restrict(manifest.binding)
 		}
 	}
 	for i := 0; i < len(pending); i++ {
@@ -104,4 +128,25 @@ func validateProjectMaterials(w ResolvedWorkflow) error {
 		}
 	}
 	return nil
+}
+
+// analysis-provenance-check consumes these three exact contents after Run
+// purge. It compares digests, types and sizes without dereferencing the
+// manifest's original Run refs. A document build log has no such consumer.
+func portableAnalysisInputs(inputs map[string]ArtifactSlot, selection map[string]ContextArtifact, reports map[string]ArtifactBinding) bool {
+	source := selection["source"]
+	slot := inputs[source.Name]
+	if len(selection) != 3 || source.Namespace != "inputs" || !source.Required || !slot.Required || slot.MaterialSet || slot.SourceScope != "" {
+		return false
+	}
+	if reports["dependency_report"] == reports["project_report"] {
+		return false
+	}
+	for _, role := range []string{"dependency_report", "project_report"} {
+		binding := reports[role]
+		if binding == (ArtifactBinding{}) || selection[role] != (ContextArtifact{Namespace: binding.Namespace, Name: binding.Name, Required: true}) {
+			return false
+		}
+	}
+	return true
 }
