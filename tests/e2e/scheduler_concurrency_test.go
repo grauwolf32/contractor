@@ -24,14 +24,34 @@ import (
 )
 
 func TestSchedulerConcurrencyAcrossProductionProcesses(t *testing.T) {
-	runSchedulerConcurrency(t, false)
+	runSchedulerConcurrency(t, sharedCatalog)
 }
 
 func TestModelCapacityMixedStages(t *testing.T) {
-	runSchedulerConcurrency(t, true)
+	runSchedulerConcurrency(t, mixedStages)
 }
 
-func runSchedulerConcurrency(t *testing.T, mixed bool) {
+func TestModelCapacityCrossOwner(t *testing.T) { runSchedulerConcurrency(t, crossOwner) }
+
+func TestModelCapacityRecovery(t *testing.T) {
+	runSchedulerConcurrency(t, drainAndRestart)
+}
+
+type capacityScenario int
+
+const (
+	sharedCatalog capacityScenario = iota
+	mixedStages
+	crossOwner
+	drainAndRestart
+)
+
+func runSchedulerConcurrency(t *testing.T, scenario capacityScenario) {
+	mixed := scenario != sharedCatalog
+	slots := "1"
+	if scenario == drainAndRestart {
+		slots = "3"
+	}
 	if testing.Short() {
 		t.Skip("end-to-end process test")
 	}
@@ -130,7 +150,7 @@ func runSchedulerConcurrency(t *testing.T, mixed bool) {
 		process := startProcess(
 			t, fmt.Sprintf("Scheduler-concurrency Python Runtime %d", index+1),
 			filepath.Join(repositoryRoot, "runtime"), map[string]string{"PYTHONUNBUFFERED": "1"},
-			python, "-m", "contractor_runtime", "--allocation-slots", "1",
+			python, "-m", "contractor_runtime", "--allocation-slots", slots,
 			"--control-plane-url", privateBaseURL,
 			"--advertised-control-url", runtimeBaseURL,
 			"--advertised-a2a-url", runtimeBaseURL,
@@ -177,8 +197,81 @@ func runSchedulerConcurrency(t *testing.T, mixed bool) {
 		submit := func(name string) string {
 			return createWorkflowRun(t, publicClient, publicBaseURL, name+"@1", name, uploaded)
 		}
+		if scenario == drainAndRestart {
+			held := make([]string, 4)
+			for j := range held {
+				held[j] = createWorkflowRun(t, publicClient, publicBaseURL, "fixture-b-only@1", fmt.Sprintf("hold-b-%d", j), uploaded)
+			}
+			waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 4)
+			_, tag := getSchedulerSettings(t, publicClient, publicBaseURL)
+			reduced := replaceSchedulerSettings(t, publicClient, publicBaseURL, tag, map[string]int{"fixture-a": 1, "fixture-b": 1})
+			queued := submit("fixture-b-only")
+			waitForCapacityDeferral(t, ctx, pool, queued)
+			a := submit("artifact-report-fixture")
+			waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 5)
+			active, _ := activeAllocatedRuns(t, ctx, store, append(held, queued, a))
+			if len(active) != 5 || !active[a] || active[queued] {
+				t.Fatalf("drain grants: %v", active)
+			}
+			cancelWorkflowRun(t, publicClient, publicBaseURL, held[0])
+			if err := server.cmd.Process.Kill(); err != nil {
+				t.Fatal(err)
+			}
+			select {
+			case <-server.done:
+			case <-ctx.Done():
+				t.Fatal(ctx.Err())
+			}
+			gateway.releaseBarrier()
+			server = startProcess(t, "recovery Server", repositoryRoot, serverEnvironment, serverBinary, "serve")
+			waitForHTTP(t, ctx, server, publicClient, publicBaseURL+"/readyz", http.StatusOK)
+			recovered, _ := getSchedulerSettings(t, publicClient, publicBaseURL)
+			if recovered.Revision != reduced.Revision || recovered.ModelLimits["fixture-b"] != 1 {
+				t.Fatalf("settings lost: %+v", recovered)
+			}
+			waitForSchedulerRuns(t, ctx, server, runtimes, gateway, publicClient, publicBaseURL, []string{queued})
+			waitForSchedulerConcurrencyReleased(t, ctx, store, []string{queued})
+			for _, id := range append(held, a) {
+				status := waitForRunTerminalAcross(t, ctx, server, runtimes, publicClient, publicBaseURL, id)
+				if id == held[0] && status.State != "cancelled" {
+					t.Fatalf("lost cancellation: %s", status.State)
+				}
+			}
+			return
+		}
 		a := submit("artifact-report-fixture")
 		waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 1)
+		if scenario == crossOwner {
+			second := submitOtherOwner(t, ctx, pool, store, a)
+			waitForCapacityDeferral(t, ctx, pool, second)
+			b := submit("fixture-b-only")
+			waitForGatewayInitialCalls(t, ctx, server, runtimes, gateway, 2)
+			active, _ := activeAllocatedRuns(t, ctx, store, []string{a, second, b})
+			if len(active) != 2 || !active[a] || !active[b] {
+				t.Fatalf("profile split by owner: %v", active)
+			}
+			gateway.releaseBarrier()
+			waitForSchedulerRuns(t, ctx, server, runtimes, gateway, publicClient, publicBaseURL, []string{a, b})
+			for {
+				current, err := store.GetRun(ctx, second)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if current.State == runstore.RunSucceeded {
+					break
+				}
+				if current.FinishedAt != nil {
+					t.Fatalf("other owner: %s %s", current.State, current.StateReason.Code)
+				}
+				select {
+				case <-ctx.Done():
+					t.Fatal(ctx.Err())
+				case <-time.After(100 * time.Millisecond):
+				}
+			}
+			waitForSchedulerConcurrencyReleased(t, ctx, store, []string{a, second, b})
+			return
+		}
 		both := submit("fixture-mixed")
 		waitForCapacityDeferral(t, ctx, pool, both)
 		b := submit("fixture-b-only")

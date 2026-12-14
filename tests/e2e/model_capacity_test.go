@@ -12,6 +12,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/grauwolf32/contractor/internal/artifacts"
+	"github.com/grauwolf32/contractor/internal/artifacts/postgres/artifactpgtest"
+	"github.com/grauwolf32/contractor/internal/contracts"
+	"github.com/grauwolf32/contractor/internal/runstore"
+	"github.com/grauwolf32/contractor/internal/runstore/runstoretest"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
@@ -102,4 +107,47 @@ func stageCapacityCatalog(t *testing.T, root string) {
 		t.Fatal("missing compaction settings")
 	}
 	write("workflows/fixture_mixed.yaml", strings.NewReplacer("artifact-report-fixture", "fixture-mixed", "modelPolicy: worker@1", "modelPolicy: worker@1\n      compactorModelPolicy: compactor_fixture_b@1", "template: artifact_builder@1", "template: artifact_builder@1"+block).Replace(workflow))
+}
+
+// Local auth bootstraps one principal. Seed the second through ordinary
+// store operations with independent input lineage and the same pinned route.
+func submitOtherOwner(t *testing.T, ctx context.Context, pool *pgxpool.Pool, store *runstore.PostgresStore, first string) string {
+	t.Helper()
+	r, err := store.GetRun(ctx, first)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const owner = "capacity-second"
+	const id = "run-capacity-second"
+	if r.OwnerID == owner {
+		t.Fatal("owners must differ")
+	}
+	svc := artifacts.NewService(artifactpgtest.NewStorage().Repository(pool))
+	input, err := svc.User(owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	written, err := input.Write(ctx, contracts.ArtifactRef{Namespace: "sources", Name: "source"}, artifacts.Payload{MediaType: e2eMediaType, Data: []byte(e2eInput)}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = runstoretest.CreateRun(ctx, store, runstore.CreateRunParams{RunID: id, OwnerID: owner, WorkflowName: r.WorkflowName, WorkflowVersion: r.WorkflowVersion, WorkflowSchemaVersion: r.WorkflowSchemaVersion, WorkflowSnapshot: r.WorkflowSnapshot, LaneClass: r.SchedulerLaneClass, RuntimeConfig: r.RuntimeConfig, Parameters: r.Parameters})
+	if err != nil {
+		t.Fatal(err)
+	}
+	from, err := artifacts.UserScope(owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	to, err := artifacts.RunScope(id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = svc.Fork(ctx, artifacts.Fork{Kind: artifacts.LineageInputFork, Source: from, SourceRef: written.Ref, Target: to, TargetRef: contracts.ArtifactRef{Namespace: "inputs", Name: "source"}}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = store.TransitionRun(ctx, id, runstore.RunInitializing, runstore.RunPending, runstore.Reason{Code: "initialized"}); err != nil {
+		t.Fatal(err)
+	}
+	return id
 }

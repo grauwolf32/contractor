@@ -83,6 +83,8 @@ EXPECTED_PROCESS_TESTS = {
     "TestRuntimeAllocationSlotsAcrossProductionProcesses",
     "TestSchedulerConcurrencyAcrossProductionProcesses",
     "TestModelCapacityMixedStages",
+    "TestModelCapacityRecovery",
+    "TestModelCapacityCrossOwner",
     "TestMemoryMVPProcesses",
     "TestTaintAnnotationsAcrossRealRuntimeProcess",
     "TestWorkerCompactionContinuesIsolatedWorker",
