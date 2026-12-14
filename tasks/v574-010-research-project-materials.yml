@@ -29,6 +29,8 @@ context:
     - docs/spec/configuration/workflows.md#WFL-R69
     - docs/spec/artifacts/projects.md#PRJ-R52
     - docs/spec/artifacts/projects.md#PRJ-R53
+    - docs/spec/execution/server-operations.md#SOP-R35
+    - docs/spec/execution/server-operations.md#SOP-R36
   boundary: >-
     The existing research-compare operation consumes the original prediction
     table and verifies its digest. People use comparison to select the next
@@ -82,4 +84,6 @@ tests:
   - command: go test -tags=e2e -count=1 -timeout=18m -run '^TestResearchHierarchyAcrossProductionProcesses$' ./tests/e2e
     covers: [A2]
   - command: make docs-dependencies-check
+    covers: [A1]
+  - command: python3 scripts/check_spec.py
     covers: [A1]

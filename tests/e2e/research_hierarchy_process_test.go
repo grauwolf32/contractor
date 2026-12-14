@@ -6,8 +6,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/grauwolf32/contractor/internal/contracts/auditcontract"
 )
@@ -129,24 +132,51 @@ func TestResearchHierarchyAcrossProductionProcesses(t *testing.T) {
 		t.Fatal("branches share a producer")
 	}
 
-	run := func(workflow, slot string, inputs map[string]artifactRef) []byte {
+	for _, name := range []string{"format rule", "language rule"} {
+		status := waitForFindingsRun(t, h, byName[name].Origin.RunID, "succeeded")
+		if status.Outputs["proposals"].Revision == nil || len(status.OutputPublications) != 0 {
+			t.Fatalf("branch %q expected private proposals, got outputs %v and publications %v", name, status.Outputs, status.OutputPublications)
+		}
+	}
+
+	pool, err := pgxpool.New(h.ctx, h.databaseURL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer pool.Close()
+	run := func(workflow, slot string, inputs map[string]artifactRef) (artifactRef, []byte) {
 		t.Helper()
-		body := mustBasicJSON(t, map[string]any{"workflow": workflow + "@1", "parameters": map[string]string{}, "artifacts": inputs})
+		body := mustBasicJSON(t, map[string]any{"workflow": workflow + "@2", "parameters": map[string]string{}, "artifacts": inputs})
 		rid := postProjectRun(t, h.client, h.baseURL, project.ProjectID, workflow, body, false)
-		waitForFindingsRun(t, h, rid, "succeeded")
+		status := waitForFindingsRun(t, h, rid, "succeeded")
+		assertRunProjectAndPublications(t, status, project.ProjectID, map[string]string{slot: "published"})
+		publication := status.OutputPublications[0]
+		if !reflect.DeepEqual(publication.Source, status.Outputs[slot]) {
+			t.Fatalf("publication source %+v does not match Run output %+v", publication.Source, status.Outputs[slot])
+		}
+		assertProjectPublishedOutputLineage(t, h.ctx, pool, project.ProjectID, rid, status)
 		raw, media := download(t, h.client, h.baseURL+"/v1/runs/"+rid+"/outputs/"+slot)
 		if media != "application/json" {
 			t.Fatal(media)
 		}
-		return raw
+		assertProjectArtifactBytes(t, h.client, h.baseURL, project.ProjectID, *publication.Target, raw, media)
+		return *publication.Target, raw
 	}
 	snapshot := upload("snapshot", mustBasicJSON(t, map[string]any{"schema": "contractor.research.registry-selection.v1", "auditId": id, "auditRevision": basicAuditGet(t, h, id)["revision"], "fields": map[string]string{"language": "Document language", "format": "Document format"}}))
 	menu := upload("menu", []byte(`{"schema":"contractor.research.questions.v1","checks":[
  {"id":"same","question":"Digital English?","channel":"fact","group":"editor","outcomes":["review","publish","hold"],"values":{"language":"en","format":"digital"}},
  {"id":"split","question":"Digital French?","channel":"fact","group":"editor","outcomes":["review","publish","hold"],"values":{"language":"fr","format":"digital"}}]}`))
-	table := run("research-predict", "tree", map[string]artifactRef{"selection": snapshot, "vocabulary": vocab, "menu": menu})
+	treeRef, table := run("research-predict", "tree", map[string]artifactRef{"selection": snapshot, "vocabulary": vocab, "menu": menu})
 	selection := upload("selection", mustBasicJSON(t, map[string]any{"schema": "contractor.research.selection.v1", "treeDigest": "sha256:" + researchHash(table), "facts": []any{}}))
-	comparison := run("research-compare", "comparison", map[string]artifactRef{"tree": upload("tree", table), "selection": selection})
+	_, comparison := run("research-compare", "comparison", map[string]artifactRef{"tree": treeRef, "selection": selection})
+	// Only the fixture's explicit uploads live under examples. Count all other
+	// Project bindings so a hidden intermediate document cannot escape detection.
+	var outputs int
+	if err := pool.QueryRow(h.ctx, `
+SELECT count(*) FROM artifact_bindings
+WHERE scope_kind = 'project' AND scope_id = $1 AND namespace <> 'examples'`, project.ProjectID).Scan(&outputs); err != nil || outputs != 2 {
+		t.Fatalf("Project bindings outside examples = %d, want only tree and comparison (err=%v)", outputs, err)
+	}
 	var result struct {
 		Kind, Choice        string
 		Pairs, Observations int
