@@ -15,7 +15,7 @@ import (
 // MaxResearchBytes also bounds the descriptor before any payload read.
 const MaxResearchBytes = 32 << 10
 
-var researchID = regexp.MustCompile("^[A-Za-z_][A-Za-z0-9_]{0,47}$")
+var researchID = regexp.MustCompile(contracts.ResearchIDPattern)
 var errResearch = errors.New("invalid research proposal or selection policy")
 
 type proposalSet struct {

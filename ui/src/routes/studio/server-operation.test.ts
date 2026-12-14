@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import publication from "../../../../api/testdata/server-operation-publication.json";
+import decision from "../../../../api/testdata/research-decision.json";
 import caller from "../../../../api/testdata/workflow-call.json";
 import transforms from "../../../../api/testdata/server-operation-transforms.json";
 import cases from "../../../../api/testdata/server-operation-stage-cases.json";
@@ -70,6 +71,76 @@ describe("shared server operation stage contract", () => {
       ).some((p) => p.severity === "error"),
     ).toBe(true);
   });
+  it("requires a complete update or retained comparison", () => {
+    const draft = readDraft(transforms["research-update@1"]);
+    for (const path of [
+      ["spec", "tokenBudget"],
+      ["spec", "stages", "seed", "context", "artifacts", "selection"],
+    ]) {
+      expect(
+        validateDraft(patchDraft(draft, path, null)).some(
+          (p) => p.severity === "error",
+        ),
+      ).toBe(true);
+    }
+  });
+  it("binds the same evidence policy to both exits", () => {
+    const draft = readDraft(decision.workflow);
+    expect(validateDraft(draft).filter((p) => p.severity === "error")).toEqual(
+      [],
+    );
+    for (const [key, value] of [
+      ["evidence", "coverage@2"],
+      ["calibration", "other"],
+      ["origins", "q0=g0,q1=g1"],
+      ["origins", "q1=g0,q0=g0,q2=g1,q3=g1,q4=g2,q5=g2,q6=g3,q7=g3"],
+    ] as const) {
+      const bad = patchDraft(
+        draft,
+        ["spec", "stages", "exhausted", "operation", "arguments", key, "value"],
+        value,
+      );
+      expect(
+        validateDraft(bad).some((p) => p.message.includes("evidence rule")),
+      ).toBe(true);
+    }
+  });
+  it("rejects equally invalid origin pins even when both exits agree", () => {
+    for (const origins of [
+      null,
+      "",
+      "q0=,q1=g0,q2=g1,q3=g1,q4=g2,q5=g2,q6=g3,q7=g3",
+      "q0=g0,q0=g0,q2=g1,q3=g1,q4=g2,q5=g2,q6=g3,q7=g3",
+    ]) {
+      let draft = readDraft(decision.workflow);
+      for (const stage of ["check", "exhausted"]) {
+        draft = patchDraft(
+          draft,
+          [
+            "spec",
+            "stages",
+            stage,
+            "operation",
+            "arguments",
+            "origins",
+            "value",
+          ],
+          origins,
+        );
+      }
+      expect(
+        validateDraft(draft).some((p) => p.message.includes("evidence rule")),
+      ).toBe(true);
+    }
+    const missing = patchDraft(
+      readDraft(decision.workflow),
+      ["spec", "stages", "exhausted", "operation"],
+      null,
+    );
+    expect(
+      validateDraft(missing).some((p) => p.message.includes("evidence rule")),
+    ).toBe(true);
+  });
   it("requires a pinned research-next strategy", () => {
     const draft = readDraft(transforms["research-next@1"]);
     const path = [
@@ -97,8 +168,10 @@ describe("shared server operation stage contract", () => {
       validateDraft(draft).filter((problem) => problem.severity === "error"),
     ).toEqual([]);
     expect(
-      buildGraph(draft).nodes.find((n) => n.type === "stage")?.subtitle,
-    ).toContain(ref);
+      buildGraph(draft).nodes.some(
+        (n) => n.type === "stage" && n.subtitle?.includes(ref),
+      ),
+    ).toBe(true);
   });
   it("accepts and displays exact artifact copying without Workers", () => {
     const draft = readDraft(copied.workflow);

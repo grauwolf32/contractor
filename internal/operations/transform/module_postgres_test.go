@@ -181,7 +181,7 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 		}
 	} else {
 		for name, payload := range data {
-			if (ref == contracts.ResearchPrepare || ref == contracts.ResearchCompare || ref == contracts.ResearchRegistry) && name == "selection" && projectID != nil {
+			if (ref == contracts.ResearchUpdate || ref == contracts.ResearchPrepare || ref == contracts.ResearchCompare || ref == contracts.ResearchRegistry) && name == "selection" && projectID != nil {
 				proj, _ := artifacts.ProjectScope(*projectID)
 				source, err := service.Create(ctx, proj, contracts.ArtifactRef{Namespace: "research", Name: name}, payload)
 				if err != nil {
@@ -252,6 +252,9 @@ func owned(t *testing.T, ref, doc string, data map[string]artifacts.Payload, pro
 	registry, err := operations.NewRegistry(Modules(pool, storage)...)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if ref == contracts.ResearchUpdate {
+		call = startSeedStage(t, registry, store, pool, storage, workflow, call)
 	}
 	return registry, call, store, scoped
 }
@@ -328,6 +331,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	cases := map[string]map[string]artifacts.Payload{
 		contracts.ResearchInput:           {"collected": jsonDoc(string(proposals[0].Input))},
 		contracts.ResearchNext:            nextInputs(t),
+		contracts.ResearchUpdate:          seedInputs(t),
 		contracts.ResearchPrepare:         prepareInputs(t),
 		contracts.ResearchFrontier:        frontierInputs(t),
 		contracts.ResearchObserve:         {"proposals": jsonDoc(string(proposals[0].Input)), "decision": jsonDoc(string(decision)), "measurement": jsonDoc(measurement)},
@@ -849,6 +853,60 @@ func nextInputs(t *testing.T) map[string]artifacts.Payload {
 	}
 	return inputs
 }
+func TestSharedPostgresResearchCoverage(t *testing.T) {
+	read := func(name string) []byte {
+		b, err := os.ReadFile(filepath.Join("../../config/testdata/workflow-call", name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return b
+	}
+	doc := strings.NewReplacer("research-decision", "research-next", "maxTotalTokens: 768, verificationReserve: 48", "maxTotalTokens: 0, verificationReserve: 0",
+		"research-propose@1", "order-read@1", "research-read@1", "order-copy@1",
+		"          decision: {namespace: check, name: decision, required: true}\n          source: {namespace: inputs, name: source, required: true}\n          state: {repeat: state, required: true}",
+		"          source: {namespace: check, name: decision, required: true}").Replace(string(read("research-decision.yaml")))
+	for _, kind := range []string{"claim", "missing", "origin", "cancel", "replay"} {
+		t.Run(kind, func(t *testing.T) {
+			ctx := t.Context()
+			state := read("editor-state.json")
+			if kind == "origin" {
+				state = bytes.Replace(state, []byte(`"group": "g0"`), []byte(`"group": "g1"`), 1)
+			}
+			inputs := map[string]artifacts.Payload{"source": {MediaType: "application/json", Data: read("editor.json")}, "state": {MediaType: "application/json", Data: state}}
+			reg, c, runs, store := owned(t, contracts.ResearchNext, doc, inputs, true)
+			switch kind {
+			case "claim":
+				if err := runs.ReleaseRunClaim(ctx, c.RunID, c.ClaimID); err != nil {
+					t.Fatal(err)
+				}
+			case "missing":
+				delete(c.Inputs, "source")
+			case "cancel":
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithCancel(ctx)
+				cancel()
+			}
+			first, err := reg.Run(ctx, contracts.ResearchNext, c)
+			if kind == "replay" {
+				if err != nil {
+					t.Fatal(err)
+				}
+				next, err := reg.Run(ctx, contracts.ResearchNext, c)
+				if err != nil || !first.Artifacts["decision"].SameExact(next.Artifacts["decision"]) {
+					t.Fatal("decision replay", err)
+				}
+				return
+			}
+			if err == nil {
+				t.Fatal("unexpected verdict")
+			}
+			if _, err := store.Read(t.Context(), c.Outputs["decision"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				t.Fatalf("published: %v", err)
+			}
+		})
+	}
+}
+
 func TestSharedPostgresResearchNext(t *testing.T) {
 	raw, err := os.ReadFile("../../config/testdata/workflow-call/research-next.yaml")
 	if err != nil {

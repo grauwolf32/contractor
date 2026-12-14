@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-146 open tasks: 24 in progress, 100 pending, 4 partial, 18 deferred. 2279 finished: 2254 completed, 25 archived.
+140 open tasks: 24 in progress, 94 pending, 4 partial, 18 deferred. 2286 finished: 2261 completed, 25 archived.
 
 ## In progress
 
@@ -44,9 +44,8 @@ the epics are in [epics.yml](epics.yml).
 | --- | --- | --- | --- | --- |
 | [V425-016](v425-016-run-event-history-bound.yml) | chore | P3 | — | Bound or detect the per-Run event history and delete it in bounded batches |
 | [V469-002](v469-002-opencode-audit-runtime.yml) | feature | P1 | V469-001 | Run OpenCode in one retained Audit environment through existing A2A |
-| [V564-126](v564-126-update-research-state.yml) | feature | P2 | — | Apply one verified action result with research-update and carry the full research state |
-| [V564-130](v564-130-verify-cycle-reserve-across-actions.yml) | chore | P2 | V564-124, V564-126 | Verify the last affordable check across action selection, dispatch and recovery |
-| [V564-131](v564-131-assemble-research-result.yml) | feature | P2 | V564-106, V564-126 | Publish a deterministic research result with a bounded index of the exact history |
+| [V564-130](v564-130-verify-cycle-reserve-across-actions.yml) | chore | P2 | V564-124 | Verify the last affordable check across action selection, dispatch and recovery |
+| [V564-131](v564-131-assemble-research-result.yml) | feature | P2 | — | Publish a deterministic research result with a bounded index of the exact history |
 | [V572-013](v572-013-project-fairness.yml) | feature | P2 | V572-010 | Bound queue starvation across Projects under sustained load |
 | [V572-014](v572-014-scheduler-ownership.yml) | chore | P2 | V572-010 | Qualify distributed Run admission with shared profile and lane limits |
 | [V572-015](v572-015-control-plane-ownership.yml) | chore | P2 | V572-014 | Prove exclusive Runtime and allocation ownership during Control Plane handover |
@@ -159,14 +158,9 @@ the epics are in [epics.yml](epics.yml).
 | [V564-061](v564-061-test-local-alternatives-to-advice.yml) | chore | P2 | — | Test whether changing one uncertain condition protects against partial advice errors |
 | [V564-063](v564-063-recheck-disputed-question.yml) | chore | P2 | — | Recheck a disputed question without recomputing every sibling prediction |
 | [V564-074](v564-074-qualify-when-to-reopen-generation.yml) | chore | P2 | — | Confirm when to reopen generation after switching to verification |
-| [V564-102](v564-102-compare-stopping-evidence.yml) | feature | P2 | — | Separate evidence sufficiency from exhaustion of available questions |
-| [V564-103](v564-103-recover-missing-hypotheses.yml) | feature | P2 | — | Recover missing hypotheses while protecting a previously correct leader |
-| [V564-104](v564-104-reconcile-observation-origins.yml) | feature | P2 | — | Reconcile rereads and common origins before updating research beliefs |
-| [V564-105](v564-105-compare-research-actions.yml) | feature | P2 | V564-102, V564-103, V564-104 | Compare the next measurement with a reread and a reserved pool expansion |
-| [V564-106](v564-106-apply-research-decision.yml) | feature | P2 | V564-102, V564-103, V564-104, V564-105, V564-126 | Qualify evidence acceptance in the assembled research Workflow |
-| [V564-107](v564-107-qualify-research-cycle.yml) | feature | P2 | V564-106 | Compare long research strategies and a compact loop under equal per-Run token caps |
+| [V564-107](v564-107-qualify-research-cycle.yml) | feature | P2 | — | Compare long research strategies and a compact loop under equal per-Run token caps |
 | [V564-109](v564-109-compare-parallel-proposals.yml) | chore | P2 | — | Measure the separate effects of splitting generation, changing roles and overlapping Workers |
-| [V564-127](v564-127-compare-calibrated-action-strategies.yml) | feature | P2 | V564-105, V564-126 | Qualify UCB and expected information per token as optional research-next strategies |
+| [V564-127](v564-127-compare-calibrated-action-strategies.yml) | feature | P2 | — | Qualify UCB and expected information per token as optional research-next strategies |
 | [V564-132](v564-132-verify-research-history.yml) | feature | P2 | V564-131 | Independently verify retained research decisions and evidence history |
 | [V567-020](v567-020-eval-cancellation-intent.yml) | chore | P3 | — | Share cancellation intent bookkeeping between native Eval execution adapters |
 
@@ -264,7 +258,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 12 | 68 | 99 | 70 | 140 |
+| Run execution core (`execution-core`) | 11 | 68 | 99 | 70 | 140 |
 | Planners and the Worker model boundary (`planner-worker`) | 14 | 64 | 84 | 67 | 137 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |
@@ -277,9 +271,9 @@ tasks in `introduced_by`.
 | Workflow catalog and document workflows (`workflows`) | 9 | 61 | 43 | 33 | 63 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 8 | 54 | 51 | 28 | 92 |
 | Audits (`audits`) | 14 | 94 | 117 | 50 | 207 |
-| Evaluations (`evals`) | 34 | 61 | 74 | 111 | 98 |
+| Evaluations (`evals`) | 29 | 61 | 74 | 111 | 99 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 83 | 103 | 56 | 111 |
+| Web UI (`ui`) | 2 | 83 | 104 | 56 | 111 |
 | Operations, authentication, CLI and deployment (`operations`) | 8 | 27 | 73 | 24 | 54 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |

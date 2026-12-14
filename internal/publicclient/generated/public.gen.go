@@ -5669,6 +5669,7 @@ const (
 	ServerOperationConfigRefResearchPrepare1         ServerOperationConfigRef = "research-prepare@1"
 	ServerOperationConfigRefResearchRegistry1        ServerOperationConfigRef = "research-registry@1"
 	ServerOperationConfigRefResearchSelect1          ServerOperationConfigRef = "research-select@1"
+	ServerOperationConfigRefResearchUpdate1          ServerOperationConfigRef = "research-update@1"
 	ServerOperationConfigRefSitemapApplyOpenapi1     ServerOperationConfigRef = "sitemap-apply-openapi@1"
 	ServerOperationConfigRefSitemapOpenapiJoin1      ServerOperationConfigRef = "sitemap-openapi-join@1"
 	ServerOperationConfigRefSourceDiff1              ServerOperationConfigRef = "source-diff@1"
@@ -5735,6 +5736,8 @@ func (e ServerOperationConfigRef) Valid() bool {
 	case ServerOperationConfigRefResearchRegistry1:
 		return true
 	case ServerOperationConfigRefResearchSelect1:
+		return true
+	case ServerOperationConfigRefResearchUpdate1:
 		return true
 	case ServerOperationConfigRefSitemapApplyOpenapi1:
 		return true
@@ -11978,7 +11981,8 @@ type PerformanceOperationTotals struct {
 	// - `research-prepare@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
 	// - `research-frontier@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
 	// - `research-input@1` Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.
-	// - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. Stopping is not acceptance.
+	// - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
+	// - `research-update@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
 	Ref       ServerOperationConfigRef `json:"ref"`
 	Succeeded PerformanceInteger       `json:"succeeded"`
 }
@@ -13469,7 +13473,8 @@ type ServerOperationConfig struct {
 	// - `research-prepare@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
 	// - `research-frontier@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
 	// - `research-input@1` Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.
-	// - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. Stopping is not acceptance.
+	// - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
+	// - `research-update@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
 	Ref ServerOperationConfigRef `json:"ref"`
 }
 
@@ -13578,7 +13583,8 @@ type ServerOperationConfig_Arguments_AdditionalProperties struct {
 // - `research-prepare@1` Resolve a Project selection against the frozen JSON tree into facts and evidence. Requires a Project.
 // - `research-frontier@1` Rank binary forecasts using JSON facts and evidence, accounting for shared noise.
 // - `research-input@1` Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.
-// - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. Stopping is not acceptance.
+// - `research-next@1` Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.
+// - `research-update@1` Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.
 type ServerOperationConfigRef string
 
 // SharedConfig defines model for SharedConfig.

@@ -145,9 +145,11 @@ func catalog() ([]operation, error) {
 	op = add(c.ResearchInput, budget, "Collect", "Bind the collected string parameter at entry stage handoff. Pass JSON to the next stage only.")
 	op.Binding = "parameter"
 	op.Arguments = slots(true, c.ResearchInputParameter)
-	op = add(c.ResearchNext, budget, "Next action", "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. Stopping is not acceptance.")
+	op = add(c.ResearchNext, budget, "Next action", "Choose a permitted action from JSON state and a pinned source within the token budget. Use cutoff only with explore-verify. Only epsilon-greedy requires seed and epsilonPpm. By default stop abstains. To accept a scoped conclusion pin evidence, calibration and origins on both exits.")
 	op.Binding = "literal"
-	op.Arguments = append(slots(true, "strategy"), slots(false, "mode", "cutoff", "epsilonPpm", "seed")...)
+	op.Arguments = append(slots(true, "strategy"), slots(false, "mode", "cutoff", "epsilonPpm", "seed", "evidence", "calibration", "origins")...)
+	op = add(c.ResearchUpdate, budget, "Update research state", "Apply the selected action result to the exact previous state, or seed from a retained Project comparison. Both paths require a pinned source and a Run token budget.")
+	op.Inputs = [][]slot{slots(true, "decision", "result", "source", "state"), slots(true, "comparison", "selection", "source", "state", "tree")}
 	if len(source) > 0 {
 		return nil, fmt.Errorf("missing descriptions for %v", slices.Sorted(maps.Keys(source)))
 	}

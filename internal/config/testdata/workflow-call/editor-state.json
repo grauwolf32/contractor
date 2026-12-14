@@ -1,0 +1,300 @@
+{
+  "schema": "contractor.research.state.v1",
+  "turn": 0,
+  "goal": "Predict whether an editor keeps a marker",
+  "sourceDigest": "sha256:aaaff225970745114305ce9262676a675c1875b9adfba1112ca172b2eeaaec54",
+  "candidates": [
+    {
+      "key": "keep@1",
+      "rule": "Keep the marker",
+      "scope": "eight listed edits",
+      "assumptions": "plain editor, default settings",
+      "producer": "generator",
+      "reserve": false
+    },
+    {
+      "key": "drop@1",
+      "rule": "Drop the marker",
+      "scope": "eight listed edits",
+      "assumptions": "plain editor, default settings",
+      "producer": "generator",
+      "reserve": false
+    },
+    {
+      "key": "first@1",
+      "rule": "Keep only for suffix a",
+      "scope": "eight listed edits",
+      "assumptions": "plain editor, default settings",
+      "producer": "generator",
+      "reserve": false
+    },
+    {
+      "key": "second@1",
+      "rule": "Keep only for suffix b",
+      "scope": "eight listed edits",
+      "assumptions": "plain editor, default settings",
+      "producer": "generator",
+      "reserve": false
+    }
+  ],
+  "observations": [],
+  "history": [],
+  "menu": [
+    {
+      "action": "second",
+      "target": "q0@1"
+    },
+    {
+      "action": "second",
+      "target": "q1@1"
+    },
+    {
+      "action": "second",
+      "target": "q2@1"
+    },
+    {
+      "action": "second",
+      "target": "q3@1"
+    },
+    {
+      "action": "second",
+      "target": "q4@1"
+    },
+    {
+      "action": "second",
+      "target": "q5@1"
+    },
+    {
+      "action": "second",
+      "target": "q6@1"
+    },
+    {
+      "action": "second",
+      "target": "q7@1"
+    }
+  ],
+  "table": {
+    "schema": "contractor.research.table.v1",
+    "goal": "Predict whether an editor keeps a marker",
+    "registryDigest": "sha256:cd255bcfe98a971762e5b04ac91abb85d4dd0823eb1bb6dea52cc6ba3033a42e",
+    "rulesDigest": "sha256:f27ae2de401a73b7d20c693fcbf4469d50503ed77f9aa19180a7f615946edd90",
+    "vocabularyDigest": "sha256:923682bea6d517dc178d480c88e129e485ed902f4fa024866666658cd4ea6836",
+    "menuDigest": "sha256:ce12f125fa8569a4d7401b991e5f677d99bc9accfff33f624410d9c02297081c",
+    "versions": [
+      {
+        "key": "keep",
+        "id": "hypothesis_keep",
+        "revision": 1
+      },
+      {
+        "key": "drop",
+        "id": "hypothesis_drop",
+        "revision": 1
+      },
+      {
+        "key": "first",
+        "id": "hypothesis_first",
+        "revision": 1
+      },
+      {
+        "key": "second",
+        "id": "hypothesis_second",
+        "revision": 1
+      }
+    ],
+    "checks": [
+      {
+        "id": "q0",
+        "question": "Keep marker after Aa?",
+        "group": "g0",
+        "channel": "fact",
+        "outcomes": [
+          0,
+          1
+        ],
+        "predictions": {
+          "keep": {
+            "value": 1
+          },
+          "drop": {
+            "value": 0
+          },
+          "first": {
+            "value": 1
+          },
+          "second": {
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "q1",
+        "question": "Keep marker after Ab?",
+        "group": "g0",
+        "channel": "fact",
+        "outcomes": [
+          0,
+          1
+        ],
+        "predictions": {
+          "keep": {
+            "value": 1
+          },
+          "drop": {
+            "value": 0
+          },
+          "first": {
+            "value": 0
+          },
+          "second": {
+            "value": 1
+          }
+        }
+      },
+      {
+        "id": "q2",
+        "question": "Keep marker after Ba?",
+        "group": "g1",
+        "channel": "fact",
+        "outcomes": [
+          0,
+          1
+        ],
+        "predictions": {
+          "keep": {
+            "value": 1
+          },
+          "drop": {
+            "value": 0
+          },
+          "first": {
+            "value": 1
+          },
+          "second": {
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "q3",
+        "question": "Keep marker after Bb?",
+        "group": "g1",
+        "channel": "fact",
+        "outcomes": [
+          0,
+          1
+        ],
+        "predictions": {
+          "keep": {
+            "value": 1
+          },
+          "drop": {
+            "value": 0
+          },
+          "first": {
+            "value": 0
+          },
+          "second": {
+            "value": 1
+          }
+        }
+      },
+      {
+        "id": "q4",
+        "question": "Keep marker after Ca?",
+        "group": "g2",
+        "channel": "fact",
+        "outcomes": [
+          0,
+          1
+        ],
+        "predictions": {
+          "keep": {
+            "value": 1
+          },
+          "drop": {
+            "value": 0
+          },
+          "first": {
+            "value": 1
+          },
+          "second": {
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "q5",
+        "question": "Keep marker after Cb?",
+        "group": "g2",
+        "channel": "fact",
+        "outcomes": [
+          0,
+          1
+        ],
+        "predictions": {
+          "keep": {
+            "value": 1
+          },
+          "drop": {
+            "value": 0
+          },
+          "first": {
+            "value": 0
+          },
+          "second": {
+            "value": 1
+          }
+        }
+      },
+      {
+        "id": "q6",
+        "question": "Keep marker after Da?",
+        "group": "g3",
+        "channel": "fact",
+        "outcomes": [
+          0,
+          1
+        ],
+        "predictions": {
+          "keep": {
+            "value": 1
+          },
+          "drop": {
+            "value": 0
+          },
+          "first": {
+            "value": 1
+          },
+          "second": {
+            "value": 0
+          }
+        }
+      },
+      {
+        "id": "q7",
+        "question": "Keep marker after Db?",
+        "group": "g3",
+        "channel": "fact",
+        "outcomes": [
+          0,
+          1
+        ],
+        "predictions": {
+          "keep": {
+            "value": 1
+          },
+          "drop": {
+            "value": 0
+          },
+          "first": {
+            "value": 0
+          },
+          "second": {
+            "value": 1
+          }
+        }
+      }
+    ]
+  }
+}

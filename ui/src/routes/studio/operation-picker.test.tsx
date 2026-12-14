@@ -37,6 +37,27 @@ function yaml() {
 }
 
 describe("Server operation catalog", () => {
+  it("offers exactly the action and retained comparison paths for a research update", () => {
+    const op = operationFor("research-update@1")!;
+    expect(op.inputs).toHaveLength(2);
+    for (const [index, names] of [
+      ["decision", "result", "source", "state"],
+      ["comparison", "selection", "source", "state", "tree"],
+    ].entries()) {
+      const { draft, path } = addOperation(starter("Workflow"), op, index);
+      const stage = record(at(draft.value, path));
+      const wires = record(record(stage.context).artifacts);
+      expect(Object.keys(wires).sort()).toEqual(names);
+      expect(operationIssues(stage)).toEqual([]);
+      const other = index === 0 ? "selection" : "decision";
+      expect(
+        operationIssues({
+          ...stage,
+          context: { artifacts: { ...wires, [other]: { required: true } } },
+        }),
+      ).not.toEqual([]);
+    }
+  });
   it("keeps the manifest separate from required named files", () => {
     const source = parse(transforms["artifact-manifest-check@1"]);
     source.spec.stages = {};

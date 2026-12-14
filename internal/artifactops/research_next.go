@@ -23,6 +23,7 @@ type rankedAction struct {
 	index    int
 }
 type nextDecision struct {
+	Evidence    *coverageVerdict          `json:"evidence,omitempty"`
 	Schema      string                    `json:"schema"`
 	Turn        int                       `json:"turn"`
 	Kind        string                    `json:"kind"`
@@ -47,7 +48,7 @@ func (v poolView) eligible(c cycleChoice, a contracts.ResearchAction, b reportin
 		return "", errResearch
 	}
 	if a.Verification() {
-		if len(v.live) == 0 {
+		if len(v.live) == 0 && a.Kind != "reread" {
 			return "empty_pool", nil
 		}
 		switch a.Kind {
@@ -68,6 +69,11 @@ func (v poolView) eligible(c cycleChoice, a contracts.ResearchAction, b reportin
 			return "already_observed", nil
 		}
 		anyTestable := false
+		if a.Kind == "reread" {
+			for _, p := range c.Predictions {
+				anyTestable = anyTestable || p.Value != nil
+			}
+		}
 		for _, k := range v.live {
 			if c.Predictions[k].Value != nil {
 				anyTestable = true
@@ -110,6 +116,8 @@ func (v poolView) priority(p contracts.ResearchPolicy, turn int, c cycleChoice, 
 		return 1, "declared_order"
 	case "adaptive@1":
 		switch {
+		case len(v.live) == 0 && a.Kind == "reread":
+			return 7, "recheck_exclusion"
 		case len(v.live) == 0 && a.Kind == "expand":
 			return 7, "restore_reserve"
 		case len(v.live) == 0 && a.Kind == "explore":
@@ -146,7 +154,18 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 	}
 	menu, _ := contentdigest.JSON([]any{s.Menu, actions})
 	d := nextDecision{Schema: "contractor.research.next.v1", Kind: "stop", Outcome: "abstain", Turn: s.Turn, Reason: "exhausted", Phase: "abstain", Policy: policy, State: state.Exact, Source: source.Exact, Balance: balance, Menu: menu, Ranking: []rankedAction{}}
+	pins, ok := policy.Coverage()
+	if !ok {
+		return nil, errResearch
+	}
+	if pins != nil {
+		d.Evidence, err = s.coverage(pins, state.Exact.Ref.Namespace == "inputs")
+		if err != nil {
+			return nil, err
+		}
+	}
 	if policy.Mode == "finish" {
+		d.supported()
 		d.Reason = "finish"
 		return researchJSON(d)
 	}
@@ -196,11 +215,16 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 		d.Ranking = slices.Concat(d.Ranking[offset:], d.Ranking[:offset])
 	}
 	slices.SortStableFunc(d.Ranking, func(a, b rankedAction) int { return cmp.Compare(b.Priority, a.Priority) })
-	if s.Turn == 16 {
+	if d.supported() {
+		d.Reason = "evidence"
+	} else if s.Turn == 16 {
 		d.Reason = "turn_limit"
 	} else if eligible > 0 {
 		if policy.Strategy == "epsilon-greedy@1" {
-			bytes, _ := json.Marshal([]any{policy, s.Turn, d.State.Digest, menu})
+			// Keep randomized action ordering independent of the exit criterion.
+			actionPolicy := policy
+			actionPolicy.Evidence, actionPolicy.Calibration, actionPolicy.Origins = "", "", ""
+			bytes, _ := json.Marshal([]any{actionPolicy, s.Turn, d.State.Digest, menu})
 			random := sha256.Sum256(bytes)
 			if bin.BigEndian.Uint64(random[:8])%1000000 < uint64(policy.Epsilon) {
 				index := int(bin.BigEndian.Uint64(random[8:16]) % uint64(eligible))
@@ -226,6 +250,8 @@ func NextResearch(state, source Input, policy contracts.ResearchPolicy, actions 
 		}
 		d.Attempt = s.attempt(c, a.Kind, v.evidence)
 		d.Predictions = c.Predictions
+	} else if d.Evidence != nil && d.Reason == "insufficient_evidence" {
+		d.Reason = "no_discriminator"
 	}
 	return researchJSON(d)
 }

@@ -28,6 +28,7 @@ const (
 	ResearchInput                = "research-input@1"
 	ResearchInputParameter       = "collected"
 	ResearchNext                 = "research-next@1"
+	ResearchUpdate               = "research-update@1"
 	ResearchSelect               = "research-select@1"
 	ResearchObserve              = "research-observe@1"
 	ResearchRegistry             = "research-registry@1"
@@ -109,6 +110,7 @@ func ArtifactTransforms() map[string]TransformShape {
 		ResearchPrepare:         {map[string]bool{"tree": true, "selection": true}, map[string][]string{"facts": {"application/json"}, "evidence": {"application/json"}}},
 		ResearchFrontier:        {map[string]bool{"tree": true, "facts": true, "evidence": true}, map[string][]string{"frontier": {"application/json"}}},
 		ResearchInput:           {map[string]bool{}, map[string][]string{ResearchInputParameter: {"application/json"}}},
+		ResearchUpdate:          {map[string]bool{"state": true, "source": true, "decision": false, "result": false, "tree": false, "selection": false, "comparison": false}, map[string][]string{"state": {"application/json"}}},
 		ResearchNext:            {map[string]bool{"state": true, "source": true}, map[string][]string{"decision": {"application/json"}}},
 		ResearchSelect:          {map[string]bool{"proposals": true}, map[string][]string{"decision": {"application/json"}}},
 		ResearchObserve:         {map[string]bool{"proposals": true, "decision": true, "measurement": true}, map[string][]string{"proposals": {"application/json"}}},
