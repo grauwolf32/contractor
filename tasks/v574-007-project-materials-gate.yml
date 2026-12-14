@@ -6,14 +6,17 @@ epic: quality
 kind: chore
 priority: P1
 status: pending
-depends_on: [V574-001, V574-002, V574-003, V574-004, V574-005, V574-006]
+depends_on: [V574-001, V574-002, V574-003, V574-004, V574-005, V574-006, V574-008]
 languages: [go, typescript, markdown]
 goal: Prove that the Project contains useful materials only and that removing service files has not weakened replay, history, or recovery.
 context:
   authority: >-
     User 2026-12-14 selected explicit Project materials including useful secondary
     results, private service files and elimination of separate receipts wherever
-    all guarantees survive. The agent proposes this deterministic release gate.
+    all guarantees survive. User 2026-12-14 rejected backward compatibility for
+    prior automatic publications. Leave existing revisions and owner edits untouched.
+    Apply opt-in on new writes. Add no legacy reader, inference or recovery ledger.
+    The agent proposes this deterministic release gate.
   proposal: docs/proposals/0069-project-materials.md
   specification:
     - docs/spec/artifacts/projects.md#PRJ-R52
@@ -60,7 +63,7 @@ acceptance_criteria:
       identical user uploads, private audit-* bindings, source history, private pages
       and referenced evidence. Classify by proven ownership and original producer
       intent only. No deletion by name or digest, rewritten immutable identity,
-      silent reclassification or lost historical link. If exact safe conversion
+      silent reclassification or lost historical link. For owner-managed operational data requiring migration, if exact safe conversion
       remains unresolved, report it as a release blocker and file the specific
       prerequisite before closing this gate. No destructive operation is authorized.
   - id: A4
