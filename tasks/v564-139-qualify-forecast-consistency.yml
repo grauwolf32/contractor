@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: evals
 kind: chore
 priority: P2
-status: pending
+status: in_progress
 depends_on: [V564-138]
 languages: [python]
 goal: >-
@@ -15,7 +15,9 @@ goal: >-
 context:
   authority: >-
     Follow-up proposed after the user's 2026-12-14 request for real regression
-    tasks. No additional live series or product change has been approved here.
+    tasks. On 2026-12-14 the user approved V564-139, matching Worker limits
+    and repeating the comparison on new tasks with live GLM on the demo.
+    Use focused checks only. No change to production behavior.
   review: docs/research/glm-regression-cycles-20261214.md
   specification:
     - docs/spec/artifacts/artifact-store.md#ART-R151
@@ -25,7 +27,7 @@ context:
     comparison. All contradicted two original examples and gave four false
     negatives after the chosen probes. A literal matching a field name can
     also be correct. The current wire grammar has no reference operand.
-  decision_needed: >-
+  experiment: >-
     Compare a no-change consistency report and a separately priced targeted
     retranslation with explicit derived relation inputs. Only after independent
     confirmation decide whether a typed field-reference operand is warranted.
@@ -33,6 +35,7 @@ scope:
   in:
     - "Use independent neutral histories with known original examples. Include exact literal collisions, field equality, missing predictions, and a wrong hypothesis translated faithfully."
     - "Compare identical prior states with no check, abstention and one targeted repair. Keep the hidden answers out. Include charge for every repair and split exact facts from noisy evidence."
+    - "Run G32 via ordinary GLM Audits and Project Runs. Freeze the same two-check budget and cost cutoff, include all assigned tasks, and isolate the effect of translation on shared observations."
   out:
     - "No implicit dereferencing, removal of an original version, new Server operation or change to published identities."
 acceptance_criteria:
@@ -41,7 +44,7 @@ acceptance_criteria:
   - id: A2
     text: "Report cases saved and lost, false positives and negatives, retained scope, repair cost and sensitivity by held-out defect. State if the sign cannot be established."
 tests:
-  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_field_cycles.py' -v"
+  - command: "python3 -B -m unittest discover -s tools/researchcycle -p 'test_field*.py' -v"
     covers: [A1, A2]
   - command: "python3 docs/research/evals-map/build.py --check"
     covers: [A2]
