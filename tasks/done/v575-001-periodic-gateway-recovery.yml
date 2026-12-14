@@ -5,7 +5,8 @@ milestone: run-admission-gateway-recovery
 epic: execution-core
 kind: feature
 priority: P1
-status: in_progress
+status: completed
+implementation_commit: 1a5218645e7ca5ba8cc40a37f51bce88e9ab0bc4
 depends_on: []
 languages: [go, python, typescript, markdown]
 goal: Runs survive a model outage longer than five minutes without requiring an operator to rearm the route.
@@ -85,3 +86,14 @@ tests:
     covers: [A1, A2]
   - command: make lint
     covers: [A1, A2, A3]
+verification:
+  results:
+    - The full recovery package passed with the race detector. Injected clocks covered the default five-minute boundary, repeated one-minute delays, bounded provider hints, a late success, concurrent acquisition, replay and queued takeover.
+    - The real Server and Runtime process tests passed with a disposable PostgreSQL database. A four-second initial window led to a real one-minute periodic retry. Automatic recovery and optional Retry each completed all three Runs with one Stage attempt per Run and no replayed tool work. Cancellation and permanent rejection passed separately.
+    - Six targeted Scheduler and public API race tests passed without skips, including delayed projection, deferral, cancellation and terminal deadlines. Both public API gates passed.
+    - The cross-language gate passed with 468 shared fixtures. The disabled optional heavy I/O test is excluded from coverage.
+    - Full UI verification passed with bounded Vitest worker concurrency after the first run hit six test timeouts. All 23 responsive-layout browser cases passed, including queued recovery at 390 px in light, dark and black.
+    - Architecture validation and make lint passed after regenerating the dependency graph.
+    - The 221 selected Runtime gateway, planner, shared protocol and diagnostics tests passed. The additional full make test-runtime run failed with 17 failures confined to tests/test_ffuf_engagement.py, 7641 passes and 162 skips. That suite is outside this change. Its failures are unresolved.
+  delivery: >-
+    The application changes are on codex/gateway-recovery-20261214. Roll out Server, Runtime and UI together because the participant and public status contracts changed. No new Eval or application rollout was part of this verification.
