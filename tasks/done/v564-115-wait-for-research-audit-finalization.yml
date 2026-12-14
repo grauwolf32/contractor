@@ -6,7 +6,13 @@ epic: audits
 kind: defect
 introduced_by: V564-112
 priority: P2
-status: in_progress
+status: completed
+implementation_commit: fffd9c00d5d001d7ce4eada85cc32df9c667a9c6
+verification: >-
+  The real process regression passed on 2026-12-14 with disposable PostgreSQL;
+  the unfixed test failed with unexpected state finalizing on the same merged
+  tree. Final merged-tree make lint passed. All seven hypothesis and exact
+  parent/ownership assertions remain enabled. No product behavior changed.
 depends_on: [V564-112]
 languages: [go]
 goal: "Verify the completed research hierarchy without racing the ordinary finalizing state."

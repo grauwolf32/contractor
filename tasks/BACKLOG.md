@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-124 open tasks: 29 in progress, 75 pending, 2 partial, 18 deferred. 2191 finished: 2167 completed, 24 archived.
+123 open tasks: 28 in progress, 75 pending, 2 partial, 18 deferred. 2192 finished: 2168 completed, 24 archived.
 
 ## In progress
 
@@ -32,7 +32,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-108](v564-108-collect-parallel-proposals.yml) | evals | feature | P2 | Collect independent hypothesis lists and align forecasts for a shared question |
 | [V564-111](v564-111-pass-collected-output-to-worker.yml) | evals | feature | P2 | Let a downstream Worker read a collected list or joined forecast table |
 | [V564-114](v564-114-generalize-research-cycle.yml) | evals | feature | P2 | Execute bounded repeats inside a Server-owned Workflow |
-| [V564-115](v564-115-wait-for-research-audit-finalization.yml) | audits | defect | P2 | Wait through Audit finalization in the hierarchy process proof |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -249,7 +248,7 @@ tasks in `introduced_by`.
 | Findings tools and collections (`findings`) | 0 | 31 | 26 | 18 | 47 |
 | Workflow catalog and document workflows (`workflows`) | 8 | 56 | 40 | 28 | 61 |
 | Projects, artifacts and lifecycle controls (`projects-artifacts`) | 5 | 49 | 51 | 27 | 92 |
-| Audits (`audits`) | 15 | 91 | 117 | 50 | 205 |
+| Audits (`audits`) | 14 | 91 | 117 | 50 | 205 |
 | Evaluations (`evals`) | 28 | 50 | 72 | 77 | 91 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
 | Web UI (`ui`) | 2 | 81 | 101 | 56 | 109 |
