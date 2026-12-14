@@ -1,0 +1,86 @@
+schema_version: "1.0"
+id: V564-146
+title: "Test a question-by-question evidence view for the research Reviewer"
+milestone: research-context-2026-12
+epic: planner-worker
+kind: feature
+priority: P2
+status: pending
+depends_on: [V564-144]
+languages: [python, go]
+goal: >-
+  Help the model distinguish an unanswered check from an observed false,
+  zero or string value. Preserve model judgement of evidence sufficiency.
+demonstration: >-
+  Compare the current view with an aligned rendering of the same frozen
+  states. Include two observed checks when only one separates the candidates.
+  Check which answers reach the actual model input, which are cited and
+  whether a precise conclusion follows.
+context:
+  authority: >-
+    User decision 2026-12-15 leaves general sufficiency to the model.
+    Agent proposal from G33R. In run_3d3b678a8d4b5b79388f1174887482bf
+    the model reported no observed values even though its input contained
+    two, including a separating answer. One example cannot establish cause.
+  evidence: >-
+    In run_7adf85c9be75bfa5a60b7271954e8ef8 the Reviewer explicitly
+    interpreted observed=false as absence. Both Simple pagination trials
+    ignored a distinguishing false while retaining a non-discriminating true.
+    This is not universal. The second Adaptive editor trial used false
+    correctly. Check the original input and compare presentations on the
+    same states before changing the default.
+  specification:
+    - docs/spec/artifacts/artifact-store.md#ART-R152
+    - docs/spec/artifacts/artifact-store.md#ART-R153
+    - docs/spec/execution/server-operations.md#SOP-R42
+  boundary: >-
+    Derive the view only from the pinned state. Runtime may group measured
+    answers with forecasts, provenance and explicit gaps. It must not infer
+    independence, promote a winner, decide sufficiency or reveal the oracle.
+    Isolate the ambiguous field name first. Compare the original with an
+    otherwise identical tool presentation using answer or measuredValue.
+    Add a separate field for availability only if missing rows are shown.
+    Test the effect of row alignment separately from renaming.
+    Compare with explicit instruction alone. Keep the simpler version on a tie.
+scope:
+  in:
+    - Version the Reviewer input view and its callers. Keep the same state and output contract.
+    - Check transfer across unfamiliar domains, factual contradictions, shared sources and unanswerable cases.
+  out:
+    - Changing question order, search policy, registry, token limits or evidence thresholds.
+requirements:
+  - id: R1
+    text: Preserve exact typed outcomes, source groups, scope and revision. Separate an unasked check from unknown predictions.
+failure_outcomes:
+  - operation: Project one exact state and publish a review
+    permanent: Reject inconsistent references before publication. An insufficient review remains a valid decision.
+    retryable: Keep ordinary bounded artifact reads and writes with no new model retries.
+    ambiguous: Resolve writes through the same receipt and exact revision checks.
+    cancelled: Join invocation work before release.
+    timeout: Preserve the existing invocation deadline.
+cardinality:
+  - collection: Checks in one final state
+    expected: Four checks, two observations and two candidates
+    maximum: 24 checks and 16 candidate versions
+    bound: One exact state read bounded to 64 KiB. Bound the rendered view and reject silent truncation.
+lifecycle:
+  - entity: Reviewer projection
+    delete: The derived view ends with the invocation.
+    cascade: The Run owns its review and original state.
+    retention: Use existing artifact retention.
+acceptance_criteria:
+  - id: A1
+    given: Matched states with false, zero, a string and an unasked question
+    when: Inspecting the Reviewer tool result and its next model input
+    then: All answers remain distinct, each attached to the right question and forecasts. No unseen values leak.
+  - id: A2
+    given: Identical facts, dependent readings, contradictory predictions and legitimate ambiguity
+    when: Comparing presentations on held-out states under the same model and budget
+    then: Report missing-answer claims, correct and incorrect decisions, abstention and tokens. Do not select solely on delivery.
+tests:
+  - command: "cd runtime && uv run pytest -q tests/test_research_turn.py -k review"
+    covers: [A1]
+  - command: "go test -tags=e2e ./tests/e2e -run '^TestResearchPairAcrossProductionProcesses$' -count=1"
+    covers: [A1]
+  - command: "Record the separately authorized paired demo results on frozen states and retain all denominators."
+    covers: [A2]
