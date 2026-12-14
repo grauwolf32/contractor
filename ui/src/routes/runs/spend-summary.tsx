@@ -180,9 +180,14 @@ export function SpendSummary({ data, drill }: Analytics) {
               model rates.
             </p>
             <p>
-              Exact known cost ·{" "}
-              {t.amount === null ? "Unavailable" : t.amount + " USD"}
+              Known cost · {t.amount === null ? "Unavailable" : usd(t.amount)}
             </p>
+            {t.amount !== null && (
+              <details>
+                <summary>Exact known cost</summary>
+                <code>{t.amount} USD</code>
+              </details>
+            )}
           </div>
           <div className="quick">
             <button onClick={() => drill("coverage", "complete")}>

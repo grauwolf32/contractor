@@ -50,6 +50,7 @@ export function useRunArtifactActions(
   return {
     requested,
     requestPreview: () => setRequested(true),
+    closePreview: () => setRequested(false),
     metadata,
     download,
     loadPreview: (data: ArtifactMetadata) =>

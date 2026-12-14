@@ -28,9 +28,10 @@ function stackControls(
  * Cursors of the pages visited after the first one, kept in component state.
  * The stack is empty on the first page.
  */
-export function useCursorStack() {
-  const [cursors, setCursors] = useState<readonly string[]>([]);
+export function useCursorStack(initial: readonly string[] = []) {
+  const [cursors, setCursors] = useState<readonly string[]>(initial);
   return {
+    cursors,
     cursor: cursors.at(-1),
     reset: () => setCursors([]),
     controls: (page: PageContinuation | undefined) =>

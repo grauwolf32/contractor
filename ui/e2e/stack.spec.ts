@@ -239,10 +239,11 @@ async function uploadProjectArtifact(
       buffer: input.payload ?? Buffer.from(""),
     });
   }
+  await dialog.getByText("Technical details", { exact: true }).click();
   await dialog.getByLabel("Namespace", { exact: true }).fill(input.namespace);
   await dialog.getByLabel("Name", { exact: true }).fill(input.name);
   await dialog.getByLabel("Media type", { exact: true }).fill(input.mediaType);
-  await dialog.getByRole("button", { name: "Create binding" }).click();
+  await dialog.getByRole("button", { name: "Add material" }).click();
   await expect(
     page.getByRole("link", {
       name: `${input.namespace}/${input.name}`,

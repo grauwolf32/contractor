@@ -248,7 +248,7 @@ tasks in `introduced_by`.
 | Audits (`audits`) | 14 | 91 | 117 | 50 | 205 |
 | Evaluations (`evals`) | 24 | 51 | 74 | 77 | 95 |
 | Podman sandbox (`sandbox`) | 5 | 16 | 2 | 6 | 7 |
-| Web UI (`ui`) | 2 | 81 | 101 | 56 | 109 |
+| Web UI (`ui`) | 2 | 82 | 101 | 56 | 109 |
 | Operations, authentication, CLI and deployment (`operations`) | 6 | 24 | 72 | 23 | 52 |
 | Public API and wire contracts (`api-contracts`) | 1 | 3 | 44 | 31 | 22 |
 | PostgreSQL persistence and schema (`persistence`) | 4 | 0 | 31 | 57 | 24 |

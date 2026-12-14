@@ -1,11 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef } from "react";
+import { useListReadingPosition } from "../../app/list-reading-position";
 import { Link } from "react-router";
 import { usePublicAPI } from "../../api/context";
-import {
-  type CrossProjectCheck,
-  useProjectsIndex,
-} from "../../api/cross-project";
+import { type CrossProjectCheck } from "../../api/cross-project";
 import {
   loadReportAvailability,
   reportAvailabilityKey,
@@ -23,6 +21,8 @@ import { costBasis } from "../../widgets/llm-cost/basis";
 import { projectPath } from "./project-sections";
 import {
   type Activity,
+  type usePortfolioView,
+  ROWS,
   type Row,
   type Scope,
   type Order,
@@ -33,7 +33,6 @@ import {
   usePortfolioPrices,
 } from "./portfolio-data";
 
-const ROWS = 12;
 function count(n: number, partial: boolean) {
   return partial ? (n ? n + "+" : "Unknown") : String(n);
 }
@@ -163,18 +162,17 @@ function ProjectLine({ row, activity }: { row: Row; activity: Activity }) {
 }
 
 export function ProjectPortfolio({
+  view,
   activity,
   onNewProject,
 }: {
   activity: Activity;
+  view: ReturnType<typeof usePortfolioView>;
   onNewProject: () => void;
 }) {
   useDocumentTitle("Projects");
-  const index = useProjectsIndex();
-  const [scope, setScope] = useState<Scope>("attention");
-  const [order, setOrder] = useState<Order>("review");
-  const [limit, setLimit] = useState(ROWS);
-  const reads = usePortfolioPrices(index.projects);
+  const { index, scope, setScope, order, setOrder, limit, setLimit } = view;
+  const reads = usePortfolioPrices(view.window, index.projects.length);
   const rows = projectRows(index.projects, activity, reads.prices);
   const incomplete = index.partial || index.truncated;
   const summary = totals(rows, incomplete);
@@ -196,6 +194,13 @@ export function ProjectPortfolio({
     .slice(0, 3);
   const visible = sortedRows(rows, scope, order);
   const loading = index.isPending || !activity.settled;
+  const region = useRef<HTMLDivElement>(null);
+  const remember = useListReadingPosition(
+    region,
+    !loading,
+    ".pf-row",
+    "portfolio",
+  );
   function choose(value: Scope) {
     setLimit(ROWS);
     setScope(value);
@@ -258,7 +263,7 @@ export function ProjectPortfolio({
     );
   }
   return (
-    <div className="pf">
+    <div className="pf" ref={region} onClickCapture={remember}>
       <div className="pf-content">
         <PortfolioHeader
           title="Portfolio overview"
@@ -341,16 +346,18 @@ export function ProjectPortfolio({
                 "spend",
                 "coins",
                 "green",
-                "LLM spend",
+                summary.partial ? "Known LLM spend" : "LLM spend",
                 reads.fetching && summary.amount === "—" ? "…" : summary.amount,
-                summary.caption,
+                summary.partial
+                  ? `${summary.priced} of ${count(rows.length, incomplete)} projects priced · ${summary.priceCaption}`
+                  : summary.caption,
               )}
             </div>
             {(reads.more > 0 || reads.errors > 0) && (
               <div className="pf-prices">
                 <span>
-                  LLM cost · {reads.prices.size} of{" "}
-                  {count(rows.length, incomplete)} projects checked.
+                  LLM cost · {reads.loaded} of {count(rows.length, incomplete)}{" "}
+                  projects checked.
                   {reads.errors > 0
                     ? " Some prices could not be refreshed."
                     : ""}
@@ -368,7 +375,7 @@ export function ProjectPortfolio({
                   <Button
                     size="xs"
                     disabled={reads.fetching}
-                    onClick={reads.load}
+                    onClick={() => view.loadMore(visible)}
                   >
                     Load {reads.more} more
                   </Button>

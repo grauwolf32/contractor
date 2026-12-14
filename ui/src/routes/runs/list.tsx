@@ -475,7 +475,15 @@ function CompletedRunRow({
           {run.finishedAt === undefined ? (
             "—"
           ) : (
-            <RecordedTime value={run.finishedAt} />
+            <>
+              <RecordedTime value={run.finishedAt} />
+              {run.state === "failed" && (
+                <span className="ui-caption">
+                  {" "}
+                  · <RecordedTime value={run.finishedAt} display="clock" />
+                </span>
+              )}
+            </>
           )}
         </td>
         <td className="run-list-actions-cell">

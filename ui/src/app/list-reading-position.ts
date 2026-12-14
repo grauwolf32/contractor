@@ -11,7 +11,9 @@ const positions = new Map<string, number>();
 const MAX_POSITIONS = 32;
 
 function scrollOwner(region: RefObject<HTMLElement | null>) {
-  const pane = region.current?.closest<HTMLElement>(".ui-panes-detail");
+  const pane = region.current?.closest<HTMLElement>(
+    ".ui-panes-list, .ui-panes-detail",
+  );
   return pane != null &&
     pane.scrollHeight > pane.clientHeight &&
     /auto|scroll/.test(getComputedStyle(pane).overflowY)
@@ -24,21 +26,23 @@ export function useListReadingPosition(
   region: RefObject<HTMLElement | null>,
   ready: boolean,
   rowSelector: string,
+  listKey?: string,
 ): MouseEventHandler<HTMLElement> {
   const location = useLocation();
-  const key = location.pathname + location.search;
-  const restored = useRef(false);
+  const key = listKey ?? location.pathname + location.search;
+  const restored = useRef<string | undefined>(undefined);
   useLayoutEffect(() => {
     const top = positions.get(key);
-    if (!ready || restored.current || top === undefined) return;
+    if (!ready || restored.current === location.key || top === undefined)
+      return;
     // The Project workspace also initializes its pane after mount.
     const frame = window.requestAnimationFrame(() => {
       const owner = scrollOwner(region);
       if (owner !== null) owner.scrollTop = top;
-      restored.current = true;
+      restored.current = location.key;
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [key, ready, region]);
+  }, [key, ready, region, location.key]);
   return (event) => {
     if (
       event.button !== 0 ||

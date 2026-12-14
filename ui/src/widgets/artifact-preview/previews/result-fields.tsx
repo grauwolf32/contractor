@@ -125,20 +125,29 @@ export function ResultFields({
   }
   const total = Array.isArray(value) ? value.length : keys.length;
   const start = page * PAGE_SIZE;
+  const dataAt = (index: number) =>
+    Array.isArray(value) ? value[index] : value[keys[index]!];
+  const pageItems = Array.from(
+    { length: Math.min(PAGE_SIZE, total - start) },
+    (_, i) => dataAt(start + i),
+  );
+  const firstGroup = pageItems.findIndex(
+    (item) =>
+      isCollection(item) &&
+      (Array.isArray(item) ? item.length > 0 : Object.keys(item).length > 0),
+  );
   if (!total) return <p className="ui-caption">{count(value)}</p>;
   return (
     <div className="output-fields">
       <dl>
-        {Array.from({ length: Math.min(PAGE_SIZE, total - start) }, (_, i) => {
+        {pageItems.map((data, i) => {
           const index = start + i;
           const key = Array.isArray(value) ? undefined : keys[index];
-          const data = Array.isArray(value)
-            ? value[index]
-            : value[keys[index]!];
+
           return (
             <Field
               key={key ?? index}
-              initialOpen={depth < 2 && i === 0}
+              initialOpen={depth < 2 && i === firstGroup}
               label={
                 key === undefined ? itemLabel(data, index) : fieldLabel(key)
               }

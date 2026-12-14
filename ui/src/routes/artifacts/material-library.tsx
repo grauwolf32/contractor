@@ -17,6 +17,7 @@ export function MaterialLibraryFilters({
   partial,
   namespace,
   namespaceForm,
+  namespaceItems,
   onNamespace,
   sort,
   onSort,
@@ -27,6 +28,7 @@ export function MaterialLibraryFilters({
   category: MaterialCategory;
   namespace: string | undefined;
   namespaceForm: ReactNode;
+  namespaceItems: readonly ArtifactMetadata[];
   onNamespace: (value: string | undefined) => void;
   sort: string;
   onSort: (value: string) => void;
@@ -37,7 +39,9 @@ export function MaterialLibraryFilters({
 }) {
   const [open, setOpen] = useState(false);
   const namespaces = Array.from(
-    new Set(items.map((item) => item.artifact.namespace)),
+    new Set(
+      [...namespaceItems, ...items].map((item) => item.artifact.namespace),
+    ),
   ).sort();
   const categories: MaterialCategory[] = ["all", ...MATERIAL_KIND_ORDER];
   const count = (kind: MaterialCategory) =>

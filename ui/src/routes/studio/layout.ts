@@ -103,6 +103,8 @@ export function layoutGraph(graph: StudioGraph, draft: Draft): StudioGraph {
         : rank(componentOf.get(node.id)!);
     columns.set(column, [...(columns.get(column) ?? []), node]);
   }
+  // Omit the empty input column when the first block is a stage.
+  const firstColumn = columns.has(0) ? 0 : 1;
   const positions = new Map<string, { x: number; y: number }>();
   const entry = textValue(record(draft.value.spec).entryStage);
   const center = (node: StudioNode) => {
@@ -112,7 +114,7 @@ export function layoutGraph(graph: StudioGraph, draft: Draft): StudioGraph {
     });
     return sources.length
       ? sources.reduce((sum, y) => sum + y, 0) / sources.length
-      : 70;
+      : 30;
   };
   for (const column of [...columns.keys()].sort((a, b) => a - b)) {
     const members = columns.get(column)!;
@@ -124,16 +126,22 @@ export function layoutGraph(graph: StudioGraph, draft: Draft): StudioGraph {
         compare(a.id, b.id),
     );
     members.forEach((node, row) =>
-      positions.set(node.id, { x: 30 + column * COLUMN, y: 70 + row * ROW }),
+      positions.set(node.id, {
+        x: 30 + (column - firstColumn) * COLUMN,
+        y: 30 + row * ROW,
+      }),
     );
   }
   const bottom =
-    Math.max(70, ...[...positions.values()].map(({ y }) => y)) + ROW;
+    Math.max(30, ...[...positions.values()].map(({ y }) => y)) + ROW;
   graph.nodes
     .filter((node) => FOOTERS.has(node.type))
     .sort((a, b) => compare(a.id, b.id))
     .forEach((node, index) =>
-      positions.set(node.id, { x: 30 + (index + 1) * COLUMN, y: bottom }),
+      positions.set(node.id, {
+        x: 30 + (index + 1 - firstColumn) * COLUMN,
+        y: bottom,
+      }),
     );
   return {
     nodes: graph.nodes.map((node) => ({ ...node, ...positions.get(node.id)! })),

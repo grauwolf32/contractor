@@ -1,6 +1,6 @@
-import { useContext, useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Icon } from "../../app/icon";
-import { createPortal } from "react-dom";
+
 import { NavLink, useLocation } from "react-router";
 
 import {
@@ -8,23 +8,12 @@ import {
   projectPath,
   projectSectionOf,
 } from "./project-sections";
-import { ProjectSectionActionsContext } from "./section-actions-context";
 
-/** Section actions sit beside the tabs or below them in narrow panes. */
 export function ProjectSectionActions({ children }: { children: ReactNode }) {
-  const slot = useContext(ProjectSectionActionsContext);
-  if (slot === undefined)
-    return <div className="project-section-actions">{children}</div>;
-  return slot === null ? null : createPortal(children, slot);
+  return <div className="project-section-actions">{children}</div>;
 }
 
-export function ProjectNavigation({
-  projectId,
-  actionsRef,
-}: {
-  projectId: string;
-  actionsRef?: (element: HTMLDivElement | null) => void;
-}) {
+export function ProjectNavigation({ projectId }: { projectId: string }) {
   const root = projectPath(projectId);
   const location = useLocation();
   const { pathname, hash } = location;
@@ -136,7 +125,6 @@ export function ProjectNavigation({
           {PROJECT_SECTIONS.map(tab)}
         </ul>
       </nav>
-      <div className="projects-section-actions" ref={actionsRef} />
     </div>
   );
 }

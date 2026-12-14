@@ -56,7 +56,19 @@ for (const theme of ["light", "dark", "black"])
           ),
         );
       });
-      await page.goto("/projects/project_shop/artifacts");
+      const fromList = width === 390 && theme === "dark";
+      if (fromList) {
+        await page.goto("/projects?list=1");
+        await page.getByPlaceholder("Filter projects").fill("Invoice");
+        await page
+          .getByRole("link", { name: /Invoice Lab/ })
+          .first()
+          .click();
+        await page
+          .locator("a.projects-tab")
+          .filter({ hasText: "Materials" })
+          .click();
+      } else await page.goto("/projects/project_shop/artifacts");
       await expect(
         page.getByRole("heading", { name: "Materials", exact: true }),
       ).toBeVisible();
@@ -115,6 +127,16 @@ for (const theme of ["light", "dark", "black"])
       await expect(
         page.getByRole("searchbox", { name: "Search materials" }),
       ).toHaveValue("invoice-worker");
+      if (fromList) {
+        await page
+          .getByRole("link", { name: "Back to projects" })
+          .first()
+          .click();
+        await expect(page.getByPlaceholder("Filter projects")).toHaveValue(
+          "Invoice",
+        );
+        await expect(page).toHaveURL(/projects\?list=1/);
+      }
       await page.goto(
         "/checks/new?project=project_shop&type=owasp-top10-2025-source-risk",
       );

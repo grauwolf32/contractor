@@ -154,6 +154,7 @@ export function ProjectSectionRoute({
     case "artifacts":
       return (
         <ProjectArtifactRegion
+          standalone={false}
           key={project.projectId}
           projectId={project.projectId}
         />

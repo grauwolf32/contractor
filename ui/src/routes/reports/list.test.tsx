@@ -89,7 +89,7 @@ describe("Reports list", () => {
     ).toHaveLength(20);
     expect(rowTitles()).toHaveLength(20);
     expect(
-      screen.getByText("Counts describe this page.", { exact: false }),
+      screen.getByText("Search and counts cover this page.", { exact: false }),
     ).toBeVisible();
     const paging = screen.getByRole("navigation", { name: "Report pages" });
     await user.click(within(paging).getByRole("button", { name: "Next" }));

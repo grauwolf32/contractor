@@ -220,6 +220,11 @@ test("Catalog discovers exact Workflows and Agent usage from direct routes", asy
     path: testInfo.outputPath("catalog-agent-mobile.png"),
     fullPage: true,
   });
+  await page.locator(".library-design-technical summary").first().click();
+  await expect(page.locator(".library-exact-contract").last()).toBeVisible();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(390);
   await page.goto("/catalog/skills?keep=yes#section");
   await expect(page).toHaveURL(`${origin}/catalog/skills?keep=yes#section`);
   await expect(

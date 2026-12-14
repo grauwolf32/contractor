@@ -4,6 +4,7 @@ import { installEvalFixture } from "./support/evals";
 import {
   mockAPI,
   fulfillJSON,
+  fulfillError,
   fulfillEmptyPageOrNotFound,
 } from "./support/mock-api";
 
@@ -127,7 +128,7 @@ for (const width of [390, 1440]) {
       ).toContainText("1 run · P90");
       await expect(
         page.getByRole("link", { name: "Spend", exact: true }),
-      ).toHaveAttribute("href", "/runs?view=spend&scope=all");
+      ).toHaveAttribute("href", "/runs?view=spend&scope=all&days=30");
       await expect(panel.locator(".columnhead")).toHaveCount(1);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
@@ -424,4 +425,34 @@ test("Leaderboard compares only matching revisions and opens each variant's own 
     path: info.outputPath("rankings.png"),
     fullPage: true,
   });
+});
+
+test("Analytics tabs carry shared filters but drop local drilldown", async ({
+  page,
+}) => {
+  await mockAPI(page, async (route, _, url) => {
+    if (url.pathname === "/v1/queue/control")
+      return fulfillJSON(route, { paused: false, revision: "0" }, 200, {
+        etag: '"0"',
+      });
+    if (url.pathname.startsWith("/v1/run-"))
+      return fulfillError(route, 400, "invalid_request");
+    return fulfillEmptyPageOrNotFound(route);
+  });
+  await page.goto(
+    "/runs?view=spend&scope=all&projectId=project_A&days=30&group=run&facet=day&value=2026-12-01",
+  );
+  for (const name of ["Failures", "Performance", "Spend"]) {
+    await page
+      .getByRole("navigation", { name: "Run views" })
+      .getByRole("link", { name, exact: true })
+      .click();
+    await expect(page).toHaveURL(
+      new RegExp(
+        "/runs\\?view=" +
+          name.toLowerCase() +
+          "&scope=all&projectId=project_A&days=30$",
+      ),
+    );
+  }
 });

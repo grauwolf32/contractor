@@ -72,7 +72,7 @@ function MaterialUploadDialog({
       eyebrow="Add material"
       title={kind.label}
       closeLabel="Close upload dialog"
-      intro={`${kind.description}. The kind only suggests a namespace and media type; change them if they do not fit. Checks and Runs read the exact version you add.`}
+      intro={kind.description}
       note={uploadCancelNote("material")}
       onClose={onClose}
     >

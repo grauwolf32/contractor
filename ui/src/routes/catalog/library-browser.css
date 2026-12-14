@@ -79,8 +79,7 @@
   border-radius: var(--radius-sm);
   border-color: var(--line);
 }
-.library-browser-filters,
-.library-runtime-composition {
+.library-browser-filters {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1-5);
@@ -701,12 +700,14 @@
 .library-parameters dl > div,
 .library-exact-contract > div {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-1);
   padding: var(--space-2) 0;
   font-size: var(--text-xs);
 }
 .library-parameters dd,
 .library-exact-contract dd {
+  min-width: 0;
   margin: 0;
   color: var(--muted);
   overflow-wrap: anywhere;
@@ -1124,4 +1125,15 @@
   font-weight: 600;
   line-height: 1.5;
   letter-spacing: 0;
+}
+
+.library-design-technical pre {
+  max-width: 100%;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.library-design-technical :is(dt, dd) {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

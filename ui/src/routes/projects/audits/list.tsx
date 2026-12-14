@@ -66,16 +66,19 @@ export function ProjectAuditWorkspace({
   const start = `/checks/new?${new URLSearchParams({ project: projectId }).toString()}`;
   return (
     <div className="checks-project">
-      <ProjectSectionActions>
-        <RefreshButton
-          size="sm"
-          isFetching={audits.isFetching}
-          onRefresh={() => void audits.refetch()}
-        />
-        <ButtonLink variant="primary" size="sm" to={start}>
-          Start a check
-        </ButtonLink>
-      </ProjectSectionActions>
+      <div className="project-section-heading">
+        <h2>Checks</h2>
+        <ProjectSectionActions>
+          <RefreshButton
+            size="sm"
+            isFetching={audits.isFetching}
+            onRefresh={() => void audits.refetch()}
+          />
+          <ButtonLink variant="primary" size="sm" to={start}>
+            Start a check
+          </ButtonLink>
+        </ProjectSectionActions>
+      </div>
       <QueryView
         query={audits}
         loading={

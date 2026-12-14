@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { Button } from "../../ui";
+import { useRef, useState, useLayoutEffect } from "react";
+import { Button, IconButton } from "../../ui";
+import { Icon } from "../../app/icon";
 import type { BlockType } from "./document";
 import type { StudioGraph, StudioNode } from "./graph";
 import type { Problem } from "./validation";
@@ -7,6 +8,8 @@ import { NODE_HEIGHT, NODE_WIDTH } from "./layout";
 
 export function StudioCanvas({
   graph,
+  expanded,
+  onExpand,
   selected,
   onSelect,
   problems,
@@ -15,6 +18,8 @@ export function StudioCanvas({
   onConnect,
 }: {
   graph: StudioGraph;
+  expanded: boolean;
+  onExpand: () => void;
   selected: string;
   onSelect: (node: StudioNode, showProperties?: boolean) => void;
   problems: Problem[];
@@ -25,6 +30,7 @@ export function StudioCanvas({
   const [positions, setPositions] = useState<
     Record<string, { x: number; y: number }>
   >({});
+  const [showHelp, setShowHelp] = useState(false);
   const [zoom, setZoom] = useState(1);
   const viewport = useRef<HTMLDivElement>(null);
   const drag = useRef<{
@@ -44,11 +50,72 @@ export function StudioCanvas({
     ...node,
     ...(positions[node.id] ?? {}),
   }));
-  const width = Math.max(950, ...nodes.map((node) => node.x + NODE_WIDTH + 40));
-  const height = Math.max(
-    600,
-    ...nodes.map((node) => node.y + NODE_HEIGHT + 40),
-  );
+  const width = Math.max(1, ...nodes.map((n) => n.x + NODE_WIDTH + 24));
+  const height = Math.max(1, ...nodes.map((n) => n.y + NODE_HEIGHT + 24));
+  const first = nodes.find((node) => node.id === selected) ?? nodes[0];
+  const centered = useRef(false);
+  const target = useRef<{ x: number; y: number } | undefined>(undefined);
+  // Keep the same graph point in view on both sides of the layout change.
+  // Expanding can remove all scrollbars, so remember the original center.
+  const layoutCenter = useRef<typeof target.current>(undefined);
+  useLayoutEffect(() => {
+    if (!expanded && layoutCenter.current) {
+      target.current = layoutCenter.current;
+      layoutCenter.current = undefined;
+    }
+  }, [expanded]);
+  useLayoutEffect(() => {
+    const view = viewport.current;
+    if (!view || !first) return;
+    const center = () => {
+      if (!view.clientWidth || !view.clientHeight) return;
+      if (centered.current && !target.current) return;
+      const at = target.current ?? {
+        x: first.x + NODE_WIDTH / 2,
+        y: first.y + NODE_HEIGHT / 2,
+      };
+      view.scrollLeft = at.x * zoom - view.clientWidth / 2;
+      view.scrollTop = at.y * zoom - view.clientHeight / 2;
+      target.current = undefined;
+      centered.current = true;
+    };
+    center();
+    if (centered.current || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(center);
+    observer.observe(view);
+    return () => observer.disconnect();
+  }, [first, zoom, expanded]);
+  function graphCenter(view: HTMLElement) {
+    return {
+      x:
+        (view.scrollLeft + Math.min(view.clientWidth, width * zoom) / 2) / zoom,
+      y:
+        (view.scrollTop + Math.min(view.clientHeight, height * zoom) / 2) /
+        zoom,
+    };
+  }
+  function zoomAroundCenter(next: number) {
+    const view = viewport.current;
+    if (!view || next === zoom) return;
+    const center = graphCenter(view);
+    // Keep an already visible selection readable when zooming in. When
+    // panned away from it, zoom where the user is looking instead.
+    if (first && next > zoom) {
+      const x = first.x + NODE_WIDTH / 2;
+      const y = first.y + NODE_HEIGHT / 2;
+      const inside =
+        (Math.abs(x - center.x) + NODE_WIDTH / 2) * zoom <=
+          view.clientWidth / 2 + 1 &&
+        (Math.abs(y - center.y) + NODE_HEIGHT / 2) * zoom <=
+          view.clientHeight / 2 + 1;
+      if (inside) {
+        center.x = x;
+        center.y = y;
+      }
+    }
+    target.current = center;
+    setZoom(next);
+  }
   const move = (id: string, x: number, y: number) =>
     setPositions((current) => ({
       ...current,
@@ -58,7 +125,7 @@ export function StudioCanvas({
     <section className="studio-canvas" aria-label="Definition graph">
       <div className="studio-canvas-tools">
         <Button
-          onClick={() => setZoom((value) => Math.max(0.001, value - 0.2))}
+          onClick={() => zoomAroundCenter(Math.max(0.001, zoom - 0.2))}
           aria-label="Zoom out"
         >
           −
@@ -67,7 +134,7 @@ export function StudioCanvas({
           {zoom < 0.01 ? (zoom * 100).toFixed(1) : Math.round(zoom * 100)}%
         </output>
         <Button
-          onClick={() => setZoom((value) => Math.min(1.6, value + 0.2))}
+          onClick={() => zoomAroundCenter(Math.min(1.6, zoom + 0.2))}
           aria-label="Zoom in"
         >
           +
@@ -76,7 +143,7 @@ export function StudioCanvas({
           onClick={() => {
             setPositions({});
             setZoom(1);
-            viewport.current?.scrollTo({ top: 0, left: 0 });
+            centered.current = false;
           }}
         >
           Auto arrange
@@ -85,29 +152,51 @@ export function StudioCanvas({
           onClick={() => {
             const view = viewport.current;
             if (!view) return;
-            setZoom(
-              Math.min(
-                1,
-                Math.max(
-                  0.001,
-                  Math.min(
-                    view.clientWidth / width,
-                    view.clientHeight / height,
-                  ),
-                ),
-              ),
+            if (!nodes.length) return;
+            const next = Math.max(
+              0.001,
+              Math.min(1, view.clientWidth / width, view.clientHeight / height),
             );
-            view.scrollTo({ top: 0, left: 0 });
+            const center = { x: width / 2, y: height / 2 };
+            if (next === zoom) {
+              view.scrollLeft = center.x * zoom - view.clientWidth / 2;
+              view.scrollTop = center.y * zoom - view.clientHeight / 2;
+            } else {
+              target.current = center;
+              setZoom(next);
+            }
           }}
         >
           Fit graph
         </Button>
+        <IconButton
+          className="studio-help-toggle"
+          label="Graph controls"
+          aria-expanded={showHelp}
+          variant="ghost"
+          icon={<Icon name="info" size={16} />}
+          onClick={() => setShowHelp(!showHelp)}
+        />
+        <IconButton
+          label={expanded ? "Restore panels (Esc)" : "Expand graph"}
+          icon={<Icon name={expanded ? "close" : "expand"} size={16} />}
+          onClick={() => {
+            const view = viewport.current;
+            if (view && !expanded) {
+              layoutCenter.current = graphCenter(view);
+              target.current = layoutCenter.current;
+            }
+            onExpand();
+          }}
+        />
       </div>
-      <p className="studio-canvas-help">
-        {connect
-          ? "Choose the destination stage. Escape cancels the connection."
-          : "Select a block to edit. Drag its handle to arrange; arrow keys move a focused handle."}
-      </p>
+      {(connect || showHelp) && (
+        <p className="studio-canvas-help">
+          {connect
+            ? "Choose the destination stage. Escape cancels the connection."
+            : "Select a block to edit. Drag its handle to arrange or move it with the arrow keys."}
+        </p>
+      )}
       <div
         ref={viewport}
         className="studio-viewport"
@@ -163,7 +252,13 @@ export function StudioCanvas({
           pan.current = null;
         }}
       >
-        <div style={{ width: width * zoom, height: height * zoom }}>
+        <div
+          style={{
+            width: width * zoom,
+            height: height * zoom,
+            overflow: "clip",
+          }}
+        >
           <div
             className="studio-world"
             style={{ width, height, transform: `scale(${zoom})` }}

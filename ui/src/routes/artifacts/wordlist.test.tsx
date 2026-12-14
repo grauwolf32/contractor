@@ -52,7 +52,11 @@ describe("Wordlist Artifact journey", () => {
       );
       expect(screen.getByLabelText("Media type")).toHaveValue(wordlist);
       expect(screen.getByLabelText("Name")).toHaveValue("paths");
-      await user.click(screen.getByRole("button", { name: "Create binding" }));
+      await user.click(
+        screen.getByRole("button", {
+          name: scope === "user" ? "Upload file" : "Add material",
+        }),
+      );
       await waitFor(() => expect(onWritten).toHaveBeenCalledOnce());
       expect(onWritten).toHaveBeenCalledWith(written);
       const writes = requests.filter((request) => request.method === "PUT");

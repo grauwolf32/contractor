@@ -251,7 +251,7 @@ describe("Artifact routes", () => {
     fireEvent.drop(dropTarget!, { dataTransfer: { files: [file] } });
     expect(screen.getByLabelText("Name")).toHaveValue("source");
     expect(screen.getByLabelText("Media type")).toHaveValue("application/zip");
-    await user.click(screen.getByRole("button", { name: "Create binding" }));
+    await user.click(screen.getByRole("button", { name: "Upload file" }));
 
     await vi.waitFor(() =>
       expect(sent("PUT", "/v1/artifacts/projects/source")).toHaveLength(1),
@@ -286,7 +286,7 @@ describe("Artifact routes", () => {
       screen.getByLabelText("Drop a file here"),
       new File(["next"], "source.txt", { type: "text/plain" }),
     );
-    await user.click(screen.getByRole("button", { name: "Create binding" }));
+    await user.click(screen.getByRole("button", { name: "Upload file" }));
 
     expect(await screen.findByText(/binding changed/i)).toBeInTheDocument();
     // The list is read again after the refused write.
@@ -320,7 +320,7 @@ describe("Artifact routes", () => {
       }),
     );
     await user.click(
-      within(uploadForm).getByRole("button", { name: "Create binding" }),
+      within(uploadForm).getByRole("button", { name: "Upload file" }),
     );
 
     const alert = await screen.findByRole("alert");
@@ -729,7 +729,7 @@ describe("Files upload dialog", () => {
       new File(["admin\n"], "wordlist.txt", { type: "text/plain" }),
     );
     await user.click(
-      within(dialog).getByRole("button", { name: "Create binding" }),
+      within(dialog).getByRole("button", { name: "Upload file" }),
     );
     await waitFor(() => expect(signal).toBeDefined());
     expect(

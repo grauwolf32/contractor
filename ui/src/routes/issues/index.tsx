@@ -463,6 +463,43 @@ function IssuesWorkspace() {
               ))}
             </select>
           </label>
+          {(filters.project || filters.severity) && (
+            <div className="issues-active-filters">
+              {filters.project && (
+                <Button
+                  size="xs"
+                  title={project?.name ?? filters.project}
+                  aria-label="Remove project filter"
+                  onClick={() => setFilters({ project: undefined })}
+                >
+                  <span>{project?.name ?? filters.project}</span> ×
+                </Button>
+              )}
+              {filters.severity && (
+                <Button
+                  size="xs"
+                  aria-label="Remove severity filter"
+                  onClick={() => setFilters({ severity: undefined })}
+                >
+                  {
+                    SEVERITY_OPTIONS.find((o) => o.value === filters.severity)
+                      ?.label
+                  }{" "}
+                  ×
+                </Button>
+              )}
+              {filters.project && filters.severity && (
+                <Button
+                  size="xs"
+                  onClick={() =>
+                    setFilters({ severity: undefined, project: undefined })
+                  }
+                >
+                  Clear both
+                </Button>
+              )}
+            </div>
+          )}
           <details className="issues-extra-filters">
             <summary>More filters</summary>
             <span className="issues-select-field">

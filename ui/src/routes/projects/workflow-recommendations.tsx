@@ -294,12 +294,15 @@ export function ProjectWorkflowRecommendations({
       id="project-workflows"
       aria-label="Workflows"
     >
-      <ProjectSectionActions>
-        <span className="ui-caption">
-          {plural(families.length, "workflow")} ·{" "}
-          {plural(workflows.data?.length ?? 0, "version")}
-        </span>
-      </ProjectSectionActions>
+      <div className="project-section-heading">
+        <h2>Workflows</h2>
+        <ProjectSectionActions>
+          <span className="ui-caption">
+            {plural(families.length, "workflow")} ·{" "}
+            {plural(workflows.data?.length ?? 0, "version")}
+          </span>
+        </ProjectSectionActions>
+      </div>
       {material && (
         <p className="ui-caption">
           Using <code>{artifactOptionKey(material.artifact)}</code> ·{" "}

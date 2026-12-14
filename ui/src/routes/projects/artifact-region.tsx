@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useContext, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
 
 import type { ArtifactWriteResponse } from "../../api/artifacts";
@@ -27,7 +27,7 @@ import {
 } from "../artifacts/material-library";
 import { MaterialAddedNotice } from "../artifacts/notices";
 import { artifactDetailPath } from "../../app/artifact-path";
-import { ProjectSectionActionsContext } from "./section-actions-context";
+
 import "../artifacts/materials.css";
 
 /** `?add=artifact` opens the "Add material" sheet (a deep link from Overview). */
@@ -41,9 +41,15 @@ const CURSOR_PARAM = "artifactsCursor";
  * namespace filter and page cursor in the URL, and the "Add material" sheet
  * (upload or Git import).
  */
-export function ProjectArtifactRegion({ projectId }: { projectId: string }) {
+export function ProjectArtifactRegion({
+  projectId,
+  standalone = true,
+}: {
+  projectId: string;
+  standalone?: boolean;
+}) {
   const api = usePublicAPI();
-  const workspaceActions = useContext(ProjectSectionActionsContext);
+
   const [filters, setFilters] = useSearchParams();
   const location = useLocation();
   const pageNow = usePageLocationNow();
@@ -78,6 +84,17 @@ export function ProjectArtifactRegion({ projectId }: { projectId: string }) {
         ...(namespace === undefined ? {} : { namespace }),
         ...(cursor === undefined ? {} : { cursor }),
       }),
+  });
+  const namespaceIndex = useQuery({
+    queryKey: queryKeys.projects.artifacts.list(
+      projectId,
+      undefined,
+      undefined,
+      "material",
+    ),
+    queryFn: () => listProjectArtifacts(api, { projectId, order: "material" }),
+    enabled: namespace !== undefined,
+    staleTime: 60_000,
   });
   const rememberReadingPosition = useListReadingPosition(
     region,
@@ -184,7 +201,7 @@ export function ProjectArtifactRegion({ projectId }: { projectId: string }) {
           >
             Add material
           </Button>
-          {workspaceActions !== undefined ? null : (
+          {!standalone ? null : (
             <RefreshButton
               isFetching={query.isFetching}
               onRefresh={() => void query.refetch()}
@@ -215,6 +232,7 @@ export function ProjectArtifactRegion({ projectId }: { projectId: string }) {
           controls={(namespaceForm) => (
             <MaterialLibraryFilters
               namespaceForm={namespaceForm}
+              namespaceItems={namespaceIndex.data?.items ?? []}
               namespace={namespace}
               onNamespace={setNamespaceFilter}
               sort={sort}

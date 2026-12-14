@@ -444,7 +444,11 @@ for (const width of [1440, 390, 320]) {
       await expand.click();
       const dialog = page.getByRole("dialog", { name: /catalog-review.json/ });
       await expect(dialog).toBeVisible();
-      await dialog.getByRole("button", { name: /Attachments/ }).click();
+      const attachments = dialog.getByRole("button", { name: /Attachments/ });
+      await expect(attachments).toHaveAttribute("aria-expanded", "true");
+      await attachments.click();
+      await expect(attachments).toHaveAttribute("aria-expanded", "false");
+      await attachments.click();
       await expect(
         dialog.getByText("Illustrations", { exact: true }).first(),
       ).toBeVisible();
@@ -500,3 +504,36 @@ for (const width of [1440, 390, 320]) {
     },
   );
 }
+
+test("Expanded issue filters contain long project names and keep active filters visible", async ({
+  page,
+}) => {
+  const data = issueReviewFixtures();
+  data.projects[0]!.name =
+    "Long project description for responsive review ".repeat(2);
+  await install(page, data);
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/issues");
+    await page.getByText("More filters", { exact: true }).click();
+    const field = page.locator(".issues-extra-filters select").first();
+    await expect(field).toBeVisible();
+    expect(
+      await field.evaluate(
+        (e) =>
+          e.getBoundingClientRect().right <=
+          e.closest("details")!.getBoundingClientRect().right + 1,
+      ),
+    ).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+    await page
+      .locator(".issues-extra-filters select")
+      .last()
+      .selectOption("critical");
+    await page.getByText("More filters", { exact: true }).click();
+    await page.getByRole("button", { name: "Remove severity filter" }).click();
+    await expect(page).not.toHaveURL(/severity=/);
+  }
+});

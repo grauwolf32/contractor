@@ -20,8 +20,16 @@ export function RunsRoute() {
   const titleId = useId();
   const requestedView = searchParams.get("view");
   const scope = searchParams.get("scope");
-  const keepScope =
-    scope === "eval" || scope === "all" ? "&scope=" + scope : "";
+  function analyticsLink(view: string) {
+    const next = new URLSearchParams({ view });
+    if (scope === "eval" || scope === "all") next.set("scope", scope);
+    if (performance || spend || failures) {
+      const projectId = searchParams.get("projectId");
+      if (projectId) next.set("projectId", projectId);
+      if (searchParams.get("days") === "30") next.set("days", "30");
+    }
+    return "/runs?" + next.toString();
+  }
   const requestedState = searchParams.get("state");
   const terminalStateDeepLink = TERMINAL_RUN_STATES.some(
     (state) => state === requestedState,
@@ -80,21 +88,21 @@ export function RunsRoute() {
             Completed
           </Link>
           <Link
-            to={"/runs?view=failures" + keepScope}
+            to={analyticsLink("failures")}
             className="runs-view-link"
             aria-current={failures ? "page" : undefined}
           >
             Failures
           </Link>
           <Link
-            to={"/runs?view=spend" + keepScope}
+            to={analyticsLink("spend")}
             className="runs-view-link"
             aria-current={spend ? "page" : undefined}
           >
             Spend
           </Link>
           <Link
-            to={"/runs?view=performance" + keepScope}
+            to={analyticsLink("performance")}
             className="runs-view-link"
             aria-current={performance ? "page" : undefined}
           >

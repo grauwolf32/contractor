@@ -14,7 +14,7 @@ import { RefreshButton } from "../app/refresh-button";
 import { Button, EmptyState } from "../ui";
 import { ArtifactStoredNotice } from "./artifacts/bindings";
 import { artifactDetailPath } from "../app/artifact-path";
-import { LibrarySectionHeader } from "./catalog/library-parts";
+import { LibrarySearch, LibrarySectionHeader } from "./catalog/library-parts";
 import { SkillDescription } from "./skill-description";
 import { SkillUploadDialog } from "./skill-upload-dialog";
 
@@ -28,6 +28,7 @@ export function SkillsRoute() {
   const heading = useId();
   const listHeading = useId();
   const pages = useCursorStack();
+  const [search, setSearch] = useState("");
   const [uploadOpen, setUploadOpen] = useState(false);
   const [written, setWritten] = useState<ArtifactWriteResponse | null>(null);
   const cursor = pages.cursor;
@@ -40,6 +41,10 @@ export function SkillsRoute() {
       }),
   });
 
+  const matches =
+    query.data?.items.filter((item) =>
+      item.artifact.name.toLowerCase().includes(search.trim().toLowerCase()),
+    ) ?? [];
   return (
     <section className="library-section skills-page" aria-labelledby={heading}>
       <LibrarySectionHeader
@@ -94,7 +99,16 @@ export function SkillsRoute() {
               or to see earlier revisions.
             </p>
           </div>
-          <span className="ui-badge">Global</span>
+          <LibrarySearch
+            label="Search Skills"
+            placeholder={
+              cursor || query.data?.page.hasMore
+                ? "Search this page…"
+                : "Search Skills…"
+            }
+            value={search}
+            onChange={setSearch}
+          />
         </header>
         <QueryView
           query={query}
@@ -113,36 +127,49 @@ export function SkillsRoute() {
             </EmptyState>
           }
         >
-          {(queryData) => (
-            <ul className="skill-list">
-              {queryData.items.map((item) => (
-                <li className="skill-row" key={item.artifact.name}>
-                  <div className="skill-row-main">
-                    <ContextLink
-                      className="skill-row-name"
-                      returnLabel="Skills"
-                      to={`/artifacts/skills/${encodeURIComponent(item.artifact.name)}`}
-                    >
-                      {item.artifact.name}
-                    </ContextLink>
-                    <SkillDescription metadata={item} />
-                  </div>
-                  <div className="skill-row-side">
-                    <span className="skill-package-size">
-                      {formatBytes(item.size)} · Skill package
-                    </span>
-                    <details className="skill-revision">
-                      <summary>Current revision</summary>
-                      <code>{item.artifact.revision}</code>
-                      <small>
-                        <RecordedTime value={item.createdAt} />
-                      </small>
-                    </details>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
+          {() =>
+            matches.length === 0 ? (
+              <EmptyState
+                title="No matching Skills"
+                action={
+                  <Button size="sm" onClick={() => setSearch("")}>
+                    Clear search
+                  </Button>
+                }
+              >
+                Try another package name on this page.
+              </EmptyState>
+            ) : (
+              <ul className="skill-list">
+                {matches.map((item) => (
+                  <li className="skill-row" key={item.artifact.name}>
+                    <div className="skill-row-main">
+                      <ContextLink
+                        className="skill-row-name"
+                        returnLabel="Skills"
+                        to={`/artifacts/skills/${encodeURIComponent(item.artifact.name)}`}
+                      >
+                        {item.artifact.name}
+                      </ContextLink>
+                      <SkillDescription metadata={item} />
+                    </div>
+                    <div className="skill-row-side">
+                      <span className="skill-package-size">
+                        {formatBytes(item.size)} · Skill package
+                      </span>
+                      <details className="skill-revision">
+                        <summary>Current revision</summary>
+                        <code>{item.artifact.revision}</code>
+                        <small>
+                          <RecordedTime value={item.createdAt} />
+                        </small>
+                      </details>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )
+          }
         </QueryView>
         <CursorControls
           label="Skill package pages"

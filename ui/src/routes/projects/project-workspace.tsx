@@ -1,10 +1,4 @@
-import {
-  type ReactNode,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useLayoutEffect, useMemo, useRef } from "react";
 import { Link, Outlet, useLocation } from "react-router";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 
@@ -19,7 +13,7 @@ import {
 } from "./deletion";
 import { projectSectionOf } from "./project-sections";
 import { ProjectNavigation } from "./navigation";
-import { ProjectSectionActionsContext } from "./section-actions-context";
+
 import { useWorkspaceProject } from "./use-project-deletion";
 import type { ProjectWorkspaceContext } from "./workspace-context";
 
@@ -40,13 +34,11 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
       query.queryKey.includes(projectId),
   };
   const refreshing = useIsFetching(projectReads) > 0;
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const section = projectSectionOf(pathname, projectId);
   const workspace = useWorkspaceProject(projectId, "project");
   const { project, activeProject, requestDeletion } = workspace;
-  const [sectionActions, setSectionActions] = useState<HTMLDivElement | null>(
-    null,
-  );
+
   useDocumentTitle(project.data?.name ?? "Project");
   // Another project opens at its top, also when the detail pane had been
   // scrolled for the previous one (the pane itself stays mounted).
@@ -75,7 +67,16 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   const name = project.data?.name ?? projectId;
   const header = (
     <DetailHeader
-      breadcrumb={[{ label: "Projects", to: "/projects" }, { label: name }]}
+      breadcrumb={[
+        {
+          label: "Projects",
+          to: state?.projectList ? "/projects?list=1" : "/projects",
+          state: state?.projectList
+            ? { projectList: state.projectList }
+            : undefined,
+        },
+        { label: name },
+      ]}
       title={name}
       meta={
         <>
@@ -147,7 +148,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
   }
 
   return (
-    <ProjectSectionActionsContext value={sectionActions}>
+    <>
       <div
         className="projects-workspace"
         data-section={section === "" ? "overview" : section}
@@ -158,10 +159,7 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
             <>
               {header}
               {context === undefined ? null : (
-                <ProjectNavigation
-                  projectId={projectId}
-                  actionsRef={setSectionActions}
-                />
+                <ProjectNavigation projectId={projectId} />
               )}
             </>
           }
@@ -181,6 +179,6 @@ export function ProjectWorkspace({ projectId }: { projectId: string }) {
         </DetailPane>
       </div>
       <DeleteProjectDialog workspace={workspace} />
-    </ProjectSectionActionsContext>
+    </>
   );
 }
