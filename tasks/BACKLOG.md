@@ -5,7 +5,7 @@ Generated from the task files by `make tasks-backlog`; do not edit by hand.
 [templates/](templates/); the task policy is in [index.yml](index.yml) and
 the epics are in [epics.yml](epics.yml).
 
-148 open tasks: 27 in progress, 99 pending, 4 partial, 18 deferred. 2241 finished: 2216 completed, 25 archived.
+147 open tasks: 26 in progress, 99 pending, 4 partial, 18 deferred. 2242 finished: 2217 completed, 25 archived.
 
 ## In progress
 
@@ -30,7 +30,6 @@ the epics are in [epics.yml](epics.yml).
 | [V564-007](v564-007-worker-checkpoint-capacity.yml) | planner-worker | defect | P1 | Bound the Worker checkpoint prefix by the effective compactor request capacity |
 | [V564-122](v564-122-compile-workflow-call.yml) | workflows | feature | P2 | Compile a bounded workflow-call into one Run and execute the selected branch |
 | [V564-123](v564-123-account-cycle-token-budget.yml) | execution-core | feature | P2 | Account for reservations and settled token usage across one complete Workflow Run |
-| [V564-134](v564-134-general-research-table.yml) | execution-core | feature | P2 | Compare testable consequences across domains with one frozen table |
 | [V566-010](v566-010-operation-sources.yml) | planner-worker | feature | P1 | Cite exact Worker tool observations from evidence, finding and fact |
 | [V566-011](v566-011-operation-artifacts.yml) | planner-worker | feature | P1 | Keep an immutable record of selected Worker observations |
 | [V567-023](v567-023-workspace-lifecycle-fixture.yml) | workflows | chore | P2 | Keep workspace lifecycle process coverage after archive preparation moved |
@@ -271,7 +270,7 @@ tasks in `introduced_by`.
 
 | Epic | Open | Feature | Defect | Chore | Later fixes caused |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Run execution core (`execution-core`) | 13 | 65 | 97 | 68 | 137 |
+| Run execution core (`execution-core`) | 12 | 65 | 97 | 68 | 137 |
 | Planners and the Worker model boundary (`planner-worker`) | 13 | 64 | 82 | 67 | 135 |
 | Runtime labels, configuration and credentials (`runtime-config`) | 10 | 26 | 16 | 6 | 48 |
 | Shared Memory tools (`memory`) | 0 | 8 | 10 | 3 | 16 |

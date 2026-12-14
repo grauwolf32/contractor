@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: execution-core
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-133]
 languages: [go, python, typescript]
 goal: >-
@@ -84,3 +84,19 @@ tests:
     covers: [A1]
   - command: "make verify-public-api generate-public-client-check ui-generate-check docs-dependencies-check"
     covers: [A1]
+implementation_commit: 9f1427f13ff3f23daa8344c48b15f63d9ff07fb8
+verification:
+  outcome: >-
+    The shipping fixture selects priority by two distinct pairs. A hard
+    observation then changes the next check and replacing it restores a
+    previously excluded candidate. A document-state task distinguishes
+    zero, false and a string. An open parent alone cannot force another turn.
+  checks: >-
+    All listed commands passed. Fifteen targeted Go tests, four PostgreSQL
+    tests including exact replay, three architecture checks, seven Runtime
+    tests, 44 Studio cases, focused Ruff, spec check, catalog, generated
+    clients and dependency graph passed.
+  limits: >-
+    Scripted tool arguments and real PostgreSQL, no live model. A caller
+    still supplies the menu and chooses which exact observations to retain.
+    A recommendation is not permission to execute a check.
