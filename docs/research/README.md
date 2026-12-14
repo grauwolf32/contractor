@@ -67,6 +67,8 @@ imported external results with source digests.
 
 [G29 · Шесть раундов поиска](glm-six-rounds-20261214.md) · [Измерения](evals-map/evidence/glm-six-rounds-20261214.json).
 
+[G30 · Общий цикл GLM на четырёх задачах](glm-general-cycle-20261214.md) · [Измерения](evals-map/evidence/glm-general-cycle-20261214.json).
+
 [Исследовательские циклы до v31, 13 декабря 2026](research-cycle-program.md) ·
 [Сводные данные серий](evals-map/evidence/research-cycles-20261213.json).
 Сравнение с простым циклом на синтетических задачах и отдельные проверки на демо.

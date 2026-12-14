@@ -59,6 +59,7 @@ const processSpecs = [
   "e2e/evals-stack.spec.ts",
   "e2e/lifecycle-controls.spec.ts",
   "e2e/performance.spec.ts",
+  "e2e/project-material-isolation.spec.ts",
   "e2e/project-workspace.spec.ts",
   "e2e/run-repeat.spec.ts",
   "e2e/scan-tools.spec.ts",

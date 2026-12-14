@@ -554,6 +554,9 @@
 .research-material > footer .ui-btn[data-variant="link"] {
   margin-top: var(--space-1);
 }
+.research-material .ui-tech dd {
+  overflow-wrap: anywhere;
+}
 .research-material .artifact-preview {
   margin-top: var(--space-4);
 }

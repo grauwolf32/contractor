@@ -643,7 +643,9 @@ The Audit cap is seven hypotheses including the root. This is a producer,
 with no automatic dispatch of a prediction or observation Run.
 
 The caller supplies the same vocabulary and an exact Audit selection to
-the separate `research-predict@1` Workflow. The Project owns this handoff.
+a separate `research-predict` Workflow (version 1 or 2). The Project owns
+this handoff. Version 2 marks only `tree` as a Project material under
+[PRJ-R52](../artifacts/projects.md).
 The Server does not attest that two independently supplied vocabularies
 match across Runs. The Workflow first takes a SOP-R33 snapshot. `fields` describes
 the inputs in natural language. The interpreter gets this snapshot and a
@@ -678,8 +680,10 @@ the exact `registryDigest`, `vocabularyDigest`, `rulesDigest` and `menuDigest`,
 The digest binds the exact table. It cannot certify timing or authorship.
 
 **SOP-R36.** Compare a frozen SOP-R35 table without reading producer rules
-or interpreting the domain. The bundled `research-compare@1` Workflow
-invokes this operation once. Revalidate the table including all digests, up to 16
+or interpreting the domain. Both bundled versions of `research-compare`
+invoke this operation once. Version 2 marks `comparison` as a Project
+material under [PRJ-R52](../artifacts/projects.md).
+Revalidate the table including all digests, up to 16
 versions with unique SOP-R29 keys and unique resource IDs, positive exact
 revisions, all parents present, depth up to six and no cycles. The comparison
 also accepts flat pools and forests from other producers. A table grants

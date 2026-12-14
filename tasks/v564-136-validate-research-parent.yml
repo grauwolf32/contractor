@@ -1,0 +1,59 @@
+schema_version: "1.0"
+id: V564-136
+title: Reject a disconnected family while the research author can still correct it
+milestone: research-context-2026-12
+epic: execution-core
+kind: defect
+introduced_by: V564-135
+priority: P1
+status: pending
+depends_on: [V564-135]
+languages: [python, go]
+goal: >-
+  Preserve the seeded research tree when an author forgets its family parent.
+  A valid sibling branch must stay usable by the common predictor.
+context:
+  authority: >-
+    On 2026-12-14 the user requested a live GLM check of the general cycle
+    and recording problems as tasks. The targeted guard is a proposed remedy.
+  review: docs/research/glm-general-cycle-20261214.md
+  severity: high
+  specification:
+    - docs/spec/execution/server-operations.md#SOP-R33
+    - docs/spec/execution/server-operations.md#SOP-R35
+    - docs/spec/configuration/catalog.md#CAT-R74
+  finding: >-
+    G30 press, Audit audit_2fb2790c32eb62d972d90b71b14ae28d. Despite
+    configs/instructions/research-author-v1.md:11 the state-desk proposal from
+    run_420402f2f61d916184b00201a795eb21 omitted parent. The general tool in
+    runtime/src/contractor_runtime/toolsets/audit_results/proposals.py:163,368
+    allows a local root. Intake accepted H3 next to H1. On snapshot the
+    required check in internal/artifactops/research_frontier.go:144 rejected
+    both roots, losing both branches before translation in
+    run_a68454f6bde471c2455261a33169b9bc.
+  siblings: >-
+    Cover both generator roles, local chains in either order, empty proposals,
+    correction and replay, direct intake and the shared registry. Other Audit
+    programs can legitimately allow several roots. Do not infer this constraint
+    from a profile name or the spelling of an alias.
+scope:
+  in:
+    - "Express the single seeded tree constraint in the research author contract. Validate at the tool and authoritative intake before mutation. Keep the explicit parent choice with the author."
+    - "Give an actionable correction for an unlinked family. Preserve limits, identity and receipts. Use new config versions for changed immutable content."
+    - "Exercise the actual Runtime and Server with PostgreSQL and a disconnected then corrected family plus a valid sibling."
+  out:
+    - "No synthetic parent assignment, registry filtering, historical rewrite, global ban on roots or model change."
+acceptance_criteria:
+  - id: A1
+    text: "On the G30 shape the disconnected family is rejected before publication. A corrected submission links to the exact seed and permits prediction across both branches."
+  - id: A2
+    text: "Bypassing the tool cannot introduce a second root under this contract. No partial mutation, duplicate or unbounded retry. Other programs, empty submissions and valid out-of-order local links retain their semantics."
+  - id: A3
+    text: "A focused process regression fails before the fix. Snapshot still rejects multiple roots, stale parents and cycles."
+tests:
+  - command: "cd runtime && uv run pytest -q tests/test_audit_proposals.py tests/test_audit_results_toolset.py"
+    covers: [A1, A2]
+  - command: "make require-database && go test -tags=e2e -count=1 -timeout=90s ./tests/e2e -run '^TestResearchHierarchyAcrossProductionProcesses$'"
+    covers: [A1, A2, A3]
+  - command: "go run ./cmd/contractor-server config validate --root ./configs --require-catalog-lock"
+    covers: [A1, A2]

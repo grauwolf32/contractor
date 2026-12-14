@@ -25,6 +25,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -101,6 +102,10 @@ func TestBrowserOperationsStack(t *testing.T) {
 	runBrowserStack(t, "")
 }
 
+func TestBrowserProjectMaterialIsolation(t *testing.T) {
+	runBrowserStack(t, "materials")
+}
+
 func TestBrowserScanWidgetsStack(t *testing.T) {
 	runBrowserStack(t, "widgets")
 }
@@ -116,6 +121,7 @@ func TestManagedEvalsExternalStack(t *testing.T) {
 func runBrowserStack(t *testing.T, evalMode string) {
 	managedEvals := evalMode == "native" || evalMode == "external"
 	widgets := evalMode == "widgets"
+	materials := evalMode == "materials"
 	if testing.Short() {
 		t.Skip("browser end-to-end process test")
 	}
@@ -150,6 +156,15 @@ func runBrowserStack(t *testing.T, evalMode string) {
 		t, repositoryRoot, filepath.Join(temporaryRoot, "configs"),
 		modelGateway.URL(), credentialManager.URL(),
 	)
+	if materials {
+		profile, err := os.ReadFile(filepath.Join(repositoryRoot, "tests", "ui-stack", "testdata", "document_review.yaml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(configRoot, "audit-profiles", "document_review.yaml"), profile, 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
 	if managedEvals {
 		stageManagedEvalConfiguration(t, configRoot)
 	}
@@ -334,6 +349,8 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	}
 	if widgets {
 		requiredBrowserSpecs = []string{"e2e/stack.spec.ts"}
+	} else if materials {
+		requiredBrowserSpecs = []string{"e2e/project-material-isolation.spec.ts"}
 	}
 	browserReport := filepath.Join(temporaryRoot, "browser-report.json")
 	if evidence := os.Getenv("CONTRACTOR_UI_EVIDENCE_DIR"); evidence != "" {
@@ -378,10 +395,23 @@ func runBrowserStack(t *testing.T, evalMode string) {
 	runChecked(t, filepath.Join(repositoryRoot, "ui"), playwrightEnvironment, "corepack", browserArgs...)
 	assertBrowserReport(t, browserReport, requiredBrowserSpecs)
 	t.Logf("Playwright execution report: %s", browserReport)
-	if widgets {
+	if materials {
+		// Browser filtering must never be the reason an internal output is absent.
+		var bindings []string
+		if err := pool.QueryRow(ctx, `SELECT array_agg(namespace || '/' || name)
+			FROM artifact_bindings WHERE scope_kind = 'project'`).Scan(&bindings); err != nil {
+			t.Fatal(err)
+		}
+		slices.Sort(bindings)
+		want := []string{"docs/base", "docs/chosen", "docs/left", "docs/right", "materials/review", "outputs/merge_patch", "outputs/merged_document"}
+		if !slices.Equal(bindings, want) {
+			t.Fatalf("Project bindings = %v, want %v", bindings, want)
+		}
+	}
+	if widgets || materials {
 		calls, completedStages, failures := modelGateway.snapshot()
 		if calls != 0 || completedStages != 0 || len(failures) != 0 {
-			t.Fatalf("model-free widgets called the model: calls=%d completed=%d failures=%v", calls, completedStages, failures)
+			t.Fatalf("model-free %s called the model: calls=%d completed=%d failures=%v", evalMode, calls, completedStages, failures)
 		}
 		return
 	}
