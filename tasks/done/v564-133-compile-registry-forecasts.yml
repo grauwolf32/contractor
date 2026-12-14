@@ -5,7 +5,7 @@ milestone: research-context-2026-12
 epic: execution-core
 kind: feature
 priority: P2
-status: in_progress
+status: completed
 depends_on: [V564-128]
 languages: [go, python, typescript]
 goal: >-
@@ -94,3 +94,22 @@ tests:
     covers: [A1, A2]
   - command: "go test -count=1 ./internal/archtest -run 'TestLayerDependencies|TestForbiddenImports|TestLocalsDoNotShadowImportedPackages'"
     covers: [A1, A2]
+implementation_commit: b8557adeee86aa6fb86e52abea01773051f215bb
+verification:
+  result: >-
+    The interpreter uses next_hypothesis, record_rule and leave_open.
+    On a shared bonus fixture the Worker retained H1 as open and supplied
+    three exact rules. The Go compiler produced 100, 110 and 101 in column
+    order H2, H3, H4. One confirmed answer reduced the pool to one class.
+  checks: >-
+    All listed commands passed. Eighteen focused top-level Go tests include
+    three PostgreSQL tests and three architecture checks. Six Runtime tests
+    cover the common data and Toolset catalog, ADK correction and invocation
+    isolation. Forty-two Studio cases, Ruff on touched interpreter code,
+    public contract and generated clients, 81 locked Workflows, dependency
+    graph and 52 specification documents passed.
+  limits: >-
+    Tested Server operations on PostgreSQL and a scripted ADK Worker on
+    matching fixtures. No combined live run or benchmark. The caller still
+    defines fields and checks and pins the resulting tree before collecting
+    answers. The tool schema cannot guarantee semantic accuracy.
