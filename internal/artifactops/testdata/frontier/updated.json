@@ -1,0 +1,18 @@
+{
+  "schema": "contractor.research.evidence.v1",
+  "treeDigest": "sha256:866c49c94a95bef525f2350226779e04cd396227eb344104f452a2766173d511",
+  "rows": [
+    {
+      "id": "ordinary_at",
+      "observed": 0
+    },
+    {
+      "id": "ordinary_over",
+      "observed": 0
+    },
+    {
+      "id": "fresh_over",
+      "observed": 1
+    }
+  ]
+}

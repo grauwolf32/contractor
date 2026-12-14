@@ -274,6 +274,7 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 	}
 	measurement := fmt.Sprintf(`{"schema":"contractor.research.measurement.v1","id":%q,"observed":0}`, selected.Choice)
 	cases := map[string]map[string]artifacts.Payload{
+		contracts.ResearchFrontier:        frontierInputs(t),
 		contracts.ResearchObserve:         {"proposals": jsonDoc(string(proposals[0].Input)), "decision": jsonDoc(string(decision)), "measurement": jsonDoc(measurement)},
 		contracts.ResearchSelect:          {"proposals": jsonDoc(string(proposals[0].Input))},
 		contracts.OpenAPIDiff:             {"before": jsonDoc(`{"openapi":"3.1.0","paths":{}}`), "after": jsonDoc(`{"openapi":"3.1.0","paths":{"/sample":{"get":{}}}}`)},
@@ -314,6 +315,16 @@ func TestSharedPostgresArtifactTransforms(t *testing.T) {
 			raw, err := store.Read(t.Context(), r)
 			if err != nil || !slices.Contains(mt, raw.Payload.MediaType) || len(raw.Payload.Data) == 0 {
 				t.Fatalf("%s %v", slot, err)
+			}
+			if ref == contracts.ResearchFrontier {
+				var frontier struct {
+					Kind    string
+					Active  []string
+					Classes int
+				}
+				if err := json.Unmarshal(raw.Payload.Data, &frontier); err != nil || frontier.Kind != "focus" || frontier.Classes != 3 || !slices.Equal(frontier.Active, []string{"member", "amount"}) {
+					t.Fatalf("unexpected frontier: %s (%v)", raw.Payload.Data, err)
+				}
 			}
 			if ref == contracts.ResearchSelect {
 				var decision struct{ Kind, Choice, Reason, Strategy string }
@@ -619,5 +630,63 @@ func TestDocumentAncestorSelection(t *testing.T) {
 	}
 	if got, err := selectAncestor(edges, current, "project", "left"); err != nil || !got.SameExact(current) {
 		t.Fatalf("lost explicit selection: %v", err)
+	}
+}
+
+func frontierInputs(t *testing.T) map[string]artifacts.Payload {
+	t.Helper()
+	inputs := map[string]artifacts.Payload{}
+	for _, name := range []string{"tree", "facts", "evidence"} {
+		body := contractstest.ReadFile(t, "internal", "artifactops", "testdata", "frontier", name+".json")
+		inputs[name] = payload("application/json", string(body))
+	}
+	return inputs
+}
+
+func TestSharedPostgresResearchFrontier(t *testing.T) {
+	var definitions map[string]string
+	if err := json.Unmarshal(contractstest.ReadFile(t, "api", "testdata", "server-operation-transforms.json"), &definitions); err != nil {
+		t.Fatal(err)
+	}
+	ref := contracts.ResearchFrontier
+	for _, bad := range []string{"stale", "large", "media", "crossed", "claim", "cancel"} {
+		t.Run(bad, func(t *testing.T) {
+			inputs := frontierInputs(t)
+			switch bad {
+			case "stale":
+				inputs["tree"] = payload("application/json", string(inputs["tree"].Data)+" ")
+			case "large":
+				inputs["facts"] = payload("application/json", string(inputs["facts"].Data)+strings.Repeat(" ", artifactops.MaxResearchBytes))
+			case "media":
+				inputs["evidence"] = payload("text/plain", string(inputs["evidence"].Data))
+			case "crossed":
+				inputs["facts"], inputs["evidence"] = inputs["evidence"], inputs["facts"]
+			}
+			registry, c, runs, store := owned(t, ref, definitions[ref], inputs, true)
+			ctx := t.Context()
+			switch bad {
+			case "claim":
+				if err := runs.ReleaseRunClaim(ctx, c.RunID, c.ClaimID); err != nil {
+					t.Fatal(err)
+				}
+			case "cancel":
+				var cancel context.CancelFunc
+				ctx, cancel = context.WithCancel(ctx)
+				cancel()
+			}
+			_, err := registry.Run(ctx, ref, c)
+			if err == nil {
+				t.Fatal("accepted invalid frontier")
+			}
+			if bad != "claim" && bad != "cancel" {
+				var failure *operations.Failure
+				if !errors.As(err, &failure) || failure.Code != "invalid_request" {
+					t.Fatalf("unclassified failure %v", err)
+				}
+			}
+			if _, err := store.Metadata(t.Context(), c.Outputs["frontier"]); !errors.Is(err, artifacts.ErrArtifactNotFound) {
+				t.Fatalf("unexpected publication: %v", err)
+			}
+		})
 	}
 }

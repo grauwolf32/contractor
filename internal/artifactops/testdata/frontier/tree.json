@@ -1,0 +1,32 @@
+{
+  "schema": "contractor.research.tree.v1",
+  "level": 1,
+  "width": 4,
+  "targetPpm": 950000,
+  "nodes": [
+    {"id": "bonus"},
+    {"id": "amount", "parent": "bonus"},
+    {"id": "above", "parent": "amount"},
+    {"id": "member", "parent": "bonus"},
+    {"id": "both", "parent": "member"}
+  ],
+  "hypotheses": ["amount", "above", "member", "both"],
+  "constraints": [
+    {"id": "member_low", "predictions": [0, 0, 1, 0]}
+  ],
+  "sources": [
+    {
+      "id": "ledger", "noisePermille": 50, "sharedFlipPermille": 100,
+      "checks": [
+        {"id": "ordinary_at", "predictions": [1, 0, 0, 0]},
+        {"id": "ordinary_over", "predictions": [1, 1, 0, 0]}
+      ]
+    },
+    {
+      "id": "independent", "noisePermille": 5, "sharedFlipPermille": 0,
+      "checks": [
+        {"id": "fresh_over", "predictions": [1, 1, 0, 0]}
+      ]
+    }
+  ]
+}

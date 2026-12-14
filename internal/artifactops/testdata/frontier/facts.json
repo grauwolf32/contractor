@@ -1,0 +1,10 @@
+{
+  "schema": "contractor.research.facts.v1",
+  "treeDigest": "sha256:866c49c94a95bef525f2350226779e04cd396227eb344104f452a2766173d511",
+  "rows": [
+    {
+      "id": "member_low",
+      "observed": 0
+    }
+  ]
+}
